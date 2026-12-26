@@ -268,7 +268,7 @@ def shapleyShubik (G : VotingGame N) (i : N) : Real := by
 La cellule de code Python ci-dessous etait initialement integree au notebook Lean. Comme ce
 notebook utilise le kernel **Lean 4 (WSL)**, le code Python ne peut pas s'executer ici.
 
-**Voir le notebook compagnon** : [`GameTheory-15c-CooperativeGames-Python.ipynb`](GameTheory-15c-CooperativeGames-Python.ipynb)
+**Voir le notebook compagnon** : [`Coalitions-07-Core-LP-Nucleole-Python.ipynb`](Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb)
 contient l'implementation complete et executable de l'algorithme `gale_shapley` avec
 les trois exemples (3x3 homme-proposant, 4x4 homme-proposant, 3x3 femme-proposante).
 

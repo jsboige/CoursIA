@@ -1564,7 +1564,7 @@ def test_carveout_titre_de_section_n_est_pas_une_lecture_deja_presente():
     n'a pas encore de lecture -- en ajouter une est le geste prescrit par le
     mandat, pas un doublonnage.
 
-    Forme mesuree : Oversight-Scaling-Laws-Statistics, cellules 7 et 13 de la
+    Forme mesuree : Oversight-Scaling-Laws-Statistics-Python, cellules 7 et 13 de la
     tete de #17777. Le discriminant est le TITRE, pas la longueur du corps :
     la cellule de base de la 13 porte trois paragraphes de prose, et un
     discriminant par la longueur la laissait passer pour une lecture.
@@ -2172,7 +2172,7 @@ def test_cli_ratchet_rend_les_exemptions_dans_le_resume(tmp_path):
 # VERBATIM -- en-tete `# Exercice N` compris. Le jeton « Exercice » est donc
 # present par construction dans un exemple, et la lecture posee apres
 # l'exemple etait signalee EXERCISE_READING (faux positif mesure sur #23378,
-# instance reelle PR #23368, cellule 37 de 01-Hands-On-Grounding.ipynb).
+# instance reelle PR #23368, cellule 37 de RAG-01-Hands-On-Grounding-Python.ipynb).
 #
 # Les tests ci-dessous sont des CONTROLES POSITIFS ET NEGATIFS : chacun
 # verifie qu'un cas continue de mordre, ou qu'un cas continue de ne pas
@@ -2481,8 +2481,8 @@ def test_titre_liens_apres_exercice_n_est_pas_signale():
     )
     head = nb(
         _stub_exercise(),
-        md("## Liens\n\n- [MGS-1 Introduction](MGS-01-Introduction.ipynb) — le moteur autonome\n"
-           "- [MGS-2 Composition](MGS-02-Composition.ipynb) — les primitives"),
+        md("## Liens\n\n- [MGS-1 Introduction](MGS-01-Introduction-CSharp.ipynb) — le moteur autonome\n"
+           "- [MGS-2 Composition](MGS-02-Composition-CSharp.ipynb) — les primitives"),
     )
     assert detect_added_readings(head, base) == []
 

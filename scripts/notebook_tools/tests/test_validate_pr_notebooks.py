@@ -1002,7 +1002,7 @@ class TestGetChangedNotebooksPerimeter:
 def _git(repo: Path, *args: str) -> str:
     import subprocess
     return subprocess.run(
-        ["git", *args], capture_output=True, check=True,
+        ["git", "-c", "core.quotePath=false", *args], capture_output=True, check=True,
         encoding="utf-8", errors="replace",
         cwd=str(repo),
     ).stdout.strip()

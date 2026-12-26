@@ -7,15 +7,15 @@
 # Copy LICENSE : MIT (inherited from upstream)
 # Issue de pilotage #23163 (serie ArgumentAnalysis complete) -- See EPIC #23163
 #
-# VERBATIM SANS MODIFICATION : le fichier amont n'importe que la bibliotheque
-# standard, donc aucun prefixe `argumentation_analysis.*` n'a a etre reecrit et
-# le corps ci-dessous est **byte-for-byte** identique a l'amont. Seule cette
-# entete de provenance est ajoutee -- convention des ports verbatim du
-# dossier (cf `_belief_revision_handler.py`).
+# ADAPTATION LOCALE (#32067) : ATMSNode conserve les environnements minimaux
+# et propage les nouveaux supports minimaux aux justifications dependantes.
+# L'implementation diverge donc volontairement de la copie upstream identifiee
+# par le SHA ci-dessus. Le module amont n'importe que la bibliotheque standard;
+# aucun prefixe `argumentation_analysis.*` n'a a etre reecrit.
 # Role porte : ATMS -- etiquetage par environnements d'hypotheses
 # Fins de ligne : l'amont livre ce fichier en CRLF, le depot l'impose en LF
-# (`.gitattributes` : `*.py text eol=lf`) ; le contenu est identique a l'amont
-# aux fins de ligne pres (cf NOTICE-EPITA, section "Fins de ligne").
+# (`.gitattributes` : `*.py text eol=lf`) ; voir NOTICE-EPITA, section
+# "Fins de ligne".
 # =============================================================================
 """
 ATMS (Assumption-based Truth Maintenance System) core module.
@@ -27,14 +27,15 @@ Unlike JTMS which tracks a single truth value per belief, ATMS tracks
 the set of minimal assumption environments under which each node can be derived.
 
 Label contract (#2094, decision documented after re-measurement):
-    Labels are computed only when a justification is inserted
-    (`add_justification`) and are stripped only by an explicit
-    `invalidate_environment`. There is no hypothesis-withdrawal API and no
-    re-propagation: an environment removed by invalidation stays removed until
-    a new justification re-derives it, and nothing restores labels on its own.
-    `invalidate_environment` clears the contradiction node (⊥) too, so a
-    nogood is NOT durably recorded — consumers needing durable contradiction
-    memory keep their own registry (see `hypothesis_tracker._contradicted_by`).
+    Labels grow from a new justification or a newly derived minimal
+    environment propagated through dependent justifications. They are stripped
+    only by an explicit `invalidate_environment`; there is no hypothesis-
+    withdrawal API or global recomputation. An invalidated environment stays
+    removed until a new justification re-derives it, and unrelated insertions
+    do not restore labels. `invalidate_environment` clears the contradiction
+    node (⊥) too, so a nogood is NOT durably recorded — consumers needing
+    durable contradiction memory keep their own registry
+    (see `hypothesis_tracker._contradicted_by`).
 
 Classes:
     ATMSNode — A node with a label (set of valid environments)
@@ -67,11 +68,15 @@ class ATMSNode:
             self.label.add(frozenset({name}))
 
     def add_env(self, env: FrozenSet[str]) -> bool:
-        """Add an environment to this node's label. Returns True if new."""
-        if env not in self.label:
-            self.label.add(env)
-            return True
-        return False
+        """Add ``env`` if minimal, pruning its supersets from this label."""
+        if any(existing.issubset(env) for existing in self.label):
+            return False
+
+        self.label = {
+            existing for existing in self.label if not env.issubset(existing)
+        }
+        self.label.add(env)
+        return True
 
     def __repr__(self) -> str:
         return self.name
@@ -136,12 +141,12 @@ class ATMS:
         out_names: List[str],
         conclusion_name: str,
     ) -> None:
-        """Add a justification rule and propagate environments.
+        """Add a rule and propagate its newly derived minimal environments.
 
-        Computes the Cartesian product of in-node labels, merges environments,
-        filters by out-node blocking and consistency, then adds valid
-        environments to the conclusion's label. This is the only operation
-        that grows labels — propagation happens at insertion time only
+        A new rule is evaluated against the current labels. When it adds a
+        smaller environment, that environment is propagated incrementally
+        through dependent justifications so their supersets are pruned too.
+        Invalidation remains explicit and never triggers a global recompute
         (#2094 label contract).
         """
         for name in in_names + out_names + [conclusion_name]:
@@ -158,36 +163,85 @@ class ATMS:
         justification = ATMSJustification(in_nodes, out_nodes, conclusion)
         conclusion.justifications.append(justification)
 
-        # Empty in-list: conclusion derivable under empty environment
+        # Empty in-list: conclusion derivable under the empty environment.
         if not in_nodes:
-            empty_env = frozenset()
-            blocked = any(
-                any(env.issubset(empty_env) for env in out_node.label)
-                for out_node in out_nodes
-            )
-            if not blocked and self.is_consistent(empty_env):
-                conclusion.add_env(empty_env)
+            self._add_env_and_propagate(conclusion, frozenset(), out_nodes)
             return
 
-        in_env_lists = [node.label for node in in_nodes]
-        if any(len(envs) == 0 for envs in in_env_lists):
+        in_env_lists = [list(node.label) for node in in_nodes]
+        if any(not environments for environments in in_env_lists):
             return  # Some in-node has no valid environments
 
         for combination in product(*in_env_lists):
             merged_env = frozenset().union(*combination)
+            self._add_env_and_propagate(conclusion, merged_env, out_nodes)
 
-            # Out-node blocking: skip if any out-node is derivable under a
-            # subset of the merged environment
-            if any(
-                any(env.issubset(merged_env) for env in out_node.label)
-                for out_node in out_nodes
-            ):
+    @staticmethod
+    def _is_blocked(env: frozenset[str], out_nodes: list[ATMSNode]) -> bool:
+        """Return whether an out-node blocks this environment."""
+        return any(
+            any(blocking_env.issubset(env) for blocking_env in out_node.label)
+            for out_node in out_nodes
+        )
+
+    def _add_env_and_propagate(
+        self,
+        node: ATMSNode,
+        env: frozenset[str],
+        out_nodes: list[ATMSNode],
+    ) -> None:
+        """Insert a minimal environment and propagate only that new support."""
+        if (
+            self._is_blocked(env, out_nodes)
+            or not self.is_consistent(env)
+            or not node.add_env(env)
+        ):
+            return
+
+        if node.name == CONTRADICTION_SYMBOL:
+            self.invalidate_environment(env)
+            return
+
+        pending: list[tuple[ATMSNode, frozenset[str]]] = [(node, env)]
+        while pending:
+            source, source_env = pending.pop()
+            if source_env not in source.label or not self.is_consistent(source_env):
                 continue
 
-            if self.is_consistent(merged_env):
-                conclusion.add_env(merged_env)
-                if conclusion.name == CONTRADICTION_SYMBOL:
-                    self.invalidate_environment(merged_env)
+            # Justifications are stored on their conclusions. Find the rules
+            # that consume this node, then evaluate only combinations that
+            # include the newly inserted environment. This avoids re-running
+            # old derivations after invalidate_environment (#2094).
+            for candidate in self.nodes.values():
+                for dependent in candidate.justifications:
+                    for source_index, premise in enumerate(dependent.in_nodes):
+                        if premise is not source:
+                            continue
+
+                        env_lists = [
+                            [source_env]
+                            if index == source_index
+                            else list(input_node.label)
+                            for index, input_node in enumerate(dependent.in_nodes)
+                        ]
+                        if any(not environments for environments in env_lists):
+                            continue
+
+                        for combination in product(*env_lists):
+                            merged_env = frozenset().union(*combination)
+                            if (
+                                self._is_blocked(merged_env, dependent.out_nodes)
+                                or not self.is_consistent(merged_env)
+                            ):
+                                continue
+
+                            conclusion = dependent.conclusion
+                            if not conclusion.add_env(merged_env):
+                                continue
+                            if conclusion.name == CONTRADICTION_SYMBOL:
+                                self.invalidate_environment(merged_env)
+                                continue
+                            pending.append((conclusion, merged_env))
 
     def invalidate_environment(self, env: FrozenSet[str]) -> None:
         """Remove an inconsistent environment and all its supersets from all nodes.

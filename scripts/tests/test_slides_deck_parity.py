@@ -1,14 +1,21 @@
 """Tests of `scripts/slides/deck_parity_core.py` (issue #29716): verdict rule and the two guards.
 
-Fixtures are built by hand: no browser, no deck. The thresholds under test
+Core fixtures are built by hand; the SVG regression uses Chromium and a deck figure.
+The thresholds under test
 are the ones frozen on 2026-11-27 (issue #25773): 85 % under the reference,
 100 % on one axis for MIEUX, 1.4 px noise floor on both guards. The width
 axis is corrected on 2026-12-03: the 4:3 reference width share is converted
 into the 16:9 deck frame before the comparison.
+
+Readiness of a DOM read (issue #29716, 2026-12-21): a cold Slidev dev server
+mounts the deck progressively; an unmounted page (zero-size frame, no layout,
+imgs=[]) used to be a stable signature and was published as a NON MESURE.
 """
+from pathlib import Path
 
 import numpy as np
 import pytest
+from measure_deck_parity import _stable_measure, figure_gray, measure_ready
 
 from deck_parity_core import (
     NOISE_PX,
@@ -28,6 +35,26 @@ from deck_parity_core import (
     verdict,
     worst_verdict,
 )
+
+def test_real_svg_raster_and_png_regression(tmp_path):
+    from PIL import Image
+    from deck_parity_core import gray
+
+    sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
+    svg = (Path(__file__).resolve().parents[2] / "slides" / "02-resolution-problemes"
+           / "images" / "fig_ga_pipeline.svg")
+    png = tmp_path / "alpha.png"
+    Image.new("RGBA", (4, 3), (0, 0, 0, 0)).save(png)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        raster = figure_gray(page, svg)
+        assert raster.shape == (300, 960)
+        assert raster.min() < 100 and raster.max() == 255
+        assert np.array_equal(figure_gray(page, png), gray(png))
+        assert np.all(figure_gray(page, png) == 255)
+        browser.close()
+
 
 REF_W, REF_H = 50.0, 40.0   # reference figure: 50 % of the frame width, 40 % of its height
 
@@ -283,3 +310,76 @@ def test_ncc_map_finds_a_template_at_its_anchor():
     u, v = np.unravel_index(int(np.argmax(m)), m.shape)
     assert (int(v), int(u)) == (40, 30) and m[u, v] == pytest.approx(1.0, abs=1e-6)
     assert m.shape == (120 - 30 + 1, 160 - 60 + 1)
+
+
+# --------------------------------------------------------------------------
+# Readiness: a cold Slidev server mounts the deck progressively (#29716)
+# --------------------------------------------------------------------------
+def _read(**kw):
+    """One DOM read as measure_deck_parity's JS returns it; a mounted image slide by default."""
+    base = {"present": True, "frame": {"x": 0.0, "y": 44.4, "w": 1440.0, "h": 811.1},
+            "layout": {"x": 0.0, "y": 44.4, "w": 1440.0, "h": 811.1},
+            "imgs": [{"src": "fig.png", "rect": {"x": 308.57, "y": 155.73, "w": 705.31, "h": 220.41},
+                      "nat": [960, 300], "maxH": "none", "position": "static"}],
+            "lines": [], "frame_out": [], "layout_out": [], "overflowY": "visible",
+            "img_total": 1, "img_loaded": 1, "fonts": "loaded"}
+    base.update(kw)
+    return base
+
+
+COLD_UNMOUNTED = _read(frame={"x": 0.0, "y": 0.0, "w": 0.0, "h": 0.0}, layout=None, imgs=[],
+                       img_total=0, img_loaded=0)
+READY = _read()
+
+
+class _FakePage:
+    """Page double: the nav evaluation returns None, the JS read pops one state (last sticks)."""
+
+    def __init__(self, states):
+        self.states = list(states)
+        self.reads = 0
+
+    def evaluate(self, script, *args):
+        if not args:
+            return None
+        self.reads += 1
+        return self.states.pop(0) if len(self.states) > 1 else self.states[0]
+
+    def wait_for_timeout(self, ms):
+        return None
+
+
+def test_measure_ready_truth_table():
+    assert measure_ready(READY) is True
+    assert measure_ready(_read(imgs=[], img_total=0, img_loaded=0)) is True   # text-only slide
+    assert measure_ready({"no": 46, "present": False}) is False
+    assert measure_ready(COLD_UNMOUNTED) is False
+    assert measure_ready(_read(layout=None)) is False
+    assert measure_ready(_read(frame={"x": 0.0, "y": 0.0, "w": 0.0, "h": 0.0})) is False
+    assert measure_ready(_read(img_loaded=0)) is False                        # image not loaded
+    assert measure_ready(_read(imgs=[dict(READY["imgs"][0], nat=[0, 0])])) is False
+    assert measure_ready(_read(fonts="loading")) is False
+
+
+def test_stable_measure_waits_for_a_cold_page_to_mount():
+    # the 2026-12-21 cold read: page present, zero-size frame, no layout, imgs=[] on every
+    # read; the old loop called that signature stable and returned it as the measure
+    page = _FakePage([COLD_UNMOUNTED] * 4 + [READY] * 10)
+    m = _stable_measure(page, 46, wait_ms=0, timeout_s=30.0)
+    assert m["ready"] is True and m["layout"] is not None and len(m["imgs"]) == 1
+    assert page.reads >= 7          # 4 cold reads refused, then 3 agreeing ready reads
+
+
+def test_stable_measure_refuses_an_unmounted_page_at_timeout():
+    page = _FakePage([COLD_UNMOUNTED])
+    m = _stable_measure(page, 46, wait_ms=0, timeout_s=0.05)
+    assert m["present"] is True and m["ready"] is False
+
+
+def test_stable_measure_waits_for_images_then_agrees_on_the_ready_read():
+    pending = _read(img_loaded=0)
+    loading_fonts = _read(fonts="loading")
+    page = _FakePage([pending, pending, loading_fonts, READY, READY, READY])
+    m = _stable_measure(page, 5, wait_ms=0, timeout_s=30.0)
+    assert m["ready"] is True and m["img_loaded"] == 1
+    assert page.reads == 6

@@ -11,10 +11,14 @@ Les tests n'ont PAS besoin de GH_TOKEN : ils sont purement CPU.
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as _dt
+import io
+import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
@@ -1238,6 +1242,465 @@ class TestScopeConstants(unittest.TestCase):
         # Tester sur un prefixe legitime mais sans suffixe : doit echouer.
         k = "codeql-overlay-base-database-1-foo-python-2.27.0-suffixe-invalide"
         self.assertIsNone(eoc.CODEQL_OVERLAY_RE.match(k))
+
+
+class TestPrefixSupersededFamilies(unittest.TestCase):
+    """#27727 tranche 1 : une restauration par PREFIXE ne sert que la plus
+    RECENTE entree de la famille ; les plus anciennes sont du quota mort.
+
+    Mesure du 2026-12-14 qui fonde la regle : 4 entrees `quarto-site-*` pour
+    2 180,8 Mo. Les horodatages de lecture montrent le mecanisme : chaque
+    entree a ete lue pendant la fenetre ou elle etait la plus recente, puis
+    son `last_accessed_at` s'est fige a l'heure de son depot.
+    """
+
+    REPO_ID = "526622110"
+
+    def _rec(self, sha, hours_ago, ref="refs/heads/main", verdict="KEEP"):
+        created = (
+            _dt.datetime(2026, 12, 14, 9, 30, tzinfo=_dt.timezone.utc)
+            - _dt.timedelta(hours=hours_ago)
+        )
+        return {
+            "key": f"quarto-site-{self.REPO_ID}-{sha}",
+            "ref": ref,
+            "created_at": _iso(created),
+            "verdict": verdict,
+            "reason": "prefix_candidate",
+        }
+
+    def test_regex_reads_the_real_key(self):
+        key = (
+            "quarto-site-526622110-"
+            "a460815b9daffce8dd37d3c967ce67f4768b3572"
+        )
+        m = eoc.QUARTO_SITE_RE.match(key)
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group("repo_id"), "526622110")
+        self.assertEqual(
+            m.group("sha"), "a460815b9daffce8dd37d3c967ce67f4768b3572"
+        )
+
+    def test_regex_ignores_other_families(self):
+        self.assertIsNone(eoc.QUARTO_SITE_RE.match("lake-knot_lean-Linux-abc"))
+        self.assertIsNone(
+            eoc.QUARTO_SITE_RE.match("quarto-site-526622110-pas-un-sha")
+        )
+
+    def test_only_the_newest_of_a_scope_survives(self):
+        recs = [
+            self._rec("a" * 40, 8),   # 01:30 -- figee depuis
+            self._rec("b" * 40, 6),   # 03:30 -- figee depuis
+            self._rec("c" * 40, 0),   # 09:30 -- la plus recente, lue
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        kept = [r for r in recs if r["verdict"] == "KEEP"]
+        evicted = [r for r in recs if r["verdict"] == "EVICT"]
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["key"], f"quarto-site-{self.REPO_ID}-{'c' * 40}")
+        self.assertEqual(len(evicted), 2)
+        self.assertTrue(
+            all(r["reason"] == "prefix_superseded_by_newer" for r in evicted)
+        )
+
+    def test_each_scope_keeps_its_own_newest(self):
+        # Le scope de lecture d'un run est `branche + branche par defaut` :
+        # une copie de branche reste adressable par les runs de cette
+        # branche, une copie de `main` reste le repli des autres.
+        recs = [
+            self._rec("a" * 40, 0, ref="refs/heads/main"),
+            self._rec("b" * 40, 5, ref="refs/heads/feature/x"),
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        self.assertTrue(all(r["verdict"] == "KEEP" for r in recs))
+
+    def test_a_refused_record_is_never_touched(self):
+        recs = [
+            self._rec("a" * 40, 8, verdict="REFUSE"),
+            self._rec("c" * 40, 0),
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        self.assertEqual(recs[0]["verdict"], "REFUSE")
+
+    def test_other_families_are_untouched(self):
+        recs = [
+            {
+                "key": "lake-knot_lean-Linux-abc",
+                "ref": "refs/heads/main",
+                "created_at": _iso(
+                    _dt.datetime(2026, 12, 14, 9, 30, tzinfo=_dt.timezone.utc)
+                ),
+                "verdict": "KEEP",
+                "reason": "recent_and_ancestor",
+            }
+        ]
+        eoc._mark_superseded_prefix_families(recs)
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_zero_disables(self):
+        recs = [self._rec("a" * 40, 8), self._rec("c" * 40, 0)]
+        eoc._mark_superseded_prefix_families(recs, keep=0)
+        self.assertTrue(all(r["verdict"] == "KEEP" for r in recs))
+
+
+class TestOrphanBranchCaches(unittest.TestCase):
+    """#27727 tranche 1 : le scope d'un cache est la ref qui l'a produit ; une
+    branche tete d'une PR fermee n'a plus de run, donc plus de lecteur.
+
+    Mesure du 2026-12-14 : le site Quarto de la branche de la PR #31987
+    (mergee le 2026-12-13) occupait 545,2 Mo de quota sans plus aucun
+    lecteur.
+    """
+
+    def _rec(self, key, ref, verdict="KEEP"):
+        return {
+            "key": key,
+            "ref": ref,
+            "created_at": _iso(
+                _dt.datetime(2026, 12, 14, 9, 30, tzinfo=_dt.timezone.utc)
+            ),
+            "verdict": verdict,
+            "reason": "dedupe_candidate",
+        }
+
+    def test_cache_on_a_dead_branch_is_evicted(self):
+        recs = [
+            self._rec("quarto-site-1-" + "a" * 40,
+                      "refs/heads/feature/quarto-incremental-render"),
+        ]
+        eoc._mark_orphan_branch_caches(
+            recs, "main", {"feature/quarto-incremental-render"}
+        )
+        self.assertEqual(recs[0]["verdict"], "EVICT")
+        self.assertEqual(recs[0]["reason"], "pr_branch_closed")
+
+    def test_default_branch_is_never_touched(self):
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/heads/main")]
+        eoc._mark_orphan_branch_caches(recs, "main", {"main"})
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_live_branch_is_untouched(self):
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/heads/feature/live")]
+        eoc._mark_orphan_branch_caches(recs, "main", {"feature/other"})
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_unknown_dead_branches_keeps_everything(self):
+        # fail-CLOSED : sans la liste des PRs fermees, on ne devine pas.
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/heads/feature/x")]
+        eoc._mark_orphan_branch_caches(recs, "main", None)
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_a_pr_merge_ref_is_not_a_branch(self):
+        recs = [self._rec("quarto-site-1-" + "a" * 40, "refs/pull/31987/merge")]
+        eoc._mark_orphan_branch_caches(recs, "main", {"31987"})
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+
+    def test_a_refused_record_on_a_dead_branch_is_evicted(self):
+        # Le critere porte sur le SCOPE, pas sur la famille : une entree
+        # REFUSE (famille hors perimetre) est morte elle aussi si sa branche
+        # n'a plus de run.
+        recs = [
+            self._rec("quarto-site-1-" + "a" * 40,
+                      "refs/heads/feature/x", verdict="REFUSE")
+        ]
+        eoc._mark_orphan_branch_caches(recs, "main", {"feature/x"})
+        self.assertEqual(recs[0]["verdict"], "EVICT")
+        self.assertEqual(recs[0]["reason"], "pr_branch_closed")
+
+    def test_an_already_evicted_record_is_left_alone(self):
+        recs = [
+            self._rec("quarto-site-1-" + "a" * 40,
+                      "refs/heads/feature/x", verdict="EVICT")
+        ]
+        eoc._mark_orphan_branch_caches(recs, "main", {"feature/x"})
+        self.assertEqual(recs[0]["verdict"], "EVICT")
+        self.assertEqual(recs[0]["reason"], "dedupe_candidate")
+
+
+class TestPrBranchesPayload(unittest.TestCase):
+    """Le payload des PRs donne les branches tete ; un fork n'en donne pas."""
+
+    def test_branch_is_read(self):
+        prs = [
+            {"number": 31987, "head": {"ref": "feature/quarto", "repo": {"fork": False}}}
+        ]
+        self.assertEqual(eoc._pr_branches_from_payload(prs), {"feature/quarto"})
+
+    def test_fork_is_ignored(self):
+        prs = [
+            {"number": 1, "head": {"ref": "contrib", "repo": {"fork": True}}}
+        ]
+        self.assertEqual(eoc._pr_branches_from_payload(prs), set())
+
+    def test_missing_head_is_ignored(self):
+        self.assertEqual(eoc._pr_branches_from_payload([{"number": 2}]), set())
+        self.assertEqual(eoc._pr_branches_from_payload([{"head": {}}]), set())
+
+    def test_empty_payload(self):
+        self.assertEqual(eoc._pr_branches_from_payload([]), set())
+
+
+class TestDedupePrefixes(unittest.TestCase):
+    """#27727 tranche 1 : `node-cache-*` et `slides-node_modules-*` sont
+    content-addresses comme `setup-python-*` : leurs copies sont de la
+    redondance pure."""
+
+    def test_new_prefixes_are_declared(self):
+        self.assertIn("node-cache-", eoc.DEDUPE_KEY_PREFIXES)
+        self.assertIn("slides-node_modules-", eoc.DEDUPE_KEY_PREFIXES)
+
+    def test_classify_marks_node_cache_as_dedupe_candidate(self):
+        now = _dt.datetime.now(_dt.timezone.utc)
+        key = "node-cache-Linux-x64-npm-b2b055ed7ab61a90ea4f4ce6aac746622ac4654f42f68d0e968fbda8360257ba"
+        rec = eoc._classify_cache(
+            {"id": 3, "key": key, "ref": "refs/heads/main",
+             "size_in_bytes": 1, "created_at": _iso(now),
+             "last_accessed_at": _iso(now)},
+            max_age_hours=24, remote="origin", main_branch="main")
+        self.assertEqual(rec["verdict"], "KEEP")
+        self.assertEqual(rec["dedupe_key"], key)
+
+    def test_the_duplicate_copy_of_a_node_cache_is_evicted(self):
+        key = "node-cache-Linux-x64-npm-" + "b2b055ed" * 8
+        recs = [
+            {"key": key, "ref": "refs/heads/main",
+             "created_at": _iso(_dt.datetime(2026, 12, 13, 17, 0, 37,
+                                              tzinfo=_dt.timezone.utc)),
+             "verdict": "KEEP", "reason": "dedupe_candidate",
+             "dedupe_key": key},
+            {"key": key, "ref": "refs/heads/feature/quarto-incremental-render",
+             "created_at": _iso(_dt.datetime(2026, 12, 13, 17, 0, 5,
+                                              tzinfo=_dt.timezone.utc)),
+             "verdict": "KEEP", "reason": "dedupe_candidate",
+             "dedupe_key": key},
+        ]
+        eoc._mark_duplicate_keys(recs, "main")
+        # La copie la plus recente (celle de `main`) est conservee telle
+        # quelle ; la copie de branche, redondante, part.
+        self.assertEqual(recs[0]["verdict"], "KEEP")
+        self.assertNotIn("dedupe_kept", recs[0])
+        self.assertEqual(recs[1]["verdict"], "EVICT")
+        self.assertEqual(recs[1]["reason"], "duplicate_key_superseded")
+
+
+class TestSweepFrequencyGate(unittest.TestCase):
+    """#27727 tranche 2 : porte de frequence du balayage.
+
+    Le cron horaire du workflow est servi avec des heures de retard, et le
+    balayage se declenche aussi a la fin du workflow CodeQL sur main. La porte
+    garde le balayage a au plus un passage par intervalle ; elle est fail-OPEN
+    -- une date inconnue n'arrete jamais le balayage, inverse des passes
+    d'eviction, qui sont fail-CLOSED.
+    """
+
+    _NOW = _dt.datetime(2026, 12, 16, 16, 30, tzinfo=_dt.timezone.utc)
+
+    def test_a_sweep_ended_inside_the_interval_closes_the_gate(self):
+        last = _iso(self._NOW - _dt.timedelta(minutes=49))
+        self.assertTrue(eoc._swept_too_recently(last, self._NOW, 50))
+
+    def test_a_sweep_ended_exactly_one_interval_ago_leaves_it_open(self):
+        last = _iso(self._NOW - _dt.timedelta(minutes=50))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 50))
+
+    def test_a_sweep_ended_before_the_interval_leaves_it_open(self):
+        last = _iso(self._NOW - _dt.timedelta(hours=9, minutes=5))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 50))
+
+    def test_an_unknown_or_absent_date_leaves_the_gate_open(self):
+        # None = lecture impossible ; '' = aucun passage reussi. Dans les deux
+        # cas le balayage passe : c'est lui qui protege le quota.
+        self.assertFalse(eoc._swept_too_recently(None, self._NOW, 50))
+        self.assertFalse(eoc._swept_too_recently("", self._NOW, 50))
+
+    def test_a_zero_or_negative_interval_disables_the_gate(self):
+        last = _iso(self._NOW - _dt.timedelta(minutes=1))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 0))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, -5))
+
+    def test_the_witness_is_the_most_recent_artifact_created_at(self):
+        t0 = _iso(self._NOW - _dt.timedelta(hours=9))
+        t1 = _iso(self._NOW)
+        artifacts = [{"created_at": t0, "expired": False},
+                     {"created_at": t1, "expired": False}]
+        self.assertEqual(eoc._pick_last_witness(artifacts), t1)
+
+    def test_an_expired_or_undated_artifact_is_ignored(self):
+        live = _iso(self._NOW - _dt.timedelta(hours=2))
+        artifacts = [{"created_at": _iso(self._NOW), "expired": True},
+                     {"created_at": live, "expired": False},
+                     {"expired": False}]
+        self.assertEqual(eoc._pick_last_witness(artifacts), live)
+
+    def test_no_witness_gives_an_empty_date(self):
+        self.assertEqual(eoc._pick_last_witness([]), "")
+
+    def test_a_recent_skip_does_not_rearm_the_gate(self):
+        # Rejeu de la reserve Hermes (#32502, review 19:38Z) : vrai balayage a
+        # T0 (temoin depose) ; un passage saute a T0+10 ne depose AUCUN temoin
+        # (meme condition `if:` que Apply) ; le cron a T0+55 doit passer, alors
+        # que l'historique des runs voyait le saut en `success`.
+        t0 = self._NOW - _dt.timedelta(minutes=55)
+        artifacts = [{"created_at": _iso(t0), "expired": False}]
+        last = eoc._pick_last_witness(artifacts)
+        self.assertEqual(last, _iso(t0))
+        self.assertFalse(eoc._swept_too_recently(last, self._NOW, 50))
+        # Juste apres le vrai balayage, la porte est bien fermee.
+        self.assertTrue(
+            eoc._swept_too_recently(last, t0 + _dt.timedelta(minutes=10), 50)
+        )
+
+    def test_the_witness_lookup_reads_the_named_artifacts(self):
+        t0 = _iso(self._NOW - _dt.timedelta(hours=1))
+        payload = json.dumps({
+            "total_count": 1,
+            "artifacts": [{"created_at": t0, "expired": False}],
+            # Un run `success` plus recent (un saut) ne doit pas compter : la
+            # lecture ne prend que les artefacts.
+            "workflow_runs": [{"id": 9, "updated_at": _iso(self._NOW)}],
+        })
+        with mock.patch.object(eoc.urllib.request, "urlopen",
+                               return_value=io.StringIO(payload)) as op:
+            at = eoc._last_sweep_witness_at("o/r", None)
+        self.assertEqual(at, t0)
+        url = op.call_args[0][0].full_url
+        self.assertIn("/actions/artifacts", url)
+        self.assertIn("name=evict-last-sweep", url)
+
+    def test_the_witness_lookup_follows_pagination(self):
+        # L'ordre de l'API n'est pas garanti : on lit toutes les pages et on
+        # garde le maximum des dates.
+        t0 = _iso(self._NOW - _dt.timedelta(minutes=20))
+        t1 = _iso(self._NOW - _dt.timedelta(minutes=5))
+        p1 = json.dumps({"artifacts": [{"created_at": t0, "expired": False}]})
+        p2 = json.dumps({"artifacts": [{"created_at": t1, "expired": False}]})
+
+        class _Resp(io.StringIO):
+            def __init__(self, body, link=None):
+                super().__init__(body)
+                self.headers = {"Link": link} if link else {}
+
+        r1 = _Resp(p1, '<https://api.github.com/repos/o/r/actions/artifacts'
+                       '?name=evict-last-sweep&per_page=100&page=2>; rel="next"')
+        r2 = _Resp(p2)
+        with mock.patch.object(eoc.urllib.request, "urlopen",
+                               side_effect=[r1, r2]) as op:
+            at = eoc._last_sweep_witness_at("o/r", None)
+        self.assertEqual(at, t1)
+        self.assertEqual(op.call_count, 2)
+
+    def test_an_unreadable_history_is_unknown_not_empty(self):
+        # Une erreur reseau ou HTTP n'est pas « aucun passage » : la porte doit
+        # savoir qu'elle ne sait pas, et rester ouverte.
+        for failure in (eoc.urllib.error.URLError("boom"),
+                        eoc.urllib.error.HTTPError("u", 500, "x", {}, None)):
+            with self.subTest(failure=type(failure).__name__):
+                with mock.patch.object(eoc.urllib.request, "urlopen",
+                                       side_effect=failure):
+                    with contextlib.redirect_stderr(io.StringIO()) as err:
+                        at = eoc._last_sweep_witness_at("o/r", None)
+                self.assertIsNone(at)
+                self.assertIn("porte de frequence reste ouverte", err.getvalue())
+
+    def _main_quietly(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        old_argv, sys.argv = sys.argv, argv
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = eoc.main()
+        finally:
+            sys.argv = old_argv
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_a_closed_gate_exits_3_before_reading_the_store(self):
+        recent = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=10)
+        with mock.patch.object(eoc, "_last_sweep_witness_at",
+                               return_value=_iso(recent)):
+            with mock.patch.object(eoc, "_list_caches",
+                                   side_effect=AssertionError("magasin lu")):
+                rc, out, _ = self._main_quietly(
+                    ["evict", "--json", "--min-sweep-interval-minutes", "50"])
+        self.assertEqual(rc, 3)
+        payload = json.loads(out)
+        self.assertEqual(payload["skipped"], "swept_too_recently")
+        self.assertEqual(payload["applied"], False)
+        self.assertEqual(payload["min_sweep_interval_minutes"], 50)
+
+    def test_an_open_gate_reads_the_store(self):
+        with mock.patch.object(eoc, "_last_sweep_witness_at", return_value=""):
+            with mock.patch.object(eoc, "_list_caches", return_value=[]) as listing:
+                rc, _, _ = self._main_quietly(
+                    ["evict", "--json", "--min-sweep-interval-minutes", "50",
+                     "--no-dedupe", "--no-orphan-branch"])
+        self.assertEqual(rc, 0)
+        listing.assert_called_once()
+
+    def test_without_the_interval_the_gate_is_not_consulted(self):
+        # Defaut = 0 : le comportement d'un appel local (sans workflow) est inchangé.
+        with mock.patch.object(eoc, "_last_sweep_witness_at",
+                               side_effect=AssertionError("porte consultee")):
+            with mock.patch.object(eoc, "_list_caches", return_value=[]):
+                rc, _, _ = self._main_quietly(
+                    ["evict", "--json", "--no-dedupe", "--no-orphan-branch"])
+        self.assertEqual(rc, 0)
+
+    def test_the_gate_is_the_default_off(self):
+        old_argv, sys.argv = sys.argv, ["evict"]
+        try:
+            self.assertEqual(eoc._parse_args().min_sweep_interval_minutes, 0)
+        finally:
+            sys.argv = old_argv
+
+
+class TestWorkflowContract(unittest.TestCase):
+    """Le workflow et le script portent ensemble la borne de frequence : un
+    contrat qui se lit dans le texte du workflow (pas de parseur YAML, le
+    fichier doit rester lisible sans dependance)."""
+
+    _YML = os.path.join(_REPO, ".github", "workflows", "evict-orphan-caches.yml")
+
+    def _text(self):
+        with open(self._YML, encoding="utf-8") as f:
+            return f.read().replace("\r\n", "\n")
+
+    def test_the_codeql_workflow_triggers_the_sweep_on_main(self):
+        text = self._text()
+        on_block = text[text.index("\non:\n"):]
+        head = on_block[:on_block.index("\npermissions:")]
+        self.assertIn('workflows: ["CodeQL"]', head)
+        self.assertIn("types: [completed]", head)
+        self.assertIn("branches: [main]", head)
+        # Le cron horaire reste : il couvre le cas ou aucune analyse CodeQL ne
+        # terminerait (workflow en echec, rupture).
+        self.assertIn('cron: "17 * * * *"', head)
+
+    def test_both_invocations_pass_the_interval(self):
+        text = self._text()
+        self.assertEqual(
+            text.count('--min-sweep-interval-minutes "$MIN_SWEEP_INTERVAL_MINUTES"'), 2)
+        self.assertIn('MIN_SWEEP_INTERVAL_MINUTES: "50"', text)
+
+    def test_a_passage_skipped_by_the_gate_stops_before_apply(self):
+        text = self._text()
+        self.assertIn('if [ "$rc" = "3" ]; then', text)
+        self.assertIn('echo "skip=true" >> "$GITHUB_OUTPUT"', text)
+        # Le DELETE, le temoin et les tests sautent ensemble.
+        self.assertEqual(text.count("if: steps.dry.outputs.skip != 'true'"), 3)
+
+    def test_a_skipped_pass_deposes_no_witness(self):
+        # Le temoin du dernier balayage reel n'est depose que porte ouverte :
+        # une porte fermee n'ecrit pas d'artefact, donc un saut ne re-arme pas
+        # la porte (reserve Hermes #32502).
+        text = self._text()
+        start = text.index("name: Witness of the last real sweep")
+        block = text[start:text.index("name: evict-last-sweep", start)]
+        self.assertIn("if: steps.dry.outputs.skip != 'true'", block)
+        self.assertIn("uses: actions/upload-artifact@v4", block)
+        self.assertIn("name: evict-last-sweep", text)
+        # Le script lit ce nom : les deux cotes portent le meme temoin.
+        with open(eoc.__file__, encoding="utf-8") as f:
+            script = f.read()
+        self.assertIn('SWEEP_WITNESS_ARTIFACT = "evict-last-sweep"', script)
 
 
 if __name__ == "__main__":

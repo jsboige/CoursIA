@@ -20,9 +20,9 @@
 # est donc ECRITE cote par cote, index par index.
 - name: "GameTheory-16i Appariage stable (Gale-Shapley)"
   family: GameTheory
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb
   measures:
     - id: appariage_a_m1
       description: "Partenaire de m1 dans l'appariage produit par Gale-Shapley (hommes proposent, instance A)"

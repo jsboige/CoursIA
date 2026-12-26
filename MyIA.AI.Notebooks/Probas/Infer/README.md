@@ -74,6 +74,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 | 14 | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | 60 min | Factorisation, Click Model |
 | 15 | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
 | 16 | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
+| 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, lisseur exact forward-backward du HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
 | 17 | [Infer-17-Change-Point](Infer-17-Change-Point.ipynb) | 50 min | Détection de rupture, DiscreteUniform, ForEach + If/IfNot sur plage, EP, Poisson |
 | 18 | [Infer-18-Survival-Analysis](Infer-18-Survival-Analysis.ipynb) | 50 min | Analyse de survie, Exponentielle conjuguée (Gamma), Weibull par transformée, S(t) forme fermée, censure à droite exécutée (statistiques suffisantes `Gamma(nObs, lambda)` vs Kaplan–Meier) |
 
@@ -230,7 +231,7 @@ tests, tandis que le moteur reste la forme fermée enseignée dans le carnet.
 **Parité** : les deux carnets ci-dessus forment la paire enregistrée
 `Probas-7b TrueSkill Formules Fermees` du registre de parité — le **compagnon déclaré de la
 paire `Probas-7 TrueSkill`** ([Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) ↔
-[PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb)), d'où son accrétion `07b` (décision du
+[PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb)), d'où son accrétion `07b` (décision du
 2026-11-28, tranche C de [l'inventaire de parité](../PARITY-INVENTORY.md)). Noyau commun : la
 dérivation de la mise à jour closed-form V(t)/W(t) et le cas de référence « A bat B » à priors
 égaux. Au-delà, chaque carnet poursuit de son côté : diagnostics de convergence de l'EP et
@@ -784,9 +785,9 @@ Cette extraction clarifie les deux fils du corpus Probas : la **modélisation ba
 | Front-door | `Σ_m P(M\ | X)Σ_{x'} P(Y\ | M,x')P(x')` |
 | Simpson | agrégé ≠ conditionnel | Renversement : la conclusion s'inverse |
 
-**Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks.ipynb) n'abordait la causalité qu'en deux cellules isolées. Infer-5 en fait un traitement dédié et **distributionnel** : les effets causaux sont **calculés** par le moteur d'inférence Infer.NET via mutilation de graphe, là où le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) raisonne en Java propositionnel, et où [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) démontre `P(Cloudy|do(Rain))` en MCMC.
+**Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks.ipynb) n'abordait la causalité qu'en deux cellules isolées. Infer-5 en fait un traitement dédié et **distributionnel** : les effets causaux sont **calculés** par le moteur d'inférence Infer.NET via mutilation de graphe, là où le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) raisonne en Java propositionnel, et où [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) démontre `P(Cloudy|do(Rain))` en MCMC.
 
-**Ponts causaux** : Infer-5 est le maillon **distributionnel par message passing** (Infer.NET, EP/VMP) d'un pont à quatre paradigmes autour du `do(·)` de Pearl — le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) (Java propositionnel), le jumeau MCMC [PyMC-5](../PyMC/PyMC-05-Causal-Inference.ipynb), et la lecture par l'émergence causale [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), où la distribution d'intervention `p(C)` uniforme **est** `do(X_t = x)`. Vue d'ensemble : le [README IIT](../../IIT/README.md), section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes ».
+**Ponts causaux** : Infer-5 est le maillon **distributionnel par message passing** (Infer.NET, EP/VMP) d'un pont à quatre paradigmes autour du `do(·)` de Pearl — le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) (Java propositionnel), le jumeau MCMC [PyMC-5](../PyMC/PyMC-05-Causal-Inference-Python.ipynb), et la lecture par l'émergence causale [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), où la distribution d'intervention `p(C)` uniforme **est** `do(X_t = x)`. Vue d'ensemble : le [README IIT](../../IIT/README.md), section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes ».
 
 **Applications** : baromètre (confondeur), diagnostic médical (paradoxe de Simpson), tabac-cancer (front-door), requêtes contrefactuelles.
 
@@ -883,6 +884,18 @@ Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HM
 **Positionnement** : [Infer-13](Infer-13-Sequences.ipynb) couvrait le HMM à état **discret** (météo, mots) ; Infer-16 franchit le pas vers l'état **continu** — le filtre le plus utilisé au monde (navigation GPS, fusion de capteurs, contrôle, finance). La récursion pas-à-pas compile le mini-modèle linéaire-gaussien une fois (`Variable.New<double>` + `ObservedValue`), et EP retourne le postérieur exact qui sert d'a priori au pas suivant. Sur une trajectoire dérivante fortement bruitée ($R = 4 \gg Q = 0{,}5$), le filtre réduit l'erreur de **~74 %** (MSE brute 4,88 → filtrée 1,28) et borne la variance postérieure vers **1,2** (vs $R = 4$) — la signature d'un filtre qui *aide*.
 
 **Applications** : suivi de mobiles, navigation inertielle et GPS, fusion multi-capteurs, filtrage de signaux, tracking financier, estimation d'état en robotique et contrôle.
+
+### Infer-16b : Modèles bayésiens dynamiques — capstone de comparaison de moteurs
+
+**Durée** : 55 min | **Prérequis** : [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) (moteur EP, récursion), [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM)
+
+Le **capstone** de la série .NET : une seule trajectoire/séquence commune alimente **deux moteurs indépendants** — l'inférence EP d'Infer.NET et un **oracle écrit à la main** — et la mesure met en évidence ce que le moteur approximate :
+
+- **Cas conjugué (Kalman)** : EP d'Infer.NET vs oracle en **forme fermée** (Riccati, sans Infer.NET) → écart au bruit machine près (EP exact quand la conjugaison porte) ;
+- **Cas non conjugué (HMM 3 régimes)** : EP (approximatif) vs **lisseur exact forward-backward du HMM** (C# pur) → distance L1 mesurée + accord sur l'état modal ;
+- **Contrôles négatifs** : une dynamique/transition faussée fait **sauter** la métrique (le faux modèle est visible) — le témoin qui prouve que la comparaison discrimine.
+
+C'est le jumeau .NET du capstone [`PyMC-16b`](../PyMC/) : même discipline (données communes, oracle indépendant, contrôles), deux moteurs, deux écosystèmes.
 
 ### Infer-17 : Détection de rupture (change-point bayésien)
 
@@ -999,7 +1012,7 @@ Infer/
 +-- scripts/                      # Scripts de maintenance
 ```
 
-> Le companion Lean 4 (preuves formelles de l'indice de Gittins) vit dans l'arc théorie de la décision : [`../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb`](../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb) (post-renumérotation #5200).
+> Le companion Lean 4 (preuves formelles de l'indice de Gittins) vit dans l'arc théorie de la décision : [`../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb`](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) (post-renumérotation #5200).
 
 ## Domaines d'Application
 
@@ -1117,17 +1130,17 @@ Consultez le [Glossaire](Infer-Glossary.md) pour les définitions des termes tec
 | [Probas (parent)](../README.md) | Vue d'ensemble Probas | Contexte et parcours |
 | [ML.NET](../../ML/ML.Net/) | TP prévision de ventes | Combine ML.NET + Infer.NET |
 | [Search/CSP](../../Search/Part2-CSP/) | CSP-5 (Optimization) | Programmation par contraintes et probabilités |
-| [SymbolicAI/Lean](../../SymbolicAI/Lean/) | [DecInfer-07b-Lean-Gittins](../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb) (Gittins, [DecisionTheory](../DecisionTheory/DecInfer/)) | Preuves formelles Lean 4 |
+| [SymbolicAI/Lean](../../SymbolicAI/Lean/) | [DecInfer-07b-Gittins-Lean](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) (Gittins, [DecisionTheory](../DecisionTheory/DecInfer/)) | Preuves formelles Lean 4 |
 
 ## Conclusion / Prochaines étapes
 
 ### Ce que vous avez appris
 
-Cette série vous a fait parcourir l'arc complet de la programmation probabiliste en .NET : des **fondamentaux** (variables `Variable<T>`, `InferenceEngine`, compilation Roslyn — [Infer-01-Setup](Infer-01-Setup.ipynb) à [Infer-03-Factor-Graphs](Infer-03-Factor-Graphs.ipynb)) aux **modèles relationnels avancés** (réseaux bayésiens, IRT, TrueSkill, LDA, HMM, recommandation — notebooks 4, 6, 7, 10, 13 et 14), jusqu'aux **frontières** (causalité, processus gaussiens, modèles hiérarchiques, filtre de Kalman — notebooks 5, 11, 15 et 16). La **théorie de la décision** (utilité espérée, EVPI/EVSI, MDPs, bandits) forme un **arc autonome** dans [`../DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md), dont le **capstone formel** Lean 4 ([DecInfer-07b-Lean-Gittins](../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb)) démontre l'indice de Gittins. Trois acquis clés :
+Cette série vous a fait parcourir l'arc complet de la programmation probabiliste en .NET : des **fondamentaux** (variables `Variable<T>`, `InferenceEngine`, compilation Roslyn — [Infer-01-Setup](Infer-01-Setup.ipynb) à [Infer-03-Factor-Graphs](Infer-03-Factor-Graphs.ipynb)) aux **modèles relationnels avancés** (réseaux bayésiens, IRT, TrueSkill, LDA, HMM, recommandation — notebooks 4, 6, 7, 10, 13 et 14), jusqu'aux **frontières** (causalité, processus gaussiens, modèles hiérarchiques, filtre de Kalman — notebooks 5, 11, 15 et 16). La **théorie de la décision** (utilité espérée, EVPI/EVSI, MDPs, bandits) forme un **arc autonome** dans [`../DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md), dont le **capstone formel** Lean 4 ([DecInfer-07b-Gittins-Lean](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)) démontre l'indice de Gittins. Trois acquis clés :
 
 - **Penser en factor graphs et message passing** — Infer.NET propose trois moteurs sur le graphe de facteurs : EP (message passing déterministe, rapide, par défaut, approximatif), VMP (déterministe, converge sur les modèles complexes) et Gibbs (échantillonnage, exact asymptotiquement). Les factor graphs (rendus via `FactorGraphHelper` et Graphviz) exposent la *structure* du modèle, pas seulement ses posteriors.
 - **Lire et choisir son algorithme d'inférence** — contrairement à un échantillonneur générique, Infer.NET **compile un algorithme dédié par modèle** (reflection + Roslyn). Vous savez désormais quand le message passing déterministe (EP/VMP) sur modèles conjugués et structurés est avantageux, et quand il faut céder la place à MCMC.
-- **Relier inference et décision, jusqu'à la preuve** — l'arc [`../DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md) ferme la boucle (un posterior est l'**input** d'une politique optimale sous incertitude), et le companion Lean [DecInfer-07b-Lean-Gittins](../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb) pousse la rigueur jusqu'à la **preuve formelle Lean 4** de l'indice de Gittins.
+- **Relier inference et décision, jusqu'à la preuve** — l'arc [`../DecisionTheory/DecInfer/`](../DecisionTheory/DecInfer/README.md) ferme la boucle (un posterior est l'**input** d'une politique optimale sous incertitude), et le companion Lean [DecInfer-07b-Gittins-Lean](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) pousse la rigueur jusqu'à la **preuve formelle Lean 4** de l'indice de Gittins.
 
 ### Prochaines étapes
 
@@ -1137,6 +1150,6 @@ Cette série vous a fait parcourir l'arc complet de la programmation probabilist
 
 ### Le fil rouge
 
-Le fil rouge de cette série est la **compilation d'un algorithme d'inférence dédié** : à partir du modèle déclaratif, Infer.NET génère (via Roslyn) un solveur spécialisé qui **propage des messages** sur le graphe de facteurs. Ses moteurs par défaut — EP et VMP — exploitent la **conjugaison** des distributions pour des mises à jour déterministes en forme close, rapides et sans diagnostics de convergence ; un moteur de **Gibbs** (échantillonnage) prend le relais quand la conjugaison fait défaut. Là où PyMC fait tourner un échantillonneur MCMC générique sur une densité compilée, Infer.NET compile l'algorithme lui-même. Le capstone Lean 4 ([DecInfer-07b-Lean-Gittins](../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb), dans l'arc [`DecisionTheory`](../DecisionTheory/DecInfer/README.md)) élève ce fil rouge jusqu'à la **preuve formelle** : l'indice de Gittins n'est plus seulement calculé, il est *démontré*. Maîtriser Infer.NET, c'est savoir quand la structure d'un modèle se prête au message passing sur graphe de facteurs plutôt qu'à l'échantillonnage MCMC de PyMC.
+Le fil rouge de cette série est la **compilation d'un algorithme d'inférence dédié** : à partir du modèle déclaratif, Infer.NET génère (via Roslyn) un solveur spécialisé qui **propage des messages** sur le graphe de facteurs. Ses moteurs par défaut — EP et VMP — exploitent la **conjugaison** des distributions pour des mises à jour déterministes en forme close, rapides et sans diagnostics de convergence ; un moteur de **Gibbs** (échantillonnage) prend le relais quand la conjugaison fait défaut. Là où PyMC fait tourner un échantillonneur MCMC générique sur une densité compilée, Infer.NET compile l'algorithme lui-même. Le capstone Lean 4 ([DecInfer-07b-Gittins-Lean](../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb), dans l'arc [`DecisionTheory`](../DecisionTheory/DecInfer/README.md)) élève ce fil rouge jusqu'à la **preuve formelle** : l'indice de Gittins n'est plus seulement calculé, il est *démontré*. Maîtriser Infer.NET, c'est savoir quand la structure d'un modèle se prête au message passing sur graphe de facteurs plutôt qu'à l'échantillonnage MCMC de PyMC.
 
 Bonne exploration de la programmation probabiliste et de la théorie de la décision !

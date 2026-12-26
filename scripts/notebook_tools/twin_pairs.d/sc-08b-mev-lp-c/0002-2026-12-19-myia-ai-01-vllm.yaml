@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 08e975de5fa31fde8b81be432de9505857d2e526
+csharp_sha: 03bff9a2b188d259a4584d1215cbb744f853778d
+content_python_sha: 723c9449053cfa45dc46ba77fb9955607bc930b878938558055729e0815683ee
+content_csharp_sha: 0cefa44f083cad941065ebfb86fb472318c19e52f83d874b22b9f982e34c8ddc
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SC-08b-MEV-LP-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-08b-MEV-LP-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,23) ; comparée exactement au blob attesté 9e2a25d0ec04
+  / contenu 33bcae895f48 (attestation scripts/notebook_tools/twin_pairs.d/sc-08b-mev-lp-c/0001-2026-12-04-myia-po-2028-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

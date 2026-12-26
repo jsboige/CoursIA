@@ -17,10 +17,10 @@ guards:
     name: "!pip install HIGH delta guard (#6314)"
     argv: ["python", "scripts/notebook_tools/audit_pip_install_cells.py", "--scan-all", "--json"]
     source: "pip-leak-guard.yml"
-    paths: ["$notebook_globs", ".github/workflows/pip-leak-guard.yml", "scripts/notebook_tools/audit_pip_install_cells.py", "scripts/notebook_tools/pip_leak_delta.py"]
+    paths: ["$notebook_globs", ".github/workflows/pip-leak-guard.yml", "scripts/notebook_tools/audit_pip_install_cells.py", "scripts/notebook_tools/dependances/pip_leak_delta.py"]
     blocking: true
     needs_base: true
-    delta_argv: ["python", "scripts/notebook_tools/pip_leak_delta.py", "{base_json}", "{head_json}"]
+    delta_argv: ["python", "scripts/notebook_tools/dependances/pip_leak_delta.py", "{base_json}", "{head_json}"]
     swap_paths: ["MyIA.AI.Notebooks"]
     absorbed: true
   # Nom byte-identique au nom de check-run RENDU par le workflow source
@@ -44,10 +44,10 @@ guards:
     name: "Solution-leak HIGH delta (advisory, WARN phase, #8053)"
     argv: ["python", "scripts/notebook_tools/audit_solution_leaks.py", "--json"]
     source: "solution-leak-guard.yml"
-    paths: ["$notebook_globs", "scripts/notebook_tools/audit_solution_leaks.py", "scripts/notebook_tools/solution_leak_delta.py", ".github/workflows/solution-leak-guard.yml"]
+    paths: ["$notebook_globs", "scripts/notebook_tools/audit_solution_leaks.py", "scripts/notebook_tools/curriculum/solution_leak_delta.py", ".github/workflows/solution-leak-guard.yml"]
     blocking: false
     needs_base: true
-    delta_argv: ["python", "scripts/notebook_tools/solution_leak_delta.py", "{base_json}", "{head_json}"]
+    delta_argv: ["python", "scripts/notebook_tools/curriculum/solution_leak_delta.py", "{base_json}", "{head_json}"]
     swap_paths: ["MyIA.AI.Notebooks"]
     absorbed: true
   # le stock ne rougit personne (lignes AJOUTEES
@@ -73,12 +73,15 @@ guards:
   # reste un depot sans garde : le neutral est LEISIBLE dans le check-run,
   # pas silencieux.
   -
-    name: "perimeter-review-guard"
+    # Absorbe le 22/12 (#25510) dans le job qui ecoute `edited`. rc=2 (perimetre
+    # NON mesure) reste un echec : une mesure impossible n'est pas un vert.
+    name: "perimeter review guard (#11268)"
     argv: ["python", "scripts/check_pr_perimeter.py", "{pr_number}", "--scan-thread"]
     source: "perimeter-review-guard.yml"
     paths: []
     blocking: true
-    shadow_reason: "$pilot_shadow_sans_emetteur"
+    absorbed: true
+    body_lane: true
   # -- extension pilote (5 -> 9) ------------------------------------------
   # Pattern 1 : execute une fois par chemin matchant (boucle bash d'origine
   # absorbee). Le placeholder `{changed_paths}` est substitue par un chemin

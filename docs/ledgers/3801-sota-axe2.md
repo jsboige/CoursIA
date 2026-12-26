@@ -159,7 +159,7 @@ Chaque entry = 1 audit de famille/source, avec :
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
 | Owner-lane | **SymbolicAI owner-floue** (Argumentum c.371-372 doctrine, owner-floue sur substance SymbolicAI) |
 | Date audit | 2026-07-09 (c.390) |
 | Auditeur | `myia-po-2025:CoursIA-2` |
@@ -516,7 +516,7 @@ Famille `MyIA.AI.Notebooks/Probas/Infer/` = 19 notebooks `Infer-{1..19}-*.ipynb`
 | Mentions SOTA API (`Variable`/`VariableArray`/`Range`/`InferenceEngine`/`Bernoulli`/`Gaussian`/`Gamma`/`Beta`/`Dirichlet`) | **3 031 occurrences cumulées** | Regex scan des 20 notebooks — preuve d'usage massif, pas import décoratif |
 | Violations C.1 (`raise NotImplementedError` / `assert False` / `1/0`) | **0** | `grep -nE "raise NotImplementedError\|assert False\|1/0"` sur les 20 nb = 0 résultat |
 | CJK parasites | **0** | 4 ranges Unicode scannés = 0 parasite |
-| Fallback Python/PyMC/Julia | **1 disclosure honnête** | Infer-5 cellules markdown 0/13/36/37 = cross-check pédagogique "cross-validation avec PyMC-4" pointant `../PyMC/PyMC-04-Bayesian-Networks.ipynb` + cell 14 = cellule mixte (Python + Infer.NET côte à côte) — **validation croisée cross-family**, pas un fallback |
+| Fallback Python/PyMC/Julia | **1 disclosure honnête** | Infer-5 cellules markdown 0/13/36/37 = cross-check pédagogique "cross-validation avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb` + cell 14 = cellule mixte (Python + Infer.NET côte à côte) — **validation croisée cross-family**, pas un fallback |
 | Helper `FactorGraphHelper.cs` | **existe, 274 lignes** | `wc -l FactorGraphHelper.cs` = 274 — wrapper Graphviz légitime (résolution PATH + fallback conda/Program Files, issue #3473) |
 
 ### Findings détaillés
@@ -542,7 +542,7 @@ Famille `MyIA.AI.Notebooks/Probas/Infer/` = 19 notebooks `Infer-{1..19}-*.ipynb`
 
 ### Disclosures honnêtes vérifiées
 
-- (a) `Infer-05-Causal-Inference.ipynb` cellules 0/13/36/37 (markdown) = commentaires pédagogiques "cross-check avec PyMC-4" pointant `../PyMC/PyMC-04-Bayesian-Networks.ipynb`. Cellule 14 (code) contient côte à côte une comparaison `pm.sample()` PyMC et `Variable<bool> cloudySpr = Variable.Bernoulli(0.5)` Infer.NET sur le même réseau bayésien `Cloudy → Sprinkler → WetGrass`. **Le moteur primaire reste Infer.NET** (9 appels `.Infer<>()` avec outputs réels dans ce notebook). Ce n'est **pas** un fallback, c'est une **validation croisée cross-family** — force pédagogique, à discloser honnêtement dans le ledger mais **SOTA-OK (Infer.NET autonome)**.
+- (a) `Infer-05-Causal-Inference.ipynb` cellules 0/13/36/37 (markdown) = commentaires pédagogiques "cross-check avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb`. Cellule 14 (code) contient côte à côte une comparaison `pm.sample()` PyMC et `Variable<bool> cloudySpr = Variable.Bernoulli(0.5)` Infer.NET sur le même réseau bayésien `Cloudy → Sprinkler → WetGrass`. **Le moteur primaire reste Infer.NET** (9 appels `.Infer<>()` avec outputs réels dans ce notebook). Ce n'est **pas** un fallback, c'est une **validation croisée cross-family** — force pédagogique, à discloser honnêtement dans le ledger mais **SOTA-OK (Infer.NET autonome)**.
 
 **Cross-check double-vérifié** : (1) audit sub-agent a identifié la présence de `PyMC` dans 4 markdown cells + 1 code cell mixt ; (2) vérification firsthand worker via `python -c` confirme ces 5 cellules — claim confirmée.
 
@@ -879,7 +879,7 @@ Total .ipynb: 36
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/RL/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
 | Owner-lane | **po-2025 strict** (RL = lane Python du turf po-2025 ; reward-shaping bug #3360 closed 2026-07-02) |
 | Date audit | 2026-07-10 (c.403) |
 | Auditeur | `myia-po-2025:CoursIA` |
@@ -1843,7 +1843,7 @@ La famille ML-Training-Pipeline présente une **architecture deux-tier formation
    - **multiscale_gnn_model.py**, **moe_experts.py** : GNN + MoE architectures
    Ces scripts tournent sur GPU et dumpent **results JSON** (`scripts/results/*/results.json` + `outputs/tft_m9_*/results.json`) — **preuve l'entraînement a tourné**.
 
-2. **Tier analyse research (SOTA-OK, 14 notebooks)** : les notebooks chargent les results JSON pré-calculés et font l'**analyse statistique rigoureuse** — numpy/pandas/matplotlib/scipy + tests formels. **Disclosure honnête** dans la cellule même : « Les résultats (84 combinaisons) sont pré-calculés par `scripts/m15_lstm_rv.py` » (m15 c1). **Ce n'est PAS un workaround** — c'est la séparation formation-GPU/analyse-notebook, architecture plus rigoureuse que « train-in-notebook » car reproductible et GPU-externalisée.
+2. **Tier analyse research (SOTA-OK, 14 notebooks)** : les notebooks chargent les results JSON pré-calculés et font l'**analyse statistique rigoureuse** — numpy/pandas/matplotlib/scipy + tests formels. **Disclosure honnête** dans la cellule même : « Les résultats (84 combinaisons) sont pré-calculés par `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/m15_lstm_rv.py` » (m15 c1). **Ce n'est PAS un workaround** — c'est la séparation formation-GPU/analyse-notebook, architecture plus rigoureuse que « train-in-notebook » car reproductible et GPU-externalisée.
 
 ### Prong B (non-trivialité) — **EXCELLENT, cas d'école anti-trivial**
 
@@ -2299,7 +2299,7 @@ La série démontre la **chaîne de post-training moderne à la DeepSeek-R1/Qwen
 |----------|-------------|-----------------------------------------------|
 | **PT_02_sft_baseline** | HuggingFace `SFTTrainer` + `peft` LoRA | trainer=True, lora=True, outputs entraînés |
 | **PT_03_dpo_direct_preference** | `DPOTrainer` (DPO, Rafailov 2023) | trainer=True, lora=True |
-| **PT_04_grpo_deepseek_r1** | **`GRPOTrainer`** (GRPO, DeepSeek-R1) + `peft` LoRA r=8 | `LoraConfig(target_modules=[q,k,v,o,gate,up,down]...)`, `print("CUDA disponible : RTX 3070 Laptop (8.0 Go)")`, reward shaping length/keyword/coherence multi-composant |
+| **PT_04_grpo** | **`GRPOTrainer`** (GRPO, DeepSeek-R1) + `peft` LoRA r=8 | `LoraConfig(target_modules=[q,k,v,o,gate,up,down]...)`, `print("CUDA disponible : RTX 3070 Laptop (8.0 Go)")`, reward shaping length/keyword/coherence multi-composant |
 | **PT_05_rlvr_verifiable_rewards** | RLVR (math verifier sympy-style) | `extract_answer('The answer is 42') = 42.0`, `extract_answer('#### 19') = 19.0`, `extract_answer('\boxed{3.1...}')` — parser de réponse + verifier mathématique testé avec outputs réels |
 | **PT_07_rewardspy_reward_hacking** | **`rewardspy 0.1.0`** (AvAdiii, 7 détecteurs) | `rewardspy 0.1.0` + `Python API: ['watch','show','read_jsonl']` + `CLI: rewardspy.EXE` + `Simulation GRPO dégénérée 60 steps` + `[ALERT] step=30 detecteur=component` — **récompense-hacking détecté en sortie réelle** |
 
@@ -2724,7 +2724,7 @@ Part of #3801, #1385
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb` (1 .ipynb — causalité bayésienne + do-calculus, parité Infer-05-Causal-Inference entry #006) |
+| Famille | `MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb` (1 .ipynb — causalité bayésienne + do-calculus, parité Infer-05-Causal-Inference entry #006) |
 | Kernel | `python3` |
 | Owner-lane | **po-2025 strict** (lane Python bayésienne native ; entry #028 PyMC 1-15 c.411 + Infer-extension #018 PyMC-16..19) |
 | Date audit | 2026-07-16 (c.538) |
@@ -2757,7 +2757,7 @@ Part of #3801, #1385
 - **Backdoor adjustment** cell 16 : `P(tempete|do(barometre))=0.310` via formule de Somme vs `pm.do` direct → « Les deux méthodes coïncident (0.310 ~ 0.310) : vérification de cohérence. »
 - **Front-door adjustment** cell 18 : smoke→tar→cancer + U genotype non observé, formule front-door restitue `do(X=1)=0.689` = mutilation directe → « la formule front-door restitue l'effet causal. »
 - **Paradoxe de Simpson** cell 20 : `P(Rec|do(Drug))=0.700` vs `P(Rec|do(NoDrug))=0.500` → « le médicament AIDE causalement » (renversement agrégé vs conditionnel démontré).
-- **Cross-check PyMC-4** cell 14 : réseau Sprinkler sous-graphe `Cloudy→Rain`, pointe `../PyMC/PyMC-04-Bayesian-Networks.ipynb` (cross-family validation, pas fallback).
+- **Cross-check PyMC-4** cell 14 : réseau Sprinkler sous-graphe `Cloudy→Rain`, pointe `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb` (cross-family validation, pas fallback).
 
 ### Prong B — problème non-trivial (DISCRIMINATING)
 
@@ -2839,7 +2839,7 @@ La discrimination est attestée par le **témoin négatif interne** : exploitabi
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb` (1 .ipynb — invocation de l'organe natif `AtaraxosAI/doudizhu` à budget réduit, satellite Recherche tier 13g, suite de 13f) |
+| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb` (1 .ipynb — invocation de l'organe natif `AtaraxosAI/doudizhu` à budget réduit, satellite Recherche tier 13g, suite de 13f) |
 | Kernel | `python3` |
 | Owner-lane | **po-2027** (`myia-po-2027:CoursIA`) |
 | Date | 2026-10-12 (numérotation allouée à la livraison ; l'entrée #031 vit sur #20435, mergée) |
@@ -2925,6 +2925,28 @@ Organe de référence pour Kuhn : `pyspiel` / OpenSpiel (CFR). Non invoqué ici 
 | SOTA Prong A | **SOTA-OK** | instrument exact, organe natif nommé, copie déclarée justifiée |
 | SOTA Prong B | **CONFORME** | problème non dégénéré (information imparfaite, 64 stratégies pures), témoin négatif et résultat négatif mesurés |
 
+## Entry #034 — Sudoku-11 Pumpkin Rust (owner myia-po-2026:CoursIA-2, #32244)
+
+| Métrique | Valeur |
+|----------|--------|
+| Famille | `MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Rust.ipynb` — troisième backend CSP natif, en plus des jumeaux Choco Python/JPype et C#/IKVM |
+| Kernel | `evcxr` |
+| Owner-lane | `myia-po-2026:CoursIA-2` |
+| Date | 2026-12-22 |
+| PR | #33736 — issue #32244 |
+| Verdict agrégé | **SOTA-OK** — Pumpkin `pumpkin-solver` 0.5.0 exécuté réellement, sans backend de substitution |
+
+### Synthèse
+
+| Nb | Kernel | Outil SOTA | Verdict |
+|----|--------|------------|---------|
+| Sudoku-11-Choco-Rust | evcxr | Pumpkin `pumpkin-solver` 0.5.0, CSP Sudoku avec 81 variables et 27 contraintes `all_different` | **SOTA-OK** |
+
+- **EXEC_PROVED** : exécution complète Papermill, toutes les cellules de code avec sorties et `execution_count`, aucune erreur ; validation notebook au vert.
+- **Parité sémantique** : la grille de référence à 45 indices est identique dans les notebooks Python, C# et Rust ; contrôle automatisé `check_rust_conformance.py` : 1 entrée conforme, 0 divergence.
+- **Prong B** : la grille commune à 45 indices est explicitement un témoin facile, pas un benchmark de performance. La résolution est aussi exercée sur le corpus `Sudoku_Easy51.txt` (3/3) et `Sudoku_hardest.txt` (2/2), avec les durées mesurées affichées plutôt que comparées entre moteurs.
+- **Vérification indépendante** : domaine `[1, 9]`, lignes, colonnes, blocs 3×3 et conservation des indices validés sur la solution retournée.
+
 ## Cumul entries (registre axe-2 SOTA)
 
 Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Toute nouvelle entry doit etre ajoutee ici dans la meme PR (regle #14562).
@@ -2964,5 +2986,6 @@ Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Tout
 | 031 | GameTheory/13f-Ataraxos-Patron-Python (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (copie pédagogique déclarée) | #20435 |
 | 032 | GameTheory/13g-Ataraxos-Organe-Natif (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (organe natif invoqué, limite PerfectDou documentée) | #20446 |
 | 033 | GameTheory/13h-Ataraxos-DynamicDamping (1 nb) | po-2027 | 2026-10-21 | SOTA-OK 1/1 (instrument exact, résultat négatif mesuré) | #21824 — branche `feature/20408-13h-dynamic-damping` |
+| 034 | Sudoku-11 Pumpkin Rust (1 nb) | po-2026 | 2026-12-22 | SOTA-OK 1/1 (Pumpkin réel, corpus résolu) | #33736 — #32244 |
 
-**Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **33** (vérifié le 2026-10-21 ; l'entrée #033 arrive avec le grain C de #20408 ; l'entrée #032 était arrivée avec #20446). Ce tableau unique remplace les deux tableaux dupliqués (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimés par #14562.
+**Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **34** (vérifié le 2026-12-22 ; l'entrée #034 documente le nouveau jumeau Sudoku-11 Rust). Ce tableau unique remplace les deux tableaux dupliqués (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimés par #14562.

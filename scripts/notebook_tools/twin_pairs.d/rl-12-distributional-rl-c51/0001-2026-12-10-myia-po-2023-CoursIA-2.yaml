@@ -1,0 +1,10 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: c12f29b774b9235781ee68e6078f2e786bf8c16d
+csharp_sha: ac1f3ce2cc8be777f03455a54332577a9cb6f936
+content_python_sha: 3dccbb7e8b07c944969ef6c7a51169b4af7a27c8891652b8f7f58b5d64fd8449
+content_csharp_sha: ed48c4a5a5a282b352bea3905cfcb07cc8247117ec8d16973e528f045e87658d
+reason: Six projections comparées à PyTorch (écart max 7,75e-7), 742 paramètres contrôlés
+  par différences finies (9,45e-10), deux transitions CartPole comparées à Gymnasium
+  et 18 000 pas C# exécutés. Trajectoires non appariées.
+audit_kind: manual

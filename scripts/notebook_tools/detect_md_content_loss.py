@@ -19,8 +19,8 @@ Deux PR reelles ont passe tous les gardes en detruisant du contenu
   | PR    | Notebook                              | Cell | Avant | Apres | Contenu perdu                    |
   |-------|---------------------------------------|------|-------|-------|----------------------------------|
   | #8654 | Sudoku/Sudoku-01-...Python.ipynb       | 9    | 941 c | 16 c  | enonce + 4 contraintes + 3 indices|
-  | #8630 | GenAI/Texte/11_Quantization.ipynb     | 3    | 998 c | 28 c  | Navigation + duree + prerequis   |
-  | #8630 | GenAI/Texte/12_Test_Time_Scaling.ipynb| 2    | 1655c | 61 c  | Navigation + ref Snell 2024      |
+  | #8630 | GenAI/Texte/Texte-11-Quantization-Python.ipynb     | 3    | 998 c | 28 c  | Navigation + duree + prerequis   |
+  | #8630 | GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb| 2    | 1655c | 61 c  | Navigation + ref Snell 2024      |
 
 Comment ca marche
 -----------------
@@ -125,13 +125,13 @@ Pour chaque notebook compare entre sa base git (defaut origin/main) et sa tete
 
   9. EXEMPT LES ARTEFACTS DE RUN GENERES (#15349) : un notebook dont le
      markdown est une SORTIE non deterministe d'un agent/LLM
-     (ex. ``Notebook-Generated.ipynb`` : la conversation multi-agents ECrit
-     les cellules a chaque run) est dispense du content-loss -- base-vs-head
-     mesure la variance de la generation, pas une perte de contenu. La
-     dispense n'est pas path-based aveugle : elle exige le nom canonique
-     (``GENERATED_ARTIFACT_NAMES``) ET une trace papermill dans ``metadata``
-     -- un fichier edite a la main qui porterait le nom sans avoir ete
-     execute par papermill reste verifie.
+     (ex. ``SemanticKernel-99-Notebook-Generated-Python.ipynb`` : la
+     conversation multi-agents ECrit les cellules a chaque run) est dispense
+     du content-loss -- base-vs-head mesure la variance de la generation, pas
+     une perte de contenu. La dispense n'est pas path-based aveugle : elle
+     exige le nom canonique (``GENERATED_ARTIFACT_NAMES``) ET une trace
+     papermill dans ``metadata`` -- un fichier edite a la main qui porterait
+     le nom sans avoir ete execute par papermill reste verifie.
 
  10. DEPLACEMENT DE FRONTIERE (#22307) : l'appariement par index compare deux
      POSITIONS. Quand un bloc de prose quitte une cellule pour sa voisine --
@@ -266,22 +266,24 @@ def _is_translation_artifact(nb_path: Path) -> bool:
 
 # ---------------------------------------------------------------------------
 # Artefacts de RUN generes (#15349). Un notebook dont le contenu est une
-# SORTIE non deterministe d'un agent/LLM (ex. SemanticKernel/Notebook-Generated
-# .ipynb : la conversation multi-agents ECrit les cellules a chaque run) a un
-# markdown qui varie d'un run a l'autre. Le comparer base-vs-head mesure la
-# VARIANCE de la generation, pas une perte : la "perte" detectee est la
-# variance normale de deux runs distincts (cf #15209 pour la classe de defaut),
-# et restaurer l'ancien texte a la main pour verdir le garde fabriquerait un
-# artefact de run (interdit, Stop & Repair). On exempte donc ce notebook du
-# content-loss, comme un nouveau fichier.
+# SORTIE non deterministe d'un agent/LLM (ex. SemanticKernel/
+# SemanticKernel-99-Notebook-Generated-Python.ipynb : la conversation
+# multi-agents ECrit les cellules a chaque run) a un markdown qui varie d'un
+# run a l'autre. Le comparer base-vs-head mesure la VARIANCE de la
+# generation, pas une perte : la "perte" detectee est la variance normale de
+# deux runs distincts (cf #15209 pour la classe de defaut), et restaurer
+# l'ancien texte a la main pour verdir le garde fabriquerait un artefact de
+# run (interdit, Stop & Repair). On exempte donc ce notebook du content-loss,
+# comme un nouveau fichier.
 #
 # Pas path-based aveugle : la predicate exige le nom canonique (un seul
-# Notebook-Generated.ipynb dans le depot) ET une trace d'execution papermill
-# (un vrai artefact de run est execute in-place). Un notebook EDITE A LA MAIN
-# qui porterait le meme nom sans cette trace reste verifie -- on ne dispense
-# pas un fichier au seul motif de son nom.
+# Notebook-Generated dans le depot, nomme au canon de serie depuis #31806 :
+# `SemanticKernel-99-Notebook-Generated-Python.ipynb`) ET une trace
+# d'execution papermill (un vrai artefact de run est execute in-place). Un
+# notebook EDITE A LA MAIN qui porterait le meme nom sans cette trace reste
+# verifie -- on ne dispense pas un fichier au seul motif de son nom.
 # ---------------------------------------------------------------------------
-GENERATED_ARTIFACT_NAMES = {"Notebook-Generated.ipynb"}
+GENERATED_ARTIFACT_NAMES = {"SemanticKernel-99-Notebook-Generated-Python.ipynb"}
 
 
 def _is_generated_artifact(nb_path: Path, nb_head: dict | None = None) -> bool:
@@ -805,7 +807,7 @@ def _compare_cells(base_md: list[tuple[int, str | None, str]],
     Ne descend au niveau cellule QUE quand le nombre de cellules markdown est
     inchange entre base et head ; sinon une fusion/scission decale les index et
     produirait des faux positifs position-par-position (26 FP observes sur
-    10_LocalLlama.ipynb, cite dans l'issue). Retourne les cellules tronquees.
+    Texte-10-LocalLlama-Python.ipynb, cite dans l'issue). Retourne les cellules tronquees.
 
     **c.8254 (reorder-safe matching)** : l'appariement par ``cell_id``
     (attribut nbformat 4.5+ ``id``) porte sur le **sous-ensemble id-e stable** :

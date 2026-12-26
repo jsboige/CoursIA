@@ -63,6 +63,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -167,19 +168,16 @@ def normalize_pr_files(pr_files: list | None) -> list[dict]:
 
 
 def base_tree_index(repo: Path, base_ref: str) -> tuple[set[str], dict[str, list[str]]]:
-    """(paths, basename->paths) de l'arbre de base, sans toucher aux blobs.
-
-    ``git ls-tree -r --name-only`` ne lit que les objets tree : compatible
-    checkout blobless du workflow (aucun fetch a la demande).
-    """
-    paths: set[str] = set()
+    """Indexe les chemins terminés par NUL de l'arbre Git, sans lire les blobs."""
+    proc = subprocess.run(["git", "ls-tree", "-r", "-z", "--name-only", base_ref],
+                          cwd=repo, capture_output=True)
+    if proc.returncode:
+        raise GitError(f"git ls-tree -> {proc.returncode}: {os.fsdecode(proc.stderr).strip()}")
+    paths = [os.fsdecode(raw_path) for raw_path in proc.stdout.split(b"\0") if raw_path]
     by_basename: dict[str, list[str]] = {}
-    for line in run_git(repo, "ls-tree", "-r", "--name-only", base_ref).splitlines():
-        p = line.strip()
-        if p:
-            paths.add(p)
-            by_basename.setdefault(p.rsplit("/", 1)[-1], []).append(p)
-    return paths, by_basename
+    for path in paths:
+        by_basename.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+    return set(paths), by_basename
 
 
 def classify_delivered_paths(
@@ -773,7 +771,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             Path(args.json_out).write_text(
                 json.dumps({"results": results}, indent=2, ensure_ascii=False),
-                encoding="utf-8",
+                encoding="utf-8", errors="backslashreplace",
             )
         except OSError as exc:
             print(f"ERREUR: --json-out non ecrivable: {exc}", file=sys.stderr)

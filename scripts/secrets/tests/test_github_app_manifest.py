@@ -135,6 +135,39 @@ def test_lane_status(tmp_path):
     assert status["po-2023"] is False
 
 
+# --- le pilote : etat de la cle, jamais un bouton de creation ---------------
+
+def test_le_pilote_reste_hors_du_flux_de_creation():
+    """Le pilote existe deja (App 5036190) : il n'est jamais recree."""
+    assert gam.PILOT_APP_SLUG == "coursia-lane-ai-01"
+    assert gam.PILOT_APP_SLUG not in {gam.app_name(lane) for lane in gam.LANES}
+    assert "ai-01" not in gam.LANES
+
+
+def test_le_listing_nomme_la_cle_du_pilote_absente(tmp_path, capsys):
+    """La cle que l'organe de bascule cherche sur ce siege doit etre visible.
+
+    `scripts/ci/gh_app_failover.py` cherche `.secrets/github-apps/
+    coursia-lane-ai-01.pem` ; le flux `--serve` ne depose de cle que comme
+    produit de la CREATION d'une App, et le pilote existe deja : sans cette
+    ligne de listing, la cle manquante est invisible.
+    """
+    assert gam.main(["--secrets-dir", str(tmp_path)]) == 0
+    sortie = capsys.readouterr().out
+    ligne = [l for l in sortie.splitlines() if gam.PILOT_APP_SLUG in l]
+    assert len(ligne) == 1, sortie
+    assert "cle absente" in ligne[0]
+
+
+def test_le_listing_donne_l_etat_de_la_cle_du_pilote_deposee(tmp_path, capsys):
+    (tmp_path / f"{gam.PILOT_APP_SLUG}.pem").write_text("x")
+    assert gam.main(["--secrets-dir", str(tmp_path)]) == 0
+    sortie = capsys.readouterr().out
+    ligne = [l for l in sortie.splitlines() if gam.PILOT_APP_SLUG in l]
+    assert len(ligne) == 1, sortie
+    assert "cle deposee" in ligne[0]
+
+
 # --- callback -----------------------------------------------------------------
 
 @pytest.fixture

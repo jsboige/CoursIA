@@ -120,12 +120,12 @@ fonction KB-AGENT(percept) retourne une action
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_002.png" alt="Architecture d'un agent base sur les connaissances : KB, moteur d'inference, module d'action" />
+<img src="./images/img_002.png" alt="Échange entre l'utilisateur et l'agent à base de connaissances : l'agent reçoit des « input sentences » et rend des conclusions — dessin du cours (PPTX source)" />
 
 <div class="nb-extract">
 <div class="nb-extract-code">
 
-**L'inférence derrière `Ask`, écrite dans nos carnets** — cellule 4 de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-Python.ipynb" target="_blank" rel="noopener">SL-02-KnowledgeBasedLearning-Python</a>
+**L'inférence derrière `Ask`, écrite dans nos carnets** — cellule 4 de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-02-KnowledgeBasedLearning-Python.ipynb" target="_blank" rel="noopener">SL-02-KnowledgeBasedLearning-Python</a>
 
 ```python
 def entails(kb: list, query) -> bool:
@@ -214,7 +214,7 @@ class: fig
 - **W** = Wumpus
 
 <template #visual>
-<img src="./images/img_004.png" alt="Grille du Wumpus annotee avec les symboles P?, W!, A, O, L, B, V, OK" />
+<img src="./images/img_004.png" alt="Grille du Wumpus annotée avec les symboles A (agent), B (brise), L (or), O (odeur), P? (puits), V (visité), W! (wumpus) et OK (case sûre) — legendes d'AIMA traduites (G = or, S = odeur) — Russell et Norvig, AIMA 3e édition, figure 7.4(b) : état des connaissances de l'agent après le cinquième déplacement, p. 239" />
 </template>
 
 </TeachingStep>
@@ -249,7 +249,7 @@ class: fig
 - IMPLIQUE (implication), EQUIVAUT (equivalence)
 
 <template #visual>
-<img src="./images/img_007.png" alt="Relation sémantique enonces et monde réel" />
+<img src="./images/img_007.png" alt="Relation sémantique entre les énoncés et le monde réel — schéma du cours (PPTX source), d'après le chapitre 7 de Russell et Norvig, AIMA" />
 </template>
 
 </TeachingStep>
@@ -349,7 +349,7 @@ class: fig
 4. Rien d'autre n'est une FBF
 
 <template #visual>
-<img src="./images/img_008.png" alt="Grammaire BNF de la logique propositionnelle" />
+<img src="./images/img_008.png" alt="Grammaire BNF de la logique propositionnelle — Russell et Norvig, AIMA 4e édition, figure 7.7" />
 </template>
 
 </TeachingStep>
@@ -458,7 +458,7 @@ class: fig
 </div>
 
 <template #visual>
-<img src="./images/img_011.png" alt="Equivalences logiques" />
+<img src="./images/img_011.png" alt="Équivalences logiques — Russell et Norvig, AIMA 4e édition, figure 7.11" />
 </template>
 
 </TeachingStep>
@@ -506,7 +506,7 @@ class: fig
 **Résultat** : si la clause vide est derivee, alors KB |= alpha (preuve par refutation).
 
 <template #visual>
-<img src="./images/img_015.png" alt="Pseudocode PL-RESOLUTION : clauses de KB et de NON alpha, resolution par paires jusqu'a la clause vide ou point fixe" />
+<img src="./images/img_015.png" alt="Pseudocode PL-RESOLUTION : clauses de KB et de NON alpha, résolution par paires jusqu'à la clause vide ou point fixe — Russell et Norvig, AIMA 3e édition, figure 7.12 (p. 255) : le nom PL-RESOLUTION est celui de l'édition 3 (PL-RESOLVE en édition 4)" />
 </template>
 
 </TeachingStep>
@@ -539,8 +539,8 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_014.png" alt="Equivalences logiques et chainage" />
-<img src="./images/img_013.png" alt="Clauses Forward Chaining" />
+<img src="./images/img_014.png" alt="Algorithme de chaînage avant PL-FC-ENTAILS — Russell et Norvig, AIMA 4e édition, figure 7.15" />
+<img src="./images/img_013.png" alt="Clauses de Horn de la base de connaissances — Russell et Norvig, AIMA 4e édition, figure 7.16(a)" />
 </div>
 </template>
 
@@ -592,7 +592,7 @@ class: fig
 - Mais **couteuse** : exponentielle en fonction du nombre de symboles
 
 <template #visual>
-<img src="./images/img_010.png" alt="Procedure d'inference par verification de modèle" />
+<img src="./images/img_010.png" alt="Pseudocode des routines propositionnelles TT-ENTAILS et TT-CHECK-ALL — Russell et Norvig, AIMA 4e édition, figure 7.10" />
 </template>
 
 </TeachingStep>
@@ -620,7 +620,7 @@ class: fig
 - **Heuristique des clauses unitaires** : assignation de ces clauses en premier
 
 <template #visual>
-<img src="./images/img_016.png" alt="Algorithme DPLL" />
+<img src="./images/img_016.png" alt="Algorithme DPLL — Russell et Norvig, AIMA 4e édition, figure 7.17" />
 </template>
 
 </TeachingStep>
@@ -671,12 +671,12 @@ class: fig
 - NP-complet souvent au seuil
 
 <template #visual>
-<img src="./images/img_017.png" alt="Exploration locale pour SAT" />
+<img src="./images/img_017.png" alt="Exploration locale pour SAT (WalkSAT) — Russell et Norvig, AIMA 4e édition, figure 7.18" />
 </template>
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb" target="_blank" rel="noopener">14_Optimize_MaxSAT</a> (relachement vers MaxSAT) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb" target="_blank" rel="noopener">Tweety-04-Belief-Revision-Python</a> (MaxSAT et incoherence).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb" target="_blank" rel="noopener">Linq2Z3-14-Optimize-MaxSAT-CSharp</a> (relachement vers MaxSAT) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb" target="_blank" rel="noopener">Tweety-04-Belief-Revision-Python</a> (MaxSAT et incoherence).</p>
 
 ---
 class: nb-map nb-k96
@@ -698,7 +698,7 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Expliquer l’échec</p><p class="nb-what">Un noyau d’insatisfiabilité désigne les contraintes incompatibles entre elles.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb" target="_blank" rel="noopener">Z3-13-UnsatCores</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Optimiser</p><p class="nb-what">Contraintes molles et MaxSAT : de « existe-t-il ? » à « quelle est la meilleure ? ».</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb" target="_blank" rel="noopener">Z3-06-Optimization</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb" target="_blank" rel="noopener">14_Optimize_MaxSAT</a></p></div>
+<div class="nb-card"><p class="nb-step">Optimiser</p><p class="nb-what">Contraintes molles et MaxSAT : de « existe-t-il ? » à « quelle est la meilleure ? ».</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb" target="_blank" rel="noopener">Z3-06-Optimization</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb" target="_blank" rel="noopener">Linq2Z3-14-Optimize-MaxSAT-CSharp</a></p></div>
 
 </div>
 
@@ -778,7 +778,7 @@ class: fig
 - = estimation des etats
 
 <template #visual>
-<img src="./images/img_018.png" alt="Agent hybride logique propositionnelle" />
+<img src="./images/img_018.png" alt="Agent hybride logique propositionnelle (programme HYBRID-WUMPUS-AGENT) — Russell et Norvig, AIMA 3e édition, figure 7.20 (p. 270)" />
 </template>
 
 </TeachingStep>
@@ -907,7 +907,7 @@ class: fig
   - Il existe: ∃x P(x)
 
 <template #visual>
-<img src="./images/img_019.png" alt="Grammaire BNF FOL" />
+<img src="./images/img_019.png" alt="Grammaire BNF FOL — Russell et Norvig, AIMA 4e édition, figure 8.3" />
 </template>
 
 </TeachingStep>
@@ -938,7 +938,7 @@ class: fig
 - Une interpretation qui satisfait une formule
 
 <template #visual>
-<img src="./images/img_012.png" alt="Règles de satisfaction FOL : Tautologie, Contradiction, Satisfaisable avec exemples" />
+<img src="./images/img_012.png" alt="Base de clauses Horn dessinée en graphe ET-OU (graphe d'inférence) — Russell et Norvig, AIMA 4e édition, figure 7.16(b)" />
 </template>
 
 </TeachingStep>
@@ -1069,8 +1069,8 @@ class: fig
 
 <template #visual>
 <div class="fig-row">
-<img src="./images/img_020.png" alt="Carte heuristique de la taxonomie des arguments fallacieux" />
-<img src="./images/img_021.jpg" alt="Cartes argumentation" />
+<img src="./images/img_020.png" alt="Carte heuristique de la taxonomie des arguments fallacieux — projet Argumentum de l'auteur (argumentum.games)" />
+<img src="./images/img_021.jpg" alt="Cartes argumentation du jeu de cartes — photo du projet Argumentum de l'auteur (argumentum.games)" />
 </div>
 </template>
 
@@ -1315,7 +1315,7 @@ class: fig
 - Lispy: `(forall ?x (implies (and (furry ?x) (meows ?x) (has ?x claws)) (cat ?x)))`
 
 <template #visual>
-<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West)" />
+<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West) : arbre de preuve par chaînage arrière — Russell et Norvig, AIMA 4e édition, figure 9.7" />
 </template>
 
 </TeachingStep>
@@ -1374,7 +1374,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Comparer recursivement les termes
 - Remplacer les variables par des termes plus spécifiques
 
-*Notebooks : [SL-05-InverseResolution-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb) (unification remontee a l'envers) · [SL-04-InductiveLogicProgramming-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb) (apprendre des regles).*
+*Notebooks : [SL-05-InverseResolution-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-Python.ipynb) (unification remontee a l'envers) · [SL-04-InductiveLogicProgramming-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-Python.ipynb) (apprendre des regles).*
 
 ---
 layout: default
@@ -1422,7 +1422,7 @@ class: fig
 - Fait connu: Humain(Socrate) -> Succes!
 
 <template #visual>
-<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West)" />
+<img src="./images/img_022.png" alt="Arbre backward chaining Criminal(West) : arbre de preuve par chaînage arrière — Russell et Norvig, AIMA 4e édition, figure 9.7" />
 </template>
 
 </TeachingStep>
@@ -1617,7 +1617,7 @@ class: fig
 - Debat, jeux de dialogue : "statement, challenge, defense"
 
 <template #visual>
-<img src="./images/img_023.png" alt="Argument mining structure" />
+<img src="./images/img_023.png" alt="Structure d'argumentation (exemple « Should we invade Syria? ») : six énoncés reliés par des liens Support et Conflict — Bex, Lawrence, Snaith et Reed, « Implementing the Argument Web », Communications of the ACM 56(10), octobre 2013, figure 1, p. 68" />
 </template>
 
 </TeachingStep>
@@ -1710,7 +1710,7 @@ layout: default
 - **Optimiseurs / solveurs** : MSF, OR-Tools
 - **Exemple** : Linq To Z3
 
-*Notebooks : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb) · [Z3-Python-01b-Style-Declaratif-Linq](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb) (le style declaratif Linq To Z3) · [Z3-Python-06-Advanced-Optimization](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb) (optimiseurs).*
+*Notebooks : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb) · [Z3-Python-01b-Style-Declaratif-Linq](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb) (le style declaratif Linq To Z3) · [Z3-Python-06-Advanced-Optimization](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb) (optimiseurs).*
 
 ---
 layout: default
@@ -1740,7 +1740,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Debloquer une configuration industrielle : le solveur dit UNSAT, quelle contrainte relacher ?
 - Revision des croyances : quelle croyance retirer pour rester coherent (postulats AGM)
 
-*Notebooks : [Z3-13-UnsatCores-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb) (noyaux d'insatisfiabilite) · [Z3-13b-UnsatCores-MUS-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb) (MUS par deletion-based) · [17_UnsatCores](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb) · [Tweety-04-Belief-Revision-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) (MUS, MCS, dualite).*
+*Notebooks : [Z3-13-UnsatCores-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb) (noyaux d'insatisfiabilite) · [Z3-13b-UnsatCores-MUS-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb) (MUS par deletion-based) · [Linq2Z3-17-Unsat-Cores-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb) · [Tweety-04-Belief-Revision-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) (MUS, MCS, dualite).*
 
 ---
 layout: default
@@ -1777,7 +1777,7 @@ class: fig
 - Ingenierie de données -> modeliser le bon niveau
 
 <template #visual>
-<img src="./images/img_024.png" alt="Sequence etats Wumpus S0-S3" />
+<img src="./images/img_024.png" alt="Séquence d'états du Wumpus : quatre situations S0, S1, S2, S3 et leurs transitions (Forward, Turn(Right), Forward) — variante du cours (PPTX source), d'après Russell et Norvig, AIMA 3e édition, figure 10.12 (p. 389)" />
 </template>
 
 </TeachingStep>
@@ -1958,7 +1958,7 @@ Action(Fly(p, from, to),
 ```
 
 <template #visual>
-<img src="./images/img_026.png" alt="Plan solution : Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK), Load(C2,P2,JFK), Fly(P2,JFK,SFO), Unload(C2,P2,SFO)" />
+<img src="./images/img_026.png" alt="Plan solution du transport de cargo aérien : Load(C1,P1,SFO), Fly(P1,SFO,JFK), Unload(C1,P1,JFK), Load(C2,P2,JFK), Fly(P2,JFK,SFO), Unload(C2,P2,SFO) — Russell et Norvig, AIMA 4e édition, section 11.1.1 ; la figure 11.1 de l'ouvrage est la description PDDL du domaine (Load, Unload, Fly)" />
 </template>
 
 </TeachingStep>
@@ -1999,7 +1999,7 @@ class: fig
 - Utilisation de theoremes pour prouver les bonnes sequences
 
 <template #visual>
-<img src="./images/img_032.png" alt="Situation Calculus Have Cake / Eat Cake : axiomes d'action unique pour raisonner sur les consequences d'une action dans le monde du Wumpus" />
+<img src="./images/img_032.png" alt="Problème de planification « have cake and eat cake too » : Init(Have(Cake)), Goal(Have(Cake) ∧ Eaten(Cake)), actions Bake(Cake) et Eat(Cake) avec préconditions et effets — Russell et Norvig, AIMA 3e édition, figure 10.7 (p. 380)" />
 </template>
 
 </TeachingStep>
@@ -2091,8 +2091,8 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_031.png" alt="Graphe de planification : niveau actions (proposition level 0) et niveau fluents (proposition level 1)" />
-<img src="./images/img_028.png" alt="Liens de maintien entre actions precondition et effets" />
+<img src="./images/img_031.png" alt="Graphe de planification du problème « have cake and eat cake too » : niveaux S0, A0, S1, A1, S2, actions Bake(Cake) et Eat(Cake), fluents Have(Cake) et Eaten(Cake) — Russell et Norvig, AIMA 3e édition, figure 10.8 (p. 380)" />
+<img src="./images/img_028.png" alt="Schéma d'action STRIPS Action(Slide) : précondition et effet (schéma Slide du taquin) — Russell et Norvig, AIMA 3e édition, section 10.2 (p. 375-377)" />
 </div>
 </template>
 
@@ -2141,7 +2141,7 @@ layout: default
 - Variables: Action unique pour chaque étape, Fluent
 - Contraintes: decrivent les effets + etat initial et but
 
-*Notebooks : [Planners-07-OR-Tools-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) (planification par contraintes) · [Z3-Python-08-Ordonnancement](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) (planning vers scheduling) · [11_Job_Shop_Scheduling](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb).*
+*Notebooks : [Planners-07-OR-Tools-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) (planification par contraintes) · [Z3-Python-08-Ordonnancement](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) (planning vers scheduling) · [Linq2Z3-11-Job-Shop-Scheduling-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb).*
 
 ---
 layout: default
@@ -2178,7 +2178,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - (∃s) At(Home, s) ET Have(Milk, s)<br>ET Have(Bananas, s) ET Have(Drill, s)
 
 <template #visual>
-<img src="./images/img_024.png" alt="Sequence d'etats du Wumpus S0 a S3 (Forward, Turn Right)" />
+<img src="./images/img_024.png" alt="Séquence d'états du Wumpus : quatre situations S0, S1, S2, S3 et leurs transitions (Forward, Turn(Right), Forward) — variante du cours (PPTX source), d'après Russell et Norvig, AIMA 3e édition, figure 10.12 (p. 389)" />
 </template>
 
 </TeachingStep>
@@ -2212,7 +2212,7 @@ class: fig
 - At(Home, Result'(p, S0)) ET Have(Milk, Result'(p, S0))<br>ET Have(Bananas, Result'(p, S0)) ET Have(Drill, Result'(p, S0))
 
 <template #visual>
-<img src="./images/img_033.png" alt="Result(Result(S0,Forward),Turn(Right)) - composition de situations" />
+<img src="./images/img_033.png" alt="Composition des situations dans le monde du Wumpus : S0, Result(S0,Forward) et Result(Result(S0,Forward),Turn(Right)) — Russell et Norvig, AIMA 3e édition, figure 10.12 (p. 389)" />
 </template>
 
 </TeachingStep>
@@ -2310,8 +2310,8 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_035.png" alt="SIPE-2 decomposition hiérarchique" />
-<img src="./images/img_036.png" alt="Build House HTN" />
+<img src="./images/img_035.png" alt="SIPE-2 : diagramme d'architecture du planificateur SIPE-2 (logo AI Center), repris du PPTX source du cours" />
+<img src="./images/img_036.png" alt="Schéma de décomposition hiérarchique « Build House » (exemple canonique de la littérature HTN), repris du PPTX source du cours" />
 </div>
 </template>
 
@@ -2346,8 +2346,8 @@ class: fig
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_029.png" alt="Graphe de planification 3D : visualisation d'un plan dans l'espace des etats avec couches d'actions connectees" />
-<img src="./images/img_037.png" alt="Tableau International Planning Competition 1998-2008 : systèmes vainqueurs (GAMER, LAMA, SATPLAN, FAST, LPG, FF, IPP, TLPLAN)" />
+<img src="./images/img_029.png" alt="Forme articulée en fil de fer, dressée sur un plan au sol — origine non établie : le PPTX source ne porte ni source ni lien, et l'outil producteur n'est pas dans le dépôt" />
+<img src="./images/img_037.png" alt="Tableau International Planning Competition 1998-2008 : systèmes vainqueurs (GAMER, LAMA, SATPLAN, FAST, LPG, FF, IPP, HSP) — Russell et Norvig, AIMA 3e édition, figure 10.11 (p. 387)" />
 </div>
 </template>
 
@@ -2451,7 +2451,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 </div>
 
 <template #visual>
-<img src="./images/img_038.png" alt="Hiérarchie d'ontologie : classes, sous-classes, instances et relations sémantiques" />
+<img src="./images/img_038.png" alt="Hiérarchie d'ontologie : classes, sous-classes, instances et relations sémantiques — Russell et Norvig, AIMA 3e édition, figure 12.1 (p. 438) : ontologie supérieure du monde" />
 </template>
 
 </TeachingStep>
@@ -2493,17 +2493,17 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 
 <template #visual>
 <div class="fig-grid">
-<img src="./images/img_039.png" alt="Pile du Web sémantique : URI, XML, RDF, RDFS, OWL, SPARQL, Inference" />
-<img src="./images/img_040.png" alt="RDF Triple : sujet, predicat, objet avec exemple (Tim knows Jane)" />
-<img src="./images/img_043.png" alt="LOD cloud : nuage des données liees interconnectees" />
-<img src="./images/img_042.jpg" alt="dotNetRDF" />
-<img src="./images/img_041.png" alt="BrightstarDB, base de donnees RDF native pour la plateforme .NET" />
+<img src="./images/img_039.png" alt="Pile du Web sémantique : URI/IRI, Unicode, Namespaces, XML, XML Schema, XML Query, RDF Model &amp; Syntax, Ontology, Rules/Query, Logic, Proof, Trust, avec les colonnes Signature et Encryption — schéma du W3C (w3.org)" />
+<img src="./images/img_040.png" alt="Schéma d'interprétation d'un triplet RDF (s p o) : les trois flèches d'interprétation I, la ressource IR (s^I, o^I), la propriété IP (p^I) et l'extension IEXT — Hitzler, Krötzsch et Rudolph, Foundations of Semantic Web Technologies, figure 3.4 : critère de validité d'un triplet par rapport à une interprétation, p. 78" />
+<img src="./images/img_043.png" alt="LOD cloud : nuage des données liées interconnectées — nuage LOD (lod-cloud.net, CC BY-SA), lien présent dans le PPTX source" />
+<img src="./images/img_042.jpg" alt="dotNetRDF — bandeau du projet dotNetRDF (dotnetrdf.org), lien présent dans le PPTX source" />
+<img src="./images/img_041.png" alt="BrightstarDB, base de données RDF native pour la plateforme .NET — logo du projet BrightstarDB (brightstardb.com), lien présent dans le PPTX source" />
 </div>
 </template>
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb" target="_blank" rel="noopener">SW-02-RDFBasics-Python</a> (triples et SPARQL) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb" target="_blank" rel="noopener">SW-11-Python-KnowledgeGraphs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb" target="_blank" rel="noopener">SW-12-GraphRAG-Python</a> (du graphe au RAG).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb" target="_blank" rel="noopener">SW-02-RDFBasics-Python</a> (triples et SPARQL) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb" target="_blank" rel="noopener">SW-11-KnowledgeGraphs-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb" target="_blank" rel="noopener">SW-12-GraphRAG-Python</a> (du graphe au RAG).</p>
 
 ---
 layout: compact
@@ -2533,7 +2533,7 @@ class: fig
 - Circonscription, logique par defaut
 
 <template #visual>
-<img src="./images/img_044.png" alt="Systèmes de raisonnement diagrammes" />
+<img src="./images/img_044.png" alt="Réseau sémantique : Mammals, Persons, Mary, John et les relations HasMother, Legs — Russell et Norvig, AIMA 4e édition, figure 10.4" />
 </template>
 
 </TeachingStep>
@@ -2589,7 +2589,7 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Raisonner</p><p class="nb-what">Inférer les faits implicites d’une ontologie avec un raisonneur.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb" target="_blank" rel="noopener">SW-13-Reasoners</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Graphes de connaissances</p><p class="nb-what">Construire un graphe de connaissances, puis s’en servir pour ancrer un RAG.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb" target="_blank" rel="noopener">SW-11-KnowledgeGraphs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb" target="_blank" rel="noopener">SW-12-GraphRAG</a></p></div>
+<div class="nb-card"><p class="nb-step">Graphes de connaissances</p><p class="nb-what">Construire un graphe de connaissances, puis s’en servir pour ancrer un RAG.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb" target="_blank" rel="noopener">SW-11-KnowledgeGraphs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb" target="_blank" rel="noopener">SW-12-GraphRAG</a></p></div>
 
 </div>
 
@@ -2628,7 +2628,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Hypotheses = explications raisonnables
 - Explications minimales (Ockham)
 
-*Notebooks : [Argument_Analysis_Agentic-5-jtms](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb) (JTMS : justification et revision) · [Tweety-04-Belief-Revision-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) (postulats AGM).*
+*Notebooks : [Argument_Analysis_Agentic-5-jtms](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) (JTMS : justification et revision) · [Tweety-04-Belief-Revision-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) (postulats AGM).*
 
 ---
 class: nb-concept nb-center nb-k90
@@ -2652,7 +2652,7 @@ class: nb-concept nb-center nb-k90
 
 <p class="nb-foot"><strong>À observer.</strong> Prédisez la cascade de l’exercice 2 avant de l’exécuter : quelles croyances tombent, lesquelles survivent grâce à un second appui ?</p>
 
-<p class="notebook-reference">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb" target="_blank" rel="noopener">Argumentation-06-JTMS-Python.ipynb</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06b-ATMS-Conflits-Python.ipynb" target="_blank" rel="noopener">Argumentation-06b-ATMS-Conflits-Python.ipynb</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06c-Revision-Croyances-Python.ipynb" target="_blank" rel="noopener">Argumentation-06c-Revision-Croyances-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb" target="_blank" rel="noopener">Argumentation-06-JTMS-Python.ipynb</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb" target="_blank" rel="noopener">Argumentation-06b-ATMS-Conflits-Python.ipynb</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb" target="_blank" rel="noopener">Argumentation-06c-Revision-Croyances-Python.ipynb</a>.</p>
 
 ---
 layout: default
@@ -2690,7 +2690,10 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Clauses scriptees (ex: EtherCoin Hack)
 
 <template #visual>
-<img src="./images/img_045.png" alt="Smart Contracts diagramme" />
+<figure class="m-0">
+<img src="./images/img_045.png" style="max-height:366px;width:auto;height:auto;display:block;margin:0 auto" alt="Cycle de vie d'un smart contract : code source, compilation, déploiement sur la chaîne, exécution des clauses" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Schéma produit par <code>gen_smart_contract_cycle.py</code> (figure du dépôt).</figcaption>
+</figure>
 </template>
 
 </TeachingStep>
@@ -2711,7 +2714,7 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Solidity</p><p class="nb-what">Types, fonctions, état, héritage, erreurs et événements.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation/SC-03-Solidity-Basics-Python.ipynb" target="_blank" rel="noopener">SC-03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation/SC-04-Functions-State-Python.ipynb" target="_blank" rel="noopener">SC-04</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Tokens et invariants</p><p class="nb-what">Le standard ERC-20 et son invariant « somme des soldes = offre totale », prouvé en Lean.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb" target="_blank" rel="noopener">SC-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb" target="_blank" rel="noopener">SC-07b-Lean</a></p></div>
+<div class="nb-card"><p class="nb-step">Tokens et invariants</p><p class="nb-what">Le standard ERC-20 et son invariant « somme des soldes = offre totale », prouvé en Lean.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb" target="_blank" rel="noopener">SC-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb" target="_blank" rel="noopener">SC-07b-Lean</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Tester, puis prouver</p><p class="nb-what">Fuzzing d’invariants, puis vérification formelle (SMTChecker, Certora).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants-Python.ipynb" target="_blank" rel="noopener">SC-13-Fuzz</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-14-Formal-Verification-Python.ipynb" target="_blank" rel="noopener">SC-14-Formal</a></p></div>
 
@@ -2788,9 +2791,9 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Lean · fondations</p><p class="nb-what">Types dépendants, propositions comme types, quantificateurs, tactiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb" target="_blank" rel="noopener">03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-04-Quantifiers-Lean.ipynb" target="_blank" rel="noopener">04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-05-Tactics-Lean.ipynb" target="_blank" rel="noopener">05</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Lean · Mathlib et IA</p><p class="nb-what">Mathlib, preuve assistée par LLM, preuve agentique, multi-agents, LeanDojo.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb" target="_blank" rel="noopener">08</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb" target="_blank" rel="noopener">09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo.ipynb" target="_blank" rel="noopener">10</a></p></div>
+<div class="nb-card"><p class="nb-step">Lean · Mathlib et IA</p><p class="nb-what">Mathlib, preuve assistée par LLM, preuve agentique, multi-agents, LeanDojo.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07-LLM-Integration-Lean-Python.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb" target="_blank" rel="noopener">08</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb" target="_blank" rel="noopener">09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb" target="_blank" rel="noopener">10</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Lean · ML vérifié et capstones</p><p class="nb-what">Réseaux de neurones vérifiés, théorème de sensibilité, projets de formalisation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb" target="_blank" rel="noopener">12</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb" target="_blank" rel="noopener">37</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb" target="_blank" rel="noopener">39</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-41-Capstone-MIMO-Python.ipynb" target="_blank" rel="noopener">41</a></p></div>
+<div class="nb-card"><p class="nb-step">Lean · ML vérifié et capstones</p><p class="nb-what">Réseaux de neurones vérifiés, théorème de sensibilité, projets de formalisation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb" target="_blank" rel="noopener">12</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb" target="_blank" rel="noopener">37</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb" target="_blank" rel="noopener">39</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-41-Capstone-MIMO-Python.ipynb" target="_blank" rel="noopener">41</a></p></div>
 
 </div>
 
@@ -2971,7 +2974,7 @@ reach(X, Y) :- reach(X, Z), edge(Z, Y).
 **Théorie sociale du choix** :
 - Theoreme d'Arrow (1951) : impossibilite
 - Règles : Plurality, Borda, Condorcet, Copeland, STV
-- Lien serie GameTheory : port Lean d'Arrow dans `social_choice_lean/`
+- Lien serie GameTheory : port Lean d'Arrow dans `GameTheory/SocialChoice/social_choice_core_lean/`
 
 ---
 layout: section
@@ -3013,8 +3016,8 @@ Reference : de Moura & Ullrich, *"The Lean 4 Theorem Prover and Programming Lang
 | 7b | [Examples](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-07b-Examples-Python.ipynb) | Benchmarks miniF2F, proofnet | 40 min |
 | 8 | [Agentic-Proving](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb) | APOLLO, Erdos | 55 min |
 | 9 | [SK-Multi-Agents](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Agent Framework | 45 min |
-| 10 | [LeanDojo](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo.ipynb) | Tracing, Dojo interactif | 45 min |
-| 11/11b | [TorchLean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb) | NN verifies, IBP, CROWN | 1h30-2h |
+| 10 | [LeanDojo](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb) | Tracing, Dojo interactif | 45 min |
+| 11/11b | [TorchLean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb) | NN verifies, IBP, CROWN | 1h30-2h |
 | 12 | [Sensitivity-Theorem](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb) | Huang 2019, port Lean | 60 min |
 
 ---
@@ -3224,7 +3227,7 @@ layout: section
 | Serie | Connection avec Tweety + Lean |
 |-------|--------------------------------|
 | **ArgumentAnalysis** | Tweety = backend Java pour l'analyse de textes argumentatifs |
-| **GameTheory** | Notebook 9 Tweety (vote) + `social_choice_lean/` (Arrow, Sen) |
+| **GameTheory** | Notebook 9 Tweety (vote) + `social_choice_core_lean/` (Arrow, Sen) |
 | **SmartContracts** | Verification Solidity (Certora, SMTChecker) — même stack SAT/SMT |
 | **ML** | TorchLean (Lean 11/11a) : verification de NN entraines |
 | **Search** | CSP : preuves de correction via Lean |
@@ -3566,7 +3569,7 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 - Cette section est autoportante : présentable ici (fin de la logique) ou au moment de l'apprentissage, comme le cursus AIMA le propose
 - Les mêmes schémas `|=` se retrouveront en apprentissage statistique : hypothèse, descriptions, classifications — seul le cadre de vérification change (données vs conséquences logiques)
 
-*Notebooks : [SL-05-InverseResolution-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb) (résolution remontée) · [SL-04-InductiveLogicProgramming-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb) (ILP) · [SL-01-LogicalLearning-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb) (espace des versions).*
+*Notebooks : [SL-05-InverseResolution-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-Python.ipynb) (résolution remontée) · [SL-04-InductiveLogicProgramming-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-Python.ipynb) (ILP) · [SL-01-LogicalLearning-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb) (espace des versions).*
 
 ---
 class: nb-map nb-k96
@@ -3578,17 +3581,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Espace des versions</p><p class="nb-what">Chercher l’hypothèse cohérente avec les exemples, entre la plus générale et la plus spécifique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb" target="_blank" rel="noopener">SL-01-LogicalLearning</a></p></div>
+<div class="nb-card"><p class="nb-step">Espace des versions</p><p class="nb-what">Chercher l’hypothèse cohérente avec les exemples, entre la plus générale et la plus spécifique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb" target="_blank" rel="noopener">SL-01-LogicalLearning</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Apprendre avec des connaissances</p><p class="nb-what">Apprentissage par explications et par pertinence : la théorie du domaine guide la généralisation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-02-KnowledgeBasedLearning-Python.ipynb" target="_blank" rel="noopener">SL-02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb" target="_blank" rel="noopener">SL-03</a></p></div>
+<div class="nb-card"><p class="nb-step">Apprendre avec des connaissances</p><p class="nb-what">Apprentissage par explications et par pertinence : la théorie du domaine guide la généralisation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-02-KnowledgeBasedLearning-Python.ipynb" target="_blank" rel="noopener">SL-02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-03-RelevanceLearning-Python.ipynb" target="_blank" rel="noopener">SL-03</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Programmation logique inductive</p><p class="nb-what">FOIL descend du général au spécifique ; la résolution inverse et Progol remontent des exemples.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb" target="_blank" rel="noopener">SL-04-ILP</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb" target="_blank" rel="noopener">SL-05-InverseResolution</a></p></div>
+<div class="nb-card"><p class="nb-step">Programmation logique inductive</p><p class="nb-what">FOIL descend du général au spécifique ; la résolution inverse et Progol remontent des exemples.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-Python.ipynb" target="_blank" rel="noopener">SL-04-ILP</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-Python.ipynb" target="_blank" rel="noopener">SL-05-InverseResolution</a></p></div>
 
-<div class="nb-card"><p class="nb-step">ILP moderne</p><p class="nb-what">Aleph, Metagol, Popper et dILP : apprendre des programmes récursifs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-06-ModernILP-Python.ipynb" target="_blank" rel="noopener">SL-06-ModernILP</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb" target="_blank" rel="noopener">SL-08-KG-ILP</a></p></div>
+<div class="nb-card"><p class="nb-step">ILP moderne</p><p class="nb-what">Aleph, Metagol, Popper et dILP : apprendre des programmes récursifs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-Python.ipynb" target="_blank" rel="noopener">SL-06-ModernILP</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-08-KnowledgeGraphs-ILP-Python.ipynb" target="_blank" rel="noopener">SL-08-KG-ILP</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Automates</p><p class="nb-what">L* d’Angluin : apprendre un automate en posant des questions à un oracle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb" target="_blank" rel="noopener">SL-10-ActiveAutomataLearning</a></p></div>
+<div class="nb-card"><p class="nb-step">Automates</p><p class="nb-what">L* d’Angluin : apprendre un automate en posant des questions à un oracle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-10-ActiveAutomataLearning-Python.ipynb" target="_blank" rel="noopener">SL-10-ActiveAutomataLearning</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Neuro-symbolique</p><p class="nb-what">Réseaux et règles dans un même pipeline, avec un LLM comme générateur d’hypothèses.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-07-NeuroSymbolic-Python.ipynb" target="_blank" rel="noopener">SL-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb" target="_blank" rel="noopener">SL-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-11-Capstone-NeuroSymbolic-Python.ipynb" target="_blank" rel="noopener">SL-11-Capstone</a></p></div>
+<div class="nb-card"><p class="nb-step">Neuro-symbolique</p><p class="nb-what">Réseaux et règles dans un même pipeline, avec un LLM comme générateur d’hypothèses.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-07-NeuroSymbolic-Python.ipynb" target="_blank" rel="noopener">SL-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-09-LLM-SymbolicLearning-Python.ipynb" target="_blank" rel="noopener">SL-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-11-Capstone-NeuroSymbolic-Python.ipynb" target="_blank" rel="noopener">SL-11-Capstone</a></p></div>
 
 </div>
 

@@ -1,0 +1,13 @@
+date: '2026-12-15'
+by: myia-po-2025:CoursIA
+python_sha: ed34882d402150643da8e97e968cc90659db8e91
+csharp_sha: 44e2493553ec0e4ecc4726cc091f3752e6802212
+content_python_sha: c3b1a23e68e94a8a1d23f60001c62050e3aa29c7a973bdea5f62ce0ac1f5bb34
+content_csharp_sha: f5ecc3026f1027f7bf5bc4362b077b79b8c63410f89948e25d518aae6faee2e3
+rust_sha: 4ded40af7b0cd0ea912b899803331db29fcf4821
+content_rust_sha: 7b98a6746db1897b57fa977ebb65fef75f700b8788686c5fb784fcb6f5735401
+reason: 'Ajout d''une cellule markdown de renvoi vers CSP-03 Python section 6 dans
+  le jumeau C#, apres le recapitulatif, comme le renvoi deja pose en Python et Rust
+  par #32056 (attestation 0048). Aucune cellule existante, aucun code ni sortie modifies
+  ; les differences pedagogiques precedemment declarees demeurent.'
+audit_kind: manual

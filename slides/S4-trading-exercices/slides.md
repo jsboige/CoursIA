@@ -91,8 +91,8 @@ layout: default
 
 ### Sources
 
-- **Notebook** : `QC-Py-01-Setup.ipynb`
-- **Notebook** : `QC-Py-02-Platform-Fundamentals.ipynb`
+- **Notebook** : `QC-Py-01-Setup-Python.ipynb`
+- **Notebook** : `QC-Py-02-Platform-Fundamentals-Python.ipynb`
 
 ---
 layout: default
@@ -169,7 +169,7 @@ layout: default
 
 ### Sources
 
-- **Notebook** : `QC-Py-11-Technical-Indicators.ipynb`
+- **Notebook** : `QC-Py-11-Technical-Indicators-Python.ipynb`
 - **Projet** : `EMA-Cross-Stocks/`
 
 ---
@@ -246,7 +246,7 @@ layout: default
 
 ### Sources
 
-- **Notebook** : `QC-Py-19-ML-Supervised-Classification.ipynb`
+- **Notebook** : `QC-Py-19-ML-Supervised-Classification-Python.ipynb`
 - **Projet** : `ML-RandomForest/`
 
 ---
@@ -474,7 +474,7 @@ layout: default
 ### Sources
 
 - **Projet** : `Temporal-CNN-Prediction/`
-- **Notebook** : `QC-Py-22-Deep-Learning-LSTM.ipynb` (CNN section)
+- **Notebook** : `QC-Py-22-Deep-Learning-LSTM-Python.ipynb` (CNN section)
 - **Reference** : Hands-On AI Trading, Chapter 06, Example 14
 
 ---
@@ -551,7 +551,7 @@ layout: default
 ### Sources
 
 - **Projet** : `LSTM-Forecasting/`
-- **Notebook** : `QC-Py-22-Deep-Learning-LSTM.ipynb`
+- **Notebook** : `QC-Py-22-Deep-Learning-LSTM-Python.ipynb`
 - **Reference** : Hands-On AI Trading, Chapter 06, Example 07
 
 ---
@@ -632,7 +632,7 @@ layout: default
 ### Sources
 
 - **Projet** : `Reinforcement-Learning-Trading/`
-- **Notebook** : `QC-Py-25-Reinforcement-Learning.ipynb`
+- **Notebook** : `QC-Py-25-Reinforcement-Learning-Python.ipynb`
 - **Reference** : Hands-On AI Trading, Chapter 07
 
 ---

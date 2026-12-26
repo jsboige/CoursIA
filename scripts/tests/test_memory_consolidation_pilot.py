@@ -44,7 +44,7 @@ import sys
 
 import pytest
 
-COORD = pathlib.Path(__file__).resolve().parent.parent / "coordination"
+COORD = pathlib.Path(__file__).resolve().parent.parent / "coordination" / "memory_consolidation"
 if str(COORD) not in sys.path:
     sys.path.insert(0, str(COORD))
 

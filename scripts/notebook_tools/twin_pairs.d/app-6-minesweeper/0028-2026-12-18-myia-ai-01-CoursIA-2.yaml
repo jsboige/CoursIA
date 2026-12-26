@@ -1,0 +1,11 @@
+date: '2026-12-18'
+by: myia-ai-01:CoursIA-2
+python_sha: 66a4cc113f0693e50fe4b07865ae7db05b2feea8
+csharp_sha: 5068f9ab0f4c8a61e19a72d96bb5e0be66d26f0f
+content_python_sha: 5c2f656480a318abfec1414677c929e589a5047935d21a3077bb35fa710a9652
+content_csharp_sha: 20c6ff040d25d87f6a3873bc9e93584155404c190a09bc90e7acf85aa30c300b
+reason: Audit apres re-execution papermill 2.7.0 (12/12 cellules, 0 erreur), retrait
+  du bootstrap dotnet-interactive via strip_probe_banner --variant both, correction
+  de la lecture de la frontiere. La figure SVG est inchangee et le jumeau Python n
+  est pas touche.
+audit_kind: measured

@@ -49,7 +49,7 @@ Le défaut n'est pas le **ratio** `// 3` mais la **fenêtre glissante UTC** : la
 
 ## Méthode reproductible
 
-Script : `scripts/variation_volet_bc.py`. Output : `docs/ledgers/14591-volet-bc-mesure.json`.
+Script : `scripts/_archive/root-campaigns-2026q3/variation_volet_bc.py`. Output : `docs/ledgers/14591-volet-bc-mesure.json`.
 
 ```bash
 python scripts/variation_volet_bc.py \

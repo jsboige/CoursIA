@@ -518,7 +518,7 @@ g.add((KG.Turing, KG.workedAt, KG.Bletchley_Park))
 results = g.query("SELECT ?p WHERE { <http://mykg.../Turing> ?rel ?p }")
 ```
 
-> **Notebook** : `SW-11-Python-KnowledgeGraphs.ipynb` — 55 min
+> **Notebook** : `SW-11-KnowledgeGraphs-Python.ipynb` — 55 min
 
 </div>
 
@@ -634,7 +634,7 @@ layout: section
 - **S6-TweetyProject** : raisonnement en Description Logics (DL) via TweetyProject — complement OWL
 - **S7-Lean** : preuves formelles de proprietes logiques — fondements théoriques des ontologies
 - **03-logique** : cours magistral sur la logique, base pour RDFS/OWL
-- **GameTheory/social_choice_lean** : exemple de formalisation avec Arrow/Sen
+- **GameTheory/social_choice_core_lean** : exemple de formalisation avec Arrow/Sen
 
 ## Standards W3C References
 

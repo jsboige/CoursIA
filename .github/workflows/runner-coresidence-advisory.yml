@@ -82,6 +82,7 @@ jobs:
           sparse-checkout: |
             .github/workflows/runner-coresidence-advisory.yml
             scripts/ci/measure_runner_demand.py
+            scripts/ci/runner_demand_analyse.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

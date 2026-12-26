@@ -1,0 +1,12 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA
+python_sha: 1d50352b2e421b917ee2d27474a94af54d1f5c97
+csharp_sha: 45e769ff8231a3c74fcfdc1faf8a0aff8a4f033c
+content_python_sha: 829e011d07e1790e67b427955c74a8a7a8528a219cfd15b5497a2c25cfed4c2a
+content_csharp_sha: 0d0b724f936ba5f3d9929774fb56b57b89fc73f5201751a5e1c480a457fe0a0e
+reason: 'Lot b du renommage (#25845) : seul le cote Python a bouge, d''une ligne de
+  la cellule markdown 34 (libelle du lien vers PT_04, sans nom de modele) ; le jumeau
+  C# ne reference pas ce carnet et n''est pas modifie. Deplacement asymetrique et
+  neutre semantiquement -- lecture des deux cotes sur le diff : aucune cellule de
+  code, aucune sortie, aucun execution_count modifie.'
+audit_kind: manual

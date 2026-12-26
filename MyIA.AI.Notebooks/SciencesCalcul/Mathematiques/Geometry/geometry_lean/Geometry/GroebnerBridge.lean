@@ -4,7 +4,7 @@
 
   Troisième module du lac `geometry_lean` (EPIC #18601 volet B, position 05 du
   programme gradué #17544). Il double
-  `Geometry-02-From-Equation-To-Proof.ipynb` en formalisant **ce que « prouvé
+  `Geometry-02-From-Equation-To-Proof-Python.ipynb` en formalisant **ce que « prouvé
   par Gröbner » garantit** : une conclusion `g` dont la réduction modulo les
   hypothèses `hᵢ` donne un reste nul est un élément de l'idéal engendré par
   les `hᵢ` — elle s'annule donc partout où les hypothèses s'annulent. Le

@@ -4,6 +4,12 @@
 
 Auto-generated: 2026-05-03 22:29
 
+Updated: 2026-12-24 — P15293 outillage, lane `myia-ai-01:CoursIA-2` : **seuil de protocole de la garde d'entrée** — `--abort-if-no-signal N` passe sous un seuil de protocole de **20** (vingt pas nuls consécutifs en tête de run, `0.78^20 = 0,7 %` de faux positifs sur un run sain) ; un seuil inférieur est **refusé** à la ligne de commande (`--allow-sub-protocol-threshold` réservé à la reproduction du témoin historique). Motif mesuré : rejoués sur les `log_history` réels des quatre graines complètes du bras 8B, une garde à 2 pas les arrête **toutes les quatre** (premières observations porteuses aux pas 8, 14, 13 et 4 ; `0.78^2 = 61 %` de faux positifs) — la graine 99, abandonnée le 23/12 par cette garde, était un **faux positif**, pas une graine morte ; elle est relancée au seuil 20 (GPU 2, 24/12). La décision porte désormais sur la **fenêtre** des N premières observations (le verdict contrôlé a posteriori dit enfin la même chose que la garde qui a tranché) ; le comportement en cours de run est inchangé. Temoin dans `selftest` (60 cas) : rejeu des quatre `log_history` réels — seuil 20 → passent, seuil 2 → arrêtées. `summarize` lit désormais les `results/` **récursivement** (les graines sont rangées par bras dans `c384/`) ; les agrégats neufs ne portent plus le `model_path` (chemin du profil Windows). Détail dans `docs/P15293_GRPO_8B_14B.md`.
+
+Updated: 2026-12-23 — Ligne L3 de la table du 2026-06-12 : le run GPU committé avec le carnet QCPipeline-06 (#28418, 300 combinaisons, 4200 jours) rend **INCONCLUSIVE**, 1 paire symbole-horizon sur 75 au-dessus du seuil de 2 sigma alors que BEATS en demande 25 ; l'AUC médiane reste 0,509. Le 0/75 de juin venait d'un panier plus court (4141 jours). La lecture ne change pas : aucun signal de direction exploitable.
+
+Updated: 2026-12-22 — Ladder L1/L2 rejoué sur les jours de bourse américains (panier anti-biais construit du 2015-01-01 au 2026-05-04, 25 actifs, VIX exclu ; 2849 jours du 2015-01-02 au 2026-05-01 ; toutes les dates après 252 jours de chauffe sont jugées, en 5 fenêtres contiguës). Sur l'union des calendriers, les trous de week-end laissaient les seules cryptos en position sous pandas 3. L1 TSMOM : **NO BEATS**, Sharpe net -0,15 à 0,38 contre 1,13 au buy-and-hold (stress 252j : -0,67). L2 : **NO BEATS** 0/6, meilleur CS 252d 0,83 contre 1,14 (delta -0,31). Ces chiffres remplacent ceux des lignes L1 et L2 de la table du 2026-06-12 ; détail dans `docs/L1_tsmom.md` et `docs/L2_dual_momentum.md`.
+
 Updated: 2026-12-06 — M20 DLinear, prévision du rendement mensuel des six poches UCITS sous le canari (pré-inscription #30577, harnais #30756, ombre #29376, lane myia-po-2024:CoursIA-3) : **VOIDE_FUITE** — le placebo DLinear nourri de caractéristiques décalées de 3 mois bat la persistance à la conjonction §C sur deux poches (EVAE.PA p=0,039, EGRO.PA p=0,012) : la règle gelée vide l'expérience. Le modèle à jour rend 1 couple BEATS sur 12 (EGRO.PA vs persistance, p=0,011) et 11 INCONCLUSIVE ; ses edges de MSE (+1,7 % à +32,1 % vs momentum 13612W, +44,8 % à +62,9 % vs persistance) sont du même ordre que ceux du placebo (+10,5 % à +26,6 %, +49,7 % à +58,6 %) : l'avantage tient à une prévision resserrée près de zéro face à des baselines bruitées, pas à l'information du mois. Le sign-test cluster 6/6 (p=0,016) aux deux baselines ne se lit pas sous un placebo qui gagne. Aucune couche prévision sur le canari ; le verdict stratégie reste l'ombre de douze mois de #29376 ; voir section M20 ci-dessous.
 
 Updated: 2026-11-03 — P15293 outillage (lane myia-po-2027:CoursIA-2) : **garde d'entrée contre les graines nées mortes** — `--abort-if-no-signal N` abandonne l'entraînement si aucun des N premiers pas ne porte de gradient (`grad_norm` fini et > 0 ; un `nan` ou une valeur négative est une mesure invalide — comptée comme observation, jamais comme signal) ; motif mesuré : graine 42 du bras 8B née morte (`grad_norm` nul sur 12 pas tracés), tuée après 6 h 30 de GPU sans rien produire, rien au pré-eval ne l'annonçant (reward 0,05, longueur 1 033). Désactivée par défaut → protocole des runs déjà mesurés inchangé. Verdict (`aborted`, `no_signal_guard`) dans l'artefact JSON ; les runs arrêtés n'ont pas de post-eval et sont exclus des deltas de `summarize`. Décision = fonction pure, couverte par `selftest` (33 cas, dont câblage du callback) — validable sans GPU. Correctif d'env au passage : `find_hf_snapshot` lit `HF_HUB_CACHE` / `HF_HOME` (le cache local était invisible, message « aucun snapshot HF » sur un cache plein). Détail dans `docs/P15293_GRPO_8B_14B.md`.
@@ -12,7 +18,7 @@ Updated: 2026-10-04 — M13 Markov-Switching HAR revalidation cluster 7 actifs a
 
 Updated: 2026-10-03 — M18 TimesFM 2.5 revalidation cluster 7 actifs (Epic #1454, défrichage 3070) : **NO BEATS cluster vs log_har** (3/7 actifs BEATS — BTC, ETH, SOL — p=0,7734, les deux vues {1,5,10}/{1,5,22}) ; le « 5/6 BEATS » #14778 se reproduit exactement sur BTC/ETH mais ne généralise pas aux cinq actifs yfinance courts (~721 j) — aucun horizon NO BEATS, perte de puissance (profil M4). vs har_rv INCONCLUSIVE 5/7 (p=0,2266). Fix harnais au passage : manifeste vide en exit 0 depuis la refonte M16 de `_load_panel` (tuple non unpacké)
 
-Updated: 2026-05-06 — Stage -1 Panier baselines: 18 BEATS, 32 FAILS across 50 experiments (26 symbols x 2 models)
+Updated: 2026-12-22 — Panier RF / XGBoost rejoué (#33800) : **0 BEATS, 1 PERD, 51 INDÉCIS** sur les 52 couples actif × modèle et cinq fenêtres de test ; remplace « 18 BEATS, 32 FAILS » du 2026-05-06. Sur les quatre cryptos réunies, RF gagne 2,7 points sur la classe majoritaire ; aucun écart démontré avec une règle de retournement d'un jour. Détail dans la section « Stage -1 ».
 
 Updated: 2026-06-12 — Ladder #1409 verdicts consolidated; legacy SPY-single checkpoints marked ARCHIVED
 
@@ -217,13 +223,36 @@ adapters et séries complètes hors dépôt (`D:/Dev/probe15099_runs`).
 | 0 | 0,04375 | 0,10625 | 1028,83 → 788,33 | 17 217,6 s | `qwen3_8b_seed0.json` |
 | 1 | 0,0625 | 0,14375 | 1026,82 → 511,68 | 18 228,8 s | `qwen3_8b_seed1.json` |
 | 7 | 0,0375 | 0,05 | 1020,33 → 1001,84 | 19 793,8 s | `qwen3_8b_seed7.json` |
+| 42 | 0,05 | 0,09375 | 1033,19 → 262,54 | 138 283,2 s | `c384/qwen3_8b_seed42.json` |
+| 99 | 0,03125 | 0,0625 | 1021,6 → 981,23 | 21 254,3 s | `c384/qwen3_8b_seed99.json` |
 
-Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) ne produit aucun signal :
-loss/grad_norm nuls sur les steps tracées, éval pré/post identique (0,03125 sur
+Les écarts par graine dans `summary.json` sont maintenant nommés (`delta_par_graine`) : 0 → +0,0625 ; 1 → +0,08125 ; **7 → +0,0125** (le plus faible) ; 42 → +0,04375 ; 99 → +0,03125. `summarize` trie les runs par graine, au lieu de laisser l'ordre lexicographique des fichiers permuter 7 et 42.
+
+**La graine 99 complète (2026-12-25)** : relancée au **seuil de protocole 20**
+(après l'abandon du 23/12 par la garde à 2 pas, un **faux positif** mesuré), elle
+va au bout des 100 pas : `grad_norm` non nul sur 19 pas, reward non nulle sur 57,
+eval pré 0,03125 → post 0,0625 (**Δ +0,03125**), longueur 1021,6 → 981,2
+(sans effondrement), wallclock 21 254,3 s. Son artefact porte
+`aborted: false` et `no_signal_guard.reason: signal_alive`. Avec elle, le bras
+8B compte **cinq** graines complètes et le tableau comparatif par étage est
+régénéré : Δ moyen 8-14B **+0,0462 ± 0,0239** (contre +0,0500 ± 0,0254 à quatre
+graines). Les écarts par graine sont désormais **nommés** dans
+`summary.json` (`delta_par_graine`) : 0 → +0,0625 ; 1 → +0,08125 ;
+**7 → +0,0125** (le plus faible) ; 42 → +0,04375 ; 99 → +0,03125. La
+comparaison **inter-étages** (`tiers.cross_tier.delta_intervals_disjoint`)
+passe de `true` à `false` ; le `verdict.delta_intervals_disjoint` historique
+(miniCPM5 vs Qwen3.5) reste `true`.
+
+Le smoke 14B (`qwen3_14b_seed0_smoke.json`, 3 steps) mesure un coût, pas un
+signal : trois pas à gradient nul ne disent rien, les graines complètes du bras
+8B n'ayant leur premier gradient qu'aux pas 4 à 14. Loss/grad_norm nuls sur les steps tracées, éval pré/post identique (0,03125 sur
 32 générations), saturation partielle et fluctuante (clipped_ratio
-1,0/1,0/0,78125), 1 061 s/step (3 183 s / 3 steps) soit ~29,5 h par graine de
-100 steps. Graines 42 et 99 : runs interrompus sans agrégat, motifs dans
-#1454, non chiffrées. Détail dans `docs/P15293_GRPO_8B_14B.md`.
+1,0/1,0/0,78125), 1 061 s/step évaluations comprises (3 183 s / 3 steps), mais ~535 s/step
+d'entraînement seul, soit ~14,9 h par graine de 100 steps. Graines 42 et 99 :
+leurs premiers essais avaient été interrompus sans agrégat, motifs dans #1454 ;
+les deux ont depuis été rejouées en entier (la 42 le 2026-12-17, la 99 le
+2026-12-25 au seuil de protocole 20) et sont comptées dans le tableau
+ci-dessus. Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 ## P15293 outillage — garde d'entrée contre les graines nées mortes (2026-11-03) — issue #15293
 
@@ -235,8 +264,11 @@ l'entraînement si **aucun** des N premiers pas ne porte de gradient
 (`grad_norm` nul sur ses 12 pas tracés), tuée après 6 h 30 de GPU sans produire
 rien ; la graine 7 a perdu son gradient en cours de route (3 pas porteurs sur
 les 20 premiers, 0 sur les 20 derniers) ; rien dans le pré-eval n'annonçait
-cela (reward 0,05, longueur 1 033). La garde aurait arrêté le run 42 en
-quelques minutes.
+cela (reward 0,05, longueur 1 033). La garde borne la perte à ses N premiers
+pas, elle ne la supprime pas : au seuil de 20, elle n'aurait pas arrêté ce
+run-là, tué à son 12e pas. Son seuil est un **seuil de protocole**, pas un
+réglage au jugé (voir la section du 2026-12-24 : une garde trop courte arrête
+aussi des graines saines).
 
 Désactivée par défaut (`--abort-if-no-signal 0`) : le protocole des runs déjà
 mesurés est inchangé — même dataset, même protocole, seuls les backbones
@@ -244,14 +276,93 @@ changent. Le verdict (`aborted`, `no_signal_guard` avec le tableau des
 `grad_norm`) vit dans l'artefact JSON ; un run arrêté n'a pas de post-eval et
 est exclu des deltas de `summarize` (il ne pollue pas la moyenne d'un bras
 sain). La décision est une **fonction pure** (`no_signal_verdict`), couverte par
-le mode `selftest` (28 cas, dont le câblage du callback `TrainerCallback`) :
-aucun GPU requis pour la valider.
+le mode `selftest` (60 cas au 2026-12-24, dont le câblage du callback
+`TrainerCallback` et le rejeu des `log_history` réels) : aucun GPU requis
+pour la valider.
 
 Correction d'environnement au passage : `find_hf_snapshot` lit désormais
 `HF_HUB_CACHE` / `HF_HOME` au lieu d'un chemin figé (`~/.cache/huggingface/hub`),
 ce qui rendait le cache local invisible (message « aucun snapshot HF » sur un
 cache plein) ; le message d'erreur nomme désormais les deux variables
 d'environnement à vérifier.
+
+Détail dans `docs/P15293_GRPO_8B_14B.md`.
+
+## P15293 outillage — second backbone Qwen3.5-9B et chargement « texte seul » (2026-12-22) — issue #15293
+
+Décision ai-01 du 2026-12-22 (commentaire 7960032895 sur #15293) : le second
+backbone de l'étage 8-14B est `Qwen/Qwen3.5-9B` (9,65 B, Apache 2.0), **pas**
+`Qwen3-14B` (mesuré à **1 061 s/step** — wallclock de l'artefact
+`qwen3_14b_seed0_smoke.json` : 3 183 s pour 3 steps, évaluations pré/post
+incluses ; le seul `train_runtime` (1 611,9 s) vaut 537 s/step, périmètre plus
+étroit qui exclut les évaluations — donc non joué). Le harnais porte donc une
+entrée `qwen35_9b` (glob `models--Qwen--Qwen3.5-9B/snapshots/*`, étage
+`8-14B`) ; l'entrée `qwen3_14b` reste au tableau, avec la raison de son non
+jeu écrite à côté.
+
+Les poids Qwen3.5 sont **multimodaux** (`Qwen3_5ForConditionalGeneration` :
+`text_config` + `vision_config`). Le protocole est un GRPO texte : la tour de
+vision doit être écartée. Mesuré sur le `Qwen3.5-9B-Base` du cache local
+(chargement sur pseudo-dispositif `meta`, aucun octet de poids lu en RAM) :
+`AutoModelForCausalLM` résout `qwen3_5` → `Qwen3_5ForCausalLM`, config
+`Qwen3_5TextConfig`, 427 tenseurs, **0** paramètre visuel, **0** tenseur attendu
+absent du checkpoint ; les 348 tenseurs `model.visual.*` / `mtp.*` du
+checkpoint sont ignorés par design (conversion `qwen3_5_text`) — 333 vision et
+15 mtp, décomptés par `text_only_load_report` sur les clés **réécrites** (le
+décompte sur les clés brutes en donnait 774 : chaque `model.language_model.*`
+y était compté comme un ignore faute d'application de la réécriture).
+
+Le dépôt distant `Qwen/Qwen3.5-9B` a la même structure (775 clés : 426
+`model.language_model.*`, 333 `model.visual.*`, 15 `mtp.*`, 1 `lm_head`) : la
+voie de conversion mesurée sur le `-Base` s'y applique à l'identique.
+
+Contrôle permanent : le mode `selftest` vérifie le chargement « texte seul »
+(checkpoint par checkpoint présent en cache, pseudo-dispositif `meta`) et
+l'absence de tour de vision. Il contrôle aussi la **nature** des tenseurs
+ignorés : hors vision et mtp, un ignore est un échec (le compte ne serait plus
+le prix de la conversion). Il est **tolérant à l'absence de cache** : sans
+poids en cache (CI), il est sauté, jamais échoué.
+
+Tranche 2 (avec GPU, carte 2 d'ai-01) : graine 42 de `qwen3_8b`, essai 3 pas
+du 9B pour mesurer s/step, puis ses 4 graines (0, 1, 7, 42).
+
+## P15293 outillage — seuil de protocole de la garde d'entrée (2026-12-24) — issue #15293
+
+La garde d'entrée (`--abort-if-no-signal N`) est devenue un **paramètre de
+protocole**, plus un réglage : son seuil de protocole est **20** (vingt pas nuls
+consécutifs en tête de run, `0.78^20 = 0,7 %` de faux positifs sur un run sain),
+et un seuil inférieur est **refusé** à la ligne de commande
+(`--allow-sub-protocol-threshold` est réservé à la reproduction du témoin
+historique).
+
+Motif mesuré, sur les `log_history` **réels** des quatre graines complètes du
+bras 8B : la première observation porteuse arrive au pas **8** (graine 0), **14**
+(graine 1), **13** (graine 7) et **4** (graine 42) ; à ~78 % de pas nuls, une
+garde à **2** pas arrête donc **les quatre** (`0.78^2 = 61 %` de faux
+positifs). L'arrêt de la graine 99 (23/12) était donc un **faux positif**, pas
+une graine morte : son agrégat est conservé comme témoin du mauvais seuil, sous
+le nom qui le dit (`c384/qwen3_8b_seed99_garde_seuil2_witness.json`), et la
+graine est relancée au seuil 20 (GPU 2, 24/12).
+
+Deux conséquences de code :
+
+- **fenêtre de la décision** — la garde abandonne si aucune des N **premières**
+  observations ne porte de gradient ; les compteurs `steps_alive` /
+  `steps_invalid` comptent toutes les observations, et `steps_observed_window` /
+  `steps_alive_window` disent ce que la garde a regardé. Le comportement **en
+  cours de run** est inchangé (au moment où la N-ième observation arrive, la
+  fenêtre et l'historique ont la même longueur) ; le verdict **contrôlé a
+  posteriori** dit enfin la même chose que la garde qui a tranché.
+- **`summarize` lit récursivement** `results/` : les graines sont rangées par
+  bras dans `c384/`, et le glob non récursif ne voyait plus qu'une graine
+  complète du bras 8B (deltas du tableau comparatif calculés sur une partie du
+  bras).
+
+Les agrégats neufs ne portent plus le champ `model_path` (chemin du profil
+Windows de la machine) ; seuls le nom du modèle et la clé de snapshot
+subsistent dans le journal. Temoin : `selftest` (60 cas) rejoue les quatre
+`log_history` réels — au seuil 20 ils **passent**, au seuil 2 ils seraient
+**arrêtés**.
 
 Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
@@ -368,7 +479,7 @@ horizons longs (+23,6 %/+36,7 % → +3,4 %/+5,1 %), mais le signal ne disparaît
 1/3 INCONCLUSIVE, 0/3 NO BEATS**. M16 BTC reste un keeper moyen/long horizon ; h=1 est retiré du claim.
 
 - **Run** : `python scripts/har_asymmetric.py --coins BTC-USD --horizons 1 5 10 --seeds 0 7 42 99 --n-splits 5 --skip-remote --debias --calibration-size 60 --out-json scripts/results/m16_har_asymmetric_btc_debiased.json`
-- **Notebook** : `m3_har_asymmetric_semivariance.ipynb`, 8/8 cellules code exécutées, recalcul indépendant depuis les séries persistées
+- **Notebook** : `QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb`, 8/8 cellules code exécutées, recalcul indépendant depuis les séries persistées
 - **Coûts** : non applicables au verdict de forecast pur ; aucun claim Sharpe/P&L
 
 ## M16 HAR asymétrique — revalidation débiaisée sept actifs (2026-09-13) — issue #15861
@@ -394,7 +505,7 @@ Revalidation de la décomposition de sauts (Andersen-Bollerslev-Diebold 2007, J_
 - **Biais signés OOS** (moyennes h=1/5/10) : HAR brut −0,049/−0,074/−0,091 ; HAR calibré −0,013/−0,018/−0,023 ; **HAR-RV-J calibré +0,103/+0,095/+0,017** — après calibration identique, le candidat reste plus biaisé que la baseline ; les écarts les plus amples apparaissent sur les fenêtres ~724 j (médiannes par actif : XRP +1,95, SOL −1,02, LTC +0,48, DOT −0,48, ADA −0,26, contre BTC −0,002 et ETH −0,012), constat descriptif sans attribution causale.
 - **Fenêtres** : BTC 2018-05-15→2024-08-09 (2 278 jours RV), ETH 2019-10-21→2023-12-15 (1 495), cinq actifs yfinance 2024-09-14→2026-09-13 (724 chacun).
 - **Lecture vs Cycle 31** : le `BEATS` historique (p=7,9e-7, 64/84, calibration asymétrique de la seule baseline et pseudo-réplication par 4 seeds d'un OLS déterministe) **n'est pas confirmé** sous ce protocole — sans être définitivement réfuté (protocoles et fenêtres diffèrent ; cinq actifs ne portent que ~724 jours). Que l'asymétrie de calibration du Cycle 31 portait une part de son avantage, et que la calibration du biais soit instable sur fenêtres courtes, sont des **interprétations** cohérentes avec les biais signés ci-dessus, pas des démonstrations. Cohérent avec M16 cluster (#15861) : NO BEATS.
-- **Artefacts** : `scripts/results/m12_har_rv_j/results.json` (93 727 octets dans le blob Git — biais signés, p-values DM, preuves de folds 5/5/5 sur les trois côtés HAR/HAR-calibré/HRJ, manifeste données par actif) et `m12_har_rv_j_results.csv` (43 026 octets). Sweep réel 21/21, 0 échec, 220 s. Fiche technique : `docs/M12_HAR_RV_J.md` (historique Cycle 31 préservé) ; notebook réexécuté : `m12_har_rv_j_research.ipynb`.
+- **Artefacts** : `scripts/results/m12_har_rv_j/results.json` (93 727 octets dans le blob Git — biais signés, p-values DM, preuves de folds 5/5/5 sur les trois côtés HAR/HAR-calibré/HRJ, manifeste données par actif) et `m12_har_rv_j_results.csv` (43 026 octets). Sweep réel 21/21, 0 échec, 220 s. Fiche technique : `docs/M12_HAR_RV_J.md` (historique Cycle 31 préservé) ; notebook réexécuté : `QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb`.
 
 ## M11 HAR-Kelly — rejeu débiaisé trois bras (2026-09-24) — Epic #1454
 
@@ -492,7 +603,7 @@ calibré-vs-historique aurait été trompeuse (le bras calibré hérite d'un fit
 Première entrée du registre conforme **intégralement** au barème `pr-review-discipline.md` §C :
 walk-forward ≥ 5 folds, ≥ 4 seeds, Diebold-Mariano `loss_fn="linear"` (perte signée), conjonction
 edge ≥ 2σ **et** `dm_p_median < 0,05` (reportés séparément), baselines + coûts documentés, verdict
-honnête. Notebook : `m4_dlinear_vol_sc_validation.ipynb` (outputs C.2, 0 erreur).
+honnête. Notebook : `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (outputs C.2, 0 erreur).
 
 **Modèle** : DLinear (Zeng et al. AAAI 2023) — `y_hat = Linear(seq_len=22 -> horizon)`, ~22 params.
 **Univers** : BTC-USD (Bitstamp hourly 2014→2024, 2278 jours de RV). Coin le plus riche du panel
@@ -551,7 +662,7 @@ au 1/1000ᵉ) ; dé-biaiser HAR ramènerait son MSE de ~0,888 à ~0,836 (h=1) et
 ~10 %. L'hypothèse « retirer le biais² → edge ~21/52/74 % » est **réfutée** par la mesure.
 
 - **Run** : `python dlinear_vol.py --horizons 1 5 10 --seeds 0 7 42 99 --loss-fn linear --skip-remote --coins BTC-USD --debias --out-json results/m4_dlinear_vol_btc_sc_debiased.json` (3963,8 s)
-- **Notebook** : section 7 de `m4_dlinear_vol_sc_validation.ipynb` (recalcul indépendant de la conjonction + décomposition, outputs C.2)
+- **Notebook** : section 7 de `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction + décomposition, outputs C.2)
 - **Verdict §C dé-biaisé** : **3/3 NO BEATS** — identique au brut (la dominance seed-BEATEN est une propriété du MSE, pas du biais).
 
 ### M4 DLinear-vol — re-run §C perte de précision (2026-08-15, issue #11011)
@@ -578,7 +689,7 @@ modèle. Rapport de biais séparé (mesuré #10938, inchangé) : `har_bias_oos` 
 non biaisé.
 
 - **Run** : `python dlinear_vol.py --horizons 1 5 10 --seeds 0 7 42 99 --loss-fn mse --skip-remote --coins BTC-USD --out-json scripts/results/m4_dlinear_vol_btc_sc_mse.json` (2341,4 s)
-- **Notebook** : section 8 de `m4_dlinear_vol_sc_validation.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
+- **Notebook** : section 8 de `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
 - **Verdict §C (jambe de précision)** : **3/3 BEATS** (contre 3/3 NO BEATS sous linear — changement de jambe, pas de modèle)
 
 ### M4 DLinear-vol — re-run §C dé-biaisé + DM recentré (2026-08-24, issue #12734)
@@ -619,7 +730,7 @@ que les 3/3 BEATS de la mse asymétrique. M4 BTC keeper reste défendable : 2 ho
 passent la conjonction, le 3ᵉ est statistiquement insuffisant (pas un échec).
 
 - **Run** : `python scripts/btc_vol.py --horizons 1 5 10 --seeds 0 7 42 99 --epochs 50 --out-json scripts/results/m4_dlinear_vol_btc_sc_debiased_recentered.json` (1776,4 s ≈ 30 min CPU, 12 combos — artefact régénéré par #14362, cf. correction ci-dessous ; le run initial #12734 mesurait 1786,9 s)
-- **Notebook** : section 9 de `m4_dlinear_vol_sc_validation.ipynb` (recalcul indépendant de la conjonction recentrée, décomposition biais²+variance, outputs C.2)
+- **Notebook** : section 9 de `QCPipeline-17-M4-DLinear-Vol-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction recentrée, décomposition biais²+variance, outputs C.2)
 - **Verdict §C recentré** : **2/3 BEATS, 0/3 NO BEATS, 1/3 INCONCLUSIVE** (vs 3/3 BEATS mse asymétrique #11011 — la symétrie du dé-biaisage **réduit** l'edge sur h longs, ne le fabrique pas)
 
 **Correction #14362 (2026-09-02) — la jambe de sanité était silencieusement recentrée.** L'entrée
@@ -702,7 +813,7 @@ baseline » n'existe pas hors BTC, et DLinear surestime les six autres actifs (+
 2e entrée du registre conforme au barème `pr-review-discipline.md` §C (suite #10908/#10930) :
 walk-forward ≥ 5 folds, ≥ 4 seeds, Diebold-Mariano `loss_fn="linear"` (perte signée), conjonction
 edge ≥ 2σ **et** `dm_p_median < 0,05` (reportés séparément), baselines + coûts documentés, verdict
-honnête. Notebook : `m15_lstm_rv_sc_validation.ipynb` (outputs C.2, 0 erreur).
+honnête. Notebook : `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` (outputs C.2, 0 erreur).
 
 **Modèle** : LSTM (Hochreiter & Schmidhuber 1997) — `LSTM(hidden=64, layers=1, window=22) -> horizon`,
 ~17 729 params, Adam lr=1e-3, 100 epochs max (patience 10).
@@ -767,7 +878,7 @@ dans le run M15 (`har_bias_oos` non persisté ici) — sur la même cible, #1093
 que HAR porte l'essentiel (`har_bias_oos` −0,23/−0,34/−0,45).
 
 - **Run** : `python m15_lstm_rv.py --coins BTC-USD --seeds 0,1,7,42 --horizons 1,5,10 --loss-fn mse --refit-every 110 --output results/m15_lstm_rv_btc_sc_mse` (1563 s, resume depuis checkpoint 9/12)
-- **Notebook** : section 7 de `m15_lstm_rv_sc_validation.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
+- **Notebook** : section 7 de `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` (recalcul indépendant de la conjonction mse, outputs C.2)
 - **Verdict §C (jambe de précision)** : **2/3 BEATS, 1/3 INCONCLUSIVE, 0/3 NO BEATS** (contre 3/3 NO BEATS sous linear — changement de jambe, pas de modèle)
 
 ### M15 LSTM-vol — re-validation hors-biais (2026-08-24, issues #11041/#11034) — `refuted-de-biased` 3/3
@@ -883,7 +994,7 @@ le « BEATS » était porté par la convention mixte, pas par le modèle ; (3) M
   verdicts + diagnostics d'alignement par cellule + ancres SHA-256 par coin, aucune série).
 - **Séries complètes** : `G:\Mon Drive\MyIA\Dev\Trading\ML-Training-Pipeline\m15_lstm_rv_cluster_full.json`
   (12,3 Mo ; sha256 LF `909244cb…d67d818`, octets bruts `4e7167e5…d79abd`).
-- **Notebook §8.5** : `m15_lstm_rv_sc_validation.ipynb` cellule de lecture du manifeste, exécutée
+- **Notebook §8.5** : `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` cellule de lecture du manifeste, exécutée
   (0 erreur) — la fermeture #12734 « keeper vérifiable post-hoc » est effective : verdicts,
   décompositions et erreurs par combo rejouables sans ré-entraînement.
 - **Détail** : `docs/M15_LSTM_RV.md` section « Revalidation cluster appariée par origine ».
@@ -1139,7 +1250,7 @@ Slice 2/2 du ticket #12734 (slice 1/2 = M4 DLinear-vol, livré via PR #12742). L
 
 **Wrapper `scripts/btc_m15.py`** : pendant BTC-only de `scripts/btc_vol.py`. Orchestre le run M15 BTC + applique la décomposition `MSE = biais² + variance` et le DM recentré (`loss_fn="mse"` sur erreurs centrees). Helpers `_mse_decomposition` et `_dm_centered_mse` dans le module partage `scripts/bias_metrics.py`, extrait de `btc_vol.py` (issue #14363).
 
-**Section notebook** : section 8 ajoutée à `m15_lstm_rv_sc_validation.ipynb` (méthodologie + commande de run complet + verdict attendu). Markdown-only — la cellule code de lecture du JSON viendra au prochain cycle avec le rerun.
+**Section notebook** : section 8 ajoutée à `QCPipeline-18-M15-LSTM-RV-SC-Validation-Python.ipynb` (méthodologie + commande de run complet + verdict attendu). Markdown-only — la cellule code de lecture du JSON viendra au prochain cycle avec le rerun.
 
 **Run complet** : 3 horizons × 4 seeds = 12 combos, ~50 min/combo (~10h CPU/GPU) — **hors budget cycle worker**. Acceptance #4 du ticket #12734 autorise explicitement ce defer. Commande :
 
@@ -1174,6 +1285,29 @@ overlays or vol conditioning on risk-based allocation. Vol-targeting achieves it
 risk target at ~zero Sharpe cost — keep as a *risk* overlay on production candidates
 (S3 HMM + S4 v2 Ridge KEEPERS), not as an alpha source.
 
+## Fenêtre de test perdue avec un `gap` : verdicts concernés (2026-12-22, #33563)
+
+Jusqu'au 22/12/2026, `WalkForwardSplitter` sans `train_size` rendait une fenêtre de test de moins que
+demandé dès que le `gap` dépassait l'arrondi du pas (toujours quand `gap >= n_splits`). La fenêtre perdue
+était la plus récente. Le découpeur est corrigé et prévient désormais quand il manque des fenêtres ; les
+verdicts ci-dessous datent d'avant ; seul celui du panier a été rejoué (#33800). `gap=0` et `train_size` fixé donnaient déjà
+toutes les fenêtres : L4, Track B et les runs `train=500` ne sont pas concernés.
+
+| Verdict publié | Script | Réglage | Matériel | À rejouer |
+|---|---|---|---|---|
+| Panier POST-FIX, publié « 18 BEATS / 32 FAILS » | `train_classification.py`, lancé par `run_panier_baselines.py` | `n_splits=5, gap=5` | CPU | **Rejoué le 22/12/2026 sur cinq fenêtres** : 0 BEATS, 1 PERD, 51 INDÉCIS (section « Stage -1 ») |
+| M9 TFT, 0/6 BEATS | `train_tft.py` | `n_splits=5` par défaut, `gap=10` ; `docs/M9_TFT_VOL.md` et QCPipeline-13 comptent bien 4 fenêtres | GPU | Non en priorité : le verdict est déjà négatif |
+| L1 TSMOM, L1b TSMOM-CF, L2 dual momentum, NO BEATS | `L1_tsmom.py`, `L1b_tsmom_cf.py`, `L2_dual_momentum.py` | `n_splits=5, gap=21` | CPU | Non au titre de ce défaut : rien n'est appris, un découpage qui couvre toutes les dates leur convient mieux |
+| POST-FIX Verdict, lignes LSTM et Transformer, FAILS | script et `gap` non écrits dans le registre (`train_lstm.py` et `train_transformer.py` passent `gap=5` par défaut) | non écrit | GPU | Non en priorité : retrouver d'abord la commande ; le verdict est déjà négatif |
+
+Le lien entre le panier et `run_panier_baselines.py` vient de la docstring du script, pas du registre.
+D'autres scripts appellent le découpeur de la même façon sans qu'un verdict de ce registre leur soit
+rattaché : `run_stage1_feature_eng.py`, `run_stage2_patchtst_itransformer.py`, `run_volatility_dm_verdict.py`,
+`train_baselines_crypto_panier.py`, `train_dqn_rl.py`, `train_ensemble.py`, `train_gnn.py`,
+`train_recursive_multistep.py`, `train_volatility_garch_dl.py`, `train_volatility_regime.py` et
+`wf_framework/backtest.py`. Leurs prochains runs auront une fenêtre de plus que les anciens : ne pas
+comparer les deux sans le dire. Après un rejeu, remplacer le verdict et noter le nombre de fenêtres jugées.
+
 ## Anti-Bias Audit (2026-05-04)
 
 **WARNING: All checkpoints trained on SPY single-asset.** This creates bias toward US equity momentum.
@@ -1186,54 +1320,124 @@ Future trainings MUST use anti-bias panier (26 symbols, 7 asset classes) per Iss
 
 ## Stage -1: Panier Baselines POST-FIX (2026-05-06)
 
-**Methodology**: Walk-forward 5-fold, advanced features (38 dims), seed=42, train-only normalization.
-RF (200 trees, max_depth=8) + XGBoost (200 rounds, max_depth=8) on all 26 panier symbols.
+**Verdict rejoué le 2026-12-22 (#33800)** : sur 52 couples (26 actifs × 2 modèles) et cinq fenêtres de test,
+**0 BEATS, 1 PERD, 51 INDÉCIS**. Le verdict du 06/05/2026 (« 18 BEATS, 32 FAILS ») est remplacé.
 
-**Result: 18 BEATS, 32 FAILS across 50 experiments.**
+Une seule nuance, au niveau du groupe : sur les quatre cryptos réunies, la forêt aléatoire prévoit mieux que la
+classe majoritaire (+2,7 points). Entre elle et une règle d'une ligne, sans apprentissage, aucun écart n'est démontré.
 
-| Group | Symbol | RF DirAcc | RF vs Maj | XGB DirAcc | XGB vs Maj | Best Model | Verdict |
-|-------|--------|-----------|-----------|------------|------------|------------|---------|
-| us_equity_broad | SPY | 0.4972 | -0.0104 | 0.4991 | -0.0085 | None | FAIL |
-| us_equity_broad | RSP | 0.5208 | **+0.0075** | 0.5123 | -0.0009 | RF | MIXED |
-| us_equity_broad | IWM | 0.5094 | **+0.0047** | 0.5113 | **+0.0066** | XGB | BEATS |
-| us_equity_sectors | XLB | 0.5189 | **+0.0085** | 0.5358 | **+0.0255** | XGB | BEATS |
-| us_equity_sectors | XLC | 0.4902 | -0.0154 | 0.4958 | -0.0098 | None | FAIL |
-| us_equity_sectors | XLF | 0.5113 | -0.0028 | 0.5132 | -0.0009 | None | FAIL |
-| us_equity_sectors | XLI | 0.5066 | **+0.0038** | 0.5170 | **+0.0142** | XGB | BEATS |
-| us_equity_sectors | XLK | 0.4972 | -0.0321 | 0.5066 | -0.0226 | None | FAIL |
-| us_equity_sectors | XLP | 0.5330 | **+0.0047** | 0.5170 | -0.0113 | RF | MIXED |
-| us_equity_sectors | XLRE | 0.4816 | -0.0347 | 0.4918 | -0.0245 | None | FAIL |
-| us_equity_sectors | XLU | 0.5066 | -0.0057 | 0.4953 | -0.0170 | None | FAIL |
-| us_equity_sectors | XLV | 0.5255 | **+0.0085** | 0.5151 | -0.0019 | RF | MIXED |
-| us_equity_sectors | XLY | 0.4708 | -0.0632 | 0.5085 | -0.0255 | None | FAIL |
-| volatility | VIX | 0.5168 | **+0.0057** | 0.5066 | -0.0045 | RF | MIXED |
-| us_bonds | TLT | 0.5274 | -0.0057 | 0.5245 | -0.0085 | None | FAIL |
-| us_bonds | IEF | 0.5783 | -0.0311 | 0.5462 | -0.0632 | None | FAIL |
-| us_bonds | SHY | 0.8821 | -0.0113 | 0.8877 | -0.0057 | None | FAIL |
-| commodities | GLD | 0.5142 | -0.0113 | 0.5038 | -0.0217 | None | FAIL |
-| commodities | USO | 0.4802 | -0.0283 | 0.4774 | -0.0311 | None | FAIL |
-| commodities | DBA | 0.5151 | -0.0349 | 0.5198 | -0.0302 | None | FAIL |
-| international | EFA | 0.5151 | -0.0123 | 0.5198 | -0.0075 | None | FAIL |
-| international | EEM | 0.5396 | **+0.0189** | 0.5047 | -0.0160 | RF | MIXED |
-| crypto | BTC-USD | 0.5171 | **+0.0171** | 0.5197 | **+0.0197** | XGB | BEATS |
-| crypto | ETH-USD | 0.5310 | **+0.0293** | 0.5422 | **+0.0405** | XGB | BEATS |
-| crypto | LTC-USD | 0.5203 | **+0.0019** | 0.5273 | **+0.0089** | XGB | BEATS |
-| crypto | XRP-USD | 0.5293 | **+0.0267** | 0.5233 | **+0.0207** | RF | BEATS |
+### Ce qui est mesuré
 
-Key findings:
+Chaque modèle prévoit si l'actif montera de plus de 0,1 % le lendemain. Les réglages sont ceux de mai : RF et XGBoost
+à 200 arbres de profondeur 8, 37 variables techniques (35 pour VIX), découpage en marche avant (`n_splits=5, gap=5`), fichiers
+journaliers arrêtés au 04/05/2026. Trois choses changent dans la façon de juger :
 
-- **Crypto dominates**: 7/8 BEATS (all 4 symbols x 2 models, except LTC-USD RF marginal +0.0019).
-  Crypto majority class is close to 50%, making prediction viable. ETH-USD XGB +4.05pp = best single edge.
-- **XGBoost > RF for crypto**: XGB edges consistently larger (ETH +4.05pp, BTC +1.97pp, LTC +0.89pp).
-- **Equity sectors show selective edges**: XLB (+2.55pp XGB), XLI (+1.42pp XGB), but most sectors FAIL.
-  XLK (Tech ETF) worst at -3.21pp, reflecting 2015-2024 bull market bias.
-- **Bonds are pathological**: SHY 89% majority class (up days) = impossible to beat. TLT/IEF also fail.
-- **SPY FAILS**: Confirms single-asset SPY training is dead end (see POST-FIX verdict below).
-- **VIX has mild RF edge** (+0.57pp) but XGB fails — volatility regime detection is noisy.
+- **cinq fenêtres de test**, de septembre 2017 à mai 2026 pour la plupart des actifs, au lieu de quatre (#33563) ;
+- **une référence connue au moment de prévoir**, la classe majoritaire de l'entraînement ; en mai, c'était la classe
+  majoritaire des dates de test, que l'on ne connaît qu'après coup ;
+- **un test** : cinq graines, Diebold-Mariano, correction de Holm sur les 52 comparaisons. BEATS demande un gain
+  positif pour les cinq graines et une p corrigée sous 0,05.
 
-Implication for EPIC #705: **Multi-asset panier baselines confirm the thesis** — ML has genuine predictive
-value on crypto (+4.05pp ETH) and selective equity sectors (+2.55pp XLB). SPY/bonds are pathological.
-Curriculum should demonstrate ML on crypto/commodities first, then explain why SPY fails.
+### Résultat par actif
+
+Gains en points d'exactitude ; « publié » est l'écart de mai (exactitudes d'origine dans `published_2026-05-06.csv`), « rejoué »
+le gain du jugement actuel.
+
+| Groupe | Actif | RF publié | RF rejoué | p Holm | XGB publié | XGB rejoué | p Holm | Verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| us_equity_broad | SPY | −1,04 | +1,1 | 1 | −0,85 | +1,5 | 1 | INDÉCIS |
+| us_equity_broad | RSP | +0,75 | −0,1 | 1 | −0,09 | −0,1 | 1 | INDÉCIS |
+| us_equity_broad | IWM | +0,47 | +2,7 | 1 | +0,66 | +3,2 | 1 | INDÉCIS |
+| us_equity_sectors | XLF | −0,28 | −1,0 | 1 | −0,09 | +0,3 | 1 | INDÉCIS |
+| us_equity_sectors | XLK | −3,21 | −5,0 | 0,39 | −2,26 | −5,5 | 0,13 | INDÉCIS |
+| us_equity_sectors | XLV | +0,85 | −0,3 | 1 | −0,19 | +0,2 | 1 | INDÉCIS |
+| us_equity_sectors | XLY | −6,32 | −0,3 | 1 | −2,55 | +0,1 | 1 | INDÉCIS |
+| us_equity_sectors | XLP | +0,47 | −2,2 | 1 | −1,13 | −2,0 | 1 | INDÉCIS |
+| us_equity_sectors | XLI | +0,38 | +2,0 | 1 | +1,42 | +1,4 | 1 | INDÉCIS |
+| us_equity_sectors | XLU | −0,57 | +2,3 | 1 | −1,70 | −0,1 | 1 | INDÉCIS |
+| us_equity_sectors | XLB | +0,85 | +0,2 | 1 | +2,55 | +0,8 | 1 | INDÉCIS |
+| us_equity_sectors | XLRE | −3,47 | +0,6 | 1 | −2,45 | +1,8 | 1 | INDÉCIS |
+| us_equity_sectors | XLC | −1,54 | +1,7 | 1 | −0,98 | +2,0 | 1 | INDÉCIS |
+| volatility | VIX | +0,57 | +0,7 | 1 | −0,45 | −0,5 | 1 | INDÉCIS |
+| us_bonds | TLT | −0,57 | −1,6 | 1 | −0,85 | −1,0 | 1 | INDÉCIS |
+| us_bonds | IEF | −3,11 | −1,3 | 1 | −6,32 | −4,7 | 0,009 | RF INDÉCIS, XGB **PERD** |
+| us_bonds | SHY | −1,13 | −0,5 | 1 | −0,57 | −0,5 | 0,15 | INDÉCIS |
+| commodities | GLD | −1,13 | +0,3 | 1 | −2,17 | −0,4 | 1 | INDÉCIS |
+| commodities | USO | −2,83 | +2,8 | 1 | −3,11 | +2,8 | 1 | INDÉCIS |
+| commodities | DBA | −3,49 | −1,2 | 1 | −3,02 | −1,4 | 1 | INDÉCIS |
+| international | EFA | −1,23 | −0,4 | 1 | −0,75 | −0,5 | 1 | INDÉCIS |
+| international | EEM | +1,89 | +5,3 | 0,053 | −1,60 | +5,0 | 0,23 | INDÉCIS |
+| crypto | BTC-USD | +1,71 | +3,5 | 1 | +1,97 | +1,6 | 1 | INDÉCIS |
+| crypto | ETH-USD | +2,93 | +3,7 | 0,60 | +4,05 | +1,7 | 1 | INDÉCIS |
+| crypto | LTC-USD | +0,19 | +1,0 | 1 | +0,89 | +0,5 | 1 | INDÉCIS |
+| crypto | XRP-USD | +2,67 | +2,2 | 1 | +2,07 | −0,3 | 1 | INDÉCIS |
+
+INDÉCIS ne veut pas dire « nul ». Hors SHY, l'écart minimal détectable avec 80 % de puissance va de 1,8 à 6,3 points
+selon la cellule : un petit avantage pourrait exister sans que ces données le montrent. EEM avec RF est la cellule la plus proche de
+BEATS (+5,3 points, p corrigée 0,053), mais sa référence se trompe plus d'un jour sur deux ; contre la meilleure
+constante des dates de test, il ne reste que +1,5 point.
+
+### Pourquoi le tableau de mai annonçait 18 BEATS
+
+BEATS y voulait dire « écart positif », même de 0,2 point, sur une seule graine et sans test. Le rejeu reprend ce
+critère sur des cibles décalées dans le temps, où il n'y a donc rien à prévoir : **6 à 9 cellules sur 52 sortent encore
+positives**, contre 20 avec les vraies cibles. Une cellule positive ne prouve donc rien à elle seule.
+
+Le compte de 50 s'explique par VIX : sans lui, le tableau de mai a bien 50 cellules et 18 positives. VIX n'a pas de volume
+échangé, et le pipeline tel qu'il était décrit ne garde alors aucune ligne ; il est rejoué ici sans les deux
+indicateurs de volume.
+
+### Le gain des cryptos : un retournement d'un jour
+
+| Groupe des quatre cryptos, par date | Gain (points) | p |
+|---|---:|---:|
+| RF contre la classe majoritaire de l'entraînement | +2,7 | 0,0005 (Holm) |
+| XGBoost contre la même référence | +1,0 | 0,15 (Holm) |
+| *Exploratoire* : règle de retournement contre la même référence | +2,4 | 0,005 |
+| *Exploratoire* : RF contre la règle de retournement | +0,2 | 0,77 |
+| *Exploratoire* : XGBoost contre la règle de retournement | −1,5 | 0,043 |
+| *Exploratoire* : RF contre « jamais de hausse » | +2,5 | 0,001 |
+| *Exploratoire* : règle de retournement contre « jamais de hausse » | +2,3 | 0,027 |
+| *Exploratoire* : XGBoost contre « jamais de hausse » | +0,8 | 0,32 |
+
+La règle de retournement tient en une phrase : si l'actif a monté de plus de 0,1 % aujourd'hui, prévoir que non demain,
+et l'inverse. Elle n'apprend rien. La forêt aléatoire donne la même prévision qu'elle 60 à 69 % des jours.
+
+Entre les deux, **aucun écart n'est démontré** : +0,2 point, p = 0,77. Cela ne prouve pas qu'elles se valent. Avec ces
+données, un écart de moins de 2,2 points passerait inaperçu (80 % de puissance), dans un sens comme dans l'autre. Il y a donc
+un signal sur ces dates, mais rien ne montre que l'apprentissage y ajoute quelque chose.
+
+Trois limites à garder en tête :
+
+- **Les six lignes exploratoires ont été calculées après avoir vu le résultat.** Elles décrivent, elles ne confirment pas.
+  Le détail est dans `scripts/results/panier_postfix_replay/crypto_exploration.json`.
+- **Le groupe des cryptos n'est pas une découverte indépendante.** Le tableau de mai l'avait déjà fait remarquer, sur presque les
+  mêmes dates. La p de 0,0005 dit que le gain tient sur ces dates ; elle ne le vérifie pas sur des dates nouvelles.
+- **Quatre cryptos ne font pas quatre preuves.** Elles bougent souvent ensemble, et elles ne sont réunies toutes les quatre que
+  sur 944 des 2 470 dates ; les autres jours, la moyenne porte sur une à trois cryptos.
+
+Enfin, il s'agit d'exactitude sur le sens du lendemain : ni rendement, ni frais.
+
+### À retenir pour le cours
+
+- Comparer un modèle à une **règle simple**, pas seulement à la classe majoritaire : ici, aucun écart n'est démontré entre les
+  deux.
+- Un écart positif n'est pas un résultat : il faut plusieurs graines, un test, et une correction quand on compare
+  52 couples.
+- La phrase de mai, « XGBoost > RF for crypto », ne tient pas : c'est RF qui se distingue, et XGBoost reste indécis.
+- IEF avec XGBoost est la seule cellule tranchée, et elle perd (−4,7 points). SHY monte trop rarement de plus de 0,1 % :
+  prévoir « non » tous les jours y est déjà juste neuf fois sur dix.
+
+Rejouer : `python scripts/replay_panier_baselines.py --data-dir <dossier des fichiers>`, puis
+`python scripts/explore_panier_crypto.py` pour les lignes exploratoires. Résultats complets, versions et empreintes des
+fichiers : `scripts/results/panier_postfix_replay/`. Avec les quatre fenêtres et le critère d'origine, le rejeu retrouve
+18 cellules positives sur 50, dont 15 des 18 publiées ; les versions des bibliothèques de mai n'ont pas été notées.
+
+**Un écart reste sans explication.** Pour BTC, LTC et XRP, la part de la classe majoritaire recalculée diffère de celle de mai
+(0,5013 contre 0,5000 ; 0,5190 contre 0,5184 ; 0,5017 contre 0,5026), alors qu'elle est identique pour ETH. Cela correspond à
+deux jours de test sur 1 576 pour BTC, un sur 1 576 pour LTC et un sur 1 156 pour XRP. Le retrait du dernier jour, un arrêt au
+1er mai, un départ en 2018 et l'autre jeu de fichiers crypto du dépôt ne redonnent pas les valeurs de mai. L'écart est trop
+petit pour changer un verdict, mais sa cause n'est pas établie.
 
 ## POST-FIX Verdict (2026-05-05) — DEFINITIVE
 

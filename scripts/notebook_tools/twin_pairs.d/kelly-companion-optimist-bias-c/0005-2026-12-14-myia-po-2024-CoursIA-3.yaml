@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA-3
+python_sha: cf39c244943c34eac1dc82626398f658cee5a639
+csharp_sha: c6fec1d709f85c4a83e08daa9f7fa8b4b835affd
+content_python_sha: fe97f89a76893cdd6d9d031ab41157fa725f97dc74378f25afade6fce7723a37
+content_csharp_sha: b4d0fae557f66572d927fef57299e289731050f473e54d6ee2a6edcf2f0e318f
+reason: 'Renommage canonique #31814 (Kelly_companion-* -> Kelly-NN-Companion-*) :
+  formes nues reecrites dans les cellules markdown et les metadonnees des deux cotes,
+  diff relu (41 lignes de chaque sens) ; cellules de code, sorties et execution_count
+  identiques a la base 837a9f107fb.'
+audit_kind: manual

@@ -23,8 +23,8 @@ VISITE = MARQUEUR_GRAIN | {"VISITE-INFO"}
 ROUVRE = frozenset({"NOT-DELIVERED", "RELEASED", "CLAIMED", "CLAIMED-AMEND"})
 
 # Un marqueur est en tete de N'IMPORTE QUELLE ligne (souvent apres `Grain:`),
-# avec la decoration que tolere `check_lane_claim.py`.
-_DECOR = (r"^[ \t]*(?:[#>*+\-\u2192\u27a1\u279c\u00bb\u2022\u2013\u2014]{1,6}[ \t]*)*"
+# avec la decoration de `check_lane_claim.py`, un caractere par groupe (#32309).
+_DECOR = (r"^[ \t]*(?:[#>*+\-\u2192\u27a1\u279c\u00bb\u2022\u2013\u2014][ \t]*)*"
           r"(?:\*\*|__)?[ \t]*")
 _MARQUEUR_RE = re.compile(
     _DECOR + r"\[\s*(CLAIMED-AMEND|CLAIMED|RELEASED|DELIVERED|OVERRIDE|CANCELLED|ABANDONED"

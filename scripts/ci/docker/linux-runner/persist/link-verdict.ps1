@@ -36,8 +36,11 @@
 #
 # Variables d'environnement reconnues :
 #     COURSIA_LINK_BILLED_SCRIPT  chemin du contrat publie (override direct)
-#     ROO_EXTENSIONS_ROOT        racine du depot (prioritaire)
+#     COURSIA_LINK_PROBE_ROOT     racine du depot (prioritaire sur les replis)
+#     ROO_EXTENSIONS_ROOT        racine du depot (repli)
 #     ROO_EXTENSIONS_PATH        repli compatible RSM
+#     link-probe-root.txt        racine posee sur disque, a cote de ce
+#                                fichier (posee par install-holder-guard.ps1)
 param(
     [string]$Script = $env:COURSIA_LINK_BILLED_SCRIPT,
     [switch]$Quiet
@@ -54,11 +57,24 @@ function Verdict([string]$word, [string]$detail) {
     }
 }
 
-# Localiser la sonde : override direct de test, sinon racine explicitement
-# injectee par l'environnement du runner. Pas de chemin propre a un siege.
+# Localiser la sonde : override direct de test, puis racine injectee par
+# l'environnement du runner, puis racine POSEE SUR DISQUE par l'installateur
+# du garde (install-holder-guard.ps1 ecrit link-probe-root.txt a cote de ce
+# lecteur). Ce dernier canal existe parce que les sieges mesures (po-2027,
+# po-2028, po-2023 du 04/12) ont ROO_EXTENSIONS_ROOT et ROO_METERED_PROFILES
+# vides : sans racine posee, un holder corrige rend UNKNOWN et REFUSE de
+# demarrer -- c'est le piege que l'installateur ferme.
 if (-not $Script) {
-    $root = $env:ROO_EXTENSIONS_ROOT
+    $root = $env:COURSIA_LINK_PROBE_ROOT
+    if (-not $root) { $root = $env:ROO_EXTENSIONS_ROOT }
     if (-not $root) { $root = $env:ROO_EXTENSIONS_PATH }
+    if (-not $root) {
+        $cfg = Join-Path $PSScriptRoot 'link-probe-root.txt'
+        if (Test-Path -LiteralPath $cfg) {
+            $posee = (Get-Content -LiteralPath $cfg -Raw)
+            if ($posee) { $root = $posee.Trim() }
+        }
+    }
     if (-not $root) { Verdict 'UNKNOWN' 'reason=probe-dir-missing variable=ROO_EXTENSIONS_ROOT' }
     $Script = Join-Path $root 'scripts/monitoring/test-link-billed.ps1'
 }

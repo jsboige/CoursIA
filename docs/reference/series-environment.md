@@ -1,5 +1,7 @@
 # Environnement des séries Search et SymbolicAI — installation et contrôle
 
+> REFERENCE — vivante — dernière révision 2026-12-20
+
 > Issue : [#31231](https://github.com/jsboige/CoursIA/issues/31231).
 > Périmètre : les deux séries que les sujets de projet EPITA-IS renvoient —
 > `MyIA.AI.Notebooks/Search` et `MyIA.AI.Notebooks/SymbolicAI`.
@@ -115,8 +117,8 @@ Liste des parties et de leurs requirements (mesuré le 2026-12-08) :
 | SymbolicAI | SemanticWeb | `SymbolicAI/SemanticWeb/requirements.txt` |
 | SymbolicAI | SMT | `SymbolicAI/SMT/Z3-API/requirements.txt` (+ `gateway/requirements.txt`) |
 | SymbolicAI | SmartContracts | `SymbolicAI/SmartContracts/requirements.txt` (+ `requirements-optional.txt`) |
-| SymbolicAI | SymbolicLearning | `SymbolicAI/SymbolicLearning/requirements.txt` (+ `vendor/difflogic/experiments/requirements.txt`) |
 | SymbolicAI | Tweety | `SymbolicAI/Tweety/requirements.txt` |
+| ML | ApprentissageSymbolique | `ML/ApprentissageSymbolique/requirements.txt` (+ `vendor/difflogic/experiments/requirements.txt`) |
 
 ### Étape 3 — les noyaux
 
@@ -147,7 +149,7 @@ l'installateur tranche.
 | WSL + `elan`/`lean` | 43 carnets Lean | `wsl --install -d Ubuntu`, puis elan |
 | Graphviz (exécutable) | le paquet Python `graphviz` ne suffit pas | `choco install graphviz` / `brew install graphviz` / `apt-get install graphviz` |
 | MiniZinc (optionnel) | `Search/App-08-MiniZinc-Python` | installateur MiniZinc — hors `requirements.txt`, le carnet le signale |
-| OpenSpiel (optionnel) | `Search/Part1-Foundations/Search-07-MCTS-And-Beyond` — pas de roue Windows | à installer sous WSL/Linux |
+| OpenSpiel (optionnel) | `Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python` — pas de roue Windows | à installer sous WSL/Linux |
 
 ---
 

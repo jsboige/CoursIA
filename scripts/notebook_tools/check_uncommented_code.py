@@ -115,6 +115,11 @@ from check_output_failure_text import (
 )
 from check_output_flood import _cell_key
 
+# Cet artefact precis est declare hors corpus (#18741). Sa transformation
+# pendant le renommage #31806 le fait apparaitre comme nouvel ajout a git.
+# Ne pas etendre cette exemption aux autres fichiers generes.
+GENERATED_EXEMPTION = "MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb"
+
 
 def renamed_notebooks(base, head="HEAD", cwd=None):
     """{chemin a la tete: chemin a la base} pour les carnets RENOMMES.
@@ -357,6 +362,9 @@ def compare(base_ref: str, paths: list[str], cwd: str | None = None,
     renames = renames or {}
     rows: list[dict] = []
     for path in paths:
+        # Uniquement l'artefact connu ; les autres restent juges.
+        if path.replace("\\", "/") == GENERATED_EXEMPTION:
+            continue
         head_notebook = read_notebook_at(None, path, cwd=cwd)
         if head_notebook is None:
             continue

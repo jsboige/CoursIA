@@ -11,30 +11,27 @@ name: perimeter-review-guard
 # false file count, or an exclusivity claim that does not name a touched
 # .github/workflows/** file, fails the check on the PR itself.
 #
-# Triggers (etat mesure au 2026-10-22, #21922) :
+# OU TOURNE CE GARDE (#25510, tranche 61) : dans le job
+# `Always-on guards -- metadata + body` (always-on-guards-edited.yml), par la
+# voie rapide (`python scripts/ci/fast_lane.py --body-lane`). Il y publie le
+# MEME nom de check-run, "perimeter review guard (#11268)", a l'ouverture, a la
+# reouverture, a chaque poussee et a chaque edition du corps ou de la base.
+# Entree du registre : scripts/ci/fast_lane_registry.d/pilot.yaml. Ne pas
+# renommer l'un sans l'autre (check_absorbed_check_run_identity.py).
 #
-#   pull_request         (opened/synchronize/edited/reopened -- catches the
-#     PR body, INCLUDING body edits: without an explicit `types:` list GitHub's
-#     default excludes `edited`, so a false assertion corrected by editing the
-#     body would never re-trigger the check -- nit named by ai-01 on #11635;
-#     `reopened` restores full parity with the default, which the explicit list
-#     drops -- a body edited while the PR was closed would otherwise go
-#     unchecked until the next review -- nit Hermes on #11654).
-#   pull_request_review  (submitted/edited -- re-runs the SAME check name on
-#     the same head SHA the moment a review is posted).
-#   workflow_dispatch    (input `pr_number` -- re-mesure manuelle d'une PR).
+# Pourquoi ce job-la et pas l'umbrella `always-on-guards.yml` :
+#   - corriger le corps est LE remede d'une assertion fausse, et une edition du
+#     corps n'est vue que par `edited`, que l'umbrella n'ecoute pas (#22331) ;
+#     sans re-mesure sous ce nom, le rouge survivait a sa correction
+#     (#21922, mesure sur #21893) ;
+#   - l'umbrella publie ses verdicts en fin de passage : un rouge mesure avant
+#     la correction recouvrirait le vert mesure apres (#24231).
 #
-# Pourquoi `pull_request` est revenu sur CE fichier (#21922) : le levier du
-# garde est le NOM de check-run "perimeter review guard (#11268)". C'est le
-# run de CE fichier qui le publie -- une re-mesure faite par un autre
-# workflow porte un AUTRE nom et ne supersede pas le rouge de la surface
-# review. Entre #13389 (trigger retire) et #21922, une correction de body
-# (le remede canonique d'une assertion fausse) ne remesurait que dans
-# l'umbrella : le rouge de la surface review survivait jusqu'au prochain
-# evenement de review, et le check-run rouge a disparu de la tete par un
-# mecanisme NON etabli (pruning de suite) -- l'etat bloquant se dissolvait
-# donc de facon non deterministe (mesure #21922, PR #21893 : rouge a
-# 20:50:57Z, body corrige a ~21:15Z, aucun run de ce fichier sur cette tete).
+# Le declencheur `pull_request_review` est RETIRE (22/12) : une assertion de
+# revue ne fait que SIGNALER (code 0, voir ci-dessous), elle ne peut donc pas
+# rougir ce check. Il ouvrait un run par revue postee : 199 des 794 runs en file
+# le 22/12 a 02:55Z. Le signal reste imprime a la mesure suivante de la PR.
+#
 # Baseline moves are reported with direction (issue criterion 3) but do not
 # hard-fail here: the output names the move and the reviewer applies
 # CHANGES_REQUESTED on unjustified loosening.
@@ -45,9 +42,9 @@ name: perimeter-review-guard
 # The consequence follows who can act on the surface, not who is wrong:
 #
 #   * assertion in the PR BODY  -> BLOCKS (exit 1).
-#     The PR author owns the body. Edit it, and the `edited` trigger above
-#     re-runs this check on the same SHA: the green is reachable by the very
-#     person the red is aimed at.
+#     The PR author owns the body. Edit it, and the `edited` trigger of
+#     always-on-guards-edited.yml re-runs this check on the same SHA: the green
+#     is reachable by the very person the red is aimed at.
 #
 #   * assertion in a REVIEW     -> SIGNALS (printed under "SIGNAL", exit 0).
 #     The PR author cannot edit someone else's review, and a COMMENTED review
@@ -68,48 +65,15 @@ name: perimeter-review-guard
 # "fix" a future false-positive by narrowing the detection -- that loses both
 # properties at once (#11648, point 2).
 
-# SURFACES (#14283, puis #21922) : ce fichier porte les DEUX surfaces du
-# garde -- `pull_request` (restaure par #21922) et `pull_request_review`
-# (#14283). Depuis #24231, il est l'unique porteur de l'organe `perimeter` :
-# always-on-guards.yml n'en porte plus de copie.
-#
-#   pull_request         -> ce fichier (ubuntu-latest)
-#   pull_request_review  -> ce fichier                          (ubuntu-latest)
-#
-# Le job est gate hors fork (`if:` sur `head.repo.full_name`) ; les PRs de
-# fork sont donc ignorées ici, comme elles l'étaient avant #24231. Leur couverture
-# après une review tierce reste limitée au déclenchement d'ouverture initial.
-#
-# Pourquoi ce fichier vit sur ubuntu-latest : `pull_request_review` est un
-# declencheur fork-reachable (FORK_REACHABLE_TRIGGERS, #14201 tranche 2),
-# et `pull_request` l'est aussi. Le laisser sur always-on-guards interdisait
-# a CE workflow-la le pool auto-heberge -- check_self_hosted_runner_policy.py
-# evalue les declencheurs au niveau WORKFLOW, pas par job. always-on-guards
-# etant le premier consommateur GitHub-hosted du depot (2650 runs same-repo
-# en 5 jours, timeout 25 min), c'est lui qu'il fallait pouvoir router.
-# Ce porteur GitHub-hosted traite aussi chaque événement `pull_request`, ce
-# qui conserve le coût mesuré lors du rétablissement de #21922.
-#
-# Ce job reste sur ubuntu-latest POUR LA MEME RAISON : un declencheur
-# fork-reachable ne doit jamais atteindre un runner auto-heberge (volume de
-# travail persistant par slot, #14285). Le `runs-on` self-hosted precedent
-# datait de la periode dormante, ou aucun evenement ne l'atteignait.
+# CE QUI RESTE ICI : la re-mesure manuelle, sur ubuntu-latest. Elle publie son
+# verdict sur la ref du dispatch, pas sur la tete de la PR ; pour rejouer le
+# check de la PR, relancer « Always-on guards -- metadata + body ».
+# Ne pas reinscrire `pull_request` ni `pull_request_review` sans retirer le
+# garde de la voie rapide : deux emetteurs du meme nom se recouvriraient.
+# `pull_request_review` est en outre fork-reachable (FORK_REACHABLE_TRIGGERS,
+# #14201), donc interdit a un job qui peut atteindre un runner auto-heberge.
 
 on:
-  # `pull_request` restaure par #21922 : sans lui, une correction de body
-  # (le remede canonique d'une assertion de perimetre fausse) ne
-  # re-mesurait PAS ce nom de check-run -- le rouge de la surface review
-  # survivait jusqu'a un evenement de review, et sa dissolution etait
-  # non deterministe (mesure #21922, PR #21893).
-  # `edited` est explicite : sans liste `types:`, GitHub l'exclut du
-  # defaut (nit ai-01, #11635). `reopened` restaure la parite avec le
-  # defaut, que la liste explicite perd (nit Hermes, #11654).
-  pull_request:
-    branches: [ main ]
-    types: [ opened, synchronize, edited, reopened ]
-  pull_request_review:
-    branches: [ main ]
-    types: [ submitted, edited ]
   # Re-mesure manuelle d'une PR (#21922) : le declencheur etait MORT --
   # le job resolvait la PR par `github.event.pull_request.number`, vide sous
   # `workflow_dispatch`, donc l'organe aurait ete appele sur une PR vide.
@@ -121,28 +85,10 @@ on:
         required: false
         default: ''
 
-# Une tete, un run (#21991). Trois declencheurs pour un meme levier (le nom de
-# check-run "perimeter review guard (#11268)"), donc une paire d'evenements
-# rapproches -- edition de body juste apres un push, review postee pendant que
-# le run du push tourne -- derivait deux runs complets sur la meme tete.
-#
-# Le fold du merge gate est concu pour l'annulation, et le dit dans son
-# docstring (pr_gate.py, regles 2 et 3) : dedupe_latest ne garde que le run le
-# plus recent par nom, donc un `cancelled` SUPERSEDE est ecarte du pli et
-# n'entrave pas une tete reverdie ; seul un `cancelled` sur le run LE PLUS
-# RECENT echoue (fail-closed -- le gate n'affirme rien qu'il n'a pas mesure).
-# Comportement teste par test_superseded_cancelled_run_does_not_block_a_green_sha
-# (#11869, cas Quarto Pages Deploy 401a68cd8) et
-# test_cancelled_on_the_newest_run_still_fails.
-#
-# La cle porte la TETE, pas le numero de PR : un push frais (synchronize) cree
-# une tete differente, donc les runs de l'ancienne tete ne sont pas annules --
-# ils restent la surface d'audit de cette tete. Repli `run_id` sous
-# `workflow_dispatch` : pas d'objet pull_request dans le contexte, un groupe
-# unique par run signifie "jamais d'annulation" pour la re-mesure manuelle.
+# Chaque re-mesure manuelle a son propre groupe : jamais d'annulation.
 concurrency:
-  group: perimeter-review-guard-${{ github.event.pull_request.head.sha || github.run_id }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
-  cancel-in-progress: true
+  group: perimeter-review-guard-${{ github.event.inputs.pr_number || 'sans-pr' }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 # Moindre privilege (#16185, CodeQL `actions/missing-workflow-permissions`) :
 # ce workflow n'avait AUCUN bloc `permissions:` -- ni au niveau workflow, ni au
@@ -165,13 +111,9 @@ permissions:
 jobs:
   perimeter:
     name: "perimeter review guard (#11268)"
-    # ubuntu-latest OBLIGATOIRE ici : `pull_request_review` est fork-reachable
-    # (#14201 tranche 2). Le `runs-on` self-hosted qui figurait ici datait de
-    # la periode dormante (#13378 tranche 5) : aucun evenement ne l'atteignait
-    # alors. Le ravivage de la surface le rend inadmissible -- et
-    # check_self_hosted_runner_policy.py le refuse (FORK_REACHABLE_TRIGGER).
+    # Le nom ci-dessus est la cle du garde absorbe : il se lit a l'octet pres
+    # dans le registre de la voie rapide.
     runs-on: ubuntu-latest
-    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null || github.event.changes.body != null)
     timeout-minutes: 10
 
     steps:

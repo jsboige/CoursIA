@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/lane_claim_verdict.py",
+  "lines": 995,
+  "note": "Module NEUF de la COUCHE DE DECISION du verdict unitaire (#26364, tranche T7) : il porte ce qui DECIDE -- la qualification, le classifieur de \\`query_scope\\`, les bornes de peremption, le filtre chronologique de la jambe IMPLICIT, la decision de plafond d'EPIC, l'arbitrage du verdict et la forme du rapport JSON (les cles ET leur ordre). L'organe \\`scripts/check_lane_claim.py\\` garde les EFFETS (lecture du payload, \\`gh\\`, horloge, journal, impression, code de sortie). Module PUR : ni reseau, ni disque, ni horloge, ni journal, et il n'importe jamais l'organe -- son contrat est verifie sur son ARBRE SYNTAXTIQUE par \\`scripts/tests/test_lane_claim_verdict.py\\`. Il est epingle ici parce qu'il depasse le plafond des scripts neufs (800 lignes) : la suite de la scission T4 doit le faire descendre."
+}

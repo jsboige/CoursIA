@@ -245,7 +245,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/SemanticKernel/08-SemanticKernel-MCP-CSharp.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb",
           "title": "SK-8-MCP : Model Context Protocol et Semantic Kernel en C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -258,7 +258,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
           "title": "Semantic-fleet et claudish : une passerelle, plusieurs modeles reels",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -271,7 +271,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb",
           "title": "Semantic-fleet MultiConnector : router les prompts entre modeles reels",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -284,7 +284,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb",
           "title": "Semantic-fleet : router les prompts par préfixe — le PromptMatcher radix-tree",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -297,7 +297,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
+          "path": "GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb",
           "title": "GitHub Copilot SDK en C# : binding, streaming, Scrutor",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -310,7 +310,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb",
+          "path": "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb",
           "title": "Orleans : des acteurs stateful pour les workloads IA",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -332,7 +332,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
           "title": "Aspire : orchestrer notre pile GenAI en C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -345,7 +345,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/02-Aspire-GenAiStack-Reel.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb",
           "title": "Aspire : orchestrer la pile GenAI réelle du cluster",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -358,7 +358,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
           "title": "Aspire 3 : Observabilite .NET moderne — Serilog, OpenTelemetry, ActivitySource",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -371,7 +371,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-05-Tests-Integration-CSharp.ipynb",
           "title": "Aspire : des tests d'intégration modernes — Testcontainers, TUnit, rollback transactionnel",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -384,7 +384,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/06-Aspire-GardeFous-Roslyn.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb",
           "title": "Aspire : garde-fous du code d'agent — l'analyseur Roslyn vit DANS la compilation",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -397,7 +397,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/07-Aspire-SemanticFleet-MultiConnector.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-07-SemanticFleet-MultiConnector-CSharp.ipynb",
           "title": "Aspire : le routeur MultiConnector — vetting en ligne, double file et traces",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -410,7 +410,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/01-EFCore-Requetes-Compilees.ipynb",
+          "path": "GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb",
           "title": "EF Core : des requêtes vérifiées à la compilation",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -423,7 +423,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Scrutor/01-Scrutor-Endpoints-Par-Convention.ipynb",
+          "path": "GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb",
           "title": "Scrutor et minimal API : des endpoints par convention",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -510,7 +510,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb",
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
           "title": "LINQ to Z3 - Résolution de Contraintes Déclarative",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -523,7 +523,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb",
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
           "title": "Sudoku : Théorème Explicite vs Modèle Implicite par Arrays",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -536,7 +536,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb",
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
           "title": "Notebook 11 — Ordonnancement d'atelier (Job Shop Scheduling) avec Z3.Linq",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -558,7 +558,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
           "title": "SK-1-Fundamentals : Introduction a Semantic Kernel",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -571,7 +571,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb",
           "title": "SK-3-Agents : Agent Framework Semantic Kernel",
           "duration_minutes": 15,
           "kernel": "Python 3",
@@ -593,8 +593,8 @@
       ],
       "notebooks": [
         {
-          "path": "Search/Part1-Foundations/Search-03-Informed.ipynb",
-          "title": "Search-03-Informed : Algorithmes de Recherche Informée",
+          "path": "Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
+          "title": "Search-03-Informed-Python : Algorithmes de Recherche Informée",
           "duration_minutes": 60,
           "kernel": "Python 3",
           "execution_constraints": {

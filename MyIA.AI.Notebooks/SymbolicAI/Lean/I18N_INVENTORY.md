@@ -43,7 +43,7 @@ détaillée par type de lake, (3) PR pilote sur un lake cible.
 | `finiteness_lean` | 2 | 1 | 1/2 = **50 %** | BON (1 utilitaire interne non traduit) ↻07-17 |
 | `mathlib_examples` | 2 | 1 | 1/2 = **50 %** | BON (`Basic_en.lean` livré #6664 ; seul le root umbrella `MathLibExamples.lean` reste sans sibling) ↻07-17 |
 | `repeated_games_lean` | 1 | 1 | — | **ABSORBÉ** dans `game_theory_lean` (#6146, cf. #4365) — legacy quasi-vide |
-| `social_choice_lean` | — | — | — | **ABSORBÉ / supprimé du scan** (0 fichier restant, #6040, cf. #4365) ↻08-28 |
+| `social_choice_lean` | — | — | — | **ABSORBÉ / supprimé du scan** (aucun fichier restant, #6040, cf. #4365) ↻08-28 |
 | `cooperative_games_lean` | — | — | — | **ABSORBÉ / lake supprimé** — plus de `lakefile.lean` standalone ; contenu migré dans `game_theory_lean/CooperativeGames/` (cf. `code-style.md` §Lean) |
 | `social_choice_lean_peters` | 1 | 1 | 1/1 = **100 %** | **HORS SCOPE** (vendored, `_peters`) — un sibling EN existe désormais ↻08-28 |
 | `galois_lean` | 2 | 0 | 0/2 | **À FAIRE (léger)** ↻08-28 (nouveau lake suivi) — vendored `M23Lean4Web.lean` EN-first (Apache-2.0, hors scope traduction) + root agrégateur `Galois.lean` type-D ; « siblings `_en` à venir » cf README du lake |
@@ -70,7 +70,7 @@ détaillée par type de lake, (3) PR pilote sur un lake cible.
 > massivement la couverture réelle. Principaux écarts : (a) **`conway_lean` 64 %→96 %**
 > — les 5 grains type-C propres identifiés le 15/07 (`Doomsday`, `Fractran`,
 > `FreeWillTheorem`, `LookAndSay`, `Nim`) sont **désormais livrés** ; seul
-> `Conway/Life/HashlifeCorrectness.lean` (3790 lignes, preuve recherche EPIC #6724
+> `Conway/Life/HashlifeCorrectness.lean` (preuve recherche EPIC #6724
 > GOL-S4) reste sans sibling — cible prover, pas un grain i18n. (b) **`grothendieck_lean` 58 %→92 %**
 > (+8 siblings livrés). (c) **`knot_lean` 75 %→100 %**, **`decision_theory_lean` 92 %→100 %**
 > (Coherence/Gittins/Utility complets via #6154/#6138). (d) **`mathlib_examples` 0 %→50 %**
@@ -96,10 +96,10 @@ détaillée par type de lake, (3) PR pilote sur un lake cible.
 > changements vs 07-17 : (a) **`lean_game_defs_ext` 0/13 → 13/13** — le grain
 > type-C « À FAIRE » (split `Bayesian.lean` bilingue-inline) est **livré**, la cible
 > pilote de la version 17/07 est **caduque** ; (b) **`grothendieck_lean` 92 % → 98 %**
-> (59/60) — les 9 modules type-B EN-canon déclassés « basse priorité » le 15/07 ont
+> (59/60) — les modules type-B EN-canon déclassés « basse priorité » le 15/07 ont
 > été **flippés et livrés** ; seul le root agrégateur type-D reste sans sibling ;
 > (c) **`conway_lean` 26/27 → 32/39** — l'expansion prover b3'/c.95/c.1035 a ajouté
-> 7 fichiers machinerie EN-first sans sibling (`Foundation`, `Walls`×4,
+> la machinerie EN-first sans sibling (`Foundation`, `Walls`×4,
 > `JumpCapture`, `HashlifeCorrectness` 7434 L) ; **tous les modules pédagogiques
 > restent couverts** (32/32 paires OK au checker `check_i18n_siblings.py`) ;
 > (d) **4 nouveaux lakes suivis** : `assignment_lean` (5/5), `asymmetric_information_lean`
@@ -107,7 +107,7 @@ détaillée par type de lake, (3) PR pilote sur un lake cible.
 > root agrégateur, « siblings `_en` à venir » cf son README) ; (e) complétions de
 > queue : `decision_theory` 92→100 %, `search` 83→100 %, `planning` 75→100 %,
 > `kelly` 75→100 %, `erc20` 60→100 %, `argumentation` 71→83 % (5/6) ;
-> (f) `social_choice_lean` a **disparu du scan** (absorption complète, 0 fichier) ;
+> (f) `social_choice_lean` a **disparu du scan** (absorption complète, aucun fichier) ;
 > `social_choice_lean_peters` (vendored, hors scope) porte désormais un sibling
 > `PetersTour_en.lean`.
 
@@ -129,7 +129,7 @@ sur les deux gros lakes n'est PAS un chantier de traduction FR→EN propre. Dist
 
 **Conséquence sur les deux gros lakes :**
 
-- **`grothendieck_lean` (10 nominal)** : les **9 modules substantiels NO-EN sont TOUS
+- **`grothendieck_lean` (10 nominal)** : les **modules substantiels NO-EN sont TOUS
   de type (B) EN-canoniques** (headers `« Grothendieck tribute — Part N: … »`,
   docstrings anglaises — vérifié firsthand sur `CanonicalProps`, `MathlibMap`,
   `SheafBasics`, `SheafCohomology/MayerVietoris`, `Sheafification`, `SieveGenerate`,
@@ -139,7 +139,7 @@ sur les deux gros lakes n'est PAS un chantier de traduction FR→EN propre. Dist
   pédagogique, pas le retro-flip de fichiers Lean recherche EN-first). Le reste (umbrella
   + lakefile) = type (D).
 - **`conway_lean`** : audit firsthand **exhaustif** 2026-07-15 (lecture complète des
-  docstrings, pas un peek de header) — les **6 fichiers non-Life sont TOUS de type (C)
+  docstrings, pas un peek de header) — les **fichiers non-Life sont TOUS de type (C)
   bilingue inline** (bloc EN en tête + bloc FR substantiel) : `CollatzLike`, `Doomsday`,
   `Fractran`, `FreeWillTheorem`, `LookAndSay`, `Nim`. Sous le greenlight option-c #4980
   (Option B **rejetée**), ce sont **des grains sibling-extraction CLEAN**, PAS « déjà
@@ -197,7 +197,7 @@ sibling s'est propagée au-delà du périmètre initial). Ils sont désormais su
 
 **Chemin** : `MyIA.AI.Notebooks/ML/learning_theory_lean/`
 
-**18 fichiers FR canoniques** (hors lakefile), **18 fichiers EN siblings** (`*_en.lean`) = 18/18. Seul le
+**fichiers FR canoniques** (hors lakefile) tous couverts par **fichier EN sibling** (`*_en.lean`) — 18/18. Seul le
 `lakefile.lean` n'a pas de sibling (les lakefiles sont par convention
 aglistiques — pas de docstrings utilisateur).
 
@@ -213,8 +213,8 @@ siblings a été validée en premier.
 **Chemin** : `MyIA.AI.Notebooks/GameTheory/game_theory_lean/`
 
 **Multi-lib lean** (cf. c.299 StableMarriage + c.306 CooperativeGames +
-c.357 SocialChoice regroupement) : **28 fichiers FR canoniques**, **21 fichiers EN
-siblings** (75 %) — les 7 sans sibling (↻08-28) = 3 agrégateurs racine type-D
+c.357 SocialChoice regroupement) : **fichiers FR canoniques**, couverture **21/28** par fichiers EN
+siblings (75 %) — les 7 sans sibling (↻08-28) = 3 agrégateurs racine type-D
 (`GameTheory.lean`, `CooperativeGames.lean`, `SocialChoice.lean`), 1 harness
 (`SocialChoice/_SmokeTest.lean`) et 3 substantiels (`Swaps.lean` + `Swaps/Basic.lean`
 + `SocialChoice/AMD.lean`). La convention `_en` namespace est appliquée par lean_lib
@@ -225,13 +225,13 @@ siblings** (75 %) — les 7 sans sibling (↻08-28) = 3 agrégateurs racine type
 
 **Mantra** : "game_theory_lean = cohorte multi-lib (StableMarriage +
 CooperativeGames + SocialChoice), 0 sorry sur le théorème-phare, bilingue sur
-21/26 modules". Les siblings restants sont listés ci-dessus (3 substantiels ↻08-28).
+21/26". Les siblings restants sont listés ci-dessus (3 substantiels ↻08-28).
 
 ### 3. `sudoku_lean` — EXCELLENT (100 %) ↻08-28
 
 **Chemin** : `MyIA.AI.Notebooks/Sudoku/sudoku_lean/`
 
-**4 fichiers FR canoniques** (hors lakefile), **4 fichiers EN siblings** (`Sudoku.lean`,
+**fichiers FR canoniques** (hors lakefile) tous couverts, **fichiers EN siblings** (`Sudoku.lean`,
 `Basic.lean`, `Propagation.lean`, `ExactCover.lean`) = 4/4. Le `lakefile.lean` est
 aglistique.
 
@@ -240,13 +240,13 @@ pédagogique bilingue canon". Delta résiduel cosmétique seulement.
 
 ### 4. `minimax_lean` — EXCELLENT (100 %) ↻08-28
 
-**4 fichiers FR canoniques** (hors lakefile), **4 fichiers EN siblings**. Coverage complète.
+**fichiers FR canoniques** (hors lakefile) tous couverts, **fichiers EN siblings**. Coverage complète.
 
 ### 5. `knot_lean` — EXCELLENT (100 %) — bilinguisation livrée ↻08-28
 
 **Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/knot_lean/`
 
-**7 fichiers FR canoniques** (hors lakefile), **7 fichiers EN siblings** (⬆ de 0 le 14/07) = 7/7 (↻08-28). Lake =
+**fichiers FR canoniques** (hors lakefile) tous couverts, **fichiers EN siblings** (⬆ de 0 le 14/07) = 7/7 (↻08-28). Lake =
 **recherche** (théorie des nœuds, EPIC #2874). La bilinguisation « in-flight »
 signalée dans la version précédente (po-2025 #6429/#6440) est désormais **livrée**.
 Les `sorry` résiduels sont des définitions non-définies (`AreMutants`,
@@ -255,7 +255,7 @@ de transfert classique ouvertes — cibles prover, **pas** un manque i18n. Resta
 
 ### 6. `sensitivity_lean` — EXCELLENT (100 %) ↻08-28
 
-**5 fichiers FR canoniques** (hors lakefile), **5 fichiers EN siblings** = 5/5.
+**fichiers FR canoniques** (hors lakefile) tous couverts, **fichiers EN siblings** = 5/5.
 L'état « PARTIEL 67 % » du 07-15 (4 siblings + 6 markers inline bilingues, cas
 d'étude Option A vs B) est **supersédé** : l'hybridation a convergé vers le
 pattern sibling canonique.
@@ -264,29 +264,29 @@ pattern sibling canonique.
 
 **Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/`
 
-**39 fichiers FR canoniques**, **32 fichiers EN siblings** (↻08-28).
+**fichiers FR canoniques**, couverture **32/39** par fichiers EN siblings (↻08-28).
 Le plus gros contributeur de lignes FR du repo. Lake
 = **cœur PEDA Conway** (Life + Doomsday + FRACTRAN + Look-and-Say + Nim + Angel +
 **Hashlife**).
 
 **Mantra** : "conway_lean = série Conway hommage (Life + Doomsday + FRACTRAN +
-Look-and-Say + Nim + Angel), ~1894 lignes FR canoniques, 4 sorries Hashlife
-(cibles prover), 18/27 modules bilingues". Bilinguisation = gros effort, gain
+Look-and-Say + Nim + Angel), 4 sorries Hashlife
+(cibles prover), bilinguisation 18/27". Bilinguisation = gros effort, gain
 pédagogique élevé (lake le plus visité après `learning_theory_lean`).
 
 **Stratégie recommandée** : poursuivre la bilinguisation par **PR incrémentaux**
 sous-série par sous-série. ~~**9 siblings restants** — c'est le principal chantier
 i18n substantiel du repo à ce stade.~~ **↻07-17 SUPERSEDÉ** : recompte firsthand =
 **26/27 = 96 %**. Les 5 grains type-C propres identifiés le 15/07 (`Doomsday`,
-`Fractran`, `FreeWillTheorem`, `LookAndSay`, `Nim`) sont **livrés**. **Les 7 fichiers
-sans sibling sont la machinerie prover EN-first recherche** (`HashlifeCorrectness.lean`
-7434 lignes, `HashlifeCorrectness/Foundation.lean`, `Walls/{NE,NW,SE,SW}.lean`,
+`Fractran`, `FreeWillTheorem`, `LookAndSay`, `Nim`) sont **livrés**. **Les fichiers
+sans sibling sont la machinerie prover EN-first recherche** (`HashlifeCorrectness.lean`,
+`HashlifeCorrectness/Foundation.lean`, `Walls/{NE,NW,SE,SW}.lean`,
 `JumpCapture.lean` — cible prover EPIC #6724 GOL-S4, pas un grain i18n). Le « principal
 chantier i18n » conway est **effectivement clos** côté pédagogique.
 
 ### 8. `calibration_lean` — EXCELLENT (100 %) ↻08-28
 
-**4 fichiers FR canoniques** (hors lakefile), **4 fichiers EN siblings** = 4/4.
+**fichiers FR canoniques** (hors lakefile) tous couverts, **fichiers EN siblings** = 4/4.
 Lake = composant harnais de calibration (déplacé depuis GameTheory, #1764).
 L'état « PARTIEL 60 % » du 07-15 (3 siblings + 15 markers inline) est **supersédé**.
 
@@ -294,10 +294,10 @@ L'état « PARTIEL 60 % » du 07-15 (3 siblings + 15 markers inline) est **super
 
 **Chemin** : `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/`
 
-**60 fichiers FR canoniques**, **59 fichiers EN siblings** (↻08-28 — l'expansion de
+**fichiers FR canoniques**, couverture **59/60** par fichiers EN siblings (↻08-28 — l'expansion de
 l'hommage Grothendieck a plus que doublé le lake depuis le 14/07, et la bilinguisation
 a suivi). Lake = **recherche** (EPIC #2159 Grothendieck).
-**↻08-28 : les 9 modules type-B EN-canon listés le 15/07** (`CanonicalProps`,
+**↻08-28 : les modules type-B EN-canon listés le 15/07** (`CanonicalProps`,
 `MathlibMap`, `SheafBasics`, `SheafCohomology/MayerVietoris`, `Sheafification`,
 `SieveGenerate`, `SieveLattice`, `SieveOps`, `YonedaLemma`) **ont été flippés et
 livrés** — le seul fichier sans sibling est le root agrégateur `Grothendieck.lean`
@@ -309,7 +309,7 @@ clos.
 
 **Chemin** : `MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/`
 
-**1 fichier FR canonique** (hors lakefile), **1 fichier EN sibling** (`CGTTour_en.lean`,
+**fichier FR canonique** (hors lakefile), **fichier EN sibling** (`CGTTour_en.lean`,
 ⬆ de 0 le 14/07) = 1/1. L'ancien « candidat PR pilote #1 » est **livré** : le seul
 module pédagogique (`CGTTour.lean`) a son sibling EN. Hors `lakefile.lean`
 (aglistique), la couverture est complète.
@@ -321,13 +321,13 @@ si modification.
 
 ### 11. `finiteness_lean` — BON (50 %) ↻08-28
 
-**2 fichiers FR canoniques** (hors lakefile), 1 fichier EN sibling (`Basic_en.lean`).
+**fichiers FR canoniques** (hors lakefile), fichier EN sibling (`Basic_en.lean`).
 Le root `Finiteness.lean` est un agrégateur bilingue inline (Option B historique,
 conservé pour la racine — cf. son README).
 
 ### 12. `mathlib_examples` — BON (50 %) ↻07-17
 
-2 fichiers FR canoniques, **1 fichier EN sibling** (`Basic_en.lean`, livré #6664
+fichiers FR canoniques, **fichier EN sibling** (`Basic_en.lean`, livré #6664
 + root Basic_en #6780). Lake = référence (quelques exemples Mathlib
 re-formatés). Seul le root umbrella `MathLibExamples.lean` reste sans sibling
 (aglistique). **L'ancien statut « À FAIRE 0 % » est supersédé** — `Basic_en`
@@ -338,14 +338,14 @@ est livré.
 - `repeated_games_lean` (`GameTheory/`) : 1/1 legacy quasi-vide — contenu absorbé
   dans `game_theory_lean` (#6146, cf. #4365).
 - `social_choice_lean` (`GameTheory/`) : **disparu du scan** (↻08-28, absorption
-  complète, 0 fichier restant — #6040, cf. #4365).
+  complète, aucun fichier restant — #6040, cf. #4365).
 - `cooperative_games_lean` : **plus de `lakefile.lean` standalone** — le lake a
   disparu du scan, contenu migré dans `game_theory_lean/CooperativeGames/` (cf.
   `code-style.md` §Lean, absorption #6274). Ne plus le compter comme lake actif.
 
 ### 14. `social_choice_lean_peters` — HORS SCOPE
 
-**1 fichier FR canonique** (hors lakefile), **1 fichier EN sibling**
+**fichier FR canonique** (hors lakefile), **fichier EN sibling**
 (`PetersTour_en.lean`, ↻08-28). **Vendored** (lib Peters intégrée, dépendance
 Lake). Convention i18n = **hors scope** pour les libs vendored (cf.
 `readme-french-first.md` règle périmètre) — un sibling EN du module pédagogique
@@ -391,7 +391,7 @@ recherche et la complétion des queues.
 > pilote « à 0 ».
 
 **Recommandation révisée c.515+ (audit firsthand exhaustif conway)** : `conway_lean`
-(cible #1) offre **5 grains type-C clean**. Les 6 fichiers non-Life sont bilingue-inline,
+(cible #1) offre **5 grains type-C clean**. Les fichiers non-Life sont bilingue-inline,
 donc sous le greenlight option-c #4980 (Option B rejetée) chacun est une conversion
 sibling propre : créer `Foo_en.lean` EN-seul **et** retirer le bloc EN de la base
 (→ FR-seule, pattern `Angel.lean`). Restent 5 après `CollatzLike_en` (#6663, extract-only) :
@@ -499,7 +499,7 @@ sudoku_lean: fr_files=4 en_files=4
 > by design ; pédagogique complet) ; `decision_theory_lean` 13/12 → 13/13 ;
 > `search_lean` 6/5 → 5/5 ; `planning_lean` 4/3 → 3/3 ; `kelly_lean` 4/3 → 3/3 ;
 > `erc20_lean` 5/3 → 4/4 ; `argumentation_lean` 7/5 → 6/5 ; `conway_cgt_lean`
-> 2/1 → 1/1 ; `social_choice_lean` disparu (0 fichier) ;
+> 2/1 → 1/1 ; `social_choice_lean` disparu (aucun fichier) ;
 > `social_choice_lean_peters` 2/0 → 1/1 (`PetersTour_en.lean`). Nouveaux lakes
 > suivis : `assignment_lean`, `asymmetric_information_lean`, `galois_lean`,
 > `mimo_lean`.

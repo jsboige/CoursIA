@@ -347,3 +347,222 @@ def test_l_attribution_globale_nomme_la_lane_a_amender():
     note = next(n for n in e.notes if "attribution globale" in n)
     assert "myia-po-2024:CoursIA" in note, note
     assert "amender" in note, note
+
+
+# ======================================================================
+# #30839 -- un claim RENDU sans livraison n'attribue plus rien a l'issue.
+# ======================================================================
+
+#: La forme mesuree sur #30839 : une autre lane claime avec un glob, puis rend
+#: la main sans avoir rien ecrit.
+CLAIM_AUTRE = ("[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
+               "scripts/coordination/tapis_diff.py, scripts/coordination/ict-46-*.yaml")
+RENDU_AUTRE = "[RELEASED] lane myia-po-2025:CoursIA -- aucun fichier ecrit"
+RENDU_LIVREUSE = "[RELEASED] lane myia-ai-01:CoursIA-2 -- PR #27242 fusionnee"
+
+
+def test_un_claim_rendu_sans_livraison_ne_retient_plus_l_issue():
+    comments = _issue(CLAIM_AUTRE, autres=[
+        RENDU_AUTRE, ATTRIBUTION_EGALE, MARQUEUR])["comments"]
+    assert tp.attribution(evenements(comments)) == PERIMETRE_ATTRIBUE
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+
+
+def test_un_claim_qui_n_est_pas_rendu_reste_ouvert():
+    """Controle negatif : sans `[RELEASED]`, le perimetre de l'autre lane
+    reste attribue et la livraison ne le couvre pas."""
+    comments = _issue(CLAIM_AUTRE,
+                      autres=[ATTRIBUTION_EGALE, MARQUEUR])["comments"]
+    assert "scripts/coordination/ict-46-*.yaml" in tp.attribution(
+        evenements(comments))
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+
+
+def test_le_retrait_qui_suit_une_livraison_garde_le_perimetre_livre():
+    """Rendre la main apres avoir livre n'efface pas ce que le diff couvre :
+    sinon l'issue livree reviendrait en rotation, attribution inconnue."""
+    comments = _issue(ATTRIBUTION_EGALE,
+                      autres=[MARQUEUR, RENDU_LIVREUSE])["comments"]
+    assert tp.attribution(evenements(comments)) == PERIMETRE_ATTRIBUE
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+
+
+def test_un_nouveau_claim_apres_un_retrait_rouvre_le_perimetre():
+    comments = _issue(CLAIM_AUTRE,
+                      autres=[RENDU_AUTRE, CLAIM_AUTRE])["comments"]
+    assert tp.attribution(evenements(comments)) == [
+        "scripts/coordination/tapis_diff.py",
+        "scripts/coordination/ict-46-*.yaml"]
+
+
+# ======================================================================
+# #32138 -- un reste nomme par le MARQUEUR DE LIVRAISON ne livre pas
+# l'issue : l'ecart LIVREE degrade en tranche, l'issue reste en rotation.
+# ======================================================================
+
+#: Le marqueur mesure sur #32029 (livraison de myia-po-2025) : la correction
+#: est **partielle** et la formulation C# **reste** signalee dans le fil.
+MARQUEUR_AVEC_RESTE = (
+    "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+    "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
+    "correction Python partielle ; formulation C# reste signalee dans le fil.")
+
+#: La negation : la livraison est complete, et le marqueur le dit. La phrase
+#: niee porte un mot de CONTEXTE (« sur cette tranche ») : sans lui, la
+#: conjonction de la famille ne lirait rien et le controle negatif serait
+#: inerte -- le test passerait meme si NEGATION etait neutralisee (revue).
+MARQUEUR_NEGATION = (
+    "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+    "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
+    "livraison complete de la tranche ; il ne reste rien a faire sur cette tranche.")
+
+#: La formule de fin de tranche : « pas de tranche suivante » nie le reste.
+MARQUEUR_TRANCHES_FERMES = (
+    "[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+    "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py -- "
+    "livraison complete de la tranche ; pas de tranche suivante.")
+
+
+def test_un_marqueur_qui_nomme_un_reste_ne_livrait_pas_l_issue():
+    """TEMOIN (#32138) : le marqueur de livraison LUI-MEME nomme un reste.
+
+    Le diff couvre le perimetre declare, mais la livraison est une **tranche**
+    (« correction Python partielle ; formulation C# reste signalee dans le
+    fil ») : l'ecart `LIVREE` degrade, l'issue reste dans la rotation.
+    """
+    comments = _issue(MARQUEUR_AVEC_RESTE, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+    assert e.ecart is None, "l'ecart LIVREE est retire"
+    note = " ".join(e.notes)
+    assert "reste" in note, note
+    assert "formulation C# reste signalee dans le fil" in note, note
+    assert "l'issue reste dans la rotation" in note, note
+
+
+def test_une_livraison_complete_qui_nie_le_reste_livrait_l_issue():
+    """NEGATIF (#32138) : le garde-fou de negation.
+
+    « il ne reste rien a faire sur cette tranche » ne degrade pas une
+    livraison complete : le mot « reste » y est, mais il est nie. Le mot de
+    CONTEXTE est porte par la phrase niee : le detecteur de la famille la
+    lit donc, et c'est la negation -- et non un vide de detection -- qui
+    decide.
+    """
+    comments = _issue(MARQUEUR_NEGATION, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+    assert e.ecart == "LIVREE"
+    assert "couvre" in e.motif
+
+
+def test_le_controle_negatif_de_negation_rend_rouge_quand_la_negation_est_morte(
+        monkeypatch):
+    """Le controle negatif teste REELLEMENT le garde-fou (#32138).
+
+    Avec une negation qui ne matche jamais, la meme livraison complete qui
+    nie le reste doit redevenir une **tranche** : la note nomme la phrase
+    niee. Sans ce témoin, un controle negatif qui ne porterait pas le mot de
+    CONTEXTE ne testerait rien -- c'est l'inertie mesuree par la revue.
+    """
+    from coordination import tapis_livree as tv
+
+    class NegationMorte:
+        @staticmethod
+        def search(texte):
+            return None
+
+    monkeypatch.setattr(tv, "NEGATION", NegationMorte())
+    comments = _issue(MARQUEUR_NEGATION, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+    assert e.ecart is None
+    note = " ".join(e.notes)
+    assert "il ne reste rien a faire sur cette tranche" in note, note
+    assert "l'issue reste dans la rotation" in note, note
+
+
+def test_une_phrase_mixte_ne_laisse_pas_la_negation_voisine_nier_le_reste():
+    """La negation s'arrete a la proposition qui porte le reste (#32138).
+
+    Le reste est nomme dans une proposition, nie dans la suivante : les deux
+    propositions portent REQUI, et la negation de l'une ne neutralise pas
+    l'autre. Le reste de la premiere proposition reste la preuve.
+    """
+    from coordination import tapis_livree as tv
+
+    mixte = ("[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+             "scripts/coordination/tapis_diff.py -- la formulation C# reste "
+             "signalee dans le fil, mais il ne reste rien a faire sur cette tranche.")
+    attendu = ("[DELIVERED] lane myia-po-2025:CoursIA -- PR #32042 -- paths: "
+               "scripts/coordination/tapis_diff.py -- la formulation C# reste "
+               "signalee dans le fil, mais il ne reste rien a faire sur cette tranche.")
+    assert tv.reste_annonce(mixte) == attendu
+    assert tv.reste_annonce(MARQUEUR_NEGATION) is None
+
+
+def test_une_livraison_qui_dit_pas_de_tranche_suivante_livrait_l_issue():
+    """NEGATIF 2 (#32138) : « pas de tranche suivante » nie le reste.
+
+    La formule est frequente dans un marqueur de fin de tranche : le mot
+    « tranche suivante » y est, mais il est nie. Le garde-fou de negation
+    l'ecarte, la livraison reste une livraison.
+    """
+    comments = _issue(MARQUEUR_TRANCHES_FERMES, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+    assert e.ecart == "LIVREE"
+
+
+def test_le_reste_est_detecte_par_le_detecteur_de_la_famille():
+    """Le detecteur du reste est celui de la famille, APPele (#32138).
+
+    `tapis_livree.reste_annonce` rend la meme phrase que
+    `requalify_merged_exclusions.preuve_reste` : la famille n'est ni reecrite
+    ni dupliquee, seul le garde-fou de negation est local.
+    """
+    from coordination import requalify_merged_exclusions as rme
+    from coordination import tapis_livree as tv
+
+    attendu = rme.preuve_reste(MARQUEUR_AVEC_RESTE)
+    assert attendu, "la famille voit le reste"
+    assert tv.reste_annonce(MARQUEUR_AVEC_RESTE) == attendu
+    assert tv.reste_annonce(MARQUEUR_NEGATION) is None
+    assert tv.reste_annonce(MARQUEUR_TRANCHES_FERMES) is None
+
+
+def test_un_marqueur_qui_nomme_un_reste_laisse_l_issue_dans_la_rotation(monkeypatch):
+    """Le meme cas, vu par la qualification : l'issue reste servable."""
+    _faux_lecture(monkeypatch,
+                   _issue(MARQUEUR_AVEC_RESTE, autres=[ATTRIBUTION_EGALE]))
+    servis, ecartees, echecs, arrete, appels, chrono = tq.qualifier(
+        [7], LANE, NOW, 45, [], _run, preuve=lambda pr: _preuve(COMPLET))
+    assert [e.numero for e in servis] == [7], "l'issue reste dans la rotation"
+    assert 7 not in ecartees
+    assert any("reste" in n for n in servis[0].notes), servis[0].notes
+    assert any("formulation C# reste signalee dans le fil" in n
+               for n in servis[0].notes), servis[0].notes
+
+
+def test_main_affiche_le_reste_annonce_a_cote_du_verdict(capsys):
+    """La CLI lit le meme reste que `decider` : tranche, et phrase dite."""
+    argv = ["--marqueur", MARQUEUR_AVEC_RESTE,
+            "--diff", ",".join(COMPLET),
+            "--attribution", ",".join(PERIMETRE_ATTRIBUE), "--etat", "OPEN"]
+    assert td.main(argv) == 1
+    sortie = capsys.readouterr().out
+    assert "tranche" in sortie
+    assert "formulation C# reste signalee dans le fil" in sortie
+
+
+def test_main_laisse_une_negation_livrer(capsys):
+    """A l'inverse, la negation ne rend pas la CLI plus severe que `decider`."""
+    argv = ["--marqueur", MARQUEUR_NEGATION,
+            "--diff", ",".join(COMPLET),
+            "--attribution", ",".join(PERIMETRE_ATTRIBUE), "--etat", "OPEN"]
+    assert td.main(argv) == 0
+    assert "couvre" in capsys.readouterr().out
+

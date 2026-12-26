@@ -72,8 +72,15 @@ def run(name, conclusion, status="completed", started_at="2026-08-07T00:00:00Z",
 
 
 def decide(checks, self_name=pr_gate.DEFAULT_SELF_NAME, settled=True):
-    pending, bad, _ok, _adv = pr_gate.classify(checks, self_name)
-    return pr_gate.verdict(pending, bad, settled=settled)
+    pending, bad, ok, _adv = pr_gate.classify(checks, self_name)
+    # #30481 (C3) : l'agregat ne porte que des jobs SAUTES -> le verdict
+    # le dit (la note vient du module de decision, pas du test).
+    return pr_gate.verdict(
+        pending,
+        bad,
+        settled=settled,
+        note=pr_gate.pr_gate_verdict.skipped_only_note(checks, ok),
+    )
 
 
 # --- 1. bias to fail ---------------------------------------------------------
@@ -494,9 +501,31 @@ def test_un_skipped_seul_reste_vert():
     """Le cas ordinaire n'est pas casse : un job saute SANS verdict anterieur
     (filtre `paths:` qui ne matche pas) reste VERT. Le geste inverse serait
     pire que le defaut : #9819 -- un check requis qui ne demarre jamais reste
-    PENDING pour toujours, il ne peut pas etre `skipped`."""
+    PENDING pour toujours, il ne peut pas etre `skipped`.
+
+    #30481 (C3) : le VERT reste vert, mais il n'est plus MUET. Un agregat
+    compose uniquement de sauts ne dit rien du code -- le verdict le dit au
+    lieu de se lire comme une mesure.
+    """
     code, msg = decide([run("Lean CI", "skipped", rid=1)])
     assert code == 0, msg
+    assert "-- 1 skipped, 0 measured" in msg, msg
+
+
+def test_un_agregat_avec_un_vrai_vert_ident_ne_porte_pas_de_note():
+    """Le contre-pied du cas precedent : des qu'un check a REELLEMENT mesure
+    (un `success` execute), le verdict reste exactement ce qu'il etait. La
+    note ne s'applique qu'a un agregat entierement saute -- sinon elle
+    noierait le verdict sous une precision inutile."""
+    code, msg = decide(
+        [
+            run("Lean CI", "skipped", rid=1),
+            run("Scripts & Notebook-Tools Tests", "success", rid=2),
+        ]
+    )
+    assert code == 0, msg
+    assert "skipped, 0 measured" not in msg, msg
+    assert msg.endswith("no failing checks"), msg
 
 
 def test_le_repli_tient_dans_l_ordre_reel_de_l_api():
@@ -1175,16 +1204,114 @@ def test_pending_legacy_status_blocks_settling():
 
 
 def test_fork_short_circuits_to_pass_without_polling(monkeypatch):
-    """`--is-fork` returns 0 and never touches the network."""
+    """`--is-fork` returns 0 and never POLLS.
+
+    #30481 (C1): the fork path now makes AT MOST ONE read -- the workflow
+    runs of the head, to COUNT what was skipped. It still never calls
+    `wait_and_decide`, never fetches the check state, and never judges a
+    check: the fork verdict is an admission, not a measurement.
+    """
 
     def explode_on_poll(*_args, **_kwargs):
         raise AssertionError("fork path must not poll")
 
     monkeypatch.setattr(pr_gate, "wait_and_decide", explode_on_poll)
-    # `fetch_checks` would also explode if called, since gh CLI is not on PATH
-    # here -- the monkeypatch above proves it never gets the chance.
+    monkeypatch.setattr(
+        pr_gate,
+        "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+        ],
+    )
     code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
     assert code == 0
+
+
+def test_le_court_circuit_de_fork_nombre_les_workflows_sautes(monkeypatch, capsys):
+    """#30481 (C1): the fork message COUNTS what the gate did not run.
+
+    Before the fix the message read "no workflows counted" -- exact, and
+    mute: the reader could not tell "nothing was counted" from "everything
+    was skipped". The measured shape of a fork head (#30460, 2026-12-04):
+    most workflows are skipped because a fork PR does not get the internal
+    CI conventions.
+    """
+    monkeypatch.setattr(
+        pr_gate,
+        "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Notebook Exec Sequence Ratchet", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+            # le run de la porte elle-meme est en cours : `conclusion` est
+            # nul, il ne compte pas dans les workflows CONCLUS.
+            {"name": "PR gate", "conclusion": None},
+        ],
+    )
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "2 of 3 concluded workflows on this head were skipped" in out, out
+    # The admission is still an admission: the message says it did not measure.
+    assert "CI not measured" in out, out
+
+
+def test_le_compte_de_fork_attribue_les_runs_du_fork(monkeypatch, capsys):
+    """L'ATTRIBUTION : un run dont le depot d'origine n'est pas le depot qui
+    l'execute appartient au fork. Mesure sur #30460 (2026-12-04) : 14 runs du
+    fork a 18:42, puis 14 runs de l'amont a 19:15 sur la MEME tete de commit
+    (le commit avait ete pousse sur l'amont). Sans cette attribution, le
+    compte melee deux PRs et le nombre du fork devient faux.
+    """
+    fork_runs = [
+        {"name": "Lean CI", "conclusion": "skipped",
+         "head_repository": {"id": 999}, "repository": {"id": 526622110}},
+        {"name": "Secret Scan", "conclusion": "success",
+         "head_repository": {"id": 999}, "repository": {"id": 526622110}},
+    ]
+    upstream_runs = [
+        {"name": "Lean CI", "conclusion": "success",
+         "head_repository": {"id": 526622110}, "repository": {"id": 526622110}},
+    ]
+    monkeypatch.setattr(
+        pr_gate, "_fetch_workflow_runs",
+        lambda *_a, **_k: fork_runs + upstream_runs,
+    )
+    code = pr_gate.main(["--repo", "jsboige/CoursIA", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "1 of 2 concluded workflows of this fork were skipped" in out, out
+
+
+def test_le_compte_sans_attribution_porte_sur_la_tete(monkeypatch, capsys):
+    """Sans bloc `repository`, le compte porte sur LA TETE -- et le message le
+    dit, pour ne pas faire passer un compte melange pour le compte du fork."""
+    monkeypatch.setattr(
+        pr_gate, "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+        ],
+    )
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "1 of 2 concluded workflows on this head were skipped" in out, out
+
+
+def test_le_court_circuit_de_fork_dit_que_le_compte_est_illisible(monkeypatch, capsys):
+    """A read that fails does NOT fabricate a number, and does NOT turn the
+    fork red: #10072 (a fork PR stays mergeable) comes before the measure.
+    """
+    def boom(*_args, **_kwargs):
+        raise pr_gate.GateError("gh api exploded")
+
+    monkeypatch.setattr(pr_gate, "_fetch_workflow_runs", boom)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "skipped-workflow count unreadable" in out, out
 
 
 def test_fork_pass_holds_even_if_other_checks_would_have_failed(monkeypatch):
@@ -1253,6 +1380,55 @@ def test_advisory_pending_does_not_hold_the_gate():
     pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
     assert pending == [] and bad == []
     assert advisory == ["CJK residue advisory (label, non-blocking) (in_progress)"]
+
+
+# --- le check Copilot : le verdict vit dans la review, pas dans le check-run ---
+#
+# Mesure du 2026-12-15, 4 PRs nb_coder (#32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre (annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid.").
+# Le gate renduait FAIL sur ce seul motif, et la PR ne pouvait pas etre
+# corrigee (`gh run rerun` : "This workflow run cannot be retried").
+
+def test_le_check_copilot_ne_bloque_pas_le_gate():
+    """Un job Copilot qui n'a pas demarre n'est pas un verdict de code."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == [], "un check de revue sans job started ne bloque pas"
+    assert pending == []
+    assert ok == ["Lean CI"]
+    assert advisory == ["copilot-pull-request-reviewer (failure)"]
+    assert pr_gate.verdict(pending, bad, settled=True)[0] == 0
+
+
+def test_un_check_copilot_en_vol_ne_tient_pas_le_gate():
+    """Meme en vol : le check de revue ne fait pas attendre le gate."""
+    checks = [
+        run("copilot-pull-request-reviewer", None, status="in_progress"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert pending == [] and bad == []
+    assert advisory == ["copilot-pull-request-reviewer (in_progress)"]
+
+
+def test_un_autre_check_rouge_bloque_toujours():
+    """Controle negatif : l'exemption est nommee, pas generale."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "failure"),
+    ]
+    _pending, bad, _ok, _advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == ["Lean CI (failure)"]
+
+
+def test_le_check_copilot_est_toujours_imprime():
+    """Regle 6 : un signal consultatif ne disparaît pas du log du gate."""
+    pr_gate._report_advisory(["copilot-pull-request-reviewer (failure)"])
 
 
 def test_advisory_marker_is_case_insensitive():
@@ -1593,6 +1769,83 @@ def test_canary_fires_when_only_non_always_on_checks_ran():
     assert pr_gate.platform_delivered(checks, _CANARY) is False
 
 
+# --- #32688 : le canary NOMME la cause quand le message de tete la porte ---
+#
+# GitHub n'a cree AUCUN workflow pour la PR #32498 parce que le marqueur de
+# saut de CI etait cite en clair dans le CORPS du message du commit de tete
+# (mesure du 2026-12-17 : 0 run sur la tete fautive, 16 runs sur la tete
+# precedente de la meme branche, dont le message ne portait pas le marqueur).
+# Sans cause nommee, ce rouge de PLATE-FORME se lit comme un defaut de fond de
+# la PR -- et le lecteur va chercher un defaut de code qui n'existe pas.
+
+
+def test_canary_names_the_skip_token_cause_found_in_the_head_body():
+    """Le marqueur dans le CORPS du message de tete : le verdict le nomme."""
+    message = (
+        "fix(ci,#32498): le temoin de la promesse quotidienne\n\n"
+        "la forme ` on main [skip ci]` est mesuree sur origin/main"
+    )
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=lambda _r, _s: message,
+    )
+    assert code == 1, msg
+    assert "did not deliver" in msg
+    assert "CAUSE ETABLIE" in msg
+    assert "corps" in msg
+
+
+def test_canary_keeps_its_text_when_no_cause_is_read():
+    """Pas de message lu -> pas de cause deduite : le texte reste celui d'avant."""
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=lambda _r, _s: "",
+    )
+    assert code == 1, msg
+    assert "did not deliver" in msg
+    assert "CAUSE ETABLIE" not in msg
+
+
+def test_an_unreadable_head_message_does_not_change_the_verdict():
+    """Une lecture impossible laisse le verdict intact (la cause est un bonus)."""
+
+    def boom(_repo, _sha):
+        raise OSError("reseau indisponible")
+
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=boom,
+    )
+    assert code == 1, msg
+    assert "CAUSE ETABLIE" not in msg
+
+
+def test_the_head_message_is_not_read_while_the_canary_does_not_fire():
+    """Le chemin nominal ne paie aucune lecture supplementaire."""
+    calls = []
+
+    def spy(_repo, _sha):
+        calls.append(1)
+        return "sujet\n\ncorps [skip ci]"
+
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None,
+        fetch=lambda _r, _s: [run("No notebook health regression", "success", rid=1)],
+        now=lambda: 0.0,
+        fetch_message=spy,
+    )
+    assert code == 0, msg
+    assert calls == []
+
+
 def test_canary_is_disabled_when_roster_is_empty():
     """An unreadable/empty roster must not block every PR (safe-open).
 
@@ -1633,10 +1886,20 @@ def test_derive_always_on_reads_real_workflows_and_excludes_self():
 
 
 def test_pr_gate_waits_on_the_named_perimeter_owner():
-    """The dedicated perimeter check remains a blocking PR-gate constituent."""
-    owner = "perimeter review guard (#11268)"
+    """The dedicated perimeter check remains a blocking PR-gate constituent.
+
+    Since #25510 the check-run is published by the fast lane inside the job
+    below: the gate waits on that JOB (in the canary), then reads the named
+    verdict."""
+    host = "Always-on guards -- metadata + body"
     jobs = pr_gate.derive_always_on_jobs()
-    assert owner in jobs, "PR gate canary no longer sees the perimeter owner"
+    assert host in jobs, "PR gate canary no longer sees the perimeter host job"
+    pending, _bad, _ok, _advisory = pr_gate.classify(
+        [run(host, None, status="in_progress")], "PR gate"
+    )
+    assert pending == [f"{host} [in_progress/none]"]
+
+    owner = "perimeter review guard (#11268)"
 
     pending, bad, _ok, advisory = pr_gate.classify(
         [run(owner, None, status="in_progress")], "PR gate"
@@ -2454,7 +2717,8 @@ def test_step_summary_fork_short_circuit(tmp_path, monkeypatch):
     assert "## PR gate: PASS" in text
     assert "OUT OF SCOPE" in text
     assert "CI not measured" in text
-    assert "no workflows counted" in text
+    # #30481 (C1): le message nomme ce que la porte n'a pas execute.
+    assert "skipped-workflow count unreadable" in text
 
 
 def test_step_summary_and_posted_check_run_coexist(tmp_path, monkeypatch):
@@ -3080,6 +3344,126 @@ def test_timeout_clause_is_reachable_from_a_fetched_check(monkeypatch):
     assert code == 1
     assert "hit their declared timeout-minutes" in msg
     assert "never concluded" not in msg
+
+
+@pytest.mark.parametrize("etat, retenue", [("success", False), ("failure", True)])
+def test_le_lot_vert_remplace_une_jambe_annulee(monkeypatch, etat, retenue):
+    """#25510 : le chemin reel, de la lecture au verdict.
+
+    Le statut est pose par le COORDINATEUR (#33864, point 2) : c'est le seul
+    auteur cru, comme dans `lot_reel.statut_du_lot`.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": etat, "id": 9,
+              "creator": {"login": "myia-ai-01"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            # La LISTE des statuts nomme l'auteur ; le resume `/status` ne le
+            # fait pas. C'est la surface que la porte lit pour attribuer.
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad) is retenue
+
+
+def test_le_lot_vert_pose_par_un_autre_ne_blanchit_pas_la_jambe(monkeypatch):
+    """#33864 (point 2) : le statut du lot n'est cru que s'il est du COORDINATEUR.
+
+    Temoin : sur l'ancien code, ce statut forge blanchissait la jambe
+    annulee (une suite lourde qui n'a rien mesure) et la porte passait. Elle
+    doit rester ROUGE.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": "success", "id": 9,
+              "creator": {"login": "autre-lane"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad)
+
+
+def test_un_statut_tiers_plus_recent_ne_masque_pas_le_lot_du_coordinateur(monkeypatch):
+    """#33864 (point 2), suite : le statut du lot est lu PAR SON AUTEUR.
+
+    Un statut du meme contexte pose par un tiers, PLUS RECENT que celui du
+    coordinateur, ne doit pas ecarter le lot du coordinateur : la porte
+    reste VERTE, la jambe annulee est blanchie par le lot.
+
+    Temoin : sur l'ancien code, la porte s'arretait au statut le plus recent
+    QUELCONQUE et lui attribuait son auteur (le tiers) -- donc aucun auteur
+    credite, donc la jambe annulee restait bloquante.
+    """
+    base = _fake_check_api()
+    lot_du_coordinateur = {"context": "Lot (tests mutualises)", "state": "success", "id": 9,
+                           "creator": {"login": "myia-ai-01"},
+                           "created_at": "2026-12-12T15:00:00Z",
+                           "updated_at": "2026-12-12T15:00:00Z"}
+    statut_tiers = {"context": "Lot (tests mutualises)", "state": "success", "id": 10,
+                    "creator": {"login": "autre-lane"},
+                    "created_at": "2026-12-12T16:00:00Z",
+                    "updated_at": "2026-12-12T16:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            # La LISTE est rendue du plus recent au plus ancien.
+            return [statut_tiers, lot_du_coordinateur]
+        # Le resume ne rend qu'UN statut par contexte : le plus recent.
+        return {"statuses": [statut_tiers]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert not any(b.startswith("Scripts Tests (CPU)") for b in bad)
+
+
+def test_un_lot_rouge_du_coordinateur_n_est_pas_blanchi_par_un_tiers(monkeypatch):
+    """Un lot ROUGE du coordinateur ne peut pas devenir VERT par un tiers.
+
+    Le resume `/status` ne rend qu'un statut par contexte, le plus recent de
+    TOUS : un tiers peut y poser un statut VERT plus recent que celui du
+    coordinateur. La coherence exige que l'etat du check soit celui du
+    statut du coordinateur -- sinon un tiers blanchirait une jambe annulee
+    sur un lot ROUGE. Fail-CLOSED : aucun auteur n'est attribue.
+    """
+    base = _fake_check_api()
+    lot_rouge = {"context": "Lot (tests mutualises)", "state": "failure", "id": 9,
+                 "creator": {"login": "myia-ai-01"},
+                 "created_at": "2026-12-12T15:00:00Z",
+                 "updated_at": "2026-12-12T15:00:00Z"}
+    statut_tiers = {"context": "Lot (tests mutualises)", "state": "success", "id": 10,
+                    "creator": {"login": "autre-lane"},
+                    "created_at": "2026-12-12T16:00:00Z",
+                    "updated_at": "2026-12-12T16:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            return [statut_tiers, lot_rouge]
+        return {"statuses": [statut_tiers]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    lot = next(c for c in checks if c["name"] == "Lot (tests mutualises)")
+    assert lot.get("auteur") is None
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad)
 
 
 # --- #17031 : un `cancelled` de SUPERSESSION n'est pas un verdict -------------

@@ -99,8 +99,8 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### Mise en place
 
-1. **[Environment Setup](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb)**
-   (`00-GenAI-Environment/00-1`, 30 min)
+1. **[Environment Setup](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb)**
+   (`00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb`, 30 min)
    - **Apporte** : l'environnement complet de la série — Python, fichier
      `.env`, clés, dépendances — installé et vérifié une fois pour toutes
      les étapes suivantes.
@@ -108,25 +108,25 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### Le texte : du prompt à l'agent
 
-2. **[Texte 1 — Introduction à l'IA générative (API OpenAI)](../../MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)**
+2. **[Texte 1 — Introduction à l'IA générative (API OpenAI)](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)**
    (30 min)
    - **Apporte** : le premier appel chat completions, la structure
      messages/rôles, le `.env` en pratique.
    - **Suppose** : l'étape 1 ; des bases de Python (déclaré).
 
-3. **[Texte 2 — Prompt Engineering](../../MyIA.AI.Notebooks/GenAI/Texte/02_PromptEngineering.ipynb)**
+3. **[Texte 2 — Prompt Engineering](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb)**
    (45 min)
    - **Apporte** : les techniques de prompting (few-shot, décomposition…)
      qui rendent les étapes suivantes économes.
    - **Suppose** : le notebook 1 de la série (déclaré) ; la clé API.
 
-4. **[Texte 3 — Structured Outputs : sorties JSON garanties](../../MyIA.AI.Notebooks/GenAI/Texte/03_Structured_Outputs.ipynb)**
+4. **[Texte 3 — Structured Outputs : sorties JSON garanties](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb)**
    (30 min)
    - **Apporte** : des sorties JSON contraintes par schéma — la fondation
      pour brancher un LLM sur du code.
    - **Suppose** : le notebook 1 de la série (déclaré).
 
-5. **[Texte 4 — Function Calling : connecter les LLM au monde réel](../../MyIA.AI.Notebooks/GenAI/Texte/04_Function_Calling.ipynb)**
+5. **[Texte 4 — Function Calling : connecter les LLM au monde réel](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-04-Function_Calling-Python.ipynb)**
    (45 min)
    - **Apporte** : les tools et la boucle agentique complète
      (`tool_calls` → exécution → ré-injection → réponse finale).
@@ -136,7 +136,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### L'image
 
-6. **[Image 01-1 — DALL-E 3](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb)**
+6. **[Image 01-1 — DALL-E 3](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb)**
    (30 min)
    - **Apporte** : la génération d'images par API et ses premiers réglages
      (taille, qualité, style).
@@ -144,7 +144,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
      **directe** — OpenRouter ne sert pas `/v1/images/generations`
      (déclaré) ; des bases de prompting (étape 3).
 
-7. **[Image 01-3 — Opérations de base (PIL)](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb)**
+7. **[Image 01-3 — Opérations de base (PIL)](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb)**
    (45 min)
    - **Apporte** : la boîte à outils déterministe PIL qui entoure tout
      pipeline d'images — charger, recadrer, redimensionner, encoder.
@@ -154,13 +154,13 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### La voix
 
-8. **[Audio 01-1 — TTS : synthèse vocale par API](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb)**
+8. **[Audio 01-1 — TTS : synthèse vocale par API](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb)**
    (45 min)
    - **Apporte** : la synthèse vocale par API — voix, formats, réglages.
    - **Suppose** : l'Environment Setup (déclaré) ; la clé OpenAI
      **directe** pour les endpoints audio (déclaré) ; des bases Python.
 
-9. **[Audio 01-2 — Whisper STT : reconnaissance vocale](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb)**
+9. **[Audio 01-2 — Whisper STT : reconnaissance vocale](../../MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb)**
    (45 min)
    - **Apporte** : la transcription Whisper — l'autre moitié de la boucle
      voix.
@@ -169,28 +169,28 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 
 ### Orchestration et grounding
 
-10. **[SK-1 — Fundamentals : introduction à Semantic Kernel](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb)**
+10. **[SK-1 — Fundamentals : introduction à Semantic Kernel](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb)**
     (30 min)
     - **Apporte** : le Kernel comme orchestrateur — services LLM, plugins,
       fonctions sémantiques, chat avec historique.
     - **Suppose** : Python 3.10+, la clé, le `.env` (déclarés) ; le
       vocabulaire LLM des étapes 2-5.
 
-11. **[SK-2 — Functions : function calling, mémoire, avancé](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb)**
+11. **[SK-2 — Functions : function calling, mémoire, avancé](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb)**
     (30 min)
     - **Apporte** : le function calling automatique
       (`FunctionChoiceBehavior`), la mémoire vectorielle (API moderne), le
       contrôle de groundedness.
     - **Suppose** : le notebook SK-1 complet (déclaré).
 
-12. **[SK-3 — Agents : Agent Framework](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb)**
+12. **[SK-3 — Agents : Agent Framework](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb)**
     (15 min)
     - **Apporte** : `ChatCompletionAgent`, l'orchestration multi-agents
       `AgentGroupChat`, les stratégies de terminaison.
     - **Suppose** : les notebooks SK-1 **et** SK-2 complets (déclaré) —
       d'où la présence de SK-2 dans cet itinéraire.
 
-13. **[RAG 01 — Hands-On Grounding : Qdrant en mémoire](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb)**
+13. **[RAG 01 — Hands-On Grounding : Qdrant en mémoire](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb)**
     (30 min)
     - **Apporte** : une vraie base vectorielle Qdrant **embarquée**
       (`:memory:`), des embeddings multilingues locaux sur CPU, la recherche
@@ -225,7 +225,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 - **RAG-et-Memoire-Semantique 02+** : Qdrant en conteneur, retrieval
   avancé, Kernel Memory (cf [README RAG](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/README.md) §
   parcours par niveau).
-- **Texte 05_RAG_Modern et 09_Production** : le RAG moderne côté LLM, puis
+- **Texte-05-RAG_Modern-Python et Texte-09-Production_Patterns-Python** : le RAG moderne côté LLM, puis
   la mise en production (cf [README Texte](../../MyIA.AI.Notebooks/GenAI/Texte/README.md)).
 - Selon l'objectif : [FineTuning](../../MyIA.AI.Notebooks/GenAI/FineTuning/README.md)
   (parcours Découverte ~1 h), Video, Vibe-Coding.

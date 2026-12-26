@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2024:CoursIA-2
+python_sha: 903268638fb53521e831fed269ed7caa2b8e1074
+csharp_sha: 3bf20c7a702cb2287ac0beb5067f17957eed2725
+content_python_sha: 9c75437fe582414d573e211e4570a973f8323d1e472e652625466c5f6a420f5e
+content_csharp_sha: aabbe07971d1b7a015cbf3a0a52c1fe36f54d99003ccfa9ee4918723c3d4be7d
+reason: Re-execution .net-csharp complete (14/14 cellules, 0 erreur) apres le fix
+  des assertions levantes ; figure en SVG via PlotSvg (image/svg+xml) comme sur le
+  jumeau RL-06 ; parite semantique confirme
+audit_kind: manual

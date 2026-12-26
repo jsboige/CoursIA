@@ -95,6 +95,33 @@ solution unique ; les deux sont jouees apres les poissons et avant les ailes.
 Meme discipline : definition mathematique, aucune copie de code des depots
 sources, noms geles.
 
+Lot 10 (#27533) : les fish avec ailerons, ``finned_x_wing`` (n=2) et
+``finned_swordfish`` (n=3). Un fish a ailerons est un fish a n unites de base
+et n unites de couverture dont les positions candidates d'une valeur debordent
+en un ou plusieurs AILERONS, tous dans UN meme bloc et au plus trois : si
+aucun aileron n'est vrai, le motif redevient un fish ordinaire et la valeur
+sort des cases de couverture hors bases ; si l'un d'eux est vrai, la valeur
+sort des autres cases de son bloc. Les deux cas tuent les memes cases --
+l'intersection des unites de couverture et du bloc de l'aileron --, qui est
+donc eliminee sans supposer la solution unique. Les deux regles se jouent
+apres les trois poissons ordinaires et avant les motifs a liens forts.
+Portee declaree : chaque unite de base porte au moins deux positions,
+ailerons compris -- la variante sashimi est donc jouee ; une base a une seule
+position au total est un singleton cache. Meme discipline : definition
+mathematique, aucune copie de code des depots sources, noms geles.
+
+Lot 11 (#27533) : ``empty_rectangle`` -- dans un bloc, les places d'une valeur
+(de 2 a 4) tiennent dans une seule ligne et une seule colonne dont le coin ne
+porte pas la valeur ; un lien fort de la valeur, dont le pivot est sur cette
+ligne (resp. colonne) et dont les deux extremites sont hors du bloc, force
+alors l'elimination a la case qui partage la ligne (resp. colonne) de l'autre
+extremite et la colonne (resp. ligne) du rectangle vide. Preuve par un cas
+borne : la cible vraie rend l'autre extremite fausse, donc le pivot vrai, qui
+vide la ligne, et la cible vide la colonne -- le bloc n'a plus de place. Aucune
+hypothese d'unicite, aucun essai ; ``RULE_ORDER`` la joue apres
+``two_string_kite``, avant les ailes et les chaines. Meme discipline :
+definition mathematique, aucune copie de code des depots sources, noms geles.
+
 Verifiabilite : le corpus #26426 livre des grilles a solution UNIQUE (statut
 ``exhausted``, ``solutions_found == 1``). Une elimination ``(cell, value)`` est
 donc valide si et seulement si la solution unique ne place PAS ``value`` en
@@ -274,10 +301,13 @@ class InferenceSolver:
     RULE_ORDER = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
                   "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
                   "pointing_pair", "locked_claiming", "x_wing", "swordfish",
-                  "jellyfish", "skyscraper", "two_string_kite",
-                  "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
+                  "jellyfish", "finned_x_wing", "finned_swordfish",
+                  "skyscraper", "two_string_kite",
+                  "empty_rectangle", "xy_wing", "xyz_wing", "remote_pairs",
+                  "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
-                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
+                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+                  "bug_plus_one", "xor_coloring", "aic", "als_xz", "sue_de_coq")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -664,6 +694,96 @@ class InferenceSolver:
 
     def _jellyfish(self) -> Optional[Step]:
         return self._fish(4, "jellyfish")
+
+    # -- lot 10 (#27533) : fish avec ailerons --------------------------------
+
+    def _finned_fish(self, n: int, rule_name: str) -> Optional[Step]:
+        """Fish a ailerons d'ordre n (finned X-Wing n=2, finned Swordfish n=3).
+
+        n unites de BASE (lignes ou colonnes) portent une valeur ``v`` ; on
+        retient n unites de COUVERTURE de l'autre orientation, et les positions
+        candidates hors de ces n unites sont les AILERONS. Le motif est un fish
+        a ailerons quand les ailerons tiennent dans un seul bloc et sont au plus
+        trois ; la valeur est alors eliminee des cases des unites de couverture
+        qui se trouvent dans ce bloc (hors cases de base).
+
+        Preuve, deux cas bornes. Si aucun aileron n'est vrai, toutes les
+        positions de ``v`` des bases tombent dans les n couvertures ; chaque
+        base doit porter ``v``, donc les n couvertures en portent exactement une
+        chacune et aucune autre case de ces unites ne porte ``v``. Si un aileron
+        est vrai, toute autre case de son bloc voit cet aileron et ne porte pas
+        ``v``. Les deux cas tuent les memes cases : les unites de couverture
+        dans le bloc de l'aileron.
+
+        Portee declaree : chaque base porte au moins deux positions, ailerons
+        compris, et les ailerons sont au plus trois cases d'un meme bloc ; la
+        variante sashimi (une base a une seule position dans les couvertures)
+        est donc jouee. Les deux orientations de base sont explorees, lignes
+        d'abord ; un motif sans aileron reste aux poissons ordinaires
+        (``x_wing``, ``swordfish``), joues avant celui-ci.
+        """
+        for base_type in ("ligne", "colonne"):
+            for v in range(1, 10):
+                bases: List[Tuple[int, List[Cell]]] = []
+                for idx in range(9):
+                    spots = [(r, c) for (r, c) in self._unit_cells(base_type, idx)
+                             if self.grid[r][c] == 0 and v in self.cands[r][c]]
+                    if 2 <= len(spots) <= n + 3:
+                        bases.append((idx, spots))
+                for combo in itertools.combinations(bases, n):
+                    positions = [p for (_, spots) in combo for p in spots]
+                    # Les couvertures sont de l'autre orientation que la base :
+                    # base lignes -> couvertures colonnes, et inversement.
+                    cover_of = ((lambda p: p[1]) if base_type == "ligne"
+                                else (lambda p: p[0]))
+                    by_box: Dict[Tuple[int, int], List[Cell]] = {}
+                    for p in positions:
+                        by_box.setdefault((p[0] // 3, p[1] // 3), []).append(p)
+                    for (br, bc) in sorted(by_box):
+                        box_cells = by_box[(br, bc)]
+                        rest = [p for p in positions
+                                if (p[0] // 3, p[1] // 3) != (br, bc)]
+                        needed = {cover_of(p) for p in rest}
+                        if len(needed) > n:
+                            continue
+                        pool = sorted({cover_of(p) for p in box_cells} - needed)
+                        if len(pool) < n - len(needed):
+                            continue
+                        for extra in itertools.combinations(
+                                pool, n - len(needed)):
+                            covers = needed | set(extra)
+                            fins = [p for p in box_cells
+                                    if cover_of(p) not in covers]
+                            if not 1 <= len(fins) <= 3:
+                                continue        # aucun aileron, ou plus de trois
+                            base_cells = set(positions)
+                            targets: List[Cell] = []
+                            for k in sorted(covers):
+                                for other in range(9):
+                                    r, c = ((other, k) if base_type == "ligne"
+                                            else (k, other))
+                                    if (r, c) in base_cells:
+                                        continue
+                                    if (r // 3, c // 3) != (br, bc):
+                                        continue
+                                    targets.append((r, c))
+                            bases_txt = ",".join(str(i) for (i, _) in combo)
+                            covers_txt = ",".join(str(k) for k in sorted(covers))
+                            step = self._elim_step(
+                                rule_name,
+                                f"valeur {v} : {base_type}s {bases_txt} en "
+                                f"couvertures {covers_txt}, aileron(s) dans le "
+                                f"bloc ({br},{bc})",
+                                targets, {v})
+                            if step is not None:
+                                return step
+        return None
+
+    def _finned_x_wing(self) -> Optional[Step]:
+        return self._finned_fish(2, "finned_x_wing")
+
+    def _finned_swordfish(self) -> Optional[Step]:
+        return self._finned_fish(3, "finned_swordfish")
 
     # -- lot 8 (#27533) : motifs a liens forts hors poissons -----------------
 
@@ -1182,7 +1302,12 @@ class InferenceSolver:
           (leur ligne, ou leur bloc) ne porte v (l'une de a, b) qu'en eux. Si
           un lache vaut l'autre valeur w, son serre vaut v, le second lache
           vaut v aussi, et son serre w : motif mortel. Donc aucun des deux ne
-          vaut w.
+          vaut w. L'unite doit en outre porter la valeur : au moins une case
+          vide de l'unite peut la prendre (sinon le filtre qui retient les
+          cases vides porteuses de v est vide et la regle se declenche a
+          vide), et aucune case fixee de l'unite ne la porte (la valeur y
+          serait deja placee, l'echange a <-> b ne donnerait plus une seconde
+          solution, et l'elimination de w serait fausse).
         - type 6 : deux coins serres en diagonale, et v n'a d'autre place
           dans les deux lignes et les deux colonnes qu'en des coins. Un serre
           qui vaut l'autre valeur force les deux laches a v, et le second
@@ -1270,11 +1395,23 @@ class InferenceSolver:
                 br, bc = 3 * (p1[0] // 3), 3 * (p1[1] // 3)
                 units.append([(r, c) for r in range(br, br + 3)
                               for c in range(bc, bc + 3)])
+            # Les deux conditions de l'unite : la valeur v n'a d'autre place
+            # qu'en les deux coins laches, et elle n'y est pas deja placee.
+            # La premiere est enoncee sans filtre : le filtre "case vide qui
+            # porte v" ne doit pas retenir de case, sinon la regle se
+            # declenche sans que la valeur soit placee dans l'unite. La
+            # seconde exclut une case fixee qui porte v : la valeur y serait
+            # deja placee, l'argument d'echange ne vaudrait plus, et
+            # l'elimination de l'autre valeur serait fausse.
             for v, w in ((a, b), (b, a)):
                 for unit in units:
-                    if all(x in (p1, p2) for x in unit
-                           if self.grid[x[0]][x[1]] == 0
-                           and v in self.cands[x[0]][x[1]]):
+                    porteurs = [x for x in unit
+                                if self.grid[x[0]][x[1]] == 0
+                                and v in self.cands[x[0]][x[1]]]
+                    fixees = [x for x in unit if self.grid[x[0]][x[1]] == v]
+                    if (porteurs
+                            and all(x in (p1, p2) for x in porteurs)
+                            and not fixees):
                         step = self._elim_step(
                             "unique_rectangle",
                             head + f"type 4 : {v} n'a d'autre place, dans une "
@@ -1602,6 +1739,429 @@ class InferenceSolver:
                                         return step
         return None
 
+    # -- lot 11 (#27533) : rectangle vide -------------------------------------
+
+    def _empty_rectangle(self) -> Optional[Step]:
+        """Rectangle vide : les places d'une valeur confinees en L dans un bloc.
+
+        Dans un bloc, les places d'une valeur v -- de 2 a 4 cases vides -- sont
+        toutes sur une meme ligne ``er_row`` ou une meme colonne ``er_col``, et
+        le coin ``(er_row, er_col)`` ne porte pas v. Soit un lien fort de v dans
+        une colonne (resp. une ligne) : une extremite, le pivot, est sur
+        ``er_row`` (resp. ``er_col``) et les deux extremites sont hors du bloc.
+        Alors v sort de la case qui partage la ligne (resp. la colonne) de
+        l'autre extremite et la colonne ``er_col`` (resp. la ligne ``er_row``)
+        du rectangle vide -- a condition que cette cible soit hors du bloc.
+
+        Preuve (cas colonne) : supposons la cible vraie. L'autre extremite du
+        lien fort la voit, donc est fausse ; le pivot est alors vrai. Un pivot
+        vrai elimine toutes les places de v de sa ligne, une cible vraie
+        elimine celles de sa colonne : toutes les places du bloc tombent,
+        contradiction. Le cas ligne est le transpose. Une cible dans le bloc
+        rompt la preuve : vraie, elle est elle-meme la place de v du bloc et
+        rien ne se contredit -- temoin negatif couvert par test. Aucune
+        hypothese d'unicite, aucun essai ; balayage deterministe, un temoin
+        par motif.
+        """
+        for br in range(3):
+            for bc in range(3):
+                block = [(3 * br + i, 3 * bc + j)
+                         for i in range(3) for j in range(3)]
+                in_block = set(block)
+                for v in range(1, 10):
+                    spots = [(r, c) for (r, c) in block
+                             if self.grid[r][c] == 0 and v in self.cands[r][c]]
+                    if not 2 <= len(spots) <= 4:
+                        continue
+                    rows = sorted({r for r, _ in spots})
+                    cols = sorted({c for _, c in spots})
+                    if len(rows) < 2 or len(cols) < 2:
+                        continue
+                    for er_row in rows:
+                        for er_col in cols:
+                            if not all(r == er_row or c == er_col
+                                       for r, c in spots):
+                                continue
+                            if (self.grid[er_row][er_col] == 0
+                                    and v in self.cands[er_row][er_col]):
+                                continue
+                            for orientation in ("colonne", "ligne"):
+                                step = self._er_conjugate(
+                                    v, er_row, er_col, in_block, orientation)
+                                if step is not None:
+                                    return step
+        return None
+
+    def _er_conjugate(self, v: int, er_row: int, er_col: int,
+                      in_block: Set[Cell], orientation: str) -> Optional[Step]:
+        """Lien fort qui conclut le rectangle vide (cf. ``_empty_rectangle``)."""
+        for idx in range(9):
+            spots = [(r, c) for (r, c) in self._unit_cells(orientation, idx)
+                     if self.grid[r][c] == 0 and v in self.cands[r][c]]
+            if len(spots) != 2:
+                continue
+            a, b = spots
+            for pivot, strong in ((a, b), (b, a)):
+                if orientation == "colonne":
+                    if pivot[0] != er_row:
+                        continue
+                    target = (strong[0], er_col)
+                else:
+                    if pivot[1] != er_col:
+                        continue
+                    target = (er_row, strong[1])
+                if pivot in in_block or strong in in_block:
+                    continue
+                # Une cible dans le bloc est elle-meme une place de v : vraie,
+                # elle fournit la place du bloc et la contradiction s'evanouit.
+                if target in in_block or target in (pivot, strong):
+                    continue
+                if self.grid[target[0]][target[1]] != 0:
+                    continue
+                if v not in self.cands[target[0]][target[1]]:
+                    continue
+                step = self._elim_step(
+                    "empty_rectangle",
+                    f"rectangle vide de coin ({er_row},{er_col}) et lien fort "
+                    f"de {orientation} {idx} entre ({pivot[0]},{pivot[1]}) et "
+                    f"({strong[0]},{strong[1]}) : {v} elimine en "
+                    f"({target[0]},{target[1]})",
+                    [target], [v])
+                if step is not None:
+                    return step
+        return None
+
+    def _bug_plus_one(self) -> Optional[Step]:
+        """Une technique d'unicite : un candidat evite une seconde completion.
+
+        En retirant le candidat surnumeraire, chaque case vide est bivalente
+        et chaque chiffre manquant a exactement deux positions par unite.
+        Toute completion evitant ce candidat admet alors une completion
+        distincte obtenue en echangeant les deux candidats de chaque case.
+        La deduction suppose donc que la grille possede une solution unique.
+        """
+        empty = [(r, c) for r in range(9) for c in range(9)
+                 if not self.grid[r][c]]
+        triples = [(r, c) for r, c in empty if len(self.cands[r][c]) == 3]
+        if len(triples) != 1 or any(len(self.cands[r][c]) != 2
+                                    for r, c in empty if (r, c) != triples[0]):
+            return None
+        row, col = triples[0]
+        for extra in sorted(self.cands[row][col]):
+            valid = True
+            for _, unit in self._all_units():
+                present = {self.grid[r][c] for r, c in unit if self.grid[r][c]}
+                for digit in range(1, 10):
+                    count = sum(digit in self.cands[r][c]
+                                and not ((r, c) == (row, col) and digit == extra)
+                                for r, c in unit if not self.grid[r][c])
+                    if count != (0 if digit in present else 2):
+                        valid = False
+                        break
+                if not valid:
+                    break
+            if valid:
+                elims = self._place(row, col, extra)
+                return Step(0, "bug_plus_one",
+                            f"unicite BUG+1 : case ({row},{col}), candidat {extra}",
+                            placements=[(row, col, extra)], eliminations=elims,
+                            grid_after=grid_to_string(self.grid))
+        return None
+
+    def _xor_coloring(self) -> Optional[Step]:
+        """Colorie les liens exclusifs entre candidats, sans hypothese d'unicite.
+
+        Les deux candidats d'une case bivalente et les deux places d'un chiffre
+        dans une unite sont des paires XOR. Dans une composante connexe
+        bipartie, une couleur entiere est vraie et l'autre fausse. Un candidat
+        incompatible avec au moins un membre de chaque couleur est donc faux.
+        Les composantes impaires sont ignorees : elles ne certifient pas un etat
+        valide. Le graphe est construit avant toute elimination.
+        """
+        Node = Tuple[int, int, int]
+        links: Dict[Node, Set[Node]] = {}
+
+        def connect(a: Node, b: Node) -> None:
+            links.setdefault(a, set()).add(b)
+            links.setdefault(b, set()).add(a)
+
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if self.grid[r][c] == 0 else []
+                if len(values) == 2:
+                    connect((r, c, values[0]), (r, c, values[1]))
+        units = (
+            [[(r, c) for c in range(9)] for r in range(9)]
+            + [[(r, c) for r in range(9)] for c in range(9)]
+            + [[(3 * br + i, 3 * bc + j) for i in range(3) for j in range(3)]
+               for br in range(3) for bc in range(3)]
+        )
+        for unit in units:
+            for value in range(1, 10):
+                spots = [(r, c, value) for r, c in unit
+                         if self.grid[r][c] == 0 and value in self.cands[r][c]]
+                if len(spots) == 2:
+                    connect(*spots)
+
+        def conflicts(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        colors: Dict[Node, int] = {}
+        for start in sorted(links):
+            if start in colors:
+                continue
+            colors[start] = 0
+            component = [start]
+            bipartite = True
+            for node in component:
+                for neighbor in sorted(links[node]):
+                    if neighbor not in colors:
+                        colors[neighbor] = 1 - colors[node]
+                        component.append(neighbor)
+                    elif colors[neighbor] == colors[node]:
+                        bipartite = False
+            if not bipartite:
+                continue
+            groups = [[n for n in component if colors[n] == color]
+                      for color in (0, 1)]
+            for r in range(9):
+                for c in range(9):
+                    if self.grid[r][c] != 0:
+                        continue
+                    for value in sorted(self.cands[r][c]):
+                        target = (r, c, value)
+                        if all(any(conflicts(target, n) for n in group)
+                               for group in groups):
+                            self.cands[r][c].remove(value)
+                            return Step(0, "xor_coloring",
+                                        f"candidat ({r},{c})={value} incompatible "
+                                        f"avec les couleurs XOR {sorted(groups[0])} "
+                                        f"et {sorted(groups[1])}",
+                                        eliminations=[target],
+                                        grid_after=grid_to_string(self.grid))
+        return None
+
+    def _aic(self) -> Optional[Step]:
+        """Chaine alternant liens forts et faibles entre candidats individuels.
+
+        Les extremites d'une chaine commencant et finissant par un lien fort
+        ne peuvent etre toutes deux fausses. Un candidat incompatible avec les
+        deux est donc eliminable. Le parcours borne a neuf liens conserve au
+        plus un chemin par etat : il est correct mais ne promet pas d'exhaustivite.
+        """
+        Node = Tuple[int, int, int]
+        nodes: Set[Node] = {(r, c, v) for r in range(9) for c in range(9)
+                            if not self.grid[r][c] for v in self.cands[r][c]}
+        strong: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+        weak: Dict[Node, Set[Node]] = {node: set() for node in nodes}
+
+        def connect(graph: Dict[Node, Set[Node]], a: Node, b: Node) -> None:
+            graph[a].add(b)
+            graph[b].add(a)
+
+        def incompatible(a: Node, b: Node) -> bool:
+            return (a[:2] == b[:2] and a[2] != b[2]) or (
+                a[2] == b[2] and a[:2] != b[:2]
+                and b[:2] in _peers(*a[:2]))
+
+        for node in nodes:
+            r, c, value = node
+            weak[node].update((r, c, v) for v in self.cands[r][c] if v != value)
+            weak[node].update((pr, pc, value) for pr, pc in _peers(r, c)
+                              if (pr, pc, value) in nodes)
+        for r in range(9):
+            for c in range(9):
+                values = sorted(self.cands[r][c]) if not self.grid[r][c] else []
+                if len(values) == 2:
+                    connect(strong, (r, c, values[0]), (r, c, values[1]))
+        for _, unit in self._all_units():
+            for value in range(1, 10):
+                positions = [(r, c, value) for r, c in unit
+                             if (r, c, value) in nodes]
+                if len(positions) == 2:
+                    connect(strong, positions[0], positions[1])
+
+        for start in sorted(nodes):
+            queue = [(start, True, [start])]
+            visited = {(start, True)}
+            for current, want_strong, path in queue:
+                if len(path) > 9:
+                    continue
+                for neighbor in sorted(strong[current] if want_strong else weak[current]):
+                    state = (neighbor, not want_strong)
+                    if neighbor in path or state in visited:
+                        continue
+                    new_path = path + [neighbor]
+                    visited.add(state)
+                    if want_strong and len(new_path) >= 4:
+                        for target in sorted(nodes - set(new_path)):
+                            if incompatible(target, start) and incompatible(target, neighbor):
+                                r, c, value = target
+                                self.cands[r][c].remove(value)
+                                return Step(0, "aic", f"chaine {new_path}",
+                                            eliminations=[target],
+                                            grid_after=grid_to_string(self.grid))
+                    queue.append((neighbor, not want_strong, new_path))
+        return None
+
+    def _als_xz(self) -> Optional[Step]:
+        """Deux ensembles presque verrouilles lies par un candidat restreint.
+
+        Un ensemble presque verrouille (ALS) est un groupe de k cases d'une
+        meme unite dont l'union des candidats compte k+1 valeurs ; une case
+        bivalente en est un. Soient A et B deux ALS sans case commune et X un
+        candidat commun dont toutes les places dans A voient toutes ses places
+        dans B : X ne peut pas figurer a la fois dans A et dans B. Soit Z un
+        autre candidat commun et t une case hors de A et B qui voit toutes les
+        places de Z dans A et dans B. Si t valait Z, A et B perdraient Z : k
+        cases pour k valeurs, donc chacun contiendrait X, ce que la restriction
+        interdit. Z est donc elimine de t.
+
+        Les ALS qui se chevauchent et la forme a deux candidats restreints ne
+        sont pas traites : la regle est correcte, pas exhaustive.
+        """
+        def bit(cell: Cell) -> int:
+            return 1 << (9 * cell[0] + cell[1])
+
+        peers: Dict[Cell, int] = {
+            (r, c): sum(bit(p) for p in _peers(r, c))
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+        places = {v: sum(bit((r, c)) for r, c in peers if v in self.cands[r][c])
+                  for v in range(1, 10)}
+
+        # Les combinaisons d'une unite sont triees : un groupe aligne dans un
+        # bloc, vu par deux unites, n'est retenu qu'une fois.
+        found: Dict[Tuple[Cell, ...], Set[int]] = {}
+        for _, unit in self._all_units():
+            empty = [cell for cell in unit if cell in peers]
+            for size in range(1, len(empty)):
+                for cells in itertools.combinations(empty, size):
+                    values = set().union(*(self.cands[r][c] for r, c in cells))
+                    if len(values) == size + 1:
+                        found[cells] = values
+
+        # Par ALS : ses cases, et par valeur les places et les cases qui les
+        # voient toutes (masques de 81 bits).
+        sets = []
+        for cells in sorted(found, key=lambda group: (len(group), group)):
+            where: Dict[int, int] = {}
+            seen_by: Dict[int, int] = {}
+            for v in found[cells]:
+                holders = [(r, c) for r, c in cells if v in self.cands[r][c]]
+                where[v] = sum(bit(cell) for cell in holders)
+                seen_by[v] = -1
+                for cell in holders:
+                    seen_by[v] &= peers[cell]
+            sets.append((cells, sum(bit(cell) for cell in cells), where, seen_by))
+
+        for (a, a_cells, a_where, a_seen), (b, b_cells, b_where, b_seen) in (
+                itertools.combinations(sets, 2)):
+            common = sorted(a_where.keys() & b_where.keys())
+            if a_cells & b_cells or len(common) < 2:
+                continue
+            for x in common:
+                if b_where[x] & ~a_seen[x]:
+                    continue
+                for z in common:
+                    targets = (a_seen[z] & b_seen[z] & places[z]
+                               & ~(a_cells | b_cells))
+                    if z == x or not targets:
+                        continue
+                    return self._elim_step(
+                        "als_xz",
+                        f"ALS {_fmt(a)} = {sorted(found[a])} et ALS {_fmt(b)} "
+                        f"= {sorted(found[b])}, candidat restreint {x} : "
+                        f"{z} elimine",
+                        [divmod(k, 9) for k in range(81) if targets >> k & 1],
+                        [z])
+        return None
+
+    def _sue_de_coq(self) -> Optional[Step]:
+        """Sue de Coq : deux sous-ensembles disjoints sur une ligne et un bloc.
+
+        Soit C deux ou trois cases vides de l'intersection d'une ligne (ou
+        colonne) et d'un bloc, portant au moins |C| + 2 candidats, D des cases
+        vides de la ligne hors du bloc et E des cases vides du bloc hors de la
+        ligne. D et E n'ont aucun candidat commun, chacun en partage avec C, et
+        C, D, E comptent ensemble autant de candidats que de cases.
+
+        Chaque valeur figure alors au plus une fois parmi ces cases : celles de
+        D ne sont que dans C et D (une ligne), celles de E que dans C et E (un
+        bloc), les autres que dans C (les deux). N cases pour N valeurs : chaque
+        valeur y figure exactement une fois. La ligne perd donc, hors de C et D,
+        les candidats de C et D absents de E ; le bloc perd, hors de C et E, les
+        candidats de C et E absents de D.
+
+        D et E sont bornes a trois cases : la regle est correcte, pas
+        exhaustive.
+        """
+        masks: Dict[Cell, int] = {
+            (r, c): sum(1 << v for v in self.cands[r][c])
+            for r in range(9) for c in range(9) if self.grid[r][c] == 0}
+
+        def groups(cells: List[Cell],
+                   sizes: range) -> List[Tuple[Tuple[Cell, ...], int]]:
+            out = []
+            for size in sizes:
+                for group in itertools.combinations(cells, size):
+                    union = 0
+                    for cell in group:
+                        union |= masks[cell]
+                    out.append((group, union))
+            return out
+
+        def values(mask: int) -> List[int]:
+            return [v for v in range(1, 10) if mask >> v & 1]
+
+        units = self._all_units()
+        for kind, line in units[:18]:
+            for _, block in units[18:]:
+                cross = [x for x in line if x in block and x in masks]
+                if len(cross) < 2:
+                    continue
+                sides_d = groups([x for x in line
+                                  if x not in block and x in masks], range(1, 4))
+                sides_e = groups([x for x in block
+                                  if x not in line and x in masks], range(1, 4))
+                for core, core_mask in groups(cross, range(2, 4)):
+                    if len(values(core_mask)) < len(core) + 2:
+                        continue
+                    for d, d_mask in sides_d:
+                        if not d_mask & core_mask:
+                            continue
+                        for e, e_mask in sides_e:
+                            if e_mask & d_mask or not e_mask & core_mask:
+                                continue
+                            union = core_mask | d_mask | e_mask
+                            if len(values(union)) != len(core) + len(d) + len(e):
+                                continue
+                            drop: Dict[Cell, int] = {}
+                            for unit, used, gone in (
+                                    (line, core + d,
+                                     (core_mask | d_mask) & ~e_mask),
+                                    (block, core + e,
+                                     (core_mask | e_mask) & ~d_mask)):
+                                for x in unit:
+                                    if x in masks and x not in used:
+                                        drop[x] = drop.get(x, 0) | (masks[x] & gone)
+                            elims = [(r, c, v)
+                                     for (r, c), mask in sorted(drop.items())
+                                     for v in values(mask)]
+                            if not elims:
+                                continue
+                            for r, c, v in elims:
+                                self.cands[r][c].discard(v)
+                            return Step(
+                                0, "sue_de_coq",
+                                f"intersection {_fmt(core)} = {values(core_mask)}, "
+                                f"{kind} {_fmt(d)} = {values(d_mask)}, "
+                                f"bloc {_fmt(e)} = {values(e_mask)}",
+                                eliminations=elims,
+                                grid_after=grid_to_string(self.grid))
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1628,8 +2188,11 @@ class InferenceSolver:
             "x_wing": self._x_wing,
             "swordfish": self._swordfish,
             "jellyfish": self._jellyfish,
+            "finned_x_wing": self._finned_x_wing,
+            "finned_swordfish": self._finned_swordfish,
             "skyscraper": self._skyscraper,
             "two_string_kite": self._two_string_kite,
+            "empty_rectangle": self._empty_rectangle,
             "xy_wing": self._xy_wing,
             "xyz_wing": self._xyz_wing,
             "remote_pairs": self._remote_pairs,
@@ -1640,6 +2203,11 @@ class InferenceSolver:
             "unique_rectangle": self._unique_rectangle,
             "hidden_rectangle": self._hidden_rectangle,
             "avoidable_rectangle": self._avoidable_rectangle,
+            "bug_plus_one": self._bug_plus_one,
+            "xor_coloring": self._xor_coloring,
+            "aic": self._aic,
+            "als_xz": self._als_xz,
+            "sue_de_coq": self._sue_de_coq,
         }
         order = self.RULE_ORDER if rules is None else rules
         unknown = [rule for rule in order if rule not in dispatch]

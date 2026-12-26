@@ -1,6 +1,6 @@
 # Documentation Probabilités — index de référence
 
-> REFERENCE — vivante — dernière révision 2026-12-04
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 Index de découvrabilité des documents déportés qui portent sur la famille **Probabilités** du dépôt (`MyIA.AI.Notebooks/Probas/`). Cette page est symétrique de [`docs/genai/`](../genai/) et [`docs/lean/`](../lean/) ; son rôle est de signaler ce qui existe comme référence durable à côté des notebooks.
 
@@ -20,7 +20,7 @@ Les séries vivent sous `MyIA.AI.Notebooks/Probas/`. Le chemin est celui de l'ar
 
 Deux inventaires transverses vivent dans la série : [`Probas/LEAN_INVENTORY.md`](../../MyIA.AI.Notebooks/Probas/LEAN_INVENTORY.md) (projets Lean 4, comptes `sorry` tenus par la CI) et [`Probas/PARITY-INVENTORY.md`](../../MyIA.AI.Notebooks/Probas/PARITY-INVENTORY.md) (parité Infer ⇄ PyMC, tranche de l'EPIC #12933).
 
-Un consommateur cross-série mérite d'être signalé : `ML/ML.Net/TP-Prevision-Ventes-CSharp.ipynb` emploie Infer.NET pour une régression bayésienne, comme pont entre le ML classique et la modélisation probabiliste (`ML/` n'est donc pas une série probabiliste à proprement parler, la série Infer.NET vit sous `Probas/Infer/`).
+Un consommateur cross-série mérite d'être signalé : `ML/ML.Net/ML-10-Prevision-Ventes-CSharp.ipynb` emploie Infer.NET pour une régression bayésienne, comme pont entre le ML classique et la modélisation probabiliste (`ML/` n'est donc pas une série probabiliste à proprement parler, la série Infer.NET vit sous `Probas/Infer/`).
 
 ## Documents déportés actifs
 
@@ -36,7 +36,7 @@ Un consommateur cross-série mérite d'être signalé : `ML/ML.Net/TP-Prevision-
 | Infer / Infer-*  (C#/.NET) | .NET Interactive | .NET 9.0 + `Microsoft.SemanticKernel` optionnel | `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` |
 | PyMC / DecPyMC  | Python 3.12+ | PyMC v5+, ArviZ, NumPyro en option | kernel `python3` (conda env dédié) |
 | DecInfer / CSharp kernels | .NET Interactive | .NET 9.0 | même que Infer |
-| Lean 4 kernels (DecInfer-01b, -09) | Lean 4 via WSL | `leanprover/lean4:stable` (résolution actuelle : v4.34.1 — voir [#18511](../../issues/18511) pour l'écart toolchain) | `wsl` + `elan toolchain install stable` |
+| Lean 4 kernels (DecInfer-01b, -09) | Lean 4 (sous Windows : via WSL) | `leanprover/lean4:stable` (résolution actuelle : v4.34.1 — voir [#18511](../../issues/18511) pour l'écart toolchain) | `elan toolchain install stable` (sous Windows : dans `wsl`) |
 | Pont causal (`Causalite/`) | Python + ML-Training | Python 3.12+ + `dowhy`, `causal-learn` | kernel `coursia-ml-training` |
 
 Inventaire cluster complet, versions des kernels et commandes de réparation : [`docs/reference/kernels-runtime.md`](../reference/kernels-runtime.md). Volumes et maturité de la série : voir le marqueur `CATALOG-STATUS` dans `MyIA.AI.Notebooks/Probas/README.md` (autoritatif, régénéré chaque nuit par `catalog-cron.yml` à 03:37 UTC). Ce README documente l'**organisation thématique et les références** ; il ne duplique pas les compteurs que le catalogue tient à jour.
@@ -50,7 +50,7 @@ Inventaire cluster complet, versions des kernels et commandes de réparation : [
 | **Message passing déterministe (EP/VMP)** | Infer-1..19-*, DecInfer-* (C#) | Infer.NET (Microsoft) — EP par défaut, Gibbs échantillonneur en option |
 | **Inférence causale** (Pearl, échelle 1→3) | Infer-5, PyMC-05, DecPyMC-01..03, Causalite (DoWhy 1-5) | `dowhy`, `causal-learn` (PC/GES/LiNGAM), backdoor/front-door/IV |
 | **Modèles hiérarchiques** (multi-niveaux, partial pooling) | Infer-11, PyMC-11 | PyMC v5+, modèles multi-niveaux |
-| **IRT / Skills rating** (compétences annotées, partial pooling par item) | Infer-06-Skills-IRT, PyMC-06-Skills-IRT | PyMC v5+, modèles de compétences annotées |
+| **IRT / Skills rating** (compétences annotées, partial pooling par item) | Infer-06-Skills-IRT, PyMC-06-Skills-IRT-Python | PyMC v5+, modèles de compétences annotées |
 | **TrueSkill** | Infer-07, PyMC-07 | TrueSkill 2007 (Herbrich), approximation EP/VMP |
 | **LDA / Topic Models** | Infer-10, PyMC-10 | NumPyro (LDA performant), PyMC v5 |
 | **HMM / Séquences** | Infer-13, PyMC-13 | `hmmlearn`, NumPyro |

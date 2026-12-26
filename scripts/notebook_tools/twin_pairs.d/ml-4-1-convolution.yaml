@@ -1,7 +1,8 @@
 - name: "ML-4.1 Convolution"
   family: ML
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb
+  python: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Corrélation et gradient manuels comparés aux véritables Conv2d et backward TorchSharp ; Pillow prépare l'image figée."
@@ -9,3 +10,8 @@
     - "Python utilise NumPy et PyTorch ; C# utilise boucles, unfold/matmul et TorchSharp."
     - "Les générateurs aléatoires diffèrent ; les mêmes données et poids sont utilisés dans chaque comparaison."
     - "Pillow est appelé par Python.NET uniquement pour le prétraitement de l'image."
+    - "2026-12-22 (portage Rust, #27134, lane myia-po-2027:CoursIA) : cote Rust AJOUTE (CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb, 39 cellules, 10 de code aux memes index 5, 8, 12, 16, 20, 23, 26, 28, 31, 34 que la source Python, kernel evcxr). Demos refaites en Rust : conv2d valid from scratch en ndarray (boucles puis version vectorisee), gradient du filtre, multi-canal, filtres artisanaux sur l'image figee, equivariance par translation et max-pooling. Temoin framework : candle-core / candle-nn 0.11.1 (Conv2d::new(weight, None, Conv2dConfig::default()) avec poids aux axes (C_out, C_in, kH, kW) ; Module::forward). Arbitrage ai-01 : une sonde burn 0.22.1 a mesure 575,4 s de compilation a froid, au-dela du plafond de 300 s du gabarit ; la sonde candle 0.11.1 a mesure 178 s, sous le budget ; l'execution complete du carnet a dure 268,8 s (10/10 cellules, 0 erreur)."
+    - "2026-12-22 (portage Rust, #27134) : generateur aleatoire Rust = StdRng::seed_from_u64(42) contre np.random.default_rng(42) (PCG64) cote Python et le generateur du jumeau C# : les tirages absolus different d'un cote a l'autre. Les grandeurs comparees au registre de conformite sont des invariants (formes, verdicts PASS, exposants des ecarts, positions des maxima, empreinte SHA-256 du fichier image, textes des stubs) et non des tirages. Coincidence verifiee de la cellule 8 : l'ecart maximal s'arrondit a 8.88e-16 cote Python/Rust et 8.882e-016 cote C#."
+    - "2026-12-22 (portage Rust, #27134) : redimensionnement de l'image par la crate image 0.25.10 (filtre CatmullRom) cote Rust contre Pillow cote Python et C# : les pixels different legerement, l'empreinte SHA-256 du fichier source (5309 octets, b04b15ce638226f5...) est commune aux trois cotes. Les figures sont des grilles textuelles imprimees (plotters non charge), pas des figures matplotlib/SVG."
+    - "2026-12-22 (portage Rust, #27134) : chaque cellule de code est un corps `fn cellule_N() { ... }` suivi de `cellule_N();` pour qu'evcxr n'emette pas de resultat d'execution `()` en plus du texte imprime ; toutes les sorties des cellules de code sont des flux texte. Les entrees de controle des exercices (ConvWitness / ConvError cote Rust) valident les trois fixtures sans erreur et les stubs impriment `Exercice N à compléter` comme les deux autres cotes."
+    - "2026-12-22 (portage Rust, #27134) : parite mesuree cote Rust -- NumPy vs conv2d Rust : ecart maximal 8.88e-16 ; gradient par differences finies : 4.18e-09 absolu, 8.23e-10 relatif ; NumPy vs candle f32 : 2.86e-06 absolu (seuil 1e-5), f64 : 4.44e-15 (seuil 1e-10) ; Sobel vertical et horizontal NumPy vs candle f32 : 0.00e+00. Le jumeau C# publie des formats distincts (PASS au lieu de True, ecart relatif d'ordre 1e-9 au lieu de 1e-10, nombres de cases differentes au lieu du booleen) : chaque ecart est declare `absent` avec cellule et motif au registre scripts/notebook_tools/rust_conformance.d/ml-4-1-convolution.yaml (31 mesures, 0 divergence)."

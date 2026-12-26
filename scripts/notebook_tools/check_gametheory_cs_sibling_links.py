@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect GameTheory C# sibling links that point to a Python twin while a C# twin exists.
+r"""Detect GameTheory C# sibling links that point to a Python twin while a C# twin exists.
 
 Pourquoi cet outil existe
 -------------------------
@@ -21,14 +21,13 @@ par des PR de contenu, pas par ce garde.
 Comment ça marche
 -----------------
 L'autorité est un **ref git** (`--ref`, défaut `HEAD`), JAMAIS un checkout de
-travail sale — la méthode exacte prescrite par l'issue. Deux appels git :
+travail sale. Deux appels Git suffisent pour lire tous les carnets de ce ref :
 
-    git ls-tree -r --name-only <ref> -- MyIA.AI.Notebooks/GameTheory/
-    git grep -o -n -E '\\[[^]]*\\]\\(GameTheory-[^)]*\\.ipynb\\)' <ref> \\
-        -- 'MyIA.AI.Notebooks/GameTheory/*-CSharp.ipynb'
+    git ls-tree -rz <ref> -- MyIA.AI.Notebooks/GameTheory/
+    git cat-file --batch
 
-Le premier donne l'inventaire des carnets (pour savoir si le jumeau C# d'une
-cible existe) ; le second liste tous les liens de fratrie partant d'un carnet C#.
+Le premier donne les chemins et les identifiants de blobs. Le second lit les
+blobs C# par identifiant. Les liens sont extraits des sources Markdown décodées.
 On applique ensuite, lien par lien, les quatre conditions du périmètre :
 
   1. la cible est un frère `-Python.ipynb` **du même dossier** (pas de `/`) ;
@@ -66,6 +65,9 @@ Modes (convention check_notebook_nav_chain.py)
     python check_gametheory_cs_sibling_links.py --ref HEAD --check
                                                                        # exit 1 si NEW vs baseline
     ... --check --ref HEAD --diff-files pr_files.txt                   # NEW bloquants s'imputables au diff
+    ... --check --ref HEAD --diff-base origin/main                     # idem, diff calcule ici ;
+                                                                       # un finding deja present a la base
+                                                                       # est une dette, jamais un blocage
     ... --json                                                         # sortie machine
     ... --quiet                                                        # sortie minimale (CI)
 
@@ -89,6 +91,7 @@ Voir aussi
 """
 import argparse
 import datetime
+import io
 import json
 import os
 import re
@@ -106,91 +109,97 @@ BASELINE_PATH = REPO_ROOT / "scripts" / "tests" / "baseline_gametheory_cs_siblin
 # quand la FORME des findings change.
 INSTRUMENT_VERSION = "2026-12-09.1"
 
-# Regex ERE transmise a `git grep -E` : un lien markdown `[libelle](GameTheory-*.ipynb)`.
-# C'est la commande exacte de la section « Mesure (rejouable) » de l'issue #30244.
-GREP_PATTERN = r"\[[^]]*\]\(GameTheory-[^)]*\.ipynb\)"
+MATCH_RE = re.compile(r"\[([^\[\]\r\n]*)\]\((GameTheory-[^)\r\n]*\.ipynb)\)")
 
-# Reforme locale pour parser le match retourne par `git grep -o` :
-#   [libelle](GameTheory-XXX.ipynb)
-MATCH_RE = re.compile(r"\[([^\]]*)\]\((GameTheory-[^)]*\.ipynb)\)$")
+
+def _git_env():
+    return {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE")}
 
 
 def _git(ref: str, *args: str):
-    """Runne une commande git dans le depot, depuis un ref.
-
-    L'environnement est purge de `GIT_DIR` / `GIT_WORK_TREE` : un `git show`
-    herite parfois d'un GIT_DIR ambiant qui ecrase le depot cible et renvoie une
-    sortie VIDE (mesure c. — « faux vide git show subprocess »). Purger ces deux
-    variables et fixer `cwd=REPO_ROOT` rend l'appel deterministe.
-
-    Retourne (returncode, stdout) — stderr passe sur le stderr du process.
-    """
-    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE")}
+    """Exécute Git dans le dépôt même si le processus parent utilise un autre arbre."""
     proc = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), *args],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+        ["git", "-c", "core.quotePath=false", "-C", str(REPO_ROOT), *args],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=_git_env(),
     )
-    return proc.returncode, proc.stdout
+    return proc.returncode, proc.stderr if proc.returncode else proc.stdout
 
 
 def _inventory(ref: str):
-    """Ensemble des basenames des carnets de la serie sur le ref (pour le jumeau)."""
-    rc, out = _git(ref, "ls-tree", "-r", "--name-only", ref, "--", SERIES_REL + "/")
-    if rc != 0:
-        raise SystemExit(f"error: git ls-tree <ref> en echec (rc={rc}) : {out.strip()}")
-    return {p.split("/")[-1] for p in out.splitlines() if p.strip()}
+    """Chemins et identifiants des blobs de la série à la révision demandée."""
+    rc, out = _git(ref, "ls-tree", "-rz", ref, "--", SERIES_REL + "/")
+    if rc:
+        raise ValueError(f"git ls-tree {ref!r} : {out.strip()}")
+    blobs = {}
+    for entry in out.split("\0"):
+        if entry:
+            metadata, path = entry.split("\t", 1)
+            _, kind, oid = metadata.split()
+            if kind == "blob":
+                blobs[path] = oid
+    if not blobs:
+        raise ValueError(f"inventaire vide de {SERIES_REL} sur le ref {ref!r}")
+    return blobs
 
 
-def _sibling_matches(ref: str):
-    """Tous les liens de fratrie partant d'un carnet C# de la serie, sur le ref.
-
-    Retourne la liste brute des lignes `path:line:[libelle](cible)` (prefixe du
-    ref deja retire). `git grep` renvoie rc=1 quand il n'y a AUCUN match : ce n'est
-    pas une erreur, c'est un resultat vide.
-    """
-    rc, out = _git(ref, "grep", "-o", "-n", "-E", GREP_PATTERN, ref,
-                   "--", f"{SERIES_REL}/*-CSharp.ipynb")
-    if rc not in (0, 1):
-        raise SystemExit(f"error: git grep <ref> en echec (rc={rc}) : {out.strip()}")
-    lines = []
-    prefix = ref + ":"
-    for line in out.splitlines():
-        if not line.strip():
+def _markdown_links(blob, location):
+    try:
+        notebook = json.loads(blob)
+    except ValueError as exc:
+        raise ValueError(f"{location} : JSON illisible ({exc})") from exc
+    if not isinstance(notebook, dict) or not isinstance(notebook.get("cells"), list):
+        raise ValueError(f"{location} : liste de cellules absente")
+    for index, cell in enumerate(notebook["cells"]):
+        if not isinstance(cell, dict):
+            raise ValueError(f"{location} : cellule {index} invalide")
+        if cell.get("cell_type") != "markdown":
             continue
-        if line.startswith(prefix):
-            line = line[len(prefix):]
-        lines.append(line)
-    return lines
+        source = cell.get("source")
+        if isinstance(source, list) and all(isinstance(line, str) for line in source):
+            source = "".join(source)
+        if not isinstance(source, str):
+            raise ValueError(f"{location} : source Markdown invalide dans la cellule {index}")
+        for match in MATCH_RE.finditer(source):
+            yield match.groups()
+
+
+def _sibling_matches(ref, inventory):
+    """Lit les blobs C# en une seule requête et analyse leurs seules sources Markdown."""
+    notebooks = {path: oid for path, oid in inventory.items() if path.endswith("-CSharp.ipynb")}
+    if not notebooks:
+        return
+    requests = "".join(f"{oid}\n" for oid in notebooks.values()).encode("ascii")
+    proc = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "cat-file", "--batch"],
+        input=requests, capture_output=True, env=_git_env(),
+    )
+    if proc.returncode:
+        raise ValueError(f"git cat-file sur {ref!r} : {os.fsdecode(proc.stderr).strip()}")
+    blobs = io.BytesIO(proc.stdout)
+    for path, oid in notebooks.items():
+        location = f"{ref}:{path}"
+        header = blobs.readline().split()
+        if len(header) != 3 or header[:2] != [oid.encode("ascii"), b"blob"] or not header[2].isdigit():
+            raise ValueError(f"{location} : réponse git cat-file invalide ({header!r})")
+        data = blobs.read(int(header[2]))
+        if blobs.read(1) != b"\n":
+            raise ValueError(f"{location} : blob Git tronqué")
+        for label, target in _markdown_links(data, location):
+            yield path, label, target
 
 
 def scan(ref: str):
-    """Detecte les liens de fratrie C# → jumeau Python a corriger, sur le ref.
-
-    Retourne (findings, stats) : `findings` est la liste de dicts dedoublonnes
-    {kind, notebook, target} ; `stats` porte le compte d'occurrences brut et les
-    exclusions (pour la transparence — aucune exclusion n'est silencieuse).
-    """
-    basenames = _inventory(ref)
-    if not basenames:
-        raise SystemExit(f"error: inventaire vide de {SERIES_REL} sur le ref {ref!r} "
-                          f"(ref introuvable ? series vide ?)")
-
+    """Retourne les constats dédoublonnés et le décompte des occurrences et exclusions."""
+    inventory = _inventory(ref)
+    # La règle #30244 répertorie les jumeaux par nom dans toute la série.
+    basenames = {path.rsplit("/", 1)[-1] for path in inventory}
     findings = []
     seen = set()
     occ_total = 0
     dropped = Counter()
 
-    for line in _sibling_matches(ref):
-        path, _, rest = line.partition(":")
-        _, _, match = rest.partition(":")
-        m = MATCH_RE.match(match)
-        if not m:
-            dropped["unparsed_match"] += 1
-            continue
-        label, target = m.group(1), m.group(2)
-        src_rel = path  # git ls-tree/grep pathspec => deja repo-relatif
-        src_nb = path.split("/")[-1]
-
+    for src_rel, label, target in _sibling_matches(ref, inventory):
+        src_nb = src_rel.rsplit("/", 1)[-1]
         occ_total += 1
         # 1. frere du meme dossier (pas de separateur de chemin dans la cible)
         if "/" in target:
@@ -286,13 +295,49 @@ def _load_diff_files(path: str):
         return set()
 
 
-def _changed_since(base: str):
-    rc, out = _git(base, "diff", "--name-only", f"{base}...HEAD")
+def _changed_since(base: str, ref: str = "HEAD"):
+    """Les chemins changes par la PR, mesures depuis la ref MESUREE.
+
+    Le perimetre se calcule sur `base...ref`, jamais sur `base...HEAD` : en CI
+    le checkout materialise le commit de MERGE (`refs/pull/N/merge`), dont le
+    diff avec la base contient les changements de `main` intervenus depuis —
+    ils ne sont pas imputables a la PR. Mesurer sur la ref donnee (`--ref`,
+    tete de la PR en CI) ne retient que ce que la PR introduit (#32095).
+    """
+    rc, out = _git(base, "diff", "--name-only", f"{base}...{ref}")
     if rc != 0:
-        print(f"WARN: git diff {base}...HEAD en echec, diff inconnu (fail-closed).",
+        print(f"WARN: git diff {base}...{ref} en echec, diff inconnu (fail-closed).",
               file=sys.stderr)
         return set()
     return {l.strip() for l in out.splitlines() if l.strip()}
+
+
+def _present_at_base(base: str, ref: str):
+    """Les findings deja presents au point de depart de la PR : une dette de `main`.
+
+    Le baseline enregistre vieillit : un jumeau C# livre apres sa capture fait
+    naitre des findings que personne n'y a ajoutes. Une PR qui modifie le seul
+    jumeau Python vise par un tel lien n'a rien introduit ; sans cette lecture
+    de la base, la cible presente dans le diff suffisait a lui imputer la dette.
+    Le point de depart doit etre unique : sans ancetre commun, ou avec un
+    historique croise qui en a plusieurs, rien ne dit ce que la PR a herite.
+    Dans ces cas comme pour une base illisible, l'ensemble rendu est vide, donc
+    fail-closed : l'imputation reste entiere.
+    """
+    rc, out = _git(base, "merge-base", "--all", base, ref)
+    departs = out.split() if rc == 0 else []
+    if len(departs) != 1:
+        print(f"WARN: {len(departs)} base(s) de fusion entre {base} et {ref}, dette de "
+              "base inconnue (fail-closed).", file=sys.stderr)
+        return set()
+    depart = departs[0]
+    try:
+        findings, _stats = scan(depart)
+    except (OSError, ValueError) as exc:
+        print(f"WARN: base {depart} illisible ({exc}), dette de base inconnue "
+              "(fail-closed).", file=sys.stderr)
+        return set()
+    return _finding_keys(findings)
 
 
 def _imputable_to_diff(key, diff):
@@ -319,12 +364,16 @@ def main(argv=None) -> int:
                        help="Avec --check : fichier des chemins changes par la PR "
                             "(un par ligne). Seuls les NEW imputables au diff bloquent.")
     scope.add_argument("--diff-base", metavar="REF", dest="diff_base",
-                       help="Avec --check : diff calcule ici (git diff REF...HEAD).")
+                       help="Avec --check : diff calcule ici (git diff REF...<ref mesure>).")
     parser.add_argument("--json", action="store_true", help="Sortie JSON machine.")
     parser.add_argument("--quiet", action="store_true", help="Sortie minimale (CI).")
     args = parser.parse_args(argv)
 
-    findings, stats = scan(args.ref)
+    try:
+        findings, stats = scan(args.ref)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.baseline:
         path = _write_baseline(findings, args.ref)
@@ -345,11 +394,13 @@ def main(argv=None) -> int:
         fixed = sorted(known - current)
         if args.diff_files or args.diff_base:
             diff = (_load_diff_files(args.diff_files) if args.diff_files
-                    else _changed_since(args.diff_base))
-            blocking = [k for k in new if _imputable_to_diff(k, diff)]
-            warning = [k for k in new if not _imputable_to_diff(k, diff)]
+                    else _changed_since(args.diff_base, args.ref))
+            debt = _present_at_base(args.diff_base, args.ref) if args.diff_base else set()
+            blocking = [k for k in new if k not in debt and _imputable_to_diff(k, diff)]
+            warning = [k for k in new if k not in blocking]
             if warning and not args.quiet:
-                print(f"WARN: {len(warning)} NEW finding(s) hors diff (non bloquants):")
+                print(f"WARN: {len(warning)} NEW finding(s) hors diff ou deja sur la base "
+                      "(non bloquants):")
                 for kind, notebook, target, label in warning:
                     print(f"  [{kind}] {notebook} -> {target}  «{label}»")
             new = blocking

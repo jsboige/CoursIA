@@ -3,7 +3,7 @@
 Generate ``MyIA.AI.Notebooks/Config/settings.json`` from ``master.env``.
 
 The SemanticKernel / .NET Interactive notebooks (``0-AI-settings.ipynb``,
-``09-SemanticKernel-Building-CLR.ipynb``, and the SK-* family) consume
+``SemanticKernel-09-Building-CLR-Python.ipynb``, and the SK-* family) consume
 ``config/settings.json`` via ``MyIA.AI.Notebooks.Config.Settings.LoadFromFile``
 (Settings.cs:128-155). That file is **gitignored** (``Config/.gitignore:1``
 hides ``*.json``) and was previously created **interactively** through

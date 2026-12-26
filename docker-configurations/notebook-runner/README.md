@@ -125,8 +125,8 @@ main : ils sont la projection du manifeste consolide du pli 1.1
 (`docs/curriculum/manifeste-dependances.json`), produite par
 
 ```bash
-python scripts/notebook_tools/emit_learning_requirements.py --write   # emettre
-python scripts/notebook_tools/emit_learning_requirements.py --check   # verifier
+python scripts/notebook_tools/curriculum/emit_learning_requirements.py --write   # emettre
+python scripts/notebook_tools/curriculum/emit_learning_requirements.py --check   # verifier
 ```
 
 `requirements-learning.txt` est versionne dans le depot, et les exclusions
@@ -203,8 +203,12 @@ The runner is designed for CI/CD:
   ancrage, le noyau mourait avant `kernel_info` — mesure du 2026-11-20
   (temoin Lean : rc=1 en 7,6 s avant correction, `#eval 2 + 2` -> `4` apres).
 - **Image d'apprentissage, paquets Python** : ils sont installes sous le
-  Python systeme 3.12.3, pas sous `global-3.13`. La borne
-  `numpy>=1.24,<2.0` du manifeste et son association canonique
-  `python3 → 3.13` ne peuvent pas tenir ensemble (numpy 1.26.x ne publie
-  aucune roue cp313). Le noyau `global-3.13` est donc enregistre **sans** les
+  Python systeme 3.12.3, pas sous `global-3.13`. C'est la version **mesuree**
+  de l'image (`python3 --version` -> 3.12.3 dans l'image construite le
+  2026-11-20), pas une contrainte de paquet : la borne `numpy<2` qui
+  motivait le 3.12 est levee pour l'image le 2026-12-21 (#32215, section
+  `bounds` de `learning_image_policy.json` : `numpy>=1.24,<2.5`), ses motifs
+  (`pyemd`, `pyphi`) étant écartés de l'image et la serie SIG exigeant
+  `numpy>=2` via `mapclassify>=2.11`. Le passage a 3.13 n'est pas mesure pour
+  cette image. Le noyau `global-3.13` reste donc enregistre **sans** les
   paquets du manifeste.

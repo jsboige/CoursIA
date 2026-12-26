@@ -1362,9 +1362,9 @@ Historique conversation inclus ci-dessus."""
 - [OpenRouter Dashboard](https://openrouter.ai/dashboard)
 
 ### Notebooks CoursIA
-- `00-3-API-Endpoints-Configuration.ipynb` : Configuration APIs
-- `04-2-Creative-Workflows.ipynb` : Workflows multi-modèles
-- `04-3-Production-Integration.ipynb` : Intégration production
+- `GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb` : Configuration APIs
+- `Image-04-2-Creative-Workflows-Python.ipynb` : Workflows multi-modèles
+- `Image-04-3-Production-Integration-Python.ipynb` : Intégration production
 
 ### Configuration Files
 - `.env` : Variables environnement

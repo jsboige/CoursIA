@@ -1,5 +1,7 @@
 # CSV-by-series i18n infrastructure — design doc (EPIC #4957, Phase 1)
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 > **Statut** : design doc + pilote fonctionnel (Issue #4957, acceptée 2026-07-07 par ai-01
 > deep-queue directive msg-20260707T170624-wmu0m5). **Phase 1** = design + script + pilote
 > sur 1 série courte. Phase 2 (workflow CI drift-flag + rollout multi-série) hors scope PR.

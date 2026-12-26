@@ -127,7 +127,7 @@ Ce cours est organise en 3 decks thematiques :
 
 </div>
 
-> Notebook: QC-Py-01-Setup.ipynb
+> Notebook: QC-Py-01-Setup-Python.ipynb
 
 ---
 
@@ -419,7 +419,7 @@ imageClass: top-right visible
 
 </div>
 
-> Notebook: QC-Py-11-Technical-Indicators.ipynb
+> Notebook: QC-Py-11-Technical-Indicators-Python.ipynb
 
 ---
 layout: image-overlay
@@ -550,7 +550,7 @@ imageClass: mid-right visible
 
 </div>
 
-> Notebook: QC-Py-09-Order-Types.ipynb
+> Notebook: QC-Py-09-Order-Types-Python.ipynb
 
 ---
 
@@ -692,7 +692,7 @@ imageClass: mid-right visible
 
 </div>
 
-> Notebook: QC-Py-12-Backtesting-Analysis.ipynb
+> Notebook: QC-Py-12-Backtesting-Analysis-Python.ipynb
 
 ---
 

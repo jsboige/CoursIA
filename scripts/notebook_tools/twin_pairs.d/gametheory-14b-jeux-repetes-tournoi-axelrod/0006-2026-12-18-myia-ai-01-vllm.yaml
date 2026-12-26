@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:vllm
+python_sha: 6645f158457ba4a70d9962a81dac1734773a1c39
+csharp_sha: 7e75a381c26f0f2afff0a9b9c0d9e8c00e83da3a
+content_python_sha: fa616a8006c63ffa8ef1fd1e2e97526dd446a2cbbd44213f5185361aa493bf25
+content_csharp_sha: c8bc94ee8859599e779ba385fb47e92ca8484ec73dfd2e0c8ce0ab8a8d160bcb
+reason: 'relecture apres la revue Hermes du 2026-12-17 (CoursIA#32555) : le jumeau
+  Python differe de main par (1) la cellule 0 (lien de navigation vers le jumeau Rust,
+  insertion pure) et (2) la cellule 22 markdown (phrase sur Sondeur corrigee : sonde
+  D-C-C puis defection permanente si autre[1:3] == [''C'',''C''], sinon echo autre[-1]
+  ; la phrase precedente etait fausse, heritee de la paire) ; aucune cellule de code,
+  aucune sortie, aucune metadata modifiee ; le jumeau C# n''est pas touche. Parite
+  semantique Python/C# inchangee.'
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-15'
+by: myia-po-2023:CoursIA-2
+python_sha: fabffa47de0a744e5ba771280fd2229f47b06024
+csharp_sha: 2823168b430804c4a50e7711b5ab4480235efac3
+content_python_sha: 0cd1bd5b625bd9af96c666fcd4c1f179d73ef681a03019dd1aa059506307fe64
+content_csharp_sha: 5b425270d01c0e0b58ae0279a5e673f8ace4b69cce3a1e1fe76393bef99a0899
+reason: 'Re-scellement apres commit 6233f8d65f (href side-track 8d corrige, markdown
+  seul, C.3). Relecture firsthand du diff : 1 ligne markdown, 0 cellule de code, 0
+  sortie, 0 execution_count.'
+audit_kind: manual

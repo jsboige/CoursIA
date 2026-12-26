@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:CoursIA-2
+python_sha: c035ea34e77c26ffe9266556e55f439096d08d63
+csharp_sha: a7f3f03148984c2a5fa221f56d4ded4fb6e431fd
+content_python_sha: 86c4d2c12177fe18552aef8b560da3c26a95ffdb6a1c0331a154034d947df8ea
+content_csharp_sha: c50a5ab3ac14e31f8aab68d048a962c4308e10ba68aa8e69a2ec5728cfa57435
+reason: 'Relecture des deux cotes le 2026-12-18 : le jumeau C# a ete re-execute par
+  la voie papermill CLI 2.7.0 (kernel .net-csharp) pour lever le residu des horodatages
+  papermill sans fuseau ; sources et sorties comparees cellule par cellule a la tete
+  precedente (identiques), la banniere de bootstrap .NET retiree par strip_probe_banner.py
+  --apply, metadata.papermill.*_path ramene au basename. Le jumeau Python est inchange
+  sur cette PR : la variation est donc asymetrique par construction (le C# bouge,
+  le Python non) et porte sur le seul horodatage.'
+audit_kind: manual

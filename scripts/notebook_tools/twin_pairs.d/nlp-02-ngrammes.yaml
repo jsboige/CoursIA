@@ -1,10 +1,11 @@
 - name: "NLP-02 NGrammes"
   family: NLP
-  python: MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb
-  csharp: MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb
+  python: MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les vrais modèles NLTK MLE, Laplace et Kneser-Ney sont appelés directement en Python et via Python.NET en C#."
   known_differences:
+    - "2026-12-23 (myia-po-2024:CoursIA, PR #33903) : EDITION SYMETRIQUE des deux cotes, markdown seulement -- le renvoi vers la distillation 3Blue1Brown est repointe de la page de distillation (supprimee, son contenu verse dans le README de la serie Compression) vers la section « Partie 2. L'entropie croisée comme coût d'un mauvais code » du README (../SciencesCalcul/Informatique/Compression/README.md#partie-2-lentropie-croisée-comme-coût-dun-mauvais-code) ; une ligne par carnet, aucune cellule de code, aucune sortie ni execution_count touches. Parite semantique inchangee."
     - "C# orchestre NLTK via Python.NET et calcule les événements, perplexités et contrôles en BCL ; Python utilise directement NLTK."
     - "La figure Python utilise Matplotlib et le twin C# utilise un SVG statique."

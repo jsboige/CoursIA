@@ -10,10 +10,10 @@
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
 - name: "Complexity-08b-CombinateursSKI-TagDePost"
-  family: "InformationCalcul/Complexity"
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb
   measures:
     - id: c3_text
       description: "Corps de la cellule 3 après sa première ligne, texte identique sur les trois côtés (la première ligne est une ancre en présence seule : « ict.combinators importe OK -- aucune reimplementation locale du moteur » côté Python, « Combinateurs (S/K/I + tag de Post) : port manuel natif en Rust » côté Rust, « … en C# » côté C# ; elle nomme la voie de chaque jumeau et n'est jamais comparée — c'est la règle que le carnet Rust énonce lui-même dans sa note de parité)"

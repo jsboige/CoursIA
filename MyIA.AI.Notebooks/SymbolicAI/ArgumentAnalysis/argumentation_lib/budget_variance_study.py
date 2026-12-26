@@ -64,7 +64,9 @@ def _load_env() -> bool:
 # ---------------------------------------------------------------------------
 
 _TEXTE_EXEMPLE_CELL_PATH = (
-    Path(__file__).resolve().parent.parent / "Argumentation-08b-Executor-Python.ipynb"
+    Path(__file__).resolve().parent.parent
+    / "Argumentation-08-ExecutionRestitutionSurete"
+    / "Argumentation-08b-Executor-Python.ipynb"
 )
 
 

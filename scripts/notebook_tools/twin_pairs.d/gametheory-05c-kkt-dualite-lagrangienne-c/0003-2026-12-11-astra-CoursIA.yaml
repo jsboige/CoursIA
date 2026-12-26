@@ -1,0 +1,17 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: d020545c4812c4c2438c62d3a32dc1b7a812cf47
+csharp_sha: efe672be709f1d603f182086767965f2ad8fff42
+content_python_sha: b032fccb82be265e283b8ca82773b34def78f330111b8babb66ec047ac004f24
+content_csharp_sha: b086fd422eb7f53d21e1648f17f57a48dafd2ec2f2b728e94d8c29de43443797
+reason: Les deux éditions établissent la complémentarité sur le même exemple. En x*
+  = 0, le multiplicateur vaut 4 et la contrainte vaut 0. Le contre-exemple min x²
+  sous x ≤ 0 montre qu’une contrainte active peut avoir un multiplicateur nul. Les
+  cinq liens C# vers 05, 06 et 16 ont été relus, ainsi que le renvoi Vickrey-Clarke-Groves
+  dans les deux conclusions. Les changements portent sur cinq cellules Markdown C#
+  et trois Python. Les neuf cellules de code de chaque édition, leurs comptes et leurs
+  sorties sont identiques à la base. Les sorties conservées donnent v* = 1/21 pour
+  le jeu déformé et λ = 2/3 pour l’allocation. Python emploie SciPy/HiGHS et SLSQP,
+  C# résout le système à support complet par élimination de Gauss et calcule le water-filling
+  par bisection. Le résultat SLSQP est cité dans le carnet C#.
+audit_kind: manual

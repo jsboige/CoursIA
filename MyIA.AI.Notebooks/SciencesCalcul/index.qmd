@@ -3,7 +3,7 @@ title: "Sciences et calcul"
 subtitle: "Six portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les six parcours vivent côte à côte sous ce hub et vous pouvez passer de l'un à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
@@ -21,9 +21,9 @@ Cette carte présente six entrées complémentaires. Choisissez une question plu
 
 **Prérequis.** Une pratique élémentaire de Python aide à expérimenter ; les probabilités discrètes facilitent la lecture de l'entropie.
 
-**Points d'entrée.** [Entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](../InformationCalcul/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
+**Points d'entrée.** [Entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb) étudie l'information d'une source ; [Compter des pas](Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
 
-**Pour continuer.** Le [hub Information et calcul](../InformationCalcul/README.md) relie notamment compression, complexité et automates.
+**Pour continuer.** Le [hub Information et calcul](Informatique/README.md) relie notamment compression, complexité et automates.
 
 ## Physique
 
@@ -61,6 +61,6 @@ Cette carte présente six entrées complémentaires. Choisissez une question plu
 
 **Prérequis.** Python et géométrie élémentaire ; aucune connaissance cartographique préalable, le carnet introduit sur place les repères EPSG.
 
-**Point d'entrée.** [Projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb) transforme des coordonnées entre WGS 84 et Lambert-93, mesure l'étirement des aires (conforme face à équivalente), l'écart géodésique/planaire à l'échelle de la France, et l'effet de la simplification du contour, sur des départements réels.
+**Points d'entrée.** [Projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb) transforme des coordonnées entre WGS 84 et Lambert-93, mesure l'étirement des aires (conforme face à équivalente), l'écart géodésique/planaire à l'échelle de la France, et l'effet de la simplification du contour, sur des départements réels. [Vecteur, jointure attributaire et cartes honnêtes](Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb) joint les contours administratifs aux populations de référence de l'INSEE et mesure ce que la clé de jointure, le découpage en classes et le niveau d'agrégation font dire à une carte. [Accessibilité aux équipements et localisation optimale](Geographie/SIG-03-Accessibilite-Equipements-Localisation-Python.ipynb) compare en Corse les distances à vol d'oiseau et routières aux maternités, puis pose le placement d'équipements nouveaux.
 
-**Pour continuer.** La [série Géographie](Geographie/README.md) dit ses sources (contours administratifs, licence ODbL), son plan de cinq carnets et son installation ; le jumeau C# (NetTopologySuite) sera évalué au carnet 2.
+**Pour continuer.** La [série Géographie](Geographie/README.md) dit ses sources (contours administratifs, licence ODbL), son plan de cinq carnets et son installation. Trois carnets sont livrés (SIG-01 à SIG-03) ; SIG-04 (raster et relief) et SIG-05 sont annoncés. Le jumeau C# (NetTopologySuite) est évalué au carnet 2, SIG-02, où il est rapporté depuis la documentation des bibliothèques .NET sans avoir été exécuté.

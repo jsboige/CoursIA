@@ -1,6 +1,8 @@
 # Lean 4 — Entrer par le jeu : la table « monde du jeu → chapitre de nos carnets »
 
-**Date :** 2026-11-29 · **Lane :** `myia-po-2026:CoursIA-3` · **EPIC :** [#24838](https://github.com/jsboige/CoursIA/issues/24838) (pli 1), fille [#29282](https://github.com/jsboige/CoursIA/issues/29282)
+> REFERENCE — vivante — dernière révision 2026-12-23
+
+**Date :** 2026-11-29 (premier relevé) ; relevé rejoué le 2026-12-22 · **Lane :** `myia-po-2026:CoursIA-3` (premier relevé), `myia-po-2026:CoursIA` (relevé du 2026-12-22 et livraison du carnet `Lean-00`) · **EPIC :** [#24838](https://github.com/jsboige/CoursIA/issues/24838) (pli 1), fille [#29282](https://github.com/jsboige/CoursIA/issues/29282)
 **Statut :** document **vivant** — l'inventaire et la table sont re-mesurés à chaque révision du jeu.
 
 ---
@@ -16,11 +18,11 @@ Sa fille 1.1 demande **d'installer et de lancer le jeu officiel en local**, puis
 Cette note livre la cartographie, **mesurée des deux côtés** :
 
 - côté jeu : les 9 mondes et les **79 niveaux publiés** du Natural Number Game version 4 (NNG4), extraits du clone local (fichiers de niveaux et énoncés de `Statement`) — **mesure datée, recalculée par la commande du §9** et jamais recopiée d'une note à l'autre ;
-- côté carnets : les sections de `Lean-01` → `Lean-06` (+ `Lean-03b`), extraites des carnets sur `origin/main`.
+- côté carnets : les sections de `Lean-01` → `Lean-06` (+ `Lean-03b`), extraites des carnets sur `origin/main` — au relevé du 2026-12-23, les renvois `Lean-0X §n` de cette note (110 occurrences) sont tous le numéro d'un titre du carnet cité.
 
 Elle livre aussi l'**outillage** qui rend l'entrée possible : [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) installe et lance le jeu en une commande.
 
-**Ce qu'elle ne fait pas** : elle n'écrit pas le carnet `Lean-00`. Le **veto carnets du 2026-11-03** est actif (548 issues ouvertes > 400 au 29/11) ; l'EPIC y est soumise explicitement. Le § 8 tient donc le cahier des charges du carnet, écrit maintenant, pour l'ouvrir quand le veto tombe.
+**Et le carnet `Lean-00` est livré** : [`Lean-00-Entrer-Par-Le-Jeu-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) (kernel `python3`) est le lecteur de cette note. Il vérifie les prérequis, installe le jeu — ou reconnaît une installation déjà faite, sans la refaire —, le lance, ouvre le premier monde, déroule la table du § 5 monde par monde, recense ce que le jeu fait et que nos carnets ne disent pas (§ 7), puis fait juger deux preuves par le compilateur du jeu. À la première rédaction (2026-11-29), le **veto carnets du 2026-11-03** en interdisait l'écriture : le § 8 avait gardé son cahier des charges, et dit ce que le carnet livré en a fait.
 
 ---
 
@@ -62,7 +64,7 @@ python scripts/lean/install_lean4game.py --verify-only  # vérifie une pile déj
 
 Le script : clone les deux dépôts officiels sous une racine commune (`~/.cache/lean4game` par défaut, le jeu **à côté** du serveur), fait le `lake update -R`, récupère le cache Mathlib, compile le jeu (`lake build`), installe les dépendances node du serveur, lance la pile en mode développement, puis **mesure** que le jeu répond : `/api/games` doit lister `local/<dossier-du-jeu>`, et la lecture de `/api/data/local/<jeu>/level/Tutorial/1` doit renvoyer un niveau non vide.
 
-> **L'identifiant de niveau est son numéro, pas son nom de fichier.** Les données de jeu produites par le build sont nommées `level__<Monde>__<numéro>.json` : l'API attend donc `/level/Tutorial/1`, et non `/level/Tutorial/L01rfl` (`L01rfl` est le nom du fichier **source** `Game/Levels/Tutorial/L01rfl.lean`, pas la clé servie). Se tromper donne un `{"error":"Not found"}` trompeur.
+> **L'identifiant de niveau est son numéro, pas son nom de fichier.** Les données de jeu produites par le build sont nommées `level__<Monde>__<numéro>.json` : l'API attend donc `/level/Tutorial/1`, et non `/level/Tutorial/L01rfl` (`L01rfl` est le nom du fichier **source** `Game/Levels/Tutorial/L01rfl.lean`, pas la clé servie). Deux erreurs se ressemblent et ne se lisent pas pareil, mesurées sur la pile du 2026-12-22 : un nom de fichier à la place du numéro (`/level/Tutorial/L01rfl`) rend **HTTP 400** — `Invalid input: expected number, received NaN` ; un numéro que le monde ne contient pas (`/level/Tutorial/99`) rend **HTTP 404** — `{"error":"Not found"}`.
 
 Vérification : le script est *fourni*, mais la recette qu'il encode a été **exécutée à la main** sur cette machine avant d'être écrite — et son chemin de vérification a ensuite été rejoué **contre la pile en marche**.
 
@@ -87,12 +89,32 @@ Deux réserves honnêtes, à ne pas confondre avec un succès complet :
 - la **pile a été testée sur Windows** (`elan` natif, Node 22, sans bubblewrap — le mode développement le désactive) ; la recette Docker du serveur (`.devcontainer`, image `ubuntu:22.04`) n'a pas été rejouée ;
 - le nom du dossier du jeu est l'identifiant servi (`/local/<dossier>`) : un dossier `nng4-probe` est servi sous ce nom, un dossier `nng4` sous `nng4`. C'est le script qui choisit le nom, et donc l'URL.
 
+### 3.2 Le script, exécuté de bout en bout (2026-12-22)
+
+La recette du § 3.1 avait été menée à la main. Le **script** a ensuite été exécuté tel quel sur la même machine (Windows, `elan` natif, sans bubblewrap), sur un cache encore vide : le clone de NNG4 est alors `7d84b80` (2026-12-20) et son `lean-toolchain` demande `leanprover/lean4:v4.37.0`, que l'`elan` de la machine sert (Lake 5.0.0, Lean 4.37.1 ; Node `v22.22.2`, npm 10.9.7, git 2.55.0).
+
+| Étape | Premier passage | Second passage (script corrigé) |
+|---|---|---|
+| `lake update -R` | 1611,0 s | 943,1 s |
+| `lake exe cache get` | 994,9 s | 869,4 s |
+| `lake build` | 289,8 s — `.lake/gamedata/` produit | 27,6 s |
+| `npm install` | **échec** : `FileNotFoundError: [WinError 2]` | 442 paquets en 14 s |
+| démarrage, puis vérification | non atteints | `jeu servi : 9 mondes, 79 niveaux` ; `jeu jouable : http://localhost:3000/local/nng4` ; `verification : OK` |
+
+Trois faits que ce passage ajoute :
+
+- **`npm` en nom nu ne se lance pas depuis Python sous Windows.** Le script appelait `["npm", "install", …]` : `npm` y est un `npm.cmd`, et `CreateProcess` ne le trouve pas sous ce nom (`WinError 2`), alors même que `shutil.which("npm")` le connaît. Le script livré résout chaque commande par `shutil.which` avant de la lancer (`resolve_executable`) ; le premier passage, qui a échoué là, avait déjà passé les trois étapes Lean.
+- **Un second passage refait les trois étapes Lean.** Rien n'est sauté quand le jeu est déjà compilé : 943,1 + 869,4 + 27,6 s, soit une demi-heure. `--skip-cache` épargne seulement `lake exe cache get`. Le carnet `Lean-00`, lui, ne relance pas le script quand l'installation est déjà là : il la reconnaît, et interroge la pile.
+- **Le port du client se lit dans son journal.** Port 3000 occupé : le client (vite) prend le suivant, sans que le serveur le sache, et une URL écrite à la main ne mène pas au jeu. Le script lit la ligne `Local:` du journal du client (`lean4game-local.log`). Le carnet a rencontré le cas — `le port 3000 est occupe : le client a pris le port 3001` — et `http://localhost:3001/local/nng4` répond 200.
+
+Enfin, le jeu juge une preuve **hors navigateur** : `python scripts/lean/lean_exec.py run --backend auto --cwd <dossier du jeu> --timeout 300 --json --stdin-file <extrait.lean> -- lake env lean --stdin` compile l'extrait dans le dossier du jeu, sur ses modules déjà construits. C'est l'organe du carnet (`verifier_preuve`, sa section 6), qui refuse à la fois l'erreur et l'avertissement ``declaration uses `sorry` ``. Trois textes y donnent trois verdicts : `example (x q : ℕ) : x + q = x + q := by rfl` est accepté ; `theorem add_zero_ex (a : ℕ) : a + 0 = a := by rfl` est refusé — ``Tactic `rfl` failed: equality lhs`` — parce que le `rfl` du jeu ne prouve que `X = X` ; une preuve trouée est refusée sur ``declaration uses `sorry` ``.
+
 
 ---
 
 ## 4. L'inventaire, mesuré
 
-Sur le clone local de NNG4 (`lean-toolchain` : `leanprover/lean4:v4.36.0`, identique à la toolchain `elan` de la machine). **Ces chiffres sont une mesure datée, pas une constante** : la commande du §9 les recalcule depuis les sources du jeu, sans liste de mondes codée en dur ; si elle diverge de cette table, c'est la table qui se met à jour.
+Sur le clone local de NNG4 — relevé du 2026-12-22 : HEAD `7d84b80` (2026-12-20), `lean-toolchain` : `leanprover/lean4:v4.37.0` (l'`elan` de la machine sert 4.37.1). Le relevé du 2026-11-29 lisait `v4.36.0`, « identique à la toolchain `elan` de la machine » ; les comptes, eux, n'ont pas bougé. **Ces chiffres sont une mesure datée, pas une constante** : la commande du §9 les recalcule depuis les sources du jeu, sans liste de mondes codée en dur ; si elle diverge de cette table, c'est la table qui se met à jour. Le carnet `Lean-00` les re-mesure aussi à chaque exécution, par ses propres moyens (§ 9).
 
 | Repère | Mesure |
 |---|---|
@@ -113,8 +135,8 @@ Le compte **96** se lit monde par monde : `Tutorial` 8, `Addition` 5, `Multiplic
 |---|---:|---|
 | `Tutorial` | 8 | `rfl`, `rw`, réécriture en arrière, précision de réécriture ; boss `2 + 2 = 4` |
 | `Addition` | 5 | l'**induction** : `zero_add`, `succ_add`, `add_comm` (boss), `add_assoc`, `add_right_comm` |
-| `Multiplication` | 9 | induction à nouveau, `mul_comm` (boss), `mul_assoc` ; réécriture en boucle (`repeat rw`) |
-| `Power` | 10 | `pow` par induction ; identité remarquable ; boss **Fermat's Last Theorem** (niveau sans solution : `xyzzy`) |
+| `Multiplication` | 9 | induction à nouveau, `mul_comm` (premier sous-boss), `mul_assoc` (boss) ; réécriture en boucle (`repeat rw`) |
+| `Power` | 10 | `pow` par induction ; identité remarquable ; boss **Fermat's Last Theorem** (niveau sans preuve réelle : le sort `xyzzy`) |
 | `Implication` | 11 | `exact`, `apply`, `intro`, injectivité de `succ`, `≠`, `False` |
 | `AdvAddition` | 6 | annulation (`add_right_cancel`, `add_left_cancel`), lemmes d'égalité |
 | `LessOrEqual` | 11 | la relation `≤` **définie par un `∃`** : `use` (témoin), `cases` sur une hypothèse, `Or` |
@@ -136,9 +158,9 @@ Lecture des colonnes : **ce que le joueur manipule** (le jeu, sans explication) 
 | `L03two_eq_ss0` | Numbers | `2 = succ (succ 0)` : le « 2 » n'est pas `succ (succ 0)` | `Lean-02` §1.1 — `Nat.succ`, le `2` comme notation ; `Lean-05` §6 — `simp` unfolds |
 | `L04rw_backwards` | rewriting backwards | réécrire dans l'autre sens (`←`) | `Lean-05` §5 — `rw [← h]` |
 | `L05add_zero` | Adding zero | `a + (b + 0) + (c + 0) = a + b + c` | `Lean-05` §5–§6 — réécriture et simplification |
-| `L06add_zero2` | Precision rewriting | réécrire **une seule** occurrence (`nth_rewrite`) | `Lean-05` §5.3 — `rw … at` (notre série ne couvre pas `nth_rewrite` : § 7) |
-| `L07add_succ` | add_succ | `succ n = n + 1` | `Lean-05` §5 |
-| `L08` | 2+2=4 | composer `nth_rewrite`, `rw`, `rfl` | `Lean-05` §7 — structuration des preuves |
+| `L06add_zero2` | Precision rewriting | donner une **entrée explicite** au lemme — `rw [add_zero c]` — pour choisir l'occurrence réécrite ; puis `rw [add_zero]`, `rfl` | `Lean-05` §5.2 — `rw [lemme x y]`, le lemme avec ses arguments |
+| `L07add_succ` | add_succ | `succ n = n + 1` ; le niveau s'achève : « are you ready to face the first boss of the game? » | `Lean-05` §5 |
+| `L08twoaddtwo` | 2+2=4 | le premier boss du jeu : composer `nth_rw 2 [two_eq_succ_one]`, `rw [add_succ]`, `rw [← …]`, `rfl` | `Lean-05` §7 — structuration des preuves ; `rw [← h]` : § 5 ; `nth_rw` manque à notre série (§ 7) |
 
 ### 5.2 `Addition` — le passage à l'induction
 
@@ -157,12 +179,12 @@ Lecture des colonnes : **ce que le joueur manipule** (le jeu, sans explication) 
 | `L01mul_one` | mul_one | `m * 1 = m` | `Lean-05` §5 |
 | `L02zero_mul` | zero_mul | `0 * m = 0` | `Lean-05` §5 |
 | `L03succ_mul` | succ_mul | `succ a * b = a * b + b` | `Lean-05` §8.1 |
-| `L04mul_comm` | mul_comm | commutativité de `*` (boss) | `Lean-05` §8.1 ; `Lean-06` §3.1 |
+| `L04mul_comm` | mul_comm | commutativité de `*` (premier sous-boss) | `Lean-05` §8.1 ; `Lean-06` §3.1 |
 | `L05one_mul` | one_mul | déduire d'un lemme par réécriture multiple | `Lean-05` §5.2 |
 | `L06two_mul` | two_mul | idem, en changeant la notation numérique | `Lean-05` §5.2 |
-| `L07mul_add` | mul_add | distributivité, `induction` à cas imbriqués (`Branch`) | `Lean-05` §8.1 ; `Lean-06` §3.1 |
+| `L07mul_add` | mul_add | distributivité : `induction` sur l'une des trois variables ; le fichier garde deux preuves de référence **alternatives** (`Branch`) | `Lean-05` §8.1 ; `Lean-06` §3.1 |
 | `L08add_mul` | add_mul | réécriture en boucle (`repeat rw [mul_comm c]`) | `Lean-05` §5.2 (notre série ne couvre pas `repeat rw` : § 7) |
-| `L09mul_assoc` | mul_assoc | associativité de `*` | `Lean-05` §8.1 |
+| `L09mul_assoc` | mul_assoc | associativité de `*` (boss du monde) | `Lean-05` §8.1 |
 
 ### 5.4 `Power` — l'exponentiation, et la limite du jeu
 
@@ -177,7 +199,7 @@ Lecture des colonnes : **ce que le joueur manipule** (le jeu, sans explication) 
 | `L07mul_pow` | mul_pow | `(a * b) ^ n = a ^ n * b ^ n` | `Lean-05` §8.1 |
 | `L08pow_pow` | pow_pow | `(a ^ m) ^ n = a ^ (m * n)` | `Lean-05` §8.1 |
 | `L09add_sq` | add_sq | identité remarquable | `Lean-06` §3.1 (`ring`) — en Mathlib, une ligne |
-| `L10FLT` | Fermat's Last Theorem | **niveau sans solution** (`xyzzy`) : le jeu avoue sa limite | hors périmètre : c'est l'annonce des niveaux « hommage » de notre série (`Lean-12` → `Lean-41`) |
+| `L10FLT` | Fermat's Last Theorem | **sans preuve réelle** : l'énoncé est `(a+1)^(n+3) + (b+1)^(n+3) ≠ (c+1)^(n+3)`, et le niveau ne passe que par le sort `xyzzy` — « The game won't complain - or notice - if you prove anything with `xyzzy` » ; dans le code du jeu, `xyzzy` est un `axiom` qui donne n'importe quel énoncé | hors périmètre : c'est l'annonce des niveaux « hommage » de notre série (`Lean-12` → `Lean-41`) |
 
 ### 5.5 `Implication` — la logique entre dans le jeu
 
@@ -192,7 +214,7 @@ Lecture des colonnes : **ce que le joueur manipule** (le jeu, sans explication) 
 | `L07intro2` | intro practice | `x + 1 = y + 1 → x = y` | `Lean-05` §2.2 |
 | `L08ne` | ≠ | `h1 : x = y` et `h2 : x ≠ y` donnent `False` | `Lean-03` §5 — la négation est une implication vers `False` |
 | `L09zero_ne_succ` | zero_ne_succ | `0 ≠ 1` | `Lean-03` §5 |
-| `L10one_ne_zero` | 1 ≠ 0 | `symm` : renverser une égalité | `Lean-04` §6 — `symm` (notre série le présente dans le carnet des quantificateurs) |
+| `L10one_ne_zero` | 1 ≠ 0 | la tactique `symm` : renverser une égalité (`symm`, puis `exact zero_ne_one`) | `Lean-03` §7 — la symétrie de l'égalité, comme **terme** (`Eq.symm`, `h.symm`) ; `Lean-04` §5.1 la reprend dans `have`. La tactique `symm` n'est exécutée dans aucun des six carnets (§ 7) |
 | `L11` | 2 + 2 ≠ 5 | combinaison : `intro`, `rw … at h`, `apply … at h` | `Lean-05` §2–§5 |
 
 ### 5.6 `AdvAddition` — l'annulation
@@ -208,11 +230,11 @@ Lecture des colonnes : **ce que le joueur manipule** (le jeu, sans explication) 
 
 ### 5.7 `LessOrEqual` — la relation définie par un témoin
 
-C'est le monde le plus pédagogique du jeu : `≤` n'y est **pas** un axiome, c'est une relation **définie par un `∃`**. Le joueur « Exhibe un témoin » sans que le mot *existe* ne soit prononcé.
+C'est le monde le plus pédagogique du jeu : `≤` n'y est **pas** un axiome, c'est une relation **définie par un `∃`**. L'introduction du premier niveau le dit — `a ≤ b` is *notation* for `∃ c, b = a + c` — et conclut : « To *prove* an "exists" statement, use the `use` tactic. »
 
 | Niveau | Titre du jeu | Ce que le joueur manipule | Ce que nos carnets explicitent |
 |---|---|---|---|
-| `L01le_refl` | The `use` tactic | `x ≤ x` : exhiber le témoin `x` | `Lean-04` §2 — `use`, exhiber un témoin d'un `∃` |
+| `L01le_refl` | The `use` tactic | `x ≤ x` : `use 0` — exhiber le témoin —, puis `rw [add_zero]`, `rfl` | `Lean-04` §2 — exhiber un témoin d'un `∃` (`⟨témoin, preuve⟩`, `Exists.intro`) ; la tactique `use` y est **nommée**, jamais exécutée (§ 7) |
 | `L02zero_le` | 0 ≤ x | `use x` puis réécrire | `Lean-04` §2.1 |
 | `L03le_succ_self` | x ≤ succ x | `use 1` : un témoin numérique | `Lean-04` §2.1 |
 | `L04le_trans` | x ≤ y and y ≤ z implies x ≤ z | transitivité | `Lean-04` §2.3 — élimination d'un `∃` |
@@ -230,7 +252,7 @@ C'est le monde le plus pédagogique du jeu : `≤` n'y est **pas** un axiome, c'
 |---|---|---|---|
 | `L01mul_le_mul_right` | mul_le_mul_right | monotonie de `*`, en exhibant `d * t` | `Lean-04` §2 — `use` |
 | `L02mul_left_ne_zero` | mul_left_ne_zero | `a * b ≠ 0 → b ≠ 0` | `Lean-03` §5 |
-| `L03eq_succ_of_ne_zero` | eq_succ_of_ne_zero | **`∃ n, a = succ n`** : tout non-nul a un prédécesseur | `Lean-04` §2 — `Exists`, exhiber un témoin |
+| `L03eq_succ_of_ne_zero` | eq_succ_of_ne_zero | **`∃ n, a = succ n`** : tout non-nul a un prédécesseur ; le niveau présente aussi `tauto` (la logique propositionnelle laissée à un raisonneur) | `Lean-04` §2 — `Exists`, exhiber un témoin ; `tauto` est nommé dans `Lean-03`, jamais exécuté (§ 7) |
 | `L04one_le_of_ne_zero` | one_le_of_ne_zero | `1 ≤ a` | `Lean-04` §2 |
 | `L05le_mul_right` | le_mul_right | combiner | `Lean-04` §2 |
 | `L06mul_right_eq_one` | mul_right_eq_one | `x * y = 1 → x = 1` | `Lean-05` §2.3 |
@@ -257,14 +279,14 @@ C'est le monde le plus pédagogique du jeu : `≤` n'y est **pas** un axiome, c'
 
 ## 6. L'itinéraire de lecture, monde par monde
 
-La table § 5 va du jeu vers les carnets ; l'itinéraire va dans l'autre sens — c'est celui que suivra le lecteur du carnet `Lean-00`.
+La table § 5 va du jeu vers les carnets ; l'itinéraire va dans l'autre sens — c'est celui que suit le lecteur du carnet `Lean-00`.
 
 | Après le monde | Le lecteur sait faire | Le carnet qui **explicite** | Ce que le carnet ajoute que le jeu ne dit pas |
 |---|---|---|---|
-| `Tutorial` | `rfl`, `rw` | `Lean-05` §2.5, §5 | le **noyau** : une tactique est un terme de `Prop → Prop` ; le jeu donne un `rfl` volontairement **plus faible** que celui du noyau (« notre `rfl` est plus faible que celui du cœur et de Mathlib, pour des raisons pédagogiques » — `Game/Levels/Tutorial/L01rfl.lean`) |
+| `Tutorial` | `rfl`, `rw` | `Lean-05` §2.5, §5 | le **noyau** : une tactique est un terme de `Prop → Prop` ; le jeu donne un `rfl` volontairement **plus faible** que celui du noyau (« our `rfl` is weaker than the version used in core Lean and `mathlib`, for pedagogical purposes » — `Game/Levels/Tutorial/L01rfl.lean`) |
 | `Addition` | l'**induction** | `Lean-05` §8.1, `Lean-02` | le type inductif comme concept ; l'origine des axiomes de Peano (`Game/MyNat/PeanoAxioms.lean` les donne pour rien) |
 | `Multiplication` | l'induction comme méthode | `Lean-05` §8.1 | `ring`, `omega` : en Mathlib, `add_comm` tient en une ligne (`Lean-06` §3.1–§3.3) |
-| `Power` | `pow` par récurrence | `Lean-05` §8.1 | l'identité remarquable par `ring` (`Lean-06` §3.1) ; et la **limite** du jeu (Fermat sans solution) |
+| `Power` | `pow` par récurrence | `Lean-05` §8.1 | l'identité remarquable par `ring` (`Lean-06` §3.1) ; et la **limite** du jeu (Fermat : un niveau sans preuve réelle) |
 | `Implication` | `exact`, `apply`, `intro`, `≠` | `Lean-05` §2, `Lean-03` §2 et §5 | `Prop` comme type, Curry-Howard, `False`, `Iff` (`Lean-03`) |
 | `AdvAddition` | l'annulation, l'injectivité | `Lean-05` §2.3 | la même idée en `Prop` : `↔` (`Lean-03` §6) |
 | `LessOrEqual` | **exhiber un témoin**, décomposer un `∃` | `Lean-04` §2 | le quantificateur **nommé**, `forall`/`exists`, `have`, `omega` (`Lean-04` §3.2) |
@@ -287,37 +309,38 @@ Une table de correspondance honnête se mesure dans les deux sens.
 | `succ` est le constructeur d'un type inductif | `Lean-02` |
 | chaque niveau a une **preuve de référence** dans le fichier du niveau | `Lean-05` §7 — structurer une preuve, la relire |
 
-**Ce que le jeu enseigne et que nos carnets ne couvrent pas** (mesuré : aucune occurrence dans `Lean-01` → `Lean-06`) :
+**Ce que le jeu enseigne et que nos carnets ne couvrent pas** — mesuré le 2026-12-23 sur les sources des cellules de `Lean-01` → `Lean-06` ; pour les cinq premiers noms, sources et sorties comprises, par la cellule de mesure du carnet `Lean-00` (sa section 5), qui recompte à chaque exécution :
 
-| Ce que le jeu fait | Où | Statut chez nous |
+| Ce que le jeu fait | Où, dans le jeu | Statut chez nous |
 |---|---|---|
-| `nth_rewrite n [h]` (réécrire la n-ième occurrence) | `Tutorial/L06add_zero2`, `AdvAddition/L03` | **absent** de la série — `Lean-05` §5.3 ne montre que `rw … at` |
-| `repeat rw [h]` (réécriture en boucle) | `Multiplication/L08add_mul` | **absent** |
-| une tactique **du jeu** (`simp_add`), qui simplifie une égalité d'additions en une passe | `Algorithm/L04add_algo3` | **absent** — l'équivalent Mathlib est `ring` (`Lean-06` §3.1) |
-| `Branch` (nommer un cas de récursion) | `Multiplication/L07`, `AdvAddition/L04` | le cas nommé existe (`Lean-05` §7.2, `case`) ; `Branch` est un mot-clé du jeu |
-| le mode « raw code » (voir l'état du but à chaque ligne pendant qu'on écrit) | conclusion du `Tutorial/L08` | **absent** — mais l'équivalent existe dans nos carnets : le kernel `lean4-wsl` (voir `Lean-01`) |
+| `nth_rw n [h]` — réécrire la n-ième occurrence seulement | `Tutorial/L02rw` (tactique cachée du niveau), `Tutorial/L08twoaddtwo`, `AdvAddition/L03add_left_eq_self`, `AdvMultiplication/L10mul_right_eq_self` | **absent** — zéro occurrence ; `Lean-05` §5.3 ne montre que `rw … at` |
+| `repeat rw [h]` — réécrire jusqu'à épuisement | `Tutorial/L02rw` et `Tutorial/L05add_zero` (tactique cachée), `Multiplication/L07mul_add`, `Multiplication/L08add_mul` ; aussi dans les preuves de référence de `AdvAddition/L01`, `AdvAddition/L02`, `Algorithm/L02add_algo1`, `Implication/L02exact2`, `Implication/L07intro2`, `Power/L07mul_pow` | **absent** — zéro occurrence de `repeat rw` ; le mot `repeat` lui-même n'est écrit que dans le commentaire d'une cellule de `Lean-05` §7.3, sans y être exécuté |
+| une tactique **fabriquée par le jeu** — `simp_add` vaut `simp [add_assoc, add_left_comm, add_comm]` —, qui simplifie une égalité d'additions en une passe | `Algorithm/L04add_algo3` | **absent** — zéro occurrence ; au plus proche, `ring` en Mathlib règle les mêmes buts (`Lean-06` §3.1) |
+| `Branch` — des preuves de référence **alternatives** pour un même niveau, où s'accrochent des indices | `Multiplication/L07mul_add`, `Addition/L02succ_add`, `AdvAddition/L04add_right_eq_self`, `AdvMultiplication/L04one_le_of_ne_zero` | **absent** — zéro occurrence ; l'idée la plus proche est le cas nommé (`Lean-05` §7.2, `case`) |
+| `tauto` — la logique propositionnelle laissée à un raisonneur | `AdvMultiplication/L03eq_succ_of_ne_zero` (présenté par le niveau ; aussi `L06`, `L08`, `L09`) | **nommé, jamais exécuté** — quatre mentions dans `Lean-03`, en prose |
+| `use` — exhiber le témoin d'un `∃` | `LessOrEqual/L01le_refl` (tactique du jeu : `Game/Tactic/Use.lean`) ; présent dans les preuves de référence du monde `LessOrEqual` | **nommé, jamais exécuté** — nos carnets exhibent le témoin par `⟨témoin, preuve⟩` (`Lean-04` §2, `Exists.intro`) ; `use` y figure en alternative, et `Lean-05` §4.1 ne le cite qu'en commentaire |
+| la tactique `symm` — renverser une égalité | `Implication/L10one_ne_zero` ; reprise dans les preuves de `LessOrEqual/L05le_zero` et `L06le_antisymm` | **un terme, pas une tactique** — `Eq.symm` (`Lean-03` §7), `h.symm` (`Lean-04` §5.1) ; la tactique n'est exécutée dans aucun des six carnets |
+| le mode « raw code » — voir la preuve en texte plutôt qu'en boutons | conclusion du `Tutorial/L08twoaddtwo` (bouton `>_`, « Raw code » et « Typewriter ») | **rien à récupérer** — nos carnets sont d'emblée en code brut ; c'est le jeu qui le cache par défaut |
 
-Ces cinq lignes sont la **matière de la fille 1.2** : ce que le jeu fait encore mieux que nous, et qu'il faut récupérer quand on écrira la « sortie du jeu » vers un lac personnel.
+Les sept premiers gestes sont la **matière de la fille 1.2** : ce que le jeu fait encore mieux que nous, et qu'il faut récupérer quand on écrira la « sortie du jeu » vers un lac personnel. Le carnet `Lean-00` en fait une dette chiffrée plutôt qu'une impression : sa mesure rend `0 0 0 0` pour `repeat rw`, `nth_rw`, `simp_add` et `Branch` dans les six carnets, et `4` pour `tauto` — toutes dans `Lean-03`.
 
 ---
 
-## 8. Cahier des charges du carnet `Lean-00` (à ouvrir quand le veto tombe)
+## 8. Le carnet `Lean-00` : le cahier des charges, et ce qui a été livré
 
-Le veto carnets du 2026-11-03 bloque aujourd'hui la création du carnet. Sa structure est arrêtée ici, pour qu'il s'ouvre sans nouvelle décision.
+Le cahier des charges a été arrêté ici le 2026-11-29, quand le veto carnets interdisait d'écrire le carnet. Il est gardé tel quel, en face de ce que le carnet livré en a fait : [`Lean-00-Entrer-Par-Le-Jeu-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-00-Entrer-Par-Le-Jeu-Python.ipynb), toutes ses cellules de code exécutées, kernel `python3` — comme `Lean-01` et `Lean-03b` : le carnet pilote des commandes, il n'est pas un carnet Lean.
 
-**Titre :** `Lean-00-Entrer-Par-Le-Jeu-Python.ipynb` (kernel `python3`, comme `Lean-01` et `Lean-03b` — le carnet pilote des commandes, il n'est pas un carnet Lean).
+| # | Cahier des charges (2026-11-29) | Ce que le carnet livré en a fait |
+|---|---|---|
+| 1 | **Pourquoi un jeu avant un tutoriel** — le constat du mainteneur cité dans l'EPIC, et la promesse : ici on *joue*, `Lean-01` expliquera pourquoi ça marche | section 1 — le constat, cité tel quel |
+| 2 | **Installation du jeu** — exécution de `scripts/lean/install_lean4game.py`, avec la sortie réelle (liste des 9 mondes) | section 2 — les prérequis sont mesurés (`git`, `node`, `npm`, `lake`) ; le script n'est lancé que si l'installation manque, et une installation déjà faite est **reconnue, non refaite** ; la même cellule inventorie les données de jeu (79 niveaux publiés, 9 mondes) et les fichiers de niveaux des dossiers de ces mondes (96, dont 17 non publiés, tous sous `LessOrEqual`) |
+| 3 | **Lancer le jeu** — l'URL, la première partie (`Tutorial/L01rfl`), et ce que le joueur voit | section 3 — la pile est lancée ou trouvée déjà debout, le port du client lu dans son journal ; le niveau `Tutorial/1` est lu sur l'API (titre, énoncé) ; **exercice 1** : lire le niveau `Tutorial/2` par la même API |
+| 4 | **La table de correspondance** (§ 5 de cette note), avec, pour chaque monde, le chapitre de nos carnets qui l'explicite | section 4 — la table **par monde** (neuf lignes) ; les 23 renvois `Lean-0X §n` du carnet sont vérifiés, à l'exécution, contre les titres des carnets de la série. La table niveau par niveau reste celle de cette note, qui lui est liée |
+| 5 | **Ce que le jeu cache** (§ 7) — la table inverse, et la promesse que les carnets suivants le diront | section 5 — les deux tables, et une **mesure** : les cinq gestes `repeat rw`, `nth_rw`, `simp_add`, `Branch`, `tauto` cherchés en mot entier dans les six carnets |
+| 6 | **Deux exercices** — (a) refaire en Lean `zero_add` (le monde `Addition/L01`) ; (b) écrire la définition de `≤` comme `∃` (le monde `LessOrEqual/L01`), pour vérifier qu'on a compris ce que le jeu faisait dire sans le dire | section 6 — un **exemple guidé** d'abord : un vérificateur soumet trois textes au compilateur du jeu et en rend les verdicts ; puis les deux exercices prévus, **exercice 2** (`zero_add`) et **exercice 3** (définir `≤` par un `∃`, prouver `x ≤ x`), tous deux jugés par ce vérificateur |
+| 7 | **Où aller ensuite** — `Lean-01` (installation), `Lean-02` (types inductifs), `Lean-05` (tactiques), dans cet ordre | section 7 — dans cet ordre, puis `Lean-03`, `Lean-04`, `Lean-06` au choix ; et deux chemins pour revenir jouer |
 
-**Cells, dans l'ordre :**
-
-1. **Pourquoi un jeu avant un tutoriel** — le constat du mainteneur cité dans l'EPIC, et la promesse : ici on *joue*, `Lean-01` expliquera pourquoi ça marche.
-2. **Installation du jeu** — exécution de `scripts/lean/install_lean4game.py`, avec la sortie réelle (liste des 9 mondes).
-3. **Lancer le jeu** — l'URL, la première partie (`Tutorial/L01rfl`), et ce que le joueur voit.
-4. **La table de correspondance** (§ 5 de cette note), avec, pour chaque monde, le chapitre de nos carnets qui l'explicite.
-5. **Ce que le jeu cache** (§ 7) — la table inverse, et la promesse que les carnets suivants le diront.
-6. **Deux exercices** — (a) refaire en Lean `zero_add` (le monde `Addition/L01`) ; (b) écrire la définition de `≤` comme `∃` (le monde `LessOrEqual/L01`), pour vérifier qu'on a compris ce que le jeu faisait dire sans le dire.
-7. **Où aller ensuite** — `Lean-01` (installation), `Lean-02` (types inductifs), `Lean-05` (tactiques), dans cet ordre.
-
-**Contraintes :** C.1 (aucune erreur volontaire), C.2 (sorties réelles, ré-exécution des cellules modifiées), pas de code du jeu recopié (licence), la table de correspondance est **une** section et non une redite par cellule.
+**Contraintes, tenues :** C.1 (aucune erreur volontaire — un exercice non fait s'arrête sur `Exercice N a completer`), C.2 (sorties réelles : chaque cellule de code exécutée, avec son `execution_count`, aucune erreur), pas de code du jeu recopié (licence), la table de correspondance est **une** section et non une redite par cellule. Le carnet compte trois exercices et non deux : la lecture d'un niveau par l'API a été ajoutée en exercice 1, avant les deux preuves.
 
 ---
 
@@ -365,16 +388,19 @@ print(f"{'TOTAL':16s} publies: {total_published:3d} | fichiers presents: {total_
       f"| non publies: {total_present - total_published:3d}")
 PY
 
-# L'installation et le lancement. A l'execution, le script affiche les memes
-# comptes, mais lus sur l'API du jeu servi — pas sur ce depot : les deux mesures
-# doivent concorder (§ 3.1).
+# L'installation et le lancement. A l'execution, le script affiche, lus sur
+# l'API du jeu servi — pas sur ce depot —, le nombre de mondes et de niveaux
+# publies : ils doivent concorder avec le TOTAL `publies` ci-dessus (§ 3.1).
 python scripts/lean/install_lean4game.py
 ```
+
+Le carnet `Lean-00` rejoue l'inventaire par ses propres moyens : sa cellule d'installation compte les fichiers `level__*__*.json` que le build a produits, en déduit les mondes servis, puis les fichiers de niveaux des dossiers de ces mondes. Relevé du 2026-12-22 : `79` fichiers de données, `9` mondes, `96` fichiers de niveaux — `dont publies (un par niveau servi) : 79 ; non publies : 17`, `dossiers des non publies : LessOrEqual`. C'est le même compte que la commande ci-dessus, lu depuis les données de jeu au lieu des imports.
 
 ## Voir aussi
 
 - [#24838](https://github.com/jsboige/CoursIA/issues/24838) — l'EPIC « l'escalier avant l'hommage », pli 1
 - [#29282](https://github.com/jsboige/CoursIA/issues/29282) — cette fille (1.1)
+- [`Lean-00-Entrer-Par-Le-Jeu-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) — le carnet qui fait jouer : installation reconnue ou faite, lancement, table par monde, deux preuves jugées par le jeu
 - [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) — l'outillage
 - [`leanprover-community/lean4game`](https://github.com/leanprover-community/lean4game) — le serveur (GPL-3.0), lié, jamais vendorisé
 - [`leanprover-community/nng4`](https://github.com/leanprover-community/nng4) — le jeu (Apache-2.0)

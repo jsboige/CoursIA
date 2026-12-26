@@ -156,16 +156,11 @@ RETRY_JITTER = (0.4, 1.6)
 #: verification : quelques secondes).
 #:
 #: **Effet de bord mesure.** Poser une etiquette declenche l'evenement
-#: `labeled` : `notebook-exec-sequence-ratchet.yml` est le **seul**
-#: workflow du depot qui **declare** ce declencheur (mesure du
-#: 2026-11-04, scan des blocs `on:` de tous les workflows) ; son filtre
-#: `paths: **.ipynb` le restreint aux PR de carnets, et sur les evenements
-#: d'etiquette dates (des PRs `.ipynb`) **aucun run n'a suivi** (mesure
-#: Hermes, 2026-11-04T06:43Z) -- le filtre `paths` parait neutraliser
-#: l'evenement en pratique. La formulation « aucun workflow ne se declenche
-#: sur `labeled` » est donc **fausse** et retiree : un workflow declare
-#: ce declencheur. Le ratchet ne publie ni collant ni etiquette : **aucune
-#: boucle** n'est possible meme s'il partait. Aucun workflow ne declare
+#: `labeled`. Le dernier workflow du depot qui declarait ce declencheur,
+#: `notebook-exec-sequence-ratchet.yml`, l'a perdu avec son `pull_request`
+#: (tranche 61, #25510 ; aucun run ne l'avait jamais suivi, mesure Hermes du
+#: 2026-11-04T06:43Z). Poser une etiquette ne lance donc aujourd'hui aucun
+#: workflow : **aucune boucle** n'est possible. Aucun workflow ne declare
 #: `unlabeled`.
 #:
 #: Les workflows qui publient ont deja `issues: write` : c'est ce droit qui

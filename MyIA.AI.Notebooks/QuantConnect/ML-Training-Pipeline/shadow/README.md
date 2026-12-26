@@ -29,6 +29,7 @@ Limite : seul le code est gelé. L'environnement Python (versions de numpy, pand
 |---|---|
 | `registry.json` | les candidates gelées (créé par le premier `freeze`) |
 | `passes.csv` | une ligne par candidate et par passage, en ajout seul |
+| `failures.csv` | une ligne par passage local en échec, en ajout seul (créé par le premier échec) |
 | `qc_example/main.py` | candidate QC d'exemple, qui montre le contrat d'une candidate QuantConnect (pas une candidate à suivre) |
 | `league_members.json` | séries de la matrice de corrélation de la ligue (#19821, brique 4) : une variante mesurée par stratégie, avec son issue et sa PR de mesure |
 
@@ -112,6 +113,12 @@ python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/pas
 
 ```
 
+Lancées d'un autre dossier, ces commandes ne trouvent pas `shadow/registry.json` et s'arrêtent avec le code 1, comme `shadow_schedule.py plan`. Seul `freeze` accepte un registre absent : il le crée.
+
+Une candidate locale en échec n'écrit aucune ligne et n'arrête pas la passe : la commande affiche `FAILED <identifiant>` avec la cause, rejoue les suivantes, puis rend le code 1. Chaque échec ajoute une ligne à `shadow/failures.csv` (candidate, SHA, date du passage, heure, cause), un journal en ajout seul qu'un rejeu réussi n'efface pas ; `--failures` change son emplacement. La candidate reste due et se rejoue plus tard dans le mois. Exemple mesuré le 23/12/2026 : `etf-rotation` échouait faute d'historique, parce que deux de ses six fonds, `EQUA.PA` et `EGRO.PA`, ne cotent plus à Paris depuis le 24/11/2026 (#34206).
+
+Une candidate locale se gèle si ses lignes cotent encore. Son module déclare les lignes Yahoo qu'un passage télécharge par une fonction `symbols(**params)`, que `freeze` lit au SHA gelé avec les paramètres du registre. Une ligne sans aucune séance vivante parmi les cinq dernières avant D fait refuser le gel ; une séance est vivante si la ligne s'échange ou si sa clôture change. Le contrôle ne se contente pas de la date de la dernière cotation, parce que Yahoo prolonge un fonds fermé par des clôtures répétées de volume nul : au gel du 01/12/2026, `EQUA.PA` et `EGRO.PA` avaient encore une ligne datée du 30/11. Sans déclaration `symbols()`, le gel passe avec un `WARNING`. C'est le cas d'`emu_small_momentum`, dont la règle traite elle-même une série qui s'arrête.
+
 Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, lancé avant le gel par le MCP QuantConnect :
 
 1. pousser dans le projet QC du point d'entrée les fichiers du projet au SHA à geler, puis compiler ;
@@ -122,6 +129,21 @@ Une candidate QC ne se gèle qu'après un backtest de contrôle sur son projet, 
 `freeze --kind qc` refuse le gel sans `--control-dir`, et aussi quand le contrôle n'est pas terminé, a échoué, ne porte pas ce nom, quand son graphique `Benchmark` vaut 0.0 partout (le projet n'appelle pas `set_benchmark`), quand ce graphique s'arrête après D (contrôle lancé avec `end` après D, contre son nom), ou quand il s'arrête plus de `QC_MAX_END_GAP_DAYS` jours avant D, la borne de `ingest-qc`. Ce dernier cas est celui de l'espace QC sponsorisé, qui arrête un backtest à J-90 sans erreur (#28997) : sans ce contrôle, le défaut ne se verrait qu'au premier passage, un mois après le gel, et tous les passages seraient refusés.
 
 Le projet QC d'une candidate d'ombre vit donc sur le compte perso, jamais dans l'espace sponsorisé. Les quatre candidates gelées là en novembre (`halloween`, `halloween-v2`, `drk-kernel`, `drk-kernel-v2`) restent au registre, que le protocole ne vide jamais ; elles sont remplacées par des versions nouvelles gelées sur le compte perso.
+
+### Les candidates retirées du plan — `shadow/retired.json`
+
+« Ne rien retirer » interdit de quitter une candidate du registre ; il n'interdit pas de cesser de la **planifier**. Une candidate dont aucun passage ne peut aboutir — projet QC dans l'espace sponsorisé (fin de backtest à J-90, #28997), contrat de lecture des dates non respecté (#31996), fonds de l'univers fermé (#34206) — est donc exclue du plan par une liste à côté du registre, `shadow/retired.json`, en **ajout seul** : chaque entrée porte l'identifiant, le motif, la référence de l'issue qui a établi le motif, et la date de la décision. Ni le registre ni `passes.csv` ne bougent ; la liste se consulte et se complète, elle ne se réécrit jamais.
+
+```bash
+# Exclure une candidate du plan (le motif et la référence d'issue sont exigés)
+python scripts/shadow_replay.py --registry shadow/registry.json --csv shadow/passes.csv \
+  retire --id <identifiant> --reason "<motif>" --issue <#issue> --date <AAAA-MM-JJ>
+
+# Le plan mensuel exclut les retirées et les nomme à part, avec leur motif
+python scripts/shadow_schedule.py plan --on 2027-01-04
+```
+
+Une entrée dont l'identifiant est absent du registre est refusée (une exclusion qui planquerait une faute de frappe n'est pas une exclusion), de même qu'un identifiant déjà retiré, un champ manquant ou une date illisible. La liste est lue par défaut à l'emplacement du registre (`<registre>/retired.json`), et `--retired` permet d'en lire une autre.
 
 ```bash
 # Candidate QC : geler avec son contrôle, puis préparer le passage (fichiers gelés + plan.json par candidate)
@@ -175,6 +197,7 @@ Fonctionnement de `inverse_vol` :
 
 Fonctionnement de `etf_rotation` :
 
+- la candidate de cette version est `etf-rotation-v2`. L'univers d'`etf-rotation`, gelée le 01/12/2026, contient deux fonds fermés en novembre 2026. #34206 les remplace par `QCEU.PA` (qualité) et `CG9.PA` (croissance), selon une règle écrite avant toute lecture de cours ; les paramètres de la rotation ne changent pas. `canary_rotation` et `canary_letter` importent les mêmes poches ;
 - à chaque fin de mois, il classe six poches d'actions cotées à Paris (petites capitalisations de la zone euro, valeur, qualité, croissance, émergents, Japon) par leur momentum 9-1, le rendement de la fin de mois t-9 à la fin de mois t-1 ;
 - les deux premières reçoivent chacune la moitié. Une poche choisie dont le momentum n'est pas strictement positif laisse sa moitié à la ligne d'attente (taux au jour le jour en euros) ;
 - ouverture, fenêtre et calendrier des rotations sont ceux d'`inverse_vol` ; une ligne n'est retraitée que si son écart au poids cible atteint la bande ;
@@ -220,11 +243,11 @@ python scripts/league_core_series.py --out <traces>/20365-league-core/core-equit
     --closes-dir <traces>/20365-league-core/closes
 ```
 
-Les candidates d'ombre `etf-rotation` (#28992) et `canary-rotation` (#29376) n'ont pas non plus de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité.
+Les candidates d'ombre `etf-rotation-v2` (#34206) et `canary-rotation` (#29376) n'ont pas non plus de trace QC. `scripts/league_local_series.py` rejoue leur point d'entrée d'ombre (`replay`) et écrit leur `series.csv`. Ce sont des comptes en euros : par défaut, la série est convertie en USD, mêmes positions valorisées en dollars, pour que la matrice ne mesure pas le change EUR/USD en même temps que la stratégie. `--account eur` garde la lecture d'un investisseur en euros, en sensibilité. Le membre `etf-rotation` de la matrice garde la série déposée le 30/11/2026, sur l'univers d'avant #34206 : les mesures publiées la lisent.
 
 ```bash
-python scripts/league_local_series.py etf-rotation --end <fin exclue> \
-    --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
+python scripts/league_local_series.py etf-rotation-v2 --end <fin exclue> \
+    --out <traces>/34206-etf-rotation-v2/strategy --closes-dir <traces>/34206-etf-rotation-v2/closes
 ```
 
 ### Stabilité de la corrélation
@@ -317,7 +340,7 @@ Un passage par mois, à la première séance du mois. Les lignes d'un passage vo
 ## Ce qui n'est pas encore là
 
 - **Les candidates dues** : `btc-voltarget-v2` a eu son premier passage accepté le 2026-11-15 (`passes.csv`). `short-intl-v2` a eu le sien le 2026-11-22 (`passes.csv`, fin de période 2026-11-20, 6 séances). Un premier essai, daté du 2026-11-20, avait été retiré de #27480 : les barres journalières des dernières séances n'étaient pas encore publiées et le backtest mesurait des séances plates. La garde est posée côté candidate (règle 2, #27482) et côté harnais (`ingest-qc` refuse un passage dont les barres du benchmark n'étaient pas publiées). `drk-kernel` et `halloween`, gelées le 2026-11-08, sont hors contrat (dates lues par défaut, ni `fees` ni `turnover`, projet de la mesure publiée au point d'entrée) : la correction est livrée sur `main` (#27482), leur gel en `drk-kernel-v2` et `halloween-v2` sur un projet dédié est fait (2026-11-22, SHA `fc56eec4cc09`) ; leur projet vit dans l'espace QC sponsorisé, qui ramène la fin du backtest à J-90 : leurs passages seront refusés (#28997). `halloween-v3` est re-gelée le 2026-11-28 sur un projet du compte perso, contrôle passé ; `drk-kernel-v3` a reçu la garde de la règle 2 dans `DeterministicRiskKernel-QC` (#29001) et est gelée le 2026-12-01 sur un projet du compte perso ; gelée avant la date du passage de décembre, `due` la liste à ce passage. `btc-gate-settled` est gelée le 2026-11-28, directement sur un projet du compte perso. Un passage QC demande le MCP QuantConnect, absent de plusieurs sièges : sur un siège sans MCP, les candidates QC restent dues.
-- **Les passages QC du 2026-12-04** : `halloween-v3` et `btc-gate-settled` sont refusées par `ingest-qc`. Lancés le 2026-12-04 à 22:36 et 22:40 UTC, leurs backtests ne lisent pas la clôture du 2026-12-03 dans le flux de QuantConnect : le graphique `Benchmark` recopie celle du 2026-12-02 (`738.86` pour SPY jusqu'à l'arrêt du backtest, `666.26` pour QQQ du 2026-12-03 à minuit jusqu'à cet arrêt). Ces passages restent dus et se rejouent une fois la séance publiée ; `btc-voltarget-base` et `drk-kernel-v3` n'ont pas été tentées à ce passage. Les candidates locales dues (`etf-rotation`, `emu-small-h1`, `emu-small-h2`, `emu-small-h3`) ont leur ligne dans `passes.csv`.
+- **Les passages QC de décembre** : le 2026-12-04, `halloween-v3` et `btc-gate-settled` sont refusées par `ingest-qc`. Lancés ce jour-là à 22:36 et 22:40 UTC, leurs backtests ne lisent pas la clôture du 2026-12-03 dans le flux de QuantConnect : le graphique `Benchmark` recopie celle du 2026-12-02 (`738.86` pour SPY jusqu'à l'arrêt du backtest, `666.26` pour QQQ du 2026-12-03 à minuit jusqu'à cet arrêt). Les candidates locales dues (`etf-rotation`, `emu-small-h1`, `emu-small-h2`, `emu-small-h3`) ont alors leur ligne dans `passes.csv`. Le 2026-12-13, les deux passages refusés sont rejoués et acceptés, et `drk-kernel-v3` reçoit son premier passage (trois lignes de `passes.csv`, fin de période 2026-12-11, 9, 9 et 8 séances). `btc-voltarget-base` n'est pas tentée : son code gelé le 2026-10-17 lit `start` et `end` avec une valeur par défaut, contrairement à la règle 1.
 - **Le rythme automatique** (étape 3 de #18923) : le décideur existe (`scripts/shadow_schedule.py`), aucun déclencheur planifié ne l'appelle — la cadence est encore tenue à la main.
 
 Un passage pris en cours de mois plutôt qu'à la première séance ne fausse pas la lecture : la fenêtre hors échantillon ne fait que s'allonger de D à la date du passage, et `due` ne l'ouvre qu'une fois par mois et par candidate.

@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 90c910b46428e2524427c05badf7cdfd45b0d6fc
+csharp_sha: 7aba57b3b891107d69b270f849784752ce682f75
+content_python_sha: 92037431264421a742284a59d7328d31d97eee9e2579a66151923736b1e20bad
+content_csharp_sha: 4f5dc894d97a4ae1ac84f4da9e4ae69db5cf9d29b6bc6727e5388bac1db0bfea
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: 'Complément de revue #34509 : titre du graphe de la cellule d0bf149c passe
+  de Exercice 4 à Exemple guidé 4 et retrait de la fausse annonce d''exercice 5 ;
+  carnet réexécuté en Papermill, seule la figure change'
+audit_kind: measured

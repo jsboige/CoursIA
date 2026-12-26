@@ -1,0 +1,335 @@
+# Conformite differentielle du triplet SW-03b (operations RDF avancees).
+# Entree ajoutee le 10/12/2026 : le carnet Rust etait suivi par git et n'etait
+# declare par AUCUNE entree (mesure du garde de couverture, #27933).
+#
+# Les trois cotes manipulent le meme graphe DBpedia avec des piles differentes
+# (rdflib cote Python, dotNetRDF cote C#, oxrdf/oxttl cote Rust). Les grandeurs
+# declarees sont celles que les trois publient dans le meme vocabulaire : les
+# comptes du graphe, les comptes du filtre de parsing, les valeurs typees et les
+# comptes de la liste RDF.
+#
+# Ecarts de FORME declares, mesures sur les sorties commitees :
+#   - les identifiants de noeud blanc sont des hachages propres a chaque
+#     implementation : jamais declares ;
+#   - les noms de classes (`URIRef`, `UriNode`, `NamedNode`) et les formes
+#     serialisees d'un litteral (`Paris` contre `"Paris"^^xsd:string`) ne sont
+#     pas des grandeurs ;
+#   - l'indexation des cellules n'est pas la meme apres la cellule 11 : le cote
+#     Rust publie les memes mesures trois cellules plus tot (les exercices
+#     tombent en 26/28/30 contre 29/31/33) ;
+#   - le cote C# n'existe pas pour `triplets_vus_au_parsing` (il ne publie que
+#     le compte retenu) : declare ABSENT, pas mesure.
+#
+# ECART DE FOND, mesure et NON moyenne : la taille du fichier NTriples ecrit
+# vaut 38197 octets cote Python et cote Rust, 40379 octets cote C#. L'ecart
+# vient du serialiseur (dotNetRDF ecrit des prefixes et des espaces qui ne sont
+# pas dans le NTriples strict) : les TRIPLETS relus sont les memes (289), et ce
+# sont eux qui sont mesures. La taille en octets n'est donc declaree que sur les
+# deux cotes qui serialisent de la meme facon, et l'ecart est ecrit ici.
+- name: "SW-03b Operations avancees"
+  family: SemanticWeb
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb
+  measures:
+    # --- le graphe charge ---------------------------------------------------
+    - id: triplets_charges
+      description: "Triplets charges depuis le graphe DBpedia"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'Triplets charg\S* : (\d+)'
+          transform: int
+        csharp:
+          cell: 5
+          pattern: 'Triplets charg\S* : (\d+)'
+          transform: int
+        rust:
+          cell: 5
+          pattern: 'Triplets charg\S* : (\d+)'
+          transform: int
+    - id: noeuds_distincts
+      description: "Noeuds distincts du graphe charge"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'distincts\s*: (\d+)'
+          transform: int
+        csharp:
+          cell: 5
+          pattern: 'distincts\s*: (\d+)'
+          transform: int
+        rust:
+          cell: 5
+          pattern: 'distincts\s*: (\d+)'
+          transform: int
+    # --- le filtre de parsing ----------------------------------------------
+    - id: triplets_vus_au_parsing
+      description: "Triplets vus au parsing avant filtre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Triplets vus au parsing\s*: (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Le cote C# ne publie que le compte RETENU par le filtre : la
+            grandeur « vus au parsing » n'existe pas comme sortie de ce cote.
+        rust:
+          cell: 8
+          pattern: 'Triplets vus au parsing\s*: (\d+)'
+          transform: int
+    - id: triplets_retenus
+      description: "Triplets retenus apres le filtre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Triplets retenus \(filtre\) : (\d+)'
+          transform: int
+        csharp:
+          cell: 11
+          pattern: 'Triplets retenus : (\d+)'
+          transform: int
+        rust:
+          cell: 8
+          pattern: 'Triplets retenus \(filtre\) : (\d+)'
+          transform: int
+    # --- les litteraux types ------------------------------------------------
+    - id: litteral_entier
+      description: "Valeur d'un litteral xsd:integer"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'Entier\s*: (\d+)'
+          transform: int
+        csharp:
+          cell: 17
+          pattern: 'Entier\s*: (\d+)'
+          transform: int
+        rust:
+          cell: 14
+          pattern: 'Entier\s*: (\d+)'
+          transform: int
+    - id: litteral_booleen
+      description: "Valeur d'un litteral xsd:boolean"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'Bool\S*en\s*: (true)'
+          transform: text
+        csharp:
+          cell: 17
+          pattern: 'Bool\S*en\s*: (true)'
+          transform: text
+        rust:
+          cell: 14
+          pattern: 'Bool\S*en\s*: (true)'
+          transform: text
+    - id: litteral_reel
+      description: "Valeur d'un litteral xsd:double"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'R\S*el\s*: (3\.5)'
+          transform: float
+        csharp:
+          cell: 17
+          pattern: 'R\S*el\s*: (3\.5)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'R\S*el\s*: (3\.5)'
+          transform: float
+    # --- la lecture HTTP ----------------------------------------------------
+    - id: http_statut
+      description: "Statut HTTP de la requete SPARQL"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'Statut HTTP : (\d+)'
+          transform: int
+        csharp:
+          cell: 20
+          pattern: 'Statut HTTP : (\d+)'
+          transform: int
+        rust:
+          cell: 17
+          pattern: 'Statut HTTP : (\d+)'
+          transform: int
+    - id: http_lignes
+      description: "Lignes de resultat rendues par la requete"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'Lignes : (\d+)'
+          transform: int
+        csharp:
+          cell: 20
+          pattern: 'Lignes : (\d+)'
+          transform: int
+        rust:
+          cell: 17
+          pattern: 'Lignes : (\d+)'
+          transform: int
+    # --- ecriture et relecture NTriples ------------------------------------
+    - id: octets_ecrits
+      description: "Taille du fichier NTriples ecrit (Python et Rust seulement)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: 'Fichier \S+crit\s*: (\d+) octets'
+          transform: int
+        rust:
+          cell: 20
+          pattern: 'Fichier \S+crit\s*: (\d+) octets'
+          transform: int
+    - id: triplets_relus
+      description: "Triplets relus depuis le fichier ecrit"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: 'Triplets relus\s*: (\d+)'
+          transform: int
+        csharp:
+          cell: 23
+          pattern: 'Triplets relus\s*: (\d+)'
+          transform: int
+        rust:
+          cell: 20
+          pattern: 'Triplets relus\s*: (\d+)'
+          transform: int
+    # --- la liste RDF -------------------------------------------------------
+    - id: liste_elements
+      description: "Elements de la liste RDF"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'l\S*ments de la liste\s*: (\d+)'
+          transform: int
+        csharp:
+          cell: 26
+          pattern: 'l\S*ments de la liste\s*: (\d+)'
+          transform: int
+        rust:
+          cell: 23
+          pattern: 'l\S*ments de la liste\s*: (\d+)'
+          transform: int
+    - id: liste_noeuds
+      description: "Noeuds de la liste RDF (rdf:first / rdf:rest)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'N\S*uds de la liste\s*: (\d+)'
+          transform: int
+        csharp:
+          cell: 26
+          pattern: 'N\S*uds de la liste\s*: (\d+)'
+          transform: int
+        rust:
+          cell: 23
+          pattern: 'N\S*uds de la liste\s*: (\d+)'
+          transform: int
+    - id: liste_triplets
+      description: "Triplets de la liste RDF"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'Triplets de la liste\s*: (\d+)'
+          transform: int
+        csharp:
+          cell: 26
+          pattern: 'Triplets de la liste\s*: (\d+)'
+          transform: int
+        rust:
+          cell: 23
+          pattern: 'Triplets de la liste\s*: (\d+)'
+          transform: int
+    # --- les exercices restent des exercices -------------------------------
+    # Gel DELIBERE, et non un oubli de mesure : ces trois entrees attestent que
+    # la cellule d'exercice imprime son repli (`print("Exercice a completer")`)
+    # au lieu de lever -- c'est la regle C.1 (aucune erreur volontaire), et
+    # c'est une propriete du carnet, pas de sa solution. Le jour ou un etudiant
+    # ou une lane remplit l'exercice, ces entrees et leurs jumelles doivent
+    # etre mises a jour DANS LE MEME GESTE (Python d'abord, C# et Rust
+    # ensuite) : le rouge qui apparait alors dit « le triplet a bouge », pas
+    # « regression ». Tout le registre fonctionne ainsi -- une entree est une
+    # attestation d'un etat mesure, pas un invariant eternel.
+    - id: exercice_1_stub
+      description: "L'Exercice 1 reste un stub (gel delibere, cf. commentaire du bloc)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(Exercice a completer)'
+          transform: text
+        csharp:
+          cell: 29
+          pattern: '(Exercice a completer)'
+          transform: text
+        rust:
+          cell: 26
+          pattern: '(Exercice a completer)'
+          transform: text
+    - id: exercice_2_stub
+      description: "L'Exercice 2 reste un stub (gel delibere, cf. commentaire du bloc)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(Exercice a completer)'
+          transform: text
+        csharp:
+          cell: 31
+          pattern: '(Exercice a completer)'
+          transform: text
+        rust:
+          cell: 28
+          pattern: '(Exercice a completer)'
+          transform: text
+    - id: exercice_3_stub
+      description: "L'Exercice 3 reste un stub (gel delibere, cf. commentaire du bloc)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(Exercice a completer)'
+          transform: text
+        csharp:
+          cell: 33
+          pattern: '(Exercice a completer)'
+          transform: text
+        rust:
+          cell: 30
+          pattern: '(Exercice a completer)'
+          transform: text

@@ -180,7 +180,7 @@ namespace MyIA.Trading.Converter
                     if (isCompressed)
                     {
                         objEntryStream = objEntryStream.DecompressSingleFile(out var decompressedFileName, sConfig.Compression, compressionFormat);
-                        logger($"Decompressed {strInputFile} from {compressionFormat} format using {sConfig.Compression.Library}");
+                        logger($"Decompressed {strInputFile} from {compressionFormat} format using {sConfig.Compression.GetEffectiveLibrary()}");
                         strExtension = decompressedFileName.GetRawExtensionUpper();
                     }
                     switch (strExtension)
@@ -320,7 +320,7 @@ namespace MyIA.Trading.Converter
                     {
                         objExitStream.Position = 0;
                         objExitStream.CompressSingleFile(objFileStream, inArchiveFileName, sConfig.Compression, compressionFormat);
-                        logger($"Compressed {inArchiveFileName} to {newOutputPath} with format {compressionFormat} using {sConfig.Compression.Library}");
+                        logger($"Compressed {inArchiveFileName} to {newOutputPath} with format {compressionFormat} using {sConfig.Compression.GetEffectiveLibrary()}");
                     }
 
                     break;
@@ -346,7 +346,7 @@ namespace MyIA.Trading.Converter
                     if (isCompressed)
                     {
                         objEntryStream = objEntryStream.DecompressSingleFile(out var decompressedFileName, sConfig.Compression, compressionFormat);
-                        logger($"Decompressed {strInputFile} from {compressionFormat} format using {sConfig.Compression.Library}");
+                        logger($"Decompressed {strInputFile} from {compressionFormat} format using {sConfig.Compression.GetEffectiveLibrary()}");
                         strExtension = decompressedFileName.GetRawExtensionUpper();
                     }
                     switch (strExtension)
@@ -419,7 +419,7 @@ namespace MyIA.Trading.Converter
                     {
                         objExitStream.Position = 0;
                         objExitStream.CompressSingleFile(objFileStream, inArchiveFileName, sConfig.Compression, compressionFormat);
-                        logger($"Compressed {inArchiveFileName} to {strOutputPath} with format {compressionFormat} using {sConfig.Compression.Library}");
+                        logger($"Compressed {inArchiveFileName} to {strOutputPath} with format {compressionFormat} using {sConfig.Compression.GetEffectiveLibrary()}");
                     }
                     break;
             }

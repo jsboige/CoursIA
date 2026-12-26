@@ -153,6 +153,9 @@ _CI_DIR = Path(__file__).resolve().parent
 if str(_CI_DIR) not in sys.path:
     sys.path.insert(0, str(_CI_DIR))
 
+import classify_job_deaths as job_deaths  # noqa: E402
+from main_red_worker_deaths import mark_verified_worker_deaths  # noqa: E402
+
 REPO = "jsboige/CoursIA"
 DEFAULT_WORKFLOW = "scripts-tests.yml"
 DEFAULT_BRANCH = "main"
@@ -212,7 +215,8 @@ def _parse(ts: str) -> "datetime | None":
 def run_state(run: dict) -> str:
     """Verdict d'un run : vert, rouge, INFRA, ou SANS verdict.
 
-    - ``failure`` : un defaut de code -- le seul etat qui pose une retenue ;
+    - ``failure`` : un defaut de code, sauf si tous les jobs echoues portent
+      une signature xdist verifiee dans leurs logs (alors INFRA) ;
     - ``success`` : vert ;
     - ``timed_out`` / ``startup_failure`` : INFRA -- le runner a perdu la
       main, le code n'a pas ete juge ;
@@ -224,6 +228,8 @@ def run_state(run: dict) -> str:
     """
     conclusion = (run.get("conclusion") or "").lower()
     if conclusion in RED_CONCLUSIONS:
+        if run.get("_worker_death_verified") is True:
+            return INFRA
         return RED
     if conclusion in GREEN_CONCLUSIONS:
         return GREEN
@@ -243,6 +249,7 @@ def fetch_runs(repo: str, workflow: str, branch: str, per_page: int,
     if not isinstance(runs, list):
         raise SentinelError("reponse inattendue de l'API des runs")
     return sorted(runs, key=lambda r: r.get("created_at") or "", reverse=True)
+
 
 
 def fetch_commits(repo: str, branch: str, per_page: int,
@@ -641,6 +648,7 @@ def sentinel_report(repo: str = REPO, workflow: str = DEFAULT_WORKFLOW,
     `verdict_complet`.
     """
     runs = fetch_runs(repo, workflow, branch, per_page, fetch=fetch)
+    mark_verified_worker_deaths(runs, run_state)
     commits = fetch_commits(repo, branch, commit_page, fetch=fetch)
     states = commit_states(commits, runs)
     report = find_first_red(commits, states)

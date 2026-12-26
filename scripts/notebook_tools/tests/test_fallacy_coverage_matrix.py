@@ -228,14 +228,14 @@ class TestTaskTypes:
         series = Path("MyIA.AI.Notebooks/GenAI/FallacyDetection")
         rows = build_matrix(series)
         by_name = {r["notebook"]: r for r in rows}
-        assert by_name["01_taxonomy_intro.ipynb"]["types_taches"] == {
+        assert by_name["Fallacy-01-taxonomy-intro-Python.ipynb"]["types_taches"] == {
             "etiqueter": 1, "choisir": 1, "argumenter": 1}
-        assert by_name["02_fallacy_datasets_landscape.ipynb"]["types_taches"] == {
+        assert by_name["Fallacy-02-fallacy-datasets-landscape-Python.ipynb"]["types_taches"] == {
             "etiqueter": 0, "choisir": 2, "argumenter": 1}
-        proof = by_name["04_coverage_matrix.ipynb"]["preuves_taches"]["argumenter"][0]
-        nb = json.loads((series / "04_coverage_matrix.ipynb").read_text(encoding="utf-8"))
+        proof = by_name["Fallacy-04-coverage-matrix-Python.ipynb"]["preuves_taches"]["argumenter"][0]
+        nb = json.loads((series / "Fallacy-04-coverage-matrix-Python.ipynb").read_text(encoding="utf-8"))
         assert proof["consigne"] in "".join(nb["cells"][proof["cellule"]]["source"])
-        assert by_name["05_dataset_builder.ipynb"]["types_taches"] == {
+        assert by_name["Fallacy-05-dataset-builder-Python.ipynb"]["types_taches"] == {
             "etiqueter": 0, "choisir": 0, "argumenter": 0}
 
 

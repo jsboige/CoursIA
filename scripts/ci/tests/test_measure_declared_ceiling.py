@@ -182,6 +182,18 @@ def frise_cpu():
     return mod.limit_timeline(".github/workflows/scripts-tests.yml")
 
 
+@pytest.fixture
+def frise_partagee(monkeypatch, frise_cpu):
+    """Sert a `measure()` la frise reelle deja lue pour ce module.
+
+    L'entree ne change pas pendant la suite : aucun test de ce fichier ne
+    modifie le workflow ni l'historique Git. Les tests de la frise elle-meme
+    continuent d'exercer le vrai `limit_timeline` via `frise_cpu`.
+    """
+    monkeypatch.setattr(mod, "limit_timeline", lambda rel_path: frise_cpu)
+    return frise_cpu
+
+
 def test_frise_du_plafond_de_scripts_tests(frise_cpu):
     assert frise_cpu, "la frise des plafonds est vide"
     limites_vus = {limit for _, limites in frise_cpu for limit in limites.values()}
@@ -252,7 +264,8 @@ def _job(job_id, conclusion, started, completed, name="Scripts Tests (CPU)"):
     }
 
 
-def test_coupe_confirmee_par_annotation_comptee_a_part(monkeypatch, fausse_annotations):
+def test_coupe_confirmee_par_annotation_comptee_a_part(
+        monkeypatch, fausse_annotations, frise_partagee):
     """Un job coupe au mur separe par l'organe natif est compte comme tel."""
     fausse_annotations.classes = {11: "TIMEOUT"}
     run = {"id": 900, "created_at": "2026-11-13T10:00:00Z", "head_branch": "main"}
@@ -275,7 +288,8 @@ def test_coupe_confirmee_par_annotation_comptee_a_part(monkeypatch, fausse_annot
     assert segment["classes_annulation"]["CANCELLED_OTHER"] == 1
 
 
-def test_echec_de_lecture_ne_compte_pas_comme_une_coupe(monkeypatch, fausse_annotations):
+def test_echec_de_lecture_ne_compte_pas_comme_une_coupe(
+        monkeypatch, fausse_annotations, frise_partagee):
     """Une annotation illisible ne doit jamais etre comptee comme un succes."""
     import types
 
@@ -297,7 +311,8 @@ def test_echec_de_lecture_ne_compte_pas_comme_une_coupe(monkeypatch, fausse_anno
     assert segment["classes_annulation"]["LECTURE_IMPOSSIBLE"] == 1
 
 
-def test_le_cache_de_jobs_evite_de_refrapper_lapi(monkeypatch, tmp_path, fausse_annotations):
+def test_le_cache_de_jobs_evite_de_refrapper_lapi(
+        monkeypatch, tmp_path, fausse_annotations, frise_partagee):
     """Le cache garde la collecte : re-mesurer ne reboucle pas l'API."""
     cache = tmp_path / "jobs.json"
     run = {"id": 902, "created_at": "2026-11-13T10:00:00Z", "head_branch": "main"}
@@ -327,7 +342,8 @@ def test_le_cache_de_jobs_evite_de_refrapper_lapi(monkeypatch, tmp_path, fausse_
 # 2,3 % au lieu de 6,5 %.
 
 
-def test_la_collecte_prend_toutes_les_tentatives_du_run(monkeypatch, tmp_path, fausse_annotations):
+def test_la_collecte_prend_toutes_les_tentatives_du_run(
+        monkeypatch, tmp_path, fausse_annotations, frise_partagee):
     """La collecte demande `filter=all` : les rejets des coupes ne doivent
     pas pouvoir disparaitre de la population."""
     run = {"id": 903, "created_at": "2026-11-13T10:00:00Z", "head_branch": "main"}
@@ -344,7 +360,8 @@ def test_la_collecte_prend_toutes_les_tentatives_du_run(monkeypatch, tmp_path, f
     assert any("filter=all" in p for p in vues), vues
 
 
-def test_un_cache_d_une_version_anterieure_est_ignore(monkeypatch, tmp_path, fausse_annotations):
+def test_un_cache_d_une_version_anterieure_est_ignore(
+        monkeypatch, tmp_path, fausse_annotations, frise_partagee):
     """Un cache collecte sans `filter=all` ne doit pas etre relu tel quel.
 
     Le relu rendrait le chiffre d'avant le correctif avec l'apparence d'une
@@ -373,3 +390,114 @@ def test_un_cache_d_une_version_anterieure_est_ignore(monkeypatch, tmp_path, fau
     assert appels, "un cache d'une version anterieure doit etre ignore, pas relu"
     relu = json.loads(cache.read_text(encoding="utf-8"))
     assert relu["cache_version"] == mod.CACHE_VERSION
+
+
+# --- 8. la decoupe par etape (setup / etape longue) -----------------------
+# #29389 demande la separation setup / tests d'une jambe CI : sans elle, on
+# ne sait pas si le levier est le setup (cache, disque, checkout) ou la suite
+# de tests elle-meme. La decoupe isole l'etape la plus longue du job et
+# attribue tout le reste au setup. Les etapes viennent de la meme collecte
+# que les jobs -- l'API Actions rend `steps` dans la liste des jobs d'un run
+# -- donc la decoupe ne coute aucun appel supplementaire.
+
+
+def _job_etapes(job_id, execution_min, steps, name="Scripts Tests (CPU) (1)"):
+    return {
+        "job_id": job_id,
+        "run_id": 900 + job_id,
+        "name": name,
+        "conclusion": "success",
+        "execution_min": execution_min,
+        "steps": steps,
+    }
+
+
+def _step(name, started, completed=None):
+    return {"name": name, "started_at": started, "completed_at": completed,
+            "conclusion": "success"}
+
+
+def test_le_partage_isole_etape_longue_et_setup():
+    jobs = [_job_etapes(1, 40.0, [
+        _step("Run actions/checkout@v4", "2026-12-13T08:00:00Z",
+              "2026-12-13T08:00:08Z"),
+        _step("Run tests", "2026-12-13T08:01:00Z", "2026-12-13T08:38:33Z"),
+        _step("Complete job", "2026-12-13T08:39:00Z", "2026-12-13T08:39:05Z"),
+    ])]
+    row = mod.step_breakdown(jobs, "Scripts Tests (CPU)", 1)[0]
+    assert row["etape_longue"]["etape"] == "Run tests"
+    assert row["etape_longue"]["minutes"] == 37.55
+    # 0,13 (checkout) + 0,08 (complete job) : le setup, et rien d'autre.
+    assert row["setup_min"] == 0.22
+    assert row["part_etape_longue"] == 0.939
+
+
+def test_une_etape_sans_fin_nest_pas_comptee():
+    """Une etape sans `completed_at` n'est pas une duree nulle : elle est
+    ignoreee."""
+    jobs = [_job_etapes(2, 40.0, [
+        _step("Run tests", "2026-12-13T08:01:00Z", "2026-12-13T08:38:33Z"),
+        _step("Run tests", "2026-12-13T08:38:34Z"),
+    ])]
+    row = mod.step_breakdown(jobs, "Scripts Tests (CPU)", 1)[0]
+    assert len(row["etapes"]) == 1
+    assert row["setup_min"] == 0.0
+
+
+def test_un_job_sans_etape_na_pas_d_etape_longue():
+    row = mod.step_breakdown([_job_etapes(3, 40.0, [])],
+                             "Scripts Tests (CPU)", 1)[0]
+    assert row["etape_longue"] is None
+    assert row["setup_min"] == 0.0
+    assert row["part_etape_longue"] is None
+
+
+def test_les_jobs_sont_retenus_par_duree_decroissante():
+    jobs = [
+        _job_etapes(4, 20.0, []),
+        _job_etapes(5, 40.0, []),
+        _job_etapes(6, 30.0, []),
+    ]
+    rows = mod.step_breakdown(jobs, "Scripts Tests (CPU)", 2)
+    assert [r["job_id"] for r in rows] == [5, 6]
+
+
+def test_le_prefixe_selectionne_la_famille():
+    """Une jambe de matrice porte un nom qui n'est pas celui du job declare
+    dans le YAML : le prefixe selectionne la famille demandee."""
+    jobs = [
+        _job_etapes(7, 40.0, [], name="Scripts Tests (CPU) (1)"),
+        _job_etapes(8, 90.0, [], name="PR gate"),
+    ]
+    rows = mod.step_breakdown(jobs, "Scripts Tests (CPU)", 5)
+    assert [r["job_id"] for r in rows] == [7]
+
+
+def test_une_population_vide_ne_rend_rien():
+    assert mod.step_breakdown([], "Scripts Tests (CPU)", 3) == []
+
+
+def test_la_duree_d_une_etape_vient_de_l_organe_natif():
+    steps = [_step("Run tests", "2026-12-13T08:00:00Z", "2026-12-13T08:30:00Z")]
+    row = mod.step_breakdown([_job_etapes(9, 30.0, steps)],
+                             "Scripts Tests (CPU)", 1)[0]
+    assert row["etapes"][0]["minutes"] == 30.0
+    # Meme conversion que l'organe natif de la mesure du checkout : une
+    # seule definition pour la conversion temporelle.
+    assert mod.step_minutes("2026-12-13T08:00:00Z", "2026-12-13T08:30:00Z") == 30.0
+
+
+def test_la_decoupe_est_un_mode_optionnel(
+        monkeypatch, tmp_path, fausse_annotations, frise_partagee):
+    """Sans `--steps`, le rapport est celui d'avant : le mode n'introduit
+    aucune cle et ne change rien au comportement par defaut."""
+    run = {"id": 905, "created_at": "2026-11-13T12:00:00Z", "head_branch": "main"}
+    jobs = [_job(60, "success", "2026-11-13T12:00:00Z", "2026-11-13T12:05:00Z")]
+
+    def _api(path):
+        return {"jobs": jobs}
+
+    monkeypatch.setattr(mod, "list_runs", lambda *a, **k: [run])
+    monkeypatch.setattr(mod, "api", _api)
+    rapport = mod.measure("scripts-tests.yml", 48, 1, str(tmp_path / "c.json"), False)
+    assert "decoupe_par_etape" not in rapport

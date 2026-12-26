@@ -75,6 +75,49 @@ if ($verdict -ne 'UNBILLED') {
 }
 Log "GARDE lien: verdict UNBILLED -- demarrage autorise"
 
+# --- GARDE DE LIEU (site courant) ------------------------------------------
+# Le verdict de lien repond a une question de COUT ; celui-ci repond a une
+# question de LIEU (issue #28916, demande de l'owner du 06/12 relayee par
+# po-2027 : « On est sur le wifi de Paris, l'IP doit pouvoir etre detectee.
+# C'est quand on est a Cachan qu'il faut limiter le traffic »). Le lecteur
+# jumeau link-site.ps1 rend UNLIMITED / LIMITED / UNKNOWN.
+#
+# ASYMETRIE VOLONTAIRE ET MESUREE : un site LIMITED fait REFUSER le
+# demarrage ; un site UNKNOWN n'interdit rien. Le verdict du LIEN reste
+# fail-closed (UNKNOWN -> refus) parce qu'il protege un budget ; la panne
+# d'un service externe de geolocalisation ne doit pas arreter la CI d'un
+# siege qui n'est pas, lui, sur un site limite.
+function Get-SiteVerdict {
+    $reader = $env:COURSIA_LINK_SITE_PS1
+    if (-not $reader) { $reader = Join-Path $PSScriptRoot 'link-site.ps1' }
+    if (-not (Test-Path -LiteralPath $reader)) {
+        Log "GARDE lieu: lecteur de site introuvable ($reader) -- site inconnu, decision laissee au verdict de lien"
+        return 'UNKNOWN'
+    }
+    try {
+        $sortie = & $reader 2>&1 | Out-String
+    } catch {
+        Log "GARDE lieu: lecture du site impossible ($($_.Exception.Message)) -- site inconnu, decision laissee au verdict de lien"
+        return 'UNKNOWN'
+    }
+    $ligne = ''
+    foreach ($l in ($sortie -split "`r?`n")) {
+        if ($l.Trim().Length -gt 0) { $ligne = $l.Trim(); break }
+    }
+    if (-not $ligne) {
+        Log "GARDE lieu: le lecteur de site n'a rien rendu -- site inconnu, decision laissee au verdict de lien"
+        return 'UNKNOWN'
+    }
+    return ($ligne -split '\s+')[0].ToUpperInvariant()
+}
+
+$site = Get-SiteVerdict
+if ($site -eq 'LIMITED') {
+    Log "GARDE lieu: site $site -- systemctl start NON lance (le service reste a l'arret)"
+    exit 3
+}
+Log "GARDE lieu: verdict $site -- demarrage autorise par le signal de lieu"
+
 # Garde anti-doublon : re-invoquer la tache ne doit pas empiler les holders.
 $existing = Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" |
     Where-Object { $_.CommandLine -match 'sleep infinity' -and $_.CommandLine -match $Distro }
@@ -85,10 +128,17 @@ if ($existing) {
     exit $LASTEXITCODE
 }
 
-$p = Start-Process -WindowStyle Hidden -PassThru -FilePath $wsl -ArgumentList @(
-    '-d', $Distro, '-u', 'root', '--', '/bin/bash', '-c',
-    "systemctl start $Service && exec sleep infinity"
-)
+# Forme d'ArgumentList (mesure 2026-09-07 sur po-2024, re-mesuree 2026-12-18
+# sous powershell.exe 5.1 -- l'interpreteur de la chaine de demarrage) : un
+# tableau PowerShell eclate l'argument contenant des espaces, et « && exec
+# sleep infinity » est perdu (le faux exe ne recoit que les args jusqu'au nom
+# du service) -> bash -c ne lance jamais sleep -> WSL reape la distro. Une
+# chaine unique avec quotes internes preserve la commande intacte (mesure :
+# le faux exe recoit toute la commande entre quotes). Et « ; » au lieu de
+# « && » : le holder doit tenir la distro MEME si le service refuse de
+# demarrer (sentinel present ou unite masquee) -- sinon un echec systemctl
+# tue le sleep et la distro se fait reaper.
+$p = Start-Process -WindowStyle Hidden -PassThru -FilePath $wsl -ArgumentList "-d $Distro -u root -- /bin/bash -c `"systemctl start $Service; exec sleep infinity`""
 Log "holder spawn pid=$($p.Id) (systemd start + sleep infinity) [distro=$Distro]"
 Start-Sleep -Seconds 3
 if ($p.HasExited) {

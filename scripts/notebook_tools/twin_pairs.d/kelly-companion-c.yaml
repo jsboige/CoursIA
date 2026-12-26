@@ -1,7 +1,9 @@
 - name: "Kelly_companion C#"
   family: QuantConnect/kelly_lean
-  python: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Python.ipynb
-  csharp: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-CSharp.ipynb
+  python: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Python.ipynb
+  csharp: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de Kelly_companion-Python.ipynb. Execution reelle sur kernel .net-csharp : 6 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-23 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Kelly-00-Companion-Rust.ipynb, 17 cellules dont 6 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 4, 7). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 10 mesure(s) dans rust_conformance.d/kelly-00-companion.yaml. écarts et cellules non mesurées : c4: figure côté Python, 2 ligne(s) de son texte mesurée(s) ; c7: figure côté Python, 4 ligne(s) de son texte mesurée(s)"

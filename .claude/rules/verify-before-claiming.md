@@ -1,6 +1,6 @@
 # Verify Before Claiming
 
-Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail.md](../../docs/reference/regles-vigilance-detail.md#slim-29600-verify-sources). Voir aussi [pr-review-discipline.md](pr-review-discipline.md), [anti-regression.md](anti-regression.md), [audit-reassessment.md](audit-reassessment.md), [docs/reference/picker-delaisse-detail.md](../../docs/reference/picker-delaisse-detail.md).
+Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail.md](../../docs/reference/regles-vigilance-detail.md#slim-29600-verify-sources).
 
 ## Regles HARD
 
@@ -12,13 +12,11 @@ Incidents fondateurs (2026-04-24, 2026-05-07, #11900) : [regles-vigilance-detail
 
 4. **Coordinator merge scrutiny** : pour toute PR claim de progres technique, verifier (a) evidence verifiable (sorry diff, test output, exec log), (b) description match le diff (`git diff --stat`), (c) si "missing features" claimed : verifie par lecture code. Vague claims = request proof avant merge.
 
-5. **FIRSTHAND picker delaisse** : avant de conclure qu'un grain issu du picker est « bloqué sur autrui », « saturated », « done elsewhere », ou « narrow structural », vérifier **FIRSTHAND** que la situation décrite dans son body est toujours vraie. Un body d'issue/PR est daté de **sa rédaction**, pas de sa lecture ; `gh issue view N` est un status condensé de plus dès qu'un merge, une décision user, ou une PR résolue est passée après.
+5. **FIRSTHAND picker delaisse** : avant de conclure qu'un grain issu du picker est « bloqué sur autrui », « saturated », « done elsewhere », ou « narrow structural », vérifier **FIRSTHAND** que la situation décrite dans son body est toujours vraie. Un body d'issue/PR est daté de **sa rédaction**, pas de sa lecture ; `gh issue view N` est un status condensé dès qu'un merge, une décision user, ou une PR résolue est passée après.
 
-   **Les 3 organes de vérification** (au moins un doit montrer que la situation a changé pour que le grain soit « pas ce que son body dit ») :
+   **Les 3 organes de vérification** (au moins un doit montrer que la situation a changé) : l'artefact sur `main`, le plateau, le commentaire de fermeture — commandes et verdict : [détail](../../docs/reference/picker-delaisse-detail.md) ; **geste obligatoire** : vérifier avant de conclure.
 
-   1. **L'artefact** sur `main` courant — `git log -- <fichier>` + lecture du fichier (`Read` direct, pas un résumé).
-   2. **Le plateau** — `gh api "repos/jsboige/CoursIA/pulls?state=all&head=jsboige:<branch>"` + `gh pr list --state open --json files` sur le chemin visé.
-   3. **Le commentaire de fermeture / décision** — `gh issue view N --comments` pour les commentaires après le dernier commit de référence du body.
+6. **Contrôle négatif et verdict fermé** : un résultat calculé ne se dit « fait » que si le contrôle positif passe **et** que le contrôle négatif échoue visiblement au chiffre attendu ; verdict `CLOSED` seulement toutes cases cochées, sinon `OPEN` avec ce qui reste. Détail : [E1](../../docs/reference/regles-vigilance-detail.md#e1--contrôle-négatif-daté-acceptance-gate).
 
-   Le verdict (4 cases), les anti-patterns et le test de détection systématique vivent dans le [détail déporté](../../docs/reference/picker-delaisse-detail.md) — **cette règle ne detaille pas**, elle pose le **geste obligatoire** : vérifier avant de conclure.
+7. **Référence de certification indépendante** : avant de certifier un résultat, nommer la référence qui certifie et la déclarer disjointe du claim (absente de son historique de contact, non produite par le code testé), le test contrefactuel passant. Détail : [E2](../../docs/reference/regles-vigilance-detail.md#e2--référence-de-certification-indépendante-independence-bookkeeping).
 

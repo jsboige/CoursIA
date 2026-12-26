@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Modèles de décision — relevé et shortlist (issue #18204, Pli 1)
 
@@ -142,6 +142,9 @@ L'entrée « Jev 1.13 » (59.22) qui domine ce palier dans l'index brut est un `
 | StartLux-Decision v1.1 4B | 4.66 B | 54.80 | startlux-models/StartLux-Decision-v1.1-4B-Instant | Qwen/Qwen3.5-4B | **cc-by-nc-4.0** |
 | Perplexity Decider Flash v1.2 (4B) | 4.54 B | 54.29 | perplexity-ai/pplx-decider-flash-v1.2 | Qwen/Qwen3.5-4B | apache-2.0 |
 | Jeffan-4B-2010 | 4.21 B | 52.21 | tattrongvu/Jeffan-4B-2010 | Qwen/Qwen3.5-4B | apache-2.0 |
+| SenseNova-Decision-4B | 4.55 B | — | sensenova/SenseNova-Decision-4B | Qwen/Qwen3.5-4B | apache-2.0 |
+
+**Candidat non classé — SenseNova-Decision-4B (entrée du 23/12/2026, #34181).** Ce modèle n'est pas présent dans l'index vivant : `data/index.json` généré le 2026-12-21T21:31:30Z (406 modèles, relu le 23/12 par `decision_index_report.py --licenses --top 5`, même horodatage) porte 0 occurrence de `sensenova`. Les seuls chiffres disponibles sont ceux de l'éditeur, qui ne sont pas des scores d'index : Vision Public 79,02 et Text Public 75,80 sur la suite publique Decision Index 0.4.1, plus localisation RefCOCO/+/g Acc@0.5 90,97 % et vidéo Video-187 84,14 %. `balanced_skill` est calculé sur des tests privés et `public_skill` est corrigé du hasard banc par banc : aucun de ces deux nombres n'est comparable aux scores d'éditeur ci-dessus. Présentation notée : carte complète, `inference.py`, exemples `examples/en/`, limites documentées. Voie de service : HTTP dédié (`localhost:18777`) ou moteur C++ llama.cpp — **pas vLLM** : le modèle ne produit pas de texte libre, il rend un JSON de probabilités et de localisations en un seul passage avant. Licence apache-2.0 pour le dépôt et pour la base `Qwen/Qwen3.5-4B`. Statut : **non mesuré chez nous** — aucune tranche de suite publique, latence ni pic VRAM n'ont encore été relevés ; la mesure locale et l'évaluation advisory du Pli 3 attendent une lane d'exécution nommée par le coordinateur.
 
 #### Palier 9-12B
 
@@ -244,21 +247,24 @@ Les modèles de décision posés sur un encodeur (famille `laya`, `Lavoir`, `GLi
 
 | Modèle | Présentation | Source |
 |---|---|---|
-| **JPT-9B** | carnet d'inférence Hugging Face | (à confirmer — étape 2) |
-| **JPT-4B** | carnet d'inférence + benchmarks | (à confirmer) |
-| **GLiNER2.5-Decide** | carnet officiel GLiNER + benchmarks zero-shot | github.com/urchade/GLiNER |
-| **Jet v6.2** | (à confirmer) | — |
+| **JPT-9B** | README : Quick Start avec commandes de service (SGLang recommandé, vLLM, et un mode « sans moteur »), actifs de benchmark publiés (`assets/jevbench.png`, `assets/decision_index.png`, `assets/di_areas.png`), `args.json`. **Aucun carnet ni aucun script dans le dépôt** | `kirp/jpt-9b`, relevé firsthand le 2026-12-16 (API HF + README) |
+| **Winnow-12B** | jeu d'évaluation publié : `docs/benchmarks.json` + `docs/BENCHMARKS.md` ; `QUICKSTART.md`, `docs/REASONING.md`, `docs/RUNTIME-PROFILES.md` ; provenance : `release-manifest.json`, `SHA256SUMS`, `docs/assistants/provenance.json`. Les poids : `.gguf` en BF16, NVFP4, Q8_0, mmproj et base Gemma. Le serveur de décision vit dans le dépôt compagnon `EldanRing/winnow-inference` (`/v1/systemone`) | `EldanRing/Winnow-12B`, relevé firsthand le 2026-12-16 (API HF + README) |
+| **JPT-4B** | README : Quick Start avec commandes de service (SGLang recommandé, vLLM, et un mode « sans moteur »), commandes du banc `llm2jev` (`tic-top/llm2jev`), sections Benchmarks / Training / Limitations, actifs de benchmark (`assets/jevbench.png`, `assets/decision_index.png`, `assets/di_areas.png`). **Aucun carnet ni aucun script dans le dépôt** (22 entrées, API HF) | `kirp/jpt-4b`, relevé firsthand le 2026-12-24 (API HF + README) |
+| **GLiNER2.5-Decide** | README : installation (`pip install "gliner2[local]"`), **17 exemples exécutables** (intention de support client, demande bancaire, requête de voyage, score d'urgence, plusieurs décisions en une passe…), section fine-tuning, section Benchmark ; `SKILL.md` (configuration d'API, choix de tâche, données d'entraînement, entraînement et évaluation, intégration d'inférence). **Aucun carnet dans le dépôt** (10 entrées, API HF) | `fastino/GLiNER2.5-Decide` (code : `fastino-ai/GLiNER2`), relevé firsthand le 2026-12-24 (API HF + README + SKILL.md) |
+| **SenseNova-Decision-4B** | dépôt de service complet : `inference.py`, `serve_sensenova_decision.py`, `gradio_app.py`, `decision_openapi.py`, `examples/` (11 scripts Python), un guide de démarrage safetensors dans le dossier `docs` du dépôt du modèle, `SHA256SUMS`, `LICENSE` + `NOTICE`. **Non mesuré chez nous** : la présentation est vérifiée, l'exécution ne l'est pas | `sensenova/SenseNova-Decision-4B`, relevé firsthand le 2026-12-24 (API HF, 87 entrées) |
+| **Jet v6.2** | (à confirmer) | — (absent de l'édition courante : 374 entrées relevées le 2026-12-16) |
 
 ### 3.2 Modèles sans présentation reproductible vérifiée
 
-- **Surogate Rune 26B-A4B** : non vérifié (release 2026-Q3, distribution confidentielle possible)
+- **Surogate Rune 26B-A4B** : **présentation absente et non inspectable** — le README est **gated** (« Access to model `surogate/rune-26b-a4b-GGUF` is restricted. You must have access to it and be authenticated », mesuré le 2026-12-16) ; la liste publique des fichiers (21 entrées, API HF) ne contient aucun carnet, aucun script, aucun jeu d'évaluation. Relevé additionnel : le dépôt nommé `…-GGUF` contient 11 shards `.safetensors` + `model.safetensors.index.json` + `processor_config.json`, tags `transformers` / `safetensors` / `image-text-to-text` / `endpoints_compatible` — **aucun `.gguf`** dans la liste publique.
 - **AutoJev-27B** : non vérifié
-- **Winnow-12B** : non vérifié
 - **JPT-0.8B** : non vérifié
 - **Lavoir** : non vérifié
 - **laya** : non vérifié
 
-> **Sortie des deux listes** : la **qualité de présentation** n'est pas un proxy pour le score de décision — un modèle moyen bien présenté reste plus utile qu'un modèle de tête sans exemple reproductible. Cette section sera **complétée par recherche web** au Pli 2.
+> **Sortie des deux listes** : la **qualité de présentation** n'est pas un proxy pour le score de décision — un modèle moyen bien présenté reste plus utile qu'un modèle de tête sans exemple reproductible. **Relevé firsthand du 2026-12-16** sur les trois cartes confirmées de la shortlistoire (§4) : deux présentent une présentation reproductible (`JPT-9B`, `Winnow-12B`), une est gated et sans artefact public (`Surogate Rune 26B-A4B`). La pré-condition du Pli 2 « présentation reproductible trouvée pour 3+ modèles » n'est donc **pas tenue par la shortlistoire telle quelle** (2 sur 3) ; la conclusion appartient au coordinateur, les totaux de l'index ne sont pas regénérés ici.
+>
+> **Passe du 2026-12-24 (décision du coordinateur du 23/12) — la pré-condition est levée par une carte supplémentaire, hors shortlistoire.** Une seule passe a été faite sur deux candidats ; les deux passent : `JPT-4B` (`kirp/jpt-4b`) présente un README de service complet (Quick Start SGLang / vLLM / mode sans moteur, commandes `llm2jev`, sections Benchmarks, Training, Limitations) — **mais aucun carnet ni aucun script dans le dépôt**, la forme exacte de `JPT-9B` ; `GLiNER2.5-Decide` a été relevée de nouveau, sur son dépôt réel (`fastino/GLiNER2.5-Decide`, code `fastino-ai/GLiNER2` — la source `github.com/urchade/GLiNER` citée jusqu'ici est la famille amont, pas le dépôt de cette carte) : README d'installation et 17 exemples exécutables, section fine-tuning, `SKILL.md`. `SenseNova-Decision-4B` présente elle aussi un dépôt de service complet (`inference.py`, `examples/`, `serve_sensenova_decision.py`), mais elle reste **non mesurée chez nous**. La présentation reproductible est donc **tenue pour 3+ modèles** — `JPT-9B`, `Winnow-12B`, `JPT-4B`, et au-delà `GLiNER2.5-Decide` et `SenseNova-Decision-4B` — alors que la shortlistoire stricte (seuil de score ≥ 40) en reste à **2 sur 3** : `JPT-4B` passe sous le seuil de score courant (39,56) et n'y entre pas. Les **totaux de l'index ne sont pas regénérés ici** : aucun score, aucune colonne de l'index n'est touché par cette passe.
 
 ## 4. Shortlistoire 3-5 modèles
 
@@ -268,13 +274,15 @@ Les modèles de décision posés sur un encodeur (famille `laya`, `Lavoir`, `GLi
 
 | # | Modèle | Repo HF (poids) | Licence (API HF) | Gated | Poids | Score courant (0.4.1) | Servabilité 24 Go | Présentation | Verdict |
 |---:|---|---|---|---|---|---:|---|---|---|
-| 1 | **Surogate Rune 26B-A4B v3** | `surogate/rune-26b-a4b-GGUF` | `apache-2.0` | **`auto`** (étape manuelle d'acceptation, y compris en CI) | OUI (`.gguf`) | 56,42 (~~57,4~~) | oui (**GGUF → llama.cpp**, pas vLLM) | Pli 2 | **candidat confirmé** |
-| 2 | **Winnow-12B** (Q8_0) | `EldanRing/Winnow-12B` | `apache-2.0` | non | OUI | 46,57 (~~50,0~~) | oui (vLLM quantisé, base `gemma-4-12B`) | Pli 2 | **candidat confirmé** |
-| 3 | **JPT-9B** | `kirp/jpt-9b` | `cc-by-nc-4.0` | non | OUI | 44,08 (~~46,9~~) | oui (vLLM, LoRA sur `Qwen3.5-9B-Base`) | Pli 2 | candidat confirmé — **NC** : pas une contrainte pour la CI d'un dépôt d'enseignement, qui n'est pas un usage commercial (#18204) |
-| 4 | ~~**JPT-4B**~~ | `kirp/jpt-4b` | `cc-by-nc-4.0` | non | OUI | **39,56** (~~43,0~~) | oui | — | **ne qualifie plus** : score courant sous le seuil ≥ 40 |
+| 1 | **Surogate Rune 26B-A4B v3** | `surogate/rune-26b-a4b-GGUF` | `apache-2.0` | **`auto`** (étape manuelle d'acceptation, y compris en CI) | **`.safetensors`** (11 shards + index ; aucun `.gguf` dans la liste publique — relevé 2026-12-16) | 56,42 (~~57,4~~) | **à re-vérifier** : la voie « GGUF → llama.cpp, pas vLLM » ne repose pas sur la liste publique du dépôt (tags `transformers`, `endpoints_compatible`) | **absente** — README gated, aucun artefact public (§3.2) | **candidat confirmé** |
+| 2 | **Winnow-12B** (Q8_0) | `EldanRing/Winnow-12B` | `apache-2.0` | non | OUI (5 `.gguf` : BF16, NVFP4, Q8_0, mmproj, base Gemma) | 46,57 (~~50,0~~) | oui (base `gemma-4-12B` ; distribution GGUF, serveur dans le dépôt compagnon) | **reproductible** — `docs/benchmarks.json` + `BENCHMARKS.md`, provenance `release-manifest.json` / `SHA256SUMS` (§3.1) | **candidat confirmé** |
+| 3 | **JPT-9B** | `kirp/jpt-9b` | `cc-by-nc-4.0` | non | OUI | 44,08 (~~46,9~~) | oui (vLLM, LoRA sur `Qwen3.5-9B-Base`) | **documentée, pas de carnet** — README + commandes de service + actifs de benchmark (§3.1) | candidat confirmé — **NC** : pas une contrainte pour la CI d'un dépôt d'enseignement, qui n'est pas un usage commercial (#18204) |
+| 4 | ~~**JPT-4B**~~ | `kirp/jpt-4b` | `cc-by-nc-4.0` | non | OUI | **39,56** (~~43,0~~) | oui | **documentée, pas de carnet** — README + Quick Start de service + commandes `llm2jev` (§3.1) | **ne qualifie plus** : score courant sous le seuil ≥ 40 |
 | 5 | ~~**Jet v6.2**~~ | — (repo sondé `michaljach/jet` : HTTP 401 dès la 0.2.1) | — | — | — | **absent** de l'édition courante | — | — | **sorti** : l'entrée n'existe plus dans l'index régénéré |
 
-**Sortie Pli 1 (mise à jour du 2026-11-10)** : la shortlistoire vérifiée tombe de 5 cartes pressenties à **3 confirmées** — `Surogate Rune 26B-A4B v3` (GGUF, gated `auto`), `Winnow-12B` (apache-2.0, non gated), `JPT-9B` (NC). Deux cartes quittent la liste pour des raisons mesurées, pas d'opinion : `JPT-4B` passe sous le seuil de score à la régénération de l'index, `Jet v6.2` en a disparu. La **vérification locale** (rejouer 2-3 benchmarks sur 3 modèles) sort de cette PR et est routée vers une machine GPU 24 Go+.
+**Sortie Pli 1 (mise à jour du 2026-11-10)** : la shortlistoire vérifiée tombe de 5 cartes pressenties à **3 confirmées** — `Surogate Rune 26B-A4B v3` (gated `auto` ; distribution mesurée `.safetensors` le 2026-12-16, voir le tableau ci-dessus), `Winnow-12B` (apache-2.0, non gated), `JPT-9B` (NC). Deux cartes quittent la liste pour des raisons mesurées, pas d'opinion : `JPT-4B` passe sous le seuil de score à la régénération de l'index, `Jet v6.2` en a disparu. La **vérification locale** (rejouer 2-3 benchmarks sur 3 modèles) sort de cette PR et est routée vers une machine GPU 24 Go+.
+
+> **Dérive d'édition mesurée le 2026-12-16** (organe `scripts/genai-stack/decision_index_report.py --top 200 --json`) : l'édition courante est `0.4.1` / base `release-v2.1`, **générée le 2026-12-12**, avec **383 entrées annoncées et 374 rendues** (contre 274 entrées au 2026-11-06). Les **scores des trois cartes confirmées sont inchangés** (`Surogate Rune 26B-A4B v3` 56,42 ; `Winnow-12B` 46,57 ; `JPT-9B` 44,08) ; ce qui a bougé, c'est la profondeur des paliers — rangs relevés : Rune **103/124** (palier 26-35B), Winnow-12B **35/64** (palier 9-12B), JPT-9B **45/64**. Le critère de score (`balanced_skill` ≥ 40) est donc **toujours tenu par les trois**, mais elles ne figurent plus dans le haut de leur palier. La regénération de la shortlistoire n'est pas portée par ce pli (consigne « sans toucher aux totaux ») ; elle est signalée au coordinateur.
 
 ## 5. Vérification locale — hors périmètre de cette PR
 
@@ -338,8 +346,8 @@ Usage dans la CI et la coordination — chaque site candidat passe d'abord en **
 ### 8.1 Mesure
 
 - Source primaire : `multimodalart/jev-decision-index`, édition `0.2.1`, fichier `data/index.json` — non téléchargé dans cette PR, **référencé** uniquement. La **re-vérification** du SHA du fichier source sera faite au Pli 2 par téléchargement effectif.
-- License + poids publics + voie de service : **non vérifiés firsthand** (les noms du tableau sont déclaratifs). Cases « à confirmer » à lever au Pli 2.
-- Qualité de présentation : **non vérifiée firsthand** (recherche web requise).
+- License + poids publics + voie de service : licences et drapeaux `gated` **re-lus firsthand le 2026-12-16** (API Hugging Face par dépôt + organe `decision_index_report.py --licenses`) — `apache-2.0` / `auto` pour `surogate/rune-26b-a4b-GGUF`, `apache-2.0` / non gated pour `EldanRing/Winnow-12B`, `cc-by-nc-4.0` / non gated pour `kirp/jpt-9b` : les trois cellules du tableau §4 sont confirmées. La **voie de service** reste une heuristique jamais testée (§0.5) ; la cellule de Rune est marquée « à re-vérifier » parce que la liste publique du dépôt ne contient pas de `.gguf`.
+- Qualité de présentation : **vérifiée firsthand le 2026-12-16** sur les trois cartes confirmées (§3 et §4) — méthode : API Hugging Face par dépôt (liste des fichiers, `gated`, licence, tags, `sha`, `lastModified`) puis lecture du README. Limite mesurée : le README de `surogate/rune-26b-a4b-GGUF` est **gated** et n'a pas pu être lu ; la liste publique des fichiers, elle, est accessible et ne contient aucun artefact de présentation.
 
 ### 8.2 Conformité
 

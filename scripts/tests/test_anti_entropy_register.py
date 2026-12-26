@@ -49,12 +49,12 @@ PADDING_SOIR = 813.0
 # synthetique), mais elle n'est plus la reference du registre : comparer
 # 38 (instrument courant) a 776 (ancien instrument) fabricait un verdict.
 PADDING_REFERENCE = 776.0
-# La reference REBASEE : meme arbre, mesure par l'instrument courant
+# La reference REBASEE historique : meme arbre, mesure par l'instrument
 # (`inventory_notebook_names.py` a 6144b71eb), sur un checkout ALIGNE sur
 # la revision nommee (`origin/main` a f798021d4), mesuree le 2026-10-31.
 #
-# 39 et non 44 : l'instrument prend sa LISTE de carnets dans la revision
-# nommee mais lit leur CONTENU dans l'arbre local. Sur un checkout aligne
+# 39 et non 44 : cet ancien instrument prenait sa LISTE de carnets dans la revision
+# nommee mais lisait leur CONTENU dans l'arbre local. Sur un checkout aligne
 # il rend 39 ; sur un checkout en retard (clone principal a d9aee247) il
 # rend 44 -- l'ecart est exactement la serie Wavelet renommee par
 # 6135a06. La reference est donc celle de l'ARBRE NOMME, mesuree dans
@@ -778,7 +778,7 @@ def test_un_dry_run_n_ecrit_pas_l_etat(monkeypatch, tmp_path):
                "commande": ["cmd"], "sens": "descend", "valeur": 813.0,
                "erreur": "", "reference": None, "verdict": "RECULE"}]
     monkeypatch.setattr(aer, "mesurer_tout",
-                        lambda issue_filtre=None, now=None: mesure)
+                        lambda issue_filtre=None, now=None, revision=None: mesure)
     monkeypatch.setattr(aer, "dernier_commentaire_issue", lambda issue: None)
     publie = []
 
@@ -811,7 +811,7 @@ def test_un_echec_de_publication_sort_en_echec(monkeypatch, tmp_path):
                "commande": ["cmd"], "sens": "descend", "valeur": 813.0,
                "erreur": "", "reference": None, "verdict": "RECULE"}]
     monkeypatch.setattr(aer, "mesurer_tout",
-                        lambda issue_filtre=None, now=None: mesure)
+                        lambda issue_filtre=None, now=None, revision=None: mesure)
     monkeypatch.setattr(aer, "dernier_commentaire_issue", lambda issue: None)
     monkeypatch.setattr(aer, "publier",
                         lambda issue, corps, dry_run=False: False)
@@ -831,7 +831,7 @@ def test_un_dry_run_ne_signale_pas_d_echec(monkeypatch, tmp_path):
                "commande": ["cmd"], "sens": "descend", "valeur": 813.0,
                "erreur": "", "reference": None, "verdict": "RECULE"}]
     monkeypatch.setattr(aer, "mesurer_tout",
-                        lambda issue_filtre=None, now=None: mesure)
+                        lambda issue_filtre=None, now=None, revision=None: mesure)
     monkeypatch.setattr(aer, "dernier_commentaire_issue", lambda issue: None)
     monkeypatch.setattr(aer, "publier",
                         lambda issue, corps, dry_run=False: False)
@@ -980,8 +980,8 @@ def test_une_publication_ancienne_a_commande_git_garde_son_identite():
 
 # --- l'arbre mesure ----------------------------------------------------------
 #
-# L'instrument `inventory_notebook_names.py --base origin/main` prend sa
-# LISTE de carnets dans la revision nommee (`git ls-tree`) et lit le
+# L'ancien instrument `inventory_notebook_names.py --base origin/main` prenait sa
+# LISTE de carnets dans la revision nommee (`git ls-tree`) et lisait le
 # CONTENU de chaque carnet dans l'ARBRE LOCAL (`open(path)`). Les deux ne
 # concordent que si l'arbre local porte le meme contenu que la revision,
 # dans le rayon que l'instrument lit.
@@ -991,6 +991,8 @@ def test_une_publication_ancienne_a_commande_git_garde_son_identite():
 # principal en retard (d9aee247). L'ecart est exactement la serie Wavelet
 # renommee par 6135a06. Sans garde, la valeur publiee decrirait un melange
 # de deux arbres, et le verdict vaudrait pour aucun des deux.
+# L'inventaire actuel lit aussi les contenus dans la revision ; le garde
+# reste necessaire aux instruments qui lisent le checkout.
 
 def _run_avec_divergence(divergents):
     """Un `_run` qui repond a la seule question posee par le garde :
@@ -1006,7 +1008,7 @@ def _run_avec_divergence(divergents):
 def test_le_garde_refuse_un_arbre_local_divergent(monkeypatch):
     monkeypatch.setattr(aer, "_run", _run_avec_divergence(
         ["MyIA.AI.Notebooks/ML/DataScienceWithAgents/04b-Wavelet-Scattering/"
-         "WS-00a-Ondelettes-1D-from-scratch.ipynb"]))
+         "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"]))
     aligne, motif = aer.arbre_aligne(
         ("python", "scripts/notebook_tools/inventory_notebook_names.py",
          "--json", "--base", "origin/main"),
@@ -1015,7 +1017,7 @@ def test_le_garde_refuse_un_arbre_local_divergent(monkeypatch):
     # Le motif nomme les deux arbres et le fichier divergent : un refus
     # sans motif se lit comme une panne.
     assert "origin/main" in motif
-    assert "WS-00a-Ondelettes-1D-from-scratch.ipynb" in motif
+    assert "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb" in motif
 
 
 def test_le_garde_accepte_un_arbre_local_aligne(monkeypatch):
@@ -1093,7 +1095,7 @@ def test_la_mesure_est_refusee_quand_l_arbre_local_divergente(monkeypatch):
     monkeypatch.setattr(aer, "lire_reference",
                         lambda issue, cle, now=None: None)
     monkeypatch.setattr(aer, "_run", _run_avec_divergence(
-        ["MyIA.AI.Notebooks/ML/WS-00a-Ondelettes-1D-from-scratch.ipynb"]))
+        ["MyIA.AI.Notebooks/ML/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"]))
     monkeypatch.setattr(aer, "points_publies", lambda *a, **k: [])
     out = aer.mesurer_tout(registre=(e,))[0]
     assert out["verdict"] == "INSTRUMENT ILLEGIBLE"
@@ -1107,7 +1109,7 @@ def test_le_rayon_de_lecture_est_declare_par_l_entree():
     """Le rayon est une propriete de l'entree : c'est lui qui dit quel
     contenu l'instrument lit dans l'arbre local."""
     e = entree("padding-nommage")
-    assert e.arbre == "MyIA.AI.Notebooks"
+    assert e.arbre == ""
     # Les deux autres instruments ne lisent que la revision qu'ils nomment.
     assert entree("catalogue-fraicheur").arbre == ""
     assert entree("dynamics-escalier").arbre == ""
@@ -1146,7 +1148,7 @@ def _entree_de_test():
 
 def test_la_fenetre_de_rebasage_est_suspendue(monkeypatch):
     """Sans publication de sept jours, la reference est celle du rebasage :
-    la fenetre est SUSPENDUE, et le dit (motif + date d'ouverture)."""
+    la fenetre est SUSPENDUE, et le dit (motif et seuil de sept jours)."""
     e = _entree_de_test()
     monkeypatch.setattr(aer, "mesurer",
                         lambda entree, maintenant=None: (38.0, "", ""))
@@ -1876,3 +1878,123 @@ def test_un_instrument_modifie_dans_l_arbre_de_travail_est_d_identite_inconnue(m
     assert aer.identite_instrument(
         ("python", "scripts/notebook_tools/inventory_notebook_names.py")) == (
             "scripts/notebook_tools/inventory_notebook_names.py@deadbeef")
+
+
+def test_padding_revision_absente_refuse_la_mesure(monkeypatch):
+    e = entree("padding-nommage")
+    appels = []
+
+    def run(cmd, **kwargs):
+        appels.append(cmd)
+        return 1, "", "revision absente"
+    monkeypatch.setattr(aer, "_run", run)
+    monkeypatch.setattr(aer, "identite_instrument", lambda commande: "instrument")
+    monkeypatch.setattr(aer, "lire_reference", lambda *a, **k: None)
+    monkeypatch.setattr(aer, "points_publies", lambda *a: [])
+    resultat = aer.mesurer_tout((e,), revision="absente")[0]
+    assert resultat["valeur"] is None
+    assert resultat["verdict"] == "INSTRUMENT ILLEGIBLE"
+    assert "revision absente" in resultat["erreur"]
+    assert not any(len(c) > 1 and str(c[1]).endswith("inventory_notebook_names.py") for c in appels)
+    assert appels[0][-2:] == ("--end-of-options", "absente^{commit}")
+
+
+def test_padding_inventaire_revision_et_lecture_complete(monkeypatch):
+    import json
+    import dataclasses
+    sha = "a" * 40
+    e = entree("padding-nommage")
+    cmd = list(e.commande)
+    cmd[cmd.index("--base") + 1] = sha
+    e = dataclasses.replace(e, commande=tuple(cmd))
+    data = {"ref": sha, "denominator": 1, "entries": [{"kernel_lu": True}],
+            "by_classification": {"ambigu": 1}}
+    monkeypatch.setattr(aer, "_run", lambda cmd: (0, json.dumps(data), ""))
+    assert aer.mesurer(e)[0] == 1
+    data["ref"] = "b" * 40
+    assert aer.mesurer(e)[0] is None
+    data["ref"] = sha
+    data["entries"][0]["kernel_lu"] = False
+    assert aer.mesurer(e)[0] is None
+
+
+def test_revision_interdite_hors_dry_run_5081():
+    for args in (["--revision", "HEAD"],
+                 ["--dry-run", "--revision", "HEAD"],
+                 ["--dry-run", "--issue", "123", "--revision", "HEAD"]):
+        with pytest.raises(SystemExit):
+            aer.main(args)
+
+
+def test_padding_meme_revision_sur_deux_worktrees(tmp_path, monkeypatch):
+    """Le carnet local diverge. Seul un changement de --base change la mesure."""
+    import json
+    import shutil
+
+    principal = tmp_path / "principal"
+    branche = tmp_path / "branche"
+    principal.mkdir()
+    _git_dans(principal, "init", "-q")
+    _git_dans(principal, "config", "user.email", "test@example.invalid")
+    _git_dans(principal, "config", "user.name", "test")
+    _git_dans(principal, "config", "commit.gpgsign", "false")
+    outils = pathlib.Path("scripts/notebook_tools")
+    (principal / outils).mkdir(parents=True)
+    for fichier in ("inventory_notebook_names.py", "inventory_names_classify.py",
+                    "inventory_names_strict.py", "naming_canon.py", "check_kernel_suffix_canon.py"):
+        shutil.copyfile(aer.RACINE / outils / fichier, principal / outils / fichier)
+    # `inventory_names_strict.py` lit la liste des langues dans ce module.
+    perimetre = pathlib.Path("scripts/translation/check_perimeter.py")
+    (principal / perimetre).parent.mkdir()
+    shutil.copyfile(aer.RACINE / perimetre, principal / perimetre)
+    (principal / "scripts/__init__.py").touch()
+    carnet = pathlib.Path("MyIA.AI.Notebooks/Exemple-01-Introduction-Python.ipynb")
+    (principal / carnet).parent.mkdir()
+
+    def poser(depot, noyau):
+        contenu = {"metadata": {"kernelspec": {"name": noyau}}, "cells": []}
+        (depot / carnet).write_text(json.dumps(contenu), encoding="utf-8")
+        _git_dans(depot, "add", ".")
+        _git_dans(depot, "commit", "-qm", noyau)
+
+    poser(principal, "python3")
+    base = _git_dans(principal, "rev-parse", "HEAD")
+    _git_dans(principal, "update-ref", "refs/remotes/origin/main", base)
+    _git_dans(principal, "worktree", "add", "-qb", "divergence", str(branche))
+    poser(branche, "noyau-inconnu-33462")
+    e = _entree_padding()
+    monkeypatch.setattr(aer, "RACINE", principal)
+    ref = aer.Reference(0, "2026-12-08", "publication",
+                        instrument=aer.identite_instrument(e.commande))
+    monkeypatch.setattr(aer, "lire_reference", lambda *a, **k: ref)
+    monkeypatch.setattr(aer, "points_publies", lambda *a, **k: [])
+
+    for depot in (principal, branche):
+        monkeypatch.setattr(aer, "RACINE", depot)
+        mesure = aer.mesurer_tout((e,))[0]
+        assert mesure["revision"] == base
+        assert mesure["valeur"] == mesure["reference"]["valeur"] == 0
+        assert mesure["verdict"] == "STAGNE"
+    autre, = aer.mesurer_tout(issue_filtre=5081, revision="HEAD")
+    assert autre["revision"] == _git_dans(branche, "rev-parse", "HEAD") != base
+    assert autre["valeur"] == 1
+    assert autre["verdict"] == "RECULE"
+
+
+def test_repli_apres_refus_de_publication_reste_un_verdict(monkeypatch):
+    e = _entree_de_test()
+    monkeypatch.setattr(aer, "mesurer", lambda *a, **k: (44, "", ""))
+    monkeypatch.setattr(aer, "identite_instrument", lambda cmd: e.reference.instrument)
+    ancienne = aer.Reference(51, "2026-10-24", "publication", instrument="ancien")
+    monkeypatch.setattr(aer, "lire_reference", lambda *a, **k: ancienne)
+    monkeypatch.setattr(aer, "reference_comparable", lambda cmd, ident, ref: ref is e.reference)
+    monkeypatch.setattr(aer, "points_publies", lambda *a: [])
+    mesure, = aer.mesurer_tout((e,))
+    assert mesure["verdict"] == "RECULE"
+    assert mesure["comparaison_suspendue"]
+    texte = aer.commentaire_du_jour([mesure], "2026-11-01T10:00:00Z")
+    assert "publication ecartee, repli applique" in texte
+    assert "comparaison refusee" not in texte
+    assert "faute de publication compatible" in texte
+    assert "elle s'ouvre le" not in texte
+    assert "si aucune des deux ne convient" in texte

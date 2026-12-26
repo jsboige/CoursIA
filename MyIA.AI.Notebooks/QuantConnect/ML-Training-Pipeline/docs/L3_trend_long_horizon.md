@@ -72,14 +72,14 @@ plus de signal trend prédictible. Le Sharpe n'est pas monotone non plus.
 - 25 symboles du panier anti-biais (VIX exclu : pas de price-return), 7 classes d'actifs.
 - Plage : 2015-01-02 à 2026-05-23.
 - Résultats du sweep GPU **committés** dans
-  `scripts/results/l3_trend_long_horizon/` (`results.json` : verdict agrégé + 75 cellules ;
-  `checkpoint.jsonl` : 300 lignes combo avec AUC, dir_acc, majority, sharpe).
+  `scripts/results/l3_trend_long_horizon/` (`results.json` : verdict agrégé par cellule ;
+  `checkpoint.jsonl` : un enregistrement par combo (AUC, dir_acc, majority, sharpe).
 
 ## Script et notebook
 
 - Sweep GPU canonique : `scripts/L3_trend_long_horizon_gpu.py` (#1576 / #1417).
 - Notebook d'interprétation (CPU-only, reproduit le verdict sans ré-entraîner) :
-  `research_l3_trend.ipynb` (#4926).
+  `QCPipeline-06-L3-Trend-Python.ipynb` (#4926).
 
 ## Implication pour le ladder
 

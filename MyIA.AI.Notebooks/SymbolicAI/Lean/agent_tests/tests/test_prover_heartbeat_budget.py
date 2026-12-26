@@ -26,6 +26,7 @@ Run from ``agent_tests/``::
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -39,6 +40,25 @@ sys.path.insert(0, str(ROOT))
 from prover import run_prover_bg  # noqa: E402
 from prover.state import ProofState  # noqa: E402
 from prover.tools import TacticTools, _is_heartbeat_timeout  # noqa: E402
+
+
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
+
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
+
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -183,13 +203,12 @@ def test_heartbeat_plumbs_through_classification_from_result_fields():
 def _patch_verifier_raw_output(monkeypatch, raw_output, build_success=False):
     """Mock the LeanVerifier so compile() sees ``raw_output`` without a real
     lake build (same pattern as test_prover_guards._patch_verifier_and_reverify)."""
-    import prover.verifier as vmod
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
             return {"success": build_success, "errors": "", "raw_output": raw_output}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
 
 def test_compile_latches_heartbeat_on_build_error(tmp_path, monkeypatch):

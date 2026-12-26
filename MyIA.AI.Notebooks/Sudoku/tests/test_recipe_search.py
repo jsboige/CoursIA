@@ -48,9 +48,9 @@ from dlx_certificates import solve_certificate                # noqa: E402
 PUZZLES_DIR = SUDOKU / "Puzzles"
 CORPUS = ("Sudoku_Easy51.txt", "Sudoku_top95.txt", "Sudoku_gen_facile.txt")
 
-#: Decompte mesure le 2026-12-04 (worktree CoursIA-30417) : cinq recettes de
-#: longueur 2 (``X``/``V``/``U``... et un predicat), 430 de longueur 3.
-COUNTS_LENGTH_3 = {2: 5, 3: 430}
+#: Decompte mesure apres canonisation des relations symetriques : les 430
+#: recettes de longueur 3 precedentes incluaient 12 orientations dupliquees.
+COUNTS_LENGTH_3 = {2: 5, 3: 418}
 
 
 def _load_corpus(name: str) -> list[str]:
@@ -82,7 +82,7 @@ def solutions(subset: list[str]) -> dict[str, list[int]]:
 
 @pytest.fixture(scope="module")
 def short_recipes() -> list[rk.Recipe]:
-    """Les recettes de la grammaire jusqu'en longueur 3 (435, mesure ci-dessus)."""
+    """Les recettes de la grammaire jusqu'en longueur 3 (423, mesure ci-dessus)."""
     return rs.enumerate_recipes(max_length=3)
 
 
@@ -191,16 +191,55 @@ def test_canonical_key_separates_real_changes(changed: str) -> None:
     assert rs.canonical_key(base) != rs.canonical_key(other)
 
 
-def test_canonical_key_keeps_directed_arguments_apart() -> None:
-    """``SEES(x, y)`` n'est pas ``SEES(y, x)`` : la cle garde l'ordre."""
-    def seen(first: str, second: str) -> rk.Recipe:
+@pytest.mark.parametrize("predicate", ["SEES", "NOSEES"])
+def test_canonical_key_confuses_symmetric_relation_arguments(predicate: str) -> None:
+    """Les relations de visibilite ne changent pas en echangeant leurs cases."""
+    def related(first: str, second: str) -> rk.Recipe:
         return rk.Recipe(
-            "sees_variant",
+            "relation_variant",
             (rk.Binder("X", ("x",)), rk.Binder("X", ("y",)),
-             rk.Atom("SEES", (first, second))),
+             rk.Atom(predicate, (first, second))),
             rk.Conclusion("PLACE", ("sole", "x")),
         )
-    assert rs.canonical_key(seen("x", "y")) != rs.canonical_key(seen("y", "x"))
+    assert rs.canonical_key(related("x", "y")) == rs.canonical_key(related("y", "x"))
+
+
+def test_atom_candidates_emit_symmetric_relations_once() -> None:
+    """L'enumerateur ne genere qu'une orientation de SEES et NOSEES."""
+    pattern = (rk.Binder("X", ("x",)), rk.Binder("X", ("y",)))
+
+    candidates = rs._atom_candidates(pattern, rs.GRAMMAR)
+    relations = [atom for atom in candidates if atom.pred in {"SEES", "NOSEES"}]
+
+    assert relations == [rk.Atom("NOSEES", ("x", "y")),
+                         rk.Atom("SEES", ("x", "y"))]
+
+
+def test_canonical_key_confuses_aligned_unit_arguments() -> None:
+    """L'alignement reste le meme quand ses deux unites sont echangees."""
+    def aligned(first: str, second: str) -> rk.Recipe:
+        return rk.Recipe(
+            "aligned_variant",
+            (rk.Binder("U", ("u1",)), rk.Binder("U", ("u2",)),
+             rk.Binder("V", ("v",)), rk.Atom("EQ_ALIGNED", (first, second, "v"))),
+            rk.Conclusion("ELIM_U", ("aligned", "u1", "u2"), ("value", "v")),
+        )
+    assert rs.canonical_key(aligned("u1", "u2")) == rs.canonical_key(
+        aligned("u2", "u1"))
+
+
+def test_canonical_key_keeps_directed_arguments_apart() -> None:
+    """L'inclusion n'est pas symetrique : ses deux unites restent ordonnees."""
+    def inclusion(outer: str, inner: str) -> rk.Recipe:
+        return rk.Recipe(
+            "inclusion_variant",
+            (rk.Binder("U", ("u1",)), rk.Binder("U", ("u2",)),
+             rk.Binder("V", ("v",)), rk.Binder("X", ("x",)),
+             rk.Atom("IN", (outer, "v", inner))),
+            rk.Conclusion("PLACE", ("sole", "x")),
+        )
+    assert rs.canonical_key(inclusion("u1", "u2")) != rs.canonical_key(
+        inclusion("u2", "u1"))
 
 
 # --------------------------------------------------------------------------- #
@@ -231,7 +270,7 @@ def test_enumeration_is_deterministic(short_recipes) -> None:
 
 
 def test_count_by_length_matches_measured_values() -> None:
-    """Le decompte par longueur est celui mesure le 2026-12-04 (plancher de la PR)."""
+    """Le decompte mesure compte une classe par relation symetrique."""
     assert rs.count_by_length(rs.enumerate_recipes(max_length=3)) == COUNTS_LENGTH_3
 
 

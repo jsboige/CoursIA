@@ -1,5 +1,7 @@
 # Cartographie du parcours sur les tables des matières d'AIMA (3e et 4e édition)
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 Ce dossier contient les **données** de la correspondance entre le parcours
 piloté du dépôt ([`aima-walk.md`](../aima-walk.md)) et les tables des matières
 des deux éditions d'*Artificial Intelligence : A Modern Approach* de Russell et

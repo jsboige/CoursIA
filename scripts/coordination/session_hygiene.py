@@ -33,9 +33,63 @@ import re
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
+
+# #26364 (tranche T7) : la COUCHE DE CONTROLE (la FORME des constats de
+# branche, de worktrees, d'organe planifie et de verrou de lane) sort dans
+# `scripts/coordination/session_hygiene_checks.py` : l'organe ne doit pas
+# grossir (cliquet de taille `scripts/ci/script_size_ceilings.d/`). Le module
+# est PUR : il ne parle ni au disque, ni a git, ni a l'horloge -- l'organe
+# mesure, le module decide.
+#
+# Le module est un VOISIN : l'organe doit rester importable meme charge
+# seul (un `spec_from_file_location` dans les tests). Son dossier rejoint
+# donc le `sys.path` avant l'import.
+_COORDINATION_DIR = Path(__file__).resolve().parent
+if str(_COORDINATION_DIR) not in sys.path:
+    sys.path.insert(0, str(_COORDINATION_DIR))
+
+import session_hygiene_checks as lib_checks  # noqa: E402
+
+# #33023 : la reconnaissance d'une PASSATION RENDUE (une session qui a rendu
+# la main laisse un processus vivant derriere elle) est elle aussi une
+# decision de FORME, prise dans un module PUR : l'organe mesure les fiches de
+# passation, les transcripts et l'horloge, le module decide si la passation
+# est etablie.
+import session_hygiene_passation as lib_passation  # noqa: E402
+
+# #25510 : meme partage pour l'entretien automatique de git.
+import session_hygiene_entretien as lib_entretien  # noqa: E402
+
+# Les noms extraits restent ACCESSIBLES depuis l'organe : son espace de noms
+# ne change pas, seul le lieu de la DECISION change. Ils sont importes, pas
+# recopies : une seule implementation, une seule verite.
+from session_hygiene_checks import (  # noqa: E402
+    AMBER,
+    Check,
+    GREEN,
+    RED,
+    SILENT_INTERVALS,
+    _CONSECUTIVE_FAILURES,
+    _HEARTBEAT_ELAPSED,
+    _JOURNAL_FAILURE_WORDS,
+    _JOURNAL_TAIL_LINES,
+    _PASS_LONG_S,
+    _PASS_STUCK_S,
+    _RUN_END_RC,
+    _STARTUP_FAILURE,
+    journal_verdict as _journal_verdict,
+    pass_elapsed_s as _pass_elapsed_s,
+    premiere_ligne as _premiere_ligne,
+)
+
+# #32481 : le journal de `merge_ready` peut etre **tourne** (archive compressee).
+# La queue est donc lue par le module de rotation, qui parcourt les pieces --
+# sinon un journal frais apres rotation se lirait comme un organe muet, ce qui
+# est un **faux rouge** de vivacite.
+from merge_ready_journal import journal_tail  # noqa: E402
 
 # Motifs de noms de fichiers qui portent typiquement un secret. On ne lit JAMAIS la valeur :
 # un secret ne s'imprime pas pour prouver qu'il est la.
@@ -53,8 +107,6 @@ ORGAN_PATHS = [
     "scripts/pick_idle_grain.py",
 ]
 
-RED, AMBER, GREEN = "RED", "AMBER", "GREEN"
-
 # Organes planifies LOCAUX (#17748). Une tache Windows survit a la disparition de son
 # siege : mesure du 2026-09-25, le worktree D:\CoursIA-wt-merge-ready purge, la tache
 # `merge_ready` s'est declenchee toutes les 20 min avec LastTaskResult=2 -- python ne
@@ -64,8 +116,6 @@ RED, AMBER, GREEN = "RED", "AMBER", "GREEN"
 SCHEDULED_ORGANS = [
     ("merge_ready", "merge_ready", 20),
 ]
-# Un journal plus vieux que ce nombre d'intervalles = organe muet.
-SILENT_INTERVALS = 3
 
 # Journal de TRAVAIL par organe : la source qui avance a chaque unite de travail
 # (pour merge_ready, un verdict par PR evaluee, vide et flush a chaque ligne).
@@ -81,121 +131,26 @@ JOURNAL_TRAVAIL = {
     "merge_ready": "journal.jsonl",
 }
 
-# #19131 : le journal d'un organe porte son propre verdict de fin de tir
-# (`=== run end rc=N ===`) et, sur echec de demarrage, la ligne
-# `... : impossible de demarrer -- ...` (merge_ready.py:1158, rc 2). Mesurer
-# l'AGE d'un journal ne dit rien de son CONTENU : du 2026-10-01 12:09Z au
-# 2026-10-04 18:15Z, merge_ready sortait en exit 2 a chaque tir et le controle
-# de #17748 affichait « journal ecrit il y a 16 min ». Un journal qui repete un
-# echec de demarrage est frais.
-_STARTUP_FAILURE = re.compile(r"impossible de demarrer", re.IGNORECASE)
-_RUN_END_RC = re.compile(r"run end rc=(\d+)", re.IGNORECASE)
-# Vocabulaire d'echec, volontairement borne : il ne sert QU'A qualifier la
-# repetition d'une meme ligne de journal d'organe (regime machine, pas prose
-# humaine -- l'elargissement d'un filet a mots de prose reste ecarte, #14682).
-_JOURNAL_FAILURE_WORDS = re.compile(
-    r"impossible|échec|echec|erreur|\berror\b|\bfailed?\b|traceback", re.IGNORECASE)
-# Queue de journal relue (lecture bornee) et nombre de tirs identiques qui alertent.
-_JOURNAL_TAIL_LINES = 8
-_CONSECUTIVE_FAILURES = 2
-
-# #28005 (PR #28006) : pendant une passe, le journal de la tache `merge_ready`
-# ecrit un BATTEMENT DE COEUR toutes les 60 s -- la ligne
-# `=== passe en cours (elapsed N s) ===` -- pour que l'AGE du journal reste
-# frais. Ce battement rend une PASSE BLOQUEE invisible : l'age du journal
-# reste sous le seuil alors que l'enfant ne progresse plus, et la ligne de
-# battement ne porte aucun vocabulaire d'echec -- `_journal_verdict` la
-# classait GREEN. Avant ce correctif, une passe figee sortait en ROUGE au
-# bout de 60 min ; apres, elle ne sort plus. Le faux positif est corrige en
-# echange d'un faux negatif : on lit donc l'AGE que la ligne porte.
-#
-# La ligne porte une MESURE (`elapsed N s`), pas une intention : c'est le
-# seul chiffre qui distingue « passe longue » de « passe figee ».
-_HEARTBEAT_ELAPSED = re.compile(r"passe en cours \(elapsed (\d+) s\)", re.IGNORECASE)
-#: Au-dela de 2 h, la passe est LONGUE (AMBER) : la limite par defaut de
-#: `schtasks /Create /SC MINUTE` est de 72 h, une passe de 4 h est anormale
-#: sans etre encore figee.
-_PASS_LONG_S = 2 * 3600
-#: Au-dela de 6 h, la passe est FIGEE (ROUGE) : le battement continue
-#: d'ecrire, donc l'age du journal ne peut plus rien dire.
-_PASS_STUCK_S = 6 * 3600
-
 
 def _age_min(now: float, path: Path) -> int:
-    """Age en minutes d'une source de vivacite (mtime). Entier, jamais negatif."""
-    return max(0, int((now - path.stat().st_mtime) // 60))
+    """Age en minutes d'une source de vivacite (mtime). Entier, jamais negatif.
+
+    L'organe MESURE le mtime du fichier, le module pur DECIDE de l'age.
+    """
+    return lib_checks.age_min(now, path.stat().st_mtime)
 
 
 def _journal_tail(path: Path, limit: int = _JOURNAL_TAIL_LINES) -> list[str]:
-    """Dernieres lignes non vides du journal (lecture bornee : 8 Ko suffisent)."""
-    try:
-        with path.open("rb") as fh:
-            fh.seek(0, os.SEEK_END)
-            fh.seek(max(0, fh.tell() - 8192))
-            raw = fh.read().decode("utf-8", errors="replace")
-    except OSError:
-        return []
-    return [ln.strip() for ln in raw.splitlines() if ln.strip()][-limit:]
+    """Dernieres lignes non vides du journal (lecture bornee : 8 Ko suffisent).
 
-
-def _pass_elapsed_s(line: str) -> int | None:
-    """Age d'une passe, en secondes, si la ligne est un battement de coeur.
-
-    `None` si la ligne ne porte pas la mesure (ligne d'un autre organe, ou
-    journal sans battement -- l'age du journal suffit alors).
+    Le journal peut etre **tourne** (#32481) : le fichier courant ne porte
+    alors que les dernieres lignes et l'archive compressee porte le reste.
+    La queue est donc lue **par pieces**, de la plus recente a la plus
+    ancienne, et l'on s'arrete des que la queue est completee -- sans quoi
+    un journal vide (frais apres une rotation) se lirait comme un organe
+    muet, ce qui est un **faux rouge**.
     """
-    if not line:
-        return None
-    m = _HEARTBEAT_ELAPSED.search(line)
-    return int(m.group(1)) if m else None
-
-
-def _journal_verdict(lines: list[str]) -> tuple[str, str, int]:
-    """(niveau, ligne_lue, tirs_identiques) de la queue d'un journal d'organe.
-
-    RED si la derniere ligne porte une signature d'echec -- `impossible de
-    demarrer`, ou un code de sortie non nul que l'organe ecrit lui-meme.
-    AMBER si plusieurs tirs consecutifs rendent la MEME ligne d'echec sans
-    signature reconnue. Un tir nominal (`rc=0`) ou une ligne isolee sans
-    vocabulaire d'echec restent GREEN : la regularite d'un organe sain ne
-    doit pas alerter.
-
-    Exception : un BATTEMENT DE COEUR de passe (`elapsed N s`, #28005) est
-    lu par son age -- AMBER au-dela de 2 h, ROUGE au-dela de 6 h. Sans cela,
-    une passe figee resterait GREEN parce que le battement repare l'age du
-    journal (le faux negatif qu'il introduit).
-    """
-    if not lines:
-        return GREEN, "", 0
-    last = lines[-1]
-    same = 1
-    for prev in reversed(lines[:-1]):
-        if prev != last:
-            break
-        same += 1
-    elapsed = _pass_elapsed_s(last)
-    if elapsed is not None:
-        if elapsed >= _PASS_STUCK_S:
-            return RED, last, same
-        if elapsed >= _PASS_LONG_S:
-            return AMBER, last, same
-    m = _RUN_END_RC.search(last)
-    if m and int(m.group(1)) == 0:
-        return GREEN, last, same
-    if _STARTUP_FAILURE.search(last) or m:
-        return RED, last, same
-    if same >= _CONSECUTIVE_FAILURES and _JOURNAL_FAILURE_WORDS.search(last):
-        return AMBER, last, same
-    return GREEN, last, same
-
-
-@dataclass
-class Check:
-    name: str
-    level: str
-    detail: str
-    fix: str = ""
-    data: dict = field(default_factory=dict)
+    return journal_tail(path, limit=limit)
 
 
 def git(*args: str, cwd: Path | None = None) -> str:
@@ -229,7 +184,7 @@ def git_rc(*args: str, cwd: Path | None = None) -> tuple[int, str, str]:
     """
     try:
         out = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             cwd=cwd,
             capture_output=True,
             text=True,
@@ -240,11 +195,6 @@ def git_rc(*args: str, cwd: Path | None = None) -> tuple[int, str, str]:
     except (OSError, subprocess.SubprocessError) as exc:
         return -1, "", str(exc)
     return out.returncode, out.stdout.strip(), out.stderr.strip()
-
-
-def _premiere_ligne(err: str) -> str:
-    """Premiere ligne d'un stderr git, bornee : c'est elle qui nomme la panne."""
-    return err.splitlines()[0][:160] if err else "(sans message)"
 
 
 def repo_root() -> Path:
@@ -299,166 +249,52 @@ def check_fetch(root: Path) -> list[Check]:
 
 
 def check_branch(root: Path) -> list[Check]:
-    """Sur quelle branche est l'arbre, et de combien est-il en retard sur origin/main ?"""
-    checks: list[Check] = []
-    branch = git("rev-parse", "--abbrev-ref", "HEAD", cwd=root) or "(detache)"
+    """Sur quelle branche est l'arbre, et de combien est-il en retard sur origin/main ?
 
+    L'organe MESURE (git), le module pur DECIDE (la forme du constat).
+    """
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", cwd=root) or "(detache)"
     behind = git("rev-list", "--count", "HEAD..origin/main", cwd=root)
     behind_n = int(behind) if behind.isdigit() else -1
-
-    if branch == "main":
-        if behind_n > 0:
-            checks.append(
-                Check(
-                    "branche",
-                    AMBER,
-                    f"sur main mais {behind_n} commits en retard",
-                    "git pull --ff-only",
-                    {"branch": branch, "behind": behind_n},
-                )
-            )
-        else:
-            checks.append(Check("branche", GREEN, "sur main, a jour", data={"branch": branch}))
-    else:
-        # Une branche de feature n'est pas un defaut EN SOI. Elle le devient quand son
-        # travail est deja sur main : l'arbre est alors parke sans raison.
-        #
-        # Deux tests naifs echouent ici, et tous deux ont ete mesures sur le cas reel :
-        #   * `merge-base --is-ancestor` : aveugle au squash-merge, qui efface l'ascendance.
-        #   * le diff TROIS-POINTS `origin/main...branche` : apres un squash, la merge-base
-        #     precede la livraison, donc il re-presente comme « ajoute » ce qui est DEJA sur
-        #     main (mesure : 24 insertions annoncees pour zero contenu manquant).
-        # Le test juste compare les ETATS FINAUX, restreint aux fichiers que la branche
-        # touche : si le blob de la branche est identique a celui de main partout ou elle a
-        # ecrit, elle ne livre plus rien.
-        # Mesure, et non lecture : un diff en ERREUR (origin/main absent, objet corrompu,
-        # credential) rend une sortie vide comme un diff sans difference. Les confondre
-        # publierait « parkee sans raison » sur un arbre qu'on n'a pas su mesurer.
-        rc_touch, touched_out, err_touch = git_rc(
-            "diff", "--name-only", f"origin/main...{branch}", cwd=root
-        )
-        delivers = ""
-        mesure_impossible = ""
-        if rc_touch != 0:
-            mesure_impossible = (
-                f"git diff --name-only origin/main...{branch} a echoue "
-                f"(rc={rc_touch}, {_premiere_ligne(err_touch)})"
-            )
-        else:
-            touched = touched_out.splitlines()
-            if touched:
-                rc_stat, delivers, err_stat = git_rc(
-                    "diff", "--stat", "origin/main", branch, "--", *touched, cwd=root
-                )
-                if rc_stat != 0:
-                    mesure_impossible = (
-                        f"git diff --stat origin/main {branch} a echoue "
-                        f"(rc={rc_stat}, {_premiere_ligne(err_stat)})"
-                    )
-                    delivers = ""
-
-        has_upstream = bool(git("rev-parse", "--abbrev-ref", "@{u}", cwd=root))
-        if not has_upstream:
-            unpushed = "jamais poussee"
-        else:
-            unpushed = git("log", "--oneline", "@{u}..HEAD", cwd=root)
-
-        if mesure_impossible:
-            level = AMBER
-            why = (
-                f"mesure impossible : {mesure_impossible} — le verdict « parke sans "
-                "raison » est suspendu : un echec de mesure n'est pas une preuve d'absence"
-            )
-        else:
-            level = RED if (not delivers and not unpushed) else AMBER
-            why = (
-                "son contenu est deja integralement sur origin/main (les fichiers qu'elle "
-                "touche y portent le meme blob) et rien n'attend d'etre pousse : "
-                "l'arbre est parke sans raison"
-                if level == RED
-                else f"{behind_n} commits de retard"
-                + (f", {len(unpushed.splitlines())} non pousse(s)" if unpushed and has_upstream else "")
-                + ("" if has_upstream else ", branche jamais poussee")
-            )
-        checks.append(
-            Check(
-                "branche",
-                level,
-                f"sur '{branch}' — {why}",
-                "git checkout main && git pull --ff-only",
-                {
-                    "branch": branch,
-                    "behind": behind_n,
-                    "unpushed": bool(unpushed),
-                    "mesure_impossible": bool(mesure_impossible),
-                },
-            )
-        )
-    return checks
+    if lib_checks.est_sur_main(branch):
+        return lib_checks.branch_findings(
+            lib_checks.BranchMesure(branch=branch, behind=behind_n))
+    rc_touch, touched_out, err_touch = git_rc(
+        "diff", "--name-only", f"origin/main...{branch}", cwd=root)
+    touches = touched_out.splitlines() if rc_touch == 0 else []
+    rc_stat, delivers, err_stat = 0, "", ""
+    if touches:
+        rc_stat, delivers, err_stat = git_rc(
+            "diff", "--stat", "origin/main", branch, "--", *touches, cwd=root)
+        if rc_stat != 0:
+            delivers = ""
+    has_upstream = bool(git("rev-parse", "--abbrev-ref", "@{u}", cwd=root))
+    unpushed = (git("log", "--oneline", "@{u}..HEAD", cwd=root)
+                if has_upstream else "jamais poussee")
+    return lib_checks.branch_findings(lib_checks.BranchMesure(
+        branch=branch,
+        behind=behind_n,
+        rc_touch=rc_touch,
+        touches=touches,
+        err_touch=err_touch,
+        rc_stat=rc_stat,
+        err_stat=err_stat,
+        delivers=delivers,
+        has_upstream=has_upstream,
+        unpushed=unpushed,
+    ))
 
 
 def check_main_hostage(root: Path) -> list[Check]:
     """``main`` detenu par un worktree qui n'est pas l'arbre principal = ``git checkout main`` echoue en silence.
 
-    L'arbre principal est la PREMIERE entree de ``git worktree list`` : c'est lui
-    qui heberge le depot commun, et c'est dans lui que ``git checkout main`` doit
-    aboutir. Mesure du 2026-11-21 (issue #27696) : lance depuis un worktree
-    secondaire, le predicat precedent prenait ``root`` pour l'arbre principal et
-    signalait l'arbre principal -- detenteur legitime de ``main`` -- comme
-    ravisseur, avec un remede destructeur (``git worktree remove`` sur l'arbre
-    partage).
+    L'organe MESURE (git, resolution du chemin), le module pur DECIDE.
     """
     raw = git("worktree", "list", "--porcelain", cwd=root)
-    entries: list[tuple[str, str]] = []
-    for line in raw.splitlines():
-        if line.startswith("worktree "):
-            entries.append((line[len("worktree ") :].strip(), ""))
-        elif line.strip().startswith("branch ") and entries:
-            path, _ref = entries[-1]
-            entries[-1] = (path, line.strip()[len("branch ") :])
-
+    entries = lib_checks.worktree_entries(raw)
     principal = Path(entries[0][0]).resolve() if entries else None
-    holder = None
-    for path, ref in entries[1:]:
-        if ref in ("refs/heads/main", "refs/heads/master"):
-            holder = path
-
-    count = len(entries)
-    checks = []
-    if holder:
-        checks.append(
-            Check(
-                "main-otage",
-                RED,
-                f"'main' est detenu par le worktree secondaire {holder} — un "
-                f"`git checkout main` dans l'arbre principal ECHOUE, et son message "
-                f"se perd dans le bruit",
-                f"lui faire quitter main (git -C {holder} checkout <branche>) ou, "
-                f"s'il est propre et inutile, git worktree remove {holder}",
-                {"holder": holder, "principal": str(principal) if principal else None},
-            )
-        )
-    else:
-        checks.append(
-            Check("main-otage", GREEN, "main n'est detenu par aucun worktree secondaire")
-        )
-
-    if count > 40:
-        lvl = RED if count > 80 else AMBER
-        checks.append(
-            Check(
-                "worktrees",
-                lvl,
-                f"{count} worktrees enregistres — inflation. ATTENTION : ce compte ne dit "
-                f"PAS qu'il y a quelque chose a purger (mesure du 18/09 : 59 enregistres, "
-                f"removable=0, tous legitimement detenus). Seul le script tranche.",
-                "python scripts/ci/prune_merged_worktrees.py  (puis --apply)",
-                {"count": count},
-            )
-        )
-    else:
-        checks.append(Check("worktrees", GREEN, f"{count} worktrees", data={"count": count}))
-    return checks
+    return lib_checks.main_hostage_findings(
+        entries, str(principal) if principal else None)
 
 
 def check_organs(root: Path) -> list[Check]:
@@ -526,136 +362,82 @@ def check_stash(root: Path) -> list[Check]:
     return [Check("stash", GREEN, f"{n} entree(s) de stash", data={"count": n})]
 
 
+def check_entretien_git(root: Path, now: float | None = None) -> list[Check]:
+    """L'entretien automatique de git a-t-il encore un effet sur ce depot ?
+
+    L'organe MESURE (le disque, l'horloge), le module pur DECIDE.
+    """
+    rc, chemin, erreur = git_rc("rev-parse", "--git-path", "objects", cwd=root)
+    if rc != 0 or not chemin:
+        return [Check("entretien-git", AMBER,
+                      f"non mesurable : `git rev-parse` a echoue (rc={rc}) {erreur[:120]}",
+                      "rejouer `git rev-parse --git-path objects` dans ce depot")]
+    objets = Path(chemin)
+    if not objets.is_absolute():
+        objets = root / objets
+    verrou = objets / "maintenance.lock"
+    try:
+        age_h = ((time.time() if now is None else now) - verrou.stat().st_mtime) / 3600
+    except OSError:
+        age_h = None
+    packs = sum(1 for _ in (objets / "pack").glob("*.pack"))
+    return lib_entretien.entretien_git_findings(lib_entretien.EntretienGitMesure(
+        packs=packs, verrou=str(verrou), verrou_age_h=age_h))
+
+
 def _launcher_repo(launcher: Path) -> Path | None:
-    """Siege (--repo) nomme par le lanceur VBS de la tache, ou None s'il n'en nomme pas."""
-    m = re.search(r'--repo\s+([^"\s]+)', launcher.read_text(encoding="utf-8", errors="replace"))
-    return Path(m.group(1)) if m else None
+    """Siege (--repo) nomme par le lanceur VBS de la tache, ou None s'il n'en nomme pas.
+
+    L'organe LIT le lanceur, le module pur en ANALYSE le texte.
+    """
+    siege = lib_checks.launcher_repo(
+        launcher.read_text(encoding="utf-8", errors="replace"))
+    return Path(siege) if siege else None
 
 
 def check_scheduled_organs(local_appdata: Path | None = None, now: float | None = None) -> list[Check]:
     """Vivacite des organes planifies installes sur CETTE machine (#17748).
 
-    Deux predicats, dans l'ordre ou la panne se produit : le siege que nomme le
-    lanceur existe, puis le journal avance. Un organe non installe ici est GREEN :
-    ce n'est pas une panne, c'est une autre machine.
-
-    La vivacite se mesure sur la source LA PLUS RECENTE parmi celles que l'organe
-    ecrit : son log de lancement ET son journal de travail (cf. ``JOURNAL_TRAVAIL``).
-    Un tir long fige le log (sortie bufferisee cote enfant) sans arreter l'organe :
-    exiger que le log bouge declare a tort un organe en plein travail.
+    L'organe MESURE (lanceur, logs, journal de travail, horloge), le module
+    pur DECIDE (la forme du constat).
     """
     if local_appdata is None:
         local_appdata = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
     now = time.time() if now is None else now
     checks = []
     for name, sub, interval in SCHEDULED_ORGANS:
-        label = f"organe-planifie:{name}"
         state = local_appdata / "CoursIA" / sub
         launcher = state / "run_hidden.vbs"
+        mesure = lib_checks.ScheduledOrganMesure(name=name, interval=interval, now=now)
         if not launcher.exists():
-            checks.append(Check(label, GREEN, "non installe sur cette machine"))
+            checks += lib_checks.scheduled_organ_findings(mesure)
             continue
+        mesure.installe = True
         repo = _launcher_repo(launcher)
+        mesure.siege = str(repo) if repo is not None else None
         if repo is not None and not repo.exists():
-            checks.append(
-                Check(
-                    label,
-                    RED,
-                    f"siege {repo} absent : la tache se declenche et meurt avant d'ouvrir son journal",
-                    f"git worktree add --detach {repo} origin/main",
-                    {"repo": str(repo)},
-                )
-            )
+            mesure.siege_absent = True
+            checks += lib_checks.scheduled_organ_findings(mesure)
             continue
         logs = sorted((state / "logs").glob("*.log"), key=lambda f: f.stat().st_mtime)
         last_log = logs[-1] if logs else None
-        # Vivacite = la source LA PLUS RECENTE. L'organe n'est muet que si TOUTES
-        # ses sources sont muettes : le log de lancement se fige pendant un tir
-        # long (sortie bufferisee cote enfant), le journal de travail, lui,
-        # avance a chaque verdict.
-        sources: list[tuple[str, Path, int]] = []
+        # Vivacite = la source LA PLUS RECENTE. L'organe n'est muet que si
+        # TOUTES ses sources sont muettes : le log de lancement se fige
+        # pendant un tir long (sortie bufferisee cote enfant), le journal de
+        # travail, lui, avance a chaque verdict.
+        sources: list[tuple[str, str, float]] = []
         if last_log is not None:
-            sources.append(("log de lancement", last_log, _age_min(now, last_log)))
+            sources.append(("log de lancement", str(last_log), last_log.stat().st_mtime))
         nom_journal = JOURNAL_TRAVAIL.get(name)
         if nom_journal:
             journal = state / nom_journal
             if journal.exists():
-                sources.append(
-                    (f"journal de travail ({nom_journal})", journal, _age_min(now, journal))
-                )
-        if not sources:
-            checks.append(Check(label, AMBER, "installe, mais aucun journal : jamais tourne ?", data={"repo": str(repo)}))
-            continue
-        source_label, source_path, age_min = min(sources, key=lambda s: s[2])
-        content_level, last_line, same = _journal_verdict(
-            _journal_tail(last_log) if last_log is not None else [])
-        excerpt = (last_line[:160] + "...") if len(last_line) > 160 else last_line
-        # Les deux apports sont conserves : `main` lit desormais la
-        # vivacite sur TOUTES les sources (log de lancement + journal de
-        # travail), et la branche ajoute la detection d'une passe FIGEE --
-        # le battement de coeur ecrit, la passe n'avance plus.
-        pass_elapsed = _pass_elapsed_s(last_line)
-        data = {
-            "age_min": age_min,
-            "source": source_label,
-            "source_path": str(source_path),
-            "log": str(last_log) if last_log is not None else "",
-            "last_line": last_line,
-        }
-        query = "schtasks /Query /TN CoursIA\\" + name + " /V /FO LIST  (Last Result, Task To Run)"
-        if age_min > SILENT_INTERVALS * interval:
-            checks.append(
-                Check(
-                    label,
-                    RED,
-                    f"journal muet depuis {age_min} min sur TOUTES ses sources "
-                    f"(intervalle nominal {interval} min)"
-                    + (f" -- derniere ligne : {excerpt}" if excerpt else ""),
-                    query,
-                    data,
-                )
-            )
-        elif content_level == RED and pass_elapsed is not None:
-            checks.append(
-                Check(
-                    label,
-                    RED,
-                    f"passe figee depuis {pass_elapsed} s ({pass_elapsed // 3600} h) -- "
-                    f"le battement de coeur continue d'ecrire mais la passe n'avance plus : {excerpt}",
-                    query,
-                    data,
-                )
-            )
-        elif content_level == RED:
-            repet = f" -- {same} tirs consecutifs identiques" if same >= _CONSECUTIVE_FAILURES else ""
-            checks.append(
-                Check(label, RED, f"journal frais mais le dernier tir a echoue : {excerpt}{repet}", query, data)
-            )
-        elif content_level == AMBER and pass_elapsed is not None:
-            checks.append(
-                Check(
-                    label,
-                    AMBER,
-                    f"passe longue : {pass_elapsed} s ({pass_elapsed // 3600} h) "
-                    f"depuis le dernier battement de coeur : {excerpt}",
-                    query,
-                    data,
-                )
-            )
-        elif content_level == AMBER:
-            checks.append(
-                Check(label, AMBER, f"journal frais, meme echec repete {same} fois : {excerpt}", query, data)
-            )
-        else:
-            checks.append(
-                Check(
-                    label,
-                    GREEN,
-                    f"journal ecrit il y a {age_min} min (source : {source_label})"
-                    + (f" -- derniere ligne : {excerpt}" if excerpt else ""),
-                    data=data,
-                )
-            )
+                sources.append((f"journal de travail ({nom_journal})", str(journal),
+                                journal.stat().st_mtime))
+        mesure.sources = sources
+        mesure.log = str(last_log) if last_log is not None else ""
+        mesure.lignes = _journal_tail(last_log) if last_log is not None else []
+        checks += lib_checks.scheduled_organ_findings(mesure)
     return checks
 
 
@@ -665,7 +447,7 @@ MANUAL_REMINDERS = [
     ("inbox", 'roosync_messages(action:"inbox", status:"unread")'),
     ("dashboards", 'roosync_dashboard(action:"list") PUIS read section:"all" sur chaque cle pertinente — ENUMERER, jamais une liste apprise'),
     ("memoires", "MEMORY.md + coordinator-handover.md : remplacer ce qui est consomme"),
-    ("ledgers", "scripts/coordination/debt_ledger.py — etat des ledgers partages"),
+    ("ledgers", "scripts/coordination/ledger/debt_ledger.py — etat des ledgers partages"),
 ]
 
 
@@ -925,6 +707,186 @@ def trouver_ancetre_session(depart: int | None = None,
     return None
 
 
+# --- le porteur muet : la session est-elle encore ecrite ? --------------------
+#
+# Un processus `claude.exe` VIVANT ne prouve pas qu'une session pilote encore
+# la lane : l'extension VS Code cree un processus par conversation et ne tue
+# pas les anciens. Le verrou designe alors un processus MUET, et la lane se
+# gele sans que personne d'autre ne la pilote (#30898).
+#
+# Le discriminant mesure dans le fil de l'issue : le transcript de la session
+# (`~/.claude/projects/<slug>/<session>.jsonl`), par sa DERNIERE ECRITURE.
+# Les deux autres candidats mesures sont ecartees par la mesure :
+#   - le processeur : les deux processus tournent au ralenti sous l'hote
+#     d'extensions (06/12, 18:51Z-19:13Z : +8,3 s et +10,8 s) -- il ne
+#     distingue pas ;
+#   - le hub : il ne repond que sur le poste qui sert, et un verrou ancien
+#     n'enregistre pas sa session -- l'indicateur n'est pas dans le depot.
+#
+# Mesures de cette machine (09/12) qui fixent la conception :
+#   - le transcript NE porte ni le PID, ni l'UUID de session dans son
+#     contenu ; le nom du fichier EST l'ID de session ;
+#   - la ligne de commande du porteur ne porte pas d'UUID non plus (mesure
+#     sur les 8 `claude.exe` de la machine) : l'attribution passe donc par le
+#     champ `session` du verrou, qui doit etre REMPLI a la prise ;
+#   - `CLAUDE_SESSION_ID` est vide sur ce poste, `CLAUDE_CODE_SESSION_ID`
+#     porte l'ID : sans le second, le verrou s'ecrit sans session et le
+#     diagnostic du muet devient impossible.
+
+#: Silence au-dela duquel une session est consideree residuelle. Le seuil est
+#: exprime en heures ; deux periodes de cron de lane (le seuil du geste
+#: provisoire de la decision c0276 du 06/12) tiennent dans cette valeur.
+SESSION_MUET_HEURES = 8.0
+
+#: Racine des transcripts de session du harnais.
+PROJETS_HARNESS = Path.home() / ".claude" / "projects"
+
+
+def slug_projet(root: Path) -> str:
+    """Slug du repertoire de transcripts associe a un chemin de projet.
+
+    Convention MESUREE sur les repertoires reels (`measure_autoloaded_harness.py`
+    : `d:\\Dev\\CoursIA-3` -> `d--Dev-CoursIA-3`) : tout caractere qui n'est ni
+    alphanumerique ni `-` devient `-`, le reste du chemin est conserve tel
+    quel. `abspath` et non `resolve()` : la lettre du lecteur garde sa casse
+    ecrite, `resolve()` la passerait en majuscule et le slug serait introuvable.
+    """
+    return re.sub(r"[^A-Za-z0-9-]", "-", os.path.abspath(str(root)))
+
+
+def _session_courante() -> str:
+    """L'ID de session du harnais, s'il est mesurable.
+
+    `CLAUDE_SESSION_ID` est la variable nommee par le verrou, mais elle est
+    VIDE sur ce poste (mesure du 09/12) ; `CLAUDE_CODE_SESSION_ID` porte
+    l'ID reel. Les deux sont lues : le verrou se remplit plutot que de rester
+    muet sur l'attribution.
+    """
+    for nom in ("CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID"):
+        valeur = (os.environ.get(nom) or "").strip()
+        if valeur:
+            return valeur
+    return ""
+
+
+def _transcript(session_id: str, root: Path) -> Path | None:
+    """Le transcript d'une session, s'il existe.
+
+    Cherche dans le repertoire du projet courant, puis dans les autres
+    repertoires de `~/.claude/projects` : un worktree a son propre slug, et
+    le porteur d'une autre lane peut venir d'un checkout voisin.
+    """
+    if not session_id:
+        return None
+    nom = f"{session_id}.jsonl"
+    candidats = [PROJETS_HARNESS / slug_projet(root) / nom]
+    base = PROJETS_HARNESS
+    if base.is_dir():
+        candidats += [d / nom for d in sorted(base.iterdir()) if d.is_dir()]
+    for candidat in candidats:
+        if candidat.is_file():
+            return candidat
+    return None
+
+
+def _dernierecriture(path: Path) -> float | None:
+    """Epoch de la derniere ecriture d'un fichier, ou None si illisible."""
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return None
+
+
+def _session_muette(session_id: str, root: Path, maintenant: float) -> tuple[bool, float | None]:
+    """(muette, secondes de silence) pour une session.
+
+    Non mesurable = session muette NON prouvee : le verdict reste fail-closed
+    (rouge), jamais un vert par defaut. `muette` n'est vrai que sur une preuve :
+    le transcript existe et son derniere ecriture date de plus de
+    `SESSION_MUET_HEURES`.
+    """
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return (False, None)
+    dernier = _dernierecriture(transcript)
+    if dernier is None:
+        return (False, None)
+    silence = max(0.0, maintenant - dernier)
+    return (silence > SESSION_MUET_HEURES * 3600.0, silence)
+
+
+def _fiche_passation(root: Path, lane: str) -> list[tuple[str, str, float | None]]:
+    """Les fiches de passation CANDIDATES pour cette lane : (nom, texte, mtime).
+
+    Convention de nom MESUREE sur les fiches ecrites par `/handover` :
+    `memory/handover-<lane>.md`, le `:` de la lane remplace par un `-` (un
+    `:` n'est pas un caractere de nom de fichier sous Windows) --
+    `handover-myia-ai-01-CoursIA-2.md` pour la lane `myia-ai-01:CoursIA-2`.
+
+    Le prefixe est AMBIGU : `myia-po-2026:CoursIA` et `myia-po-2026:CoursIA-3`
+    partagent `handover-myia-po-2026-CoursIA`. La desambiguation se fait donc
+    sur le CONTENU (la fiche nomme la lane ET l'ID de session du verrou) et
+    elle appartient au module pur : l'organe ne filtre rien, il mesure.
+    """
+    slug = lane.replace(":", "-")
+    candidats: list[tuple[str, str, float | None]] = []
+    base = PROJETS_HARNESS
+    if not base.is_dir():
+        return candidats
+    for dossier in sorted(base.iterdir()):
+        if not dossier.is_dir():
+            continue
+        memoire = dossier / "memory"
+        if not memoire.is_dir():
+            continue
+        for fiche in sorted(memoire.glob(f"handover-{slug}*.md")):
+            try:
+                texte = fiche.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                texte = ""
+            candidats.append((fiche.name, texte, _dernierecriture(fiche)))
+    return candidats
+
+
+def _transcript_dernier(session_id: str, root: Path) -> float | None:
+    """Epoch de la DERNIERE ECRITURE du transcript d'une session (None si absent)."""
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return None
+    return _dernierecriture(transcript)
+
+
+def _transcript_debut(session_id: str, root: Path) -> float | None:
+    """Epoch du DEBUT d'une session : la creation de son transcript.
+
+    Le harnais ecrit le transcript en APPEND : son `mtime` est la derniere
+    ecriture, pas le debut. `st_ctime` vaut la creation sur Windows (le
+    poste des lanes) et le dernier changement de metadonnees ailleurs -- dans
+    les deux cas une borne inferieure de l'activite de la session, ce qui
+    suffit pour la question posee ici : « le porteur a-t-il ecrit depuis que
+    la session qui reprend a demarre ? ».
+    """
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return None
+    try:
+        return transcript.stat().st_ctime
+    except OSError:
+        return None
+
+
+def _prise_verrou(entree: dict) -> float | None:
+    """Epoch de la PRISE du verrou : le champ `debut`, en UTC explicite."""
+    debut = str(entree.get("debut") or "").strip()
+    if not debut:
+        return None
+    try:
+        moment = datetime.strptime(debut, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=timezone.utc).timestamp()
+
+
 def _lire_verrou(path: Path) -> dict:
     """Le verrou lu : dict lane -> entree ; illisible = absent (remplace plus tard)."""
     try:
@@ -948,10 +910,35 @@ def _entree_verrou(pid: int, session_id: str, maintenant: float | None,
     _, creation = etat_pid(pid)
     debut = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(maintenant or time.time()))
     return {"pid": pid, "debut": debut, "debut_proc": creation,
-            "session": session_id or os.environ.get("CLAUDE_SESSION_ID", ""),
+            "session": session_id or _session_courante(),
             "proc": nom,
             "machine": os.environ.get("COMPUTERNAME")
             or os.environ.get("HOSTNAME") or ""}
+
+
+def _reprendre_verrou_residuel(path: Path, verrous: dict, lane: str, pid: int,
+                               session_id: str, maintenant: float | None,
+                               etat_pid, nom: str) -> Path | None:
+    """Reprise explicite du verrou d'une session RESIDUELLE.
+
+    Le geste provisoire de la decision c0276 : une COPIE du verrou est
+    ecrite avant toute modification (preuve de conservation), puis seule
+    l'entree de CETTE lane est remplacee par celle de la session qui
+    reprend. Les entrees des AUTRES lanes sont preservees.
+
+    Aucun processus n'est arrete : le porteur residuel reste vivant, il
+    ne pilote simplement plus la lane.
+    """
+    stamp = time.strftime("%Y%m%d%H%M%S", time.gmtime(maintenant or time.time()))
+    backup = path.parent / f"{path.name}.bak-{stamp}"
+    try:
+        backup.write_text(json.dumps(verrous, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
+    except OSError:
+        return None  # sans copie verifiee, le verrou original reste intact
+    verrous[lane] = _entree_verrou(pid, session_id, maintenant, etat_pid, nom)
+    _ecrire_verrou(path, verrous)
+    return backup
 
 
 def check_lane_lock(root: Path, lane: str, pid: int | None = None,
@@ -959,6 +946,7 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
                     etat_pid=pid_etat,
                     session_proc: Callable[[], tuple[int, str] | None] | None = None,
                     table_proc: Callable[[], dict[int, tuple[int, str]]] | None = table_processus,
+                    reprendre: bool = False,
                     ) -> list[Check]:
     """Verrou de lane : un second processus VIVANT sous la meme lane, sur ce depot.
 
@@ -967,16 +955,24 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
     defaut `trouver_ancetre_session`), jamais `os.getpid()` : ce script meurt
     a la fin de sa commande, et un PID de script mort a chaque cycle rendait le
     verrou inerte (review 5908186749, #26634). Un PID de session vivant
-    different du mien est un ROUGE nomme ; une session enregistree non vide
-    qui differe de la mienne est dite explicitement dans le detail. Aucun
+    different du mien est un constat **AMBER** nomme `session-double` : une
+    session enregistree non vide qui differe de la mienne est dite
+    explicitement dans le detail. Aucun
     ancetre de session trouve = AMBER « non mesurable », sans ecriture.
 
     Deux sessions d'une meme lane sont indiscernables pour le protocole de
-    claim (#14323), et c'est le doublon qui se supprime -- `CronList` puis
-    `CronDelete` DANS la session qui le porte (regle de flotte : une session
-    par lane). Robuste a un PID mort (reprise silencieuse du verrou) et, sous
+    claim (#14323). Depuis #33188, le doublon VIVANT est une INFORMATION : le
+    verrou est sauvegarde (copie `.bak-<stamp>`), remplace par l'entree de
+    cette session, et la session CONTINUE. Un doute de role ne fait jamais
+    supprimer un cron -- le doublon se traite par coordination (`CronList`
+    dans la session qui le porte), pas par un gel de la production. Robuste a
+    un PID mort (reprise silencieuse du verrou) et, sous
     Windows, a la reutilisation du numero (l'heure de creation ne suit pas le
     numero). Les entrees des AUTRES lanes du depot sont preservees.
+
+    L'organe MESURE (verrou, PID, transcript, horloge) et ECRIT (la pose, la
+    reprise) ; le module pur DECIDE (la forme du constat, et l'action a
+    faire).
     """
     if pid is not None:
         mon_pid, mon_nom = pid, ""
@@ -987,105 +983,84 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             # Fail-closed : sans ancetre de session, on ne sait pas QUI porte la
             # lane. Ce n'est pas un vert, et on n'ecrit aucun verrou qui aurait
             # l'air valide.
-            return [Check(
-                "session-double",
-                AMBER,
-                "non mesurable : aucun processus de session (claude/node) dans la chaine "
-                "des parents -- le verrou n'est PAS pose et aucune session concurrente "
-                "n'a pu etre ecartee",
-                "lancer l'organe depuis une session du harnais (claude visible dans la "
-                "chaine des parents)",
-                {"lane": lane, "mesurable": False},
-            )]
+            return lib_checks.lane_lock_non_mesurable(lane)
         mon_pid, mon_nom = trouve
-    ma_session = session_id or os.environ.get("CLAUDE_SESSION_ID", "")
+    ma_session = session_id or _session_courante()
     path = root / LANE_LOCK_NAME
     verrous = _lire_verrou(path)
     entree = verrous.get(lane)
     autre = entree.get("pid") if isinstance(entree, dict) else None
+
+    mesure = lib_checks.LaneLockMesure(
+        lane=lane,
+        mon_pid=mon_pid,
+        mon_nom=mon_nom,
+        ma_session=ma_session,
+        entree=entree,
+        reprendre=reprendre,
+        verrous_illisible=path.exists() and not verrous,
+    )
     if isinstance(autre, int) and autre > 0 and autre != mon_pid:
         vivant, creation = etat_pid(autre)
-        debut_proc = entree.get("debut_proc")
+        mesure.autre_vivant = vivant
+        mesure.autre_creation = creation
         # Numero reutilise : le PID vit mais CE processus a demarre a une autre
         # heure que celui qui a pose le verrou -- le porteur est mort.
-        reuse = (vivant and isinstance(creation, float) and isinstance(debut_proc, float)
-                 and abs(creation - debut_proc) > 1.0)
         # Heure de creation illisible (handle refuse, erreur 5 -- un processus
-        # SYSTEM rend le PID d'un harnais mort) : `reuse` ne peut pas trancher.
-        # Second discriminateur, #31193 : le nom d'image. Le verrou porte celui
-        # du porteur (`proc`), la table des processus lit celui du PID vivant
-        # meme quand le handle est refuse. Deux noms lus et differents = le
-        # porteur est mort. Un nom illisible d'un cote ou de l'autre ne prouve
-        # rien et laisse le ROUGE (fail-closed, regle « insondable n'est pas mort »).
-        nom_vivant = ""
+        # SYSTEM rend le PID d'un harnais mort) : le nom d'image est le second
+        # discriminant (#31193), il ne se lit que dans ce cas.
         if vivant and creation is None and table_proc is not None:
-            nom_vivant = str((table_proc().get(autre) or ("", ""))[1] or "")
-        nom_porteur = str(entree.get("proc") or "")
-        autre_nom = (bool(nom_vivant) and bool(nom_porteur)
-                     and nom_vivant.lower() != nom_porteur.lower())
-        if vivant and not reuse and not autre_nom:
+            mesure.nom_vivant = str((table_proc().get(autre) or ("", ""))[1] or "")
+        if lib_checks.porteur_vivant(mesure):
             sess_autre = str(entree.get("session") or "").strip()
-            # Le PID compare deja les porteurs ; la session le dit explicitement
-            # quand les deux cotes la connaissent (deux sessions, deux IDs).
-            double_session = bool(sess_autre) and bool(ma_session) and sess_autre != ma_session
-            nom_autre = f" ({entree.get('proc')})" if entree.get("proc") else ""
-            marque = (
-                f" -- la session enregistree '{sess_autre}' differe de la mienne "
-                f"'{ma_session}'" if double_session else "")
-            return [Check(
-                "session-double",
-                RED,
-                f"le processus {autre}{nom_autre} (lane {lane}, demarre "
-                f"{entree.get('debut') or '?'}) est VIVANT : une SECONDE session "
-                f"tourne sous cette lane{marque}",
-                "regle une session par lane : CronList puis CronDelete du cron du "
-                "doublon DANS la session qui le porte ; cette session n'edite rien "
-                "tant qu'il vit",
-                {"lane": lane, "autre_pid": autre},
-            )]
-        verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
-        _ecrire_verrou(path, verrous)
-        if reuse:
-            raison = " (son numero a ete reutilise par un autre processus)"
-        elif autre_nom:
-            raison = (f" (son numero {autre} est porte par {nom_vivant}, pas par "
-                      f"{nom_porteur} ; heure de creation illisible)")
-        else:
-            raison = ""
-        return [Check(
-            "session-double",
-            GREEN,
-            f"verrou repris : le processus precedent ({autre}) est mort" + raison,
-            data={"lane": lane, "reprise": True},
-        )]
-    if isinstance(entree, dict) and autre == mon_pid:
-        # Meme numero : verifier que c'est bien le MEME processus (un PID de
-        # session recycle par un autre harnais est un porteur mort).
+            muette, silence = _session_muette(sess_autre, root, maintenant or time.time())
+            mesure.muette = muette
+            mesure.silence_s = silence
+            # #33023 : la PASSATION RENDUE. L'organe MESURE (fiches de
+            # passation, transcripts, prise du verrou), le module pur DECIDE.
+            etablie, raison, fiche = lib_passation.passation_etablie(
+                lib_passation.PassationMesure(
+                    lane=lane,
+                    session_verrou=sess_autre,
+                    fiches=_fiche_passation(root, lane),
+                    prise=_prise_verrou(entree),
+                    transcript_dernier=_transcript_dernier(sess_autre, root),
+                    reprise_debut=_transcript_debut(ma_session, root),
+                ))
+            mesure.passation = etablie
+            mesure.passation_raison = raison
+            mesure.passation_fiche = fiche
+    elif isinstance(entree, dict) and autre == mon_pid:
         _, creation = etat_pid(mon_pid)
-        debut_proc = entree.get("debut_proc")
-        recycle = (isinstance(creation, float) and isinstance(debut_proc, float)
-                   and abs(creation - debut_proc) > 1.0)
-        if not recycle:
-            return [Check(
-                "session-double", GREEN,
-                f"verrou deja pose par ce processus (meme session, pid {mon_pid}"
-                f"{', ' + mon_nom if mon_nom else ''})",
-                data={"lane": lane, "pid": mon_pid, "proc": mon_nom})]
+        mesure.mon_creation = creation
+
+    checks, action = lib_checks.lane_lock_findings(mesure)
+    if action in (lib_checks.REPRENDRE_RESIDUELLE, lib_checks.REPRENDRE_PASSATION,
+                  lib_checks.REPRENDRE_DOUBLE):
+        # Geste provisoire de la decision c0276 (#33023 pour la passation) :
+        # le verrou est RECUPERE, pas supprime -- une copie de sauvegarde est
+        # ecrite AVANT.
+        # #33188 : le doublon VIVANT passe par le meme geste -- une copie
+        # `.bak-<stamp>` conserve l'entree precedente, l'entree de la lane est
+        # remplacee par celle de cette session, et la session CONTINUE. Aucun
+        # processus n'est arrete, aucun cron n'est supprime.
+        nom_constat = ("session-residuelle" if action == lib_checks.REPRENDRE_RESIDUELLE
+                       else "session-passation" if action == lib_checks.REPRENDRE_PASSATION
+                       else "session-double")
+        backup = _reprendre_verrou_residuel(path, verrous, lane, mon_pid,
+                                             ma_session, maintenant, etat_pid, mon_nom)
+        if backup is None:
+            sess_autre = str(entree.get("session") or "").strip()
+            heures = (mesure.silence_s or 0.0) / 3600.0
+            return lib_checks.lane_lock_sauvegarde_impossible(lane, autre, sess_autre, heures,
+                                                             nom=nom_constat)
+        for c in checks:
+            c.data["sauvegarde"] = str(backup)
+        return checks
+    if action == lib_checks.ECRIRE_ENTREE:
         verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
         _ecrire_verrou(path, verrous)
-        return [Check(
-            "session-double", GREEN,
-            f"verrou repris : le numero {mon_pid} a ete reutilise par un autre processus",
-            data={"lane": lane, "reprise": True},
-        )]
-    illisible = path.exists() and not verrous  # lu avant d'y poser sa propre entree
-    verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
-    _ecrire_verrou(path, verrous)
-    detail = f"verrou de lane pose (pid {mon_pid}{', ' + mon_nom if mon_nom else ''})"
-    if illisible:
-        detail = f"verrou illisible, remplace -- {detail}"
-    return [Check("session-double", GREEN, detail,
-                  data={"lane": lane, "pid": mon_pid, "proc": mon_nom})]
+    return checks
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1097,6 +1072,13 @@ def main(argv: list[str] | None = None) -> int:
                          "de lane (debut de cycle)")
     ap.add_argument("--session-id", default=None,
                     help="ID de session du harnais (defaut : $CLAUDE_SESSION_ID)")
+    ap.add_argument("--reprendre-verrou", action="store_true",
+                    help="reprise explicite du verrou d'une session RESIDUELLE "
+                         "(porteur vivant mais muet) ou d'une session qui a RENDU "
+                         "LA MAIN (passation etablie, #33023) : le geste provisoire "
+                         "de la decision c0276. Un doublon VIVANT, lui, est repris "
+                         "sans option (#33188) : le verrou est une information, "
+                         "sauvegarde puis remplace, et la session continue")
     args = ap.parse_args(argv)
 
     root = repo_root()
@@ -1105,12 +1087,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.lane:
         # Des le debut du cycle : un doublon vivant invalide tout ce qui suit.
         checks += check_lane_lock(root, args.lane,
-                                  session_id=args.session_id or "")
+                                  session_id=args.session_id or "",
+                                  reprendre=args.reprendre_verrou)
     checks += check_branch(root)
     checks += check_main_hostage(root)
     checks += check_organs(root)
     checks += check_untracked_secrets(root)
     checks += check_stash(root)
+    checks += check_entretien_git(root)
     checks += check_scheduled_organs()
 
     reds = [c for c in checks if c.level == RED]

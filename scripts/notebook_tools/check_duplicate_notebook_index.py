@@ -57,31 +57,79 @@ collider. Le controle negatif ci-dessous le verrouille.
 PORTEE DE LECTURE -- un vert ne dit pas « aucune collision dans cette serie » (#16040)
 --------------------------------------------------------------------------------------
 La portee ci-dessus borne les fichiers EXAMINES ; elle ne dit rien de ceux que le
-lecteur d'index sait LIRE. Or `index_key` n'accepte que les noms dont l'index OUVRE
-le nom. Mesure du 2026-09-13 sur `origin/main`, 1266 notebooks :
+lecteur d'index sait LIRE. `index_key` n'accepte que les noms dont l'index OUVRE le
+nom. Mesure du 2026-09-13 sur `origin/main`, 1266 notebooks :
 
     223 lisibles par ce garde (17,6 %)      3.1-Retropropagation, 04-1-Educational
     641 a prefixe de serie, HORS portee     GameTheory-04c-NashExistence, SW-08-SHACL-Python
     402 sans index du tout, HORS portee     README-notes, MGS-26-Equilibrium
 
-Autrement dit le garde ne couvre PAS la convention majoritaire du depot, celle que
-`naming_canon.SERIES_NUM_RE` lit pourtant deja (`parse_name` rend `series`/`number`
-pour ces noms -- c'est `index_key`, et lui seul, qui les rend `None`). C'est assume
-et desormais AFFICHE : le denombrement ci-dessus sort avant tout verdict, y compris
-quand la reponse est zero, pour qu'un vert se lise « aucun index en conflit dans le
-perimetre affiche » et jamais « aucune collision dans cette serie ».
+Le garde ne couvrait donc PAS la convention majoritaire du depot, celle que
+`naming_canon.SERIES_NUM_RE` lisait pourtant deja. Depuis #16040 le denombrement
+sort avant tout verdict, y compris quand la reponse est zero, pour qu'un vert se
+lise « aucun index en conflit dans le perimetre affiche » et jamais « aucune
+collision dans cette serie ». Cette ligne reste due maintenant que le perimetre est
+plus large : elle dit ce qui demeure hors portee.
 
-Elargir `index_key` a la forme prefixee a ete mesure puis ECARTE (#16040 point 2) :
-sur les 641 noms hors portee, un lecteur prefixe revelerait 16 groupes preexistants
-dont l'essentiel sont des faux positifs des classes que ce garde a DEJA apprises --
-categories a deux niveaux (`Tweety-3-advanced-logics` / `-dung` : le `3` est une
-categorie), paires de langue ecrites au MILIEU du nom (`SW-08-SHACL-CSharp` contre
-`SW-08-SHACL-Python`, que `strip_lang` ne voit pas puisqu'il ne retire qu'un suffixe
-TERMINAL), artefacts `-output` et decoupages `-part2`. Elargir le filet demanderait
-d'abord d'apprendre ces classes au nouveau lecteur ; le faire au passage aurait
-transforme un garde a portee connue en garde bruyant a portee inconnue. Les cas qui
-resistent a ces trois classes (`GameTheory-06f`, `-06g`, `-17c`, `SL-12b`) sont
-consignes dans la PR de cette tranche comme matiere a arbitrage -- pas tranches ici.
+Elargir le lecteur a la forme prefixee a ete mesure puis ECARTE deux fois (#16040
+point 2 en septembre, #33789 le 2026-12-22) : le filet aurait ramene des groupes
+preexistants dont l'essentiel etaient des faux positifs de classes connues, et les
+compter bruts (16 en septembre, 51 en decembre) ne disait pas combien resisteraient
+a un tri.
+
+LE LECTEUR PREFIXE -- la portee elargie, et le tri qui l'a permise (#33789 point 2)
+----------------------------------------------------------------------------------
+Mesure du 2026-12-25 sur `origin/main` (84ffb55c205c), 2999 notebooks suivis : 153
+portent un index nu (5,1 %), 2646 un prefixe de serie suivi de son index (88,2 %),
+200 aucun index lisible (6 a prefixe dont l'index reste illisible, 194 sans index).
+Le garde ne jugeait donc plus qu'un nom sur vingt. Les
+renommages au canon (#5081) ont entre-temps vide deux des classes de faux positifs
+de septembre : la langue est desormais un suffixe TERMINAL (`SW-08-SHACL-CSharp` et
+`-Python` sont lus comme deux rendus), et les categories a deux niveaux s'ecrivent
+`Audio-04-13`. Groupes en collision sur `main`, une fois les noms prefixes lus avec
+les regles d'alors : 46. Tries par classe :
+
+    34  suffixes de rendu EMPILES   `-Python_en`, `-Lean-CSharp`, `-Lean_en` :
+                                    `strip_lang` n'en retire qu'un
+     4  decoupages `-PartN`         `Search-11b-...-Deep-Part2`, `-Part3`, `-Part4`
+     2  artefacts `-output`         `SL-13-Discover-TPR-output-Python`, empiles
+                                    eux aussi sur un suffixe de langue
+     6  slots a plusieurs tenants   `Tweety-03` (5 carnets), `Tweety-04`, `App-02`,
+                                    `App-17`, `App-18`, `Sudoku-10`
+
+Les trois premieres classes sont mecaniquement separables ; le lecteur prefixe les
+apprend (`render_stem`, `_same_item`) avant de juger. La derniere est une dette
+reelle et preexistante : comme pour l'index nu, elle ne fait pas rougir (seuls les
+AJOUTS sont juges), et un ajout qui est le RENDU d'un carnet deja en place sur le
+slot -- le portage Python de `Tweety-03-Dung-CSharp` -- ne prend aucune position
+neuve et n'est pas juge non plus. Sans cette regle, chaque portage de langue vers un
+slot a plusieurs tenants aurait rougi contre les voisins de son jumeau.
+
+Controle sur l'historique, rejoue commit par commit (`--first-parent`, depuis le
+2026-11-25) : 4209 commits, dont 818 ajoutent des notebooks (2364 ajouts). Le garde
+d'avant en aurait rougi 1, celui-ci 1 aussi -- pas le meme :
+
+  - `a2149380214b` (#30163), rouge AVANT, vert maintenant : l'ajout
+    `03b_Typed_Decisions_System1-Part1-MoteursExternes` etait lu comme un second
+    tenant du slot `3b` de `03b_Typed_Decisions_System1`. C'en est la premiere
+    partie ; la regle `-PartN` vaut aussi pour l'index nu, et ce faux positif tombe.
+  - `ec71c869d7e8` (#31245), vert AVANT (hors portee), rouge maintenant : le portage
+    `SW-11-KnowledgeGraphs-Rust` aurait rougi contre `SW-11-CSharp-KnowledgeGraphs`
+    et `SW-11-Python-KnowledgeGraphs`. FAUX POSITIF d'une classe que ce lecteur ne
+    sait pas trier : la langue en INFIXE, que `strip_lang` ne retire pas. Elle
+    n'est pas apprise, parce qu'elle n'existe plus : ces deux carnets ont ete
+    renommes au canon, et aucun nom de `main` ne porte `-CSharp-`, `-Python-`,
+    `-Rust-` ou `-FSharp-` suivi d'un titre (0 sur 2999 a la tete mesuree ; le
+    `-Lean-` en infixe y est un mot du titre ou la tete d'un suffixe empile). Un
+    nom de cette forme qui reviendrait ferait rougir les portages de son slot --
+    la reponse est de le renommer.
+
+Les cas cites en septembre comme matiere a arbitrage (`GameTheory-06f`, `-06g`,
+`-17c`, `SL-12b`) ne sont plus en collision sur `main`.
+
+Restent HORS portee, et comptes comme tels : les noms a prefixe dont l'index n'est
+pas lisible (`Gen3D-04-3DGS-...` : la borne du canon refuse un index suivi d'un
+niveau qui commence par un chiffre puis une lettre) et les noms sans index.
 
 RENAMES -- un ajout deguise (#15489)
 ------------------------------------
@@ -126,6 +174,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -138,12 +187,99 @@ from pathlib import Path
 _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
-from naming_canon import SERIES_NUM_RE, index_key, strip_lang  # noqa: E402
+from naming_canon import (  # noqa: E402
+    SERIES_NUM_RE,
+    SERIES_PREFIX_PATTERN,
+    index_key,
+    strip_lang,
+)
+
+# Prefixe de serie SUIVI d'un index : `GameTheory-04c-...`, `Audio-04-13-...`. Le
+# fragment de prefixe est celui du canon (#31973 : partage, jamais recopie) ; le
+# lookahead exige un chiffre, donc `Lab2-RFP-Analysis` (aucun niveau numerique apres
+# un tiret) n'ouvre pas un index.
+_PREFIXED_RE = re.compile(r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-(?=\d)")
+# Decoupage d'un carnet long : `-Part2`, `-Part3-SousTitre`. Borne par un tiret ou
+# la fin du nom, pour ne pas lire `-Partition` ni `-Particules`.
+_PART_RE = re.compile(r"-part(\d+)(?=-|$)", re.IGNORECASE)
+# Rendu execute conserve a cote de sa source (`SL-13-...-output-Python`).
+_OUTPUT_RE = re.compile(r"-output$", re.IGNORECASE)
+
+
+def render_stem(filename: str) -> str:
+    """Nom debarrasse de TOUTES ses marques de rendu, pas seulement de la derniere.
+
+    `strip_lang` retire un suffixe terminal, et un seul. Les noms au canon en
+    empilent : `-Python_en` (traduction d'un rendu Python), `-Lean-CSharp` (rendu
+    C# d'un carnet qui pilote Lean), `-output-Python` (rendu execute). Lus avec un
+    seul retrait, `X-Python` et `X-Python_en` deviennent `X` et `X-Python` -- deux
+    carnets distincts sur le meme slot, c'est-a-dire 36 des 46 groupes mesures le
+    2026-12-25 (34 par la langue seule, 2 avec `-output`). Le retrait est donc
+    repete jusqu'au point fixe.
+    """
+    stem = strip_lang(filename)
+    while True:
+        shorter = _OUTPUT_RE.sub("", strip_lang(stem))
+        if shorter == stem:
+            return stem
+        stem = shorter
+
+
+def slot_key(filename: str) -> str | None:
+    """Position de serie d'un nom, ou None si le garde ne sait pas la lire.
+
+    Deux formes : l'index qui OUVRE le nom (`3.1-...` -> `3.1`, lecture d'origine,
+    inchangee) et l'index qui suit un prefixe de serie (`GameTheory-04c-...` ->
+    `gametheory:4c`, `Audio-04-13-...` -> `audio:4.13`). Le prefixe fait partie de
+    la cle : deux series qui cohabitent dans un repertoire (`App-02`, `CSP-02`) ne
+    se disputent rien.
+    """
+    key = index_key(filename)
+    if key is not None:
+        return key
+    stem = render_stem(filename)
+    m = _PREFIXED_RE.match(stem)
+    if not m:
+        return None
+    # Le tiret ajoute donne a `INDEX_RE` le separateur qu'il attend apres l'index,
+    # y compris quand le nom s'arrete la (`MIMO-01`, une fois le rendu retire).
+    key = index_key(stem[m.end():] + "-")
+    if key is None:
+        return None
+    return "%s:%s" % (m.group("prefix").lower(), key)
+
+
+def _item(filename: str) -> tuple[str, int | None]:
+    """(tete du nom, numero de partie) d'un carnet, rendus retires."""
+    stem = render_stem(filename).lower()
+    m = _PART_RE.search(stem)
+    if not m:
+        return stem, None
+    return stem[: m.start()], int(m.group(1))
+
+
+def _same_item(a: str, b: str) -> bool:
+    """Deux noms du meme slot designent-ils le MEME carnet ?
+
+    Oui s'ils ne different que par leurs marques de rendu (langue, traduction,
+    `-output`). Oui aussi si l'un est une PARTIE de l'autre : numeros de partie
+    differents, et la tete de l'un prolonge celle de l'autre
+    (`...-ArbreCouvrant-Part2-...` continue `...-ArbreCouvrantLineaireDeterministe`).
+    Deux noms qui portent le MEME numero de partie sous des titres differents ne
+    sont pas la suite l'un de l'autre : ils se disputent la position.
+    """
+    if render_stem(a).lower() == render_stem(b).lower():
+        return True
+    head_a, part_a = _item(a)
+    head_b, part_b = _item(b)
+    if part_a == part_b:
+        return False
+    return head_a.startswith(head_b) or head_b.startswith(head_a)
 
 
 def _git(args):
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = subprocess.run(["git"] + args, capture_output=True, text=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
@@ -187,22 +323,31 @@ def notebooks_at(ref):
 def _same_slot(b, other):
     """Deux noms se disputent-ils le meme index dans le meme repertoire ?
 
-    Trois conditions : index lisible et identique, noms distincts, et pas deux
-    rendus du meme item (`strip_lang` couvre les paires de langue et les siblings
-    i18n `_en`, cf. #15489). Elles sont celles deja appliquees a la base ; la
-    comparaison ajoute/ajoute les reutilise telles quelles plutot que d'en ecrire
-    une variante -- deux jeux de regles divergeraient au premier amendement.
+    Trois conditions : position lisible et identique (`slot_key` : index nu ou
+    index a prefixe de serie), noms distincts, et pas deux formes du meme carnet
+    (`_same_item` : rendus de langue, siblings i18n `_en` de #15489, artefact
+    `-output`, parties d'un decoupage). Elles sont celles deja appliquees a la
+    base ; la comparaison ajoute/ajoute les reutilise telles quelles plutot que
+    d'en ecrire une variante -- deux jeux de regles divergeraient au premier
+    amendement.
     """
-    key = index_key(b)
-    if key is None or other == b or index_key(other) != key:
+    key = slot_key(b)
+    if key is None or other == b or slot_key(other) != key:
         return False
-    return strip_lang(other).lower() != strip_lang(b).lower()
+    return not _same_item(b, other)
 
 
 def collisions(added, base_files, deleted=frozenset()):
     """Chaque fichier ajoute dont l'index est deja tenu -- dans la base OU par un
     autre ajout de la MEME revision (#22059). Les chemins de ``deleted`` sont des
-    notebooks de la base supprimes par la revision : ils ne tiennent plus rien."""
+    notebooks de la base supprimes par la revision : ils ne tiennent plus rien.
+
+    Un ajout qui est une autre FORME d'un carnet deja en place sur le slot (son
+    portage dans une autre langue, sa traduction, sa partie suivante) ne prend
+    aucune position neuve : il n'est pas juge, meme si le slot porte par ailleurs
+    d'autres tenants. Ces tenants-la sont une dette de la base, que cette revision
+    n'a ni creee ni aggravee (#33789 : `Tweety-03` porte cinq carnets ; le portage
+    de l'un d'eux ne se dispute rien avec les quatre autres)."""
     by_dir = {}
     for p in base_files:
         if p in deleted:
@@ -217,8 +362,12 @@ def collisions(added, base_files, deleted=frozenset()):
     seen = set()
     for p in added:
         d, b = os.path.split(p)
-        key = index_key(b)
+        key = slot_key(b)
         if key is None:
+            continue
+        if any(origin == "base" and other != b and slot_key(other) == key
+               and _same_item(b, other)
+               for other, origin in by_dir.get(d, [])):
             continue
         for other, origin in by_dir.get(d, []):
             if not _same_slot(b, other):
@@ -243,40 +392,49 @@ def collisions(added, base_files, deleted=frozenset()):
 def perimeter(files):
     """Portee MESUREE du lecteur d'index sur une population de notebooks (#16040).
 
-    Le garde ne compare que les noms dont l'index OUVRE le nom (`index_key`). Les
-    autres portent une forme que ce lecteur ne lit pas : soit un prefixe de serie
-    (`<Prefixe>-<num>`, la convention MAJORITAIRE du depot, reconnue par
-    `SERIES_NUM_RE` mais que `index_key` rend `None`), soit aucun index du tout.
+    Le garde compare les noms dont il sait lire la position (`slot_key`) : ceux
+    dont l'index OUVRE le nom, et ceux dont l'index suit un prefixe de serie
+    (`<Prefixe>-<num>`, la convention MAJORITAIRE du depot, lue depuis #33789).
+    Les autres restent hors portee : un prefixe de serie dont l'index n'est pas
+    lisible (reconnu par `SERIES_NUM_RE`, refuse par la borne de `INDEX_RE`), ou
+    aucun index du tout.
 
     Ce denombrement existe parce qu'un vert ne doit jamais se lire « aucune
     collision dans cette serie » quand il ne dit que « aucune collision dans mon
-    perimetre ». Mesure au 2026-09-13 sur `origin/main` : 223 lisibles sur 1266,
-    soit 17,6 % -- le garde ne couvre donc PAS la convention dominante, et le
-    dire est le livrable (cf. #16040 point 1), pas elargir a l'aveugle (point 2 :
-    un elargissement revelerait 16 groupes preexistants dont l'essentiel sont des
-    faux positifs des classes DEJA connues -- categories a deux niveaux, paires de
-    langue ecrites au MILIEU du nom (`SW-08-SHACL-CSharp`), artefacts `-output`).
+    perimetre ». Mesures sur `origin/main` : 223 lisibles sur 1266 le 2026-09-13
+    (17,6 %, index nu seul) ; 153 sur 2999 le 2026-12-25 avec le meme lecteur
+    (5,1 %), et 2799 sur 2999 une fois la forme prefixee lue (93,3 %).
+
+    Les trois anciennes cles gardent leur sens : `index_readable` compte les
+    index nus, `series_prefix_out_of_scope` les prefixes restes ILLISIBLES,
+    `no_index` le reste. `series_prefix_readable` et `readable` sont neuves.
     """
-    readable = prefix = 0
+    bare = prefixed = unread_prefix = 0
     for p in files:
         b = os.path.basename(p)
         if index_key(b) is not None:
-            readable += 1
+            bare += 1
+        elif slot_key(b) is not None:
+            prefixed += 1
         elif SERIES_NUM_RE.match(strip_lang(b)):
-            prefix += 1
-    return {"examined": len(files), "index_readable": readable,
-            "series_prefix_out_of_scope": prefix,
-            "no_index": len(files) - readable - prefix}
+            unread_prefix += 1
+    return {"examined": len(files), "readable": bare + prefixed,
+            "index_readable": bare,
+            "series_prefix_readable": prefixed,
+            "series_prefix_out_of_scope": unread_prefix,
+            "no_index": len(files) - bare - prefixed - unread_prefix}
 
 
 def perimeter_line(per):
     """Rendu humain du perimetre. Imprime AVANT tout verdict, sans exception."""
     n = per["examined"]
-    pct = (100.0 * per["index_readable"] / n) if n else 0.0
-    return ("PERIMETRE du lecteur d'index : %d/%d notebooks lisibles (%.1f%%) -- "
-            "%d a prefixe de serie et %d sans index sont HORS de portee : ce garde "
-            "ne les compare jamais."
-            % (per["index_readable"], n, pct,
+    pct = (100.0 * per["readable"] / n) if n else 0.0
+    return ("PERIMETRE du lecteur d'index : %d/%d notebooks lisibles (%.1f%%), "
+            "dont %d a index nu et %d a prefixe de serie -- %d a prefixe d'index "
+            "illisible et %d sans index sont HORS de portee : ce garde ne les "
+            "compare jamais."
+            % (per["readable"], n, pct, per["index_readable"],
+               per["series_prefix_readable"],
                per["series_prefix_out_of_scope"], per["no_index"]))
 
 
@@ -284,11 +442,11 @@ def perimeter_line(per):
 _CASES = [
     ("3.1-Retropropagation.ipynb", "3.1"),
     ("3.1-Retropropagation-From-Scratch.ipynb", "3.1"),
-    ("Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb", "4.13"),
-    ("Audio-04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
+    ("04-13-Audiobook-Agentique-Python.ipynb", "4.13"),
+    ("04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
     ("22_Evaluating_Generated_Text.ipynb", "22"),
     ("22_TensorSharp_DotNet_Inference.ipynb", "22"),
-    ("ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb", "1"),
+    ("01-Arrow-Impossibility-Theorem-Python.ipynb", "1"),
     # Prefixe de serie mixte (chiffre + lettre) : `3D` est un prefixe, `01`/`02` le
     # vrai index. Le lookahead de INDEX_RE rend ces noms None (hors portee) au lieu
     # de les faire retomber sur une cle `3d` commune -- le faux positif #22118.
@@ -303,6 +461,26 @@ _CASES = [
     ("README-notes.ipynb", None),
 ]
 
+# Position lue par le garde (#33789) : l'index nu d'origine, plus l'index qui suit
+# un prefixe de serie. Les noms sont des jouets -- aucune serie `Serie-` ou
+# `Atelier-` n'existe dans l'arbre.
+_SLOT_CASES = [
+    ("3.1-Retropropagation.ipynb", "3.1"),
+    ("Serie-04c-Equilibre-Python.ipynb", "serie:4c"),
+    ("Serie-04-Equilibre-CSharp.ipynb", "serie:4"),
+    # Deux niveaux APRES le prefixe : categorie puis item, comme pour l'index nu.
+    ("Atelier-04-13-Livre-Audio-Python.ipynb", "atelier:4.13"),
+    ("Atelier-04-01-Contenu-Python.ipynb", "atelier:4.1"),
+    # Prefixe a plusieurs tokens (#31801) : il entre en entier dans la cle.
+    ("Serie-Py-Cloud-07-Deploiement.ipynb", "serie-py-cloud:7"),
+    # Le nom s'arrete a l'index une fois le rendu retire.
+    ("Serie-01-Lean.ipynb", "serie:1"),
+    # Hors portee, et rendus None plutot qu'une cle fausse : index suivi d'un
+    # niveau chiffre+lettre (la borne #22118 du canon), prefixe sans index.
+    ("Vol3D-04-3DGS-Reconstruction-Python.ipynb", None),
+    ("Lab2-Analyse-Appel-Offres.ipynb", None),
+]
+
 _SCENARIOS = [
     ("VRAI POSITIF  index 3.1 deja pris",
      ["a/03-DL/3.1-Retropropagation-From-Scratch.ipynb"],
@@ -311,11 +489,11 @@ _SCENARIOS = [
      ["g/Texte/22_TensorSharp_DotNet_Inference.ipynb"],
      ["g/Texte/22_Evaluating_Generated_Text.ipynb"], 1),
     ("FAUX POSITIF  serie a deux niveaux 04-1 vs 04-2",
-     ["g/Audio/Audio-04-02-Transcription-Pipeline-Python.ipynb"],
-     ["g/Audio/Audio-04-01-Educational-Audio-Content-Python.ipynb"], 0),
+     ["g/Audio/04-02-Transcription-Pipeline-Python.ipynb"],
+     ["g/Audio/04-01-Educational-Audio-Content-Python.ipynb"], 0),
     ("FAUX POSITIF  paire de langue Csharp",
-     ["s/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb"],
-     ["s/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb"], 0),
+     ["s/01-Arrow-Impossibility-Theorem-CSharp.ipynb"],
+     ["s/01-Arrow-Impossibility-Theorem-Python.ipynb"], 0),
     ("FAUX POSITIF  sibling i18n _en",
      ["s/07-Shapley_en.ipynb"], ["s/07-Shapley.ipynb"], 0),
     ("FAUX POSITIF  meme index, repertoire different",
@@ -336,7 +514,7 @@ _SCENARIOS = [
     # --- ajoute contre ajoute (#22059) : la base ne porte AUCUN des deux index
     # en conflit, c'est la fenetre de diff elle-meme qui les met face a face.
     ("VRAI POSITIF  deux AJOUTS, meme index, meme repertoire",
-     ["g/Audio/Audio-04-17-MIR-Classique-Python.ipynb",
+     ["g/Audio/04-17-MIR-Classique-Python.ipynb",
       "g/Audio/04-17-Basic-Pitch-Transcription.ipynb"],
      ["g/Audio/04-16-SheetSage2.ipynb"], 1),
     ("FAUX POSITIF  deux ajouts, meme index, repertoires differents",
@@ -356,6 +534,74 @@ _SCENARIOS = [
      ["g/3D/3D-01-NeRF-From-Scratch.ipynb",
       "g/3D/3D-02-NeRF-Critic.ipynb"],
      [], 0),
+    # --- index a prefixe de serie (#33789) : la convention majoritaire du depot.
+    # Chaque classe de faux positif triee le 2026-12-25 a son controle negatif, et
+    # chaque regle qui absout a un controle positif voisin qui prouve qu'elle
+    # n'absout pas tout.
+    ("VRAI POSITIF  prefixe de serie, index 3 deja pris",
+     ["s/Serie-03-Autre-Sujet-Python.ipynb"],
+     ["s/Serie-03-Graphes-Python.ipynb"], 1),
+    ("VRAI POSITIF  prefixe, deux niveaux 04-13 deja pris",
+     ["s/Atelier-04-13-Beta-Python.ipynb"],
+     ["s/Atelier-04-13-Alpha-Python.ipynb"], 1),
+    ("FAUX POSITIF  prefixe, deux niveaux 04-13 vs 04-01",
+     ["s/Atelier-04-13-Beta-Python.ipynb"],
+     ["s/Atelier-04-01-Alpha-Python.ipynb"], 0),
+    ("FAUX POSITIF  prefixe, lettre d'accretion 03b vs 03",
+     ["s/Serie-03b-Variante-Python.ipynb"],
+     ["s/Serie-03-Graphes-Python.ipynb"], 0),
+    ("FAUX POSITIF  deux series dans le meme repertoire",
+     ["s/Atelier-03-Graphes-Python.ipynb"],
+     ["s/Serie-03-Graphes-Python.ipynb"], 0),
+    ("FAUX POSITIF  rendus empiles -Python_en",
+     ["s/Serie-03-Graphes-Python_en.ipynb"],
+     ["s/Serie-03-Graphes-Python.ipynb"], 0),
+    ("FAUX POSITIF  rendus empiles -Lean-CSharp vs -Lean-Python",
+     ["s/Serie-05-Preuve-Lean-CSharp.ipynb"],
+     ["s/Serie-05-Preuve-Lean-Python.ipynb"], 0),
+    ("FAUX POSITIF  artefact -output avant le suffixe de langue",
+     ["s/Serie-06-Mesure-output-Python.ipynb"],
+     ["s/Serie-06-Mesure-Python.ipynb"], 0),
+    ("FAUX POSITIF  partie 2 d'un carnet decoupe",
+     ["s/Serie-07-Long-Part2-Suite-Python.ipynb"],
+     ["s/Serie-07-LongTitre-Python.ipynb"], 0),
+    ("VRAI POSITIF  meme numero de partie, titres differents",
+     ["s/Serie-07-Long-Part2-Autre-Python.ipynb"],
+     ["s/Serie-07-Long-Part2-Suite-Python.ipynb"], 1),
+    ("VRAI POSITIF  -Partition n'est pas une partie",
+     ["s/Serie-08-Partition-Python.ipynb"],
+     ["s/Serie-08-Graphes-Python.ipynb"], 1),
+    ("FAUX POSITIF  portage d'un tenant d'un slot a plusieurs tenants",
+     ["s/Serie-09-Dung-Python.ipynb"],
+     ["s/Serie-09-Dung-CSharp.ipynb", "s/Serie-09-QBF-CSharp.ipynb"], 0),
+    ("VRAI POSITIF  tenant NEUF sur un slot a plusieurs tenants",
+     ["s/Serie-09-Revision-Python.ipynb"],
+     ["s/Serie-09-Dung-CSharp.ipynb", "s/Serie-09-QBF-CSharp.ipynb"], 2),
+    ("VRAI POSITIF  deux ajouts prefixes, meme index",
+     ["s/Serie-10-Alpha-Python.ipynb", "s/Serie-10-Beta-Python.ipynb"],
+     ["s/Serie-09-Dung-CSharp.ipynb"], 1),
+    ("FAUX POSITIF  deux ajouts prefixes, jumeaux de langue",
+     ["s/Serie-10-Alpha-Python.ipynb", "s/Serie-10-Alpha-Rust.ipynb"],
+     ["s/Serie-09-Dung-CSharp.ipynb"], 0),
+    # Limite DITE, pas couverte : l'index de ces deux noms n'est pas lisible, ils
+    # restent hors portee et le perimetre imprime les compte comme tels.
+    ("HORS PORTEE   prefixe d'index illisible, meme position",
+     ["s/Vol3D-04-3DGS-Alpha-Python.ipynb"],
+     ["s/Vol3D-04-3DGS-Beta-Python.ipynb"], 0),
+    # --- les deux ecarts du rejeu d'historique (2026-11-25 -> 2026-12-25), tels
+    # que les commits les portaient. Le premier est un faux positif du garde
+    # d'avant, leve par la regle `-PartN` qui vaut aussi pour l'index nu.
+    ("FAUX POSITIF  index nu, partie 1 du carnet en place (a2149380214b)",
+     ["g/Texte/03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb"],
+     ["g/Texte/03b_Typed_Decisions_System1.ipynb"], 0),
+    # Le second est un faux positif du lecteur prefixe, DIT et non trie : la
+    # langue en infixe n'est pas un rendu que `strip_lang` sait retirer. Aucun nom
+    # de `main` n'a plus cette forme ; ce cas fige la limite pour qu'un
+    # amendement qui l'apprendrait le fasse en connaissance de cause.
+    ("LIMITE DITE   langue en infixe lue comme un autre carnet (ec71c869d7e8)",
+     ["w/SW-11-KnowledgeGraphs-Rust.ipynb"],
+     ["w/SW-11-CSharp-KnowledgeGraphs.ipynb",
+      "w/SW-11-Python-KnowledgeGraphs.ipynb"], 2),
 ]
 
 # --- renommages meme-slot (#27125) : la suppression soustrait le tenant ---------
@@ -363,19 +609,19 @@ _SCENARIOS = [
 # suppression, le garde rapportait le renomme contre son propre ancien nom.
 _SCENARIOS_DELETED = [
     ("FAUX POSITIF  rename meme-slot, l'ancien nom est supprime",
-     ["g/Video/02-2-Generation-Video-Legere.ipynb"],
+     ["g/Video/02-2-Generation-Video-Legere-Python.ipynb"],
      ["g/Video/02-2-LTX-Video-Lightweight.ipynb"],
      {"g/Video/02-2-LTX-Video-Lightweight.ipynb"}, 0),
     ("VRAI POSITIF  rename meme-slot, un AUTRE tenant survit",
-     ["g/Video/02-2-Generation-Video-Legere.ipynb"],
+     ["g/Video/02-2-Generation-Video-Legere-Python.ipynb"],
      ["g/Video/02-2-LTX-Video-Lightweight.ipynb",
       "g/Video/02-2-Ancien-Autre.ipynb"],
      {"g/Video/02-2-LTX-Video-Lightweight.ipynb"}, 1),
     ("VRAI POSITIF  suppression etrangere, le tenant reste",
-     ["g/Video/04-5-Video-Cloud-API.ipynb"],
+     ["g/Video/04-5-Video-Cloud-API-Python.ipynb"],
      ["g/Video/04-5-MiniMax-H3-Cloud-Video.ipynb",
-      "g/Audio/Audio-02-03-MusicGen-Generation-Python.ipynb"],
-     {"g/Audio/Audio-02-03-MusicGen-Generation-Python.ipynb"}, 1),
+      "g/Audio/02-03-MusicGen-Generation-Python.ipynb"],
+     {"g/Audio/02-03-MusicGen-Generation-Python.ipynb"}, 1),
 ]
 
 
@@ -383,19 +629,23 @@ _PERIMETER_CASES = [
     # Un denombrement d'absence se valide par controles positif ET negatif : le
     # positif prouve que le compteur TIRE, le negatif qu'il ne compte pas n'importe
     # quoi, et la population vide qu'il ne divise pas par zero en s'affichant.
+    # Attendu : (index nu, prefixe lu, prefixe illisible, sans index).
     ("POSITIF    une de chaque classe",
      ["m/03-DL/3.1-Retropropagation.ipynb",
       "g/GameTheory-04c-NashExistence-CSharp.ipynb",
-      "g/README-notes.ipynb"], (1, 1, 1)),
-    ("POSITIF    la convention majoritaire compte bien comme HORS portee",
+      "s/Vol3D-04-3DGS-Reconstruction-Python.ipynb",
+      "g/README-notes.ipynb"], (1, 1, 1, 1)),
+    ("POSITIF    la convention majoritaire compte desormais DANS la portee",
      ["g/GameTheory-04c-NashExistence.ipynb",
       "g/GameTheory-06f-Bounded-Agents.ipynb",
-      "G/SW-08-SHACL-Python.ipynb"], (0, 3, 0)),
+      "G/SW-08-SHACL-Python.ipynb"], (0, 3, 0, 0)),
     ("FRONTIERE  prefixe alphabetique et index nu s'excluent (^\\d vs ^[A-Za-z])",
      ["g/MGS-26-Equilibrium.ipynb", "m/22_Evaluating_Generated_Text.ipynb"],
-     (1, 1, 0)),
+     (1, 1, 0, 0)),
+    ("NEGATIF    un prefixe sans index n'est lu par aucun des deux lecteurs",
+     ["s/Lab2-Analyse-Appel-Offres.ipynb"], (0, 0, 0, 1)),
     ("NEGATIF    population vide",
-     [], (0, 0, 0)),
+     [], (0, 0, 0, 0)),
 ]
 
 
@@ -410,12 +660,22 @@ def self_test():
               % ("OK" if ok else "KO", name, got, want))
 
     print("")
+    print("--- position lue, index nu ou a prefixe de serie (%d cas) ---"
+          % len(_SLOT_CASES))
+    for name, want in _SLOT_CASES:
+        got = slot_key(name)
+        ok = got == want
+        ko += 0 if ok else 1
+        print("  %-4s %-46s -> %-18s (attendu %s)"
+              % ("OK" if ok else "KO", name, got, want))
+
+    print("")
     print("--- collisions (controles positifs ET negatifs) ---")
     for label, added, base, want in _SCENARIOS:
         got = len(collisions(added, base))
         ok = got == want
         ko += 0 if ok else 1
-        print("  %-4s %-48s -> %d (attendu %d)"
+        print("  %-4s %-62s -> %d (attendu %d)"
               % ("OK" if ok else "KO", label, got, want))
 
     print("")
@@ -431,17 +691,17 @@ def self_test():
     print("--- perimetre du lecteur d'index (#16040) ---")
     for label, files, want in _PERIMETER_CASES:
         per = perimeter(files)
-        got = (per["index_readable"], per["series_prefix_out_of_scope"],
-               per["no_index"])
+        got = (per["index_readable"], per["series_prefix_readable"],
+               per["series_prefix_out_of_scope"], per["no_index"])
         ok = got == tuple(want)
         ko += 0 if ok else 1
         print("  %-4s %-52s -> %s (attendu %s)"
               % ("OK" if ok else "KO", label, got, tuple(want)))
-        # La ligne doit s'afficher sur les quatre cas, population vide comprise.
+        # La ligne doit s'afficher sur tous les cas, population vide comprise.
         print("        %s" % perimeter_line(per))
 
-    total = (len(_CASES) + len(_SCENARIOS) + len(_SCENARIOS_DELETED)
-             + len(_PERIMETER_CASES))
+    total = (len(_CASES) + len(_SLOT_CASES) + len(_SCENARIOS)
+             + len(_SCENARIOS_DELETED) + len(_PERIMETER_CASES))
     print("")
     print("%s : %d cas, %d echec(s)" % ("ECHEC" if ko else "SUCCES", total, ko))
     return 1 if ko else 0
@@ -491,7 +751,7 @@ def main():
         print("VERDICT: OK -- aucun notebook ajoute, rien a verifier.")
         return 0
     for p in added:
-        print("   + %s   index=%s" % (p, index_key(os.path.basename(p)) or "(aucun)"))
+        print("   + %s   index=%s" % (p, slot_key(os.path.basename(p)) or "(aucun)"))
     if not hits:
         print("VERDICT: OK -- aucun index de serie en conflit DANS LE PERIMETRE "
               "ci-dessus.")

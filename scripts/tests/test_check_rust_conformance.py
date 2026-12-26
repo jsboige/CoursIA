@@ -141,7 +141,7 @@ def test_une_sortie_alteree_est_detectee(tmp_path):
             "reference": "python",
             "tolerance": 0,
             "sides": {
-                "python": {"cell": 16,
+                "python": {"cell": 17,
                            "pattern": r"Solution trouvee en [^\n]*:\n(.*?)Solution valide",
                            "transform": "digits"},
                 "rust": {"cell": 4, "pattern": r"((?:\d{9}\n){9})",
@@ -395,6 +395,40 @@ def test_text_lf_neutralise_les_fins_de_ligne_et_rien_d_autre(tmp_path):
     assert rc == 1, "`text_lf` ne doit pas masquer un contenu different"
 
 
+def test_le_decorateur_figure_en_fin_de_sortie_est_ignore(tmp_path):
+    """Le backend inline ajoute `<Figure size ... with ... Axes>` apres
+    l'image : la mesure textuelle tolere ce suffixe decoratif seul, sans
+    masquer un ecart de contenu (temoin negatif)."""
+    root = tmp_path / "repo"
+    _mini_notebook(root / "python.ipynb",
+                   "resultat final : 3 coups\n<Figure size 1200x450 with 2 Axes>\n")
+    _mini_notebook(root / "rust.ipynb", "resultat final : 3 coups\n")
+    _mini_notebook(root / "altere.ipynb",
+                   "resultat final : 4 coups\n<Figure size 1200x450 with 2 Axes>\n")
+    pattern = "\\A\\s*(.*?)\\s*(?:<Figure size \\d+x\\d+ with \\d+ Axes>)?\\s*\\Z"
+
+    def _entry(rust_notebook: str) -> list[dict]:
+        return [{
+            "name": "decorateur figure", "python": "python.ipynb",
+            "rust": rust_notebook,
+            "measures": [{
+                "id": "texte", "reference": "python", "tolerance": 0,
+                "sides": {
+                    "python": {"cell": 0, "pattern": pattern, "transform": "text"},
+                    "rust": {"cell": 0, "pattern": pattern, "transform": "text"},
+                }}]}]
+
+    registry = _write_registry(tmp_path / "r_fig", _entry("rust.ipynb"))
+    rc, report = crc.run(registry, root)
+    assert rc == 0, report["entries"][0]["findings"]
+    assert report["entries"][0]["measures"][0]["status"] == "OK"
+
+    registry = _write_registry(tmp_path / "r_alt", _entry("altere.ipynb"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "le suffixe Figure ne doit pas masquer un contenu different"
+    assert report["entries"][0]["measures"][0]["status"] == "DIVERGENCE"
+
+
 def test_les_etiquettes_se_comparent_independantement_de_leur_ordre(tmp_path):
     """Transformation `labels` : deux cores qui portent les MEMES etiquettes
     dans un ordre different sont conformes.
@@ -559,7 +593,8 @@ def test_absence_cli_dementie_et_sortie_json(tmp_path, capsys):
                       "rust": {"cell": 0, "pattern": r"result=(\d+)", "transform": "int"},
                       "csharp": {"absent": "raison contredite", "cell": 0,
                                  "pattern": r"result=(\d+)", "transform": "int"}}}]}])
-    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json",
+                   "--no-coverage"])
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["absent_checks"]["csharp"]["status"] == "contradicted"
@@ -629,11 +664,12 @@ def test_cli_refuse_configuration_invalide(tmp_path, capsys, reference, absence)
         "name": "mesure", "python": "py.ipynb", "csharp": "cs.ipynb",
         "rust": "rs.ipynb", "measures": [{"id": "r", "reference": "python",
             "sides": {"python": reference, "csharp": absence}}]}])
-    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    # Ces temoins portent sur la SEMANTIQUE des mesures, dans un depot jetable
+    # qui n'est pas un checkout : la couverture du registre n'y a rien a
+    # mesurer, elle est donc explicitement hors jeu -- jamais un vert par
+    # defaut.
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json",
+                   "--no-coverage"])
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["failures"]
-
-
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q"]))

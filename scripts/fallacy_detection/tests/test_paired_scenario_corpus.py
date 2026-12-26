@@ -310,3 +310,75 @@ def test_report_only_does_not_construct_teacher(monkeypatch, tmp_path):
                  "--limit", "1"])
     assert rc == 0
     assert (tmp_path / P.REPORT_NAME).exists()
+
+
+def test_audit_target_mentions_normalises_accents_and_word_boundaries():
+    texts = {"nodes": {"F1": {"fr": ("Appel à la peur", "", [])}}}
+    rows = [
+        {"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+         "lang": "fr", "text": "C'est un APPEL A LA PEUR !"},
+        {"arm": "without_fallacy", "pair_id": "b", "target_node": "F1",
+         "lang": "fr", "text": "Un préappel à la peur ne correspond pas."},
+        {"arm": "with_fallacy", "pair_id": "c", "target_node": "F1",
+         "lang": "fr", "text": "Appel à la peur"},
+    ]
+    assert P.audit_target_mentions(rows, texts) == {
+        "matched": 1, "total": 2, "pair_ids": ["a"]}
+    with pytest.raises(ValueError, match="aucun negatif"):
+        P.audit_target_mentions(rows[2:], texts)
+
+
+@pytest.mark.parametrize("title,text", [
+    ("Appel à l’assurance", "un appel à l'assurance"),
+    ("Appel à l'assurance", "un appel à l’assurance"),
+])
+def test_audit_target_mentions_normalises_apostrophes(title, text):
+    texts = {"nodes": {"F1": {"fr": (title, "", [])}}}
+    rows = [{"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+             "lang": "fr", "text": text}]
+    assert P.audit_target_mentions(rows, texts)["matched"] == 1
+
+
+def test_all_title_candidates_include_other_fallacies_but_not_virtues():
+    texts = {"nodes": {
+        "F1": {"fr": ("Appel à la peur", "", [])},
+        "F2": {"fr": ("Engagement", "", [])},
+        "V1": {"fr": ("Courage", "", [])},
+    }}
+    rows = [
+        {"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+         "lang": "fr", "text": "Mon engagement demande du courage."},
+        {"arm": "without_fallacy", "pair_id": "b", "target_node": "F1",
+         "lang": "fr", "text": "Un préengagement ne correspond pas."},
+        {"arm": "with_fallacy", "pair_id": "c", "target_node": "F1",
+         "lang": "fr", "text": "Engagement"},
+    ]
+    assert P.audit_target_mentions(rows, texts)["matched"] == 0
+    assert P.audit_all_title_candidates(rows, texts) == {
+        "total": 2, "candidate_texts": 1,
+        "candidates": [{"pair_id": "a", "node": "F2", "title": "Engagement"}],
+    }
+    assert P.audit_all_title_candidates([rows[0], rows[0]], texts)["candidate_texts"] == 2
+    with pytest.raises(ValueError, match="aucun negatif"):
+        P.audit_all_title_candidates(rows[2:], texts)
+
+
+def test_audit_published_does_not_call_teacher_or_write(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(P.G, "HubTeacher", lambda **_kwargs: (_ for _ in ()).throw(
+        AssertionError("l'audit ne doit pas construire de maitre")))
+    monkeypatch.setattr(P.B, "load_texts", _texts)
+    row = {"arm": "without_fallacy", "pair_id": "a", "target_node": "F1",
+           "lang": "fr", "text": "C'est un sophisme 1."}
+    source = tmp_path / "published.jsonl"
+    source.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert P.main(["--audit-published", str(source)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert (report["matched"], report["total"]) == (1, 1)
+    assert report["corpus_sha256"] == P.sha256_file(source)
+    assert P.main(["--audit-published", str(source), "--all-fallacy-titles"]) == 0
+    expanded = json.loads(capsys.readouterr().out)
+    assert expanded["all_title_candidates"]["candidate_texts"] == 1
+    assert "lecture humaine requise" in expanded["candidate_scope"]
+    with pytest.raises(ValueError, match="requiert --audit-published"):
+        P.main(["--all-fallacy-titles"])
+    assert list(tmp_path.iterdir()) == [source]

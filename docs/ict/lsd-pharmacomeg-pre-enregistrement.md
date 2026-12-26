@@ -139,6 +139,65 @@ Les carnets ICT-36c à ICT-36h montrent ce que chaque instrument peut et ne peut
 8. **Erreurs sur les covariables.** `PPα_e` et `b_e` sont estimés sur des époques de 2 s, donc bruités. La régression sous-corrige, ce qui biaise P1 vers `SURVIT`. D'où le seuil exigeant S ≥ 0,5 et le bras d'appariement.
 9. **Aucune phénoménologie n'est mesurée.** Le papier a recueilli des échelles subjectives dans le scanner (p. 3, Supplementary Fig. S1) et a régressé les mesures neuronales sur ces échelles (p. 5, Supplementary Figs. S6-S7). Le manifeste public ne contient que les 136 enregistrements MEG `.mat`, sans aucune échelle : cette régression ne peut pas être reproduite ici.
 
+## 6bis. Amendement du 2026-12-22, avant exécution
+
+**Aucune statistique LSD n'a été calculée à cette date**, et aucun fichier du dépôt PharmacoMEG n'a été ouvert pour écrire cet amendement. L'amendement vient de l'étalonnage et d'une répétition générale sur des données synthétiques, décrits dans [`lsd-pharmacomeg-calibration.md`](lsd-pharmacomeg-calibration.md).
+
+### Ce qui l'a motivé
+
+Le protocole a été joué en entier sur quinze sujets synthétiques, dans six mondes dont la cause est connue d'avance. Il s'y trompe de trois façons.
+
+- **Quand seuls les rythmes s'affaiblissent**, il répond `DYNAMIQUE PROPRE` dans 8 des 16 répétitions, et jamais `EXPLIQUÉE PAR LA PUISSANCE`. P1 ne rend jamais `DISPARAÎT` : c'est le biais annoncé au §6, limite 8. La hausse passe donc à P2, que le pont ne peut pas expliquer puisqu'il ne contient aucun rythme (§6, limite 7), et elle devient un `EXCÈS`.
+- **Quand seul le fond s'aplatit**, un plancher de capteur suffit à faire échouer P2 : `NON CONCLUSIF` dans 8 des 8 répétitions avec plancher, `APÉRIODIQUE` dans 8 des 8 sans plancher.
+- **Quand rien ne change**, il répond `EXPLIQUÉE PAR LA PUISSANCE` dans 3 des 16 répétitions, parce que cette branche n'exige aucune hausse. La porte G2 du §4 écarterait ces cas sur les données réelles ; la répétition ne la joue pas.
+
+Le premier cas est le plus grave, parce qu'il conclut à tort, et en faveur de la lecture la plus remarquable.
+
+### Ce qui change
+
+1. **Bibliothèque.** HFD est calculée avec `antropy ≥ 0.2.1`. Les versions antérieures oublient le dernier accroissement de chaque sous-série, ce qui surestime HFD d'environ 0,0026 pour Kmax = 18. Le pont et l'analyse emploient la même version.
+2. **LZC.** Le compte de phrases se fait en temps linéaire, avec un résultat identique à celui d'`antropy.lziv_complexity`. La clause de repli de G1 sur le temps de calcul devient sans objet : LZC reste calculée sur la concaténation.
+3. **Une mesure est ajoutée, P7**, sur le groupe postérieur. Elle partage la hausse de HFD entre trois causes, sans pont synthétique.
+   - `HFD₁` et `HFD₂` désignent la dimension calculée sur les accroissements absolus et sur les accroissements quadratiques. La seconde se déduit entièrement du spectre de puissance. Leur différence est nulle pour un signal gaussien, à l'erreur d'estimation près.
+   - **Part `pics`** : ce que change le remplacement des pics du placebo par ceux de la session LSD, à fond constant. **Part `fond`** : ce que change le remplacement du fond apériodique, plancher compris, à pics constants. Les deux ordres de remplacement sont moyennés. **Part `non spectrale`** : variation de `HFD₁ − HFD₂`. **Fermeture** : ce que les trois parts n'expliquent pas.
+   - Une part est **porteuse** si sa médiane vaut au moins la moitié de la hausse médiane **et** si elle est positive à p < 0,05 (inversion de signe unilatérale).
+   - `PICS`, `FOND` ou `NON SPECTRALE` : une seule part porteuse. `MIXTE` : aucune, ou plusieurs. `NON CONCLUSIF` : pas de hausse à p < 0,05, ou fermeture supérieure au quart de la hausse.
+4. **Verdict sur la question du §3.** Les portes et leur ordre ne changent pas. Les quatre branches deviennent :
+
+| Verdict amendé (v2) | Condition |
+|---|---|
+| `EXPLIQUÉE PAR LA PUISSANCE` | P7 `PICS` ∧ P6 `PUISSANCE` |
+| `EXPLIQUÉE PAR L'APÉRIODIQUE` | P7 `FOND` ∧ P6 `APÉRIODIQUE` |
+| `DYNAMIQUE PROPRE` | P7 `NON SPECTRALE` ∧ P1 `SURVIT` |
+| `MIXTE` | P7 `MIXTE`, avec les trois parts rapportées |
+| `NON CONCLUSIF` | toute autre combinaison |
+
+### Ce qui ne change pas
+
+Les données, le prétraitement, les portes et **toutes les bandes de P0 à P6** restent celles du §4. Le **verdict v1 sera calculé et publié à côté du verdict v2**, y compris s'ils se contredisent. Dans ce cas, le verdict v2 décide, et le désaccord est rapporté dans le même tableau.
+
+### Ce que la répétition établit pour v2, et ce qu'elle n'établit pas
+
+Dans les trois mondes à cause unique, les deux planchers réunis, la branche ouverte par P7 est la bonne dans 44 répétitions sur 48. Les quatre autres sont `NON CONCLUSIF`, toutes dans le monde de l'intermittence : elle ne nomme jamais une mauvaise cause. Dans le monde sans effet, elle reste fermée 16 fois sur 16.
+
+1. **Un mélange est rarement nommé `MIXTE`.** Quand deux causes agissent ensemble, la règle de la moitié nomme la plus forte, et celle-ci peut changer avec le plancher du capteur. Les trois parts et la fermeture seront donc rapportées avec le verdict, quel qu'il soit.
+2. **P6 n'est pas simulée.** La répétition porte sur quatre capteurs, sans carte. La confirmation exigée de P6 n'a donc pas été éprouvée.
+3. **`NON SPECTRALE` ne désigne pas une cause cérébrale.** Une activité musculaire par bouffées produit la même signature. Le verdict `DYNAMIQUE PROPRE` se lit « la hausse n'est pas dans le spectre moyen », rien de plus.
+4. **Le seuil d'une moitié est un choix**, fixé ici avant toute mesure sur les données LSD.
+5. **G1 est moins exigeante qu'il n'y paraît.** Sur des bruits sans aucun rythme, la paramétrisation trouve un pic alpha dans un tiers des cas. Obtenir douze pics sur quatorze par hasard a alors moins d'une chance sur dix mille. Mais le taux varie avec la pente, et il atteint 60 % pour un exposant de 1 : la même chance monte à 4 %. La hauteur médiane du pic sera donc rapportée avec le décompte.
+6. **La faisabilité sur `TGB_PLA` n'est pas encore mesurée.** Le serveur de Harvard Dataverse était indisponible le 2026-12-22. Cette mesure reste due avant le premier commit qui contient une statistique LSD.
+7. **Un seul sujet hors du pont ferme P2.** Le pont est étalonné pour des exposants de 0,5 à 3 et n'extrapole pas. Dans une graine sur huit, avec plancher, l'exposant estimé d'un sujet descend sous 0,5 (0,463 dans le monde des rythmes affaiblis) : la hausse prédite du groupe n'est plus définie, et P2 rend `NON CONCLUSIF`. Ce comportement est conservé, aucun sujet n'est retiré pour l'éviter, et le nombre de sujets hors du pont sera rapporté. P7 n'emploie pas le pont : v2 n'est pas concernée.
+
+## 6ter. Confirmation des auteurs — 2026-12-24, avant analyse
+
+La réponse des auteurs, reçue le 2026-12-21 et rapportée sur [#20463](https://github.com/jsboige/CoursIA/issues/20463), confirme que les 15 paires publiques LSD/placebo sont des enregistrements des participants de leur étude. Elle supplante donc la mention « SUPPOSÉE, non établie » du §1 et la réserve correspondante du §6 : il s'agit d'une réplication partielle sur les mêmes enregistrements, non d'un échantillon indépendant.
+
+Les auteurs précisent que la condition est **le repos**, très probablement yeux fermés : les yeux fermés restent à vérifier, et non confirmés. Le contrôle du pic alpha occipital sur les sessions placebo est une mesure **exploratoire**, sans rôle dans les portes ni les verdicts. La condition Musique et les deux participants manquants ne sont pas publics et les auteurs ne peuvent pas les partager ; H3 reste non mesurable ici.
+
+Ils confirment la plage d'ajustement **1–120 Hz** pour le texte principal et **1–45 Hz** pour le supplément : elles correspondent respectivement au bras principal et au bras de robustesse déjà scellés. Le jeu IRM public `ds003059` comporte des anatomies T1, mais la correspondance entre ses identifiants et ceux de Dataverse manque ; toute analyse au niveau source exige cette clé et un nouveau protocole.
+
+Cet amendement ne change **aucune bande, porte ni règle de verdict**. La faisabilité sur `TGB_PLA` reste à établir avant toute statistique LSD ; le présent amendement doit être fusionné avant cette statistique.
+
 ## 7. Ce qui suit
 
 1. **Ce document, commité, est le scellé.** Toute modification se fait par amendement **pré-exécution**, horodaté dans ce fichier (§6bis, §6ter…). Après la première statistique LSD, aucune bande de P0 à P6 et aucun verdict ne change.
@@ -152,3 +211,5 @@ Les carnets ICT-36c à ICT-36h montrent ce que chaque instrument peut et ne peut
 ***
 
 **Statut : SCELLÉ (v1) — 2026-12-01, AVANT toute statistique sur PharmacoMEG.**
+**Amendement §6bis (v2) — 2026-12-22, AVANT toute statistique sur PharmacoMEG.**
+**Amendement §6ter (v3) — 2026-12-24, AVANT toute statistique sur PharmacoMEG.**

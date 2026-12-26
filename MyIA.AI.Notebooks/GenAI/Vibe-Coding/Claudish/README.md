@@ -54,7 +54,7 @@ Client (Claude Code / bot / client OpenAI)
 | [Claudish-Proxy.md](docs/Claudish-Proxy.md) | Le proxy en détail : wires, topologie hub/relais, cascade par rôle, connecter un agent ou un bot, avancées du fork, **récits de production et leçons transférables**, mesures de la flotte, variables d'environnement (**§8 : quel consommateur lit quelle variable**), dépannage |
 | [MCP-Capability-Negotiation.md](docs/MCP-Capability-Negotiation.md) | Proposition d'août 2026 : laisser l'agent négocier ses capacités à la condensation — et ce que le fork en a construit depuis (§0) |
 | [claudish.env.secrets.example](configs/claudish.env.secrets.example) | Gabarit de configuration (placeholders uniquement — remplir avec vos valeurs) |
-| [01-claude-code-via-claudish.ipynb](notebooks/01-claude-code-via-claudish.ipynb) | Carnet pédagogique : interroger Claudish depuis Python |
+| [Vibe-01-claude-code-via-claudish-Python.ipynb](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | Carnet pédagogique : interroger Claudish depuis Python |
 
 ## Leçon fondatrice — le trick du nom Claude
 

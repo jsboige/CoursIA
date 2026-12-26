@@ -1,0 +1,10 @@
+[package]
+name = "sc21_sui"
+edition = "2024"
+
+# Adresse factice du paquet : le compileur remplace 0x0 par l'adresse reelle
+# seulement au moment de la publication. Les tests unitaires n'en ont pas besoin.
+[addresses]
+sc21_sui = "0x0"
+
+[dependencies]

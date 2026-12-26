@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2026:CoursIA-2
+python_sha: fe30950704b5e2df04c9ddef115ed08e45bd7e50
+csharp_sha: 37684b3071feb105da690aaee1c9169656d7bcda
+content_python_sha: e1bc35b567dbd40829addc9f78278886e5baa855c3c5b0faae054992edc85de5
+content_csharp_sha: 30fad6937f7a5c8bfc166cb17ee8870ba9be398244fe76377c4aac2937d002df
+reason: 'Relecture manuelle du delta de prose de la PR #31396 (navigation et typographie
+  des apostrophes) : code, sorties, execution_count et structure identiques sur les
+  deux cotes ; relecture des deux carnets confirms que le contenu mathematique et
+  les conclusions restent inchanges. Rescellage en derniere operation.'
+audit_kind: manual

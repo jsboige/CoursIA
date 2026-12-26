@@ -16,13 +16,20 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS base
 #   `cat /etc/os-release` -> Ubuntu 24.04.5 LTS, `python3 --version` -> 3.12.3,
 #   `which python3` -> /usr/bin/python3). Le commentaire anterieur annoncait
 #   bookworm/3.11 : c'etait faux, et l'ecart etait invisible parce que la
-#   borne `numpy<2` du manifeste tient sur 3.11 comme sur 3.12.
+#   borne `numpy<2` du manifeste tenait sur 3.11 comme sur 3.12.
 # - Le Dockerfile d'origine demandait python3.12 via apt, qui n'existe dans
 #   AUCUN repo Debian (bookworm = 3.11) -- image inconstructible depuis main
 #   (mesure 2026-10-06 : "E: Unable to locate package python3.12"). Sur Ubuntu
 #   24.04 le python3 du systeme EST deja 3.12 : rien a installer pour lui.
-# - 3.12 est le dernier interpreteur ou la borne `numpy>=1.24,<2.0` du
-#   manifeste tient (numpy 1.26.x ne publie pas de roue cp313).
+# - 3.12 est la version MESUREE de cette image (`python3 --version` -> 3.12.3
+#   dans l'image construite le 2026-11-20), pas une version choisie pour une
+#   contrainte de paquet. Le motif precedent -- « dernier interpreteur ou la
+#   borne `numpy>=1.24,<2.0` du manifeste tient » -- est tombe le 2026-12-21
+#   (#32215) : la borne `numpy<2` est levee pour l'image (section `bounds` de
+#   `learning_image_policy.json` : `numpy>=1.24,<2.5`), parce que ses motifs
+#   (`pyemd`, `pyphi`) sont écartés de l'image et que la serie SIG exige
+#   `numpy>=2` (via `mapclassify>=2.11`). Le passage a 3.13 n'est PAS mesure
+#   pour cette image : le motif honnete reste « version mesuree ».
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-venv python3-pip \
     wget curl git ca-certificates \
@@ -35,6 +42,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Stage 2: Python environment
 FROM base AS python-env
 
+# Cache pip supprime DANS le meme RUN que la creation : sans cela il resterait
+# dans la couche et pese au tirage (mesure du 2026-12-24 : 5,0 Mio residuels
+# avec --no-cache-dir ; les etages qui n'ont pas l'option en laissent
+# beaucoup plus, voir l'etage Lean).
 RUN python3 -m pip install --break-system-packages --no-cache-dir \
     jupyter nbconvert nbformat papermill \
     jupyter_client ipykernel \
@@ -53,7 +64,8 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir \
     # SmartContracts SC-11 (LLM-Assisted) : backend EthereumTester local --
     # web3 pour EthereumTesterProvider, eth-tester[py-evm] pour le backend
     web3 "eth-tester[py-evm]" \
-    && python3 -m ipykernel install --name python3 --user
+    && python3 -m ipykernel install --name python3 --user \
+    && rm -rf /root/.cache/pip
 
 # Stage 2b: kernel Python 3.13 "global-3.13" (notebooks serie Lean, #16262)
 # Lean-08-Agentic-Proving-Python.ipynb et ses siblings portent le kernelspec
@@ -66,10 +78,17 @@ FROM python-env AS global-313
 # suivait le canal `latest` ; version fixee a la sortie stable en vigueur a
 # l'epinglage (mesure 2026-11-29 : tag `26.9.4-2`).
 ARG MINIFORGE_VERSION=26.9.4-2
+# `conda clean -afy` dans le meme RUN que la creation de l'env : le cache des
+# paquets conda pese 351,9 Mio dans cet etage, dont 346,7 Mio que AUCUN lien
+# dur de l'env ne reference (mesure du 2026-12-24 sur la couche publiee :
+# archives .conda et paquets extraits non lies). L'env `global-3.13` garde
+# ses fichiers : conda les lie par liens durs, la donnee survit au menage.
+# Retire apres coup, ce cache ne gagnerait rien (la couche le garderait).
 RUN wget -q https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-Linux-x86_64.sh -O /tmp/miniforge.sh \
     && bash /tmp/miniforge.sh -b -p /opt/miniforge \
     && /opt/miniforge/bin/conda create -y -n global-3.13 python=3.13 ipykernel \
     && /opt/miniforge/envs/global-3.13/bin/python -m ipykernel install --name global-3.13 --user \
+    && /opt/miniforge/bin/conda clean -afy \
     && rm /tmp/miniforge.sh
 
 # Stage 3: .NET Interactive
@@ -125,7 +144,7 @@ ENTRYPOINT ["/scripts/h7_p3_notebook_runner.sh"]
 #
 # Les paquets Python ne sont PAS ecrits a la main ici : ils sont la projection
 # du manifeste consolide du pli 1.1 (#27544), produite par
-# scripts/notebook_tools/emit_learning_requirements.py a partir de
+# scripts/notebook_tools/curriculum/emit_learning_requirements.py a partir de
 # docs/curriculum/manifeste-dependances.json. Le fichier `requirements` est
 # versionne dans le depot et verifie par `--check`.
 FROM lean-env AS learning
@@ -161,15 +180,41 @@ ARG RUST_TOOLCHAIN=1.100.0
 # porte un nom non PEP 625, que uv refuse de resoudre. Motif et source :
 # meme politique (`pip_installed`).
 COPY requirements-learning.txt requirements-learning.lock.txt /tmp/
+# --- Mesure prealable (2026-12-24, issue #27547) ---------------------------
+# Le cache `uv` est LIE par liens durs a ce qu'il installe. Mesure de la
+# couche produite par ce RUN sur l'image publiee : /root/.cache/uv stocke
+# 3 952,4 Mio, dont 3 740,3 Mio servent d'origine a au moins un lien dur
+# venant de dist-packages. Le gain reel de `--no-cache` est donc 212,0 Mio,
+# PAS 3 952 Mio ; l'hypothese « supprimer le cache reduit l'image de 4 Go »
+# est fausse. La reduction de cette couche passe par le retrait de
+# l'installateur `uv` lui-meme (37,8 Mio), des paquets installes deux fois
+# (etage python-env puis ce verrou) et des tests/__pycache__ des gros paquets.
+#
+# `uv pip install --no-cache` : pas de cache a supprimer, et les fichiers
+# installes sont des fichiers reguliers (pas de liens durs vers un cache).
 RUN set -eux; \
     python3 -m pip install --break-system-packages --no-cache-dir uv; \
     python3 -m pip wheel --no-cache-dir --wheel-dir /tmp/wheels "python-constraint>=1.4.0"; \
     python3 -m pip install --break-system-packages --no-cache-dir --no-deps /tmp/wheels/python_constraint-*.whl; \
-    uv pip install --system --break-system-packages \
+    uv pip install --system --break-system-packages --no-cache \
         --index-strategy unsafe-best-match \
         --extra-index-url https://download.pytorch.org/whl/cpu \
         --requirement /tmp/requirements-learning.lock.txt; \
-    rm -rf /tmp/wheels /tmp/requirements-learning.lock.txt /tmp/requirements-learning.txt
+    rm -rf /tmp/wheels /tmp/requirements-learning.lock.txt /tmp/requirements-learning.txt; \
+    # L'installateur `uv` n'est pas un paquet du verrou : on le retire (37,8 Mio).
+    python3 -m pip uninstall --break-system-packages -y uv; \
+    # Paquets installes deux fois (etage python-env, puis ce verrou) : le
+    # verrou les re-installe dans une version differente, et l'ancienne
+    # version reste dans la couche precedente (mesure : 69 Mio de fichiers
+    # reecrits entre les deux etages). Le verrou fait foi.
+    # __pycache__ des gros paquets : le cache de bytecode n'est pas
+    # necessaire au demarrage (Python le regenere), et la regeneration se
+    # fait dans la couche d'ecriture du conteneur.
+    find /usr/local/lib/python3.12/dist-packages -name __pycache__ -type d -prune -exec rm -rf '{}' +; \
+    # Documentation et tests des gros paquets : non utilises a l'execution.
+    find /usr/local/lib/python3.12/dist-packages -type d -name tests -prune -exec rm -rf '{}' +; \
+    # Cache pip de la construction (roues telechargees par pip wheel/install).
+    rm -rf /root/.cache/pip
 
 
 # --- 2) Rust / evcxr (noyau `rust`) -----------------------------------------
@@ -186,7 +231,11 @@ RUN set -eux; \
     mkdir -p /tmp/evcxr && tar -xzf /tmp/evcxr.tar.gz -C /tmp/evcxr --strip-components=1; \
     install -m 0755 /tmp/evcxr/evcxr_jupyter /usr/local/bin/evcxr_jupyter; \
     evcxr_jupyter --install; \
-    rm -rf /tmp/evcxr /tmp/evcxr.tar.gz
+    rm -rf /tmp/evcxr /tmp/evcxr.tar.gz; \
+    # Documentation et pages de manuel de la toolchain Rust : --profile
+    # minimal les exclut deja en partie ; le reste (15,7 Mio mesures le
+    # 2026-12-24) n'est pas utilise par evcxr.
+    rm -rf /root/.rustup/toolchains/*/share/doc /root/.rustup/toolchains/*/share/man
 
 # --- 3) Noyau Lean 4 (`lean4`) ----------------------------------------------
 # Chemin canonique du depot (scripts/lean/setup_native_lean4_import.py +
@@ -220,8 +269,11 @@ RUN set -eux; \
     . "$HOME/.elan/env"; \
     elan toolchain install "${LEAN_TOOLCHAIN}"; \
     python3 -m venv /opt/lean4-venv; \
-    /opt/lean4-venv/bin/pip install --upgrade pip; \
-    /opt/lean4-venv/bin/pip install ipykernel pyyaml "${LEAN4_JUPYTER_SPEC}"; \
+    # --no-cache-dir : ce venv installait via pip SANS l'option, ce qui
+    # laissait 43,5 Mio de cache HTTP dans la couche (mesure 2026-12-24).
+    /opt/lean4-venv/bin/pip install --no-cache-dir --upgrade pip; \
+    /opt/lean4-venv/bin/pip install --no-cache-dir ipykernel pyyaml "${LEAN4_JUPYTER_SPEC}"; \
+    rm -rf /root/.cache/pip; \
     git clone --depth 1 --branch v4.33.0 https://github.com/leanprover-community/repl.git /opt/repl; \
     cd /opt/repl; \
     elan override set "${LEAN_TOOLCHAIN}"; \
@@ -251,7 +303,19 @@ RUN set -eux; \
         '  "language": "lean4"' \
         '}' > /tmp/lean4-kernelspec/kernel.json; \
     jupyter kernelspec install --user --name lean4 /tmp/lean4-kernelspec; \
-    rm -rf /tmp/lean4-kernelspec
+    rm -rf /tmp/lean4-kernelspec; \
+    # Sources de la toolchain (27,3 Mio mesures le 2026-12-24) : la compilation
+    # des carnets utilise les .olean de lib/lean, pas les sources. Verifie
+    # dans un conteneur jetable : sans src/, `lake build` d'un executable
+    # natif reussit encore et le temoin lean4 reste vert. Les archives
+    # statiques .a, elles, RESTENT : sans elles, l'edition de liens d'un
+    # executable Lean echoue ("unable to find library -lLean -lStd -lInit
+    # -lgmp", controle negatif du 2026-12-24). La suppression est ICI et non
+    # dans l'etage lean-env : le `elan toolchain install` de CE RUN
+    # re-telecharge src/, un retrait en amont serait sans effet.
+    rm -rf /root/.elan/toolchains/*/src; \
+    # Bytecode compile du venv du noyau : regenere a la premiere execution.
+    find /opt/lean4-venv -name __pycache__ -type d -prune -exec rm -rf '{}' +
 
 # --- 4) Point d'entree de l'image d'apprentissage ---------------------------
 # L'ENTRYPOINT du runner est neutralise : l'image d'apprentissage demarre

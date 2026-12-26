@@ -68,8 +68,11 @@ from coordination import (
     tapis_avantages,
     tapis_equilibre,
     tapis_labels,
+    tapis_occupation,
     tapis_rapide,
     tapis_repli,
+    tapis_repli_cache,
+    tapis_universel,
 )
 
 #: La borne du contrat (I6) : un tirage de lane rend en moins de 60 s.
@@ -118,7 +121,10 @@ def ordre(etats: list[tapis_rapide.Etat], lane: str, maintenant: datetime,
     Deux invariants sont verifiables, et deux seulement :
 
     - l'**equite** du 16/11 : aucune issue deja visitée ne passe devant une
-      issue jamais visitée (temoins : les positions fautives) ;
+      issue jamais visitée (temoins : les positions fautives) -- **hors les
+      claims de la lane et la classe marathon**, exempts par l'arbitrage du
+      coordinateur du 10/12 (#28831) : ces deux classes sont des choix de
+      conception ecrits, le rapport les nomme toujours avec leurs effectifs ;
     - la **consolidation** (I7) : posee en premier dans le bonus, elle ne se
       fait pas distancer par les non-consolidations de la meme classe de
       visite (temoins : les paires fautives).
@@ -144,16 +150,25 @@ def ordre(etats: list[tapis_rapide.Etat], lane: str, maintenant: datetime,
     marathons = sorted(e.numero for e in etats if tapis_equilibre.est_marathon(e))
     # Les CLAIMS de la lane sont servis EN TETE par construction ("vos claims
     # en tete") : un claim deja visite precede donc, par design, une issue
-    # jamais visitee, et le controle d'equite peut le nommer comme temoin.
-    # Le rapport les NOME (le rapport se lit) ; l'invariant n'est pas change
-    # -- c'est un arbitrage du coordinateur, pas un correctif silencieux.
+    # jamais visitee.
     claims = sorted(e.numero for e in etats if getattr(e, "mon_claim", False))
     file_ = tapis_rapide.ordonner(etats, lane, maintenant, grains)
     pos = _positions(file_)
 
     # --- l'equite : 0 visite avant 1 visite --------------------------------
-    jamais = [i for i, e in enumerate(file_) if int(getattr(e, "visites", 0) or 0) == 0]
-    deja = [i for i, e in enumerate(file_) if int(getattr(e, "visites", 0) or 0) > 0]
+    # L'ARBITRAGE EQUITE (coordinateur, 10/12, #28831, commentaire
+    # 7577449047) : le controle d'equite **exclut** les claims de la lane et
+    # la classe marathon. "Vos claims en tete" et "marathons hors
+    # equilibrage" sont des choix de conception ECRITS, pas des defauts de
+    # tri : les compter comme violations ferait rougir le controle sur ce
+    # qui est voulu. La garde ne s'aveugle pas pour autant -- le rapport
+    # continue de nommer les deux classes, avec leurs effectifs, pour qu'une
+    # derive (une classe qui grossit) reste visible.
+    exemptes = set(claims) | set(marathons)
+    jamais = [i for i, e in enumerate(file_)
+              if int(getattr(e, "visites", 0) or 0) == 0 and int(e.numero) not in exemptes]
+    deja = [i for i, e in enumerate(file_)
+            if int(getattr(e, "visites", 0) or 0) > 0 and int(e.numero) not in exemptes]
     temoins_equite = sorted(int(file_[j].numero) for j in deja
                             if jamais and j < max(jamais))
     equite_ok = not temoins_equite
@@ -192,7 +207,8 @@ def ordre(etats: list[tapis_rapide.Etat], lane: str, maintenant: datetime,
         "claims_en_tete": {"numeros": claims, "nombre": len(claims)},
         "file": [int(e.numero) for e in file_],
         "equite": {"ok": equite_ok, "temoins": temoins_equite,
-                   "jamais_servies": len(jamais), "deja_servies": len(deja)},
+                   "jamais_servies": len(jamais), "deja_servies": len(deja),
+                   "exemptes": sorted(exemptes), "exemptes_nombre": len(exemptes)},
         "consolidation": {"ok": conso_ok, "temoins": sorted(set(temoins_conso)),
                           "rang_moyen": _rang_moyen(file_, conso)},
         "rompu": not (equite_ok and conso_ok),
@@ -274,6 +290,45 @@ def ouvertes_pool(lecture: gh_bulk.Lecture) -> set[int]:
     return {int(i["number"]) for i in lecture.issues}
 
 
+def _pool_servable(dossier: Path, jours: int, lane: str,
+                   maintenant: datetime) -> tuple[set[int], list[int]]:
+    """Le pool que le repli a le DROIT de servir, et les exclusions nommees.
+
+    Le repli sert `tapis_universel.etats_leger` **moins** les marques
+    d'OCCUPATION -- les exclusions dures I5 : l'urne, la PR d'une autre lane
+    qui tient l'issue. L'organe attendait, lui, toutes les ouvertes moins les
+    labels : il comptait donc comme MANQUANTES des issues que le repli n'a
+    pas le droit de servir. C'etait un **rouge permanent** (mesure du 18/12
+    sur le pool reel : 73 issues ecartees par l'occupation, 73 manquantes,
+    intersection 73/73).
+
+    La computation est celle du repli, sur le **meme cache** : la source de
+    verite est une seule. Le fail-OPEN est respecte -- un pool vide par
+    l'occupation est REINTRODUIT, il redevient entierement attendu, et les
+    exclusions correspondantes sont annulees.
+    """
+    cache = tapis_repli_cache.lire(dossier, jours)
+    if not cache:
+        raise gh_bulk.LectureIncomplete("selection", "repli",
+                                        "ni cache local exploitable")
+    metas = tapis_repli_cache.metas_de(cache)
+    citations = tapis_repli_cache.citations_de(cache)
+    prs = list(cache.get("prs") or [])
+    etats_ = tapis_universel.etats_leger(metas, citations, maintenant)
+    grains_ = [e for e in etats_ if not e.conteneur]
+    conteneurs = [e for e in etats_ if e.conteneur]
+    marques = tapis_occupation.marques(metas, prs, lane)
+    grains_, conteneurs, exclus, reintroduction = \
+        tapis_occupation.retirer_occupation(grains_, conteneurs, marques, lane)
+    if reintroduction:
+        # Fail-OPEN : l'occupation vidait le pool, il revient. Les exclusions
+        # sont ANNULLES : le pool entier redevient attendu.
+        return {int(e.numero) for e in etats_}, []
+    servable = ({int(e.numero) for e in grains_}
+                | {int(e.numero) for e in conteneurs})
+    return servable, sorted(int(x["numero"]) for x in exclus)
+
+
 def defilement(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
                grains: int = 8, jours: int = 45, dossier: Path | None = None,
                borne_s: int = BORNE_S) -> dict:
@@ -284,8 +339,8 @@ def defilement(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
     entier. La mesure compte les tours, la couverture et le temps.
 
     La couverture attendue est celle du pool **servable** : les issues ecartees
-    par une exclusion dure (label de pause) ne sont pas comptees comme
-    manquantes -- elles sont nommees.
+    par une exclusion dure (label de pause, occupation I5) ne sont pas comptees
+    comme manquantes -- elles sont nommees.
 
     Le POOL VIDE est un etat **defini** : la lecture est complete (elle a
     rendu zero issue), il n'y a donc rien a defiler. Le repli, lui, ne peut pas
@@ -302,6 +357,7 @@ def defilement(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
             "lane": lane,
             "ouvertes": 0,
             "exclues": [],
+            "exclues_occupation": [],
             "attendues": 0,
             "servies": 0,
             "manquantes": [],
@@ -318,6 +374,10 @@ def defilement(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
             "avance": 0,
             "pool_vide": True,
         }
+    # Le pool ATTENDU est celui que le repli a le droit de servir : les
+    # exclusions dures I5 (occupation) en sont retirees, comme les labels.
+    attendues_set, exclues_occupation = _pool_servable(dossier, jours, lane,
+                                                        maintenant)
     servies: set[int] = set()
     tours = 0
     slots = 0
@@ -342,18 +402,19 @@ def defilement(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
             # deja servis. La mesure court donc le CYCLE complet (le nombre de
             # blocs annonce par le repli) et s'arrete plus tot si le pool est
             # couvert.
-            if len(servies) >= len(ouvertes_pool(lecture)):
+            if len(servies) >= len(attendues_set):
                 break
             if blocs and tours >= blocs:
                 break  # un cycle complet : le pool n'est pas couvert, c'est dit
     secondes = time.monotonic() - debut
     exclues = _exclues_par_labels(lecture)
-    attendues = ouvertes - exclues
+    attendues = attendues_set
     manquantes = sorted(attendues - servies)
     return {
         "lane": lane,
         "ouvertes": len(ouvertes),
         "exclues": sorted(exclues),
+        "exclues_occupation": exclues_occupation,
         "attendues": len(attendues),
         "servies": len(servies),
         "manquantes": manquantes,
@@ -431,14 +492,19 @@ def _texte(r: dict, source: str) -> str:
          f"{o['marathon']['nombre']} {o['marathon']['hors_equilibrage']}"),
         (f"  claims de la lane (servis en tete par construction) : "
          f"{o['claims_en_tete']['nombre']} {o['claims_en_tete']['numeros']}"),
-        (f"  equite (0 visite avant 1 visite) : "
+        (f"  equite (0 visite avant 1 visite ; exemptes par arbitrage #28831 : "
+         f"les claims de la lane et la classe marathon) : "
          f"{'OK' if o['equite']['ok'] else 'ROMPUE -- ' + str(o['equite']['temoins'])}"),
         (f"  consolidation : "
          f"{'OK' if o['consolidation']['ok'] else 'ROMPUE -- ' + str(o['consolidation']['temoins'])}"
          f" ; rangs moyens {o['consolidation']['rang_moyen']}"),
         (f"Defilement : {d['ouvertes']} ouvertes, {d['attendues']} attendues "
-         f"(exclues {len(d['exclues'])}), {d['servies']} servies en {d['tours']} tour(s) ; "
+         f"(exclues {len(d['exclues'])} par label, "
+         f"{len(d.get('exclues_occupation') or [])} par occupation), "
+         f"{d['servies']} servies en {d['tours']} tour(s) ; "
          f"{d['secondes']} s pour une borne de {d['borne_s']} s."),
+        (f"  ecartees par l'occupation (exclusions dures I5) : "
+         f"{d.get('exclues_occupation') or []}"),
         f"  manquantes : {d['manquantes']}",
     ]
     return "\n".join(lignes)

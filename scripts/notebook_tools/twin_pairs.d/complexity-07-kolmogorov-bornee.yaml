@@ -1,10 +1,12 @@
 - name: "Complexity-07 Kolmogorov Bornee"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
     La grammaire finie, les prédicats de faisabilité, l'énumérateur et les baselines sont implémentés nativement en C# avec BigInteger.
   known_differences:
     - "Le modèle est un estimateur de faisabilité et ne reproduit pas un système complet de réécriture cognitive ; les temps d'exécution dépendent de la machine."
+    - "2026-12-22 (myia-po-2025:CoursIA, harnais nb_coder) : côté Rust ajouté, Complexity-07-KolmogorovBornee-Sequences-Rust.ipynb, 35 cellules dont 13 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 19). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib. conformité : 12 mesure(s) dans rust_conformance.d/complexity-07-kolmogorovbornee-sequences.yaml. écarts et cellules non mesurées : c19: sortie riche côté Python (figure/HTML), non mesurée"

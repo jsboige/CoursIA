@@ -8,10 +8,14 @@ Beyond*, arXiv 2107.07337).
 
 Ce script mesure la version grossiere mais reproductible : le graphe des
 **modules** (fichiers .lean) du lake, arcs = `import X.Y.Z` internes. C'est
-une borne superieure du graphe de theoremes -- un module peut reexporter tout
-ce qu'il importe sans qu'aucun theoreme ne soit cite. La limite est ecrite
-dans le rapport ; raffiner par theoreme demande d'elaborer Lean pour resoudre
-les references (cout estime, non fait ici).
+une SUR-APPROXIMATION des dependances possibles entre modules -- par
+accessibilite (transitivite des imports), deux modules peuvent se trouver
+lies par une dependance de theoremes sans qu'aucune citation ne soit
+visible au niveau des fichiers. Ce n'est pas une borne sur le graphe nu des
+theoremes : la mesure ne compte que des fichiers, et chaque theoreme y est
+aggere au module qui le porte. La limite est ecrite dans le rapport ;
+raffiner par theoreme demande d'elaborer Lean pour resoudre les references
+(cout estime, non fait ici).
 
 Les imports externes (Mathlib, batteries...) ne sont pas des noeuds : ils
 sont comptes comme frontiere (par module externe cite), sinon Mathlib
@@ -75,7 +79,13 @@ def build_graph(lake_root: Path) -> dict:
     """
     files = iter_lean_files(lake_root)
     nodes = {module_name(lake_root, path) for path in files}
-    graph: dict[str, list[str]] = {name: [] for name in nodes}
+    # Les cles sont posees dans l'ordre TRIE : la charge utile JSON d'un
+    # instrument de mesure doit etre la MEME d'une execution a l'autre. Un
+    # `set` itere dans un ordre qui depend du germe de hachage, donc
+    # l'insertion dict qui en decoule rendait l'ordre des cles variable --
+    # et un `max(..., key=len)` tranche alors au hasard entre deux chaines
+    # de meme longueur.
+    graph: dict[str, list[str]] = {name: [] for name in sorted(nodes)}
     external: Counter[str] = Counter()
     for path in files:
         name = module_name(lake_root, path)

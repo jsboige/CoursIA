@@ -26,7 +26,7 @@ Les notebooks utilisent principalement **Python 3.10+** (PyTorch, OR-Tools, PyMC
 
 **Fil conducteur** : comment explorer un espace de solutions, comment raisonner sur l'incertitude, comment formaliser et prouver.
 
-**Entree recommandee** : [Search-01-StateSpace](../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb) formalise les espaces d'etats, le concept fondateur commun a toute la serie.
+**Entree recommandee** : [Search-01-StateSpace](../MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb) formalise les espaces d'etats, le concept fondateur commun a toute la serie.
 
 **Etapes cles** : Search (BFS, DFS, A*, MCTS) → CSP (propagation, ordonnancement) → GameTheory (Minimax, Nash, CFR) → Lean (preuves formelles). Les series Lean et SymbolicAI sont partagees avec le **Parcours D** ; ici on les lit comme l'aboutissement de la recherche algorithmique (la preuve comme exploration exhaustive dans l'espace des tactiques).
 
@@ -54,7 +54,7 @@ Les notebooks utilisent principalement **Python 3.10+** (PyTorch, OR-Tools, PyMC
 
 **Fil conducteur** : construire, backtester et deployer des strategies de trading algorithmique avec un pipeline ML complet.
 
-**Entree recommandee** : [QC-Py-01](../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-01-Setup.ipynb) introduit le backtesting sur la plateforme QuantConnect.
+**Entree recommandee** : [QC-Py-01](../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-01-Setup-Python.ipynb) introduit le backtesting sur la plateforme QuantConnect.
 
 **Etapes cles** : Cours QC Python (10 nb, backtesting) → Strategies (49 projets, GARCH, Kelly, momentum) → ML Training Pipeline (GPU, walk-forward) → Optimisation (metaheuristiques de Search).
 
@@ -88,7 +88,7 @@ Un meme concept est d'abord **illustre numeriquement** (on simule, on calcule, o
 |---------|-----------------------------------------|------------------------------------------|
 | **Choix social** | [SocialChoice/03-Voting-Methods](../MyIA.AI.Notebooks/GameTheory/SocialChoice/03-Voting-Methods.ipynb) (agreger des votes) | [social_choice_lean](../MyIA.AI.Notebooks/GameTheory/social_choice_lean/) — Arrow/Sen/Voting certifies (0 sorry) |
 | **Contraintes** | [CSP-1-Fundamentals](../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb) (resoudre par propagation) | [SocialChoice/04-SAT-Z3](../MyIA.AI.Notebooks/GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb) (encoder + verifier via solveur SMT) |
-| **Incertitude** | [PyMC-01-Setup](../MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb) (echantillonnage MCMC) | [Infer-101](../MyIA.AI.Notebooks/Probas/Infer-101.ipynb) (inference exacte par message-passing) |
+| **Incertitude** | [PyMC-01-Setup](../MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb) (echantillonnage MCMC) | [Infer-101](../MyIA.AI.Notebooks/Probas/Infer-101.ipynb) (inference exacte par message-passing) |
 | **Smart contracts** | [SC-12-Foundry-Testing](../MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-12-Foundry-Testing.ipynb), [SC-13-Fuzz-Invariants](../MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-13-Fuzz-Invariants.ipynb) (tester / fuzzer) | [SC-14-Formal-Verification](../MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-14-Formal-Verification.ipynb) (verification formelle) |
 | **Mathematiques** | [GOL-01 Game of Life](../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) (automate cellulaire) | [GROTH-02 Tribut Grothendieck](../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb), [Lean-13 Kochen-Specker](../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb), [Lean-16c Free Will](../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16c-Conway-Free-Will-Theorem.ipynb) |
 
@@ -179,7 +179,7 @@ Un second fil relie les series : une regle purement locale engendre une structur
 | [Sudoku](../MyIA.AI.Notebooks/Sudoku/README.md) | Resolution de contraintes .NET | 32 | PRODUCTION |
 | [GameTheory](../MyIA.AI.Notebooks/GameTheory/README.md) | Theorie des jeux, choix social | 25 | PRODUCTION |
 | [ML](../MyIA.AI.Notebooks/ML/README.md) | ML.NET + Python | 27 | PRODUCTION |
-| [RL](../MyIA.AI.Notebooks/RL/README.md) | Reinforcement Learning | 7 | PRODUCTION |
+| [RL](../MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md) | Reinforcement Learning | 7 | PRODUCTION |
 | [CaseStudies](../MyIA.AI.Notebooks/CaseStudies/README.md) | Etudes de cas | 4 | BETA |
 | [IIT](../MyIA.AI.Notebooks/IIT/README.md) | Integrated Information Theory | 2 | ALPHA |
 

@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Tweety
-pedagogical_count: 39
-breakdown: Tweety=39
-maturity: BETA=37, ALPHA=2
+pedagogical_count: 40
+breakdown: Tweety=40
+maturity: BETA=38, ALPHA=2
 -->
 
 **Ce que vous y apprenez.** Cette série découvre l'intelligence artificielle symbolique avec [TweetyProject](https://tweetyproject.org/). TweetyProject est une collection de bibliothèques Java couvrant plusieurs domaines. Le décompte exact des notebooks et leur maturité figurent dans le catalogue généré ci-dessus ; la série cible la version **Tweety 1.30**.
@@ -111,7 +111,7 @@ Le cœur de la série est la **Phase 3** (argumentation, surlignée) — les fon
 | 08 | [Tweety-08-Agent-Dialogues-Python](Tweety-08-Agent-Dialogues-Python.ipynb) | Agents, dialogues argumentatifs, loteries | Python · [C#](Tweety-08-Agent-Dialogues-CSharp.ipynb) | — |
 | 09 | [Tweety-09-Preferences-Python](Tweety-09-Preferences-Python.ipynb) | Préférences, théorie du vote (Borda, Condorcet) | Python · [C#](Tweety-09-Preferences-CSharp.ipynb) | — |
 | 10 | [Tweety-10-MLN-Python](Tweety-10-MLN-Python.ipynb) | Markov Logic Networks : FOL pondérée, marginales, exceptions (le pingouin) | Python · [C#](Tweety-10-MLN-CSharp.ipynb) | — |
-| 11 | [Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | do-calculus de Pearl, interventions, contrefactuels | Python · [C#](Tweety-11-Causal-CSharp.ipynb) | — |
+| 11 | [Tweety-11-Causal-Python](Tweety-11-Causal-Python.ipynb) | do-calculus de Pearl, interventions, contrefactuels | Python · [C#](Tweety-11-Causal-CSharp.ipynb) · [Rust](Tweety-11-Causal-Rust.ipynb) | — |
 | 12 | [Tweety-12-Grounded-Via-TweetyProject-Python](Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) | Bouclage de la sémantique grounded entre Python et Lean | Python | — |
 
 Le parcours **s'arrête où vous voulez** : le palier 5 (argumentation abstraite) ou le palier 6 (argumentation structurée) se suffisent à eux-mêmes pour qui ne vise que la modélisation du raisonnement. Le notebook 12 demande en plus le noyau Lean et le lake `argumentation_lean`.
@@ -468,11 +468,17 @@ Les notebooks listés ci-dessous importent le module d'initialisation `tweety_in
 | `Tweety-02d-FOL-Lab-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
 | `Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
 | `Tweety-03b-Modal-Lab-Lean-Python.ipynb` | 2 | `from tweety_init import init_tweety` |
-| `Tweety-07-Extended-Frameworks-Python.ipynb` | 1 | `from tweety_init import init_tweety, EXTERNAL_TOOLS, get_tool_path, print_tools_summary` |
+| `Tweety-04-Belief-Revision-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-05-Abstract-Argumentation-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-06-Structured-Argumentation-Python.ipynb` | 1 | `from tweety_init import init_tweety, EXTERNAL_TOOLS, get_tool_path, print_tools_summary` |
+| `Tweety-07-Extended-Frameworks-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-07b-Ranking-Probabilistic-Python.ipynb` | 3 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-08-Agent-Dialogues-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-09-Preferences-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
 | `Tweety-10-MLN-Python.ipynb` | 1 | `from tweety_init import init_tweety` |
 | `Tweety-11-Causal-Python.ipynb` | 4 | `from tweety_init import init_tweety` |
 
-Les autres notebooks Python de la série configurent la JVM eux-mêmes, dans une cellule de code dédiée — c'est le cas de `Tweety-09-Preferences-Python.ipynb` (cellule 1, « Initialisation JVM Tweety + Outils Externes »). `Tweety-05d-Stable-Synthesis-Lean-Python.ipynb` n'utilise pas la JVM.
+Les autres notebooks Python de la série configurent la JVM eux-mêmes, dans une cellule de code dédiée : `Tweety-01-Setup-Python.ipynb` (section 1.6), `Tweety-02-Basic-Logics-Python.ipynb`, `Tweety-03-Advanced-Logics-Python.ipynb`, `Tweety-05e-Propositional-Lab-Lean-Python.ipynb` et `Tweety-12-Grounded-Via-TweetyProject-Python.ipynb` (cellule 2). `Tweety-02f-Modal-Zoo-Lean-Python.ipynb`, `Tweety-05b-Argumentation-Lean.ipynb` et `Tweety-05d-Stable-Synthesis-Lean-Python.ipynb` n'utilisent pas la JVM.
 
 ### Outils externes : script de téléchargement
 
@@ -637,7 +643,7 @@ La version est configurable dans `Tweety-01-Setup-Python.ipynb` (variable `TWEET
 Tweety raisonne sur le do-calculus en **logique propositionnelle** : `do(X)` y est *qualitatif* — un atome forcé, un SCM réécrit, une réponse vrai/faux. C'est idéal pour *voir* la différence entre `observe` et `do` sans nombres, mais Tweety **ne chiffre pas** un effet causal ni ne lève quantitativement un paradoxe de Simpson. Les séries probabilistes du dépôt reprennent **exactement ce notebook** avec des distributions :
 
 - [Infer-05-Causal-Inference](../../Probas/Infer/Infer-05-Causal-Inference.ipynb) — le **jumeau distributionnel par message passing** : `P(Y|do(X))` calculé par mutilation de graphe en Infer.NET (EP/VMP), ajustements backdoor / front-door, paradoxe de Simpson résolu numériquement.
-- [PyMC-05-Causal-Inference](../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb) — la version **MCMC** avec l'opérateur natif `pm.do` et le contrefactuel par abduction.
+- [PyMC-05-Causal-Inference-Python](../../Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb) — la version **MCMC** avec l'opérateur natif `pm.do` et le contrefactuel par abduction.
 - [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) — le même `do` monte d'un cran : à **quelle échelle** un système fait-il le plus de travail causal ?
 
 Vue d'ensemble des quatre paradigmes : le [README IIT](../../IIT/README.md#ponts-causaux--le-do-calculus-de-pearl-à-travers-les-paradigmes), section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes ».

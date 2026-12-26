@@ -4,7 +4,7 @@
 
 CoursIA est un curriculum de notebooks Jupyter interactifs pour apprendre l'IA en la mettant en œuvre. On y part des algorithmes de recherche et des contraintes, puis on aborde le raisonnement formel, l'incertitude, la théorie des jeux, le machine learning, l'apprentissage par renforcement, l'IA générative et le trading algorithmique. Des familles plus récentes complètent le tableau : théorie de la complexité, compression de l'information, traitement automatique des langues, calcul physique vérifiable et art génératif de symétrie. Certaines séries vont jusqu'à la recherche : preuve mécanisée de théorèmes, évaluation rigoureuse de modèles et mesure de l'émergence causale dans leurs représentations internes.
 
-Les notebooks utilisent Python, C# avec .NET Interactive et Lean 4. De nombreux concepts existent en **jumeaux C#/Python** : même problème et même progression, dans deux écosystèmes, afin de distinguer les idées de leur implémentation. Les parcours locaux sans clé ni GPU offrent une entrée immédiate ; les séries qui requièrent une API, le cloud, WSL ou une infrastructure GPU documentent leur environnement dès la mise en route.
+Les notebooks utilisent Python, C# avec .NET Interactive, Rust avec evcxr et Lean 4. De nombreux concepts existent en **jumeaux C#/Python** : même problème et même progression, dans deux écosystèmes, afin de distinguer les idées de leur implémentation. Les parcours locaux sans clé ni GPU offrent une entrée immédiate ; les séries qui requièrent une API, le cloud, WSL ou une infrastructure GPU documentent leur environnement dès la mise en route.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -16,9 +16,9 @@ Les notebooks utilisent Python, C# avec .NET Interactive et Lean 4. De nombreux 
 
 ### Démarrer sans rien installer
 
-[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge/svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
+[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
-Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** (les heures gratuites du plan GitHub personnel, puis facturation) — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
+Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** : un compte GitHub personnel inclut 120 heures-cœur gratuites par mois (soit 60 heures sur la machine à 2 cœurs demandée par ce bouton) et 15 Go de stockage, puis la facturation s'applique — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
 
 ```bash
 docker run -p 8888:8888 ghcr.io/jsboige/coursia-learning:latest
@@ -32,11 +32,13 @@ Une série ne se lit pas comme une liste de fichiers à parcourir en entier. La 
 |---|---|---|
 | **Parcours principal** | les notebooks à **numéro nu** (`01`, `02`, `03`…), dans l'ordre | chacun porte un concept et ne suppose que ce qui le précède ; mis bout à bout, ils couvrent l'essentiel de la série |
 | **Approfondissement** | les notebooks à **lettre** d'un palier (`02b`, `02c`…) | une lettre creuse le palier dont elle porte le numéro : formalisation, variante, résultat plus récent. On l'ouvre pour aller plus loin sur ce palier, pas pour avancer dans la série |
-| **Recherche** | les **sous-séries** et les sections « Pour aller plus loin » des READMEs | une sous-série a son propre préfixe, son propre arc et un notebook pont depuis sa série mère |
+| **Recherche** | les sections « Pour aller plus loin » des READMEs | une piste en extension du parcours, à ouvrir après lui |
 
 Pour un premier passage, lisez les numéros nus d'une série sans ouvrir une seule lettre. Revenez ensuite aux lettres des paliers qui vous ont retenu. Les jumeaux Python, C# et Lean d'un même notebook partagent son numéro : choisissez l'implémentation, pas le contenu.
 
-Les READMEs de série adoptent progressivement cette organisation. D'abord la table du parcours principal, où chaque palier renvoie à ses approfondissements ; puis les approfondissements, décrits palier par palier ; enfin la matière de recherche. Chaque section y annonce son public : Découverte, Licence ou Recherche.
+Les **sous-séries** ne sont pas une vitesse de lecture : chacune est un espace à part entière. Deux formes se distinguent. Une sous-série de **sous-domaine** est aussi accessible que la série mère : son escalier monte tôt, au palier où son sujet entre, et son parcours se suit au même niveau que le parcours principal. Un **banc de recherche** s'ouvre en extension du parcours principal : son capstone se situe à la fin de la série. Le README de chaque sous-série annonce sa forme.
+
+Les READMEs de série adoptent progressivement cette organisation. D'abord la table du parcours principal, où chaque palier renvoie à ses approfondissements ; puis les approfondissements, décrits palier par palier ; enfin les sections « Pour aller plus loin » ; les sous-séries, elles, sont présentées à part, chacune annoncée par sa forme. Chaque section y annonce son public : Découverte, Licence ou Recherche.
 
 ### Choisir son principe de navigation
 
@@ -62,14 +64,14 @@ MyIA.AI.Notebooks/
   SymbolicAI/      -> Raisonnement formel (Lean 4, Tweety, Semantic Web, Smart Contracts, Planners, SMT, Argument Analysis, Symbolic Learning) -- la plus vaste série du dépôt
   Probas/          -> Programmation probabiliste (Infer.NET, PyMC, Pyro) + théorie de la décision
   GameTheory/      -> Théorie des jeux, équilibres de Nash, mechanism design (sous-séries Dynamics, Coalitions, Metajeux, SocialChoice)
-  ML/              -> Machine Learning (ML.NET, agents ADK)
+  ML/              -> Machine Learning (ML.NET, agents ADK, apprentissage par renforcement : du bandit au post-training des LLMs, DQN, PPO, SAC, GRPO, DPO)
   NLP/             -> Traitement automatique des langues -- du mot aux modèles du langage (spaCy, CRF, word2vec)
-  RL/              -> Reinforcement Learning (du bandit au post-training des LLMs : DQN, PPO, SAC, GRPO, DPO)
   IIT/             -> Information intégrée (Tononi, PyPhi) + banc ICT : trajectoires causales, du tri au LLM
   Physique/        -> Des modèles aux calculs vérifiables (Burgers, théories de jauge, intégrales de Feynman, information quantique)
   CaseStudies/     -> Études de cas interdisciplinaires
   Symmetry/        -> Art génératif sur les groupes de symétrie du plan (frieze, wallpaper, rosettes)
   GenAI/           -> IA générative (Image, Audio, Video, 3D, Texte, Semantic Kernel, Aspire, Vibe Coding) -- l'une des plus vastes séries
+    GenAI/AgentFramework/ -> Portage de Semantic Kernel vers Microsoft Agent Framework
   QuantConnect/    -> Trading algorithmique (notebooks pédagogiques + stratégies backtestées + pipeline ML)
   cross-series/    -> Applications transverses (matching-cv, socle métadonnées, i18n)
 ```
@@ -197,6 +199,8 @@ Comment un ordinateur trouve-t-il son chemin dans un labyrinthe, ordonne-t-il un
 
 **[Applications](MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/README.md)** -- Chaque concept se mesure sur un problème réel, souvent adapté d'un projet étudiant : N-Queens, plannings, démineur hybride, Wordle par théorie de l'information, nonogrammes, Wave Function Collapse, Puissance 4, tournées de véhicules, portefeuille ou réglage d'hyperparamètres. Une veine récente pousse les solveurs jusqu'à leur certificat : coloration d'arêtes et conjecture de Tutte, cryptanalyse différentielle par SAT, planification multi-agents sans collision, enchères combinatoires et covering arrays. L'audit de la garantie devient alors l'exercice : distinguer résultat trouvé, optimum prouvé et approximation honnêtement bornée.
 
+**[Frontières](MyIA.AI.Notebooks/Search/Part5-Frontieres/README.md) -- auditer une garantie, distiller un preprint** -- La cinquième partie ne traite pas un problème classique pour l'apprendre : chaque carnet confronte une affirmation récente -- théorème arXiv, preprint de conception de solveurs, garantie d'un mécanisme d'enchères -- à un oracle indépendant, un certificat ou un témoin vérifiable à la main. On y vérifie la coloration d'arêtes cubiques, on modélise un belt balancer Factorio en MIP continu puis en CP-SAT, on audite un planificateur multi-agents, des enchères combinatoires et leurs paiements VCG, des covering arrays, l'apprentissage du branchement, l'équilibre de chaîne d'assemblage, l'assemblage orbital et le RCPSP/max ; viennent ensuite le neural diving, l'abstraction à dette bornée, le problème du mot par automates finis et les ratios d'approximation mesurés sous leurs bornes. Le verdict honnête -- garantie établie, écart mesuré, non comparable -- y compte autant que le résultat, et plusieurs carnets existent en jumeaux Python, C# et Rust.
+
 Cette série est aussi un carrefour : ses algorithmes irriguent Sudoku (DLX, automates), SymbolicAI (Z3, planification PDDL), GameTheory (Minimax, MCTS) et RL (MCTS et DQN), et ses métaheuristiques reviennent régler les hyperparamètres du Machine Learning.
 
 Python et C# | [README détaillé](MyIA.AI.Notebooks/Search/README.md)
@@ -221,15 +225,15 @@ Vérifier qu'une solution est correcte, et en trouver une : la théorie de la co
 
 Les lettres ouvrent la recherche, chacune sur un résultat lu à la source : transition de phase de SAT, word RAM et conjectures de prétraitement, réductions lopsided du triangle, conjectures online tombées en 2026, BosonSampling, bornes de Kolmogorov, la réfutation annoncée d'ETH examinée pour ce qu'elle établit et ne prouve pas, jusqu'à la règle 30 de Wolfram et aux machines de Gödel. Chaque notion est confrontée au state de Mathlib -- aucune classe de complexité temporelle n'y est définie, et le dépôt l'écrit plutôt que de le contourner. La série tient ses ponts : Ryser réutilisé par Sudoku-15, la discrepancy de Search, la sensibilité reliée au théorème de Huang. Aucune dépendance externe : chaque objet est construit dans le carnet, et les paliers principaux existent en jumeaux C#/Python.
 
-Python et C# | [README détaillé](MyIA.AI.Notebooks/InformationCalcul/Complexity/README.md)
+Python et C# | [README détaillé](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.md)
 
 ### Compression -- Représenter l'information à moindre coût
 
 Le pendant exact de la question précédente : là où Complexity mesure le coût de *calculer*, Compression mesure le coût de *représenter*. Le parcours principal reconstruit dans le carnet chaque codec fondateur -- Shannon-Fano et Huffman avec l'inégalité de Kraft, le Huffman canonique des formats réels, LZ77 à fenêtre glissante, puis les codes ANS modernes qui approchent l'entropie (environ 0,09 bit par symbole là où Huffman en consomme 1 sur une distribution 99 %/1 %). Le volet appris montre ensuite ce que la compression dit des modèles : quantification, élagage et distillation des poids, jusqu'à MDL -- et l'incompressibilité de Kolmogorov, non calculable, comme borne naturelle.
 
-La série va plus loin que les codecs. Le lake [`Compression_lean`](MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/) prouve l'optimalité de Huffman et l'inégalité de Kraft-McMillan en Lean 4 ; 04b trace les fronts de Pareto des codecs réels ; 05b construit un découvreur DSL neuro-symbolique de douze opcodes vérifié par SHA-256 ; 07 et 07b font trier des fichiers par un LLM local -- d'abord par appels d'outil opératoires, puis sous Semantic Kernel sur un corpus réel, avec un codec à dictionnaire partagé et son invariant de couverture prouvé, la comparaison publiée y compris quand elle est défavorable. Les paliers 01-04 existent en jumeaux C# en BCL pure.
+La série va plus loin que les codecs. Le lake [`Compression_lean`](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/) prouve l'optimalité de Huffman et l'inégalité de Kraft-McMillan en Lean 4 ; 04b trace les fronts de Pareto des codecs réels ; 05b construit un découvreur DSL neuro-symbolique de douze opcodes vérifié par SHA-256 ; 07 et 07b font trier des fichiers par un LLM local -- d'abord par appels d'outil opératoires, puis sous Semantic Kernel sur un corpus réel, avec un codec à dictionnaire partagé et son invariant de couverture prouvé, la comparaison publiée y compris quand elle est défavorable. Les paliers 01-04 existent en jumeaux C# en BCL pure.
 
-Python, C# et Lean 4 | [README détaillé](MyIA.AI.Notebooks/InformationCalcul/Compression/README.md)
+Python, C# et Lean 4 | [README détaillé](MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/README.md)
 
 ### SymbolicAI -- Raisonnement formel
 
@@ -263,7 +267,9 @@ L'autre est [Argumentum](https://www.argumentum.games), le *corpus et le produit
 
 Tout l'enjeu pédagogique tient dans la jointure -- où le LLM, fiable pour extraire mais faible pour prouver, passe la main au vérificateur formel, et comment une boucle informel/formel converge vers un verdict. C'est l'incarnation appliquée du fil de la série : le symbolique comme garde-fou du neuronal, mis au service de la pensée critique, du fact-checking et de l'audit de contenus générés par IA.
 
-**[Symbolic Learning](MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md) -- apprendre de la connaissance, pas seulement des données** -- Cette sous-série demande comment apprendre avec peu d'exemples, produire des règles lisibles et réutiliser une théorie du domaine déjà connue. Elle part des espaces de versions et de l'apprentissage par explication, passe par la programmation logique inductive et l'apprentissage actif d'automates, puis rejoint le neuro-symbolique : logiques différentiables, fouille de règles sur graphes et boucles où un LLM propose ce qu'un vérificateur symbolique contrôle. L'apprentissage statistique apporte la généralisation numérique ; l'apprentissage symbolique apporte structure, parcimonie et interprétabilité.
+**[CLIPS](MyIA.AI.Notebooks/SymbolicAI/Clips/README.md) -- règles exactes, appartenance floue et facteurs de certitude** -- La sous-série met le moteur de règles CLIPS au banc de deux façons de formaliser un même constat : d'un côté une règle exacte, un seuil net ; de l'autre un degré d'appartenance floue, une gradation continue exécutée par FuzzyCLIPS. Elle isole ensuite le facteur de certitude de MYCIN, ni probabilité ni degré flou, et rejoue sa propagation et son cumul le long des règles sur l'exemple WINEX livré par CLIPS, confronté au texte de Shortliffe et Buchanan qui l'a fondé. Tout s'exécute dans un vrai moteur via `clipspy`, rien n'est simulé.
+
+**[Symbolic Learning](MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md) -- apprendre de la connaissance, pas seulement des données** -- Cette série, rangée sous [ML](MyIA.AI.Notebooks/ML/README.md), demande comment apprendre avec peu d'exemples, produire des règles lisibles et réutiliser une théorie du domaine déjà connue. Elle part des espaces de versions et de l'apprentissage par explication, passe par la programmation logique inductive et l'apprentissage actif d'automates, puis rejoint le neuro-symbolique : logiques différentiables, fouille de règles sur graphes et boucles où un LLM propose ce qu'un vérificateur symbolique contrôle. L'apprentissage statistique apporte la généralisation numérique ; l'apprentissage symbolique apporte structure, parcimonie et interprétabilité.
 
 Vue d'ensemble, la série raconte une seule idée déclinée d'une sous-série à l'autre : reformuler une affirmation dans un cadre où elle devient vérifiable. Tweety formalise un débat en sémantiques d'acceptabilité, le Web Sémantique ancre des faits dans un graphe interrogeable, Lean réduit une preuve à ce que son noyau accepte ligne à ligne, les contrats se relisent à l'aune de leur vérification formelle, le planificateur confronte une intention dite en mots à un solveur qui tranche, l'argumentation et l'apprentissage symbolique rebouclent un LLM sur un vérificateur. Ce geste -- changer de représentation jusqu'à ce que la garantie devienne possible -- déborde SymbolicAI : on le retrouve dans les portages Lean de la théorie des jeux (existence de Nash, impossibilité d'Arrow, valeur de Shapley) et dans la théorie de la décision de Probas, partout où le dépôt fait passer un résultat du plausible au contrôlable. C'est la grille que propose [La mer qui monte](docs/cadrage/grothendieckian-lens.md) : à mesure que l'IA bascule vers les grands modèles, la rendre digne de confiance, ce sera trouver le cadre où son affirmation se vérifie.
 
@@ -297,6 +303,10 @@ Une strate plus récente étend le vocabulaire stratégique lui-même, dans la s
 
 **L'agrégation des préférences -- choix social et impossibilités** -- Une sous-série dédiée, [SocialChoice](MyIA.AI.Notebooks/GameTheory/SocialChoice/README.md), prolonge le bloc sur l'agrégation collective et l'éclaire sous trois angles à la fois. Le théorème d'impossibilité d'Arrow y apparaît contre-intuitif quand on le simule, inévitable quand on le prouve en Lean, et franchement insatisfiable quand on l'encode en problème SAT résolu par Z3 -- trois façons de saisir un même résultat. S'y ajoutent le paradoxe libéral de Sen, les méthodes de vote classiques (Condorcet, Borda, Copeland) et le modèle spatial de Downs. C'est le pont le plus direct vers la gouvernance on-chain étudiée dans SmartContracts, où un vote de DAO n'est qu'une règle d'agrégation soumise aux mêmes impossibilités.
 
+**Prolonger le capstone 17 -- apprentissage multi-agent et information asymétrique** -- La sous-série [GameTheory-17-MultiAgent-RL](MyIA.AI.Notebooks/GameTheory/MultiAgentRL/README.md) reprend le capstone d'apprentissage multi-agent sur deux arcs. Le premier approfondit l'information asymétrique : les modèles fondateurs (marché des citrons d'Akerlof, signal coûteux de Spence, screening de Rothschild-Stiglitz, équilibres de Wilson-Miyazaki), leurs certificats exécutés dans les carnets Lean 4, la persuasion bayésienne dont la concavification est évaluée par deux méthodes indépendantes qui doivent s'accorder, puis l'équilibre de marché lu comme un bilan d'espérances. Le second porte le self-play tabulaire du dilemme du prisonnier sur PettingZoo, où l'organe multi-agent de la série RL rejoint la théorie des jeux.
+
+**Exposer un jeu résolu comme service** -- Le dossier [gateway](MyIA.AI.Notebooks/GameTheory/gateway/README.md) n'ajoute rien au carnet de CFR : il en expose le moteur derrière un microservice REST de Jupyter Kernel Gateway (`POST /gametheory/cfr`) qui résout Kuhn, Leduc et pierre-papier-ciseaux pour un nombre borné d'itérations, renvoie l'exploitabilité, `nash_conv` et la stratégie moyenne par état d'information, et répond `invalid` plutôt que de lever une exception sur une entrée hors contrat.
+
 Au-delà du tableau noir, ces résultats structurent l'économie numérique : les enchères VCG fondent la publicité en ligne, à l'échelle de milliards de transactions par jour, l'algorithme de Gale-Shapley affecte étudiants aux écoles et internes aux hôpitaux -- un mécanisme couronné par le prix Nobel d'économie 2012 -- et la Counterfactual Regret Minimization a permis aux machines de battre les meilleurs joueurs de poker. GameTheory est ainsi un carrefour : elle prolonge la théorie de la décision de **Probas** vers l'interaction stratégique, alimente le **RL** par son volet multi-agent, irrigue **SmartContracts** par le vote vérifiable et la gouvernance, et partage avec **SymbolicAI** l'exigence de la preuve vérifiée par la machine.
 
 Python (Nashpy, OpenSpiel, Z3), C# et Lean 4 | [README détaillé](MyIA.AI.Notebooks/GameTheory/README.md)
@@ -307,9 +317,9 @@ Comment passe-t-on d'un tableur rempli de données à un modèle qui prédit, re
 
 **[ML.NET](MyIA.AI.Notebooks/ML/ML.Net/README.md) -- le Machine Learning sans quitter l'écosystème .NET** -- Le premier volet construit le pipeline complet en C# : `MLContext`, `IDataView`, feature engineering, entraînement, AutoML, validation croisée et explication par importance de permutation, puis prévision SSA, interopérabilité ONNX et recommandation. Chaque étape a son jumeau scikit-learn : la parité rend visibles les invariants du pipeline jusque dans le non-supervisé, avec clustering RFM et détection d'anomalies. Le capstone marie ML.NET à la régression bayésienne d'Infer.NET pour prédire une valeur et sa plage de confiance -- pont direct vers Probas.
 
-**[Data Science avec agents](MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md) (Python)** -- Entre les fondations et les agents, deux cursus ont grandi. Le cours canonique couvre régressions, ensembles, biais-variance et PAC, puis l'évaluation responsable : calibration des probabilités, équité par sous-groupe, données déséquilibrées et analyse d'erreurs. Le lake [`learning_theory_lean`](MyIA.AI.Notebooks/ML/learning_theory_lean/) certifie la convergence de Novikoff et la complexité d'échantillon PAC. Le parcours deep learning ouvre ensuite la boîte noire couche par couche : rétropropagation écrite à la main et vérifiée par différence finie, optimiseurs, régularisation, attention, transformer, modèles génératifs et distillation, chaque mécanisme étant construit *from scratch* avant son équivalent PyTorch.
+**[Python pour les données](MyIA.AI.Notebooks/ML/PythonDonnees/README.md)** donne le socle d'analyse : NumPy, pandas, visualisation et statistiques descriptives, avec des jumeaux Python et C#. **[Vision](MyIA.AI.Notebooks/ML/Vision/README.md)** construit les convolutions, les réseaux profonds, le transfert d'apprentissage et la détection ; sa sous-série **[Scattering](MyIA.AI.Notebooks/ML/Vision/Scattering/README.md)** explicite l'invariance des réseaux par les ondelettes. Entre les fondations et les agents, deux cursus restent provisoirement rangés sous [Data Science avec agents](MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md) : le cours canonique couvre régressions, ensembles, biais-variance et PAC, puis l'évaluation responsable ; le parcours deep learning ouvre la boîte noire couche par couche, chaque mécanisme étant construit *from scratch* avant son équivalent PyTorch. Le lake [`learning_theory_lean`](MyIA.AI.Notebooks/ML/learning_theory_lean/) certifie la convergence de Novikoff et la complexité d'échantillon PAC.
 
-Le dernier volet change enfin qui tient le pipeline : au lieu d'écrire seul le code d'analyse, on orchestre des agents LLM qui le produisent et l'exécutent. LangChain construit l'agent outillé ; Google ADK monte vers les boucles planner-coder, DS-STAR, MLE-STAR et le déploiement BigQuery/BQML. Le support multi-provider -- Gemini, OpenAI ou vLLM local -- permet surtout d'étudier quand un agent accélère réellement l'analyse et comment le juger contre le référent manuel construit auparavant.
+Le dernier volet change enfin qui tient le pipeline : **[Agents de données](MyIA.AI.Notebooks/ML/AgentsDonnees/README.md)** construit l'agent outillé avec LangChain ; **[Orchestration d'agents](MyIA.AI.Notebooks/ML/OrchestrationAgents/README.md)** monte avec Google ADK vers les boucles planner-coder, DS-STAR, MLE-STAR et le déploiement BigQuery/BQML. Le support multi-provider -- Gemini, OpenAI ou vLLM local -- permet d'étudier quand un agent accélère réellement l'analyse et comment le juger contre le référent manuel construit auparavant.
 
 Cette série irrigue le reste du dépôt par sa démarche d'évaluation : on la retrouve dans QuantConnect (modèles prédictifs de trading), RL (mêmes gradients, mêmes réseaux, même méfiance du surapprentissage) et Probas (l'inférence bayésienne du TP) ; son réglage d'hyperparamètres rejoint les métaheuristiques de Search ; et ses agents LLM reposent sur les modèles couverts par GenAI -- où les modèles ONNX de ML.NET servent justement à déployer BERT et Whisper.
 
@@ -320,6 +330,8 @@ C# et Python | [README détaillé](MyIA.AI.Notebooks/ML/README.md)
 Comment transformer un texte en objets que l'on peut analyser, comparer ou classer ? La série part des mots, des étiquettes grammaticales et des dépendances, puis construit les modèles probabilistes de séquences, les représentations vectorielles et les classifieurs -- le socle classique sur lequel les modèles de langage modernes se lisent encore. C'est une **série plate**, à numéros nus : un seul arc, du mot aux modèles du langage, avec spaCy et les dépendances, les n-grammes et la perplexité, les CRF et Viterbi, les grammaires PCFG et CYK, les HMM, la recherche d'information TF-IDF et BM25, les vecteurs de mots par cooccurrences-PPMI-SVD, word2vec, les sous-mots de FastText, puis la classification par Naive Bayes et régression logistique softmax. Presque tous les paliers existent en jumeau C#, et tout tourne sur CPU, sans clé d'API.
 
 Les petits corpus y sont un choix délibéré : ils permettent de suivre les calculs et d'examiner les erreurs au niveau d'une phrase ou d'une prédiction, puis de comparer l'implémentation pédagogique à son témoin de bibliothèque -- NLTK, hmmlearn, CRFsuite, scikit-learn -- en posant la question qui traverse la série : deux modèles d'accord mesurent-ils la même chose ? Le [support de cours TAL](slides/09-traitement-automatique-langues/slides.md) situe ces fondations dans le passage aux LLM, et la série se prolonge naturellement dans [GenAI/Texte](MyIA.AI.Notebooks/GenAI/Texte/README.md) : tokenisation, recherche sémantique et évaluation des textes générés.
+
+**[gateway](MyIA.AI.Notebooks/NLP/gateway/README.md) -- le décodage de Viterbi servi en REST** -- Le dossier ajoute, à côté du carnet HMM, un carnet de service qui expose le décodage de Viterbi et l'algorithme de l'avant derrière `POST /nlp/viterbi`. Le cœur Python travaille en espace des logarithmes -- un symbole inconnu est plafonné plutôt que de produire `log(0)` --, l'avant majore le meilleur chemin puisqu'il somme sur toutes les trajectoires, et une entrée hors contrat reçoit une réponse `invalid` sans exception levée.
 
 Python et C# | [README détaillé](MyIA.AI.Notebooks/NLP/README.md)
 
@@ -341,6 +353,8 @@ Chaque modalité (Image, Audio, Video) suit la même montée en quatre niveaux -
 
 **[Semantic Kernel](MyIA.AI.Notebooks/GenAI/SemanticKernel/README.md)** -- Le SDK d'orchestration agentique de Microsoft, en Python et en C#/.NET Interactive : plugins, agents, filtres, vector stores, Process Framework, multimodalité et MCP. Démonstrateur phare : un NotebookMaker à trois agents (Admin, Coder, Reviewer) qui génère lui-même des notebooks pédagogiques.
 
+**[Agent Framework](MyIA.AI.Notebooks/GenAI/AgentFramework/README.md)** -- L'orchestrateur qui prend la suite de Semantic Kernel chez Microsoft, dans son propre dossier et son propre environnement. Chaque carnet porté garde le numéro de son original, qui reste en place : les deux versions se lisent côte à côte, et l'écart entre les deux SDK devient lui-même un sujet de cours. Premier portage : Fort Boyard, une partie de devinettes entre agents.
+
 **[FineTuning](MyIA.AI.Notebooks/GenAI/FineTuning/README.md) -- adapter sans tout ré-entraîner** -- La boîte à outils pratique de la spécialisation : LoRA et QLoRA pour n'entraîner qu'une poignée de paramètres, SFT pour apprendre un format de réponse, DPO pour aligner sur des préférences et *model merging* pour combiner plusieurs spécialisations. Le parcours va désormais jusqu'au LoRA vision-langage et reste orienté vers une question concrète : qu'est-ce qui tient réellement sur le GPU disponible ?
 
 **[PostTraining](MyIA.AI.Notebooks/GenAI/PostTraining/README.md) -- la chaîne complète, du SFT au RL à récompense vérifiable** -- C'est ici que se fabrique concrètement un assistant, et c'est l'une des séries les plus denses du dépôt. Elle remonte toute la chaîne -- SFT, puis RLHF, puis DPO, puis GRPO, puis RLVR -- en expliquant à chaque étape *la formule du loss avant le code*, parce que le point pédagogique n'est pas qu'un `trainer.train()` converge, mais qu'on sache pourquoi DPO se passe d'un reward model et pourquoi GRPO se passe d'un critique. Trois notebooks réimplémentent la famille « sans critique » **depuis zéro** sur un environnement jouet CPU -- GRPO, RLOO et GAE côte à côte, où l'on voit l'arbitrage biais-variance à l'œuvre et où le « collapse » observé à un pas se révèle une propriété du banc d'essai plutôt que de l'algorithme, une fois le crédit rendu véritablement différé. Les corrections DAPO et Dr.GRPO montrent ensuite comment l'objectif GRPO originel se répare quand sa normalisation introduit ses propres biais. Deux autres sortent du jouet et entraînent un **vrai modèle** (Qwen3.5-0.8B en QLoRA 4-bit, sur un GPU de 8 Go) contre des récompenses *vérifiées par un solveur* -- Z3 sur des contraintes arithmétiques, SymPy et un N-reines -- avec un détecteur de *reward hacking* branché en ligne pendant l'entraînement, et une validation multi-seed. La discipline d'évaluation du dépôt s'y applique à la lettre : un gain se déclare sur plusieurs graines ou ne se déclare pas.
@@ -351,7 +365,7 @@ Chaque modalité (Image, Audio, Video) suit la même montée en quatre niveaux -
 
 Côté **mémoire des agents**, la sous-série [RAG et Mémoire Sémantique](MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/README.md) est devenue un cursus complet : retrieval avancé, embeddings et tokenisation reconstruits depuis zéro, stockage vectoriel, puis Kernel Memory en processus, en Python, en recherche hybride et multimodale. Qdrant en est le backend opérationnel pour ancrer les agents de codage dans l'historique des conversations et le code des dépôts.
 
-**[Aspire](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/README.md) -- la pile IA inattendue : C#/.NET** -- Une sous-série à contre-courant : décrire modèles, bases vectorielles, services, secrets, santé et télémétrie dans un **AppHost** compilé et typé plutôt que dans un assemblage de Compose et de scripts. Partie de l'orchestration GPU et multi-machines, elle couvre désormais observabilité OpenTelemetry, streaming d'agents par Channels, tests d'intégration avec conteneurs éphémères, garde-fous Roslyn exécutés dans le build et flotte sémantique multi-connecteurs. Quatre autres axes .NET vivent dans le hub dédié [Integrations-DotNet](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/) : [EF Core](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/01-EFCore-Requetes-Compilees.ipynb) fait du compilateur un garde-fou jusque dans les requêtes, le [SDK GitHub Copilot](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/) pilote depuis C# un agent en streaming avec des endpoints typés, [Orleans](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/README.md) apporte des grains acteurs stateful pour les workloads IA et [Scrutor](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/README.md) découvre des endpoints de minimal API par convention.
+**[Aspire](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/README.md) -- la pile IA inattendue : C#/.NET** -- Une sous-série à contre-courant : décrire modèles, bases vectorielles, services, secrets, santé et télémétrie dans un **AppHost** compilé et typé plutôt que dans un assemblage de Compose et de scripts. Partie de l'orchestration GPU et multi-machines, elle couvre désormais observabilité OpenTelemetry, streaming d'agents par Channels, tests d'intégration avec conteneurs éphémères, garde-fous Roslyn exécutés dans le build et flotte sémantique multi-connecteurs. Quatre autres axes .NET vivent dans le hub dédié [Integrations-DotNet](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/) : [EF Core](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb) fait du compilateur un garde-fou jusque dans les requêtes, le [SDK GitHub Copilot](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/) pilote depuis C# un agent en streaming avec des endpoints typés, [Orleans](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/README.md) apporte des grains acteurs stateful pour les workloads IA et [Scrutor](MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/README.md) découvre des endpoints de minimal API par convention.
 
 **[Vibe-Coding](MyIA.AI.Notebooks/GenAI/Vibe-Coding/README.md)** -- Le développement assisté par agents IA : ateliers progressifs sur Claude Code et Roo Code, compétences, sous-agents, MCP et hooks, complétés par les agents conteneurisés Claw-Systems et le proxy multi-provider Claudish. La question directrice est celle qui suit naturellement l'écriture assistée : *si un agent produit le code, qui le relit et quelles garanties restent indépendantes de lui ?* L'analyseur Roslyn **MyIA.AgentSafetyAnalyzer** compile ces garde-fous dans le build : règles de sécurité, correction automatique des secrets codés en dur, registre de suppressions et tests. Il est distinct d'**AgentGuard.Analyzers**, le volet Roslyn de la sous-série Aspire. Un second chantier branche un REPL C# sur un processus .NET vivant pour l'observer et le corriger sans l'arrêter.
 
@@ -361,9 +375,11 @@ Tout converge dans un fil rouge transverse : le **Texte** structure un script, l
 
 Python | [README détaillé](MyIA.AI.Notebooks/GenAI/README.md)
 
-**[FallacyDetection](MyIA.AI.Notebooks/GenAI/FallacyDetection/README.md) -- reconnaître un sophisme, et savoir pourquoi le modèle l'a reconnu** -- Une série jeune, et volontairement exposée : elle prend un problème que le reste du dépôt aborde par le formalisme -- la détection de sophismes -- et l'attaque cette fois par le modèle de langage, en s'imposant de rendre compte de sa décision. La question directrice n'est pas « le modèle classe-t-il bien ? » mais **« qu'a-t-il appris au juste ? »** : distinguer ce qu'un *fine-tuning* mémorise (le motif de raisonnement « du général au particulier ») de ce qu'un *post-training* sait réemployer sur des cas inédits. Le verdict est arbitré par des autoencodeurs parcimonieux entraînés sur le modèle lui-même -- ce qui fait de cette série le prolongement appliqué de la strate 6 du banc **ICT**, et son critère de succès déclaré : sans SAE disponibles sur au moins trois tailles de modèle, le pivot interprétabilité n'est pas tenu, et l'EPIC l'écrit noir sur blanc plutôt que de reformuler le succès après coup. La vraie difficulté est celle des **données**, et la série la traite en premier plutôt qu'en note de bas de page : un petit corpus d'amorçage, puis deux sources d'une autre échelle -- les corpus académiques annotés et surtout un corpus **synthétique** engendré par le produit cartésien des cartes **Argumentum** (167 scénarios de discours croisés avec 1 408 sophismes). Les deux notebooks en ligne publient un résultat négatif : le [paysage des jeux de données](MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb) confronte les corpus académiques disponibles en accès réel, l'[écart de couverture taxonomique](MyIA.AI.Notebooks/GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb) mesure ce qu'ils couvrent effectivement de la taxonomie Argumentum -- et la réponse est : une petite part, très inégalement répartie. Sous-série de GenAI ; le périmètre in-scope est documenté dans `docs/notebook-metadata/production-scope.md`.
+**[FallacyDetection](MyIA.AI.Notebooks/GenAI/FallacyDetection/README.md) -- reconnaître un sophisme, et savoir pourquoi le modèle l'a reconnu** -- Une série jeune, et volontairement exposée : elle prend un problème que le reste du dépôt aborde par le formalisme -- la détection de sophismes -- et l'attaque cette fois par le modèle de langage, en s'imposant de rendre compte de sa décision. La question directrice n'est pas « le modèle classe-t-il bien ? » mais **« qu'a-t-il appris au juste ? »** : distinguer ce qu'un *fine-tuning* mémorise (le motif de raisonnement « du général au particulier ») de ce qu'un *post-training* sait réemployer sur des cas inédits. Le verdict est arbitré par des autoencodeurs parcimonieux entraînés sur le modèle lui-même -- ce qui fait de cette série le prolongement appliqué de la strate 6 du banc **ICT**, et son critère de succès déclaré : sans SAE disponibles sur au moins trois tailles de modèle, le pivot interprétabilité n'est pas tenu, et l'EPIC l'écrit noir sur blanc plutôt que de reformuler le succès après coup. La vraie difficulté est celle des **données**, et la série la traite en premier plutôt qu'en note de bas de page : un petit corpus d'amorçage, puis deux sources d'une autre échelle -- les corpus académiques annotés et surtout un corpus **synthétique** engendré par le produit cartésien des cartes **Argumentum** (167 scénarios de discours croisés avec 1 408 sophismes). Les deux notebooks en ligne publient un résultat négatif : le [paysage des jeux de données](MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb) confronte les corpus académiques disponibles en accès réel, l'[écart de couverture taxonomique](MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb) mesure ce qu'ils couvrent effectivement de la taxonomie Argumentum -- et la réponse est : une petite part, très inégalement répartie. Sous-série de GenAI ; le périmètre in-scope est documenté dans `docs/notebook-metadata/production-scope.md`.
 
 **Trois sections plus jeunes complètent la série** -- [HumorDetection](MyIA.AI.Notebooks/GenAI/HumorDetection/README.md), série sœur de FallacyDetection, construit un corpus d'humour annoté par plusieurs annotateurs, avec une typologie par forme et un accord inter-annotateurs mesuré et committé ; [Security](MyIA.AI.Notebooks/GenAI/Security/README.md) distille l'oversight scalable, le contrôle par interprétabilité, la surface d'attaque des outils d'agents (injection par description, rug pull, collision de noms) et la red team au-delà de l'injection ; [activites](MyIA.AI.Notebooks/GenAI/activites/README.md) rassemble les activités de cours -- activités d'IA générale et TP GenAI d'équipe, chacune renvoyant à la série du dépôt qui enseigne la notion.
+
+**`_research` -- les chantiers de mesure avant le carnet** -- Le dossier [`_research`](MyIA.AI.Notebooks/GenAI/_research/) ne porte pas de parcours d'élève : il conserve les artefacts de recherche dont les séries GenAI ont besoin pour trancher une question avant d'en faire un enseignement. On y lit le pilote qui qualifie le tokenizer natif C# de Microsoft.ML.Tokenizers face au tokenizer Qwen réel chargé par PythonNet, mesure la parité des ids terme à terme et montre que le découpage pré-BPE, le mapping byte-level, la normalisation NFC et les tokens ajoutés décident du résultat ; la validation bout-en-bout des services quantifiés après migration, avec latence et VRAM relevées ; et l'inventaire des autoencodeurs parcimonieux Qwen qui sert de gate de faisabilité au banc ICT.
 
 ### QuantConnect -- Trading algorithmique
 
@@ -381,13 +397,15 @@ Peut-on appliquer l'IA aux marchés financiers -- et comment savoir si une strat
 
 **[Le cours partenaire](MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.md) -- de l'exercice au déploiement** -- Un volet dédié, sponsorisé par Jared Broad (fondateur de QuantConnect) via le palier Trading Firm, propose une progression opérationnelle : des templates gradués (débutant : croisement EMA sur crypto ; intermédiaire : ranking momentum avec Algorithm Framework ; avancé : RandomForest sur BTC avec ré-entraînement mensuel), des exemples d'instructeur validés par des backtests réels, et des notebooks de recherche QuantBook qui matérialisent le workflow canonique du quant -- *idée, recherche, backtest, déploiement*. Plusieurs stratégies déployées sur le cloud sont directement issues des modèles retenus par le pipeline ML, bouclant la chaîne de la recherche à la production.
 
+**[Les jumeaux C#](MyIA.AI.Notebooks/QuantConnect/CSharp/README.md) -- les mêmes carnets, portés en .NET** -- Chaque jumeau reprend le contrat de son homologue Python en **C# / .NET Interactive**, BCL pur et sans package externe ; le registre des parités porte son niveau de parité et ses écarts connus. Le jumeau de la valorisation des dérivés confronte sur un même call européen la forme fermée de Black-Scholes -- fonction normale implémentée depuis le bas --, l'arbre binomial CRR et la simulation Monte-Carlo : convergence oscillante de l'arbre selon la parité des pas, put américain et prime d'exercice anticipé, intervalle de confiance de la simulation, puis le cas asiatique où la forme fermée se tait. Celui de la validité du backtest montre pourquoi un Sharpe positif n'est jamais une preuve d'avantage : erreur-type du Sharpe mesurée par simulation, distribution du pur bruit, PSR et ses deux pièges de saisie, surapprentissage par balayage de paramètres, dérive d'une fenêtre ouverte, et le seuil de référence que le moteur LEAN applique réellement, lu dans sa source.
+
 Cette série est le terrain où convergent les autres : les modèles prédictifs de **ML** s'y appliquent à des données de marché réelles, **RL** y prolonge ses mêmes gradients et sa même méfiance du surapprentissage, **Probas** y nourrit la gestion bayésienne du risque, **Search** y rejoint l'optimisation d'hyperparamètres, et **GenAI** y branche ses LLMs sur l'analyse de sentiment. Surtout, la discipline d'évaluation qu'elle exige -- préférer un "NO BEATS" vérifié à un "prometteur" sans preuve -- est exactement celle que réclame la série ML : ici, elle a le marché pour juge.
 
 Python | [README détaillé](MyIA.AI.Notebooks/QuantConnect/README.md) | [Strategies](MyIA.AI.Notebooks/QuantConnect/projects/README.md)
 
 ### RL -- Apprentissage par renforcement
 
-Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là où l'apprentissage supervisé prédit à partir d'exemples étiquetés et l'apprentissage non supervisé dégage des structures, le renforcement **agit** : un agent choisit une action, observe la récompense ou la pénalité que lui renvoie son environnement, et corrige sa stratégie à l'essai et à l'erreur. C'est le paradigme derrière AlphaGo, la marche des robots et les moteurs de recommandation. Le fil conducteur de la série est un pari pédagogique assumé -- *agir d'abord, comprendre ensuite* : on entraîne un agent fonctionnel en quelques lignes avec un framework industriel, puis on réimplémente les mêmes algorithmes à la main pour voir ce qui tourne sous le capot.
+Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là où l'apprentissage supervisé prédit à partir d'exemples étiquetés et l'apprentissage non supervisé dégage des structures, le renforcement **agit** : un agent choisit une action, observe la récompense ou la pénalité que lui renvoie son environnement, et corrige sa stratégie à l'essai et à l'erreur. C'est le paradigme derrière AlphaGo, la marche des robots et les moteurs de recommandation. Le fil conducteur de la série est un pari pédagogique assumé -- *agir d'abord, comprendre ensuite* : on entraîne un agent fonctionnel en quelques lignes avec un framework industriel, puis on réimplémente les mêmes algorithmes à la main pour voir ce qui tourne sous le capot. Cette série est rangée sous [ML](MyIA.AI.Notebooks/ML/README.md) et vit dans `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/`.
 
 **Le framework d'abord -- un agent qui marche en quelques lignes** -- Le point d'entrée est **Stable Baselines3** : on entraîne un agent PPO à équilibrer un bâton (CartPole) et on visualise sa progression avant d'avoir écrit la moindre équation. La prise en main s'enrichit ensuite des outils de production -- wrappers pour reconfigurer un environnement, callbacks pour monitorer et sauvegarder, multiprocessing pour accélérer -- puis franchit un saut qualitatif avec les tâches à objectif (goal-conditioned RL) et l'astuce HER, qui réinterprète les échecs comme des succès : on passe d'équilibrer un bâton à garer une voiture. L'intuition concrète précède la théorie, jamais l'inverse.
 
@@ -401,7 +419,9 @@ Comment apprendre à décider quand personne ne fournit la bonne réponse ? Là 
 
 Ce dernier pas ouvre la porte des séries voisines. Le multi-agent prolonge directement **GameTheory** -- équilibre de Nash appris au lieu d'être démontré -- tandis que les MDP généralisent les processus décisionnels bayésiens de **Probas**, dont la théorie de l'utilité fournit le socle. Le renforcement partage avec **ML** ses outils (PyTorch, gradients) et avec **Search** sa parenté entre value iteration et exploration d'un espace d'états ; il s'incarne enfin sur données réelles en **QuantConnect**, où acheter et vendre deviennent des actions et le profit une récompense. L'arc post-training rejoint frontalement **GenAI/PostTraining**, qui aborde le même sujet par l'ingénierie des modèles plutôt que par l'algorithmique du renforcement -- les deux séries se lisent en vis-à-vis. Le contraste feed-forward contre récurrent qui structure ses architectures rejoint enfin la question soulevée par **IIT**.
 
-Python | [README détaillé](MyIA.AI.Notebooks/RL/README.md)
+**[gateway](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/README.md) -- l'itération de valeur et de politique servies en REST** -- Deux carnets de service, un même contrat de MDP et un même gridworld de démonstration : l'un expose les backups de Bellman (`POST /rl/mdp-value-iteration`), l'autre l'évaluation de politique suivie d'une amélioration gloutonne (`POST /rl/mdp-policy-iteration`). Sur le même MDP les deux rendent la même politique, et le carnet d'itération de politique compare les deux compteurs en rappelant qu'ils ne mesurent pas le même travail ; une entrée hors contrat -- distribution non normalisée, facteur d'escompte hors bornes -- reçoit `invalid` sans exception.
+
+Python | [README détaillé](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md)
 
 ### IIT -- Théorie de l'Information Intégrée
 
@@ -429,6 +449,18 @@ Une solution analytique, une identité symbolique, une simulation et la reproduc
 
 Python | [README détaillé](MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)
 
+### SciencesCalcul -- Mathématiques, biologie, droit et géographie
+
+Le hub [Sciences et calcul](MyIA.AI.Notebooks/SciencesCalcul/README.md) accueille, aux côtés de la Physique, quatre autres entrées. Toutes suivent le même contrat : un modèle énoncé avec ses hypothèses, un calcul construit pour être lu, un contrôle indépendant qui ne partage pas son code, un contre-témoin qui doit échouer pour prouver que le contrôle sait échouer, et un statut qui sépare le mesuré du cité et de l'ouvert.
+
+**[Biologie](MyIA.AI.Notebooks/SciencesCalcul/Biologie/README.md) -- les mathématiques et les algorithmes du vivant** -- La série contrôle des modèles du vivant sur des données simulées à vérité connue : croissance logistique, proie-prédateur de Lotka-Volterra et épidémie SIR confrontés à leurs solutions exactes, puis un SIR sur graphe de contacts jugé par la percolation statique ; génétique de Mendel et équilibre de Hardy-Weinberg ; alignement global et local à brèches affines écrits à la main, contrôlés par énumération exhaustive puis par Biopython sur des protéines publiques ; géométrie de la liaison hydrogène et carte des angles dièdres, repliement sur réseau carré énuméré en entier, comptage des paires sur ARN circulaire ; enfin complexité de Lempel-Ziv et dimension fractale de Higuchi calibrées sur des signaux cérébraux simulés. Les carnets sont rangés par pli, dans `Dynamiques/`, `Structures/`, `Sequences/`, `Evolution/` et `Neurones/`.
+
+**[Droit](MyIA.AI.Notebooks/SciencesCalcul/Droit/README.md) -- des règles écrites aux calculs contrôlés** -- Le pilote prend l'enchaînement des contrats à durée déterminée du code du travail : le délai de carence s'y compte en jours d'ouverture de l'entreprise, l'énumération exhaustive des paires de contrats donne la table de la frontière de carence, la plus longue chaîne conforme se cherche par programmation dynamique et se contrôle par force brute sans mémoïsation, et deux lectures de l'article L. 1244-1 sont formalisées côte à côte -- l'écart entre elles est mesuré, pas tranché. Le carnet rend des verdicts de conformité relatifs à ses hypothèses et jamais un avis juridique, en jumeaux Python et C#.
+
+**[Géographie](MyIA.AI.Notebooks/SciencesCalcul/Geographie/README.md) -- la carte comme calcul contrôlé** -- La série mesure ce qu'une projection déforme au lieu de le subir : passage entre WGS 84 et Lambert-93, aire d'un département en projection conforme puis en projection équivalente, écart entre distance planaire et distance géodésique, effet de la simplification d'un contour ; puis les trois décisions qui font mentir une carte bien dessinée -- la clé de jointure, le découpage en classes, le niveau d'agrégation -- avant l'accessibilité aux maternités de Corse et un p-médian résolu exactement, confronté à l'énumération exhaustive et à l'heuristique gloutonne.
+
+**[Mathématiques](MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/README.md) -- résidu fractionnaire, série de Ramanujan et algèbre linéaire** -- Le premier carnet construit le pseudo-résidu d'un point de branche, contrôle la dérivée de Riemann-Liouville par l'inversion de la transformée de Laplace et applique le théorème à une intégrale réelle, avec deux contre-témoins qui disent où la méthode s'arrête ; le second mesure ce que la série de Ramanujan pour 1/π promet vraiment, montre que l'arithmétique `float64` plafonne avant la formule, puis retrouve le 9801 par les modules singuliers. La sous-série LINEAR transpose l'algèbre linéaire d'Axler en marches Lean 4.
+
 ### CaseStudies -- Études de cas interdisciplinaires
 
 Que se passe-t-il quand on cesse d'étudier les techniques en silos ? L'IA réelle ne fonctionne presque jamais avec un seul paradigme : un assistant de diagnostic combine des règles symboliques, des modèles probabilistes, de la recherche heuristique et des contraintes formelles. Cette série, conçue comme un devoir intégrateur de fin de cycle, prend trois problèmes métier -- un diagnostic médical, une planification oncologique et un dispatch énergétique -- et y compose plusieurs solveurs en un seul système décisionnel cohérent. Son fil conducteur est l'architecture hybride en couches, et l'idée que l'**ordre de composition** importe autant que les briques elles-mêmes.
@@ -438,6 +470,8 @@ Que se passe-t-il quand on cesse d'étudier les techniques en silos ? L'IA réel
 **Le jumeau numérique -- un patient simulé pour décider sans risque** -- Les deux projets reposent sur un modèle de patient simulé : un objet logiciel qui représente un état clinique et réagit aux interventions proposées. Ce pattern de jumeau numérique, devenu central en santé numérique comme en industrie, permet de tester des scénarios de traitement sans toucher au patient réel. La pédagogie privilégie l'autonomie : chaque projet fournit un template étudiant exécutable de bout en bout -- y compris lorsque les exercices ne sont pas complétés -- et une solution de référence pour s'autoévaluer.
 
 Le choix du médical est pédagogique, pas exclusif : la même architecture en couches se transpose telle quelle à la finance (jumeau de marché, contraintes réglementaires, signaux probabilistes), à la logistique ou à la maintenance prédictive. C'est le devoir qui ferme la boucle du cursus, en convoquant simultanément **Search**, **SymbolicAI**, **Probas**, **Planners**, **SemanticWeb** et **RL** autour d'une seule question réelle.
+
+**Auditer le système plutôt que le construire** -- La sous-série [Audit-Algorithme](MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/README.md) inverse la posture des trois projets précédents : un scoring de crédit qui ne reçoit jamais l'attribut sensible est-il neutre pour autant ? Le carnet étudiant, dans `student/`, et sa solution de référence, dans `solution/`, mesurent l'équité de fait par sous-groupe -- taux d'acceptation, TPR, FPR, disparate impact --, expliquent une décision par SHAP puis LIME, éprouvent un refus par contrefactuel, puis rendent un verdict contre des seuils déclarés avant la mesure. Les données sont synthétiques et la leçon est méthodologique : le dossier établit ce qu'il mesure, et dit ce qu'il ne peut pas conclure.
 
 Python | [README détaillé](MyIA.AI.Notebooks/CaseStudies/README.md)
 
@@ -453,9 +487,15 @@ Et après le notebook ? Le répertoire `cross-series/` rassemble ce qui ne tient
 
 **[`matching-cv`](MyIA.AI.Notebooks/cross-series/matching-cv/README.md) -- un problème, trois lectures** -- Une application web Flask qui confronte trois façons d'apparier un CV à une offre d'emploi : le comptage de mots-clés comme référence transparente, la similarité sémantique par plongements avec cache vectoriel (issue de **GenAI**), et l'appariement stable de Gale-Shapley (rencontré en **GameTheory** et prouvé en Lean dans `game_theory_lean`). La leçon n'est pas qu'un algorithme gagne : c'est que **le « meilleur » appariement dépend du critère**, le meilleur score individuel n'étant pas l'affectation globalement stable -- la différence, rendue visible sur les mêmes données, entre optimum local et stabilité collective. La même démarche que le banc d'essai du **Sudoku**, transposée à une application déployable avec ses tests et son interface.
 
-**[`socle-metadata-driven`](MyIA.AI.Notebooks/cross-series/socle-metadata-driven/Socle-MetadataDriven-CSharp.ipynb) -- ce que toutes les familles .NET partagent** -- Là où `matching-cv` *combine* des séries, ce notebook C# expose ce qu'elles ont en *commun* : la bibliothèque [`MyIA.AI.Shared`](dotnet/MyIA.AI.Shared/), qui factorise trois besoins qu'autrement chaque série réécrirait -- découverte de types par décoration (des attributs suffisent, aucun enregistrement explicite), sérialisation JSON/XML aller-retour d'un graphe d'entités, et surtout la règle métier *low-code* : un prédicat qui arrive sous forme de chaîne -- d'un fichier, d'un CSV, d'un utilisateur non-développeur -- compilé une fois puis appliqué à N instances. C'est la différence entre coder N branches conditionnelles et piloter la logique par les données.
+**[`socle-metadata-driven`](MyIA.AI.Notebooks/cross-series/socle-metadata-driven/Socle-02-MetadataDriven-CSharp.ipynb) -- ce que toutes les familles .NET partagent** -- Là où `matching-cv` *combine* des séries, ce notebook C# expose ce qu'elles ont en *commun* : la bibliothèque [`MyIA.AI.Shared`](dotnet/MyIA.AI.Shared/), qui factorise trois besoins qu'autrement chaque série réécrirait -- découverte de types par décoration (des attributs suffisent, aucun enregistrement explicite), sérialisation JSON/XML aller-retour d'un graphe d'entités, et surtout la règle métier *low-code* : un prédicat qui arrive sous forme de chaîne -- d'un fichier, d'un CSV, d'un utilisateur non-développeur -- compilé une fois puis appliqué à N instances. C'est la différence entre coder N branches conditionnelles et piloter la logique par les données.
 
 **`i18n` -- traduire une collection sans la casser** -- Un pilote du mécanisme de traduction appliqué à la documentation : un README découpé en segments repérés par clé stable, colonne source française remplie, colonne cible vide, et le rendu qui reconstruit le document à l'identique. C'est le pendant markdown du corpus `translations/` ; l'un et l'autre attendent le même feu vert éditorial avant de lancer les huit langues. Le mécanisme, lui, est déjà là et vérifiable -- ce qui manque est une décision, pas une technique.
+
+**[`AgentSystems`](MyIA.AI.Notebooks/cross-series/AgentSystems/README.md) -- systèmes d'agents composables** -- Un agent y est un **squelette**, ni un LLM ni un classifieur : la boucle percevoir, représenter, inférer, décider, vérifier, exécuter, observer tourne avec un cerveau déterministe ou un autre sans que ses garde-fous changent. Chaque carnet isole une capacité -- l'inférence comme point de composition où seul le coût change, un invariant de couverture qui rejette un plan incomplet avant exécution, une safety bound qui arrête une découverte divergente, le rejeu d'une politique découverte sans nouvelle inférence, la valeur d'information d'un capteur calculée comme baisse du risque bayésien -- puis compare trois cerveaux sur un même banc et un même modèle sous trois harnais. Les deux premiers carnets existent en Python, C# et Rust.
+
+**[`Evaluation-Livraison`](MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/README.md) -- évaluer avant de livrer** -- Le projet livre un protocole d'évaluation reproductible et le joue sur un cas réel du dépôt : la route du candidat est déclarée avant la mesure et jamais devinée, la clé est lue dans l'environnement et jamais écrite dans le carnet, la référence publiée est épinglée par une empreinte SHA-256 comparée au manifeste, le juge est déterministe et vérifié par auto-tests, les seuils sont écrits avant la mesure, et le verdict compare seuil par seuil. Le manifeste `evaluation-livraison.json` porte la branche et ses mesures ; sans route joignable, le carnet s'arrête en nommant ce qui manque plutôt que de se replier sur une abstention.
+
+**[`NotionsInteractives`](MyIA.AI.Notebooks/cross-series/NotionsInteractives/README.md) -- dix notions, un curseur chacune** -- Un atelier unique met côte à côte des notions prises dans plusieurs séries -- température d'échantillonnage et top-p, pas d'apprentissage, seuil de décision, mise à jour bayésienne Beta, acceptation de Metropolis-Hastings, température du recuit simulé, epsilon-greedy sur bandit, équilibre de Nash du dilemme du prisonnier, seuil de satisfiabilité 3-SAT -- et ramène chaque fois la notion à un paramètre unique dont la figure montre l'effet : monotone, à optimum ou à seuil. Chaque notion est committée en figure statique et proposée en widget pour qui a un noyau vivant ; l'atelier ne remplace pas les séries, il les traverse.
 
 [README détaillé](MyIA.AI.Notebooks/cross-series/README.md)
 
@@ -471,19 +511,20 @@ CoursIA/
     Complexity/                Théorie de la complexité (Python, C#)
     Compression/               Compression de l'information (Python, C#, Lean 4)
     SymbolicAI/                IA symbolique (Python, Lean 4, C#)
-      Tweety/ SemanticWeb/ Lean/ SMT/ Planners/ SmartContracts/ ArgumentAnalysis/ SymbolicLearning/
+      Tweety/ SemanticWeb/ Lean/ SMT/ Planners/ SmartContracts/ ArgumentAnalysis/
     Probas/                    Programmation probabiliste (C#, Python)
     GameTheory/                Théorie des jeux (Python, Lean 4)
       Dynamics/ Coalitions/ Metajeux/ SocialChoice/
     ML/                        Machine Learning (C#, Python)
+      ApprentissageSymbolique/ Apprentissage à partir de connaissances (Python, C#, Lean 4)
+      ApprentissageParRenforcement/ Apprentissage par renforcement (Python, C#)
     NLP/                       Traitement automatique des langues (Python, C#)
-    RL/                        Reinforcement Learning (Python)
     GenAI/                     IA générative (Python, C#)
-      00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ FineTuning/ PostTraining/
+      00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ AgentFramework/ FineTuning/ PostTraining/
       Plateformes-Conversationnelles/ Vibe-Coding/ RAG-et-Memoire-Semantique/ CaseStudies/ tutorials/
       FallacyDetection/ HumorDetection/ Security/ activites/
       Integrations-DotNet/     Hub des bindings .NET GenAI
-        Aspire/ Orleans/ CopilotSDK/ Scrutor/ 01-EFCore-Requetes-Compilees.ipynb
+        Aspire/ Orleans/ CopilotSDK/ Scrutor/ EFCore-01-Requetes-Compilees-CSharp.ipynb
     QuantConnect/              Trading algorithmique (Python)
       Python/                  Notebooks pédagogiques
       research/                Recherche standalone locale (yfinance/pandas)
@@ -524,6 +565,7 @@ CoursIA/
 - Python 3.10+ avec pip
 - .NET 9.0 SDK (notebooks C#) **et** .NET 10 SDK : `dotnet restore dotnet/MyIA.CoursIA.sln` échoue sans le SDK 10, cinq projets de la solution ciblant `net10.0` (Aspire, démo Vibe-Coding)
 - VS Code avec extensions Python, Jupyter, .NET Interactive
+- Rust, uniquement pour les carnets dont le nom finit par `-Rust` : la chaîne `rustup` et le kernel evcxr (étape 5 ci-dessous)
 - WSL sous Windows uniquement (pour Lean et certains outils SymbolicAI) ; sous Linux ou macOS, voir [setup-linux-macos.md](docs/reference/setup-linux-macos.md)
 - Docker + GPU (optionnel, pour GenAI avancé)
 
@@ -549,12 +591,21 @@ dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001
 dotnet interactive jupyter install
 dotnet restore dotnet/MyIA.CoursIA.sln
 
-# 5. Dépendances de la série visée (chaque série porte son requirements.txt)
+# 5. Kernel Rust (carnets *-Rust.ipynb), à sauter si vous n'en ouvrez pas
+# rustup s'installe depuis https://rustup.rs ; sous Windows, lire d'abord
+# docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr (outil dlltool manquant).
+rustup component add rust-src
+cargo install --locked evcxr_jupyter --version 0.22.0
+evcxr_jupyter --install
+
+# 6. Dépendances de la série visée (chaque série porte son requirements.txt)
 pip install -r MyIA.AI.Notebooks/<Serie>/requirements.txt
 
-# 6. Sous-module de la série visée, s'il y en a un (tableau ci-dessous)
+# 7. Sous-module de la série visée, s'il y en a un (tableau ci-dessous)
 git submodule update --init --recursive <chemin du sous-module>
 ```
+
+**Clone léger (facultatif)** : si votre TP ne porte que sur une seule série, un clone superficiel et partiel suffit — la marche à suivre et les tailles mesurées sont dans la section « Clone léger » du [tutoriel GitHub des TP](docs/TUTORIEL-GITHUB-TP.md).
 
 Certains notebooks s'appuient sur un **sous-module** que `git clone` ne récupère pas : sans lui, ils échouent à la cellule qui le charge. Tous sont publics, mais `git clone --recurse-submodules` les téléchargerait tous, Argumentum compris (environ 840 Mo) : n'initialiser que celui de la série visée.
 
@@ -582,23 +633,24 @@ s'installent directement via leur `requirements.txt`.
 | GenAI | `GenAI/00-GenAI-Environment/` (notebooks : environment, services Docker, endpoints API, validation, test ComfyUI local, déploiement Docker local) | `requirements.txt` (+ `-audio` / `-video`) ; `00-GenAI-Environment/validate_auth.py` |
 | GameTheory | `GameTheory/GameTheory-01-Setup-Python.ipynb` | `GameTheory/scripts/setup_wsl_openspiel.sh`, `GameTheory/scripts/setup_wsl_lean4.sh`, `GameTheory/scripts/setup_lean4_kernel.ps1` |
 | Sudoku | `Sudoku/Sudoku-00-Environment-CSharp.ipynb` | kernel .NET Interactive |
-| Probas | `Probas/Infer/Infer-01-Setup.ipynb`, `Probas/PyMC/PyMC-01-Setup.ipynb` | `Probas/Infer/scripts/setup_environment.ps1` |
-| QuantConnect | `QuantConnect/Python/QC-Py-01-Setup.ipynb` | `requirements.txt` |
+| Probas | `Probas/Infer/Infer-01-Setup.ipynb`, `Probas/PyMC/PyMC-01-Setup-Python.ipynb` | `Probas/Infer/scripts/setup_environment.ps1` |
+| QuantConnect | `QuantConnect/Python/QC-Py-01-Setup-Python.ipynb` | `requirements.txt` |
 | Lean | `SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb` | `SymbolicAI/Lean/scripts/setup_wsl_python.sh`, `SymbolicAI/Lean/scripts/validate_lean_setup.py` |
 | Planners | `SymbolicAI/Planners/00-Environment/Planners-00-Setup-Python.ipynb` | `requirements.txt` ; `SymbolicAI/scripts/install_clingo.py` |
 | SemanticWeb | `SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb` | kernel .NET Interactive |
 | SmartContracts | `SymbolicAI/SmartContracts/00-Foundations/SC-01-Setup-Foundry-Python.ipynb`, `SC-02-Setup-Web3py-Python.ipynb` | `SymbolicAI/SmartContracts/setup_env.py`, `SymbolicAI/SmartContracts/scripts/setup_wsl_smartcontracts.sh` |
 | Tweety | `SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb` | `tweety_init.py` (JDK auto-télécharge) |
-| Argument Analysis | `SymbolicAI/ArgumentAnalysis/Argumentation-08c-UI-Configuration-Python.ipynb` | `install_jdk_portable.py` |
+| Argument Analysis | `SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb` | `install_jdk_portable.py` |
 | IIT | `requirements.txt` | `IIT/scripts/setup_pyphi_env.ps1` |
-| GenAI / Aspire | `GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb` | SDK .NET 10 + CLI Aspire (`dotnet tool install -g Aspire.Cli`) ; Docker démarré |
+| GenAI / Aspire | `GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb` | SDK .NET 10 + CLI Aspire (`dotnet tool install -g Aspire.Cli`) ; Docker démarré |
 | GenAI / FallacyDetection | -- (kernel Python de base) | `scripts/fallacy_detection/extract_jessynoo_fallacy.py` (stdlib seule) |
 | Complexity | -- (kernel Python de base) | socle `numpy`/`matplotlib` ; `scipy`/HiGHS pour 06d, `stim` optionnel |
 | Compression | -- (kernel Python de base) | socle `numpy`/`matplotlib` ; `torch`/`pandas` pour 05 ; LLM local (vLLM) pour 07/07b |
 | NLP | -- (kernel Python de base) | `spacy` + modèle `fr_core_news_sm`, `nltk`, `hmmlearn`, `sklearn-crfsuite`, `scikit-learn` (table du README de la série) |
 | Physique | -- (kernel Python de base) | `numpy scipy sympy matplotlib mpmath` (recette venv dans le README de la série) |
 | Symmetry | -- (kernel Python de base) | `numpy`, `matplotlib` |
-| Search / RL / CaseStudies | `requirements.txt` | -- |
+| Search / CaseStudies | `requirements.txt` | -- |
+| RL (sous ML) | `ML/ApprentissageParRenforcement/requirements.txt` | -- |
 | cross-series | `requirements.txt` | `cross-series/matching-cv/scripts/install_deps.sh` |
 
 Pour les séries qui exposent un `requirements.txt`, l'installation directe reste possible :
@@ -643,7 +695,10 @@ cp MyIA.AI.Notebooks/GenAI/.env.example MyIA.AI.Notebooks/GenAI/.env
 |---------|-------------------------------|-------------------|----------------------|
 | **Python** | `python3`, `python3-wsl`, `mcp-jupyter`, `mcp-jupyter-py310`, `coursia-ml-training`, `coursia-sae`, `epita_symbolic_ai`, `pyphi`, `smartcontracts` | GenAI, QuantConnect, Search, ML, IIT | `pip install ipykernel` + `python -m ipykernel install --user --name=<kernel>` (kernel de base) ; voir `docs/reference/kernels-runtime.md` pour les envs conda dédiés |
 | **.NET Interactive** | `.net-csharp`, `.net-fsharp`, `.net-powershell` | Sudoku, Search, Probas, ML.NET, SemanticWeb | `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` puis `dotnet interactive jupyter install` |
+| **Rust** | `rust` | Sudoku, Search, GameTheory, Physique, SymbolicAI | `cargo install --locked evcxr_jupyter --version 0.22.0` puis `evcxr_jupyter --install` ; quelques carnets demandent en plus une bibliothèque du système (Z3, OR-Tools, HiGHS, fontconfig) ou Java, voir [la référence des noyaux](docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) |
 | **Lean 4** | `lean4`, `lean4-wsl` | Lean, GameTheory (notebooks Lean) | `MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh` (Linux/macOS natif ou WSL) ; `setup_lean4_kernel.ps1` pour l'enregistrement Windows |
+
+Un carnet Python peut demander un noyau que vous n'avez pas (`NoSuchKernel: No such kernel named coursia-ml-training`) : votre noyau `python3` convient presque toujours, et [la référence des noyaux](docs/reference/kernels-runtime.md#le-carnet-demande-un-noyau-que-vous-navez-pas-nosuchkernel) donne l'option à passer.
 
 Pour la **liste exhaustive et à jour** (versions épinglées, historique, dépendances conda), consulter [`docs/reference/kernels-runtime.md`](docs/reference/kernels-runtime.md), qui prime sur tout inventaire figé. Pour vérifier l'état local à tout moment : `jupyter kernelspec list`.
 
@@ -735,10 +790,10 @@ Les dépendances principales par série (vérifiées contre les `requirements.tx
 | PyMC + ArviZ | Probas | `pymc>=5.0`, `arviz>=0.14` (PyMC/ series + HMM Trading Alpha) |
 | scikit-learn, hmmlearn, yfinance | Probas (PyMC-HMM-Trading-Alpha), QuantConnect | `scikit-learn>=1.2`, `hmmlearn>=0.3`, `yfinance>=0.2` |
 | Probabilistic programming (JAX, NumPyro) | Sudoku (Sudoku-15) | `jax>=0.4`, `numpyro>=0.12` |
-| RL (Stable-Baselines3, Gymnasium, PettingZoo) | RL | `stable-baselines3[extra]>=2.0`, `gymnasium>=0.29`, `pettingzoo[classic]>=1.24`, `highway-env>=1.8` |
-| QuantConnect LEAN | QuantConnect | `quantconnect-lean>=2.5.14000` + MCP `qc-mcp` |
+| RL (Stable-Baselines3, Gymnasium, PettingZoo) | ML/ApprentissageParRenforcement | `stable-baselines3[extra]>=2.0`, `gymnasium>=0.29`, `pettingzoo[classic]>=1.24`, `highway-env>=1.8` |
+| QuantConnect LEAN | QuantConnect | `quantconnect-stubs>=14.0` + MCP `qc-mcp` ; CLI `lean` et Docker pour une exécution locale |
 | ComfyUI + Stack GenAI (Qwen Image Edit, SD Forge, Video) | GenAI/Image, GenAI/Video | Stack Docker dans `docker-configurations/services/` (Qwen ~29 Go VRAM, ComfyUI Video ~12 Go, SD Forge ~10 Go) |
-| Audio GenAI (Whisper, TTS multi-engine, MusicGen, Demucs) | GenAI/Audio | `TTS>=0.22`, `faster-whisper>=0.10`, `librosa>=0.10`, `transformers>=4.35`, `diffusers>=0.24` ; services `whisper-api` + `tts-api` (Kokoro, FishAudio, autres) |
+| Audio GenAI (Whisper, TTS multi-engine, MusicGen, Demucs) | GenAI/Audio | `faster-whisper>=0.10`, `librosa>=0.10`, `transformers>=4.35`, `diffusers>=0.24` ; services `whisper-api` + `tts-api` (Kokoro, FishAudio, autres) |
 | PyPhi | IIT | `pyphi==1.2.0` (épinglé Python ≤3.9 + NumPy<2) dans `requirements.txt` IIT |
 
 ---
@@ -751,10 +806,16 @@ promis.
 
 - **Corpus de traduction** : [`translations/`](translations/README.md) porte un
   CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
-  français cellule par cellule ; les colonnes cibles restent vides tant que le
-  moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
+  français cellule par cellule. Les colonnes cibles ne sont pas toutes vides :
+  `text_en` est remplie en partie dans plusieurs CSV et `text_ru` dans deux,
+  des tranches livrées avant la suspension du 2026-11-01 ; le moteur de
+  traduction existe mais reste verrouillé. Ce corpus est la source de vérité du
   travail de traduction, et son [README](translations/README.md) décrit le
-  schéma.
+  schéma. Le moteur est présenté dans
+  [`docs/translation-engine.md`](docs/translation-engine.md).
+- **Crédit** : le moteur de traduction d'Argumentum, développé par jsboige,
+  est la base de la couche de traduction de CoursIA — voir
+  [`docs/translation-engine.md`](docs/translation-engine.md).
 - **Documents déjà bilingues** : des README de sous-série ou de dossier existent
   en anglais à côté de leur version française (`README.en.md`), là où un dossier
   a été traduit — par exemple
@@ -776,6 +837,8 @@ Vous pouvez contribuer de deux façons :
 
 - [signaler une erreur ou proposer une amélioration](https://github.com/jsboige/CoursIA/issues/new?template=content-feedback.yml), sans Pull Request obligatoire ;
 - ouvrir une Pull Request, y compris pour proposer une correction d'exercice qui sera transformée en exemple guidé crédité avec un nouvel exercice non résolu.
+
+Pour une question d'usage ou d'installation sans défaut identifié, comme pour montrer une réalisation issue d'un TP, l'espace [GitHub Discussions](https://github.com/jsboige/CoursIA/discussions) est le lieu prévu.
 
 Le [guide de contribution](CONTRIBUTING.md) détaille le processus, les validations et l'accompagnement proposé par les mainteneurs et leurs agents.
 

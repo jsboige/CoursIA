@@ -1,5 +1,7 @@
 # Flaws des benchmarks TSAD et place du Matrix Profile
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Note de référence compagnon pour les notebooks **ML-10** (critique
 méthodologique des benchmarks de détection d'anomalies temporelles) et
 **ML-11** (Matrix Profile multidimensionnel, méthode non-apprentissage

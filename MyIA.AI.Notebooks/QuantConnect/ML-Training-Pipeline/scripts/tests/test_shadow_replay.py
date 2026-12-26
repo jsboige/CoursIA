@@ -17,14 +17,18 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pytest
 
+import shadow_replay
 from shadow_replay import (
     _before_launch,
+    append_retired,
     append_row,
+    dead_lines,
     due,
     fingerprint,
     freeze,
     ingest_qc,
     load_registry,
+    load_retired,
     load_rows,
     main,
     metrics,
@@ -41,8 +45,10 @@ from shadow_replay import (
     qc_publication_witness,
     replay_local,
     save_registry,
+    save_retired,
     us_equity_closures,
     validate,
+    validate_retired,
 )
 
 SHA = "a" * 40
@@ -127,6 +133,87 @@ def test_due_skips_done_month_and_not_yet_frozen():
     assert [c["id"] for c in due(candidates, rows, "2026-11-02")] == ["demo-v1"]
     assert [c["id"] for c in due(candidates, [_row()], "2026-11-20")] == ["late-v1"]
     assert [c["id"] for c in due(candidates, [_row()], "2026-12-01")] == ["demo-v1", "late-v1"]
+
+
+# ---------------------------------------------------------------- candidates retirees
+
+def _retired_entry(cid: str, **overrides) -> dict:
+    entry = {"id": cid, "reason": "projet QC dans l'espace sponsorise", "issue": "#28997",
+             "date": "2026-12-15"}
+    entry.update(overrides)
+    return entry
+
+
+def test_due_exclut_les_candidates_retirees():
+    # La candidate retiree reste au registre et reste gelee : seule la liste l'exclut du plan.
+    candidates = _frozen()
+    freeze(candidates, id="qc-v1", kind="qc", sha=SHA, frozen_on="2026-10-02",
+           entrypoint="qcproj:4242", params={}, fee_model="5bps notional")
+    retired = [_retired_entry("demo-v1")]
+    assert [c["id"] for c in due(candidates, [], "2026-12-01", retired)] == ["qc-v1"]
+    assert [c["id"] for c in due(candidates, [], "2026-12-01")] == ["demo-v1", "qc-v1"]
+
+
+def test_validate_retired_refuse_une_candidate_absente_du_registre():
+    candidates = _frozen()
+    problems = validate_retired([_retired_entry("absent-v1")], candidates)
+    assert any("absente du registre" in p for p in problems)
+    assert validate_retired([_retired_entry("demo-v1")], candidates) == []
+
+
+def test_validate_retired_refuse_un_champ_manquant_et_un_double():
+    candidates = _frozen()
+    incomplete = _retired_entry("demo-v1")
+    del incomplete["issue"]
+    problems = validate_retired([incomplete, _retired_entry("demo-v1")], candidates)
+    assert any("champ manquant" in p for p in problems)
+    assert any("deux fois" in p for p in problems)
+
+
+def test_append_retired_est_en_ajout_seul(tmp_path):
+    path = tmp_path / "retired.json"
+    candidates = _frozen()
+    freeze(candidates, id="qc-v1", kind="qc", sha=SHA, frozen_on="2026-10-02",
+           entrypoint="qcproj:4242", params={}, fee_model="5bps notional")
+    append_retired(path, _retired_entry("demo-v1"), candidates)
+    first = path.read_text(encoding="utf-8")
+    append_retired(path, _retired_entry("qc-v1", issue="#31996"), candidates)
+    second = path.read_text(encoding="utf-8")
+    # Ce qui etait deja ecrit ne bouge pas : la liste ne s'ecrit qu'en ajout.
+    assert second.startswith(first[:first.index("}") + 1])
+    entries = load_retired(path)
+    assert entries[0] == _retired_entry("demo-v1")
+    assert [e["id"] for e in entries] == ["demo-v1", "qc-v1"]
+
+
+def test_append_retired_refuse_un_id_absent_du_registre_ou_deja_retire(tmp_path):
+    path = tmp_path / "retired.json"
+    candidates = _frozen()
+    with pytest.raises(ValueError, match="absente du registre"):
+        append_retired(path, _retired_entry("absent-v1"), candidates)
+    append_retired(path, _retired_entry("demo-v1"), candidates)
+    with pytest.raises(ValueError, match="already retired"):
+        append_retired(path, _retired_entry("demo-v1"), candidates)
+
+
+def test_le_cli_exclut_les_candidates_retirees_du_rejeu(tmp_path, capsys):
+    reg = tmp_path / "registry.json"
+    save_registry(reg, _frozen())
+    save_retired(tmp_path / "retired.json", [_retired_entry("demo-v1")])
+    rc = main(["--registry", str(reg), "--csv", str(tmp_path / "passes.csv"),
+               "due", "--pass-date", "2026-12-01"])
+    assert rc == 0
+    assert capsys.readouterr().out.strip() == ""
+
+
+def test_le_cli_refuse_une_liste_de_retirees_invalide(tmp_path, capsys):
+    reg = tmp_path / "registry.json"
+    save_registry(reg, _frozen())
+    save_retired(tmp_path / "retired.json", [_retired_entry("absent-v1")])
+    rc = main(["--registry", str(reg), "--csv", str(tmp_path / "passes.csv"),
+               "due", "--pass-date", "2026-12-01"])
+    assert rc == 1
+    assert "absente du registre" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- metriques
@@ -229,6 +316,164 @@ def test_replay_reports_entrypoint_failure(repo):
     with pytest.raises(RuntimeError, match="frozen entrypoint failed"):
         replay_local(repo, candidates[0], "2026-11-02")
     assert len(_git(repo, "worktree", "list").splitlines()) == 1
+
+
+@pytest.mark.parametrize("args", [["validate"], ["due"], ["replay-local"],
+                                  ["plan-qc", "--out-dir", "plans"]])
+def test_le_cli_refuse_un_registre_absent(tmp_path, capsys, args):
+    rc = main(["--registry", str(tmp_path / "absent.json"), "--csv", str(tmp_path / "passes.csv"),
+               *args])
+    assert rc == 1
+    assert "registre absent" in capsys.readouterr().out
+
+
+def test_une_candidate_locale_en_echec_n_arrete_pas_la_passe(repo, tmp_path, capsys):
+    reg, out = tmp_path / "registry.json", tmp_path / "passes.csv"
+    base = ["--registry", str(reg), "--csv", str(out)]
+    for cid, func in (("a-panne", "absente"), ("b-saine", "run")):
+        assert main(base + ["freeze", "--id", cid, "--kind", "local", "--sha", "HEAD",
+                            "--entrypoint", f"strats/strat.py:{func}", "--params", '{"level": 2}',
+                            "--fee-model", "5bps notional", "--frozen-on", "2026-10-01",
+                            "--repo", str(repo)]) == 0
+    capsys.readouterr()
+    replay = base + ["replay-local", "--pass-date", "2026-11-02", "--repo", str(repo)]
+    assert main(replay) == 1
+    captured = capsys.readouterr()
+    assert "FAILED a-panne: AttributeError" in captured.out
+    assert "a-panne: frozen entrypoint failed" in captured.err
+    assert [r["candidate"] for r in load_rows(out)] == ["b-saine"]
+
+    # L'echec laisse une trace lisible par une machine, une ligne par tentative (#34206).
+    assert main(replay) == 1
+    rows = load_rows(tmp_path / "failures.csv")
+    assert list(rows[0]) == shadow_replay.FAILURE_COLUMNS
+    assert [(r["candidate"], r["pass_date"]) for r in rows] == [("a-panne", "2026-11-02")] * 2
+    assert rows[0]["sha"] == load_registry(reg)[0]["sha"]
+    assert rows[0]["cause"].startswith("AttributeError")
+    capsys.readouterr()
+
+    # La candidate en echec n'a pas de ligne : elle reste due, la saine ne l'est plus.
+    assert main(base + ["due", "--pass-date", "2026-11-20"]) == 0
+    assert [line.split()[0] for line in capsys.readouterr().out.splitlines()] == ["a-panne"]
+
+
+# ---------------------------------------------------------------- lignes qui ne cotent plus
+
+def _quotes(days, dead_from=None, volume=1000.0):
+    """Une ligne qui monte de 0,1 % par seance, puis repete sa cloture sans volume."""
+    rows, close = [], 100.0
+    for i, day in enumerate(days):
+        dead = dead_from is not None and i >= dead_from
+        close = close if dead else close * 1.001
+        rows.append((day, close, 0.0 if dead else volume))
+    return rows
+
+
+NOVEMBER = [str(d) for d in np.busday_offset("2026-11-02", np.arange(21), roll="forward")]
+
+
+def test_dead_lines_refuse_un_fonds_ferme_dont_yahoo_repete_la_cloture():
+    # La forme d'EQUA.PA au gel du 2026-12-01 : des lignes jusqu'au 30/11, plus aucune seance
+    # vivante depuis le 23/11.
+    quotes = {"VIVE": _quotes(NOVEMBER), "FERMEE": _quotes(NOVEMBER, dead_from=16)}
+    assert NOVEMBER[15] == "2026-11-23" and NOVEMBER[-1] == "2026-11-30"
+    assert dead_lines(quotes, "2026-12-01") == [
+        "FERMEE (dernière séance vivante le 2026-11-23)"]
+
+
+def test_dead_lines_refuse_une_serie_qui_s_arrete_ou_vide():
+    quotes = {"VIVE": _quotes(NOVEMBER), "COUPEE": _quotes(NOVEMBER[:16]), "VIDE": []}
+    assert dead_lines(quotes, "2026-12-01") == [
+        "COUPEE (dernière séance vivante le 2026-11-23)", "VIDE (aucune séance vivante lue)"]
+
+
+def test_dead_lines_accepte_une_ligne_peu_traitee():
+    # Quatre seances sans echange a la fin : la cinquieme en partant de la fin suffit.
+    quotes = {"VIVE": _quotes(NOVEMBER), "CREUSE": _quotes(NOVEMBER, dead_from=17)}
+    assert dead_lines(quotes, "2026-12-01") == []
+    # Une paire de change n'a jamais de volume : ses clotures qui bougent la disent vivante.
+    assert dead_lines({"EURUSD": _quotes(NOVEMBER, volume=0.0)}, "2026-12-01") == []
+
+
+def test_dead_lines_ne_lit_rien_a_partir_de_d():
+    # Une reprise des echanges a D ou apres ne rachete pas la ligne.
+    days = NOVEMBER + ["2026-12-01", "2026-12-02"]
+    ferme = _quotes(NOVEMBER, dead_from=16) + [("2026-12-01", 50.0, 9.0), ("2026-12-02", 60.0, 9.0)]
+    assert dead_lines({"VIVE": _quotes(days), "FERMEE": ferme}, "2026-12-01") == [
+        "FERMEE (dernière séance vivante le 2026-11-23)"]
+
+
+@pytest.mark.parametrize("quotes, message", [
+    ({"A": []}, "aucune cotation lue avant"),
+    ({"A": _quotes(NOVEMBER[:10])}, "18 jours avant"),
+])
+def test_dead_lines_refuse_un_calendrier_absent_ou_perime(quotes, message):
+    # Toutes les lignes arretees ensemble : l'union des seances s'arrete avec elles.
+    with pytest.raises(ValueError, match=message):
+        dead_lines(quotes, "2026-12-01")
+
+
+def test_cli_freeze_refuse_une_candidate_dont_une_ligne_ne_cote_plus(repo, tmp_path, capsys,
+                                                                     monkeypatch):
+    module = repo / "strats" / "lines.py"
+    module.write_text("def symbols(extra=(), **_):\n    return ['VIVE', 'FONDS'] + list(extra)\n"
+                      "def run(start, end, **params):\n    raise SystemExit('jamais appele')\n",
+                      encoding="utf-8")
+    _git(repo, "add", "strats/lines.py")
+    _git(repo, "commit", "-m", "lines")
+    sha = _git(repo, "rev-parse", "HEAD")
+    # Le SHA gele fait foi : la version du disque, differente, n'est pas lue.
+    module.write_text("def symbols(**_):\n    return []\n", encoding="utf-8")
+
+    asked = []
+    state = {"dead_from": 16}
+
+    def fake_quotes(symbols, frozen_on):
+        asked.append((symbols, frozen_on))
+        return {s: _quotes(NOVEMBER, dead_from=state["dead_from"] if s == "FONDS" else None)
+                for s in symbols}
+
+    monkeypatch.setattr(shadow_replay, "fetch_quotes", fake_quotes)
+    reg = tmp_path / "registry.json"
+    cmd = ["--registry", str(reg), "--csv", str(tmp_path / "passes.csv"), "freeze", "--id", "l-v1",
+           "--kind", "local", "--sha", sha, "--entrypoint", "strats/lines.py:run",
+           "--params", '{"extra": ["PLUS"], "level": 1}', "--fee-model", "5bps notional",
+           "--frozen-on", "2026-12-01", "--repo", str(repo)]
+    assert main(cmd) == 1
+    assert "INVALID l-v1: ligne qui ne cote plus : FONDS (dernière séance vivante le 2026-11-23)" \
+        in capsys.readouterr().out
+    assert not reg.exists()
+    assert asked == [(["VIVE", "FONDS", "PLUS"], "2026-12-01")]
+
+    # Controle positif : la meme candidate, une fois sa ligne vivante, se gele sans avertissement.
+    state["dead_from"] = None
+    assert main(cmd) == 0
+    assert "WARNING" not in capsys.readouterr().err
+    assert [c["id"] for c in load_registry(reg)] == ["l-v1"]
+
+
+def test_cli_freeze_refuse_quand_les_cotations_ne_se_lisent_pas(repo, tmp_path, capsys,
+                                                                monkeypatch):
+    (repo / "strats" / "lines.py").write_text(
+        "def symbols(**_):\n    return ['VIVE']\n", encoding="utf-8")
+    _git(repo, "add", "strats/lines.py")
+    _git(repo, "commit", "-m", "lines")
+    monkeypatch.setattr(shadow_replay, "fetch_quotes", lambda symbols, d: {s: [] for s in symbols})
+    reg = tmp_path / "registry.json"
+    assert main(["--registry", str(reg), "--csv", str(tmp_path / "p.csv"), "freeze", "--id", "l-v1",
+                 "--kind", "local", "--sha", "HEAD", "--entrypoint", "strats/lines.py:run",
+                 "--fee-model", "5bps notional", "--frozen-on", "2026-12-01",
+                 "--repo", str(repo)]) == 1
+    assert "aucune cotation lue avant 2026-12-01" in capsys.readouterr().out
+    assert not reg.exists()
+
+
+def test_cli_freeze_avertit_quand_les_lignes_ne_sont_pas_declarees(repo, tmp_path, capsys):
+    assert main(["--registry", str(tmp_path / "r.json"), "--csv", str(tmp_path / "p.csv"), "freeze",
+                 "--id", "demo-v1", "--kind", "local", "--sha", "HEAD",
+                 "--entrypoint", "strats/strat.py:run", "--fee-model", "5bps notional",
+                 "--frozen-on", "2026-10-01", "--repo", str(repo)]) == 0
+    assert "WARNING demo-v1: le module ne déclare pas symbols()" in capsys.readouterr().err
 
 
 def test_cli_freeze_validate_replay(repo, tmp_path, capsys):

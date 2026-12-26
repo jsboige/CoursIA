@@ -1,0 +1,9 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: ab0ea75b7d407ae6e8698c7eddca53ee5f26af9e
+csharp_sha: 8630872a5686facdd449ea28b715417a020fd96c
+content_python_sha: 5da2f73dfad20cdb9e4e1f263f10b1b4dd5ba04866ec36ec1c2bd85447bed448
+content_csharp_sha: cce616028e8bdc14b275b2f810a4cc2d2de9a2e53c7d0177ef7b2524a111114b
+reason: Re-execution papermill du carnet Python (bloc metadata.papermill rafraichi),
+  sorties texte identiques ; parite semantique de l'attestation 0003 inchangee (#31481)
+audit_kind: manual

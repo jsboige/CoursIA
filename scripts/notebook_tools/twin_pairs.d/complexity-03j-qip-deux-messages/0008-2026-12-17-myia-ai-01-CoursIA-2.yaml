@@ -1,0 +1,17 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: 25e09dfdcd370da247e0bf35b28e37df4ea4e343
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: e7017dc181cef72d8ca87ffbc560a458fac91393b8fad235d5c9a7e9501f009b
+reason: '#32318 : portage du §3g dans le jumeau C# (introduction, cellule de code,
+  lecture) apres le passage du programme lineaire sur GLOP (#29152). La cellule 3f
+  enregistre son balayage dans balayage3f ; la §3g le relit sans rien recalculer (tableau,
+  assertions d''ordre, figure SVG a deux panneaux). Reexecution complete du carnet
+  (noyau .net-csharp, 2764 s, 54 cellules dont 23 de code, 0 erreur, banniere de probe
+  strippee, chemins papermill reduits au basename). Apres relecture firsthand des
+  deux cotes : les copies de la borne (612/628/748) et du Lemme 3.8 (799/2218/4348)
+  coincident des deux cotes ; les copies du temoin different (87/87/81 ici, 78/76/75
+  en Python) parce que chaque solveur s''arrete sur un sommet different de la face
+  optimale, divergence deja declaree pour le §3f.'
+audit_kind: manual

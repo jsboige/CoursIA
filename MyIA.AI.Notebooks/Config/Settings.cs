@@ -56,7 +56,7 @@ public static class Settings
 			else
 			{
 				// Use the best model by default, and reduce the setup friction, particularly in VS Studio.
-				model = "gpt-5-mini";
+				model = "gpt-5.6-luna";
 			}
 		}
 

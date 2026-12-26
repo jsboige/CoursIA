@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-31
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Onset-drop detection — classifier onset/mid/end des spans d'omission
 
@@ -66,7 +66,7 @@ Le stdout ajoute un résumé compact : counts + 5 premiers onset_segments (lectu
 
 ## Tests
 
-`tests/test_onset_chunk.py` — **16 tests unitaires, tous verts** (c.1468).
+`MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/tests/test_onset_chunk.py` — **16 tests unitaires, tous verts** (c.1468).
 
 | Test | Vérifie |
 |---|---|

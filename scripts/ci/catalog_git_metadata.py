@@ -121,6 +121,65 @@ def alias_table(
     return aliases
 
 
+def known_paths(commits: list[dict]) -> set[str]:
+    """Tous les chemins que git a vus : ajoutes, modifies, supprimes, renommes.
+
+    C'est le seul vocabulaire de chemins dont dispose l'organe, sans aucune
+    lecture de blob -- la passe reste jouable sur le clone PARTIEL du
+    catalogue (#24230).
+    """
+    paths: set[str] = set()
+    for commit in commits:
+        paths.update(commit["added"])
+        paths.update(commit["modified"])
+        paths.update(commit["deleted"])
+        for old, new in commit["renames"]:
+            paths.add(old)
+            paths.add(new)
+    return paths
+
+
+def directory_moves(
+    commits: list[dict],
+    ledger_rows: list[tuple[str, str, str]],
+) -> list[tuple[str, str, str, int]]:
+    """Les deplacements de DOSSIER declares par le registre, etendus aux carnets.
+
+    Le registre dit aussi QUAND UN DOSSIER a ete deplace : une ligne dont
+    l'ancien chemin n'est JAMAIS un fichier, mais qui est le prefixe de
+    fichiers connus. Une telle ligne vaut pour chaque carnet qui vivait sous
+    l'ancien dossier. Sans expansion, la ligne ne rejoint aucun carnet et
+    reste INERTE -- l'historique de tout un dossier reste perdu (#26198) :
+    git voit le deplacement comme une suppression et un ajout, parce que la
+    passe de production ne detects que les renommages EXACTS (`-M100%`).
+
+    Chaque deplacement est rendu `(source, cible, date, rang)` : `source` est
+    le chemin du carnet sous l'ancien dossier, `cible` son chemin sous le
+    nouveau. La cible n'est retenue que si git la connait -- on ne declare
+    jamais un lien vers un carnet qui n'a pas existe.
+
+    Le `rang` est celui de la ligne mere dans le registre : deux deplacements
+    du meme jour se tranchent donc comme les lignes du registre se tranchent
+    entre elles, et le veto temporel garde son sens.
+    """
+    connus = known_paths(commits)
+    moves: list[tuple[str, str, str, int]] = []
+    for rang, (old, new, date) in enumerate(ledger_rows):
+        if old in connus:
+            continue                      # l'ancien chemin EST un fichier
+        prefixe = old + "/"
+        if not any(path.startswith(prefixe) for path in connus):
+            continue                      # ce n'est pas un dossier de carnets
+        for path in sorted(connus):
+            if not path.startswith(prefixe):
+                continue
+            cible = new + "/" + path[len(prefixe):]
+            if cible not in connus:
+                continue                  # la cible n'a jamais existe
+            moves.append((path, cible, date, rang))
+    return moves
+
+
 def alias_edges(
     commits: list[dict],
     ledger_rows: list[tuple[str, str, str]],
@@ -210,6 +269,8 @@ def next_edge(
     aliases: dict[str, str],
     edges: dict[str, AliasEdge] | None,
     since: tuple[str, int],
+    dir_edges: dict[str, list[AliasEdge]] | None = None,
+    alive: set[str] | None = None,
 ) -> AliasEdge | None:
     """L'arete qui s'applique a une chaine entree dans `path` au moment `since`.
 
@@ -225,10 +286,25 @@ def next_edge(
     une erreur : sur un renommage aller-retour, la plus ancienne des aretes
     posterieures ramene a un nom deja parcouru, et la chaine se declare
     cyclique alors qu'elle est simplement revenue sur ses pas.
+
+    `dir_edges` porte les deplacements de DOSSIER, etendus aux carnets
+    concernes (#26198) : une arete de dossier ne s'applique que si sa cible
+    existe ENCORE, sinon elle enverrait la chaine vers un nom mort. Quand
+    plusieurs deplacements de dossier claims le meme carnet, c'est le plus
+    RECENT -- a rang de registre pres -- qui s'applique : le carnet est
+    parti le premier avec le dossier, puis le dossier lui-meme a bouge.
     """
     edge = edges.get(path) if edges is not None else None
     if edge is not None:
         return edge if is_posterior((edge.date, edge.order), since) else None
+    candidates = [
+        dir_edge
+        for dir_edge in (dir_edges or {}).get(path, ())
+        if is_posterior((dir_edge.date, dir_edge.order), since)
+        and (alive is None or dir_edge.name in alive)
+    ]
+    if candidates:
+        return max(candidates, key=lambda e: (e.date, e.order))
     suivant = aliases.get(path)
     return None if suivant is None else AliasEdge(suivant, "", ORDRE_MIN)
 
@@ -239,6 +315,7 @@ def resolve_current_path(
     alive: set[str],
     edges: dict[str, AliasEdge] | None = None,
     entry: tuple[str, int] | None = None,
+    dir_edges: dict[str, list[AliasEdge]] | None = None,
 ) -> str | None:
     """Chemin courant d'un chemin historique, a travers les renommages.
 
@@ -253,6 +330,11 @@ def resolve_current_path(
     reste celle d'avant #26198 -- l'audit et les appelants existants gardent
     leur comportement.
 
+    `dir_edges` ajoute les deplacements de DOSSIER declares par le registre
+    (#26198) : une ligne qui dit "ce dossier a change de place" vaut pour
+    chaque carnet qui y vivait, et sans expansion elle ne rejoint aucun
+    carnet.
+
     La resolution s'arrete sur un CYCLE -- le registre est un graphe, pas une
     liste -- et rend alors None plutot qu'un chemin invente.
     """
@@ -261,7 +343,7 @@ def resolve_current_path(
     current = path
     since = entry or ("", ORDRE_MIN)
     while True:
-        edge = next_edge(current, aliases, edges, since)
+        edge = next_edge(current, aliases, edges, since, dir_edges, alive)
         if edge is None:
             break
         if edge.name in seen:
@@ -435,6 +517,17 @@ def build_metadata(
     # pas quand le chemin ne bouge pas (#26198).
     sorties = ledger_exits(ledger_rows)
 
+    # Deplacements de DOSSIER : le registre dit "ce dossier a change de
+    # place", et la ligne doit valoir pour chaque carnet qui y vivait.
+    # Sans cette expansion, elle ne rejoint aucun carnet et reste inerte
+    # (#26198) -- l'historique de tout un dossier reste perdu.
+    deplacements = directory_moves(commits, ledger_rows)
+    dir_edges: dict[str, list[AliasEdge]] = {}
+    for source, cible, date, rang in deplacements:
+        dir_edges.setdefault(source, []).append(AliasEdge(cible, date, rang))
+        if date:
+            sorties.setdefault(source, []).append(date)
+
     metadata: dict[str, dict] = {}
     raccordes = 0
 
@@ -473,6 +566,7 @@ def build_metadata(
                 resolved = resolve_current_path(
                     path, aliases, alive, edges,
                     entry_mark(path, index, commits, frontieres),
+                    dir_edges,
                 )
                 if resolved is None:
                     resolved = path          # chaine ambigue : chemin brut
@@ -487,6 +581,7 @@ def build_metadata(
             resolved = resolve_current_path(
                 path, aliases, alive, edges,
                 entry_mark(path, index, commits, frontieres),
+                dir_edges,
             )
             if resolved is None:
                 resolved = path

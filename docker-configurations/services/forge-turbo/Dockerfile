@@ -25,7 +25,7 @@ RUN chown -R 1000:1000 /opt/environments/python/forge /opt/stable-diffusion-webu
 # FORGE_ARGS (contains --gradio-auth admin:<password>) and WEB_PASSWORD.
 # Drop the value from the log line; the persistence append to
 # /opt/ai-dock/etc/environment.sh (required by the app) is kept intact.
-# Before USER appuser (file is root-owned); after the cached pip layers.
+# Runs as root (ai-dock's init.sh needs root at boot); after the cached pip layers.
 RUN sed -i "/Stored environment variable/ s|': %s|'|; /Stored environment variable/ s|\" \"[$]value\"|\"|" /opt/ai-dock/bin/env-store.sh
 
 # #14941 (vecteur 2/2) + #14956 : modules/launch_utils.py (app Forge) imprime
@@ -53,10 +53,11 @@ open(p, "w", encoding="utf-8").write(src)
 print("launch_utils.py patched: gradio-auth redacted in startup print")
 PYEOF
 
-RUN groupadd -g 1000 appuser && \
-    useradd -u 1000 -g appuser -m -s /bin/bash appuser
-
-USER appuser
+# #31690: no `USER appuser` here. ai-dock's init.sh (the image ENTRYPOINT)
+# requires root at boot for workspace sync + env persistence; forcing a
+# non-root user made the container stop in ~1s. The base image is designed to
+# run as root — keep it. (The uid-1000 chown above is a plain numeric chown and
+# stays valid without a named user.)
 
 # 4. Pre-flight check to ensure imports work
 RUN source /opt/environments/python/forge/bin/activate && \

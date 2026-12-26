@@ -48,6 +48,7 @@ mk_source() {
     git -C "$TEST_DIR/seed" commit -qm "c$i"
   done
   git -C "$TEST_DIR/seed" push -q "$src" HEAD:main
+  git --git-dir="$src" symbolic-ref HEAD refs/heads/main
 }
 
 add_commit_and_fetch() {
@@ -177,6 +178,36 @@ echo "Test 4 : depot muet (0 refs lisibles) -- purge, jamais un « sain » non p
     ok "la purge est NOMMEE dans le journal"
   else
     ko "journal de purge attendu, obtenu: $out"
+  fi
+)
+echo ""
+
+echo "Test 4b : refs lisibles mais HEAD sans commit -- purge du clone"
+(
+  R="$TEST_DIR/head-invalide"
+  git init -q -b main "$R"
+  git -C "$R" config user.email t@t
+  git -C "$R" config user.name t
+  echo x > "$R/f"
+  git -C "$R" add .
+  git -C "$R" commit -qm initial
+  git -C "$R" branch survivor
+  printf 'ref: refs/heads/missing\n' > "$R/.git/HEAD"
+  if [ "$(wch_ref_count "$R")" -gt 0 ]; then
+    ok "fixture : au moins une ref lisible reste présente"
+  else
+    ko "fixture invalide : aucune ref lisible"
+  fi
+  if wch_head_commit "$R" >/dev/null 2>&1; then
+    ko "HEAD symbolique sans cible déclaré valide"
+  else
+    ok "HEAD symbolique sans cible refusé"
+  fi
+  out="$(wch_integrity_pass "$R" 2>&1)"
+  if [ ! -d "$R" ] && grep -q "HEAD/objet invalide" <<<"$out"; then
+    ok "clone purgé et raison HEAD/objet invalide journalisée"
+  else
+    ko "HEAD invalide conservé ou motif absent, out=[$out]"
   fi
 )
 echo ""

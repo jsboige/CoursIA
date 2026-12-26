@@ -7,6 +7,14 @@ description: >
   reusable stays the caller of record for the 25 unrouted lakes until 2b.
 
 inputs:
+  # Amont epingle materialise avant le build (#27537). Chemin repo-relatif
+  # d'un script Python stdlib-only, execute en `python3 -I` depuis la racine
+  # du depot (mode isole : l'archive telechargee est une donnee non fiable,
+  # aucun import ne se resout contre son repertoire). Vide = aucun pas.
+  pre-build-script:
+    description: 'Repo-relative Python script run before `lake -R build`, materialising pinned upstream sources under .lake/ (empty = no step)'
+    required: false
+    default: ''
   project-path:
     description: 'Repo-relative path to the lake project root'
     required: true
@@ -237,7 +245,11 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.project-path }}/.lake
-        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path)) }}
+        # CLE PAR REV DE LA DEPENDANCE (#29465, acceptance 3) : le
+        # manifeste porte les revs epingles, son hash EST cette cle. Sans
+        # lui, un changement de pin ne changeait pas la cle : le cache
+        # `.lake` d'un ancien rev etait servi tel quel.
+        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path), format('{0}/lake-manifest.json', inputs.project-path)) }}
         restore-keys: lake-${{ inputs.display-name }}-${{ runner.os }}-
 
     # #27727 tranche 2 : quand le cache partage a HIT, il est le PROVIDER de
@@ -317,6 +329,24 @@ runs:
         git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
         # Confirm the rewrite is in effect without ever printing the job token.
         git config --global --get-regexp 'url\..*\.insteadof' | sed -E 's#x-access-token:[^@]+@#x-access-token:***@#g'
+
+    # Materialisation d'un amont epingle AVANT `lake -R build` (#27537,
+    # lac nf_bb_lean). Opt-in par l'input `pre-build-script`, chemin
+    # repo-relatif ; vide (defaut) = le pas ne fait rien et les autres lacs
+    # gardent leur comportement exact. Le script ecrit sous `.lake/`
+    # (gitignore) les sources que la bibliotheque du consommateur compile :
+    # sans elles, le build du temoin est rouge, pas creux. Il tourne APRES
+    # le cache restore : une archive .lake restauree portant deja l'amont
+    # est reconnue conforme par son marqueur d'empreinte et rien n'est
+    # re-telecharge.
+    - name: Fetch pinned upstream
+      if: inputs.pre-build-script != ''
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        set -eu
+        echo "pre-build-script: ${{ inputs.pre-build-script }}"
+        python3 -I "${{ inputs.pre-build-script }}"
 
     - name: Lake build
       shell: bash

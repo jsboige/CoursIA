@@ -67,8 +67,8 @@ commit pinné.
 
 | Bibliothèque | Chemin | Licence | Copyright |
 |--------------|--------|---------|-----------|
-| difflogic (Petersen, NeurIPS 2022 — _Differentiable Logic Gate Networks_) | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/vendor/difflogic/` | **MIT** | © 2021-2023 Dr. Felix Petersen |
-| Metagol (programmation logique inductive) | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/vendor/metagol/` | **BSD-3-Clause** | © 2016, Metagol authors |
+| difflogic (Petersen, NeurIPS 2022 — _Differentiable Logic Gate Networks_) | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/vendor/difflogic/` | **MIT** | © 2021-2023 Dr. Felix Petersen |
+| Metagol (programmation logique inductive) | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/vendor/metagol/` | **BSD-3-Clause** | © 2016, Metagol authors |
 
 > `foundry-lib/` (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/foundry-lib/`)
 > est un **échafaudage propre** au projet (`foundry.toml` + `lib/`) qui consomme
@@ -82,18 +82,138 @@ carnet (noyau `evcxr`). Elles sont **résolues à la compilation**, jamais copi�
 dans le dépôt : aucune ligne de leur code source n'entre dans l'arbre. Les
 licences ci-dessous sont celles du champ `license` de crates.io, lues à la date
 de relevé ; le tableau ne recense que les crates sous copyleft — les crates
-sous MIT ou Apache-2.0 ne sont pas listées ici.
+sous MIT ou Apache-2.0 ne sont pas listées ici — et les crates MIT portant une
+**clause additionnelle** (le rider Franken, ci-dessous), que la règle du 29/11
+oblige à lire en entier avant adoption.
 
 | Crate | Version | Licence (SPDX) | Branche retenue | Carnet | Copyright |
 |-------|---------|----------------|-----------------|--------|-----------|
 | [pddl](https://crates.io/crates/pddl) | 0.5.0 | **EUPL-1.2 OR MPL-2.0** | MPL-2.0 (copyleft limité aux fichiers du crate) | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb` | © Markus Mayer |
 | [miniplan](https://crates.io/crates/miniplan) | 0.5.0 | **EUPL-1.2** | — | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb` | © Markus Mayer |
+| [horned-owl](https://crates.io/crates/horned-owl) | 5.0.0 (4.0.0 en transitif, via `rustdl`) | **LGPL-3.0** | LGPL-3.0 (copyleft de la bibliothèque ; obligation de reliaison) | `SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb` | © Phil Lord |
+| [fnp-ndarray](https://crates.io/crates/fnp-ndarray) | 0.6.0 | **MIT + clause additionnelle (rider OpenAI/Anthropic)** | MIT + rider, recopiés ci-dessous | témoin d'exécution `scripts/notebook_tools/franken_witness/` (24/12) — pas encore dans un carnet | © 2026 Jeffrey Emmanuel |
 
 > **Conditions d'usage** (décision du mainteneur du 29/11, #29310) : dépendance
 > crates.io uniquement, **sans vendoring** ; une ligne dans cette table à
 > l'introduction du crate dans un carnet ; aucune clause additionnelle connue
-> sur ces deux crates au relevé du 2026-12-09. Dépendre d'une crate sous EUPL
-> ne place pas le code du dépôt sous EUPL.
+> sur `pddl` et `miniplan` au relevé du 2026-12-09. Dépendre d'une crate sous
+> EUPL ne place pas le code du dépôt sous EUPL.
+>
+> **Cas `horned-owl` (LGPL-3.0)** — décision du mainteneur du 29/11 (réponse à
+> Q230, [fil de #27135](https://github.com/jsboige/CoursIA/issues/27135)) :
+> « quand une licence n'interdit pas un usage d'enseignement non commercial, on
+> l'utilise avec une mention, au lieu de suspendre l'adoption ou de poser la
+> question ». Conditions posées : « dépendance crates.io uniquement, sans
+> recopier le code du crate (pas de vendoring), et une ligne dans
+> `THIRD_PARTY_NOTICES.md` » ; l'obligation de reliaison « est tenue par
+> construction, puisque le dépôt est public et se construit depuis les sources
+> par `cargo` ». Dépendre d'une crate sous LGPL ne place pas le code du dépôt
+> sous LGPL.
+>
+> Relevé du 2026-12-12 : licence lue sur le champ `license` de crates.io pour
+> la version 5.0.0 (la plus récente non retirée au moment du relevé, `yanked` :
+> `false`) ; la version déclarée par le carnet est `5` (`:dep horned-owl = {
+> version = "5", default-features = false }`, `SW-13-Reasoners-Rust.ipynb`,
+> première cellule de code, ligne 16 de la cellule), et Cargo fait coexister la
+> 4.0.0, tirée par `rustdl`. Le crate ne publie pas de champ `authors` : la
+> mention de droit ci-dessus est celle du compte de publication crates.io
+> (`published_by` : Phil Lord, `phillord`), qui est aussi le propriétaire du
+> dépôt `phillord/horned-owl`.
+>
+> **Cas `fnp-ndarray` (MIT + rider OpenAI/Anthropic)** — décision du mainteneur du
+> 2026-12-21 (question Z27 « Rust : la licence des six projets « franken » exclut
+> les agents de la flotte », réponse relevée sur son registre vivant le 21/12 à
+> 17:29Z et relayée par le coordinateur `myia-ai-01:CoursIA` le 21/12, message
+> RooSync `ai01-c0394-ans-z27-ai01c2`) : le rider **n'exclut pas les acteurs de la
+> flotte**. Conditions posées : dépendance crates.io uniquement, **sans
+> vendoring**, et le **texte complet de la licence et de sa clause accompagne
+> toute redistribution** — il est recopié ci-dessous, sans modification.
+>
+> Le `LICENSE` embarqué dans la crate publiée `fnp-ndarray` 0.6.0 est
+> byte-identique aux six `LICENSE` des dépôts Franken (sha256 `32a82e0a5754e72e51fae44b65a936c831c07376f21c90f5fb9e76897fcc3509`).
+> crates.io **ne déclare aucune licence** sur cette crate (champ `license`
+> vide) : c'est le `LICENSE` embarqué qui fait foi, pas crates.io.
+> Décision de qualification et témoin d'exécution :
+> [`docs/reference/rust-ecosystem-map.md`](docs/reference/rust-ecosystem-map.md)
+> (« Tranche 3 — le témoin d'exécution »).
+>
+> Texte intégral (MIT + rider), tel qu'embarqué dans la crate :
+
+```text
+MIT License (with OpenAI/Anthropic Rider)
+
+Copyright (c) 2026 Jeffrey Emanuel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+ADDITIONAL RIDER / RESTRICTION (OpenAI / Anthropic):
+
+This rider is part of the "conditions" of this License. In the event of any
+conflict between this rider and any other portion of this License, this rider
+controls.
+
+"Restricted Parties" means OpenAI, L.L.C.; Anthropic, PBC; any of their
+respective Affiliates; and any person or entity acting directly or indirectly
+on behalf of, for the benefit of, or under the direction of any of the
+foregoing (including any officer, director, employee, contractor, agent,
+consultant, service provider, or representative).
+
+Notwithstanding any other provision of this License, no rights are granted to
+any Restricted Party. Any purported license, sublicense, assignment, transfer,
+or other permission to any Restricted Party is null and void absent the
+express prior written permission of Jeffrey Emanuel.
+
+You may not provide, disclose, distribute, sublicense, sell, lease, lend,
+host, make available, or otherwise permit access to the Software or any
+derivative work of the Software (as defined in applicable copyright law)
+(collectively, "Derivative Works") to or for any Restricted Party.
+
+For purposes of this rider, "use" includes, without limitation: copying,
+modifying, merging, publishing, distributing, sublicensing, selling,
+transferring, making available, hosting, deploying, executing, benchmarking,
+testing, analyzing, indexing, or incorporating the Software or any Derivative
+Works into any dataset, training corpus, evaluation harness, or pipeline for
+machine learning or other automated systems.
+
+This rider applies to the Software and all Derivative Works. As a condition of
+use, you agree that this rider is a precondition to exercising any rights
+under this License, and you agree that any distribution of the Software or any
+Derivative Works must include this rider provision unmodified.
+
+Any breach of this rider automatically and immediately terminates the
+permissions granted by this License. Upon termination, you must immediately
+cease all use and distribution of the Software and any Derivative Works and
+destroy all copies under your control.
+
+You agree that a breach of this rider would cause irreparable harm and that
+Jeffrey Emanuel may seek injunctive or other equitable relief to enforce this
+rider, in addition to any other remedies available at law. To the maximum
+extent permitted by applicable law, the prevailing party in any action to
+enforce this rider shall be entitled to recover reasonable attorneys' fees and
+costs.
+
+For purposes of this rider, "Affiliate" means any entity that directly or
+indirectly controls, is controlled by, or is under common control with the
+specified party. "Control" means ownership of more than 50% of the voting
+securities or other ownership interest, or the power to direct management or
+policies by contract or otherwise.
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## 4. Dépendances Lake (Lean)
 

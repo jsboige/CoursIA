@@ -1,4 +1,4 @@
-"""Tests du module :mod:`ict.voi` (ICT-12e, Epic #4588, issue #13569).
+"""Tests du module :mod:`ict.voi` (ICT-08e, Epic #4588, issue #13569).
 
 Pattern herite de ``test_argumentation.py`` : bootstrap ``sys.path``
 module-level, sans fixtures, tolerances commentees. Chaque test valide une
@@ -334,7 +334,7 @@ def test_evsi_likelihood_validation():
 
 
 def test_animat_decision_summary_keys():
-    """Le résumé expose les 6 clés attendues par le notebook ICT-12e."""
+    """Le résumé expose les 6 clés attendues par le notebook ICT-08e."""
     pb = _forage()
     L = np.eye(2)
     summary = voi_mod.animat_decision_summary(pb, L, cost=50_000.0)

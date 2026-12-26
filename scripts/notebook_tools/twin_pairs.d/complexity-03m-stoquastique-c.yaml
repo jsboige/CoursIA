@@ -1,7 +1,9 @@
 - name: "Complexity-03m-Stoquastique C#"
-  family: InformationCalcul/Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03m-Stoquastique-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03m-Stoquastique-CSharp.ipynb
+  family: SciencesCalcul/Informatique/Complexity
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de Complexity-03m-Stoquastique-Python.ipynb. Execution reelle sur kernel .net-csharp : 6 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-25 (myia-po-2025:CoursIA, #33774) : côté Rust ajouté, Complexity-03m-Stoquastique-Rust.ipynb, 19 cellules dont 6 de code, toutes exécutées sous evcxr sans erreur. Bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : numpy, itertools, functools. Le flux default_rng(SEED) de numpy est reproduit (PCG64, ziggurat) : les sorties sont celles du jumeau Python, à deux écarts près, tous deux déclarés dans rust_conformance.d/complexity-03m-stoquastique.yaml -- le signe d'un zéro parmi les valeurs propres de la chaîne (cellule 4a, -0. en Python, 0. en Rust) et les deux écarts d'arrondi de la cellule 4b (6.1e-16 et 6.7e-16 en Python, 4.4e-16 et 4.4e-16 en Rust), dont le markdown voisin cite la valeur affichée de chaque côté. Le jumeau C# garde son propre générateur et ses formats : seules la sortie de l'exercice 3 et la première ligne de la cellule 4b bis lui sont comparées."

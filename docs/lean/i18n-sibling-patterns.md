@@ -1,5 +1,7 @@
 # Lean i18n — patterns de paires FR/ER et discipline du checker (#4980)
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 **Statut** : référence durable (2026-07). EPIC **#4980** (harmonisation FR + traduction EN des `*.lean`).
 **Scope** : tout `*.lean` « own » (hors `.lake/packages/`, `_peters/`, `reference_docs/`, `agent_tests/`, libs vendored) portant une paire sibling `Foo.lean` (FR canonique) / `Foo_en.lean` (miroir EN), convention Pattern A ratifiée user 2026-07-04.
 

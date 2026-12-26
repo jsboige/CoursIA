@@ -45,7 +45,7 @@ Notation étudiants : moteur générique = [configs/README.md](dotnet/GradeBookA
 
 **Ce qu'un lecteur doit savoir sans avoir chargé les règles path-gatées** — le tableau par domaine vit dans [claude-code-config.md §Ce que porte chaque famille](docs/reference/claude-code-config.md) ; la commande fait foi pour la liste : `grep -l '^paths:' .claude/rules/*.md`. Chaque règle path-gatée garde ici son nom, entre parenthèses (critère 4/5 de #15204, gardé par `scripts/ci/check_rule_inventory.py`). Le précis qui reste chargé, un point par famille :
 
-- **Notebooks** (`notebook-conventions` · `cell-interpretation-ordering` · `exercise-example-labeling` · `three-exercises-per-notebook` · `consecutive-code-cells` · `audit-cross-source-distillation` · `notebook-accretion-numbering`) : un notebook ne se renomme pas sans un argument pédagogique écrit ; un finding d'audit automatisé se re-vérifie avant tout fix ; la sortie d'un audit va au dashboard, jamais dans l'arbre.
+- **Notebooks** (`notebook-conventions` · `cell-interpretation-ordering` · `exercise-example-labeling` · `three-exercises-per-notebook` · `consecutive-code-cells` · `audit-cross-source-distillation` · `notebook-accretion-numbering` · `organ-first-implementation`) : un notebook ne se renomme pas sans un argument pédagogique écrit ; un finding d'audit automatisé se re-vérifie avant tout fix ; la sortie d'un audit va au dashboard, jamais dans l'arbre ; avant de réimplémenter une sémantique qu'une autre série possède déjà, nommer l'organe natif (5 questions dans le body).
 - **Catalogue & README** (`catalog-pr-hygiene` · `readme-french-first`) : `COURSE_CATALOG.generated.*` et les blocs `CATALOG-STATUS` ne se régénèrent jamais à la main sur une branche feature, byte-identique à `main` ; toute prose de doc ajoutée ou réécrite est en français.
 - **Artefacts** (`results-artifact-policy`) : nouveau fichier de `scripts/results/` > 512 Ko = bloqué par CI (#15890) ; l'agrégé falsifiable se committe, les séries complètes restent hors dépôt, avec le chemin cité dans le body.
 - **GenAI** (`genai-config`) : — (prescriptions portées par la règle et [genai-services.md](docs/genai/genai-services.md)).
@@ -66,15 +66,15 @@ Notation étudiants : moteur générique = [configs/README.md](dotnet/GradeBookA
 
 **Coordination cross-machine = RooSync uniquement.** Dashboard workspace CoursIA + messages directs. GitHub = code, **jamais** de `*_TEST_REPORT.md` / `*_COORDINATION.md` / rapports d'audit dans le repo.
 
-**Règle de cycle worker — chargée à la demande** : le corps de [proactive-coordination.md](.claude/rules/proactive-coordination.md) vit dans le skill `/proactive-coordination` (plancher multi-grain, pool global et tapis, never-idle, leçons ancrées) ; à charger au début de chaque cycle et avant chaque `[DONE]` — le pointeur auto-chargé dit quand.
+**Règle de cycle worker — chargée à la demande** : le corps de [proactive-coordination.md](.claude/rules/proactive-coordination.md) vit dans le skill `/proactive-coordination` ; à charger au début de chaque cycle et avant chaque `[DONE]` — le pointeur auto-chargé dit quand.
 
-**Trois têtes de coordination** : le coordinateur `myia-ai-01:CoursIA`, le titulaire `myia-po-2025:CoursIA-2` et le secrétaire `myia-po-2028:CoursIA-3` (dashboard `workspace-CoursIA-3`, « le troisième dashboard ») ; rôles et circulation : [tricephale-circulation.md](docs/reference/tricephale-circulation.md).
+**Trois têtes de coordination** : le coordinateur `myia-ai-01:CoursIA`, le titulaire `myia-po-2025:CoursIA-2` et le secrétaire `myia-po-2028:CoursIA-3` ; rôles et circulation : [tricephale-circulation.md](docs/reference/tricephale-circulation.md).
 
-**Tour de coordination type** : inbox RooSync d'abord (`status:"unread", deep:true` — sans `deep`, le compte de non-lus peut être un faux zéro), puis les dashboards énumérés et lus en `section:"all"`, en entier si tronqué (une liste apprise par cœur est structurellement aveugle à une clé forkée), puis le heartbeat cluster ; sans mission assignée, écrire à ai-01 plutôt qu'attendre — [procédure d'origine](docs/reference/claude-code-config.md#slim-29600-claude-md-tour-coordination).
+**Tour de coordination type** : inbox RooSync d'abord (`status:"unread", deep:true`), puis les dashboards en `section:"all"`, en entier si tronqué, puis le heartbeat cluster ; sans mission assignée, écrire à ai-01 plutôt qu'attendre — [procédure d'origine](docs/reference/claude-code-config.md#slim-29600-claude-md-tour-coordination).
 
 **Reporting dashboard** : poster au minimum début/livraison/fin de session. > 30 min sans post = signe d'isolement. Posts `[INFO]` courts > silence.
 
-**Tag de grain et gates de variation — chargés à la demande** : le corps de [variation-protocol.md](.claude/rules/variation-protocol.md) vit dans le skill `/variation-protocol` (litmus TIER, énumération GENRE, gates G-VAR-1/2/3, merge-gate coordinateur) ; à charger avant de rédiger un `[CLAIMED]` ou un body de PR, et par le coordinateur à chaque passe de merge — le pointeur auto-chargé garde le format exact du tag et dit quand.
+**Tag de grain et gates de variation — chargés à la demande** : le corps de [variation-protocol.md](.claude/rules/variation-protocol.md) vit dans le skill `/variation-protocol` ; à charger avant de rédiger un `[CLAIMED]` ou un body de PR, et par le coordinateur à chaque passe de merge — le pointeur auto-chargé garde le format exact du tag et dit quand.
 
 **Git** : pas de push direct sur `main` ; force push interdit sur `main`, autorisé sur une branche de PR qu'une **seule** lane manipule (`--force-with-lease`, l'alternative merge d'abord) ; pas de `reset --hard` sur `main` ni sur une branche partagée ; branches `feature/<sujet>` ou `fix/<sujet>`, un sujet par PR. Le coordinateur (ai-01) review et merge ; les agents ne mergent pas eux-mêmes. **Seule exception** : `scripts/coordination/merge_ready.py`, exécuté sous l'identité ai-01, merge une PR **hors harnais** (ni `.claude/`, ni `CLAUDE.md`, ni `.github/`) que le coordinateur a approuvée à la tête exacte — et rien d'autre ([portes et historique](docs/reference/claude-code-config.md#slim-29600-claude-md-merge-ready)). Cf [git-workflow.md](.claude/rules/git-workflow.md).
 
@@ -82,11 +82,11 @@ Notation étudiants : moteur générique = [configs/README.md](dotnet/GradeBookA
 
 ### B. Reviews PR — B.0 bloquant, puis 5 points
 
-**Critères de revue A à I et marqueurs de verdict** : skill `/pr-review`, chargé par le reviewer au moment de la revue (le corps ne se charge plus automatiquement) — pointeur et critères en une ligne : [pr-review-discipline.md](.claude/rules/pr-review-discipline.md).
+**Critères de revue A à I et marqueurs de verdict** : skill `/pr-review`, chargé par le reviewer au moment de la revue — pointeur et critères en une ligne : [pr-review-discipline.md](.claude/rules/pr-review-discipline.md).
 
 #### B.0 — Aucun nit non levé ne survit à un merge (HARD, mandat user 2026-08-15)
 
-**Prescription complète** : [pr-review-context.md §Prescription B.0](docs/reference/pr-review-context.md) — trois surfaces (`comments[]`, `reviews[].body`, `reviewThreads`), trois voies de levée (réponse écrite, thread résolu, issue nommée avant merge), auteur et heure obligatoires.
+**Prescription complète** : [pr-review-context.md §Prescription B.0](docs/reference/pr-review-context.md) — trois surfaces, trois voies de levée, auteur et heure obligatoires.
 
 **Précis** : avant tout `gh pr merge`, chaque remarque postée après le dernier commit doit être levée par une **phrase** (pas un SHA, pas l'écoulement du temps, pas `CLEAN`). L'auteur d'une PR ne lève pas la réserve d'un tiers ; une levée existe **avant** le merge, avec auteur et heure. **Sous le login partagé** (`jsboige`), seul le coordinateur lève par une phrase — `[OVERRIDE] lane myia-ai-01:CoursIA` en tête, login de l'auteur de la réserve nommé ; exception Q185 : l'adjoint `myia-po-2025:CoursIA-2` lève par phrase les réserves de bot, jamais celles du coordinateur, du user ou d'une autre lane. Trois négations : un commentaire de merge est un compte-rendu, **jamais une porte** ; `state: COMMENTED` n'est **pas** une absence de réserve (le verdict Hermes vit dans le préfixe du body) ; `exit 0` de l'organe dit seulement qu'aucune phrase de levée ne manque — qui, quand et la substance se lisent à la main. Organe : `python scripts/check_unaddressed_nits.py <PR>` (exit 1 = ne pas merger).
 
@@ -184,7 +184,7 @@ Arborescence des séries de notebooks et des dossiers techniques : [README §Str
 
 ### Catalogue agents / skills / scripts — USAGE MANDATÉ
 
-**Règle HARD.** Là où un **sous-agent** spécialiste, un **skill** slash-command, ou un **script** dédié couvre une tâche, **l'utiliser plutôt que de réimproviser le workflow**. Les Epics side-tracks **DOIVENT** déléguer aux sous-agents async (`run_in_background: true`) quand un specialist existe. Roster + skills + catalogue de scripts : [subagents-reference.md](docs/reference/subagents-reference.md) · [scripts-reference.md](docs/reference/scripts-reference.md).
+**Règle HARD.** Là où un **sous-agent** spécialiste, un **skill** slash-command, ou un **script** dédié couvre une tâche, **l'utiliser plutôt que de réimproviser le workflow**. Roster + skills + catalogue de scripts : [subagents-reference.md](docs/reference/subagents-reference.md) · [scripts-reference.md](docs/reference/scripts-reference.md).
 
 **Collision** : sous-agents read-only en parallèle OK ; sous-agents **éditeurs = un seul à la fois par notebook/série**.
 
@@ -196,7 +196,7 @@ Arborescence des séries de notebooks et des dossiers techniques : [README §Str
 
 Workflows détaillés (PR 10 étapes, dispatch agents, validation notebook, audit anti-régression, exécution Quantbooks, pre-commit H.3) : [procedures-recurrentes.md](docs/reference/procedures-recurrentes.md).
 
-**Productivité opérations longues — HARD 2026-05-11** : quand un processus long tourne (training GPU, backtest QC, build Lean, prover BG iter, papermill batch), **ne pas attendre passivement**. Lancer BG, continuer immédiatement autre travail, check uniquement à intervalles utiles (5-10 min), **minimum 2 tracks en flight**.
+**Productivité opérations longues — HARD 2026-05-11** : quand un processus long tourne (training GPU, backtest QC, build Lean, prover BG iter, papermill batch), **ne pas attendre passivement**. Lancer BG, continuer immédiatement autre travail, check uniquement à intervalles utiles (5-10 min), **minimum 2 tracks en flight**. Avant de lancer : projection écrite (durée, unité de progrès réel et où elle s'accumule, rythme) avec provenance en une ligne ; le suivi surveille cette unité, pas le log ([détail](docs/reference/procedures-recurrentes.md#productivité-pendant-les-opérations-longues-règle-hard-2026-05-11)).
 
 ---
 

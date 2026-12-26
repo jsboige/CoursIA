@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-26
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Matrice coût/ressource par notebook
 
@@ -254,13 +254,13 @@ Le catalogue anti-drift expose `cost` via l'inférence du frontmatter. Schéma c
 
 ```json
 {
-  "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
+  "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
   "cost": {
     "api_usd_est": 0.40,
     "gpu_required": false,
     "vram_tier": "LITE",
     "external_account": "openai",
-    "free_alternative": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb",
+    "free_alternative": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb",
     "reproducibility": "MED"
   }
 }
@@ -282,7 +282,7 @@ Le champ admet **deux natures** : un chemin repo-relatif, ou un **sentinel séma
 | **service payant** (`openai`, `anthropic`, `replicate`, …) | **erreur** | C'est précisément le service dont on cherche à s'affranchir. Flaggé `free_alternative_is_paid_service` (MAJOR). |
 | autre valeur non-chemin | **erreur** | Ne résout vers rien que le lecteur puisse suivre. Flaggé `free_alternative_unresolvable` (MINOR). |
 
-Un **basename nu** (`10_LocalLlama.ipynb`) est un chemin imprécis, pas un sentinel : le lecteur ne peut pas le suivre et la dual-base ne le résout pas. Le checker ne le résout **pas** par `glob` sur l'arbre — ça ferait taire le finding sans corriger la référence, et deviendrait ambigu au premier basename partagé. **On répare la donnée, pas le détecteur.**
+Un **basename nu** (`Texte-10-LocalLlama-Python.ipynb`) est un chemin imprécis, pas un sentinel : le lecteur ne peut pas le suivre et la dual-base ne le résout pas. Le checker ne le résout **pas** par `glob` sur l'arbre — ça ferait taire le finding sans corriger la référence, et deviendrait ambigu au premier basename partagé. **On répare la donnée, pas le détecteur.**
 
 Implémentation : `scripts/audit/check_cost_metadata.py`, litmus 4.
 
@@ -300,7 +300,7 @@ Implémentation : `scripts/audit/check_cost_metadata.py`, litmus 4.
 ### GenAI/Image (GPU + API $)
 
 ```yaml
-# 01-1-Generation-Image-Texte-API.ipynb (GenAI/Image/01-Foundation)
+# Image-01-1-Generation-Image-Texte-API-Python.ipynb (GenAI/Image/01-Foundation)
 cost:
   api_usd_est: 0.40            # 4 images × $0.040/image DALL-E 3 standard 1024×1024
   api_provider: openai
@@ -309,15 +309,15 @@ cost:
   gpu_required: false
   network: true                # HTTPS OpenAI obligatoire
   external_account: openai     # OPENAI_API_KEY obligatoire
-  free_alternative: GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb
-  reduced_pedagogical: GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb
+  free_alternative: GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
+  reduced_pedagogical: GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb
   reproducibility: MED         # Pas de seed déterministe côté OpenAI
   metadata_written: 2026-07-23T01:30Z
   validator: papermill         # Exécuté via Papermill local + OpenAI API
 ```
 
 ```yaml
-# 01-5-Edition-Image-Prompt.ipynb (GenAI/Image/01-Foundation)
+# Image-01-5-Edition-Image-Prompt-Python.ipynb (GenAI/Image/01-Foundation)
 cost:
   api_usd_est: 0.0             # Modèle self-hosted po-2023 (pas de coût API direct)
   api_provider: local
@@ -328,8 +328,8 @@ cost:
   vram_tier: MID
   network: true                # Téléchargement modèle HuggingFace au premier run
   external_account: hf         # HF_TOKEN pour download gated
-  free_alternative: GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb
-  reduced_pedagogical: GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb
+  free_alternative: GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb
+  reduced_pedagogical: GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
   reproducibility: HIGH        # torch.manual_seed(42) + déterminisme sampler
   metadata_written: 2026-07-23T01:30Z
   validator: sk_visual         # sk-agent vision check sur figures rendues
@@ -338,7 +338,7 @@ cost:
 ### Probas / Infer.NET (CPU only)
 
 ```yaml
-# DecInfer-01-Utility-Foundations.ipynb (Probas/DecisionTheory/DecInfer)
+# DecInfer-01-Utility-Foundations-CSharp.ipynb (Probas/DecisionTheory/DecInfer)
 cost:
   api_usd_est: 0.0             # Microsoft.ML.Probabilistic NuGet, pas d'API externe
   api_provider: none
@@ -356,7 +356,7 @@ cost:
 ```
 
 ```yaml
-# DecInfer-01b-Lean-ExpectedUtility.ipynb (Probas/DecisionTheory/DecInfer)
+# DecInfer-01b-ExpectedUtility-Lean.ipynb (Probas/DecisionTheory/DecInfer)
 cost:
   api_usd_est: 0.0
   api_provider: none
@@ -396,7 +396,7 @@ cost:
 ### ML / ML.NET (CPU)
 
 ```yaml
-# 2.1-Workflow-ML.ipynb (ML/DataScienceWithAgents/02-ML-Cours)
+# MLC-01-Workflow-ML-Python.ipynb (ML/DataScienceWithAgents/02-ML-Cours)
 cost:
   api_usd_est: 0.0
   api_provider: none
@@ -506,7 +506,7 @@ litmus correspondant dans `check_cost_metadata.py` signale tout quantbook
 ### GenAI/Image GPU lourd (référence HIGH tier)
 
 ```yaml
-# 01-5b-Edition-Image-Prompt-Iterations.ipynb (GenAI/Image/02-Advanced)
+# Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb (GenAI/Image/02-Advanced)
 cost:
   api_usd_est: 0.0
   api_provider: local
@@ -517,8 +517,8 @@ cost:
   vram_tier: HIGH
   network: true
   external_account: hf
-  free_alternative: GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb
-  reduced_pedagogical: GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb
+  free_alternative: GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb
+  reduced_pedagogical: GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
   reproducibility: HIGH
   metadata_written: 2026-07-23T01:30Z
   validator: sk_visual

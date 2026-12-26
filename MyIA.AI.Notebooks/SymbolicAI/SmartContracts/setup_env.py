@@ -26,7 +26,7 @@ Phases (for --phase):
     2: Cryptography & ZKP (pycryptodome, py_ecc)
     3: Homomorphic Encryption (phe, tenseal)
     4: MPC (mpyc)
-    5: Alternative Chains (xrpl-py, python-bitcoinlib, vyper)
+    5: Alternative Chains (xrpl-py, python-bitcoinlib, vyper, pysui)
 
 Known limitations:
     - concrete-python: Linux only (no Windows wheels, available in WSL)
@@ -77,6 +77,7 @@ PHASES = {
         ("xrpl-py>=3.0", "xrpl"),
         ("python-bitcoinlib>=0.12", "bitcoin"),
         ("vyper>=0.4", "vyper"),
+        ("pysui>=1.5.1", "pysui"),
     ],
     6: [  # LLM Integration
         ("openai>=1.0", "openai"),
@@ -305,16 +306,19 @@ def start_anvil_wsl(port: int = 8545) -> bool:
 
 def stop_anvil_wsl() -> bool:
     """Stop anvil running in WSL."""
+    # -x : nom exact du processus. Avec -f, pkill visait aussi toute ligne de
+    # commande contenant "anvil", dont le shell qui le lance.
     try:
-        subprocess.run(
+        result = subprocess.run(
             ["wsl", "-d", "Ubuntu", "--cd", "~", "--", "bash", "-c",
-             "pkill -f anvil 2>/dev/null"],
+             "pkill -x anvil 2>/dev/null"],
             capture_output=True, timeout=5
         )
-        print("  anvil stopped")
-        return True
-    except Exception:
+    except Exception as e:
+        print(f"  [FAIL] could not stop anvil: {e}")
         return False
+    print("  anvil stopped" if result.returncode == 0 else "  no anvil process found")
+    return result.returncode == 0
 
 
 def start_anvil_native(port: int = 8545) -> bool:
@@ -349,16 +353,18 @@ def start_anvil_native(port: int = 8545) -> bool:
 
 def stop_anvil_native() -> bool:
     """Stop anvil running natively on Mac/Linux."""
-    import signal
+    # -x : nom exact du processus. Avec -f, pkill visait aussi ce script, dont la
+    # ligne de commande contient "--stop-anvil" : il se terminait lui-meme.
     try:
         result = subprocess.run(
-            ["pkill", "-f", "anvil"],
+            ["pkill", "-x", "anvil"],
             capture_output=True, timeout=5
         )
-        print("  anvil stopped")
-        return True
-    except Exception:
+    except Exception as e:
+        print(f"  [FAIL] could not stop anvil: {e}")
         return False
+    print("  anvil stopped" if result.returncode == 0 else "  no anvil process found")
+    return result.returncode == 0
 
 
 # =============================================================================
@@ -496,6 +502,10 @@ def print_executability(results: dict):
         foundry_ok, _ = check_wsl_foundry()
 
     anvil_ok = check_anvil_running()
+    libs_ok = all(
+        any((SCRIPT_DIR / "foundry-lib" / "lib" / name).glob("*"))
+        for name in ("openzeppelin-contracts", "account-abstraction")
+    )
     web3_ok = results.get("web3", False)
     crypto_ok = results.get("pycryptodome", False) and results.get("py_ecc", False)
     phe_ok = results.get("phe", False)
@@ -511,6 +521,8 @@ def print_executability(results: dict):
         ("SC-0  (Cypherpunk Origins)", results.get("pycryptodome", False), ""),
         ("SC-1  (Setup Foundry)", foundry_ok, "needs forge (native or WSL)"),
         ("SC-2 to SC-10 (Solidity)", anvil_ok and web3_ok, "needs anvil + web3"),
+        ("SC-7 and SC-10 (Solidity libraries)", foundry_ok and libs_ok,
+         "needs forge + foundry-lib/lib (bash scripts/setup.sh)"),
         ("SC-11 (LLM Assisted)", True, ""),  # Has mock fallback
         ("SC-12 to SC-14 (Foundry Testing)", foundry_ok, "needs forge (native or WSL)"),
         ("SC-15 (Zero-Knowledge Proofs)", crypto_ok, "needs pycryptodome + py_ecc"),
@@ -522,6 +534,7 @@ def print_executability(results: dict):
         ("SC-24 (Testnet Deploy)", sepolia_ok and web3_ok, "needs .env: SEPOLIA_RPC + DEPLOYER_PRIVATE_KEY"),
         ("SC-25 (Mainnet Deploy)", web3_ok, "needs .env: BASE_RPC (has default)"),
         ("SC-26 (Final Project)", anvil_ok and phe_ok, "needs anvil + phe"),
+        ("SC-27 (Irreversibility Debt)", anvil_ok and web3_ok, "needs anvil + web3"),
     ]
 
     ready = sum(1 for _, ok, _ in groups if ok)
@@ -548,7 +561,7 @@ Examples:
   python setup_env.py --phase 1      # Install blockchain core only
   python setup_env.py --venv         # Create virtualenv first
   python setup_env.py --setup-wsl    # Full WSL setup (Foundry + venv + kernel)
-  python setup_env.py --start-anvil  # Start anvil via WSL
+  python setup_env.py --start-anvil  # Start anvil (via WSL on Windows)
   python setup_env.py --stop-anvil   # Stop anvil
         """
     )
@@ -567,9 +580,9 @@ Examples:
     parser.add_argument("--setup-wsl", action="store_true",
                         help="Alias for --setup (Windows)")
     parser.add_argument("--start-anvil", action="store_true",
-                        help="Start anvil via WSL in background")
+                        help="Start anvil in background (via WSL on Windows)")
     parser.add_argument("--stop-anvil", action="store_true",
-                        help="Stop anvil running in WSL")
+                        help="Stop anvil (in WSL on Windows)")
     args = parser.parse_args()
 
     print("=" * 60)

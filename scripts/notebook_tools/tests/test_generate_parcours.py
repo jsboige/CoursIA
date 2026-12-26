@@ -22,6 +22,7 @@ from generate_parcours import (
     check_coverage,
     filter_for_parcours,
     generate_parcours_page,
+    sub_series_key,
 )
 
 
@@ -108,6 +109,101 @@ class TestFilterForParcours:
     def test_empty_entries(self):
         result = filter_for_parcours([], "ia-classique")
         assert result == []
+
+    def test_moved_rl_sub_series_follows_recherche_not_trading(self):
+        # #17417 geste A : RL/ vit desormais sous ML/ApprentissageParRenforcement/,
+        # sa serie racine devient "ML" (celle du parcours trading).
+        entries = [
+            {"path": "ML/ApprentissageParRenforcement/"
+                     "RL-06-DQN-Policy-Gradient-Python.ipynb",
+             "title": "DQN", "serie": "ML",
+             "sous_serie": "ApprentissageParRenforcement", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "ML/ApprentissageParRenforcement/PostTraining/"
+                     "RLPT-00-Reward-Model-Python.ipynb",
+             "title": "Reward Model", "serie": "ML",
+             "sous_serie": "ApprentissageParRenforcement", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        paths = {e["path"] for e in entries}
+        assert {e["path"] for e in filter_for_parcours(entries, "recherche")} == paths
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_trading_keeps_the_other_ml_sub_series(self):
+        entries = [
+            {"path": "ML/ML.Net/ML-01-Introduction-Python.ipynb", "title": "ML.Net",
+             "serie": "ML", "sous_serie": "ML.Net", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "ML/ML-1.ipynb", "title": "ML racine", "serie": "ML",
+             "maturity": "PRODUCTION", "status": "READY",
+             "executable_locally": True},
+        ]
+        assert {e["path"] for e in filter_for_parcours(entries, "trading")} == {
+            e["path"] for e in entries}
+
+    def test_moved_symbolic_learning_follows_ia_symbolique_not_trading(self):
+        # #17417 geste B : SymbolicAI/SymbolicLearning vit sous
+        # ML/ApprentissageSymbolique/, donc de serie racine "ML".
+        entries = [
+            {"path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+             "title": "SL-01", "serie": "ML",
+             "sous_serie": "ApprentissageSymbolique", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "ia-symbolique")] == [
+            entries[0]["path"]]
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_stale_rl_entry_stays_in_recherche_before_catalog_regen(self):
+        # Catalogue en retard : l'entree porte encore "RL/", serie "RL"
+        # (chemin fictif : un chemin deplace serait un consommateur orphelin).
+        entries = [
+            {"path": "RL/RL-1.ipynb", "title": "DQN",
+             "serie": "RL", "maturity": "BETA", "status": "READY",
+             "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "recherche")] == [
+            entries[0]["path"]]
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_sub_series_key_is_read_from_the_path_not_the_serie_field(self):
+        # resolve_moved_entries repointe le path sans retoucher serie/sous_serie ;
+        # le chemin imbrique de la sous-serie garde la meme cle.
+        entries = [
+            {"path": "ML/ApprentissageParRenforcement/gateway/"
+                     "mdp-policy-iteration-service.ipynb",
+             "title": "gateway", "serie": "RL", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "recherche")] == [
+            entries[0]["path"]]
+        assert filter_for_parcours(entries, "trading") == []
+
+    def test_excluded_sub_series_wins_over_series_match(self):
+        entries = [
+            {"path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+             "title": "SL-01", "serie": "ML", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert filter_for_parcours(entries, "trading") == []
+
+
+class TestSubSeriesKey:
+    def test_series_root_notebook(self):
+        assert sub_series_key("RL/RL-1.ipynb") == "RL"
+
+    def test_sub_series_notebook(self):
+        assert sub_series_key(
+            "ML/ApprentissageParRenforcement/RL-1.ipynb"
+        ) == "ML/ApprentissageParRenforcement"
+
+    def test_nested_sub_series_keeps_first_level_key(self):
+        assert sub_series_key(
+            "ML/ApprentissageParRenforcement/PostTraining/RLPT-1.ipynb"
+        ) == "ML/ApprentissageParRenforcement"
+
+    def test_empty_path(self):
+        assert sub_series_key("") == ""
 
 
 # ---------------------------------------------------------------------------
@@ -234,6 +330,15 @@ class TestParcoursConstants:
         assert "Search" in all_series
         assert "GenAI" in all_series
         assert "QuantConnect" in all_series
+
+    def test_sub_series_keys_are_series_slash_sub_series(self):
+        for pid, config in PARCOURS.items():
+            keys = [*config.get("sub_series", []),
+                    *config.get("excluded_sub_series", [])]
+            for key in keys:
+                parts = key.split("/")
+                assert len(parts) == 2 and all(parts), (
+                    f"{pid}: cle de sous-serie mal formee: {key!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -601,7 +706,7 @@ class TestActuariatManifest:
         assert [notebook["path"] for notebook in compiled["groups"][3]["notebooks"]] == [
             "GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
             "GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb",
-            "GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb",
+            "GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Python.ipynb",
         ]
         assert all(notebook["execution_constraints"] for group in compiled["groups"]
                    for notebook in group["notebooks"])
@@ -612,7 +717,7 @@ class TestActuariatManifest:
             detour = next(group for group in compiled["groups"]
                           if group["id"] == "validation-hors-echantillon")
             qc = detour["notebooks"][-1]
-            assert qc["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb"
+            assert qc["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb"
             assert qc["execution_constraints"]["requires_cloud"] is True
 
     def test_oracle_reads_catalogue_alteration_moves_sum(self):
@@ -630,7 +735,7 @@ class TestActuariatManifest:
         # a hard-coded target ("45min -> 1h") went inert once the regeneration
         # #30616 set DecPyMC-02 to 1h itself (#31428).
         target = next(entry for entry in catalog
-                      if entry["path"] == "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb")
+                      if entry["path"] == "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb")
         target["duree_estimee"] = _format_minutes_as_duree(
             _parse_duree_to_minutes(target["duree_estimee"]) + 15)
         after = _expected_total_minutes(manifest, catalog, speed_run)
@@ -650,7 +755,7 @@ class TestActuariatManifest:
         baseline = _expected_total_minutes(manifest, catalog, accretions,
                                            notebook_paths=accretion_paths)
         target = next(entry for entry in catalog
-                      if entry["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb")
+                      if entry["path"] == "QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb")
         target["duree_estimee"] = "1h"  # 45min -> 1h, +15min
         after = _expected_total_minutes(manifest, catalog, accretions,
                                         notebook_paths=accretion_paths)

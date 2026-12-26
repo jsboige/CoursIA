@@ -28,8 +28,13 @@ INVARIANTS
   I2  carnets : seules les cellules markdown changent. Apres reecriture, les
       cellules de code (source et sorties) sont comparees a l'original ; un
       carnet dont une cellule de code changerait est refuse et liste.
-  I3  fichiers generes (catalogue, `_quarto.yml`) et fixtures de test : exclus.
-      `_quarto.yml` se regenere par `scripts/ci/regen_quarto_render.py`.
+  I3  fichiers generes (catalogue, `_quarto.yml`) et fichiers qui citent le
+      chemin a dessein : exclus. Un test, un ledger ou un document historique
+      (`docs/reference/*-detail.md`) nomme le chemin deplace comme donnee ou
+      comme trace : le reecrire transformerait l'assertion ou l'histoire
+      (#34585). Le plan les liste : un test peut aussi OUVRIR le fichier
+      deplace, et ce cas-la se corrige a la main. `_quarto.yml` se regenere par
+      `scripts/ci/regen_quarto_render.py`.
   I4  dry-run par defaut ; `--apply` fait le `git mv` (index : renommages purs)
       puis ecrit les reecritures dans l'arbre de travail, NON indexees. Deux
       commits en sortent naturellement : `git commit` (renommages seuls), puis
@@ -55,6 +60,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Meme lexique et meme resolution que le controle des chemins cites.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
+import check_cited_paths as cited  # noqa: E402
+
 TEXT_SUFFIXES = frozenset({
     ".md", ".qmd", ".ipynb", ".yml", ".yaml", ".json", ".py", ".txt", ".csv",
     ".cs", ".lean", ".sh", ".ps1", ".toml", ".cfg", ".ini", ".rst", ".html",
@@ -72,7 +81,28 @@ EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
 })
-EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+EXCLUDED_PREFIXES = (
+    "scripts/tests/fixtures/",
+    # Tests : le chemin nomme est une donnee ou une assertion, pas un
+    # consommateur du deplacement (#34585).
+    "scripts/tests/",
+    "scripts/notebook_tools/tests/",
+    # Ledgers : le journal enregistre ce qui s'est passe, il ne suit pas.
+    "docs/ledgers/",
+)
+
+
+def is_excluded(path: str) -> bool:
+    """Fichier jamais reecrit : genere, test, ledger ou document historique.
+
+    Les `docs/reference/*-detail.md` deportent le detail d'une decision ou
+    d'un incident : ils citent l'ancien chemin comme trace (#34585), alors
+    que les documents vivants de `docs/reference/` continuent de consommer
+    le chemin et suivent le deplacement.
+    """
+    if path in EXCLUDED_FILES or path.startswith(EXCLUDED_PREFIXES):
+        return True
+    return path.startswith("docs/reference/") and path.endswith("-detail.md")
 
 #: Un fichier qui se declare genere dans ses premieres lignes n'est pas edite :
 #: il est liste pour etre regenere par son organe (sinon sa garde de fraicheur
@@ -308,6 +338,8 @@ class Plan:
     rewrites: dict[str, tuple[str, str, int]] = field(default_factory=dict)
     refused: list[str] = field(default_factory=list)
     generated: list[str] = field(default_factory=list)
+    #: Fichiers exclus qui nomment le chemin deplace : laisses en place, a relire.
+    cited: list[str] = field(default_factory=list)
 
 
 def build_plan(repo: Path, src: str, dst: str) -> Plan:
@@ -317,7 +349,7 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         if under(p, src):
             plan.moves.append((p, transport(p, src, dst)))
     for p in files:
-        if p in EXCLUDED_FILES or p.startswith(EXCLUDED_PREFIXES):
+        if p in EXCLUDED_FILES:
             continue
         if Path(p).suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -332,6 +364,9 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         new_path = transport(p, src, dst)
         out, n = rewrite_text(raw, p, new_path, src, dst)
         if n == 0 or out == raw:
+            continue
+        if is_excluded(p):
+            plan.cited.append(p)
             continue
         if GENERATED_MARK_RE.search(raw[:GENERATED_HEAD]):
             plan.generated.append(p)
@@ -380,6 +415,11 @@ def report(plan: Plan, src: str, dst: str) -> None:
               f"{len(plan.generated)}")
         for p in plan.generated:
             print(f"   {p}")
+    if plan.cited:
+        print(f"== citations laissees en place (test, registre, historique), "
+              f"a relire : {len(plan.cited)}")
+        for p in plan.cited:
+            print(f"   {p}")
     if plan.refused:
         print(f"== REFUS (une cellule de code changerait, ou un JSON trie ne se "
               f"reserialise pas a l'identique) : {len(plan.refused)}")
@@ -393,6 +433,63 @@ def apply(repo: Path, plan: Plan, src: str, dst: str) -> None:
     for new_path, (_old, out, _n) in plan.rewrites.items():
         with open(repo / new_path, "w", encoding="utf-8", newline="") as fh:
             fh.write(out)
+
+
+def code_paths_before(repo: Path, plan: Plan) -> tuple[list[tuple[str, int, str]], list[str]]:
+    """Captures limitees aux cellules code des carnets effectivement deplaces."""
+    found, errors = [], []
+    for old, new in plan.moves:
+        if not old.lower().endswith(".ipynb"):
+            continue
+        start = len(found)
+        try:
+            nb = json.loads((repo / old).read_text(encoding="utf-8"))
+            cells = nb["cells"]
+            if not isinstance(cells, list):
+                raise ValueError("cells n'est pas une liste")
+            for number, cell in enumerate(cells, 1):
+                if not isinstance(cell, dict):
+                    raise ValueError("cellule invalide")
+                if cell.get("cell_type") != "code":
+                    continue
+                source = cell.get("source", [])
+                if isinstance(source, list) and all(isinstance(x, str) for x in source):
+                    source = "".join(source)
+                if not isinstance(source, str):
+                    raise ValueError("source de code invalide")
+                citations = cited.citations_cellule_code(
+                    source, cited.EXPLICIT_CITED_PATH_PATTERN, cited.langue_cellule(nb, cell))
+                for line in citations:
+                    for _, target in line:
+                        try:
+                            if cited.resout(target, old, repo):
+                                found.append((new, number, target))
+                        except (OSError, RuntimeError, ValueError) as exc:
+                            errors.append(f"{old} : cellule {number} : {target} : {exc}")
+        except (OSError, UnicodeError, ValueError, TypeError, KeyError) as exc:
+            del found[start:]
+            errors.append(f"{old} : {exc}")
+    return found, errors
+
+
+def report_code_paths(repo: Path, found: list[tuple[str, int, str]],
+                      errors: list[str]) -> bool:
+    broken = []
+    for new, number, target in found:
+        try:
+            if not cited.resout(target, new, repo):
+                broken.append((new, number, target))
+        except (OSError, RuntimeError, ValueError) as exc:
+            errors.append(f"{new} : cellule {number} : {target} : {exc}")
+    qualifier = " (controle incomplet)" if errors else ""
+    print(f"== chemins relatifs explicites du code devenus non resolus : {len(broken)}{qualifier}")
+    for new, number, target in broken:
+        print(f"   {new} : cellule {number} : {target}")
+    if errors:
+        print("== controle des chemins incomplet :", file=sys.stderr)
+        for error in errors:
+            print(f"   {error}", file=sys.stderr)
+    return not errors
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -417,7 +514,9 @@ def main(argv: list[str] | None = None) -> int:
     if plan.refused:
         return 1
     if args.apply:
+        found, errors = code_paths_before(repo, plan)
         apply(repo, plan, src, dst)
+        report_code_paths(repo, found, errors)
         print("[apply] renommages indexes ; reecritures dans l'arbre de travail, "
               "non indexees : `git commit` puis `git add` + `git commit`.")
     else:

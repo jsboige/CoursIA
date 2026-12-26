@@ -33,7 +33,7 @@
       "statut": "pilote",
       "notebooks": [
         {
-          "path": "MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -46,8 +46,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 33,
-            "prose_chars": 20735,
-            "densite": 1481,
+            "prose_chars": 21078,
+            "densite": 1505,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -59,7 +59,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19177,
-            "densite": 1598,
+            "prose_chars": 19543,
+            "densite": 1628,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -85,7 +85,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20174,
-            "densite": 1681,
+            "prose_chars": 20424,
+            "densite": 1702,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -111,85 +111,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb",
-          "difficulte": "D3",
-          "recherche": "R2",
-          "criteres": {
-            "prerequis": 3,
-            "outillage": 2,
-            "autonomie": 3
-          },
-          "justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
-          "mesures": {
-            "exercices": 3,
-            "cellules_code": 19,
-            "cellules_md": 34,
-            "prose_chars": 41356,
-            "densite": 2176,
-            "densite_plancher": 1200,
-            "kernel": "Python 3 (ipykernel)",
-            "exigences": {
-              "api": false,
-              "cloud": false,
-              "gpu": false,
-              "wsl": false
-            }
-          }
-        },
-        {
-          "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb",
-          "difficulte": "D3",
-          "recherche": "R1",
-          "criteres": {
-            "prerequis": 3,
-            "outillage": 2,
-            "autonomie": 3
-          },
-          "justification": "CFG, CNF, PCFG et treebank introduisent le formalisme grammatical hors série (P3). CYK, Viterbi et inside sont expliqués et les exercices lissent les productions, comptent les dérivations et construisent un protocole de réestimation sur la phrase ambiguë (A3). Le témoin NLTK et les probabilités rationnelles vérifient la concordance sur un corpus fixé ; ce contrôle est un instrument réutilisable (R1). NLTK PCFG et les parseurs de référence sont réellement configurés et interprétés (O2).",
-          "mesures": {
-            "exercices": 3,
-            "cellules_code": 17,
-            "cellules_md": 32,
-            "prose_chars": 29809,
-            "densite": 1753,
-            "densite_plancher": 1200,
-            "kernel": "Python 3 (coursia-ml-training)",
-            "exigences": {
-              "api": false,
-              "gpu": false,
-              "cloud": false,
-              "wsl": false
-            }
-          }
-        },
-        {
-          "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb",
-          "difficulte": "D3",
-          "recherche": "R1",
-          "criteres": {
-            "prerequis": 3,
-            "outillage": 3,
-            "autonomie": 3
-          },
-          "justification": "CFG, CNF, PCFG et treebank introduisent le formalisme grammatical hors série (P3). CYK, Viterbi et inside sont expliqués et les exercices lissent les productions, comptent les dérivations et construisent un protocole de réestimation sur la phrase ambiguë (A3). Le témoin NLTK et les probabilités rationnelles vérifient la concordance sur un corpus fixé ; ce contrôle est un instrument réutilisable (R1). Les trois calculs de parsing restent C# ; Python.NET/CPython et NLTK ajoutent l'outillage tiers nécessaire au vrai témoin (O3).",
-          "mesures": {
-            "exercices": 3,
-            "cellules_code": 17,
-            "cellules_md": 33,
-            "prose_chars": 29874,
-            "densite": 1757,
-            "densite_plancher": 1200,
-            "kernel": ".NET (C#)",
-            "exigences": {
-              "api": false,
-              "gpu": false,
-              "cloud": false,
-              "wsl": false
-            }
-          }
-        },
-        {
-          "path": "MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -202,8 +124,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 29998,
-            "densite": 1874,
+            "prose_chars": 30161,
+            "densite": 1885,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -215,7 +137,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -228,8 +150,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 29950,
-            "densite": 1871,
+            "prose_chars": 30157,
+            "densite": 1884,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -241,7 +163,111 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "CFG, CNF, PCFG et treebank introduisent le formalisme grammatical hors série (P3). CYK, Viterbi et inside sont expliqués et les exercices lissent les productions, comptent les dérivations et construisent un protocole de réestimation sur la phrase ambiguë (A3). Le témoin NLTK et les probabilités rationnelles vérifient la concordance sur un corpus fixé ; ce contrôle est un instrument réutilisable (R1). NLTK PCFG et les parseurs de référence sont réellement configurés et interprétés (O2).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 17,
+            "cellules_md": 32,
+            "prose_chars": 29960,
+            "densite": 1762,
+            "densite_plancher": 1200,
+            "kernel": "Python 3 (coursia-ml-training)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 3,
+            "autonomie": 3
+          },
+          "justification": "CFG, CNF, PCFG et treebank introduisent le formalisme grammatical hors série (P3). CYK, Viterbi et inside sont expliqués et les exercices lissent les productions, comptent les dérivations et construisent un protocole de réestimation sur la phrase ambiguë (A3). Le témoin NLTK et les probabilités rationnelles vérifient la concordance sur un corpus fixé ; ce contrôle est un instrument réutilisable (R1). Les trois calculs de parsing restent C# ; Python.NET/CPython et NLTK ajoutent l'outillage tiers nécessaire au vrai témoin (O3).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 17,
+            "cellules_md": 33,
+            "prose_chars": 30090,
+            "densite": 1770,
+            "densite_plancher": 1200,
+            "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 19,
+            "cellules_md": 34,
+            "prose_chars": 41746,
+            "densite": 2197,
+            "densite_plancher": 1200,
+            "kernel": "Python 3 (ipykernel)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb",
+          "difficulte": "D3",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 3,
+            "outillage": 2,
+            "autonomie": 3
+          },
+          "justification": "Le carnet 05 (CRF linéaire), la divergence KL et la diffusion discrète sont requis ; cette dernière est hors série (P3). La classe JointHead du paquet joint_diffusion est réellement configurée avec PyTorch et interrogée (O2). L'exercice 2 demande d'étendre l'énumération des masques à trois positions, de construire deux lois et de calculer huit contributions, sans gabarit (A3). La loi jointe binaire et le contre-exemple aux marginales différentes vérifient le poids r² sur une instance calculée ; les gains rapportés par l'article ne sont pas reproduits (R1).",
+          "mesures": {
+            "exercices": 0,
+            "cellules_code": 5,
+            "cellules_md": 10,
+            "prose_chars": 9796,
+            "densite": 1959,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -254,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 19802,
-            "densite": 1414,
+            "prose_chars": 19876,
+            "densite": 1419,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -267,7 +293,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -280,8 +306,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 32,
-            "prose_chars": 20318,
-            "densite": 1269,
+            "prose_chars": 20390,
+            "densite": 1274,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -293,7 +319,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -306,8 +332,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 11,
-            "prose_chars": 15539,
-            "densite": 1412,
+            "prose_chars": 15576,
+            "densite": 1416,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -319,7 +345,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -332,8 +358,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 14021,
-            "densite": 1274,
+            "prose_chars": 14054,
+            "densite": 1277,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -358,8 +384,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 17623,
-            "densite": 1258,
+            "prose_chars": 17656,
+            "densite": 1261,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -384,8 +410,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 18995,
-            "densite": 1356,
+            "prose_chars": 19017,
+            "densite": 1358,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -410,8 +436,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12559,
-            "densite": 1255,
+            "prose_chars": 12592,
+            "densite": 1259,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -436,8 +462,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12659,
-            "densite": 1265,
+            "prose_chars": 12692,
+            "densite": 1269,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -449,7 +475,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -462,8 +488,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16028,
-            "densite": 1780,
+            "prose_chars": 16098,
+            "densite": 1788,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -475,7 +501,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -488,8 +514,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16431,
-            "densite": 1825,
+            "prose_chars": 16452,
+            "densite": 1828,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -514,8 +540,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 16870,
-            "densite": 1533,
+            "prose_chars": 17313,
+            "densite": 1573,
             "densite_plancher": 1200,
             "kernel": "Python3",
             "exigences": {
@@ -540,10 +566,36 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 16517,
-            "densite": 1501,
+            "prose_chars": 17008,
+            "densite": 1546,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 2,
+            "autonomie": 2
+          },
+          "justification": "Les exercices 'regrouper les sens par catégorie', 'classer des paires selon une mesure' et 'écarter les mots affectifs niés' adaptent des fonctions guidées par un indice ; le troisième demande en plus de construire un contre-exemple à la fenêtre de négation (A2). La hiérarchie de WordNet, les mesures à contenu informationnel (Resnik, Lin) et la PPMI du carnet 07 forment des prérequis de licence (P2). La confrontation entre similarité de dictionnaire et similarité distributionnelle rend des écarts mesurés sur un vocabulaire fixé ; elle ne pose pas de question ouverte (R1). NLTK, le corpus WordNet et le module multilingue OMW sont effectivement invoqués et à télécharger (O2).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 15,
+            "cellules_md": 27,
+            "prose_chars": 31762,
+            "densite": 2117,
+            "densite_plancher": 1200,
+            "kernel": "Python 3",
             "exigences": {
               "api": false,
               "gpu": false,

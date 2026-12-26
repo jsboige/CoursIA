@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: 839240c5e103f11080d3e77492089a8591726860
+csharp_sha: c5ca4a79fadba88e2192b5dc06daadbd285dd110
+content_python_sha: 376ef4725fd40797cf093ed2cd4d5f31a878d855f28ebdeb68009fe6b57645d3
+content_csharp_sha: 6530325ebf825504e29dc3b1e96ee1056ae5fec1fc4b0dabfd350c50728e78e6
+reason: Le diff de navigation change uniquement le libellé du lien Python vers le
+  jumeau C# ; toutes les cellules de code et sorties restent identiques, et le blob
+  C# est inchangé.
+audit_kind: manual

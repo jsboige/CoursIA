@@ -6,7 +6,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
           "title": "Embeddings from scratch — word2vec skip-gram, la géométrie avant l'API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -19,7 +19,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
           "title": "Tokenisation from scratch — l'unité de compte de tout le dépôt",
           "duration_minutes": 30,
           "kernel": "Python (coursia-ml-training)",
@@ -32,7 +32,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10b_Inference_Mechanics.ipynb",
+          "path": "GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
           "title": "10b. Mécanique d'inférence LLM : construire et mesurer un KV-cache",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -45,7 +45,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
+          "path": "GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb",
           "title": "22 — Évaluer les sorties générées : BLEU, ROUGE, perplexité et juge LLM",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -65,7 +65,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
           "title": "SL-12 : Differentiable Logic Gate Networks",
           "duration_minutes": 45,
           "kernel": "Python (difflogic-sl12)",
@@ -78,7 +78,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
           "title": "SL-12c-PavlovDLS-Reproduction-Python — artefact Pavlov (DLS Sinkhorn)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -91,7 +91,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-13-Discover-TPR-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-13-Discover-TPR-Python.ipynb",
           "title": "SL-13 : DISCOVER léger — diagnostic de structure TPR émergente",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -104,7 +104,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-13b-TPR-SAE-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-13b-TPR-SAE-Python.ipynb",
           "title": "SL-13b : TPR x SAE — deux lectures des mêmes états cachés",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -117,7 +117,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
           "title": "SL-14 — AI Feynman : découvrir des équations",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -130,7 +130,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-15-LearnedConjectures-Solver-Python.ipynb",
+          "path": "ML/ApprentissageSymbolique/SL-15-LearnedConjectures-Solver-Python.ipynb",
           "title": "SL-15 — Conjectures apprises pour un vérificateur symbolique",
           "duration_minutes": 30,
           "kernel": "Python 3 (ipykernel)",
@@ -235,7 +235,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
           "title": "2.5 — Biais, variance, validation croisée et courbe ROC",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -248,7 +248,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
           "title": "2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -307,7 +307,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/Texte/10g_Speculative_Decoding.ipynb",
+          "path": "GenAI/Texte/Texte-10g-Speculative_Decoding-Python.ipynb",
           "title": "10g — Décodage spéculatif : le draft qui vérifie",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -320,7 +320,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/10h_Roofline_Memory_Bandwidth.ipynb",
+          "path": "GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb",
           "title": "10h — Toit mémoire et bande passante : pourquoi le décodage est limité par la bande passante",
           "duration_minutes": 30,
           "kernel": "Python 3 (ipykernel)",
@@ -333,7 +333,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11_Quantization.ipynb",
+          "path": "GenAI/Texte/Texte-11-Quantization-Python.ipynb",
           "title": "11. Quantization",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -346,7 +346,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb",
+          "path": "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb",
           "title": "11b. Matériel, coût, débit : ce que paie réellement un token",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -380,7 +380,7 @@
         },
         {
           "path": "IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb",
-          "title": "ICT-1 — Trajectoires de $\\Phi$",
+          "title": "ICT-02 — Trajectoires de $\\Phi$",
           "duration_minutes": 30,
           "kernel": "Python 3.9 (PyPhi/IIT)",
           "execution_constraints": {
@@ -405,7 +405,7 @@
           }
         },
         {
-          "path": "IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb",
+          "path": "IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb",
           "title": "ICT-17b — Grokking et compression-progress : la jambe K à l'épreuve de l'entraînement",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -438,7 +438,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "InformationCalcul/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
+          "path": "SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb",
           "title": "Complexity-02b — Le seuil du 3-SAT, mesuré contre la densité",
           "duration_minutes": 30,
           "kernel": "Python 3 (venv projet)",
@@ -451,7 +451,7 @@
           }
         },
         {
-          "path": "InformationCalcul/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb",
+          "path": "SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb",
           "title": "Complexity-02c — La transition de phase sans mur : les systèmes linéaires aléatoires sur GF(2)",
           "duration_minutes": 45,
           "kernel": "Python 3.13 (coursia-py313)",
@@ -464,7 +464,7 @@
           }
         },
         {
-          "path": "InformationCalcul/Complexity/Complexity-04-OnlineAlgorithms-Python.ipynb",
+          "path": "SciencesCalcul/Informatique/Complexity/Complexity-04-OnlineAlgorithms-Python.ipynb",
           "title": "Complexity-04 — Décider sans connaître la suite",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -486,8 +486,8 @@
       ],
       "notebooks": [
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb",
-          "title": "SL-1 - Apprentissage Logique : CBH Search et Version Space",
+          "path": "ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+          "title": "SL-01 - Apprentissage Logique : CBH Search et Version Space",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -499,8 +499,8 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb",
-          "title": "SL-4 --- Programmation Logique Inductive (ILP)",
+          "path": "ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-Python.ipynb",
+          "title": "SL-04 --- Programmation Logique Inductive (ILP)",
           "duration_minutes": 45,
           "kernel": "Python 3 (WSL)",
           "execution_constraints": {
@@ -512,8 +512,8 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb",
-          "title": "SL-5 --- Resolution Inverse et Progol (ILP bottom-up)",
+          "path": "ML/ApprentissageSymbolique/SL-05-InverseResolution-Python.ipynb",
+          "title": "SL-05 --- Resolution Inverse et Progol (ILP bottom-up)",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -525,8 +525,8 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-06-ModernILP-Python.ipynb",
-          "title": "SL-6 --- Moteurs ILP modernes : Aleph, Metagol, Popper et dILP",
+          "path": "ML/ApprentissageSymbolique/SL-06-ModernILP-Python.ipynb",
+          "title": "SL-06 --- Moteurs ILP modernes : Aleph, Metagol, Popper et dILP",
           "duration_minutes": 30,
           "kernel": "Python 3 (WSL)",
           "execution_constraints": {
@@ -538,8 +538,8 @@
           }
         },
         {
-          "path": "SymbolicAI/SymbolicLearning/SL-07-NeuroSymbolic-Python.ipynb",
-          "title": "SL-7 : Integration Neuro-Symbolique",
+          "path": "ML/ApprentissageSymbolique/SL-07-NeuroSymbolic-Python.ipynb",
+          "title": "SL-07 : Integration Neuro-Symbolique",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -560,7 +560,7 @@
       ],
       "notebooks": [
         {
-          "path": "RL/RL-06c-PPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
           "title": "PPO (Proximal Policy Optimization) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -573,7 +573,7 @@
           }
         },
         {
-          "path": "RL/RL-06d-SAC-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06d-SAC-Depuis-Zero-Python.ipynb",
           "title": "SAC (Soft Actor-Critic) depuis zero",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -586,7 +586,7 @@
           }
         },
         {
-          "path": "RL/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-06e-GRPO-Depuis-Zero-Python.ipynb",
           "title": "GRPO (Group Relative Policy Optimization) depuis zero",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -599,7 +599,7 @@
           }
         },
         {
-          "path": "RL/RL-04-Bandits-Manchots-Python.ipynb",
+          "path": "ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
           "title": "RL-04 : Bandits Manchots et le Compromis Exploration-Exploitation",
           "duration_minutes": 60,
           "kernel": "Python 3",
@@ -709,7 +709,7 @@
         },
         {
           "path": "Probas/Infer/Infer-16-Kalman-Filter.ipynb",
-          "title": "Infer-17 — Filtre de Kalman : systèmes dynamiques linéaires gaussiens",
+          "title": "Infer-16 — Filtre de Kalman : systèmes dynamiques linéaires gaussiens",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
           "execution_constraints": {

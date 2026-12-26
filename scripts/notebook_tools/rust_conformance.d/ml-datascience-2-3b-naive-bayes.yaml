@@ -55,8 +55,8 @@
 #    est declaree cote Python plutot que passee sous silence.
 - name: "ML 2.3b Naive Bayes generatif contre regression logistique"
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb
-  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3b-Naive-Bayes-Generatif-Rust.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Rust.ipynb
   measures:
     - id: pret_from_scratch
       description: "Ligne de disponibilite du Naive Bayes ecrit a la main (identique des deux cotes)"

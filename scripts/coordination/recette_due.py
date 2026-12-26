@@ -81,8 +81,10 @@ from pathlib import Path
 from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
 import check_lane_claim as clc  # noqa: E402
+from gh_identity import APP_LOGIN_PREFIX  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 LABEL = "recette"
@@ -100,6 +102,19 @@ FLEET_LOGINS = frozenset({"jsboige", "myia-ai-01", "clusterManager-Myia"})
 #: c'est la flotte qui vient de parler -- fausse alerte « REPONSE DUE PAR LA
 #: FLOTTE » (#17586). Le prefixe ferme la famille sans figer une liste.
 FLEET_LOGIN_PREFIX = "myia-"
+
+#: Identites d'App de lane (``coursia-lane-po-2028``). Elles poste **pour** la
+#: flotte : un message signe d'une identite d'App n'est pas un message du
+#: destinataire. Non reconnues, elles faisaient passer le message d'une lane
+#: pour une reponse du validateur -- fausse alerte « REPONSE DUE PAR LA
+#: FLOTTE » (#26242, #26967, mesure du 2026-12-14).
+#:
+#: Piege de forme : l'organe lit les commentaires par GraphQL, ou l'identite
+#: d'App est rendue **sans** le suffixe ``[bot]`` (la forme REST, elle, porte
+#: ``[bot]``). Le suffixe seul ne couvrait donc rien. Le prefixe canonique
+#: vient de ``scripts/ci/gh_identity.py`` (``APP_LOGIN_PREFIX``), source de
+#: verite des logins d'App : les deux formes tombent sous le meme prefixe.
+FLEET_APP_LOGIN_PREFIX = APP_LOGIN_PREFIX
 
 _VALIDATOR_RE = re.compile(r"^\s*\**\s*Validateur\s*\**\s*:\s*\**\s*@([A-Za-z0-9-]+)", re.IGNORECASE | re.MULTILINE)
 
@@ -125,6 +140,7 @@ def is_fleet(login: str | None) -> bool:
         return True
     return (login in FLEET_LOGINS
             or login.startswith(FLEET_LOGIN_PREFIX)
+            or login.startswith(FLEET_APP_LOGIN_PREFIX)
             or login.endswith("[bot]"))
 
 

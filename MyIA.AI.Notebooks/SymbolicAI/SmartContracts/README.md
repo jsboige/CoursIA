@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SmartContracts
-pedagogical_count: 40
-breakdown: SmartContracts=40
-maturity: BETA=38, ALPHA=1, DRAFT=1
+pedagogical_count: 44
+breakdown: SmartContracts=44
+maturity: BETA=41, DRAFT=2, ALPHA=1
 -->
 
 **Ce que vous y apprenez.** Des primitives cryptographiques aux contrats déployés, cette série relie construction, tests et preuve. Hachage, signatures et arbres de Merkle introduisent les mécanismes des chaînes ; Solidity donne ensuite les moyens d'écrire des jetons, des marchés et des règles de gouvernance. Tests, fuzzing et vérification formelle posent des questions distinctes sur leur fiabilité. Les preuves à divulgation nulle et le chiffrement homomorphe montrent comment concilier confidentialité et vérifiabilité, notamment pour le vote ; les autres architectures de chaînes, les ponts et les déploiements ouvrent enfin le regard au-delà de l'EVM.
@@ -82,7 +82,7 @@ Si vous venez pour un objectif précis : la **sécurité** suit les fondations (
 | 04 | Fonctions et état : [Python](01-Solidity-Foundation/SC-04-Functions-State-Python.ipynb) · [C#](01-Solidity-Foundation/SC-04-Functions-State-CSharp.ipynb) — 45 min | Emplacements de données (`storage`, `memory`, `calldata`), visibilité, `view`, `pure`, `payable` et modificateurs personnalisés | Pratique | — |
 | 05 | [Héritage et interfaces](01-Solidity-Foundation/SC-05-Inheritance-Python.ipynb) — 35 min | Héritage simple et multiple, ordre des constructeurs, interfaces, contrats abstraits et linéarisation C3 | Pratique | — |
 | 06 | [Erreurs et événements](01-Solidity-Foundation/SC-06-Errors-Events-Python.ipynb) — 30 min | `require`, `revert`, `assert`, erreurs personnalisées, événements indexés et `try/catch` sur un appel externe | Pratique | — |
-| 07 | [Standards de jetons](02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) — 50 min | ERC-20 et son mécanisme d'`allowance`, ERC-721, ERC-1155, et ce qu'apportent les implémentations d'OpenZeppelin | Pratique | [07b](02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb) · [07c](02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) |
+| 07 | [Standards de jetons](02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) — 50 min | ERC-20 et son mécanisme d'`allowance`, ERC-721, ERC-1155, et ce qu'apportent les implémentations d'OpenZeppelin | Pratique | [07b](02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) · [07c](02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) |
 | 08 | [Primitives DeFi](02-Solidity-Advanced/SC-08-DeFi-Primitives-Python.ipynb) — 55 min | Un marché automatisé à produit constant `x·y = k`, l'impact sur le prix et le glissement, un pool de prêt simplifié et son facteur de santé | Pratique | [08b](02-Solidity-Advanced/SC-08b-MEV-LP-Python.ipynb) |
 | 09 | [Gouvernance DAO](02-Solidity-Advanced/SC-09-DAO-Governance-Python.ipynb) — 45 min | Un jeton de gouvernance à checkpoints et délégation, un contrat gouverneur (proposition, vote, quorum), un vote quadratique et un timelock | Pratique | — |
 | 10 | [Abstraction de compte](02-Solidity-Advanced/SC-10-Account-Abstraction-Python.ipynb) — 50 min | ERC-4337 v0.9 : une `PackedUserOperation`, l'EntryPoint, un compte intelligent et un paymaster déployés sur anvil ; ce qu'une preuve locale démontre et ce qu'elle omet face à un pipeline bundler complet | Approfondissement | — |
@@ -235,7 +235,7 @@ Si vous venez pour un objectif précis : la **sécurité** suit les fondations (
 
 | Lettre | Notebook | Ce qu'il ajoute | Prérequis en plus | Public |
 |--------|----------|-----------------|-------------------|--------|
-| 07b | [Compagnon de vérification](02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb) | Observe l'invariant « somme des soldes = offre totale » sur les traces réelles du jeton de 07, puis le confronte à la garantie formelle du lake `erc20_lean` ; aucun code Lean n'est exécuté, le lake sert d'illustration | 07 ; aucune connaissance de Lean requise | Approfondissement |
+| 07b | [Compagnon de vérification](02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) | Observe l'invariant « somme des soldes = offre totale » sur les traces réelles du jeton de 07, puis le confronte à la garantie formelle du lake `erc20_lean` ; aucun code Lean n'est exécuté, le lake sert d'illustration | 07 ; aucune connaissance de Lean requise | Approfondissement |
 | 07c | [Compagnon natif Lean](02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) | Le même invariant sous le noyau Lean : état et opérations `mint`, `burn`, `transfer`, lemmes de sommation, théorèmes de préservation, fermeture par atteignabilité, `#print axioms` et une trace `#eval` du lake `erc20_lean` | Notation Mathlib (`Fin n`, `Finset.sum`, `decide`), noyau `lean4-wsl`, lake construit | Recherche |
 
 ### Autour de 08 — qui paie l'extraction de valeur
@@ -424,7 +424,7 @@ Cloner le dépôt directement dans le système de fichiers WSL (`~/CoursIA/`) pl
 
 ### Formalisations Lean
 
-Le lake [`erc20_lean`](erc20_lean/README.md) formalise l'invariant de conservation d'un jeton fongible : la somme des soldes égale l'offre totale, et chaque opération standard (`transfer`, `mint`, `burn`) le préserve. Le carnet 07b le cite sans l'exécuter ; le carnet 07c visite ses modules sous le noyau Lean. Les [compagnons de la série VERIF](../Lean/VERIF/README.md) reprennent cette distinction entre observation de traces et preuve native. Modules, toolchain et mesure des `sorry` vivent dans [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md), qui n'est pas recopié ici.
+Le lake [`erc20_lean`](erc20_lean/README.md) formalise l'invariant de conservation d'un jeton fongible : la somme des soldes égale l'offre totale, et chaque opération standard (`transfer`, `mint`, `burn`) le préserve. Le carnet 07b le cite sans l'exécuter ; le carnet 07c visite ses modules sous le noyau Lean. Les [compagnons de la série VERIF](../Lean/Verif/README.md) reprennent cette distinction entre observation de traces et preuve native. Modules, toolchain et mesure des `sorry` vivent dans [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md), qui n'est pas recopié ici.
 
 ### Ponts avec les autres séries
 
@@ -439,8 +439,8 @@ Les techniques de vérification formelle de cette série (le carnet 14, le fuzzi
 | SC-11 LLM-Assisted Contracts | [Lean-07](../Lean/Lean-07-LLM-Integration-Lean-Python.ipynb), [Lean-08](../Lean/Lean-08-Agentic-Proving-Python.ipynb), [Lean-09](../Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Le même paradigme d'assistance par modèle de langage, appliqué à la génération de smart contracts d'un côté, aux preuves de l'autre |
 | SC-9 DAO Governance / SC-17 E2E Voting | [GameTheory](../../GameTheory/README.md) ([Arrow.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean), [Voting.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean)) | Les hypothèses du théorème d'Arrow éclairent les limites de certaines règles de choix social ; elles doivent être vérifiées avant de les appliquer à un vote donné. Des propriétés de règles de vote (ensemble de Banks, monotonie, STV) sont étudiées dans Voting.lean. Le chiffrement homomorphique (16) et les ZKP (15) sont les briques cryptographiques qui rendent le vote E2E possible |
 | SC-15 ZK-SNARKs / SC-23 Cross-Chain Bridges | [SemanticWeb](../SemanticWeb/README.md) | Une ontologie OWL ou des contraintes SHACL décrivent un domaine comme une interface décrit un contrat : les deux séries séparent la définition des connaissances de leur vérification |
-| 07, 07b et 07c | [Lean — companions VERIF](../Lean/VERIF/README.md) | [VERIF-02](../Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) démontre l'invariant que 07b observe sur des traces ; [VERIF-03](../Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) en donne la version native |
-| 08 et 09 | [Probas — Décision](../../Probas/DecisionTheory/README.md) | Minimax Regret ([DecPyMC-06](../../Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb)), indice de Gittins ([DecInfer-07b](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb)) et échantillonnage de Thompson ([DecInfer-08](../../Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb)) : choisir des paramètres (slippage, garanties, réserves) sous incertitude |
+| 07, 07b et 07c | [Lean — companions VERIF](../Lean/Verif/README.md) | [VERIF-02](../Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) démontre l'invariant que 07b observe sur des traces ; [VERIF-03](../Lean/Verif/VERIF-03-ERC20-Invariant-Lean.ipynb) en donne la version native |
+| 08 et 09 | [Probas — Décision](../../Probas/DecisionTheory/README.md) | Minimax Regret ([DecPyMC-06](../../Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb)), indice de Gittins ([DecInfer-07b](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb)) et échantillonnage de Thompson ([DecInfer-08](../../Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb)) : choisir des paramètres (slippage, garanties, réserves) sous incertitude |
 | 09 et 17 | [Tweety](../Tweety/README.md) | Les préférences et règles de vote ([Tweety-09](../Tweety/Tweety-09-Preferences-Python.ipynb)) donnent leur formalisme aux mécanismes de vote exécutés sur chaîne |
 | 02b et 26 | [ICT — Greffe 4](../../IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | Ferme la boucle argumentation → choix social → SmartContracts en branchant le graphe argumentatif, les règles de vote et le comptage exécutable ; pilote le projet [`greffe4-vote`](greffe4-vote/) |
 | Tous | [La mer qui monte](../../../docs/cadrage/grothendieckian-lens.md) | Une grille de lecture grothendieckienne du dépôt (changement de représentation, certification A/B/C) |
@@ -493,7 +493,7 @@ Le titre annonce un fil — *des cypherpunks aux blockchains modernes* — que l
 
 - [README de la série SymbolicAI](../README.md) — l'arc au-dessus de SmartContracts
 - [README du lake erc20_lean](erc20_lean/README.md) — l'invariant de conservation et ses modules
-- [Compagnons VERIF de la série Lean](../Lean/VERIF/README.md) — observation de traces et preuve native de l'invariant ERC-20
+- [Compagnons VERIF de la série Lean](../Lean/Verif/README.md) — observation de traces et preuve native de l'invariant ERC-20
 - [Inventaire Lean de la série](LEAN_INVENTORY.md) — modules, pins et mesure des `sorry`
 - [Principe des vitesses de lecture](../../../README.md#choisir-sa-vitesse-de-lecture) — à la racine du dépôt
 - [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md) — décompte des carnets et maturité de la série, régénérés automatiquement

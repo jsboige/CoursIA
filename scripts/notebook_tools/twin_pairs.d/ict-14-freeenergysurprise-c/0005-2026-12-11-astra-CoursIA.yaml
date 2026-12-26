@@ -1,0 +1,13 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: ab0ea75b7d407ae6e8698c7eddca53ee5f26af9e
+csharp_sha: ad7e125a8b29fd46e8a028c4366b7fa88798a4d6
+content_python_sha: 5da2f73dfad20cdb9e4e1f263f10b1b4dd5ba04866ec36ec1c2bd85447bed448
+content_csharp_sha: d0c4b3d969cef8c45335a205c16ccaf8bb3425aaa8aa0e07e43fc8b93b2bc319
+reason: Relecture du générateur soustractif de new Random(seed), de Box–Muller et
+  du tracé SVG de la porte 2. Rejeux des 9 cellules de code de chaque jumeau. Les
+  trois SVG du C# et les pixels des trois PNG Python concordent avec leurs archives.
+  Pour sinus, dérive et créneau, les divergences de classement sont de 25/10/55 %
+  en C# et de 15/0/35 % en Python (PCG64). Les deux côtés situent le pli à t = 3209
+  et valident les quatre portes.
+audit_kind: manual

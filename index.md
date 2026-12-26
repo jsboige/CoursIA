@@ -6,9 +6,9 @@ Ce document sert de **portail d'entrée éditorial** vers le contenu pédagogiqu
 
 ## 🚀 Démarrer sans rien installer
 
-[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge/svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
+[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
-Un clic, et le Codespace porte déjà les sept noyaux canoniques du dépôt (Python, .NET Interactive C#/F#/PowerShell, Lean 4, Rust) via l'image d'apprentissage publiée sur GHCR. **Le quota consommé est celui de votre compte GitHub** ; le repli local sans Codespace est une seule commande `docker run` — détail dans le [`README.md`](README.md#démarrer-sans-rien-installer).
+Un clic, et le Codespace porte déjà les sept noyaux canoniques du dépôt (Python, .NET Interactive C#/F#/PowerShell, Lean 4, Rust) via l'image d'apprentissage publiée sur GHCR. **Le quota consommé est celui de votre compte GitHub** (120 heures-cœur gratuites par mois sur un compte personnel, soit 60 heures sur la machine à 2 cœurs de ce bouton) ; le repli local sans Codespace est une seule commande `docker run` — détail dans le [`README.md`](README.md#démarrer-sans-rien-installer).
 
 ## 🎯 Quatre niveaux de lecture
 
@@ -33,7 +33,7 @@ Chaque série est introduite par son thème central, ses prérequis et un pointe
 ### Apprentissage automatique
 
 - **[ML](MyIA.AI.Notebooks/ML/README.md)** — Machine Learning avec ML.NET et agents ADK : régression, feature engineering, entraînement, évaluation, TP de prévision de ventes. *Intermédiaire.*
-- **[RL](MyIA.AI.Notebooks/RL/README.md)** — Reinforcement Learning (PPO, DQN, Stable Baselines3). *Avancé.*
+- **[RL](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md)** — Reinforcement Learning (PPO, DQN, Stable Baselines3). *Avancé.*
 
 ### Intelligence artificielle générative
 

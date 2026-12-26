@@ -382,7 +382,7 @@ def test_parse_non_ascii_decorated_delivered_closes():
     # lane must register as a close (this is what po-2026's line should have
     # done before po-2027 delivered the same notebook).
     ev = clc.parse_claim_event(comment(
-        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed.ipynb",
+        "→[DELIVERED] lane myia-po-2026:CoursIA -- PR #12512 paths: .../Search-03-Informed-Python.ipynb",
         "2026-08-23T03:36:33Z",
     ))
     assert ev is not None
@@ -533,7 +533,7 @@ def test_delivered_marker_sentence_period_is_not_a_phantom_lane(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2023:CoursIA — 2026-09-12T09:0xZ — paths: "
-            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "2026-09-12T09:13:07Z",
         ),
         comment(
@@ -1697,16 +1697,23 @@ def test_paths_glob_match(capsys):
     assert rc == 2
 
 
-def test_paths_basename_match(capsys):
-    # Caller-supplied pattern `Reidemeister.lean` should match the basename
-    # of any PR file, regardless of its directory. The fnmatch helper
-    # checks both full path AND basename (same as `gh pr view --files`
-    # filtering by filename).
+def test_paths_literal_is_root_anchored(capsys):
+    # #32290 -- a LITERAL pattern designates the ROOT file of that name:
+    # `Reidemeister.lean` is the root file, NOT every file carrying that
+    # basename (the old basename fallback caught nested READMEs and blocked
+    # a legitimate root claim). The universal basename form is explicit:
+    # `*Reidemeister.lean`.
     prs = [
         _pr(8003, ["knot_lean/Knots/Reidemeister.lean"]),
     ]
     rc = clc._run_check_paths(
         paths=["Reidemeister.lean"],
+        my_lane="myia-po-2024:CoursIA-2",
+        prs=prs,
+    )
+    assert rc == 0
+    rc = clc._run_check_paths(
+        paths=["*Reidemeister.lean"],
         my_lane="myia-po-2024:CoursIA-2",
         prs=prs,
     )
@@ -3586,7 +3593,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob
@@ -3888,11 +3895,11 @@ def test_13129_suggest_path_correction_unique_basename():
     tracked = [
         "scripts/check_lane_claim.py",
         "scripts/check_unaddressed_nits.py",
-        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb",
     ]
-    dead = "MyIA.AI.Notebooks/GenAI/Video/04-2-Creative-Video-Workflows.ipynb"
+    dead = "MyIA.AI.Notebooks/GenAI/Video/Video-04-2-Creative-Video-Workflows-Python.ipynb"
     assert clc._suggest_path_correction(dead, tracked) == (
-        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb"
+        "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb"
     )
 
 
@@ -3963,7 +3970,7 @@ def test_13129_lint_emits_proximity_suggestion(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
-            "paths: MyIA.AI.Notebooks/GenAI/Video/04-2-Creative-Video-Workflows.ipynb",
+            "paths: MyIA.AI.Notebooks/GenAI/Video/Video-04-2-Creative-Video-Workflows-Python.ipynb",
             "2026-08-27T10:00:00Z",
         ),
     )
@@ -3972,7 +3979,7 @@ def test_13129_lint_emits_proximity_suggestion(capsys):
     clc._run_check(p, "myia-po-2024:CoursIA-2")
     captured = capsys.readouterr()
     assert "did you mean" in captured.err
-    assert "MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb" in captured.err
+    assert "MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb" in captured.err
 
 
 def test_13129_lint_emits_missing_comma_hint(capsys):
@@ -4053,7 +4060,7 @@ F2_PROSE_AFTER_CLAUSE = (
     "MyIA.AI.Notebooks/GameTheory/**, MyIA.AI.Notebooks/GenAI/**, "
     "MyIA.AI.Notebooks/SymbolicAI/**, MyIA.AI.Notebooks/Probas/**, "
     "MyIA.AI.Notebooks/Search/**, MyIA.AI.Notebooks/ML/**, "
-    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/RL/**, "
+    "MyIA.AI.Notebooks/QuantConnect/**, MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/**, "
     "MyIA.AI.Notebooks/Sudoku/** — Phase 2 : repositionnement des 39 interps "
     "survivants (baseline #10864) sur 29 notebooks, markdown-only, partition "
     "par famille (G.4). Scope notebooks disjoint du gate couvert par "
@@ -4212,7 +4219,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     body = (
         "[CLAIMED] lane myia-po-2024:CoursIA-2 -- "
         "paths: MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb, "
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb\n"
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb\n"
         "[RELEASED] lane myia-ai-01:CoursIA — annule mes marqueurs du "
         "05:53:20Z et du 07:06:23Z\n"
         "[CLAIMED] lane myia-ai-01:CoursIA -- "
@@ -4227,7 +4234,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     ]
     assert events[0].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert events[2].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -4250,7 +4257,7 @@ def test_coordinator_arbitration_comment_reduces_per_lane():
     assert set(active) == {"myia-po-2024:CoursIA-2", "myia-ai-01:CoursIA"}
     assert active["myia-po-2024:CoursIA-2"].paths == [
         "MyIA.AI.Notebooks/ML/ML.Net/ML-9-Anomaly-Detection.ipynb",
-        "MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb",
     ]
     assert active["myia-ai-01:CoursIA"].paths == [
         "scripts/notebook_tools/check_interp_positioning.py",
@@ -6128,7 +6135,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     # SCENARIO EXACT de l'incident fondateur (2026-08-22T14:41Z) :
     # 4 marqueurs epic-wide historiques (4 lanes distinctes) + 4 claims
     # actifs scopés disjoints. Le caller declare --paths sur
-    # 10_LocalLlama*.ipynb. Le verdict FINAL est CLEAR (tous les claims
+    # Texte-10-LocalLlama-Python*.ipynb. Le verdict FINAL est CLEAR (tous les claims
     # scopés disjoints) -- AUCUN marqueur epic-wide historique ne doit
     # etre rapporte comme `il bloque`, et le verdict reste CLEAR.
     # Le mock tracked aligne les globs sur des fichiers qui matchent dans
@@ -6174,7 +6181,7 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
     ]
     events = _events_for(*bodies_and_dates)
     p = payload(*[comment(b, d) for b, d in bodies_and_dates], number=11112)
-    # Caller is po-2024:CoursIA, declares --paths on 10_LocalLlama (none of
+    # Caller is po-2024:CoursIA, declares --paths on Texte-10-LocalLlama-Python (none of
     # the 4 scoped claims intersect). Sortie attendue : CLEAR (exit 0) et
     # AUCUN marqueur epic-wide historique ne dit `il bloque` -- tous sont
     # soit SUPERSEDED (meme lane a re-poste un scoped) soit SANS effet
@@ -6186,11 +6193,11 @@ def test_lint_12327_run_check_11112_exact_scenario(capsys, monkeypatch):
         p,
         "myia-po-2024:CoursIA",
         my_paths=[
-            "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama*.ipynb",
+            "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python*.ipynb",
         ],
     )
     assert rc == 0, (
-        f"verdict CLEAR attendu (4 claims scopés disjoints du path 10_LocalLlama), "
+        f"verdict CLEAR attendu (4 claims scopés disjoints du path Texte-10-LocalLlama-Python), "
         f"got rc={rc}"
     )
     err = capsys.readouterr().err
@@ -6294,7 +6301,7 @@ def test_lint_12327_no_supersede_marker_when_only_rele(capsys):
 _RAG = "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique"
 _RAG_CLAIM = [
     f"{_RAG}/README.md",
-    f"{_RAG}/02-Retrieval-Avance.ipynb",
+    f"{_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
 ]
 _RAG_TRACKED = _RAG_CLAIM + [f"{_RAG}/01-Introduction.ipynb"]
 
@@ -6372,7 +6379,7 @@ def test_run_check_joker_caller_blocks_scoped_claim(capsys):
     p = payload(
         comment(
             f"[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
-            f"{_RAG}/README.md, {_RAG}/02-Retrieval-Avance.ipynb",
+            f"{_RAG}/README.md, {_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
             "2026-08-23T19:04:33Z",
         ),
     )
@@ -6501,7 +6508,7 @@ def test_parse_claimed_amend_open_with_single_line_paths_clause():
     ev = clc.parse_claim_event(comment(
         "[CLAIMED-AMEND] lane myia-po-2027:CoursIA-2 -- paths: "
         "MyIA.AI.Notebooks/ML/learning_theory_lean/**, "
-        "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-1b-*.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-1b-*.ipynb",
         "2026-08-25T23:28:41Z",
     ))
     assert ev is not None
@@ -7361,7 +7368,9 @@ def _fake_gh(monkeypatch, responses):
 
 def test_13336_fetch_queries_live_field_model(monkeypatch):
     """Critere 1 : la requete interroge `state,mergedAt` (pas le `merged`
-    disparu), et `mergedAt` non-null verrouille meme si `state` est race."""
+    disparu), et `mergedAt` non-null verrouille meme si `state` est race.
+    #24883 : `body` est demande dans la MEME requete (le verrou depend de la
+    reference de fermeture du body) -- `merged` reste absent, `mergedAt` cle."""
     calls = _fake_gh(monkeypatch, {
         13230: _FakeProc(0, '{"state":"OPEN","mergedAt":null}', ""),
         13144: _FakeProc(0, '{"state":"OPEN","mergedAt":"2026-08-28T05:00:00Z"}', ""),
@@ -7371,8 +7380,9 @@ def test_13336_fetch_queries_live_field_model(monkeypatch):
     assert clc._fetch_pr_state(13144) == ("MERGED", None)  # mergedAt seul verrouille
     assert clc._fetch_pr_state(9977) == ("CLOSED", None)
     fields = [c[c.index("--json") + 1] for c in calls]
-    assert all(f == "state,mergedAt" for f in fields)
-    assert "merged" not in fields  # le champ mort n'est plus interroge
+    assert all(f == "state,mergedAt,body" for f in fields)
+    assert all("mergedAt" in f for f in fields)
+    assert not any("merged," in f or f.endswith(",merged") for f in fields)
 
 
 def test_13336_schema_break_blocks_delivered_claim(monkeypatch, capsys):
@@ -9838,3 +9848,59 @@ def test_tracked_dirs_is_memoised_per_tracked_list_and_follows_its_mutations():
 
     assert clc._tracked_dirs(None) == set()
     assert clc._tracked_dirs([]) == set()
+
+
+# --- #34161: clone peu profond -> refus de conclure (exit 4) -------------------
+
+
+def test_main_refuses_shallow_clone(tmp_path, monkeypatch, capsys):
+    # Clone reel --depth 1 : la provenance Git y affiche tout l'arbre comme
+    # modifie. Le garde doit refuser AVANT tout mode (ni CLEAR 0, ni
+    # occupation 3) et nommer la reparation.
+    def _git(*args, cwd=None, check=False):
+        subprocess.run(
+            ["git", *args], cwd=cwd, check=check, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    _git("init", "-q", "-b", "main", cwd=source)
+    _git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+         "--allow-empty", "-m", "base", cwd=source)
+    shallow = tmp_path / "shallow"
+    _git("clone", "-q", "--depth", "1", f"file://{source}", str(shallow),
+         check=True)
+    assert (shallow / ".git" / "shallow").is_file()
+
+    monkeypatch.chdir(shallow)
+    rc = clc.main(["--lane", "myia-po-2028:CoursIA-2", "--paths", "scripts/x.py"])
+    err = capsys.readouterr().err
+    assert rc == 4
+    assert "SHALLOW_CLONE" in err
+    assert "git fetch --unshallow" in err
+
+
+def test_main_full_clone_is_not_refused_by_shallow_guard(tmp_path, monkeypatch, capsys):
+    # Controle : un clone complet ne declenche pas le refus peu profond.
+    def _git(*args, cwd=None, check=False):
+        subprocess.run(
+            ["git", *args], cwd=cwd, check=check, capture_output=True,
+            text=True, encoding="utf-8", errors="replace",
+        )
+
+    source = tmp_path / "source"
+    source.mkdir()
+    _git("init", "-q", "-b", "main", cwd=source)
+    _git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+         "--allow-empty", "-m", "base", cwd=source)
+    full = tmp_path / "full"
+    _git("clone", "-q", f"file://{source}", str(full), check=True)
+    assert not (full / ".git" / "shallow").exists()
+
+    monkeypatch.chdir(full)
+    monkeypatch.setattr(clc, "_run_check_paths",
+                        lambda paths, my_lane, **kw: 0)
+    rc = clc.main(["--lane", "myia-po-2028:CoursIA-2", "--paths", "x.py"])
+    assert rc == 0
+    assert "SHALLOW_CLONE" not in capsys.readouterr().err

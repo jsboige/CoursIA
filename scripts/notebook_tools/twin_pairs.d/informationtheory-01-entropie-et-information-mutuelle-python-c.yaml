@@ -1,0 +1,10 @@
+- name: "InformationTheory-01-Entropie-Et-Information-Mutuelle-Python C#"
+  family: SciencesCalcul/Informatique/InformationTheory
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-23 (myia-po-2024:CoursIA, PR #33903) : EDITION SYMETRIQUE des deux cotes, markdown seulement -- le renvoi vers la distillation 3Blue1Brown est repointe de la page de distillation (supprimee, son contenu verse dans le README de la serie Compression) vers la section « Partie 1. Inventer l'entropie » du README (../Compression/README.md#partie-1-inventer-lentropie) ; une ligne par carnet, aucune cellule de code, aucune sortie ni execution_count touches. Parite semantique inchangee."
+    - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de InformationTheory-01-Entropie-Et-Information-Mutuelle-Python.ipynb. Execution reelle sur kernel .net-csharp : 8 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-24 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, InformationTheory-01-Entropie-Et-Information-Mutuelle-Rust.ipynb, 25 cellules dont 8 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : numpy. conformité : 5 mesure(s) dans rust_conformance.d/informationtheory-01-entropie-et-information-mutuelle.yaml"

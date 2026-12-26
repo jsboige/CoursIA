@@ -1,0 +1,14 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA
+python_sha: e1d245d41cdb503626d920442d8cf7a6a6310263
+csharp_sha: 5ed10bf87490a2907196c3a099b83dac61ccc58a
+content_python_sha: f560e59ff5d1bfee17d778dacc5768f4a1849bb5f3d65c913c83a25013e30dfd
+content_csharp_sha: 08729f1576275be211dfd2549bafd3c1fee945da6693022afbe38e2bba54c4f9
+reason: 'Edition appariée relue des deux côtés : l''exercice 3 (grille C x gamma par
+  validation croisée) devient l''exemple guidé dans les deux carnets, avec le même
+  exercice 3 de remplacement (validation croisée stratifiée à la main, garde à 1e-10
+  sur quatre réglages). Grille, plis, scoring et sorties identiques : Python affiche
+  C=1, gamma=2, 0.9357/0.9667, mêmes neuf moyennes ; le C# reproduit ces valeurs par
+  le pont. Seule différence de forme structurelle : le C# relit GridSearchCV en JSON
+  par Python.NET.'
+audit_kind: manual

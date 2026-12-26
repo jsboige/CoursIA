@@ -70,7 +70,11 @@ function start() {
     fuser -k -SIGKILL ${LISTEN_PORT}/tcp > /dev/null 2>&1 &
     wait -n
     
-    ARGS_COMBINED="${PLATFORM_ARGS} ${BASE_ARGS} $(cat /etc/forge_args.conf)"
+    # #31690: read FORGE_ARGS from the environment (set by docker-compose.yml,
+    # persisted by ai-dock's env-store into the environment.sh sourced above).
+    # Fall back to /etc/forge_args.conf only when FORGE_ARGS is unset (that file
+    # is not in this image, so the env var is the source of truth here).
+    ARGS_COMBINED="${PLATFORM_ARGS} ${BASE_ARGS} ${FORGE_ARGS:-$(cat /etc/forge_args.conf 2>/dev/null)}"
     printf "Starting %s...\n" "${SERVICE_NAME}"
 
     cd /opt/stable-diffusion-webui-forge

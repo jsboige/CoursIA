@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 r"""Definition PARTAGEE des campagnes gelees par un veto user (#17040).
 
-Deux organes lisent ce veto : ``merge_ready`` (skip de perimetre, etape 2)
-et le gate d'entree ``check_adjoint_prevalidation.py`` (refus rc=3 d'un
-dossier READY porte par une PR gelee). Une seule definition pour les deux,
-jamais deux qui derivent -- le gate ne peut pas importer merge_ready
-(merge_ready importe deja le gate), donc les deux importent ce module.
+Cinq organes lisent ce veto : ``merge_ready`` (skip de perimetre, etape 2),
+le gate d'entree ``check_adjoint_prevalidation.py`` (refus rc=3 d'un dossier
+READY porte par une PR gelee), sa classification
+``ci/adjoint_prevalidation_classify.py`` (la meme fonction, passee en
+parametre), et les deux tirages : ``pick_idle_grain.py`` (et par lui
+``check_lane_claim.py``) et ``coordination/tapis_rapide.py``. Une seule
+definition pour tous, jamais deux qui derivent -- le gate ne peut pas
+importer merge_ready (merge_ready importe deja le gate), donc tous importent
+ce module.
 
-Etat au 2026-10-07 : le veto #17040 couvrait deux parapluies ; #13410
-(campagne densite carnets) est ROUVERT par decision user (lecons consignees
-au fil de #13410), #11601 (densite QC round 2) reste gele.
+Etat au 2026-12-12 : aucun parapluie gele. Le veto #17040 couvrait deux
+parapluies ; #13410 (campagne densite carnets) a ete ROUVERT par decision
+user du 2026-10-07 (lecons consignees au fil de #13410), #11601 (densite QC
+round 2) par decision user relevee le 2026-12-11 (#11601 c.7623857030). Les
+regles de redressement de #17040 restent en vigueur ; seul le gel tombe. La
+mecanique reste en place pour le prochain veto, prouvee par les tests a
+donnees injectees.
 """
 from __future__ import annotations
 
@@ -25,9 +33,13 @@ import re
 # et un B.0 vert : c'est l'incident qui fonde cette liste.
 # 11601 = densite QC round 2 (« 1200->2000+ »), gelee au meme titre le
 # 2026-09-23 (#11601 c.5786602361) : sa cible EST un seuil, ce que le point 4
-# de #17040 interdit. RESTE gelee -- la reouverture du 2026-10-07 ne la
-# couvre pas.
-FROZEN_UMBRELLAS: dict[str, str] = {"11601": "17040"}
+# de #17040 interdit. DEGELEE par decision user relevee le 2026-12-11
+# (#11601 c.7623857030) : la campagne reprend sous les regles de redressement
+# de #17040 (une lecture par sortie, le seuil est un repere et non une
+# cible), qui restent en vigueur.
+# Vide depuis : aucun parapluie gele. La structure reste pour le prochain
+# veto, mecanisme couvert par les tests a donnees injectees.
+FROZEN_UMBRELLAS: dict[str, str] = {}
 
 # Branches d'une campagne gelee dont les PRs ne citent PAS le parapluie : les
 # relais g-XX de #13410 (`wt/vibe-g62-...`) n'avaient #13410 ni dans le titre

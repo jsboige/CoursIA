@@ -1,0 +1,10 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: 7ea9beda114345ec58cbed3444b56fb5d64d67c8
+csharp_sha: 824646f597d2ac37caf77db63baf9fdd602c9c4c
+content_python_sha: d40efe9f74c2b1bbf5b7a33b70132930ff40d0513ef9a12f8ed87528fece895c
+content_csharp_sha: 536de3d176a3471809729e149bcd9fbcbd384e3d13736ba26860bf4aeeb2a3e6
+reason: 'Manual review: Python cell 0 only adds a directional navigation label to
+  the existing C# twin link; code cells and saved outputs are unchanged, and the counterpart
+  remains semantically equivalent.'
+audit_kind: manual

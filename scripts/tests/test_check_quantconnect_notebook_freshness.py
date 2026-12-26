@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests pour scripts/check_quantconnect_notebook_freshness.py.
+"""Tests pour scripts/quantconnect/check_quantconnect_notebook_freshness.py.
 
 Le guard distingue 3 cas (OK / GITIGNORED / MISSING). Ces tests fabriquent un
 mini-notebook dans un sous-dossier repo-like et assertent la classification
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "quantconnect"))
 import check_quantconnect_notebook_freshness as g  # noqa: E402
 
 
@@ -195,22 +195,68 @@ class TestScanNotebook(unittest.TestCase):
         self.assertIn("error", result)
 
 
+class TestNonPublie(unittest.TestCase):
+    """Declaration NON_PUBLIE : informe sans bloquer, jamais un passe-droit libre."""
+
+    _DECLARE = "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m15_lstm_rv_h32/results.json"
+
+    def _mock_subprocess(self, ls_tree_stdout="", check_ignore_rc=1):
+        def fake_run(cmd, **kwargs):
+            result = mock.Mock()
+            if _est_git(cmd, "ls-tree"):
+                result.stdout = ls_tree_stdout
+                result.returncode = 0
+            elif cmd[0] == "git" and cmd[1] == "check-ignore":
+                result.stdout = ""
+                result.returncode = check_ignore_rc
+            else:
+                result.stdout = ""
+                result.returncode = 1
+            return result
+        return fake_run
+
+    def test_declare_non_tracke_non_ignore(self):
+        # Declares, non tracke, non gitignore : NON_PUBLIE, pas MISSING.
+        fake = self._mock_subprocess(ls_tree_stdout="", check_ignore_rc=1)
+        with mock.patch("subprocess.run", fake):
+            status = g.classify_path(self._DECLARE, pathlib.Path("."))
+        self.assertEqual(status, "NON_PUBLIE")
+
+    def test_declare_tracke_repasse_ok(self):
+        # Un chemin declare qui devient tracke repasse en OK, table intacte.
+        fake = self._mock_subprocess(ls_tree_stdout="100644 blob abc... results.json")
+        with mock.patch("subprocess.run", fake):
+            status = g.classify_path(self._DECLARE, pathlib.Path("."))
+        self.assertEqual(status, "OK")
+
+    def test_absent_non_declare_reste_missing(self):
+        # Temoign inverse : un chemin nouveau, absent et non declare, bloque.
+        fake = self._mock_subprocess(ls_tree_stdout="", check_ignore_rc=1)
+        with mock.patch("subprocess.run", fake):
+            status = g.classify_path(
+                "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/NOUVEAU_AGREGAT/results.json",
+                pathlib.Path("."),
+            )
+        self.assertEqual(status, "MISSING")
+
+
 class TestRealM15Case(unittest.TestCase):
     """Validation sur le cas fondateur c.290 : m15_lstm_rv_research.ipynb."""
 
     def test_m15_status(self):
         # On utilise le repo reel (cwd = worktree) sans mock.
-        nb_path = pathlib.Path("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb").resolve()
+        nb_path = pathlib.Path("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb").resolve()
         if not nb_path.exists():
             self.skipTest(f"Pas de worktree ML-Training-Pipeline ici ({nb_path})")
         repo_root = g.find_repo_root(pathlib.Path("."))
         result = g.scan_notebook(nb_path, repo_root)
-        # m15_lstm_rv_h32/results.json est gitignored (catch-all results/)
-        # c.290 le confirmait. Donc status doit etre GITIGNORED (et non MISSING
-        # qui serait un faux positif).
+        # m15_lstm_rv_h32/results.json n'est ni tracke ni gitignore depuis la
+        # descente de `results/` dans ML-Training-Pipeline/.gitignore (#34363) :
+        # il est declare NON_PUBLIE (agregat GPU non versionne). OK si un jour
+        # versionne. MISSING serait le faux positif a eviter.
         paths_seen = {f["path"]: f["status"] for f in result["findings"]}
         self.assertIn("scripts/results/m15_lstm_rv_h32/results.json", paths_seen)
-        self.assertEqual(paths_seen["scripts/results/m15_lstm_rv_h32/results.json"], "GITIGNORED")
+        self.assertIn(paths_seen["scripts/results/m15_lstm_rv_h32/results.json"], ("NON_PUBLIE", "OK"))
 
 
 if __name__ == "__main__":

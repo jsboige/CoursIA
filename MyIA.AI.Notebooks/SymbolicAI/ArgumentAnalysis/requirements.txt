@@ -42,7 +42,9 @@ semantic-kernel==1.47.0         # Microsoft Semantic Kernel (agents, chat)
 openai==2.54.0                  # OpenAI API client
 
 # Java bridge (for Tweety integration)
-jpype1==1.8.0
+# 1.8.1 : la 1.8.0 est retiree de PyPI (yanked), elle provoque un segfault avec
+# Python 3.10/3.11. Le lock de l'image d'apprentissage porte aussi 1.8.1 (#33421).
+jpype1==1.8.1
 
 # SAT industriel (argumentation_lib/sat_handler.py -> SymbolicAI/ext_tools/
 # sat_solver.py). Sans PySAT, l'entailement propositionnel leve
@@ -57,6 +59,29 @@ python-sat==1.9.dev25
 python-dotenv==1.2.4           # .env file loading
 nest-asyncio==1.6.0            # Async in Jupyter
 requests==2.34.2               # HTTP calls
+pandas==3.0.6                  # TaxonomySophismDetector and its tests
+matplotlib==3.10.9             # figures de 02b, 11 et Onto-01 a Onto-03
+networkx==3.7                  # graphes de Obs-04 et du groupe I2
+rdflib==7.6.0                  # graphes RDF de Obs-01, Obs-04, Onto-01 et Onto-03
+scikit-learn==1.9.1            # modeles de Obs-04
+ipywidgets==8.1.9              # interfaces de 08c et du groupe I2
+jupyter-ui-poll>=1.0           # attente des clics dans 08c
+# 08f et 12 chargent aussi le modele francais de spaCy, a telecharger ensuite :
+#     python -m spacy download fr_core_news_sm
+spacy>=3.8                     # analyse du francais dans 08f et 12
+
+# Non installes ici (volumineux) : le carnet 11 demande torch et torchvision.
+# Version CPU :
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# Carnet 11 (debat et securite) : juge neuronal sur MNIST et recherche
+# arborescente compilee, sur processeur. torch et torchvision sont au couple de
+# versions qui a produit les sorties du carnet ; le lock de l'image porte
+# torch 2.15.0+cpu et ne contient pas torchvision.
+torch==2.14.0                  # juges, entrainement
+torchvision==0.29.1            # telechargement et lecture de MNIST
+numba==0.68.1                  # parties simulees en parallele
+matplotlib==3.10.9             # figures
 
 # Outillage de l'env dedie (kernel + witnesses de la serie).
 # Mêmes pins que le lock de l'image d'apprentissage.

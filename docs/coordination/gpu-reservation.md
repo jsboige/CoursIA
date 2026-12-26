@@ -1,16 +1,16 @@
 # GPU Reservation Ledger — protocole de la flotte
 
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 > **Tenancier** : `myia-ai-01:CoursIA-2` (mandat user 2026-09-18, mandat régisseur GPU 2026-10-05).
-> **Code source** : `scripts/coordination/debt_ledger.py` (kind `gpu-reservation`, fonction `_summarize_gpu_reservation`).
+> **Code source** : `scripts/coordination/ledger/debt_ledger.py` (kind `gpu-reservation`, fonction `_summarize_gpu_reservation`).
 > **Référence (autorité)** : le dépôt git **privé** `jsboige/coursia-gpu-ledger`, branche `ops/gpu-ledger` — décision du mainteneur du 2026-10-27 (arbitrage rendu sur [#22456](https://github.com/jsboige/CoursIA/issues/22456)) : l'état vivant des réservations GPU de la flotte y est versionné, et le dashboard n'en est plus qu'une copie.
 > **Dashboard dédié** : `CoursIA-gpu-reservation-ledger` (un par kind, jamais partagé) — **copie** de la référence.
 > **Issue de référence** : [#16737](https://github.com/jsboige/CoursIA/issues/16737).
 
 ## Vue d'ensemble
 
-Le ledger `gpu-reservation` catalogue **une entrée par réservation GPU**, cléée par `<machine>#gpu<n>`. Chaque entrée porte **6 champs** (cf. `GPU_RESERVATION_FIELDS` dans `scripts/coordination/debt_ledger.py`) :
+Le ledger `gpu-reservation` catalogue **une entrée par réservation GPU**, cléée par `<machine>#gpu<n>`. Chaque entrée porte **6 champs** (cf. `GPU_RESERVATION_FIELDS` dans `scripts/coordination/ledger/debt_ledger.py`) :
 
 | Champ | Type | Description |
 |---|---|---|
@@ -51,7 +51,7 @@ Une observation est **terminale** quand son `state` est `released` ou `stale`. A
 
 ### L'`observation_id` se **calcule**, il ne s'écrit pas
 
-`observation_id` est le **digest du contenu** de l'observation (`observation_id_for()`, `scripts/coordination/debt_ledger.py:439`) ; il exclut lui-même et `message_id` du digest. Le fold **recalcule** le digest et le compare à celui que porte l'enveloppe : s'ils diffèrent, l'observation est **rejetée** avec la raison `observation_id_mismatch` (`debt_ledger.py:830-838`).
+`observation_id` est le **digest du contenu** de l'observation (`observation_id_for()`, `scripts/coordination/ledger/debt_ledger.py:439`) ; il exclut lui-même et `message_id` du digest. Le fold **recalcule** le digest et le compare à celui que porte l'enveloppe : s'ils diffèrent, l'observation est **rejetée** avec la raison `observation_id_mismatch` (`debt_ledger.py:830-838`).
 
 Conséquence : **un `observation_id` écrit à la main n'est jamais accepté**. Seul `debt_ledger.py append` en produit un valide et le scelle au moment du postage. Un id forgé n'est pas une erreur de forme : c'est le signal que *le journal n'est pas append-only ici*.
 
@@ -84,7 +84,7 @@ Un rejet qui laisse la ligne dans un état **faux** n'est pas rattrapable par le
 
 ### La clé machine est **canonicalisée** — un seul nom par machine
 
-La clé d'une réservation est `<machine>#gpu<n>`. La partie machine est **normalisée au parsing** par `canonical_machine()` (`scripts/coordination/debt_ledger.py`) : elle est ramenée au nom du **roster de la flotte**, et une machine **hors roster est refusée explicitement** (`entity_mismatch`). Le nom court est déduit mécaniquement du roster (`ai-01` → `myia-ai-01`), les formes sans tiret (`ai01`) sont ajoutées à la main dans `MACHINE_ALIASES`.
+La clé d'une réservation est `<machine>#gpu<n>`. La partie machine est **normalisée au parsing** par `canonical_machine()` (`scripts/coordination/ledger/debt_ledger.py`) : elle est ramenée au nom du **roster de la flotte**, et une machine **hors roster est refusée explicitement** (`entity_mismatch`). Le nom court est déduit mécaniquement du roster (`ai-01` → `myia-ai-01`), les formes sans tiret (`ai01`) sont ajoutées à la main dans `MACHINE_ALIASES`.
 
 Avant cette canonicalisation (implémentation : **PR #21684**), le parseur ne faisait qu'un `strip()` : `ai-01#gpu2` et `myia-ai-01#gpu2` étaient **deux lignes distinctes** — le même GPU physique, compté deux fois, avec deux `holder` possibles et deux fenêtres qui ne se verrouillaient jamais l'une contre l'autre.
 
@@ -96,11 +96,11 @@ Au premier fold effectif (c.2249, 2026-10-20), les deux écritures `ai-01#gpu2` 
 
 Au fold suivant, les deux lignes `ai-01#gpu2` et `myia-ai-01#gpu2` **convergent vers une seule ligne** `myia-ai-01#gpu2`, dont l'`history` par champ conserve les valeurs supersédées. Mesure sur les observations de production : la convergence vers la clé canonique ne perd aucune observation et n'introduit aucun rejet — avant comme après, le fold consomme le même ensemble.
 
-**Étendre le roster** : ajouter le nom canonique à `FLEET_MACHINES` (`scripts/coordination/debt_ledger.py`). Le nom court (`<nom sans myia->`) est alors déduit automatiquement ; une forme sans tiret s'ajoute à `MACHINE_ALIASES`. Un roster qui ne contient pas la machine **refuse** ses observations — c'est voulu : une faute de frappe ne doit pas créer une ligne fantôme.
+**Étendre le roster** : ajouter le nom canonique à `FLEET_MACHINES` (`scripts/coordination/ledger/debt_ledger.py`). Le nom court (`<nom sans myia->`) est alors déduit automatiquement ; une forme sans tiret s'ajoute à `MACHINE_ALIASES`. Un roster qui ne contient pas la machine **refuse** ses observations — c'est voulu : une faute de frappe ne doit pas créer une ligne fantôme.
 
 ## Quand **réduire** (fold)
 
-Le reducer (`python scripts/coordination/debt_ledger.py reduce --ledger gpu-reservation --events <journal>`) agrège les observations en un **snapshot** signé par le tenancier. Fréquence recommandée :
+Le reducer (`python scripts/coordination/ledger/debt_ledger.py reduce --ledger gpu-reservation --events <journal>`) agrège les observations en un **snapshot** signé par le tenancier. Fréquence recommandée :
 
 - **Hebdomadaire** (lundi 09:00Z) : fold de la semaine précédente.
 - **Événementiel** : fin d'une expérience marquante (release `c.NNN-quater`, PR mergée sur axe GPU).
@@ -129,6 +129,66 @@ Avant `nvidia-smi` (ou tout autre lancement GPU) :
 3. **Ledger entry** : publier `[OBS]` (`state: held`) dans la **référence** (dépôt privé `jsboige/coursia-gpu-ledger`, branche `ops/gpu-ledger` ; le dashboard dédié en reçoit la copie) **avant** le geste de lancement (pas après — sinon collision possible). Publier `[OBS]` (`state: released`) à la fin du run, avec `workload` court et `expected_end` réel. **Construire les deux avec `debt_ledger.py append`**, puis publier par `debt_ledger.py publish --git` (moyen livré par #22755) : un envelope écrit à la main est rejeté au fold (les deux causes ci-dessus), et une libération rejetée laisse la ligne **`held` sur un device libre**.
 4. **GPU 0/1 réservé** : les GPU 0 et 1 de ai-01 portent le vLLM de la flotte et **ne se réservent pas**. Le GPU 2 est le seul slot GPU de cette machine pour les expériences.
 
+### L'observation `held` est PRE-RUN — l'organe refuse l'annonce tardive (#32537)
+
+La garde 3 ci-dessus exige la réservation **avant** le lancement. L'organe l'applique désormais au **build** : `debt_ledger.py append` refuse une observation `held` dont la fenêtre (`started_at`) commence **avant** sa publication (`observed_at`) — code de sortie 1, motif `PRE_RUN_HOLD` nommé, **rien n'est écrit** (l'appelant corrige l'enveloppe et republie).
+
+- **Au build** : c'est là que l'écart se produit, et une annonce tardive n'a plus de forme écrite possible par `append`.
+- **Au verdict** : une enveloppe tardive **déjà publiée**, ou écrite sans passer par `append`, reste **lisible** et reste pliée dans l'état, mais elle n'autorise aucun lancement. Là où `check_pending` aurait rendu `OK_TO_RUN`, il rend `HOLD` (code 1), avec le motif `PRE_RUN_HOLD` et l'écart en secondes. Aucun autre verdict ne change : `STALE`, `RELEASED` et le `HOLD` d'une autre lane priment. Un renouvellement est admis si l'une des annonces publiées de la **même fenêtre** était pre-run ; republier une annonce tardive ne la rend pas valide. Pour en sortir, publier `released`, puis un `held` dont `started_at` est l'instant de la publication. En `--source local`, les annonces se lisent dans l'historique du snapshot, borné à 25 entrées par champ : au-delà, la première annonce d'une fenêtre peut manquer et le verdict est `HOLD`.
+- **Le renouvellement est admis, mais seulement ce que la flotte a vu** : ré-annoncer une fenêtre **déjà annoncée ET PUBLIÉE** par le poste local (les archives `spool/posted/`) ne réserve rien de neuf — la flotte connaît déjà cette occupation — et le refuser empêcherait la libération du device. Une annonce encore **PENDING** dans le spool local n'est connue que de ce poste : elle n'accorde pas l'exemption. L'identité d'une fenêtre est le **triplet `(holder, started_at, device)`**, où le device est l'entité `{machine, gpu_index}` : une fenêtre annoncée sur `gpu2` ne rend pas une annonce sur `gpu0` un renouvellement de la sienne (même détenteur, même début).
+- **Tolérance d'horloge** : 60 s (`CLOCK_SKEW_SECONDS`), pour absorber le décalage entre l'horloge qui annonce et celle qui publie.
+
+**Mesure sur le registre réel** (relevée le 2026-12-17 sur le registre privé, 307 observations) : **155 enveloppes `held`**, dont **154 avec une fenêtre datée** — la règle ne s'applique pas à la 155ᵉ, qui n'en porte pas — et 1 sans. Sur les 154 : **20 publiées avant le début de leur fenêtre** (réservations pre-run), **123 publiées dans la tolérance de 60 s** (dont 4 avec une dérive de quelques secondes et **119 autres** : 110 quasi simultanées, 9 avec une dérive de 8 à 57 s), et **11 annonces tardives** — dont 7 premières annonces d'une fenêtre déjà commencée (le cas à interdire) et 4 renouvellements (le cas à admettre). Les quatre formes nommées ci-dessus ne désignent donc que **35 des 154** : les **119 autres** sont les enveloppes admises par la tolérance. Incident fondateur : la chaîne 8B du 2026-12-16, lancée à 08:32:24Z, observation `held` publiée à 21:17Z — 12 h 44 de retard, et rien ne le disait.
+
+La décision est dans `scripts/coordination/ledger/debt_ledger_prerun.py` (fonctions pures : l'écart, la tolérance, les fenêtres déjà annoncées, l'identité du device, le motif du refus) ; le temoin est `scripts/tests/test_debt_ledger_prerun.py` : les deux témoins d'organe (annonce tardive sur un **autre device**, renouvellement d'une fenêtre **non publiée**) **échouent sur l'organe d'avant le correctif** — l'enveloppe y était acceptée, sortie 0 — et passent après.
+
+## La preuve des trois etages, et le registre produit par l'organe
+
+Les trois etages sont **codés** dans le lanceur (`scripts/ci/run_guarded.py`,
+option `--gpu-entity`) : le gate `check_pending` est consulté, l'observation
+`held` est ecrite **avant** le premier appel CUDA, l'observation `released`
+est ecrite au teardown. Ce que le mecanisme ne prouveait pas, c'est qu'un run
+donne **est passe par les trois etages, dans cet ordre** : un run lance par un
+script a la main (le cas mesure : la campagne #15293 du 2026-12-23) occupe le
+device sans que le registre le dise.
+
+**Le controle negatif, mesure.** Pendant que la campagne #15293 occupait la
+carte 2 (run lance le 2026-12-23T17:46:09Z), le ledger annonçait encore
+`released` du 2026-12-22T18:19:03Z pour `myia-ai-01#gpu2` : l'etat du device
+etait publie, l'occupation ne l'etait pas. Un registre qui n'est pas adosse
+au parcours du run ne prouve donc rien sur le run.
+
+**L'organe de preuve** (`scripts/ci/gpu_stage_proof.py`) lit le **journal** du
+lanceur et rend la preuve, etage par etage :
+
+| Etage | Marqueur dans le journal | Ce qu'il prouve |
+|---|---|---|
+| 1 -- gate d'admission | `admission GPU : verdict <V> pour <entite>` | le ledger a ete consulte **avant** le lancement |
+| 2 -- reservation pre-run | `gpu-reservation : held ecrit pour <entite>` | la reservation existe **avant** le premier appel CUDA |
+| 3 -- liberation | `gpu-reservation : released ecrit pour <entite>` | la fenetre de reservation est fermee |
+
+L'**ordre** est etabli par la **position des lignes** du journal, pas par les
+horodatages : `_say` y ecrit `[%H:%M:%S]` en heure **locale** et sans date, donc
+deux lignes a cheval sur minuit se lisaient de facon trompeuse.
+
+```bash
+python scripts/ci/gpu_stage_proof.py --journal run.log --registre registre.md
+```
+
+Sortie 0 quand les trois etages sont presents **et** dans l'ordre (et que le
+registre est coherent) ; sortie 1 sinon, avec la raison nommee. Le temoin est
+`scripts/tests/test_gpu_stage_proof.py` : journal complet, etage manquant,
+etages hors ordre, refus du lanceur, registre incoherent.
+
+**Le registre, produit et non saisi.** Option `--gpu-register <fichier>` du
+lanceur : au teardown, le registre est **rendu** par l'organe de mesure
+(`scripts/ci/gpu_register.py`) a partir de la paire mesuree (charge de commit
+de l'hote, VRAM du device demande). Un registre qui ne peut pas etre rendu
+n'interrompt pas le run -- le travail a deja eu lieu -- et l'absence est
+signalee dans le journal. Le fichier produit se controle par
+`python scripts/ci/gpu_register.py --check <fichier>` : exit 0 quand le
+pourcentage se deduit du couple publie et que la marge en est le complement.
+
 ## Périmètre du tenancier
 
 Le tenancier (`myia-ai-01:CoursIA-2`) :
@@ -146,11 +206,11 @@ Le picker (`scripts/pick_idle_grain.py`) croise l'urne `delivered` avec un signa
 1. Avant de tirer un grain `training` ou `genai` marqué **GPU-bound**, le picker vérifie qu'une observation `[OBS]` existe dans le ledger pour l'entité ciblée via la sous-commande `check_pending --entity <m>#gpu<n>`. **L'heuristique « GPU-bound » est fixée** : un candidat est GPU-borne si son genre est `training` ou `genai` — le genre retenu par le picker est celui que l'auteur a déclaré (tag `Grain:`) quand il existe, sinon celui inféré du titre et des labels (`GENRE_RULES`, qui reste « une aide au tri, pas un verdict »). **L'entité ciblée se résout** dans cet ordre : (1) la **ligne dédiée** `GPU: <machine>#gpu<n>` du **corps** du candidat — la seule forme qui distingue une *déclaration* d'une mention en prose ; (2) **une seule** entité `<machine>#gpu<n>` citée en prose dans le corps ; (3) l'option `--gpu-entity` du tirage (répétable) — la cible que la lane qui tire peut offrir. **Deux entités distinctes** dans la même source rendent la cible **ambiguë** : le grain est alors écarté avec le motif `[DEFER gpu-reservation target-ambiguous]` — le picker ne choisit pas à la place de l'auteur. **Aucune cible** n'est pas un device tenu : le grain est alors **servi**, et le fait est nommé dans la sortie du tirage (`[INFO gpu-reservation target-unresolved]`) — la porte n'avait aucun device à protéger, et rien n'a été vérifié.
 2. **Pas d'observation `[OBS]`** (`verdict: NO_OBS`) → le picker saute le grain et log `[SKIP gpu-reservation missing]`. La lane worker qui rencontre ce skip doit poster l'observation OU prendre un grain non-GPU.
 3. **Observation `held` par une autre lane** (`verdict: HOLD`) → le picker signale `[DEFER gpu-reservation hold]` et passe au suivant.
-4. **Observation `held` par ma lane, dans la fenêtre** (`verdict: OK_TO_RUN`) → le picker tire normalement.
+4. **Observation `held` par ma lane, dans la fenêtre, annoncée avant son début** (`verdict: OK_TO_RUN`) → le picker tire normalement.
 5. **Observation `released`** (`verdict: RELEASED`) → le GPU est libre, le picker peut tirer.
 6. **Observation `stale`** (`verdict: STALE`) → cas d'erreur, la lane tenancière doit poster un `[OBS]` de réparation.
 
-Le script `scripts/coordination/debt_ledger.py check_pending --entity <m>#gpu<n>` rend le verdict (`OK_TO_RUN`, `NO_OBS`, `HOLD`, `RELEASED`, `STALE`, `UNPOSTED`, `UNREADABLE_SPOOL`, `UNREADABLE`) en ~50 ms (cache local). **Implémentation 4e livrable : [PR #19855](https://github.com/jsboige/CoursIA/pull/19855)**, merge de la sous-commande et de `evaluate_gpu_pending()` (113/113 tests passent).
+Le script `scripts/coordination/ledger/debt_ledger.py check_pending --entity <m>#gpu<n>` rend le verdict (`OK_TO_RUN`, `NO_OBS`, `HOLD`, `RELEASED`, `STALE`, `UNPOSTED`, `UNREADABLE_SPOOL`, `UNREADABLE`) en ~50 ms (cache local). **Implémentation 4e livrable : [PR #19855](https://github.com/jsboige/CoursIA/pull/19855)**, merge de la sous-commande et de `evaluate_gpu_pending()` (113/113 tests passent).
 
 ### Ce que le picker en fait (c.2431, #22747)
 
@@ -176,7 +236,7 @@ La section ci-dessus était une **promesse du protocole que le code ne tenait pa
 | `OK_TO_RUN` | 0 | la fenêtre est à nous, le lancement est permis |
 | `NO_OBS` | 0 | aucune observation — le picker **saute** le grain ; ce n'est pas une erreur |
 | `RELEASED` | 0 | GPU libre |
-| `HOLD` | **1** | la gate refuse : tenu par une autre lane, ou par nous hors fenêtre |
+| `HOLD` | **1** | la gate refuse : tenu par une autre lane, par nous hors fenêtre, ou par nous dans une fenêtre annoncée après son début (`PRE_RUN_HOLD`) |
 | `STALE` | **2** | `held` dépassé sans release — l'appelant décide (rafraîchir ou bloquer) |
 | `UNPOSTED` | **1** | le spool local porte des observations **jamais postées** : le ledger est illisible, pas libre — poster (`flush`) avant de conclure |
 | `UNREADABLE_SPOOL` | **1** | un fichier du spool local est **illisible** : il peut porter une réservation, donc le ledger est illisible, pas libre — le verdict nomme chaque fichier et son motif |
@@ -390,8 +450,8 @@ L'observation `[OBS]` d'un slot gpu0/gpu1 sur ai-01 est **interdite** : ces slot
 
 - Issue #16737 — Ledger de reservation GPU + planification hebdomadaire des trainings (ai-01 tenancier)
 - Issue #1454 — File d'expériences GPU 2
-- `scripts/coordination/debt_ledger.py` — kind `gpu-reservation` (fonction `_summarize_gpu_reservation`, ligne 1490 ; `GPU_RESERVATION_FIELDS` ligne 258)
-- `scripts/coordination/debt_ledger.py` — sous-commandes `append / reduce / check_pending` (4e livrable : PR #19855)
+- `scripts/coordination/ledger/debt_ledger.py` — kind `gpu-reservation` (fonction `_summarize_gpu_reservation`, ligne 1490 ; `GPU_RESERVATION_FIELDS` ligne 258)
+- `scripts/coordination/ledger/debt_ledger.py` — sous-commandes `append / reduce / check_pending` (4e livrable : PR #19855)
 - `myia-po-2023#gpu1` acceptation initiale (c.247-quater GPU 2 release precedent, seeds 0-3 Qwen3.5-9B-Base)
 - Mandat user 2026-09-18 — « les GPU devraient être gérées via le ledger de réservation que tu avais conçu »
 - Mandat user 2026-10-05 ~11:33Z — régisseur GPU de la flotte
@@ -407,3 +467,6 @@ L'observation `[OBS]` d'un slot gpu0/gpu1 sur ai-01 est **interdite** : ces slot
 
 - **6e livrable (PR #21684)** : canonicalisation de la clé machine au niveau outil (`canonical_machine()`) -- alias vers le nom canonique du roster, machine hors roster refusée, digest historique accepté pour ne perdre aucune observation ; la règle de protocole correspondante est reprise dans la section « La clé machine est canonicalisée ».
 - **7e livrable (2026-10-25)** : la topologie du 2026-10-08 (six lignes « à confirmer ») est remplacée par des **cartes device mesurées** — modèle, VRAM réelle, indice `CUDA_VISIBLE_DEVICES`, lanes autorisées, date et source de la mesure, pour quatre sièges (`po-2023` deux devices, `po-2025`, `po-2027`, `po-2028`) plus les trois devices d'ai-01. Deux sièges restent **sans carte** (`po-2024`, `po-2026`) et sont listés comme tels. Deux règles mesurées entrent au protocole : l'indice `CUDA_VISIBLE_DEVICES` peut être **l'inverse** de l'ordre `nvidia-smi` (mesure po-2023, l'identité d'un device se lit côté torch), et un siège sans carte n'est **pas** un siège libre. Le **seuil des 15 min** qui conditionnait l'observation est **proposé** pour être remplacé par « durée annoncée » — un run court répété est indiscernable d'un siège silencieux (proposition mesurée de `myia-po-2023`, **en attente d'arbitrage du coordinateur sur #16737, non appliquée** : le seuil des 15 min reste la règle tant que l'arbitrage n'est pas rendu).
+- **8e livrable (#32537, 2026-12-17)** : la règle PRE-RUN devient **opposable** — `debt_ledger.py append` refuse l'observation `held` d'une fenêtre déjà commencée (rien n'est écrit), admet le renouvellement d'une fenêtre déjà annoncée par le poste local, et laisse la **lecture** inchangée. Mesure sur le registre réel : 154 enveloppes `held`, 11 annonces tardives, 4 renouvellements. La règle correspondante entre dans le protocole (section « L'observation `held` est PRE-RUN »).
+- **9e livrable (#32538, 2026-12-17)** : l'exemption de renouvellement est **bornée à ce que la flotte a vu** — seules les annonces **publiées** l'accordent (archives `spool/posted/` ; une annonce PENDING dans le spool local ne prouve rien pour les autres) — et l'identité d'une fenêtre porte le **device** `{machine, gpu_index}` : une fenêtre annoncée sur `gpu2` ne rend plus une annonce tardive sur `gpu0` un renouvellement de la sienne. Mesure reprise sur le registre réel : **155 enveloppes `held`** (154 avec fenêtre datée), **20** pre-run, **123** dans la tolérance de 60 s — dont 4 avec une dérive visible et **119 autres** — et **11** annonces tardives (7 premières annonces, 4 renouvellements) ; les quatre formes nommées au protocole ne désignent que **35 des 154**. Deux témoins d'organe échouent sur l'organe d'avant le correctif (l'enveloppe était acceptée, sortie 0) et passent après.
+- **10e livrable (#32537, 2026-12-22)** : la règle PRE-RUN vaut aussi au **verdict** — `check_pending` rend `HOLD` (`PRE_RUN_HOLD`) là où il rendait `OK_TO_RUN` sur une fenêtre dont aucune annonce publiée n'était pre-run ; l'enveloppe reste lisible, le renouvellement d'une annonce pre-run reste admis.

@@ -51,6 +51,17 @@ Robustesse : un notebook illisible est rendu comme finding ``unreadable`` et
 n'interrompt PAS le balayage (lecon #17044 : un scanner qui s'arrete au
 premier JSON corrompu ne mesure que le prefixe de l'arborescence).
 
+MODE CLIQET ``--base`` (#32037, voie rapide)
+--------------------------------------------
+Avec ``--base <ref git>``, la base est lue par ``git show`` et analysee avec
+la MEME logique que la tete ; un constat n'est reporte que si le compteur du
+titre a AUGMENTE vs la base (1->2, 2->3). Un double deja present dans la base
+(2->2) est herite : il n'est PAS impute a la PR (critere 3). Un carnet absent
+de la base est tout neuf : tous ses constats sont neufs.
+
+    python scripts/notebook_tools/check_duplicate_sections.py --base origin/main MonCarnet.ipynb
+    python scripts/notebook_tools/check_duplicate_sections.py --self-test
+
 Codes de retour : 0 = aucun finding dur ; 2 = findings durs (avec
 ``--fail-on-findings``) ; 1 = erreur d'invocation.
 """
@@ -60,6 +71,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from collections import defaultdict
@@ -109,21 +121,14 @@ def markdown_cells(notebook: dict) -> list:
     return out
 
 
-def analyse_notebook(path: Path, root: Path) -> dict:
-    """Rend le verdict d'un notebook. Ne leve jamais sur un JSON corrompu."""
-    try:
-        rel = str(path.relative_to(root))
-    except ValueError:
-        rel = str(path)
-    record = {"notebook": rel.replace("\\", "/"), "findings": [], "advisory": []}
-    try:
-        notebook = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001 -- on veut signaler TOUTES les causes
-        record["findings"].append(
-            {"kind": "unreadable", "detail": "%s: %s" % (type(exc).__name__, exc)}
-        )
-        return record
-
+def analyse_cells(notebook: dict) -> dict:
+    """Coeur de l'analyse : findings + advisory d'un notebook (dict), sans
+    lecture fichier. Separe de `analyse_notebook` pour que le mode --base
+    (#32037) analyse la base lue par `git show` avec la MEME logique que la
+    tete : le cliquet compare des constats calculs identiquement des deux cotes.
+    """
+    findings = []
+    advisory = []
     cells = notebook.get("cells", [])
     md = markdown_cells(notebook)
 
@@ -134,7 +139,7 @@ def analyse_notebook(path: Path, root: Path) -> dict:
             closing_positions[normalise(match.group(0))].append(index)
     for title, positions in sorted(closing_positions.items()):
         if len(positions) > 1:
-            record["findings"].append(
+            findings.append(
                 {
                     "kind": "dup_closing",
                     "title": title,
@@ -152,7 +157,7 @@ def analyse_notebook(path: Path, root: Path) -> dict:
                 reading_positions[normalise(title)].append(index)
     for title, positions in sorted(reading_positions.items()):
         if len(positions) > 1:
-            record["findings"].append(
+            findings.append(
                 {
                     "kind": "dup_reading",
                     "title": title,
@@ -170,7 +175,7 @@ def analyse_notebook(path: Path, root: Path) -> dict:
                 for match in CLOSING_RE.finditer(source):
                     distinct.add(normalise(match.group(0)))
         if len(distinct) > 1:
-            record["advisory"].append(
+            advisory.append(
                 {
                     "kind": "multi_closing",
                     "distinct": sorted(distinct),
@@ -178,6 +183,27 @@ def analyse_notebook(path: Path, root: Path) -> dict:
                 }
             )
 
+    return {"findings": findings, "advisory": advisory}
+
+
+def analyse_notebook(path: Path, root: Path) -> dict:
+    """Rend le verdict d'un notebook. Ne leve jamais sur un JSON corrompu."""
+    try:
+        rel = str(path.relative_to(root))
+    except ValueError:
+        rel = str(path)
+    record = {"notebook": rel.replace("\\", "/"), "findings": [], "advisory": []}
+    try:
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001 -- on veut signaler TOUTES les causes
+        record["findings"].append(
+            {"kind": "unreadable", "detail": "%s: %s" % (type(exc).__name__, exc)}
+        )
+        return record
+
+    analysis = analyse_cells(notebook)
+    record["findings"] = analysis["findings"]
+    record["advisory"] = analysis["advisory"]
     return record
 
 
@@ -206,6 +232,137 @@ def excess_count(record: dict) -> int:
     return sum(f.get("occurrences", 1) - 1 for f in record["findings"])
 
 
+def repo_relative(path: Path) -> str:
+    """Chemin d'un notebook relatif a la racine du depot (pour `git show`).
+
+    La voie rapide passe des chemins deja relatifs (cwd = racine) ; un appel
+    local peut donner un chemin absolu sous la racine -- on le ramene a sa
+    forme relative. Hors racine : rendu tel quel.
+    """
+    try:
+        # as_posix() : `git show` attend des forward slashes, pas les backslashes
+        # Windows -- un chemin a backslashes ferait echouer la lecture de la base.
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def load_notebook_at_ref(ref: str, path: str) -> dict | None:
+    """Notebook (dict) a un ref git LOCAL (None = introuvable ou illisible).
+
+    Mode `--base` de la voie rapide (#32037) : la base est lue par `git show`
+    (cwd = racine du depot), sans passer par l'API `gh`. Meme patron que
+    `check_density_anchor.load_cells_local` et `check_reading_anchor.load_cells`
+    (tranche13) : le verdict est un DELTA base/tete.
+    """
+    proc = subprocess.run(["git", "show", "%s:%s" % (ref, path)],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", cwd=REPO_ROOT)
+    if proc.returncode != 0:
+        return None
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+
+
+def filter_new_findings(head_record: dict, base_record: dict | None) -> dict:
+    """Ne garde que les constats dont le compteur a AUGMENTE vs la base.
+
+    Cliquet de #32037 (critere 3) : un constat herite -- un meme titre deja en
+    double dans la base -- n'est pas impute a la PR. Un titre qui passe de 1 a
+    2 occurrences (ou de 2 a 3) est un NOUVEAU double : il est reporte. Un
+    titre qui reste a son compteur de la base : il n'est pas reporte.
+    `base_record` a None (carnet neuf, absent de la base) : tous les constats
+    sont neufs. `unreadable` est toujours reporte (corruption, pas un double).
+    """
+    if base_record is None:
+        return head_record
+
+    base_counts: dict[tuple[str, str], int] = {}
+    for f in base_record["findings"]:
+        if f["kind"] in ("dup_closing", "dup_reading"):
+            base_counts[(f["kind"], f["title"])] = f.get("occurrences", 1)
+    base_multi = 0
+    for f in base_record["advisory"]:
+        if f["kind"] == "multi_closing":
+            base_multi = f.get("count", 0)
+
+    new_findings = []
+    for f in head_record["findings"]:
+        if f["kind"] == "unreadable":
+            new_findings.append(f)
+            continue
+        if f.get("occurrences", 1) > base_counts.get((f["kind"], f["title"]), 0):
+            new_findings.append(f)
+
+    new_advisory = []
+    for f in head_record["advisory"]:
+        if f["kind"] == "multi_closing":
+            if f.get("count", 0) > base_multi:
+                new_advisory.append(f)
+        else:
+            new_advisory.append(f)
+
+    out = dict(head_record)
+    out["findings"] = new_findings
+    out["advisory"] = new_advisory
+    return out
+
+
+def self_test() -> int:
+    """Controles du cliquet : positifs (mord sur un nouveau double) et negatifs
+    (ignore un double herite de la base). #11685 : un garde qui ne prouve pas
+    qu'il tire ne doit pas rendre vert."""
+    ok = True
+
+    def check(label, cond):
+        nonlocal ok
+        print("  [%s] %s" % ("OK " if cond else "ERR", label))
+        ok = ok and cond
+
+    def nb(*markdown_sources):
+        cells = [{"cell_type": "markdown", "source": [s]} for s in markdown_sources]
+        return {"cells": cells}
+
+    def rec(notebook, analysis):
+        return {"notebook": notebook,
+                "findings": analysis["findings"],
+                "advisory": analysis["advisory"]}
+
+    conclusion = "## Conclusion\n\nCe qu'il faut retenir."
+    intro = "## Introduction\n\nLe sujet."
+
+    # Positif : un NOUVEAU double de conclusion (la PR en ajoute une) est reporte.
+    head = analyse_cells(nb(intro, conclusion, conclusion))
+    base = analyse_cells(nb(intro, conclusion))  # la base n'avait qu'une conclusion
+    new = filter_new_findings(rec("n", head), rec("n", base))
+    check("positif : conclusion passee de 1 a 2 -> 1 finding dup_closing",
+          len(new["findings"]) == 1
+          and new["findings"][0]["kind"] == "dup_closing")
+
+    # Negatif fondateur du cliquet : un double DEJA present dans la base (2->2)
+    # n'est pas impute a la PR (#32037 critere 3).
+    head = analyse_cells(nb(intro, conclusion, conclusion))
+    base = analyse_cells(nb(intro, conclusion, conclusion))
+    new = filter_new_findings(rec("n", head), rec("n", base))
+    check("negatif : double herite de la base (2->2) -> 0 finding",
+          not new["findings"])
+
+    # Negatif : pas de double du tout -> 0 finding.
+    head = analyse_cells(nb(intro, conclusion))
+    check("negatif : pas de double -> 0 finding", not head["findings"])
+
+    # Positif : un carnet NEUF (base absente, None) -- tous les constats sont neufs.
+    head = analyse_cells(nb(intro, conclusion, conclusion))
+    new = filter_new_findings(rec("n", head), None)
+    check("positif : carnet neuf (base None) -> le double est reporte",
+          len(new["findings"]) == 1)
+
+    print("\nself-test:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
@@ -221,11 +378,37 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--root", default=str(DEFAULT_ROOT), help="racine pour les chemins relatifs"
     )
+    parser.add_argument(
+        "--base",
+        help="ref git LOCAL de la base (ex. origin/main) : cliquet -- ne reporte "
+             "que les doublons dont le compteur a augmente vs cette base "
+             "(#32037 critere 3)",
+    )
+    parser.add_argument(
+        "--self-test", action="store_true",
+        help="controles positifs/negatifs du cliquet (lecon #11685)",
+    )
     args = parser.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
 
     root = Path(args.root)
     targets = [Path(p) for p in args.paths] or [root]
-    records = [analyse_notebook(p, root) for p in iter_notebooks(targets, root)]
+    records = []
+    for p in iter_notebooks(targets, root):
+        record = analyse_notebook(p, root)
+        if args.base is not None:
+            base_nb = load_notebook_at_ref(args.base, repo_relative(p))
+            if base_nb is not None:
+                base_analysis = analyse_cells(base_nb)
+                base_record = {
+                    "notebook": record["notebook"],
+                    "findings": base_analysis["findings"],
+                    "advisory": base_analysis["advisory"],
+                }
+                record = filter_new_findings(record, base_record)
+        records.append(record)
 
     carriers = [r for r in records if r["findings"]]
     unreadable = [

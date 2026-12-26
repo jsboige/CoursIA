@@ -30,3 +30,6 @@ etf-rotation,cacfaf9e34f7ff99b68e928b418b72d6aeda44bb,2026-12-01,2026-12-04,2026
 emu-small-h1,2bd8581a90c0ba115b2e223dde3823296e7cc48c,2026-12-01,2026-12-04,2026-12-03,3,11.8854,41.3514,-0.0025,0.333333,0.0025,"25 bps de la valeur échangée, ligne d'attente comprise"
 emu-small-h2,2bd8581a90c0ba115b2e223dde3823296e7cc48c,2026-12-01,2026-12-04,2026-12-03,3,11.8854,41.3514,-0.0025,0.333333,0.0025,"25 bps de la valeur échangée, ligne d'attente comprise"
 emu-small-h3,2bd8581a90c0ba115b2e223dde3823296e7cc48c,2026-12-01,2026-12-04,2026-12-03,3,13.8233,86.37,-0.0025,0.333333,0.0025,"25 bps de la valeur échangée, ligne d'attente comprise"
+halloween-v3,bb8e7e2d84bdd1de3abbf41388748c01cd027526,2026-11-28,2026-12-13,2026-12-11,9,-7.9538,-0.8071,-0.0485,0.11168,1e-05,"modèle de frais par défaut de Lean pour le courtier déclaré, compte sur marge"
+btc-gate-settled,bb8e7e2d84bdd1de3abbf41388748c01cd027526,2026-11-28,2026-12-13,2026-12-11,9,9.5825,0.1323,-0.0003,0.110801,6.1e-05,"modèle de frais de Lean du courtier déclaré (actions US), sans majoration pour Xetra"
+drk-kernel-v3,cacfaf9e34f7ff99b68e928b418b72d6aeda44bb,2026-12-01,2026-12-13,2026-12-11,8,-5.1909,-0.3543,-0.0134,0.217468,0.000864,5 points de base par côté (ProportionalFeeModel)

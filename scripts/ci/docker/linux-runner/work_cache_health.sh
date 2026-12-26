@@ -109,6 +109,17 @@ wch_ref_count() {
   wch_read wch_git -C "$repo" for-each-ref --format 'x' 2>/dev/null | wc -l | tr -d ' '
 }
 
+# HEAD pointe-t-il vers un commit dont l'objet est lisible ? Un depot peut
+# exposer des refs tout en ayant un HEAD symbolique orphelin ou un objet de
+# commit manquant ; compter les refs ne suffit donc pas a qualifier le clone.
+wch_head_commit() {
+  local repo="$1" head
+  head="$(wch_git -C "$repo" rev-parse --verify 'HEAD^{commit}' 2>/dev/null)" || return 1
+  [ -n "$head" ] || return 1
+  wch_git -C "$repo" cat-file -e "$head^{commit}" 2>/dev/null || return 1
+  printf '%s\n' "$head"
+}
+
 # Retire les fichiers de ref/reflog de ZERO octet, dans .git/refs et
 # .git/logs UNIQUEMENT. Le perimetre EST la garde .promisor : les marqueurs
 # promisor vivent sous .git/objects/pack et ne peuvent pas etre atteints
@@ -167,9 +178,10 @@ wch_count_lines() {
 # ne doit JAMAIS etre la raison pour laquelle un slot meurt avant de
 # s'enregistrer ; ses decisions se lisent dans son journal.
 wch_integrity_pass() {
-  local repo="$1" broken n refs_purged
+  local repo="$1" broken n refs_purged head
   [ -d "$repo/.git" ] || return 0
 
+  head="$(wch_head_commit "$repo" 2>/dev/null || true)"
   broken="$(wch_broken_refs "$repo")"
   if [ -n "$broken" ]; then
     n="$(wch_count_lines "$broken")"
@@ -187,8 +199,8 @@ wch_integrity_pass() {
   n="$(wch_ref_count "$repo")"
   # ${n:-0} : un compte vide ferait echouer `[ -eq ]` en rc=2, et le garde
   # mourrait une derniere fois juste avant de prononcer la purge.
-  if [ -n "$broken" ] || [ "${n:-0}" -eq 0 ]; then
-    echo "work_cache: $repo IRRECUPERABLE (${n} refs lisibles, encore $(wch_count_lines "$broken") cassees) -- purge du clone, le job suivant reclonera"
+  if [ -n "$broken" ] || [ "${n:-0}" -eq 0 ] || [ -z "$head" ]; then
+    echo "work_cache: $repo IRRECUPERABLE (${n} refs lisibles, HEAD/objet $( [ -n "$head" ] && echo valide || echo invalide ), encore $(wch_count_lines "$broken") cassees) -- purge du clone, le job suivant reclonera"
     rm -rf -- "$repo"
     return 0
   fi

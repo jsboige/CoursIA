@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA
+python_sha: 1780b582452595cf07d670a54857a8b5345d666b
+csharp_sha: 1853cd4a47aff4ba0439e4b1af038c5251e52e8d
+content_python_sha: c67484c9fd290ab98e62410b7e087624d530ffd558495e77f9fa05b9cca0eed9
+content_csharp_sha: 029f586e660d540fa9508bb54f6ac9a8a53ba63e14ba3a7c3a0cc8c6157a4247
+reason: 'Lot b du renommage (#25845) : les deux cotes de la paire ont bouge par la
+  meme substitution d''une ligne de la cellule markdown 33 (libelle du lien vers PT_11a,
+  sans nom de modele) ; aucun compteur de cellule, de code, de markdown, aucune sortie
+  ni execution_count ne bouge.'
+audit_kind: measured

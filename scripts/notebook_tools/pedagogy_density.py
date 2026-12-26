@@ -424,11 +424,19 @@ def _read_frozen_payload() -> dict:
 
 
 def _read_fragment_payloads() -> dict[Path, dict]:
-    """Every fragment of the union, in deterministic (sorted) order."""
+    """Every fragment of the union, in deterministic (sorted) order.
+
+    The fragment directory is derived from ``BASELINE_FILE`` at call time, not
+    from the import-time :data:`BASELINE_FRAGMENTS_DIR`: a caller that repoints
+    ``BASELINE_FILE`` (each unit-test fixture does) then repoints the fragment
+    directory with it, so a real fragment in the repo can no longer leak into a
+    fixture's baseline union and surface its keys as ``ORPHAN_KEY``.
+    """
+    fragments_dir = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
     payloads: dict[Path, dict] = {}
-    if not BASELINE_FRAGMENTS_DIR.is_dir():
+    if not fragments_dir.is_dir():
         return payloads
-    for fragment in sorted(BASELINE_FRAGMENTS_DIR.glob("*.json")):
+    for fragment in sorted(fragments_dir.glob("*.json")):
         try:
             payload = json.loads(fragment.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -478,6 +486,132 @@ def _repo_relative_key(path: str) -> str:
         except ValueError:
             return path.replace("\\", "/")
     return p.as_posix()
+
+
+def _write_json_preserving_eol(path: Path, payload: dict) -> None:
+    """Write *payload* as canonical JSON, keeping the file's existing line endings.
+
+    ``Path.write_text`` translates ``\\n`` to the platform line separator
+    (``\\r\\n`` on Windows), which silently rewrites a LF baseline in CRLF on a
+    Windows seat (#32047). The newline style of an existing file is preserved;
+    a new file is written LF.
+    """
+    text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    try:
+        existing = path.read_bytes()
+    except OSError:
+        existing = b""
+    eol = "\r\n" if b"\r\n" in existing else "\n"
+    if eol != "\n":
+        text = text.replace("\n", eol)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+def _move_baseline_keys(moves: list[tuple[str, str]]) -> int:
+    """Move baseline keys in place for a notebook rename (#32047).
+
+    A rename does not change a notebook's content, so its density value must
+    NOT be re-measured (``--only`` would change the value and re-arm the
+    ratchet). This mode moves ``OLD -> NEW`` in the artifact that OWNS the key
+    (the frozen file or its fragment), preserves the value verbatim, keeps the
+    canonical sorted order and the file's existing line endings.
+
+    Refusals (exit 2, nothing written): missing source key, destination key
+    already present, duplicate or overlapping moves.
+    """
+    if not moves:
+        print("REFUS : aucune paire OLD NEW a deplacer", file=sys.stderr)
+        return 2
+    try:
+        frozen_payload = _read_frozen_payload()
+        fragment_payloads = _read_fragment_payloads()
+    except BaselineUnreadable as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+
+    normalized: list[tuple[str, str]] = []
+    seen_old: set[str] = set()
+    seen_new: set[str] = set()
+    for raw_old, raw_new in moves:
+        old = _repo_relative_key(raw_old)
+        new = _repo_relative_key(raw_new)
+        if old == new:
+            print(f"REFUS : deplacement vers la meme cle : {old}", file=sys.stderr)
+            return 2
+        if old in seen_old or new in seen_new:
+            print(f"REFUS : paire de deplacement en double : {old} -> {new}", file=sys.stderr)
+            return 2
+        seen_old.add(old)
+        seen_new.add(new)
+        normalized.append((old, new))
+    overlap = seen_old & seen_new
+    if overlap:
+        print("REFUS : cle a la fois source et destination : "
+              + ", ".join(sorted(overlap)), file=sys.stderr)
+        return 2
+
+    frozen_values = dict(frozen_payload.get("notebooks") or {})
+    fragment_values = {
+        fragment: dict(payload.get("notebooks") or {})
+        for fragment, payload in fragment_payloads.items()
+    }
+    # Owner resolution mirrors _update_baseline: the last fragment in sorted
+    # order holding the key wins; otherwise the frozen file owns it.
+    owner: dict[str, Path] = {}
+    for fragment in sorted(fragment_payloads):
+        for key in fragment_values[fragment]:
+            owner[key] = fragment
+    existing = set(frozen_values)
+    for values in fragment_values.values():
+        existing.update(values)
+
+    for old, new in normalized:
+        if old not in existing:
+            print(f"REFUS : cle absente de la baseline : {old}", file=sys.stderr)
+            return 2
+        if new in existing:
+            print(f"REFUS : cle deja presente dans la baseline : {new}", file=sys.stderr)
+            return 2
+
+    # Apply the moves per artifact (owner only); no measurement, no value change.
+    for old, new in normalized:
+        fragment = owner.get(old)
+        if fragment is None:
+            frozen_values[new] = frozen_values.pop(old)
+            for entry in frozen_payload.get("unmeasured") or []:
+                if entry.get("path") == old:
+                    entry["path"] = new
+        else:
+            values = fragment_values[fragment]
+            values[new] = values.pop(old)
+            for entry in fragment_payloads[fragment].get("unmeasured") or []:
+                if entry.get("path") == old:
+                    entry["path"] = new
+
+    written: list[Path] = []
+    new_frozen = dict(frozen_payload)
+    if frozen_values != (frozen_payload.get("notebooks") or {}):
+        new_frozen["notebooks"] = dict(sorted(frozen_values.items()))
+        if "count" in frozen_payload:
+            new_frozen["count"] = len(frozen_values)
+        if new_frozen != frozen_payload:
+            _write_json_preserving_eol(BASELINE_FILE, new_frozen)
+            written.append(BASELINE_FILE)
+    for fragment, values in fragment_values.items():
+        old_payload = fragment_payloads[fragment]
+        new_payload = dict(old_payload)
+        new_payload["notebooks"] = dict(sorted(values.items()))
+        if "count" in old_payload:
+            new_payload["count"] = len(values)
+        if new_payload != old_payload:
+            _write_json_preserving_eol(fragment, new_payload)
+            written.append(fragment)
+
+    for path in written:
+        print(f"Baseline written: {path}")
+    print(f"Moved keys : {len(normalized)}")
+    return 0
 
 
 def _update_baseline(
@@ -663,10 +797,7 @@ def _update_baseline(
     if frozen_unmeasured:
         payload["unmeasured"] = frozen_unmeasured
     if payload != frozen_payload or not BASELINE_FILE.exists():
-        BASELINE_FILE.write_text(
-            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
+        _write_json_preserving_eol(BASELINE_FILE, payload)
         written.append(BASELINE_FILE)
     for fragment, values in fragment_values.items():
         old = fragment_payloads[fragment]
@@ -678,10 +809,7 @@ def _update_baseline(
         else:
             new.pop("unmeasured", None)
         if new != old:
-            fragment.write_text(
-                json.dumps(new, indent=2, ensure_ascii=False) + "\n",
-                encoding="utf-8",
-            )
+            _write_json_preserving_eol(fragment, new)
             written.append(fragment)
 
     for path in written:
@@ -1158,6 +1286,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--move-key", action="append", nargs=2, default=[],
+        metavar=("OLD", "NEW"),
+        help=(
+            "Rename mode (#32047): move OLD -> NEW in the baseline keeping the "
+            "value verbatim, without re-measuring (a rename does not change a "
+            "notebook's density). Repeatable. Exclusive of --only and "
+            "--admit-unkeyed; requires --update-baseline."
+        ),
+    )
+    parser.add_argument(
         "--admit-unkeyed", action="store_true",
         help=(
             "Allow the update to key notebooks the baseline never keyed (155 "
@@ -1194,6 +1332,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.update_baseline:
+        if args.move_key:
+            if args.only is not None or args.admit_unkeyed:
+                parser.error("--move-key is exclusive of --only and --admit-unkeyed")
+            return _move_baseline_keys([tuple(pair) for pair in args.move_key])
         if args.only is not None and not args.only:
             parser.error("--only requires at least one path")
         return _update_baseline(
@@ -1201,6 +1343,8 @@ def main(argv: list[str] | None = None) -> int:
             admit_unkeyed=args.admit_unkeyed,
         )
 
+    if args.move_key:
+        parser.error("--move-key requires --update-baseline")
     if args.only is not None or args.admit_unkeyed:
         parser.error("--only and --admit-unkeyed require --update-baseline")
 

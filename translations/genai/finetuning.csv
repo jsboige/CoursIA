@@ -1315,20 +1315,20 @@ print(f""\n{'r':>3} {'params entrainables':>20} {'predit 196608*r':>16} {'VRAM p
 for res in resultats_ex2:
     print(f""{res['r']:>3} {res['trainable']:>20,} {res['predit']:>16,} {res['vram_peak']:>8.2f} G ""
           f""{res['loss']:>13.4f} {res['temps']:>6.1f} s"")",,,,,,,,a04d7f89c918e1df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,0dd9c769,markdown,fr,a805c84691daea4a,"### Exemple guidé 3 : double quantization
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,0dd9c769,markdown,fr,d3a07074ddc8f121,"### Exemple guidé 3 : double quantization
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 La double quantization (`bnb_4bit_use_double_quant=True`) compresse les constantes de quantization elles-mêmes en FP8, économisant ~0,37 bit/param. Comparer avec et sans pour mesurer l'impact réel sur la VRAM et la qualité.
 
 **Protocole** : mesurer la VRAM de chargement dans les deux configurations avec `reset_peak_memory_stats()` avant chaque `from_pretrained` (protocole de la section 3). L'écart attendu — ~56 Mo pour les ~1,21 Md de paramètres effectivement quantifiés d'OPT-1.3B (× 0,373 bit ÷ 8) — est petit devant le bruit des pics de chargement : exécuter chaque mesure 3 fois et comparer les minima, pas les pics uniques. Un écart nul ne veut pas dire « la double quantization ne marche pas » : vérifier d'abord que les deux `BitsAndBytesConfig` ne diffèrent bien que par `bnb_4bit_use_double_quant`.","### Guided example 3: double quantization
 
-*Student contribution from Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution from @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 Double quantization (`bnb_4bit_use_double_quant=True`) compresses the quantization constants themselves into FP8, saving ~0.37 bit/param. Compare with and without it to measure the real impact on VRAM and quality.
 
 **Protocol**: measure the loading VRAM in both configurations with `reset_peak_memory_stats()` before each `from_pretrained` (protocol of section 3). The expected gap -- ~56 MB for the ~1.21B parameters actually quantized in OPT-1.3B (x 0.373 bit / 8) -- is small compared with the noise of the loading peaks: run each measurement 3 times and compare the minima, not the single peaks. A zero gap does not mean ""double quantization does not work"": first check that the two `BitsAndBytesConfig` differ only by `bnb_4bit_use_double_quant`.
-",,,,,,,a805c84691daea4a,ae91f8bf227db153,,,,,,,,,,,,,,
+",,,,,,,d3a07074ddc8f121,c425f84aac73adfc,,,,,,,d3a07074ddc8f121,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,c1471986,code,fr,a60f63a2800a011e,"# Exemple guide 3 : Double quantization on/off
 # Contribution etudiante de @nassimJaz (PR #18550)
 # Protocole : reset_peak_memory_stats avant chaque from_pretrained, 3 repetitions, on garde les minima.
@@ -4033,7 +4033,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb,
 3. **The shape of the eval curve** — it is still descending at the end of the run: five epochs have not exhausted the dataset, but the slope is slowing; this is the classic trade-off that early stopping (stop when the eval ceases to descend) formalizes.
 
 **Written verdict**: at 205 training examples (31.8 min on an 8 GB GPU, VRAM ~1.45 GB), the disjoint eval loss descending from 1.34 to 0.38 demonstrates a generalization — a real one — of the formulation -> fact mapping. What the old configuration (20 examples) produced — a descending loss + gibberish generations — was not this signal: it was format memorization without substance. The difference comes from the dataset's **formulation diversity**, not from training duration.",,,,,,,15235e01a4685842,16afd8472991e508,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,3fc218c8,markdown,fr,333bfaeb74b09bb7,"# FT-05 : Fusion et Routage de Modèles -- Combiner les Expertises
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,3fc218c8,markdown,fr,043701a0cc33e48b,"# FT-05 : Fusion et Routage de Modèles -- Combiner les Expertises
 **Navigation** : [Index](README.md) | [<< 04 — RLHF/DPO](FT-04-RLHF-DPO-Python.ipynb) | [06 — Vision-langage >>](FT-06-Vision-Language-LoRA-Python.ipynb)
 
 **Version anglaise** : [FT-05 — Fusion et routage (en)](FT-05-ModelMerging-Routing-Python_en.ipynb)
@@ -4073,7 +4073,7 @@ hyperparamètre ou d'implémenter une variante.
 plus petit (pré-requis complet en tête de notebook).
 
 **Coût-bénéfice** : le notebook est committé avec ses sorties produites par une
-**GPU 8 Go** (`NVIDIA GeForce RTX 3070 Laptop GPU, 8.6 GB VRAM`, cf. cellule #1).
+**GPU 8 Go** (`NVIDIA GeForce RTX 4060 Laptop GPU, 8.6 GB VRAM`, cf. cellule #1).
 Le coût réel porte sur le fine-tuning des adaptateurs (FT-02/03/04) ; le **merge**
 des task vectors est une addition vectorielle homogène (~3.1M params) qui tient
 sur le portatif de la sortie committée — ni serveur ni GPU dédiée.
@@ -4118,11 +4118,11 @@ hyperparameter or implement a variant.
 model (full prerequisites at the top of the notebook).
 
 **Cost-benefit**: this notebook is committed with outputs produced
-on an **8 GB GPU** (`NVIDIA GeForce RTX 3070 Laptop GPU, 8.6 GB
+on an **8 GB GPU** (`NVIDIA GeForce RTX 4060 Laptop GPU, 8.6 GB
 VRAM`, cf. cell #1). The real cost sits in fine-tuning the adapters
 (FT-02/03/04); the **merge** of the task vectors is a homogeneous
 vector addition (~3.1M params) that fits on the laptop of the
-committed output — no server or dedicated GPU needed.",,,,,,,333bfaeb74b09bb7,bf2554105e05c5ec,,,,,,,,,,,,,,
+committed output — no server or dedicated GPU needed.",,,,,,,043701a0cc33e48b,c5fa9dcbe7cafc70,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,7975df42,markdown,fr,eb041477c7e67436,"## 1. Pourquoi fusionner des modèles ?
 
 Après avoir fine-tuné plusieurs adaptateurs LoRA spécialisés (FT-02 →
@@ -4327,7 +4327,7 @@ subtraction).
 - `θ_base + τ_A − projection(τ_B, τ_A)` ≈ subtracting the cooking signal (negation).
 
 It is this algebra that underlies sections §3-§5.",,,,,,,a41002922747f2ee,5cf9fd6ee3d5247f,,,,,,,a41002922747f2ee,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,595ecced,markdown,fr,9f37725e6d5552c0,"### Interpretation : Task Vectors
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,595ecced,markdown,fr,660c68c3a65a1fe2,"### Interpretation : Task Vectors
 
 **Sortie obtenue** : Les normes et statistiques des poids LoRA pour chaque adaptateur.
 
@@ -4356,7 +4356,7 @@ aléatoirement).
 
 **Implication pour la fusion** : le signal appris est faible et
 homogène — rien ne privilégie une couche plutôt qu'une autre pour la
-fusion. La cosine similarity mesurée (0.0006) montre des task vectors
+fusion. La cosine similarity mesurée (0.0011) montre des task vectors
 quasi orthogonaux : deux compétences indépendantes, condition
 favorable au merge. **TIES** (§5) résout les conflits entre task
 vectors qui modifient les mêmes poids dans des directions opposées.
@@ -4385,7 +4385,7 @@ epochs, no per-layer profile stands out: this minimal fine-tuning
 produced no localizable specialization. The only visible gap
 separates the two LoRA matrices themselves: lora_B (zero-initialized,
 therefore entirely learned) remains small next to lora_A (randomly
-initialized).",,,,,,,9f37725e6d5552c0,c32af34e7f034899,,,,,,,9f37725e6d5552c0,,,,,,,
+initialized).",,,,,,,660c68c3a65a1fe2,c32af34e7f034899,,,,,,,660c68c3a65a1fe2,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,93cfbebe,markdown,fr,74da23dee462f28f,"## 3. Interpolation Linéaire (LERP)
 
 La méthode la plus simple : **moyenne pondérée** des task vectors.
@@ -4812,7 +4812,7 @@ saved for the forward pass).
 **Simplified implementation**: cell #26 uses the base model's mean
 embeddings as features for the classifier. It is a lightweight
 proxy (not a production classifier).",,,,,,,befb6f2add5931b9,cf6e4c0e60f0e943,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,75aa5a19,markdown,fr,425601cc5a39bfcb,"### Interpretation : Routeur — et l'arbitrage contre la baseline
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,75aa5a19,markdown,fr,bfb4de93eb14fb64,"### Interpretation : Routeur — et l'arbitrage contre la baseline
 
 L'arbitrage leave-one-out parle par lui-même : **routeur appris 13/14 (92,9 %) vs
 centroïde trivial 12/14 (85,7 %)** — le classifieur entraîné apporte **+7,1 points
@@ -4827,8 +4827,8 @@ classifieur — un vrai cas d'usage où le routing appris creuse l'écart exige 
 domaines qui se *chevauchent* dans l'espace d'embeddings et des dizaines à
 centaines de requêtes. Gardez ce réflexe d'audit pour toute démo de classifieur :
 **toujours exiger la baseline triviale et l'évaluation hors échantillon** — ici,
-sans elle, le notebook affichait 92,9 % (le score in-sample du commit précédent
-était 100 %) sans qu'aucun lecteur puisse dire si un centroïde aurait suffi.
+sans elle, le notebook n'afficherait que le score in-sample, 100 %, et aucun lecteur
+ne pourrait dire si un centroïde aurait suffi.
 ","### Interpretation: Router — and the arbitration against the baseline
 
 The leave-one-out arbitration speaks for itself: **learned router 13/14 (92.9 %) vs
@@ -4843,12 +4843,11 @@ expert selection) far more than the classifier's superiority — a real use case
 where learned routing opens a gap requires domains that *overlap* in embedding
 space and tens to hundreds of queries. Keep this audit reflex for any classifier
 demo: **always demand the trivial baseline and out-of-sample evaluation** — here,
-without it, the notebook displayed 92.9 % (the previous commit's in-sample score
-was 100 %) without any reader being able to tell whether a centroid would have
-sufficed.",,,,,,,425601cc5a39bfcb,a4edad480b3317b8,,,,,,,425601cc5a39bfcb,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,bf51c29a,markdown,fr,3173fda3dfbc2b26,"### Comparaison : Merging vs Routing
+without it, the notebook would only show the in-sample score, 100 %, and no reader
+could tell whether a centroid would have sufficed.",,,,,,,bfb4de93eb14fb64,dc60d9075ab6a78d,,,,,,,bfb4de93eb14fb64,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,bf51c29a,markdown,fr,cca2fecac87c97b4,"### Comparaison : Merging vs Routing
 
-Les cinq approches des sections 3 à 6 sont implémentées ; comparons-les sur les
+Les quatre approches des sections 3 à 6 sont implémentées ; comparons-les sur les
 critères qui décident en production — ce qu'elles coûtent, ce qu'elles préservent
 et ce qu'elles laissent faire évoluer.
 
@@ -4902,7 +4901,7 @@ Rien dans ce carnet ne classe les trois merges entre eux : c'est un choix de
 littérature, à revalider sur un benchmark avec perplexité.
 ","### Comparison: Merging vs Routing
 
-All five approaches of sections 3 to 6 are implemented; let us compare them on
+All four approaches of sections 3 to 6 are implemented; let us compare them on
 the criteria that decide in production — what they cost, what they preserve and
 what they let you change later.
 
@@ -4953,7 +4952,7 @@ the domains, not the number of experts:**
 
 Nothing in this notebook ranks the three merges against each other: that is a
 literature choice, to be revalidated on a benchmark with perplexity.
-",,,,,,,3173fda3dfbc2b26,f23092be77e1e421,,,,,,,3173fda3dfbc2b26,,,,,,,
+",,,,,,,cca2fecac87c97b4,3985335e0d7e3384,,,,,,,cca2fecac87c97b4,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb,095833db,markdown,fr,671380ffe72bc3ea,"### Interpretation : Comparaison finale
 
 **Résultats attendus (hypothèses qualitatives — aucun classement mesuré, cf. Hypothèse à tester ci-dessous)** :
@@ -5474,9 +5473,9 @@ speed values are hard-coded orders of magnitude, not measurements from this note
 They come from the QLoRA paper and from theoretical weight ratios (16 bits -> 2 bytes,
 4 bits -> 0.5 byte per parameter). The only memory measurements of this run are those of
 sections 5 and 8 and of guided example 1, cited above.",,,,,,,0dbb0ae5c35a10a0,0ec5e5ea467074ac,,,,,,,0dbb0ae5c35a10a0,,,,,,,verbatim
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02_exo4_md,markdown,fr,a2092eb001b2de1f,"### Exemple guidé 4 : casser l'invariant d'initialisation
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02_exo4_md,markdown,fr,5cebd068312dfb7b,"### Exemple guidé 4 : casser l'invariant d'initialisation
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 L'invariant de la section 4 : `LoRALinear` initialise `B` à zéro, donc `ΔW = B·A = 0` et le modèle fine-tunable démarre exactement comme le pré-entraîné. Cet exemple casse exprès cet invariant : initialiser `B` à `normal(0, b_std)` au lieu de zéro, et observer ce que ce choix détruit.
 
@@ -5487,7 +5486,7 @@ Mesures :
 
 **Indice de raisonnement** : reprendre la classe de la section 4 et remplacer uniquement l'initialisation de B ; si A et B étaient tous deux nuls, les gradients seraient nuls et rien n'apprendrait jamais.","### Guided example 4: breaking the initialization invariant
 
-*Student contribution by Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution by @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 The invariant of section 4: `LoRALinear` initializes `B` to zero, so `ΔW = B·A = 0` and the fine-tunable model starts exactly as the pre-trained one. This example deliberately breaks that invariant: initialize `B` to `normal(0, b_std)` instead of zero, and observe what this choice destroys.
 
@@ -5496,7 +5495,7 @@ Measurements:
 1. For b_std = 0, 0.001, 0.01, 0.1 on an `nn.Linear` layer 512x512 identical to section 4's: maximum norm of the initial `ΔW`, ratio `|s·ΔW| / |W₀|`, test `torch.allclose(lora(x), base(x))` before any training, maximum output gap.
 2. Redo the regression of section 4 (50 SGD steps, same learning rate) with B = 0 then B ≠ 0: compare the initial and final losses.
 
-**Reasoning hint**: take the class from section 4 and change only B's initialization; if A and B were both zero, the gradients would be zero and nothing would ever learn.",,,,,,,a2092eb001b2de1f,b07e34d8d5be8c2c,,,,,,,,,,,,,,
+**Reasoning hint**: take the class from section 4 and change only B's initialization; if A and B were both zero, the gradients would be zero and nothing would ever learn.",,,,,,,5cebd068312dfb7b,24494a65269d4052,,,,,,,5cebd068312dfb7b,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02_exo4,code,fr,e3a41d60fb779dc8,"# Exemple guide 4 : initialiser B NON nul et observer le démarrage
 # Contribution etudiante de @nassimJaz (PR #18550)
 def init_b_nonzero(base_layer, r=8, lora_alpha=16, b_std=0.01):
@@ -5545,9 +5544,9 @@ for b_std in [0.0, 0.1]:
         loss.backward()
         opt4.step()
     print(f""  b_std={b_std:<4} : loss initiale = {losses[0]:.4f} -> finale = {losses[-1]:.4f}"")",,,,,,,,e3a41d60fb779dc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg1-md,markdown,fr,ebd2b66a37ca7d6c,"### Exemple guidé 1 : impact de la précision (INT8 vs NF4 vs FP16)
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg1-md,markdown,fr,18f83c714115cbe5,"### Exemple guidé 1 : impact de la précision (INT8 vs NF4 vs FP16)
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 Comparer INT8 (`load_in_8bit=True`), NF4 (4-bit avec double quantization) et FP16 sur le même OPT-1.3B. Pour chaque précision : mesurer la VRAM de chargement (pic), l'empreinte des poids (`get_memory_footprint`), générer en greedy sur un même prompt, et calculer la perplexité sur les 10 extraits d'entraînement comme mesure chiffrée de la dégradation.
 
@@ -5559,7 +5558,7 @@ Comparer INT8 (`load_in_8bit=True`), NF4 (4-bit avec double quantization) et FP1
 2. Pour chacune : `reset_peak_memory_stats()`, charger, mesurer pic et empreinte, générer, calculer la perplexité sur les extraits, puis libérer la mémoire.
 3. Résumer dans un tableau avec l'économie de VRAM relative au FP16.","### Guided example 1: precision impact (INT8 vs NF4 vs FP16)
 
-*Student contribution by Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution by @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 Compare INT8 (`load_in_8bit=True`), NF4 (4-bit with double quantization), and FP16 on the same OPT-1.3B. For each precision: measure the loading VRAM (peak), the weight footprint (`get_memory_footprint`), generate greedily on the same prompt, and compute the perplexity over the 10 training excerpts as a quantified measure of the degradation.
 
@@ -5569,7 +5568,7 @@ Steps followed by the solution:
 
 1. Define the three loading configurations (one `torch_dtype`, two `BitsAndBytesConfig`).
 2. For each: `reset_peak_memory_stats()`, load, measure peak and footprint, generate, compute the perplexity over the excerpts, then free the memory.
-3. Summarize in a table with the VRAM saving relative to FP16.",,,,,,,ebd2b66a37ca7d6c,2adf94d93319e483,,,,,,,,,,,,,,
+3. Summarize in a table with the VRAM saving relative to FP16.",,,,,,,18f83c714115cbe5,33e7da21d752ae99,,,,,,,18f83c714115cbe5,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg1-lecture,markdown,fr,e5ba002cf3fc1fae,"### Lecture du résultat — exemple guidé 1 : la précision achète de la VRAM, pas de la qualité
 
 - **VRAM** : les pics de chargement des trois formats sont ici **presque identiques** — FP16
@@ -5619,9 +5618,9 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg
   decomposition, whereas NF4 dequantizes by blocks in FP16. INT8 is therefore not an
   obvious compromise: for memory-constrained fine-tuning, NF4 is the best choice, which
   justifies QLoRA.",,,,,,,e5ba002cf3fc1fae,8c4a4cd09d4745e4,,,,,,,e5ba002cf3fc1fae,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg2-md,markdown,fr,e945707fe21b90d7,"### Exemple guidé 2 : rang LoRA et mémoire (r = 4, 16, 64)
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg2-md,markdown,fr,c7550838c7525f39,"### Exemple guidé 2 : rang LoRA et mémoire (r = 4, 16, 64)
 
-*Contribution étudiante de Nassim JAZOULI (@nassimJaz) et Minh NGUYEN (PR #18550), intégrée comme exemple guidé.*
+*Contribution étudiante de @nassimJaz et un co-auteur (PR #18550), intégrée comme exemple guidé.*
 
 Entraîner QLoRA sur OPT-1.3B pour trois rangs — r = 4, 16, 64 — en gardant tout le reste identique. Pour chaque rang : nombre de paramètres entraînables, pic VRAM d'entraînement, perte finale, durée, et une génération sur un prompt fixe (graine fixée). Pour que la comparaison soit équitable, `alpha = 2r` : l'échelle `alpha/r = 2` est la même pour les trois rangs, seule la capacité change.
 
@@ -5633,7 +5632,7 @@ Entraîner QLoRA sur OPT-1.3B pour trois rangs — r = 4, 16, 64 — en gardant 
 2. L'appeler pour r = 4, 16, 64 ; mesurer à chaque fois pic VRAM, perte finale et durée.
 3. Comparer dans un tableau : rang, paramètres entraînables (mesurés contre prédits par 196 608 × r), pic VRAM, perte finale, temps.","### Guided example 2: LoRA rank and memory (r = 4, 16, 64)
 
-*Student contribution by Nassim JAZOULI (@nassimJaz) and Minh NGUYEN (PR #18550), integrated as a guided example.*
+*Student contribution by @nassimJaz and a co-author (PR #18550), integrated as a guided example.*
 
 Train QLoRA on OPT-1.3B for three ranks -- r = 4, 16, 64 -- keeping everything else identical. For each rank: number of trainable parameters, training VRAM peak, final loss, duration, and one generation on a fixed prompt (fixed seed). For the comparison to be fair, `alpha = 2r`: the scale `alpha/r = 2` is the same for the three ranks, only the capacity changes.
 
@@ -5643,7 +5642,7 @@ Steps followed by the solution:
 
 1. Define a function that loads OPT-1.3B in NF4, grafts a rank-r LoRA (alpha = 2r), and trains 15 epochs with the hyperparameters of section 6.
 2. Call it for r = 4, 16, 64; measure each time the VRAM peak, the final loss, and the duration.
-3. Compare in a table: rank, trainable parameters (measured against predicted by 196,608 x r), VRAM peak, final loss, time.",,,,,,,e945707fe21b90d7,1749b480458f351e,,,,,,,,,,,,,,
+3. Compare in a table: rank, trainable parameters (measured against predicted by 196,608 x r), VRAM peak, final loss, time.",,,,,,,c7550838c7525f39,663c2992e640112a,,,,,,,c7550838c7525f39,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,ft02-eg2-lecture,markdown,fr,f4b4295f0b2a5dc8,"### Lecture du résultat — exemple guidé 2 : le rang achète de la capacité, pas un meilleur modèle
 
 - **Paramètres entraînables** : ils suivent exactement la formule `196 608 × r` démontrée en
@@ -6924,7 +6923,7 @@ result"" and ""this hyperparameter seems to change the result, within the seed n
 The cost of the protocol is assumed: each configuration reloads its own quantized base and
 frees the memory at the end. This is what makes it possible to replay the same code on
 different seeds, without the state of one training contaminating the next.",,,,,,,5ade4f1bc75dfaf9,4e63e5e609f0492f,,,,,,,5ade4f1bc75dfaf9,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-00,markdown,fr,ceada9b42cebebd2,"# FT-00c : LoRA SOTA — la même adaptation, cette fois avec `peft`
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-00,markdown,fr,35e01079748a5e12,"# FT-00c : LoRA SOTA — la même adaptation, cette fois avec `peft`
 **Navigation** : [Index](README.md) | [00b — Hyperparams](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) | [00d — QLoRA SOTA](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb)
 
 **Version anglaise** : [FT-00c — LoRA SOTA (en)](FT-00c-LoRA-SOTA-Comparison-Python_en.ipynb)
@@ -6935,7 +6934,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 
 **Durée** : ~20 min · **Niveau** : intermédiaire · **Matériel** : CPU suffit.
 
-**Position dans la série** : FT-00a démonte le mécanisme ; ce notebook branche la même mini-tâche sur `peft`, l'implémentation SOTA maintenue par HuggingFace, et complète la couverture LLM de [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) par une comparaison mesurée from scratch vs lib sur tâche contrôlée. La suite reste [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (QLoRA 4-bit) et [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-langage).","# FT-00c: LoRA SOTA — the same adaptation, this time with `peft`
+**Position dans la série** : FT-00a démonte le mécanisme ; ce notebook branche la même mini-tâche sur `peft`, l'implémentation SOTA maintenue par HuggingFace, et complète la couverture LLM de [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) par une comparaison mesurée from scratch vs lib sur tâche contrôlée. La suite reste [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (QLoRA 4-bit) et [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-langage).","# FT-00c: LoRA SOTA — the same adaptation, this time with `peft`
 **Navigation**: [Index](README.md) | [00b — Hyperparams](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb) | [00d — QLoRA SOTA](FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb)
 
 **French version**: [FT-00c — LoRA SOTA](FT-00c-LoRA-SOTA-Comparison-Python.ipynb)
@@ -6946,7 +6945,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 
 **Duration**: ~20 min · **Level**: intermediate · **Hardware**: CPU is enough.
 
-**Position in the series**: FT-00a dissects the mechanism; this notebook plugs the same mini-task into `peft`, the SOTA implementation maintained by HuggingFace, and completes the LLM coverage of [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) with a measured from-scratch vs library comparison on a controlled task. What follows remains [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (4-bit QLoRA) and [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-language).",,,,,,,ceada9b42cebebd2,98fae9f5ad6e5312,,,,,,,,,,,,,,
+**Position in the series**: FT-00a dissects the mechanism; this notebook plugs the same mini-task into `peft`, the SOTA implementation maintained by HuggingFace, and completes the LLM coverage of [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) with a measured from-scratch vs library comparison on a controlled task. What follows remains [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (4-bit QLoRA) and [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-language).",,,,,,,35e01079748a5e12,ef2ce5cf15dc9a89,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-01,markdown,fr,7ff699d59506d606,"### Vérification de l'environnement
 
 Avant tout calcul, on vérifie le moteur effectif : version de PyTorch, de `peft`, device disponible. La mini-tâche (section 1) tient sur CPU en quelques dizaines de secondes par epoch — aucune ressource GPU n'est requise.","### Checking the environment
@@ -7353,7 +7352,7 @@ def derive_fusion_peft(peft_model, n_echantillons=64):
 
 print(""Exercice 3 a completer -- derive_fusion_peft() retourne"",
       derive_fusion_peft(peft_model))",,,,,,,,f1bc1068d29872b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-27,markdown,fr,326cedee133d2a22,"## Résumé
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell-27,markdown,fr,49f80171c690be65,"## Résumé
 
 | notion | ce qu'il faut retenir |
 |---|---|
@@ -7364,7 +7363,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 | `merge_and_unload` | la fusion `W + (alpha/r) * B @ A` côté lib, avec la même dérive epsilon float32 démontrée à la main dans FT-00a |
 | quand quoi utiliser | from scratch pour comprendre et déboguer (FT-00a) ; `peft` pour produire — écosystème HuggingFace, `Trainer`, `accelerate`, export |
 
-**Pour aller plus loin** : [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) applique ce même `peft` à un LLM HuggingFace ; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) y ajoute la quantification 4-bit (QLoRA) ; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) l'étend au vision-langage.","## Summary
+**Pour aller plus loin** : [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) applique ce même `peft` à un LLM HuggingFace ; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) y ajoute la quantification 4-bit (QLoRA) ; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) l'étend au vision-langage.","## Summary
 
 | notion | what to remember |
 |---|---|
@@ -7375,7 +7374,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb,cell
 | `merge_and_unload` | the `W + (alpha/r) * B @ A` merge on the library side, with the same float32 epsilon drift demonstrated by hand in FT-00a |
 | when to use what | from scratch to understand and debug (FT-00a); `peft` to produce — HuggingFace ecosystem, `Trainer`, `accelerate`, export |
 
-**To go further**: [21_LoRA_FineTuning](../Texte/21_LoRA_FineTuning.ipynb) applies this same `peft` to a HuggingFace LLM; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) adds 4-bit quantization (QLoRA) to it; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) extends it to vision-language.",,,,,,,326cedee133d2a22,48304c3bb00aff03,,,,,,,,,,,,,,
+**To go further**: [Texte-21-LoRA_FineTuning-Python](../Texte/Texte-21-LoRA_FineTuning-Python.ipynb) applies this same `peft` to a HuggingFace LLM; [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) adds 4-bit quantization (QLoRA) to it; [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) extends it to vision-language.",,,,,,,49f80171c690be65,a672bbb8715c0f9d,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb,981a7ee1,markdown,fr,353f49a542dae9d3,"### Balayage multi-graines étendu : le rang, le rapport alpha/r, les modules et les époques
 
 L'exemple guidé 2 a mesuré le rang sur **une seule graine**, et sur la perte d'entraînement. Une variation sur une graine ne dit rien : le bruit d'entraînement peut produire l'écart à lui seul. Ce qui suit rejoue chaque configuration sur les trois graines `0`, `7` et `42`, et mesure la **perplexité retenue** — celle qui distingue mémoriser de généraliser.
@@ -8953,7 +8952,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb,9d0854e
 | the merge | equivalent up to epsilon, **never bit-exact**: re-association is not identity |
 
 **Next step**: the same mechanism at industrial scale — [FT-01](FT-01-Introduction-FineTuning-Python.ipynb) (LoRA `peft` on GPT-2), [FT-02](FT-02-QLoRA-Quantization-Python.ipynb) (QLoRA: 4-bit base + adapters), [FT-06](FT-06-Vision-Language-LoRA-Python.ipynb) (vision-language). You will recognize in them every piece you have just written by hand.",,,,,,,1d9edb30c5cbe667,459271a5eb32f1ad,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,aad8b69c,markdown,fr,fae82fb0c92d6522,"# FT-00b : LoRA hyperparams from scratch — ablation rang × alpha
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,aad8b69c,markdown,fr,35b099289cb3ee77,"# FT-00b : LoRA hyperparams from scratch — ablation rang × alpha
 **Navigation** : [Index](README.md) | [<< Précédent](FT-00a-LoRA-from-scratch-Python.ipynb) | [Suivant >>](FT-00c-LoRA-SOTA-Comparison-Python.ipynb)
 
 **Version anglaise** : [FT-00b — LoRA hyperparams (en)](FT-00b-LoRA-Hyperparams-from-scratch-Python_en.ipynb)
@@ -8964,9 +8963,9 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.i
 
 **Durée** : ~15 min · **Niveau** : intermédiaire · **Matériel** : CPU suffit.
 
-**Position dans la série** : FT-00a démontait le mécanisme ; ce notebook ferme la question du **réglage** — quand un rang trop petit sous-adapte, quand un alpha trop grand déstabilise, et pourquoi le scaling `alpha/r` est ce qui rend le rang et la magnitude **découplables**.
+**Position dans la série** : FT-00a démontrait le mécanisme ; ce notebook ferme la question du **réglage** — quand un rang trop petit sous-adapte, quand un alpha trop grand déstabilise, et pourquoi le scaling `alpha/r` est ce qui rend le rang et la magnitude **découplables**.
 
-**Au Programme** : 1. réutiliser `LoRALinear` sans la redéfinir · 2. assembler la mini-tâche (Fashion-MNIST inversé, classifieur gelé) · 3. pré-entraîner le modèle sur le domaine inversé · 4. lancer l'ablation des 18 configurations · 5. lire la table exactitude × budget × scaling · 6. situer les trois baselines · 7. trois exemples guidés, puis trois exercices.","# FT-00b: LoRA hyperparams from scratch — rank × alpha ablation
+**Au Programme** : 1. réutiliser `LoRALinear` sans la redéfinir · 2. assembler la mini-tâche (Fashion-MNIST inversé, classifieur gelé) · 3. pré-entraîner le modèle sur le domaine inversé · 4. lancer l'ablation des 18 configurations · 5. lire la table exactitude × budget × scaling · 6. situer les trois baselines · 7. quatre exemples guidés, puis trois exercices.","# FT-00b: LoRA hyperparams from scratch — rank × alpha ablation
 **Navigation**: [Index](README.md) | [<< Previous](FT-00a-LoRA-from-scratch-Python.ipynb) | [Next >>](FT-00c-LoRA-SOTA-Comparison-Python.ipynb)
 
 **French version**: [FT-00b — LoRA hyperparams](FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb)
@@ -8979,7 +8978,7 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.i
 
 **Position in the series**: FT-00a demonstrated the mechanism; this notebook closes the **tuning** question — when too small a rank under-adapts, when too large an alpha destabilizes, and why the `alpha/r` scaling is what makes rank and magnitude **decouplable**.
 
-**On the menu**: 1. reuse `LoRALinear` without redefining it · 2. assemble the mini-task (inverted Fashion-MNIST, frozen classifier) · 3. pre-train the model on the inverted domain · 4. run the 18-configuration ablation · 5. read the accuracy × budget × scaling table · 6. place the three baselines · 7. three guided examples, then three exercises.",,,,,,,fae82fb0c92d6522,98dde035191d7b9a,,,,,,,fae82fb0c92d6522,,,,,,,
+**On the menu**: 1. reuse `LoRALinear` without redefining it · 2. assemble the mini-task (inverted Fashion-MNIST, frozen classifier) · 3. pre-train the model on the inverted domain · 4. run the 18-configuration ablation · 5. read the accuracy × budget × scaling table · 6. place the three baselines · 7. four guided examples, then three exercises.",,,,,,,35b099289cb3ee77,9bd95825040ecbdb,,,,,,,35b099289cb3ee77,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,b42fee96,markdown,fr,b2e02648cc56f443,### Vérification de l'environnement,### Environment check,,,,,,,b2e02648cc56f443,e461805ccdc441b0,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,143c50c3,code,fr,c7d3540fc4bdaa8d,"import copy, time, itertools
 import numpy as np
@@ -9151,11 +9150,11 @@ acc_inv = evaluate(base_model, test_loader, transform=inverse)
 acc_normal = evaluate(base_model, test_loader, transform=None)
 print(f""Base, test inverse (son domaine)   : {acc_inv:.4f}"")
 print(f""Base, test normal (la cible LoRA)  : {acc_normal:.4f}"")",,,,,,,,395977c611da363f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,c72541fe,markdown,fr,c5afd5d5f6b4c80d,"### Lecture du résultat : le modèle est calibré sur le négatif
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,c72541fe,markdown,fr,5e039c3e742c621a,"### Lecture du résultat : le modèle est calibré sur le négatif
 
-Comme dans FT-00a : `acc_inv` est haute (le modèle maîtrise son domaine d'entraînement) et `acc_normal` est basse (sous le hasard, qui est 0.10). La sortie committée chiffre le gap : 0.8035 sur le test inversé contre 0.0360 sur le test normal — compétent sur son domaine, quasi muet sur la cible. C'est précisément ce **gap** que LoRA doit combler en adaptant **uniquement** la tête `head: Linear(512, 10)`.","### Reading the result: the model is calibrated on the negative
+Comme dans FT-00a : `acc_inv` est haute (le modèle maîtrise son domaine d'entraînement) et `acc_normal` est basse (sous le hasard, qui est 0.10). La sortie committée chiffre le gap : 0.8040 sur le test inversé contre 0.0360 sur le test normal — compétent sur son domaine, quasi muet sur la cible. C'est précisément ce **gap** que LoRA doit combler en adaptant **uniquement** la tête `head: Linear(512, 10)`.","### Reading the result: the model is calibrated on the negative
 
-As in FT-00a: `acc_inv` is high (the model masters its training domain) and `acc_normal` is low (below chance, which is 0.10). The committed output quantifies the gap: 0.8035 on the inverted test against 0.0360 on the normal test — competent on its domain, nearly mute on the target. It is precisely this **gap** that LoRA must close by adapting **only** the `head: Linear(512, 10)` head.",,,,,,,c5afd5d5f6b4c80d,8d9a0b41104b954b,,,,,,,,,,,,,,
+As in FT-00a: `acc_inv` is high (the model masters its training domain) and `acc_normal` is low (below chance, which is 0.10). The committed output quantifies the gap: 0.8040 on the inverted test against 0.0360 on the normal test — competent on its domain, nearly mute on the target. It is precisely this **gap** that LoRA must close by adapting **only** the `head: Linear(512, 10)` head.",,,,,,,5e039c3e742c621a,6673099628d3b241,,,,,,,5e039c3e742c621a,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,73722e54,markdown,fr,0b628fb121489a44,"## 4. Ablation `r × alpha` : 18 configurations
 
 On adapte la tête `head: Linear(512, 10)` via LoRA pour **18 combinaisons** :
@@ -9222,27 +9221,27 @@ for r, scaling in itertools.product(RS, SCALINGS):
     )
 
 print(f""\nTotal : {time.time() - t0:.1f}s sur {DEV}"")",,,,,,,,9d32380f5278a597,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,a9e4b0cb,markdown,fr,f810aa29ef022dfc,"### Lecture du résultat : trois régularités mesurées
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,a9e4b0cb,markdown,fr,2b0c8520e644d0dc,"### Lecture du résultat : trois régularités mesurées
 
 Trois régularités **doivent** émerger des chiffres ci-dessus (et la mesure les confirme ou les nuance) :
 
 1. **`alpha/r = 1.0` est le sweet spot** — c'est le choix par défaut de la littérature (Hu et al. 2021 fixent `alpha = r` pour les Transformers).
-2. **`r = 1` est trop petit** sur cette tâche : un seul degré de liberté ne suffit pas à s'approcher de l'étalon (full tête : 0.5270) ni du meilleur LoRA (0.6580 à r=32) : r=1 plafonne à 0.1955.
+2. **`r = 1` est trop petit** sur cette tâche : un seul degré de liberté ne suffit pas à s'approcher de l'étalon (full tête : 0.5280) ni du meilleur LoRA (0.6600 à r=32) : r=1 plafonne à 0.1955.
 3. **`alpha/r = 2.0` peut dégrader** : trop de signal amplifié au début de l'entraînement, divergence ou oscillations.
 
-Ce que la table committée montre en plus : à rang fixé, le scaling ne dégrade jamais ici — `alpha/r = 2.0` domine `1.0`, qui domine `0.5` (à r=32 : 0.5885 / 0.6265 / 0.6580). La « dégradation » de la littérature ne se mesure pas sur cette mini-tâche en 2 epochs ; elle se jouera sur les trajectoires longues (exemple guidé 3, section 7).
+Ce que la table committée montre en plus : à rang fixé, le scaling ne dégrade jamais ici — `alpha/r = 2.0` domine `1.0`, qui domine `0.5` (à r=32 : 0.5880 / 0.6260 / 0.6600). La « dégradation » de la littérature ne se mesure pas sur cette mini-tâche en 2 epochs ; elle se jouera sur les trajectoires longues (exemple guidé 3, section 7).
 
 Si l'une ne se vérifie pas, c'est une **donnée mesurée** — pas un échec du notebook.","### Reading the result: three measured regularities
 
 Three regularities **must** emerge from the figures above (and the measurement confirms or nuances them):
 
 1. **`alpha/r = 1.0` is the sweet spot** — it is the literature's default choice (Hu et al. 2021 fix `alpha = r` for Transformers).
-2. **`r = 1` is too small** on this task: a single degree of freedom is not enough to approach the benchmark (full head: 0.5270) or the best LoRA (0.6580 at r=32): r=1 caps at 0.1955.
+2. **`r = 1` is too small** on this task: a single degree of freedom is not enough to approach the benchmark (full head: 0.5280) or the best LoRA (0.6600 at r=32): r=1 caps at 0.1955.
 3. **`alpha/r = 2.0` can degrade**: too much amplified signal early in training, divergence or oscillations.
 
-What the committed table additionally shows: at fixed rank, scaling never degrades here — `alpha/r = 2.0` dominates `1.0`, which dominates `0.5` (at r=32: 0.5885 / 0.6265 / 0.6580). The literature's ""degradation"" is not measured on this mini-task over 2 epochs; it will play out on long trajectories (guided example 3, section 7).
+What the committed table additionally shows: at fixed rank, scaling never degrades here — `alpha/r = 2.0` dominates `1.0`, which dominates `0.5` (at r=32: 0.5880 / 0.6260 / 0.6600). The literature's ""degradation"" is not measured on this mini-task over 2 epochs; it will play out on long trajectories (guided example 3, section 7).
 
-If one of them does not verify, that is a **measured datum** — not a notebook failure.",,,,,,,f810aa29ef022dfc,2ad351f330f293b1,,,,,,,,,,,,,,
+If one of them does not verify, that is a **measured datum** — not a notebook failure.",,,,,,,2b0c8520e644d0dc,7795fd4ec7088aa5,,,,,,,2b0c8520e644d0dc,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,7f5b7d51,markdown,fr,cff0f1677679fdbd,"## 5. Table récapitulative : exactitude × budget × scaling
 
 Deux vues, lues directement dans les 18 mesures de la section 4 : **exactitude** par `(r, alpha/r)` et **budget** (params entraînables) par `r`. La table ne porte pas de courbe de convergence — 2 epochs ne seraient de toute façon pas lisibles — c'est le rôle de l'exemple guidé 3 (trajectoire sur 6 epochs, section 7).","## 5. Summary table: accuracy × budget × scaling
@@ -9266,11 +9265,11 @@ print(""\n=== Budget par r (params entrainables sur la tete LoRA) ==="")
 for r in RS:
     n = [v[3] for v in results if v[0] == r][0]
     print(f""  r={r:>2}  ->  {n:>5} params  (full head = 5130)"")",,,,,,,,350ab9d40e7eaea9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,5ea73a76,markdown,fr,7dc8cc10f192b01e,"### Lecture du résultat : compromis rang × magnitude
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,5ea73a76,markdown,fr,3cd24798f0ac71fc,"### Lecture du résultat : compromis rang × magnitude
 
-Le budget double quand `r` double (forme fermée `r * (d + k) = r * 522` pour `512 → 10`) : la colonne budget le lit directement, de 522 params à r=1 jusqu'à 16704 à r=32 — à comparer aux 5130 de la tête complète. L'exactitude, elle, **sature** : à `alpha/r = 1.0`, elle monte de 0.1900 (r=1) à 0.6265 (r=32) — au-delà d'un certain rang, ajouter des degrés de liberté ne sert plus rien sur cette mini-tâche. Le scaling `alpha/r` est le **deuxième knob** : il module la magnitude effective sans changer la dimensionnalité du problème.","### Reading the result: rank × magnitude trade-off
+Le budget double quand `r` double (forme fermée `r * (d + k) = r * 522` pour `512 → 10`) : la colonne budget le lit directement, de 522 params à r=1 jusqu'à 16704 à r=32 — à comparer aux 5130 de la tête complète. L'exactitude, elle, **sature** : à `alpha/r = 1.0`, elle monte de 0.1900 (r=1) à 0.6260 (r=32) — au-delà d'un certain rang, ajouter des degrés de liberté ne sert plus rien sur cette mini-tâche. Le scaling `alpha/r` est le **deuxième knob** : il module la magnitude effective sans changer la dimensionnalité du problème.","### Reading the result: rank × magnitude trade-off
 
-The budget doubles when `r` doubles (closed form `r * (d + k) = r * 522` for `512 → 10`): the budget column reads it directly, from 522 params at r=1 up to 16704 at r=32 — to be compared with the 5130 of the full head. Accuracy, on the other hand, **saturates**: at `alpha/r = 1.0`, it climbs from 0.1900 (r=1) to 0.6265 (r=32) — beyond a certain rank, adding degrees of freedom no longer helps on this mini-task. The `alpha/r` scaling is the **second knob**: it modulates the effective magnitude without changing the dimensionality of the problem.",,,,,,,7dc8cc10f192b01e,52aedad8f2c425c2,,,,,,,,,,,,,,
+The budget doubles when `r` doubles (closed form `r * (d + k) = r * 522` for `512 → 10`): the budget column reads it directly, from 522 params at r=1 up to 16704 at r=32 — to be compared with the 5130 of the full head. Accuracy, on the other hand, **saturates**: at `alpha/r = 1.0`, it climbs from 0.1900 (r=1) to 0.6260 (r=32) — beyond a certain rank, adding degrees of freedom no longer helps on this mini-task. The `alpha/r` scaling is the **second knob**: it modulates the effective magnitude without changing the dimensionality of the problem.",,,,,,,3cd24798f0ac71fc,719fb8e1230fbe53,,,,,,,3cd24798f0ac71fc,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,a7549c09,markdown,fr,41e7ddf352556737,"## 6. Comparaison aux baselines
 
 Trois baselines à comparer aux 18 configurations :
@@ -9314,7 +9313,7 @@ match = [v for v in results if v[0] == 4 and v[2] == 1.0]
 if match:
     r4_acc = match[0][4]
     print(f""LoRA r=4 alpha/r=1.0 (FT-00a config)  : {r4_acc:.4f} (params = {match[0][3]})"")",,,,,,,,e754eb2eda513fb4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,454b3785,markdown,fr,791553217749779a,"### Lecture du résultat : trois repères
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,454b3785,markdown,fr,d9b21730b8c8d45f,"### Lecture du résultat : trois repères
 
 Trois repères pour lire le tableau :
 
@@ -9322,7 +9321,7 @@ Trois repères pour lire le tableau :
 - Le **full** donne le **plafond atteignable** avec le budget complet (5130 params, sans contrainte de rang).
 - Le **LoRA r=4 alpha/r=1.0** est la configuration pédagogique de FT-00a — combien **sacrifie-t-on** en passant de full à LoRA ? La réponse dépend de la tâche, mais elle est **mesurée** sur ce notebook.
 
-La sortie fixe les trois repères chiffrés : 0.0360 (base gelée, sous le hasard), 0.5270 (full, 5130 params) et 0.4145 (LoRA r=4, 2088 params) — le sacrifice consenti en passant de full à LoRA est mesuré ici, pas deviné.","### Reading the result: three landmarks
+La sortie fixe les trois repères chiffrés : 0.0360 (base gelée, sous le hasard), 0.5280 (full, 5130 params) et 0.4145 (LoRA r=4, 2088 params) — le sacrifice consenti en passant de full à LoRA est mesuré ici, pas deviné.","### Reading the result: three landmarks
 
 Three landmarks for reading the table:
 
@@ -9330,20 +9329,20 @@ Three landmarks for reading the table:
 - **Full** gives the **reachable ceiling** with the complete budget (5130 params, no rank constraint).
 - **LoRA r=4 alpha/r=1.0** is FT-00a's pedagogical configuration — how much do we **sacrifice** going from full to LoRA? The answer depends on the task, but it is **measured** in this notebook.
 
-The output fixes the three quantified landmarks: 0.0360 (frozen base, below chance), 0.5270 (full, 5130 params) and 0.4145 (LoRA r=4, 2088 params) — the sacrifice accepted going from full to LoRA is measured here, not guessed.",,,,,,,791553217749779a,332c9ffd85257e2c,,,,,,,791553217749779a,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,694b7f61,markdown,fr,8a3c277282b331a5,"## 7. Exemples guidés et exercices
+The output fixes the three quantified landmarks: 0.0360 (frozen base, below chance), 0.5280 (full, 5130 params) and 0.4145 (LoRA r=4, 2088 params) — the sacrifice accepted going from full to LoRA is measured here, not guessed.",,,,,,,d9b21730b8c8d45f,d8ec825172eb1183,,,,,,,d9b21730b8c8d45f,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,694b7f61,markdown,fr,8176881a00382395,"## 7. Exemples guidés et exercices
 
-Trois exemples guidés, suivis de trois exercices de portée distincte. Chaque exemple démontre une technique ; chaque exercice demande à l'étudiant de mesurer une grandeur **différente** de celle de l'exemple correspondant. Les corrigés des exemples sont **dans** les exemples (ils s'exécutent et impriment leurs sorties réelles), pas dans une section voisine.
+Quatre exemples guidés, suivis de trois exercices de portée distincte. Chaque exemple démontre une technique ; chaque exercice demande à l'étudiant de mesurer une grandeur **différente** de celle de l'exemple qui le précède. Les corrigés des exemples sont **dans** les exemples (ils s'exécutent et impriment leurs sorties réelles), pas dans une section voisine.
 
-**Méthode** : exécuter les cellules 24-29 pour lire les exemples guidés (les sorties sont réelles), puis tenter les exercices 30-35 (stubs C.1 conformes — `pass` / `print(...)` / `result = None  # TODO`).
+**Méthode** : exécuter les cellules de code des exemples guidés, dans l'ordre (les sorties sont réelles), puis tenter les trois cellules d'exercice (stubs C.1 conformes — `pass` / `print(...)` / `result = None  # TODO`).
 
-Chaque exercice réutilise **à l'identique** le code de l'exemple qui le précède — seule la grandeur mesurée change : aucun ingrédient nouveau n'est requis pour les trois.","## 7. Guided examples and exercises
+Chaque exercice réutilise **à l'identique** le code déjà construit par les exemples qui le précèdent — seule la grandeur mesurée change : aucun ingrédient nouveau n'est requis pour les trois.","## 7. Guided examples and exercises
 
-Three guided examples, followed by three exercises of distinct scope. Each example demonstrates a technique; each exercise asks the student to measure a **different** quantity from the corresponding example. The example solutions are **inside** the examples (they execute and print their real outputs), not in a neighboring section.
+Four guided examples, followed by three exercises of distinct scope. Each example demonstrates a technique; each exercise asks the student to measure a **different** quantity from the example that precedes it. The example solutions are **inside** the examples (they execute and print their real outputs), not in a neighboring section.
 
-**Method**: run cells 24-29 to read the guided examples (the outputs are real), then attempt exercises 30-35 (C.1-compliant stubs — `pass` / `print(...)` / `result = None  # TODO`).
+**Method**: run the code cells of the guided examples, in order (the outputs are real), then attempt the three exercise cells (C.1-compliant stubs — `pass` / `print(...)` / `result = None  # TODO`).
 
-Each exercise reuses **identically** the code of the example before it — only the measured quantity changes: no new ingredient is required for any of the three.",,,,,,,8a3c277282b331a5,542fd55528275327,,,,,,,,,,,,,,
+Each exercise reuses **identically** the code already built by the examples that precede it — only the measured quantity changes: no new ingredient is required for any of the three.",,,,,,,8176881a00382395,f5da4ff3e38592a3,,,,,,,8176881a00382395,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,e574e277,markdown,fr,4e56831e6657c6b1,"### Exemple guide 1 : rapport params/accuracy pour `alpha/r = 1.0`
 
 Pour `alpha/r = 1.0`, calculer le **rapport `params / accuracy`** pour chaque `r ∈ {1, 2, 4, 8, 16, 32}` à partir des 18 mesures de la section 4. Identifier le `r` qui **minimise** ce rapport — c'est le rendement marginal du rang sur cette mini-tâche.
@@ -9386,21 +9385,23 @@ Redo the analysis of guided example 1 (`params / accuracy` ratio) for **`alpha/r
 **Hint 1**: take back the `for r in RS` loop of guided example 1, replacing `v[2] == 1.0` with `v[2] == 0.5`.
 
 **Hint 2**: to compare, compute the ratio `params/acc(0.5) / params/acc(1.0)` for each rank — a constant ratio would indicate that scaling is a mere multiplicative factor.",,,,,,,ea2cc6d3fb5b8d2a,6296ec67854d23bf,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,688a68d7,markdown,fr,cadc5f20c508bd64,"### Exercice 2 : `‖B@A‖ / r` — l'invariant normalisé
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,688a68d7,markdown,fr,3e91a1a6e12309b8,"### Exercice 2 : l'invariant normalisé au fil des **rangs**
 
+L'exemple guide 4 a fait varier le **scaling** à rang fixé (`r = 4`) : l'invariant normalisé `‖B@A‖ / r` y décroît quand le scaling dépasse 1. Ici on fait varier l'**autre** knob, le **rang** `r`, à scaling fixé (`alpha/r = 1.0`) : pour chaque `r ∈ {1, 2, 4, 8, 16, 32}`, mesurer `‖B@A‖ / r` après les 2 epochs d'entraînement.
 
-L'exemple guide 2 mesure `‖B @ A‖` brut. Pour comparer entre rangs sans confondre *dimension* et *magnitude*, calculer la version normalisée `‖B @ A‖ / r` pour les **trois** scalings `alpha/r ∈ {0.5, 1.0, 2.0}`, à `r = 4`. Si LoRA est bien calibré, ce rapport doit **décroître** quand le scaling augmente au-delà de 1 (le signal suramplifié sature, donc la magnitude effective plafonne).
+**Question** : la magnitude par degré de liberté est-elle **stable** quand le rang change, ou croît-elle avec `r` ? Le résumé du carnet affirme qu'augmenter `r` ne change pas la magnitude du signal — cet exercice le vérifie grandeur par grandeur, en confrontant l'invariant à l'accuracy de chaque rang.
 
-**Indice 1** : reprendre la fonction `_train_and_measure` de l'exemple guide 2 (elle retourne déjà `norm_dW`).
+**Indice 1** : `_train_and_measure(r=r, scaling=1.0)` retourne `(‖delta_W‖, ‖A‖, ‖B‖)` ; le produit `‖B@A‖` s'en déduit en divisant `‖delta_W‖` par le scaling, puis on divise par `r`.
 
-**Indice 2** : la grandeur à comparer est `norm_dW / scaling`, pas `norm_dW / r` — c'est la magnitude effective qui doit plafonner, pas la magnitude par degré de liberté.","### Exercise 2: `‖B@A‖ / r` — the normalized invariant
+**Indice 2** : l'accuracy de chaque configuration est déjà dans `results` (tuples `(r, alpha, scaling, n_params, acc, cumul)`) — la filtrer plutôt que d'entraîner un second modèle de test.","### Exercise 2: the normalized invariant across **ranks**
 
+Guided example 4 varied the **scaling** at fixed rank (`r = 4`): there, the normalized invariant `‖B@A‖ / r` decreases once the scaling exceeds 1. Here we vary the **other** knob, the **rank** `r`, at fixed scaling (`alpha/r = 1.0`): for each `r ∈ {1, 2, 4, 8, 16, 32}`, measure `‖B@A‖ / r` after the 2 training epochs.
 
-Guided example 2 measures raw `‖B @ A‖`. To compare across ranks without confusing *dimension* and *magnitude*, compute the normalized version `‖B @ A‖ / r` for the **three** scalings `alpha/r ∈ {0.5, 1.0, 2.0}`, at `r = 4`. If LoRA is well calibrated, this ratio must **decrease** as scaling grows beyond 1 (the over-amplified signal saturates, so the effective magnitude caps).
+**Question**: is the magnitude per degree of freedom **stable** when the rank changes, or does it grow with `r`? The notebook's summary states that increasing `r` does not change the magnitude of the signal — this exercise checks it quantity by quantity, by confronting the invariant with the accuracy of each rank.
 
-**Hint 1**: take back the `_train_and_measure` function of guided example 2 (it already returns `norm_dW`).
+**Hint 1**: `_train_and_measure(r=r, scaling=1.0)` returns `(‖delta_W‖, ‖A‖, ‖B‖)`; the product `‖B@A‖` follows by dividing `‖delta_W‖` by the scaling, then dividing by `r`.
 
-**Hint 2**: the quantity to compare is `norm_dW / scaling`, not `norm_dW / r` — it is the effective magnitude that must cap, not the magnitude per degree of freedom.",,,,,,,cadc5f20c508bd64,11dd1707691ed762,,,,,,,,,,,,,,
+**Hint 2**: the accuracy of each configuration is already in `results` (tuples `(r, alpha, scaling, n_params, acc, cumul)`) — filter it rather than training a second test model.",,,,,,,3e91a1a6e12309b8,e5f91f59cdbf6c76,,,,,,,3e91a1a6e12309b8,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,7dc49cce,markdown,fr,8666a6e75080045c,"### Exercice 3 : early-stopping — la zone sûre de r=8 / alpha/r = 1.0
 
 
@@ -9433,11 +9434,11 @@ if best:
     print(f""\nJuste rang (min params/acc) : r={best[0]}, acc={best[2]:.4f}, ratio={best[3]:.1f}"")
 else:
     print(""Aucune donnee pour ce scaling."")",,,,,,,,bb001d0df88800b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,f7a1c8e3,markdown,fr,dd685e4f120bd76b,"### Lecture du résultat : le rendement marginal se dégrade
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,f7a1c8e3,markdown,fr,646faaeb78b15b6b,"### Lecture du résultat : le rendement marginal se dégrade
 
-Le rapport `params/acc` croît avec le rang : de 2747,4 à r=1 (acc 0.1900) jusqu'à 26662,4 à r=32 (acc 0.6265), et la sortie identifie r=1 comme « Juste rang (min params/acc) ». Ce minimum est trompeur : il minimise le coût par point d'exactitude, pas la qualité — le rang le plus sobre est aussi le moins précis (0.1900, contre 0.6265 à r=32).","### Reading the result: marginal return degrades
+Le rapport `params/acc` croît avec le rang : de 2747,4 à r=1 (acc 0.1900) jusqu'à 26683,7 à r=32 (acc 0.6260), et la sortie identifie r=1 comme « Juste rang (min params/acc) ». Ce minimum est trompeur : il minimise le coût par point d'exactitude, pas la qualité — le rang le plus sobre est aussi le moins précis (0.1900, contre 0.6260 à r=32).","### Reading the result: marginal return degrades
 
-The `params/acc` ratio grows with rank: from 2747.4 at r=1 (acc 0.1900) up to 26662.4 at r=32 (acc 0.6265), and the output identifies r=1 as ""Juste rang (min params/acc)"". This minimum is misleading: it minimizes cost per accuracy point, not quality — the most frugal rank is also the least accurate (0.1900, against 0.6265 at r=32).",,,,,,,dd685e4f120bd76b,6d1bd67ba51005de,,,,,,,,,,,,,,
+The `params/acc` ratio grows with rank: from 2747.4 at r=1 (acc 0.1900) up to 26683.7 at r=32 (acc 0.6260), and the output identifies r=1 as ""Juste rang (min params/acc)"". This minimum is misleading: it minimizes cost per accuracy point, not quality — the most frugal rank is also the least accurate (0.1900, against 0.6260 at r=32).",,,,,,,646faaeb78b15b6b,8e276e6d9a20466f,,,,,,,646faaeb78b15b6b,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,0b6161f6,code,fr,5763d4217dd74390,"# Exemple guide 2 : ||B @ A|| a la fin de l'entrainement pour les deux scalings
 # Grandeur mesuree : amplification du produit B @ A par le scaling.
 def _train_and_measure(r, scaling, epochs=2):
@@ -9469,11 +9470,11 @@ for scaling in [1.0, 2.0]:
     print(
         f""alpha/r={scaling}  ||delta_W||={norm_dW:.4f}  ||A||={norm_A:.4f}  ||B||={norm_B:.4f}""
     )",,,,,,,,5763d4217dd74390,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,f7a1c8e4,markdown,fr,d228816337a61d44,"### Lecture du résultat : amplification du delta effectif
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,f7a1c8e4,markdown,fr,1ad89ea731f23ebd,"### Lecture du résultat : amplification du delta effectif
 
-À r=4, passer de `alpha/r = 1.0` à `alpha/r = 2.0` porte la norme du delta effectif `‖delta_W‖` de 1.1712 à 1.8837 : le scaling amplifie le signal appris, sans le doubler. Les normes intermédiaires le montrent : `‖A‖` varie peu (3.9894 → 3.6879) et `‖B‖` diminue (0.4746 → 0.4275) — la compensation vient des deux facteurs, pas d'un seul.","### Reading the result: amplification of the effective delta
+À r=4, passer de `alpha/r = 1.0` à `alpha/r = 2.0` porte la norme du delta effectif `‖delta_W‖` de 1.1705 à 1.8824 : le scaling amplifie le signal appris, sans le doubler. Les normes intermédiaires le montrent : `‖A‖` varie peu (3.9891 → 3.6877) et `‖B‖` diminue (0.4743 → 0.4272) — la compensation vient des deux facteurs, pas d'un seul.","### Reading the result: amplification of the effective delta
 
-At r=4, going from `alpha/r = 1.0` to `alpha/r = 2.0` takes the norm of the effective delta `‖delta_W‖` from 1.1712 to 1.8837: scaling amplifies the learned signal, without doubling it. The intermediate norms show it: `‖A‖` varies little (3.9894 → 3.6879) and `‖B‖` decreases (0.4746 → 0.4275) — the compensation comes from both factors, not just one.",,,,,,,d228816337a61d44,bfb4dbdbe4bc3707,,,,,,,,,,,,,,
+At r=4, going from `alpha/r = 1.0` to `alpha/r = 2.0` takes the norm of the effective delta `‖delta_W‖` from 1.1705 to 1.8824: scaling amplifies the learned signal, without doubling it. The intermediate norms show it: `‖A‖` varies little (3.9891 → 3.6877) and `‖B‖` decreases (0.4743 → 0.4272) — the compensation comes from both factors, not just one.",,,,,,,1ad89ea731f23ebd,a5ce7ad3787fc73c,,,,,,,1ad89ea731f23ebd,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,ccacb9fd,code,fr,ffbc6dcef03f6899,"# Exemple guide 3 : seuil d'amplification sur 6 epochs (r=4, alpha/r = 2.0)
 # Grandeur mesuree : trajectoire d'accuracy epoch-par-epoch en regime suramplifie.
 torch.manual_seed(SEED)
@@ -9499,11 +9500,11 @@ for epoch in range(1, 7):
         opt.step()
     acc = evaluate(m, test_loader, transform=None)
     print(f""  {epoch}  | {acc:.4f}"")",,,,,,,,ffbc6dcef03f6899,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,f7a1c8e5,markdown,fr,901cf98ad326a243,"### Lecture du résultat : trajectoire sur 6 epochs
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,f7a1c8e5,markdown,fr,785b3eb0735d31de,"### Lecture du résultat : trajectoire sur 6 epochs
 
-La trajectoire committée monte de 0.2095 (epoch 1) à 0.5980 (epoch 6) sans oscillation ni chute : 0.4720, 0.5170, 0.5705, 0.5945, 0.5980 — les gains se tassent visiblement sur la fin. Sur ce run, aucun « seuil d'amplification » n'apparaît : la mesure nuance l'hypothèse de départ plutôt qu'elle ne la confirme.","### Reading the result: trajectory over 6 epochs
+La trajectoire committée monte de 0.2095 (epoch 1) à 0.5980 (epoch 6) sans oscillation ni chute : 0.4710, 0.5175, 0.5705, 0.5950, 0.5980 — les gains se tassent visiblement sur la fin. Sur ce run, aucun « seuil d'amplification » n'apparaît : la mesure nuance l'hypothèse de départ plutôt qu'elle ne la confirme.","### Reading the result: trajectory over 6 epochs
 
-The committed trajectory climbs from 0.2095 (epoch 1) to 0.5980 (epoch 6) with no oscillation or drop: 0.4720, 0.5170, 0.5705, 0.5945, 0.5980 — the gains visibly flatten at the end. On this run, no ""amplification threshold"" appears: the measurement nuances the starting hypothesis rather than confirming it.",,,,,,,901cf98ad326a243,5110512041a68174,,,,,,,,,,,,,,
+The committed trajectory climbs from 0.2095 (epoch 1) to 0.5980 (epoch 6) with no oscillation or drop: 0.4710, 0.5175, 0.5705, 0.5950, 0.5980 — the gains visibly flatten at the end. On this run, no ""amplification threshold"" appears: the measurement nuances the starting hypothesis rather than confirming it.",,,,,,,785b3eb0735d31de,f8864813719a8b99,,,,,,,785b3eb0735d31de,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,be020ce3,code,fr,b78823bde90414c1,"# Exercice 1 : ratio params / accuracy sur alpha/r = 0.5
 #
 # Indice 1 : 'results' est une liste de tuples (r, scaling, alpha, n_params, acc_test)
@@ -9514,13 +9515,16 @@ result = None  # TODO etudiant : construire ratios_low
 print(""=== ratio params / accuracy (alpha/r = 0.5) ==="")
 print(""TODO : completer la construction de ratios_low"")
 print(""TODO : comparer a alpha/r = 1.0 via le ratio ratios_low / ratios"")",,,,,,,,b78823bde90414c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,9682dfad,code,fr,d3149c8cec2b3336,"# Exercice 2 : ||B @ A|| normalise par r, sur les 3 scalings a r=4
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,9682dfad,code,fr,6caed61613e1befe,"# Exercice 2 : invariant normalise ||B@A|| / r au fil des rangs (alpha/r = 1.0)
 #
-# Indice 1 : reprendre _train_and_measure (defini a l'exemple guide 2) pour chaque scaling.
-# Indice 2 : la grandeur pertinente est norm_dW / scaling -- c'est l'invariant de magnitude.
-result = None  # TODO etudiant : pour scaling in [0.5, 1.0, 2.0], calculer norm_dW / scaling
-print(""=== ||B@A|| / scaling (r=4) ==="")
-print(""TODO : completer la mesure de l'invariant normalise"")",,,,,,,,d3149c8cec2b3336,,,,,,,,,,,,,,,
+# Indice 1 : _train_and_measure(r=r, scaling=1.0) retourne
+#            (||delta_W||, ||A||, ||B||) ; ||B@A|| = ||delta_W|| / scaling.
+# Indice 2 : l'accuracy de chaque configuration est deja dans 'results'
+#            (tuples (r, alpha, scaling, n_params, acc, cumul)).
+result = None  # TODO etudiant : pour chaque r de RS, calculer ||B@A|| / r a alpha/r = 1.0
+print(""=== ||B@A|| / r par rang (alpha/r = 1.0) ==="")
+print(""TODO : completer la mesure de l'invariant normalise par rang"")
+print(""TODO : comparer la magnitude par degre de liberte a l'accuracy de 'results'"")",,,,,,,,6caed61613e1befe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,022f6ddc,code,fr,f994776eb5d4e23c,"# Exercice 3 : trajectoire 3 epochs en r=8 / alpha/r = 1.0 (zone sure)
 #
 # Indice 1 : reprendre la structure de l'exemple guide 3 en changeant r=4 -> r=8, alpha=8.0,
@@ -11567,3 +11571,42 @@ MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Paralleli
 scalabilité jusqu'à 512 GPU, le parallélisme de tenseur, de pipeline et de contexte, et les stratégies de
 recouvrement que ce carnet ne fait que nommer. Ce carnet est la partie vérifiable sans cluster ; le reste
 demande le cluster.",,,,,,,,b6838f8f47e307bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,dbdfdc00,markdown,fr,e5f7e7a43c504c06,"### Exemple guide 4 : l'invariant normalisé `‖B@A‖ / r` (contribution de `diego2mmm-lang`, PR #31553)
+
+L'exemple guide 2 mesure `‖delta_W‖` pour deux scalings à `r = 4`. On isole ici le **produit** `B @ A` lui-même : comme `‖delta_W‖ = (alpha/r) * ‖B @ A‖`, la grandeur **sans amplification** s'obtient en divisant par le scaling. On la mesure pour les trois scalings `alpha/r ∈ {0.5, 1.0, 2.0}` à `r = 4`, puis on la normalise par `r` pour comparer ce que chaque degré de liberté apporte.
+
+**Pourquoi c'est utile** : c'est le test de calibration du knob `alpha`. Si `‖B@A‖ / r` ne décroît pas quand le scaling dépasse 1, l'amplification est purement linéaire — le signal ne sature pas et `alpha/r` ne sert plus qu'à multiplier l'erreur.
+
+*Code, boucle et conclusions contribués par `diego2mmm-lang` (PR #31553). Trois adaptations à la signature réelle du helper et à la consigne de l'exercice : il prend `scaling` (pas `alpha`), il retourne un triplet (pas un dictionnaire), et l'invariant demandé est `‖B@A‖ / r`, avec `‖B@A‖ = ‖delta_W‖ / scaling`.*","### Guided example 4: the normalized invariant `‖B@A‖ / r` (contribution by `diego2mmm-lang`, PR #31553)
+
+Guided example 2 measures `‖delta_W‖` for two scalings at `r = 4`. Here we isolate the **product** `B @ A` itself: since `‖delta_W‖ = (alpha/r) * ‖B @ A‖`, the **unamplified** quantity is obtained by dividing by the scaling. We measure it for the three scalings `alpha/r ∈ {0.5, 1.0, 2.0}` at `r = 4`, then normalize it by `r` to compare what each degree of freedom brings.
+
+**Why it matters**: this is the calibration test of the `alpha` knob. If `‖B@A‖ / r` does not decrease when the scaling exceeds 1, the amplification is purely linear — the signal does not saturate and `alpha/r` only serves to multiply the error.
+
+*Code, loop and conclusions contributed by `diego2mmm-lang` (PR #31553). Three adaptations to the helper's actual signature and to the exercise statement: it takes `scaling` (not `alpha`), it returns a triplet (not a dictionary), and the requested invariant is `‖B@A‖ / r`, with `‖B@A‖ = ‖delta_W‖ / scaling`.*",,,,,,,e5f7e7a43c504c06,20115bccffbba496,,,,,,,e5f7e7a43c504c06,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,8e37f774,code,fr,75914bcebae4ced7,"# Exemple guide 4 : invariant normalise ||B@A|| / r sur les trois scalings (r = 4)
+# Contribution de diego2mmm-lang (PR #31553) : boucle, grandeurs et conclusions.
+#
+# Hypothese corrigee : _train_and_measure retourne (||delta_W||, ||A||, ||B||) et
+# ||delta_W|| = (alpha/r) * ||B@A|| -- le scaling est deja inclus dans norm_dW,
+# donc ||B@A|| = norm_dW / scaling.
+r = 4
+scalings = [0.5, 1.0, 2.0]
+normalise, effectif = [], []
+
+for s in scalings:
+    norm_dW, norm_A, norm_B = _train_and_measure(r=r, scaling=s)
+    n = norm_dW / s                 # ||B@A|| : le produit B@A, sans l'amplification
+    normalise.append(n / r)         # ||B@A|| / r : l'invariant normalise
+    effectif.append(s * n)          # s * ||B@A|| : la magnitude effective du delta
+    print(f""alpha/r={s} | ‖BA‖/r={n / r:.4f} | ‖BA‖/s={n / s:.4f} | s·‖BA‖={s * n:.4f}"")
+
+decroit = normalise[1] > normalise[2]
+sature = effectif[2] / effectif[1] < effectif[1] / effectif[0]
+print(f""‖BA‖/r décroît au-delà de 1 : {decroit}"")
+print(f""La magnitude effective ralentit au-delà de 1 : {sature}"")",,,,,,,,75914bcebae4ced7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb,ab7faf95,markdown,fr,d48bbb19665c19f9,"### Lecture du résultat : l'invariant normalisé décroît avec le scaling
+
+À `r = 4`, l'invariant normalisé `‖B@A‖ / r` baisse à chaque palier de scaling : 0.3592 (`alpha/r = 0.5`), 0.2926 (`alpha/r = 1.0`), 0.2353 (`alpha/r = 2.0`), et la sortie conclut « ‖BA‖/r décroît au-delà de 1 : True ». Le produit `B @ A` rétrécit donc quand le scaling monte : l'optimisation compense l'amplification au lieu de la subir. La magnitude effective `‖delta_W‖` (colonne `s·‖BA‖`) continue pourtant de croître — 0.7184, puis 1.1705, puis 1.8824, les deux dernières valeurs étant celles de l'exemple guide 2 — mais d'un facteur 1,63 puis 1,61 par doublement du scaling, au-dessous du ×2 d'une amplification linéaire : c'est le « True » de la ligne « La magnitude effective ralentit au-delà de 1 ». Le signal suramplifié plafonne ; l'exercice 2 bascule cette mesure sur l'autre knob, le rang.","### Reading the result: the normalized invariant decreases with the scaling
+
+At `r = 4`, the normalized invariant `‖B@A‖ / r` drops at every scaling step: 0.3592 (`alpha/r = 0.5`), 0.2926 (`alpha/r = 1.0`), 0.2353 (`alpha/r = 2.0`), and the output concludes ""‖BA‖/r décroît au-delà de 1 : True"". The product `B @ A` therefore shrinks as the scaling rises: the optimization compensates for the amplification instead of undergoing it. The effective magnitude `‖delta_W‖` (column `s·‖BA‖`) nonetheless keeps growing — 0.7184, then 1.1705, then 1.8824, the last two values being those of guided example 2 — but by a factor of 1.63 then 1.61 per doubling of the scaling, below the ×2 of a linear amplification: this is the ""True"" of the line ""La magnitude effective ralentit au-delà de 1"". The over-amplified signal caps; exercise 2 switches this measurement to the other knob, the rank.",,,,,,,d48bbb19665c19f9,6685eebdc471c1d9,,,,,,,d48bbb19665c19f9,,,,,,,

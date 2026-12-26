@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: f3afc14f901e309822a3b10f16e9a0bbf8a7bd00
+csharp_sha: 799b98ac1564c11e450cf423a7ae06e811681aae
+content_python_sha: b8820469660da71829527b1acb5f6385666594f62f83b569e37b6126d9920e9c
+content_csharp_sha: 1fa4a6586ebcafc09ea64d775039f3402916e9505069fbacffb0b3c057ecbd5f
+reason: 'Portage C# du carnet Frontieres-08, chaine de navigation ajoutee des deux
+  cotes : les deux cotes invoquent CP-SAT en natif ; empreinte d''instance, grille
+  25/25, tests apparies et fronts d''echange reproduits a l''identique.'
+audit_kind: manual

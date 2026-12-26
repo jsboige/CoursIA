@@ -649,5 +649,118 @@ def test_une_passe_sans_commit_ne_rend_rien():
     assert rapport.orphelins == set()
 
 
+# --- 12. les deplacements de DOSSIER declares par le registre ----------------
+#
+# Le registre dit "ce dossier a change de place". La passe de production ne
+# voit que les renommages EXACTS (`-M100%`) : un deplacement de dossier y
+# apparait comme une suppression et un ajout, et l'historique reste sous
+# l'ancien nom. La ligne du registre doit donc VALOIR pour chaque carnet
+# qui vivait sous l'ancien dossier (#26198).
+
+RACINE_OLD = "MyIA.AI.Notebooks/Serie/ancien"
+RACINE_NEW = "MyIA.AI.Notebooks/Serie/neuf"
+
+
+def _commits_de_dossier():
+    """Un deplacement de dossier vu comme `D` + `A`, comme la passe le voit."""
+    return [
+        _commit("a", "2026-11-09", "dev@example.org", "feat: deplace le dossier (#500)",
+                deleted=(f"{RACINE_OLD}/n.ipynb",),
+                added=(f"{RACINE_NEW}/n.ipynb",)),
+        _commit("b", "2026-09-01", "autre@example.org", "feat: creation (#99)",
+                added=(f"{RACINE_OLD}/n.ipynb",)),
+    ]
+
+
+def test_une_ligne_de_dossier_du_registre_est_etendue_aux_carnets_du_dossier():
+    commits = _commits_de_dossier()
+    rapport = cgm.build_metadata(
+        commits,
+        ledger_rows=[(RACINE_OLD, RACINE_NEW, "2026-11-09")],
+        grafts=set(), prefix=PREFIX)
+    assert set(rapport.metadata) == {"Serie/neuf/n.ipynb"}
+    entree = rapport.metadata["Serie/neuf/n.ipynb"]
+    assert entree["revisions"] == 2
+    assert entree["first_commit"] == "2026-09-01"
+    # Deux raccords pour un seul commit : le deplacement apparait comme une
+    # suppression ET un ajout, et les deux evenements sont reconnected.
+    assert rapport.raccordes == 2
+
+
+def test_sans_la_ligne_de_dossier_le_raccord_n_existe_pas():
+    """Le controle : sans la ligne, l'historique reste sous l'ancien nom."""
+    rapport = cgm.build_metadata(
+        _commits_de_dossier(), ledger_rows=[], grafts=set(), prefix=PREFIX)
+    assert set(rapport.metadata) == {"Serie/ancien/n.ipynb", "Serie/neuf/n.ipynb"}
+    assert rapport.metadata["Serie/neuf/n.ipynb"]["revisions"] == 1
+
+
+def test_une_ligne_de_dossier_ignore_un_carnet_qui_n_a_pas_change_de_place():
+    """La cible doit avoir existe : on ne declare pas un carnet fantome."""
+    commits = _commits_de_dossier()
+    rapport = cgm.build_metadata(
+        commits,
+        ledger_rows=[(RACINE_OLD, "MyIA.AI.Notebooks/Serie/inexistant", "2026-11-09")],
+        grafts=set(), prefix=PREFIX)
+    assert set(rapport.metadata) == {"Serie/ancien/n.ipynb", "Serie/neuf/n.ipynb"}
+
+
+def test_un_deplacement_vers_un_dossier_mort_ne_s_applique_pas():
+    """La cible doit VIVRE : un dossier supprime ne peut pas recevoir
+    l'historique d'un carnet."""
+    commits = [
+        _commit("z", "2026-11-10", "dev@example.org", "feat: supprime (#501)",
+                deleted=(f"{RACINE_NEW}/n.ipynb",)),
+        _commit("a", "2026-11-09", "dev@example.org", "feat: deplace (#500)",
+                deleted=(f"{RACINE_OLD}/n.ipynb",),
+                added=(f"{RACINE_NEW}/n.ipynb",)),
+        _commit("c", "2026-09-01", "autre@example.org", "feat: creation (#99)",
+                added=(f"{RACINE_OLD}/n.ipynb",)),
+    ]
+    rapport = cgm.build_metadata(
+        commits,
+        ledger_rows=[(RACINE_OLD, RACINE_NEW, "2026-11-09")],
+        grafts=set(), prefix=PREFIX)
+    # Le carnet garde SON propre historique : ni la creation de l'ancien nom,
+    # ni le deplacement ne se reportent sur le nom nouveau.
+    assert rapport.metadata["Serie/neuf/n.ipynb"]["revisions"] == 2
+    assert rapport.metadata["Serie/neuf/n.ipynb"]["first_commit"] == "2026-11-09"
+    assert rapport.raccordes == 0
+
+
+def test_une_ligne_de_fichier_n_est_pas_traitee_comme_un_deplacement_de_dossier():
+    """Une ligne de carnet reste une ligne de carnet : elle ne s'etend pas
+    aux autres fichiers du dossier."""
+    commits = [
+        _commit("a", "2026-11-09", "dev@example.org", "feat: renomme (#500)",
+                deleted=(f"{RACINE_OLD}/n.ipynb",),
+                added=(f"{RACINE_NEW}/n.ipynb",)),
+        _commit("b", "2026-09-01", "autre@example.org", "feat: creation (#99)",
+                added=(f"{RACINE_OLD}/n.ipynb",)),
+    ]
+    rapport = cgm.build_metadata(
+        commits,
+        ledger_rows=[(f"{RACINE_OLD}/n.ipynb", f"{RACINE_NEW}/n.ipynb", "2026-11-09")],
+        grafts=set(), prefix=PREFIX)
+    assert set(rapport.metadata) == {"Serie/neuf/n.ipynb"}
+    assert rapport.metadata["Serie/neuf/n.ipynb"]["revisions"] == 2
+
+
+def test_le_deplacement_de_dossier_est_derive_des_chemins_vus_par_git():
+    commits = _commits_de_dossier()
+    deplacements = cgm.directory_moves(
+        commits, [(RACINE_OLD, RACINE_NEW, "2026-11-09")])
+    assert deplacements == [
+        (f"{RACINE_OLD}/n.ipynb", f"{RACINE_NEW}/n.ipynb", "2026-11-09", 0),
+    ]
+
+
+def test_une_ligne_de_fichier_ne_produit_aucun_deplacement_de_dossier():
+    commits = _commits_de_dossier()
+    assert cgm.directory_moves(
+        commits, [(f"{RACINE_OLD}/n.ipynb", f"{RACINE_NEW}/n.ipynb", "2026-11-09")]
+    ) == []
+
+
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(pytest.main([__file__]))

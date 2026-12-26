@@ -66,6 +66,10 @@ _demo_target_name = _p4._demo_target_name
 _structural_proof_decision = _p4._structural_proof_decision
 _structural_proof_eligible = _p4._structural_proof_eligible
 _structural_proof_verdict = _p4._structural_proof_verdict
+# T2 (#29828): the axiom probe on every PROVED verdict.
+_proved_axiom_decision = _p4._proved_axiom_decision
+_proved_axiom_verdict = _p4._proved_axiom_verdict
+_TRUSTED_PROVER_AXIOMS = _p4._TRUSTED_PROVER_AXIOMS
 
 #: The stack packages whose absence makes ``prover.provers`` unimportable --
 #: the same pair ``tests/conftest.py`` reclassifies at RUN time (#21331).
@@ -493,11 +497,11 @@ def test_axiom_resolution_requires_a_line():
 # --- native half (stub probe) -------------------------------------------
 
 
-def _resolved(name, axioms=None, sorry=False):
+def _resolved(name, axioms=None, sorry=False, forbidden=None):
     return {
         "raw_output": f"'{name}' depends on axioms: [{', '.join(axioms or [])}]",
         "axioms": list(axioms or []),
-        "forbidden": [],
+        "forbidden": list(forbidden or []),
         "has_sorry": sorry,
     }
 
@@ -670,6 +674,289 @@ def test_unreadable_file_is_a_refusal(tmp_path):
         axiom_probe=lambda name: _resolved(name))
     assert decision["status"] == "REFUSED"
     assert decision["reason"] == "file_unreadable"
+
+
+# --- T2 (#29828): axioms on every PROVED verdict -------------------------
+
+
+def test_the_trusted_list_is_the_issue_criterion():
+    assert _TRUSTED_PROVER_AXIOMS == (
+        "Classical.choice", "propext", "Quot.sound"), (
+        "T2 pins the prover verdict's trust list to these three names; a "
+        "fourth axiom is the PR's job to measure, not the gate's default."
+    )
+
+
+def test_structural_gate_refuses_a_fresh_axiom(tmp_path):
+    """FX-13 used to return PROVED with a non-empty ``forbidden`` list."""
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        return _resolved(name, ["funext"], forbidden=["funext"])
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_fresh_axiom"
+    assert decision["fresh_axioms"] == ["funext"]
+
+
+# --- P2 of the Hermes review on #32060: incoherent probes -----------------
+
+
+def test_an_incoherent_forbidden_list_does_not_let_a_fresh_axiom_through(tmp_path):
+    """Hermes mutant M1: ``axioms=['propext','funext']``, ``forbidden=[]``.
+
+    The reported ``forbidden`` and ``has_sorry`` are summaries the gate used
+    to trust. A probe whose WINDOW names ``funext`` while reporting an empty
+    ``forbidden`` is incoherent, and the prover's trusted list does not carry
+    ``funext``: the verdict must be refused, not PROVED.
+    """
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [propext, funext]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["propext", "funext"],
+                "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_fresh_axiom"
+    assert "funext" in decision["fresh_axioms"]
+
+
+def test_a_fresh_axiom_hidden_in_a_clean_window_is_refused(tmp_path):
+    """The other half of M1: a clean window, a dirty REPORTED list.
+
+    Judging only the window would let this one through; the gate judges both
+    derivations of the same probe.
+    """
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [propext]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["propext", "funext"],
+                "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_fresh_axiom"
+    assert decision["fresh_axioms"] == ["funext"]
+
+
+def test_an_incoherent_has_sorry_does_not_let_sorry_ax_through(tmp_path):
+    """Hermes mutant M2: ``axioms=['sorryAx']``, ``has_sorry=False``."""
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [sorryAx]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["sorryAx"], "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_sorry_axiom"
+
+
+def test_a_reported_sorry_ax_outside_the_window_is_refused(tmp_path):
+    """M2 mirrored: the window is clean, the reported axiom list is not."""
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [propext]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["propext", "sorryAx"], "forbidden": [],
+                "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_sorry_axiom"
+
+
+def test_a_coherent_clean_probe_still_proves(tmp_path):
+    """The re-derivation must not refuse a healthy probe.
+
+    The window is a REAL axiom-free verdict line, the reported lists are
+    empty, and the prover's trusted list is irrelevant to an axiom-free
+    declaration: PROVED, with the empty measured list.
+    """
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' does not depend on any axioms"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": [], "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "PROVED"
+    assert decision["axioms"] == []
+
+
+def test_probe_reads_the_marker_window_not_raw_output():
+    """T2: the resolution counts only after the probe's marker."""
+    window = "'foo' depends on axioms: [propext]"
+    noise = "warning: declaration 'foo' depends on axioms: [bogus]"
+
+    def probe(name):
+        return {"raw_output": noise + "\nAXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window, "axioms": ["propext"],
+                "forbidden": [], "has_sorry": False}
+
+    decision = _proved_axiom_decision(
+        "x.lean", "theorem foo : True := by trivial\n", 1, None,
+        axiom_probe=probe)
+    assert decision["status"] == "PROVED"
+    assert decision["axioms"] == ["propext"]
+
+
+def test_probe_ignores_a_resolution_before_the_marker():
+    def probe(name):
+        return {"raw_output": f"'{name}' depends on axioms: [propext]",
+                "read_window": "", "axioms": [], "forbidden": [],
+                "has_sorry": False}
+
+    decision = _proved_axiom_decision(
+        "x.lean", "theorem foo : True := by trivial\n", 1, None,
+        axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_no_verdict", (
+        "A pre-marker line must not vouch for the declaration."
+    )
+
+
+def test_proved_axioms_accept_a_non_theorem_target():
+    """T2's target resolution is lighter than FX-13's on purpose: a ``def``
+    hole is a proof the prover may claim, and its axioms are measurable."""
+    content = "def counter : Nat := by\n  exact 0\n"
+    calls = []
+
+    def probe(name):
+        calls.append(name)
+        return _resolved(name, ["Classical.choice"])
+
+    decision = _proved_axiom_decision(
+        "x.lean", content, 1, None, axiom_probe=probe)
+    assert decision["status"] == "PROVED"
+    assert decision["kind"] == "def"
+    assert decision["axioms"] == ["Classical.choice"]
+    assert calls == ["counter"]
+
+
+def test_proved_axioms_refuse_a_fresh_axiom():
+    content = "theorem foo : True := by trivial\n"
+
+    def probe(name):
+        return _resolved(name, ["propext", "myAxiom"],
+                         forbidden=["myAxiom"])
+
+    decision = _proved_axiom_decision(
+        "x.lean", content, 1, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_fresh_axiom"
+    assert decision["fresh_axioms"] == ["myAxiom"]
+
+
+def test_proved_axioms_refuse_sorry_ax():
+    content = "theorem foo : True := by trivial\n"
+
+    def probe(name):
+        return _resolved(name, ["sorryAx"], sorry=True)
+
+    decision = _proved_axiom_decision(
+        "x.lean", content, 1, None, axiom_probe=probe)
+    assert decision["reason"] == "axiom_probe_sorry_axiom"
+
+
+def test_proved_axioms_fall_back_to_the_demo_name():
+    """The sorry line may sit outside any declaration (a bare ``example``);
+    the demo-declared name is then the only handle, and it is probed."""
+    calls = []
+
+    def probe(name):
+        calls.append(name)
+        return _resolved(name, ["propext"])
+
+    decision = _proved_axiom_decision(
+        "x.lean", "\n\nexample : True := by trivial\n", 1,
+        {"theorem_name": "demo_rfl"}, axiom_probe=probe)
+    assert decision["status"] == "PROVED"
+    assert decision["decl"] == "demo_rfl"
+    assert calls == ["demo_rfl"]
+
+
+def test_proved_axioms_without_a_target_are_refused():
+    decision = _proved_axiom_decision(
+        "x.lean", "\n\n", 1, None,
+        axiom_probe=lambda name: _resolved(name))
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "no_enclosing_declaration"
+
+
+def test_proved_axioms_refuse_a_bad_sorry_line():
+    assert _proved_axiom_decision(
+        "x.lean", "\n", 0, None,
+        axiom_probe=lambda name: _resolved(name)
+    )["reason"] == "target_line_out_of_range"
+    assert _proved_axiom_decision(
+        "x.lean", "\n", True, None,
+        axiom_probe=lambda name: _resolved(name)
+    )["reason"] == "target_line_not_an_int"
+
+
+def test_proved_verdict_is_not_evaluated_without_a_proof():
+    trace = _FakeTrace()
+    decision = _proved_axiom_verdict(
+        "/nonexistent.lean", ORIGINAL, SORRY_LINE, None, proved=False,
+        trace=trace)
+    assert decision["status"] == "NOT_EVALUATED"
+    assert trace.events == []
+
+
+def test_proved_verdict_logs_one_t2_event(monkeypatch):
+    monkeypatch.setattr(
+        _p4, "_proved_axiom_decision",
+        lambda *a, **k: {"status": "PROVED", "reason": None,
+                         "decl": "TUGame.bondareva_shapley_backward",
+                         "axioms": ["propext"]})
+    trace = _FakeTrace()
+    decision = _proved_axiom_verdict(
+        "x.lean", ORIGINAL, SORRY_LINE, None, proved=True, trace=trace)
+    assert decision["status"] == "PROVED"
+    assert len(trace.events) == 1
+    agent, role, message = trace.events[0]
+    assert (agent, role) == ("guard-t2", "verdict")
+    assert "PROVED_AXIOMS_PROVED" in message
+    assert "#29828" in message
+
+
+def test_proved_verdict_turns_a_gate_crash_into_a_refusal(monkeypatch):
+    def boom(*args, **kwargs):
+        raise ValueError("bad shape")
+
+    monkeypatch.setattr(_p4, "_proved_axiom_decision", boom)
+    decision = _proved_axiom_verdict(
+        "x.lean", ORIGINAL, SORRY_LINE, None, proved=True, trace=None)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "gate_error"
+    assert "bad shape" in decision["detail"]
 
 
 # --- the wrapper ---------------------------------------------------------

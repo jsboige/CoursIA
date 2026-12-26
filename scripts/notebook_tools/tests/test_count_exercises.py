@@ -527,7 +527,7 @@ class TestCodeCellOnlyExercise:
         but carries a multi-line skeleton (no ``# TODO``/``pass``/``return
         None``) escaped STUB_PATTERNS and the ``<= 1 effective code-line``
         rule, so it was under-counted. Regression for
-        ``Search-11-Metaheuristics`` cell 43 (``# A COMPLETER`` + truncated
+        ``Search-11-Metaheuristics-Python`` cell 43 (``# A COMPLETER`` + truncated
         ``problem_profit = Problem(`` skeleton).
         """
         nb = _write_nb(
@@ -1305,6 +1305,19 @@ class TestCorpusScope:
             "m12_har_rv_j_research",
             "sector_momentum_research_v2",
             "CrossSubmissionCaptureRepro",
+            # Canon #31806 : the generated artifact carries its series prefix;
+            # the exact-stem form `^notebook-generated$` no longer matches it.
+            "SemanticKernel-99-Notebook-Generated-Python",
+            # Canon #31814 (companions QCPartner/QCProjet, serie 4/4) : the
+            # rename moved "Research" mid-stem, so the token patterns above
+            # stopped matching -- these artifacts would re-enter the
+            # pedagogical corpus (measured: 8 notebooks flipped).
+            "QCPartner-01-Research-Archive-Python",
+            "QCPartner-01-Research-Archive-Python_en",
+            "QCPartner-02-Research-Robustness-Python",
+            "QCPartner-02-Research-Robustness-Python_en",
+            "QCProjet-01-Research-Robustness-Python",
+            "QCProjet-01-Quantbook-Composite-Research-Python",
         ],
     )
     def test_execution_artifacts_are_out_of_corpus(self, tmp_path, stem):
@@ -1316,10 +1329,24 @@ class TestCorpusScope:
         for stem, expect in [
             ("Workbook-Template", "template"),
             ("Notebook-Template", "template"),
+            # Canon #31806 : gabarits portes par la serie (prefixe + ordinal).
+            ("SemanticKernel-90-Notebook-Template-Python", "template"),
+            ("SemanticKernel-91-Workbook-Template-CSharp", "template"),
+            ("SemanticKernel-91-Workbook-Template-Python", "template"),
             ("_e2e_quant_validation", "tooling"),
         ]:
             kind, threshold = _classify(tmp_path / f"{stem}.ipynb", standard_threshold=3, root=tmp_path)
             assert (kind, threshold) == (expect, None), stem
+
+    def test_generated_as_subject_word_stays_in_corpus(self, tmp_path):
+        # `22_Evaluating_Generated_Text.ipynb` (GenAI/Texte) : "Generated" is
+        # the subject of a taught notebook, not the two-word artifact phrase
+        # `notebook-generated` (the token-bounded form must not widen to it).
+        kind, threshold = _classify(
+            tmp_path / "Course" / "22_Evaluating_Generated_Text.ipynb",
+            standard_threshold=3, root=tmp_path)
+        assert threshold == 3
+        assert kind not in OUT_OF_CORPUS_KINDS
 
     def test_underscore_directory_is_out_of_corpus(self, tmp_path):
         for parent in ("_archives", "_probes", "_docs"):
@@ -1341,7 +1368,7 @@ class TestCorpusScope:
         in_legacy_dir = tmp_path / "RDF.Net-Legacy" / "RDF.Net.ipynb"
         assert _classify(in_legacy_dir, standard_threshold=3, root=tmp_path) == ("legacy", None)
 
-        legacy_named = tmp_path / "GenAI-Image" / "04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb"
+        legacy_named = tmp_path / "GenAI-Image" / "Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb"
         kind, threshold = _classify(legacy_named, standard_threshold=3, root=tmp_path)
         assert kind == "standard"
         assert threshold == 3
@@ -1360,14 +1387,14 @@ class TestCorpusScope:
             ("Argument_Analysis_Agentic-0-init_agent", "setup"),
             ("Lean-03-Propositions-Proofs-Lean", "lean"),
             ("GameTheory-11b-Lean-BayesianGamesExt-Lean", "lean"),
-            ("DecInfer-07b-Lean-Gittins", "lean"),
+            ("DecInfer-07b-Gittins-Lean", "lean"),
         ]:
             kind, threshold = _classify(tmp_path / "Course" / f"{stem}.ipynb", standard_threshold=3, root=tmp_path)
             assert kind == expect, stem
             assert threshold == 0, f"{stem}: rule exempts this kind, floor must be 0"
 
     def test_environment_directory_scopes_its_notebooks_as_setup(self, tmp_path):
-        """`GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb`
+        """`GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb`
         carries no setup marker in its own stem -- the directory supplies it."""
         nb = tmp_path / "00-GenAI-Environment" / "00-2-Docker-Services-Management.ipynb"
         assert _classify(nb, standard_threshold=3, root=tmp_path) == ("setup", 0)
@@ -1686,7 +1713,7 @@ class TestD01CompletedSolutionWithTodo:
             # the body). Now generalized to ``^\s*<name>\s*=\s*None\b`` for
             # any identifier, so a 6-cell stub with these shapes is
             # recognized as a stub without further reduction.
-            # AEV 13b_Agent_Evaluation cell 18 -- ``resultat = None`` form:
+            # AEV Texte-13b-Agent_Evaluation-Python cell 18 -- ``resultat = None`` form:
             "# Exercice 1 : verificateur deterministe.\n"
             "# TODO etudiant : complete verificateur\n"
             "def verificateur(code, probleme):\n"
@@ -1939,7 +1966,7 @@ class TestGenericNoneAssignGate15713:
     @pytest.mark.parametrize(
         "source",
         [
-            # Search-03-Informed c4 -- a complete ``class Node`` whose only
+            # Search-03-Informed-Python c4 -- a complete ``class Node`` whose only
             # ``= None`` hit is a CONTINUED SIGNATURE DEFAULT. STUB_PATTERNS
             # [10] is multiline-anchored and ``\s`` folds the newline, so the
             # bare pattern fired on the parameter line (#15688, measured at
@@ -2061,7 +2088,7 @@ class TestGenericNoneAssignGate15713:
 
 class TestD01UnpairedHeaders:
     def test_headers_with_no_code_cell_are_declared_instances(self, tmp_path):
-        """CSK (01-GitHub-Copilot-SDK-Binding) holds three exercise headings whose
+        """CSK (CopilotSDK-01-GitHub-Binding-CSharp) holds three exercise headings whose
         `csharp` blocks live INSIDE markdown -- no code cell exists to write in.
         The counter must report them as declared-but-empty, distinct from a
         notebook with genuinely no exercise (R05b demo), which renders 0 with no
@@ -2084,7 +2111,7 @@ class TestD01UnpairedHeaders:
         )
 
     def test_no_exercise_notebook_has_zero_declared_instances(self, tmp_path):
-        """R05b (05b-Stockage-Vectoriel-Serveur) has no exercise word at all --
+        """R05b (RAG-05b-Stockage-Vectoriel-Serveur-Python) has no exercise word at all --
         a demonstration of method. It must render 0 count AND 0 declared
         instances, so it is distinguishable from the CSK detached-headings case.
         """
@@ -2893,14 +2920,14 @@ class TestDeclaredStatuses:
 
     def test_declared_mono_exercise_carries_zero_budget(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb")
         )
         assert kind == "declared-mono-exercise"
         assert threshold == 0
 
     def test_declared_ablation_companion_carries_zero_budget(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/PostTraining/PT-18-laya_ablation_distillation-Python.ipynb")
         )
         assert kind == "declared-ablation-companion"
         assert threshold == 0
@@ -2918,7 +2945,7 @@ class TestDeclaredStatuses:
 
     def test_generated_artifact_notebook_is_out_of_corpus(self):
         kind, threshold = count_exercises.classify_notebook(
-            Path("MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Generated.ipynb")
+            Path("MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-99-Notebook-Generated-Python.ipynb")
         )
         assert kind == "artifact"
         assert threshold is None

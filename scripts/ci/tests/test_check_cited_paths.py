@@ -223,6 +223,93 @@ def test_un_arbre_tiers_est_excuse(depot):
                                 "upstream/docs/absent.md")] == C.EXCL_ARBRE_TIERS
 
 
+def test_un_inventaire_externe_est_excuse(depot):
+    """Un document qui declare l'inventaire d'un depot tiers est excuse.
+
+    Ses jetons sont **relatifs au repertoire d'execution du depot externe**
+    (cas « chemin relatif au repertoire d'execution » du recensement
+    #26793) : ils ne peuvent pas resoudre contre notre arbre, et les
+    « corriger » fabriquerait une citation vers chez nous.
+    """
+    _ecrire(depot, "docs/transients/2026-12-07-18220-inventaire.md",
+            "> RAPPORT -- 2026-12-07 -- inventaire externe #18220 -- fige\n"
+            "> Source : https://github.com/tiers/depot\n"
+            "\n"
+            "Voir scripts/absent.py dans le depot externe.\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    assert _familles(resultat)[("docs/transients/2026-12-07-18220-inventaire.md",
+                                "scripts/absent.py")] == C.EXCL_INVENTAIRE_EXTERNE
+
+
+def test_un_document_sans_marqueur_d_inventaire_n_est_pas_excuse(depot):
+    """Le marqueur d'en-tete est la condition : sans lui, la citation mord."""
+    _ecrire(depot, "docs/page.md", "Voir scripts/absent.py pour le detail.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/absent.py") in _cibles(resultat)
+    assert _familles(resultat).get(
+        ("docs/page.md", "scripts/absent.py")) != C.EXCL_INVENTAIRE_EXTERNE
+
+
+def test_un_marqueur_hors_en_tete_n_est_pas_une_declaration(depot):
+    """La declaration vit dans le bloc d'en-tete (12 premieres lignes).
+
+    Une mention du marqueur plus bas dans le corps n'est pas une
+    declaration d'inventaire : la citation reste visible.
+    """
+    remplissage = "\n".join(f"ligne {i}" for i in range(1, 13))
+    _ecrire(depot, "docs/page.md",
+            remplissage + "\ninventaire externe #99999\nVoir scripts/absent.py.\n")
+    resultat = C.scan(depot)
+    assert ("docs/page.md", "scripts/absent.py") in _cibles(resultat)
+
+
+def test_un_gabarit_illustratif_est_excuse(depot):
+    """Un nom generique (colonne « Exemple ») est un gabarit, pas une citation.
+
+    Le recensement de #26793 classe « nom generique : foo.py,
+    new_topic.ipynb » en exclusion ; l'exemple canonique est
+    `notebook.ipynb` cite par `.claude/agents/notebook-validator.md`.
+    """
+    _ecrire(depot, "docs/page.md",
+            "Un exemple de carnet : MyIA.AI.Notebooks/ML/notebook.ipynb\n"
+            "Un gabarit : scripts/foo.py\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    familles = _familles(resultat)
+    assert familles[("docs/page.md",
+                     "MyIA.AI.Notebooks/ML/notebook.ipynb")] == C.EXCL_GABARIT_ILLUSTRATIF
+    assert familles[("docs/page.md", "scripts/foo.py")] == C.EXCL_GABARIT_ILLUSTRATIF
+
+
+def test_le_gabarit_ne_mord_pas_sur_un_vrai_fichier():
+    """La famille ne doit pas avaler les vrais noms de fichiers."""
+    assert not C._est_gabarit_illustratif("scripts/test_notebook_integrity.py")
+    assert not C._est_gabarit_illustratif("MyIA.AI.Notebooks/ML/QC-01.ipynb")
+    assert C._est_gabarit_illustratif("new_topic.ipynb")
+    assert C._est_gabarit_illustratif("FOO.py")
+
+
+def test_un_chemin_local_non_versionne_est_excuse(depot):
+    """Un chemin propre a une machine, gitignore par construction, est excuse.
+
+    Mesure : `.gitignore` couvre `.claude/settings.local.json` ; le
+    recensement de #26793 couvre `.claude/local/...`. Ces cibles ne sont
+    pas verifiables en CI.
+    """
+    _ecrire(depot, "scripts/outil.py",
+            "# la configuration .claude/settings.local.json est locale\n"
+            "# .claude/local/arbitrations-user.md est propre a la machine\n"
+            "x = 1\n")
+    resultat = C.scan(depot)
+    assert _cibles(resultat) == set()
+    familles = _familles(resultat)
+    assert familles[("scripts/outil.py",
+                     ".claude/settings.local.json")] == C.EXCL_LOCAL_NON_VERSIONNE
+    assert familles[("scripts/outil.py",
+                     ".claude/local/arbitrations-user.md")] == C.EXCL_LOCAL_NON_VERSIONNE
+
+
 # ---------------------------------------------------------------------------
 # Controle positif qui mord
 # ---------------------------------------------------------------------------
@@ -315,5 +402,335 @@ def test_le_json_expose_le_compte_et_les_jetons(depot, capsys):
     assert charge["par_surface"] == {C.SURFACE_NOTEBOOK: 1}
 
 
+def test_lexique_relatif_explicite_sans_modifier_le_scan_historique():
+    text = '../direct.cs ../../direct.cs ./sub/file.py plain/file.py'
+    assert [m.group(1) for m in C.EXPLICIT_CITED_PATH_PATTERN.finditer(text)] == [
+        '../direct.cs', '../../direct.cs', './sub/file.py']
+    assert [m.group(1) for m in C.CITED_PATH_PATTERN.finditer(text)] == [
+        './sub/file.py', 'plain/file.py']
+    assert not C.EXPLICIT_CITED_PATH_PATTERN.search('../direct.exe')
+    assert not C.EXPLICIT_CITED_PATH_PATTERN.search('x../direct.cs')
+
+
+def test_chemins_racine_par_segments_python():
+    motif = C.CITED_PATH_PATTERN
+    source = (
+        'COMPRESSION = RACINE / "MyIA.AI.Notebooks" / "Compression"'
+        ' / "symbol_codec_bridge.py"\n'
+        'AUTRE = Path.cwd() / "docs" / "reference" / "guide.md"\n'
+        'QUATRIEME = Path(repo, "scripts", "ci", "organ.py")\n'
+        'NOUVEAU = RACINE / "MyIA.AI.Notebooks" / "SciencesCalcul"'
+        ' / "Informatique" / "Compression" / "symbol_codec_bridge.py"\n'
+    )
+    cites = [c for par_ligne in C.citations_cellule_code(source, motif, "python")
+             for c in par_ligne]
+    assert [cible for _, cible in cites] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py",
+        "docs/reference/guide.md",
+        "scripts/ci/organ.py",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py",
+    ]
+
+
+def test_chemins_racine_par_segments_csharp():
+    motif = C.CITED_PATH_PATTERN
+    source = (
+        'var p = Path.Combine(cwd, "MyIA.AI.Notebooks", "Compression",'
+        ' "symbol_codec_bridge.py");\n'
+        'var q = System.IO.Path.Combine(Path.GetFullPath("."),'
+        ' "docs", "reference", "guide.md");\n'
+        'var r = Path.Combine("..", "data", "livre.txt");\n'
+    )
+    cites = [c for par_ligne in C.citations_cellule_code(source, motif, "c#")
+             for c in par_ligne]
+    assert [cible for _, cible in cites] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py",
+        "docs/reference/guide.md",
+        "../data/livre.txt",
+    ]
+
+
+def test_chemins_racine_ignores_tiers_et_noms_nus():
+    motif = C.CITED_PATH_PATTERN
+    source = (
+        'TIERS = RACINE / "thirdparty" / "lib" / "foo.py"\n'
+        'NU = RACINE / "juste-un-nom"\n'
+        'COURT = Path(repo, "docs")\n'
+        'var p = Path.Combine(cwd, "thirdparty", "foo.py");\n'
+    )
+    cites = [c for par_ligne in C.citations_cellule_code(source, motif, "python")
+             for c in par_ligne]
+    assert cites == []
+    cites_cs = [c for par_ligne in C.citations_cellule_code(source, motif, "c#")
+                for c in par_ligne]
+    assert cites_cs == []
+
+
+def test_chemin_racine_mort_signale_dans_un_carnet(depot):
+    _ecrire(depot, "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py", "x = 1\n")
+    code = ('COMPRESSION = RACINE / "MyIA.AI.Notebooks" / "Compression"'
+            ' / "symbol_codec_bridge.py"')
+    _ecrire(depot, "cours/book.ipynb", _carnet([code]))
+    resultat = C.scan(depot)
+    assert [j.target for j in resultat.jetons] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py"]
+    assert resultat.non_resolus == []
+    # Deplace : la meme ligne devient un jeton non resolu, car le jeton
+    # racine ne se resout qu'a la racine du depot.
+    (depot / "MyIA.AI.Notebooks" / "Compression").rename(
+        depot / "MyIA.AI.Notebooks" / "Compression2")
+    resultat = C.scan(depot)
+    assert [j.target for j in resultat.non_resolus] == [
+        "MyIA.AI.Notebooks/Compression/symbol_codec_bridge.py"]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_chemins_assembles_seulement_dans_les_appels_litteraux(depot):
+    cible = '../data/livre.txt'
+    pseudo = 'Path("..", "data", "faux.txt")'
+    code = '\n'.join([
+        'p = Path("..", "data", "livre.txt")',
+        'var q = Path.GetFullPath(Path.Combine(',
+        '    "..", "data", "livre.txt"));',
+        'r = Path("../data/entier.txt")',
+        's = Path(".", "direct.py")',
+        f'# {pseudo}', f'// {pseudo}', f'/*\n{pseudo}\n*/',
+        f"exemple = '{pseudo}'", f"prose = '''\n{pseudo}\n'''",
+        'var v = @"Path.Combine("".."", ""data"", ""faux.txt"")";',
+        'var t = """\nPath.Combine("..", "data", "faux.txt")\n""";',
+        'p = Path("..", variable, "inconnu.txt")',
+        'p = Path("..", "data", "prefixe.txt" + ext)',
+        'p = AnotherPath("..", "data", "autre.txt")',
+        'p = Path("data", "sans-ancre.txt")',
+        'p = Path("..", "archive.zip")',
+    ])
+    cells = [{'cell_type': 'markdown', 'source': [pseudo + '\n', '\n']},
+             {'cell_type': 'code', 'source': [code[:12], code[12:]]},
+             {'cell_type': 'raw', 'source': pseudo}]
+    _ecrire(depot, 'cours/book.ipynb', json.dumps({'cells': cells}))
+    _ecrire(depot, 'docs/exemple.md', pseudo)
+    _ecrire(depot, 'outil.py', '# ' + pseudo)
+    resultat = C.scan(depot)
+    assert [(t.line, t.target) for t in resultat.non_resolus] == [
+        (3, cible), (4, cible), (6, '../data/entier.txt'), (7, './direct.py')]
+    assert resultat.occurrences == 4
+
+
+def test_noms_qualifies_et_positions_dans_les_cellules(depot):
+    src = ('""""""\r\n'
+           'é = 7 // 2; p = pathlib.Path(\r\n'
+           '    "..", "corpus", "vrai.txt",\r\n)\r\n'
+           'x = Path("..", "a.py"); y = "../corpus/b.py"; z = Path("..", "c.py")')
+    cells = [{'cell_type': 'code', 'source': src},
+             {'cell_type': 'code', 'source': 'var a = System.IO.Path.Combine(".", "c.cs");',
+              'metadata': {'polyglot_notebook': {'kernelName': 'csharp'}}},
+             {'cell_type': 'code', 'source': 'let a = Path("..", "exemple.txt");',
+              'metadata': {'polyglot_notebook': {'kernelName': 'javascript'}}}]
+    _ecrire(depot, 'cours/book.ipynb', json.dumps({'cells': cells}))
+    assert [(j.line, j.target) for j in C.scan(depot).non_resolus] == [
+        (2, '../corpus/vrai.txt'), (5, '../a.py'), (5, '../corpus/b.py'),
+        (5, '../c.py'), (6, './c.cs')]
+
+
+def _version(root, message):
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c",
+                    "user.email=test@example.invalid", "commit", "-qam", message], check=True)
+    return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                   encoding="ascii").strip()
+
+
+def test_diff_distingue_nouveau_ancien_et_baseline(depot, capsys):
+    _ecrire(depot, "docs/guide.md", "Ancienne dette : scripts/ancien.py")
+    _ecrire(depot, "scripts/tests/baseline_cited_paths.json", json.dumps({
+        "jetons_non_resolus": [{"source": "docs/guide.md", "target": "scripts/connu.py"}]}))
+    base = _version(depot, "base")
+    _ecrire(depot, "docs/guide.md", "scripts/ancien.py scripts/connu.py scripts/nouveau.py")
+    _version(depot, "trois citations")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["scripts/nouveau.py"]
+
+
+def test_diff_deplacement_source_et_retour_apres_correction(depot, capsys):
+    _ecrire(depot, "cours/data/corpus.txt", "abc")
+    texte = _carnet(['texte = Path("./data/corpus.txt")', 'autre = Path("./data/ancien.txt")'])
+    p = _ecrire(depot, "cours/ancien.ipynb", json.dumps(json.loads(texte), indent=2))
+    base = _version(depot, "base")
+    dest = depot / "cours" / "plus" / "nouveau.ipynb"
+    dest.parent.mkdir()
+    subprocess.run(["git", "-C", str(depot), "mv", str(p), str(dest)], check=True)
+    _version(depot, "déplacement sans correction")
+    args = ["--repo-root", str(depot), "--base", base, "--json"]
+    assert C.main(args) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["./data/corpus.txt"]
+    _ecrire(depot, "cours/plus/nouveau.ipynb", dest.read_text().replace("./data/corpus", "../data/corpus"))
+    _version(depot, "citation réparée")
+    assert C.main(args) == 0
+
+
+def test_diff_cible_seule_et_ancrage_de_repli(depot, capsys):
+    for source in ("docs/guide.md", "cours/guide.md"):
+        _ecrire(depot, source, "Consulter data/corpus.txt puis data/ancienne.txt.")
+    _ecrire(depot, "data/corpus.txt", "ancien")
+    _ecrire(depot, "cours/data/corpus.txt", "cible de repli")
+    base = _version(depot, "base")
+    subprocess.run(["git", "-C", str(depot), "mv", "data/corpus.txt", "data/neuf.txt"], check=True)
+    _version(depot, "renommer uniquement la cible")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [(j["source"], j["target"]) for j in json.loads(capsys.readouterr().out)["jetons"]] == [
+        ("docs/guide.md", "data/corpus.txt")]
+
+
+def test_diff_cible_supprimee_et_carnet_encode_ou_fragmente(depot, capsys):
+    _ecrire(depot, "data/livre.txt", "livre")
+    for nom, sources in [("echappe", ['p = Path("../data/livre.txt")']),
+                         ("fragmente", ['p = Path("..", "data", "li', 'vre.txt")']),
+                         ("barre", ['p = Path("../data/li', 'vre.txt")']),
+                         ("guillemet", ['p = Path("..", "data", "li', 'vre.txt")'])]:
+        texte = json.dumps({"cells": [{"cell_type": "code", "source": sources}]})
+        if nom == "echappe":
+            texte = texte.replace("livre", r"li\u0076re")
+        elif nom == "barre":
+            texte = texte.replace("data/li", r"data\u002Fli")
+        elif nom == "guillemet":
+            texte = texte.replace(r'\"li', r"\u0022li")
+        _ecrire(depot, f"cours/{nom}.ipynb", texte)
+    base = _version(depot, "base")
+    (depot / "data/livre.txt").unlink()
+    _version(depot, "supprimer le dernier fichier du dossier")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert {j["source"] for j in json.loads(capsys.readouterr().out)["jetons"]} == {
+        "cours/echappe.ipynb", "cours/fragmente.ipynb", "cours/barre.ipynb", "cours/guillemet.ipynb"}
+
+
+def test_diff_vide_base_inconnue_et_interdiction_baseline_partielle(depot, tmp_path):
+    base = _version(depot, "base")
+    dest = tmp_path / "baseline.json"
+    assert C.main(["--repo-root", str(depot), "--base", base]) == 0
+    assert C.main(["--repo-root", str(depot), "--base", "revision-inconnue"]) == 2
+    with pytest.raises(SystemExit):
+        C.main(["--repo-root", str(depot), "--base", base, "--write-baseline", "--baseline", str(dest)])
+    assert not dest.exists()
+
+
+def test_diff_tete_figee_et_merge_base_divergente(depot, capsys):
+    _ecrire(depot, "docs/guide.md", "Guide")
+    base = _version(depot, "base commune")
+    _ecrire(depot, "docs/guide.md", "Voir ./data/absent.py")
+    tete = _version(depot, "tête de la PR")
+    subprocess.run(["git", "-C", str(depot), "switch", "-q", "--detach", base], check=True)
+    _ecrire(depot, "docs/guide.md", "Voir ./data/absent.py")
+    _ecrire(depot, "docs/data/absent.py", "# cible propre à main")
+    base_avancee = _version(depot, "main désormais distinct")
+    assert C.main(["--repo-root", str(depot), "--base", base_avancee, "--head", tete, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["./data/absent.py"]
+    assert C.main(["--repo-root", str(depot), "--base", base_avancee, "--head", "absente"]) == 2
+
+
+def test_diff_perte_de_cible_via_un_lien_symbolique(depot, capsys):
+    _ecrire(depot, "docs/guide.md", "Voir ../data/alias.txt")
+    _ecrire(depot, "data/cible.bin", "valeur")
+    try:
+        (depot / "data/alias.txt").symlink_to("cible.bin")
+    except OSError:
+        pytest.skip("création de liens symboliques indisponible")
+    subprocess.run(["git", "-C", str(depot), "add", "-A"], check=True)
+    base = _version(depot, "alias valide")
+    (depot / "data/cible.bin").unlink()
+    _version(depot, "alias pendant")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["../data/alias.txt"]
+
+
+def _deplacer_et_reecrire(depot: pathlib.Path, source: str, cible: str) -> None:
+    """Deplace un fichier ET reecrit son contenu au-dela du seuil de similarite.
+
+    `git diff -M` (seuil 50 %) doit alors voir une suppression et une
+    addition, et non un renommage : c'est exactement le cas ou l'origine
+    d'un jeton casse n'est plus relisible dans l'arbre de base.
+    """
+    subprocess.run(["git", "-C", str(depot), "mv", source, cible], check=True)
+    corps = ("Ce document a ete reecrit de fond en comble pour la mesure. " * 20
+             + "La reference scripts/absent.py reste citee dans la conclusion finale.\n")
+    (depot / cible).write_text(corps, encoding="utf-8")
+    subprocess.run(["git", "-C", str(depot), "add", "-A"], check=True, capture_output=True)
+
+
+def test_diff_dette_heritee_apres_deplacement_source_reecrit(depot, capsys):
+    """Une dette anterieure ne devient pas une offense quand la source bouge.
+
+    Le fichier cite est deplace ET reecrit : git ne detecte pas le
+    renommage, l'origine du jeton casse est le nom de tete, absent de
+    l'arbre de base. La baseline est indexee par (source, cible) : sans
+    remede, la dette que la PR n'a pas creee est comptee comme nouvelle.
+    """
+    _ecrire(depot, "docs/guide.md", "Consulter scripts/absent.py pour le detail.\n")
+    _ecrire(depot, "scripts/tests/baseline_cited_paths.json", json.dumps({
+        "jetons_non_resolus": [{"source": "docs/guide.md", "target": "scripts/absent.py"}]}))
+    base = _version(depot, "base avec dette")
+    _deplacer_et_reecrire(depot, "docs/guide.md", "docs/nouveau.md")
+    _version(depot, "source deplacee et reecrite")
+    # Temoin : git ne voit pas de renommage (c'est la condition du cas).
+    # `-M` nomme aussi un renommage PARTIEL (`R087`) : la condition du cas
+    # est l'absence de TOUT renommage, pas l'absence de `R100` seul.
+    # `git diff --name-status` EMET des chemins : le citement est desactive
+    # (`core.quotePath=false`), sinon un chemin non ASCII sort cite et
+    # l'organe de quoting le refuse (invariant `quote_path_lint`).
+    det = subprocess.check_output(
+        ["git", "-C", str(depot), "-c", "core.quotePath=false",
+         "diff", "--name-status", "-M", base, "HEAD"],
+        encoding="utf-8")
+    assert not any(l.startswith("R") for l in det.splitlines()), det
+    assert "docs/nouveau.md" in det
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["jetons"] == []
+
+
+def test_diff_nouvelle_citation_cassee_reste_rouge_apres_deplacement(depot, capsys):
+    """Le remede du cas precedent n'absorbe que la dette deja presente.
+
+    Une cible absente de l'arbre de base est une offense reelle : elle doit
+    rester rouge, citee, meme quand la source a ete deplacee et reecrite.
+    """
+    _ecrire(depot, "docs/guide.md", "Consulter scripts/absent.py pour le detail.\n")
+    _ecrire(depot, "scripts/tests/baseline_cited_paths.json", json.dumps({
+        "jetons_non_resolus": [{"source": "docs/guide.md", "target": "scripts/absent.py"}]}))
+    base = _version(depot, "base avec dette")
+    _deplacer_et_reecrire(depot, "docs/guide.md", "docs/nouveau.md")
+    (depot / "docs/nouveau.md").write_text(
+        "Consulter scripts/absent.py et scripts/encore_absent.py pour le detail.\n", encoding="utf-8")
+    _version(depot, "nouvelle citation cassee")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == [
+        "scripts/encore_absent.py"]
+
+
+def test_le_parallelisme_du_grep_ne_change_pas_le_verdict(depot, monkeypatch):
+    """Le nombre de threads de la passe `git grep` ne change QUE le cout.
+
+    `cited_paths_diff.threads_grep()` est lu a chaque appel, dans `_grep` et
+    dans `_surfaces_citant` ; le test le rebind par une fonction pour prouver
+    que le parallelisme n'altere ni l'ensemble des referents ni l'ordre
+    d'agregation du verdict. Le temoin doit trouver des referents : sans
+    cela, un organe aveugle rendrait le meme ensemble vide a tous les
+    nombres de threads et le test serait vert pour une mauvaise raison.
+    """
+    _ecrire(depot, "docs/guide.md", "Voir scripts/absent.py et scripts/absent2.py.\n")
+    _ecrire(depot, "cours/notes.py", "# scripts/absent.py\n")
+    _ecrire(depot, "cours/autre.py", "# scripts/absent2.py\n")
+    _version(depot, "base")
+
+    arbre = C.DIFF.Arbre(str(depot), "HEAD")
+    noms = {"absent.py", "absent2.py"}
+    reference = C.DIFF._referents(arbre, noms)
+
+    vues = []
+    for threads in (1, 2, 8):
+        monkeypatch.setattr(C.DIFF, "threads_grep", lambda n=threads: n)
+        vues.append(C.DIFF._referents(arbre, noms))
+
+    assert vues[0] == vues[1] == vues[2] == reference
+    assert reference, "le temoin doit trouver des referents : sinon il ne mord pas"
+    assert C.DIFF.threads_grep() >= 1, "l'organe ne doit jamais rendre moins d'un thread"

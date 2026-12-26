@@ -1,6 +1,8 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-25
+
+Révision de **forme** : la seule ligne du tableau des renommages a été actualisée (`research_archive.ipynb` → `QCPartner-01-Research-Archive-Python.ipynb`, provenance conservée). Les **données de l'instantané** — dates, SHA, comptes de cellules — restent celles du relevé du 2026-07-17 (`d8ea11a`) : aucune ré-exécution n'a été faite sur ces carnets.
 
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
@@ -49,15 +51,15 @@
 | Notebook | Series | Last commit |
 |----------|--------|-------------|
 | `MyIA.AI.Notebooks/GradeBook.ipynb` | TOP | 2026-03-23 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb` | QuantConnect | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb` | QuantConnect | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-04-MeanReversion.ipynb` | QuantConnect | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching.ipynb` | QuantConnect | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-06-PCA-StatArb.ipynb` | QuantConnect | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting.ipynb` | QuantConnect | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-04-MeanReversion-Python.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching-Python.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-06-PCA-StatArb-Python.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb` | QuantConnect | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb` | QuantConnect | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/runner.ipynb` | QuantConnect | 2026-06-01 |
-| `MyIA.AI.Notebooks/QuantConnect/research/research_m12_har_rv_j_minute.ipynb` | QuantConnect | 2026-06-28 |
+| `MyIA.AI.Notebooks/QuantConnect/research/QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb` | QuantConnect | 2026-06-28 |
 
 ---
 
@@ -65,7 +67,7 @@
 
 | Notebook | Series | n_err/n_code | Last commit |
 |----------|--------|--------------|-------------|
-| `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_archive.ipynb` | QuantConnect | 13/33 | 2026-07-16 |
+| `MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` (ex-`research_archive.ipynb`, renommé le 2026-12-21) | QuantConnect | 13/33 | 2026-07-16 |
 | `MyIA.AI.Notebooks/SymbolicAI/_archive/Tweety.ipynb` | SymbolicAI | 1/34 | 2026-06-22 |
 
 ---
@@ -74,18 +76,18 @@
 
 | Notebook | Series | n_exec/n_code | Last commit |
 |----------|--------|---------------|-------------|
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering.ipynb` | QuantConnect | 22/25 | 2026-07-03 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-19-ML-Supervised-Classification.ipynb` | QuantConnect | 24/27 | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training.ipynb` | QuantConnect | 16/19 | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training.ipynb` | QuantConnect | 14/17 | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction.ipynb` | QuantConnect | 5/9 | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb` | QuantConnect | 10/12 | 2026-07-14 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-41-PaperTrading-IBKR.ipynb` | QuantConnect | 9/12 | 2026-07-14 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-01-FinBERT-Sentiment.ipynb` | QuantConnect | 6/9 | 2026-07-02 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-02-ML-Classification.ipynb` | QuantConnect | 3/6 | 2026-07-02 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-10-RL-DQN-Trading.ipynb` | QuantConnect | 2/5 | 2026-06-27 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting.ipynb` | QuantConnect | 2/5 | 2026-07-02 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Dataset-Workflow.ipynb` | QuantConnect | 11/14 | 2026-07-15 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb` | QuantConnect | 22/25 | 2026-07-03 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb` | QuantConnect | 24/27 | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training-Python.ipynb` | QuantConnect | 16/19 | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb` | QuantConnect | 14/17 | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb` | QuantConnect | 5/9 | 2026-07-12 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance-Python.ipynb` | QuantConnect | 10/12 | 2026-07-14 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-41-PaperTrading-IBKR-Python.ipynb` | QuantConnect | 9/12 | 2026-07-14 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb` | QuantConnect | 6/9 | 2026-07-02 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-02-ML-Classification-Python.ipynb` | QuantConnect | 3/6 | 2026-07-02 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb` | QuantConnect | 2/5 | 2026-06-27 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb` | QuantConnect | 2/5 | 2026-07-02 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb` | QuantConnect | 11/14 | 2026-07-15 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/BTC-ML/quantbook.ipynb` | QuantConnect | 3/11 | 2026-07-02 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/CSharp-BTC-MACD-ADX/Research.ipynb` | QuantConnect | 18/21 | 2026-04-21 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Crypto-MultiCanal/quantbook.ipynb` | QuantConnect | 2/10 | 2026-07-02 |
@@ -97,9 +99,9 @@
 | `MyIA.AI.Notebooks/QuantConnect/projects/Multi-Layer-EMA/research.ipynb` | QuantConnect | 2/6 | 2026-06-02 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/PairsTrading/quantbook.ipynb` | QuantConnect | 3/7 | 2026-05-12 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/RL-Portfolio/quantbook.ipynb` | QuantConnect | 3/10 | 2026-07-02 |
-| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb` | QuantConnect | 1/5 | 2026-06-02 |
-| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
-| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
+| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb` | QuantConnect | 1/5 | 2026-06-02 |
+| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-04-Long-Short-Harvest-Python.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
+| `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/QCExecutor-05-Macro-Factor-Rotation-Python.ipynb` | QuantConnect | 2/4 | 2026-06-01 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/quantbook.ipynb` | QuantConnect | 2/10 | 2026-06-02 |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb` | SymbolicAI | 23/25 | 2026-07-16 |
 

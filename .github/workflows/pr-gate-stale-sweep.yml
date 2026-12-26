@@ -378,6 +378,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           REPO: ${{ github.repository }}
+          CI_HEAVY_IN_LOT: ${{ vars.CI_HEAVY_IN_LOT }}
         run: |
           set -uo pipefail
 
@@ -717,6 +718,11 @@ jobs:
           # Modifier l'une sans l'autre rougit la suite : les deux copies ne
           # peuvent pas deriver en silence.
           ADVISORY_MARKER = "advisory"
+
+          # #25510 -- suite lourde rendue par lot : interrupteur du depot et
+          # nom du job, les memes que `scripts/ci/lot_reel.py`.
+          HEAVY_IN_LOT = os.environ.get("CI_HEAVY_IN_LOT") == "true"
+          HEAVY_JOB = "Scripts Tests (CPU)"
 
           def is_advisory(name: str, workflow_name: str = "") -> bool:
               low = (name or "").lower()
@@ -1107,13 +1113,33 @@ jobs:
               # depuis #11860 : c'est bien ce sweep qui scelle). Une jambe
               # annulee sans details_url resolvable n'emet rien -- repli
               # conservateur sur le gate, jamais plus permissif.
+              #
+              # #25510 -- mode lot (`vars.CI_HEAVY_IN_LOT`) : la suite lourde
+              # ne tourne plus par PR, un lot la rend pour toutes. Relancer
+              # une jambe lourde annulee rejouerait trois jobs de 20 min par
+              # PR a chaque passage. Elle est donc laissee au lot ; et quand
+              # elle est la SEULE cause du rouge deja rendu par la gate,
+              # relancer la gate re-lirait la meme annulation : la PR est
+              # nommee puis exclue, et `lot_reel.py` relance la gate avec le
+              # verdict du lot. Une gate `cancelled` (jamais rendue) reste
+              # candidate.
               rerun_ids = []
+              lot_legs = []
               for _k, c in others:
                   if (c.get("conclusion") or "") != "cancelled":
+                      continue
+                  if HEAVY_IN_LOT and _k[1].startswith(HEAVY_JOB):
+                      lot_legs.append(_k[1])
                       continue
                   m = re.search(r"/runs/(\d+)/", c.get("details_url") or "")
                   if m:
                       rerun_ids.append(m.group(1))
+              gate_reds = {c.get("conclusion") or "" for c in gate_legs
+                           if (c.get("conclusion") or "") in RED}
+              if lot_legs and not rerun_ids and gate_reds == {"failure"}:
+                  _diag(p, "LOT (suite lourde annulee, verdict au lot)",
+                        lot_legs)
+                  continue
 
               # #19050 -- jambe rouge dont le `details_url` n'identifie pas de
               # couple run+job : il n'y a RIEN a relancer pour elle. Le remede
@@ -1643,6 +1669,12 @@ jobs:
       # remede que scripts/ci/pr_gate_missing.py importe (#30300) : oublier cette
       # ligne arrete la jambe gate-absent sur un ImportError, lu comme un
       # simple warning -- plus rien n'est etiquete tant qu'elle manque.
+      # #32688 : meme contrat pour scripts/ci/pr_gate_skip_token.py, le module
+      # PUR de detection du marqueur de saut de CI (sujet OU corps du message
+      # de tete) importe par pr_gate_missing.py -- il doit etre dans le
+      # sparse-checkout, sans quoi la jambe gate-absent retombe en ImportError.
+      # scripts/ci/pr_gate_missing_causes.py, la couche de PRESCRIPTION des
+      # causes, sortie de l'organe dans la meme PR : meme exigence.
       - name: Checkout sparse (gate-absent + tir-cadence organs)
         # if: always() -- la jambe tir (#15197) est elle-meme always() :
         # quand la re-aggregation echoue (garde NO-OP fail-closed
@@ -1660,7 +1692,9 @@ jobs:
         with:
           sparse-checkout: |
             scripts/ci/pr_gate_missing.py
+            scripts/ci/pr_gate_missing_causes.py
             scripts/ci/pr_gate_missing_texts.py
+            scripts/ci/pr_gate_skip_token.py
             scripts/ci/pr_gate_stale_sweep_tir.py
           sparse-checkout-cone-mode: false
           # #15197 voie (i) : mesure du taux de tir schedule. Ajouté sous

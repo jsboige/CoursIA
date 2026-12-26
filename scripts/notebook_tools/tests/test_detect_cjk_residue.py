@@ -115,7 +115,7 @@ class TestAllowlist:
         assert "TTS" in reason or "multilingue" in reason
 
     def test_texte_multilingual_allowed(self):
-        reason = mod._is_allowed("MyIA.AI.Notebooks/GenAI/Texte/09_Production_Patterns.ipynb")
+        reason = mod._is_allowed("MyIA.AI.Notebooks/GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb")
         assert reason is not None
         assert "multilingue" in reason.lower() or "mandarin" in reason.lower()
 
@@ -123,7 +123,7 @@ class TestAllowlist:
         # QC-Py-Cloud-03 was FALSELY allowlisted as "needs QC-Cloud re-exec" (it is local
         # Python, no QuantBook). The 简化 residue was fixed by local re-exec in #8553, so the
         # gated-residual allowlist entry is removed — the notebook must NOT be skipped now.
-        reason = mod._is_allowed("MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity.ipynb")
+        reason = mod._is_allowed("MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity-Python.ipynb")
         assert reason is None
 
     def test_random_notebook_not_allowed(self):

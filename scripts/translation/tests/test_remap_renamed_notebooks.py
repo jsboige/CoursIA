@@ -104,6 +104,57 @@ def _csv_rows(path: Path) -> list[list[str]]:
 # --------------------------------------------------------------- scenario 1
 
 
+@pytest.mark.parametrize("mode", ["diff", "historique", "cell_id"])
+@pytest.mark.parametrize("suffix", [
+    "é",
+    pytest.param('é"\t', marks=pytest.mark.skipif(
+        sys.platform == "win32", reason="guillemets et tabulations interdits par Windows"
+    )),
+])
+def test_chemins_cites_par_git(tmp_path, capsys, mode, suffix):
+    repo = tmp_path
+    _init_repo(repo)
+    _git(repo, "config", "core.quotePath", "true")
+    old = f"Étude{suffix}.ipynb"
+    middle = f"Intermédiaire{suffix}.ipynb"
+    new = f"Méthode{suffix}.ipynb"
+    old_twin = f"Étude{suffix}_en.ipynb"
+    new_twin = f"Méthode{suffix}_en.ipynb"
+    (repo / old).write_text(_notebook([("id-source", "x = 1")]), encoding="utf-8")
+    (repo / old_twin).write_text(_notebook([("id-jumeau", "x = 1")]), encoding="utf-8")
+    csv_rel = f"translations/Répertoire/table{suffix}.csv"
+    csv_path = repo / csv_rel
+    # Un CSV ancien sans identifiant ne peut etre rattache que par l'historique.
+    cell_id = "" if mode == "historique" else "id-source"
+    row = [old, cell_id, "code", "fr", "hash"]
+    _write_csv(csv_path, [HEADER, row])
+    base = _commit(repo, "source")
+    _git(repo, "mv", "--", old, middle)
+    _commit(repo, "premier deplacement")
+    _git(repo, "mv", "--", middle, new)
+    _commit(repo, "second deplacement")
+
+    args = ["--repo", str(repo), "--json"]
+    args += ["--base", base] if mode == "diff" else ["--repair-main"]
+    before = csv_path.read_bytes()
+    assert remap.main(args) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["per_csv"] == {csv_rel: 1}
+    assert report["twin_moves"] == [{"old": old_twin, "new": new_twin}]
+    if mode == "diff":
+        assert report["renames"] == [{"old": old, "new": new}]
+    elif mode == "historique":
+        assert report["sources"] == {old: "renommage-historique"}
+    else:
+        assert report["sources"] == {old: "identifiants-de-cellule (1 ids communs)"}
+    assert csv_path.read_bytes() == before
+    assert (repo / old_twin).is_file() and not (repo / new_twin).exists()
+
+    assert remap.main([*args, "--apply"]) == 0
+    assert _csv_rows(csv_path) == [HEADER, [new, *row[1:]]]
+    assert not (repo / old_twin).exists() and (repo / new_twin).is_file()
+
+
 def test_renommage_simple_les_lignes_csv_suivent(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()

@@ -12,7 +12,8 @@ Deux principes gouvernent ce module.
    l'intuition se publient telles quelles.
 2. La recette doit etre **fidele** au code de l'organe
    (`scripts/inference_trace.py`) : chaque entree de `RECIPES` cite les lignes qui
-   la fondent, et le test verifie que le vocabulaire est ferme.
+   la fondent, et le test verifie que le vocabulaire est ferme et que chaque plage
+   citee est exactement la methode cible (`recompute_recipe_evidence.py`, #30995).
 
 Historique du langage (mesure, pas choix apres coup)
 ----------------------------------------------------
@@ -25,6 +26,38 @@ deux paires partagent une case, un rectangle a cheval sur deux blocs) et les
 ci-dessous avant tout score, ajoute ces primitives. Ce qu'elle ajoute est publie
 et compte pour le langage, pas pour une regle isolee.
 
+Lot 10 de #27533 (``finned_x_wing``, ``finned_swordfish``) : leurs deux recettes
+n'ajoutent AUCUN symbole. Elles composent des terminaux existants -- ``IN`` avec
+le role libre ``fins`` (deja employe avec ``spots``, ``card`` ou ``extras``) et
+``XS`` pour la borne d'au plus trois ailerons dans un bloc -- et concluent par
+``ELIM``, l'elimination ne couvrant pas toute l'unite. Le langage reste donc en
+v2 : ce lot mesure deux regles de plus, il n'etend pas la mesure.
+
+Lot 11 de #27533 (``empty_rectangle``) : sa recette n'ajoute AUCUN symbole non
+plus. Elle reprend ``B``, ``V``, ``SPOTS[2,4]`` et ``IN`` -- le suffixe libre
+``L+C`` disant que les places de la valeur tiennent dans une ligne et une
+colonne du bloc -- puis ``C`` pour l'unite du lien fort ``S`` et ``OUT(s,B)``
+pour ses deux cases hors du bloc ; le cas transpose (lien fort en ligne) est
+compte dans ``variants``. Le langage reste en v2.
+
+Lot BUG+1 : la version 3 ajoute deux predicats globaux pour les cases vides
+et les occurrences par unite. Les recettes precedentes restent inchangees ;
+les scores reposent desormais sur ce vocabulaire etendu, defini ici avant leur
+nouvelle mesure.
+
+La version 4 distingue les chaines de candidats individuels et l'incompatibilite
+d'une cible avec leurs deux extremites : voir deux cases ne suffit pas lorsque
+deux candidats partagent une meme case.
+
+La version 5 ajoute deux symboles pour les ensembles presque verrouilles :
+l'ensemble lui-meme (`ALS`) et le candidat commun restreint de deux ensembles
+(`RESTRICTED_COMMON`). La recette d'ALS-XZ est courte parce que l'ensemble est
+emballe dans un terminal, quelle que soit sa taille.
+
+La version 6 ajoute quatre symboles pour Sue de Coq : le noyau pris sur une
+intersection (`CORE`), un secteur de la ligne ou du bloc (`SECTOR`, deux fois),
+l'absence de candidat commun aux secteurs (`DISJOINT`) et le compte exact des
+candidats sur l'ensemble (`COUNT_LOCKED`).
 Regle de cout
 -------------
 Tout symbole terminal coute 1 ; il n'y a pas de cout de composition. Un parametre
@@ -54,7 +87,7 @@ from dataclasses import dataclass
 from typing import Final, Iterable, Mapping
 
 # --------------------------------------------------------------------------- #
-# 1. Le langage : vocabulaire ferme (v2, fige avant la mesure)
+# 1. Le langage : vocabulaire ferme (v5, fige avant la mesure)
 # --------------------------------------------------------------------------- #
 
 #: Loci et quantifications.
@@ -99,6 +132,19 @@ LINKS: Final[Mapping[str, str]] = {
     "COLOR": "composante connexe coloree en n couleurs le long des liens forts",
     "CONFLICT": "deux cases de meme couleur se voient",
     "OUT": "les places du lien fort sont hors du motif nomme",
+    "XOR_CANDIDATES": "liens exclusifs entre candidats dans une case ou une unite",
+    "OPPOSITE_CONFLICTS": "le candidat cible contredit les deux couleurs",
+    "AIC_PATH": "chaine simple bornee de candidats, alternant liens forts et faibles, forte aux deux bouts",
+    "ENDPOINT_CONFLICTS": "le candidat cible est incompatible avec chacune des deux extremites",
+    "ALS": "ensemble presque verrouille : k cases d'une meme unite portant k+1 valeurs",
+    "RESTRICTED_COMMON": "un candidat commun dont toutes les places d'un ensemble "
+                         "voient toutes celles de l'autre",
+    "CORE": "deux ou trois cases de l'intersection d'une ligne et d'un bloc portant "
+            "au moins deux candidats de plus que de cases",
+    "SECTOR": "cases de la ligne ou du bloc, hors de l'intersection, qui partagent "
+              "un candidat avec le noyau",
+    "DISJOINT": "deux ensembles de cases sans candidat commun",
+    "COUNT_LOCKED": "un ensemble de cases portant autant de candidats que de cases",
 }
 
 #: Guards et hypotheses.
@@ -106,6 +152,8 @@ GUARDS: Final[Mapping[str, str]] = {
     "NEQ": "deux ensembles sont distincts",
     "EQ": "deux ensembles sont identiques",
     "HYP_UNIQUE": "hypothese que la grille a une solution unique",
+    "BUG_BIVALUES": "toutes les cases vides sont bivalentes sauf une trivalue",
+    "BUG_TWICE": "apres retrait du candidat, chaque chiffre manquant a deux places dans chaque unite",
 }
 
 #: Conclusions possibles d'une recette.
@@ -133,7 +181,7 @@ VOCABULARY: Final[Mapping[str, str]] = {
 #: Symboles qui exigent un parametre : un `CARD` nu ne dit rien, un `XS` nu non plus.
 _NEEDS_SUFFIX: Final[frozenset[str]] = frozenset(
     {"XS", "VS", "CARD", "SPOTS", "IN", "SHARE", "RECT", "SOLVED", "EMPTY", "ALT",
-     "PATH", "COLOR", "OUT"}
+     "PATH", "COLOR", "OUT", "AIC_PATH"}
 )
 
 #: Symboles qui n'en prennent pas : un suffixe y serait du bruit de lecture.
@@ -141,7 +189,10 @@ _NEEDS_SUFFIX: Final[frozenset[str]] = frozenset(
 #: parametres : deux occurrences du meme terminal s'ecrivent pareil.
 _NO_SUFFIX: Final[frozenset[str]] = frozenset(
     {"U", "L", "C", "B", "X", "P", "K", "V", "ONLY", "SEES", "NOSEES", "DIAG",
-     "S", "W", "CONFLICT", "NEQ", "EQ", "HYP_UNIQUE", "PLACE", "ELIM", "ELIM_U"}
+     "S", "W", "CONFLICT", "NEQ", "EQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE",
+     "XOR_CANDIDATES", "OPPOSITE_CONFLICTS", "ENDPOINT_CONFLICTS",
+     "ALS", "RESTRICTED_COMMON", "CORE", "SECTOR", "DISJOINT", "COUNT_LOCKED",
+     "PLACE", "ELIM", "ELIM_U"}
 )
 
 #: Un symbole est un nom du vocabulaire, suivi d'un suffixe parmi : `(...)` libre,
@@ -250,76 +301,98 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 25 regles de l'organe, transcrites depuis
+#: Recettes des 33 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
 RECIPES: Final[Mapping[str, Recipe]] = {
     recipe.rule: recipe
     for recipe in (
-        Recipe("naked_single", ("X", "CARD=1"), "PLACE", "inference_trace.py:305-315"),
-        Recipe("hidden_single", ("U", "V", "SPOTS=1"), "PLACE", "inference_trace.py:317-335"),
+        Recipe("naked_single", ("X", "CARD=1"), "PLACE", "inference_trace.py:335-345"),
+        Recipe("hidden_single", ("U", "V", "SPOTS=1"), "PLACE", "inference_trace.py:347-365"),
         Recipe("naked_pair", ("U", "XS(2)", "CARD=2", "EQ"), "ELIM_U",
-               "inference_trace.py:337-367"),
+               "inference_trace.py:367-397"),
         Recipe("naked_triple", ("U", "XS(3)", "CARD[2,3]", "VS(3)"), "ELIM_U",
-               "inference_trace.py:440-480"),
+               "inference_trace.py:500-540"),
         Recipe("naked_quad", ("U", "XS(4)", "CARD[2,4]", "VS(4)"), "ELIM_U",
-               "inference_trace.py:440-480"),
+               "inference_trace.py:500-540"),
         Recipe("hidden_pair", ("U", "VS(2)", "SPOTS<=2", "XS(2)"), "ELIM",
-               "inference_trace.py:488-524"),
+               "inference_trace.py:548-584"),
         Recipe("hidden_triple", ("U", "VS(3)", "SPOTS<=3", "XS(3)"), "ELIM",
-               "inference_trace.py:488-524"),
+               "inference_trace.py:548-584"),
         Recipe("hidden_quad", ("U", "VS(4)", "SPOTS<=4", "XS(4)"), "ELIM",
-               "inference_trace.py:488-524"),
+               "inference_trace.py:548-584"),
         Recipe("pointing_pair", ("B", "V", "SPOTS>=2", "L", "IN(spots,L)"), "ELIM_U",
-               "inference_trace.py:369-398"),
+               "inference_trace.py:399-428"),
         Recipe("locked_claiming", ("U", "V", "SPOTS>=2", "B", "IN(spots,B)"), "ELIM_U",
-               "inference_trace.py:535-570"),
+               "inference_trace.py:595-630"),
         Recipe("x_wing", ("V", "L", "L", "SPOTS=2", "EQ"), "ELIM_U",
-               "inference_trace.py:400-426"),
+               "inference_trace.py:430-480"),
         Recipe("swordfish", ("V", "U", "U", "U", "SPOTS[2,3]", "IN(spots,U*3)"), "ELIM_U",
-               "inference_trace.py:580-631"),
+               "inference_trace.py:640-690"),
         Recipe("jellyfish", ("V", "U", "U", "U", "U", "SPOTS[2,4]", "IN(spots,U*4)"),
-               "ELIM_U", "inference_trace.py:580-631"),
+               "ELIM_U", "inference_trace.py:640-690"),
+        Recipe("finned_x_wing",
+               ("V", "L", "L", "SPOTS>=2", "IN(spots,U*2)", "IN(fins,B)",
+                "XS(<=3)"), "ELIM", "inference_trace.py:700-780"),
+        Recipe("finned_swordfish",
+               ("V", "U", "U", "U", "SPOTS>=2", "IN(spots,U*3)", "IN(fins,B)",
+                "XS(<=3)"), "ELIM", "inference_trace.py:700-780"),
         Recipe("skyscraper",
                ("V", "S", "S", "SHARE(1)", "NOSEES", "SEES", "SEES"),
-               "ELIM", "inference_trace.py:663-721"),
+               "ELIM", "inference_trace.py:812-870"),
         Recipe("two_string_kite", ("V", "S", "S", "K", "SEES", "SEES"),
-               "ELIM", "inference_trace.py:723-761"),
+               "ELIM", "inference_trace.py:872-910"),
+        Recipe("empty_rectangle",
+               ("B", "V", "SPOTS[2,4]", "IN(spots,L+C)", "C", "S",
+                "OUT(s,B)", "SEES", "SEES"), "ELIM",
+               "inference_trace.py:1744-1793", variants=2),
         Recipe("xy_wing",
                ("W", "W", "W", "SEES", "SEES", "SEES",
-                "SEES"), "ELIM", "inference_trace.py:765-813"),
+                "SEES"), "ELIM", "inference_trace.py:914-962"),
         Recipe("xyz_wing",
                ("X", "CARD=3", "W", "W", "W", "SEES", "SEES",
                 "SEES", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:815-855"),
+               "inference_trace.py:964-1004"),
         Recipe("remote_pairs",
                ("VS(2)", "X", "CARD=2", "PATH(odd,>=3)", "SEES", "SEES"),
-               "ELIM", "inference_trace.py:886-935"),
+               "ELIM", "inference_trace.py:1035-1084"),
         Recipe("xy_chain",
                ("V", "X", "CARD=2", "PATH(>=3)", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:1016-1126"),
+               "inference_trace.py:1165-1192"),
         Recipe("x_chain", ("V", "ALT(>=3)", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:937-1014"),
+               "inference_trace.py:1086-1130"),
         Recipe("simple_coloring",
                ("V", "S", "COLOR(2)", "CONFLICT", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:1414-1510"),
+               "inference_trace.py:1580-1676"),
         Recipe("w_wing",
                ("W", "W", "NOSEES", "S", "OUT(s,wings)", "SEES",
                 "SEES", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:1512-1574"),
+               "inference_trace.py:1678-1740"),
         Recipe("unique_rectangle",
                ("HYP_UNIQUE", "RECT(2B)", "EMPTY(4X)", "V", "V", "CARD=2", "CARD>2",
                 "CARD=3", "EQ", "P", "VS(m)", "IN(card,extras)", "P", "IN(spots,U)",
-                "DIAG", "IN(spots,2L2C)"), "ELIM", "inference_trace.py:1128-1275",
+                "DIAG", "IN(spots,2L2C)"), "ELIM", "inference_trace.py:1277-1335",
                variants=6),
         Recipe("hidden_rectangle",
                ("HYP_UNIQUE", "RECT(2B)", "EMPTY(4X)", "V", "V", "CARD=2",
-                "IN(spots,L+C)"), "ELIM", "inference_trace.py:1277-1313"),
+                "IN(spots,L+C)"), "ELIM", "inference_trace.py:1443-1479"),
         Recipe("avoidable_rectangle",
                ("HYP_UNIQUE", "RECT(2B)", "EMPTY(4X)", "SOLVED(3)", "DIAG",
-                "SOLVED(2)", "P", "CARD=2"), "ELIM", "inference_trace.py:1315-1391",
+                "SOLVED(2)", "P", "CARD=2"), "ELIM", "inference_trace.py:1481-1557",
                variants=2),
+        Recipe("bug_plus_one", ("HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE"),
+               "PLACE", "inference_trace.py:1834-1869"),
+        Recipe("xor_coloring", ("XOR_CANDIDATES", "COLOR(2)", "OPPOSITE_CONFLICTS"),
+               "ELIM", "inference_trace.py:1871-1944"),
+        Recipe("aic", ("AIC_PATH(<=9)", "ENDPOINT_CONFLICTS"), "ELIM",
+               "inference_trace.py:1946-2007"),
+        Recipe("als_xz",
+               ("ALS", "ALS", "RESTRICTED_COMMON", "SEES", "SEES"),
+               "ELIM", "inference_trace.py:2009-2079"),
+        Recipe("sue_de_coq",
+               ("CORE", "SECTOR", "SECTOR", "DISJOINT", "COUNT_LOCKED", "SEES"),
+               "ELIM", "inference_trace.py:2081-2163"),
     )
 }
 

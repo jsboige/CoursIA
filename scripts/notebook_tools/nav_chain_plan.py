@@ -236,6 +236,10 @@ def build_plan(notebooks, series_filter=None) -> dict:
     (liste de refus motives), `survivors` (l'entree conservee par serie),
     `orphans` (les orphelines vues par l'organe).
     """
+    # Meme perimetre que le controle : les artefacts generes ne sont pas des
+    # crans de chaine. Sans ce filtre, un artefact dans le dossier gonfle la
+    # serie et fait passer une entree unique au seuil de l'organe (#33215).
+    notebooks = cnc.split_artifacts(notebooks)[0]
     inbound, outbound, series = cnc.build_graph(notebooks)
     report = cnc.analyse(inbound, outbound, series)
     baseline_keys = cnc._finding_keys(report)
@@ -371,7 +375,7 @@ def _pick_donor(orphan, candidates, outbound, members, repaired, survivor=None):
 
     1. **Jumeau** d'abord. Quand l'orpheline est la VARIANTE d'un autre carnet
        de la meme serie (`Search-03b-PatternDatabases-CSharp` est la variante
-       C# de `Search-03b-PatternDatabases`), le lien qui manque est le lien
+       C# de `Search-03b-PatternDatabases-Python`), le lien qui manque est le lien
        de VARIANTE, et il appartient au jumeau de reference. Le donneur
        reciprocal -- le membre que l'orpheline nomme -- n'est pas
        necesariamente le jumeau : l'orpheline peut nommer son **predecesseur
@@ -540,7 +544,7 @@ def _label(donor: Path, orphan: Path, tier: str, members) -> str:
     - lien de CHAINE vers le **voisin immediat** de la serie : `Suivant >>` ou
       `<< Precedent`, formes deja dominantes aussi ;
     - sinon : le libelle **nomme la cible**, comme le fait deja le depot
-      (`[Search-02-Uninformed](Search-02-Uninformed.ipynb)`). Un libelle qui
+      (`[Search-02-Uninformed-Python](Search-02-Uninformed-Python.ipynb)`). Un libelle qui
       ment sur la direction (`Suivant >>` vers un carnet qui n'est pas le
       suivant) serait pire qu'un libelle neutre.
     """

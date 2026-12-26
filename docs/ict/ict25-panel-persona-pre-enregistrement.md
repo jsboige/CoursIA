@@ -216,7 +216,7 @@ Ce que le run devra changer, et ce qu'il devra produire, pour que le §2 soit é
 
 ## 7. Ce que ce document ne fait pas
 
-- Il **ne modifie pas** le carnet ICT-25 : trois PRs d'autres lanes le tiennent ouvert au moment de la rédaction (`#26601` renommage du capstone, `#26705` témoin négatif du palier 16, `#26742` déplacement d'ICT-25b). Toute écriture dans ce fichier aurait collisionné. Le code du carnet n'est **pas** réécrit ici ; le seul ajout de code est le harnais de contrôle `scripts/ict25_ews_controls.py`, qui **lit** le carnet sans le modifier.
+- Il **ne modifie pas** le carnet ICT-25 : trois PRs d'autres lanes le tiennent ouvert au moment de la rédaction (`#26601` renommage du capstone, `#26705` témoin négatif du palier 16, `#26742` déplacement d'ICT-25b). Toute écriture dans ce fichier aurait collisionné. Le code du carnet n'est **pas** réécrit ici ; le seul ajout de code est le harnais de contrôle `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/ict25_ews_controls.py`, qui **lit** le carnet sans le modifier.
 - Il **ne conclut rien** sur le panel persona, ni sur la contamination de l'identité.
 - Il **ne requalifie pas** les verdicts du carnet §5★, qui décrivent des mesures différentes (onset dynamique, décomposition N′ sur le run inline) et gardent leur propre provenance.
 - Il **ne prétend pas** que le prérequis mesuré au §4 vaut résultat : trois graines concordantes, p = 0,25.

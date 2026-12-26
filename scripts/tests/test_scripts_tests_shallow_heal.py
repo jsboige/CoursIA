@@ -123,7 +123,11 @@ def test_work_dir_shallow_reutilise_profondeur_conservee(shallow_repo, tmp_path)
     result = _run_heal(clone, tmp_path)
     assert result.returncode == 0, result.stderr
     assert "profondeur conservee" in result.stdout
-    assert "graphe d'objets incomplet" not in result.stdout
+    # La branche de purge a ete renommee par #31816 (le HEAL purge aussi un
+    # graphe VIDE ou un HEAD invalide, pas seulement un graphe illisible) :
+    # l'assertion negative doit suivre le message, sinon elle ne prouve plus
+    # rien -- un work dir SHALLOW ne doit pas etre purge.
+    assert "graphe vide ou HEAD/objet invalide" not in result.stdout
     assert "unshallow explicite reussi" not in result.stdout
     assert (clone / ".git").is_dir()
     # Le work dir reste SHALLOW : c'est l'etape T-K (bornée) qui elargit.
@@ -140,7 +144,8 @@ def test_graphe_illisible_purge_le_work_dir(shallow_repo, tmp_path):
     est la **lecture** du graphe, pas sa profondeur : un `HEAD` qui pointe
     un objet absent fait echouer `git rev-list --all --count` (verifie :
     `fatal: bad object HEAD`), et c'est exactement ce que la branche
-    "graphe d'objets incomplet" doit attraper.
+    "graphe vide ou HEAD/objet invalide" doit attraper (#31816 : la purge
+    couvre desormais aussi un graphe vide et un HEAD invalide).
     """
     clone, _ = shallow_repo
     head = clone / ".git" / "HEAD"
@@ -149,5 +154,5 @@ def test_graphe_illisible_purge_le_work_dir(shallow_repo, tmp_path):
 
     result = _run_heal(clone, tmp_path)
     assert result.returncode == 0, result.stderr
-    assert "graphe d'objets incomplet" in result.stdout
+    assert "graphe vide ou HEAD/objet invalide" in result.stdout
     assert not (clone / ".git").exists()

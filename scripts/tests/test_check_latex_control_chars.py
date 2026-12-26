@@ -210,6 +210,74 @@ class TestIssue30299MissingQueues(unittest.TestCase):
         self.assertEqual([h["command"] for h in hits], ["\\top"])
 
 
+# --- #30308: frequent queues outside the t row ----------------------------
+
+class TestIssue30308MissingQueues(unittest.TestCase):
+    """The corpus census found ten frequent omissions on the b, a, and r
+    rows. Exercise each through find_defects with the actual Python control
+    character left by the eaten escape, and assert the exact command."""
+
+    def assert_command(self, text, command):
+        hits = clc.find_defects(text)
+        self.assertEqual([h["command"] for h in hits], [command])
+
+    def test_big(self):
+        self.assert_command("$x \x08ig(x)$", "\\big")
+
+    def test_bmod(self):
+        self.assert_command("$x \x08mod 5$", "\\bmod")
+
+    def test_bigr(self):
+        self.assert_command("$x \x08igr(x)$", "\\bigr")
+
+    def test_bigl(self):
+        self.assert_command("$x \x08igl(x)$", "\\bigl")
+
+    def test_boxed(self):
+        self.assert_command("$x \x08oxed{x}$", "\\boxed")
+
+    def test_bigcap(self):
+        self.assert_command("$x \x08igcap A$", "\\bigcap")
+
+    def test_arg(self):
+        self.assert_command("$x \x07rg(x)$", "\\arg")
+
+    def test_rceil(self):
+        self.assert_command("$x \rceil x$", "\\rceil")
+
+    def test_rvert(self):
+        self.assert_command("$x \rvert y$", "\\rvert")
+
+    def test_rVert(self):
+        self.assert_command("$x \rVert y$", "\\rVert")
+
+    def test_correct_commands_with_literal_backslashes_are_clean(self):
+        text = r"$\big \bmod \bigr \bigl \boxed \bigcap \arg \rceil \rvert \rVert$"
+        self.assertEqual(clc.find_defects(text), [])
+
+    def test_longest_queue_after_lf_preserves_word_boundary(self):
+        # The LF between the control and queue is skipped, but the character
+        # after the longest queue must remain available for the word-boundary
+        # check. Otherwise a queue prefix would falsely match inside a word.
+        self.assertEqual(clc.find_defects("$x^\v\narepsilonXYZ$"), [])
+
+    def test_big_commands_require_their_full_word_boundary(self):
+        # The related names are separate TeX commands. A letter immediately
+        # after each complete spelling makes it a longer command, not a hit.
+        for suffix in ("ig", "igl", "igr"):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(clc.find_defects("$x \x08" + suffix + "x$"), [])
+
+    def test_all_declared_queues_fit_the_candidate_limit(self):
+        # A queue longer than the search limit is unreachable and silently
+        # creates a blind spot. Keep this as a table contract while behavior
+        # tests above cover the new frequent entries.
+        for first, queues in clc.QUEUES.items():
+            for queue in queues:
+                with self.subTest(first=first, queue=queue):
+                    self.assertLessEqual(len(queue), clc.MAXQ)
+
+
 class TestIssue30299LeadingLineBreakOfDisplayBlock(unittest.TestCase):
     """A display block written `$$` alone on its first and last lines is the
     ordinary layout. The organ read its first line break as an eaten `\\n`

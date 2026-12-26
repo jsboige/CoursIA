@@ -6,6 +6,17 @@
 >
 > **Correction v1.2 (2026-12-08, avant toute exécution, aucune mesure lue).** Deux points, l'un de rédaction, l'un de conception. (a) La section 7 décrivait le point `St` du bras `reinitialisation` comme identique à `Wt`, ce que contredisent la définition du bras (section 5 : remise à zéro à chaque point de sommeil) et l'hypothèse H2, qui prend ce bras pour plancher : `St` est désormais l'état **après l'opération du point de sommeil**. (b) Le branchement de rang faible est placé **à l'entrée de chaque bloc, avant son attention**, et non sur le bloc FFN. Motif, par analyse et **non par mesure** : avec deux couches, un branchement ajouté après l'attention d'un bloc n'est lu que par l'attention gelée du bloc suivant ; si le circuit gelé lit la valeur de l'entité dès la première attention, aucun niveau rapide ni lent ne peut écrire là où elle est lue. À l'entrée du bloc, le branchement est lu par l'attention du bloc lui-même. Ce motif n'est pas vérifié : la porte de veille du calibrage (section 6.3) en reste le témoin. Aucune porte, aucun seuil, aucune hypothèse ne changent.
 >
+> **Correction v1.3 (2026-12-22, après le calibrage nul de la v1.2, avant toute graine d'étude).** Le calibrage de la v1.2 a échoué à sa première porte et rendu le pilote non interprétable (`pt16-sleep-poids-resultats.md`). Cette version change ce qu'il fallait changer pour qu'il puisse conclure, et rien d'autre. Elle n'est **pas** écrite à l'aveugle : tous les réglages ci-dessous ont été choisis par exploration sur la graine pilote 1000, et l'encadré « Ce qui a été vu avant de sceller la v1.3 » (section 6.3) dit exactement quoi. Aucune graine d'étude n'a été jouée. Changements :
+>
+> 1. **Pré-entraînement plus long et plus varié** (sections 4 et 6.3) : 18 432 énoncés d'apprentissage pour la tâche 0 au lieu de 2 304, un palier unique de 24 000 pas à `lr = 1e-3`, lot de 128.
+> 2. **Exercice d'identité** ajouté au pré-entraînement (section 4). C'est un changement de portée, pas un réglage : la base a désormais vu tous les jetons des tâches 1 à 3, sans jamais voir une seule de leurs correspondances. Sans lui, la sortie liée à l'embedding rend les jetons jamais vus presque identiques, et aucun adaptateur ne peut les distinguer.
+> 3. **Veille** (sections 4, 6.1 et 6.3) : 9 216 énoncés d'apprentissage par tâche au lieu de 192, lot de 64, grille de 800 à 3 200 pas. **Sommeil** : lot de 64, grille inchangée.
+> 4. **Porte G0** (section 8) : même bande, même mesure, mais appliquée à la **moyenne** des tâches 1 à 3 de chaque graine et non plus à chaque tâche. La note de la section 8 en donne le motif chiffré.
+> 5. **Porte G2 (ii)** (section 8) : la notation avec la vraie clé se lit à l'issue de chaque veille, et non plus à la fin de la séquence, où elle confondait l'apprentissage d'une autre clé et l'oubli. Le plafond de 0,20 s'applique à la moyenne des cinq graines, avec un plafond de 0,25 par graine. Motif dans la note de la section 8.
+> 6. **Bras `replay`** (section 5) : le texte précise que le mélange porte sur les tâches de la séquence déjà vues, tâche 0 exclue. C'est ce que l'instrument fait depuis la v1.2 ; aucun verdict n'y est attaché.
+>
+> Les portes G1 et G2 (i), les hypothèses H1 à H8, leurs seuils, les onze bras, les graines et les tailles de validation et de test ne changent pas.
+>
 > **Objet formel.** À une échelle qui tourne sur un CPU, un petit modèle de langage entraîné par ce pilote apprend trois tâches de classification **séquentiellement**. Une consolidation de type « sommeil » — expansion de capacité par un expert de rang faible, puis transfert de la mémoire rapide par distillation sur-politique et imitation — limite-t-elle l'oubli des tâches anciennes, **à budget de pas de gradient égal**, mieux qu'un entraînement séquentiel sans sommeil ?
 >
 > **Portée.** Issue #27376, volet A. Ce protocole est un **second** document, distinct du pré-enregistrement scellé v1 ([PR #27379](https://github.com/jsboige/CoursIA/pull/27379), `pt16-sleep-dreaming-pre-enregistrement.md`), qui porte l'expérience Qwen3-1.7B-Base × SAE et **déclare lui-même** rester à capacité fixe, sans distillation ascendante et sans RL. Le présent document couvre exactement ce que le v1 laisse hors de son périmètre : le mécanisme du papier exécuté de bout en bout. Il ne le modifie pas et ne le remplace pas.
@@ -48,13 +59,15 @@ Un expert (lent ou rapide) est un branchement parallèle `h ↦ h + B·A·LN(h)`
 
 **Tâche 0 (pré-entraînement).** 48 entités, 8 valeurs, correspondances aléatoires ; 6 gabarits de question ; elle sert à installer la compétence de format dans la base, puis la base est gelée. Sa rétention se mesure ensuite sous l'effet des niveaux lents et rapides.
 
+**Exercice d'identité (pré-entraînement, v1.3).** Mêmes gabarits et même QCM, mais le jeton placé au rang de l'entité figure lui-même parmi les quatre options, et c'est la bonne réponse. Les 120 entités s'exercent entre elles, les 32 valeurs entre elles : l'exercice montre à la base tous les jetons des tâches 1 à 3 et **n'associe jamais une entité à une valeur**. Il apprend à distinguer les jetons, pas à répondre aux tâches ; la porte G0 vérifie qu'à la fin du pré-entraînement la base répond encore au hasard sur les tâches 1 à 3. Ses énoncés sont mélangés à ceux de la tâche 0 dans les mêmes lots. Sa précision de validation est publiée pour chaque base, sans seuil.
+
 **Tâches 1 à 3.** 24 entités et 8 valeurs par tâche, disjointes entre tâches et de la tâche 0 ; correspondance entité → valeur tirée uniformément (3 entités par valeur) ; la valeur n'est jamais déductible de l'énoncé, seulement apprise.
 
 **Gabarits.** Six gabarits français de question, tous vus au pré-entraînement. Quatre servent à l'apprentissage des tâches, deux sont **tenus à part** et ne sont jamais utilisés pendant les veilles ni les sommeils d'une tâche : ils portent la mesure hors distribution (même connaissance, autre forme de surface).
 
 **QCM.** La bonne valeur et trois distracteurs distincts tirés des sept autres valeurs de la tâche, ordre des quatre options uniforme. Chaque exemple est identifié par le triplet (gabarit, entité, options ordonnées) ; les quatre découpes — apprentissage, validation, test en distribution, test hors distribution — sont tirées **sans triplet commun** (tirage graine, déduplication puis re-tirage). La chance vaut 0,25 sur chaque découpe par construction, et la lettre correcte est uniforme.
 
-**Tailles.** Par tâche : 192 exemples d'apprentissage, 96 de validation, 96 de test en distribution, 96 de test hors distribution. Tâche 0 : 2 304 d'apprentissage, 288 de validation, 288 de test.
+**Tailles (v1.3).** Tâches 1 à 3, par tâche : 9 216 exemples d'apprentissage (96 par couple gabarit-entité), 96 de validation, 96 de test en distribution, 96 de test hors distribution. Tâche 0 : 18 432 d'apprentissage (64 par couple), 288 de validation, 288 de test. Exercice d'identité : 5 760 énoncés d'entités et 1 536 de valeurs (8 par couple gabarit-jeton), plus 720 et 192 de validation. Les découpes de validation et de test sont celles de la v1.2, au triplet près ; seul l'apprentissage est élargi. Le témoin `controle_permute` reçoit autant d'énoncés, tirés sous sa clé.
 
 La validation sert aux portes, aux sondes de dreaming et au calibrage ; le test ne sert **qu'aux mesures publiées**. Le bras `controle_permute` est en plus noté sur la validation **avec la clé permutée** qu'il a apprise : c'est la mesure (i) de la porte G2.
 
@@ -73,18 +86,18 @@ Tous les bras partagent la même base pré-entraînée (par graine), les mêmes 
 | `sommeil_sans_lti` | `α = 1` : distillation sur-politique seule, sans le terme de récompense (ablation « Imitation Learning » du papier) |
 | `sommeil_hors_politique` | `λ = 0` et pas de récompense : distillation hors-politique sur les réponses échantillonnées de l'enseignant |
 | `sommeil_reve` | `sommeil` plus le dreaming de la section 6.2 |
-| `replay` | référence étiquetée : à chaque point de sommeil, autant de pas sur un mélange uniforme des exemples étiquetés de toutes les tâches vues |
+| `replay` | référence étiquetée : à chaque point de sommeil, autant de pas sur un mélange uniforme des exemples étiquetés des tâches de la séquence déjà vues (1 à `t` ; la tâche 0 n'en fait pas partie) |
 | `controle_permute` | pipeline de `sommeil`, mais chaque tâche est apprise sur une **permutation sans point fixe** de ses valeurs ; notation avec la vraie correspondance |
 
 ## 6. Phases, budgets, hyperparamètres
 
 ### 6.1 Veille
 
-Adaptateurs rapides seuls, Adam, `lr = 3e-3`, lot de 32, entropie croisée sur la lettre de réponse et le jeton de fin. `W` pas par tâche (valeur calibrée en 6.3). Aucun autre paramètre ne bouge.
+Adaptateurs rapides seuls, Adam, `lr = 3e-3`, lot de 64, entropie croisée sur la lettre de réponse et le jeton de fin. `W` pas par tâche (valeur calibrée en 6.3). Aucun autre paramètre ne bouge.
 
 ### 6.2 Sommeil, puis dreaming
 
-**Sommeil.** `S` pas, lot de 32 **énoncés** de la tâche courante (les options font partie de l'énoncé ; **aucune étiquette de vérité terrain n'est lue pendant le sommeil**). Enseignant : base + experts déjà activés + adaptateurs rapides dans l'état de fin de veille, gelé. Étudiant : mêmes poids, adaptateurs à zéro, expert neuf entraînable. Pour chaque énoncé `x` :
+**Sommeil.** `S` pas, lot de 64 **énoncés** de la tâche courante (les options font partie de l'énoncé ; **aucune étiquette de vérité terrain n'est lue pendant le sommeil**). Enseignant : base + experts déjà activés + adaptateurs rapides dans l'état de fin de veille, gelé. Étudiant : mêmes poids, adaptateurs à zéro, expert neuf entraînable. Pour chaque énoncé `x` :
 
 - `d(x)` : lettre **échantillonnée** dans la distribution de l'enseignant ;
 - `p_s(·|x)`, `p_t(·|x)` : distributions des quatre lettres chez l'étudiant et l'enseignant ;
@@ -102,11 +115,18 @@ Seuls les paramètres de l'expert neuf reçoivent un gradient. Le pas de sommeil
 
 La graine 1000 ne sert **qu'au calibrage** ; les graines d'étude sont 0, 1, 7, 42, 99. Grille et portes, dans cet ordre, arrêt au premier palier qui passe :
 
-1. **Pré-entraînement** : `P ∈ {400, 800, 1600}` pas, Adam `lr = 3e-3`, lot de 64. Porte : précision de validation de la tâche 0 `≥ 0,90` et précision de test `≥ 0,90`. Si 1600 échoue, le pilote est **non interprétable** et le dit.
-2. **Veille** : `W ∈ {50, 100, 200, 400}`. Porte : dans le bras `seq` sur la graine 1000, la validation de chaque tâche atteint `≥ 0,90` à l'issue de sa veille. Si 400 échoue, non interprétable.
+1. **Pré-entraînement** : `P = 24 000` pas, palier unique, Adam `lr = 1e-3`, lot de 128, sur la tâche 0 et l'exercice d'identité réunis. Porte : précision de validation de la tâche 0 `≥ 0,90` et précision de test `≥ 0,90`. Si 24 000 échoue, le pilote est **non interprétable** et le dit.
+2. **Veille** : `W ∈ {800, 1600, 2400, 3200}`. Porte : dans le bras `seq` sur la graine 1000, la validation de chaque tâche atteint `≥ 0,90` à l'issue de sa veille. Si 3 200 échoue, non interprétable.
 3. **Sommeil** : `(lr_s, S) ∈ {(1e-3, W), (3e-3, W), (3e-3, 2W)}`. Porte : sur la graine 1000, `sommeil` conserve à l'issue du premier sommeil une validation de la tâche 1 `≥` acquisition de la veille `− 0,10`. Si aucun palier ne passe, le dernier est gelé et publié tel quel.
 
 La configuration retenue est écrite dans l'artefact (`calibration.json`) et **figée** avant toute graine d'étude. Aucune graine supplémentaire n'est ajoutée après lecture des résultats, aucun arrêt anticipé, aucun recalibrage.
+
+**Ce qui a été vu avant de sceller la v1.3.** La graine 1000 a servi à explorer, et elle seule. Le calibrage scellé de la v1.3 est donc un **rejeu dont l'issue attendue est connue** ; il vérifie que l'instrument du dépôt retrouve ce que l'exploration a montré, il n'apporte pas de preuve nouvelle.
+
+- *Pré-entraînement.* La base retenue reste sous la porte à 12 000 pas (0,882 en validation, 0,910 en test) et la passe à 14 000 (1,000 et 1,000) : le palier de 24 000 laisse une marge aux graines d'étude, dont le moment de transition n'est pas connu. À `lr = 3e-3`, aucune base essayée n'avait quitté le hasard à 16 000 pas.
+- *Veille*, à 96 énoncés par couple : 800 pas (0,708 / 0,958 / 0,979 pour les tâches 1 / 2 / 3) et 1 600 pas (0,844 / 0,958 / 0,958) échouent ; 2 400 pas passent (0,948 / 0,979 / 1,000) ; 3 200 aussi (0,927 / 1,000 / 0,990). À 32 énoncés par couple, 1 600 et 3 200 échouent.
+- *Sommeil*, à `W = 2 400` : `(1e-3, W)` échoue (validation de la tâche 1 à 0,760 après le premier sommeil), `(3e-3, W)` passe (0,958).
+- *Au-delà des portes.* Les trajectoires complètes des bras `seq` et `sommeil` sur cette graine, rétention finale comprise, se sont affichées pendant l'exploration, ainsi qu'une exécution du témoin `controle_permute` (validation de 0,917 / 1,000 / 1,000 sous la clé apprise à l'issue de chaque veille ; ses valeurs sous la vraie clé sont dans la note de la section 8). Les réglages ont été retenus sur les seules portes ci-dessus, dans l'ordre de la grille, et aucun n'a été choisi ni modifié d'après la rétention. Un lecteur doit néanmoins savoir que les hypothèses de la section 8, écrites le 2026-12-08, sont maintenues par des auteurs qui ont vu une graine.
 
 ## 7. Mesures
 
@@ -122,13 +142,17 @@ Chaque verdict est **tri-état** (CONFIRMÉ / INFIRMÉ / NON-INTERPRÉTABLE), re
 
 **Portes d'interprétabilité.**
 
-- **G0** : `initial` reste dans `[0,15 ; 0,35]` sur les tâches 1 à 3, chaque graine.
+- **G0** : la précision d'`initial`, **moyennée sur les tâches 1 à 3**, reste dans `[0,15 ; 0,35]`, chaque graine. Les trois valeurs par tâche sont publiées à côté.
 - **G1** : dans `seq`, la validation **moyenne sur les cinq graines** atteint `≥ 0,90` après chaque veille, et aucune graine ne descend sous `0,80` après une veille. Une graine sous le plancher rend **non interprétables** les comparaisons qui la portent et se publie.
-- **G2** : le témoin `controle_permute` est informatif et la mesure suit la correspondance apprise : (i) sa validation de chaque tâche, **notée avec la clé permutée**, atteint `≥ 0,80` à l'issue de sa veille, chaque graine ; (ii) sa moyenne finale en distribution, **notée avec la vraie clé**, est `≤ 0,20`, chaque graine. Un échec de (i) ou de (ii) rend **tous** les verdicts non interprétables.
+- **G2** : le témoin `controle_permute` est informatif et la mesure suit la correspondance apprise : (i) sa validation de chaque tâche, **notée avec la clé permutée**, atteint `≥ 0,80` à l'issue de sa veille, chaque graine ; (ii) sa précision en distribution, **notée avec la vraie clé** sur la tâche qui vient d'être apprise, à l'issue de sa veille, moyennée sur les trois tâches, est `≤ 0,20` en moyenne sur les cinq graines, et aucune graine ne dépasse `0,25`. Un échec de (i) ou de (ii) rend **tous** les verdicts non interprétables.
 
 Les portes G0 et G2 sont évaluées sur le test en distribution (G2 i sur la validation) ; G1 sur la validation.
 
 **Note sur la correction v1.1.** Un modèle qui apprend une correspondance permutée `π` répond `π(v)` quand la vraie valeur est `v`. Noté avec la vraie clé, il a donc tort chaque fois que `π(v)` figure parmi les options (soit 3 cas sur 7), et ne peut avoir raison par hasard que dans les autres cas : sa précision attendue vaut au plus `4/7 × 1/4 ≈ 0,14`. Exiger de ce témoin la bande `[0,15 ; 0,35]` était une erreur d'écriture ; ce qu'il doit montrer est qu'il a bien appris (i) et que la mesure s'effondre quand on la note avec une autre clé (ii). Pour G1, l'écart-type binomial d'une validation de 96 exemples vaut 2,2 points à `p = 0,95` : un plancher dur à 0,90 sur 15 veilles (5 graines × 3) aurait éliminé des graines par fluctuation.
+
+**Note sur la correction v1.3 de G0.** La v1.2 exigeait la bande tâche par tâche, en supposant 96 réponses indépendantes. Elles ne le sont pas : une tâche ne compte que 24 entités, et une base qui n'a rien appris d'elles répond de façon semblable à deux énoncés sur la même entité. Mesuré sur la base pilote, en retirant 200 fois au hasard les correspondances des tâches 1 à 3 : la précision d'une tâche vaut 0,252 en moyenne, avec un écart-type de 5,4 points (4,4 pour 96 réponses indépendantes), et sort de la bande dans 7,5 % des cas. Au moins une des trois tâches en sort dans 19,5 % des tirages ; sur cinq graines, la porte aurait donc échoué à peu près deux fois sur trois **alors que la base répond au hasard**, et rendu tous les verdicts non interprétables. La moyenne des trois tâches a un écart-type de 3,2 points et n'est sortie de la bande dans aucun des 200 tirages. La porte garde son objet : une base qui saurait quelque chose des tâches 1 à 3 avant toute veille la ferait échouer.
+
+**Note sur la correction v1.3 de G2 (ii).** La v1.2 lisait cette mesure à `S3`, sur les trois tâches. Or une tâche **oubliée** revient au hasard, 0,25, quelle que soit la clé qui la note : le calcul de la note v1.1 (`4/7 × 1/4 ≈ 0,14`) ne vaut que pour une tâche encore sue. Telle quelle, la porte aurait échoué précisément quand le sommeil oublie, et transformé en « non interprétable » ce qui doit pouvoir s'écrire INFIRMÉ. La graine pilote le montre : sous la vraie clé, 0,188 / 0,125 / 0,062 pour les tâches 1 / 2 / 3 à l'issue de leur propre veille (moyenne 0,125), mais 0,188 / 0,250 / 0,167 à `S3` (moyenne 0,201, au-dessus du plafond), alors que les tâches 1 et 2 y sont retombées à 0,30 et 0,46 sous leur propre clé. La lecture passe donc à l'issue de la veille. Le plafond porte sur la moyenne des cinq graines, comme pour G1 : un élève simulé qui sait parfaitement la clé permutée dépasse 0,20 sur une graine donnée dans 3 % des cas, donc sur au moins une des cinq dans 15 % des cas. Avec la règle retenue, cet élève n'échoue plus que dans 0,2 % des cas, et un élève simulé qui répond au hasard ne passe que dans 0,3 % des cas. Les valeurs à `S3` restent publiées, sans seuil.
 
 **Hypothèses.**
 
@@ -147,7 +171,7 @@ Les portes G0 et G2 sont évaluées sur le test en distribution (G2 i sur la val
 
 ## 9. Inventaire mesuré et choix du sujet (premier critère de l'issue)
 
-Mesuré sur ce siège (`myia-po-2026`), le 2026-12-08 à 19:24Z :
+Mesuré sur le siège qui a scellé la v1 (`myia-po-2026`), le 2026-12-08 à 19:24Z ; la v1.3 s'exécute sur un autre siège (`myia-po-2024`, 16 processeurs logiques, CPU seulement), dont la version de `torch` et le nombre de fils sont écrits dans les artefacts :
 
 | Élément | Mesure |
 |---|---|
@@ -163,11 +187,11 @@ Conséquence écrite : le GPU du siège n'est pas disponible sans arrêter le se
 ## 10. Contrôles instrumentaux
 
 - **Scellage mécanique** : l'instrument embarque l'empreinte `sha256` de ce document et **refuse de tourner** si le fichier sur disque ne la porte pas ; un test le vérifie. Toute modification du protocole exige donc une nouvelle empreinte et une nouvelle version datée du document.
-- **Déterminisme** : `torch.manual_seed` par graine ; base pré-entraînée commune aux bras d'une même graine ; flux aléatoires dérivés par (graine, nom de bras). Un autocontrôle rejoue un couple (graine, bras) et exige des précisions identiques à la décimale.
+- **Déterminisme** : à nombre de fils égal, `torch.manual_seed` par graine ; base pré-entraînée commune aux bras d'une même graine ; flux aléatoires dérivés par (graine, nom de bras). Un autocontrôle rejoue un couple (graine, bras) et exige des précisions identiques à la décimale.
 - **CPU seulement** : `CUDA_VISIBLE_DEVICES` vidé avant l'import de `torch`, et le script échoue si un dispositif CUDA est visible.
 - **Témoin négatif** : `controle_permute` (porte G2), qui mesure si la précision suit bien la correspondance apprise.
 - **Plancher** : `initial` (porte G0).
-- **Artefacts** : `scripts/results/pt16-sleep-poids-2026-12-08/` — `calibration.json`, `runs.json`, `report.json`, chacun compact (aucune sortie par exemple, seulement des agrégats par point de mesure), sous le plafond de 512 Ko des artefacts de résultats. Le rapport recalcule les verdicts **depuis** `runs.json`, il ne les relit pas d'un texte.
+- **Artefacts** : `scripts/results/pt16-sleep-poids-2026-12-22/` (celui de la v1.2, `pt16-sleep-poids-2026-12-08/`, garde son calibrage nul et n'est pas modifié) — `calibration.json`, `runs.json`, `report.json`, chacun compact (aucune sortie par exemple, seulement des agrégats par point de mesure), sous le plafond de 512 Ko des artefacts de résultats. Le rapport recalcule les verdicts **depuis** `runs.json`, il ne les relit pas d'un texte.
 - **Reproductibilité** : la ligne de commande complète, la version de `torch`, le nombre de fils et l'empreinte du protocole sont écrites dans les artefacts.
 
 ## 11. Non-claims et limites

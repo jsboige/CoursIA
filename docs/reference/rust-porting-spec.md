@@ -1,6 +1,6 @@
 # Gabarit de spécification de portage Rust — un seul format, deux producteurs
 
-> REFERENCE — vivante — dernière révision 2026-12-03
+> REFERENCE — vivante — dernière révision 2026-12-25 (forme C# amendée par [#34786](https://github.com/jsboige/CoursIA/issues/34786) : voir [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md))
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 3** [#27098](https://github.com/jsboige/CoursIA/issues/27098), points 3 (« la crate pédagogique partagée ») et 4 (« le gabarit de spécification de portage »). Le pli 1 a livré la table de correspondance : [rust-ecosystem-map.md](rust-ecosystem-map.md). Le pli 0 a livré la chaîne d'outils : [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr).
 
@@ -24,7 +24,7 @@ Lire une seule implémentation est une **exception**, jamais un défaut : elle s
 
 Une ligne `jumeau C# : aucun` sans mesure est une **supposition déguisée** : elle ne vaut pas la référence qu'elle prétend remplacer. La forme attendue existe déjà dans les entrées de `scripts/notebook_tools/rust_conformance.d/` — par exemple « aucun fichier `GameTheory-21-*-CSharp.ipynb` ; consigne spec #27965 : jumeau C# aucun » (`gametheory-21-capstone-choix-social.yaml`) : le constat nomme le glob, puis le motif.
 
-La forme de référence est donc **celle des specs C# en production**, lue sur `#27103` :
+La forme de référence est donc **celle des specs C# en production**, lue sur `#27103`, amendée pour la ligne « Bibliothèques NuGet » par [#34786](https://github.com/jsboige/CoursIA/issues/34786) :
 
 | Section de la spec C# | Ce qu'elle porte |
 |---|---|
@@ -32,12 +32,14 @@ La forme de référence est donc **celle des specs C# en production**, lue sur `
 | **Objet** | source, cible, noyau canonique, périmètre |
 | **Cellules à porter** | tableau `index source` / `première ligne verbatim` / `équivalent attendu` |
 | **Attendus testables** | valeurs, verdicts, propriétés vérifiables |
-| **Bibliothèques NuGet** | paquet, version, précédent de série |
+| **Bibliothèques NuGet** | paquet NuGet, version **épinglée**, licence, verdict natif/pont/brut, précédent de série ; cible lue dans [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md) |
 | **Notes spécifiques** | désalignements assumés, séries voisines |
 | **Interdits** | ce qui est interdit dans le carnet produit |
 | **Livraison** | forme de la PR, attestations, citations exigées |
 
-## 2. Les neuf sections, et ce que la version Rust y ajoute
+**La forme C# n'a plus de défaut « BCL seule, aucun NuGet »** ([#34786](https://github.com/jsboige/CoursIA/issues/34786)) : une bibliothèque Python qui a un équivalent .NET reconnu se porte avec le **paquet NuGet qualifié** de [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md) (section « Bibliothèques NuGet » de la page, ligne de la table de correspondance, verdict « candidat, non qualifié » tant que la preuve exécutée manque). La BCL seule est réservée aux gestes **« from scratch »**, sous la forme d'une **accrétion** distincte du jumeau standard — la forme est écrite une seule fois dans [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md), section « Accrétion from scratch ». Une page C# qui écrit « sans équivalent BCL — réimplémentation fidèle » sur une bibliothèque de la table se corrige avant de partir au codeur.
+
+## 2. Les dix sections, et ce que la version Rust y ajoute
 
 | # | Section | Ce qu'elle porte | Ce que la version Rust ajoute | Source de vérité |
 |---|---|---|---|---|
@@ -46,7 +48,8 @@ La forme de référence est donc **celle des specs C# en production**, lue sur `
 | 3 | Plan des cellules | tableau index / verbatim / équivalent | l'équivalent est **Rust** ; chaque cellule est **autonome** (les fonctions ne persistent pas d'une cellule à l suivante) | kernels-runtime.md, § « Deux pièges de persistance mesurés » |
 | 4 | Exercices | ≥ 3 exercices, stubs C.1 | les stubs Rust ne lèvent pas d'erreur ; la valeur neutre est explicite | CLAUDE.md §C.1 |
 | 5 | Attendus testables | valeurs et verdicts | **une tolérance par cellule numérique** (absolue ou relative) | registre `scripts/notebook_tools/rust_conformance.d/` (point 2 du pli) |
-| 6 | Crates cibles | paquet, version, précédent | crate, version **épinglée**, licence, feature, verdict natif/pont/brut ; `:dep` en **tête** de carnet | carte d'écosystème + crates.io/docs.rs au jour de la spec |
+| 6 | Crates cibles | paquet NuGet, version **épinglée**, licence, verdict natif/pont/brut, précédent de série ; cible lue dans [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md) (jamais « BCL seule » par défaut) | crate, version **épinglée**, licence, feature, verdict natif/pont/brut ; `:dep` en **tête** de carnet | carte d'écosystème ([Rust](rust-ecosystem-map.md) · [.NET](dotnet-ecosystem-map.md)) + crates.io/docs.rs ou NuGet au jour de la spec |
+| 6 bis | Amorce du spécifieur | les 2 ou 3 déclarations et lignes clés qui ouvrent l'usage du paquet ou du pont, en C# : `#r "nuget: <Paquet>, <version épinglée>"` en **tête**, types centraux, premier appel ; le spécifieur l'**exécute une fois sous le noyau `.net-csharp`** avant de confier la page, sortie observée citée | les 2 ou 3 déclarations et lignes clés qui ouvrent l'usage de la crate ou du pont : `:dep` épinglés, types centraux, premier appel. Le spécifieur les compile et les **exécute une fois sous evcxr** avant de confier la page ; la sortie observée et les pages de documentation d'API utiles sont citées | qualification des bibliothèques ([#32250](https://github.com/jsboige/CoursIA/issues/32250) en Rust, [#34786](https://github.com/jsboige/CoursIA/issues/34786) en C#) + l'exécution du spécifieur |
 | 7 | Écueils de traduction | (absent de la spec C# : même écosystème) | emprunts et durées de vie, absence de surcharge d'opérateurs, aléatoire **graine par graine**, `ndarray` ≠ `numpy`, cellule autonome | retour d'expérience cité par l'Epic (#26510) |
 | 8 | Temps attendus | (porté par `metadata.papermill.duration`) | le carnet Rust **n'a pas** de traducteur papermill : les durées viennent du bloc committé, jamais d'une mesure murale ; timeout : **15 ×** le temps attendu en cache cargo chaud, **300 s au plus** (cette marge couvre aussi le premier run, cache froid) | [kernels-runtime.md](kernels-runtime.md#timings--timeouts) |
 | 9 | Interdits + Livraison | interdits, forme de PR | s'ajoutent : pas de `:dep` ailleurs qu'en tête, pas de pont Python (`pyo3`) sans verdict écrit, pas de sortie fabriquée, CI = **validation structurelle seule**, exécution réelle locale obligatoire | pli 0 (décisions écrites) |
@@ -117,14 +120,27 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
   - **variables** : `ORTOOLS_PREFIX=/opt/ortools` — **au pluriel**, c'est le nom que lit le
     `build.rs` du crate (le commentaire de `lib.rs` écrit `ORTOOL_PREFIX` et est **erroné**) —
     puis `RUSTFLAGS='-Clink-arg=-lprotobuf'` ;
-  - **noyau** : `evcxr_jupyter` n'est **pas sur PyPI** (404 sur six noms candidats) ; il se
-    construit depuis GitHub (`cargo install --git https://github.com/evcxr/evcxr
-    evcxr_jupyter`). `cargo install evcxr` n'installe que `testing_runtime` : il n'y a pas de
+  - **noyau** : `evcxr_jupyter` n'est **pas sur PyPI** (404 sur six noms candidats) ; il
+    s'installe depuis crates.io, à la version épinglée dans
+    [kernels-runtime.md](kernels-runtime.md#rust-notebooks-rust-via-evcxr)
+    (`cargo install --locked evcxr_jupyter`). `cargo install evcxr` n'installe que `testing_runtime` : il n'y a pas de
     binaire `evcxr` à invoquer. `evcxr_jupyter` **écrase le kernelspec `rust`** à chaque
     démarrage : l'environnement est à réappliquer après chaque démarrage ;
   - **sortie parasite** : evcxr évalue la valeur de la dernière expression — une cellule code
     enveloppée dans `{ … }` produit un `execute_result "()"` ; un `;` final après l'accolade
     le supprime.
+
+## Amorce du spécifieur
+
+Écrite et exécutée une fois sous evcxr par le spécifieur, **avant** que la page parte au codeur.
+
+- `:dep` de tête, épinglés : <les lignes exactes>
+- Types centraux : <2 ou 3 déclarations (struct, enum, alias de type) avec leur signature>
+- Premier appel : <la ou les lignes qui ouvrent l'usage de la crate ou du pont> — sortie observée : <sortie>
+- Documentation d'API : <pages docs.rs ou du dépôt amont utiles au codeur>
+- Pont, si le verdict est « pont » : <pont, sens de l'appel, sortie du re-test dans evcxr>
+
+Les champs `:dep` et pont s'écrivent « sans objet » quand le carnet n'en a pas besoin : bibliothèque standard seule (`std`), ou réécriture sans dépendance décidée à la qualification. L'amorce garde alors ses types centraux et son premier appel, exécutés de la même façon.
 
 ## Écueils de traduction
 
@@ -146,7 +162,8 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
 - Sortie fabriquée ou hand-editée : chaque cellule code est exécutée sous le kernelspec `rust`, sorties réelles committées (C.2)
 - Carnet committé sans exécution complète ; aucun `execution_count` null
 - `:dep` hors de la tête de carnet ; pont `pyo3` sans verdict écrit dans la page
-- Aucun appel réseau, aucune clé d'API, aucun GPU
+- Aucun appel réseau, aucune clé d'API. Aucune **dépendance du carnet à un GPU** : le carnet se valide
+  sur CPU sur tout siège doté de la toolchain ; l'exécution GPU est **complémentaire** (voir « Livraison »)
 
 ## Livraison
 
@@ -156,6 +173,14 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
 - Citer les durées des blocs committés dans le body de PR, jamais une durée murale locale
 - CI = validation structurelle seule ; l'exécution réelle est **locale** (règle F), sur le siège
   qui a la toolchain Rust épinglée
+- **Exécution GPU complémentaire.** Le rédacteur livre les sorties CPU. Une **lane autorisée par la
+  carte device** du ledger ([gpu-reservation.md § Cartes device mesurées](../coordination/gpu-reservation.md#cartes-device-mesurées))
+  ré-exécute le même carnet sur
+  GPU, joint la parité CPU↔GPU à la PR et pose sa ligne `[OBS]` au ledger `gpu-reservation`
+  (`held` **publié avant** le lancement, `released` après). Une lane sans GPU ne s'exempte pas de
+  cette étape : elle la **confie** par le ledger.
+  Champ d'application : tout carnet dont la source s'exécute sur GPU ou utilise `torch`. Hors champ :
+  les carnets « Rust std » et les carnets sklearn sans noyau GPU.
 - **Si le crate lie le solveur Z3** (`z3`) : la feature à déclarer dépend du toolchain de l'hôte —
   elle se choisit avant d'écrire la page (§ 3 ter)
 ```
@@ -267,6 +292,7 @@ Toolchain et exécution : [kernels-runtime.md § Rust](kernels-runtime.md#rust-n
 4. **Les écueils sont les arguments de la page.** Ils n'expliquent pas une décision, ils la bornent : si la page n'explique pas pourquoi la cellule 7 est réécrite plutôt que traduite, la cellule 7 est une invention.
 5. **Le lot, pas le carnet.** Une page est fille d'un carnet du lot ; c'est le lot qui donne son périmètre à la PR.
 6. **L'absence d'un jumeau se mesure, elle ne se suppose pas.** `jumeau C# : aucun` est une référence au même titre qu'un chemin : elle cite l'instrument qui l'établit (glob du dépôt, registre `twin_pairs.d/`) et son motif. Une page qui écrit `aucun` sur une impression trompe l'agent qui la lira seule — c'est précisément le cas que le gabarit existe pour empêcher.
+7. **La cible se fixe en amont, l'amorce précède le portage.** La crate, le pont ou la réécriture de chaque bibliothèque se décide à la qualification ([#32250](https://github.com/jsboige/CoursIA/issues/32250) en Rust, [#34786](https://github.com/jsboige/CoursIA/issues/34786) en C# pour les paquets NuGet), par le spécifieur et sous arbitrage du coordinateur, jamais par le codeur. En C#, la cible est le paquet NuGet qualifié de [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md) quand il existe ; la BCL seule n'est admise que dans la forme d'accrétion « from scratch » (même carte). Avant de confier la page, le spécifieur étudie le contexte du carnet et écrit l'amorce (section « Amorce du spécifieur »), exécutée sous evcxr (Rust) ou sous le noyau `.net-csharp` (C#). Le codeur, petit modèle compris, part de cette amorce, puis affine avec la documentation d'API et les messages du compilateur. Une page sans amorce exécutée ne part pas au codeur.
 
 ## 5. Ce qui est vérifié après coup — les validateurs
 
@@ -285,9 +311,28 @@ Toolchain et exécution : [kernels-runtime.md § Rust](kernels-runtime.md#rust-n
 - Les specs C# déjà en production ne sont pas réécrites : elles **adoptent** la forme. Une spec C# qui manque une section propre au Rust (tolérances, écueils) est complétée au fil de l'eau, pas convertie.
 - Toute divergence de forme entre deux producteurs se tranche dans la page la plus récente, jamais par convention tacite.
 
+## 7. Graines du lot 3 (#27131)
+
+Le lot 3 ([#27131](https://github.com/jsboige/CoursIA/issues/27131) : `ndarray` et `nalgebra` pour le rôle de numpy, `plotters` pour celui de matplotlib) a pour graines les carnets numériques de Physique, GameTheory et ML. La liste ci-dessous applique un seul critère : un carnet `-Rust` de l'une de ces trois séries dont une cellule de code exécutée sans erreur **emploie** `ndarray` ou `nalgebra` (une directive `:dep`, un `use` ou un commentaire seuls ne comptent pas). Relevé du 2026-12-24 ; les numéros de cellule comptent à partir de 0.
+
+| Carnet | Crate numérique (version écrite) | Cellule qui l'emploie | `plotters` |
+|---|---|---|---|
+| [Chaines-01](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb) (Physique) | `nalgebra` 0.33.3 | c. 4 | 0.3, c. 23 |
+| [Dynamics-09](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Rust.ipynb) | `ndarray` 0.17.2 | c. 11 | 0.3, c. 16 |
+| [GameTheory-02](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Rust.ipynb) | `ndarray` =0.16.1 | c. 6 | =0.3.7, c. 24 |
+| [GameTheory-10](../../MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb) | `ndarray` 0.17.2 | c. 10 | =0.3.7, c. 19 |
+| [GameTheory-22](../../MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb) | `ndarray` 0.16 | c. 8 | 0.3, c. 8 |
+| [ChoixSocial-05](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Rust.ipynb) | `ndarray` 0.17.2 | c. 6 | 0.3.7, c. 18 |
+| [MLC-03](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) (ML) | `ndarray` =0.16.1 | c. 1 | aucun |
+| [MLC-04](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) (ML) | `ndarray` =0.16.1 | c. 7 | aucun |
+| [CV-01](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) (ML) | `ndarray` =0.17.2 | c. 5 | aucun |
+
+Les versions diffèrent d'un carnet à l'autre : la table constate ce que les carnets écrivent, elle ne fixe pas la version à épingler (voir [Versions à épingler](rust-ecosystem-map.md#versions-à-épingler)). Un carnet qui n'emploie que `plotters` n'entre pas dans cette liste.
+
 ## Voir aussi
 
 - [rust-ecosystem-map.md](rust-ecosystem-map.md) — correspondance bibliothèques → crates (pli 1)
+- [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md) — correspondance bibliothèques Python → paquets NuGet, qualification, et forme de l'accrétion « from scratch » ([#34786](https://github.com/jsboige/CoursIA/issues/34786))
 - [MyIA.AI.Notebooks/Config/rust/myia_nb](../../MyIA.AI.Notebooks/Config/rust/myia_nb/README.md) — la crate d'aide partagée : API, `:dep`, migration (§ 3 bis)
 - [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr) — toolchain, exécution, papermill, CI, suffixe et kernelspec (pli 0)
 - [scripts-reference.md](scripts-reference.md) — les organes de conformité différentielle et de parité

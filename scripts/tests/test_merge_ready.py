@@ -209,6 +209,10 @@ class ScriptedRunner:
         ci_lakes_payload: dict | str | None = None,
         commits: dict[str, dict] | None = None,
         auto_tree: str | None = None,
+        # #25510 : statuts poses sur le commit (`gh api .../commits/<tete>/
+        # statuses`), ou le lot des tests mutualises ecrit. Vide par defaut :
+        # aucun lot, l'arbre combine local se joue comme avant.
+        statuts: list[dict] | None = None,
         base_search: dict[str, list[dict]] | None = None,
         base_search_rc: int = 0,
         # Etape 5quinquies : tests d'integrite sur l'arbre fusionne. Vert par
@@ -374,6 +378,7 @@ class ScriptedRunner:
         # ``repos/.../commits/<sha>`` et arbre rendu par ``git merge-tree``.
         self.commits = commits or {}
         self.auto_tree = auto_tree
+        self.statuts = statuts or []
         # #19014 : reponses scriptees pour ``gh pr list --search head:<base>``.
         # Cle = la valeur de ``--search head:<base>`` (avec le prefixe),
         # valeur = la liste JSON de PRs (avec etat) que gh rendrait. La
@@ -459,6 +464,9 @@ class ScriptedRunner:
             if self.merge_rc == 0:
                 return mr.RunResult(0, "", "")
             return mr.RunResult(self.merge_rc, "", "merge refused")
+        if c[:2] == ["gh", "api"] and "/actions/variables" in c[2]:
+            # #25510 : l'interrupteur du lot. Vide = variable absente = eteint.
+            return mr.RunResult(0, "", "")
         if c[:2] == ["gh", "api"] and "/contents/" in c[2]:
             # #27875 : lecture du manifeste des lakes a la TETE de la PR
             # (garde Lean). Defaut = 404 : un manifeste non lu laisse la
@@ -568,7 +576,12 @@ class ScriptedRunner:
             return mr.RunResult(0, "", "")
         if c[:2] == ["gh", "api"] and "/commits?sha=" in c[2]:
             # Historique de main lu par la sentinelle (le plus recent d'abord).
-            return mr.RunResult(0, "\n".join(self.main_history) + "\n", "")
+            # La page demandee borne la reponse, comme sur l'API : sans cela,
+            # un test de la borne passerait quelle que soit sa valeur.
+            page = int(re.search(r"per_page=(\d+)", c[2]).group(1))
+            return mr.RunResult(0, "\n".join(self.main_history[:page]) + "\n", "")
+        if c[:2] == ["gh", "api"] and "/statuses?" in c[2]:
+            return mr.RunResult(0, json.dumps(self.statuts), "")
         if c[:2] == ["gh", "api"] and "/check-runs" in c[2]:
             sha = c[2].split("/commits/", 1)[1].split("/", 1)[0]
             if sha == self.main_sha or sha in self.main_history:
@@ -828,41 +841,56 @@ def test_skip_file_under_github_dir(tmp_path):
     assert lines[-1]["reason"].startswith("scope:.github:")
 
 
-def test_skip_frozen_umbrella_in_title(tmp_path):
+# Plus aucun parapluie gele en production (#13410 rouvert le 2026-10-07,
+# #11601 degele par decision user relevee le 2026-12-11) : le skip de gel se
+# mesure sur un parapluie FICTIF, injecte dans le module meme que merge_ready
+# lit (celui de sa ``frozen_umbrella_exclusion``).
+PARAPLUIE_FICTIF = "90001"
+RAISON_FICTIVE = f"frozen:#{PARAPLUIE_FICTIF}(veto #17040)"
+
+
+@pytest.fixture
+def parapluie_fictif(monkeypatch):
+    organe = sys.modules[mr.frozen_umbrella_exclusion.__module__]
+    monkeypatch.setattr(organe, "FROZEN_UMBRELLAS", {PARAPLUIE_FICTIF: "17040"})
+
+
+def test_skip_frozen_umbrella_in_title(tmp_path, parapluie_fictif):
     # #17021 : mergee sous le veto densite #17040 sur un dossier READY.
-    # #13410 ROUVERT le 2026-10-07 : le skip se mesure sur #11601, seul gele.
-    view = default_view(title="enrich(qc,#11601): densite QC-Py-06b — tranche g2")
+    view = default_view(title=f"enrich(qc,#{PARAPLUIE_FICTIF}): densite fictive — tranche g2")
     runner = ScriptedRunner(views={123: view})
     rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
     assert rc == 0
-    assert lines[-1]["reason"] == "frozen:#11601(veto #17040)"
+    assert lines[-1]["reason"] == RAISON_FICTIVE
     assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
     assert not any(" merge " in f" {flat} " for flat in runner.flat())
 
 
-def test_skip_frozen_umbrella_in_body(tmp_path):
-    view = default_view(body=GRAIN_MED + "\n\nSee #11601 (densite QC).")
+def test_skip_frozen_umbrella_in_body(tmp_path, parapluie_fictif):
+    view = default_view(body=GRAIN_MED + f"\n\nSee #{PARAPLUIE_FICTIF} (densite fictive).")
     runner = ScriptedRunner(views={123: view})
     rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
     assert rc == 0
-    assert lines[-1]["reason"] == "frozen:#11601(veto #17040)"
+    assert lines[-1]["reason"] == RAISON_FICTIVE
 
 
-def test_frozen_umbrella_prefix_number_not_matched():
+def test_frozen_umbrella_prefix_number_not_matched(parapluie_fictif):
     # #13410 ne gele plus (reouverture user 2026-10-07) ; le garde-fou (?!\d)
-    # se mesure sur #11601, seul parapluie gele en vie.
+    # se mesure sur le parapluie fictif.
     assert mr.frozen_umbrella_exclusion("fix: #13410.", None) is None
-    assert mr.frozen_umbrella_exclusion("fix: #116010", "voir #116011") is None
-    assert mr.frozen_umbrella_exclusion("fix: #11601.", None) is not None
+    assert mr.frozen_umbrella_exclusion("fix: #900010", "voir #900011") is None
+    assert mr.frozen_umbrella_exclusion(f"fix: #{PARAPLUIE_FICTIF}.", None) is not None
 
 
-def test_frozen_umbrella_qc_density_round2():
-    # #11601 gele le 2026-09-23 sous le meme veto #17040 (#17386 en est la PR ouverte).
+def test_qc_density_round2_degelee():
+    # #11601 gele le 2026-09-23 sous le veto #17040, degele par decision user
+    # relevee le 2026-12-11 (#11601 c.7623857030) : ni le titre ni le body ne
+    # gelent plus une PR qui s'en reclame.
     assert (
         mr.frozen_umbrella_exclusion("enrich(qc,#11601): densite QC-Py-06b", None)
-        == "frozen:#11601(veto #17040)"
+        is None
     )
-    assert mr.frozen_umbrella_exclusion("fix: #116010", None) is None
+    assert mr.frozen_umbrella_exclusion("fix(x): ordinaire", "See #11601 (densite QC).") is None
 
 
 def test_grain_deep_approuve_passe_le_filtre(tmp_path):
@@ -1116,6 +1144,64 @@ def test_unstable_un_rouge_advisory_seul_est_accepte(tmp_path):
     assert rc == 0
     assert lines[-1]["verdict"] == "merged"
     assert lines[-1]["reason"].startswith("unstable-accepted:")
+
+
+def test_unstable_le_rouge_du_check_de_revue_copilot_seul_est_accepte(tmp_path):
+    # #32301 : `copilot-pull-request-reviewer` appartient a
+    # `pr_gate.REVIEW_ONLY_CHECKS` -- le gate le range dans le seau
+    # consultatif (#32276). Son rouge ne doit donc pas ecarter de l'organe
+    # de merge une PR que la porte accepte (cas mesure : #32186, #32207).
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "copilot-pull-request-reviewer", "conclusion": "failure",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 5},
+    )
+    runner = _unstable_runner(legs)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["verdict"] == "merged"
+    assert lines[-1]["reason"].startswith("unstable-accepted:")
+    assert any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+def test_unstable_un_autre_check_rouge_reste_bloquant_a_cote_de_la_revue(tmp_path):
+    # Temoin negatif de #32301 : la revue Copilot est verte, un autre check
+    # non advisory est rouge -> le saut nomme demeure.
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "copilot-pull-request-reviewer", "conclusion": "success",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 5},
+        {"name": "Scripts Tests (CPU)", "conclusion": "failure",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 6},
+    )
+    runner = _unstable_runner(legs)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["reason"] == (
+        "mergeable-state:unstable:Scripts Tests (CPU):failure"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
+
+
+def test_unstable_un_nom_voisin_du_check_de_revue_reste_bloquant(tmp_path):
+    # Temoin negatif de #32301 : l'appartenance a REVIEW_ONLY_CHECKS est
+    # exacte (casse et espaces des bords mises a part) -- un nom voisin n'en
+    # herite pas, comme dans le gate (`pr_gate._is_advisory_name`).
+    legs = _legs(
+        {"name": "PR gate", "conclusion": "success", "status": "completed",
+         "started_at": "2026-11-07T10:00:00Z", "id": 4},
+        {"name": "copilot-pull-request-reviewer (rerun)", "conclusion": "failure",
+         "status": "completed", "started_at": "2026-11-07T10:00:00Z", "id": 5},
+    )
+    runner = _unstable_runner(legs)
+    rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
+    assert rc == 0
+    assert lines[-1]["reason"] == (
+        "mergeable-state:unstable:copilot-pull-request-reviewer (rerun):failure"
+    )
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
 
 
 def test_unstable_une_jambe_en_vol_sans_jambe_terminee_saute(tmp_path):
@@ -1859,7 +1945,10 @@ def test_stack_measured_est_journalise(tmp_path):
 def test_stack_reasons_non_vides_skip_stack_top(tmp_path, monkeypatch):
     """Un sommet de pile perime (la PR partage des commits avec une PR
     ouverte qui porte des corrections absentes ici) : skip court nommant la
-    PR partenaire, porte ``measured``, et aucun organe en aval n'est paye."""
+    PR partenaire, porte ``measured``, et aucun organe en aval n'est paye.
+
+    Depuis #25510 la porte se joue APRES B.0 : c'est elle la plus chere des
+    deux (225 a 554 s mesures le 22/12, contre une lecture d'API)."""
     monkeypatch.setattr(
         mr.gate, "default_stack_index", lambda: {124: "entree-de-la-partenaire"}
     )
@@ -1880,7 +1969,7 @@ def test_stack_reasons_non_vides_skip_stack_top(tmp_path, monkeypatch):
     assert lines[-1]["verdict"] == "skipped"
     assert lines[-1]["reason"] == "stack-top:124"
     assert lines[-1]["stack"] == "measured"
-    assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
+    assert not any("premerge_combined_check.py" in flat for flat in runner.flat())
     assert not any(c[:3] == ["gh", "pr", "merge"] for c in runner.cmds())
 
 
@@ -2001,16 +2090,16 @@ def test_wt_vibe_prefix_lifted_with_13410_reopening():
     assert mr.frozen_umbrella_exclusion("fix(x): ordinaire", None, None) is None
 
 
-def test_skip_frozen_umbrella_avant_les_organes(tmp_path):
+def test_skip_frozen_umbrella_avant_les_organes(tmp_path, parapluie_fictif):
     # Le skip de perimetre precede les organes : la PR gelee n'y est pas
     # passee. (Forme branche wt/vibe-* levee avec la reouverture de #13410,
     # 2026-10-07.)
-    view = default_view(title="enrich(qc,#11601): densite QC-Py-07")
+    view = default_view(title=f"enrich(qc,#{PARAPLUIE_FICTIF}): densite fictive")
     view["headRefName"] = "feature/densite-qc-7"
     runner = ScriptedRunner(views={123: view})
     rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
     assert rc == 0
-    assert lines[-1]["reason"] == "frozen:#11601(veto #17040)"
+    assert lines[-1]["reason"] == RAISON_FICTIVE
     assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
 
 
@@ -2320,6 +2409,45 @@ def test_sentinelle_sans_verdict_termine_fail_closed_borne(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "fail-closed" in err
     assert str(mr.MAIN_RED_HISTORY_LIMIT) in err
+
+
+@pytest.mark.parametrize("conclusion, retenue", [("success", False), ("failure", True)])
+def test_sentinelle_salve_de_fusions_le_verdict_reste_dans_la_fenetre(
+    tmp_path, conclusion, retenue
+):
+    """#25510, 2026-12-23 : 21 fusions sans verdict, puis un commit juge.
+
+    Chaque poussee remplace le run en attente de la precedente ; le dernier
+    verdict termine etait au rang 22 et la borne de 20 arretait toutes les
+    fusions. Le verdict doit etre lu, vert COMME rouge.
+    """
+    history = [f"{i:040x}" for i in range(1, 23)]
+    juge = history[-1]
+    checks = {
+        sha: _scripts_check("cancelled", summary="") for sha in history[:-1]
+    }
+    checks[juge] = _scripts_check(
+        conclusion,
+        summary=(
+            "" if conclusion == "success"
+            else "FAILED scripts/tests/test_x.py::test_y - assertion"
+        ),
+    )
+    hold = tmp_path / "hold.txt"
+    rc = mr.run(
+        ["--journal", str(tmp_path / "j.jsonl"), "--hold-file", str(hold), "--apply"],
+        runner=ScriptedRunner(
+            main_sha=history[0], main_history=history, main_checks_by_sha=checks
+        ),
+    )
+    assert rc == 0
+    contenu = hold.read_text(encoding="utf-8") if hold.exists() else ""
+    assert (f"sha={juge}" in contenu) is retenue
+
+
+def test_borne_de_la_remontee_tient_dans_une_page_de_l_api():
+    """L'historique est lu en UN appel : la borne ne depasse pas une page."""
+    assert mr.MAIN_RED_HISTORY_LIMIT <= 100
 
 
 # --- #25510 T-J : `failure` d'infrastructure vs verdict de code ----------
@@ -3715,7 +3843,8 @@ def test_changes_requested_posterieur_retire_l_approbation(tmp_path):
         ]
     )
     _, lines, _ = run_organ(tmp_path, ScriptedRunner(views={123: view}))
-    assert lines[-1]["reason"] == "no-coordinator-approval"
+    # Lue, et refusee : son motif n'est pas celui d'une PR jamais lue (#33864).
+    assert lines[-1]["reason"] == "coordinator-changes-requested"
 
 
 def test_verdict_concerns_en_corps_posterieur_retire_l_approbation(tmp_path):
@@ -3729,7 +3858,7 @@ def test_verdict_concerns_en_corps_posterieur_retire_l_approbation(tmp_path):
         ]
     )
     _, lines, _ = run_organ(tmp_path, ScriptedRunner(views={123: view}))
-    assert lines[-1]["reason"] == "no-coordinator-approval"
+    assert lines[-1]["reason"] == "coordinator-changes-requested"
 
 
 def test_commented_sans_verdict_posterieur_ne_retire_pas_l_approbation(tmp_path):
@@ -3952,7 +4081,7 @@ def test_17437_approve_surf_rest_typee_latest_wins(tmp_path):
         ],
     )
     _, lines, _ = run_organ(tmp_path, runner)
-    assert lines[-1]["reason"] == "no-coordinator-approval"
+    assert lines[-1]["reason"] == "coordinator-changes-requested"
 
 
 def test_17437_approve_app_d_une_autre_lane_ne_compte_pas(tmp_path):
@@ -4778,7 +4907,7 @@ def test_attestation_a_une_tete_anterieure_et_commit_de_contenu_donne_un_skip(tm
 # motif generique « pas d'attestation » ne nomme ni le lake ni le geste. La
 # garde rend donc un motif NOMME.
 
-BUSYBEAVER = "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean"
+BUSYBEAVER = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean"
 BUSYBEAVER_LAKEFILE = BUSYBEAVER + "/lakefile.lean"
 CONWAY_LAKEFILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean"
 

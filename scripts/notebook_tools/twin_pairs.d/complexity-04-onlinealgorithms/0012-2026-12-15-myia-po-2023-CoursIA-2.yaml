@@ -1,0 +1,17 @@
+date: '2026-12-15'
+by: myia-po-2023:CoursIA-2
+python_sha: 588aa40cefafb421fa91da5fffc2ff9d8e638da8
+csharp_sha: cc3fc8d2d853f22c36cf388b6baefc12d2cfa79b
+content_python_sha: 294a1540be01d27fc0e6757a4eda6954c2f703b2c399bb68b10e07343af17caf
+content_csharp_sha: 9a4a2657392f762be666593e4b4736e63faa19e2e5d7b9862ce054f9eb847e5c
+rust_sha: b48df7fb76796b44aad46a36e8c146d89755017e
+content_rust_sha: 2399aea0b0ff6cacd8d360e5b936782a685a6cc0c8844e986e117604a7f60e87
+reason: 'Relu les 9 cellules de code du jumeau Rust (2,4,6,9,11,13,15,17,19) et du
+  jumeau Python equivalent : cellules deterministes identiques au dernier chiffre
+  (skis seuil T=B, pire rapport 1.9000 = 2-1/10 ; randomise converge vers e/(e-1)=1.58198
+  ; pagination cyclique k=5 T=600 vers 4.839 ; convergence monotone, asymptotes 1.9997/2.9960/3.9807/4.9414
+  ; constantes secretaire 1/e=0.3679, ecart-type 0.0034). Les tirages aleatoires diffèrent
+  par le protocole ALEA declare (Rust xorshift64* graine 42 contre numpy default_rng(42)),
+  non recopies d''un jumeau a l''autre. Registre rust_conformance : 9 mesures a tolerance
+  0, 138 conforme / 0 divergence sur le registre complet.'
+audit_kind: manual

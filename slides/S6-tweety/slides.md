@@ -317,7 +317,7 @@ winner = BordaAggregator().aggregate(prefs)
 ```
 
 - **Arrow's theorem** : impossibilite du choix social rationnel
-- Lien avec `GameTheory/social_choice_lean/` (preuves formelles en Lean 4)
+- Lien avec `GameTheory/SocialChoice/social_choice_core_lean/` (preuves formelles en Lean 4)
 
 > **Notebook** : `Tweety-09-Preferences-Python.ipynb` — 30 min
 

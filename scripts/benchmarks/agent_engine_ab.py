@@ -62,6 +62,7 @@ import asyncio
 import io
 import json
 import os
+import signal
 import statistics
 import subprocess
 import sys
@@ -446,21 +447,49 @@ def shutil_which(name: str) -> str | None:
     return None
 
 
-def _kill_tree(pid: int) -> None:
-    """Tue l'arbre du processus lance (Windows).
+#: Delai laisse a l'arbre entre SIGTERM et SIGKILL (POSIX).
+KILL_GRACE_S = 2.0
 
-    Le shim `claude.cmd` lance un `claude.exe` qui herite du pipe stdout :
-    tuer le seul wrapper laisse `communicate()` bloquer sur un pipe encore
-    ouvert, et le banc attend alors indefiniment un run deja expire.
+
+def _tree_popen_options() -> dict[str, Any]:
+    """Options de `Popen` qui isolent l'arbre lance, selon le systeme."""
+    if sys.platform == "win32":
+        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+    # POSIX : nouvelle session, donc groupe dont l'identifiant est le pid lance.
+    return {"start_new_session": True}
+
+
+def _kill_tree(pid: int) -> None:
+    """Tue l'arbre du processus lance.
+
+    Le lanceur (shim `claude.cmd` sous Windows) lance un enfant qui herite du
+    pipe stdout : tuer le seul lanceur laisse `communicate()` bloquer sur un
+    pipe encore ouvert, et le banc attend alors indefiniment un run deja
+    expire.
+
+    Sous POSIX, le signal vise le groupe cree par `_tree_popen_options`. Un
+    descendant qui ouvre sa propre session sort du groupe et survit.
     """
-    subprocess.run(
-        ["taskkill", "/PID", str(pid), "/T", "/F"],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
+    if sys.platform == "win32":
+        subprocess.run(
+            ["taskkill", "/PID", str(pid), "/T", "/F"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        return
+    # Jamais son propre groupe, ni les identifiants 0 et 1.
+    if pid <= 1 or pid == os.getpgrp():
+        return
+    try:
+        os.killpg(pid, signal.SIGTERM)
+        time.sleep(KILL_GRACE_S)
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        # Groupe deja vide (macOS rend EPERM s'il ne reste que des zombies).
+        pass
 
 
 def run_claude_cli(
@@ -498,7 +527,7 @@ def run_claude_cli(
             encoding="utf-8",
             errors="replace",
             cwd=args.cwd or None,
-            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+            **_tree_popen_options(),
         )
         try:
             stdout, stderr = process.communicate(
@@ -522,6 +551,11 @@ def run_claude_cli(
             print(f"[B] {run_id} verdict=KO_TIMEOUT wall={record['wall_s']}s",
                   flush=True)
             continue
+        except KeyboardInterrupt:
+            # La session separee ne recoit pas le Ctrl-C du terminal (POSIX).
+            if sys.platform != "win32":
+                _kill_tree(process.pid)
+            raise
         record["wall_s"] = round(time.perf_counter() - started, 2)
         record["returncode"] = process.returncode
         record["stderr_tail"] = (stderr or "")[-500:]

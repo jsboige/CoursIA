@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 43017b924893668b1131c2b0a71070749962fe58
+csharp_sha: e992c65fe2b765882295273853ae2f53a70cc6c3
+content_python_sha: 799fcd0a62d3b51727c11f42e3c57729f963590319a29378cc98c6715e0ad1d8
+content_csharp_sha: fb1decd9b466e7779b34151eaff72a716f75c81d4a8876d870d2897468bc2ca8
+reason: '#33776 : experience 2 refaite sur les deux faces (aretes selon la table ABO,
+  paires incompatibles, groupe de l''altruiste comme seul parametre). Sorties comparees
+  cellule par cellule apres re-execution des deux carnets : 10 cellules de code sur
+  12 identiques au caractere pres (CRLF normalise), les deux autres (environnement,
+  loterie de 500 matrices) different comme avant ; prose identique hors cellules 0,
+  2 et 16, propres a chaque langage.'
+audit_kind: measured

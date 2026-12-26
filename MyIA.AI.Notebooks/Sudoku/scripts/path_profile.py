@@ -185,6 +185,15 @@ _FISH_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) ([\d,]+) "
 _GFISH_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) \(([\d,\s]+)\) "
                        r"couvrent les (lignes|colonnes) \[([\d,\s]+)\]$")
 _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
+# Poissons a ailerons du lot 10 (#27533) : « valeur 9 : lignes 1,7 en
+# couvertures 0,7, aileron(s) dans le bloc (0,0) ». Le compte porte sur les
+# cases de la BASE, comme pour les poissons ordinaires : l'aileron est une case
+# du motif, pas une case de base, et le meler au compte rendrait deux mesures
+# incomparables sous le meme nom.
+_FINNED_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) ([\d,]+) "
+                        r"en couvertures [\d,]+, aileron\(s\) dans le bloc "
+                        r"\(\d,\d\)$")
+_FINNED_RULES = frozenset({"finned_x_wing", "finned_swordfish"})
 
 # Regles dont les premisses citent les cases du pas, sans recomptage d'unite.
 # Les ailes du lot 4 (#27533) en relevent : pivot et deux pinces y sont nommes,
@@ -195,14 +204,20 @@ _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
 # (les deux ailes et les deux cases du lien fort).
 # Le lot 8 : skyscraper (bases et toits) et two-string kite (les quatre cases
 # des deux liens forts).
+# Le lot 11 : rectangle vide (le coin du bloc, les deux cases du lien fort et
+# la case cible).
+# ALS-XZ : les cases des deux ensembles presque verrouilles (les valeurs sont
+# ecrites entre crochets, elles ne sont pas lues comme des cases).
+# Sue de Coq : les cases du noyau et des deux secteurs.
 _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
     "xy_wing", "xyz_wing",
     "remote_pairs", "xy_chain", "x_chain",
     "simple_coloring", "w_wing",
-    "skyscraper", "two_string_kite",
+    "skyscraper", "two_string_kite", "empty_rectangle",
     "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
+    "als_xz", "sue_de_coq",
 })
 
 
@@ -218,6 +233,21 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
     sont plus au format attendu, ou quand le recomptage trouve zero case --
     jamais ``0``, qui se confondrait avec une mesure.
     """
+    if rule == "bug_plus_one":
+        return _measured(sum(bool(candidates) for candidates in before))
+    if rule == "aic":
+        if not premises.startswith("chaine ["):
+            return None
+        nodes = re.findall(r"\((\d),\s*(\d),\s*\d\)", premises)
+        return _measured(len(set(nodes)))
+    if rule == "xor_coloring":
+        # Le support compte les cases des noeuds colores, pas la cible seule.
+        marker = "couleurs XOR "
+        if marker not in premises:
+            return None
+        nodes = re.findall(r"\((\d),\s*(\d),\s*\d\)",
+                           premises.split(marker, 1)[1])
+        return _measured(len(set(nodes)))
     if rule in _PREMISE_CELLS:
         return _measured(len(set(_CELL_RE.findall(premises))))
 
@@ -246,6 +276,16 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
 
     m = _GFISH_RE.match(premises)
     if m and rule in _GFISH_RULES and m.group(2) != m.group(4):
+        v = int(m.group(1))
+        bases = [int(t) for t in m.group(3).split(",")]
+        if m.group(2) == "lignes":
+            return _measured(sum(1 for r in bases for c in range(9)
+                                 if v in before[r * 9 + c]))
+        return _measured(sum(1 for c in bases for r in range(9)
+                             if v in before[r * 9 + c]))
+
+    m = _FINNED_RE.match(premises)
+    if m and rule in _FINNED_RULES:
         v = int(m.group(1))
         bases = [int(t) for t in m.group(3).split(",")]
         if m.group(2) == "lignes":

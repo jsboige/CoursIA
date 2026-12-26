@@ -214,6 +214,7 @@ ORGANES = (
     "scripts/coordination/tapis_service_secours.py",
     "scripts/coordination/tapis_tete.py",
     "scripts/coordination/tapis_tranche.py",
+    "scripts/coordination/tapis_tri_service.py",
     "scripts/coordination/tapis_universel.py",
     "scripts/coordination/tapis_universel_rapport.py",
     "scripts/coordination/tapis_verdict.py",
@@ -229,6 +230,16 @@ ORGANES = (
     "scripts/coordination/origami_parking.py",
     "scripts/coordination/tirage_journal.py",
     "scripts/pick_idle_grain.py",
+
+    # Les modules du chemin du tirage arrives dans la liste **avec** leur
+    # premiere livraison (doctrine de `docs/reference/tapis-rapide.md`) :
+    #  - `requalify_merged_exclusions.py` : fusionne sur `main` (#27297) sans
+    #    avoir ete declare -- le trou etait **silencieux** et laissait le
+    #    module servir des grains sous un contrat perime (#27242) ;
+    #  - `tapis_doctrine_livraison.py` : module neuf de la doctrine de
+    #    livraison (PR #33316), declare avec sa premiere livraison.
+    "scripts/coordination/requalify_merged_exclusions.py",
+    "scripts/coordination/tapis_doctrine_livraison.py",
 )
 
 FETCH_TIMEOUT_S = 120

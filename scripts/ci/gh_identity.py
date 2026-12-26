@@ -53,9 +53,9 @@ from pathlib import Path
 SHARED_LOGIN = "jsboige"
 
 # Comptes machine mesures le 2026-09-22 (#17418) : ai-01, po-2023 et Web1
-# existent ; po-2024..2027 sont 404 jusqu'a la Phase B. Ils figurent deja ici
-# pour que la Phase C ne demande AUCUN changement de code : des que le jeton
-# est dans le trousseau, les organes l'epinglent.
+# existent ; po-2024..2027 repondent 404 (mesure du 19/12, API GitHub --
+# voir le commentaire de la table). La Phase C (#17437) leur creera un
+# compte ; jusqu'a la, ils n'ont pas de jeton propre et passent par leur App.
 #
 # Roster de la flotte = FLEET_ROSTER dans ``scripts/secrets/agent_keyring.py``
 # (9 machines au 2026-10-20, roster RooSync propage le meme jour -- #21687).
@@ -64,16 +64,52 @@ SHARED_LOGIN = "jsboige"
 HOST_ACCOUNTS = {
     "myia-ai-01": "myia-ai-01",
     "myia-po-2023": "myia-po-2023",
-    "myia-po-2024": "myia-po-2024",
-    "myia-po-2025": "myia-po-2025",
-    "myia-po-2026": "myia-po-2026",
-    "myia-po-2027": "myia-po-2027",
     "myia-web1": "MyIA-Web1",
-    # Compte GitHub a creer aupres du siege concerne : myia-po-2028 et
-    # myia-web2 n'ont pas encore de login mesure (gh api users -> 404 le
-    # 2026-10-20). Ils restent hors de cette table tant que le login n'existe
-    # pas -- la table n'accepte que des comptes reels, sinon le message
-    # d'erreur en cite de faux.
+    # La table n'accepte que des comptes REELS : un login cite par un siege
+    # qui n'existe pas fait que le siege se croit en mode « compte » et
+    # ecrit sous une identite fantome. Mesure du 19/12 (API GitHub) :
+    # `users/myia-po-2024`, `users/myia-po-2025`, `users/myia-po-2026` et
+    # `users/myia-po-2027` repondent **404**, en anonyme comme en
+    # authentifie, et ne sont pas des Apps non plus (`apps/<login>` ->
+    # 404) ; les vrais slugs d'App suivent `coursia-lane-<lane>`
+    # (`APP_DOSSIER_LANES`).
+    #
+    # Ces quatre sieges sont donc des sieges a App, comme `myia-po-2028` et
+    # `myia-web2` qui n'ont pas de login mesure : la regle « compte absent
+    # de la table -> siege a App » les y place par construction, et non par
+    # l'etat local du trousseau. Le nom des machines en attente est porte
+    # par le test croise des rosters (`scripts/tests/test_fleet_roster.py`),
+    # qui exige que l'ecart soit fini, nomme et borne.
+}
+
+# --- Comptes NOMINAUX de siege ---------------------------------------------
+#
+# `HOST_ACCOUNTS` repond a une question de JETON (« quel compte resout le
+# token de ce siege ? ») : elle n'accepte que des comptes REELS, et c'est
+# bien ainsi qu'elle doit se lire.
+#
+# L'IDENTITE d'une PR est une autre question (« le compte qui a ouvert cette
+# PR est-il celui de la lane ? »), et elle ne depend pas de l'existence du
+# compte : la garde `check_lane_pr_identity.py` doit reconnaitre le compte
+# d'un siege comme identite de la lane, que ce compte existe aujourd'hui
+# (mesure 404) ou non -- le plan #17437 Phase C le cree pour chaque siege.
+#
+# Sans cette separation, un siege sans compte reel perdait son identite : la
+# garde classait IDENTITE-INCONNUE une PR ouverte sous le compte de son
+# siege (regression mesuree le 19/12 sur #33013 : 3 tests rouges).
+#
+# `SIEGES_SANS_COMPTE_REEL` nomme les sieges dont le login a ete mesure
+# ABSENT ; le login NOMINAL d'un siege est son nom (convention portee par
+# `HOST_ACCOUNTS` : `myia-po-2025` -> `myia-po-2025`).
+SIEGES_SANS_COMPTE_REEL = (
+    "myia-po-2024",
+    "myia-po-2025",
+    "myia-po-2026",
+    "myia-po-2027",
+)
+NOMINAL_SEAT_ACCOUNTS = {
+    **HOST_ACCOUNTS,
+    **{siege: siege for siege in SIEGES_SANS_COMPTE_REEL},
 }
 
 # --- Identites d'auteur des dossiers (#17437) -------------------------------
@@ -192,6 +228,61 @@ def is_accepted_dossier_author(author: dict) -> bool:
     return normalize_author_login(author) in ACCEPTED_DOSSIER_AUTHORS
 
 
+def is_fleet_app_login(login: str) -> bool:
+    """Le login est-il celui d'une App de lane de la flotte ?
+
+    GitHub rend une App de lane sous trois formes selon la surface :
+    `app/coursia-lane-po-2028` (auteur d'une PR), `coursia-lane-po-2028[bot]`
+    (REST) et `coursia-lane-po-2028` (GraphQL, sans le suffixe). Les deux
+    decorations sont retirees avant la comparaison au prefixe canonique, qui
+    se termine par un tiret : `coursia-laneur-...` ne le partage pas et reste
+    etranger.
+
+    Point de passage UNIQUE : les organes qui bornent le perimetre « flotte »
+    d'une PR (`check_creation_provenance.py`, `simulate_creation_budget.py`)
+    passent par ici, jamais par une copie locale du roster -- une copie
+    diverge au premier changement de lanes. Mesure du 14/12 : 36 des 93 PRs
+    ouvertes sont portees par une App de lane ; sans cette normalisation, la
+    garde de provenance les sortait du perimetre **sans les verifier**.
+    """
+    candidat = (login or "").strip()
+    if candidat.startswith("app/"):
+        candidat = candidat[len("app/"):]
+    if candidat.endswith("[bot]"):
+        candidat = candidat[: -len("[bot]")]
+    return candidat.startswith(APP_LOGIN_PREFIX)
+
+
+def canonical_login(login: str) -> str:
+    """Forme de LECTURE d'un login -> forme CANONIQUE du depot.
+
+    Une meme App se lit sous trois formes : `app/<slug>` (auteur d'une PR
+    lu par le client `gh`), `<slug>` (GraphQL) et `<slug>[bot]` (REST).
+    Seule la forme REST est celle que portent les tables du depot
+    (`seat_app_login()`, `known_fleet_logins()`).
+
+    La normalisation porte sur la DECORATION de la surface (`app/`) : elle
+    ne deduit jamais le suffixe `[bot]` d'un login nu, car un compte
+    UTILISATEUR nomme comme le slug de l'App doit rester distinguable
+    (cf `normalize_author_login`, qui, lui, s'appuie sur le TYPE de
+    l'acteur).
+
+    Point de passage UNIQUE : un organe qui compare un auteur a une App de
+    siege passe par ici, jamais par une copie locale de la forme. Mesure
+    du 16/12 (#32416) : le client `gh` rend `app/coursia-lane-po-2027`,
+    la garde d'identite d'ouverture des PRs comparait cette forme a
+    `coursia-lane-po-2027[bot]` et classait IDENTITE-INCONNUE chaque PR
+    conforme.
+    """
+    candidat = (login or "").strip()
+    if candidat.startswith("app/"):
+        slug = candidat[len("app/"):].strip()
+        if slug and not slug.endswith("[bot]"):
+            slug += "[bot]"
+        return slug
+    return candidat
+
+
 RATE_LIMIT_RE = re.compile(r"rate limit", re.IGNORECASE)
 
 
@@ -206,7 +297,14 @@ def machine_hostname() -> str:
 
 
 def machine_account(hostname: str | None = None) -> str:
-    """Compte GitHub de la machine locale.
+    """Compte GitHub de la machine locale — CARTOGRAPHIE d'identite du siege.
+
+    La table lue est ``NOMINAL_SEAT_ACCOUNTS`` : elle porte l'IDENTITE d'un
+    siege (le siege EST son compte nominal, que la Phase C l'ait cree ou
+    non — la cartographie existe deja pour tous les sieges). La table
+    ``HOST_ACCOUNTS``, elle, ne porte que des comptes REELS et sert a la
+    question du JETON : « ce siege peut-il resoudre un jeton machine ? »
+    (``gh_seat_config.py``).
 
     ``COURSIA_GH_ACCOUNT`` est une configuration EXPLICITE (tests, machines au
     nom hors convention) — pas un repli : elle ne masque rien, elle designe.
@@ -216,11 +314,11 @@ def machine_account(hostname: str | None = None) -> str:
         return explicit
     host = (hostname if hostname is not None else machine_hostname()).lower()
     try:
-        return HOST_ACCOUNTS[host]
+        return NOMINAL_SEAT_ACCOUNTS[host]
     except KeyError:
         raise GhIdentityError(
             f"hostname '{host}' n'a pas de compte machine connu. "
-            f"Comptes mappees : {', '.join(sorted(HOST_ACCOUNTS))}. "
+            f"Comptes mappees : {', '.join(sorted(NOMINAL_SEAT_ACCOUNTS))}. "
             "Poser COURSIA_GH_ACCOUNT=<compte> si cette machine doit en "
             "utiliser un, ou COURSIA_GH_PINNING=off pendant la transition "
             "vers les identites App (#17437)."
@@ -240,6 +338,14 @@ def resolve_gh_token() -> str:
     if existing:
         return existing
     account = machine_account()
+    if (not os.environ.get("COURSIA_GH_ACCOUNT")
+            and account not in set(HOST_ACCOUNTS.values())):
+        raise GhIdentityError(
+            f"compte machine '{account}' n'existe pas sur GitHub (404 mesure "
+            f"le 19/12) : ce siege est un siege a APP, son jeton vient de "
+            f"github_app_token.py (plan #17437 Phase C) -- pas du trousseau "
+            f"machine."
+        )
     try:
         proc = subprocess.run(
             ["gh", "auth", "token", "--user", account],
@@ -379,9 +485,23 @@ def _app_id_fiche(slug: str, key_dir: Path | None = None) -> str | None:
 #: le perdre ne coute que l'identite nominative, pas une capacite.
 COFFRE_LECTURE_S = 10.0
 
+#: Memoire des lectures du coffre partage, par slug : `(App ID ou None,
+#: expiration, muet)`. Seule la premiere lecture d'un coffre muet est payee ;
+#: sans elle le tirage de lane rendait en 120 s (#28114 I6, mesure du 24/12).
+_APP_ID_MEMO: dict[str, tuple[str | None, float, bool]] = {}
+
+#: Verdict NEGATIF transmis par l'ENVIRONNEMENT : le coffre de ce siege est
+#: muet, les sous-processus ne le rouvrent pas. Un etat, jamais un secret.
+APP_ABSENT_ENV = "COURSIA_GH_APP_ABSENT"
+
+#: TTL de cette memoire (secondes), comme le cache d'echec de `lecture_token`.
+APP_ABSENT_TTL_S = 300.0
+
 
 def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     """L'App ID, lu dans l'entree du coffre partage (`github-app <slug>`).
+
+    La lecture est **memorisee** par slug (`_APP_ID_MEMO`, 300 s).
 
     La lecture est BORNEE (`timeout`, 10 s par defaut) : elle tourne dans un
     fil, et la fonction rend `None` -- donc l'identite de base -- si le coffre
@@ -397,6 +517,10 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     qui n'ont ni `pykeepass` ni besoin de l'App.
     """
     resultat: dict[str, object] = {}
+
+    memo = _APP_ID_MEMO.get(slug)
+    if memo is not None and memo[1] > time.time():
+        return memo[0]
 
     def _lire() -> None:
         try:
@@ -422,16 +546,27 @@ def _app_id_coffre(slug: str, timeout: float = COFFRE_LECTURE_S) -> str | None:
     if fil.is_alive():
         print(f"GH-IDENTITY (INFO): coffre muet au-dela de {timeout:.0f} s pour "
               f"l'App {slug} -- identite de base", file=sys.stderr)
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, True)
         return None
     erreur = resultat.get("erreur")
     if erreur is not None:
         print(f"GH-IDENTITY (INFO): coffre illisible pour l'App {slug} : "
               f"{type(erreur).__name__}", file=sys.stderr)
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, False)
         return None
     entree = resultat.get("entree")
     if entree is None:
+        _APP_ID_MEMO[slug] = (None, time.time() + APP_ABSENT_TTL_S, False)
         return None
-    return (entree.username or "").strip() or None
+    app_id = (entree.username or "").strip() or None
+    _APP_ID_MEMO[slug] = (app_id, time.time() + APP_ABSENT_TTL_S, False)
+    return app_id
+
+
+def _app_id_muet(slug: str) -> bool:
+    """Vrai si la derniere lecture du coffre a depasse son delai."""
+    memo = _APP_ID_MEMO.get(slug)
+    return bool(memo is not None and memo[2])
 
 
 def _forge_depuis_le_coffre(slug: str, app_id: str, repo: str) -> str | None:
@@ -485,6 +620,9 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
     slug = slug or app_slug()
     if not slug:
         return None
+    if os.environ.get(APP_ABSENT_ENV):
+        # Coffre deja connu muet dans cet arbre de commande : identite de base.
+        return None
     memorise = _LECTURE_JETON.get((slug, repo))
     if memorise and memorise[1] > time.time():
         return memorise[0] or None
@@ -512,6 +650,10 @@ def lecture_token(slug: str | None = None, repo: str = DEFAULT_REPO,
         app_id = app_id or _app_id_coffre(slug)
         if app_id:
             jeton = _forge_depuis_le_coffre(slug, app_id, repo)
+        if not jeton and _app_id_muet(slug):
+            # Coffre muet : le verdict negatif est pose dans l'ENVIRONNEMENT,
+            # donc les sous-processus ne repayent pas l'attente (#28114 I6).
+            os.environ[APP_ABSENT_ENV] = "1"
     _LECTURE_JETON[(slug, repo)] = (jeton or "", time.time() + (3000 if jeton else 300))
     return jeton
 
@@ -528,6 +670,9 @@ def read_env(base: dict | None = None) -> dict:
         env["GH_TOKEN"] = jeton
     else:
         _annonce_repli_lecture()
+    if os.environ.get(APP_ABSENT_ENV):
+        # Le sous-processus herite du verdict et ne rouvre pas le coffre muet.
+        env[APP_ABSENT_ENV] = "1"
     return env
 
 

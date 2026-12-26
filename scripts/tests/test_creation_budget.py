@@ -33,8 +33,8 @@ CATALOG_PATHS = [
     "MyIA.AI.Notebooks/NLP/01-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/NLP/02-Ngrammes-Python.ipynb",
     "MyIA.AI.Notebooks/NLP/06-BM25-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20b-groupes-abeliens.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-mobius-inversion.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/20b-groupes-abeliens.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/28-mobius-inversion.ipynb",
     "MyIA.AI.Notebooks/GameTheory/GameTheory-11b-Jeux-Iteres-Python.ipynb",
     "MyIA.AI.Notebooks/Search/Part1-Foundations/03-Informed-Python.ipynb",
     "MyIA.AI.Notebooks/Archive/07-ancien-carnet.ipynb",
@@ -427,7 +427,7 @@ def test_le_cliquet_ne_reient_pas_sur_une_ambiguite(monkeypatch, catalog,
     etat = _ecrire_etat_anti_entropie(tmp_path, "RECULE")
     monkeypatch.setenv(cb.ENV_ANTI_ENTROPY, str(etat))
     pool = [_grain_qui_cree(
-        fichier="MyIA.AI.Notebooks/InformationCalcul/Complexity/"
+        fichier="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/"
                 "Complexity-03e-Barrieres-WordRAM-Python.ipynb")]
     gate = cb.creation_gate(pool, catalog=catalog, state=None)
     assert gate == {}

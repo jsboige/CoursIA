@@ -147,27 +147,44 @@ MARKERS = [
 SKIP_DIRS = {"_archive", "archive", ".ipynb_checkpoints", "node_modules"}
 
 
-def strip_accents(text: str) -> str:
-    """Texte sans diacritiques, de MEME LONGUEUR que l'original.
+def _nfc_source_indices(text: str, nfc: str):
+    """Positions source des bases NFC, en passant par leur décomposition commune."""
+    # Une syllabe coréenne par exemple peut occuper trois positions source
+    # pour une seule base NFC. Les diacritiques réordonnés entre deux bases
+    # sont supprimés lors du repli et ne servent jamais de borne de l'extrait.
+    positions = [
+        index for index, char in enumerate(text)
+        for _ in unicodedata.normalize("NFD", char)
+    ]
+    cursor = 0
+    for char in nfc:
+        yield positions[cursor]
+        cursor += len(unicodedata.normalize("NFD", char))
 
-    Les motifs de l'organe sont ecrits sans accent (« livre », « depose »,
-    « portee ») ; or le corpus est francais : « livre par #12749 »,
-    « portee par #28738 », « deposees par #17912 ». Sans normalisation, ces
-    formes restaient muettes -- mesure de la review ai-01 du 2026-12-09 sur
-    #31309 : 7 occurrences accentuees contre 6 sans accent sur
-    `MyIA.AI.Notebooks/**`.
 
-    La longueur est preservee (un caractere precompose -> sa base), donc les
-    offsets du match restent valides sur le texte d'origine : l'extrait
-    cite dans le rapport garde ses accents.
+def _fold_with_offsets(text: str) -> tuple[str, list[int]]:
+    """Replie les accents et relie chaque caractère gardé à sa position source.
+
+    Dans « déposé », chaque é précomposé occupe une position. En écriture
+    décomposée, le e et l'accent en occupent deux mais donnent le même e de
+    recherche. La borne finale inclut les éventuels accents du dernier mot.
     """
     folded = []
-    for char in unicodedata.normalize("NFC", text):
+    offsets = []
+    nfc = unicodedata.normalize("NFC", text)
+    indices = range(len(text)) if text == nfc else _nfc_source_indices(text, nfc)
+    for index, char in zip(indices, nfc):
         if unicodedata.combining(char):
             continue
-        decomposition = unicodedata.normalize("NFKD", char)
-        folded.append(decomposition[0] if decomposition else char)
-    return "".join(folded)
+        offsets.append(index)
+        folded.append(unicodedata.normalize("NFKD", char)[0])
+    offsets.append(len(text))
+    return "".join(folded), offsets
+
+
+def strip_accents(text: str) -> str:
+    """Texte utilisé par les motifs de livraison écrits sans diacritiques."""
+    return _fold_with_offsets(text)[0]
 
 
 def iter_notebooks(path: str):
@@ -192,10 +209,11 @@ def scan_notebook(path: str):
         if cell.get("cell_type") != "markdown":
             continue
         text = "".join(cell.get("source", []))
+        folded, offsets = _fold_with_offsets(text)
         for name, rx in MARKERS:
-            for m in rx.finditer(strip_accents(text)):
-                start = max(0, m.start() - 24)
-                end = min(len(text), m.end() + 24)
+            for m in rx.finditer(folded):
+                start = offsets[max(0, m.start() - 24)]
+                end = offsets[min(len(folded), m.end() + 24)]
                 snippet = text[start:end].replace("\n", " ").strip()
                 hits.append((idx, name, snippet))
     return hits

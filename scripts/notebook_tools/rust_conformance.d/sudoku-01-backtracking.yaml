@@ -10,7 +10,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: 'Cases vides: (\d+)'
           transform: int
         rust:
@@ -29,7 +29,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'Appels r[ée]cursifs: (\d+)'
           transform: int
         rust:
@@ -47,7 +47,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: 'Solution:\s*\n((?:[^\n]*\n){9})'
           transform: digits
         rust:
@@ -64,7 +64,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: 'Puzzles faciles charg[ée]s: (\d+)'
           transform: int
         rust:
@@ -82,7 +82,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: 'Puzzles difficiles charg[ée]s: (\d+)'
           transform: int
         rust:
@@ -99,7 +99,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '=== Benchmark: Puzzles Faciles.*?Appels totaux: (\d+)'
           transform: int
         rust:
@@ -117,7 +117,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '=== Benchmark: Puzzles Faciles.*?Appels moyens: (\d+)'
           transform: int
         rust:
@@ -133,7 +133,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '=== Benchmark: Puzzles Difficiles.*?R[ée]solus: (\d+)/'
           transform: int
         rust:
@@ -150,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '=== Benchmark: Puzzles Difficiles.*?Appels totaux: (\d+)'
           transform: int
         rust:
@@ -166,7 +166,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '=== Benchmark: Puzzles Difficiles.*?Appels moyens: (\d+)'
           transform: int
         rust:
@@ -182,7 +182,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: 'Puzzle difficile 3:.*?Simple: (\d+) appels'
           transform: int
         rust:
@@ -200,7 +200,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: 'Puzzle difficile 3:.*?MRV:\s+(\d+) appels'
           transform: int
         rust:
@@ -217,7 +217,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 21
           pattern: 'Puzzle difficile 3:.*?Speedup: ([\d.]+)x'
           transform: float
         rust:

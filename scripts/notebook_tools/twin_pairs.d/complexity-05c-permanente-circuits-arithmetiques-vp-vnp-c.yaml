@@ -1,7 +1,10 @@
 - name: "Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP C#"
-  family: InformationCalcul/Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb
+  family: SciencesCalcul/Informatique/Complexity
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb. Execution reelle sur kernel .net-csharp : 14 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-24 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Rust.ipynb, 48 cellules dont 14 de code, toutes exécutées sous evcxr sans erreur. conformité : 33 mesure(s) dans rust_conformance.d/complexity-05c-permanente-circuits-arithmetiques-vp-vnp.yaml"
+    - "2026-12-25 (myia-ai-01:vllm, #34647 ligne Complexity) : un point SOURCE de la fiche #34200 corrige dans les deux langues, markdown seul, aucune cellule de code ni sortie touchee. Cellule 35 : « Les oublier ne se voit pas sur les petites matrices symetriques » est faux ; la phrase devient la mesure (matrice symetrique 2x2 : la somme sans le signe (-1)^|S| ne rend pas la permanente ; le facteur global (-1)^m se voit a m impair, identite 3x3). Le jumeau Rust, hors perimetre, porte encore la phrase d'origine."

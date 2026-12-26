@@ -36,9 +36,14 @@
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
+# shellcheck source=outils_systeme.sh
+source "$SCRIPT_DIR/outils_systeme.sh"
+coursia_exiger_bash4 || exit 1
 JAVA_HOME=$(coursia_resolve_java_home) || exit 1
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
+PYTHON=$(coursia_resolve_python) || exit 1
+CPSEP=$(coursia_classpath_separator "$JAVA_HOME")
 
 cd "$SCRIPT_DIR"
 WORK=$(pwd)
@@ -105,7 +110,7 @@ for m in dung agents prob dialogues; do
   fi
 done
 
-# Math transitive deps (same as rebuild-5shades.sh / rebuild-causal.sh).
+# Math transitive deps (same as rebuild-5shades.sh / rebuild-causal-1.30.sh).
 _M2A="https://"
 _M2B="repo1.maven.org/maven2"
 M2="${_M2A}${_M2B}"
@@ -117,7 +122,7 @@ for url_pkg in \
   "$M2/org/ojalgo/ojalgo/45.1.1/ojalgo-45.1.1.jar:ojalgo-45.1.1.jar" \
   "$M2/org/sat4j/org.sat4j.core/2.3.1/org.sat4j.core-2.3.1.jar:org.sat4j.core-2.3.1.jar" \
   ; do
-  url="${url_pkg%%:*}"
+  url="${url_pkg%:*}"  # au dernier « : » : l'adresse en contient un
   out="${url_pkg##*:}"
   if [ ! -f "jars/$out" ]; then
     rc=$(curl -sL --retry 3 --retry-delay 2 --retry-all-errors -o "jars/$out" -w "%{http_code}" "$url")
@@ -175,7 +180,7 @@ done
 # Patch: remove unused ojalgo SuperimposedStore import in dung's
 # ClaimBasedTheory.java (ojalgo class package-private; dead import).
 if [ -f "sources-extracted/dung-1.30/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java" ]; then
-  sed -i '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' \
+  coursia_sed_sur_place '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' \
     "sources-extracted/dung-1.30/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java"
   echo "  patched: removed unused ojalgo import (dung-1.30)"
 fi
@@ -250,7 +255,7 @@ for tgt in \
   ; do
   if [ -f "$tgt" ]; then
     if ! grep -q "\[c211 patch\]" "$tgt"; then
-      python "$PATCH_PY" "$tgt" || exit 1
+      "$PYTHON" "$PATCH_PY" "$tgt" || exit 1
     fi
   fi
 done
@@ -261,7 +266,7 @@ done
 # excluded). Same approach as the commons-1.19 patch in rebuild-7a.sh.
 COMMONS_PARSER="sources-extracted/commons-1.30/org/tweetyproject/commons/Parser.java"
 if [ -f "$COMMONS_PARSER" ]; then
-  python - "$COMMONS_PARSER" <<'CPYEOF'
+  "$PYTHON" - "$COMMONS_PARSER" <<'CPYEOF'
 import sys, pathlib
 p = pathlib.Path(sys.argv[1])
 src = p.read_text(encoding='utf-8')
@@ -283,7 +288,7 @@ fi
 # (cleanUpMap helper, line ~1171). DungTheory is the central type, cannot be excluded.
 DUNG_THEORY="sources-extracted/dung-1.30/org/tweetyproject/arg/dung/syntax/DungTheory.java"
 if [ -f "$DUNG_THEORY" ]; then
-  sed -i 's/var tempArgsToRemove = new HashSet<Argument>();/HashSet<Argument> tempArgsToRemove = new HashSet<Argument>();/' "$DUNG_THEORY"
+  coursia_sed_sur_place 's/var tempArgsToRemove = new HashSet<Argument>();/HashSet<Argument> tempArgsToRemove = new HashSet<Argument>();/' "$DUNG_THEORY"
   echo "  patched: dung DungTheory.java var -> explicit type"
 fi
 
@@ -376,18 +381,18 @@ for entry in "${COMPILE_ORDER[@]}"; do
 
   CP=""
   for j in commons-1.30 graphs-1.30; do
-    [ -f "jars/$j.jar" ] && CP="$CP;jars/$j.jar"
+    [ -f "jars/$j.jar" ] && CP="$CP${CPSEP}jars/$j.jar"
   done
   # Math transitive deps on classpath for all modules in chain.
   for j in jama-1.0.3.jar slf4j-api-1.7.36.jar commons-math-2.2.jar commons-math3-3.6.1.jar ojalgo-45.1.1.jar org.sat4j.core-2.3.1.jar; do
-    [ -f "jars/$j" ] && CP="$CP;jars/$j"
+    [ -f "jars/$j" ] && CP="$CP${CPSEP}jars/$j"
   done
   # Add previously compiled module classes (in COMPILE_ORDER).
   for prev in "${COMPILE_ORDER[@]}"; do
     if [ "$prev" = "$entry" ]; then break; fi
     prev_name="${prev%%:*}"; prev_ver="${prev##*:}"
     if [ -d "classes/${prev_name}-${prev_ver}" ]; then
-      CP="$CP;classes/${prev_name}-${prev_ver}"
+      CP="$CP${CPSEP}classes/${prev_name}-${prev_ver}"
     fi
   done
 
@@ -429,8 +434,8 @@ ls -la "$LIBS_DIR/org.tweetyproject.tweety-dialogues-java8-shade.jar"
 
 echo ""
 echo "=== Step 7: bytecode audit (must be major 52 only) ==="
-WIN_OUT_JAR="$(cygpath -w "$OUT_JAR")"
-python -c "
+WIN_OUT_JAR="$(coursia_native_path "$OUT_JAR")"
+"$PYTHON" -c "
 import zipfile
 from collections import Counter
 with zipfile.ZipFile(r'$WIN_OUT_JAR') as z:
@@ -451,4 +456,4 @@ with zipfile.ZipFile(r'$WIN_OUT_JAR') as z:
 echo ""
 echo "=== DONE ==="
 echo "Next: dotnet build dotnet-build/build-TweetyDialoguesShade.csproj -c Release"
-echo "Then: cp dotnet-build/bin/Release/net8.0/org.tweetyproject.tweety-dialogues.dll ../libs/"
+echo "Then: cp dotnet-build/bin/Release/net8.0/org.tweetyproject.tweety-dialogues.dll MyIA.AI.Notebooks/SymbolicAI/Tweety/org.tweetyproject.tweety-dialogues.dll"

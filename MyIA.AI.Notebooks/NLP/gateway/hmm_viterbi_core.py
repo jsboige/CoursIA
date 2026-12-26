@@ -1,7 +1,7 @@
 """Coeur du service HMM / Viterbi (pli 1 de l'Epic AIMA-Gateway #19571).
 
 Reprise auto-contenue du decodage de Viterbi du carnet phare
-``NLP/05-HMM-Viterbi.ipynb`` (AIMA ch. 14, raisonnement probabiliste sur la
+``NLP/03-HMM-Viterbi.ipynb`` (AIMA ch. 14, raisonnement probabiliste sur la
 duree), en **espace des logarithmes** pour la stabilite numerique. Le service
 est testable hors kernel et hors notebook : aucun import du carnet.
 

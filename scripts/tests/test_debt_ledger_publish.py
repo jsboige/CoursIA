@@ -22,14 +22,14 @@ import ast
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination" / "ledger"))
 
 import debt_ledger as dl  # noqa: E402
 import debt_ledger_publish as publish  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-MODULE_PATH = HERE.parent / "coordination" / "debt_ledger_publish.py"
-ORGAN_PATH = HERE.parent / "coordination" / "debt_ledger.py"
+MODULE_PATH = HERE.parent / "coordination" / "ledger" / "debt_ledger_publish.py"
+ORGAN_PATH = HERE.parent / "coordination" / "ledger" / "debt_ledger.py"
 
 #: La branche dediee du registre GPU.
 BRANCHE = dl.GIT_LEDGER_BRANCH

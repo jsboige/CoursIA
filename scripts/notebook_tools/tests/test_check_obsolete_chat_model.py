@@ -45,7 +45,7 @@ REPO = Path(__file__).resolve().parents[3]
 LIVECODING = (REPO / "MyIA.AI.Notebooks" / "GenAI" / "Audio" /
               "04-Applications" / "Audio-04-05-LiveCoding-LLM-Music-Python.ipynb")
 CONFIG_00_3 = (REPO / "MyIA.AI.Notebooks" / "GenAI" / "00-GenAI-Environment" /
-               "00-3-API-Endpoints-Configuration.ipynb")
+               "GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb")
 
 
 def _analyze(notebook):
@@ -529,7 +529,7 @@ def test_http_named_request_no_default_param_unresolved():
     """#28517 : la forme dominante COMPLETE (corps encode par variable +
     Request par nom + urlopen par nom) est CLASSEE ; le model portant un
     parametre sans defaut reste non resolu (limite declaree), jamais accuse.
-    C'est la forme exacte d'Oversight-Scaling-Laws-Nim cellule 15."""
+    C'est la forme exacte d'Oversight-Scaling-Laws-Nim-Python cellule 15."""
     report = _analyze(nb(
         code('import json\n'
              'import os\n'
@@ -1199,7 +1199,7 @@ def test_temperature_dynamique_jamais_accuse():
 def test_max_tokens_parametre_de_fonction_nest_pas_un_defaut():
     """Un `max_tokens` qui est un ARGUMENT DE FONCTION n'est pas le
     parametre de l'API : l'accuser serait faux (forme mesuree dans le
-    carnet `22b_Profil_Cognitif_CHC`)."""
+    carnet `Texte-22b-Profil_Cognitif_CHC-Python`)."""
     params = _analyze(nb(code(
         "def interroger(modele, messages, max_tokens=60):\n"
         "    return modele, messages, max_tokens\n"

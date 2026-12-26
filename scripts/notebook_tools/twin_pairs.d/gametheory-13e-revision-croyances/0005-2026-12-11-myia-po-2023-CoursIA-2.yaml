@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: 9978e8c7bb12e92ceaa283f08651b04d0a5cb795
+csharp_sha: 4666bfa8f59319e74289a042c850e67facd10ab9
+content_python_sha: 1a62003494ac20eea6ed7a958ff90af0982026f50a787af5a32ba21ad0c0e30f
+content_csharp_sha: 7df95dbc651f3f011129240f1e092ffee15b9b5c230966727ceb41b9638d2851
+reason: 'Portage C# de la serie 13 (#31503) : liens de fratrie C# 13d/13e/13h retournes
+  vers le jumeau 13f C# nouvellement cree ; le 13f C# est la livraison de cette PR.
+  Les jumeaux Python sont volontairement inchanges (leurs liens visaient deja le bon
+  endroit ; le jumeau 13f C# nexiste pas avant cette PR). Variation asymetrique C#-only
+  attendue et legitime, pas une rupture de parite.'
+audit_kind: manual

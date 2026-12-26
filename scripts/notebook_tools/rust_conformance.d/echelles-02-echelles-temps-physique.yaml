@@ -1,0 +1,201 @@
+# Conformité différentielle de Echelles-02-Echelles-Temps-Physique (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c1: bannière d'environnement (versions) côté Python, non mesurée
+- name: "Echelles-02-Echelles-Temps-Physique"
+  family: "SciencesCalcul/Physique/Echelles"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*(?m:^annee\\ \\ \\ \\ \\ \\ =\\ \\d+(?:[.,]\\d+)?\\ s\\ \\ \\(tropicale,\\ p\\.\\ 138\\)\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*(?m:^annee\\ \\ \\ \\ \\ \\ =\\ \\d+(?:[.,]\\d+)?\\ s\\ \\ \\(tropicale,\\ p\\.\\ 138\\)\\r?$)"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A(?:.*?)(?m:^t_P\\ recalcule\\ \\ \\ \\ \\ \\ =\\ 5\\.391246e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^l_P\\ publiee\\ /\\ c\\ \\ \\ \\ =\\ 5\\.391246e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A(?:.*?)(?m:^t_P\\ recalcule\\ \\ \\ \\ \\ \\ =\\ 5\\.391246e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^l_P\\ publiee\\ /\\ c\\ \\ \\ \\ =\\ 5\\.391246e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A(?:.*?)(?m:^tau_e\\ recalcule\\ \\ \\ =\\ 1\\.2880886674e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^lambda_bar_e\\ /\\ c\\ =\\ 1\\.2880886682e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A(?:.*?)(?m:^tau_e\\ recalcule\\ \\ \\ =\\ 1\\.2880886674e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^lambda_bar_e\\ /\\ c\\ =\\ 1\\.2880886682e\\-\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_seg1
+      description: "Sortie de la cellule 11, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*(?m:^periode\\ de\\ Bohr\\ \\ \\ \\ =\\ 1\\.519830e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-15\\.818\\)\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*(?m:^periode\\ de\\ Bohr\\ \\ \\ \\ =\\ 1\\.519830e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-15\\.818\\)\\r?$)"
+          transform: text
+    - id: c11_seg2
+      description: "Sortie de la cellule 11, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A(?:.*?)(?m:^periode\\ de\\ Bohr\\ \\ \\ \\ =\\ 1\\.519830e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-15\\.818\\)\\r?$)(?:.*?)(?m:^periode\\ de\\ Rydberg\\ =\\ 3\\.039660e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-15\\.517\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A(?:.*?)(?m:^periode\\ de\\ Bohr\\ \\ \\ \\ =\\ 1\\.519830e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-15\\.818\\)\\r?$)(?:.*?)(?m:^periode\\ de\\ Rydberg\\ =\\ 3\\.039660e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-15\\.517\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^tau\\ nucleaire\\ \\(hypothese\\)\\ =\\ 7\\.6382e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-22\\.117\\)\\r?$)(?:.*?)(?m:^tau\\ de\\ Compton\\ du\\ muon\\ \\ \\ \\ =\\ 6\\.2296e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-23\\.206\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^tau\\ nucleaire\\ \\(hypothese\\)\\ =\\ 7\\.6382e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-22\\.117\\)\\r?$)(?:.*?)(?m:^tau\\ de\\ Compton\\ du\\ muon\\ \\ \\ \\ =\\ 6\\.2296e\\-\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ \\(log10\\ =\\ \\-23\\.206\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ duree\\ d'une\\ journee\\ terrestre\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.6400e\\+\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ log10\\ =\\ \\ \\ 4\\.937\\ \\ \\ \\[hypothese\\ de\\ travail\\]\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ duree\\ d'une\\ journee\\ terrestre\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.6400e\\+\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ log10\\ =\\ \\ \\ 4\\.937\\ \\ \\ \\[hypothese\\ de\\ travail\\]\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ age\\ d'egalite\\ matiere\\-rayonnement\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.6126e\\+\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ log10\\ =\\ \\ 12\\.208\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ age\\ d'egalite\\ matiere\\-rayonnement\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.6126e\\+\\d+(?:[.,]\\d+)?\\ s\\ \\ \\ log10\\ =\\ \\ 12\\.208\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A(?:.*?)(?m:^H_0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ =\\ 2\\.184285e\\-\\d+(?:[.,]\\d+)?\\ s\\^\\-1\\r?$)(?:.*?)(?m:^1/H_0\\ \\(temps\\ de\\ Hubble\\)\\ =\\ 4\\.5782e\\+\\d+(?:[.,]\\d+)?\\ s\\ =\\ \\ \\ 14\\.508\\ Gyr\\r?$)(?:.*?)(?m:^univers\\ matierel\\ \\ \\ \\ \\ =\\ 5\\.4519e\\+\\d+(?:[.,]\\d+)?\\ s\\ =\\ \\ \\ 17\\.276\\ Gyr\\r?$)(?:.*?)(?m:^ajustement\\ LCDM\\ \\ \\ \\ \\ \\ =\\ 4\\.3539e\\+\\d+(?:[.,]\\d+)?\\ s\\ =\\ \\ \\ 13\\.797\\ Gyr\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A(?:.*?)(?m:^H_0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ =\\ 2\\.184285e\\-\\d+(?:[.,]\\d+)?\\ s\\^\\-1\\r?$)(?:.*?)(?m:^1/H_0\\ \\(temps\\ de\\ Hubble\\)\\ =\\ 4\\.5782e\\+\\d+(?:[.,]\\d+)?\\ s\\ =\\ \\ \\ 14\\.508\\ Gyr\\r?$)(?:.*?)(?m:^univers\\ matierel\\ \\ \\ \\ \\ =\\ 5\\.4519e\\+\\d+(?:[.,]\\d+)?\\ s\\ =\\ \\ \\ 17\\.276\\ Gyr\\r?$)(?:.*?)(?m:^ajustement\\ LCDM\\ \\ \\ \\ \\ \\ =\\ 4\\.3539e\\+\\d+(?:[.,]\\d+)?\\ s\\ =\\ \\ \\ 13\\.797\\ Gyr\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ 10\\^\\ \\-\\d+(?:[.,]\\d+)?\\ s\\ \\|\\ temps\\ de\\ Planck\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ 10\\^\\ \\-\\d+(?:[.,]\\d+)?\\ s\\ \\|\\ temps\\ de\\ Planck\\r?$)"
+          transform: text
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

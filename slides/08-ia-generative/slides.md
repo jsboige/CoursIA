@@ -150,15 +150,15 @@ class: nb-map nb-k100
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Définir les étiquettes</p><p class="nb-what">Sophisme formel ou informel ? La taxonomie du cours face aux taxonomies académiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/01_taxonomy_intro.ipynb" target="_blank" rel="noopener">01_taxonomy_intro</a></p></div>
+<div class="nb-card"><p class="nb-step">Définir les étiquettes</p><p class="nb-what">Sophisme formel ou informel ? La taxonomie du cours face aux taxonomies académiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb" target="_blank" rel="noopener">Fallacy-01-taxonomy-intro-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Vérifier les données</p><p class="nb-what">Tester l’accès réel à chaque jeu de données candidat au lieu de le citer : succès avec sa taille, ou échec avec sa raison.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb" target="_blank" rel="noopener">02_fallacy_datasets_landscape</a></p></div>
+<div class="nb-card"><p class="nb-step">Vérifier les données</p><p class="nb-what">Tester l’accès réel à chaque jeu de données candidat au lieu de le citer : succès avec sa taille, ou échec avec sa raison.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb" target="_blank" rel="noopener">Fallacy-02-fallacy-datasets-landscape-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Mesurer l’écart</p><p class="nb-what">Combien d’étiquettes du terrain n’ont aucun exemple public ? L’écart dépasse un ordre de grandeur.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb" target="_blank" rel="noopener">03_taxonomy_coverage_gap</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/04_coverage_matrix.ipynb" target="_blank" rel="noopener">04_coverage_matrix</a></p></div>
+<div class="nb-card"><p class="nb-step">Mesurer l’écart</p><p class="nb-what">Combien d’étiquettes du terrain n’ont aucun exemple public ? L’écart dépasse un ordre de grandeur.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb" target="_blank" rel="noopener">Fallacy-03-taxonomy-coverage-gap-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb" target="_blank" rel="noopener">Fallacy-04-coverage-matrix-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Fabriquer le corpus</p><p class="nb-what">Croiser scénarios et taxonomie, puis découper par scénario pour qu’aucun cas de test ne fuie dans l’entraînement.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/05_dataset_builder.ipynb" target="_blank" rel="noopener">05_dataset_builder</a></p></div>
+<div class="nb-card"><p class="nb-step">Fabriquer le corpus</p><p class="nb-what">Croiser scénarios et taxonomie, puis découper par scénario pour qu’aucun cas de test ne fuie dans l’entraînement.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb" target="_blank" rel="noopener">Fallacy-05-dataset-builder-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Humour : deux questions</p><p class="nb-what">« Est-ce de l’humour ? » et « par quel mécanisme ? » ne demandent ni les mêmes étiquettes ni les mêmes données.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb" target="_blank" rel="noopener">01_humor_intro</a></p></div>
+<div class="nb-card"><p class="nb-step">Humour : deux questions</p><p class="nb-what">« Est-ce de l’humour ? » et « par quel mécanisme ? » ne demandent ni les mêmes étiquettes ni les mêmes données.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb" target="_blank" rel="noopener">Humor-01-humor-intro-Python</a></p></div>
 
 </div>
 
@@ -216,17 +216,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Tokenisation BPE</p><p class="nb-what">Construire un Byte-Pair Encoding et le comparer au découpage par mots ou par caractères. Le token est l’unité de compte de tout le cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Tokenisation BPE</p><p class="nb-what">Construire un Byte-Pair Encoding et le comparer au découpage par mots ou par caractères. Le token est l’unité de compte de tout le cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">WordPiece et Unigram</p><p class="nb-what">Les deux autres familles de sous-mots : même texte, découpages différents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04b-Tokenisateurs-Compares.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/04b-Tokenisateurs-Compares-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">WordPiece et Unigram</p><p class="nb-what">Les deux autres familles de sous-mots : même texte, découpages différents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Embeddings word2vec</p><p class="nb-what">Compter les co-occurrences, puis entraîner un skip-gram en NumPy : les mots de contextes proches deviennent voisins.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb" target="_blank" rel="noopener">03-Embeddings-From-Scratch</a></p></div>
+<div class="nb-card"><p class="nb-step">Embeddings word2vec</p><p class="nb-what">Compter les co-occurrences, puis entraîner un skip-gram en NumPy : les mots de contextes proches deviennent voisins.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb" target="_blank" rel="noopener">RAG-03-Embeddings-From-Scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Voir l’espace</p><p class="nb-what">Réduire la dimension pour regarder la géométrie, puis comparer plusieurs modèles d’embeddings.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/03b-Espace-Embeddings-Visualisation.ipynb" target="_blank" rel="noopener">03b-Espace-Embeddings-Visualisation</a></p></div>
+<div class="nb-card"><p class="nb-step">Voir l’espace</p><p class="nb-what">Réduire la dimension pour regarder la géométrie, puis comparer plusieurs modèles d’embeddings.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03b-Espace-Embeddings-Visualisation-Python.ipynb" target="_blank" rel="noopener">RAG-03b-Espace-Embeddings-Visualisation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Index approché (HNSW)</p><p class="nb-what">Persister les vecteurs et mesurer le compromis : répondre plus vite, au risque de manquer un voisin exact.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Index approché (HNSW)</p><p class="nb-what">Persister les vecteurs et mesurer le compromis : répondre plus vite, au risque de manquer un voisin exact.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Serveur vectoriel</p><p class="nb-what">Provisionner un serveur Qdrant et comparer trois moteurs sur le même corpus : rappel@10 et latence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05b-Stockage-Vectoriel-Serveur.ipynb" target="_blank" rel="noopener">05b-Stockage-Vectoriel-Serveur</a></p></div>
+<div class="nb-card"><p class="nb-step">Serveur vectoriel</p><p class="nb-what">Provisionner un serveur Qdrant et comparer trois moteurs sur le même corpus : rappel@10 et latence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb" target="_blank" rel="noopener">RAG-05b-Stockage-Vectoriel-Serveur-Python</a></p></div>
 
 </div>
 
@@ -434,7 +434,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Dans les comparaisons IMM et TVM du carnet, lire ensemble qualité et coût. Garder matériel, résolution et taille de lot fixes pour comparer les temps. Où apparaît la première perte de détail ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb" target="_blank" rel="noopener">02-6-Few-Step-Generative-Models-IMM-TVM.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb" target="_blank" rel="noopener">Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -446,17 +446,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Envoyer un prompt à un service, recevoir une image ; faire aussi analyser une image par un modèle multimodal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb" target="_blank" rel="noopener">01-1-Generation-Image-Texte-API</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb" target="_blank" rel="noopener">01-2-Generation-Image-API</a></p></div>
+<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Envoyer un prompt à un service, recevoir une image ; faire aussi analyser une image par un modèle multimodal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb" target="_blank" rel="noopener">Image-01-1-Generation-Image-Texte-API-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb" target="_blank" rel="noopener">Image-01-2-Generation-Image-API-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Manipuler l’image</p><p class="nb-what">Les opérations de base avant et après toute génération.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb" target="_blank" rel="noopener">01-3-Basic-Image-Operations</a></p></div>
+<div class="nb-card"><p class="nb-step">Manipuler l’image</p><p class="nb-what">Les opérations de base avant et après toute génération.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb" target="_blank" rel="noopener">Image-01-3-Basic-Image-Operations-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">En local, en quelques pas</p><p class="nb-what">SDXL Turbo dans Stable Diffusion Forge : générer vite sur sa propre machine.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb" target="_blank" rel="noopener">01-4-Generation-Image-Locale-Forge</a></p></div>
+<div class="nb-card"><p class="nb-step">En local, en quelques pas</p><p class="nb-what">SDXL Turbo dans Stable Diffusion Forge : générer vite sur sa propre machine.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb" target="_blank" rel="noopener">Image-01-4-Generation-Image-Locale-Forge-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Éditer par consigne</p><p class="nb-what">Modifier une image existante par une phrase avec Qwen Image Edit : un appel, des itérations, puis des workflows.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb" target="_blank" rel="noopener">01-5</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb" target="_blank" rel="noopener">01-5b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb" target="_blank" rel="noopener">01-5c</a></p></div>
+<div class="nb-card"><p class="nb-step">Éditer par consigne</p><p class="nb-what">Modifier une image existante par une phrase avec Qwen Image Edit : un appel, des itérations, puis des workflows.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb" target="_blank" rel="noopener">01-5</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb" target="_blank" rel="noopener">01-5b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb" target="_blank" rel="noopener">01-5c</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Modèles de pointe</p><p class="nb-what">FLUX.1 et Stable Diffusion 3.5 : mêmes prompts, architectures et rendus différents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb" target="_blank" rel="noopener">02-2-Generation-Image-Haute-Qualite</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb" target="_blank" rel="noopener">02-3-Generation-Image-MMDiT</a></p></div>
+<div class="nb-card"><p class="nb-step">Modèles de pointe</p><p class="nb-what">FLUX.1 et Stable Diffusion 3.5 : mêmes prompts, architectures et rendus différents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb" target="_blank" rel="noopener">Image-02-2-Generation-Image-Haute-Qualite-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb" target="_blank" rel="noopener">02-3-Generation-Image-MMDiT</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Compresser le modèle</p><p class="nb-what">Bonsai-Image : des poids ternaires (1,58 bit) pour générer avec très peu de mémoire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb" target="_blank" rel="noopener">02-5-Bonsai-Image-Ternary</a></p></div>
+<div class="nb-card"><p class="nb-step">Compresser le modèle</p><p class="nb-what">Bonsai-Image : des poids ternaires (1,58 bit) pour générer avec très peu de mémoire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb" target="_blank" rel="noopener">Image-02-5-Bonsai-Image-Ternary-Python</a></p></div>
 
 </div>
 
@@ -472,17 +472,17 @@ class: nb-map nb-k98
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Comparer</p><p class="nb-what">Mêmes prompts, plusieurs modèles, résultats côte à côte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-1-Multi-Model-Comparison.ipynb" target="_blank" rel="noopener">03-1-Multi-Model-Comparison</a></p></div>
+<div class="nb-card"><p class="nb-step">Comparer</p><p class="nb-what">Mêmes prompts, plusieurs modèles, résultats côte à côte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb" target="_blank" rel="noopener">Image-03-1-Multi-Model-Comparison-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Chaîner</p><p class="nb-what">Un workflow où la sortie d’un modèle devient l’entrée du suivant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb" target="_blank" rel="noopener">03-2-Workflow-Orchestration</a></p></div>
+<div class="nb-card"><p class="nb-step">Chaîner</p><p class="nb-what">Un workflow où la sortie d’un modèle devient l’entrée du suivant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb" target="_blank" rel="noopener">Image-03-2-Workflow-Orchestration-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Mesurer et optimiser</p><p class="nb-what">Où part le temps d’une génération, et quels réglages le réduisent ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb" target="_blank" rel="noopener">03-3-Performance-Optimization</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Un modèle de vision dans le graphe</p><p class="nb-what">Décrire une image de référence avec un VLM, puis s’en servir pour concevoir un personnage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-4-VLM-Character-Design-Workflow.ipynb" target="_blank" rel="noopener">03-4-VLM-Character-Design-Workflow</a></p></div>
+<div class="nb-card"><p class="nb-step">Un modèle de vision dans le graphe</p><p class="nb-what">Décrire une image de référence avec un VLM, puis s’en servir pour concevoir un personnage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb" target="_blank" rel="noopener">Image-03-4-VLM-Character-Design-Workflow-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Contenus pédagogiques</p><p class="nb-what">Illustrer un cours : histoire-géographie, littérature, schémas scientifiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-1-Educational-Content-Generation.ipynb" target="_blank" rel="noopener">04-1-Educational-Content-Generation</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/examples/history-geography.ipynb" target="_blank" rel="noopener">history-geography</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/examples/literature-visual.ipynb" target="_blank" rel="noopener">literature-visual</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/examples/science-diagrams.ipynb" target="_blank" rel="noopener">science-diagrams</a></p></div>
+<div class="nb-card"><p class="nb-step">Contenus pédagogiques</p><p class="nb-what">Illustrer un cours : histoire-géographie, littérature, schémas scientifiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb" target="_blank" rel="noopener">Image-04-1-Educational-Content-Generation-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb" target="_blank" rel="noopener">history-geography</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb" target="_blank" rel="noopener">literature-visual</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb" target="_blank" rel="noopener">science-diagrams</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Vers la production</p><p class="nb-what">Workflows créatifs, intégration, service distant, documents visuels générés comme du code, patron de point de croix.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-2-Creative-Workflows.ipynb" target="_blank" rel="noopener">04-2</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-3-Production-Integration.ipynb" target="_blank" rel="noopener">04-3</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb" target="_blank" rel="noopener">04-4</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-5-MiniMax-Cloud-Image.ipynb" target="_blank" rel="noopener">04-5</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-6-AesCode-Visual-Documents.ipynb" target="_blank" rel="noopener">04-6</a></p></div>
+<div class="nb-card"><p class="nb-step">Vers la production</p><p class="nb-what">Workflows créatifs, intégration, service distant, documents visuels générés comme du code, patron de point de croix.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-2-Creative-Workflows-Python.ipynb" target="_blank" rel="noopener">04-2</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-3-Production-Integration-Python.ipynb" target="_blank" rel="noopener">04-3</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb" target="_blank" rel="noopener">04-4</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-5-Generation-Image-Cloud-Python.ipynb" target="_blank" rel="noopener">04-5</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-6-AesCode-Visual-Documents-Python.ipynb" target="_blank" rel="noopener">04-6</a></p></div>
 
 </div>
 
@@ -498,17 +498,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Générateurs symboliques</p><p class="nb-what">L’art algorithmique avant l’apprentissage : des règles écrites à la main produisent des formes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-0-Generateurs-Symboliques.ipynb" target="_blank" rel="noopener">05-0-Generateurs-Symboliques</a></p></div>
+<div class="nb-card"><p class="nb-step">Générateurs symboliques</p><p class="nb-what">L’art algorithmique avant l’apprentissage : des règles écrites à la main produisent des formes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb" target="_blank" rel="noopener">Image-05-0-Generateurs-Symboliques-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Démoscène</p><p class="nb-what">Un programme minuscule qui produit une animation entière : la génération comme argument de compression.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-Python.ipynb" target="_blank" rel="noopener">05-0b-Demoscene-Intros-Procedurales-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Beauté et description courte</p><p class="nb-what">Low-complexity art (Schmidhuber, 1997), puis une règle unique pour mesurer la longueur d’une description.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-Python.ipynb" target="_blank" rel="noopener">05-0c-Low-Complexity-Art-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-0e-MDL-Mesure-Unique-Python.ipynb" target="_blank" rel="noopener">05-0e-MDL-Mesure-Unique-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Beauté et description courte</p><p class="nb-what">Low-complexity art (Schmidhuber, 1997), puis une règle unique pour mesurer la longueur d’une description.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-Python.ipynb" target="_blank" rel="noopener">05-0c-Low-Complexity-Art-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb" target="_blank" rel="noopener">Image-05-0e-MDL-Mesure-Unique-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Symétries</p><p class="nb-what">Les sept groupes de frise : l’art génératif de symétrie à une dimension.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-0d-Groupes-De-Frise-Python.ipynb" target="_blank" rel="noopener">05-0d-Groupes-De-Frise-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Symétries</p><p class="nb-what">Les sept groupes de frise : l’art génératif de symétrie à une dimension.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb" target="_blank" rel="noopener">Image-05-0d-Groupes-De-Frise-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">GANs</p><p class="nb-what">Des portraits adversariaux au moment NFT.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-1-GANs-Portraits-Moment-NFT.ipynb" target="_blank" rel="noopener">05-1-GANs-Portraits-Moment-NFT</a></p></div>
+<div class="nb-card"><p class="nb-step">GANs</p><p class="nb-what">Des portraits adversariaux au moment NFT.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb" target="_blank" rel="noopener">Image-05-1-GANs-Portraits-Moment-NFT-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Guidage par CLIP</p><p class="nb-what">DiscoDiffusion et CLIPasso : un modèle texte-image juge et guide le dessin, juste avant Stable Diffusion.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb" target="_blank" rel="noopener">05-2-DiscoDiffusion-CLIP-Guided-Diffusion</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/05-3-CLIPasso-Semantic-Sketching.ipynb" target="_blank" rel="noopener">05-3-CLIPasso-Semantic-Sketching</a></p></div>
+<div class="nb-card"><p class="nb-step">Guidage par CLIP</p><p class="nb-what">DiscoDiffusion et CLIPasso : un modèle texte-image juge et guide le dessin, juste avant Stable Diffusion.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb" target="_blank" rel="noopener">Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb" target="_blank" rel="noopener">Image-05-3-CLIPasso-Semantic-Sketching-Python</a></p></div>
 
 </div>
 
@@ -705,7 +705,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Réserver les mêmes demandes inédites aux deux essais. Compter séparément les erreurs de classement et les réponses impossibles à lire. Le gain vient-il du format ou du classement ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/02_PromptEngineering.ipynb" target="_blank" rel="noopener">02_PromptEngineering.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb" target="_blank" rel="noopener">Texte-02-PromptEngineering-Python.ipynb</a>.</p>
 
 ---
 
@@ -730,13 +730,13 @@ class: nb-map nb-k106
 
 <div class="nb-grid nb-cols-2">
 
-<div class="nb-card"><p class="nb-step">Duel sous contraintes</p><p class="nb-what">Barbie contre l’Âne de Shrek : chaque agent a des contraintes de langue. En exercice : une contrainte que le code peut vérifier, un arbitre dans la boucle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/barbie-schreck.ipynb" target="_blank" rel="noopener">barbie-schreck</a></p></div>
+<div class="nb-card"><p class="nb-step">Duel sous contraintes</p><p class="nb-what">Barbie contre l’Âne de Shrek : chaque agent a des contraintes de langue. En exercice : une contrainte que le code peut vérifier, un arbitre dans la boucle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb" target="_blank" rel="noopener">CaseStudy-barbie-schreck-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Devinette et règle d’arrêt</p><p class="nb-what">Le Père Fouras et son candidat : la partie se termine sur une stratégie d’arrêt écrite en code, en Python et en C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/fort-boyard-python.ipynb" target="_blank" rel="noopener">fort-boyard-python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/fort-boyard-csharp.ipynb" target="_blank" rel="noopener">C#</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/fort-boyard-python.ipynb" target="_blank" rel="noopener">variante SK</a></p></div>
+<div class="nb-card"><p class="nb-step">Devinette et règle d’arrêt</p><p class="nb-what">Le Père Fouras et son candidat : la partie se termine sur une stratégie d’arrêt écrite en code, en Python et en C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb" target="_blank" rel="noopener">CaseStudy-fort-boyard-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb" target="_blank" rel="noopener">C#</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb" target="_blank" rel="noopener">variante SK</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Consultation médicale</p><p class="nb-what">Des agents dotés de plugins métier. En exercice : vérifier une ordonnance face au dossier d’allergies.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb" target="_blank" rel="noopener">medical_chatbot</a></p></div>
+<div class="nb-card"><p class="nb-step">Consultation médicale</p><p class="nb-what">Des agents dotés de plugins métier. En exercice : vérifier une ordonnance face au dossier d’allergies.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb" target="_blank" rel="noopener">CaseStudy-medical_chatbot-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Recette en PDF</p><p class="nb-what">Des agents partagent un état commun et produisent un document. En exercice : valider les contraintes avant de générer.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb" target="_blank" rel="noopener">receipe_maker</a></p></div>
+<div class="nb-card"><p class="nb-step">Recette en PDF</p><p class="nb-what">Des agents partagent un état commun et produisent un document. En exercice : valider les contraintes avant de générer.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb" target="_blank" rel="noopener">CaseStudy-receipe_maker-Python</a></p></div>
 
 </div>
 
@@ -755,7 +755,7 @@ class: nb-map nb-k106
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03_Structured_Outputs.ipynb">03_Structured_Outputs.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb">Texte-03-Structured_Outputs-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -775,7 +775,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Comparer un prix obligatoire à un prix qui autorise null. Zéro affirme que la livraison est gratuite ; null dit que le prix manque. Quel contrôle exige encore de relire la notice ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03_Structured_Outputs.ipynb" target="_blank" rel="noopener">03_Structured_Outputs.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb" target="_blank" rel="noopener">Texte-03-Structured_Outputs-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k106
@@ -787,17 +787,17 @@ class: nb-map nb-k106
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Décision typée</p><p class="nb-what">« Système 1 » : obtenir directement une étiquette parmi un ensemble fermé, sans texte à analyser ensuite.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03b_Typed_Decisions_System1.ipynb" target="_blank" rel="noopener">03b_Typed_Decisions_System1</a></p></div>
+<div class="nb-card"><p class="nb-step">Décision typée</p><p class="nb-what">« Système 1 » : obtenir directement une étiquette parmi un ensemble fermé, sans texte à analyser ensuite.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03b-Typed_Decisions_System1-Python.ipynb" target="_blank" rel="noopener">Texte-03b-Typed_Decisions_System1-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Décodage contraint</p><p class="nb-what">Écarter, au niveau du token, tout ce qui sortirait de la grammaire attendue.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03c_Constrained_Decoding_Python.ipynb" target="_blank" rel="noopener">03c_Constrained_Decoding_Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Décodage contraint</p><p class="nb-what">Écarter, au niveau du token, tout ce qui sortirait de la grammaire attendue.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03c-Constrained_Decoding-Python.ipynb" target="_blank" rel="noopener">Texte-03c-Constrained_Decoding-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Prédiction latente</p><p class="nb-what">Prédire dans l’espace des représentations plutôt que mot à mot (DM-JEPA).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03d_JEPA_PredictionLatente_System1.ipynb" target="_blank" rel="noopener">03d_JEPA_PredictionLatente_System1</a></p></div>
+<div class="nb-card"><p class="nb-step">Prédiction latente</p><p class="nb-what">Prédire dans l’espace des représentations plutôt que mot à mot (DM-JEPA).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03d-JEPA_PredictionLatente_System1-Python.ipynb" target="_blank" rel="noopener">Texte-03d-JEPA_PredictionLatente_System1-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Sources documentaires</p><p class="nb-what">Donner un PDF ou une recherche web au modèle comme source.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/06_PDF_Web_Search.ipynb" target="_blank" rel="noopener">06_PDF_Web_Search</a></p></div>
+<div class="nb-card"><p class="nb-step">Sources documentaires</p><p class="nb-what">Donner un PDF ou une recherche web au modèle comme source.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-06-PDF_Web_Search-Python.ipynb" target="_blank" rel="noopener">Texte-06-PDF_Web_Search-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Exécution de code</p><p class="nb-what">Faire écrire puis exécuter du code par le modèle, pour calculer au lieu de deviner.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/07_Code_Interpreter.ipynb" target="_blank" rel="noopener">07_Code_Interpreter</a></p></div>
+<div class="nb-card"><p class="nb-step">Exécution de code</p><p class="nb-what">Faire écrire puis exécuter du code par le modèle, pour calculer au lieu de deviner.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-07-Code_Interpreter-Python.ipynb" target="_blank" rel="noopener">Texte-07-Code_Interpreter-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Modèles de raisonnement</p><p class="nb-what">Des modèles qui réfléchissent avant de répondre : quand le surcoût se justifie-t-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/08_Reasoning_Models.ipynb" target="_blank" rel="noopener">08_Reasoning_Models</a></p></div>
+<div class="nb-card"><p class="nb-step">Modèles de raisonnement</p><p class="nb-what">Des modèles qui réfléchissent avant de répondre : quand le surcoût se justifie-t-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-08-Reasoning_Models-Python.ipynb" target="_blank" rel="noopener">Texte-08-Reasoning_Models-Python</a></p></div>
 
 </div>
 
@@ -816,7 +816,7 @@ class: nb-map nb-k106
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/04_Function_Calling.ipynb">04_Function_Calling.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-04-Function_Calling-Python.ipynb">Texte-04-Function_Calling-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -836,7 +836,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Rejouer la même demande, puis changer un argument. Quel événement dans la trace distingue un cache utile d’un cache qui renvoie le résultat de la mauvaise demande ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb" target="_blank" rel="noopener">04-SemanticKernel-Filters-Observability.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-04-Filters-Observability-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k108
@@ -848,21 +848,21 @@ class: nb-map nb-k108
 
 <div class="nb-grid nb-cols-4">
 
-<div class="nb-card"><p class="nb-step">Noyau et fonctions</p><p class="nb-what">Déclarer un service de modèle, puis des fonctions qu’il peut appeler.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/02-SemanticKernel-Advanced.ipynb" target="_blank" rel="noopener">02</a></p></div>
+<div class="nb-card"><p class="nb-step">Noyau et fonctions</p><p class="nb-what">Déclarer un service de modèle, puis des fonctions qu’il peut appeler.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb" target="_blank" rel="noopener">02</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Agents</p><p class="nb-what">Un rôle, des outils et une règle d’arrêt pour des agents qui se répondent.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb" target="_blank" rel="noopener">03-SemanticKernel-Agents</a></p></div>
+<div class="nb-card"><p class="nb-step">Agents</p><p class="nb-what">Un rôle, des outils et une règle d’arrêt pour des agents qui se répondent.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-03-Agents-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Mémoire vectorielle</p><p class="nb-what">Brancher Qdrant pour faire du RAG depuis le noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/05-SemanticKernel-VectorStores.ipynb" target="_blank" rel="noopener">05-SemanticKernel-VectorStores</a></p></div>
+<div class="nb-card"><p class="nb-step">Mémoire vectorielle</p><p class="nb-what">Brancher Qdrant pour faire du RAG depuis le noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-05-VectorStores-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Processus</p><p class="nb-what">Décrire un workflow en étapes et événements.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/06-SemanticKernel-ProcessFramework.ipynb" target="_blank" rel="noopener">06-SemanticKernel-ProcessFramework</a></p></div>
+<div class="nb-card"><p class="nb-step">Processus</p><p class="nb-what">Décrire un workflow en étapes et événements.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-06-ProcessFramework-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Multimodal</p><p class="nb-what">Images, audio et vision dans le même noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/07-SemanticKernel-MultiModal.ipynb" target="_blank" rel="noopener">07-SemanticKernel-MultiModal</a></p></div>
+<div class="nb-card"><p class="nb-step">Multimodal</p><p class="nb-what">Images, audio et vision dans le même noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-07-MultiModal-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">MCP et A2A</p><p class="nb-what">MCP relie un agent à ses outils ; Agent2Agent relie des agents entre eux.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/08-SemanticKernel-MCP-CSharp.ipynb" target="_blank" rel="noopener">MCP en C#</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/11-SemanticKernel-A2A.ipynb" target="_blank" rel="noopener">A2A</a></p></div>
+<div class="nb-card"><p class="nb-step">MCP et A2A</p><p class="nb-what">MCP relie un agent à ses outils ; Agent2Agent relie des agents entre eux.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb" target="_blank" rel="noopener">MCP en C#</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-11-A2A-Python.ipynb" target="_blank" rel="noopener">A2A</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Python et .NET</p><p class="nb-what">Appeler du code .NET depuis Python avec pythonnet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/09-SemanticKernel-Building-CLR.ipynb" target="_blank" rel="noopener">09-SemanticKernel-Building-CLR</a></p></div>
+<div class="nb-card"><p class="nb-step">Python et .NET</p><p class="nb-what">Appeler du code .NET depuis Python avec pythonnet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-09-Building-CLR-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Plugins de raisonnement</p><p class="nb-what">Des plugins pour le test-time scaling.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb" target="_blank" rel="noopener">18_Semantic_Kernel_Plugins</a></p></div>
+<div class="nb-card"><p class="nb-step">Plugins de raisonnement</p><p class="nb-what">Des plugins pour le test-time scaling.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb" target="_blank" rel="noopener">Texte-18-Semantic_Kernel_Plugins-Python</a></p></div>
 
 </div>
 
@@ -878,15 +878,15 @@ class: nb-concept nb-center nb-k110
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Des agents qui écrivent un notebook</p><p class="nb-what">Un groupe d’agents conçoit, exécute et corrige un notebook, en interactif puis par lots.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/10-SemanticKernel-NotebookMaker.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/10a-SemanticKernel-NotebookMaker-batch.ipynb" target="_blank" rel="noopener">10a</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb" target="_blank" rel="noopener">10b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-kernel-AutoInteractive.ipynb" target="_blank" rel="noopener">.NET interactif</a></p></div>
+<div class="nb-card"><p class="nb-step">Des agents qui écrivent un notebook</p><p class="nb-what">Un groupe d’agents conçoit, exécute et corrige un notebook, en interactif puis par lots.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb" target="_blank" rel="noopener">10a</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb" target="_blank" rel="noopener">10b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-12-AutoInteractive-CSharp.ipynb" target="_blank" rel="noopener">.NET interactif</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Router entre modèles</p><p class="nb-what">Envoyer chaque prompt au modèle qui convient : par préfixe, entre connecteurs, ou derrière une passerelle unique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb" target="_blank" rel="noopener">Radix</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb" target="_blank" rel="noopener">MultiConnector</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb" target="_blank" rel="noopener">Claudish</a></p></div>
+<div class="nb-card"><p class="nb-step">Router entre modèles</p><p class="nb-what">Envoyer chaque prompt au modèle qui convient : par préfixe, entre connecteurs, ou derrière une passerelle unique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb" target="_blank" rel="noopener">Radix</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb" target="_blank" rel="noopener">MultiConnector</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb" target="_blank" rel="noopener">Claudish</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Un assistant de rédaction</p><p class="nb-what">Créateur de mail personnalisé : un petit projet mené de bout en bout.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb" target="_blank" rel="noopener">Créateur de mail personnalisé</a></p></div>
+<div class="nb-card"><p class="nb-step">Un assistant de rédaction</p><p class="nb-what">Un créateur de mail personnalisé : un petit projet mené de bout en bout.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-13-Createur-Mail-Personnalise-Python</a></p></div>
 
 </div>
 
-<p class="nb-foot"><strong>À savoir.</strong> Les fichiers <code>Notebook-Template</code>, <code>Workbook-Template</code> et <code>Notebook-Generated</code> du dossier sont les gabarits et une sortie de ce générateur, pas des cours.</p>
+<p class="nb-foot"><strong>À savoir.</strong> Les fichiers <code>SemanticKernel-90</code>, <code>SemanticKernel-91</code> et <code>SemanticKernel-99</code> du dossier sont les gabarits et une sortie de ce générateur, pas des cours.</p>
 
 ---
 class: nb-map nb-k92
@@ -898,17 +898,17 @@ class: nb-map nb-k92
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Les bases</p><p class="nb-what">Première commande, réponse JSON validée, coût et latence comparés entre deux modèles.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb" target="_blank" rel="noopener">01-Claude-CLI-Bases</a></p></div>
+<div class="nb-card"><p class="nb-step">Les bases</p><p class="nb-what">Première commande, réponse JSON validée, coût et latence comparés entre deux modèles.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb" target="_blank" rel="noopener">Vibe-01-Claude-CLI-Bases-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Sessions et contexte</p><p class="nb-what">Reprendre ou bifurquer une conversation ; désigner un fichier, des lignes ou un dossier comme contexte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/02-Claude-CLI-Sessions.ipynb" target="_blank" rel="noopener">02-Claude-CLI-Sessions</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/03-Claude-CLI-References.ipynb" target="_blank" rel="noopener">03-Claude-CLI-References</a></p></div>
+<div class="nb-card"><p class="nb-step">Sessions et contexte</p><p class="nb-what">Reprendre ou bifurquer une conversation ; désigner un fichier, des lignes ou un dossier comme contexte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb" target="_blank" rel="noopener">Vibe-02-Claude-CLI-Sessions-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-03-Claude-CLI-References-Python.ipynb" target="_blank" rel="noopener">Vibe-03-Claude-CLI-References-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Agents et sous-agents</p><p class="nb-what">Déléguer l’exploration et la planification ; réparer un bug avec un agent.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb" target="_blank" rel="noopener">04-Claude-CLI-Agents</a></p></div>
+<div class="nb-card"><p class="nb-step">Agents et sous-agents</p><p class="nb-what">Déléguer l’exploration et la planification ; réparer un bug avec un agent.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb" target="_blank" rel="noopener">Vibe-04-Claude-CLI-Agents-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Automatiser</p><p class="nb-what">Pipelines, commandes personnalisées et hooks : l’agent devient une étape d’un script.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb" target="_blank" rel="noopener">05-Claude-CLI-Automatisation</a></p></div>
+<div class="nb-card"><p class="nb-step">Automatiser</p><p class="nb-what">Pipelines, commandes personnalisées et hooks : l’agent devient une étape d’un script.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb" target="_blank" rel="noopener">Vibe-05-Claude-CLI-Automatisation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Passer par une passerelle</p><p class="nb-what">Claudish : un protocole, plusieurs modèles par paliers de budget ; distinguer quota dépassé (429) et surcharge (529).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/01-claude-code-via-claudish.ipynb" target="_blank" rel="noopener">01-claude-code-via-claudish</a></p></div>
+<div class="nb-card"><p class="nb-step">Passer par une passerelle</p><p class="nb-what">Claudish : un protocole, plusieurs modèles par paliers de budget ; distinguer quota dépassé (429) et surcharge (529).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb" target="_blank" rel="noopener">Vibe-01-claude-code-via-claudish-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Garde-fous du code généré</p><p class="nb-what">Un analyseur Roslyn refuse à la compilation ce qu’un grep naïf laisse passer ; un REPL C# corrige une application à chaud.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Roslyn-Code-Guardrails.ipynb" target="_blank" rel="noopener">Roslyn-Code-Guardrails</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CSharpRepl/CSharpRepl-Live-Patching.ipynb" target="_blank" rel="noopener">CSharpRepl-Live-Patching</a></p></div>
+<div class="nb-card"><p class="nb-step">Garde-fous du code généré</p><p class="nb-what">Un analyseur Roslyn refuse à la compilation ce qu’un grep naïf laisse passer ; un REPL C# corrige une application à chaud.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Vibe-Coding/analyzers/Vibe-01-Roslyn-Code-Guardrails-CSharp.ipynb" target="_blank" rel="noopener">Vibe-01-Roslyn-Code-Guardrails-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CSharpRepl/CSharpRepl-01-Live-Patching-CSharp.ipynb" target="_blank" rel="noopener">CSharpRepl-01-Live-Patching-CSharp</a></p></div>
 
 </div>
 
@@ -927,7 +927,7 @@ class: nb-map nb-k92
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/05_RAG_Modern.ipynb">05_RAG_Modern.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-05-RAG_Modern-Python.ipynb">Texte-05-RAG_Modern-Python.ipynb</a>.</p>
 
 ---
 layout: image-overlay
@@ -955,7 +955,7 @@ flowchart LR
 
 </div>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb">08-KernelMemory-Hybrid-Search.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb">RAG-08-KernelMemory-Hybrid-Search-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -975,7 +975,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Reformuler la question dans une autre langue, puis exclure une source avec un filtre. Lire les trois premiers passages avant de regarder une réponse générée. À quelle étape la preuve disparaît-elle ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb" target="_blank" rel="noopener">01-Hands-On-Grounding.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb" target="_blank" rel="noopener">RAG-01-Hands-On-Grounding-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -987,17 +987,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Mesurer, puis HyDE et reranking</p><p class="nb-what">Calculer Recall@k et nDCG@k à la main, fixer une référence, puis chercher avec une réponse hypothétique et reclasser.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb" target="_blank" rel="noopener">02-Retrieval-Avance</a></p></div>
+<div class="nb-card"><p class="nb-step">Mesurer, puis HyDE et reranking</p><p class="nb-what">Calculer Recall@k et nDCG@k à la main, fixer une référence, puis chercher avec une réponse hypothétique et reclasser.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb" target="_blank" rel="noopener">RAG-02-Retrieval-Avance-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Kernel Memory</p><p class="nb-what">Une couche d’abstraction : ingestion, recherche et citations sans écrire soi-même les appels à la base vectorielle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/06-KernelMemory-InProcess.ipynb" target="_blank" rel="noopener">06-KernelMemory-InProcess</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb" target="_blank" rel="noopener">07-KernelMemory-Python-Quickstart</a></p></div>
+<div class="nb-card"><p class="nb-step">Kernel Memory</p><p class="nb-what">Une couche d’abstraction : ingestion, recherche et citations sans écrire soi-même les appels à la base vectorielle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-06-KernelMemory-InProcess-CSharp.ipynb" target="_blank" rel="noopener">RAG-06-KernelMemory-InProcess-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb" target="_blank" rel="noopener">RAG-07-KernelMemory-Quickstart-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Au-delà du texte</p><p class="nb-what">Ce que le service ne sait pas indexer, et le pont par un modèle de vision.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb" target="_blank" rel="noopener">09-KernelMemory-Multimodal</a></p></div>
+<div class="nb-card"><p class="nb-step">Au-delà du texte</p><p class="nb-what">Ce que le service ne sait pas indexer, et le pont par un modèle de vision.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb" target="_blank" rel="noopener">RAG-09-KernelMemory-Multimodal-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Retrouver une page par son image</p><p class="nb-what">Un embedding commun au texte et à l’image : chercher dans des pages sans OCR.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/10-RAG-Visuel-Embedding-Conjoint.ipynb" target="_blank" rel="noopener">10-RAG-Visuel-Embedding-Conjoint</a></p></div>
+<div class="nb-card"><p class="nb-step">Retrouver une page par son image</p><p class="nb-what">Un embedding commun au texte et à l’image : chercher dans des pages sans OCR.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-10-RAG-Visuel-Embedding-Conjoint-Python.ipynb" target="_blank" rel="noopener">RAG-10-RAG-Visuel-Embedding-Conjoint-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Les représentations convergent-elles ?</p><p class="nb-what">Mesurer l’alignement entre modèles de modalités différentes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/11-Alignement-Representationnel-Cross-Modal.ipynb" target="_blank" rel="noopener">11-Alignement-Representationnel-Cross-Modal</a></p></div>
+<div class="nb-card"><p class="nb-step">Les représentations convergent-elles ?</p><p class="nb-what">Mesurer l’alignement entre modèles de modalités différentes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb" target="_blank" rel="noopener">RAG-11-Alignement-Representationnel-Cross-Modal-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Rédiger un rapport cité</p><p class="nb-what">Le pipeline STORM, étape par étape, jusqu’au rapport avec citations.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/12-Redaction-Rapport-STORM.ipynb" target="_blank" rel="noopener">12-Redaction-Rapport-STORM</a></p></div>
+<div class="nb-card"><p class="nb-step">Rédiger un rapport cité</p><p class="nb-what">Le pipeline STORM, étape par étape, jusqu’au rapport avec citations.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb" target="_blank" rel="noopener">RAG-12-Redaction-Rapport-STORM-Python</a></p></div>
 
 </div>
 
@@ -1146,15 +1146,15 @@ class: nb-map nb-k104
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Prédire n’est pas savoir</p><p class="nb-what">Une réponse stable à basse température reste une prédiction de tokens.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb" target="_blank" rel="noopener">01_OpenAI_Intro</a></p></div>
+<div class="nb-card"><p class="nb-step">Prédire n’est pas savoir</p><p class="nb-what">Une réponse stable à basse température reste une prédiction de tokens.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb" target="_blank" rel="noopener">Texte-01-OpenAI_Intro-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Chercher peut échouer</p><p class="nb-what">Si le bon passage n’est pas retrouvé, aucun prompt ne le rattrape.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb" target="_blank" rel="noopener">01-Hands-On-Grounding</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb" target="_blank" rel="noopener">02-Retrieval-Avance</a></p></div>
+<div class="nb-card"><p class="nb-step">Chercher peut échouer</p><p class="nb-what">Si le bon passage n’est pas retrouvé, aucun prompt ne le rattrape.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb" target="_blank" rel="noopener">RAG-01-Hands-On-Grounding-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb" target="_blank" rel="noopener">RAG-02-Retrieval-Avance-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Citer n’est pas prouver</p><p class="nb-what">Une citation présente dans le texte peut ne pas justifier la réponse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/05_RAG_Modern.ipynb" target="_blank" rel="noopener">05_RAG_Modern</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/12-Redaction-Rapport-STORM.ipynb" target="_blank" rel="noopener">12-Redaction-Rapport-STORM</a></p></div>
+<div class="nb-card"><p class="nb-step">Citer n’est pas prouver</p><p class="nb-what">Une citation présente dans le texte peut ne pas justifier la réponse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-05-RAG_Modern-Python.ipynb" target="_blank" rel="noopener">Texte-05-RAG_Modern-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-12-Redaction-Rapport-STORM-Python.ipynb" target="_blank" rel="noopener">RAG-12-Redaction-Rapport-STORM-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Valide n’est pas vrai</p><p class="nb-what">Un schéma garantit la forme d’une sortie, jamais son contenu.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03_Structured_Outputs.ipynb" target="_blank" rel="noopener">03_Structured_Outputs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/03c_Constrained_Decoding_Python.ipynb" target="_blank" rel="noopener">03c_Constrained_Decoding_Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Valide n’est pas vrai</p><p class="nb-what">Un schéma garantit la forme d’une sortie, jamais son contenu.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb" target="_blank" rel="noopener">Texte-03-Structured_Outputs-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-03c-Constrained_Decoding-Python.ipynb" target="_blank" rel="noopener">Texte-03c-Constrained_Decoding-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Un score cache un choix</p><p class="nb-what">Séparer questions répondables et abstentions avant de comparer deux systèmes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb" target="_blank" rel="noopener">22_Evaluating_Generated_Text</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/13b_Agent_Evaluation.ipynb" target="_blank" rel="noopener">13b_Agent_Evaluation</a></p></div>
+<div class="nb-card"><p class="nb-step">Un score cache un choix</p><p class="nb-what">Séparer questions répondables et abstentions avant de comparer deux systèmes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb" target="_blank" rel="noopener">Texte-22-Evaluating_Generated_Text-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb" target="_blank" rel="noopener">Texte-13b-Agent_Evaluation-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Les sources ont une date</p><p class="nb-what">Deux versions d’un texte : la proximité ne dit pas laquelle s’applique. Il faut des métadonnées.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-3-RAG-et-Embeddings/ingestion-corpus-long-rag.ipynb" target="_blank" rel="noopener">corpus long et métadonnées</a></p></div>
 
@@ -1174,7 +1174,7 @@ class: nb-map nb-k104
 
 </v-clicks>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/14_Persistent_Memory.ipynb">14_Persistent_Memory.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-14-Persistent_Memory-Python.ipynb">Texte-14-Persistent_Memory-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k116
@@ -1186,13 +1186,13 @@ class: nb-map nb-k116
 
 <div class="nb-grid nb-cols-2">
 
-<div class="nb-card"><p class="nb-step">Mémoire paginée</p><p class="nb-what">Fenêtre glissante, résumé progressif, éviction : trois politiques pour un contexte borné.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/14b_Paginated_Memory-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/14b_Paginated_Memory-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Mémoire paginée</p><p class="nb-what">Fenêtre glissante, résumé progressif, éviction : trois politiques pour un contexte borné.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-14b-Paginated_Memory-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Contextes longs</p><p class="nb-what">Budget de tokens, biais de position, map-reduce, mise en cache du préfixe.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10c_Long_Context_Strategies.ipynb" target="_blank" rel="noopener">10c_Long_Context_Strategies</a></p></div>
+<div class="nb-card"><p class="nb-step">Contextes longs</p><p class="nb-what">Budget de tokens, biais de position, map-reduce, mise en cache du préfixe.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb" target="_blank" rel="noopener">Texte-10c-Long_Context_Strategies-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Orchestration agentique</p><p class="nb-what">Confier à des agents la recherche d’une meilleure réponse au moment de l’inférence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/13_Agentic_Orchestration.ipynb" target="_blank" rel="noopener">13_Agentic_Orchestration</a></p></div>
+<div class="nb-card"><p class="nb-step">Orchestration agentique</p><p class="nb-what">Confier à des agents la recherche d’une meilleure réponse au moment de l’inférence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb" target="_blank" rel="noopener">Texte-13-Agentic_Orchestration-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Agents génératifs</p><p class="nb-what">Un mini-monde où chaque agent mémorise, réfléchit et planifie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb" target="_blank" rel="noopener">24_Generative_Agents_MiniMonde</a></p></div>
+<div class="nb-card"><p class="nb-step">Agents génératifs</p><p class="nb-what">Un mini-monde où chaque agent mémorise, réfléchit et planifie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb" target="_blank" rel="noopener">Texte-24-Generative_Agents_MiniMonde-Python</a></p></div>
 
 </div>
 
@@ -1211,7 +1211,7 @@ class: nb-map nb-k116
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb">08-SemanticKernel-MCP.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb">SemanticKernel-08-MCP-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k110
@@ -1223,21 +1223,21 @@ class: nb-map nb-k110
 
 <div class="nb-grid nb-cols-4">
 
-<div class="nb-card"><p class="nb-step">Orchestrer (Aspire)</p><p class="nb-what">La pile se déclare, se lance et s’arrête depuis du code C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/02-Aspire-GenAiStack-Reel.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/10-Aspire-AppHost-Frontend.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/11-Aspire-Copilot-Harness-AppHost.ipynb" target="_blank" rel="noopener">11</a></p></div>
+<div class="nb-card"><p class="nb-step">Orchestrer (Aspire)</p><p class="nb-what">La pile se déclare, se lance et s’arrête depuis du code C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-10-AppHost-Frontend-CSharp.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-11-Copilot-Harness-AppHost-CSharp.ipynb" target="_blank" rel="noopener">11</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Observer</p><p class="nb-what">Logs structurés et traces : Serilog, OpenTelemetry.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb" target="_blank" rel="noopener">03-Aspire-Observabilite</a></p></div>
+<div class="nb-card"><p class="nb-step">Observer</p><p class="nb-what">Logs structurés et traces : Serilog, OpenTelemetry.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb" target="_blank" rel="noopener">Aspire-03-Observabilite-CSharp</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Diffuser en flux</p><p class="nb-what">Un agent qui publie ses événements au fil de leur production.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/04-Aspire-Streaming-Agent.ipynb" target="_blank" rel="noopener">04-Aspire-Streaming-Agent</a></p></div>
+<div class="nb-card"><p class="nb-step">Diffuser en flux</p><p class="nb-what">Un agent qui publie ses événements au fil de leur production.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-04-Streaming-Agent-CSharp.ipynb" target="_blank" rel="noopener">Aspire-04-Streaming-Agent-CSharp</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Tester</p><p class="nb-what">Tests d’intégration sur une vraie base, avec retour arrière transactionnel.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb" target="_blank" rel="noopener">05-Aspire-Tests-Integration</a></p></div>
+<div class="nb-card"><p class="nb-step">Tester</p><p class="nb-what">Tests d’intégration sur une vraie base, avec retour arrière transactionnel.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-05-Tests-Integration-CSharp.ipynb" target="_blank" rel="noopener">Aspire-05-Tests-Integration-CSharp</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Garde-fous</p><p class="nb-what">Des analyseurs dans la compilation ; l’asynchrone aux frontières du code natif.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/06-Aspire-GardeFous-Roslyn.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb" target="_blank" rel="noopener">08</a></p></div>
+<div class="nb-card"><p class="nb-step">Garde-fous</p><p class="nb-what">Des analyseurs dans la compilation ; l’asynchrone aux frontières du code natif.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb" target="_blank" rel="noopener">08</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Router et brancher</p><p class="nb-what">Un routeur multi-connecteurs tracé ; le SDK GitHub Copilot en C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/07-Aspire-SemanticFleet-MultiConnector.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/09-Aspire-Harness-CopilotSdk.ipynb" target="_blank" rel="noopener">09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb" target="_blank" rel="noopener">SDK</a></p></div>
+<div class="nb-card"><p class="nb-step">Router et brancher</p><p class="nb-what">Un routeur multi-connecteurs tracé ; le SDK GitHub Copilot en C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-07-SemanticFleet-MultiConnector-CSharp.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-09-Harness-CopilotSdk-CSharp.ipynb" target="_blank" rel="noopener">09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb" target="_blank" rel="noopener">SDK</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Acteurs avec état</p><p class="nb-what">Orleans : des grains pour l’état d’un agent, puis un cluster et Redis.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/02-Orleans-Aspire-CoHost.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/03-Orleans-Persistance-Redis.ipynb" target="_blank" rel="noopener">03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/04-Orleans-Aspire-Cluster-Redis.ipynb" target="_blank" rel="noopener">04</a></p></div>
+<div class="nb-card"><p class="nb-step">Acteurs avec état</p><p class="nb-what">Orleans : des grains pour l’état d’un agent, puis un cluster et Redis.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-02-Aspire-CoHost-CSharp.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-03-Persistance-Redis-CSharp.ipynb" target="_blank" rel="noopener">03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Orleans/Orleans-04-Aspire-Cluster-Redis-CSharp.ipynb" target="_blank" rel="noopener">04</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Données et endpoints</p><p class="nb-what">Requêtes EF Core vérifiées à la compilation ; endpoints par convention.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/01-EFCore-Requetes-Compilees.ipynb" target="_blank" rel="noopener">EF Core</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/01-Scrutor-Endpoints-Par-Convention.ipynb" target="_blank" rel="noopener">Scrutor</a></p></div>
+<div class="nb-card"><p class="nb-step">Données et endpoints</p><p class="nb-what">Requêtes EF Core vérifiées à la compilation ; endpoints par convention.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb" target="_blank" rel="noopener">EF Core</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb" target="_blank" rel="noopener">Scrutor</a></p></div>
 
 </div>
 
@@ -1262,7 +1262,7 @@ class: genai-illustrated genai-ecosystem-models
 
 <div v-click="2" class="genai-visual hf-figure"><img src="./images/img_024.png" alt="Logo Hugging Face, plateforme de diffusion et d'inférence" /></div>
 
-<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb">01_OpenAI_Intro.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb">10_LocalLlama.ipynb</a> · modèles : <a href="https://platform.openai.com/docs/models">OpenAI Models API Reference</a>.</p>
+<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb">Texte-01-OpenAI_Intro-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb">Texte-10-LocalLlama-Python.ipynb</a> · modèles : <a href="https://platform.openai.com/docs/models">OpenAI Models API Reference</a>.</p>
 
 ---
 layout: image-overlay
@@ -1288,7 +1288,7 @@ class: genai-illustrated genai-ecosystem-hosting
 
 <div v-click="2" class="genai-visual ollama-figure"><img src="./images/img_029.png" alt="Logo Ollama, exécution locale de modèles" /></div>
 
-<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb">00-2-Docker-Services-Management.ipynb</a>.</p>
+<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb">GenAIEnv-00-2-Docker-Services-Management-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k110
@@ -1300,17 +1300,17 @@ class: nb-map nb-k110
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Installer</p><p class="nb-what">Préparer l’environnement Python du cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb" target="_blank" rel="noopener">00-1-Environment-Setup</a></p></div>
+<div class="nb-card"><p class="nb-step">Installer</p><p class="nb-what">Préparer l’environnement Python du cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-1-Environment-Setup-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Configurer les accès</p><p class="nb-what">Déclarer les endpoints et les clés dans un fichier local, jamais dans le dépôt.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb" target="_blank" rel="noopener">00-3-API-Endpoints-Configuration</a></p></div>
+<div class="nb-card"><p class="nb-step">Configurer les accès</p><p class="nb-what">Déclarer les endpoints et les clés dans un fichier local, jamais dans le dépôt.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-3-API-Endpoints-Configuration-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Valider</p><p class="nb-what">Un carnet de contrôle : chaque service répond-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb" target="_blank" rel="noopener">00-4-Environment-Validation</a></p></div>
+<div class="nb-card"><p class="nb-step">Valider</p><p class="nb-what">Un carnet de contrôle : chaque service répond-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-4-Environment-Validation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Tester ComfyUI</p><p class="nb-what">Une première image générée par l’API de ComfyUI.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb" target="_blank" rel="noopener">00-5-ComfyUI-Local-Test</a></p></div>
+<div class="nb-card"><p class="nb-step">Tester ComfyUI</p><p class="nb-what">Une première image générée par l’API de ComfyUI.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-5-ComfyUI-Local-Test-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Déployer en local</p><p class="nb-what">Lancer les services dans Docker ; basculer entre mode local et distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb" target="_blank" rel="noopener">00-6-Local-Docker-Deployment</a></p></div>
+<div class="nb-card"><p class="nb-step">Déployer en local</p><p class="nb-what">Lancer les services dans Docker ; basculer entre mode local et distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-6-Local-Docker-Deployment-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Calculs longs</p><p class="nb-what">tmux et tunnels SSH : un calcul qui survit à la fermeture du terminal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb" target="_blank" rel="noopener">00-7-Terminal-Long-Runs</a></p></div>
+<div class="nb-card"><p class="nb-step">Calculs longs</p><p class="nb-what">tmux et tunnels SSH : un calcul qui survit à la fermeture du terminal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-7-Terminal-Long-Runs-Python</a></p></div>
 
 </div>
 
@@ -1340,7 +1340,7 @@ class: genai-illustrated genai-ecosystem-tools
 
 <div v-click="2" class="genai-visual dify-figure"><img src="./images/img_035.png" alt="Logo Dify, plateforme de workflows LLM" /></div>
 
-<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/19_OWUI_Orchestration.ipynb">19_OWUI_Orchestration.ipynb</a>.</p>
+<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb">Texte-19-OWUI_Orchestration-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k98
@@ -1458,7 +1458,7 @@ class: nb-map nb-k94
 
 <p class="nb-foot"><strong>Côté API.</strong> Tâches planifiées et orchestration, puis introspection de l’API native d’Open WebUI.</p>
 
-<p class="notebook-reference">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/19_OWUI_Orchestration.ipynb" target="_blank" rel="noopener">19_OWUI_Orchestration</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/20_OWUI_Native_API.ipynb" target="_blank" rel="noopener">20_OWUI_Native_API</a>.</p>
+<p class="notebook-reference">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-19-OWUI_Orchestration-Python.ipynb" target="_blank" rel="noopener">Texte-19-OWUI_Orchestration-Python</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-20-OWUI_Native_API-Python.ipynb" target="_blank" rel="noopener">Texte-20-OWUI_Native_API-Python</a>.</p>
 
 ---
 class: nb-map nb-k102
@@ -1525,7 +1525,7 @@ class: nb-map nb-k94
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10b_Inference_Mechanics.ipynb">10b_Inference_Mechanics.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb">Texte-10b-Inference_Mechanics-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k104
@@ -1537,15 +1537,15 @@ class: nb-map nb-k104
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Quantification</p><p class="nb-what">Coder les poids sur moins de bits pour tenir dans la mémoire du GPU : ce qu’on gagne, ce qu’on perd.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/11_Quantization.ipynb" target="_blank" rel="noopener">11_Quantization</a></p></div>
+<div class="nb-card"><p class="nb-step">Quantification</p><p class="nb-what">Coder les poids sur moins de bits pour tenir dans la mémoire du GPU : ce qu’on gagne, ce qu’on perd.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-11-Quantization-Python.ipynb" target="_blank" rel="noopener">Texte-11-Quantization-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Matériel et coût</p><p class="nb-what">Ce que paie réellement un token : matériel, débit, coût.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/11b_Materiel_Debit_Cout.ipynb" target="_blank" rel="noopener">11b_Materiel_Debit_Cout</a></p></div>
+<div class="nb-card"><p class="nb-step">Matériel et coût</p><p class="nb-what">Ce que paie réellement un token : matériel, débit, coût.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb" target="_blank" rel="noopener">Texte-11b-Materiel_Debit_Cout-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Décodage spéculatif</p><p class="nb-what">Un petit modèle propose, le grand vérifie : où est le gain, quand disparaît-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10g_Speculative_Decoding.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10g_Speculative_Decoding-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Décodage spéculatif</p><p class="nb-what">Un petit modèle propose, le grand vérifie : où est le gain, quand disparaît-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10g-Speculative_Decoding-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10g-Speculative_Decoding-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Le plafond mémoire</p><p class="nb-what">Pourquoi le décodage est limité par la bande passante mémoire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10h_Roofline_Memory_Bandwidth.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10h_Roofline_Memory_Bandwidth-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Le plafond mémoire</p><p class="nb-what">Pourquoi le décodage est limité par la bande passante mémoire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb" target="_blank" rel="noopener">Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10h-Roofline_Memory_Bandwidth-CSharp.ipynb" target="_blank" rel="noopener">C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Hors de Python</p><p class="nb-what">Comparer des bindings .NET pour l’inférence locale : TensorSharp, ONNX Runtime GenAI, LLamaSharp.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10d_TensorSharp_DotNet_Inference.ipynb" target="_blank" rel="noopener">10d_TensorSharp_DotNet_Inference</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb" target="_blank" rel="noopener">10e_LLamaSharp_DotNet_BakeOff</a></p></div>
+<div class="nb-card"><p class="nb-step">Hors de Python</p><p class="nb-what">Comparer des bindings .NET pour l’inférence locale : TensorSharp, ONNX Runtime GenAI, LLamaSharp.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb" target="_blank" rel="noopener">Texte-10d-TensorSharp_DotNet_Inference-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb" target="_blank" rel="noopener">Texte-10e-LLamaSharp_DotNet_BakeOff-Python</a></p></div>
 
 </div>
 
@@ -1561,17 +1561,17 @@ class: nb-map nb-k114
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Patterns de production</p><p class="nb-what">Les schémas de base d’un service construit autour d’un modèle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/09_Production_Patterns.ipynb" target="_blank" rel="noopener">09_Production_Patterns</a></p></div>
+<div class="nb-card"><p class="nb-step">Patterns de production</p><p class="nb-what">Les schémas de base d’un service construit autour d’un modèle.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb" target="_blank" rel="noopener">Texte-09-Production_Patterns-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Routage et repli</p><p class="nb-what">Choisir le bon modèle au bon moment, et prévoir le suivant quand il échoue.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/09c_Production_Routage_Repli.ipynb" target="_blank" rel="noopener">09c_Production_Routage_Repli</a></p></div>
+<div class="nb-card"><p class="nb-step">Routage et repli</p><p class="nb-what">Choisir le bon modèle au bon moment, et prévoir le suivant quand il échoue.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb" target="_blank" rel="noopener">Texte-09c-Production_Routage_Repli-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Caches</p><p class="nb-what">Payer une fois, servir mille fois.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/09d_Production_Caches.ipynb" target="_blank" rel="noopener">09d_Production_Caches</a></p></div>
+<div class="nb-card"><p class="nb-step">Caches</p><p class="nb-what">Payer une fois, servir mille fois.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb" target="_blank" rel="noopener">Texte-09d-Production_Caches-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Exploitation</p><p class="nb-what">Coût, budget, déploiement, objectifs de niveau de service.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/09e_Production_Exploitation.ipynb" target="_blank" rel="noopener">09e_Production_Exploitation</a></p></div>
+<div class="nb-card"><p class="nb-step">Exploitation</p><p class="nb-what">Coût, budget, déploiement, objectifs de niveau de service.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb" target="_blank" rel="noopener">Texte-09e-Production_Exploitation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Du notebook à l’application</p><p class="nb-what">Servir le RAG de la série comme une application.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb" target="_blank" rel="noopener">23_Du_Notebook_A_L_Application</a></p></div>
+<div class="nb-card"><p class="nb-step">Du notebook à l’application</p><p class="nb-what">Servir le RAG de la série comme une application.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb" target="_blank" rel="noopener">Texte-23-Du_Notebook_A_L_Application-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Prompts compilés</p><p class="nb-what">DSPy : du prompt écrit à la main au prompt compilé.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/22c_DSPy_Prompt_Compile.ipynb" target="_blank" rel="noopener">22c_DSPy_Prompt_Compile</a></p></div>
+<div class="nb-card"><p class="nb-step">Prompts compilés</p><p class="nb-what">DSPy : du prompt écrit à la main au prompt compilé.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb" target="_blank" rel="noopener">Texte-22c-DSPy_Prompt_Compile-Python</a></p></div>
 
 </div>
 
@@ -1590,7 +1590,7 @@ class: nb-map nb-k114
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence pratique : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/21_LoRA_FineTuning.ipynb">21_LoRA_FineTuning.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence pratique : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-21-LoRA_FineTuning-Python.ipynb">Texte-21-LoRA_FineTuning-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -1660,7 +1660,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Lire une paire chosen/rejected avant de regarder la perte. Si la réponse préférée est toujours plus longue, quel comportement risque-t-on de récompenser ? Proposer une paire qui départage longueur et exactitude.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb" target="_blank" rel="noopener">PT_03_dpo_direct_preference.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb" target="_blank" rel="noopener">PT-03-dpo_direct_preference-Python.ipynb</a>.</p>
 
 ---
 layout: image-overlay
@@ -1688,7 +1688,7 @@ flowchart TD
 
 </div>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo_deepseek_r1.ipynb">PT_04_grpo_deepseek_r1.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-04-grpo-Python.ipynb">PT-04-grpo-Python.ipynb</a>.</p>
 
 ---
 layout: image-overlay
@@ -1716,7 +1716,7 @@ flowchart LR
 
 </div>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb">PT_05_rlvr_verifiable_rewards.ipynb</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_07_rewardspy_reward_hacking.ipynb">PT_07_rewardspy_reward_hacking.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb">PT-05-rlvr_verifiable_rewards-Python.ipynb</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-07-rewardspy_reward_hacking-Python.ipynb">PT-07-rewardspy_reward_hacking-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k106
@@ -1728,17 +1728,17 @@ class: nb-map nb-k106
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Vue d’ensemble et SFT</p><p class="nb-what">La carte des méthodes, puis la référence supervisée à laquelle tout se compare.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_01_intro_post_training.ipynb" target="_blank" rel="noopener">PT-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_02_sft_baseline.ipynb" target="_blank" rel="noopener">PT-02</a></p></div>
+<div class="nb-card"><p class="nb-step">Vue d’ensemble et SFT</p><p class="nb-what">La carte des méthodes, puis la référence supervisée à laquelle tout se compare.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-01-intro_post_training-Python.ipynb" target="_blank" rel="noopener">PT-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-02-sft_baseline-Python.ipynb" target="_blank" rel="noopener">PT-02</a></p></div>
 
-<div class="nb-card"><p class="nb-step">GRPO sans critique</p><p class="nb-what">Comparer plusieurs réponses à un même prompt : la moyenne du groupe sert de référence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb" target="_blank" rel="noopener">PT-08</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env-CSharp.ipynb" target="_blank" rel="noopener">PT-08 C#</a></p></div>
+<div class="nb-card"><p class="nb-step">GRPO sans critique</p><p class="nb-what">Comparer plusieurs réponses à un même prompt : la moyenne du groupe sert de référence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-Python.ipynb" target="_blank" rel="noopener">PT-08</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-08-grpo_from_scratch_toy_env-CSharp.ipynb" target="_blank" rel="noopener">PT-08 C#</a></p></div>
 
-<div class="nb-card"><p class="nb-step">RLOO et GAE</p><p class="nb-what">Deux autres références : laisser un échantillon de côté, ou entraîner un petit critique. Quand en faut-il un ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb" target="_blank" rel="noopener">PT-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb" target="_blank" rel="noopener">PT-10</a></p></div>
+<div class="nb-card"><p class="nb-step">RLOO et GAE</p><p class="nb-what">Deux autres références : laisser un échantillon de côté, ou entraîner un petit critique. Quand en faut-il un ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-09-rloo_from_scratch_toy_env-Python.ipynb" target="_blank" rel="noopener">PT-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-10-gae_from_scratch_toy_env-Python.ipynb" target="_blank" rel="noopener">PT-10</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Crédit différé</p><p class="nb-what">Quand la récompense dépend de toute la séquence, à quelle action l’attribuer ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_12_multistep_delayed_credit.ipynb" target="_blank" rel="noopener">PT-12</a></p></div>
+<div class="nb-card"><p class="nb-step">Crédit différé</p><p class="nb-what">Quand la récompense dépend de toute la séquence, à quelle action l’attribuer ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-12-multistep_delayed_credit-Python.ipynb" target="_blank" rel="noopener">PT-12</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Corriger GRPO</p><p class="nb-what">Les biais de normalisation de la perte et leurs corrections de 2025 (Dr. GRPO, DAPO).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_13_dapo_drgrpo_corrections.ipynb" target="_blank" rel="noopener">PT-13</a></p></div>
+<div class="nb-card"><p class="nb-step">Corriger GRPO</p><p class="nb-what">Les biais de normalisation de la perte et leurs corrections de 2025 (Dr. GRPO, DAPO).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-13-dapo_drgrpo_corrections-Python.ipynb" target="_blank" rel="noopener">PT-13</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Comparer</p><p class="nb-what">SFT, DPO, GRPO, RLVR : objectifs, données, coûts, limites.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb" target="_blank" rel="noopener">PT-06</a></p></div>
+<div class="nb-card"><p class="nb-step">Comparer</p><p class="nb-what">SFT, DPO, GRPO, RLVR : objectifs, données, coûts, limites.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-06-eval_comparative-Python.ipynb" target="_blank" rel="noopener">PT-06</a></p></div>
 
 </div>
 
@@ -1754,17 +1754,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">RLVR sur un petit modèle</p><p class="nb-what">GRPO et récompenses vérifiables sur Qwen3.5-0.8B, puis sur le cran au-dessus, avec plusieurs graines.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_qwen35_rlvr.ipynb" target="_blank" rel="noopener">PT-11a</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_qwen_rlvr_on_verifiers.ipynb" target="_blank" rel="noopener">PT-11b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_grpo_qwen17_rlvr.ipynb" target="_blank" rel="noopener">PT-11c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_multiseed_qwen35_4x100.ipynb" target="_blank" rel="noopener">PT-11d</a></p></div>
+<div class="nb-card"><p class="nb-step">RLVR sur un petit modèle</p><p class="nb-what">GRPO et récompenses vérifiables sur Qwen3.5-0.8B, puis sur le cran au-dessus, avec plusieurs graines.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-11a-grpo_rlvr-Python.ipynb" target="_blank" rel="noopener">PT-11a</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-11b-grpo_rlvr_on_verifiers-Python.ipynb" target="_blank" rel="noopener">PT-11b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-11c-rlvr_model_scale-Python.ipynb" target="_blank" rel="noopener">PT-11c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb" target="_blank" rel="noopener">PT-11d</a></p></div>
 
-<div class="nb-card"><p class="nb-step">La preuve comme récompense</p><p class="nb-what">Vericoding : récompenser un programme parce qu’il est formellement vérifié.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_16_vericoding_formal_verification.ipynb" target="_blank" rel="noopener">PT-16</a></p></div>
+<div class="nb-card"><p class="nb-step">La preuve comme récompense</p><p class="nb-what">Vericoding : récompenser un programme parce qu’il est formellement vérifié.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb" target="_blank" rel="noopener">PT-16</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Récompenser une probabilité</p><p class="nb-what">Règles de score propres : noter la confiance annoncée, pas seulement la réponse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb" target="_blank" rel="noopener">PT-17</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_18_laya_ablation_distillation.ipynb" target="_blank" rel="noopener">PT-18</a></p></div>
+<div class="nb-card"><p class="nb-step">Récompenser une probabilité</p><p class="nb-what">Règles de score propres : noter la confiance annoncée, pas seulement la réponse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-17-laya_proper_rewards_toy-Python.ipynb" target="_blank" rel="noopener">PT-17</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-18-laya_ablation_distillation-Python.ipynb" target="_blank" rel="noopener">PT-18</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Lire à travers les tailles</p><p class="nb-what">Les mêmes expériences sur cinq tailles de modèle : que reste-t-il du verdict ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_19_stratification_inter_tailles.ipynb" target="_blank" rel="noopener">PT-19</a></p></div>
+<div class="nb-card"><p class="nb-step">Lire à travers les tailles</p><p class="nb-what">Les mêmes expériences sur cinq tailles de modèle : que reste-t-il du verdict ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-19-stratification_inter_tailles-Python.ipynb" target="_blank" rel="noopener">PT-19</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Contrôler par l’intérieur</p><p class="nb-what">Direction du refus, pilotage, désapprentissage ; géométrie des features ; deux modèles dans un même dictionnaire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_15_controle_interpretabilite.ipynb" target="_blank" rel="noopener">PT-15</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb" target="_blank" rel="noopener">PT-15b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_15c_crosscoder_distillation.ipynb" target="_blank" rel="noopener">PT-15c</a></p></div>
+<div class="nb-card"><p class="nb-step">Contrôler par l’intérieur</p><p class="nb-what">Direction du refus, pilotage, désapprentissage ; géométrie des features ; deux modèles dans un même dictionnaire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb" target="_blank" rel="noopener">PT-15</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb" target="_blank" rel="noopener">PT-15b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-15c-crosscoder_distillation-Python.ipynb" target="_blank" rel="noopener">PT-15c</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Mesures de l’entraînement</p><p class="nb-what">L’entraînement lu comme un système thermodynamique ; ce que la précision des poids change à la géométrie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_14_neural_thermodynamic_laws.ipynb" target="_blank" rel="noopener">PT-14</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_20_instrument_axe_douleur.ipynb" target="_blank" rel="noopener">PT-20</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_21_onset_9b_agregat.ipynb" target="_blank" rel="noopener">PT-21</a></p></div>
+<div class="nb-card"><p class="nb-step">Mesures de l’entraînement</p><p class="nb-what">L’entraînement lu comme un système thermodynamique ; ce que la précision des poids change à la géométrie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-14-neural_thermodynamic_laws-Python.ipynb" target="_blank" rel="noopener">PT-14</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-20-instrument_axe_douleur-Python.ipynb" target="_blank" rel="noopener">PT-20</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-21-onset_9b_agregat-Python.ipynb" target="_blank" rel="noopener">PT-21</a></p></div>
 
 </div>
 
@@ -1783,7 +1783,7 @@ class: nb-map nb-k96
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/12_Test_Time_Scaling.ipynb">12_Test_Time_Scaling.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/15_Tree_of_Thoughts_Search.ipynb">15_Tree_of_Thoughts_Search.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/16_Scaling_Test_Time_Compute.ipynb">16_Scaling_Test_Time_Compute.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/17_Native_Reasoning_vs_Scaling.ipynb">17_Native_Reasoning_vs_Scaling.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb">Texte-12-Test_Time_Scaling-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-15-Tree_of_Thoughts_Search-Python.ipynb">Texte-15-Tree_of_Thoughts_Search-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb">Texte-16-Scaling_Test_Time_Compute-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb">Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb</a>.</p>
 
 ---
 
@@ -1798,7 +1798,7 @@ class: nb-map nb-k96
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/12_Test_Time_Scaling.ipynb">12_Test_Time_Scaling.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb">Texte-12-Test_Time_Scaling-Python.ipynb</a>.</p>
 
 ---
 
@@ -1813,7 +1813,7 @@ class: nb-map nb-k96
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/12_Test_Time_Scaling.ipynb">12_Test_Time_Scaling.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-12-Test_Time_Scaling-Python.ipynb">Texte-12-Test_Time_Scaling-Python.ipynb</a>.</p>
 
 ---
 
@@ -1828,7 +1828,7 @@ class: nb-map nb-k96
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/16_Scaling_Test_Time_Compute.ipynb">16_Scaling_Test_Time_Compute.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/17_Native_Reasoning_vs_Scaling.ipynb">17_Native_Reasoning_vs_Scaling.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-16-Scaling_Test_Time_Compute-Python.ipynb">Texte-16-Scaling_Test_Time_Compute-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb">Texte-17-Native_Reasoning_vs_Scaling-Python.ipynb</a>.</p>
 
 ---
 
@@ -1865,7 +1865,7 @@ class: nb-concept nb-center nb-k110
 
 <p class="nb-foot"><strong>Défenses du carnet.</strong> Épingler la définition approuvée, comparer son empreinte, borner ce que l’outil peut faire, séparer les serveurs.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb" target="_blank" rel="noopener">Tooling-MCP-Attack-Surface</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb" target="_blank" rel="noopener">Tooling-MCP-Attack-Surface-Python</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -1877,17 +1877,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Red team élargi</p><p class="nb-what">Jailbreaks sur un modèle local, empoisonnement de corpus, chaîne d’approvisionnement, bac à sable d’un agent outillé.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/RedTeam/RedTeam-Beyond-Injection.ipynb" target="_blank" rel="noopener">RedTeam-Beyond-Injection</a></p></div>
+<div class="nb-card"><p class="nb-step">Red team élargi</p><p class="nb-what">Jailbreaks sur un modèle local, empoisonnement de corpus, chaîne d’approvisionnement, bac à sable d’un agent outillé.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/RedTeam/Security-11-RedTeam-Beyond-Injection-Python.ipynb" target="_blank" rel="noopener">RedTeam-Beyond-Injection-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Supervision : lois d’échelle</p><p class="nb-what">Un attaquant et un garde s’affrontent au jeu de Nim : jusqu’à quel écart de niveau la surveillance tient-elle ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim.ipynb" target="_blank" rel="noopener">Nim</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics.ipynb" target="_blank" rel="noopener">Analytique</a></p></div>
+<div class="nb-card"><p class="nb-step">Supervision : lois d’échelle</p><p class="nb-what">Un attaquant et un garde s’affrontent au jeu de Nim : jusqu’à quel écart de niveau la surveillance tient-elle ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb" target="_blank" rel="noopener">Nim</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb" target="_blank" rel="noopener">Analytique</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Scénario et statistiques</p><p class="nb-what">Un scénario à trois rôles, puis la rigueur : intervalles de confiance, faux positifs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb" target="_blank" rel="noopener">Wargames</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb" target="_blank" rel="noopener">Statistiques</a></p></div>
+<div class="nb-card"><p class="nb-step">Scénario et statistiques</p><p class="nb-what">Un scénario à trois rôles, puis la rigueur : intervalles de confiance, faux positifs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb" target="_blank" rel="noopener">Wargames</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb" target="_blank" rel="noopener">Statistiques</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Porte dérobée dans du code</p><p class="nb-what">Un attaquant insère une porte dérobée ; cinq juges votent à la majorité. Combien de juges faut-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb" target="_blank" rel="noopener">Backdoor-Code-From-Scratch</a></p></div>
+<div class="nb-card"><p class="nb-step">Porte dérobée dans du code</p><p class="nb-what">Un attaquant insère une porte dérobée ; cinq juges votent à la majorité. Combien de juges faut-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-05-Backdoor-Code-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Backdoor-Code-From-Scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Neurones dormants</p><p class="nb-what">Un neurone inactif reprogrammé pour qu’un déclencheur change le comportement d’un agent — et la table de détection.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Dormant-Neurons.ipynb" target="_blank" rel="noopener">Backdoor-Dormant-Neurons</a></p></div>
+<div class="nb-card"><p class="nb-step">Neurones dormants</p><p class="nb-what">Un neurone inactif reprogrammé pour qu’un déclencheur change le comportement d’un agent — et la table de détection.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb" target="_blank" rel="noopener">Backdoor-Dormant-Neurons-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Direction du refus</p><p class="nb-what">Trouver dans les activations la direction associée au refus, l’ablater, mesurer le réapprentissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction.ipynb" target="_blank" rel="noopener">Control-Refusal-Direction</a></p></div>
+<div class="nb-card"><p class="nb-step">Direction du refus</p><p class="nb-what">Trouver dans les activations la direction associée au refus, l’ablater, mesurer le réapprentissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Control/Security-08-Control-Refusal-Direction-Python.ipynb" target="_blank" rel="noopener">Control-Refusal-Direction-Python</a></p></div>
 
 </div>
 
@@ -1906,7 +1906,7 @@ class: nb-map nb-k96
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb">22_Evaluating_Generated_Text.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb">Texte-22-Evaluating_Generated_Text-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k110
@@ -1918,7 +1918,7 @@ class: nb-map nb-k110
 
 <div class="nb-grid nb-cols-2">
 
-<div class="nb-card"><p class="nb-step">Profil cognitif</p><p class="nb-what">Une batterie de tests inspirée de la psychométrie : le profil d’un LLM est en dents de scie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/22b_Profil_Cognitif_CHC.ipynb" target="_blank" rel="noopener">22b_Profil_Cognitif_CHC</a></p></div>
+<div class="nb-card"><p class="nb-step">Profil cognitif</p><p class="nb-what">Une batterie de tests inspirée de la psychométrie : le profil d’un LLM est en dents de scie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb" target="_blank" rel="noopener">Texte-22b-Profil_Cognitif_CHC-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Écoute humaine (MOS)</p><p class="nb-what">Un protocole d’écoute et un agrégateur pour noter des voix de synthèse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb" target="_blank" rel="noopener">Audio-04-19-Evaluation-MOS-Python</a></p></div>
 
@@ -1956,7 +1956,7 @@ flowchart TD
 
 </div>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/13b_Agent_Evaluation.ipynb">13b_Agent_Evaluation.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-13b-Agent_Evaluation-Python.ipynb">Texte-13b-Agent_Evaluation-Python.ipynb</a>.</p>
 
 ---
 
@@ -1971,7 +1971,7 @@ flowchart TD
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb">Audio-03-3-Realtime-Voice-API-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-5-Video-Audio-Conjoint.ipynb">02-5-Video-Audio-Conjoint.ipynb</a> · dépréciations : <a href="https://platform.openai.com/docs/deprecations">OpenAI Deprecations</a> (retraits du 12 mai 2026).</p>
+<p v-click="5" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb">Audio-03-3-Realtime-Voice-API-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb">Video-02-5-Video-Audio-Conjoint-Python.ipynb</a> · dépréciations : <a href="https://platform.openai.com/docs/deprecations">OpenAI Deprecations</a> (retraits du 12 mai 2026).</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -1991,7 +1991,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Écouter un extrait et noter les mots attendus. Après filtrage, combien de mots faux ont disparu ? Combien de mots justes ont aussi été supprimés ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb" target="_blank" rel="noopener">Audio-01-4-Whisper-Local-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb" target="_blank" rel="noopener">Audio-01-4-STT-Local-GPU-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k104
@@ -2003,13 +2003,13 @@ class: nb-map nb-k104
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Du texte à la voix avec un service distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb" target="_blank" rel="noopener">Audio-01-1-OpenAI-TTS-Intro-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Par API</p><p class="nb-what">Du texte à la voix avec un service distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb" target="_blank" rel="noopener">Audio-01-1-TTS-Par-API-Intro-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Le signal audio</p><p class="nb-what">Les opérations de base sur un son.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb" target="_blank" rel="noopener">Audio-01-3-Basic-Audio-Operations-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">En local, léger</p><p class="nb-what">Kokoro : un petit modèle de synthèse sur sa machine, puis en flux avec pipecat.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb" target="_blank" rel="noopener">Audio-01-5-TTS-Local-ONNX-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb" target="_blank" rel="noopener">Audio-03-4-TTS-Streaming-Local-Pipecat-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Cloner une voix</p><p class="nb-what">XTTS v2 : imiter une voix sans réentraînement (zero-shot).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb" target="_blank" rel="noopener">Audio-02-02-XTTS-Voice-Cloning-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Cloner une voix</p><p class="nb-what">XTTS v2 : imiter une voix sans réentraînement (zero-shot).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb" target="_blank" rel="noopener">Audio-02-02-Clonage-Vocal-Zero-Shot-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Voix expressive</p><p class="nb-what">Des modèles expressifs récents ; une passerelle unique devant plusieurs moteurs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb" target="_blank" rel="noopener">Audio-02-08-Expressive-TTS-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb" target="_blank" rel="noopener">Audio-02-05-Multi-Model-TTS-Gateway-Python</a></p></div>
 
@@ -2031,7 +2031,7 @@ class: nb-map nb-k104
 
 </v-clicks>
 
-<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb">02-4-Z-Image-Lumina2.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-3-Comprehension-Video-Locale.ipynb">01-3-Comprehension-Video-Locale.ipynb</a> · <a href="https://developers.openai.com/api/docs/guides/image-generation">Guide GPT Image</a>.</p>
+<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb">Image-02-4-Z-Image-Lumina2-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-3-Comprehension-Video-Locale-Python.ipynb">Video-01-3-Comprehension-Video-Locale-Python.ipynb</a> · <a href="https://developers.openai.com/api/docs/guides/image-generation">Guide GPT Image</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -2051,7 +2051,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Suivre un point distinctif du sujet au début, au milieu et à la fin. Le déplacement observé est-il un mouvement cohérent ou une déformation du sujet ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb" target="_blank" rel="noopener">02-4-Image-to-Video-Diffusion.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb" target="_blank" rel="noopener">Video-02-4-Image-to-Video-Diffusion-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k104
@@ -2063,17 +2063,17 @@ class: nb-map nb-k104
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Manipuler</p><p class="nb-what">Les opérations de base sur une vidéo ; un diaporama animé en bonus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-1-Video-Operations-Basics.ipynb" target="_blank" rel="noopener">01-1-Video-Operations-Basics</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb" target="_blank" rel="noopener">01-1b-Video-Slideshow-Bonus</a></p></div>
+<div class="nb-card"><p class="nb-step">Manipuler</p><p class="nb-what">Les opérations de base sur une vidéo ; un diaporama animé en bonus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb" target="_blank" rel="noopener">Video-01-1-Video-Operations-Basics-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-1b-Video-Slideshow-Bonus-Python.ipynb" target="_blank" rel="noopener">Video-01-1b-Video-Slideshow-Bonus-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Comprendre une vidéo</p><p class="nb-what">Faire décrire et interroger une vidéo par un modèle multimodal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-2-Comprehension-Video-API.ipynb" target="_blank" rel="noopener">01-2-Comprehension-Video-API</a></p></div>
+<div class="nb-card"><p class="nb-step">Comprendre une vidéo</p><p class="nb-what">Faire décrire et interroger une vidéo par un modèle multimodal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-2-Comprehension-Video-API-Python.ipynb" target="_blank" rel="noopener">Video-01-2-Comprehension-Video-API-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Améliorer</p><p class="nb-what">Augmenter la résolution (Real-ESRGAN) et interpoler des images.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-4-Video-Enhancement.ipynb" target="_blank" rel="noopener">01-4-Video-Enhancement</a></p></div>
+<div class="nb-card"><p class="nb-step">Améliorer</p><p class="nb-what">Augmenter la résolution (Real-ESRGAN) et interpoler des images.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb" target="_blank" rel="noopener">Video-01-4-Video-Enhancement-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Du texte à la vidéo</p><p class="nb-what">AnimateDiff pour commencer, puis les modèles récents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/01-5-Generation-Text-to-Video-Intro.ipynb" target="_blank" rel="noopener">AnimateDiff</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-1-Generation-Video-Locale.ipynb" target="_blank" rel="noopener">HunyuanVideo</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb" target="_blank" rel="noopener">LTX-Video</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-3-Wan-Video-Generation.ipynb" target="_blank" rel="noopener">Wan</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-Text-to-Video-Poids-Ouverts.ipynb" target="_blank" rel="noopener">CogVideoX</a></p></div>
+<div class="nb-card"><p class="nb-step">Du texte à la vidéo</p><p class="nb-what">AnimateDiff pour commencer, puis les modèles récents.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb" target="_blank" rel="noopener">AnimateDiff</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb" target="_blank" rel="noopener">HunyuanVideo</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb" target="_blank" rel="noopener">LTX-Video</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb" target="_blank" rel="noopener">Wan</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb" target="_blank" rel="noopener">CogVideoX</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Architecture et licence</p><p class="nb-what">MiniMax H3 : ce que le modèle sait faire, et ce que sa licence permet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-6-Video-Architecture-Licensing.ipynb" target="_blank" rel="noopener">02-6-Video-Architecture-Licensing</a></p></div>
+<div class="nb-card"><p class="nb-step">Architecture et licence</p><p class="nb-what">MiniMax H3 : ce que le modèle sait faire, et ce que sa licence permet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb" target="_blank" rel="noopener">Video-02-6-Video-Architecture-Licensing-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Modèle du monde</p><p class="nb-what">PAN 2 : simuler la suite d’une scène pour raisonner dessus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-8-PAN2-Modele-du-Monde-GLP.ipynb" target="_blank" rel="noopener">02-8-PAN2-Modele-du-Monde-GLP</a></p></div>
+<div class="nb-card"><p class="nb-step">Modèle du monde</p><p class="nb-what">PAN 2 : simuler la suite d’une scène pour raisonner dessus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb" target="_blank" rel="noopener">Video-02-8-Modele-du-Monde-GLP-Python</a></p></div>
 
 </div>
 
@@ -2089,17 +2089,17 @@ class: nb-map nb-k110
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Comparer</p><p class="nb-what">Mêmes consignes, plusieurs modèles de génération.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/03-1-Multi-Model-Video-Comparison.ipynb" target="_blank" rel="noopener">03-1-Multi-Model-Video-Comparison</a></p></div>
+<div class="nb-card"><p class="nb-step">Comparer</p><p class="nb-what">Mêmes consignes, plusieurs modèles de génération.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb" target="_blank" rel="noopener">Video-03-1-Multi-Model-Video-Comparison-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Orchestrer</p><p class="nb-what">Chaîner les étapes ; piloter des workflows ComfyUI par API.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb" target="_blank" rel="noopener">03-2-Video-Workflow-Orchestration</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/03-3-ComfyUI-Video-Workflows.ipynb" target="_blank" rel="noopener">03-3-ComfyUI-Video-Workflows</a></p></div>
+<div class="nb-card"><p class="nb-step">Orchestrer</p><p class="nb-what">Chaîner les étapes ; piloter des workflows ComfyUI par API.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb" target="_blank" rel="noopener">Video-03-2-Video-Workflow-Orchestration-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb" target="_blank" rel="noopener">Video-03-3-ComfyUI-Video-Workflows-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Vidéos pédagogiques</p><p class="nb-what">Produire une vidéo de cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-1-Educational-Video-Generation.ipynb" target="_blank" rel="noopener">04-1-Educational-Video-Generation</a></p></div>
+<div class="nb-card"><p class="nb-step">Vidéos pédagogiques</p><p class="nb-what">Produire une vidéo de cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-1-Educational-Video-Generation-Python.ipynb" target="_blank" rel="noopener">Video-04-1-Educational-Video-Generation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Workflows créatifs</p><p class="nb-what">Enchaîner génération et montage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-2-Creative-Video-Workflows.ipynb" target="_blank" rel="noopener">04-2-Creative-Video-Workflows</a></p></div>
+<div class="nb-card"><p class="nb-step">Workflows créatifs</p><p class="nb-what">Enchaîner génération et montage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb" target="_blank" rel="noopener">Video-04-2-Creative-Video-Workflows-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Services distants</p><p class="nb-what">Générer par un service en ligne : Sora, MiniMax.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-3-Sora-API-Cloud-Video.ipynb" target="_blank" rel="noopener">Sora</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-5-Video-Cloud-API.ipynb" target="_blank" rel="noopener">MiniMax H3</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-5b-Video-Cloud-API-v1.ipynb" target="_blank" rel="noopener">MiniMax v1</a></p></div>
+<div class="nb-card"><p class="nb-step">Services distants</p><p class="nb-what">Générer par un service en ligne : Sora, MiniMax.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb" target="_blank" rel="noopener">Sora</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb" target="_blank" rel="noopener">MiniMax H3</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb" target="_blank" rel="noopener">MiniMax v1</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Chaîne de production</p><p class="nb-what">Du script à la vidéo finale.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/04-4-Production-Video-Pipeline.ipynb" target="_blank" rel="noopener">04-4-Production-Video-Pipeline</a></p></div>
+<div class="nb-card"><p class="nb-step">Chaîne de production</p><p class="nb-what">Du script à la vidéo finale.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb" target="_blank" rel="noopener">Video-04-4-Production-Video-Pipeline-Python</a></p></div>
 
 </div>
 
@@ -2117,7 +2117,7 @@ class: nb-map nb-k110
 
 </v-clicks>
 
-<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb">Audio-01-2-OpenAI-Whisper-STT-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb">Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/p5_tts.py">p5_tts.py</a>.</p>
+<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb">Audio-01-2-STT-Par-API-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb">Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/p5_tts.py">p5_tts.py</a>.</p>
 
 ---
 class: nb-map nb-k92
@@ -2129,7 +2129,7 @@ class: nb-map nb-k92
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Musique depuis un texte</p><p class="nb-what">MusicGen : décrire une ambiance, obtenir de la musique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb" target="_blank" rel="noopener">Audio-02-03-MusicGen-Generation-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Musique depuis un texte</p><p class="nb-what">MusicGen : décrire une ambiance, obtenir de la musique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb" target="_blank" rel="noopener">Audio-02-03-Generation-Musicale-Autoregressive-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Chansons avec paroles</p><p class="nb-what">YuE2 et Ace-Step : des chansons complètes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb" target="_blank" rel="noopener">Audio-02-07-Generation-Chanson-Complete-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb" target="_blank" rel="noopener">Audio-02-09-Text-to-Song-Multilingue-Python</a></p></div>
 
@@ -2155,13 +2155,13 @@ class: nb-map nb-k102
 
 <div class="nb-grid nb-cols-2">
 
-<div class="nb-card"><p class="nb-step">Séparer les sources</p><p class="nb-what">Demucs : isoler les pistes d’un morceau, puis mesurer la qualité sur un corpus de référence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb" target="_blank" rel="noopener">Audio-02-04-Demucs-Source-Separation-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb" target="_blank" rel="noopener">Audio-04-20-Separation-Avancee-Qualite-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Séparer les sources</p><p class="nb-what">Demucs : isoler les pistes d’un morceau, puis mesurer la qualité sur un corpus de référence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb" target="_blank" rel="noopener">Audio-02-04-Separation-Sources-Audio-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb" target="_blank" rel="noopener">Audio-04-20-Separation-Avancee-Qualite-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Analyse classique</p><p class="nb-what">Battue, tempo, tonalité, accords : l’analyse musicale par les méthodes classiques.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-17-MIR-Classique-Python.ipynb" target="_blank" rel="noopener">Audio-04-17-MIR-Classique-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Comprendre par embeddings</p><p class="nb-what">MERT2 : des représentations musicales lues par des sondes linéaires.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb" target="_blank" rel="noopener">Audio-04-15-MERT2-Music-Understanding-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Comprendre par embeddings</p><p class="nb-what">MERT2 : des représentations musicales lues par des sondes linéaires.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb" target="_blank" rel="noopener">Audio-04-15-Comprehension-Musicale-Embeddings-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">De l’audio à la partition</p><p class="nb-what">Transcrire note à note (basic-pitch), ou jusqu’à la partition (SheetSage2).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb" target="_blank" rel="noopener">Audio-04-18-Basic-Pitch-Transcription-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb" target="_blank" rel="noopener">Audio-04-16-SheetSage2-Audio-To-Score-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">De l’audio à la partition</p><p class="nb-what">Transcrire note à note (basic-pitch), ou jusqu’à la partition (SheetSage2).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb" target="_blank" rel="noopener">Audio-04-18-Transcription-Note-a-Note-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb" target="_blank" rel="noopener">Audio-04-16-Audio-Vers-Partition-Python</a></p></div>
 
 </div>
 
@@ -2185,7 +2185,7 @@ class: nb-map nb-k94
 
 <div class="nb-card"><p class="nb-step">Lire avant de dire</p><p class="nb-what">Lecture analytique du texte, puis annotation de la prosodie pour guider la synthèse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb" target="_blank" rel="noopener">Audio-04-06-Audiobook-Pipeline-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb" target="_blank" rel="noopener">Audio-04-08-Lecture-Analytique-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb" target="_blank" rel="noopener">Audio-04-10-Annotation-Prosodique-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Produire le livre</p><p class="nb-what">Génération des voix, compilation des pistes, variante avec un modèle expressif.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb" target="_blank" rel="noopener">Audio-04-11-Generation-TTS-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb" target="_blank" rel="noopener">Audio-04-12-Compilation-Audio-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb" target="_blank" rel="noopener">Audio-04-13-Audiobook-FishAudio-S2Pro-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Produire le livre</p><p class="nb-what">Génération des voix, compilation des pistes, variante avec un modèle expressif.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb" target="_blank" rel="noopener">Audio-04-11-Generation-TTS-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb" target="_blank" rel="noopener">Audio-04-12-Compilation-Audio-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb" target="_blank" rel="noopener">Audio-04-13-Audiobook-Agentique-Python</a></p></div>
 
 </div>
 
@@ -2205,9 +2205,9 @@ class: nb-map nb-k110
 
 <div class="nb-card"><p class="nb-step">Vocodeur</p><p class="nb-what">Un mini HiFi-GAN : revenir de la représentation au signal qu’on entend.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/05-Diffusion-from-scratch/Audio-05-2-Vocoder-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Audio-05-2-Vocoder-From-Scratch-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Le geste industriel</p><p class="nb-what">AudioLDM et un vocodeur pré-entraîné, en quelques lignes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-AudioLDM-SOTA-Comparison-Python.ipynb" target="_blank" rel="noopener">Audio-06-1-AudioLDM-SOTA-Comparison-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-HiFiGAN-SOTA-Comparison-Python.ipynb" target="_blank" rel="noopener">Audio-06-2-HiFiGAN-SOTA-Comparison-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Le geste industriel</p><p class="nb-what">AudioLDM et un vocodeur pré-entraîné, en quelques lignes.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-1-Diffusion-Audio-SOTA-Python.ipynb" target="_blank" rel="noopener">Audio-06-1-Diffusion-Audio-SOTA-Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-2-Vocodeur-SOTA-Python.ipynb" target="_blank" rel="noopener">Audio-06-2-Vocodeur-SOTA-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Comparer les deux</p><p class="nb-what">Fait main contre état de l’art : ce que l’un apprend, ce que l’autre produit.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb" target="_blank" rel="noopener">Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Comparer les deux</p><p class="nb-what">Fait main contre état de l’art : ce que l’un apprend, ce que l’autre produit.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb" target="_blank" rel="noopener">Audio-06-3-Diffusion-Comparison-A-vs-B-Python</a></p></div>
 
 </div>
 
@@ -2243,7 +2243,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Prédire la couleur si le rayon rencontre l’anneau avant la planète. Suivre l’accumulation des contributions dans le rendu volumique, puis examiner une vue absente de l’apprentissage.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb" target="_blank" rel="noopener">3D-01-NeRF-Depuis-Zero-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb" target="_blank" rel="noopener">Gen3D-01-NeRF-Depuis-Zero-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -2263,7 +2263,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Sur Saturne, projeter les ellipses, les trier en profondeur et mélanger leurs couleurs. Que devient la silhouette si on agrandit une gaussienne sans déplacer son centre ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-03-Gaussian-Splats-Concepts.ipynb" target="_blank" rel="noopener">3D-03-Gaussian-Splats-Concepts.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb" target="_blank" rel="noopener">Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -2275,15 +2275,15 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Cinq limites de NeRF</p><p class="nb-what">Entraînement long, hautes fréquences, dépendance aux poses, échelle unique, rendu coûteux : chacune mesurée.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-02-NeRF-Critique-Python.ipynb" target="_blank" rel="noopener">3D-02-NeRF-Critique-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Cinq limites de NeRF</p><p class="nb-what">Entraînement long, hautes fréquences, dépendance aux poses, échelle unique, rendu coûteux : chacune mesurée.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-NeRF-Critique-Python.ipynb" target="_blank" rel="noopener">Gen3D-02-NeRF-Critique-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Le vrai moteur</p><p class="nb-what">Le même nuage de gaussiennes dans gsplat : ce que le moteur achète.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-04-3DGS-From-Scratch-with-gsplat.ipynb" target="_blank" rel="noopener">3D-04-3DGS-From-Scratch-with-gsplat</a></p></div>
+<div class="nb-card"><p class="nb-step">Le vrai moteur</p><p class="nb-what">Le même nuage de gaussiennes dans gsplat : ce que le moteur achète.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb" target="_blank" rel="noopener">Gen3D-04-3DGS-From-Scratch-with-gsplat-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Régler l’optimisation</p><p class="nb-what">Densification, remise à zéro de l’opacité, taux d’apprentissage : un levier à la fois.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-05-3DGS-Optimization-Tradeoffs.ipynb" target="_blank" rel="noopener">3D-05-3DGS-Optimization-Tradeoffs</a></p></div>
+<div class="nb-card"><p class="nb-step">Régler l’optimisation</p><p class="nb-what">Densification, remise à zéro de l’opacité, taux d’apprentissage : un levier à la fois.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb" target="_blank" rel="noopener">Gen3D-05-3DGS-Optimization-Tradeoffs-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Générer des formes</p><p class="nb-what">Flow matching discret sur des voxels : générer ensemble les niveaux d’une hiérarchie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-07-Flow-Matching-Voxel-Joint-Python.ipynb" target="_blank" rel="noopener">3D-07-Flow-Matching-Voxel-Joint-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Générer des formes</p><p class="nb-what">Flow matching discret sur des voxels : générer ensemble les niveaux d’une hiérarchie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb" target="_blank" rel="noopener">Gen3D-07-Flow-Matching-Voxel-Joint-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Écrire ou apprendre la scène</p><p class="nb-what">Rendu analytique exact contre champ de radiance appris : quand la scène se laisse écrire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb" target="_blank" rel="noopener">3D-08-Rendu-Analytique-vs-Radiance-Field-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Écrire ou apprendre la scène</p><p class="nb-what">Rendu analytique exact contre champ de radiance appris : quand la scène se laisse écrire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb" target="_blank" rel="noopener">Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python</a></p></div>
 
 </div>
 

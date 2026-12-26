@@ -34,7 +34,7 @@ Pour chaque cellule markdown d'interpretation (pattern `### Lecture du resultat`
 | `06-SemanticKernel-ProcessFramework.ipynb` | 1/5 | MISPLACED |
 | `5_RAG_Modern.ipynb` | 1/2 | MISPLACED |
 | `Do-Calculus-Bridge.ipynb` | 1/2 | MISPLACED |
-| `QC-Py-08-Multi-Asset-Strategies.ipynb` | 1/1 | MISPLACED |
+| `QC-Py-08-Multi-Asset-Strategies-Python.ipynb` | 1/1 | MISPLACED |
 | `Search-10-SymbolicAutomata.ipynb` | 1/16 | MISPLACED |
 | `Search-03-Informed.ipynb` | 1/8 | MISPLACED |
 | `Sudoku-14-BDD-Csharp.ipynb` | 1/3 | MISPLACED |
@@ -123,21 +123,21 @@ Pour chaque cellule markdown d'interpretation (pattern `### Lecture du resultat`
 - **next_code[24]** : `# Exercice 1 — ajoutez un 2e confondeur observable au modèle backdoor. / # Objectif : dowhy doit identifier l'ensemble backdoor {aptitude, motivation}. / # Indice : motivation -> college ET motivation -> `
 - reason : gap_a=5 (interp 5+ cells before next code, possibly misplaced)
 
-### `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` (1 cellules)
+### `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies-Python.ipynb` (1 cellules)
 #### cell[17] gap_b=3 gap_a=3
 - **interp** : `### Interprétation de la Matrice de Corrélation /  / La heatmap révèle des patterns importants pour la construction de portefeuille : /  / **Corrélations Élevées (> 0.8)** - À éviter ensemble : / - **SPY/QQQ (0.92)** : Même classe d'actifs (equities US) / - **TL`
 - **prev_code[14]** : `# [REFERENCE QC] Code a copier dans main.py QC Lab (non executable ici) / # Exemple d'utilisation dans un algorithme / class CorrelationAnalysisAlgorithm(QCAlgorithm): /      /     def Initialize(self): /      `
 - **next_code[20]** : `# Exemple de visualisation (donnees simulees pour illustration) / # En production, utilisez qb.History() avec QuantBook /  / # Donnees de correlation typiques entre classes d'actifs / assets = ['SPY', 'QQQ', `
 - reason : gap_b=3, gap_a=3 (interp is in MD-only zone between code blocks)
 
-### `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb` (1 cellules)
+### `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb` (1 cellules)
 #### cell[76] gap_b=1 gap_a=5
 - **interp** : `### Interprétation : Mini-Sudoku 2x2 avec Z3 /  / **Résultat obtenu** : Un automate symbolique résout un mini-Sudoku 2x2 en appliquant les contraintes de manière interactive. /  / | Étape | Action | Résultat | Validation | / |-------|--------|----------|------`
 - **prev_code[75]** : `# Mini-Sudoku 2x2 comme automate symbolique /  / class MiniSudokuAutomaton: /     """ /     Automate symbolique pour Mini-Sudoku 2x2. /      /     Grille 2x2 avec chiffres 1-2. /     Contraintes : lignes et colonne`
 - **next_code[81]** : `# Exercice 1 : Automate pour multiples de 3 / # Creer un automate symbolique qui accepte les multiples de 3 /  / # Exercice: Creer l'automate avec SymbolicAutomaton("Mult3Automaton") / # Indices: / # - Ajouter `
 - reason : gap_a=5 (interp 5+ cells before next code, possibly misplaced)
 
-### `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb` (1 cellules)
+### `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb` (1 cellules)
 #### cell[36] gap_b=1 gap_a=6
 - **interp** : `### Interprétation : Synthèse des performances /  / **Observations générales** : /  / | Algorithme | Optimalité | Nœuds explorés | Mémoire | Cas d'usage | / |------------|-----------|-----------------|----------|-------------| / | **Greedy** | Non | Variable (so`
 - **prev_code[35]** : `# --- Comparaison sur plusieurs problemes --- /  / test_cases = [ /     ('Bordeaux', 'Strasbourg'), /     ('Rennes', 'Nice'), /     ('Lille', 'Toulouse'), /     ('Nantes', 'Marseille'), / ] /  / all_results = [] /  / for s`
@@ -151,7 +151,7 @@ Pour chaque cellule markdown d'interpretation (pattern `### Lecture du resultat`
 - **next_code[39]** : `// À COMPLÉTER : Solveur BDD avec propagation de contraintes /  / public class BDDConstraintPropagator / { /     private readonly List<MDDNode> _rowMDDs; /     private readonly List<MDDNode> _colMDDs; /     priva`
 - reason : gap_a=7 (interp 5+ cells before next code, possibly misplaced)
 
-### `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb` (2 cellules)
+### `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb` (2 cellules)
 #### cell[2] gap_b=1 gap_a=5
 - **interp** : `### Interprétation : Environnement vérifié /  / | Composant | Version/Statut | Rôle dans TorchLean | / |-----------|----------------|---------------------| / | Lean 4 | stable | Langage hôte | / | Lake | requis | Gestion des dépendances | / | Mathlib4 | requis |`
 - **prev_code[1]** : `-- =========================================================== / -- Verification de l'environnement Lean pour TorchLean / -- =========================================================== /  / -- Verifier la ver`

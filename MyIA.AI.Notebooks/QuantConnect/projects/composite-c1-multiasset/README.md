@@ -20,7 +20,7 @@ lean backtest --algorithm composite-c1-multiasset/main.py
 ### QC Cloud
 Create a new project, upload all `.py` files, compile and run a backtest.
 
-Le projet importe `SharedPCM.pouches_pcm` : attacher d'abord le projet `SharedPCM` comme bibliothèque (voir `../SharedPCM/README.md`), sinon la compilation échoue sur l'import.
+Le projet importe `SharedPCM.pouches_pcm` : attacher d'abord le projet `SharedPCM` comme bibliothèque (voir [`../SharedPCM/README.md`](../SharedPCM/README.md)). Sans elle, la compilation passe quand même, et le lancement échoue dans `initialize()` sur `No module named 'SharedPCM'` : vérifier l'attachement par `read_project` ou par un backtest court, pas par la compilation.
 
 ## Backtest Metrics
 
@@ -40,7 +40,7 @@ Standardized #1630 backbone run (QC Cloud project `32981093`, backtest `1236cf59
 | Probabilistic Sharpe Ratio | 8.7% |
 | Tradeable dates | 1761 |
 
-Interpretation: weak positive Sharpe 0.258 (comparable to the simple momentum rotations AssetClassMomentum 0.22 and Vol-Ensemble-Conservative 0.265). The 3-alpha ensemble (Momentum + MACD + RelativeStrength) combined with the RiskParityPCM (weekly, 100% exposure, 40% sector cap), 12% drawdown cap + 4% trailing stop, and VWAP execution adds little over a single momentum signal on the aligned period -- the composite architecture does not dramatically beat its components. MaxDD is controlled at 17% by the drawdown cap (vs 22.8% for the uncapped GlobalMacro-Regime). Far below the framework composite leaders FamaFrenchAllWeather (0.684) and EMATrend (0.741): COMP composites vary widely (c1 weak vs AllWeather/EMATrend strong), so the component alpha/PCM choice matters more than the framework wiring itself. Notably the aligned Sharpe 0.258 is higher than the catalog-campaign figure (0.175), so alignment did not degrade this composite. PSR 8.7% non-significant. Promoted Tier 4 -> 2 (Historique). totalOrders = 0 = wrapper extraction artifact (CAGR 6.49% implies real trades).
+Interpretation: weak positive Sharpe 0.258 (comparable to the simple momentum rotations AssetClassMomentum 0.22 and Vol-Ensemble-Conservative 0.265). The 3-alpha ensemble (Momentum + MACD + RelativeStrength) combined with the RiskParityPCM (weekly, 100% exposure, 40% sector cap), 12% drawdown cap + 4% trailing stop, and VWAP execution adds little over a single momentum signal on the aligned period -- the composite architecture does not dramatically beat its components. MaxDD is controlled at 17% by the drawdown cap (vs 22.8% for the uncapped GlobalMacro-Regime). Far below the framework composite leaders FamaFrenchAllWeather (0.684) and EMATrend (0.741): COMP composites vary widely (c1 weak vs AllWeather/EMATrend strong), so the component alpha/PCM choice matters more than the framework wiring itself. Notably the aligned Sharpe 0.258 is higher than the catalog-campaign figure (0.175), so alignment did not degrade this composite. PSR 8.7% (probability that the true Sharpe exceeds 1, [how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). Promoted Tier 4 -> 2 (Historique). totalOrders = 0 = wrapper extraction artifact (CAGR 6.49% implies real trades).
 
 Cette lecture est à reprendre : la mesure #21147 ci-dessous montre que ce composite ne combinait pas trois alphas. Momentum n'atteignait jamais le PCM, et le résultat est celui de MACD seul.
 

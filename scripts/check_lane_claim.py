@@ -137,10 +137,56 @@ from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
 # Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
 from lift_grammar import est_levee_b0
+# Couche de DECISION du mode batch (#26364, tranche T7) -- module PUR :
+# `scripts/coordination/lane_claim_batch.py` porte le remappage des
+# codes, le payload de verdict et la forme du JSON rendu ; l'organe
+# garde les effets (lecture du payload, check, horloge, journal).
+import lane_claim_batch
+# Couche de DECISION du verdict unitaire (#26364, tranche T7) -- module
+# PUR : `scripts/coordination/lane_claim_verdict.py` porte le classifieur
+# de scope, les bornes de peremption, la restriction de la jambe IMPLICIT,
+# la decision de plafond d'EPIC, l'arbitrage du verdict et la forme du
+# rapport ; l'organe garde les effets (lecture, `gh`, horloge, journal).
+import lane_claim_verdict
+
+# Couche de LINT des evenements de claim (#26364, tranche T7) -- module PUR :
+# `scripts/coordination/lane_claim_lint.py` porte la LECTURE des evenements
+# (le parseur, les regexps des marqueurs, `ClaimEvent`) et le CONTRAT de la
+# decision du lint ; l'organe garde les EFFETS : il marche l'arbre suivi,
+# mesure le monde (un glob est-il mort ? une correction existe-t-elle ?) et
+# emet les lignes decidees sur stderr. Les noms ci-dessous sont RELAISES :
+# ils restent lisibles sur l'organe (`clc._parse_claim_events`,
+# `clc._lint_claim_events`, ...) pour les tests epingles.
+from lane_claim_lint import (
+    ClaimEvent,
+    _DECOR,
+    _MARKER_RE,
+    _OFF_MARKER_SCOPE_RE,
+    _PATHS_CLAUSE_RE,
+    _expand_brace_groups,
+    _extract_delivered_pr_ref,
+    _extract_paths_clause,
+    _infer_paths_from_body,
+    _line_for_match,
+    _mask_fenced_blocks,
+    _normalize_path_token,
+    _parse_claim_events,
+    _unparseable_scope_in,
+    _unwrap_trapped_body,
+    plan_claim_lint,
+)
+
+
 # Predicat du plafond hebdomadaire des EPICs (#30488) -- partage avec le
 # tirage (`scripts/coordination/tapis_rapide.py`), une seule regle pour les
 # deux organes ; l'import est dans la forme que la fermeture statique voit.
 from coordination import plafond_epic
+from coordination import claim_line_ranges, lane_claim_state
+from coordination import lane_claim_closing_ref
+
+# #24883 -- un MERGE n'est une RESOLUTION que si le body de la PR ferme
+# l'issue ; regle et cache des bodies lus dans `lane_claim_closing_ref`.
+_PR_BODY_CACHE = lane_claim_closing_ref._PR_BODY_CACHE
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
@@ -326,51 +372,6 @@ _OPEN_PRS_LANE_INDEX_MEMO: tuple[
 
 # --- markers -----------------------------------------------------------------
 
-# A comment is a claim EVENT only if it carries one of these bracketed markers.
-# `[DONE]`/`[RELEASED]`/`[CANCELLED]`/`[ABANDONED]` close a claim; `[CLAIMED]`
-# opens one; `[DELIVERED]` (#12320) closes a claim AND records the PR number
-# that carries the substance -- the 3rd marker, distinct from `[RELEASED]`
-# ("abandoned, reprenez") and `[DONE]` ("my work is in"): `[DELIVERED]` says
-# "the substance is on a PR, verify its state before re-claiming". Closing
-# semantics are identical to `[RELEASED]` for the reducer (it pops the lane
-# from `state`); the `pr_ref` attribute on the event is the durable trace
-# that downstream consumers can read. The future v2 conditional semantics
-# ("`[DELIVERED]` blocks while PR is OPEN, lifts when PR is CLOSED-without-
-# merge, locks permanently when PR is MERGED") is gated on coordinator
-# sign-off and lives in a follow-up -- this v1 closes the WRITING GAP, not
-# the CONDITIONAL GAP. Read on ISSUE comments (the claim registry per
-# #9774), not on the dashboard. Case-insensitive, tolerates inner spaces.
-# Line-anchored (`(?m)^...`): a marker only enacts a state change when it
-# STARTS a line -- the convention of every `--claim`/`--release` post and every
-# coordinator dispatch. A marker MENTIONED mid-sentence in prose is not an event.
-# Closes the #10228 false-negative: ai-01's claim comment ended with the
-# instructional sentence "Release with `[RELEASED]` when your PR lands" -- the
-# unanchored regex took that mid-prose `[RELEASED]` as the final-intent close,
-# neutralising the real `[CLAIMED]` and reporting the issue CLEAR while another
-# lane held an active claim. `findall` still returns markers in order, so the
-# legitimate "last marker wins" design (a `[CLAIMED]\n[DONE]` edit sequence on
-# separate lines) is preserved -- only mid-line mentions are rejected.
-# Decoration tolerance (#10906): issue comments are markdown-rendered, and
-# agents legitimately post `**[CLAIMED] ...**`, `## [CLAIMED] ...`, `- [CLAIMED]
-# ...`, `> [CLAIMED] ...` etc. The legacy `^[ \t]*\[` anchor voided every such
-# marker (8 voided on 70 issues, including po-2024's [CLAIMED] on #10043 and
-# po-2025's on #10038). The prefix group eats up to 6 leading `#>*+-` chars
-# (headings / bullets / blockquotes / nested lists), then an optional `**`/`__`
-# bold pair opener, then whitespace, then the bracket. A `[` NOT immediately at
-# a decorator position (e.g. `- Prose with [CLAIMED] mid-line`) still does not
-# match -- the mid-prose non-regression property is preserved.
-# #12711 -- the decor class was ASCII-pure, so a leading non-ASCII decoration
-# (`→` U+2192, `➡` U+27A1, `➜` U+279C, `»` U+00BB, `•` U+2022, `–` U+2013,
-# `—` U+2014) voided the marker to BOTH regexes: the claim was never read (no
-# block) and the bare-marker lint never flagged it (no WARN). Measured on
-# #12465: `→DELIVERED #12465 ...` posted by po-2026 went unread, po-2027 then
-# got CLEAR and delivered the same notebook 15 h later (#12512 / #12638).
-# `_DECOR` is the shared, broadened decoration class for all four regexes.
-_DECOR = r"(?:[#>*+\-→➡➜»•–—]{1,6}[ \t]*)*"
-_MARKER_RE = re.compile(
-    r"(?m)^[ \t]*" + _DECOR + r"(?:\*\*|__)?[ \t]*\[\s*(CLAIMED-AMEND|CLAIMED|RELEASED|CANCELLED|ABANDONED|DONE|OVERRIDE|DELIVERED)\s*\]",
-    re.IGNORECASE,
-)
 # #13022 -- CLAIMED-AMEND is listed FIRST (longest first): the alternation
 # would still backtrack to it after a bare `CLAIMED` fails at `\]`, but the
 # explicit order keeps the intent readable. Measured on #11703: po-2027's
@@ -447,79 +448,6 @@ _KEYWORDS = ("CLAIMED", "RELEASED", "CANCELLED", "ABANDONED", "DONE", "OVERRIDE"
 _ENACTED_MARKERS = frozenset(_KEYWORDS) | {"CLAIMED-AMEND"}
 
 
-def _blank_keeping_shape(line: str) -> str:
-    """Meme longueur, memes fins de ligne, tout le reste efface."""
-    return "".join(c if c in "\r\n" else " " for c in line)
-
-
-def _mask_fenced_blocks(body: str) -> str:
-    """Blanchit les blocs de code fences -- ce que GitHub rend comme du CODE.
-
-    Signale par po-2026 le 2026-08-20, mesure firsthand le meme jour : citer un
-    marqueur VERBATIM dans un commentaire d'arbitrage le RESSUSCITE. Toutes les
-    formes de citation en debut de ligne matchent `_MARKER_RE` -- blockquote,
-    puce, gras, et le bloc fence, qui est precisement la forme canonique pour
-    citer un marqueur mot pour mot. L'evenement est alors attribue a la lane
-    nommee dans la citation, avec le `createdAt` du commentaire CITEUR, donc
-    plus recent : l'arbitrage qui devait clore un claim le rouvre.
-
-    Consequence mesuree : un `[OVERRIDE]` de ai-01 qui cite le `[CLAIMED]`
-    qu'il arbitre reinstalle ce claim par-dessus son propre verdict.
-
-    Le remede est le meme principe que le correctif YAML de #11881 quelques
-    heures plus tot : scanner ce que le CONSOMMATEUR rend, pas les octets
-    bruts. Un bloc fence est de la citation par construction -- GitHub ne
-    l'interprete jamais comme un acte, l'organe non plus.
-
-    Portee volontairement etroite -- les FENCES seulement :
-
-    - le blockquote `> [CLAIMED]` et la puce `- [CLAIMED]` restent des
-      marqueurs valides : #10906 les a explicitement rehabilites apres avoir
-      mesure 8 marqueurs legitimes annules par l'ancre stricte. Les exclure
-      ici rouvrirait ce faux negatif-la ;
-    - le bloc indente a 4 espaces n'est pas masque : l'indentation appartient
-      aussi aux listes imbriquees, ou les marqueurs sont legitimes.
-
-    Une fence non refermee masque jusqu'a la fin -- c'est exactement ce que
-    GitHub affiche, donc ce qu'un relecteur humain voit.
-
-    La longueur est preservee caractere pour caractere : les offsets des
-    matches restent valides sur le corps ORIGINAL, que `_line_for_match`
-    continue de lire pour extraire la ligne verbatim.
-    """
-    out: list[str] = []
-    fence: str | None = None
-    for line in body.splitlines(keepends=True):
-        stripped = line.lstrip()
-        if fence is None:
-            opener = None
-            for ch in ("`", "~"):
-                if stripped.startswith(ch * 3):
-                    opener = ch * (len(stripped) - len(stripped.lstrip(ch)))
-                    break
-            if opener is None:
-                out.append(line)
-            else:
-                fence = opener
-                out.append(_blank_keeping_shape(line))
-        else:
-            out.append(_blank_keeping_shape(line))
-            tail = stripped.rstrip()
-            if tail.startswith(fence) and not tail.strip(fence[0]):
-                fence = None
-    return "".join(out)
-
-
-# #13022 -- `[CLAIMED-AMEND]` is an OPEN action. Semantics (the one chosen for
-# the fix): the amend comment REPLACES the lane's previous claim scope -- the
-# walk-order reducer already does this for any later open event
-# (`state[ev.lane] = ev`), so mapping CLAIMED-AMEND to "open" gives
-# replace-previous-scope for free. The amend line must therefore carry the
-# FULL corrected scope (a `paths:` union), exactly like the canonical
-# re-[CLAIMED] workaround it supersedes. An amend WITHOUT a paths clause
-# replaces the previous scope with EPIC-WIDE (legacy unscoped semantics) --
-# deliberate, fail-CLOSED: an amendment that names no scope is not permissive.
-_OPEN = {"CLAIMED", "CLAIMED-AMEND"}
 # Le vocabulaire de CLOTURE est celui de l'organe du plafond (#30488) : une
 # seule definition, verifiee par `scripts/tests/test_plafond_epic.py` (le
 # predicat du plafond est partage avec le tirage -- `scripts/coordination/plafond_epic.py`).
@@ -537,465 +465,6 @@ _CLOSE = plafond_epic.CLOSE
 # Ce vocabulaire n'enacte RIEN -- `_MARKER_RE` (l'alternation qui decide) et `_CLOSE`
 # restent byte-identiques. Doctrine #12624 : on signale, on n'enacte pas.
 _CLOSE_SHAPED = frozenset(_CLOSE) | {"RETRACT", "RETRACTED"}
-# `[OVERRIDE] lane <machine:workspace>` (#10223): coordinator adjudication --
-# GRANTS the claim to the named lane and CLOSES every other lane's claim in one
-# gesture. Distinct from CLAIMED (grants to one) and RELEASED/DONE (closes one):
-# override does both at once, which is the only mechanical trace of a
-# coordinator merging against a held claim (the gap that let #10169 / #10161 be
-# merged without a written adjudication). Additive: the existing markers keep
-# their semantics, so no prior test changes.
-#
-# `paths:` clause (#10342 for [OVERRIDE], extended to [CLAIMED]/[RELEASED] by
-# #10419): an optional path scope after the lane token. When present on an
-# [OVERRIDE], the "close all others" effect is BOUND to the listed paths
-# (fnmatch, comma-separated). When present on a [CLAIMED], the claim is SCOPED
-# to those paths -- two lanes whose scoped claims do NOT intersect are free to
-# work the same issue in parallel (the nominal pattern for multi-instance
-# audits like #10382, one lane per notebook). Other lanes remain FREE on paths
-# outside the scope. Syntax: `[CLAIMED] lane <machine:workspace> -- paths: g1, g2`.
-# Without the clause, the marker is EPIC-WIDE (legacy semantics, preserved):
-# an unscoped [CLAIMED] blocks every other lane, an unscoped [OVERRIDE] closes
-# every other lane -- exactly as before #10342/#10419.
-_OVERRIDE = {"OVERRIDE"}
-# The token is OPTIONAL; the lane stays REQUIRED (an override without a named
-# beneficiary is unattributed, per existing semantics). Capture groups:
-# 1 = comma-separated path list (already stripped of surrounding spaces).
-# Recognised on [CLAIMED], [RELEASED] (attached; the reducer treats release as
-# a full lane-close, so the scope is informational there), [OVERRIDE], and
-# [CLAIMED-AMEND] (#13022: the clause is the whole point of an amend -- it
-# names the corrected/union scope that replaces the lane's previous claim).
-# #22445 -- [DELIVERED] honours the clause too. It is a CLOSE marker, but the
-# v2 conditional reducer re-marks it as an ACTIVE OPEN claim while its PR is
-# OPEN/MERGED (`_resolve_delivered_v2`), so the lane keeps occupying the
-# issue: with the clause ignored, a lane that delivered a BOUNDED slice
-# re-locked the whole umbrella as epic-wide -- the exact opposite of the
-# protocol's advice to declare `paths:` and stop blocking siblings. On the
-# CLOSED branch the event is popped and the scope stays informational, same as
-# [RELEASED]. A dead glob still lifts the re-marked claim back to epic-wide
-# (`empty_scope`, #10958), so this widening cannot fail open.
-# Same leading-decoration tolerance as `_MARKER_RE` (#10906). In practice the
-# reducer feeds this regex the `_line_for_match` output (which starts at the
-# `[`), so the legacy `^[ \t]*\[` anchor already worked -- the prefix group is
-# defense-in-depth for direct calls on a full decorated marker line. The path
-# list capture deliberately does NOT strip a trailing `**`/`__` (closing pair
-# of a bold-wrapped claim): `paths: dir/**` is a legitimate recursive glob,
-# indistinguishable from a closing decorator by suffix alone. Trailing `*` in
-# fnmatch matches empty, so a captured `glob**` still matches `glob`.
-# #23720 (2026-10-31, lane myia-ai-01:CoursIA-2) -- la clause canonique est
-# le SEGMENT FINAL de la ligne du marqueur (`-- paths: g1, g2`). Le motif
-# ci-dessous lit donc la **derniere** occurrence du mot-cle sur la ligne :
-# le quantificateur `[^\n]*` est désormais **greedy** (il etait non-greedy),
-# de sorte que le moteur backtracke depuis la fin de ligne.
-#
-# Pourquoi : une lane qui ecrit "une clause `paths:` ..." dans le texte
-# d'INTENTION de son marqueur detonait le parseur -- le mot-cle etait lu au
-# premier endroit, la truncation d'annotation (` -- `) coupait le reste, et la
-# portee rendue etait un jeton MORT ("`"), c'est-a-dire une claim epic-wide
-# (fail-closed #10958/#11098) : la lane se verrouillait elle-meme sur
-# l'issue entiere. Mesure sur `main` au tip `3c599591c2d2` :
-#
-#   '[CLAIMED] lane X -- une clause `paths:` (backticks) -- paths: a.py'
-#     -> portee rendue : ["`"]      (avant #23720)
-#     -> portee rendue : ["a.py"]   (apres #23720)
-#
-# Le lookbehind `(?<![`"'\w])` refuse une occurrence **encadree** (backtick,
-# guillemet) ou precedee d'un caractere de mot : une mention en prose n'est
-# pas une clause. Une occurrence en MARQUE (`**paths:**`) reste acceptee --
-# la decoration n'est pas un mot.
-_PATHS_CLAUSE_RE = re.compile(
-    r"(?im)^[ \t]*" + _DECOR + r"(?:\*\*|__)?[ \t]*\[\s*(?:CLAIMED-AMEND|CLAIMED|RELEASED|DELIVERED|OVERRIDE)\s*\][^\n]*(?<![`\"'\w])paths\s*:\s*([^\n]+?)\s*$"
-)
-# #12320 -- `[DELIVERED] lane <m:w> -- PR #N`. The PR reference is OPTIONAL on
-# a DELIVERED marker (a DELIVERED without a PR is functionally equivalent to a
-# RELEASED, but the vocabulary choice still records the writer's intent of
-# "my work is in a PR I have the number for"). Captured as an integer (the
-# first `#\d+` on the marker line), or None when absent. The `PR #` prefix is
-# required (loose `\d+` would catch issue numbers and other integers) so the
-# intent is unambiguous and the writer cannot accidentally invent a PR
-# reference that the consumer will go fetch. The fetch itself (state of PR
-# N) is left to consumers: the reducer stays pure.
-_DELIVERED_PR_REF_RE = re.compile(
-    r"(?im)\bPR\s*#(\d+)\b"
-)
-# #10958 -- the annotation suffix separator. Fleet claims append a trailing
-# annotation after the glob list: `paths: a/** -- 2026-08-11T18:10Z` (body
-# timestamp) or `paths: .../** — Phase 2 : ...` (prose rationale). The clause
-# regex swallows it into the LAST glob, which then matches no tracked file and
-# the claim silently ends up non-blocking (fail-open). The separator must be
-# whitespace-delimited on BOTH sides so a `foo--bar.py` (internal dashes, no
-# spaces) is never cut. Em/en dashes are included because fleet markers use
-# both (` -- ` in timestamps, ` — ` in prose rationales).
-_ANNOTATION_SUFFIX_RE = re.compile(r"\s+(?:--|—|–)\s+")
-# #12052 -- the parenthetical annotation separator. Fleet markers sometimes
-# append a prose parenthetical after the glob list (often a tranche or phase
-# label): `paths: MyIA.AI.Notebooks/GenAI/** (Phase 2, tranche A)`. Without
-# this separator, the parenthetical rides the LAST glob into `_split_paths_brace_aware`
-# where the comma inside the parens splits it further -- yielding one or more
-# GLOB-FREE fragments that fnmatch will never match (e.g. `tranche A)`), so
-# the scoped claim silently ends up with a PARTIALLY-DEAD scope and is
-# lifted to epic-wide by `_empty_scope_in` (fail-CLOSED, not fail-open -- a
-# broken claim is not a permissive claim). The separator requires a SPACE
-# before the opening paren so legitimate filename characters (e.g. a glob
-# with a paren in it -- rare but possible) are not cut.
-_PAREN_ANNOTATION_RE = re.compile(r" \(")
-# #12072 -- off-marker scope declaration. `_PATHS_CLAUSE_RE` reads the `paths:`
-# clause ONLY on the marker line (`[^\n]*?` forbids the newline): a clause
-# written on its OWN line in a separate paragraph is read as None -> epic-wide,
-# silently, while the declaring lane believes it scoped. This regex finds a
-# scope-declaration-shaped line ANYWHERE in the body (line-start `paths:` /
-# `Paths:` / `Path :`, case-insensitive, same decoration tolerance as the
-# marker regexes) so the event can expose it and the lint can say so instead of
-# staying silent. Used only as a SIGNAL (`scope_declared_off_marker`) -- the
-# claim is NOT re-classified (see #12072: re-reading an off-marker prose line
-# as the machine clause would make the scope depend on an heuristic).
-_OFF_MARKER_SCOPE_RE = re.compile(
-    r"(?im)^[ \t]*" + _DECOR + r"(?:\*\*|__)?[ \t]*paths?\s*:\s*([^\n]+?)\s*$"
-)
-
-
-class ClaimEvent(dict):
-    """Typed-ish view over a parsed claim event.
-
-    Keys: lane (str|None), action ("open"|"close"|"override"), marker (str upper),
-    created_at (str ISO, server UTC), author (str|None), url (str|None),
-    intent (str|None). `created_at` comes from the comment's server field, never
-    from the body. `intent` is the marker line without the bracket prefix --
-    the human-readable scope announcement that turns a BLOCKED verdict
-    (otherwise opaque) into an actionable list of disjoint intentions (#10395
-    Variante 2).
-    """
-
-    @property
-    def lane(self) -> str | None:
-        return self.get("lane")
-
-    @property
-    def is_open(self) -> bool:
-        return self.get("action") == "open"
-
-    @property
-    def is_delivered(self) -> bool:
-        """True on a `[DELIVERED]` marker (#12320).
-
-        The reducer treats it like any other close marker (the lane is popped
-        from `state`), but the predicate is the readable form for consumers
-        that want to distinguish "abandoned" from "delivered to a PR". The
-        `pr_ref` attribute (int | None) holds the captured PR number when
-        the marker line carried `PR #N`; otherwise None.
-        """
-        return self.get("marker") == "DELIVERED"
-
-    @property
-    def pr_ref(self) -> int | None:
-        """The PR number captured from a `[DELIVERED] … PR #N` marker (#12320).
-
-        None on every non-DELIVERED marker, and on a DELIVERED marker whose
-        line carried no `PR #N` (a legal but unreferenced close). Future v2
-        conditional logic (PR OPEN = block, PR MERGED = lock) reads this
-        field to drive its gate; v1 only surfaces it in the JSON summary.
-        """
-        return self.get("pr_ref")
-
-    @property
-    def is_override(self) -> bool:
-        return self.get("action") == "override"
-
-    @property
-    def intent(self) -> str | None:
-        """Marker-line body excerpt (#10395 Variante 2).
-
-        The portion of the comment AFTER the bracketed marker, with leading
-        punctuation / spaces stripped, capped at ~120 characters. The point
-        is to give a BLOCKED message enough context to discriminate "two
-        lanes working on disjoint notebooks of the same EPIC" (legitimate
-        collision detection) from "two lanes working on the same file"
-        (real collision). The marker is stripped so the excerpt reads
-        naturally -- `lanes myia-po-2025:CoursIA-2 — taxonomy coverage
-        analysis notebook` is the intent that justifies the claim.
-        """
-        return self.get("intent")
-
-    @property
-    def created_at(self) -> str | None:
-        return self.get("created_at")
-
-    @property
-    def marker(self) -> str | None:
-        return self.get("marker")
-
-    @property
-    def author(self) -> str | None:
-        return self.get("author")
-
-    @property
-    def url(self) -> str | None:
-        return self.get("url")
-
-    @property
-    def paths(self) -> list[str] | None:
-        """Optional path scope (#10342 OVERRIDE, #10419 CLAIMED/RELEASED).
-
-        None when the marker is epic-wide (no `paths:` clause). A non-None value
-        on an [OVERRIDE] binds its "close all others" effect to the listed globs;
-        on a [CLAIMED] it SCOPES the claim, so two lanes whose paths do NOT
-        intersect (fnmatch, `_path_matches`) are free to work the same issue in
-        parallel. The reducer preserves the full `paths` payload; the check
-        filters `others` by scope intersection (`_filter_by_claim_scope`).
-        """
-        return self.get("paths")
-
-    @property
-    def scope_declared_off_marker(self) -> list[str]:
-        """#12072 -- scope-declaration lines found OFF the marker line.
-
-        Non-empty ONLY on an epic-wide event (`paths is None`) whose comment
-        nevertheless contains a line-start `paths?` clause elsewhere (e.g. a
-        `Paths: ...` paragraph under the `[CLAIMED]` line). The reducer could
-        not read that clause (`_PATHS_CLAUSE_RE` is marker-line-anchored), so
-        the claim reduced to EPIC-WIDE while the declaring lane believed it
-        scoped. This field is a SIGNAL, not a re-classification: the claim is
-        NOT lifted back to a scoped state (that would make the scope depend on
-        a heuristic). Consumers (JSON summary, lint WARN) use it to say so
-        explicitly instead of staying silent.
-        """
-        return self.get("scope_declared_off_marker") or []
-
-    @property
-    def unparseable_scope(self) -> list[str]:
-        """Subset of `paths` that survived parse but still contain `{` or `}`.
-
-        #10597 hardener: a lane that writes `paths: foo-{a,b-*.yaml`
-        (unclosed brace) yields fnmatch-garbage on expansion. The safe read
-        is to treat the claim as EPIC-WIDE (`conservateur: in case of doubt,
-        block rather than let through`) -- `_run_check` reads this list and
-        lifts the scope back to epic-wide when non-empty.
-        """
-        return self.get("unparseable_scope") or []
-
-    @property
-    def lane_scope_residue(self) -> list[str]:
-        """Malformed-lane residues on the marker line (#12719).
-
-        A bare date after the token (`myia-po-2023:CoursIA 2026-08-23`) or a
-        trailing sentence period (`myia-po-2023:CoursIA.`). The lane regex
-        fix makes both parse to the bare lane, so the claim is NOT blocked
-        anymore; this witness lists the residue so the declaring lane can SEE
-        its marker was malformed instead of the organ silently reinterpreting
-        it. Report-only -- a malformed marker that parses is functional.
-        """
-        return self.get("lane_scope_residue") or []
-
-    @property
-    def empty_scope(self) -> list[str]:
-        """Subset of `paths` matching ZERO tracked files in the repo (#10958).
-
-        Unlike `unparseable_scope` (pure parse residue, computable without
-        the repo), this witness requires a `git ls-files` walk, so it is
-        attached at the CHECK layer (`_run_check`), not at parse. Empty when
-        every glob locks at least one real file, or when the walk failed
-        (best-effort: we cannot prove deadness, so we do not lift).
-        """
-        return self.get("empty_scope") or []
-
-
-def _line_for_match(body: str, m: re.Match) -> str:
-    """Return the verbatim source line carrying a marker match (marker included).
-
-    Walks from the end of the match to the end of its line so the caller sees
-    any trailing content (e.g. `[CLAIMED] #9764 - myia-po-2025:CoursIA`). This
-    is the per-marker generalisation of the old `_last_marker_line`: the
-    #10881 addendum fix reads EACH marker line, not just the last one.
-    """
-    tail = body[m.end():]
-    nl = tail.find("\n")
-    return (m.group(0) + (tail if nl == -1 else tail[:nl])).rstrip("\r")
-
-
-def _intent_from_line(line: str | None) -> str | None:
-    """Marker-line excerpt with the bracketed marker stripped (#10395 V2).
-
-    The per-marker variant of the old `_extract_marker_intent`: strips the
-    `[MARKER]` from a single line, trims leading punctuation, caps at 120
-    chars. Returns None for a bare `[CLAIMED]` (nothing after the bracket).
-    """
-    if not line:
-        return None
-    text = _MARKER_RE.sub("", line, count=1)
-    text = text.strip().lstrip(":—-•| ").strip()
-    if not text:
-        return None
-    if len(text) > 120:
-        text = text[:120].rstrip() + "…"
-    return text
-
-
-# #24824 -- la memo est trop petille (8192) pour le volume de corps d'une
-# fenetre de claims : elle evictait et recalcule. Elargie pour tenir le
-# working set ; le verdict est une fonction pure du corps.
-@lru_cache(maxsize=65536)
-def _unwrap_trapped_body(body: str) -> str:
-    """Le corps REEL quand la publication a piege son propre payload (#19971).
-
-    La classe de transport #16866/#17270 a une victime que l'organe ne voyait
-    pas : quand le corps publie est l'objet `{"body": "..."}` COMPLET, le
-    marqueur `[CLAIMED]` vit dans une VALEUR de chaine -- precede de
-    `  "body": "`, ses sauts de ligne echappes en `\\n` litteraux. `_MARKER_RE`
-    est ancre en debut de ligne (`(?m)^`) : il n'existe alors aucune ligne ou
-    ancrer le marqueur, l'organe rend `CLEAR` et le lecteur croit le grain
-    libre. Trois instances mesurees (#19727, #19796, #19915), dont deux grains
-    reellement en cours de traitement (po-2024 sur #19727, po-2023 sur #19796).
-
-    Ce n'est PAS un elargissement de `_MARKER_RE` : le contrat de l'organe
-    reste cote EMISSION (`.claude/rules/gh-posting-hygiene.md`), la lecture
-    DEFENSIVE du transport appartient a l'ENTREE. Le corps unwrape -- la
-    valeur de la cle `body`, exactement ce que l'auteur a ecrit -- est celui
-    que `_MARKER_RE` ET la clause `paths:` doivent lire ; sans lui, un claim
-    scope reduit a epic-wide par accident.
-
-    Organe-first : le predicat n'est pas re-ecrit ici, il est REUTILISE de
-    `scripts/ci/check_gh_comment_traps.py::classify_payload_body` -- l'organe
-    qui nomme deja ce payload `TRAPPED [json-payload]`. Un corps d'une autre
-    forme traverse inchange (la fonction rend `None`, jamais une devinette).
-    Import tardif et defensif : si le module est injoignable, le comportement
-    d'avant ce correctif est preserve -- une exception ici ferait passer un
-    blocage pour une absence, ce qui est precisement le defaut repare.
-    """
-    if not body:
-        return body
-    try:
-        ci_dir = Path(__file__).resolve().parent / "ci"
-        if str(ci_dir) not in sys.path:
-            sys.path.insert(0, str(ci_dir))
-        from check_gh_comment_traps import classify_payload_body  # noqa: PLC0415
-    except Exception:  # noqa: BLE001 -- organe optionnel : repli sur le corps brut
-        return body
-    inner = classify_payload_body(body)
-    return inner if inner is not None else body
-
-
-def _parse_claim_events(comment: dict,
-                        tracked: list[str] | None = None) -> list[ClaimEvent]:
-    """One ClaimEvent per bracketed marker line -- the #10881 reducer fix.
-
-    A comment can LEGITIMATELY carry markers for several lanes: the natural
-    shape of a coordinator arbitration is `[RELEASED] lane A` then
-    `[CLAIMED] lane B -- paths: X`. The legacy single-event reader kept only
-    the LAST marker (final intent): every marker of the comment was attributed
-    to ONE lane (the first `lane <token>` in the whole body) with the LAST
-    marker's paths clause, and intermediate `[RELEASED]`s were lost. Measured
-    on #10678 2026-08-14 (ai-01's 07:30:08Z comment): po-2024:CoursIA-2 was
-    credited with ai-01's gate-file scope while its own two notebooks were
-    claimed by no one, and ai-01's epic-wide 07:06:23Z claim stayed active
-    against every other lane.
-
-    This function treats each marker line independently, with the lane ITS
-    OWN LINE names (marker line first, whole body as fallback), its own
-    paths clause, its own intent. `compute_active_claims` walks these events
-    in order, so a comment can release one lane and open another, and a
-    `[CLAIMED]\n[DONE]` sequence on separate lines still reduces to inactive
-    (open then close). Per-marker fields keep the #10342/#10419 scope, the
-    #10395 Variante-1 fallback and the #10597 hardener semantics.
-    """
-    # #19971 -- lecture defensive du transport AVANT tout parsing : un corps
-    # publie sous forme de payload JSON est unwrape une fois, ici, et c'est le
-    # corps REEL qui alimente `_MARKER_RE`, la clause `paths:` et `_body`.
-    body = _unwrap_trapped_body(comment.get("body") or "")
-    author = (comment.get("author") or {}).get("login")
-    created_at = comment.get("createdAt")
-    url = comment.get("url")
-    events: list[ClaimEvent] = []
-    # Les blocs fences sont de la citation, jamais un acte (voir
-    # `_mask_fenced_blocks`). Le masque preserve les longueurs, donc les
-    # offsets restent valides sur `body` -- que `_line_for_match` relit.
-    masked_body = _mask_fenced_blocks(body)
-    # #12072 -- pre-computed off-marker scope declaration lines. `_PATHS_CLAUSE_RE`
-    # only ever reads the marker's OWN line, so a `paths:`/`Paths:`/`Path :`
-    # clause written on a separate line of the same comment is dead prose from
-    # the reducer's point of view (epic-wide, silently). We scan the fenced-masked
-    # body once and hand each event its own matching lines: the masked body
-    # preserves offsets, so `_line_for_match` can still resolve verbatim text on
-    # the real `body`. The clause regex is line-anchored to a line STARTING with
-    # `paths?`, so it can never match the marker line itself (which starts with
-    # the bracket after decoration) -- no overlap with the marker's own clause.
-    off_marker_scope_lines = [
-        _line_for_match(body, om).strip() for om in _OFF_MARKER_SCOPE_RE.finditer(masked_body)
-    ]
-    for m in _MARKER_RE.finditer(masked_body):
-        marker = m.group(1).upper()
-        line = _line_for_match(body, m)
-        if marker in _OPEN:
-            action = "open"
-        elif marker in _OVERRIDE:
-            action = "override"
-        else:
-            action = "close"
-        paths = _extract_paths_clause(line) if line else None
-        # #30136 -- une `[OVERRIDE]` de LEVEE B.0 n'est pas un acte de claim :
-        # lue comme un arbitrage epic-wide, elle verrouillait toute la surface
-        # aux autres lanes (5 PRs ouvertes bloquees au 03/12). Le predicat
-        # (`scripts/coordination/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
-        # PR + absence de clause `paths:` + forme de levee dans la tete), le
-        # marqueur reste un arbitrage et son effet est conserve.
-        if marker in _OVERRIDE and est_levee_b0(masked_body, url, paths):
-            continue
-        # #12320 -- [DELIVERED] carries an optional `PR #N` reference on the
-        # same marker line. Parse it here so downstream consumers (the JSON
-        # summary, future v2 conditional logic) can read the PR number without
-        # re-walking the body. `pr_ref` is the integer number (e.g. 12271), or
-        # None when absent or on a non-DELIVERED marker. The PR state itself
-        # (OPEN/CLOSED/MERGED) is left to the consumer to fetch via `gh` --
-        # the reducer stays pure and side-effect-free, by design.
-        pr_ref = _extract_delivered_pr_ref(line) if marker == "DELIVERED" else None
-        # Lane attribution per marker line: the marker's OWN line first, then
-        # the whole body as fallback. The line-first order is the fix -- the
-        # legacy whole-body search always picked the FIRST `lane <token>` of
-        # the comment, mis-attributing every later marker to that lane.
-        lane = extract_lane(line, marker_line=line)
-        if lane is None:
-            lane = extract_lane(body, marker_line=line)
-        # #12719 -- malformed-lane witness (bare date / trailing period).
-        # Report-only: the claim is attributed to the bare lane either way.
-        lane_residue = lane_marker_residues(line)
-        events.append(ClaimEvent(
-            lane=lane,
-            lane_scope_residue=lane_residue,
-            action=action,
-            marker=marker,
-            created_at=created_at,
-            author=author,
-            url=url,
-            paths=paths,
-            # #12320 -- pr_ref is populated ONLY for DELIVERED markers (the
-            # rest keep None). The summary exposes it so a consumer reading
-            # "my_active_claim: false" can still surface the historical PR
-            # reference for forensics, and so a v2 conditional reducer can
-            # gate the close on the PR state.
-            pr_ref=pr_ref,
-            # #10597 hardener -- preserve the unparseable subset of the scope
-            # (residual `{` or `}` after `_expand_brace_groups`). The reducer
-            # and check layer use this to lift the claim back to EPIC-WIDE
-            # when the scope cannot be matched by fnmatch. Without this field
-            # an unclosed-brace scope would silently degrade to "non-blocking
-            # accidental empty" -- the exact defect that motivated #10597.
-            unparseable_scope=_unparseable_scope_in(paths, tracked) if paths else [],
-            intent=_intent_from_line(line),
-            # #12072 -- structured signal for a scope declared OFF the marker
-            # line (line-start `paths?` elsewhere in the comment, e.g. a
-            # `Paths: ...` paragraph below the `[CLAIMED]` line). The reducer
-            # read `paths is None` -> the claim reduced to EPIC-WIDE while the
-            # declaring lane believed it scoped. The field only exists when
-            # the marker's OWN line carried no clause (a captured scope needs
-            # no warning); the lint layer decides how loudly to say so.
-            scope_declared_off_marker=off_marker_scope_lines if paths is None else [],
-            # #11755: the body is needed downstream by `_lint_claim_events`
-            # to mine for an inferred `Path:` clause when the marker has no
-            # `paths:` field. Carrying it on the event (one extra reference)
-            # avoids re-walking the comments list at lint time and keeps the
-            # per-marker attribution accurate (a comment with N markers
-            # yields N events all pointing at the same body).
-            _body=body,
-        ))
-    return events
 
 
 def parse_claim_event(comment: dict,
@@ -1016,243 +485,6 @@ def parse_claim_event(comment: dict,
     """
     events = _parse_claim_events(comment, tracked=tracked)
     return events[-1] if events else None
-
-
-# #23720 -- les wrappers d'un jeton de chemin. Une lane qui ecrit son chemin
-# entre backticks ou guillemets (`paths: \`a/b.py\``) produisait un glob qui
-# ne matche AUCUN fichier suivi : la portee etait lue morte, donc la claim
-# devenait epic-wide (fail-closed #10958/#11098) et verrouillait l'issue
-# entiere au lieu du fichier vise. Le retrait des wrappers est fait ICI, a la
-# lecture, ce qui repare aussi les claims DEJA poses -- aucune re-emission
-# du claim n'est demandee a la lane.
-_PATH_TOKEN_WRAPPERS = ("`", '"', "'")
-
-
-def _normalize_path_token(token: str) -> str:
-    r"""Strip the surrounding backticks/quotes of a declared path token.
-
-    `paths: \`a/b.py\`` and `paths: a/b.py` must denote the SAME scope:
-    otherwise the claim's scope and the caller's `--paths` are compared as
-    two spellings of one path, and the comparison yields nothing.
-
-    The wrappers are removed only when they are **paired** (`\\`a/b.py\\``,
-    `"a/b.py"`, `'a/b.py'`), and the stripping repeats so a doubly-wrapped
-    token (`\\`\\`a/b.py\\`\\``) is unwrapped too. A quote in the MIDDLE of a
-    filename is left untouched -- only the edges are decoration.
-
-    A token that carried nothing but wrappers normalises to the empty
-    string; the caller drops it (a scope made only of decoration was dead
-    before as well -- it simply said so more clearly).
-    """
-    t = token.strip()
-    unwrapped = True
-    while unwrapped and len(t) >= 2:
-        unwrapped = False
-        head, tail = t[0], t[-1]
-        if head in _PATH_TOKEN_WRAPPERS and head == tail:
-            t = t[1:-1].strip()
-            unwrapped = True
-    # Unbalanced leftovers (a single stray quote at one edge) are decoration
-    # too -- `fnmatch` would never match them.
-    return t.strip("`\"'").strip()
-
-
-def _split_paths_brace_aware(raw: str) -> list[str]:
-    """Split a comma-separated path list on commas OUTSIDE `{...}` groups.
-
-    A scope like `search-{6,8,9}-*.yaml` uses commas as brace alternatives,
-    not as list separators. A naive `raw.split(",")` fragments it into
-    `["search-{6", "8", "9}-*.yaml"]` -- three invalid globs that `fnmatch`
-    will never match, so the claim silently ends up EPIC-WIDE by accident
-    (#10597). This splitter tracks brace depth and only splits on depth-0
-    commas, keeping each brace group intact. Empty fragments from stray
-    commas are dropped (`paths: a, , b` -> `["a", "b"]`).
-
-    #23720 -- each fragment is then NORMALIZED (`_normalize_path_token`):
-    the backticks/quotes a lane wrapped its path in are decoration, not part
-    of the path. The normalization runs AFTER the brace-aware split, so a
-    wrapped brace group (`` `search-{6,8,9}-*.yaml` ``) is first kept whole
-    and then unwrapped -- it still expands into three matchable globs
-    (#10597 preserved).
-    """
-    parts: list[str] = []
-    buf: list[str] = []
-    depth = 0
-    for ch in raw:
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth = max(0, depth - 1)
-        if ch == "," and depth == 0:
-            parts.append("".join(buf).strip())
-            buf = []
-        else:
-            buf.append(ch)
-    parts.append("".join(buf).strip())
-    return [t for t in (_normalize_path_token(p) for p in parts) if t]
-
-
-def _expand_brace_groups(pattern: str) -> list[str]:
-    """Expand a single `{a,b,c}` group into plain globs.
-
-    fnmatch supports `*`, `?`, `[seq]`, `[!seq]` but NOT `{a,b}`. A pattern
-    like `search-{6,8,9}-*.yaml` therefore matches nothing via fnmatch.
-    This expands the FIRST brace group into sibling globs
-    (`search-6-*.yaml`, `search-8-*.yaml`, `search-9-*.yaml`); nested
-    groups would need recursion, but no scope in the fleet uses nesting.
-    Patterns without braces are returned unchanged.
-    """
-    m = re.search(r"\{([^{}]*)\}", pattern)
-    if not m:
-        return [pattern]
-    alts = [a for a in m.group(1).split(",") if a]
-    if not alts:
-        return [pattern]
-    return [
-        f"{pattern[:m.start()]}{alt}{pattern[m.end():]}" for alt in alts
-    ]
-
-
-def _extract_paths_clause(text: str | None) -> list[str] | None:
-    """Parse the optional `paths: <comma-list>` clause from a marker line.
-
-    Recognised on [CLAIMED], [RELEASED], [DELIVERED], [OVERRIDE], and
-    [CLAIMED-AMEND] marker lines (#10342 introduced the clause for [OVERRIDE];
-    #10419 extended it to [CLAIMED] and [RELEASED] so disjoint scoped claims no
-    longer false-block each other on a multi-instance issue; #13022 added
-    [CLAIMED-AMEND], where the clause names the replacement scope; #22445 added
-    [DELIVERED], whose v2 re-marking as an active claim while its PR is
-    OPEN/MERGED otherwise re-locked the whole umbrella epic-wide -- a bounded
-    delivery must not narrow back into a full-lane lock). Returns
-    the trimmed path list, or None when the
-    clause is absent -- the marker is then EPIC-WIDE (legacy semantics: an
-    unscoped [CLAIMED] blocks every other lane, an unscoped [OVERRIDE] closes
-    every other lane). Brace groups are expanded to sibling globs so that
-    `paths: search-{6,8,9}-*.yaml` yields three matchable patterns instead of
-    one silently-EPIC-WIDE accident (#10597).
-
-    #10597 -- hardener: a scope containing UNCLOSED braces (e.g.
-    `paths: foo-{a,b-*.yaml`) cannot be parsed to a matchable glob set.
-    After expansion, any pattern still containing `{` or `}` is reported
-    via `_unparseable_scope_in`; the caller MUST treat such a claim as
-    EPIC-WIDE (conservateur: in case of doubt, block rather than let
-    through). See `_run_check` for the integration.
-
-    #10958 -- annotation suffix: a trailing ` -- <rest>` (or ` — <rest>`)
-    after the glob list is TRUNCATED before the split. The clause regex
-    captures to end of line, so `paths: a/** -- 2026-08-11T18:10Z` used to
-    yield the single glob `a/** -- 2026-08-11T18:10Z` -- which matches no
-    tracked file, so the scoped claim never blocked anyone (fail-open). The
-    separator is whitespace-delimited on both sides, so an INTERNAL unspaced
-    dash sequence (`foo--bar.py`) survives untouched; the truncation cuts at
-    the FIRST separator, so glob content after it stays out regardless of
-    how the annotation is punctuated.
-
-    #23720 -- the clause is read from the LAST unquoted occurrence of the
-    keyword on the marker line (see `_PATHS_CLAUSE_RE`), and each resulting
-    token is NORMALIZED (`_normalize_path_token`): a path wrapped in
-    backticks or quotes denotes the same scope as the bare path. Without
-    both, a claim written in a natural sentence could end up with a DEAD
-    scope -- and a dead scope is read as epic-wide, which locks the whole
-    issue instead of the file the lane meant to hold.
-    """
-    m = _PATHS_CLAUSE_RE.search(text or "")
-    if not m:
-        return None
-    raw = m.group(1)
-    m_suffix = _ANNOTATION_SUFFIX_RE.search(raw)
-    if m_suffix:
-        raw = raw[:m_suffix.start()]
-    # #12052 -- cut a trailing parenthetical annotation off the glob list.
-    # Mirrors the `_ANNOTATION_SUFFIX_RE` discipline: a ` (` (space +
-    # opening paren) introduces prose, not a glob. Cutting at the FIRST one
-    # keeps the entire prose annotation (whatever's between the parens) out
-    # of the split. An internal paren (no leading space) is left untouched
-    # -- legitimate filename characters.
-    m_paren = _PAREN_ANNOTATION_RE.search(raw)
-    if m_paren:
-        raw = raw[:m_paren.start()]
-    parts = _split_paths_brace_aware(raw)
-    expanded: list[str] = []
-    for p in parts:
-        for e in _expand_brace_groups(p):
-            expanded.append(e)
-    return expanded or None
-
-
-def _extract_delivered_pr_ref(line: str | None) -> int | None:
-    """Return the integer PR number from a `[DELIVERED] ... PR #N` line (#12320).
-
-    `None` when the line carries no `PR #N` reference (a legal but
-    unreferenced DELIVERED). The marker word must already have been
-    matched (this helper is a pure extractor; it does NOT validate the
-    marker itself). The `PR` prefix is required so a stray `#1234` in
-    the body cannot be mistaken for a PR reference -- the writer must
-    explicitly name `PR #N` for the close to record the linkage.
-    """
-    if not line:
-        return None
-    m = _DELIVERED_PR_REF_RE.search(line)
-    return int(m.group(1)) if m else None
-
-
-def _unparseable_scope_in(parts: list[str] | None,
-                           tracked: list[str] | None = None) -> list[str]:
-    """Return the subset of `parts` that look UNMATCHABLE: brace residue
-    (`{` / `}`) OR a glob-free prose fragment (no `/`, no fnmatch meta).
-
-    After `_extract_paths_clause` and `_expand_brace_groups`, any pattern
-    residue containing braces is a SCOPE THAT FNMATCH WILL NEVER MATCH
-    (fnmatch knows `*` `?` `[seq]` `[!seq]` -- not `{a,b}`). The safe
-    read is to treat the claim as epic-wide (conservateur -- #10597
-    acceptance #2). The list returned here is the witness, so the
-    reducer and the JSON audit can surface it without re-parsing.
-
-    #12052 -- a second class of unparseable residue: PROSE WITHOUT SLASHES OR
-    METACHARACTERS (e.g. `tranche A)` after a parenthetical annotation split).
-    Such a fragment survives the brace-aware comma split because it carries no
-    `{` and no `,` at depth 0, but fnmatch still will not match it (fnmatch
-    uses the entire string as a glob; a bare word like `tranche` matches only
-    files literally named `tranche`). Pre-#12052 the witness silently skipped
-    these and the dead-glob hardener (`_empty_scope_in`) was the only line of
-    defence -- but `_empty_scope_in` requires a `git ls-files` walk and
-    surfaces the problem AFTER the lift has already fired. This witness
-    surfaces the FRAGMENT in the JSON so the declaring lane can SEE the
-    truncation was incomplete. Empty when the scope is fully parseable.
-    Empty on `parts is None` (no clause -> epic-wide semantics handled by
-    the caller).
-
-    #19435 -- a THIRD class accepted: a bare word (no `/`, no fnmatch meta)
-    that is the LITERAL NAME of a tracked file at the repo root (e.g.
-    `_quarto.yml`, `Makefile`, `LICENSE`). The fnmatch semantics treat a
-    bare word as a literal filename; if the word matches a tracked file,
-    the glob is well-formed. The check accepts these when `tracked` is
-    provided (caller has done a `git ls-files` walk); without `tracked`,
-    the bare word is still residue (fail-CLOSED outside a git repo).
-    Empty `parts` -> empty witness (caller semantics).
-    """
-    if not parts:
-        return []
-    fnmatch_metas = set("*?[!")
-    tracked_set = set(tracked) if tracked else None
-    residue: list[str] = []
-    for p in parts:
-        if "{" in p or "}" in p:
-            residue.append(p)
-            continue
-        # A glob contains at least one path separator OR one fnmatch meta.
-        # A bare word without either is prose that fnmatch will treat as a
-        # literal filename (matching only the literal string). Two cases
-        # are accepted as well-formed:
-        #   1. the bare word is a TRACKED FILE at the repo root (#19435) --
-        #      fnmatch will match it against the literal filename.
-        #   2. (n/a) the glob is genuinely unmatchable: any other bare
-        #      word is residue and lifts the claim to epic-wide (#12052).
-        if "/" not in p and not any(m in p for m in fnmatch_metas):
-            if tracked_set is not None and p in tracked_set:
-                continue
-            residue.append(p)
-    return residue
 
 
 def _empty_scope_in(parts: list[str] | None,
@@ -1565,89 +797,28 @@ def _scope_universe(tracked: list[str] | None,
 def compute_active_claims(
     events: list[ClaimEvent],
     pr_states: dict[int, str] | None = None,
+    pr_bodies: dict[int, str | None] | None = None,
+    issue_number: int | None = None,
 ) -> tuple[dict, list[ClaimEvent]]:
-    """Reduce a chronologically-ordered event list to active claims per lane.
+    """Reduce events, resolving delivered markers at their original position."""
 
-    Returns `(active_by_lane, unattributed)`:
-      - `active_by_lane`: {lane: ClaimEvent} for lanes whose LATEST event is an
-        open (or the lane named by the latest override). Computed by walking
-        events in order (caller sorts); later events overwrite earlier ones, a
-        close removes the lane, and an **override** (#10223) grants the claim to
-        its named lane while closing every other lane -- the only event type
-        that touches more than one lane at once.
-      - `unattributed`: events whose body carried a marker but no lane token --
-        the tool surfaces them for manual verification, it does not guess.
-        An override with no lane token is unattributed (an adjudication must
-        name its beneficiary).
-    """
-    state: dict[str, ClaimEvent] = {}
-    unattributed: list[ClaimEvent] = []
-    for ev in events:
-        if ev.lane is None:
-            unattributed.append(ev)
-            continue
-        if ev.is_override:
-            # Coordinator adjudication (#10223): grant to this lane. The
-            # optional `paths:` clause (#10342, #10505) BOUNDS the "close
-            # others" effect to the override's scope instead of closing every
-            # other lane unconditionally. An unscoped override keeps the legacy
-            # epic-wide semantics (closes all). A scoped override closes every
-            # claim that does NOT survive its scope test -- the same test as
-            # `_filter_by_claim_scope`: a claim is epic-wide (intersects any
-            # override scope, hence closed) if it carries no `paths:` clause
-            # OR every declared glob fails to match any tracked file (the
-            # `empty_scope` witness attached by `_run_check`, #10958). A
-            # scoped claim with at least one live glob stays scoped and is
-            # closed iff its live paths intersect the override's. The symmetry
-            # with `_filter_by_claim_scope` is deliberate: disjointness must
-            # require BOTH sides to declare a LIVE scope, at the reducer just
-            # as at the filter. (#11098 -- the reducer previously ignored
-            # `empty_scope` entirely, leaving a clause-but-dead claim
-            # uncloseable by any scoped override; the only escape was an
-            # epic-wide override, which swept legitimate scoped claims of
-            # sibling lanes along with the broken one.)
-            # Later events (open/close) still apply on top in walk order.
-            scope = ev.get("paths")
-            if not scope:
-                state = {ev.lane: ev}
-            else:
-                state = {
-                    ln: e for ln, e in state.items()
-                    if ln == ev.lane
-                    or (
-                        # scoped claim with at least one live glob AND
-                        # disjoint from the override's scope -> keep.
-                        # _scopes_intersect (not _path_matches_any): the
-                        # operand order of the old read was inverted when the
-                        # override's scope carried a joker, so a concrete
-                        # claim it covered was never closed (#12656).
-                        e.get("paths") is not None
-                        and not _claim_scope_effectively_epic_wide(e)
-                        and not _scopes_intersect(scope, e.get("paths") or [])
-                    )
-                }
-                state[ev.lane] = ev
-        elif ev.is_open:
-            state[ev.lane] = ev
-        elif ev.is_delivered:
-            # #12386 -- v2 conditional gate. `is_delivered` already separated
-            # `[DELIVERED]` from `[RELEASED]` (close markers in v1); v2 keeps
-            # the close behaviour for two of the three branches (CLOSED /
-            # lookup-failed) and re-marks the event as `open` for OPEN / MERGED.
-            # `locked: True` on the MERGED branch is the cross-check the
-            # #10223 `[OVERRIDE]` machinery can read to refuse a plain
-            # re-claim (the override branch in `_run_check` honours it).
-            v2_action = _resolve_delivered_v2(ev, pr_states)
-            if v2_action == "open":
-                state[ev.lane] = ev
-            elif v2_action == "open_locked":
-                ev["locked"] = True
-                state[ev.lane] = ev
-            else:  # "close" -- legacy v1 behaviour preserved on this branch
-                state.pop(ev.lane, None)
-        else:
-            state.pop(ev.lane, None)
-    return state, unattributed
+    def annotated_events():
+        for ev in events:
+            action = None
+            if ev.lane is not None and not ev.is_override and not ev.is_open and ev.is_delivered:
+                action = _resolve_delivered_v2(
+                    ev, pr_states, pr_bodies, issue_number)
+                if action == "open_locked":
+                    ev["locked"] = True
+                elif ev.get("pr_body_read") is False:
+                    # #24883 -- body illisible : pas l'etat « non resolu » #13336.
+                    ev.pop("pr_state_error", None)
+            yield ev, action
+    return lane_claim_state.compute_active_claims(
+        annotated_events(),
+        claim_scope_effectively_epic_wide=_claim_scope_effectively_epic_wide,
+        scopes_intersect=_scopes_intersect,
+    )
 
 
 # --- gh plumbing -------------------------------------------------------------
@@ -1782,6 +953,12 @@ def set_snapshot(snapshot: dict | None) -> None:
     """
     global _SNAPSHOT
     _SNAPSHOT = snapshot if isinstance(snapshot, dict) else None
+    # #24883 -- l'instantane sert aussi les bodies deja lus (entree `prs[N]`
+    # en dict portant un `body` textuel = body LU), cache REINITIALISE avec.
+    _PR_BODY_CACHE.clear()
+    for ref, entry in ((_SNAPSHOT or {}).get("prs") or {}).items():
+        if isinstance(entry, dict) and isinstance(entry.get("body"), str):
+            _PR_BODY_CACHE[int(ref)] = entry["body"]
 
 
 def _snapshot_comments_list(issue: str) -> list | None:
@@ -1954,25 +1131,19 @@ def _sort_events(payload: dict,
 #                      arriving at this issue MUST NOT re-claim -- this closes
 #                      the 10 h 24 window measured on #12213 where the deliverer
 #                      released the lock and another lane re-shipped the same work.
-#   - PR MERGED      -> DELIVERED is re-marked as `action: open` AND the event
-#                      carries `locked: True`. Re-claiming demands a written
-#                      `[OVERRIDE]` from a coordinator; the substance has been
-#                      accepted by main and the issue is considered resolved.
-#   - PR CLOSED (not merged) -> legacy v1 behaviour: DELIVERED pops the lane.
-#                      The attempt failed, the lane is free.
+#   - PR MERGED      -> `locked: True` only if the PR body CLOSES the issue
+#                      (`Closes #N` / `Fixes #N` / `Resolves #N`), then a
+#                      re-claim demands a coordinator `[OVERRIDE]`. #24883: a
+#                      weak ref (`See #N`, `Part of #N`, bare `#N`) is a PARTIAL
+#                      tranche -- merge RELEASES the lane (v2 #22445); an
+#                      UNREADABLE body keeps the lock (fail-CLOSED, rule in
+#                      `coordination/lane_claim_closing_ref.py`).
+#   - PR CLOSED (not merged) -> legacy v1: DELIVERED pops the lane (attempt failed).
 #
-# The reducer was deliberately built without side effects (#12320 in the v1
-# docstring: "the fetch itself (state of PR N) is left to consumers: the
-# reducer stays pure"). v2 walks that line by passing an injected `pr_states`
-# map (testability + opt-out) -- the default path reads from `gh` lazily, only
-# for `[DELIVERED]` events that carry a `pr_ref`. Callers that already know the
-# state (replay of an audit log, an offline test) can pass the map directly.
-#
-# Failures are surfaced as `pr_state: None` (the reducer falls back to legacy
-# v1 close-on-DELIVERED). The previous v1 semantics are PRESERVED on a fetch
-# failure -- an unreachable `gh` MUST NOT cause a `[DELIVERED]` to suddenly
-# start blocking. The failure is visible in `delivered_claims_failed` so an
-# operator can see which lookups were silently degraded.
+# The reducer stays side-effect-light (#12320): `pr_states` and #24883 `pr_bodies`
+# are injectable maps; otherwise `gh` is read lazily for `[DELIVERED]` with a
+# `pr_ref` (body only when MERGED). A failure surfaces as `pr_state: None` and
+# stays in `delivered_claims_failed`: an unreachable `gh` MUST NOT start blocking.
 #
 # #13336 -- that fail-open is now scoped to TRANSIENT failures only. A gh
 # schema break (`Unknown JSON field`) is PERMANENT: while it lasts, every
@@ -2006,14 +1177,18 @@ def _is_transient_error(err: str | None) -> bool:
     return any(m in e for m in _TRANSIENT_ERROR_MARKERS)
 
 
+# Head and base observed in the same grouped read as the delivery state.
+_PREFETCHED_PR_REFS: dict[int, tuple[str, str]] = {}
+
+
 def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
-    """Etats de PR pour plusieurs PRs, en UN appel GraphQL.
+    """Etats de PR (et bodies, #24883) pour plusieurs PRs, en UN appel GraphQL.
 
     #22983 -- le lecteur lisait l'etat de chaque PR livree par son propre
-    `gh pr view` : mesure du 2026-11-05 (profil sur la voie en
-    processus, 40 numeros), **17 appels seriels pour 9,6 s**, soit la
-    moitie du cout du batch. Une seule requete GraphQL rend le meme
-    etat pour toute la fenetre.
+    `gh pr view` (17 appels seriels, 9,6 s pour 40 numeros au 2026-11-05) :
+    une seule requete GraphQL rend l'etat de toute la fenetre. Le body est
+    demande dans la MEME requete : il decide du verrou d'une PR MERGEE
+    (#24883), sans appel supplementaire.
 
     Rend les etats **lus** (`OPEN` / `CLOSED` / `MERGED`). Une PR que
     GraphQL ne rend pas (inconnue, noeud muet) est ABSENTE du resultat :
@@ -2025,8 +1200,7 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
     """
     wanted = [n for n in dict.fromkeys(pr_refs) if n > 0]
     if len(wanted) < 2:
-        # Un seul numero : l'appel unitaire est plus simple et evite un
-        # aller-retour GraphQL pour une seule PR.
+        # Un seul numero : l'appel unitaire evite un aller-retour GraphQL.
         return {}
     try:
         slug = _repo_slug()
@@ -2037,16 +1211,17 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
     # enorme et le parse JSON lent. Un lot non couvert rend un dict
     # VIDE pour ce lot (les PRs du lot restent au chemin historique).
     states: dict[int, str] = {}
+    for number in wanted:
+        _PREFETCHED_PR_REFS.pop(number, None)
     for start in range(0, len(wanted), 50):
         chunk = wanted[start:start + 50]
-        # Alias par PR : `p0: pullRequest(number: 123) { ... }`. Un alias
-        # evite le calcul du node id global (base64 du type et du
-        # numero), qui depend du depot et evolue avec l'API.
+        # Alias par PR (`p0: pullRequest(number: 123) {...}`) : evite le
+        # calcul du node id global, qui depend du depot et evolue avec l'API.
         parts = []
         for i, number in enumerate(chunk):
             parts.append(
                 f'p{i}: pullRequest(number: {number}) '
-                f'{{ number state mergedAt }}'
+                f'{{ number state mergedAt body headRefOid baseRefName }}'
             )
         query = ("query($owner:String!,$name:String!){"
                  "repository(owner:$owner,name:$name){" + " ".join(parts) + "}}")
@@ -2058,9 +1233,9 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
         for i, number in enumerate(chunk):
             node = data.get(f"p{i}")
             if not isinstance(node, dict):
-                # PR non rendue (inconnue, noeud muet) : elle reste au
-                # chemin historique.
-                continue
+                continue  # PR non rendue : elle reste au chemin historique.
+            if isinstance(node.get("body"), str):  # #24883
+                _PR_BODY_CACHE[number] = node["body"]
             # Meme traduction que `_fetch_pr_state` : `mergedAt` non nul
             # => MERGED, sinon l'etat GraphQL.
             if node.get("mergedAt") is not None or node.get("state") == "MERGED":
@@ -2069,6 +1244,8 @@ def _prefetch_pr_states(pr_refs: list[int]) -> dict[int, str]:
                 states[number] = "CLOSED"
             elif node.get("state") == "OPEN":
                 states[number] = "OPEN"
+                if node.get("headRefOid") and node.get("baseRefName"):
+                    _PREFETCHED_PR_REFS[number] = (node["headRefOid"], node["baseRefName"])
     return states
 
 
@@ -2248,12 +1425,14 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
         return result
     if pr_ref in _PR_STATE_CACHE:
         return _PR_STATE_CACHE[pr_ref]
+    # #24883 -- body demande dans la MEME requete que l'etat (aucun appel en
+    # plus) : il decide du verrou MERGEE. `merged` (mort #13336) reste ABSENT.
     try:
         # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             [
                 "gh", "pr", "view", str(pr_ref),
-                "--json", "state,mergedAt",
+                "--json", "state,mergedAt,body",
             ],
             capture_output=True, text=True, shell=False, env=_read_env(),
             encoding="utf-8", errors="replace",  # #12811
@@ -2272,6 +1451,8 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
         result = (None, f"gh pr view {pr_ref} non-JSON: {exc}")
         _PR_STATE_CACHE[pr_ref] = result
         return result
+    if isinstance(d.get("body"), str):  # #24883 -- body verse pour le verrou
+        lane_claim_closing_ref._PR_BODY_CACHE[pr_ref] = d["body"]
     # GH field model (#13336): `state` in {OPEN, CLOSED, MERGED}, `mergedAt`
     # is an ISO timestamp (null until merged). The bool field `merged` was
     # REMOVED from `gh pr view --json` (gh 2.83+): querying it exits 1 on the
@@ -2295,32 +1476,16 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
 def _resolve_delivered_v2(
     ev: ClaimEvent,
     pr_states: dict[int, str] | None,
+    pr_bodies: dict[int, str | None] | None = None,
+    issue_number: int | None = None,
 ) -> str:
-    """Compute the effective action for a `[DELIVERED]` event under the v2 semantics.
-
-    Returns one of:
-      - "open"          : the PR is OPEN; the substance is in flight; the lane
-                          MUST stay blocked. Equivalent to re-marking the event
-                          as a `[CLAIMED]`.
-      - "open_locked"   : the PR is MERGED; the substance has been accepted;
-                          the lane MUST stay blocked AND cannot be re-claimed
-                          without a coordinator `[OVERRIDE]`.
-      - "close"         : the PR is CLOSED without merge, OR the PR state could
-                          not be resolved, OR the event carries no `pr_ref`.
-                          Equivalent to legacy v1 behaviour (lane pops from state).
-
-    Side effect (#12386, JSON summary): when a `pr_ref` is present, the resolved
-    state is attached to the event as `ev["pr_state"]` so the JSON summary can
-    surface it to consumers (the `delivered_claims_pr_states` map and the
-    per-active-claim `pr_state` field both read this attribute). On a
-    `pr_ref is None` event, no `pr_state` is attached -- the legacy v1 path
-    is unchanged for unreferenced deliveries.
-
-    `pr_states` is an optional injection map (testable): if supplied, the
-    reducer does NOT call `gh`. If absent or the pr_ref is unknown to the map,
-    the reducer calls `gh pr view` via `_fetch_pr_state`. The map and the live
-    fetch are mutually exclusive -- a test that provides the map can run
-    offline, an end-to-end test can omit it.
+    """Effective action of a `[DELIVERED]` event under the v2 semantics.
+    "open" (PR OPEN: the lane stays blocked), "open_locked" (PR MERGED whose
+    body CLOSES the issue -- #24883), "close" (PR CLOSED without merge, state
+    unresolved, no `pr_ref`, OR a merged tranche carrying only a weak
+    reference). `ev["pr_state"]` is attached for the JSON summary. `pr_states`
+    and `pr_bodies` are optional injection maps (offline tests): without them
+    the reducer calls `gh` (state and body in the same `pr view` query).
     """
     pr_ref = ev.get("pr_ref")
     if pr_ref is None:
@@ -2330,15 +1495,16 @@ def _resolve_delivered_v2(
         err = None
     else:
         st, err = _fetch_pr_state(pr_ref)
-    # Attach the resolved state to the event for the JSON summary. On a None
-    # state (lookup failed) we still attach None so the consumer sees that we
-    # TRIED -- the absence of the key would otherwise be indistinguishable from
-    # a non-DELIVERED event.
+    # The resolved state is attached even when None (failed lookup): the
+    # consumer sees we TRIED (not a non-DELIVERED event).
     ev["pr_state"] = st
     if st == "OPEN":
         return "open"
     if st == "MERGED":
-        return "open_locked"
+        # #24883 -- MERGE = RESOLUTION seulement si le body ferme l'issue ;
+        # un `See #N` (tranche partielle) libere, un body illisible verrouille.
+        return lane_claim_closing_ref.resolve_merged_delivery(
+            ev, pr_ref, issue_number, pr_bodies)
     if (st is None and pr_states is None
             and err is not None and not _is_transient_error(err)):
         # #13336 -- PERMANENT lookup failure (gh schema break, non-JSON
@@ -3920,18 +3086,18 @@ def _path_matches_pair(path: str, pattern: str) -> bool:
     """Match one immutable (path, pattern) pair, memoized above.
 
     The glob is compiled to a regex by ``_compiled_path_pattern`` and matched
-    with ``re.match`` against the ``os.path.normcase``-normalized FULL path
-    AND against the normalized BASENAME, so ``*.lean`` matches both
-    ``knot_lean/Foo.lean`` and a bare ``Foo.lean``. The verdict is a pure
-    function of its two immutable ``str`` arguments, so the (bounded,
-    ``maxsize=262144``) memo can never change it; the compiled-regex and
-    normcase helpers are cached separately. Windows normcase and separator
-    behavior are retained.
+    with ``re.match`` against the ``os.path.normcase``-normalized FULL path.
+    The BASENAME fallback applies ONLY to a glob-meta pattern (``*.lean``): a
+    LITERAL pattern -- the common dispatch form ``path/to/file.py`` --
+    designates the ROOT file of that name, so ``README.md`` no longer catches
+    every nested README. The verdict is a pure function of its two immutable
+    ``str`` arguments, so the (bounded, ``maxsize=262144``) memo can never
+    change it; Windows normcase and separator behavior are retained.
     """
-    basename = path.rsplit("/", 1)[-1]
+    fallback = path.rsplit("/", 1)[-1] if _GLOB_META.search(pattern) else path
     regex = _compiled_path_pattern(pattern)
     return (regex.match(_normcase_path(path)) is not None
-            or regex.match(_normcase_path(basename)) is not None)
+            or regex.match(_normcase_path(fallback)) is not None)
 
 
 @lru_cache(maxsize=8192)
@@ -3945,19 +3111,19 @@ def _path_matches(path: str, patterns: list[str]) -> bool:
 
     Each pattern is a glob (fnmatch.fnmatch case-sensitive, `*` / `?` /
     `[abc]`); plain substrings without glob meta are also matched (covers
-    the common dispatch form `path/to/file.py`). Symmetric with how GitHub
-    UI's PR-files search treats "filter" input -- a worker who filters the
-    web UI by filename and pastes the result here gets the same matches.
+    the common dispatch form `path/to/file.py`). A literal is anchored at
+    the ROOT; a worker who filters the web UI by filename pastes the glob
+    form (`*name`) to get the basename match.
 
     Brace groups (`{a,b}`) are expanded first, so `--paths
     'sel/{6,8}-*.yaml'` behaves like the fs-shell glob a worker means
     (#10597) instead of silently matching nothing.
 
-    The fnmatch patterns are anchored to the basename of the path AND to
-    the full path, so a pattern like `*.lean` matches `knot_lean/Foo.lean`
-    AND `Foo.lean` alone. This is the same convenience offered by the
-    existing `grep`/git commands used in the cluster for "where does this
-    file live" queries.
+    A glob-meta pattern is anchored to the basename of the path AND to the
+    full path, so `*.lean` matches `knot_lean/Foo.lean` AND `Foo.lean`
+    alone. A LITERAL pattern is anchored to the ROOT: `README.md` is the
+    root README, not every nested README -- the universal basename form is
+    explicit (`*README.md`).
     """
     return _path_matches_cached(path, tuple(patterns))
 
@@ -4026,7 +3192,7 @@ def _matching_tracked_indices(
     chemin est normalise une seule fois (par `_TrackedFiles`) et teste
     contre ces regex. La separation du basename se fait toujours sur le
     chemin brut, avant `normcase`, comme dans `fnmatch(path, pattern)` sous
-    Windows.
+    Windows -- un motif LITERAL est ancre a la RACINE (#32290).
 
     #24824 -- memoise par (motifs, identite de la liste suivie) : dans le
     batch, les memes perimetres sont recroises a chaque issue sur la meme
@@ -4044,7 +3210,8 @@ def _matching_tracked_indices(
             return set(hit[1])
     expanded = [p for pattern in patterns
                 for p in _expanded_path_pattern(pattern)]
-    regexes = [_compiled_path_pattern(p) for p in expanded]
+    regexes = [(_compiled_path_pattern(p), _GLOB_META.search(p) is not None)
+               for p in expanded]
     if not regexes:
         if is_tf:
             _matching_indices_store(key, tracked, frozenset())
@@ -4052,7 +3219,8 @@ def _matching_tracked_indices(
     pairs = _norm_pairs(tracked)
     result = {
         index for index, (path, basename) in enumerate(pairs)
-        if any(rx.match(path) or rx.match(basename) for rx in regexes)
+        if any(rx.match(path) or (meta and rx.match(basename))
+               for rx, meta in regexes)
     }
     if is_tf:
         _matching_indices_store(key, tracked, frozenset(result))
@@ -4272,19 +3440,6 @@ def _scope_zero_coverage_warning(
 #      git walk fails (not a repo), the no-match check silently skips.
 # Selectivity is the acceptance's core ("la moitié qui compte"): a well-formed
 # marker (`paths: a/b.lean, a/c.lean`, two existing files) produces NOTHING.
-
-_IMPLAUSIBLE_SUBSTRINGS = ("—", "–", "\\,")
-
-
-def _glob_implausible(glob: str) -> bool:
-    """True when a `paths:` entry cannot plausibly be a repo path (prose)."""
-    if len(glob) > 120:
-        return True
-    if any(s in glob for s in _IMPLAUSIBLE_SUBSTRINGS):
-        return True
-    if re.search(r":\s", glob):  # colon followed by whitespace = prose
-        return True
-    return False
 
 
 class _TrackedFiles(list):
@@ -4654,57 +3809,42 @@ def _looks_like_missing_comma(glob: str) -> list[str] | None:
     return _missing_comma_tokens(glob)
 
 
-_INFERRED_PATH_PATTERNS = (
-    # French/English label keywords fleet uses to advertise intent in prose.
-    # The patterns match the LABEL token followed by a colon and the path; the
-    # path is captured (group 1) and stripped of trailing punctuation. The
-    # regex is anchored at the start of the comment (`(?im)`) so a `Path:`
-    # mentioned MID-sentence (the "discussion" form, not the "announcement"
-    # form) does not feed the inference. The first hit wins -- the comment is
-    # expected to name ONE path per label, the same way `--paths` takes one
-    # file per argument. (#11755 acceptance #2.)
-    re.compile(r"(?im)^\s*Path\s*:\s*([^\n]+?)\s*$"),
-    re.compile(r"(?im)^\s*Paths\s*:\s*([^\n]+?)\s*$"),
-    re.compile(r"(?im)^\s*Fichier\s*:\s*([^\n]+?)\s*$"),
-    re.compile(r"(?im)^\s*Notebook\s*:\s*([^\n]+?)\s*$"),
-    # Inline label form: `[CLAIMED] lane <...> — Path: GenAI/foo.ipynb`. The
-    # marker line itself is allowed to carry the announcement -- the body of
-    # the marker line is what feeds the reducer, so it is also where the
-    # announcement lives in the #11112 corpus. The regex is line-anchored but
-    # accepts any text before the label, so the marker decoration (`- **[`,
-    # `> [`, `## [`) does not void the match.
-    re.compile(r"(?im)^\s*.*?Path\s*:\s*([^\n]+?)\s*$"),
-)
+class _GlobMeasures:
+    """L'organe MESURE le monde, le module DECIDE (#26364, tranche T7).
 
-
-def _infer_paths_from_body(body: str | None) -> list[str]:
-    """Best-effort extraction of a `paths:` clause from prose (#11755 Piste 2).
-
-    A lane that writes `Path : MyIA.AI.Notebooks/...ipynb` in the BODY of its
-    comment has the right intent but the wrong syntax: the organ reads the
-    `paths:` MACHINE clause only, sees None, and promotes the claim to
-    epic-wide silently. We mine the body for a plausible path and surface it
-    on stderr as a SUGGESTION, never as a verdict: the lane keeps its
-    epic-wide semantics and must reissue the claim with the explicit `paths:`
-    clause to bind it. The mine is a hint, not a guess -- guessing a scope
-    would be the mirror image of the current defect.
-
-    Returns the list of unique inferred paths (empty list when none of the
-    labels appear). Order is the body order so the first hit is the first
-    advertised intent (the natural reading order).
+    Le lint consomme TROIS faits sur un glob -- est-il mort ? existe-t-il une
+    correction ? ressemble-t-il a plusieurs chemins ? -- et les trois se
+    mesurent ici, sur l'arbre suivi et sur la forme du glob. Les mesures sont
+    demandees A LA DEMANDE : une correction n'est calculee que si le module
+    la reclame, et le module ne la reclame que quand le WARN de proximite a
+    sa place.
     """
-    if not body:
-        return []
-    seen: set[str] = set()
-    out: list[str] = []
-    for pat in _INFERRED_PATH_PATTERNS:
-        for m in pat.finditer(body):
-            raw = m.group(1).strip().rstrip(".,;:")
-            if not raw or raw in seen:
-                continue
-            seen.add(raw)
-            out.append(raw)
-    return out
+
+    __slots__ = ("_tracked",)
+
+    def __init__(self, tracked: list[str] | None) -> None:
+        self._tracked = tracked
+
+    def is_dead(self, glob: str) -> bool:
+        """Vrai quand le glob ne correspond a AUCUN fichier suivi.
+
+        `tracked` vaut None quand la marche git a echoue : on ne peut alors
+        rien prouver du glob, et on ne le declare pas mort (fail-CLOSED, on
+        se tait plutot que de crier faux).
+        """
+        if self._tracked is None:
+            return False
+        return not _glob_matches_tracked(glob, self._tracked)
+
+    def correction(self, glob: str) -> str | None:
+        """Le chemin propose pour un glob mort (#13129), ou None."""
+        if self._tracked is None:
+            return None
+        return _suggest_path_correction(glob, self._tracked)
+
+    def missing_comma_tokens(self, glob: str) -> list[str] | None:
+        """Les jetons d'un glob qui ressemble a plusieurs chemins (#13129 B)."""
+        return _looks_like_missing_comma(glob)
 
 
 def _lint_claim_events(
@@ -4717,6 +3857,13 @@ def _lint_claim_events(
     my_lane: str | None = None,
 ) -> None:
     """Emit WARN/INFO lines for malformed claim markers (#10881). Non-blocking.
+
+    La DECISION vit dans `scripts/coordination/lane_claim_lint.py` (module
+    pur) : quels avertissements, dans quel ORDRE, avec quel TEXTE EXACT. Ici,
+    l'organe garde les EFFETS : il marche l'arbre suivi (`git ls-files`,
+    local), MESURE le monde (un glob est-il mort ? une correction existe-t-il
+    ?) et emet les lignes decidees sur stderr. Les verdicts ne changent pas :
+    le lint ne parle que sur stderr.
 
     Runs on OPEN and OVERRIDE markers only: a close marker is always a full
     lane-close (its scope is informational, #10419), so an epic-wide release
@@ -4766,227 +3913,15 @@ def _lint_claim_events(
     """
     if tracked is None:
         tracked = _git_tracked_files(repo_root)
-    # #11755: build a comment-body lookup keyed by the comment url so the lint
-    # can mine the body of the marker line for an inferred `Path:` clause and
-    # echo it on stderr next to the WARN. One walk per check is cheap, and the
-    # lookup is bounded by the comments list (not the events list, which can
-    # share a body across multiple marker lines -- one comment = many events).
-    body_by_url: dict[str, str] = {}
-    for ev in events:
-        url = ev.get("url")
-        if url and url not in body_by_url:
-            # The event dict carries no body; pull it from the events we
-            # already walked (events are built from `comment` dicts that have
-            # both body and url -- see `_parse_claim_events`).
-            pass  # the real source of bodies is `payload["comments"]` below
-    # #28669 -- compteur des globs morts ETENDUS (marqueur non actif). Une
-    # bride silencieuse doit se dire : l'organe nomme en une ligne ce qu'il
-    # n'a pas signale, sinon la qualification ressemble a une reparation du
-    # defaut qu'elle masque.
-    silenced_dead_globs: dict[str, int] = {}
-    silenced_superseded = 0
-    silenced_released = 0
-    for ev in events:
-        if ev.get("action") not in ("open", "override"):
-            continue
-        if ev.paths is None:
-            # #12072 -- the structured off-marker signal. Fires ONLY when the
-            # comment declares a scope somewhere other than the marker line
-            # (a `Paths:`/`path:`/`Path :` line in a separate paragraph): the
-            # reducer could not read it, so the claim reduced to EPIC-WIDE
-            # while the writer believed it scoped. Explicit intent stays
-            # legitimate (no signal -> no noise); the claim is NOT re-scoped.
-            off_marker = ev.scope_declared_off_marker
-            if off_marker:
-                print(
-                    f"WARN: scope declare hors ligne de marqueur -- cette "
-                    f"declaration n'est PAS lue (#12072) : "
-                    f"{off_marker[0]!r} (lane {ev.lane or '?'}). "
-                    f"La clause paths: doit etre SUR la ligne du marqueur : "
-                    f"`[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>`.",
-                    file=sys.stderr,
-                )
-            inferred = _infer_paths_from_body(ev.get("_body"))
-            inferred_str = (
-                " ; chemin(s) inféré(s) du body : "
-                + ", ".join(inferred)
-                if inferred
-                else ""
-            )
-            # #12327 -- qualify the epic-wide lint by the verdict the reducer
-            # actually reached. Three buckets (others_verdict may be None when
-            # the caller has not yet reduced -- legacy path keeps the old
-            # `il bloque` wording for back-compat):
-            ev_lane = ev.lane or "?"
-            ev_active = active_claims.get(ev_lane) if active_claims else None
-            in_others = (others_verdict is not None
-                         and ev_lane in others_verdict)
-            if (active_claims is not None
-                    and ev_active is not None
-                    and ev_active is not ev
-                    and _event_is_active_for(ev, ev_active)):
-                # The marker is shadowed by a later active claim of the SAME
-                # lane -- superseded, sans effet. Hygiene debt: the lane should
-                # [RELEASED] the old marker, but the organ never blocks on it.
-                print(
-                    f"INFO: marqueur {ev.marker} epic-wide SUPERSEDED "
-                    f"(lane {ev_lane}) -- un claim actif ulterieur de la "
-                    f"meme lane tient le verrou (scope: {ev_active.get('paths') or 'epic-wide'}). "
-                    f"Sans effet sur le verdict. Hygiene: "
-                    f"`[RELEASED]` l'ancien marqueur (cf. #12327).{inferred_str}",
-                    file=sys.stderr,
-                )
-                continue
-            if others_verdict is not None and not in_others and ev_lane != my_lane:
-                # Epic-wide form, but the lane did NOT survive the reducer's
-                # scope filter: either the lane re-posted a scoped claim, or
-                # the caller declared `--paths` and the claim does not
-                # intersect. The lint must NOT say `il bloque`.
-                print(
-                    f"INFO: marqueur {ev.marker} epic-wide (lane {ev_lane}) "
-                    f"-- SANS effet sur #{issue_number} "
-                    f"(claim de la lane filtre par scope ou re-poste depuis). "
-                    f"Forme attendue : `[CLAIMED] lane <machine:workspace> "
-                    f"-- paths: <g1>, <g2>` (cf. #11755).{inferred_str}",
-                    file=sys.stderr,
-                )
-                continue
-            # Legacy wording: the marker IS in `others_verdict` (real blocker)
-            # OR the caller has not reduced yet (back-compat). Keep the
-            # original `il bloque toutes les autres lanes` text.
-            print(
-                f"INFO: marqueur {ev.marker} epic-wide (pas de clause paths:) "
-                f"-- il bloque toutes les autres lanes sur #{issue_number} "
-                f"(lane {ev_lane}).{inferred_str} "
-                f"Forme attendue : `[CLAIMED] lane <machine:workspace> "
-                f"-- paths: <g1>, <g2>` (cf. #11755).",
-                file=sys.stderr,
-            )
-            continue
-        # #28669 -- la branche SCOPEE n'avait aucune qualification de
-        # vivacite : tout evenement open/override portant un glob mort
-        # produisait son WARN, y compris un marqueur que sa lane a depuis
-        # superseded ou libere. Le WARN ne parle que sur le claim ACTIF de sa
-        # lane -- le seul cas ou l'auteur peut encore corriger sa clause, et
-        # le seul ou le glob mort decrit un perimetre courant. Mesure sur le
-        # lot enregistre (14 issues) : 90 des 99 globs morts portaient un
-        # marqueur non actif. Sans `active_claims` (appelant qui n'a pas
-        # reduit), la branche garde son comportement d'origine, comme la
-        # branche epic-wide de #12327. Un marqueur SANS lane ne peut pas etre
-        # prouve non actif : il garde son WARN.
-        ev_lane = ev.lane or "?"
-        ev_active = (active_claims.get(ev.lane)
-                     if (active_claims is not None and ev.lane) else None)
-        marker_is_live = (active_claims is None or ev.lane is None
-                          or ev_active is ev)
-        # #26657 -- les resolutions de scope de l'evenement (calculees par
-        # l'appelant), indexees par glob mort.
-        resolved_map = {note["glob"]: note
-                        for note in (ev.get("scope_resolution") or [])}
-        for g in ev.paths:
-            if _glob_implausible(g):
-                print(
-                    f'WARN: glob suspect (prose avalée ?) : "{g}" '
-                    f"(lane {ev.lane or '?'})",
-                    file=sys.stderr,
-                )
-            # #26657 -- un glob RESOLU (PR ouverte, renommage, basename
-            # unique) n'est pas un glob sans correspondance : le scope est
-            # vivant, et le WARN desornerait une lane dont le perimetre est
-            # correct. On le dit, on nomme la resolution.
-            resolution = resolved_map.get(g)
-            if resolution is not None:
-                print(
-                    f'INFO: glob resolu : "{g}" -> '
-                    f'{", ".join(resolution["resolved_to"])} '
-                    f'(lane {ev.lane or "?"}, {resolution["how"]}) -- '
-                    f"l'organe resout ce perimetre ; le WARN porte sur le "
-                    f"glob DECLARE, qui ne matche toujours rien (#26657).",
-                    file=sys.stderr,
-                )
-            if tracked is not None and not _glob_matches_tracked(g, tracked):
-                if not marker_is_live:
-                    # #28669 -- marqueur superseded ou libere : le glob mort
-                    # ne decrit plus aucun perimetre courant. On compte pour
-                    # le dire en une ligne a la fin, on ne WARN pas.
-                    silenced_dead_globs[ev_lane] = (
-                        silenced_dead_globs.get(ev_lane, 0) + 1)
-                    if ev_active is None:
-                        silenced_released += 1
-                    else:
-                        silenced_superseded += 1
-                    continue
-                print(
-                    f'WARN: glob sans correspondance : "{g}" '
-                    f"(lane {ev.lane or '?'})",
-                    file=sys.stderr,
-                )
-                # #13129 motif B -- missing comma between paths. Fires when
-                # the glob contains whitespace AND >=2 tokens each look path-
-                # shaped. The classic typo is `paths: a.py b.py` which the
-                # parser treats as a single glob that matches nothing.
-                pathlike_tokens = _looks_like_missing_comma(g)
-                if pathlike_tokens:
-                    candidates = ", ".join(repr(t) for t in pathlike_tokens)
-                    print(
-                        f'WARN: glob ressemble a plusieurs chemins separes '
-                        f"par ESPACE au lieu d'une virgule : {candidates}. "
-                        f"Le parser n'a vu qu'un seul glob (motif B, #13129).",
-                        file=sys.stderr,
-                    )
-                # #13129 motif A/C -- proximity suggestion. When the basename
-                # of the dead glob exists UNIQUE elsewhere in the tree,
-                # suggest the real path. Best-effort, non-blocking.
-                elif (suggestion := _suggest_path_correction(g, tracked)) is not None:
-                    print(
-                        f"WARN: glob sans correspondance : \"{g}\" -- "
-                        f"did you mean {suggestion!r} ? (basename unique, "
-                        f"#13129 motif A/C)",
-                        file=sys.stderr,
-                    )
-    # #28669 -- restitution de la bride. Le WARN ne parle plus sur un
-    # marqueur non actif, mais l'organe ne se tait pas : il dit combien de
-    # globs morts il a etendus, sur quelles lanes, et pourquoi. Un lecteur
-    # qui voit disparaitre 90 WARN doit pouvoir verifier que rien n'est
-    # cache ; un marqueur superseded reste une dette d'hygiene
-    # (`[RELEASED]` l'ancien), pas une alerte de perimetre.
-    if silenced_dead_globs:
-        total_silenced = sum(silenced_dead_globs.values())
-        detail = ", ".join(
-            f"{lane}: {n}" for lane, n in sorted(silenced_dead_globs.items())
-        )
-        print(
-            f"INFO: {total_silenced} glob(s) mort(s) porte(s) par des "
-            f"marqueurs NON ACTIFS, non signale(s) "
-            f"({silenced_superseded} superseded, {silenced_released} sans "
-            f"claim actif) -- le WARN ne parle que sur le claim actif de sa "
-            f"lane (#28669). Par lane : {detail}.",
-            file=sys.stderr,
-        )
-
-
-def _event_is_active_for(legacy: ClaimEvent, active: ClaimEvent) -> bool:
-    """True when `active` is the live claim that supersedes `legacy`.
-
-    Two markers from the SAME lane supersede each other when the active one
-    was posted LATER (later `created_at`) OR carries a `paths:` clause (the
-    legacy was epic-wide, the active is scoped -- the scoped form is more
-    precise and replaces the legacy intent). If the active marker is OLDER
-    than the legacy one, this is a sequence anomaly -- the legacy was
-    INTENDED to supersede the active, and the active is itself legacy
-    noise; in that case the caller wants the SHARED verdict to surface.
-    """
-    if active is None or active is legacy:
-        return False
-    # A scoped marker always supersedes an epic-wide one of the same lane.
-    if active.get("paths") is not None and legacy.get("paths") is None:
-        return True
-    # Two markers of the same lane, both epic-wide: the LATER one wins.
-    legacy_at = legacy.get("created_at")
-    active_at = active.get("created_at")
-    if legacy_at and active_at and active_at > legacy_at:
-        return True
-    return False
+    for ligne in plan_claim_lint(
+        events,
+        issue_number,
+        _GlobMeasures(tracked),
+        active_claims=active_claims,
+        others_verdict=others_verdict,
+        my_lane=my_lane,
+    ):
+        print(ligne, file=sys.stderr)
 
 
 def _find_malformed_markers(payload: dict) -> list[dict]:
@@ -5761,1611 +4696,554 @@ def _qualification_grain(payload: dict, my_lane: str, now: datetime | None = Non
     return tapis_qualification_fil.qualification_grain(payload, my_lane, now)
 
 
-def _run_check(payload: dict, my_lane: str, stale_threshold=None,
-               now: datetime | None = None,
-               my_paths: list[str] | None = None,
-               pr_states: dict[int, str] | None = None,
-               pr_files: dict[int, list[str]] | None = None,
-               check_open_pr_paths: bool = False,
-               epic_cap: bool = False,
-               epic_cap_probe=None,
-               serve_bounded: bool = False) -> int:
-    """Issue-claim check: exit 1 if another lane blocks, 0 if clear.
+class _IssueClaimCheck:
+    """Collect facts and emit one issue verdict in phase order."""
 
-    Exit 3 (#14300): IMPLICIT -- no [CLAIMED] marker blocks, but an OPEN PR
-    of ANOTHER lane references this issue. Implicit occupation has no
-    marker authority, so it neither reuses BLOCKED (exit 1) nor the
-    io/gh-error exit 2 that check_grain_free.py documents for this mode.
-    #26751 -- the leg is now read AND write: `--claim` calls this function
-    with `check_open_pr_paths=True`, and a rc=3 REFUSES the post (a marker
-    posted over an untagged OPEN PR of another lane deconflicts nothing).
-    When the caller already HOLDS its claim, the leg is restricted to the
-    PRs opened BEFORE that claim (the server `createdAt` of each): a PR
-    opened after it stays subsumed by the claim (review 5429946072).
+    def __init__(self, payload: dict, my_lane: str,
+                 now: datetime | None, my_paths: list[str] | None):
+        self.payload = payload
+        self.my_lane = my_lane
+        self.now = now
+        self.my_paths = my_paths
 
-    Args:
-        payload: `gh issue view --json ...` payload (or `from-json`).
-        my_lane: caller lane `machine:workspace`.
-        stale_threshold: optional hours; claims older than this DO NOT block
-            (but a warning is printed, #9812). None = legacy epic-wide block.
-        now: injected `datetime` for stale calc (testability).
-        my_paths: optional list of files the caller intends to edit (#10342).
-            Merged with the caller's OWN active-claim `paths:` clause (#10419)
-            to form `my_scope`. An `[OVERRIDE]` or `[CLAIMED]` whose `paths:`
-            clause does NOT intersect `my_scope` is treated as if it does not
-            exist for the blocker test -- the claim only locks the paths it
-            names. Without any declared scope (no `my_paths` AND no `paths:` on
-            the caller's own claim), behaviour is unchanged: every other active
-            claim blocks, regardless of its scope clause (we cannot prove
-            disjointness, so we conservatively over-block).
-        pr_files: fichiers apportes par les PRs OUVERTES citees par les
-            marqueurs de l'issue (`pr_ref` -> chemins), injectes par
-            l'appelant comme `pr_states` (#26657). Ces fichiers n'existent
-            pas dans l'arbre local : sans eux, le scope d'un `[DELIVERED]`
-            qui nomme le dossier cree par sa propre PR est lu MORT, et le
-            claim est leve en epic-wide (verrou DEAD-SCOPE). Sans
-            injection, l'univers reste l'arbre local : aucun verdict ne
-            change.
-        check_open_pr_paths: when True AND `my_paths` is set, ALSO run the
-            #9959 open-PR leg on `my_paths` (#16570). The claim record only
-            sees markers; the strongest signal of occupation -- code already
-            pushed on another lane's branch -- lives in OPEN PRs, and
-            `--paths` was reachable ONLY without an issue number, i.e. never
-            in the form L898 prescribes (issue + paths). The leg is
-            best-effort: on `gh` failure it warns and leaves the primary
-            verdict untouched rather than failing the whole check.
-        epic_cap: when True, ALSO apply the #22500 point 3 weekly cap on the
-            EPICs this issue belongs to (see `epic_visit_cap`). Off by default
-            so a direct call -- and every pre-#22500 unit test -- stays
-            network-free; the report then gains only ADDITIVE keys
-            (`epic_visit_cap*`, null), never a changed verdict. The CLI enables
-            it on the two unitary paths (`check`, `--claim`), never on batch
-            (see the region comment above `epic_visit_cap` for why).
-        epic_cap_probe: injectable `(payload) -> verdict dict` seam (tests).
-            Defaults to `epic_visit_cap`, which reads GitHub. A probe injectee
-            est responsable de sa propre lane : `epic_visit_cap` prend
-            `my_lane` (#25443) pour exclure du plafond le propre marqueur de
-            la lane qui interroge.
-    """
-    # La QUALIFICATION, cote CONSOMMATEUR : un grain ecarte par la
-    # qualification n'est ni reclame ni edite. La decision vient du meme
-    # organe que le tirage (`tapis_rapide.etats`), applique au FIL COMPLET
-    # que cette lecture a deja rendu -- pas d'appel reseau supplementaire.
-    code_motif = _qualification_grain(payload, my_lane, now)
-    if code_motif:
-        code, motif = code_motif
-        print(f"[QUALIFICATION] {code} : {motif} -- grain non qualifie : "
-              f"ni reclame, ni edite (la qualification est prealable a "
-              f"l'action).", file=sys.stderr)
-        return 1
-    # One shared tracked-files walk feeds the #10958 empty-scope witness AND
-    # the #19435 root-filename acceptance (best-effort: None outside a git
-    # repo, in which case the empty-scope witness degrades to its pre-#10958
-    # behaviour AND the root-filename acceptance is fail-CLOSED).
-    tracked = _git_tracked_files()
-    events = _sort_events(payload, tracked=tracked)
-    # #26657 -- l'UNIVERS des fichiers d'un scope. L'arbre local ne voit ni
-    # les fichiers d'une PR ouverte, ni un chemin renomme : sans cet
-    # elargissement, un scope VIVANT est lu mort, et le garde-fou #10958
-    # leve le claim en epic-wide (verrou DEAD-SCOPE, mesure sur #20298 :
-    # `empty_scope` non vide, `locked: false`, `free_paths_size: 0`).
-    in_flight = _scope_in_flight(pr_files)
-    universe = _scope_universe(tracked, in_flight)
-    ledger = _rename_ledger_map() if tracked is not None else {}
-    for ev in events:
-        paths = ev.get("paths")
-        if not paths or universe is None:
-            continue
-        own = (pr_files or {}).get(ev.get("pr_ref") or -1, [])
-        live, notes = _resolve_dead_scope(paths, tracked, universe, own, ledger)
-        ev["live_paths"] = live
-        if notes:
-            ev["scope_resolution"] = notes
-    # #11239 lint -- bare markers without brackets (invisible to the organ).
-    # Same non-blocking spirit as the #10881 lint above: the writer learns at
-    # the call site that their lock was never registered, instead of two lanes
-    # discovering it via collision. Also mirrored into the JSON summary so a
-    # coordinator's sweep can grep `malformed_markers` across issues.
-    malformed = _find_malformed_markers(payload)
-    for mm in malformed:
-        who = f" by @{mm['author']}" if mm["author"] else ""
-        print(
-            f'WARN: marqueur sans crochets "{mm["marker"]}"{who} -- la forme '
-            f'attendue est "[{mm["marker"]}]" ; sans crochets, l\'organe ne '
-            f"le lit pas (unattributed_markers reste 0). {mm['line']}",
-            file=sys.stderr,
-        )
-    # #12624 Defaut 1 -- quasi-marker lint (bracketed almost-keyword at line
-    # head: `[CLAGED]`, `[RELEASED claim-malformed]`). Invisible to BOTH the
-    # marker regex and the #11239 bare lint -- the gesture enacts nothing
-    # while the writer believes their lock is posted. WARN-only.
-    suspected = _find_suspected_typo_markers(payload)
-    for s in suspected:
-        who = f" by @{s['author']}" if s["author"] else ""
-        if s["kind"] == "typo":
-            why = f'"{s["token"]}" (distance <= 2 de {s["nearest"]})'
-        elif s["kind"] == "compose":
-            why = (f'"{s["token"]}" (deux mots-cles joints ; tete {s["nearest"]} '
-                   f'-- l\'organe ne lit QUE le mot-cle seul entre crochets)')
-        else:
-            why = f'"{s["token"]}..." ({s["nearest"]} + suffixe dans les crochets)'
-        print(
-            f"WARN: quasi-marqueur {why}{who} -- l'organe ne le lit PAS "
-            f'(ni evenement, ni malformed_markers). Reposter la forme '
-            f'canonique "[{s["canonical"]}] lane <machine:workspace>" dans un '
-            f"commentaire neuf ; ne jamais corriger a la main le marqueur "
-            f"existant (le createdAt serveur fait foi). {s['line']}",
-            file=sys.stderr,
-        )
-    # #12624 Defaut 2 -- single-line composite lint. Only the HEAD token of
-    # a line is line-anchored, so a second marker later on the SAME line is
-    # never an event; the repair-gesture trap is the measured incident shape.
-    composites = _find_single_line_composites(payload)
-    for s in composites:
-        who = f" by @{s['author']}" if s["author"] else ""
-        print(
-            f"WARN: marqueur compose sur une seule ligne{who} -- seul le "
-            f'marqueur de TETE ({s["head"]}) est lu ; le [{s["swallowed"]}] '
-            f"mid-line n'est PAS un evenement (protection mid-prose #10228). "
-            f"Si l'intention etait un re-claim, il n'a PAS ete enregistre : "
-            f"reposter UN commentaire par marqueur (cf. geste de reparation "
-            f"#12624 dans .claude/rules/lane-claim-protocol.md). {s['line']}",
-            file=sys.stderr,
-        )
-    # #10958 -- attach the dead-glob witness to every scoped event (own and
-    # others): a glob that matches zero tracked files is surfaced in the
-    # JSON (`empty_scope`) and, when it covers the WHOLE scope, lifts the
-    # claim to epic-wide in `_filter_by_claim_scope` (fail-safe).
-    if tracked is not None:
-        for ev in events:
-            if ev.get("paths"):
-                # #26657 -- le temoin porte sur les chemins RESOLUS : un
-                # glob resolu (PR ouverte, renommage, basename unique) n'est
-                # pas mort, meme si le glob lui-meme ne matche rien.
-                ev["empty_scope"] = _empty_scope_in(
-                    ev.get("live_paths") or ev["paths"], universe)
-    # #12740 -- dead-scope aggregate, lane-keyed, over ALL claim events.
-    #
-    # The #10881/#10958 witnesses surface a dead glob to a consumer that
-    # reads them, but only for the ACTIVE claims (`active_claims.<lane>
-    # .empty_scope`) and for the CALLER's own scope (`caller_empty_scope`).
-    # A claim whose `paths:` glob is a typo and is then RELEASED/CLOSED leaves
-    # the typo invisible to a JSON sweep -- the stderr WARN in
-    # `_lint_claim_events` is the only channel, and it goes to STDERR, which
-    # the CI gate, `pick_idle_grain` and the lane scripts do not consume.
-    # That is exactly the fail-open #12740 names: a `[CLAIMED] -- paths:
-    # scripts/notebook_tools/check_code_in_markdown.py` (real file:
-    # detect_code_in_markdown_cells.py) claimed #12620, yet both lanes
-    # worked the same real file -- the dead glob never surfaced in the JSON.
-    #
-    # Policy (chosen, #12740): SIGNAL, not re-block. We do NOT re-open the
-    # #10958 fail-open: an ACTIVE claim whose entire scope is dead is STILL
-    # lifted to epic-wide (a broken claim is not a permissive claim, and
-    # lifting it back to scoped would re-create the #9764-style false CLEAR).
-    # We ADD the signal -- a lane-keyed map of dead globs across every claim
-    # event (open, override AND close) -- so a sweep can grep ONE key and a
-    # released-claim typo still surfaces. A coordinator wanting full (a)
-    # fail-CLOSED for the legitimate new-file case can address the semantic
-    # deviation separately; the mechanism here is the visibility half.
-    dead_scope_globs: dict[str, list[str]] = {}
-    if tracked is not None:
-        for ev in events:
-            lane = ev.lane
-            dead = ev.get("empty_scope") or []
-            if not lane or not dead:
+    def read_claims(self, pr_files: dict[int, list[str]] | None,
+                    pr_states: dict[int, str] | None,
+                    pr_bodies: dict[int, str | None] | None = None) -> None:
+        """Read markers and resolve scopes against tracked and in-flight files."""
+        tracked = _git_tracked_files()
+        self.has_tracked_tree = tracked is not None
+        self.events = _sort_events(self.payload, tracked=tracked)
+
+        in_flight = _scope_in_flight(pr_files)
+        self.universe = _scope_universe(tracked, in_flight)
+        ledger = _rename_ledger_map() if tracked is not None else {}
+        for ev in self.events:
+            paths = ev.get("paths")
+            if not paths or self.universe is None:
                 continue
-            bucket = dead_scope_globs.setdefault(lane, [])
-            for g in dead:
-                if g not in bucket:
-                    bucket.append(g)
-    active, unattributed = compute_active_claims(events, pr_states=pr_states)
-    others = {ln: ev for ln, ev in active.items() if ln != my_lane}
-    mine = active.get(my_lane)
+            own = (pr_files or {}).get(ev.get("pr_ref") or -1, [])
+            live, notes = _resolve_dead_scope(paths, tracked, self.universe, own, ledger)
+            ev["live_paths"] = live
+            if notes:
+                ev["scope_resolution"] = notes
 
-    # #12345 / #12322 v2 -- the caller's CARRYING scope is computed EARLY
-    # (before `query_scope` classification) so the classifier can read it.
-    # `my_scope` = `--paths` merged with the caller's OWN active-claim
-    # `paths:` clause (#10419). When `my_paths is None` AND the caller has
-    # no own active claim with a `paths:` clause, `my_scope` is None -- the
-    # caller declared no intent at all (legacy case, unchanged).
-    mine_paths = mine.get("paths") if mine else None
-    # #26657 -- le scope du CALLER est resolu comme celui des autres lanes :
-    # un chemin renomme, ou livre par une PR ouverte, ne doit pas etre lu
-    # mort. `mine_live` est le scope RESOLU du claim propre (la clause
-    # `paths:` du caller) ; `my_paths` (le `--paths` de la commande) est
-    # resolu de la meme facon.
-    mine_live = (mine.get("live_paths") if mine else None) or mine_paths
-    caller_scope = my_paths or []
-    if caller_scope and universe is not None:
-        caller_scope, _notes = _resolve_dead_scope(
-            caller_scope, tracked, universe, in_flight, ledger)
-    my_scope = list(dict.fromkeys(caller_scope + (mine_live or []))) or None
+        self._lint_marker_shapes()
 
-    # #16570 -- the OPEN-PR leg, run in the READ path only (never while
-    # posting: a `[CLAIMED]` must not be refused by a leg the writer did not
-    # ask for). Without this call, `--paths` was reachable ONLY when no issue
-    # number was given, so the exact invocation L898 prescribes
-    # (`check_lane_claim.py N --lane L --paths p`) silently skipped the guard
-    # and printed `free_paths` -- a list that describes the CLAIM scope, never
-    # the open-PR space -- reading as an all-clear on an occupied file.
-    # #18341 -- the leg reads `--paths` U `paths:` du claim propre, so a lane
-    # that has already declared `paths:` on its active claim gets the OPEN-PR
-    # check without having to pass `--paths` on the call.
-    # #25082 -- SAUF quand ce « claim propre » est un perimetre deja LIVRE et
-    # MERGE : ce n'est plus une intention d'editer (`_open_pr_leg_scope`).
-    # `my_scope` garde le perimetre livre pour la confrontation aux claims des
-    # autres lanes : seule la jambe PR-ouverte change de perimetre.
-    open_pr_scope = _open_pr_leg_scope(my_paths, mine)
-    # #29837 -- le perimetre LARGE du claim actif, pour un conflit nomme
-    # (information) quand un `--paths` explicite a restreint la jambe.
-    wide_scope = _open_pr_leg_wide_scope(my_paths, mine)
-    if (check_open_pr_paths and mine is not None and mine.get("locked")
-            and mine.get("paths")):
-        print(
-            f"INFO: le perimetre livre de {my_lane} (PR "
-            f"#{mine.get('pr_ref')} MERGEE) n'est pas confronte aux PRs "
-            f"ouvertes : une tranche mergee n'est pas une intention d'editer "
-            f"(#25082). Pour la tranche suivante, passer `--paths` ou poser "
-            f"un nouveau [CLAIMED] a perimetre etroit.",
-            file=sys.stderr,
+        if tracked is not None:
+            for ev in self.events:
+                if ev.get("paths"):
+                    ev["empty_scope"] = _empty_scope_in(
+                        ev.get("live_paths") or ev["paths"], self.universe)
+
+        # Keep dead paths visible after their marker closes.
+        self.dead_scope_globs: dict[str, list[str]] = {}
+        if tracked is not None:
+            for ev in self.events:
+                lane = ev.lane
+                dead = ev.get("empty_scope") or []
+                if not lane or not dead:
+                    continue
+                bucket = self.dead_scope_globs.setdefault(lane, [])
+                for g in dead:
+                    if g not in bucket:
+                        bucket.append(g)
+        self.active, self.unattributed = compute_active_claims(
+            self.events, pr_states=pr_states, pr_bodies=pr_bodies,
+            issue_number=self.payload.get("number"),
         )
-    open_pr_collisions: list[PathCollision] = []
-    wide_collisions: list[PathCollision] = []
-    if check_open_pr_paths and open_pr_scope:
-        try:
-            open_pr_collisions, _own = _compute_open_pr_collisions(
-                open_pr_scope, my_lane)
-            if wide_scope:
-                # #29837 -- la liste des PRs ouvertes est memoisee en
-                # processus : cette seconde lecture ne coute pas un appel
-                # `gh` de plus.
-                wide_collisions, _own_wide = _compute_open_pr_collisions(
-                    wide_scope, my_lane)
-        except OpenPrsIncompleteError as exc:
-            # #21742 -- l'enumeration des PRs ouvertes n'a pas pu etre
-            # completee : ce CLEAR ne dit rien des PRs OUVERTES, comme le
-            # cas d'echec `gh` de #16570 dont il reprend la degrade. La
-            # difference : ici l'appel a reussi, c'est la COUVERTURE qui
-            # manque -- d'ou le libelle distinct.
+        self.others = {
+            lane: event for lane, event in self.active.items()
+            if lane != self.my_lane
+        }
+        self.mine = self.active.get(self.my_lane)
+
+        mine_paths = self.mine.get("paths") if self.mine else None
+        mine_live = (self.mine.get("live_paths") if self.mine else None) or mine_paths
+        self.caller_scope = self.my_paths or []
+        if self.caller_scope and self.universe is not None:
+            self.caller_scope, _notes = _resolve_dead_scope(
+                self.caller_scope, tracked, self.universe, in_flight, ledger
+            )
+        self.my_scope = (
+            list(dict.fromkeys(self.caller_scope + (mine_live or []))) or None
+        )
+
+    def _lint_marker_shapes(self) -> None:
+        """Report malformed markers before reducing the event stream."""
+        self.malformed = _find_malformed_markers(self.payload)
+        for mm in self.malformed:
+            who = f" by @{mm['author']}" if mm["author"] else ""
             print(
-                f"WARN: l'enumeration des PRs ouvertes n'est pas complete "
-                f"({exc}) : ce CLEAR ne dit rien des PRs OUVERTES touchant "
-                f"ces chemins. Verifier a la main avec "
-                f"`check_lane_claim.py --lane {my_lane} --paths ...` "
-                f"(sans numero d'issue) avant d'editer (cf. #16570, #21742).",
+                f'WARN: marqueur sans crochets "{mm["marker"]}"{who} -- la forme '
+                f'attendue est "[{mm["marker"]}]" ; sans crochets, l\'organe ne '
+                f"le lit pas (unattributed_markers reste 0). {mm['line']}",
                 file=sys.stderr,
             )
-        except RuntimeError as exc:
+
+        self.suspected = _find_suspected_typo_markers(self.payload)
+        for s in self.suspected:
+            who = f" by @{s['author']}" if s["author"] else ""
+            if s["kind"] == "typo":
+                why = f'"{s["token"]}" (distance <= 2 de {s["nearest"]})'
+            elif s["kind"] == "compose":
+                why = (f'"{s["token"]}" (deux mots-cles joints ; tete {s["nearest"]} '
+                       f'-- l\'organe ne lit QUE le mot-cle seul entre crochets)')
+            else:
+                why = f'"{s["token"]}..." ({s["nearest"]} + suffixe dans les crochets)'
             print(
-                f"WARN: la jambe PR-ouverte n'a pas pu tourner sur "
-                f"`--paths` ({exc}) : ce CLEAR ne dit rien des PRs OUVERTES "
-                f"touchant ces chemins. Verifier a la main avec "
-                f"`check_lane_claim.py --lane {my_lane} --paths ...` "
-                f"(sans numero d'issue) avant d'editer (cf. #16570).",
+                f"WARN: quasi-marqueur {why}{who} -- l'organe ne le lit PAS "
+                f'(ni evenement, ni malformed_markers). Reposter la forme '
+                f'canonique "[{s["canonical"]}] lane <machine:workspace>" dans un '
+                f"commentaire neuf ; ne jamais corriger a la main le marqueur "
+                f"existant (le createdAt serveur fait foi). {s['line']}",
                 file=sys.stderr,
             )
-    # Dead-glob witness on the CALLER side (mirror of `empty_scope` on the
-    # claim side, #10958). `caller_empty_scope` lists the globs in `my_scope`
-    # that match ZERO tracked files in the repo. Empty list when:
-    # (a) `my_scope` is None (no declared scope -- legacy case),
-    # (b) every glob in `my_scope` matches at least one tracked file,
-    # (c) `tracked is None` (no git walk possible -- degrade silently).
-    # The list is JSON-serialised in `caller_empty_scope` (#12345) so the
-    # caller can see WHY a scope they thought is alive is being treated
-    # as empty.
-    caller_empty_scope = _empty_scope_in(my_scope, universe) if universe is not None else []
-    # #12862 -- split the dead-scope verdict by CAUSE. A dead glob that is
-    # SYNTACTICALLY VALID (survives `_unparseable_scope_in`: has a `/` or an
-    # fnmatch metacharacter, braces closed) names files that do not exist
-    # YET -- the expected state of a CREATION tranche (a notebook or lake to
-    # be built). A dead glob that the parser flags as prose/fragment is a
-    # typo and keeps the #12345 fail-CLOSED. Only the syntactically-valid
-    # subset is eligible for the creation relaxation below.
-    parse_residue = _unparseable_scope_in(my_scope)
-    creation_scope_globs = ([g for g in caller_empty_scope
-                             if g not in parse_residue]
-                            if tracked is not None else [])
 
-    # Override-scope filter (#10342): an `[OVERRIDE]` with a `paths:` clause
-    # only locks lanes whose intended files intersect the scope. Without
-    # `my_paths`, we conservatively treat every scoped override as blocking
-    # (the caller's intent is unknown -- better to over-block than silently
-    # merge a write that should have pinged a held lane). Note: `_filter_by_
-    # claim_scope` already short-circuits when `my_scope` is entirely dead
-    # (#10958 caller-side lift, line ~1614) so an entirely-dead MY scope
-    # does not get to false-clear other lanes.
-    others = _filter_by_claim_scope(others, caller_scope, mine, tracked=universe)
+        self.composites = _find_single_line_composites(self.payload)
+        for s in self.composites:
+            who = f" by @{s['author']}" if s["author"] else ""
+            print(
+                f"WARN: marqueur compose sur une seule ligne{who} -- seul le "
+                f'marqueur de TETE ({s["head"]}) est lu ; le [{s["swallowed"]}] '
+                f"mid-line n'est PAS un evenement (protection mid-prose #10228). "
+                f"Si l'intention etait un re-claim, il n'a PAS ete enregistre : "
+                f"reposter UN commentaire par marqueur (cf. geste de reparation "
+                f"#12624 dans .claude/rules/lane-claim-protocol.md). {s['line']}",
+                file=sys.stderr,
+            )
 
-    # Stale-claim handling (#9812): a claim older than `stale_threshold` hours
-    # (age from the server createdAt, NEVER the body) is treated as STALE -- it
-    # no longer blocks, but a warning is printed and the new claimant MUST post
-    # their own [CLAIMED] (this is not a silent bypass). Without the flag
-    # (default None), behaviour is unchanged: every active claim blocks.
-    stale_others: dict[str, ClaimEvent] = {}
-    revived_claims: list[dict] = []
-    if stale_threshold is not None:
-        now = now or datetime.now(timezone.utc)
-        for ln, ev in others.items():
-            age = _claim_age_hours(ev.created_at, now)
-            if age is not None and age >= stale_threshold:
-                stale_others[ln] = ev
-        # #22408 -- l'age du claim ne suffit pas : la lane titulaire peut etre
-        # en train de livrer. Une PR ouverte de cette lane, qui reference
-        # l'issue et qui a bouge dans la fenetre du seuil, ranime le claim (il
-        # continue de bloquer) et la mesure est rendue dans `revived_claims`.
-        # La lecture des PRs ouvertes n'est payee que s'il y a un candidat.
-        if stale_others and payload.get("number") is not None:
-            for ln, ev in list(stale_others.items()):
-                # #22408 / review Hermes 5641325382 -- la lecture de l'activite
-                # peut LEVER, pas seulement rendre None : `_lane_open_prs_
-                # referencing` passe par `_gh_open_prs_with_files()`, qui leve
-                # `RuntimeError` sur un `gh` en echec et `OpenPrsIncompleteError`
-                # (sous-classe de RuntimeError) sur une enumeration partielle.
-                # Sans ce filet, une enumeration morte faisait sortir l'exception
-                # de `_run_check` -- traceback au lieu d'un verdict, et quatre
-                # tests verts sur `main` (gh indisponible) rougissaient ici.
-                # Une lecture impossible n'est pas une preuve de livraison : le
-                # claim garde son verdict d'avant (STALE), et on le dit.
-                try:
-                    live = _claim_still_being_delivered(
-                        int(payload["number"]), ln, stale_threshold, now)
-                except (RuntimeError, ValueError, TypeError) as exc:
+    def check_open_prs(self, check_open_pr_paths: bool) -> None:
+        """Check the requested paths and report wider claim overlaps separately."""
+        open_pr_scope = _open_pr_leg_scope(self.my_paths, self.mine)
+        self.open_pr_scope = open_pr_scope
+        self.wide_scope = _open_pr_leg_wide_scope(self.my_paths, self.mine)
+        if (check_open_pr_paths and self.mine is not None and self.mine.get("locked")
+                and self.mine.get("paths")):
+            print(
+                f"INFO: le perimetre livre de {self.my_lane} (PR "
+                f"#{self.mine.get('pr_ref')} MERGEE) n'est pas confronte aux PRs "
+                f"ouvertes : une tranche mergee n'est pas une intention d'editer "
+                f"(#25082). Pour la tranche suivante, passer `--paths` ou poser "
+                f"un nouveau [CLAIMED] a perimetre etroit.",
+                file=sys.stderr,
+            )
+        self.open_pr_collisions: list[PathCollision] = []
+        self.wide_collisions: list[PathCollision] = []
+        if check_open_pr_paths and open_pr_scope:
+            try:
+                self.open_pr_collisions, _own = _compute_open_pr_collisions(
+                    open_pr_scope, self.my_lane)
+                if self.wide_scope:
+                    self.wide_collisions, _own_wide = _compute_open_pr_collisions(
+                        self.wide_scope, self.my_lane)
+            except OpenPrsIncompleteError as exc:
+                print(
+                    f"WARN: l'enumeration des PRs ouvertes n'est pas complete "
+                    f"({exc}) : ce CLEAR ne dit rien des PRs OUVERTES touchant "
+                    f"ces chemins. Verifier a la main avec "
+                    f"`check_lane_claim.py --lane {self.my_lane} --paths ...` "
+                    f"(sans numero d'issue) avant d'editer (cf. #16570, #21742).",
+                    file=sys.stderr,
+                )
+            except RuntimeError as exc:
+                print(
+                    f"WARN: la jambe PR-ouverte n'a pas pu tourner sur "
+                    f"`--paths` ({exc}) : ce CLEAR ne dit rien des PRs OUVERTES "
+                    f"touchant ces chemins. Verifier a la main avec "
+                    f"`check_lane_claim.py --lane {self.my_lane} --paths ...` "
+                    f"(sans numero d'issue) avant d'editer (cf. #16570).",
+                    file=sys.stderr,
+                )
+
+    def filter_claims(self, stale_threshold: float | None) -> None:
+        """Filter by caller scope and retain stale claims with recent PR activity."""
+        self.stale_threshold = stale_threshold
+        self.caller_empty_scope = (
+            _empty_scope_in(self.my_scope, self.universe) if self.universe is not None else []
+        )
+
+        parse_residue = _unparseable_scope_in(self.my_scope)
+        self.creation_scope_globs = (
+            [g for g in self.caller_empty_scope if g not in parse_residue]
+            if self.has_tracked_tree else []
+        )
+        self.others = _filter_by_claim_scope(
+            self.others, self.caller_scope, self.mine, tracked=self.universe
+        )
+
+        self.stale_others: dict[str, ClaimEvent] = {}
+        self.revived_claims: list[dict] = []
+        if stale_threshold is not None:
+            self.now = self.now or datetime.now(timezone.utc)
+            ages = {ln: _claim_age_hours(ev.created_at, self.now)
+                    for ln, ev in self.others.items()}
+            candidates = lane_claim_verdict.stale_candidate_lanes(
+                ages, stale_threshold)
+
+            activity: dict[str, tuple[int, float] | None] = {}
+            unreadable: dict[str, str] = {}
+            if candidates and self.payload.get("number") is not None:
+                for ln in candidates:
+                    try:
+                        live = _claim_still_being_delivered(
+                            int(self.payload["number"]), ln, stale_threshold, self.now)
+                    except (RuntimeError, ValueError, TypeError) as exc:
+                        unreadable[ln] = f"{type(exc).__name__}: {exc}"
+                        continue
+                    activity[ln] = live
+            outcomes = lane_claim_verdict.partition_stale(
+                candidates, activity, list(unreadable), ages)
+            for outcome in outcomes:
+                if outcome.lane in unreadable:
                     print(
-                        f"WARN: activite de {ln} illisible "
-                        f"({type(exc).__name__}: {exc}) -- le claim garde son "
+                        f"WARN: activite de {outcome.lane} illisible "
+                        f"({unreadable[outcome.lane]}) -- le claim garde son "
                         f"verdict d'avant (perime) (#22408)",
                         file=sys.stderr,
                     )
                     continue
-                if live is None:
+                if outcome.revived is None:
                     continue
-                pr_number, activity_age_h = live
-                revived_claims.append({
-                    "lane": ln,
-                    "claim_age_h": round(
-                        _claim_age_hours(ev.created_at, now) or 0.0, 1),
-                    "pr": pr_number,
-                    "last_activity_age_h": round(activity_age_h, 1),
-                })
+                self.revived_claims.append(outcome.revived)
                 print(
-                    f"INFO: claim de {ln} age de "
-                    f"{_claim_age_hours(ev.created_at, now):.1f}h, MAIS sa PR "
-                    f"ouverte #{pr_number} a bouge il y a "
-                    f"{activity_age_h:.1f}h (< {stale_threshold:g}h) -- le "
+                    f"INFO: claim de {outcome.lane} age de "
+                    f"{outcome.age_hours:.1f}h, MAIS sa PR "
+                    f"ouverte #{outcome.revived['pr']} a bouge il y a "
+                    f"{outcome.activity_age_hours:.1f}h "
+                    f"(< {stale_threshold:g}h) -- le "
                     f"claim N'EST PAS perime (#22408).",
                     file=sys.stderr,
                 )
-                del stale_others[ln]
-        others = {ln: ev for ln, ev in others.items() if ln not in stale_others}
-    else:
-        # #12751 -- a zero of absence-of-measurement must not re-read as a
-        # zero of absence-of-claim. Say the detection is OFF on stderr (the
-        # JSON `stale_detection` field is set to "disabled" alongside).
-        print("STALE_DETECTION disabled -- claims are NOT age-filtered "
-              "(--no-stale or threshold None). Old claims still block.",
-              file=sys.stderr)
+            stale_lanes = {outcome.lane for outcome in outcomes if outcome.stale}
+            self.stale_others = {
+                lane: event for lane, event in self.others.items() if lane in stale_lanes
+            }
+            self.others = {
+                lane: event for lane, event in self.others.items()
+                if lane not in self.stale_others
+            }
+        else:
+            print("STALE_DETECTION disabled -- claims are NOT age-filtered "
+                  "(--no-stale or threshold None). Old claims still block.",
+                  file=sys.stderr)
 
-    # #14300 -- the IMPLICIT leg, issue mode (the incident's exact shape:
-    # `check_lane_claim.py 14259 --lane ...` said CLEAR while PR #14293 of
-    # another lane was already 79+/3- deep on the same file). Lazy by
-    # outcome: it runs only when the registry carries NO active claim of
-    # ANOTHER lane (`not others`, final post scope-filter and stale-filter),
-    # because an explicit claim subsumes implicit occupation. Fail-open with
-    # a loud WARN on gh failure, same posture as the #16570 paths leg: a leg
-    # that cannot measure must not fabricate a verdict.
-    #
-    # #26751 -- deux trous fermes sur cette jambe :
-    #   (a) le chemin d'ECRITURE (`--claim`) ne la lancait pas : poser le
-    #       marqueur n'est PAS le geste de deconfliction face a une PR
-    #       ouverte et SANS marqueur d'une session hors flotte (#26597).
-    #   (b) une lane qui detient DEJA son claim recevait CLEAR pour toujours
-    #       (`mine is None`), meme au-dessus d'une PR plus ancienne que son
-    #       claim : c'est exactement le cas #26597 (deux PRs pour un grain).
-    # La jambe tourne donc desormais pour la lane appelante. Le filtre
-    # chronologique (le `createdAt` serveur du claim contre celui de la PR)
-    # ne retient que les PRs ANTERIEURES au claim (review 5429946072) -- et il
-    # ne s'applique qu'a une PR SANS tag de lane lisible, qui peut etre la
-    # livraison de l'appelante : une lane tierce LISIBLE occupe le grain a
-    # toute date (voir le site du filtre, plus bas). Le cout du round-trip
-    # gh est le meme qu'avant (memo de processus + cache de session).
-    implicit_occupation: list[dict] = []
-    # #22408 (item 3) -- `[]` disait deux choses incompatibles : « mesure, et
-    # personne n'occupe » et « jambe non demandee ». Instance #21881 : le
-    # rapport de l'issue lisait `implicit_occupation: []` et en concluait que
-    # l'organe n'avait pas vu la PR tierce, alors que la jambe est *lazy by
-    # outcome* -- a cet instant le registre portait un claim actif, donc la
-    # jambe n'a pas tourne. Le booleen separe la mesure de son absence.
-    implicit_occupation_measured = False
-    # #28869 -- la jambe a-t-elle ete DEMANDEE ? `measured: false` confondait
-    # deux etats : « pas demandee » (lazy by outcome, aucun verdict du a la
-    # jambe) et « demandee mais pas tournee » (l'organe doit refuser de
-    # conclure). Le booleen les separe ; le verdict CLEAR ne sort plus dans le
-    # second cas.
-    implicit_leg_requested = False
-    if (check_open_pr_paths and not others
-            and payload.get("number") is not None):
-        implicit_leg_requested = True
-        implicit_occupation_measured = True
-        try:
-            implicit_occupation = _find_open_prs_referencing_issue(
-                int(payload["number"]), my_lane)
-            # c0180: on an issue-level request scoped to concrete paths, an
-            # occupying PR only blocks when its changed files intersect that
-            # declared scope. Unknown/empty path data remains conservative.
-            if my_paths:
-                filtered_occupation = []
-                for finding in implicit_occupation:
-                    files = finding.get("files")
-                    if not isinstance(files, list) or not files:
-                        filtered_occupation.append(finding)
-                        continue
-                    if any(_path_matches(path, my_paths) for path in files):
-                        filtered_occupation.append(finding)
-                implicit_occupation = filtered_occupation
-            if mine is not None:
-                # #26751 -- la lane appelante detient son claim : le filtre
-                # chronologique ne vaut que pour une PR dont le tag de lane est
-                # ILLISIBLE (`lane is None`). Une telle PR peut etre la
-                # livraison de l'appelante elle-meme, et une PR posterieure a
-                # son claim y reste subsumee (review 5429946072).
-                #
-                # Des que la lane tierce est LISIBLE, la date ne dit plus rien :
-                # `_find_open_prs_referencing_issue` exclut deja les PR de
-                # l'appelante (`lane == my_lane`, l. 3417), donc tout ce qui
-                # reste occupe le grain, anterieur ou posterieur au claim.
-                # Mesure du 25/11 14:42:43Z : `--paths
-                # Search/Part1-Foundations/Search-11-Metaheuristics-Rust.ipynb`
-                # rendait rc=0 avec `implicit_occupation: []` au-dessus de la PR
-                # #28250 (lane `myia-ai-01:CoursIA-2` lisible, ouverte le 23/11
-                # APRES le claim du 22/11 de `myia-po-2028:claudish`) : les cinq
-                # grains de son lot ont failli etre dupliques, arretes au seul
-                # controle d'instant du lanceur.
-                claim_at = mine.get("created_at")
-                kept: list[dict] = []
-                for finding in implicit_occupation:
-                    if finding.get("lane") is not None:
-                        kept.append(finding)
-                        continue
-                    pr_at = finding.get("created_at")
-                    if not claim_at or not pr_at:
-                        # Mesure impossible : la jambe ne fabrique pas de
-                        # verdict (fail-open + WARN), comme sur un `gh` mort.
+    def check_implicit_occupation(self, check_open_pr_paths: bool) -> None:
+        """Probe implicit occupation when no explicit claim blocks, then lint."""
+        self.implicit_occupation: list[dict] = []
+        self.implicit_occupation_measured = False
+        self.implicit_leg_requested = False
+        if (check_open_pr_paths and not self.others
+                and self.payload.get("number") is not None):
+            self.implicit_leg_requested = True
+            self.implicit_occupation_measured = True
+            try:
+                self.implicit_occupation = _find_open_prs_referencing_issue(
+                    int(self.payload["number"]), self.my_lane)
+
+                self.implicit_occupation = lane_claim_verdict.filter_implicit_by_scope(
+                    self.implicit_occupation, self.my_paths, _path_matches)
+                if self.mine is not None:
+                    # Only PRs without a readable lane are filtered by date.
+                    claim_at = self.mine.get("created_at")
+                    kept, illisibles = (
+                        lane_claim_verdict.filter_implicit_by_claim_date(
+                            self.implicit_occupation, claim_at))
+                    for finding in illisibles:
+                        pr_at = finding.get("created_at")
                         print(
                             f"WARN: date de creation illisible (PR "
                             f"#{finding.get('number')} : {pr_at or 'absente'} ; "
-                            f"claim de {my_lane} : {claim_at or 'absent'}) : "
+                            f"claim de {self.my_lane} : {claim_at or 'absent'}) : "
                             f"le filtre chronologique de la jambe IMPLICIT "
                             f"(#26751) ne peut pas conclure -- verifier a la "
                             f"main avant d'editer.",
                             file=sys.stderr,
                         )
-                        continue
-                    if pr_at < claim_at:
-                        kept.append(finding)
-                implicit_occupation = kept
-        except (RuntimeError, ValueError, TypeError) as exc:
-            implicit_occupation_measured = False
-            print(
-                f"WARN: la jambe IMPLICIT (#14300) n'a pas pu tourner "
-                f"({exc}) : le verdict ci-dessous ne dit rien des PRs "
-                f"OUVERTES d'une autre lane referencant ce grain. "
-                f"Verifier a la main avec "
-                f"`gh pr list --state open --search \"<N>\"` avant d'editer.",
-                file=sys.stderr,
-            )
+                    self.implicit_occupation = kept
+            except (RuntimeError, ValueError, TypeError) as exc:
+                self.implicit_occupation_measured = False
+                print(
+                    f"WARN: la jambe IMPLICIT (#14300) n'a pas pu tourner "
+                    f"({exc}) : le verdict ci-dessous ne dit rien des PRs "
+                    f"OUVERTES d'une autre lane referencant ce grain. "
+                    f"Verifier a la main avec "
+                    f"`gh pr list --state open --search \"<N>\"` avant d'editer.",
+                    file=sys.stderr,
+                )
 
-    # #12327 -- lint qualifier runs AFTER the reducer: the epic-wide marker
-    # lint can no longer say `il bloque toutes les autres lanes` for a
-    # marker whose lane did not survive the scope filter or whose lane
-    # re-posted a scoped claim since. We pass `active` (claim-per-lane) and
-    # the FINAL `others` dict so the lint can bucket each epic-wide marker
-    # into `superseded` / `sans effet` / `il bloque`.
-    _lint_claim_events(
-        events,
-        payload.get("number"),
-        tracked=universe,
-        active_claims=active,
-        others_verdict=others,
-        my_lane=my_lane,
-    )
+        # An epic-wide marker can be superseded or filtered out.
+        _lint_claim_events(
+            self.events,
+            self.payload.get("number"),
+            tracked=self.universe,
+            active_claims=self.active,
+            others_verdict=self.others,
+            my_lane=self.my_lane,
+        )
 
-    # #12322 -- query_scope classifier (POST stale-filter, so the verdict
-    # reflects the FINAL blocker set, not the pre-stale one). A call whose
-    # CARRYING scope is empty (no `--paths` AND no `paths:` on the caller's
-    # own claim) cannot prove disjointness from any FINAL blocker, so it
-    # lands in `EPIC_WIDE_NO_PATHS_DECLARED`. #12345 v2: a call whose
-    # declared scope is ENTIRELY dead (every glob matches zero tracked
-    # files) is structurally indistinguishable from the no-scope case -- the
-    # caller cannot prove disjointness because the claim they think they
-    # made locks nothing. Same verdict (`EPIC_WIDE_NO_PATHS_DECLARED`),
-    # same `exit 2`, plus a WARN stderr naming each dead glob so the caller
-    # fixes the typo before re-running. The fail-CLOSED (the third property
-    # of #12345's acceptance) lives at the verdict-emission point below --
-    # a scope that is entirely dead does NOT clear to `exit 0`, it changes
-    # verdict and acquires an explanation.
-    occupied_paths: dict[str, list[str]] = {}
-    if others and my_scope is None and serve_bounded:
-        # #25873 -- the BELT calls the probe WITHOUT --paths (my_scope None)
-        # and opts in to `serve_bounded`. A bounded claim (a live `paths:`)
-        # from another lane occupies only the files it names; it must NOT
-        # freeze the whole issue. Only an epic-wide claim (no live scope)
-        # keeps the fail-CLOSED block. `occupied_paths` is empty outside this
-        # branch, so a PATH_SCOPED / BLOCKED verdict never carries a stale
-        # occupied list.
-        # #25873 + CR #25906 -- servir UNIQUEMENT si TOUS les claims d'autrui
-        # sont bornes (len(borne) == len(others)). Une seule claim epic-wide
-        # dans le mix re-verrouille toute l'issue : le cas mixte borne +
-        # epic-wide ne doit PAS clairer en SCOPED_OCCUPIED, sinon le verrou
-        # epic-wide d'une lane est silencieusement droppe (l'issue serait
-        # servie malgre le verrou de la lane epic-wide).
+    def measure_scope(self, serve_bounded: bool) -> None:
+        """Measure intersections and free paths against the final blockers."""
         bounded = {
-            ln: ev.get("paths") for ln, ev in others.items()
+            ln: ev.get("paths") for ln, ev in self.others.items()
             if _claim_live_paths(ev)
         }
-        if len(bounded) == len(others):
-            occupied_paths = bounded
-            query_scope = "SCOPED_OCCUPIED"
-        else:
-            occupied_paths = {}
-            query_scope = "EPIC_WIDE_NO_PATHS_DECLARED"
-    elif others and my_scope is None:
-        # #25873 -- a non-belt no-`--paths` call: keep the fail-CLOSED
-        # NOT_SCOPED. A manual probe that declared no scope cannot prove
-        # disjointness from a bounded claim; the belt fix does not relax it.
-        query_scope = "EPIC_WIDE_NO_PATHS_DECLARED"
-    elif caller_empty_scope and my_scope and len(caller_empty_scope) >= len(my_scope):
-        # #12345 -- every glob in `my_scope` is dead: the caller declared a
-        # scope they believe is alive, but it matches zero tracked files.
-        # Cannot prove disjointness -> same verdict as the no-scope case.
-        # #12862 -- UNLESS every dead glob is syntactically valid: then the
-        # deadness is the EXPECTED state of a creation tranche, not a typo.
-        # Such a scope stays `PATH_SCOPED`: it clears at exit 0 when no lane
-        # blocks (the #12844 partition shape) and takes the normal BLOCKED
-        # exit 1 when one does (the relaxation never opens a disputed
-        # scope -- disjointness from a not-yet-existing tree is unprovable,
-        # so any other active claim keeps blocking).
-        if len(creation_scope_globs) == len(caller_empty_scope):
-            query_scope = "PATH_SCOPED"
-        else:
-            query_scope = "EPIC_WIDE_NO_PATHS_DECLARED"
-    else:
-        query_scope = "PATH_SCOPED"
-
-    # #12156 -- umbrella signal. Two booleans surface the diagnostic that
-    # the body of #12156 asks to expose in `check_lane_claim.py`'s JSON:
-    # (a) `is_umbrella` mirrors `pick_idle_grain.py:130` (label `EPIC` or
-    #     title prefix `[EPIC`/`EPIC`), so a caller can know which urn an
-    #     issue would have come from; (b) `epic_wide_on_umbrella` flags the
-    #     pathology the body names -- an umbrella whose blocking claims
-    #     are all epic-wide (no `paths:` or every glob dead per #10958 /
-    #     #12072). The flag is True ONLY when an umbrella is held
-    #     effectively-epic-wide by another lane AND the umbrella has no
-    #     scoped claim; on a CLEAR issue or on a unit issue the flag stays
-    #     False (the umbrella umbrellas nothing, or there is nothing to
-    #     umbrella).
-    is_umbrella = _is_umbrella_issue(payload)
-    if is_umbrella and others:
-        epic_wide_on_umbrella = all(
-            (ev.get("paths") is None)
-            or _claim_scope_effectively_epic_wide(ev)
-            or bool(ev.scope_declared_off_marker)
-            for ev in others.values()
-        )
-    else:
-        epic_wide_on_umbrella = False
-
-    # #14187 -- per-claim scope intersection with the caller's `--paths`.
-    # Computed once on the FINAL `others` dict (post-stale-filter, post-
-    # scope-filter) so the values surfaced in `active_claims` reflect the
-    # verdict set, not a transient pre-filter state. Returns a list +
-    # truncated-flag tuple so the JSON consumer knows if the list is a
-    # sample (callers on a deep repo may hit the 25-entry cap).
-    scope_intersections: dict[str, tuple[list[str], bool]] = {}
-    for ln, ev in others.items():
-        paths, truncated = _compute_scope_intersection_paths(
-            my_scope, ev.get("live_paths") or ev.get("paths"), universe,
-        )
-        scope_intersections[ln] = (paths, truncated)
-    # #14187 -- free-paths (dual of the intersection): the files in the
-    # caller's `--paths` that intersect NO blocker claim. Surfaced when
-    # the caller is scoped (`my_scope` non-empty). On a CLEAR verdict
-    # (no blockers) the entire `my_scope` is free; on BLOCKED the helper
-    # strips the intersect of each blocker. Epic-wide blockers make the
-    # whole `my_scope` non-free (the helper returns `[]`); a single
-    # epic-wide blocker on an umbrella sets `epic_wide_on_umbrella` so
-    # the empty list is correct.
-    free_paths: list[str] = []
-    free_truncated = False
-    if my_scope:
-        free_paths, free_truncated = _compute_free_paths(
-            my_scope, others, universe,
+        self.query_scope, self.occupied_paths = lane_claim_verdict.classify_query_scope(
+            others_count=len(self.others),
+            my_scope=self.my_scope,
+            serve_bounded=serve_bounded,
+            bounded=bounded,
+            caller_empty_scope=self.caller_empty_scope,
+            creation_scope_globs=self.creation_scope_globs,
         )
 
-    # #22500 point 3 -- plafond hebdomadaire des EPICs. Mesure APRES les
-    # filtres (un verdict deja bloque par une lane ne paie pas le detour) et
-    # AVANT la construction du rapport, qui doit le porter.
-    epic_cap_verdict: dict = {"cause": None, "epic": None, "calls": None,
-                              "error": None, "skipped": None}
-    if epic_cap:
-        if others:
-            # Le verdict est deja exit 1 : payer 8,6 s de pool pour le dire une
-            # seconde fois serait du cout sans information. On le DIT, pour que
-            # `epic_visit_cap: null` ne se lise pas comme « plafond respecte ».
-            epic_cap_verdict["skipped"] = (
-                "another lane already blocks -- verdict is exit 1 without the cap"
+        self.is_umbrella = _is_umbrella_issue(self.payload)
+        self.epic_wide_on_umbrella = lane_claim_verdict.umbrella_epic_wide(
+            self.is_umbrella,
+            [(ev.get("paths") is None)
+             or _claim_scope_effectively_epic_wide(ev)
+             or bool(ev.scope_declared_off_marker)
+             for ev in self.others.values()],
+        )
+
+        self.scope_intersections: dict[str, tuple[list[str], bool]] = {}
+        for ln, ev in self.others.items():
+            paths, truncated = _compute_scope_intersection_paths(
+                self.my_scope, ev.get("live_paths") or ev.get("paths"), self.universe,
             )
-        elif mine and not _is_umbrella_issue(payload):
-            # #22687 (arbitrage ai-01, cas mesure 2026-11-08 sur #23499) : la
-            # lane qui interroge tient DEJA un claim actif sur la FILLE N --
-            # elle repare un travail en vol (PR ouverte), elle ne fait pas une
-            # NOUVELLE visite de l'umbrella. Le plafond gate l'ENTREE d'une
-            # fille, pas la reprise du claim qui la porte : sans ce saut, un
-            # [RELEASED] pose sur l'EPIC par une autre lane 0,7 j avant
-            # bloquait la lane sur son propre chantier ouvert depuis 9 j.
-            # JAMAIS sur l'EPIC lui-meme : la demande coordinateur du 09/11
-            # (une visite PASSEE ET CLOSE de la lane arme le plafond, claim en
-            # cours compris) reste entiere -- les regles #25443 (marqueur
-            # propre exclut) et 09/11 (visite close arme) gouvernent seules
-            # les marqueurs propres sur l'EPIC ; ce saut ne les touche pas.
-            # (#26414 : les filles ne sont de toute facon plus sujet du
-            # plafond -- le saut reste, il evite de payer la mesure.)
-            epic_cap_verdict["skipped"] = (
-                "calling lane already holds an active claim on this issue "
-                "-- resuming an open claim is not a new umbrella visit"
+            self.scope_intersections[ln] = (paths, truncated)
+
+        self.free_paths: list[str] = []
+        self.free_truncated = False
+        if self.my_scope:
+            self.free_paths, self.free_truncated = _compute_free_paths(
+                self.my_scope, self.others, self.universe,
             )
-        else:
+
+    def check_epic_cap(self, epic_cap: bool, epic_cap_probe) -> None:
+        """Measure the weekly cap only when the verdict warrants the read."""
+        self.epic_cap_verdict: dict = lane_claim_verdict.new_epic_cap_verdict()
+        cap_branch = lane_claim_verdict.epic_cap_branch(
+            requested=epic_cap,
+            others_block=bool(self.others),
+            mine_holds_claim=bool(self.mine),
+            is_umbrella=self.is_umbrella,
+        )
+        if cap_branch == lane_claim_verdict.EPIC_CAP_SKIPPED_BLOCKED:
+            self.epic_cap_verdict["skipped"] = lane_claim_verdict.epic_cap_skipped_text(
+                cap_branch)
+        elif cap_branch == lane_claim_verdict.EPIC_CAP_SKIPPED_OWN_CLAIM:
+            self.epic_cap_verdict["skipped"] = lane_claim_verdict.epic_cap_skipped_text(
+                cap_branch)
+        elif cap_branch == lane_claim_verdict.EPIC_CAP_MEASURE:
             probe = epic_cap_probe
             try:
                 if probe is None:
-                    # La lane qui interroge est passee a l'organe : #25443
-                    # exclut son propre marqueur de la visite qui arme le
-                    # plafond quand N est l'EPIC lui-meme.
-                    epic_cap_verdict = epic_visit_cap(
-                        payload, my_lane=my_lane) or epic_cap_verdict
+                    self.epic_cap_verdict = epic_visit_cap(
+                        self.payload, my_lane=self.my_lane) or self.epic_cap_verdict
                 else:
-                    epic_cap_verdict = probe(payload) or epic_cap_verdict
+                    self.epic_cap_verdict = probe(self.payload) or self.epic_cap_verdict
             except Exception as exc:  # noqa: BLE001 -- mesure best-effort, nommee
-                epic_cap_verdict["error"] = f"{type(exc).__name__}: {exc}"
+                self.epic_cap_verdict["error"] = f"{type(exc).__name__}: {exc}"
 
-    summary = {
-        "issue": payload.get("number"),
-        "title": payload.get("title"),
-        "my_lane": my_lane,
-        "my_active_claim": bool(mine),
-        "blocking_lanes": sorted(others),
-        # #25873 -- the belt's no-`--paths` call: when every other-lane claim is
-        # bounded, the issue is SERVED (SCOPED_OCCUPIED, exit 0) and this carries
-        # the files those bounded claims occupy, so the caller works OUTSIDE that
-        # perimeter. Empty outside the SCOPED_OCCUPIED verdict.
-        "occupied_paths": occupied_paths,
-        "stale_claims": sorted(stale_others) if stale_threshold is not None else None,
-        # #22408 -- les claims dont l'age depassait le seuil mais dont la lane
-        # livrait encore : ils BLOQUENT (ils sont dans `others`, donc dans
-        # `blocking_lanes`) et la mesure qui les a ranimes est citee ici, pour
-        # qu'un lecteur ne voie pas un BLOCKED inexplique.
-        "revived_claims": revived_claims,
-        # #12751 -- l'etat de la detection est nomme explicitement. "active" :
-        # un seuil est pose, les claims plus vieux sont age-filtered (le
-        # comportement par defaut, 48h). "disabled" : --no-stale / threshold
-        # None -- rien n'est mesure du tout, un claim zombie de 415 h bloquerait
-        # indefiniment. `stale_claims` vaut `null` quand disabled -- un zero
-        # d'ABSENCE de mesure ne doit pas se relire comme un zero d'absence de
-        # claim (avant, les deux rendaient `[]`).
-        "stale_detection": "active" if stale_threshold is not None else "disabled",
-        # #12156 -- umbrella classifier (`is_umbrella`) and the pathology it
-        # describes (`epic_wide_on_umbrella`). Both default False: on a
-        # unit-issue the umbrella flag stays False; on a CLEAR umbrella the
-        # PATHOLOGY flag stays False too (the lock is empty, not held
-        # wrong). The flags let a coordinator's sweep aggregate
-        # `epic_wide_on_umbrella=True` across issues to count how many
-        # umbrellas are stuck in the pattern #12156 names.
-        "is_umbrella": is_umbrella,
-        "epic_wide_on_umbrella": epic_wide_on_umbrella,
-        "active_claims": {
-            ln: {
-                "claimed_at": ev.created_at,
-                "by": ev.author,
-                "marker": ev.marker,
-                "url": ev.url,
-                "paths": ev.get("paths"),
-                # #14187 -- per-claim scope intersection with the caller's
-                # `--paths`. Lets a lane see WHICH files a blocker claims
-                # (and which it does NOT) without a dashboard round-trip.
-                # Computed AFTER the stale + scope filters so the list
-                # reflects the FINAL blocker set. `[]` when either side
-                # is epic-wide (no glob scope to intersect) or when no
-                # tracked file matched both (`tracked is None`).
-                "scope_intersection_paths": (
-                    scope_intersections.get(ln, ([], False))[0]
-                    if isinstance(scope_intersections.get(ln), tuple)
-                    else scope_intersections.get(ln, [])
-                ),
-                "scope_intersection_truncated": (
-                    scope_intersections.get(ln, ([], False))[1]
-                    if isinstance(scope_intersections.get(ln), tuple)
-                    else False
-                ),
-                "scope_intersection_size": (
-                    len(scope_intersections.get(ln, ([], False))[0])
-                    if isinstance(scope_intersections.get(ln), tuple)
-                    else (len(scope_intersections.get(ln, []))
-                          if scope_intersections.get(ln) else 0)
-                ),
-                # #12320 -- PR reference on a `[DELIVERED]` marker. Surfaced
-                # alongside the rest of the claim fields so a consumer that
-                # reads "my_active_claim: false" can still pull the historical
-                # PR for forensics, and so a v2 conditional reducer can drive
-                # its gate on the live PR state. None on every non-DELIVERED
-                # marker, and on a DELIVERED marker that did not name a PR.
-                "pr_ref": ev.get("pr_ref"),
-                # #12386 -- v2 conditional gate witness. Surfaces the live PR
-                # state that the reducer used to bind the event's effective
-                # action. None on a non-DELIVERED event, on a DELIVERED event
-                # whose `pr_ref` is None, OR on a DELIVERED event whose PR
-                # state could not be fetched (degraded to legacy v1 close).
-                # Strings: "OPEN" (substance in flight), "MERGED" (locked),
-                # "CLOSED" (attempt failed, lane free), or None (lookup-failed).
-                "pr_state": ev.get("pr_state"),
-                # #12386 -- locked witness for v2 MERGED branch. True ONLY on
-                # an event the reducer re-marked as `open` because the PR is
-                # MERGED: the substance reached main, the issue is resolved,
-                # and re-claiming requires a coordinator `[OVERRIDE]`. None
-                # on every other branch (legacy v1 close, OPEN, RELEASED,
-                # etc.).
-                "locked": ev.get("locked", False),
-                # #10597 hardener -- surface the witness list of residual
-                # `{`/`}` so a human reviewer can see WHY an unparseable claim
-                # is being treated as epic-wide. The list may be empty (the
-                # scope is fully parseable) or non-empty (the claim carries
-                # patterns fnmatch cannot match).
-                "unparseable_scope": ev.get("unparseable_scope") or [],
-                # #12719 -- malformed-lane witness (bare date after the
-                # token, trailing sentence period). The claim still parses to
-                # the bare lane; the residue is surfaced so the declaring
-                # lane sees its marker was malformed (report, not block).
-                "lane_scope_residue": ev.get("lane_scope_residue") or [],
-                # #10958 -- the dead-glob witness: globs of this claim that
-                # match zero tracked files. Empty when every glob locks
-                # something (or the walk was impossible). Non-empty means the
-                # declaring lane should reissue the claim with valid globs;
-                # when it covers the whole scope the claim is lifted to
-                # epic-wide (a broken claim is not a permissive claim).
-                "empty_scope": ev.get("empty_scope") or [],
-                # #26657 -- the RESOLUTION of the scope: the globs that were
-                # dead in the local tree and the living paths they were
-                # resolved to (`pr-en-cours`, `rename-ledger`,
-                # `basename-unique`). Empty when nothing had to be resolved.
-                # The lane sees WHERE its perimeter really is.
-                "scope_resolution": ev.get("scope_resolution") or [],
-                # #26657 -- the paths the claim really locks (the resolved
-                # scope). Empty when the claim carries no scope.
-                "live_paths": ev.get("live_paths") or [],
-                # #12072 -- the off-marker scope-declaration witness. Non-empty
-                # ONLY on an epic-wide claim (`paths` is null) whose comment
-                # still declares a `paths?` clause on a separate line (e.g. a
-                # `Paths: ...` paragraph under the `[CLAIMED]` line). The
-                # reducer could not read it (marker-line-anchored clause), so
-                # the claim reduced to epic-wide while the writer believed it
-                # scoped. Signal only -- never re-scopes the claim.
-                "scope_declared_off_marker": ev.scope_declared_off_marker,
-            }
-            for ln, ev in sorted(active.items())
-        },
-        # #12320 -- `delivered_claims` is the forensic record of every lane
-        # that CLOSED via `[DELIVERED]` on this issue. The reducer already
-        # popped those lanes from `active_claims` (a DELIVERED closes), so
-        # their history would otherwise be invisible to a lane that arrives
-        # AFTER the close. Surfaced here so a `check` that returns
-        # `my_active_claim: false` AND `blocking_lanes: []` still tells the
-        # reader "another lane already delivered this, on PR #N -- verify
-        # the PR state before you start work". v1 only exposes the captured
-        # PR number; v2 (gated on coordinator sign-off) will look up the
-        # LIVE PR state and add `pr_state: OPEN|CLOSED|MERGED`.
-        "delivered_claims": sorted({
-            ev.get("pr_ref")
-            for ev in events
-            if ev.marker == "DELIVERED" and ev.get("pr_ref")
-        }),
-        # #12386 -- v2 PR-state map for every historical `[DELIVERED]` close on
-        # this issue. Keys = PR number, value = the LIVE state the reducer read
-        # (`OPEN` / `MERGED` / `CLOSED`) or `None` when the lookup failed. A
-        # consumer that needs to decide "should I re-claim?" looks up its
-        # `delivered_claims` list here: any non-CLOSED value is information,
-        # any CLOSED value is "free to re-claim" only if the original attempt
-        # failed (no MERGED on the same number). The map is keyed by PR number
-        # to match `delivered_claims`. An issue with NO deliveries has an
-        # empty map.
-        "delivered_claims_pr_states": {
-            ev.get("pr_ref"): ev.get("pr_state")
-            for ev in events
+    def emit_summary(self):
+        """Write the JSON report and return the collision facts used for the verdict."""
+        blockers_all_epic_wide = bool(self.others) and all(
+            (ev.get("paths") is None) or _claim_scope_effectively_epic_wide(ev)
+            for ev in self.others.values()
+        )
+        open_pr_facts = lane_claim_verdict.collision_facts(self.open_pr_collisions)
+        wide_pr_facts = lane_claim_verdict.collision_facts(self.wide_collisions)
+        summary = lane_claim_verdict.build_summary(
+            issue=self.payload.get("number"),
+            title=self.payload.get("title"),
+            my_lane=self.my_lane,
+            my_active_claim=bool(self.mine),
+            blocking_lanes=sorted(self.others),
+            occupied_paths=self.occupied_paths,
+            stale_threshold=self.stale_threshold,
+            stale_claims=sorted(self.stale_others),
+            revived_claims=self.revived_claims,
+            is_umbrella=self.is_umbrella,
+            epic_wide_on_umbrella=self.epic_wide_on_umbrella,
+            active=self.active,
+            scope_intersections=self.scope_intersections,
+            events=self.events,
+            unattributed_markers=len(self.unattributed),
+            malformed_markers=len(self.malformed),
+            malformed_marker_lines=[m["line"] for m in self.malformed],
+            suspected_typo_markers=len(self.suspected),
+            suspected_typo_marker_lines=[s["line"] for s in self.suspected],
+            composite_single_line_markers=len(self.composites),
+            composite_single_line_marker_lines=[s["line"] for s in self.composites],
+            epic_cap=self.epic_cap_verdict,
+            free_paths=self.free_paths,
+            free_truncated=self.free_truncated,
+            my_scope_is_set=bool(self.my_scope),
+            blockers_all_epic_wide=blockers_all_epic_wide,
+            query_scope=self.query_scope,
+            caller_empty_scope=self.caller_empty_scope,
+            creation_scope_globs=self.creation_scope_globs,
+            dead_scope_globs=self.dead_scope_globs,
+            open_pr_collisions=open_pr_facts,
+            open_pr_scope=self.open_pr_scope,
+            open_pr_wide_scope=self.wide_scope,
+            open_pr_wide_collisions=wide_pr_facts,
+            implicit_occupation=self.implicit_occupation,
+            implicit_occupation_measured=self.implicit_occupation_measured,
+        )
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return open_pr_facts, wide_pr_facts
+
+    def emit_warnings(self) -> None:
+        """Write scope and staleness diagnostics after the JSON report."""
+        if self.caller_empty_scope:
+            dead = ", ".join(repr(g) for g in self.caller_empty_scope)
+            creation_note = (
+                " Those are syntactically valid -- read as a CREATION scope "
+                "(#12862): the paths are expected not to exist yet. The verdict "
+                "below clears if no lane blocks."
+                if self.creation_scope_globs else
+                " Reissue with valid paths to lift this hint."
+            )
+            print(
+                f"SCOPE_DEAD_GLOB: your declared scope contains globs that "
+                f"match zero tracked files in this repo: {dead}. The live "
+                f"globs (if any) continue to carry disjointness."
+                + creation_note,
+                file=sys.stderr,
+            )
+
+        if not self.others and not self.stale_others and self.mine is not None:
+            warn = _scope_zero_coverage_warning(self.mine.get("paths"))
+            if warn is not None:
+                print(
+                    f"SCOPE_ZERO_COVERAGE: your declared claim scope "
+                    f"{warn['scope']!r} matches zero tracked files in the "
+                    f"repo. The claim is recorded, but the lock is empty -- "
+                    f"reissue with valid globs.",
+                    file=sys.stderr,
+                )
+
+        for ln, ev in sorted(self.stale_others.items()):
+            age = _claim_age_hours(ev.created_at, self.now)
+            age_h = f"{age:.1f}" if age is not None else "?"
+            print(
+                f"STALE_CLAIM {ln} ({age_h}h >= {self.stale_threshold:g}h threshold) -- "
+                f"reprise autorisee, poster un nouveau [CLAIMED].",
+                file=sys.stderr,
+            )
+
+    def emit_verdict(self, open_pr_facts, wide_pr_facts) -> int:
+        """Emit the final verdict and identify unresolved deliveries."""
+        unresolved_delivered = [
+            (ev.get("lane") or "?", ev.get("pr_ref"), ev.get("pr_state_error"))
+            for ev in self.events
             if ev.marker == "DELIVERED" and ev.get("pr_ref") is not None
-        },
-        "unattributed_markers": len(unattributed),
-        # #11239 -- bare-marker lines (no brackets) carrying a claim motif.
-        # The organ does not read them (`_MARKER_RE` requires the brackets),
-        # so they are invisible to `unattributed_markers` AND to the blocker
-        # test; surfacing them here lets the writer and the coordinator see
-        # the lock that never registered.
-        "malformed_markers": len(malformed),
-        "malformed_marker_lines": [m["line"] for m in malformed],
-        # #12624 -- quasi-marker witnesses (Defaut 1). A bracketed line-head
-        # token at edit distance <= 2 of a keyword (typo) or a keyword with a
-        # suffix inside the brackets (`[RELEASED claim-malformed]`) is read
-        # by neither the event parser nor the #11239 bare lint. Surfaced so
-        # the writer learns their lock never registered.
-        "suspected_typo_markers": len(suspected),
-        "suspected_typo_marker_lines": [s["line"] for s in suspected],
-        # #12624 -- single-line composite witnesses (Defaut 2). The head
-        # marker is the only line-anchored event of its line; any second
-        # bracketed keyword later on the same line is NOT an event. The
-        # measured repair-trap shape (lift + re-claim in one line) shows up
-        # here instead of silently swallowing the re-claim.
-        "composite_single_line_markers": len(composites),
-        "composite_single_line_marker_lines": [s["line"] for s in composites],
-        "blocked": bool(others) or bool(epic_cap_verdict.get("cause")),
-        # #22500 point 3 -- le plafond hebdomadaire des EPICs (voir
-        # `epic_visit_cap`). `epic_visit_cap` porte le LITTERAL rendu par
-        # l'organe (`PLAFOND EPIC (#22500) : ...`), jamais une reformulation ;
-        # `epic_visit_cap_epic` nomme l'EPIC qui plafonne, pour que la lane
-        # puisse aller lire ses sous-grains ouverts au lieu de re-tenter ;
-        # `epic_visit_cap_calls` publie le cout reseau de CETTE mesure (la
-        # borne du coordinateur se verifie, elle ne se croit pas) ;
-        # `epic_visit_cap_error` nomme les lectures qui ont echoue -- un
-        # plafond non mesurable ne doit pas se confondre avec un plafond
-        # respecte ; `epic_visit_cap_skipped` dit pourquoi la mesure n'a pas
-        # eu lieu (verdict deja bloque par une lane, ou plafond non demande).
-        "epic_visit_cap": epic_cap_verdict.get("cause"),
-        "epic_visit_cap_epic": epic_cap_verdict.get("epic"),
-        "epic_visit_cap_calls": epic_cap_verdict.get("calls"),
-        "epic_visit_cap_error": epic_cap_verdict.get("error"),
-        "epic_visit_cap_skipped": epic_cap_verdict.get("skipped"),
-        # La dispense de plafond eventuelle (grain dispatche par le
-        # coordinateur a la lane qui interroge) : elle se lit dans le
-        # rapport, comme le reste du verdict.
-        "epic_visit_cap_dispatch": epic_cap_verdict.get("dispatch"),
-        # #14187 -- free-paths counter: files in the caller's `--paths`
-        # that intersect NO blocker. A lane with `--paths 'knot_lean/**'`
-        # blocked by 3 lanes whose scopes intersect 3 of 12 sub-files can
-        # see `free_paths_size` and `intersection_summary` and decide
-        # whether to re-scope (re-run with the 9 free files) or wait.
-        # `free_paths` is the verbatim list (truncated at 25); the
-        # truncated flag warns the caller it sees a sample.
-        "free_paths": free_paths,
-        "free_paths_size": len(free_paths),
-        "free_paths_truncated": free_truncated,
-        # #14187 -- human-readable one-liner, only when caller scoped.
-        # Empty when epic-wide blocker(s) lock the whole scope (no list
-        # to summarise) or when caller did not pass `--paths`. The string
-        # surfaces the contested count and the free count together so a
-        # reader can see at a glance whether the block is partial
-        # (re-scope) or total (wait or release).
-        "intersection_summary": (
-            f"{sum(len(intersection[0]) for intersection in scope_intersections.values())} "
-            f"fichiers bloques / {len(free_paths)} libres dans le scope"
-            if (my_scope and not epic_wide_on_umbrella and not (others and all(
-                ev.get("paths") is None or _claim_scope_effectively_epic_wide(ev)
-                for ev in others.values()
-            )))
-            else ""
-        ),
-        # #12322 -- query_scope is the read-mode classifier for THIS call.
-        # `EPIC_WIDE_NO_PATHS_DECLARED` means the caller did not pass `--paths`
-        # AND did not post an active scoped claim, so we cannot prove
-        # disjointness from any blocker. `PATH_SCOPED` covers everything else
-        # (the caller is scoped one way or another). Co-rolled with the
-        # `exit 2` verdict (vs `exit 1`) below -- the difference is the
-        # actionable next step for the caller (re-run with `--paths` to lift
-        # the over-block).
-        "query_scope": query_scope,
-        # #12345 -- dead-glob witness on the CALLER side (mirror of
-        # `empty_scope` on the claim side, #10958). Lists the globs in
-        # `my_scope` that match zero tracked files in the repo. Empty
-        # when (a) caller declared no scope, (b) every glob is live, or
-        # (c) `tracked` was None (no git walk possible). Non-empty means
-        # the caller reissued with a typo'd path or a deleted file -- the
-        # verdict below has already routed the call to `NOT_SCOPED` when
-        # the dead globs cover the whole scope, otherwise the live globs
-        # continue to carry the disjointness test.
-        "caller_empty_scope": caller_empty_scope,
-        # #12862 -- the syntactically-valid subset of `caller_empty_scope`
-        # (dead globs that are not parse residue). Non-empty with an empty
-        # `blocking_lanes` and `query_scope == PATH_SCOPED` = a creation
-        # scope, expected to stay dead until the tranche lands.
-        "creation_scope_globs": creation_scope_globs,
-        # #12740 -- lane-keyed dead-glob map, aggregated over EVERY claim
-        # event (not just active claims). Empty (`{}`) when no glob of any
-        # claim matches zero tracked files, or when the tracked walk was
-        # impossible (`tracked is None` -> cannot prove deadness). Unlike the
-        # per-active-claim `empty_scope` (which disappears when a claim is
-        # released) and the stderr WARN (unread by the CI gate / picker /
-        # lane scripts), this key survives a release so a typo'd scope is
-        # always visible to a JSON sweep. Non-blocking by design -- it only
-        # reports; it does not change the verdict.
-        "dead_scope_globs": dead_scope_globs,
-        # #16570 -- the OPEN-PR leg's finding, merged into the ONE report so
-        # callers keep parsing a single JSON document. Empty when the caller
-        # gave no `--paths`, or when no OPEN PR of another lane touches them
-        # (PRs of the caller's own lane are not collisions and are omitted).
-        # Non-empty means an occupied file: the verdict below routes to
-        # `exit 2`, matching the contract `--paths` already carries (#9959).
-        "open_pr_collisions": [
-            _serialise_path_collision(c) for c in open_pr_collisions],
-        # #25082 -- le perimetre que la jambe PR-ouverte a reellement
-        # confronte (null = jambe sans objet). Il differe de `my_scope` quand
-        # le claim propre est une tranche livree et mergee : sans cette cle,
-        # un `open_pr_collisions: []` ne dit pas sur quels chemins il porte.
-        "open_pr_scope": open_pr_scope,
-        # #29837 -- le perimetre LARGE du claim actif, et les conflits
-        # detectes la-dessus : ils sont NOMMES (stderr), pas bloquants.
-        # Sans ces deux cles, un `open_pr_collisions: []` ne dirait pas que
-        # la jambe a ete restreinte a l'intention immediate.
-        "open_pr_wide_scope": wide_scope,
-        "open_pr_wide_collisions": [
-            _serialise_path_collision(c) for c in wide_collisions],
-        # #14300 -- the IMPLICIT leg's finding, same single-report contract
-        # as open_pr_collisions above. Non-empty routes the verdict below
-        # to `IMPLICIT` at exit 3 -- distinct from claim-BLOCKED (exit 1)
-        # and from the io/gh-error exit 2 that check_grain_free.py
-        # documents for this mode.
-        "implicit_occupation": implicit_occupation,
-        # #22408 -- `[]` seul ne distinguait pas « mesure : personne » de
-        # « jambe non demandee » (lazy by outcome) ni de « lecture echouee ».
-        # Ce booleen porte la difference ; les lecteurs qui font
-        # `data.get("implicit_occupation") or []` gardent leur comportement.
-        "implicit_occupation_measured": implicit_occupation_measured,
-    }
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
-
-    # #12345 -- SCOPE_DEAD_GLOB warning. When the caller declared a scope
-    # whose globs include at least one dead glob, surface the witness list
-    # on stderr so the caller fixes the typo at the call site instead of
-    # re-running with the same broken path. Best-effort: when the file walk
-    # failed (`tracked is None`), `caller_empty_scope` is empty by
-    # construction -- we never false-WARN outside a git repo. The warning
-    # is non-blocking on purpose: a PARTIALLY-dead scope still carries
-    # disjointness on its live part (`_filter_by_claim_scope` uses `my_scope`
-    # as-is); only an ENTIRELY-dead scope fails-CLOSED to `NOT_SCOPED` at
-    # `exit 2` via the verdict block below.
-    if caller_empty_scope:
-        dead = ", ".join(repr(g) for g in caller_empty_scope)
-        creation_note = (
-            " Those are syntactically valid -- read as a CREATION scope "
-            "(#12862): the paths are expected not to exist yet. The verdict "
-            "below clears if no lane blocks."
-            if creation_scope_globs else
-            " Reissue with valid paths to lift this hint."
-        )
-        print(
-            f"SCOPE_DEAD_GLOB: your declared scope contains globs that "
-            f"match zero tracked files in this repo: {dead}. The live "
-            f"globs (if any) continue to carry disjointness."
-            + creation_note,
-            file=sys.stderr,
-        )
-
-    # #10597 bonus -- SCOPE_ZERO_COVERAGE warning. When a lane declares a
-    # SCOPED claim whose expanded globs do not match any tracked file in
-    # the repo, the declaring lane gets a loud-but-non-blocking warning.
-    # The motivation is the same as the positive control: a glob that
-    # matches nothing is INDISTINGUISHABLE from a legitimately-empty
-    # scope, so the lane learns at the call site that its declared lock
-    # is empty and reissues with a valid glob. Best-effort: when the
-    # file walk fails (e.g. not in a git repo), we skip silently -- the
-    # warning is a usability hint, not a gate.
-    if not others and not stale_others and mine is not None:
-        warn = _scope_zero_coverage_warning(mine.get("paths"))
-        if warn is not None:
-            print(
-                f"SCOPE_ZERO_COVERAGE: your declared claim scope "
-                f"{warn['scope']!r} matches zero tracked files in the "
-                f"repo. The claim is recorded, but the lock is empty -- "
-                f"reissue with valid globs.",
-                file=sys.stderr,
-            )
-
-    # Stale warnings -- non-blocking, but loud enough to prompt a fresh claim.
-    for ln, ev in sorted(stale_others.items()):
-        age = _claim_age_hours(ev.created_at, now)
-        age_h = f"{age:.1f}" if age is not None else "?"
-        print(
-            f"STALE_CLAIM {ln} ({age_h}h >= {stale_threshold:g}h threshold) -- "
-            f"reprise autorisee, poster un nouveau [CLAIMED].",
-            file=sys.stderr,
-        )
-
-    # #13336 -- a DELIVERED whose PR state could not be resolved must be
-    # NAMED in the verdict, whatever the verdict. Before this, the JSON
-    # carried `delivered_claims_pr_states: {"N": null}` while the human line
-    # still said `CLEAR:` -- the second lane on #13216 read CLEAR and
-    # duplicated 49 lines that were already in an OPEN PR.
-    unresolved_delivered = [
-        (ev.get("lane") or "?", ev.get("pr_ref"), ev.get("pr_state_error"))
-        for ev in events
-        if ev.marker == "DELIVERED" and ev.get("pr_ref") is not None
-        and ev.get("pr_state") is None
-    ]
-
-    # #25873 -- the belt called without --paths and every other-lane claim is
-    # bounded (live paths:). The issue is SERVABLE: serve it (exit 0) and hand
-    # the caller the occupied paths so it works OUTSIDE that perimeter. An
-    # epic-wide claim routes to NOT_SCOPED (exit 2) below -- unchanged.
-    if query_scope == "SCOPED_OCCUPIED":
-        lines = [
-            f"SCOPED_OCCUPIED: #{payload.get('number')} est servable -- les "
-            f"claims des autres lanes sont bornes a des chemins."
+            and ev.get("pr_state") is None
         ]
-        for ln in sorted(occupied_paths):
-            lines.append(
-                f"chemins occupés par {ln} : {', '.join(occupied_paths[ln])}"
-                f" -- travailler hors de ce périmètre"
-            )
-        print("\n".join(lines))
-        return 0
-    # Human verdict after the JSON.
-    if others:
-        who = ", ".join(
-            f"{ln} (@{_fmt_active(ev)})" for ln, ev in sorted(others.items())
-        )
-        # #10395 Variante 2: display the intentions side-by-side when the
-        # comments carry them. A bare `BLOCKED` is not actionable on a
-        # multi-lane EPIC where two lanes might be working on disjoint
-        # notebooks -- surfacing the marker-line excerpts lets a coordinator
-        # (or the worker themselves) read disjoint intent at a glance and
-        # either narrow the claim's scope, post a `[RELEASED]`, or escalate.
-        intent_lines: list[str] = []
-        for ln, ev in sorted(others.items()):
-            tag = f"  - {ln}: "
-            excerpt = (ev.get("intent") if hasattr(ev, "get") else None) or "(no intent)"
-            intent_lines.append(f"{tag}{excerpt}")
-        intent_block = "\n".join(intent_lines)
-        # #12322 -- distinct verdict for EPIC_WIDE_NO_PATHS_DECLARED. The
-        # caller is asking without scoping themselves -- this is a
-        # `non-scope question` showing up as a `block`, which is the trap
-        # measured on #11112 (1 ESCALATION HIGH + 1 ASK HIGH in one day,
-        # both from the user, both rooted in the same `exit 1 + blocker names
-        # without the "re-scope to lift" hint). We keep `exit 1` semantics
-        # for the genuine-scope case (PATH_SCOPED with blockers, including
-        # the case where the caller narrowed their own scope and it still
-        # intersects a blocker), and split out `exit 2` for the call whose
-        # answer changes when the caller re-runs with `--paths`.
-        if query_scope == "EPIC_WIDE_NO_PATHS_DECLARED":
-            print(
-                f"\nNOT_SCOPED: this call did not pass `--paths` so we cannot "
-                f"prove disjointness on #{payload.get('number')}. The blockers "
-                f"below may not actually conflict with the files you intend to "
-                f"edit.\n"
-                f"  Blocked-by (legacy `blocking_lanes` field, taken at face value): "
-                f"{who}\n"
-                f"  Claimed scopes (marker-line excerpts -- #10395 Variante 2):\n"
-                f"{intent_block}\n"
-                f"  ACTION: re-run with `--paths <glob1> --paths <glob2> ...` "
-                f"matching the files you intend to edit. If your files intersect "
-                f"the blockers' scopes the call returns BLOCKED at `exit 1` "
-                f"(real conflict); if they are disjoint the call returns CLEAR "
-                f"at `exit 0`. Exiting with `exit 2` (distinct from real "
-                f"`exit 1` conflicts) so callers can branch on the verdict "
-                f"without false-alarming on a scope-typo.",
-                file=sys.stderr,
-            )
-            return 2
-        print(
-            f"\nBLOCKED: another lane holds an active claim on "
-            f"#{payload.get('number')}: {who}.\n"
-            f"Claimed scopes (marker-line excerpts -- #10395 Variante 2):\n"
-            f"{intent_block}\n"
-            # #14187 -- per-blocker intersection enumeration. On a wide
-            # `--paths` glob the caller may see N blockers but only M
-            # files are actually contested; surfacing the intersection
-            # per blocker (with a truncation warning past 25 entries)
-            # lets the caller re-scope to lift the block without a
-            # dashboard round-trip.
-            + (
-                "\n".join(
-                    f"  - {ln}: scope_intersection_paths = "
-                    f"{paths if not truncated else paths + ['...(truncated)']}"
-                    for ln, (paths, truncated) in scope_intersections.items()
-                    if paths
-                ) + "\n"
-                if scope_intersections and any(p for p, _ in scope_intersections.values())
-                else ""
-            )
-            + (
-                f"\n  Scope intersection: "
-                f"{sum(len(p) for p, _ in scope_intersections.values())} "
-                f"fichier(s) conteste(s) sur l'ensemble du scope. "
-                f"Fichiers libres du scope (hors blockers): "
-                f"{free_paths[:10]}{'...' if len(free_paths) > 10 else ''}"
-                f"{' (truncated at 25)' if free_truncated else ''}\n"
-                if (free_paths or any(p for p, _ in scope_intersections.values()))
-                else ""
-            )
-            + f"Do not start -- pick another grain, post a scope-narrowing "
-              f"`[CLAIMED] paths: ...`, or wait for release.",
-            file=sys.stderr,
-        )
-        # #12905 -- name the dead-scope lock. A blocker whose declared scope
-        # is ENTIRELY dead (every glob matches zero tracked files) was lifted
-        # to epic-wide by the #10958 fail-safe: it locks the WHOLE issue for
-        # every lane, including callers whose live scope is provably disjoint
-        # (#12905's reproduction on #12844: lane A live on the GT-17b
-        # notebook, blocked by lane B reserving asymmetric_information_lean/**
-        # before the path exists). The fail-closed verdict stays -- a dead
-        # scope must not DE-unlock -- but the blocking text now NAMES the
-        # mechanism: `WARN: glob sans correspondance` alone reads as "stale
-        # worktree", not as "this claim locks the whole umbrella". Same shape
-        # as the LOCKED (v2) sub-message below: explainer only, no exit-code
-        # change.
-        dead_scope_blockers = [
-            ev for ev in others.values()
-            if ev.get("paths") and _claim_scope_effectively_epic_wide(ev)
-        ]
-        if dead_scope_blockers:
-            lines = []
-            for ev in dead_scope_blockers:
-                dead = ", ".join(
-                    repr(g) for g in (ev.get("empty_scope") or ev.get("paths") or [])
-                )
-                ln = ev.get("lane") or "?"
-                lines.append(
-                    f"  - lane {ln} -- declared scope matches zero tracked "
-                    f"files ({dead})"
-                )
-            print(
-                f"\nDEAD-SCOPE LOCK (#12905): the blocker(s) above hold a "
-                f"`paths:` scope that matches NO tracked file yet. By the "
-                f"#10958 fail-safe such a claim is treated as EPIC-WIDE and "
-                f"locks the whole issue #{payload.get('number')} for every "
-                f"lane -- including yours, even when your scope is provably "
-                f"disjoint (the nominal case of a lane reserving a path it "
-                f"is about to create). The lock lifts when the blocking lane "
-                f"re-issues its claim once the path exists, posts "
-                f"`[RELEASED]`, or a coordinator writes an "
-                f"`[OVERRIDE] lane <m:w>` comment (cf #10223).\n"
-                + "\n".join(lines),
-                file=sys.stderr,
-            )
-        # #12386 -- v2 LOCKED verdict. When the blocker is a `[DELIVERED]`
-        # whose PR reached main (`locked: True`), a plain re-claim is NOT a
-        # path forward -- the issue is resolved. We surface a tailored message
-        # naming the merged PR and pointing at the `[OVERRIDE]` lane-comment
-        # machinery as the only escape (cf #10223, marker semantics: a
-        # coordinator `[OVERRIDE]` is the documented way to re-open a locked
-        # claim). Without this branch, a lane arriving on a CLEAR-summary
-        # would still see `blocking_lanes` empty AND the merged PR in
-        # `delivered_claims_pr_states` -- the message naming the lock is what
-        # closes the loop. We do NOT raise the exit code: 1 stays the
-        # `BLOCKED` verdict for both branches; the message discriminates.
-        locked_blockers = [
-            ev for ev in others.values() if ev.get("locked")
-        ]
-        if locked_blockers:
-            lines = []
-            for ev in locked_blockers:
-                pr = ev.get("pr_ref")
-                ln = ev.get("lane") or "?"
-                lines.append(f"  - lane {ln} -- PR #{pr} MERGED on main")
-            print(
-                f"\nLOCKED (v2): the issue is resolved on main by a MERGED "
-                f"PR. A plain re-claim is not a path forward -- the substance "
-                f"has reached `main` and the issue is considered done. The "
-                f"only mechanical escape is a coordinator `[OVERRIDE] lane "
-                f"<m:w>` comment on #{payload.get('number')} (cf #10223); "
-                f"the writer lane that delivered the merge (or any other "
-                f"lane) can also close the issue R5 (`Closes #N` in the next "
-                f"PR body, or `gh issue close --reason COMPLETED`).\n"
-                + "\n".join(lines),
-                file=sys.stderr,
-            )
-        # #13336 -- fail-CLOSED witness: a lane blocked HERE because its
-        # DELIVERED could not be resolved (permanent gh/schema error) must
-        # see the CAUSE, not just the block. The exit code is unchanged (1
-        # is BLOCKED); the message explains why a visible [DELIVERED] did
-        # not release the lane.
-        for ln, pr, why in unresolved_delivered:
-            reason = f" ({why})" if why else ""
-            print(
-                f"WARN: le [DELIVERED] lane {ln} -- PR #{pr} n'a pas libere "
-                f"la voie : etat de PR NON RESOLU, echec non transitoire"
-                f"{reason}. Fail-CLOSED #13336 -- la lane garde son lock "
-                f"jusqu'a resolution (gh/schema) ou arbitrage coordinateur.",
-                file=sys.stderr,
-            )
-        return 1
-    # #22500 point 3 -- le plafond hebdomadaire des EPICs : exit 1, comme tout
-    # BLOCKED. Il passe AVANT la branche `NOT_SCOPED` ci-dessous : celle-ci
-    # invite a re-executer avec `--paths`, et re-scoper ne leve PAS un plafond
-    # de visite -- le conseil serait faux. La cause imprimee est le litteral de
-    # l'organe (`umbrella_visit_cause`), inchange. Depuis #26414, la cause ne
-    # peut plus venir que d'un claim sur l'EPIC N lui-meme : les filles
-    # existantes ne sont plus plafonnees.
-    if epic_cap_verdict.get("cause"):
-        epic_number = epic_cap_verdict.get("epic")
-        where = (f"#{epic_number}" if epic_number is not None
-                 else "un EPIC parent")
-        print(
-            f"\nBLOCKED: {epic_cap_verdict['cause']}\n"
-            f"  #{payload.get('number')} EST l'EPIC {where}, deja visite "
-            f"cette semaine : une sous-issue y a ete creee, ou un marqueur "
-            f"de lane y a ete pose, il y a moins de 7 jours (#22500 point 3). "
-            f"Le plafond exempte les EPICs de classe `consolidation`, et "
-            f"l'issue elle-meme ne compte pas comme sa propre visite.\n"
-            f"{cap_action_line(where, epic_cap_verdict.get('daughters') or [])}",
-            file=sys.stderr,
-        )
-        return 1
-    # #12345 -- fail-CLOSED on an entirely-dead scope, EVEN with no
-    # blockers. Without this branch, a caller who typo'd every glob in
-    # `--paths` would see CLEAR + `exit 0` on an issue no one else has
-    # claimed, and the broken lock would authorise them to write anywhere.
-    # The acceptance on #12345 names this explicitly: a scope that is
-    # entirely dead "changes verdict and acquires an explanation; it
-    # does not gain the authorisation to write." We route to the same
-    # `NOT_SCOPED` + `exit 2` verdict the BLOCKED branch above emits,
-    # minus the blocker names (there are none) -- the actionable next
-    # step is the same: re-issue with valid globs.
-    if query_scope == "EPIC_WIDE_NO_PATHS_DECLARED":
-        dead = ", ".join(repr(g) for g in caller_empty_scope)
-        print(
-            f"\nNOT_SCOPED: this call's declared scope is entirely dead "
-            f"on #{payload.get('number')}: every glob in `--paths` matches "
-            f"zero tracked files ({dead}). The lock is empty -- the call "
-            f"does NOT clear to `exit 0` because a broken scope is not a "
-            f"permissive scope (#12345 fail-CLOSED). Re-run with valid "
-            f"`--paths <glob>` matching the files you intend to edit; if "
-            f"they intersect any blocker the call returns BLOCKED at "
-            f"`exit 1`, otherwise CLEAR at `exit 0`. Exiting with `exit 2` "
-            f"so callers can branch on the verdict without false-alarming "
-            f"on a scope-typo.",
-            file=sys.stderr,
-        )
-        return 2
-    # #16570 -- an OPEN PR of another lane touching the caller's `--paths` is
-    # an OCCUPIED file even though no marker was posted: the claim record is
-    # marker-based, and the strongest occupation signal (code already pushed)
-    # never reaches it. `exit 2` -- not `exit 1` -- because `BLOCKED` names a
-    # marker the caller can go read and argue with, while this one names a
-    # fact of the branch that no marker will confirm.
-    if open_pr_collisions:
-        tagged = [c for c in open_pr_collisions if c.lane is not None]
-        untagged = [c for c in open_pr_collisions if c.lane is None]
-        lines = [
-            f"\nBLOCKED: OPEN PR(s) of other lanes touch this call's "
-            f"`--paths` on #{payload.get('number')} -- no marker was posted, "
-            f"so the claim record read CLEAR.",
-            "",
-        ]
-        for c in tagged:
-            lines.append(
-                f"  - #{c.number} lane={c.lane} head={c.headRefName} "
-                f"files=[{', '.join(c.files)}] -- {c.title}"
-            )
-        for c in untagged:
-            lines.append(
-                f"  - #{c.number} lane=UNREADABLE head={c.headRefName} "
-                f"files=[{', '.join(c.files)}] -- {c.title}\n"
-                f"    (no `Grain:` lane tag in body; cannot attribute. "
-                f"Treat as a potential collision: coordinate before pushing.)"
-            )
-        lines.append(
-            "\nCoordinate with the owner(s), re-scope to paths no OPEN PR "
-            "touches, or pick another grain from the GLOBAL POOL "
-            "(`python scripts/coordination/tapis_rapide.py --lane "
-            "<machine:workspace>`)."
-        )
-        # Le renvoi porte sur le POOL, jamais sur un numero d'issue.
-        # Mesure du 2026-10-26 (lane myia-ai-01:CoursIA-2) : ce message
-        # pointait « (#16570) » -- l'issue qui a signale cette jambe-meme.
-        # #16570 est LIVREE (fix #16572 MERGED le 2026-09-18, label
-        # `candidate-delivered`) : un worker qui suit le repli atterrit sur
-        # un conteneur livre et peut y poser un claim. Le repli doit
-        # designer la SOURCE DU GRAIN (le pool global), pas un issue
-        # historiquement liee.
-        print("\n".join(lines), file=sys.stderr)
-        return 2
-    # #29837 -- le conflit HORS `--paths` est NOMME, pas bloquant : la jambe
-    # PR-ouverte est restreinte a l'intention immediate (les `--paths` de
-    # l'appel), mais la lane doit voir qu'une PR d'une autre lane touche un
-    # fichier qu'elle revendique encore dans son claim actif.
-    if wide_collisions:
-        lines = [
-            f"\nINFO: {len(wide_collisions)} PR(s) ouverte(s) d'autres lanes "
-            f"touchent des fichiers de VOTRE claim actif, HORS des `--paths` "
-            f"de cet appel. La jambe PR-ouverte est restreinte a vos "
-            f"`--paths` (intention immediate de la tranche, #29837) : ce "
-            f"conflit n'est PAS un blocage, mais il est a surveiller.",
-            "",
-        ]
-        for c in wide_collisions:
-            lines.append(
-                f"  - #{c.number} lane={c.lane or 'UNREADABLE'} "
-                f"head={c.headRefName} files=[{', '.join(c.files)}] -- {c.title}"
-            )
-        print("\n".join(lines), file=sys.stderr)
-    # #14300 -- IMPLICIT: an OPEN PR of another lane references this issue
-    # while no [CLAIMED] marker exists. Distinct verdict by mandate: the
-    # occupation is real (code is already pushed on the other lane's
-    # branch) but carries no marker authority, so it is neither CLEAR
-    # (exit 0) nor BLOCKED (exit 1); it is also not the io/gh-error exit 2
-    # that check_grain_free.py documents for this mode. Exit 3, its own
-    # contract. Paths are named per the body's exigence 2 -- the collision
-    # is a fact of FILE, not of issue.
-    if implicit_occupation:
-        lines = []
-        for pr in implicit_occupation:
-            files = pr.get("files") or []
-            shown = ", ".join(files[:3]) + (
-                f" (+{len(files) - 3} autres)" if len(files) > 3 else "")
-            delta = ""
-            if pr.get("additions") is not None:
-                delta = f"{pr['additions']}+/{pr['deletions'] or 0}-, "
-            lane = pr.get("lane") or "lane ILLISIBLE"
-            # #24788 -- un corps enumeratif ne retient que les references
-            # fortes ; le dire evite de lire l'occupation comme un simple
-            # `#N` perdu dans une liste.
-            why = ""
-            if pr.get("enumerative"):
-                why = (f" (corps enumeratif : {pr.get('cited_issues')} "
-                       f"numeros cites, reference forte retenue)")
-            lines.append(
-                f"IMPLICIT: lane {lane} a une PR ouverte "
-                f"(#{pr.get('number')}, {delta}sur {shown or 'fichiers inconnus'}) "
-                f"sans [CLAIMED] pose.{why}"
-            )
-        print("\n" + "\n".join(lines))
-        print(
-            "          Traiter comme occupee. Poser le marqueur ou "
-            "deconflicter avant d'editer (#14300)."
-        )
-        return 3
-    # #28869 -- la jambe IMPLICIT a ete DEMANDEE et n'a pas tourne : ce n'est
-    # pas un CLEAR, c'est une mesure ABSENTE. Jusqu'ici l'organe imprimait
-    # `implicit_occupation_measured: false`, un WARN sur stderr, puis
-    # `CLEAR` a `exit 0` -- un appelant qui lit le code de retour y voyait
-    # l'autorisation d'editer sur un perimetre que l'organe n'avait pas lu
-    # (#28097, 27/11 : un tirage reporte sur ce faux CLEAR, `GH_REPO` mal
-    # forme). `exit 2`, la famille io/gh-error deja documentee pour ce mode :
-    # ni BLOCKED (aucune lane n'est nommee) ni IMPLICIT (rien n'a ete lu).
-    if implicit_leg_requested and not implicit_occupation_measured:
-        print(
-            f"\nIMPLICIT_UNMEASURED: la jambe IMPLICIT (#14300) a ete "
-            f"demandee sur #{payload.get('number')} et n'a pas pu tourner : "
-            f"l'organe ne dit rien des PRs OUVERTES d'une autre lane qui "
-            f"referencent ce grain, et ne rend donc PAS CLEAR (#28869). Le "
-            f"WARN ci-dessus nomme la cause (slug `GH_REPO`, `gh` "
-            f"joignable) ; la corriger et relancer. `exit 2` : l'appelant "
-            f"branche sur l'absence de mesure, sans la lire comme un "
-            f"BLOCKED d'une autre lane.",
-            file=sys.stderr,
-        )
-        return 2
-    parts = []
-    if mine:
-        parts.append("resuming your own active claim")
-    if stale_others:
-        parts.append(f"{len(stale_others)} stale claim(s) bypassed")
-    note = f" ({'; '.join(parts)})" if parts else ""
-    print(f"\nCLEAR: no other lane claims #{payload.get('number')}{note}.")
-    # #12862 -- the acceptance asks that one invocation surface BOTH the
-    # dead-glob count AND the blocker set, so a CLEAR on a creation scope
-    # can never be misread as a CLEAR on a live scope.
-    if creation_scope_globs:
-        print(
-            f"  scope de creation : {len(creation_scope_globs)} glob(s) sans "
-            f"correspondance sur les fichiers trackes, aucune lane bloquante "
-            f"(blocking_lanes: []). Les chemins vises n'existent pas encore -- "
-            f"etat attendu pour une tranche de creation (#12862)."
-        )
-    if unresolved_delivered:
-        # #13336 -- CLEAR is not an all-clear when a delivery's PR could not
-        # be resolved: the lane may still be holding an OPEN PR on this issue.
-        for ln, pr, why in unresolved_delivered:
-            reason = f" ({why})" if why else ""
-            print(
-                f"WARN: [DELIVERED] lane {ln} -- PR #{pr} non resolu{reason}: "
-                f"l'etat vivant de la PR n'a pas pu etre lu, verifiez-la "
-                f"avant de demarrer (#13336).",
-                file=sys.stderr,
-            )
-    return 0
+
+        verdict = lane_claim_verdict.decide_verdict(
+            lane_claim_verdict.VerdictFacts(
+                issue=self.payload.get("number"),
+                blockers=tuple(
+                    (ln, _fmt_active(ev), ev.get("intent"))
+                    for ln, ev in sorted(self.others.items())
+                ),
+                query_scope=self.query_scope,
+                occupied_paths=self.occupied_paths,
+                scope_intersections=self.scope_intersections,
+                free_paths=tuple(self.free_paths),
+                free_truncated=self.free_truncated,
+                epic_cap=self.epic_cap_verdict,
+                open_pr_collisions=open_pr_facts,
+                wide_collisions=wide_pr_facts,
+                implicit_occupation=tuple(self.implicit_occupation),
+                implicit_leg_requested=self.implicit_leg_requested,
+                implicit_occupation_measured=self.implicit_occupation_measured,
+                has_own_claim=bool(self.mine),
+                stale_count=len(self.stale_others),
+                creation_scope_globs=tuple(self.creation_scope_globs),
+                caller_empty_scope=tuple(self.caller_empty_scope),
+                unresolved_delivered=tuple(unresolved_delivered),
+                dead_scope_blockers=tuple(
+                    (ev.get("lane") or "?",
+                     tuple(ev.get("empty_scope") or ev.get("paths") or []))
+                    for ev in self.others.values()
+                    if ev.get("paths") and _claim_scope_effectively_epic_wide(ev)
+                ),
+                locked_blockers=tuple(
+                    (ev.get("lane") or "?", ev.get("pr_ref"))
+                    for ev in self.others.values() if ev.get("locked")
+                ),
+                cap_action_line=cap_action_line,
+            ))
+        for flux, line in verdict.lines:
+            if flux == lane_claim_verdict.FLUX_OUT:
+                print(line)
+            else:
+                print(line, file=sys.stderr)
+        return verdict.exit_code
 
 
-def _blocking_lanes_from_summary(stdout_text: str) -> list[str]:
-    """Les lanes bloquantes portees par le resume JSON d'un `_run_check`.
+def _run_check(payload: dict, my_lane: str, stale_threshold=None,
+               now: datetime | None = None,
+               my_paths: list[str] | None = None,
+               pr_states: dict[int, str] | None = None,
+               pr_files: dict[int, list[str]] | None = None,
+               pr_bodies: dict[int, str | None] | None = None,
+               check_open_pr_paths: bool = False,
+               epic_cap: bool = False,
+               epic_cap_probe=None,
+               serve_bounded: bool = False) -> int:
+    """Check a single issue and emit the JSON report and human verdict.
 
-    #22983 -- le resume JSON (`print(json.dumps(summary, ...))`) porte
-    `blocking_lanes` ; le message `NOT_SCOPED:` va, lui, sur **stderr**
-    (`file=sys.stderr`, l.3881). Le reduiteur du picker historique lit le
-    JSON et rend BLOCKED des qu'`blocking_lanes` est non vide ; la voie
-    batch, elle, ne lisait que le **stdout** a la recherche du mot
-    `NOT_SCOPED` -- qui n'y est jamais. Mesure du 27/10 : 14 issues sur
-    150 rendaient le verdict `ERROR` alors que 4 lanes en tenaient le
-    grain.
-
-    Consequence : `ERROR` est **servable** par le tapis (fail-OPEN assume,
-    l.9438 du picker) quand `BLOCKED` est retenu. La voie batch servait
-    donc des grains tenus par d'autres lanes -- exactement la collision que
-    la jambe IMPLICIT (#14300) existe pour empecher.
-
-    Le predicat est celui du reduiteur historique : `blocking_lanes`
-    non vide -> BLOCKED. `raw_decode` (et non `loads`) parce que le stdout
-    porte une phrase humaine APRES l'objet.
+    A blocking claim returns 1, an unknown or unscoped verdict 2, and
+    implicit occupation 3. A clear or servable issue returns 0.
+    Qualification can reject an issue before any claim or PR read.
     """
-    text = stdout_text or ""
-    brace = text.find("{")
-    if brace == -1:
-        return []
-    try:
-        data, _ = json.JSONDecoder().raw_decode(text[brace:])
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(data, dict):
-        return []
-    blocking = data.get("blocking_lanes") or []
-    if not isinstance(blocking, list):
-        return []
-    return [str(b) for b in blocking]
+    code_motif = _qualification_grain(payload, my_lane, now)
+    if code_motif:
+        code, motif = code_motif
+        verdict = lane_claim_verdict.qualification_verdict(code, motif)
+        for _flux, line in verdict.lines:
+            print(line, file=sys.stderr)
+        return verdict.exit_code
+
+    check = _IssueClaimCheck(payload, my_lane, now, my_paths)
+    check.read_claims(pr_files, pr_states, pr_bodies)
+    check.check_open_prs(check_open_pr_paths)
+    check.filter_claims(stale_threshold)
+    check.check_implicit_occupation(check_open_pr_paths)
+    check.measure_scope(serve_bounded)
+    check.check_epic_cap(epic_cap, epic_cap_probe)
+    open_pr_facts, wide_pr_facts = check.emit_summary()
+    check.emit_warnings()
+    return check.emit_verdict(open_pr_facts, wide_pr_facts)
 
 
-def _occupied_paths_from_summary(stdout_text: str) -> dict[str, list[str]]:
-    """#25873 -- the `occupied_paths` field of a `_run_check` resume JSON.
-
-    Sibling of `_blocking_lanes_from_summary`: the batch path reads the two
-    flux (stdout JSON + stderr verdict) and the belt needs the occupied paths
-    to tell the lane to work OUTSIDE that perimeter. Same `raw_decode` (the
-    stdout carries a human phrase after the object). Empty when the JSON is
-    absent, is not a dict, or the verdict is not SCOPED_OCCUPIED.
-    """
-    text = stdout_text or ""
-    brace = text.find("{")
-    if brace == -1:
-        return {}
-    try:
-        data, _ = json.JSONDecoder().raw_decode(text[brace:])
-    except json.JSONDecodeError:
-        return {}
-    if not isinstance(data, dict):
-        return {}
-    occ = data.get("occupied_paths")
-    if not isinstance(occ, dict):
-        return {}
-    return {str(k): [str(p) for p in v] for k, v in occ.items() if v}
+# --- Coquilles de compatibilite : la DECISION est dans le module pur -----
+#
+# Les trois predicats ci-dessous sont interroges SUR L'ORGANE par des
+# tests epingles (`test_claim_probe_blocker_named.py`,
+# `test_lane_claim_batch_not_scoped.py`). Ils restent donc accessibles
+# ici, mais ne portent plus la regle : elle est ecrite en un seul endroit,
+# `scripts/coordination/lane_claim_batch.py`.
 
 
 def _summarize_run_check_output(verdict_text: str, returncode: int) -> str:
-    """Court libelle machine-consommable issu de la sortie d'un `_run_check`.
-
-    Le code de retour de `_run_check`:
-        0 -> CLEAR (libre)
-        1 -> BLOCKED (autre lane tient un claim)
-        2 -> NOT_SCOPED / path-collision / gh-error
-        3 -> IMPLICIT (#14300, PR ouverte d'une autre lane)
-
-    Le texte porte la phrase "CLEAR: no other lane claims #N" ou
-    "BLOCKED: another lane holds an active claim on #N" ou
-    "IMPLICIT: lane X a une PR ouverte ..." ou un WARN NOT_SCOPED.
-
-    #22916 -- ce texte doit etre la CONCATENATION stdout + stderr, pas
-    le seul stdout : les deux verdicts `NOT_SCOPED` (call sans
-    `--paths`, et scope entierement mort #12345) partent sur **stderr**
-    juste avant `return 2`. Un resume nourri du seul stdout ne trouvait
-    donc jamais la phrase et classait tout scope mort en `ERROR`, alors
-    que le verdict est `BLOCKED` pour un appelant -- c'est la meme
-    famille d'echec que #22684 (le verdict existait, le resume ne le
-    voyait pas). Le stream qui porte la phrase est un detail d'emission :
-    un resume qui en depend n'est pas un resume, c'est un couplage.
-
-    Pour le batch (#19643, c.1778) on s'en tient a 4 codes. Le picker
-    (pick_idle_grain.check_claims) les remappe sur ses propres codes
-    internes, et la nuance OWNED_BY_ME / FREE_STALE est portee par
-    d'autres jambes -- le mode batch est une borne superieure du cout
-    (1 subprocess.run au lieu de N), pas une degradation de la
-    discrimination. Source: PR #21373 review ai-01 5571014393.
-    """
-    text = verdict_text or ""
-    if returncode == 0:
-        return "FREE"
-    if returncode == 3:
-        return "IMPLICIT"
-    if returncode == 1:
-        return "BLOCKED"
-    if returncode == 2:
-        # exit 2 = NOT_SCOPED, path-collision, ou gh-error. Le picker
-        # n'agit pas sur un verdict 2 (sortie du chemin "free" du
-        # picker), donc on le note sans le confondre avec un BLOCKED
-        # d'une autre lane.
-        #
-        # #23098 : la classe `NOT_SCOPED` **nomme** son bloquant (le
-        # champ `Blocked-by (legacy blocking_lanes field...)` et la
-        # liste des scopes revendiques). Ce n'est donc pas un verdict
-        # muet : le reducer doit le lire comme un blocage, sinon un
-        # grain occupe reste servable (`ERROR` est servable par
-        # defaut, cf pick_idle_grain.py). Le texte peut arriver sur
-        # stdout OU stderr selon la branche -- les deux flux sont
-        # concatenees par l'appelant.
-        if "NOT_SCOPED" in text or "OPEN PR(s) of other lanes touch" in text:
-            return "BLOCKED"
-        return "ERROR"
-    return f"EXIT_{returncode}"
-
-
-# Prefixes des lignes-verdict de `_run_check`. Extraits ici parce que
-# deux jambes les consultent (le resume machine et le champ `human`),
-# et que #22916 a montre qu'une jambe qui en oublie une source rend un
-# diagnostic faux sans jamais echouer.
-_VERDICT_LINE_PREFIXES = (
-    "CLEAR:", "BLOCKED:", "IMPLICIT:", "LOCKED",
-    "DEAD-SCOPE", "NOT_SCOPED", "SCOPED_OCCUPIED", "DUMP",
-    "IMPLICIT_UNMEASURED",  # #28869 : jambe demandee, non tournee (exit 2)
-)
-
-
-def _find_verdict_line(text: str) -> str:
-    """Derniere ligne-verdict de `text`, ou chaine vide (#22916).
-
-    Parcourt de la fin vers le debut pour eviter le bruit du JSON de
-    synthese imprime avant le verdict. Ne regarde qu'un flux a la fois :
-    l'appelant passe stdout puis stderr, dans cet ordre.
-    """
-    for line in reversed((text or "").splitlines()):
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith(_VERDICT_LINE_PREFIXES):
-            return stripped
-    return ""
+    """Coquille : la regle est dans `coordination/lane_claim_batch.py`."""
+    return lane_claim_batch.summarize_run_check_output(
+        verdict_text, returncode)
 
 
 def _names_a_blocker(evidence: str, stdout_json: str = "") -> bool:
-    """Le verdict nomme-t-il un bloquant ? (predicat #23098)
+    """Coquille : la regle est dans `coordination/lane_claim_batch.py`."""
+    return lane_claim_batch.names_a_blocker(evidence, stdout_json=stdout_json)
 
-    `ERROR` est **servable par defaut** cote tapis : on ne refuse pas un
-    grain faute d'avoir pu verifier son claim. Ce fail-open est assume et
-    doit rester entier la ou l'organe est reellement muet.
 
-    Mais un verdict qui **nomme** son bloquant n'est pas muet : `NOT_SCOPED`
-    porte le champ `Blocked-by (legacy blocking_lanes field, taken at face
-    value)` et les scopes revendiques ; `BLOCKED` porte la phrase
-    `BLOCKED: another lane holds an active claim`. Traiter ces deux classes
-    comme `ERROR` laissait un grain **occupe** au fond de l'urne -- mesure
-    du 2026-10-30 (c.746) : #20035, #19741 et #14318 sortaient tous
-    `code=ERROR, human=(ERROR)` du batch alors que le meme appel unitaire
-    rendait `NOT_SCOPED` + `Blocked-by ...` (voir le test du depot
-    `assert "NOT_SCOPED" in captured.err`).
-
-    Ce predicat separe les deux classes : il ne dit PAS que le grain est
-    libre, il dit que l'organe **a repondu** -- donc qu'il n'a pas le droit
-    de le servir en fail-open.
-
-    Sources de preuve :
-    - le JSON de synthese porte `blocking_lanes` (liste non vide = bloquant
-      nomme) ;
-    - le texte porte `Blocked-by (legacy `blocking_lanes` field` ou la
-      phrase `BLOCKED: another lane holds an active claim`.
-    """
-    text = evidence or ""
-    if stdout_json:
-        brace = stdout_json.find("{")
-        if brace != -1:
-            try:
-                data, _ = json.JSONDecoder().raw_decode(stdout_json[brace:])
-            except json.JSONDecodeError:
-                data = None
-            if isinstance(data, dict):
-                if data.get("blocking_lanes"):
-                    return True
-                # Un claim actif d'une autre lane, meme sans
-                # `blocking_lanes` (le champ legacy est parfois vide
-                # alors que `active_claims` est peuple) : le verdict
-                # `BLOCKED:` le dit aussi sur la sortie humaine.
-                if data.get("blocked") is True and data.get("active_claims"):
-                    return True
-    if "Blocked-by (legacy `blocking_lanes` field" in text:
-        return True
-    if "BLOCKED: another lane holds an active claim" in text:
-        return True
-    if "OPEN PR(s) of other lanes touch" in text:
-        return True
-    return False
+def _find_verdict_line(text: str) -> str:
+    """Coquille : la regle est dans `coordination/lane_claim_batch.py`."""
+    return lane_claim_batch.find_verdict_line(text)
 
 
 def _collect_delivered_pr_refs(issues: list[str]) -> list[int]:
@@ -7397,6 +5275,57 @@ def _collect_delivered_pr_refs(issues: list[str]) -> list[int]:
                 if ref and ref not in refs:
                     refs.append(ref)
     return refs
+
+
+def _reuse_delivered_pr_files(refs: list[int]) -> None:
+    """Reuse the session's complete PR inventory for delivered scopes.
+
+    The occupation index includes old names, unlike the in-flight files
+    used to resolve dead scopes. Stacked PRs carry a reduced diff and must
+    keep the regular reader. Never replace an explicit file-cache result.
+    """
+    wanted = {ref for ref in refs if ref not in _PR_FILES_CACHE
+              and _PR_STATE_CACHE.get(ref, (None, None))[0] == "OPEN"}
+    if not wanted:
+        return
+    prs = _OPEN_PRS_MEMO if _OPEN_PRS_MEMO is not None else _read_open_prs_cache()
+    ready = {}
+    for pr in prs or []:
+        if not isinstance(pr, dict) or pr.get("number") not in wanted:
+            continue
+        if pr.get("baseRefName") != "main" or not pr.get("headRefOid"):
+            continue
+        number = pr["number"]
+        known = _PREFETCHED_PR_REFS.get(number)
+        if known is not None:
+            if known != (pr["headRefOid"], pr["baseRefName"]):
+                continue
+        else:
+            # An explicit in-memory snapshot may supply states and files
+            # together. A session file on disk alone cannot establish this.
+            states = (_SNAPSHOT or {}).get("prs") or {}
+            if _OPEN_PRS_CACHE_PATH or _OPEN_PRS_MEMO is None:
+                continue
+            if states.get(str(number), states.get(number)) != "OPEN":
+                continue
+        files, old = pr.get("files"), pr.get("renames")
+        if not isinstance(files, list) or not isinstance(old, list):
+            continue
+        if len(files) > 100 or not all(isinstance(p, str) and p for p in old):
+            continue
+        paths = [f.get("path") for f in files if isinstance(f, dict)]
+        if len(paths) != len(files) or not all(isinstance(p, str) and p for p in paths):
+            continue
+        previous = set(old)
+        if not previous.issubset(paths):
+            continue
+        current = [p for p in paths if p not in previous]
+        if current:
+            ready[number] = current
+    # A partial hit could turn a grouped read into a direct one for a
+    # neighbouring PR, changing which paths are visible beyond file 100.
+    if ready.keys() == wanted:
+        _PR_FILES_CACHE.update(ready)
 
 
 def check_issues_batch(
@@ -7454,12 +5383,12 @@ def check_issues_batch(
     # `pr_states` : elle serait fail-OPEN pour les PRs absentes.
     if len(issues) > 1:
         try:
-            _refs = _collect_delivered_pr_refs(issues)
+            delivered = _collect_delivered_pr_refs(issues)
             # #22983 -- les etats deja en cache (precharges par la phase
             # reseau du tapis) ne sont pas relus : le tirage reste sans
             # appel GitHub. Le cache reste la source de verite ; une PR
             # absente du cache part sur son chemin historique.
-            _refs = [r for r in _refs if r not in _PR_STATE_CACHE]
+            _refs = [r for r in delivered if r not in _PR_STATE_CACHE]
             if _refs:
                 _states = _prefetch_pr_states(_refs)
                 if _states:
@@ -7484,19 +5413,29 @@ def check_issues_batch(
                 if _files:
                     _phase(f"fichiers de PR: {len(_files)} lus en 1 appel "
                            f"(prefetch groupe)")
+            elif (delivered and not my_paths and not from_json
+                  and all(_snapshot_issue_payload(str(n)) is not None for n in issues)):
+                _reuse_delivered_pr_files(delivered)
         except Exception:  # noqa: BLE001 - le repli unitaire reste valable
             pass
 
     for idx, raw_issue in enumerate(issues):
         issue = str(raw_issue)
         issue_t0 = _time.monotonic()
-        result: dict = {"issue": issue, "exit": None, "code": None,
-                        "human": "", "duration": 0.0, "stderr_tail": ""}
         # Capture stdout+stderr du check unitaire, sans bruit sur le
         # stdout reel (le resultat sort en JSON, pas en texte).
         buf_out = io.StringIO()
         buf_err = io.StringIO()
         rc = 2  # default si la branche n'aboutit pas
+        # La DECISION (code, human, blocker_named, occupied_paths,
+        # stderr_tail et l'ORDRE des cles du payload) est dans le module pur
+        # `coordination/lane_claim_batch.py`. Le verdict nait ici, AVANT les
+        # lectures, et le module le remplit EN PLACE : l'organe mesure (`rc`,
+        # les deux flux, `duration`) et demande chaque decision. Une decision
+        # qui leve laisse dans le verdict ce qui a deja ete decide -- le code
+        # de sortie en tete (#26364, T7 : l'ordre de l'organe d'avant
+        # l'extraction).
+        result = lane_claim_batch.new_issue_verdict(issue)
         try:
             _phase(f"#{issue} fetch+check ({idx + 1}/{len(issues)})")
             if from_json:
@@ -7504,8 +5443,8 @@ def check_issues_batch(
                     payload = json.loads(
                         Path(from_json).read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError) as exc:
-                    result["code"] = "ERROR"
-                    result["human"] = f"from-json: {exc}"
+                    lane_claim_batch.fail_issue_verdict(
+                        result, lane_claim_batch.FAILURE_FROM_JSON, str(exc))
                     result["duration"] = round(
                         _time.monotonic() - issue_t0, 4)
                     results[issue] = result
@@ -7523,8 +5462,8 @@ def check_issues_batch(
                     try:
                         payload = _gh_issue_comments(issue)
                     except (RuntimeError, ValueError) as exc:
-                        result["code"] = "ERROR"
-                        result["human"] = f"gh: {exc}"
+                        lane_claim_batch.fail_issue_verdict(
+                            result, lane_claim_batch.FAILURE_GH, str(exc))
                         result["duration"] = round(
                             _time.monotonic() - issue_t0, 4)
                         results[issue] = result
@@ -7547,71 +5486,15 @@ def check_issues_batch(
                     check_open_pr_paths=True,
                     serve_bounded=serve_bounded,
                 )
-            result["exit"] = rc
-            captured = buf_out.getvalue()
-            err_captured = buf_err.getvalue()
-            # #22916 / #23098 -- le resume lit les DEUX flux : les verdicts
-            # `NOT_SCOPED` partent sur stderr (#12345, et le call sans
-            # `--paths`), le JSON de synthese et les verdicts BLOCKED /
-            # CLEAR sur stdout. Ne nourrir que stdout classait un scope
-            # mort en ERROR.
-            evidence = captured + "\n" + err_captured
-            result["code"] = _summarize_run_check_output(evidence, rc)
-            # Le bloquant est-il NOMME, quel que soit le code de sortie ?
-            # C'est le predicat que le tapis consomme (#23098, acceptance
-            # 2) : un `ERROR` muet reste servable (fail-open assume), un
-            # `ERROR` qui nomme un bloquant ne l'est plus.
-            result["blocker_named"] = _names_a_blocker(
-                evidence, stdout_json=captured)
-            # #25873 -- SCOPED_OCCUPIED: le belt lit les chemins occupés par les
-            # claims bornes des autres lanes pour servir l'issue AVEC cette liste
-            # (travailler hors de ce périmètre) au lieu de l'écarter. Vide hors
-            # du verdict SCOPED_OCCUPIED.
-            result["occupied_paths"] = _occupied_paths_from_summary(captured)
-            # #22983 -- la voie batch doit rendre le MEME verdict que le
-            # reduiteur historique du picker : `exit 2` + un resume JSON qui
-            # nomme des lanes bloquantes = BLOCKED. Ce cas est distinct de
-            # `NOT_SCOPED` (#23098, qui lit la mention litterale sur stdout
-            # OU stderr) : ici, c'est le resume JSON sur stdout qui porte la
-            # liste. La clause ne peut qu'ABAISSER `ERROR` vers `BLOCKED`,
-            # jamais l'inverse.
-            bloquantes = []
-            if result["code"] == "ERROR" and rc == 2:
-                bloquantes = _blocking_lanes_from_summary(captured)
-                if bloquantes:
-                    result["code"] = "BLOCKED"
-            # Human: stdout d'abord (verdict canonique), stderr en repli --
-            # jamais un melange, pour qu'une erreur de diagnostic sur stderr
-            # ne puisse pas masquer le verdict rendu sur stdout (#22916).
-            verdict_line = (_find_verdict_line(captured)
-                            or _find_verdict_line(err_captured))
-            if bloquantes:
-                # #22983 -- meme libelle que le reduiteur historique du
-                # picker (« BLOQUE par <lanes> ») : la voie batch et la
-                # voie historique doivent se distinguer sur le VERDICT,
-                # pas sur la phrase. La phrase lue dans le stdout
-                # (« CLEAR: ... ») ne prime pas ici : le resume JSON
-                # fait foi.
-                result["human"] = "BLOQUE par " + ", ".join(bloquantes)
-            elif verdict_line:
-                result["human"] = verdict_line[:200]
-            else:
-                # Pas de ligne-verdict : ERROR (exit 2) ou sortie
-                # minimale. Le `code` est deja informatif ; on le
-                # garde comme reponse humaine. Le `stderr_tail`
-                # contient le detail (scope typo, transport, etc).
-                result["human"] = f"({result['code']})"
-            if not result["human"]:
-                result["human"] = result["code"]
+            lane_claim_batch.decide_issue_verdict(
+                result, rc, buf_out.getvalue(), buf_err.getvalue())
         except Exception as exc:  # noqa: BLE001 - diagnostic best-effort
-            result["code"] = "ERROR"
-            result["human"] = f"(batch indisponible: {type(exc).__name__})"
-        result["duration"] = round(_time.monotonic() - issue_t0, 4)
-        # Stderr tail : 200 derniers chars (les WARN longs -- #11239,
-        # #12624, scope dead -- sont diagnostiques sans inonder).
-        err_text = buf_err.getvalue()
-        if err_text:
-            result["stderr_tail"] = err_text[-200:].strip()
+            lane_claim_batch.fail_issue_verdict(
+                result, lane_claim_batch.FAILURE_EXCEPTION,
+                type(exc).__name__)
+        lane_claim_batch.close_issue_verdict(
+            result, round(_time.monotonic() - issue_t0, 4),
+            buf_err.getvalue())
         results[issue] = result
         _phase(f"#{issue} done code={result['code']} exit={rc} "
                f"dur={result['duration']}s")
@@ -7619,14 +5502,8 @@ def check_issues_batch(
     total_wall = round(_time.monotonic() - t0, 4)
     _phase(f"batch end: total_wall={total_wall}s")
 
-    output = {
-        "mode": "batch",
-        "lane": lane,
-        "n_issues": len(issues),
-        "results": results,
-        "phases": phases,
-        "total_wall": total_wall,
-    }
+    output = lane_claim_batch.build_batch_output(
+        lane, issues, results, phases, total_wall)
     return output
 
 
@@ -8024,24 +5901,96 @@ def _fmt_active(ev: ClaimEvent) -> str:
 class PathCollision:
     """One OPEN PR that intersects the caller's paths on a different lane."""
 
-    def __init__(self, pr: dict, lane: str | None, files: list[str]) -> None:
+    def __init__(self, pr: dict, lane: str | None, files: list[str],
+                 line_ranges: dict | None = None) -> None:
         self.pr = pr
         self.number = pr.get("number")
         self.title = pr.get("title", "")
         self.headRefName = pr.get("headRefName", "")
         self.lane = lane
         self.files = files  # the PR files that intersect the patterns
+        # #32290 -- plages de lignes touchees par la PR, par fichier.
+        # `None` = information NON MESUREE (patch illisible ou tronque) :
+        # l'agent ne peut alors pas conclure « pas de collision de lignes ».
+        self.line_ranges = line_ranges
 
 
 def _serialise_path_collision(c: PathCollision) -> dict:
     """Render a `PathCollision` as the JSON shape both callers publish."""
-    return {
+    out = {
         "number": c.number,
         "title": c.title,
         "headRefName": c.headRefName,
         "lane": c.lane,
         "files_intersecting": c.files,
     }
+    if c.line_ranges is not None:
+        out["line_ranges"] = c.line_ranges
+    return out
+
+
+# --- #32290 -- la collision se mesure au FICHIER ; on publie aussi les LIGNES
+#
+# L'intersection du mode `--paths` se fait au CHEMIN : deux PRs qui touchent
+# le meme fichier sont en collision, meme si leurs patchs ne se recouvrent
+# pas. Mesure du 2026-12-15 (sur `check_kernel_drift.py`) : cinq PRs
+# ouvertes d'autres lanes, quatre MECANIQUEMENT mergables (deux patchs
+# disjoints, deux patchs identiques octet pour octet), une seule reellement
+# conflictuelle -- et le garde ne publie que `files_intersecting` : il n'a
+# pas l'information.
+#
+# Ce correctif ENRICHIT le rapport, il ne change pas le verdict : la jambe
+# reste fail-CLOSED (BLOCKED). Ce qui change : le rapport dit OU se trouve
+# la collision (les plages de lignes) et signale les PRs dont les plages se
+# recouvrent.
+
+def _fetch_pr_patches(pr_number: int) -> list[dict]:
+    """Fichiers d'une PR avec leur patch (REST, pagine). Best effort."""
+    try:
+        repo = _gh_repo_name_with_owner()
+    except Exception:
+        return []
+    owner, name = repo.split("/", 1)
+    try:
+        proc = _run_bounded(
+            [
+                "gh", "api", "--paginate",
+                f"repos/{owner}/{name}/pulls/{pr_number}/files?per_page=100",
+            ],
+            timeout=_GH_OPEN_PRS_TIMEOUT_S,
+            env=_read_env(),  # LECTURE (#17437)
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    if proc.returncode != 0:
+        return []
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return []
+    return payload if isinstance(payload, list) else []
+
+
+def _pr_line_ranges(pr_number: int, wanted: list[str]) -> dict:
+    """Plages de lignes touchees par une PR, par fichier interet.
+
+    La lecture pure (en-tetes `@@`, recouvrement, completude du patch) est
+    dans `scripts/coordination/claim_line_ranges.py` ; l'appel `gh` reste
+    ici, dont le seau de lecture est un contrat du depot (#17437).
+    """
+    return claim_line_ranges.pr_line_ranges(
+        pr_number, wanted, _fetch_pr_patches)
+
+
+def _line_collisions(collisions: list[PathCollision]) -> list[dict]:
+    """Fichiers ou les PRs en collision se recouvrent LIGNE par LIGNE.
+
+    `overlaps` liste les paires de PRs et les plages communes mesurees ;
+    `unknown` signale un patch tronque ou illisible : le recouvrement est
+    alors inconcluant, jamais « absent ».
+    """
+    return claim_line_ranges.line_collisions(
+        [(c.number, c.line_ranges) for c in collisions])
 
 
 def _open_pr_leg_scope(
@@ -8236,6 +6185,21 @@ def _run_check_paths(
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
+    # #32290 -- enrichissement du rapport : les plages de lignes touchees par
+    # chaque PR en collision. Le VERDICT ne change pas (la jambe reste
+    # fail-CLOSED) ; ce qui change est l'information publiee : ou se trouve
+    # la collision, et quelles PRs se recouvrent ligne a ligne.
+    if os.environ.get("CHECK_LANE_CLAIM_LINE_RANGES", "1") != "0":
+        for coll in list(collisions) + list(self_overlap):
+            number = coll.number
+            if not isinstance(number, int):
+                continue
+            try:
+                coll.line_ranges = _pr_line_ranges(number, coll.files)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                coll.line_ranges = None
+    line_collisions = _line_collisions(list(collisions) + list(self_overlap))
+
     summary = {
         "mode": "paths",
         "paths": list(paths),
@@ -8248,6 +6212,7 @@ def _run_check_paths(
             _serialise_path_collision(c) for c in collisions
             if c.lane is None
         ],
+        "line_collisions": line_collisions,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
@@ -8271,6 +6236,17 @@ def _run_check_paths(
                 f"files=[{inter}] -- {c.title}\n"
                 f"    (no `Grain:` lane tag in body; cannot attribute. "
                 f"Treat as a potential collision: coordinate before pushing.)"
+            )
+        for lc in line_collisions:
+            pairs = "; ".join(
+                "#%s/#%s lignes %s" % (o["prs"][0], o["prs"][1], o["ranges"])
+                for o in lc["overlaps"]
+            )
+            msg.append(
+                f"  lines: {lc['path']} -> "
+                f"{pairs or 'aucun recouvrement mesure'}"
+                + (" (INCONNU : patch tronque ou illisible)"
+                   if lc["unknown"] else "")
             )
         msg.append(
             "\nDo not start -- coordinate with the owner(s), or pick "
@@ -8489,9 +6465,9 @@ def main(argv: list[str] | None = None) -> int:
                         "blocked (#11064). Coordinator arbitration only -- "
                         "the reading side still honours [OVERRIDE] markers.")
     args = p.parse_args(argv)
+    if pr_provenance.is_shallow_repo(): return pr_provenance.shallow_clone_refusal()
     # #23720 -- the caller's own scope (`--paths`) is compared with the
-    # claims' scopes: both sides must be spelled the same way, otherwise the
-    # intersection is computed between two spellings of one path and yields
+    # claims' scopes: both sides must be spelled the same way, or it yields
     # nothing. The reader normalizes the claims' side; the caller's side is
     # normalized here, at the boundary.
     if args.paths is not None:

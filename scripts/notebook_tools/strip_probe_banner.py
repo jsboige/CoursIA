@@ -48,11 +48,16 @@ Variants (``--variant``):
   the output, not lines inside it.
 - ``both`` — the two sets together.
 
-The sets are deliberately **disjoint**: the guard is calibrated against the
-committed corpus, so folding the discovery signature into
-``BANNER_SIGNATURES`` would report the inherited residue (177 notebooks
-measured on 2026-10-30) as new defects. The guard may only widen once the
-residue is swept (#23530).
+The sets were deliberately **disjoint** until the residue was swept: the
+guard is calibrated against the committed corpus, so folding the discovery
+signature into ``BANNER_SIGNATURES`` would report the inherited residue
+(177 notebooks measured on 2026-10-30) as new defects. The sweep (#23530)
+stripped the last 24 carriers on 2026-12-24, so ``BANNER_SIGNATURES`` now
+includes the discovery token and the default guard flags both banners. The
+*stripper* stays split: the probe step drops only signature-bearing lines
+and restricts itself to ``PROBE_SIGNATURES`` (dropping the div line of a
+discovery output would leave a broken bootstrap behind); discovery outputs
+are removed whole by the ``discovery`` step.
 """
 
 import argparse
@@ -63,77 +68,28 @@ import re
 import sys
 
 
-# Distinctive substrings the dotnet-interactive kernel always embeds in the
-# probeAddresses banner. ANY of these in ``data["text/html"]`` flags the
-# output as the banner (verified on .NET notebooks produced by
-# dotnet-interactive 1.0.x — also covers ``probingAddresses`` and the
-# ``loadDotnetInteractiveApi`` bootstrap helper the script calls).
-# NB : la variante « discovery » du bootstrap (fetch `${rootUrl}discovery` +
-# require.js, sans aucun des trois tokens) existe, mais son div porteur
-# ``dotnet-interactive-this-cell`` figure deja dans ~176 carnets committes :
-# l'ajouter ici ferait rougir le garde --scan-all sur un residu herite, pas
-# sur la PR. Couvrir cette variante exige un sweep dedie (voir issue), pas
-# un elargissement de signature.
-BANNER_SIGNATURES = ("probeAddresses", "probingAddresses", "loadDotnetInteractiveApi")
+# La couche de DÉTECTION (prédicats, ensembles de signatures, bornes et
+# découpes du JSON brut, enveloppes vides) vit dans un module PUR :
+# `probe_banner_detect`. L'organe la ré-exporte sous ses noms historiques et
+# garde les effets (lecture, écriture, parcours du dépôt, ligne de commande).
+from probe_banner_detect import (
+    BANNER_SIGNATURES,
+    DISCOVERY_VARIANT_SIGNATURES,
+    PROBE_SIGNATURES,
+    VARIANTS,
+    _drop_empty_envelopes,
+    _find_text_html_list_bounds,
+    _is_single_div_block,
+    _json_array_bodies,
+    _json_top_level_spans,
+    has_banner,
+    has_discovery_variant,
+    is_empty_envelope,
+    variant_steps,
+)
 
 
-# The .NET Interactive kernel emits TWO distinct bootstrap banners:
-#
-# 1. the ``probeAddresses`` HTTP bootstrap -- the three signatures above,
-#    whose script enumerates the worker's network interfaces;
-# 2. the "this cell" discovery bootstrap -- a
-#    ``<div id='dotnet-interactive-this-cell-$CACHE_BUSTER$'>`` plus a
-#    require.js bootstrap fetching ``${rootUrl}discovery``. It carries NONE
-#    of the three signatures above: it is a different banner, not a variant
-#    of the same text, hence its own detection set.
-#
-# Why the set stays DISJOINT from ``BANNER_SIGNATURES`` instead of simply
-# being appended to it: ``BANNER_SIGNATURES`` is the detection set of the
-# repo-wide banner guard (``scripts/ci/fast_lane_registry.py`` ->
-# ``--scan-all --check``). That guard is calibrated against the COMMITTED
-# corpus, so appending the discovery signature makes it report the
-# INHERITED residue as defects -- 177 grandfathered notebooks measured on
-# 2026-10-30 -- which is exactly the widening that was measured and
-# reverted on #22728. The guard may only widen AFTER the residue is swept.
-#
-# Measured shape of the discovery banner (origin/main, 2026-10-30): one
-# output per notebook, its ``data`` keys exactly ``["text/html"]``, and no
-# ``<pre>``/``<span>`` (the bootstrap is the whole output). The unit to
-# strip is therefore the OUTPUT, not a line inside it.
-DISCOVERY_VARIANT_SIGNATURES = ("dotnet-interactive-this-cell",)
-
-# Named detection sets, selected by ``--variant``. ``probe`` is the default
-# and keeps the behaviour of the repo-wide guard byte-identical.
-VARIANTS = {
-    "probe": BANNER_SIGNATURES,
-    "discovery": DISCOVERY_VARIANT_SIGNATURES,
-    "both": BANNER_SIGNATURES + DISCOVERY_VARIANT_SIGNATURES,
-}
-
-
-def has_banner(blob, signatures=BANNER_SIGNATURES):
-    """Return True if any banner signature appears in the HTML blob.
-
-    The on-disk format is a ``list[str]`` (one line per element) but a single
-    string is also tolerated for robustness.
-
-    ``signatures`` defaults to the guard-facing ``BANNER_SIGNATURES``; the
-    discovery bootstrap is detected through its own set (see
-    ``has_discovery_variant``).
-    """
-    if isinstance(blob, list):
-        return any(any(sig in line for sig in signatures) for line in blob)
-    if isinstance(blob, str):
-        return any(sig in blob for sig in signatures)
-    return False
-
-
-def has_discovery_variant(blob):
-    """True if the blob carries the "this cell" discovery bootstrap."""
-    return has_banner(blob, DISCOVERY_VARIANT_SIGNATURES)
-
-
-def count_banner_lines(nb_path):
+def count_banner_lines(nb_path, signatures=BANNER_SIGNATURES):
     """Count the total banner-bearing list elements across the notebook.
 
     Each ``text/html`` output can contain multiple lines that embed a banner
@@ -169,11 +125,11 @@ def count_banner_lines(nb_path):
             if isinstance(html, list):
                 for line in html:
                     # One banner-bearing list element = +1, regardless of how
-                    # many of the 3 signatures it embeds.
-                    if any(sig in line for sig in BANNER_SIGNATURES):
+                    # many of the signatures it embeds.
+                    if any(sig in line for sig in signatures):
                         n += 1
             elif isinstance(html, str):
-                if any(sig in html for sig in BANNER_SIGNATURES):
+                if any(sig in html for sig in signatures):
                     n += 1
     return n
 
@@ -182,8 +138,9 @@ def count_discovery_outputs(nb_path):
     """Count the outputs carrying the "this cell" discovery bootstrap.
 
     The unit is the OUTPUT (not a line inside it): the bootstrap occupies a
-    whole ``display_data`` output -- measured on the 177 inherited notebooks,
-    one output each, ``data`` keys exactly ``["text/html"]``.
+    whole ``display_data`` output -- measured on the inherited corpus
+    (177 carriers on 2026-10-30, 24 on 2026-12-24), one output each,
+    ``data`` keys exactly ``["text/html"]``.
 
     An output carrying the bootstrap AND other mime keys is counted here
     but REFUSED by the strip (blanking it would destroy a real result).
@@ -214,37 +171,40 @@ def count_banner_units(nb_path, variant="probe"):
     - ``both``: the sum of the two.
 
     The count is what the strip is expected to remove, so the caller's
-    ``FIXED == pre`` invariant holds for every variant.
+    ``FIXED == pre`` invariant holds for every variant. L'organe mesure (il
+    lit le carnet), le module décide quelles étapes la variante demande.
     """
-    if variant == "discovery":
-        return count_discovery_outputs(nb_path)
-    if variant == "both":
-        return count_banner_lines(nb_path) + count_discovery_outputs(nb_path)
-    return count_banner_lines(nb_path)
+    total = 0
+    for step in variant_steps(variant):
+        if step == "discovery":
+            total += count_discovery_outputs(nb_path)
+        else:
+            # Apply units: probe-only signatures. The probe stripper never
+            # touches discovery outputs (see _strip_probe_banner_in_place),
+            # so counting discovery lines here would break the
+            # FIXED == pre invariant. Detection (what --check flags) is
+            # count_defects below, which uses the full BANNER_SIGNATURES.
+            total += count_banner_lines(nb_path, PROBE_SIGNATURES)
+    return total
 
 
-def is_empty_envelope(obj):
-    """True for the envelope the banner strip itself leaves behind (#20190).
+def count_defects(nb_path, variant="probe"):
+    """Detection count for the selected variant (what ``--check`` flags).
 
-    Shape produced on disk once the banner is removed::
-
-        {"output_type": "display_data", "data": {"text/html": ""}, "metadata": {}}
-
-    An empty ``display_data`` renders nothing, so the whole output carries no
-    information — it is the *wrapper* of a banner that is gone, not a result.
-    It also survives every later run of this tool: with no banner left,
-    ``count_banner_lines`` returns 0 and the notebook is skipped, so the
-    residue is permanent by construction (53 notebooks tracked in #20190).
+    Unlike ``count_banner_units`` (the units the strip will remove), the
+    ``probe`` variant counts banner-bearing lines under the full
+    ``BANNER_SIGNATURES`` — including the discovery token since the
+    #23530 sweep — so a discovery-only notebook is a defect for the
+    default guard even though the probe *stripper* leaves it to the
+    discovery step.
     """
-    if not isinstance(obj, dict) or obj.get("output_type") != "display_data":
-        return False
-    data = obj.get("data")
-    if not isinstance(data, dict) or list(data.keys()) != ["text/html"]:
-        return False
-    v = data["text/html"]
-    if isinstance(v, list):
-        v = "".join(str(part) for part in v)
-    return isinstance(v, str) and v.strip() == ""
+    total = 0
+    for step in variant_steps(variant):
+        if step == "discovery":
+            total += count_discovery_outputs(nb_path)
+        else:
+            total += count_banner_lines(nb_path)
+    return total
 
 
 def count_empty_envelopes(nb_path):
@@ -262,143 +222,7 @@ def count_empty_envelopes(nb_path):
     return n
 
 
-def _json_array_bodies(text, key):
-    """``(body_start, body_end)`` of every ``"<key>": [ ... ]`` array body.
-
-    Bracket balancing with JSON-string awareness: brackets inside string
-    literals (the banner embeds JS array literals) must not move the depth.
-    """
-    out = []
-    for m in re.finditer(re.escape(key) + r"\s*:\s*\[", text):
-        start = m.end()
-        depth = 1
-        in_str = False
-        esc = False
-        i = start
-        while i < len(text):
-            ch = text[i]
-            if in_str:
-                if esc:
-                    esc = False
-                elif ch == "\\":
-                    esc = True
-                elif ch == '"':
-                    in_str = False
-            elif ch == '"':
-                in_str = True
-            elif ch == "[":
-                depth += 1
-            elif ch == "]":
-                depth -= 1
-                if depth == 0:
-                    out.append((start, i))
-                    break
-            i += 1
-    return out
-
-
-def _json_top_level_spans(body):
-    """``(start, end)`` of each top-level element of a JSON array body."""
-    spans = []
-    depth = 0
-    in_str = False
-    esc = False
-    start = None
-    i = 0
-    while i < len(body):
-        ch = body[i]
-        if in_str:
-            if esc:
-                esc = False
-            elif ch == "\\":
-                esc = True
-            elif ch == '"':
-                in_str = False
-        elif ch == '"':
-            in_str = True
-            if depth == 0 and start is None:
-                start = i
-        elif ch in "[{":
-            if depth == 0 and start is None:
-                start = i
-            depth += 1
-        elif ch in "]}":
-            depth -= 1
-            if depth == 0 and start is not None:
-                spans.append((start, i + 1))
-                start = None
-        elif ch == "," and depth == 0:
-            if start is not None:
-                spans.append((start, i))
-                start = None
-        elif depth == 0 and start is None and not ch.isspace():
-            start = i
-        i += 1
-    if start is not None and body[start:].strip():
-        spans.append((start, len(body)))
-    return spans
-
-
-def _drop_empty_envelopes(new_text):
-    """Remove empty ``display_data`` envelopes from every ``outputs`` array.
-
-    Operates on raw notebook text so every other byte is preserved (same
-    philosophy as the banner passes). Returns ``(new_text, dropped)``.
-    """
-    dropped = 0
-    # Reverse file-offset order: each edit shrinks the file, so earlier
-    # offsets stay valid.
-    for body_start, body_end in reversed(_json_array_bodies(new_text, '"outputs"')):
-        body = new_text[body_start:body_end]
-        spans = _json_top_level_spans(body)
-        drops = []
-        for s, e in spans:
-            chunk = body[s:e]
-            try:
-                obj = json.loads(chunk)
-            except json.JSONDecodeError:
-                continue
-            if not is_empty_envelope(obj):
-                continue
-            if re.match(r"\s*,", body[e:]):
-                tail = re.match(r"\s*,", body[e:])
-                after_comma = e + tail.end()
-                # Also take the line break + indentation that opened the NEXT
-                # element: the element we keep already has its own preceding
-                # indentation, so leaving both would strand a whitespace-only
-                # line in the array (valid JSON, but off the canonical
-                # one-output-per-line shape). Require a newline in the run so a
-                # compact single-line array is never mangled.
-                ws = re.match(r"[ \t]*\n[ \t]*", body[after_comma:])
-                drops.append((s, after_comma + (ws.end() if ws else 0)))
-            else:
-                pre = re.search(r",\s*$", body[:s])
-                if pre:
-                    drops.append((pre.start(), e))
-                else:
-                    # Only element: drop it and the line it sat on, so the
-                    # array reads as an empty one rather than one holding a
-                    # blank line.
-                    lead = re.search(r"[ \t]*\n[ \t]*$", body[:s])
-                    drops.append((lead.start() if lead else s, e))
-        if not drops:
-            continue
-        parts = []
-        prev_end = 0
-        for s, e in sorted(drops):
-            if s < prev_end:  # overlap guard (adjacent envelopes)
-                continue
-            parts.append(body[prev_end:s])
-            prev_end = e
-        parts.append(body[prev_end:])
-        new_body = "".join(parts)
-        if new_body != body:
-            new_text = new_text[:body_start] + new_body + new_text[body_end:]
-            dropped += len(drops)
-    return new_text, dropped
-
-
-def find_banner_outputs(nb_path):
+def find_banner_outputs(nb_path, signatures=BANNER_SIGNATURES):
     """Return list of (cell_index, output_index) for banner outputs.
 
     Only inspects code-cell ``outputs[].data["text/html"]``. Markdown cells and
@@ -420,70 +244,9 @@ def find_banner_outputs(nb_path):
             if not isinstance(data, dict):
                 continue
             html = data.get("text/html")
-            if has_banner(html):
+            if has_banner(html, signatures):
                 hits.append((ci, oi))
     return hits
-
-
-def _find_text_html_list_bounds(raw):
-    """Return list of ``(body_start, body_end)`` for each ``"text/html": [...]``
-    block in ``raw`` notebook JSON.
-
-    ``body_start`` is the offset of the first char AFTER the opening ``[``,
-    ``body_end`` is the offset of the closing ``]`` (exclusive — so the body
-    is ``raw[body_start:body_end]``).
-
-    The scan is **JSON-string-aware**: ``]`` characters appearing inside JSON
-    string literals (e.g. a banner element containing a JS array literal
-    ``"probeAddresses([\"http://...\"])"``) are NOT treated as list-end
-    markers. This is essential because the .NET bootstrap banner embeds an
-    inline JS array literal ``probeAddresses(["http://...","http://..."])``
-    that would otherwise prematurely close the JSON list-form value.
-
-    Naive regex ``r'"text/html"\\s*:\\s*\\[([^\\]]*)\\]'`` fails on real
-    GameTheory-10 notebook because of this — ``[^\\]]*`` stops at the first ``]``
-    inside a banner element, truncating the body to ~970 chars and missing
-    6 of 9 banner elements.
-
-    Returned bounds are valid against the raw bytes; callers should re-scan
-    after each text edit (since the body shifts when banner elements are
-    dropped).
-    """
-    blocks = []
-    head_pat = re.compile(r'"text/html"\s*:\s*\[')
-    for head in head_pat.finditer(raw):
-        body_start = head.end()  # index right after the [
-        depth = 1
-        i = body_start
-        in_string = False
-        escape_next = False
-        while i < len(raw):
-            ch = raw[i]
-            if escape_next:
-                escape_next = False
-                i += 1
-                continue
-            if in_string:
-                if ch == "\\":
-                    escape_next = True
-                elif ch == '"':
-                    in_string = False
-                i += 1
-                continue
-            # not in string
-            if ch == '"':
-                in_string = True
-                i += 1
-                continue
-            if ch == "[":
-                depth += 1
-            elif ch == "]":
-                depth -= 1
-                if depth == 0:
-                    blocks.append((body_start, i))
-                    break
-            i += 1
-    return blocks
 
 
 def _strip_probe_banner_in_place(nb_path):
@@ -517,8 +280,13 @@ def _strip_probe_banner_in_place(nb_path):
     replacements performed (case 2, always 1 per output) — envelope removals
     are not counted, so the caller's ``FIXED == pre`` invariant (banner
     count) still holds.
+
+    Probe-only: outputs bearing a discovery token but no probe signature
+    are NOT hits here. Dropping only their signature-bearing line would
+    leave a broken bootstrap behind; the discovery step removes the whole
+    output (``--variant discovery`` or ``--variant both``).
     """
-    hits = find_banner_outputs(nb_path)
+    hits = find_banner_outputs(nb_path, PROBE_SIGNATURES)
 
     with open(nb_path, encoding="utf-8") as f:
         text = f.read()
@@ -558,7 +326,7 @@ def _strip_probe_banner_in_place(nb_path):
         if oi >= len(outs):
             continue
         html = outs[oi].get("data", {}).get("text/html")
-        if isinstance(html, str) and has_banner(html):
+        if isinstance(html, str) and has_banner(html, PROBE_SIGNATURES):
             str_targets.append((ci, oi, html))
         # list-form is handled by the bracket-scanner below; we don't need
         # to rebuild it.
@@ -596,7 +364,7 @@ def _strip_probe_banner_in_place(nb_path):
                 decoded = json.loads('"' + em.group(1) + '"')
             except json.JSONDecodeError:
                 continue
-            if has_banner(decoded):
+            if has_banner(decoded, PROBE_SIGNATURES):
                 banner_block_bounds.append((body_start, body_end))
                 break
     # Process list-form banner blocks: drop each banner-bearing element AND its
@@ -626,7 +394,7 @@ def _strip_probe_banner_in_place(nb_path):
                 decoded = json.loads('"' + em.group(1) + '"')
             except json.JSONDecodeError:
                 continue
-            if not has_banner(decoded):
+            if not has_banner(decoded, PROBE_SIGNATURES):
                 continue
             replaced_here += 1
             after = em.end()
@@ -674,43 +442,6 @@ def _strip_probe_banner_in_place(nb_path):
             f.write(new_text)
 
     return (len(hits), fixed)
-
-
-_DIV_TAG = re.compile(r"<(/?)div\b[^>]*>")
-
-
-def _is_single_div_block(html):
-    """True when ``html`` is ONE balanced ``<div>...</div>`` block, nothing else.
-
-    The discovery bootstrap occupies a whole output as a single
-    ``display:none`` placeholder div (measured: 98 list elements, opening on
-    ``<div>`` and closing on ``</div>``). A genuine result sharing that output
-    would sit OUTSIDE the root block -- so this guard, and not the mime-key
-    check (which only says *which keys* the output carries), is what stops the
-    whole-body delete on the list form from destroying real content.
-
-    False positives are the safe direction here: a refused output is reported
-    as ``SKIP`` and left byte-identical, while a destroyed one is
-    unrecoverable.
-    """
-    if isinstance(html, list):
-        text = "".join(part for part in html if isinstance(part, str))
-    elif isinstance(html, str):
-        text = html
-    else:
-        return False
-    s = text.strip()
-    if not s.startswith("<div"):
-        return False
-    depth = 0
-    for m in _DIV_TAG.finditer(s):
-        if m.group(1):
-            depth -= 1
-            if depth == 0:
-                return not s[m.end():].strip()
-        else:
-            depth += 1
-    return False
 
 
 def strip_discovery_variant_in_place(nb_path):
@@ -843,15 +574,20 @@ def strip_banner_in_place(nb_path, variant="probe"):
     - ``both``: the two.
 
     Returns ``(units_found, units_fixed)`` where a unit is a banner-bearing
-    list element (probe) or a banner-bearing output (discovery).
+    list element (probe) or a banner-bearing output (discovery). Les étapes
+    et leur ordre viennent de ``variant_steps`` (module pur) ; l'organe, lui,
+    ouvre et réécrit le carnet.
     """
-    if variant == "discovery":
-        return strip_discovery_variant_in_place(nb_path)
-    if variant == "both":
-        found_p, fixed_p = _strip_probe_banner_in_place(nb_path)
-        found_d, fixed_d = strip_discovery_variant_in_place(nb_path)
-        return (found_p + found_d, fixed_p + fixed_d)
-    return _strip_probe_banner_in_place(nb_path)
+    found = 0
+    fixed = 0
+    for step in variant_steps(variant):
+        if step == "discovery":
+            etape_found, etape_fixed = strip_discovery_variant_in_place(nb_path)
+        else:
+            etape_found, etape_fixed = _strip_probe_banner_in_place(nb_path)
+        found += etape_found
+        fixed += etape_fixed
+    return (found, fixed)
 
 
 def iter_notebooks(nb_root):
@@ -963,8 +699,13 @@ def main():
         # summary). Two defects are counted: the banner itself, and the empty
         # ``display_data`` envelope a previous strip left behind (#20190) —
         # the second one carries no banner, so a banner-only count skips the
-        # notebook and the residue becomes permanent.
-        found = count_banner_units(p, args.variant)
+        # notebook and the residue becomes permanent. `found` is the
+        # DETECTION count (count_defects, full BANNER_SIGNATURES) — what
+        # --check flags. The post-strip re-measurement below (count_defects
+        # again) decides FIXED / PARTIAL / SKIP; no pre-strip apply-unit
+        # count is compared, because detection and apply use different
+        # bases (#34317 point 3).
+        found = count_defects(p, args.variant)
         envelopes = count_empty_envelopes(p)
         fixed = 0
         if do_apply and (found or envelopes):
@@ -986,9 +727,20 @@ def main():
         if envelopes:
             detail += ", %d empty envelope(s)" % envelopes
         if do_apply:
-            ok = fixed == found and envelopes_left == 0
+            # FIXED requires a post-strip re-measurement: detection counts
+            # (lines, full set) and apply units (probe-only lines + outputs)
+            # are different bases, so comparing them flags nothing. A
+            # discovery-only notebook under --variant probe keeps
+            # count_defects == 1 after the strip and must not report a
+            # repair it did not make (#34317 point 3).
+            defects_left = count_defects(p, args.variant) if (found or envelopes) else 0
+            ok = defects_left == 0 and envelopes_left == 0
             tag = "FIXED" if ok else ("PARTIAL" if (fixed or envelopes_left < envelopes) else "SKIP")
             print("[%s] %s  (%s%s)" % (tag, rel, detail, ", %d banner fixed" % fixed))
+            if defects_left:
+                print("    [hint] %d defect(s) remain: "
+                      "python scripts/notebook_tools/strip_probe_banner.py "
+                      "--variant both --apply %s" % (defects_left, rel))
             if not ok:
                 skipped.append(rel)
         else:

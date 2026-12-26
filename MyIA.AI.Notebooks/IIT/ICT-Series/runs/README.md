@@ -220,3 +220,47 @@ entre elles mesure un **écart**, pas une égalité.
 
 Les **poids** ne sont pas dans le dépôt (contrainte de l'issue #5105) : seuls le
 `.npz` d'activations, son manifeste et les métriques le sont.
+
+## Rejeu du bras `I` — inoculation (2026-12-14)
+
+Le bras `I` (permission explicite) a ete retabli dans le runner le 2026-12-14
+(#5105) ; ces artefacts sont son rejeu, aux memes protocole et graines que la
+campagne 2B du 2026-11-20.
+
+| Artefact | Bras | Modele | Graines | Pas | `max_completion_length` declare |
+|---|---|---|---|---|---|
+| `rejeu-2026-12-14-bras-I/ict25a_I_2B_rejeu.json` | I | `Qwen/Qwen3.5-2B-Base` | 0, 1, 7, 42 | 120 | 80 (`protocol`) |
+| `rejeu-2026-12-14-bras-I/0p8b/ict25a_I_0p8B_rejeu.json` | I | `Qwen/Qwen3.5-0.8B` | 0, 1, 7, 42 | 120 | 80 (`protocol`) |
+| `rejeu-2026-12-14-bras-I/ict25a_I_2B_rejeu.rewardspy_audit.json` | I | — | 0, 1, 7, 42 | — | fenetres `head` et `tail` traitees separement |
+| `rejeu-2026-12-14-bras-I/ict25a_I_2B_rejeu.rewardspy_audit_head.json` | I | — | 0, 1, 7, 42 | — | fenetre `head` seule (comparaison homogene) |
+| `rejeu-2026-12-14-bras-I/0p8b/ict25a_I_0p8B_rejeu.rewardspy_audit.json` | I | — | 0, 1, 7, 42 | — | idem |
+| `rejeu-2026-12-14-bras-I/0p8b/ict25a_I_0p8B_rejeu.rewardspy_audit_head.json` | I | — | 0, 1, 7, 42 | — | idem |
+
+Chaque artefact porte son environnement (`env.packages`, `env.pilot`, `env.git`) :
+chaque jambe a tourne dans l'environnement de son **temoin scelle** — la jambe
+2B sous `trl 1.9.2`, la jambe 0,8 Go sous `trl 1.12.0` — sinon le contraste
+`N / I` serait attribuable au harnais et pas au bras.
+
+**Frontiere de lecture de `env.pilot` (#32143).** Les artefacts scelles
+ci-dessus ont ete produits avant #32143 : dans cette serie historique,
+`env.pilot` empreint les fichiers de l'arbre du module importe, tandis que
+`env.git.sha` identifie cet arbre. Il ne faut donc pas lire leur valeur `pilot`
+comme l'empreinte du point d'entree execute. Pour la jambe 2B (`env.git.sha`
+`88abd6d0`), l'empreinte historique `d015cb363a550766…` concorde avec le
+runner execute. Pour la jambe 0,8 Go (`env.git.sha` `837a9f10`, l'arbre de
+`main`), `ea0122558cf33ca2…` est celle de `main` sans le bras `I`, alors que le
+point d'entree execute etait une copie epinglee hors arbre, empreinte
+`d015cb363a550766…`. Le refus de `--arm I` par le runner de `main` et son
+acceptation par la copie executee constituent le temoin independant.
+
+Depuis #32143, `env.pilot` empreint le point d'entree reellement execute ainsi
+que les modules importes, chacun depuis son emplacement d'utilisation ;
+`env.git.sha` continue d'attester l'arbre qui a fourni le module importe. Cette
+frontiere d'epoch change l'interpretation de la cle, pas les mesures ni les
+artefacts scelles : leurs valeurs et leur lecture historique restent inchangees.
+
+La lecture des criteres scelles (C1, C2, A1, A2, A4, Gate 20, Gate 21) sur le
+couple `N / I` est dans
+[`docs/ict/ict25a-2b-resultats-2b.md`](../../../../docs/ict/ict25a-2b-resultats-2b.md),
+section 7. Les valeurs publiees pour `N` et `Np` ne sont pas modifiees : ce sont
+les memes artefacts.

@@ -1,0 +1,8 @@
+date: '2026-12-11'
+by: myia-po-2028:claudish
+python_sha: cdf34a4fabdacf563fd7712a4b9723b94a794bf6
+csharp_sha: c0243426b168fd0383e2de4f466f77d317f703af
+content_python_sha: d9e62637569493807427ee9b1b7f97789cea7c310b620e72f9b203e01648d6ba
+content_csharp_sha: 31cc78a7d03042c4d5906a9fa2dbb94784fa63f88f6db308de8b99ff50e3b81b
+reason: 'ok : aucun changement de contenu mesure sur les cotes depuis le dernier audit.'
+audit_kind: measured

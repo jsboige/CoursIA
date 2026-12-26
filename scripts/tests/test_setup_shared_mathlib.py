@@ -51,6 +51,29 @@ def _run(cmd: list[str], cwd: Path) -> None:
     assert proc.returncode == 0, f"{cmd} failed:\n{proc.stdout}\n{proc.stderr}"
 
 
+@pytest.mark.skipif(
+    os.name != "nt" or shutil.which("powershell") is None,
+    reason="Windows PowerShell 5.1 requis (#33050)",
+)
+def test_windows_powershell_parser_reads_the_script():
+    """Le script s'execute sous PowerShell 7 (#Requires), mais l'analyseur de 5.1
+    doit le lire sans erreur : sans BOM, un tiret cadratin y ferme une chaine."""
+    command = (
+        "$t = $null; $e = $null; "
+        "[void][System.Management.Automation.Language.Parser]::ParseFile("
+        "$env:TARGET_SCRIPT, [ref]$t, [ref]$e); "
+        "$e | ForEach-Object { 'L{0} {1}' -f $_.Extent.StartLineNumber, $_.ErrorId }; "
+        "'errors={0}' -f $e.Count"
+    )
+    proc = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
+        env={**os.environ, "TARGET_SCRIPT": str(SCRIPT)},
+        capture_output=True, timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr[-1500:]
+    assert proc.stdout.split()[-1:] == [b"errors=0"], proc.stdout[-1500:]
+
+
 def _make_project(root: Path, name: str, *, with_checkout: bool) -> Path:
     # with_checkout=False ne crée PAS le répertoire mathlib (même pas vide) :
     # un répertoire vide serait backupé par l'Apply (hadBackup=True) et le
@@ -272,3 +295,61 @@ def test_reprovisioned_member_pruned_and_createdat_preserved(
     assert state3["createdAt"] == created_ref
     # Verite disque : projB jonctionne vers le cache (marqueur du donneur).
     assert (root / "projB" / ".lake" / "packages" / "mathlib" / "marker-projA.txt").exists()
+
+
+@requires_windows
+def test_rollback_restaure_la_jonction_dorigine_sans_backup(
+    fixture_repo: SimpleNamespace,
+) -> None:
+    """(#13962) Un membre sans backup physique n'est pas un membre sans etat anterieur.
+
+    Un membre peut detenir une JONCTION vers une cible etrangere (cache d'un
+    autre groupe, cible perimee) : l'Apply la repointe vers le cache du
+    groupe. Si le `lake build` echoue ensuite, le rollback doit RETABLIR la
+    jonction d'origine.
+
+    Defaut mesure le 15/12 sur ai-01 : le rollback de `knot_lean` s'est fait
+    SANS backup et `.lake/packages/mathlib` a ete laisse ABSENT -- le membre
+    casse, a re-approvisionner (re-telechargement de Mathlib).
+
+    Avant le correctif : `.lake/packages/mathlib` est ABSENT apres le rollback.
+    Apres : la jonction d'origine est rebanchee sur sa cible.
+    """
+    root = fixture_repo.root
+
+    # projB ne detient plus de checkout physique : une jonction vers une cible
+    # etrangere. C'est son etat anterieur reel.
+    ml_b = root / "projB" / ".lake" / "packages" / "mathlib"
+    foreign = root / "foreign-mathlib"
+    foreign.mkdir()
+    (foreign / "Mathlib.lean").write_text("-- mathlib etrangere\n", encoding="utf-8")
+    if ml_b.exists():
+        for child in ml_b.iterdir():
+            child.unlink()
+        ml_b.rmdir()
+    link = subprocess.run(
+        ["cmd", "/c", "mklink", "/J", str(ml_b), str(foreign)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert link.returncode == 0, f"mklink a echoue : {link.stdout}\n{link.stderr}"
+
+    # Le build de projB echoue -> rollback de ce membre.
+    _write_shim(root, [
+        'echo %CD% | findstr /C:"projB" >nul && exit /b 1',
+        "exit /b 0",
+    ])
+    proc = _run_apply(root)
+    assert proc.returncode == 0, f"stdout tail:\n{proc.stdout[-1500:]}"
+
+    # Le membre n'est pas casse : sa jonction d'origine est revenue.
+    assert ml_b.exists(), (
+        "la jonction d'origine doit etre restauree ; "
+        f"mathlib absent apres le rollback (etat : {sorted(p.name for p in ml_b.parent.iterdir())})"
+    )
+    assert (ml_b / "Mathlib.lean").read_text(encoding="utf-8") == "-- mathlib etrangere\n"
+
+    # L'etat ne demande pas de re-approvisionnement : le membre n'est pas casse.
+    state = _read_state(root, fixture_repo.group_dir)
+    rolled = {m["relPath"]: m for m in state.get("rolledBack", [])}
+    assert "projB" in rolled, f"rolledBack : {state.get('rolledBack')}"
+    assert rolled["projB"]["needsProvision"] is False

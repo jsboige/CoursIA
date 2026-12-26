@@ -72,5 +72,5 @@ self.defensive_drop = 0.03      # rachat si SPY perd plus de 3 % sur la séance
 
 ## Références
 
-- Notebook: QC-Py-06-Options-Trading.ipynb
+- Notebook: QC-Py-06-Options-Trading-Python.ipynb
 - CBOE: Options Strategy Guide

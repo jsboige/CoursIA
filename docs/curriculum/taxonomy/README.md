@@ -1,5 +1,7 @@
 # Taxonomie pédagogique
 
+> REFERENCE — vivante — dernière révision 2026-12-24
+
 Cette taxonomie matérialise le nœud de série et les carnets de Compression, jumeaux C# compris (le carnet compagnon Lean reste dans sa sous-série distincte). Les carnets Python et leurs jumeaux C# n'ont pas de sous-série dans le catalogue. Elle part des concepts nommés dans les cellules de titre et d'exposé ; chaque rattachement pointe vers le chemin du carnet et son identifiant de cellule. Les UUID des concepts sont opaques et ne changent pas lorsque leurs chemins taxonomiques évoluent. La tranche pilote en déclarait sept ; la couverture de la série entière est décrite dans « Série Compression — tranche 4 ».
 
 Le format conserve les trois colonnes de repérage d'Argumentum : `path`, `decimal_path` et `depth`. La hiérarchie pédagogique réserve aussi les niveaux `example` et `exercise` sous le carnet ; ils ne sont pas peuplés à ce jour. Les prérequis relient chaque concept aux notions qu'il suppose, dans la série. Le validateur vérifie les références, les cellules, la couverture de chaque carnet déclaré, les prérequis inconnus et les cycles.
@@ -32,8 +34,8 @@ Trois règles ont guidé la densification. **Les 18 concepts du pilote sont inta
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py --density --json
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
-  concepts --notebook MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl \
+  concepts --notebook MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb
 ```
 
 Les notions qu'un carnet nomme sans les définir ni les démontrer restent hors taxonomie : la description de la PR de la tranche en tient la liste. Les ponts **inter-séries** relèvent de la tranche 3 de #26646 : à ce jour `--bridges` ne relève aucune paire candidate impliquant Compression.
@@ -66,7 +68,7 @@ Les tranches suivantes étendront la série aux sous-séries **SocialChoice**, *
 
 ## Série Search — tranche 1 (sous-série Part1-Foundations : espaces d'états → non informée → informée → locale → adversariale → MCTS)
 
-`search.json` étend le même format à la série **Search**, sur la sous-série **Part1-Foundations** : six carnets (`Search-01-StateSpace`, `02-Uninformed`, `03-Informed`, `04-LocalSearch`, `06-AdversarialSearch`, `07-MCTS-And-Beyond`) et 24 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent ; l'arbre de carnets porte ici le niveau **sous-série** (`Search/Part1-Foundations`). Les **prérequis** relient les carnets entre eux (par ex. la formulation du problème avant la recherche non informée, le minimax avant l'élagage alpha-bêta, l'adversarial avant le MCTS). Chaque concept cite les cellules de carnet où il est enseigné ; ceux qui s'y rattachent (espaces d'états, recherche non informée, recherche informée et A*, recherche locale, recherche adversariale, minimax) nomment en outre le chapitre **AIMA 3e/4e** correspondant dans leur définition, les concepts sans équivalent AIMA (MCTS, sélection UCB1, AlphaZero) n'en citant aucun.
+`search.json` étend le même format à la série **Search**, sur la sous-série **Part1-Foundations** : six carnets (`Search-01-StateSpace-Python`, `02-Uninformed`, `03-Informed`, `04-LocalSearch`, `06-AdversarialSearch`, `07-MCTS-And-Beyond`) et 24 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent ; l'arbre de carnets porte ici le niveau **sous-série** (`Search/Part1-Foundations`). Les **prérequis** relient les carnets entre eux (par ex. la formulation du problème avant la recherche non informée, le minimax avant l'élagage alpha-bêta, l'adversarial avant le MCTS). Chaque concept cite les cellules de carnet où il est enseigné ; ceux qui s'y rattachent (espaces d'états, recherche non informée, recherche informée et A*, recherche locale, recherche adversariale, minimax) nomment en outre le chapitre **AIMA 3e/4e** correspondant dans leur définition, les concepts sans équivalent AIMA (MCTS, sélection UCB1, AlphaZero) n'en citant aucun.
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py \
@@ -107,7 +109,7 @@ Les tranches suivantes étendront la série à la série **ICT** (`ICT-Series/`,
 
 ## Série Z3-Linq2Z3 — tranche 1 (la série entière : DSL déclaratif → théorie des tableaux → capstone du planificateur → applications SMT)
 
-`z3-linq2z3.json` étend le même format à la série **Z3-Linq2Z3** (`SymbolicAI/SMT/Z3-Linq2Z3/`), sur ses vingt carnets (`01_Linq2Z3_Intro` à `20_Theorem_Rewriters`) et 21 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent. Les **prérequis** dessinent un tronc et un éventail : la programmation déclarative avant le DSL `Theorem` de Z3.Linq ; le DSL avant la théorie des tableaux, puis les grilles 2D, la modélisation du planificateur de repas, la jointure de données réelles, le capstone patient et l'encodage à l'échelle ; le DSL, encore, avant chacune des applications indépendantes (ordonnancement, coloration, cryptarithmes, MaxSAT, bit-vectors, arithmétique réelle, cores UNSAT, énigme d'Einstein, tactiques, réécritures). Chaque concept cite les cellules de carnet où il est enseigné ; **aucun ne nomme de chapitre AIMA**, la série enseignant un outil SMT et son DSL C# plutôt qu'un chapitre du livre.
+`z3-linq2z3.json` étend le même format à la série **Z3-Linq2Z3** (`SymbolicAI/SMT/Z3-Linq2Z3/`), sur ses vingt carnets (`Linq2Z3-01-Intro-CSharp` à `Linq2Z3-20-Theorem-Rewriters-CSharp`) et 21 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent. Les **prérequis** dessinent un tronc et un éventail : la programmation déclarative avant le DSL `Theorem` de Z3.Linq ; le DSL avant la théorie des tableaux, puis les grilles 2D, la modélisation du planificateur de repas, la jointure de données réelles, le capstone patient et l'encodage à l'échelle ; le DSL, encore, avant chacune des applications indépendantes (ordonnancement, coloration, cryptarithmes, MaxSAT, bit-vectors, arithmétique réelle, cores UNSAT, énigme d'Einstein, tactiques, réécritures). Chaque concept cite les cellules de carnet où il est enseigné ; **aucun ne nomme de chapitre AIMA**, la série enseignant un outil SMT et son DSL C# plutôt qu'un chapitre du livre.
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py   --data docs/curriculum/taxonomy/z3-linq2z3.json   --skos-output /tmp/z3-linq2z3.ttl   --owl-output /tmp/z3-linq2z3.owl
@@ -239,9 +241,9 @@ L'export porte chaque pont :
 `query_curriculum.py` lit ces liens dans l'export réuni :
 
 ```bash
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
-  concepts --notebook MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/taxonomies.ttl \
+  concepts --notebook MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb
 ```
 
 `bridges` écrit une ligne par pont, triée par paire de taxonomies : la paire, la famille (`concept partagé`, `prérequis`, `alignement exact`, `alignement close`), les libellés et les identifiants. `concepts --notebook` écrit, pour un carnet, chaque concept qui le cite avec son identifiant, sa taxonomie et les cellules citées ; le chemin s'accepte avec ou sans `MyIA.AI.Notebooks/`. Sur l'export d'une seule taxonomie, ce qui mène à un concept ou à un carnet d'une autre est rangé sous « hors des graphes chargés ».

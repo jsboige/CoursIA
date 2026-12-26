@@ -1,6 +1,6 @@
 # Guide d'enrichissement des notebooks — méthodologie & vocabulaire par domaine
 
-> REFERENCE — vivante — dernière révision 2026-11-14
+> REFERENCE — vivante — dernière révision 2026-12-16
 
 
 
@@ -34,7 +34,7 @@
 
 
 
-- **2026-02-15**: QC-Py-24-Autoencoders-Anomaly (11 cells added, 7.5/10 → 9.0/10)
+- **2026-02-15**: QC-Py-24-Autoencoders-Anomaly-Python (11 cells added, 7.5/10 → 9.0/10)
   - VAE + HMM for anomaly detection and regime switching
   - BOTTOM-to-TOP insertion strategy flawless (11 cells, no errors)
   - Fixed code/markdown ratio from 62/38 to 43/57
@@ -101,7 +101,7 @@
 
 
 
-- **2026-03-03**: Lean-11-TorchLean Pedagogical Enhancement (4 cells added, SQUELETTE → COMPLET)
+- **2026-03-03**: Lean-11-TorchLean-Lean Pedagogical Enhancement (4 cells added, SQUELETTE → COMPLET)
   - TorchLean: réseaux de neurones formellement vérifiés avec Lean 4
   - BOTTOM-to-TOP insertion strategy flawless (4 cells, no errors)
   - Added sections: 3.0 (API philosophy), 4.5 (numerical errors), 5.4 (IBP visualization), 8.6 (visual synthesis)

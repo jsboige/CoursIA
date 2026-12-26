@@ -21,8 +21,8 @@ repare une serie que l'organe ne voit pas.
 La regle du donneur, par ordre de preuve decroissante
 -----------------------------------------------------
 1. **Jumeau** -- un membre de la meme serie porte la **meme cle de notion**
-   (le nom sans le suffixe de noyau final : `Search-01-StateSpace` et
-   `Search-01-StateSpace-CSharp` partagent `Search-01-StateSpace` ; le
+   (le nom sans le suffixe de noyau final : `Search-01-StateSpace-Python` et
+   `Search-01-StateSpace-CSharp` partagent `Search-01-StateSpace-Python` ; le
    suffixe de langue `_en` compte aussi : `01-1-OpenAI-DALL-E-3` et
    `01-1-OpenAI-DALL-E-3_en` partagent la meme notion). Le lien qui manque
    est alors le lien de VARIANTE, celui que le depot ecrit deja partout sous
@@ -170,6 +170,9 @@ def _insert(entry: dict) -> bool:
 
 def _verify(notebooks, series_filter=None) -> dict:
     """Recompte les orphelines apres ecriture (mesure de l'effet reellement obtenu)."""
+    # Meme perimetre que le controle : les artefacts generes ne comptent pas
+    # comme des crans de chaine (#33215).
+    notebooks = cnc.split_artifacts(notebooks)[0]
     inbound, outbound, series = cnc.build_graph(notebooks)
     report = cnc.analyse(inbound, outbound, series)
     orphans = [f["notebook"] for f in report["findings"] if f["kind"] == "orphan_entry"]

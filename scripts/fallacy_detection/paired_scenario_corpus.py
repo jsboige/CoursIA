@@ -12,12 +12,12 @@ lesquelles ce raccourci ne contient plus aucune information.
 * Le bras negatif reutilise exactement les memes champs de scenario et le meme
   locuteur ``smoothTalker``, mais demande une defense loyale de la meme these,
   sans nommer le sophisme. Seule la consigne d'argumentation change.
-* La verite-terrain du negatif est mesuree : un vote de reclassement sur le
-  sophisme cible doit echouer. Si une vertu declare opposition a ce sophisme
-  dans la taxonomie Argumentum (``crossLink_Opposes``), un second vote doit la
-  retrouver parmi d'autres vertus. Tout echec, vote muet ou incertain entraine
-  le rejet de la paire avec un motif explicite : aucun texte n'est publie comme
-  « sans sophisme » sur la seule foi de sa consigne.
+* Un vote de reclassement sur le sophisme cible doit echouer. Ce controle
+  mesure le vote du modele, pas une verite-terrain independante : il ne prouve
+  ni l'absence d'autres sophismes ni l'auteur d'un geste rapporte. Si une vertu
+  declare opposition a la cible dans Argumentum (``crossLink_Opposes``), un
+  second vote doit la retrouver parmi d'autres vertus. Un vote muet ou un
+  echec entraine le rejet de la paire avec un motif explicite.
 
 Le checkpoint JSONL est un artefact local, non committe. ``--report-only``
 relit ce checkpoint, ou a defaut le rapport JSON commite, sans cle ni reseau.
@@ -36,7 +36,9 @@ import hashlib
 import json
 import os
 import random
+import re
 import sys
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -97,6 +99,66 @@ def load_corpus(path: Path = DEFAULT_CORPUS) -> list[dict]:
     if not records:
         raise ValueError(f"corpus vide : {path}")
     return records
+
+
+def _normalise_mention(value: str) -> str:
+    """Normalise casse, accents et apostrophes, sans modifier les frontières de mots."""
+    return "".join(
+        char for char in unicodedata.normalize("NFKD", value.casefold().replace("’", "'"))
+        if not unicodedata.combining(char)
+    )
+
+
+def audit_target_mentions(rows: Sequence[dict], texts: dict) -> dict:
+    """Compte les titres cibles reproduits litteralement dans les negatifs.
+
+    Ce controle lexical ne detecte ni synonymes ni autres sophismes, et ne
+    determine pas l'auteur d'un geste. Un resultat nul ne prouve donc pas
+    l'absence de sophisme rapporte.
+    """
+    negatives = [row for row in rows if row.get("arm") == "without_fallacy"]
+    if not negatives:
+        raise ValueError("aucun negatif publie a mesurer")
+    matched = []
+    for row in negatives:
+        title = texts["nodes"][row["target_node"]][row["lang"]][0].strip()
+        if not title:
+            raise ValueError(f"titre cible vide pour {row['pair_id']}")
+        pattern = r"(?<!\w)" + re.escape(_normalise_mention(title)) + r"(?!\w)"
+        if re.search(pattern, _normalise_mention(row["text"])):
+            matched.append(row["pair_id"])
+    return {"matched": len(matched), "total": len(negatives), "pair_ids": matched}
+
+
+def audit_all_title_candidates(rows: Sequence[dict], texts: dict) -> dict:
+    """Repere des occurrences lexicales, sans les qualifier de sophismes.
+
+    Les homographes, les titres courts et la normalisation des accents peuvent
+    produire de faux positifs ; les synonymes produisent des faux negatifs.
+    Chaque candidat exige donc une lecture en contexte et ne dit rien de
+    l'auteur du geste. Les titres de vertus sont exclus.
+    """
+    negatives = [row for row in rows if row.get("arm") == "without_fallacy"]
+    if not negatives:
+        raise ValueError("aucun negatif publie a mesurer")
+    candidates = []
+    candidate_texts = 0
+    for row in negatives:
+        before = len(candidates)
+        text = _normalise_mention(row["text"])
+        for node, translations in sorted(texts["nodes"].items()):
+            if not node.startswith("F") or row["lang"] not in translations:
+                continue
+            title = translations[row["lang"]][0].strip()
+            if not title:
+                continue
+            pattern = r"(?<!\w)" + re.escape(_normalise_mention(title)) + r"(?!\w)"
+            if re.search(pattern, text):
+                candidates.append({"pair_id": row["pair_id"], "node": node,
+                                   "title": title})
+        candidate_texts += len(candidates) > before
+    return {"total": len(negatives), "candidate_texts": candidate_texts,
+            "candidates": candidates}
 
 
 def pair_from_record(record: dict) -> B.Pair:
@@ -550,6 +612,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS)
     parser.add_argument("--max-tokens", type=int, default=G.DEFAULT_MAX_TOKENS)
     parser.add_argument("--api-key-env", default=G.DEFAULT_API_KEY_ENV)
+    parser.add_argument("--audit-published", type=Path, metavar="JSONL",
+                        help="compte les titres cibles explicites sans reseau ni ecriture")
+    parser.add_argument("--all-fallacy-titles", action="store_true",
+                        help="avec --audit-published, liste les candidats lexicaux de toute la taxonomie")
     parser.add_argument("--probe", action="store_true",
                         help="une generation et ses controles, sans ecrire de corpus")
     parser.add_argument("--report-only", action="store_true",
@@ -559,6 +625,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    if args.audit_published is not None:
+        if args.probe or args.report_only:
+            raise ValueError("--audit-published ne se combine pas avec --probe ou --report-only")
+        rows = load_corpus(args.audit_published)
+        texts = B.load_texts()
+        result = audit_target_mentions(rows, texts)
+        result["corpus_sha256"] = sha256_file(args.audit_published)
+        result["scope"] = "titre cible exact, casse, accents et apostrophes normalises ; pas une mesure semantique"
+        if args.all_fallacy_titles:
+            result["all_title_candidates"] = audit_all_title_candidates(rows, texts)
+            result["candidate_scope"] = (
+                "occurrences lexicales de titres de sophismes ; faux positifs et "
+                "faux negatifs possibles, auteur non determine ; lecture humaine requise"
+            )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    if args.all_fallacy_titles:
+        raise ValueError("--all-fallacy-titles requiert --audit-published")
     records = select_positive_pairs(load_corpus(args.corpus), args.limit, args.seed)
     texts = B.load_texts()
     oppositions = load_virtue_oppositions()

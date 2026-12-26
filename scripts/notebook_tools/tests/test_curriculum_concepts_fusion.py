@@ -18,7 +18,7 @@ from generate_curriculum_rdf import (
     generate,
     validate_graph,
 )
-from query_curriculum import (
+from curriculum.query_curriculum import (
     concepts_by_series,
     concepts_of_notebook,
     notebooks_for_concept,
@@ -27,7 +27,7 @@ from query_curriculum import (
 
 REPO_ROOT = curriculum_taxonomy.REPO_ROOT
 TAXONOMY_DIR = REPO_ROOT / curriculum_taxonomy.TAXONOMY_DIR
-COMPRESSION_NOTEBOOK = "InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb"
+COMPRESSION_NOTEBOOK = "SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb"
 
 
 def compression_concept_count() -> int:

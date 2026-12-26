@@ -153,13 +153,14 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-# Les DECISIONS d'un run sortent dans `scripts/lean/lean_exec_command.py` :
-# le choix du backend et la forme de ses refus, la classe d'un refus
-# d'admission, le budget de threads de l'enfant, la forme des messages de la
-# file. L'organe garde ce qui parle au monde -- verrou, lease d'arbre,
-# registre des backends, sondes, spawn, horloge, journal -- et le module ne
-# lit aucun etat ne rend aucun code de sortie (cliquet de taille
-# `scripts/ci/script_size_ceilings.d/`).
+# Les DECISIONS d'un run sortent dans deux modules purs :
+# `lean_exec_command.py` (le choix du backend, la classe d'un refus
+# d'admission, le budget de threads, la forme des messages de la file) et
+# `lean_exec_terminaison.py` (quand et comment un run se termine, quel
+# verdict il rend, la forme du message). L'organe garde ce qui parle au
+# monde -- verrou, lease, registre, sondes, spawn, horloge, tuee -- et ces
+# modules ne lisent aucun etat (cliquet `script_size_ceilings.d`). Le journal
+# des runs (`lean_exec_journal.py`, ajout seul, #31773) ecrit hors de l'organe.
 try:
     from lean_exec_command import (  # noqa: E402
         CLASSE_REJOUABLE,
@@ -170,6 +171,14 @@ try:
         message_attente_echouee,
         message_file_pleine,
         threads_effectifs,
+    )
+    import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
+    from guest_root import (  # noqa: E402
+        GuestRoot,
+        GuestRootError,
+        guest_lake_key,
+        normalize_guest_root,
     )
 except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -183,14 +192,24 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
         message_file_pleine,
         threads_effectifs,
     )
+    import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
+    from guest_root import (  # noqa: E402
+        GuestRoot,
+        GuestRootError,
+        guest_lake_key,
+        normalize_guest_root,
+    )
 
-EXIT_OK = 0
-EXIT_CHILD = 1
-EXIT_TIMEOUT = 124
+# Les codes de sortie d'un run ADMIS et termine sont decides par
+# `lean_exec_terminaison` ; ceux d'un run qui n'a jamais demarre restent ici.
+EXIT_OK = term.EXIT_OK
+EXIT_CHILD = term.EXIT_CHILD
+EXIT_TIMEOUT = term.EXIT_TIMEOUT
 EXIT_REFUSED = 125
-EXIT_ORPHANS = 126
+EXIT_ORPHANS = term.EXIT_ORPHANS
 EXIT_INTERNAL = 127
-EXIT_INTERRUPTED = 130
+EXIT_INTERRUPTED = term.EXIT_INTERRUPTED
 
 # winbase.h:416 -- CREATE_SUSPENDED n'est exporte ni par subprocess ni par
 # _winapi (mesure Hermes c.5649329240 sur Modules/_winapi.c v3.13.5 : les
@@ -433,6 +452,7 @@ def sweep_stale_runs() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, run, "runs")
             except OSError:
                 pass
     return swept
@@ -856,9 +876,19 @@ def save_backends(registry: dict) -> None:
     tmp.replace(path)
 
 
-def _lake_key(lake_root: Path) -> str:
+def _lake_key(lake_root) -> str:
     """Cle stable d'un lake : chemin resolu normalise POSIX, casse-agnostique
-    (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage)."""
+    (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage).
+
+    Une racine RESIDENTE dans l'invite (un `GuestRoot`) n'a pas de forme
+    hote : sa cle est sa forme POSIX, **casse preservee** et non resolue
+    (POSIX distingue la casse, contrairement au chemin hote). Sur l'hote
+    ou vit l'invite (Windows), une cle native commence par une lettre de
+    lecteur et une cle POSIX par `/` : les deux espaces de cles sont
+    disjoints, donc une racine invite n'est jamais en conflit
+    d'epinglage avec un lac natif (#32283)."""
+    if isinstance(lake_root, GuestRoot):
+        return guest_lake_key(lake_root.posix)
     return str(Path(lake_root).resolve()).replace("\\", "/").lower()
 
 
@@ -966,7 +996,18 @@ def preflight_backends(
     return out
 
 
-def _cache_present(lake_root: Path) -> bool:
+def _cache_present(lake_root) -> bool:
+    """Le cache `.lake/build` est-il present ?
+
+    Une racine RESIDENTE dans l'invite n'est pas visible depuis l'hote :
+    le cache y est pourtant present (c'est la racine preparee). La
+    reponse est donc **conservatrice** -- `True` -- : c'est elle qui
+    empeche l'auto-epinglage de trancher a l'aveugle une bascule qui
+    couterait des heures de recompilation. Le decider reste fail-closed
+    (cf. `decider_backend`, palier « cache d'origine inconnue »).
+    """
+    if isinstance(lake_root, GuestRoot):
+        return True
     return (Path(lake_root) / ".lake" / "build").exists()
 
 
@@ -1083,6 +1124,7 @@ def _host_is_windows() -> bool:
 def backend_command(
     cmd: list[str], backend: str, env: dict,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
 ) -> tuple[list[str], dict]:
     """Traduit la commande pour son backend. WSL depuis Windows :
     ``wsl --cd <wslpath> -- bash -lc '<cmd>'`` — le PATH de login seul voit
@@ -1091,15 +1133,30 @@ def backend_command(
     travail demande par ``run --cwd`` (forme hote ; defaut : ``Path.cwd()``,
     comportement historique). Echec de traduction = OSError (le
     demandeur refuse, pas de repli silencieux en natif qui viserait le cache
-    du mauvais backend)."""
-    if backend != "wsl" or not _host_is_windows():
-        return cmd, env
-    wsl_cwd = wsl_path_of(Path(cwd) if cwd else Path.cwd())
-    if not wsl_cwd:
-        raise OSError(
-            "wslpath a echoue : chemin WSL du cwd introuvable "
-            "(backend wsl epingle, refus plutot que repli natif)"
-        )
+    du mauvais backend).
+
+    ``guest_cwd`` = repertoire de travail d'un lac **resident dans
+    l'invite** : c'est deja une forme POSIX, elle est donc reprise
+    TELLE QUELLE par ``wsl --cd`` (aucune traduction : la traduire
+    donnerait `/mnt/...`, c'est-a-dire la forme longue que la racine
+    invite vient justement de remplacer)."""
+    if guest_cwd:
+        if backend != "wsl":
+            raise OSError(
+                "racine invite {} : le backend `{}` ne la rejoint pas -- "
+                "seul `wsl` partage une racine de l'invite".format(
+                    guest_cwd, backend)
+            )
+        wsl_cwd = guest_cwd
+    else:
+        if backend != "wsl" or not _host_is_windows():
+            return cmd, env
+        wsl_cwd = wsl_path_of(Path(cwd) if cwd else Path.cwd())
+        if not wsl_cwd:
+            raise OSError(
+                "wslpath a echoue : chemin WSL du cwd introuvable "
+                "(backend wsl epingle, refus plutot que repli natif)"
+            )
     joined = " ".join(shlex.quote(c) for c in cmd)
     threads = env.get("LEAN_NUM_THREADS")
     if threads:
@@ -1530,22 +1587,9 @@ def count_lean_workers(root_pid: int,
     )
 
 
-def budget_violation_reason(own: int, granted: int, budget: int) -> str | None:
-    """Raison d'une violation du budget de concurrence, ou ``None``.
-
-    Le seuil est la **parallélisme accordee** (`granted`), qui est elle-meme
-    bornee par les places reservees dans le cap machine (`budget`). Comparer
-    au seul `budget` tuait les runs qui utilisaient exactement la
-    parallélisme qu'on leur avait accordee (#26480) ; compter les processus
-    du scheduler `lake` decalait le seuil d'une unite.
-
-    Fonction **pure** : elle se teste sans Windows, sans Lake, sans
-    toolchain -- le temoin du defaut.
-    """
-    if own <= granted:
-        return None
-    return (f"{own} compilations lean > parallélisme accordée {granted} "
-            f"(places reservees {budget})")
+#: La raison d'une violation du budget vit dans le module de terminaison
+#: (c'est lui qui decide de la tuee) ; l'alias garde le nom public.
+budget_violation_reason = term.budget_violation_reason
 
 
 def effective_granted(granted: int, budget: int) -> int:
@@ -1828,38 +1872,41 @@ def _emit(result: dict, as_json: bool) -> int:
     (state_dir() / "last_run.json").write_text(
         json.dumps(result, indent=2), encoding="utf-8"
     )
+    journal.fin(state_dir(), result)  # verdict rendu : le run n'est pas mort
     if as_json:
         print(json.dumps(result, indent=2))
     else:
-        print(
-            f"[lean_exec] {result['status']} exit={result['exit_code']} "
-            f"duration={result.get('duration_s', 0):.1f}s "
-            f"orphans={len(result.get('orphans', []))}",
-            file=sys.stderr,
-        )
-        for key in ("child_exit_code", "reason", "budget_violation"):
-            if result.get(key) is not None:
-                print(f"[lean_exec] {key}: {result[key]}", file=sys.stderr)
+        # La FORME du message est decidee par `lean_exec_terminaison`.
+        for ligne in term.lignes_verdict(result):
+            print(ligne, file=sys.stderr)
     return result["exit_code"]
 
 
 def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
                         confined: bool) -> list[int]:
-    """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
-    if os.name == "nt":
-        if confined and job is not None and job.handle:
+    """Tue l'arbre par tous les moyens, puis verifie la postcondition.
+
+    L'ordre des signaux et les delais de grace sont decides par le module
+    `lean_exec_terminaison` ; l'organe n'execute que le plan.
+    """
+    plan = term.plan_terminaison(
+        windows=os.name == "nt", confine=confined,
+        job_actif=job is not None and job.handle)
+    for action, delai_s in plan.actions:
+        if action == term.ACTION_ARBRE:
+            kill_pids(term.ordre_descendance(descendants_of(proc.pid)))
+        elif action == term.ACTION_JOB:
             job.terminate()
-            time.sleep(1.0)
-        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-    else:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            pass
-        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
+        elif action == term.ACTION_KILLPG:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        if delai_s:
+            time.sleep(delai_s)
     orphans = []
-    for _ in range(4):
-        time.sleep(1.5)
+    for _ in range(plan.tours_balayage):
+        time.sleep(plan.delai_balayage_s)
         orphans = find_orphans(proc.pid, job if confined else None)
         if not orphans:
             break
@@ -1895,6 +1942,7 @@ def run_command(
     backend: str = "auto",
     repin: bool = False,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
     stdout_file: str | None = None,
     stderr_file: str | None = None,
     stdin_file: str | None = None,
@@ -1908,6 +1956,7 @@ def run_command(
     # datee (affichee, ecrite), `started_mono` sert a mesurer (#31379).
     started = _horloge_murale()
     started_mono = _horloge_monotone()
+    journal.debut(state_dir(), run_id, caller, cmd, host_id())  # #31773
 
     result: dict = {
         "run_id": run_id,
@@ -1931,11 +1980,45 @@ def run_command(
     # travail de l'enfant depuis ce repertoire, pas depuis le cwd du
     # processus appelant. L'appelant migre (lean_notebook_utils.run_lake)
     # passe la forme HOTE — l'organe traduit lui-meme vers le dialecte WSL.
-    start_dir = Path(cwd).resolve() if cwd else Path.cwd()
-    result["cwd"] = str(start_dir)
+    #
+    # --guest-cwd : le lac est RESIDENT dans l'invite. La racine est une
+    # forme POSIX : elle n'existe pas sur l'hote, `find_lake_root` n'a donc
+    # rien a chercher -- la racine EST le lac, par contrat. La cle
+    # d'epinglage est cette forme POSIX (cf. `_lake_key`), ce qui la
+    # distingue de tout epinglage natif : ni `--repin`, ni purge (#32283).
+    guest_root: GuestRoot | None = None
+    if guest_cwd and cwd:
+        result.update(status="refused", exit_code=EXIT_REFUSED,
+                      reason="--cwd et --guest-cwd se contredisent : "
+                             "l'un est une racine hote, l'autre une racine "
+                             "de l'invite")
+        return _emit(result, as_json)
+    if guest_cwd:
+        try:
+            guest_root = GuestRoot(guest_cwd)
+        except GuestRootError as exc:
+            result.update(status="refused", exit_code=EXIT_REFUSED,
+                          reason="racine invite refusee : {}".format(exc))
+            return _emit(result, as_json)
+        if backend not in ("wsl", "auto"):
+            result.update(status="refused", exit_code=EXIT_REFUSED,
+                          reason=("racine invite {} : le backend `{}` ne la "
+                                  "rejoint pas -- seul `wsl` partage une "
+                                  "racine de l'invite").format(
+                                      guest_root.posix, backend))
+            return _emit(result, as_json)
+        start_dir = None
+        lake_root = guest_root
+        cwd_effective = guest_root.posix
+        result["cwd"] = cwd_effective
+        result["guest_root"] = cwd_effective
+    else:
+        start_dir = Path(cwd).resolve() if cwd else Path.cwd()
+        cwd_effective = str(start_dir)
+        result["cwd"] = cwd_effective
+        lake_root = find_lake_root(start_dir)
     if stdin_file is not None:
         result["stdin_file"] = str(stdin_file)
-    lake_root = find_lake_root(start_dir)
     result["tree"] = str(lake_root) if lake_root else None
 
     # Preflight HORS verrou : les sondes de backend (wsl bash -lc, 10 s)
@@ -2046,9 +2129,18 @@ def run_command(
             env["LEAN_NUM_THREADS"] = str(threads_effectifs(
                 env.get("LEAN_NUM_THREADS"), granted))
             try:
-                spawn_cmd, spawn_env = backend_command(
-                    bound_command(cmd, granted), lean_backend, env,
-                    cwd=str(start_dir))
+                # La forme de l'appel reste celle d'avant pour un lac
+                # HOTE : le parametre `guest_cwd` n'est passe que pour une
+                # racine invite (les doublures d'organe -- `backend_command`
+                # simule dans les tests -- gardent leur signature).
+                _commande = bound_command(cmd, granted)
+                if guest_root is not None:
+                    spawn_cmd, spawn_env = backend_command(
+                        _commande, lean_backend, env,
+                        cwd=cwd_effective, guest_cwd=guest_root.posix)
+                else:
+                    spawn_cmd, spawn_env = backend_command(
+                        _commande, lean_backend, env, cwd=cwd_effective)
             except OSError as exc:
                 # backend_command leve OSError quand la traduction WSL
                 # echoue (wslpath, :950) : sans ce relai, l'OSError fuit
@@ -2067,10 +2159,12 @@ def run_command(
 
             job = None
             popen_kwargs: dict = {"env": spawn_env}
-            if cwd is not None:
+            if cwd is not None and start_dir is not None:
                 # Natif : l'enfant travaille depuis start_dir. En WSL,
                 # ``wsl --cd`` prime et ce cwd hote ne sert que de point
                 # de lancement a wsl.exe (meme effect).
+                # Racine invite : le cwd est deja POSIX, il ne peut pas
+                # devenir un cwd de processus hote -- `wsl --cd` le porte.
                 popen_kwargs["cwd"] = str(start_dir)
             # Capture par fichier (capacite #15666 case 1) : sous Windows,
             # le petit-enfant spawn confine (CREATE_NO_WINDOW + job) n'herite
@@ -2143,7 +2237,7 @@ def run_command(
                 "pid": proc.pid,
                 "host": host_id(),
                 "cmd": cmd,
-                "cwd": str(start_dir),
+                "cwd": cwd_effective,
                 "tree": str(lake_root) if lake_root else None,
                 "caller": caller,
                 "budget": budget,
@@ -2225,57 +2319,62 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                    started_mono: float, result: dict,
                    child_out_fh, child_err_fh, child_in_fh, tree_lease,
                    run_id: str, as_json: bool) -> int:
-    """Surveille le processus admis, nettoie ses ressources et rend son verdict."""
+    """Surveille le processus admis et rend son verdict ; les DECISIONS
+    sont dans `lean_exec_terminaison.py`, l'organe garde les EFFETS.
+    """
     # --- Supervision : timeout / interruption / violation de budget ---
-    status = "ok"
+    status = term.STATUT_OK
     child_exit = None
     killed = False
     orphans: list[int] = []
     try:
         while True:
             try:
-                child_exit = proc.wait(timeout=2.0)
+                child_exit = proc.wait(timeout=term.INTERVALLE_SUPERVISION_S)
                 break
             except subprocess.TimeoutExpired:
-                if timeout_s is not None and (
-                    _horloge_monotone() - started_mono > timeout_s
-                ):
-                    status = "timeout"
-                    killed = True
-                    orphans = _terminate_run_tree(proc, job, confined)
-                    break
+                expire = term.delai_depasse(
+                    timeout_s, _horloge_monotone() - started_mono)
+                workers = None
                 # Budget supervise : ce run ne doit jamais heberger plus de
                 # COMPILATIONS lean vivantes que la parallélisme accordee
                 # (qui est elle-meme bornee par les places reservees dans le
                 # cap machine). Le seuil n'est plus decale par les processus
                 # du scheduler `lake` (#26480).
-                if confined and os.name == "nt" and job is not None:
-                    own = count_lean_workers(proc.pid)
-                    reason = budget_violation_reason(own, granted, budget)
-                    if reason is not None:
-                        result["budget_violation"] = reason
-                        status = "timeout"
-                        killed = True
-                        orphans = _terminate_run_tree(proc, job, confined)
-                        break
+                if (not expire and confined and os.name == "nt"
+                        and job is not None):
+                    workers = count_lean_workers(proc.pid)
+                verdict = term.decider_supervision(
+                    expire=expire, workers=workers,
+                    granted=granted, budget=budget)
+                if not verdict.tuer:
+                    continue
+                if verdict.reason is not None:
+                    result["budget_violation"] = verdict.reason
+                status = verdict.status or status
+                killed = True
+                orphans = _terminate_run_tree(proc, job, confined)
+                break
     except KeyboardInterrupt:
-        status = "interrupted"
+        verdict = term.decider_interruption()
+        status = verdict.status or status
         killed = True
         orphans = _terminate_run_tree(proc, job, confined)
 
     # --- Postcondition finale : zero descendant orphelin, echec visible ---
     if not killed:
-        for _ in range(2):
-            time.sleep(1.0)
+        plan = term.plan_postcondition()
+        for _ in range(plan.tours):
+            time.sleep(plan.delai_tour_s)
             orphans = find_orphans(proc.pid, job if confined else None)
             if not orphans:
                 break
             kill_pids(orphans)
-        time.sleep(1.0)
+        time.sleep(plan.delai_final_s)
         orphans = find_orphans(proc.pid, job if confined else None)
         if orphans:
             kill_pids(orphans)
-            time.sleep(1.5)
+            time.sleep(plan.delai_apres_tuee_s)
             orphans = find_orphans(proc.pid, job if confined else None)
 
     if job is not None:
@@ -2299,18 +2398,8 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
         "orphans": orphans,
         "duration_s": round(_horloge_monotone() - started_mono, 2),
     })
-    if orphans:
-        result["exit_code"] = EXIT_ORPHANS
-        result["reason"] = f"cleanup incomplete: survivors {orphans}"
-    elif status == "timeout":
-        result["exit_code"] = EXIT_TIMEOUT
-    elif status == "interrupted":
-        result["exit_code"] = EXIT_INTERRUPTED
-    elif child_exit is not None and child_exit != 0:
-        result["exit_code"] = EXIT_CHILD
-        result["status"] = "child_failed"
-    else:
-        result["exit_code"] = EXIT_OK
+    result.update(term.verdict_fin(
+        status=status, child_exit=child_exit, orphans=orphans).maj_resultat())
     return _emit(result, as_json)
 
 
@@ -2467,6 +2556,7 @@ def dry_run(
     budget: int | None = None,
     cap: int | None = None,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
     as_json: bool = False,
 ) -> int:
     """Previsualisation d'un run : backend qui serait choisi, ressources
@@ -2487,7 +2577,17 @@ def dry_run(
     eff_cap = cfg["cap"] if cap is None else cap
     eff_budget = cfg["budget"] if budget is None else budget
     start_dir = Path(cwd) if cwd else Path.cwd()
-    root = find_lake_root(start_dir)
+    # Racine RESIDENTE dans l'invite : la forme POSIX remplace la
+    # recherche d'un lakefile sur l'hote (la racine EST le lac).
+    if guest_cwd:
+        try:
+            root = GuestRoot(guest_cwd)
+            start_dir = None
+        except GuestRootError as exc:
+            root = None
+            print("racine invite refusee : {}".format(exc), file=sys.stderr)
+    else:
+        root = find_lake_root(start_dir)
     try:
         registry = load_backends()
         registry_error: str | None = None
@@ -2543,7 +2643,7 @@ def dry_run(
     )
 
     payload = {
-        "start_dir": str(start_dir),
+        "start_dir": str(root) if guest_cwd else str(start_dir),
         "lake_root": str(root) if root else None,
         "backend": {
             "requested": requested,
@@ -2803,6 +2903,7 @@ def _sweep_stale_queue() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, entry, "queue")
             except OSError:
                 pass
     return swept
@@ -3018,6 +3119,13 @@ def main(argv: list[str] | None = None) -> int:
                             "cwd du processus appelant). Capacite #15666 "
                             "case 1, requise par la migration de "
                             "lean_notebook_utils.run_lake.")
+    p_run.add_argument("--guest-cwd", default=None,
+                       help="Repertoire de travail d'un lac RESIDENT dans "
+                            "l'invite (forme POSIX, /home/<user>/<dir>). "
+                            "La cle d'epinglage est cette forme : elle ne "
+                            "confirme avec aucun lac natif, donc ni "
+                            "--repin ni purge (#32283). Impose le backend "
+                            "`wsl`.")
     p_run.add_argument("--stdout-file", default=None,
                        help="Fichier de capture du stdout de l'enfant. "
                             "Sous Windows l'enfant confine (CREATE_NO_WINDOW"
@@ -3057,6 +3165,10 @@ def main(argv: list[str] | None = None) -> int:
                        help="Cap machine-wide a simuler (defaut: config)")
     p_dry.add_argument("--cwd", default=None,
                        help="Repertoire depuis lequel chercher le lakefile")
+    p_dry.add_argument("--guest-cwd", default=None,
+                       help="Racine d'un lac resident dans l'invite "
+                            "(forme POSIX) : la cle d'epinglage est cette "
+                            "forme (#32283)")
     p_dry.add_argument("--json", action="store_true")
 
     p_doctor = sub.add_parser(
@@ -3097,7 +3209,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "dry-run":
             return dry_run(
                 requested=args.backend, repin=args.repin, budget=args.budget,
-                cap=args.cap, cwd=args.cwd, as_json=args.json,
+                cap=args.cap, cwd=args.cwd, guest_cwd=args.guest_cwd,
+                as_json=args.json,
             )
         if args.action == "doctor":
             return doctor(as_json=args.json)
@@ -3118,6 +3231,7 @@ def main(argv: list[str] | None = None) -> int:
                 budget_override=args.budget, as_json=args.json,
                 wait_s=args.wait, caller=args.caller,
                 backend=args.backend, repin=args.repin, cwd=args.cwd,
+                guest_cwd=args.guest_cwd,
                 stdout_file=args.stdout_file, stderr_file=args.stderr_file,
                 stdin_file=args.stdin_file,
             )

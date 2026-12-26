@@ -6,7 +6,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb",
+          "path": "GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb",
           "title": "GenAI Environment Setup - CoursIA",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -19,7 +19,7 @@
           }
         },
         {
-          "path": "GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb",
+          "path": "GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb",
           "title": "Docker Services Management - GenAI",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -32,7 +32,7 @@
           }
         },
         {
-          "path": "GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+          "path": "GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
           "title": "Configuration des API Endpoints",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -45,7 +45,7 @@
           }
         },
         {
-          "path": "GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb",
+          "path": "GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb",
           "title": "Environment Validation - GenAI",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -58,7 +58,7 @@
           }
         },
         {
-          "path": "GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb",
+          "path": "GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb",
           "title": "GenAI Environment — Terminal pour les longs entraînements (tmux + tunnels SSH)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -80,7 +80,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/01_OpenAI_Intro.ipynb",
+          "path": "GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb",
           "title": "1. Introduction a l'IA generative avec l'API OpenAI",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -93,7 +93,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/02_PromptEngineering.ipynb",
+          "path": "GenAI/Texte/Texte-02-PromptEngineering-Python.ipynb",
           "title": "2. Prompt Engineering : Techniques Avancées",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -106,7 +106,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/03_Structured_Outputs.ipynb",
+          "path": "GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
           "title": "3. Structured Outputs : Sorties JSON Garanties",
           "duration_minutes": 45,
           "kernel": "base",
@@ -119,7 +119,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/04_Function_Calling.ipynb",
+          "path": "GenAI/Texte/Texte-04-Function_Calling-Python.ipynb",
           "title": "Function Calling : Connecter les LLMs au Monde Réel",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -141,7 +141,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
           "title": "OpenAI DALL-E 3 - Generation d'Images",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -154,7 +154,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
           "title": "Génération et analyse d'images par API multimodale",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -167,7 +167,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
           "title": "Stable Diffusion Forge - SD XL Turbo",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -180,7 +180,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb",
+          "path": "GenAI/Image/01-Foundation/Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb",
           "title": "Qwen-Image 2.1 : workflows de reference et execution hebergee",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -193,7 +193,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-1-TTS-Par-API-Intro-Python.ipynb",
           "title": "OpenAI TTS - Synthese Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -206,7 +206,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-2-STT-Par-API-Python.ipynb",
           "title": "OpenAI Whisper STT - Reconnaissance Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -219,7 +219,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-4-STT-Local-GPU-Python.ipynb",
           "title": "Whisper Local - Transcription GPU avec faster-whisper",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -245,7 +245,7 @@
           }
         },
         {
-          "path": "GenAI/Video/01-Foundation/01-1-Video-Operations-Basics.ipynb",
+          "path": "GenAI/Video/01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb",
           "title": "Opérations de Base sur les Videos",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -258,7 +258,7 @@
           }
         },
         {
-          "path": "GenAI/Video/01-Foundation/01-5-Generation-Text-to-Video-Intro.ipynb",
+          "path": "GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb",
           "title": "AnimateDiff - Introduction a la Generation Text-to-Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -280,7 +280,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/03-Orchestration/03-1-Multi-Model-Comparison.ipynb",
+          "path": "GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb",
           "title": "Comparaison Multi-Modèles : SDXL Lightning-4step, Qwen Image Edit fp8",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -293,7 +293,7 @@
           }
         },
         {
-          "path": "GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+          "path": "GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
           "title": "Workflow Orchestration - Chaînage Multi-Modèles",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -332,7 +332,7 @@
           }
         },
         {
-          "path": "GenAI/Video/03-Orchestration/03-1-Multi-Model-Video-Comparison.ipynb",
+          "path": "GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb",
           "title": "Comparaison Multi-Modèles de Generation Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -345,7 +345,7 @@
           }
         },
         {
-          "path": "GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb",
+          "path": "GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb",
           "title": "Orchestration de Pipelines Video",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -367,7 +367,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/13_Agentic_Orchestration.ipynb",
+          "path": "GenAI/Texte/Texte-13-Agentic_Orchestration-Python.ipynb",
           "title": "13. Orchestration agentique du test-time scaling",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -380,7 +380,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb",
+          "path": "GenAI/Texte/Texte-23-Du_Notebook_A_L_Application-Python.ipynb",
           "title": "23. Du notebook a l'application - servir le RAG de la serie",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -393,7 +393,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
+          "path": "GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb",
           "title": "24 — Agents génératifs : mémoire, réflexion et planification d'un mini-monde",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -406,7 +406,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/fort-boyard-python.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb",
           "title": "Jeu de devinette : Père Fouras vs Laurent Jalabert",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -419,7 +419,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb",
+          "path": "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb",
           "title": "Docteur vs ChatGPT : Chatbot medical multi-agent",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -432,7 +432,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Barbie-Schreck/barbie-schreck.ipynb",
+          "path": "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb",
           "title": "Duel Verbal : Barbie vs l'Âne de Shrek",
           "duration_minutes": 45,
           "kernel": "Python 3 (ipykernel)",
@@ -445,7 +445,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb",
+          "path": "GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb",
           "title": "Générateur de Recettes PDF",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -541,7 +541,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/09_Production_Patterns.ipynb",
+          "path": "GenAI/Texte/Texte-09-Production_Patterns-Python.ipynb",
           "title": "9. Production Patterns",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -554,7 +554,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09c_Production_Routage_Repli.ipynb",
+          "path": "GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb",
           "title": "9c. Routage et Repli : choisir le bon modèle, au bon moment",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -567,7 +567,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09d_Production_Caches.ipynb",
+          "path": "GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb",
           "title": "9d. Production Caches : payer une fois, servir mille fois",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -580,7 +580,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/09e_Production_Exploitation.ipynb",
+          "path": "GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb",
           "title": "9e — Production : l'exploitation (coût, budget, déploiement, SLO)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -593,7 +593,7 @@
           }
         },
         {
-          "path": "GenAI/Texte/11b_Materiel_Debit_Cout.ipynb",
+          "path": "GenAI/Texte/Texte-11b-Materiel_Debit_Cout-Python.ipynb",
           "title": "11b. Matériel, coût, débit : ce que paie réellement un token",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -628,7 +628,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb",
+          "path": "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb",
           "title": "Surface d'attaque des outils MCP — le piège de la description",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -676,7 +676,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
           "title": "SK-1-Fundamentals : Introduction a Semantic Kernel",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -689,7 +689,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb",
           "title": "SK-3-Agents : Agent Framework Semantic Kernel",
           "duration_minutes": 15,
           "kernel": "Python 3",
@@ -702,7 +702,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb",
           "title": "SK-4-Filters : Filtres et Observabilite",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -715,7 +715,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb",
           "title": "SK-8-MCP : Model Context Protocol et Integration",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -728,7 +728,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/fort-boyard-csharp.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb",
           "title": "Jeu de devinette : Père Fouras vs Laurent Jalabert",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -750,7 +750,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
           "title": "Aspire : orchestrer notre pile GenAI en C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -763,7 +763,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
           "title": "Aspire 3 : Observabilite .NET moderne — Serilog, OpenTelemetry, ActivitySource",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -776,7 +776,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb",
+          "path": "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb",
           "title": "Orleans : des acteurs stateful pour les workloads IA",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -846,7 +846,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb",
           "title": "Claude CLI - Les Bases",
           "duration_minutes": 45,
           "kernel": "base",
@@ -859,7 +859,7 @@
           }
         },
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb",
           "title": "Claude CLI - Agents et Subagents",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -872,7 +872,7 @@
           }
         },
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb",
           "title": "Claude CLI - Automatisation Avancee",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -894,7 +894,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+          "path": "GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
           "title": "FLUX.1 - Génération d'Images Avancée",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -907,7 +907,7 @@
           }
         },
         {
-          "path": "GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb",
+          "path": "GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb",
           "title": "Z-Image (Lumina-2) : Generation Avancee avec ComfyUI",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -920,7 +920,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb",
           "title": "XTTS v2 - Clonage Vocal Zero-Shot",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -946,7 +946,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb",
+          "path": "GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb",
           "title": "LTX-Video - Generation Video Rapide et Legere",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -959,7 +959,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb",
+          "path": "GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb",
           "title": "SVD - Stable Video Diffusion (Image-to-Video)",
           "duration_minutes": 45,
           "kernel": "Python 3",

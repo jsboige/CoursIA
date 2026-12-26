@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2025:CoursIA
+python_sha: 326edcf4afb1f324fafa580a19015b926728e83a
+csharp_sha: 0601186aab84083f4471c6ae70aed7cf93a26c32
+content_python_sha: 595d51f83769a7679c854137bc1ec9a9f41d13f681b9769c97a4a948891e71b7
+content_csharp_sha: 4eade5842767e16c4f62c2034e328425d95ea0e69e3a60533b7bfdd58d55b202
+reason: 'C# : déplacement des références de coordination vers le pied. Python invoque
+  MiniZinc, C# appelle directement CP-SAT ; code, sorties et jumeau Python inchangés,
+  rendu non réévalué.'
+audit_kind: manual

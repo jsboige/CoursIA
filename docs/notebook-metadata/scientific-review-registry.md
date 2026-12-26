@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 # Registre des revues scientifiques — `scientific_reviewed_by`
 
@@ -428,13 +428,13 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17-EpsilonMachine-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb
   confidence: research
   reviewed_code_sha: 9a0d29399fcf122f0955c8f2637f3e9771bbef13982d544f6ebeb5591023ba3b
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb
   confidence: research
   reviewed_code_sha: c801bbda3ebfa6ff09259ed216ff8ba429552cf556670433f565fb67a76281d0
   review_date: "2026-09-21"
@@ -626,7 +626,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb
+- notebook_path: GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb
   confidence: research
   reviewed_code_sha: 84dbbee96c234cd6872de20c3632bf546b9b4acfa8c19ecbe3e0c4646402e8c2
   review_date: "2026-09-21"
@@ -686,7 +686,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb
   confidence: research
   reviewed_code_sha: 4e7ec8a6a2239772be4441840efca20dc4bd212dfeb39051419d8c853d5fb884
   review_date: "2026-09-21"

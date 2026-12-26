@@ -118,7 +118,7 @@ contenu, sur deux familles mesurées :
 
 Conséquence sur les dérivés : aucun changement de cardinalité ni d'identifiant
 de scénario, donc les comptes et les splits sont inchangés ; seuls les textes
-cités par les sorties de carnets changent (voir `05_dataset_builder.ipynb`,
+cités par les sorties de carnets changent (voir `Fallacy-05-dataset-builder-Python.ipynb`,
 ré-exécuté).
 
 Ces deux valeurs sont portées par le manifeste (`sources.build_repo_commit`,

@@ -1,0 +1,13 @@
+- name: "RL-03 Experience Replay HER"
+  family: ML/ApprentissageParRenforcement/.NET-Parity
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le pont pythonnet (PythonEngine 3.1.0) fait tourner le vrai code Gymnasium / Stable-Baselines3 / matplotlib du cote Python ; C# relit les valeurs, la figure (SVG) et les sorties. Les cellules de valeurs (anneau, mini-experience, structure parking, eval SAC/DDPG, round-trip buffer) portent des gardes qui arrêtent la cellule et vérifient des propriétés indépendantes de la machine."
+  known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. Le jumeau Python est déplacé et ne change que par un lien de prose (cellule md 47), il n'est pas ré-exécuté. Le jumeau C# est déplacé ; sa prose d'amorçage (cellule md 1) et sa cellule 2 portent `#load ../../Config/PythonNetLoader.cs`, et il est ré-exécuté en entier le 2026-12-19 (0 erreur) : le tracé SVG de la cellule 7 et le tableau d'entraînement de la cellule 19 (fps, temps écoulé et autres séries mesurées) sont rafraîchis, les métadonnées papermill du carnet sont écrites ; aucune cellule markdown ne reprend les anciennes valeurs. Les écarts de la paire listés ci-dessous sont inchangés."
+    - "Le C# n'execute pas le ML lui-meme : il delegue a Python via pythonnet et relit les sorties (les print Python ne remontent pas nativement sur la sortie .NET)."
+    - "Évaluation SAC/DDPG : les deux carnets fixent la graine 42, mais les scores dépendent de la machine (Python exécuté sur GPU, C# sur processeur). Le C# vérifie donc des propriétés (mêmes actions après rechargement, retour jamais positif, 5000 transitions restaurées) et compte en plus les succès et les collisions sur dix épisodes ; le Python affiche la récompense moyenne seule."
+    - "Lecture du `success_rate` : même mécanisme des deux côtés (moyenne sur les épisodes écoulés), nombres différents : un succès sur 100 épisodes en Python, trois sur 76 en C#."
+    - "La figure de la mini-experience est produite par matplotlib (backend Agg) en SVG et affichee par le formateur PlotSvg (image/svg+xml), comme sur le jumeau RL-06."

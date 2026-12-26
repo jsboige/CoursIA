@@ -35,7 +35,7 @@ Trois modules livrés :
   reste un **jalon ouvert** (délibérément non `sorry`-backed).
 
 Notebook compagnon Lean :
-[`DecInfer/DecInfer-07b-Lean-Gittins.ipynb`](../DecInfer/DecInfer-07b-Lean-Gittins.ipynb).
+[`DecInfer/DecInfer-07b-Gittins-Lean.ipynb`](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb).
 
 ## Statut
 
@@ -279,14 +279,14 @@ son docstring) plutôt qu'affaibli silencieusement.
 ## Build
 
 ```bash
-# Depuis ce répertoire (WSL requis)
+# Depuis ce répertoire (sous Windows : dans WSL)
 lake build Gittins Utility Coherence
 # Dépend de Mathlib4 — le premier build est lourd, les builds suivants utilisent le cache
 ```
 
 ## Notebook compagnon
 
-[`DecInfer/DecInfer-07b-Lean-Gittins.ipynb`](../DecInfer/DecInfer-07b-Lean-Gittins.ipynb) — présentation
+[`DecInfer/DecInfer-07b-Gittins-Lean.ipynb`](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb) — présentation
 pédagogique du problème du bandit et de l'indice de Gittins, reliant le matériel de
 programmation probabiliste Infer.NET à la formalisation Lean.
 

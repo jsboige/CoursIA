@@ -182,27 +182,30 @@ def paperclip_print_analysis(theta: float) -> str:
 
     if theta < 0.446:
         lines.append("  Harriet strongly prefers staples, so she signals clearly.")
-        lines.append("  Robbie responds optimally with 90 staples.")
+        lines.append("  Robbie responds with 90 staples.")
     elif theta > 0.554:
         lines.append("  Harriet strongly prefers paperclips, so she signals clearly.")
-        lines.append("  Robbie responds optimally with 90 paperclips.")
+        lines.append("  Robbie responds with 90 paperclips.")
     else:
         lines.append("  Harriet is nearly indifferent (theta near 0.5).")
         lines.append("  She signals ambiguity, Robbie hedges with 50-50 mix.")
-        lines.append("  Some utility is lost due to preference uncertainty.")
 
     # Compare to perfect information
     # With perfect info, Robbie picks best option: 90 paperclips, 90 staples, or 50 each
     optimal = max(90 * theta, 90 * (1 - theta), 50.0)
     loss = optimal - result.payoff
     loss_pct = 100 * loss / optimal if optimal > 0 else 0
+    if loss > 1e-10:
+        lines.append("  Some utility is lost relative to perfect information.")
+    else:
+        lines.append("  No utility is lost relative to perfect information.")
     lines.extend([
         "",
         "VALUE OF INFORMATION:",
         "-" * 40,
         f"  With perfect info: ${optimal:.1f}",
         f"  With uncertainty: ${result.payoff:.1f}",
-        f"  Loss: ${loss:.1f} ({loss_pct:.1f}% of optimal)",
+        f"  Loss: ${loss:.3f} ({loss_pct:.3f}% of optimal)",
         "",
         "=" * 60,
     ])

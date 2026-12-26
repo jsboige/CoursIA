@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: fd6c7c0c77237803439db0635bf36a306000b908
+csharp_sha: 1e09538eedba5187d799fb9f9264516d39c68b95
+content_python_sha: c81f88cf19900c86609b7bead8b2ce633006baefdc426f3ff730c76cbb93ff46
+content_csharp_sha: 6db289b28951df6cbcfb0eb6c1f28a910e7ce1e406fa7e4aee345d04ee2c9225
+rust_sha: cc36d2ef73c728e7d713192f0faf1842c3a49307
+content_rust_sha: 1835f78ae8c9808b12923fbb23cfc85f31cc79844ce612378fa2b894462dfe51
+reason: 'Cote rust ajoute (#32246 station 3a) : 34 cellules dont 14 de code aux memes
+  indices que Python, sorties des sections 1 a 7 identiques au cote Python, registre
+  de conformance 10/10 ; identifiant coursia du carnet Rust frappe par notebook_ids.py
+  mint (metadata seule).'
+audit_kind: manual

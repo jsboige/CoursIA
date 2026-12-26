@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -65,6 +65,12 @@ La cadence réelle du balayage est **lente et irrégulière** : la mesure de **#
 ### Pourquoi un rejeu de jambe est gratuit
 
 `gh run rerun <run_id> --job <job_id>` ne crée **aucun commit** : la tête ne bouge pas, donc le plancher non plus. C'est le remède que le message du gate nomme lui-même, et il est préférable à `update-branch` quand le seul rouge est `DWELL` — ce dernier n'est pas nuisible, mais il déclenche une rafale CI complète sur un pool de runners partagé.
+
+### Le plancher ne retient pas la livraison générée du catalogue (#34401)
+
+La branche `chore/catalog-refresh-pending` est réécrite par l'automate chaque jour, et à chaque fusion qui touche `_quarto.yml` ou `docs/curriculum/`. Un délai de 120 min compté depuis sa tête repartait donc de zéro avant d'arriver au bout : trois fois dans la seule journée du 2026-12-24, avec un catalogue vieux de quinze jours sur `main`.
+
+Le plancher laisse à la CI et à un relecteur le temps d'observer du contenu d'auteur, et cette livraison n'en porte pas. Elle en est donc dispensée, à deux conditions que `merge_dwell.check` vérifie à chaque passage : la PR part de cette branche dans ce dépôt, et **chacun** de ses fichiers est écrit par l'automate (`DELIVERY_GENERATED`, ou un README dont seuls les champs du bloc `CATALOG-STATUS` changent). Un seul fichier d'auteur, une liste illisible, et le plancher revient pour toute la PR. Les autres contrôles restent exigés, ainsi que l'approbation à la tête exacte.
 
 ### La leçon de méthode
 
@@ -141,7 +147,25 @@ _« le scan L576 ci-dessus » : la section « Orphan-branch scan (L576 ★★) �
 
 #### L123 — refus ≠ échec, observabilité, attribution lane
 
-**Refus ≠ échec + observabilité** : un REFUS est une **décision** de l'organe : exit 0, le rapport porte le décompte par classe (`refusals:` en texte, `refusal_reasons` en JSON) ; rc≠0 = panne gh/git ou échec d'application, uniquement. La tâche planifiée relaie `--warn-threshold 20` : au-delà, une ligne `[WARN][prune-task]` vit dans le journal (`%LOCALAPPDATA%\CoursIA\prune_task\logs\`). Attribution lane : un spawn peut poser `.lane-owner` (une ligne : `machine:workspace`) à la racine du worktree — l'organe l'affiche (`lane=...`) et l'agrège (`lane_refusals`) ; le fichier est toléré au nettoyage et n'influence AUCUNE décision (mesure : [détail §5](#5-worktree-cleanup-14195--problème-mesures-datées-et-contrôle-positif)).
+**Refus ≠ échec + observabilité** : un REFUS est une **décision** de l'organe : exit 0, le rapport porte le décompte par classe (`refusals:` en texte, `refusal_reasons` en JSON) ; rc≠0 = panne gh/git ou échec d'application, uniquement. La tâche planifiée relaie `--warn-threshold 20` : au-delà, une ligne `[WARN][prune-task]` vit dans le journal (`%LOCALAPPDATA%\CoursIA\prune_task\logs\`). Attribution lane : un spawn peut poser `.lane-owner` (une ligne : `machine:workspace`) à la racine du worktree — l'organe l'affiche (`lane=...`) et l'agrège (`lane_refusals`) ; le fichier est toléré au nettoyage et n'influence AUCUNE décision (mesure : [détail §5](#5-worktree-cleanup-14195--problème-mesures-datées-et-contrôle-positif)). La création attribuée s'effectue avec `python scripts/coordination/lane_worktree.py add <path> <ref> --lane <machine:workspace> [-b <branch>]` : l'outil refuse avant création une lane malformée, un chemin déjà existant ou une référence qui contient déjà `.lane-owner`, puis pose le marqueur après la création du worktree.
+
+### 5.2 — Quand la garde disque **interdit** le worktree : extraire le commit sans worktree
+
+La garde de disque (D: sous le seuil de 20 % libre) peut interdire la création d'un worktree — et il ne reste alors aucun support pour relire un delta distant, rejouer un lac Lean ou vérifier une levée. Voie **réversible, sans worktree, sans toucher l'arbre de travail** : extraire du commit les seuls chemins utiles dans `.tmp/`, et travailler là.
+
+```bash
+mkdir -p .tmp/xxx_a
+git archive <commit> <chemins…> | tar -x -C .tmp/xxx_a     # ex. un lac, un module, un test
+cd .tmp/xxx_a && python -m pytest <tests> -q
+```
+
+Deux mesures à connaître avant de conclure (19/12/2026, D: à 13,7 % libre, relecture du delta `5095427a..c432c15b` de la PR #32344) :
+
+- **un test qui lit un fichier du dépôt doit avoir ce fichier dans l'extraction** — premier essai : 1 échec sur 47 (`FileNotFoundError: docs/reference/scripts-reference.md`), c'était un **artefact d'extraction**, pas un défaut du commit ; seconde extraction de ce chemin → **47 passed** ;
+- **la preuve d'une levée B.0 est le rejeu des tests neufs contre l'ancien code** : le même fichier de tests (extrait de la tête corrigée) lancé contre les modules de `5095427a` → **11 failed, 36 passed**, exactement les 11 tests qui portent les réserves. Un « 47 passed » seul ne prouve rien.
+
+`git checkout -- <fichier>` ne remplace pas cette voie : il restaure depuis l'**index** et efface tout le non-commité.
+
 ## 6. Le scope avale le mot-clé — la mesure sur 500 commits (#23348)
 
 Détail déporté de la puce « Safe reference syntax » de la règle. Le mandat `type(scope): subject` a une place invite pour le numéro d'issue — `type(scope,#N): subject` — et cette forme ne ferme rien : `(` et le scope s'assoient entre le mot-clé de fermeture et le numéro.
@@ -149,6 +173,28 @@ Détail déporté de la puce « Safe reference syntax » de la règle. Le mandat
 Mesuré sur `origin/main` sur 500 commits : **299 numéros d'issues distincts cités de cette façon, 186 encore ouverts** ; parmi les **162** cités par un verbe de correction, **95 encore ouverts** — des issues dont le fix est déjà sur `main`, qui gonflent le tapis de travail déjà fait. GitHub ne ferme que si le mot-clé **précède immédiatement** la référence ; tout ce qui s'intercale est du texte.
 
 L'organe de triage : `python scripts/ci/list_scope_swallowed_issues.py` (`--json`, `--all-forms`) nomme les paires (issue ouverte, commit de correction). Il ne ferme rien, ne commente rien : triage et fermeture reviennent au coordinateur (G.9).
+
+## 7. Identité d'ouverture des PR — qui ouvre, qui apparaît sur `main` (#31403)
+
+**Le constat.** Une PR fusionnée en squash porte l'auteur du **compte qui a ouvert la PR**, pas l'identité git des commits. Mesuré dans #31403 sur 400 commits de `main` : **86 %** portaient l'identité personnelle du mainteneur. La provenance de la flotte n'était pas lisible de l'extérieur — l'historique affichait un auteur unique pour des dizaines de grains produits par des sièges distincts.
+
+**La décision du mainteneur** (sign-off du 2026-12-09 22:13Z, « Je suis d'accord » ; précision du 2026-12-10) :
+
+- **option (b) d'abord** — une lane dont le **siège** a un compte ouvre sous `GH_TOKEN=$(gh auth token --user <compte-siège>)` ;
+- **option (a) en repli** — une lane dont le siège n'a pas de compte ouvre sous son **App de siège** (`coursia-lane-<siège>[bot]`).
+
+**Ce qui existe déjà, et qu'il ne faut pas réinventer.** `scripts/ci/gh_identity.py` est la source de vérité unique des identités de la flotte : `HOST_ACCOUNTS` (les comptes de siège, mesurés le 2026-09-22), `APP_LOGIN_PREFIX` + `APP_DOSSIER_LANES` (les Apps de siège), `SHARED_LOGIN` (le compte partagé). L'organe les **lit** ; il n'en dérive aucune. `scripts/coordination/detect_shared_login.py` mesure, lui, l'**usure locale** du compte partagé (par qui les appels sont passés) : c'est une sonde d'ambiance, pas une mesure d'identité d'ouverture — les deux ne se recouvrent pas.
+
+**L'organe advisory** : `scripts/ci/check_lane_pr_identity.py --pr N [--json] [--strict]`.
+
+- Il ne classe **pas une personne** : la seule question posée est « *le compte qui ouvre est-il celui de cette lane ?* ». Aucun login n'est comparé à une liste de comptes « suspects ».
+- La lane est lue dans le **tag `Grain:`** du body (`Grain: <TIER>/<GENRE> — lane <machine:workspace> — prev: …`). Une PR sans ce tag est **hors périmètre** (`SANS-TAG`) : elle n'appartient à aucune lane, la garde n'a rien à dire d'elle.
+- Verdicts : `IDENTITE-LANE` (le compte est celui de la lane) · `EXEMPTE` (lane exemptée, avec la **décision écrite** qui la justifie) · `SHARED-LOGIN` (constat : login partagé alors que la PR porte une lane) · `AUTRE-LANE` (identité d'un autre siège) · `IDENTITE-INCONNUE` (auteur inconnu de la flotte).
+- **Advisory par construction** : le job sort **toujours** 0 et porte son verdict par annotations `::warning::` et par le résumé de job. `--strict` (usage local) rend 1 sur un constat. Un garde qui rouge sur une PR ne doit pas bloquer une livraison ; le rôle de ce job est de rendre l'écart **visible**.
+
+**La table d'exemptions** est courte et chaque entrée **cite sa décision** : `myia-ai-01:CoursIA-2` y figure parce que le siège `ai-01` porte deux lanes (coordinateur `myia-ai-01:CoursIA` et cette lane) et que l'ouverture de PR y est épinglée sur `jsboige` par la décision #19308 — la levée de réserve B.0 exige l'auteur `jsboige` (`comment author must be 'jsboige'`). **Une bascule d'identité sur ce siège est un arbitrage du coordinateur, pas un geste d'agent** : l'exemption porte la décision, elle ne la contourne pas.
+
+**Le témoin.** L'organe n'existait pas sur `origin/main` (mesuré : `git show origin/main:scripts/ci/check_lane_pr_identity.py` → absent) ; les 18 tests de `scripts/tests/test_check_lane_pr_identity.py` échouent sur cette base et passent sur la branche (18 passed). La logique de classification est **pure** (`classify(author, body)`), sans réseau : les tests ne dépendent pas de GitHub.
 
 ## Voir aussi
 

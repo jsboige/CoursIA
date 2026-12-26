@@ -48,7 +48,7 @@ COMFYUI_API_TOKEN=votre_token_bearer_ici
 ### Étape 3 : Vérifier la configuration
 
 Lancez un notebook qui utilise ComfyUI, par exemple :
-- `00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb`
+- `00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb`
 - `01-Images-Foundation/01-5-Qwen-Image-Edit.ipynb`
 
 Vous devriez voir :

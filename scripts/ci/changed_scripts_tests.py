@@ -159,6 +159,21 @@ WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
     "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py": (
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
+    # #25366 T4 : quatre cibles-FICHIER cables dans le bloc pytest partage
+    # (le ratchet de l'inventaire : des fichiers de test qu'aucune jambe ne
+    # collectait). Une cible-fichier n'a pas d'aire de veille par derivation
+    # parent-dir (`<suite>/` ne matche aucun fichier) : l'aire posee est le
+    # dossier du module que le test relit. Sans elle, une PR qui ne touche
+    # que la SOURCE (pas le test) ne selectionnerait pas le fichier de test
+    # en portee restreinte -- le test ne tournerait pas.
+    "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py": (
+        "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/",),
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py": (
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/",),
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py": (
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/",),
+    "scripts/tts_verification/test_mos_protocol.py": (
+        "scripts/tts_verification/",),
 }
 
 # Selecteurs additionnels : chemins relus par une suite sans en etre le
@@ -180,6 +195,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #25360 : test_setup_native_lean4_import.py relit le script
         # d'install WSL de GameTheory via une ancre __file__
         "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh",
+        # arete #33635 : test_gametheory_openspiel_setup_shell.py execute le
+        # script d'installation OpenSpiel via une ancre __file__
+        "MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_openspiel.sh",
         # arete #26269 : test_socialchoice_08.py relit le carnet ChoixSocial
         # 08 via une ancre __file__ (parents[2])
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
@@ -187,13 +205,18 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # argumentation_lib (_bipolar_insight, _shared_state) depuis
         # ArgumentAnalysis via une ancre __file__ (parents[2]) -- #29772
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
+        # arete #33637 : test_lean_python_setup_shell.py execute le script
+        # d'installation du noyau python3-wsl via une ancre __file__
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #30906 : test_check_new_notebook_ids.py (garde cliquet des ids
     # stables, tranche 1) met scripts/notebook_tools/ sur sys.path pour charger
     # le lecteur d'identifiant que la garde reutilise -- arete hors du parent-dir
     # scripts/ci/, que la derivation ne voit pas (garde #22468).
-    "scripts/ci/tests": ("scripts/notebook_tools/",),
+    # arete #33539 : test_lot_reel.py met scripts/coordination/ sur sys.path pour
+    # charger install_merge_ready_task, dont il verifie l'action planifiee.
+    "scripts/ci/tests": ("scripts/notebook_tools/", "scripts/coordination/"),
     # arete #13737 V3 : test_quarto_csharp_kernel_fix.py relit scripts/ci/ via
     # une ancre __file__ (SCRIPT_DIR = parents[2] / "ci") -- le relogement V3
     # de quarto_csharp_kernel_fix.py en scripts/ci/ a cree cette arete, que la

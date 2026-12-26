@@ -26,10 +26,11 @@ of the repository. The default scope watched 1 010 of the 1 955 tracked pages:
 the other 466 were invisible, so a series rename left dead citations behind
 and no organ said so.
 
-The scope change is the ONLY difference: the resolution (``check_link``), the
-frozen baseline, the ``--check --base`` differential and the ``--expect-broken``
-positive control are the same ones. The exclusions are named, one by one, in
-the code (``REPO_SCOPE_SKIP_COMPONENTS``, ``REPO_SCOPE_SKIP_FILES``,
+Directory links in repo scope must point to directories that contain a tracked
+entry in the working tree. Ignored build caches cannot mask a broken link.
+The frozen baseline, the ``--check --base`` differential and the
+``--expect-broken`` positive control work as in the default scope. The code
+names each exclusion (``REPO_SCOPE_SKIP_COMPONENTS``, ``REPO_SCOPE_SKIP_FILES``,
 ``REPO_SCOPE_EXTRACTED_DIRS``, ``DECK_DIR``, ``SKIP_DIRS``,
 ``TEST_TREE_PARTS``): build artifacts, third-party checkouts, agent scratch,
 the non-deck pages under ``slides/``, the extraction artifacts, the test
@@ -73,15 +74,14 @@ Exit codes:
 """
 
 import argparse
-import ast
-import io
+import errno
 import json
 import os
 import posixpath
 import re
+import stat
 import subprocess
 import sys
-import tokenize
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -89,6 +89,61 @@ from typing import Callable
 from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Le module frere ``docs_links_analyse`` porte la decision de la passe des
+# citations en commentaires de code (#26364, tranche T7). L'organe MESURE
+# (racine du depot, lecture des fichiers), le module DECIDE : ses noms sont
+# importes ici pour que l'espace de noms de l'organe reste le meme (memes
+# constantes, memes fonctions, memes sorties).
+#
+# La MISE EN FORME du rapport reste dans l'organe (format_report,
+# format_generated_excuses, plus bas) : elle rend l'ecran de l'organe, et la
+# garder ici permet a l'organe COPIE SEUL -- le cas tolere ci-dessous -- de
+# rendre son rapport. Elle vivait dans le module sur cette branche : le
+# module absent laissait alors ``format_report`` hors des globals, et le
+# scan par defaut ou ``--baseline`` non silencieux echouait sur un NameError.
+#
+# L'import tolere UN seul cas : l'organe copie SEUL dans un depot temporaire
+# (TestRepoScope::test_ignored_cache_cannot_supply_a_linked_directory copie
+# scripts/check_docs_links.py sans son module frere pour verifier le verdict
+# de la passe markdown). La passe markdown reste alors intacte, RENDU INCLUS ;
+# la passe des citations leve une erreur explicite si elle est appelee sans
+# le module. Tout autre ModuleNotFoundError est propage.
+#
+# Le mode PAQUET (``import scripts.check_docs_links``) impose un import
+# RELATIF : un import absolu ne trouve pas le module frere quand ``scripts/``
+# n'est pas dans sys.path -- les noms du module restaient alors absents des
+# globals de l'organe.
+if __package__:
+    from .docs_links_analyse import (  # noqa: E402
+        COMMENT_SYNTAX,
+        DOC_CITATION_PATTERN,
+        _OUTPUT_MARKER_RE,
+        _comment_spans,
+        _generic_comment_spans,
+        _is_output_position,
+        _is_scoped_doc_citation,
+        _python_comment_spans,
+        code_citations,
+        is_test_tree,
+    )
+else:
+    try:
+        from docs_links_analyse import (  # noqa: E402
+            COMMENT_SYNTAX,
+            DOC_CITATION_PATTERN,
+            _OUTPUT_MARKER_RE,
+            _comment_spans,
+            _generic_comment_spans,
+            _is_output_position,
+            _is_scoped_doc_citation,
+            _python_comment_spans,
+            code_citations,
+            is_test_tree,
+        )
+    except ModuleNotFoundError as exc:
+        if exc.name != "docs_links_analyse":
+            raise
 
 # Directories and files to scan for links
 SCAN_SCOPES = [
@@ -477,8 +532,8 @@ def find_scan_files() -> list[Path]:
     return files
 
 
-def _git_tracked_doc_files() -> list[str] | None:
-    """Repo-relative `.md`/`.qmd` paths git tracks, or None when git is silent.
+def _git_tracked_paths() -> set[str] | None:
+    """Index paths used to enumerate source pages and their directory targets.
 
     The scope of this organ is what the REPOSITORY ships, not what a machine
     happens to have under its working tree: an unpruned walk of a developer
@@ -494,10 +549,29 @@ def _git_tracked_doc_files() -> list[str] | None:
     )
     if proc.returncode != 0:
         return None
-    return [
-        path for path in proc.stdout.split("\0")
-        if path.endswith((".md", ".qmd")) and path
-    ]
+    return set(proc.stdout.split("\0")) - {""}
+
+
+def _tracked_worktree_dirs(tracked: set[str]) -> set[str]:
+    """Directories backed by at least one entry still present in the worktree."""
+    dirs = {"."}
+    for rel in tracked:
+        parent = posixpath.dirname(rel)
+        if not parent or parent in dirs:
+            continue
+        if rel not in SUBMODULE_PATHS:
+            try:
+                if stat.S_ISDIR((REPO_ROOT / rel).lstat().st_mode):
+                    continue  # A local directory has replaced the indexed file.
+            except OSError as exc:
+                if exc.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+                    continue
+                # An inaccessible entry is still indexed. Keep its parents;
+                # check_link tests the linked directory itself in the worktree.
+        while parent and parent not in dirs:
+            dirs.add(parent)
+            parent = posixpath.dirname(parent)
+    return dirs
 
 
 def _repo_scope_excluded(rel: str) -> bool:
@@ -529,7 +603,10 @@ def find_repo_scan_files() -> list[Path]:
     The superset of the default scope: the tracked pages (plus the decks), the
     named exclusions applied.
     """
-    tracked = _git_tracked_doc_files()
+    return _repo_pages(_git_tracked_paths())
+
+
+def _repo_pages(tracked: set[str] | None) -> list[Path]:
     if tracked is None:
         files: list[Path] = []
         for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
@@ -552,7 +629,7 @@ def find_repo_scan_files() -> list[Path]:
         return files
 
     pages: list[Path] = []
-    for rel in sorted(set(tracked)):
+    for rel in sorted(path for path in tracked if path.endswith((".md", ".qmd"))):
         if _repo_scope_excluded(rel):
             continue
         path = REPO_ROOT / rel
@@ -641,44 +718,27 @@ CODE_SCAN_SUFFIXES = (".py", ".lean", ".cs")
 # that merely has "test" in its name is not.
 TEST_TREE_PARTS = {"tests", "test", "__tests__", "testdata", "fixtures"}
 
-# A citation must carry at least one `/` and end in `.md`. A bare `README.md` in
-# a comment names no resolvable file (which directory?), so it is not a
-# citation; the `\b` keeps `.mdx` from matching as `.md`. Every segment must
-# START with a letter, digit or underscore (one leading dot allowed for
-# `.claude/`), so a shape such as `docs/...md` -- how prose describes the pattern
-# rather than citing a page -- does not match.
-_SEGMENT = r"\.?[A-Za-z0-9_][A-Za-z0-9_.\-]*"
-DOC_CITATION_PATTERN = re.compile(
-    rf"(?<![\w./~-])((?:\.\.?/)*(?:{_SEGMENT}/)+{_SEGMENT}\.md)\b"
-)
-
-# Position markers that make the following text an OUTPUT of a command or a
-# write call rather than a reference to a document that should exist.
-_OUTPUT_MARKER_RE = re.compile(
-    r"(?:--out(?:put|-dir)?|(?<![\w-])-o\s|(?<![-=])>(?!>)|>>|"
-    r"open\(|write_text\(|write_bytes\(|savefig\(|to_csv\(|to_json\(|\.write\()",
-    re.IGNORECASE,
-)
-
-# Line-comment / block-comment syntax per language. Lean nests its block
-# comments (`/- /- -/ -/`), C# does not; getting this wrong on Lean would end a
-# comment at the first inner `-/` and scan the rest of the block as code.
-COMMENT_SYNTAX: dict[str, tuple[str, str, str, bool]] = {
-    ".lean": ("--", "/-", "-/", True),
-    ".cs": ("//", "/*", "*/", False),
-}
-
-
+# Les motifs de citation, les marqueurs de sortie et la syntaxe des
+# commentaires vivent dans le module pur ``docs_links_analyse`` (importe plus
+# haut) ; ``TEST_TREE_PARTS`` reste ici parce que ``_repo_scope_excluded``, sur
+# le chemin de la passe markdown, l'utilise meme quand le module frere est
+# absent.
 def _is_test_tree(path: Path) -> bool:
-    """Whether ``path`` lives in a test tree (fixtures are values, not claims)."""
+    """Whether ``path`` lives in a test tree (fixtures are values, not claims).
+
+    L'organe mesure le chemin relatif a ``REPO_ROOT`` ; la decision sur les
+    segments et le nom vit dans le module pur ``docs_links_analyse``
+    (``is_test_tree``).
+    """
     try:
         rel = path.relative_to(REPO_ROOT)
     except ValueError:
         return True
-    if any(part.lower() in TEST_TREE_PARTS for part in rel.parts[:-1]):
-        return True
-    name = rel.name.lower()
-    return name.startswith("test_") or name.endswith("_test.py")
+    if __package__:
+        from .docs_links_analyse import is_test_tree
+    else:
+        from docs_links_analyse import is_test_tree
+    return is_test_tree(rel.as_posix(), TEST_TREE_PARTS)
 
 
 def _repo_top_level() -> set[str]:
@@ -691,117 +751,6 @@ def _repo_top_level() -> set[str]:
         return {p.name for p in REPO_ROOT.iterdir()}
     except OSError:
         return set()
-
-
-def _is_scoped_doc_citation(path: str, top_level: set[str]) -> bool:
-    """Whether ``path`` is a citation of OUR tree, not of a third-party one.
-
-    ``lean/docs/132.md`` is anchored at `lean`, which is not a top-level entry
-    here -- it belongs to the upstream project the comment talks about, so it is
-    out of scope. A `./`/`../` path is in scope: it resolves against the citing
-    file, which is exactly what ``check_link`` will do.
-    """
-    first = path.split("/", 1)[0]
-    if first in (".", ".."):
-        return True
-    return first in top_level
-
-
-def _is_output_position(prefix: str) -> bool:
-    """Whether the text before a path marks it as an output/write position."""
-    return _OUTPUT_MARKER_RE.search(prefix) is not None
-
-
-def _generic_comment_spans(
-    content: str, line_marker: str, block_open: str, block_close: str,
-    nestable: bool,
-) -> list[tuple[int, str]]:
-    """Comment text of a C-family/Lean source, as ``(line, text)`` pairs.
-
-    A line marker preceded by an ODD number of `"` sits inside a string literal
-    (`let s := "--"`), so it is not a comment. That guard is a heuristic, not a
-    lexer; it covers the case that actually occurs and is documented as such.
-    """
-    spans: list[tuple[int, str]] = []
-    depth = 0
-    for lineno, line in enumerate(content.splitlines(), 1):
-        buf: list[str] = []
-        i = 0
-        while i < len(line):
-            if depth == 0:
-                if line.startswith(block_open, i):
-                    depth = 1
-                    i += len(block_open)
-                    continue
-                if line.startswith(line_marker, i) and line[:i].count('"') % 2 == 0:
-                    spans.append((lineno, line[i + len(line_marker):]))
-                    break
-                i += 1
-                continue
-            if nestable and line.startswith(block_open, i):
-                depth += 1
-                i += len(block_open)
-                continue
-            if line.startswith(block_close, i):
-                depth -= 1
-                i += len(block_close)
-                continue
-            buf.append(line[i])
-            i += 1
-        if buf:
-            spans.append((lineno, "".join(buf)))
-    return spans
-
-
-def _python_comment_spans(content: str) -> list[tuple[int, str]]:
-    """`#` comments (via ``tokenize``) plus module/class/function docstrings.
-
-    ``tokenize`` is the only way to tell a `#` comment from a `#` inside a
-    string literal; ``ast`` is the only way to tell a docstring from an
-    arbitrary string expression. Both are stdlib and exact, which is why Python
-    does not go through ``_generic_comment_spans``.
-    """
-    spans: list[tuple[int, str]] = []
-    # A source that the interpreter would warn about (invalid escape sequences
-    # in a legacy regex string, say) is still a source we must read. Parsing it
-    # here must not spray SyntaxWarning on the organ's own output: the verdict
-    # is a link report, not a lint of unrelated files.
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", SyntaxWarning)
-        try:
-            for tok in tokenize.generate_tokens(io.StringIO(content).readline):
-                if tok.type == tokenize.COMMENT:
-                    spans.append((tok.start[0], tok.string))
-        except (tokenize.TokenError, IndentationError, SyntaxError):
-            pass
-
-        try:
-            tree = ast.parse(content)
-        except (SyntaxError, ValueError):
-            return spans
-    owners = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
-    for node in ast.walk(tree):
-        body = getattr(node, "body", None)
-        if not isinstance(node, owners) or not body:
-            continue
-        first = body[0]
-        if not (isinstance(first, ast.Expr)
-                and isinstance(first.value, ast.Constant)
-                and isinstance(first.value.value, str)):
-            continue
-        for offset, doc_line in enumerate(first.value.value.splitlines()):
-            spans.append((first.lineno + offset, doc_line))
-    return spans
-
-
-def _comment_spans(suffix: str, content: str) -> list[tuple[int, str]]:
-    """Comment text of ``content`` according to the language of ``suffix``."""
-    if suffix == ".py":
-        return _python_comment_spans(content)
-    syntax = COMMENT_SYNTAX.get(suffix)
-    if syntax is None:
-        return []
-    return _generic_comment_spans(content, *syntax)
 
 
 def _git_tracked_code_files() -> list[str] | None:
@@ -889,33 +838,24 @@ def _citation_exists(target: str, source_rel: str) -> bool:
 def scan_code_content(content: str, rel_source: str) -> list[LinkRef]:
     """Doc paths cited in the comments of ``content`` (repo-relative source).
 
-    Returns one ``LinkRef`` per distinct ``(line, target)``: the same path cited
-    twice on one line is one citation, and a path repeated across the file keeps
-    one occurrence per line so the report points at every place to fix.
+    L'organe mesure la racine du depot (``_repo_top_level``) ; la decision --
+    lexage des commentaires, motifs de citation, exclusions -- vit dans le
+    module pur ``docs_links_analyse`` (``code_citations``). Le resultat est
+    converti en ``LinkRef`` de l'organe : le type rendu ne change pas.
     """
     # Cheap pre-filter before the lexers: a file without a single `.md` cannot
     # hold a doc citation, and tokenize+ast over 3 000 files costs ~70 s.
     if ".md" not in content:
         return []
-    top_level = _repo_top_level()
-    suffix = Path(rel_source).suffix.lower()
-    seen: set[tuple[int, str]] = set()
-    refs: list[LinkRef] = []
-    for lineno, text in _comment_spans(suffix, content):
-        for match in DOC_CITATION_PATTERN.finditer(text):
-            target = match.group(1)
-            if not _is_scoped_doc_citation(target, top_level):
-                continue
-            if _is_output_position(text[:match.start()]):
-                continue
-            key = (lineno, target)
-            if key in seen:
-                continue
-            seen.add(key)
-            refs.append(LinkRef(
-                source=rel_source, target=target, line=lineno, text="doc citation",
-            ))
-    return refs
+    if __package__:
+        from .docs_links_analyse import code_citations
+    else:
+        from docs_links_analyse import code_citations
+    return [
+        LinkRef(source=citation.source, target=citation.target,
+                line=citation.line, text=citation.text)
+        for citation in code_citations(content, rel_source, _repo_top_level())
+    ]
 
 
 def scan_code_file(filepath: Path) -> list[LinkRef]:
@@ -944,13 +884,15 @@ def _is_quarto_render_target(html_path: Path, root: Path) -> bool:
     return f'"{notebook_rel}"' in quarto
 
 
-def check_link(target: str, source_path: Path, root: Path = REPO_ROOT) -> bool:
+def check_link(target: str, source_path: Path, root: Path = REPO_ROOT,
+               *, tracked_dirs: set[str] | None = None) -> bool:
     """Check if a relative link target exists.
 
     Args:
         target: The link target (relative path).
         source_path: Path of the file containing the link.
         root: Root directory for safety check (default: REPO_ROOT).
+        tracked_dirs: Directory targets backed by the index in repo scope.
     """
     # Resolve relative to source file's directory (decode URL-encoded chars).
     # The fragment/query names a position INSIDE the target, not another file:
@@ -959,7 +901,7 @@ def check_link(target: str, source_path: Path, root: Path = REPO_ROOT) -> bool:
     try:
         decoded_target = unquote(path_part)
         resolved = (source_path.parent / decoded_target).resolve()
-    except (OSError, ValueError):
+    except (OSError, RuntimeError, ValueError):
         return False
 
     # Must be within root (safety: no escaping outside the repo)
@@ -975,7 +917,7 @@ def check_link(target: str, source_path: Path, root: Path = REPO_ROOT) -> bool:
         return True
 
     if resolved.exists():
-        return True
+        return tracked_dirs is None or rel_posix in tracked_dirs or not resolved.is_dir()
 
     # Quarto-generated pages are absent from the source tree by design. They are
     # valid only when the sibling notebook exists and is explicitly listed in
@@ -1152,14 +1094,17 @@ def run_scan(report_orphans: bool = False, code: bool = False,
     pre-existing red, which is exactly what #24410 warns against.
 
     ``scope="repo"`` widens the markdown pass to the whole repository (#26793):
-    the same resolution, the same baseline machinery, the same positive
-    control -- only the set of pages changes.
+    directory targets must also have a tracked entry in the working tree.
     """
     result = ScanResult()
+    tracked_dirs = None
     if code:
         files = find_code_files()
     elif scope == "repo":
-        files = find_repo_scan_files()
+        tracked = _git_tracked_paths()
+        files = _repo_pages(tracked)
+        if tracked is not None:
+            tracked_dirs = _tracked_worktree_dirs(tracked)
     else:
         files = find_scan_files()
     result.scanned_files = len(files)
@@ -1175,7 +1120,8 @@ def run_scan(report_orphans: bool = False, code: bool = False,
         if code:
             ok = _citation_exists(ref.target, ref.source)
         else:
-            ok = check_link(ref.target, REPO_ROOT / ref.source)
+            ok = check_link(ref.target, REPO_ROOT / ref.source, root=REPO_ROOT,
+                            tracked_dirs=tracked_dirs)
         (result.valid if ok else result.broken).append(ref)
 
     if report_orphans and not code:
@@ -1273,6 +1219,18 @@ def check_regression(result: ScanResult, baseline: dict,
     return [ref for ref in result.broken if (ref.source, ref.target) not in excused]
 
 
+# ---------------------------------------------------------------------------
+# Mise en forme du rapport (#26364, tranche T7 -- reste dans l'organe)
+# ---------------------------------------------------------------------------
+#
+# La mise en forme rend l'ECRAN de l'organe : elle reste ici, et non dans le
+# module pur, pour deux raisons mesurees :
+#   * l'organe COPIE SEUL dans un depot temporaire (le cas tolere en tete de
+#     fichier) doit pouvoir rendre son rapport sans son module frere -- sinon
+#     ``format_report`` reste hors des globals et le scan par defaut echoue
+#     sur un NameError ;
+#   * le module est PUR (ni lecture, ni ecriture) : le rendu d'un resultat
+#     lu par l'organe n'y a pas sa place.
 def format_generated_excuses(refs: list[LinkRef]) -> str:
     """Report generated-source excuses separately, never silently."""
     lines = [f"Excused: {len(refs)} generated source"]
@@ -1301,6 +1259,7 @@ def format_report(result: ScanResult, show_orphans: bool = False,
             lines.append(f"  {orphan}")
 
     return "\n".join(lines)
+
 
 
 def main():

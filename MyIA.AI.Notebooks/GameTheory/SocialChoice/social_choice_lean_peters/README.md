@@ -155,9 +155,24 @@ strict de Mathlib, tandis que le `PrefOrder` réflexif-total-transitif (plus pro
 tradition d'économie du bien-être) y porte Arrow / Sen / l'électeur médian. Lire les deux montre
 comment le choix du cadre modèle les définitions et les preuves.
 
-L'ancien dossier `social_choice_lean/` n'en garde plus qu'une coquille documentaire : ses
-fichiers Lean ont été absorbés dans `game_theory_lean/SocialChoice/` (#6058), puis descendus
-dans le lake autonome `social_choice_core_lean/` (#24183, T3).
+| Aspect | `social_choice_core_lean` | `social_choice_lean_peters` (ce projet) |
+|--------|---------------------------|------------------------------------------|
+| Type de préférence | `PrefOrder α` (réflexif, total, transitif) | `LinearOrder A` (strict, Mathlib) |
+| Règle de vote | `SCC ι σ` (types fixés) | `VotingRule` (polymorphe) |
+| Preuves d'Arrow | Geanakoplos 2005 (profils manipulés) | Geanakoplos 2005 (variantes) |
+| Preuves de Sen | Décisivité bidirectionnelle | Non présentes |
+| Couverture de `Voting.lean` | Marges, Condorcet, Split Cycle, clones | 15+ règles avec axiomes |
+
+Les deux projets sont complémentaires : le framework `PrefOrder` offre une introduction plus
+progressive avec des preuves accessibles, tandis que Peters couvre davantage de résultats avec
+des techniques avancées.
+
+L'ancien dossier `social_choice_lean/` a été **retiré** le 2026-12-14 (#24183, résidu T3) :
+ses fichiers Lean avaient été absorbés dans `game_theory_lean/SocialChoice/` (#6058), puis
+descendus dans le lake autonome `social_choice_core_lean/` (#24183, T3) ; ses trois documents
+(`README`, `STATUS`, `LEAN_PREREQUISITES`) ont été consolidés dans leurs cibles — ce README,
+le [README du lake canonique](../social_choice_core_lean/README.md) et
+[LEAN_INVENTORY §3](../../LEAN_INVENTORY.md).
 
 ### Où aller ensuite
 

@@ -106,6 +106,32 @@ MODELS: dict[str, dict[str, str]] = {
         "path_glob": "models--Qwen--Qwen3-14B/snapshots/*",
         "label": "Qwen3-14B",
         "tier": "8-14B",
+        # NON JOUE. Le second backbone de l'etage 8-14B n'est plus le 14B :
+        # ai-01 a arbitre le 2026-12-22 (commentaire 7960032895 sur #15293)
+        # que c'est `Qwen/Qwen3.5-9B` -- meme famille que le bras 0.8B du
+        # probe, taille 9,65 B dans la bande 8-14B, licence Apache 2.0. Le
+        # 14B reste mesure a 1 061 s/step -- le wallclock de l'artefact
+        # `qwen3_14b_seed0_smoke.json` (3 183 s pour 3 steps, evaluations
+        # pre/post incluses) ; le seul `train_runtime` (1 611,9 s) vaut
+        # 537 s/step, perimetre plus etroit qui exclut les evaluations.
+        # Le wallclock est la mesure publiee : il rend le 14B trop lent pour le
+        # budget de l'etage ; il n'est donc pas joue. L'entree reste dans le
+        # tableau pour que la mesure deja acquise reste lisible (et pour qu'un
+        # rejeu eventuel soit possible sans reecrire le probe).
+        "note": ("non joue : le second backbone de l'etage 8-14B est "
+                 "Qwen3.5-9B (arbitrage ai-01 du 2026-12-22)"),
+    },
+    # Second backbone de l'etage 8-14B (#15293) : `Qwen/Qwen3.5-9B`, arbitre
+    # par ai-01 le 2026-12-22 (commentaire 7960032895 sur #15293). Meme famille
+    # que le bras `Qwen3.5-0.8B` deja joue (donc meme voie de chargement
+    # « texte seul », verifiee par le selftest), taille dans la bande 8-14B.
+    # Les poids sont telecharges par la machine qui execute (carte 2 d'ai-01,
+    # apres le verdict memoire GREEN du 25/12) : l'arm sans GPU de cette
+    # tranche ne demande aucun telechargement.
+    "qwen35_9b": {
+        "path_glob": "models--Qwen--Qwen3.5-9B/snapshots/*",
+        "label": "Qwen3.5-9B",
+        "tier": "8-14B",
     },
 }
 
@@ -470,6 +496,19 @@ DATASETS: dict[str, dict[str, Any]] = {
 # ---------------------------------------------------------------------------
 
 
+# Seuil de protocole de la garde d'entree (#15293).
+#
+# Ce qui fixe le seuil, c'est une MESURE, pas une intuition : sur les quatre
+# graines completes du bras 8B, la premiere observation porteuse de gradient
+# arrive au pas 8 (graine 0), 14 (graine 1), 13 (graine 7) et 4 (graine 42) --
+# et 76 a 88 des 100 premiers pas y portent un gradient nul. Une garde a 2 pas
+# arrete donc 4 graines saines sur 4 (faux positifs : `0.78^2 = 61 %` sur un
+# run sain) : c'est exactement ce qui a fait abandonner la graine 99 le
+# 23/12. Le seuil de protocole est 20 : `0.78^20 = 0.7 %`, soit vingt pas
+# nuls consecutifs en tete de run. Tout seuil inferieur est refuse.
+NO_SIGNAL_PROTOCOL_THRESHOLD = 20
+
+
 def grad_norm_carries(g: float) -> bool:
     """Une observation `grad_norm` porte-t-elle un gradient ?
 
@@ -516,15 +555,42 @@ def no_signal_verdict(grad_norms: list[float], threshold: int) -> dict[str, Any]
     observations (ils ont ete traces) mais jamais comme porteuses -- donc un
     run dont les N premieres mesures sont toutes invalides est abandonne
     lui aussi, avec la raison `grad_norm_invalid_on_first_steps`.
+
+    La fenetre est **l'entree du run** : la garde abandonne si AUCUNE des N
+    premieres observations ne porte de gradient. Le seuil de protocole est
+    `NO_SIGNAL_PROTOCOL_THRESHOLD` (20) : vingt pas nuls consecutifs en tete de
+    run, soit `0.78^20 = 0.7 %` de faux positifs sur un run sain. Un seuil
+    inferieur a 20 est refuse a la ligne de commande -- il arreterait des
+    graines saines (mesure : les 4 graines completes du bras 8B ont leur
+    premiere observation porteuse aux pas 8, 14, 13 et 4).
+
+    La decision porte sur la **fenetre** (les `threshold` premieres
+    observations) ; `steps_alive` et `steps_invalid` comptent, eux, toutes les
+    observations vues. Les compteurs de fenetre (`steps_observed_window`,
+    `steps_alive_window`) disent ce que la garde a regarde. Le comportement
+    en cours de run est INCHANGE par cette lecture : au moment ou la
+    `threshold`-ieme observation arrive, la fenetre et l'historique ont la
+    meme longueur, donc la decision de la callback est la meme ; apres, la
+    garde a deja tranche.
     """
     observed = [float(g) for g in grad_norms if g is not None]
     alive = [g for g in observed if grad_norm_carries(g)]
     invalid = [g for g in observed if not grad_norm_carries(g) and g != 0.0]
+    # La FENETRE de la garde : les `threshold` premieres observations. C'est
+    # exactement ce que le callback voit au moment ou la `threshold`-ieme
+    # observation arrive, donc c'est ce qui doit fonder la decision -- sinon
+    # le verdict controle a posteriori (rejoue sur l'historique complet)
+    # dirait autre chose que la garde qui a tranche en cours de run.
+    fenetre = observed[:threshold] if threshold > 0 else []
+    alive_fenetre = [g for g in fenetre if grad_norm_carries(g)]
+    invalid_fenetre = [g for g in fenetre if not grad_norm_carries(g) and g != 0.0]
     verdict: dict[str, Any] = {
         "threshold": threshold,
         "steps_observed": len(observed),
         "steps_alive": len(alive),
         "steps_invalid": len(invalid),
+        "steps_observed_window": len(fenetre),
+        "steps_alive_window": len(alive_fenetre),
         "abort": False,
         "reason": "",
     }
@@ -532,9 +598,9 @@ def no_signal_verdict(grad_norms: list[float], threshold: int) -> dict[str, Any]
         verdict["reason"] = "disabled"
     elif len(observed) < threshold:
         verdict["reason"] = "not_enough_observations"
-    elif not alive:
+    elif not alive_fenetre:
         verdict["abort"] = True
-        verdict["reason"] = ("grad_norm_invalid_on_first_steps" if invalid
+        verdict["reason"] = ("grad_norm_invalid_on_first_steps" if invalid_fenetre
                              else "grad_norm_zero_on_first_steps")
     else:
         verdict["reason"] = "signal_alive"
@@ -549,9 +615,10 @@ def build_no_signal_guard(threshold: int) -> Any:
     #15293 (« une garde d'entree sur les premiers pas : seule la mesure
     permet de distinguer une graine morte d'une graine sous pression de
     budget ») — c'est un ajout a l'outillage, donc une PR, pas un geste de
-    regie. Mesure d'economie : sur la graine 42, la garde aurait arrete le
-    run en quelques minutes au lieu de 6 h 30 de GPU, pour un resultat
-    equivalent (zero gradient porte).
+    regie. Portee : la garde borne la perte aux `threshold` premiers pas.
+    Au seuil de protocole (20), elle n'aurait pas arrete le premier essai
+    de la graine 42, tue a son 12e pas apres 6 h 30 de GPU ; elle arrete un
+    run qui irait au-dela sans jamais porter de gradient.
 
     L'arret passe par `control.should_training_stop` : arret PROPRE, sans
     exception -- le run se termine normalement, l'artefact est ecrit, et il
@@ -740,6 +807,99 @@ def evaluate(
 
 
 # ---------------------------------------------------------------------------
+# Chargement « texte seul » des checkpoints Qwen3.5
+# ---------------------------------------------------------------------------
+
+# Variantes de checkpoints Qwen3.5 cherchees pour la verification « texte
+# seul ». Le depot mandate par ai-01 (`Qwen/Qwen3.5-9B`) et le `-Base` du
+# cache local ont la MEME structure (config `text_config` + `vision_config`,
+# memes noms de cles de checkpoint) : la voie de conversion est la meme.
+# L'absence de l'un n'annule pas la preuve de l'autre -- le controle exige
+# AU MOINS UN checkpoint verifie, et il est saute quand aucun n'est en cache.
+TEXT_ONLY_CANDIDATES: tuple[str, ...] = (
+    "models--Qwen--Qwen3.5-9B/snapshots/*",
+    "models--Qwen--Qwen3.5-9B-Base/snapshots/*",
+    "models--Qwen--Qwen3.5-2B/snapshots/*",
+    "models--Qwen--Qwen3.5-0.8B/snapshots/*",
+)
+
+
+def text_only_load_report(model_path: Path) -> dict[str, Any]:
+    """Charge un checkpoint Qwen3.5 en TEXTE SEUL et rapporte ce qui a ete charge.
+
+    Les checkpoints Qwen3.5 sont MULTIMODAUX (`Qwen3_5ForConditionalGeneration` :
+    `text_config` + `vision_config`). Le protocole de ce probe est un GRPO
+    texte : la tour de vision doit etre ecartee. `AutoModelForCausalLM` fait
+    ce travail (transformers mappe `qwen3_5` -> `Qwen3_5ForCausalLM`, et la
+    conversion `qwen3_5_text` retire le prefixe `language_model` puis la tour
+    `model.visual.*`) -- mais il faut le PROUVER, pas le supposer : ce rapport
+    compte les tenseurs charges, detecte un parametre `visual` eventuel, et
+    compte les tenseurs attendus par la classe et absents du checkpoint.
+
+    Le chargement se fait sur le pseudo-dispositif `meta` : la STRUCTURE est
+    verifiee sans lire un octet de poids (un 9B en bf16 peserait ~19 Go en
+    RAM). Les cles du checkpoint sont lues dans l'entete des fichiers
+    safetensors (metadonnees seules).
+    """
+    from transformers import AutoModelForCausalLM
+
+    model = AutoModelForCausalLM.from_pretrained(
+        str(model_path), device_map={"": "meta"}, low_cpu_mem_usage=True,
+    )
+    cles_model = set(model.state_dict().keys())
+    cles_ckpt: set[str] = set()
+    for shard in sorted(model_path.glob("*.safetensors")):
+        from safetensors import safe_open
+
+        with safe_open(str(shard), framework="pt") as f:
+            cles_ckpt |= set(f.keys())
+    # Le checkpoint Qwen3.5 range le texte sous `model.language_model.*` ;
+    # la conversion texte seul le reecrit en `model.*` (PrefixChange
+    # `language_model` -> `model`). On compare donc les cles APRES la meme
+    # reecriture, sinon tout paraitrait manquer.
+    cles_ckpt_texte = {k.replace("model.language_model.", "model.") for k in cles_ckpt}
+    # Un `lm_head` lie aux embeddings n'est pas dans le checkpoint : c'est un
+    # lien de poids, pas un tenseur manquant.
+    lies = set(getattr(model, "_tied_weights_keys", None) or ())
+    # Les tenseurs IGNORES par design sont ceux que la conversion texte seul
+    # ecarte : la tour de vision et le MTP. Le decompte se fait sur les cles
+    # REECRITES (`cles_ckpt_texte`), comme les manquants : comparer les cles
+    # brutes aux cles du modele compte en plus chaque `model.language_model.*`
+    # comme un ignore (774 au lieu de 348 sur le 9B-Base local), parce que la
+    # reecriture n'a pas ete appliquee.
+    ignores = sorted(n for n in cles_ckpt_texte if n not in cles_model)
+    ignores_visual = [n for n in ignores if "visual" in n]
+    ignores_mtp = [n for n in ignores if n.startswith("mtp.")]
+    ignores_autres = [n for n in ignores
+                       if "visual" not in n and not n.startswith("mtp.")]
+    return {
+        # `poids_absents` : le snapshot n'a que la config / le tokenizer (le
+        # bras 0.8B du cache local) -- il n'y a rien a verifier, ce n'est pas
+        # un echec du chemin de chargement.
+        "poids_absents": not cles_ckpt,
+        "classe": type(model).__name__,
+        "config": type(model.config).__name__,
+        "n_tenseurs": len(cles_model),
+        "cles_checkpoint": len(cles_ckpt),
+        "parametres_visuels": sorted(n for n in cles_model if "visual" in n),
+        "config_vision": hasattr(model.config, "vision_config"),
+        # Un tenseur attendu par la classe et absent du checkpoint est un
+        # vrai manque ; a l'inverse, les tenseurs `model.visual.*` / `mtp.*`
+        # du checkpoint sont IGNORES par design (ils sont le prix de la
+        # conversion texte seul), ce n'est pas un manque.
+        "manquants": sorted(n for n in cles_model
+                            if n not in cles_ckpt_texte and n not in lies),
+        "ignores": len(ignores),
+        "ignores_visual": len(ignores_visual),
+        "ignores_mtp": len(ignores_mtp),
+        # Un ignore qui n'est ni vision ni mtp n'a pas d'explication connue :
+        # il ne doit pas apparaitre, sinon le compte n'est pas le prix de la
+        # conversion mais une difference de nomenclature.
+        "ignores_autres": ignores_autres,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Modes
 # ---------------------------------------------------------------------------
 
@@ -820,6 +980,45 @@ def mode_selftest() -> int:
             print(f"FAIL: no_signal_verdict({norms}, {thr}) -> {v} "
                   f"(attendu abort={want_abort}, reason={want_reason})")
     n_guard = len(guard_cases) - len(guard_fails)
+
+    # Rejeu des `log_history` REELS des quatre graines completes du bras 8B
+    # (#15293, revue du 24/12) : au seuil de protocole (20), aucune de ces
+    # graines n doit etre arretee ; au seuil historique (2), les QUATRE
+    # doivent l'etre. C'est le temoin qui a fait passer la graine 99 de
+    # « temoin d'economie » a « faux positif » : la garde a 2 pas arretait
+    # des graines saines (faux positifs : `0.78^2 = 61 %` sur un run sain).
+    replay_fails = []
+    replay_rows = []
+    replay_files = ["c384/qwen3_8b_seed0.json", "c384/qwen3_8b_seed1.json",
+                    "c384/qwen3_8b_seed7.json", "c384/qwen3_8b_seed42.json"]
+    for rel in replay_files:
+        path = REPO_RESULTS / rel
+        if not path.exists():
+            replay_fails.append((rel, "fichier absent"))
+            print(f"FAIL: replay garde, fichier absent : {path}")
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        norms = [e.get("grad_norm") for e in payload.get("log_history", [])
+                 if isinstance(e, dict)]
+        v = no_signal_verdict(norms, NO_SIGNAL_PROTOCOL_THRESHOLD)
+        v2 = no_signal_verdict(norms, 2)
+        # Premier pas porteur de gradient (1-indexe des observations tracees).
+        premier = next((i + 1 for i, g in enumerate(norms)
+                        if g is not None and grad_norm_carries(float(g))), 0)
+        replay_rows.append((rel, len(norms), premier, v["abort"], v2["abort"]))
+        if v["abort"]:
+            replay_fails.append((rel, f"abandonnee au seuil {NO_SIGNAL_PROTOCOL_THRESHOLD}"))
+            print(f"FAIL: replay garde, {rel} arretee au seuil "
+                  f"{NO_SIGNAL_PROTOCOL_THRESHOLD} : {v}")
+        if not v2["abort"]:
+            replay_fails.append((rel, "passe au seuil historique 2 (faux positif)"))
+            print(f"FAIL: replay garde, {rel} passe au seuil historique 2 : "
+                  f"la garde a 2 pas n'arrete pas cette graine saine")
+    n_replay = len(replay_files) - len(replay_fails)
+    for rel, n_obs, premier, aborted20, aborted2 in replay_rows:
+        print(f"  replay garde {rel}: {n_obs} observations | 1er pas porteur "
+              f"{premier} | seuil 20 -> {'ABANDON' if aborted20 else 'passe'} | "
+              f"seuil 2 (historique) -> {'ABANDON' if aborted2 else 'passe'}")
 
     # Le cache HF n'est pas a l'emplacement par defaut sur tous les sieges :
     # la resolution doit suivre HF_HOME / HF_HUB_CACHE, sinon le harness
@@ -913,7 +1112,9 @@ def mode_selftest() -> int:
     per_model = {"minicpm5": _pm("minicpm5", [0.01, 0.02]),
                  "qwen35": _pm("qwen35", [0.00, 0.01]),
                  "qwen3_8b": _pm("qwen3_8b", [0.20, 0.22]),
-                 "qwen3_14b": _pm("qwen3_14b", [0.21, 0.19])}
+                 "qwen3_14b": _pm("qwen3_14b", [0.21, 0.19]),
+                 # Deuxieme backbone de l'etage 8-14B (#15293) : Qwen3.5-9B.
+                 "qwen35_9b": _pm("qwen35_9b", [0.20, 0.21])}
     tbl = build_tier_table(per_model, {k: True for k in per_model})
     tier_total += 1
     if not (tbl["cross_tier"]["comparable"] and tbl["cross_tier"]["beats"]
@@ -921,7 +1122,9 @@ def mode_selftest() -> int:
         tier_fails.append("cas_a")
         print("FAIL: etage haut nettement meilleur non detecte :", tbl["cross_tier"])
     tier_total += 1
-    if tbl["tiers"]["8-14B"]["n_seeds"] != 4 or tbl["tiers"]["0.8-2B"]["n_seeds"] != 4:
+    # L'etage 8-14B porte 3 modeles x 2 graines = 6 ; l'etage 0.8-2B en
+    # porte 2 x 2 = 4 (les graines sont empilees sur l'etage, pas par modele).
+    if tbl["tiers"]["8-14B"]["n_seeds"] != 6 or tbl["tiers"]["0.8-2B"]["n_seeds"] != 4:
         tier_fails.append("cas_a_nseeds")
         print("FAIL: agregation par etage :", {k: v["n_seeds"] for k, v in tbl["tiers"].items()})
 
@@ -966,7 +1169,8 @@ def mode_selftest() -> int:
     # (e) le rango de taille est le bon pour chaque modele
     tier_total += 1
     for key, want in (("minicpm5", "0.8-2B"), ("qwen35", "0.8-2B"),
-                      ("qwen3_8b", "8-14B"), ("qwen3_14b", "8-14B")):
+                      ("qwen3_8b", "8-14B"), ("qwen3_14b", "8-14B"),
+                      ("qwen35_9b", "8-14B")):
         if MODELS[key].get("tier") != want:
             tier_fails.append(f"tier_{key}")
             print(f"FAIL: tier de {key} = {MODELS[key].get('tier')} (attendu {want})")
@@ -974,7 +1178,7 @@ def mode_selftest() -> int:
     # (f) le tableau markdown porte une ligne par modele
     tier_total += 1
     md = render_comparative_table({"per_model": per_model, "tiers": tbl})
-    for label in ("MiniCPM5-2B", "Qwen3-8B", "Qwen3-14B"):
+    for label in ("MiniCPM5-2B", "Qwen3-8B", "Qwen3-14B", "Qwen3.5-9B"):
         if label not in md:
             tier_fails.append(f"md_{label}")
             print(f"FAIL: {label} absent du tableau markdown")
@@ -1134,8 +1338,70 @@ def mode_selftest() -> int:
                   bras_suffisant.get("gain_eval_par_step_avec_gradient"),
                   "(attendu +0,0667)")
 
+    # (i) Les poids Qwen3.5 se chargent en TEXTE SEUL (second backbone 9B de
+    # l'etage 8-14B, #15293). Les checkpoints Qwen3.5 sont multimodaux : si la
+    # tour de vision etait chargee, le GRPO texte du probe embarquerait des
+    # parametres inutiles et l'affirmation « texte seul » serait fausse. Le
+    # controle est TOLERANT A L'ABSENCE DE CACHE : sans poids en cache (CI,
+    # siege sans cache HF), il est saute -- il ne peut pas faire echouer un
+    # run qui n'a pas les poids. Un checkpoint verifie suffit.
+    texte_fails: list[str] = []
+    texte_total = 0
+    texte_sautes: list[str] = []
+    for glob_pattern in TEXT_ONLY_CANDIDATES:
+        try:
+            snapshot = find_hf_snapshot(glob_pattern)
+        except FileNotFoundError:
+            texte_sautes.append(glob_pattern)
+            continue
+        if not (snapshot / "config.json").exists():
+            # Snapshot sans config (poids et tokenizer seuls, ou depot
+            # inacheve) : rien a charger, ce n'est pas un echec du chemin.
+            texte_sautes.append(glob_pattern)
+            continue
+        try:
+            rep = text_only_load_report(snapshot)
+        except Exception as exc:  # depend du cache local : on rapporte, on ne cache pas
+            texte_total += 1
+            texte_fails.append(f"{glob_pattern}:{exc}")
+            print(f"FAIL: chargement texte seul de {glob_pattern} : {exc}")
+            continue
+        if rep.get("poids_absents"):
+            texte_sautes.append(glob_pattern)
+            continue
+        texte_total += 1
+        if rep["classe"] != "Qwen3_5ForCausalLM" or rep["config"] != "Qwen3_5TextConfig":
+            texte_fails.append(f"{glob_pattern}:classe")
+            print(f"FAIL: {glob_pattern} charge en {rep['classe']} / {rep['config']} "
+                  "(attendu Qwen3_5ForCausalLM / Qwen3_5TextConfig)")
+        if rep["parametres_visuels"]:
+            texte_fails.append(f"{glob_pattern}:vision")
+            print(f"FAIL: {glob_pattern} porte des parametres visuels : "
+                  f"{rep['parametres_visuels'][:3]}")
+        if rep["config_vision"]:
+            texte_fails.append(f"{glob_pattern}:config_vision")
+            print(f"FAIL: {glob_pattern} garde une config vision")
+        if rep["manquants"]:
+            texte_fails.append(f"{glob_pattern}:manquants")
+            print(f"FAIL: {glob_pattern} : tenseurs attendus absents du checkpoint "
+                  f"({rep['manquants'][:5]})")
+        # Les ignores doivent etre EXACTEMENT le prix de la conversion texte
+        # seul (vision + mtp). Un ignore d'une autre nature signalerait une
+        # difference de nomenclature : le compte ne serait plus le prix de la
+        # conversion mais un artefact de comparaison.
+        if rep.get("ignores_autres"):
+            texte_fails.append(f"{glob_pattern}:ignores")
+            print(f"FAIL: {glob_pattern} : {len(rep['ignores_autres'])} tenseurs "
+                  f"ignores hors vision/mtp ({rep['ignores_autres'][:3]})")
+        print(f"texte-seul: {glob_pattern} : {rep['ignores']} ignores par design "
+              f"({rep['ignores_visual']} vision, {rep['ignores_mtp']} mtp), "
+              f"{rep['n_tenseurs']} tenseurs charges, "
+              f"{len(rep['manquants'])} manquant(s)")
+
     total_ok = n_match + n_xlam + n_guard + (2 - len(hub_fails))
     total = len(cases) + len(xlam_cases) + len(guard_cases) + 2
+    total_ok += n_replay
+    total += len(replay_files)
     if not wire_skipped:
         # le cablage compte dans le total : sinon la ligne "25/25" et le
         # "(câblage 3/3)" se contredisent et obligent a une addition mentale.
@@ -1143,14 +1409,21 @@ def mode_selftest() -> int:
         total += wire_total
     total_ok += tier_total - len(tier_fails)
     total += tier_total
+    total_ok += texte_total - len(texte_fails)
+    total += texte_total
     wire_line = ("câblage NON teste" if wire_skipped
                  else f"câblage {wire_total - len(wire_fails)}/{wire_total}")
+    if texte_total == 0:
+        texte_line = f"texte-seul NON teste ({len(texte_sautes)} sans poids en cache)"
+    else:
+        texte_line = f"texte-seul {texte_total - len(texte_fails)}/{texte_total}"
     print(f"selftest: {total_ok}/{total} pass (dapo {n_match}/{len(cases)}, "
           f"xlam {n_xlam}/{len(xlam_cases)}, garde {n_guard}/{len(guard_cases)}, "
+          f"rejeu-garde {n_replay}/{len(replay_files)}, "
           f"cache-hf {2 - len(hub_fails)}/2, {wire_line}, "
-          f"etages {tier_total - len(tier_fails)}/{tier_total})")
+          f"etages {tier_total - len(tier_fails)}/{tier_total}, {texte_line})")
     return 1 if (fails or xlam_fails or guard_fails or hub_fails or wire_fails
-                 or tier_fails) else 0
+                 or tier_fails or texte_fails or replay_fails) else 0
 
 
 def mode_baseline(model_key: str, dataset_key: str) -> dict[str, Any]:
@@ -1188,7 +1461,9 @@ def mode_baseline(model_key: str, dataset_key: str) -> dict[str, Any]:
         "max_completion_length": MAX_COMPLETION,
         "model": MODELS[model_key]["label"],
         "model_key": model_key,
-        "model_path": str(model_path),
+        # Pas de chemin de modele dans l'artefact : le snapshot HF porte le
+        # profil de l'utilisateur (chemin Windows). Seul le NOM du modele est
+        # consigne (revue du 24/12).
         "eval": ev,
         "wallclock_s": round(time.time() - t0, 1),
     }
@@ -1296,7 +1571,9 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
         "model_key": model_key,
         "seed": seed,
         "max_steps": steps,
-        "model_path": str(model_path),
+        # Pas de chemin de modele dans l'artefact : le snapshot HF porte le
+        # profil de l'utilisateur (chemin Windows). Seul le NOM du modele est
+        # consigne (revue du 24/12).
         "pre_eval": pre,
         "post_eval": post,
         # Verdict de la garde d'entree : `aborted` distingue un run qui a
@@ -1679,7 +1956,11 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
     # etait inaccessible sans wrapper qui patche la constante.
     results_dir = (REPO_RESULTS if dataset_key == "dapo"
                    else REPO_RESULTS.parent / f"p15294_{dataset_key}_grpo")
-    runs = sorted(results_dir.glob("*_seed*.json"))
+    # Lecture RECURSIVE : les graines sont rangees par bras (`c384/` pour le
+    # bras 8B). Un glob non recursif ne voyait plus qu'une graine complete et
+    # les deltas du tableau comparatif etaient calcules sur une partie du
+    # bras (revue du 24/12).
+    runs = sorted(results_dir.rglob("*_seed*.json"))
     if not runs:
         print("aucun run trouve dans", results_dir)
         return 1
@@ -1703,7 +1984,7 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
     for r in scored:
         by_model.setdefault(r["model_key"], []).append(r)
 
-    summary: dict[str, Any] = {"runs": [r["model_key"] + f"_seed{r['seed']}" for _n, r in loaded],
+    summary: dict[str, Any] = {"runs": [name for name, _r in loaded],
                                "aborted_runs": [
                                    {"model_key": r["model_key"], "seed": r["seed"],
                                     "reason": (r.get("no_signal_guard") or {}).get("reason", ""),
@@ -1729,6 +2010,15 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
     # (steps_r vide vs 100 longueurs de completion -> ValueError matplotlib).
     reward_key = f"rewards/{DATASETS[dataset_key]['reward'].__name__}/mean"
     for model_key, rs in by_model.items():
+        # ORDRE PAR GRAINE (revue du 25/12) : `loaded` suit l'ordre de
+        # parcours des fichiers (`rglob`), qui est LEXICOGRAPHIQUE -- et
+        # "seed42" < "seed7". La liste `deltas` sortait donc dans l'ordre
+        # (0, 1, 42, 7, 99) alors que l'axe de saturation trie ses graines par
+        # valeur numerique (0, 1, 7, 42, 99) : appairer les deux listes par
+        # leur indice attribuait le delta d'une graine a une autre. On trie
+        # ici, et on publie en plus `delta_par_graine`, qui rend l'appairage
+        # explicite et interdit de refaire l'erreur.
+        rs = sorted(rs, key=lambda r: r["seed"])
         deltas = [r["post_eval"]["reward_mean"] - r["pre_eval"]["reward_mean"] for r in rs]
         pre = [r["pre_eval"]["reward_mean"] for r in rs]
         post = [r["post_eval"]["reward_mean"] for r in rs]
@@ -1742,6 +2032,9 @@ def mode_summarize(dataset_key: str = "dapo") -> int:
             "delta_mean": mean_d,
             "delta_std": std_d,
             "deltas": deltas,
+            # Appairage EXPLICITE : la graine et son delta dans le meme objet.
+            # `deltas` seul ne dit pas a quelle graine il appartient.
+            "delta_par_graine": {str(r["seed"]): d for r, d in zip(rs, deltas)},
         }
         for r in rs:
             steps_r = [e["step"] for e in r["log_history"] if reward_key in e]
@@ -1877,10 +2170,23 @@ def main() -> int:
         default=0,
         help="garde d'entree : abandonner l'entrainement si AUCUN des N premiers "
              "pas n'a porte de gradient (grad_norm > 0). 0 = desactive, protocole "
-             "inchange. Option 2 de la decision de protocole (#15293) : une graine "
-             "nee morte coute des heures de GPU sans rien produire -- sur la graine "
-             "42 du bras 8B, la garde aurait arrete le run en quelques minutes au "
-             "lieu de 6 h 30.",
+             "inchange. Le seuil de protocole est "
+             f"{NO_SIGNAL_PROTOCOL_THRESHOLD} (vingt pas nuls consecutifs en tete de "
+             "run, 0.78^20 = 0.7 %% de faux positifs) ; un seuil inferieur est "
+             "refuse. Option 2 de la decision de protocole (#15293) : une graine "
+             "nee morte coute des heures de GPU sans rien produire -- mais une "
+             "garde trop courte arrete aussi des graines SAINES : mesure sur les "
+             "quatre graines completes du bras 8B, la premiere observation "
+             "porteuse arrive aux pas 8, 14, 13 et 4, donc une garde a 2 pas les "
+             "arrete toutes.",
+    )
+    ap.add_argument(
+        "--allow-sub-protocol-threshold",
+        action="store_true",
+        help="autorise un seuil de garde inferieur au seuil de protocole "
+             f"({NO_SIGNAL_PROTOCOL_THRESHOLD}). Reserve a la reproduction du "
+             "temoignage historique (la graine 99, garde a 2 pas) ; un tel seuil "
+             "arrete des graines saines et ne doit pas servir a une mesure.",
     )
     ap.add_argument(
         "--per-device-batch",
@@ -1901,6 +2207,18 @@ def main() -> int:
              "generations a 8 x 4).",
     )
     args = ap.parse_args()
+
+    # Garde d'entree : un seuil sous le seuil de protocole arrete des graines
+    # saines (mesure : 4 graines completes du bras 8B, premiere observation
+    # porteuse aux pas 8, 14, 13 et 4 -- une garde a 2 pas les arrete toutes).
+    if (0 < args.abort_if_no_signal < NO_SIGNAL_PROTOCOL_THRESHOLD
+            and not args.allow_sub_protocol_threshold):
+        raise SystemExit(
+            f"--abort-if-no-signal {args.abort_if_no_signal} est refuse : le seuil "
+            f"de protocole est {NO_SIGNAL_PROTOCOL_THRESHOLD} (0.78^20 = 0.7 % de "
+            "faux positifs sur un run sain). Reproduis le temoignage historique "
+            "avec --allow-sub-protocol-threshold."
+        )
 
     global MAX_COMPLETION
     if not args.thinking:

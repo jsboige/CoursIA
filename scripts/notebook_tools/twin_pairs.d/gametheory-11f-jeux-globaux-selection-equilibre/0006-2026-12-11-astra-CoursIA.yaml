@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 746053cabf52a0ea15e62d518a1ea61cd1cce8a7
+csharp_sha: 37118cd1375b60488039e337c0d1974e588317b9
+content_python_sha: c2406af65c79bf0171b4381b0a269deffd8c584773fddbb38fc5717c7928317e
+content_csharp_sha: 290d9c5ff65837f0584cd26da421c7f95b3b6b503df0430601bffb13e7b91d71
+reason: Les deux variantes confrontent la coupure calculée à la limite de dominance
+  du risque et retrouvent le même écart au raffinement de la bissection. Le lien de
+  prérequis vers les jeux bayésiens du C# vise le carnet de sa langue. Le lien Version
+  Python, les cellules de calcul et leurs sorties concordent avec la relecture précédente.
+audit_kind: manual

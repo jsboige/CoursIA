@@ -1,0 +1,14 @@
+date: '2026-12-06'
+by: myia-po-2027:CoursIA
+python_sha: 8fab135735363d937d1ecce30e291574dfd1e71a
+csharp_sha: 042d42daa4238999229069739ad8a887f605601b
+content_python_sha: 5291fdaa3b7a00429823a73bfc12d0e4fea138c87a10ffe124ec0bbf4949a2ee
+content_csharp_sha: 1d38689af82c6e98a2065e5e63b2faf66350e108e92dbacef55cafd44c6e1fc6
+reason: 'Relecture firsthand des deux cotes le 2026-12-06 : la seule variation est
+  la barre de navigation markdown du cote Python (lien manquant vers son jumeau C#,
+  que la serie porte deja pour 08e) ; 21 cellules des deux cotes (6 code, 15 markdown),
+  execution_count 1..6 et sorties presentes des deux cotes, kernelspec python3 / .net-csharp
+  inchanges, aucune cellule de code touchee, aucune re-execution due ; le jumeau C#
+  est identique a origin/main (aucun diff) ; la parite semantique declaree (known_differences)
+  est inchangee.'
+audit_kind: manual

@@ -4,7 +4,7 @@ Troisieme et derniere replique du pilote identique. Ce qui ne change PAS par
 rapport a P1 (SK, `sk_distillation_pilot.py`) et P2 (MAF,
 `maf_distillation_pilot.py`) :
 - la charge : la fixture figee `distill_charge_fixture.md` (cellules 0..8 de
-  01-SemanticKernel-Intro.ipynb, tete 8e9eaaaa0, cellule 8 tronquee declaree) ;
+  SemanticKernel-01-Intro-Python.ipynb, tete 8e9eaaaa0, cellule 8 tronquee declaree) ;
 - les trois roles et leurs instructions : producteur (<= 120 mots), critique a
   verdict impose (`VERDICT: ACCEPTE|REVISION:`), arbitre (`DECISION:`) ;
 - la politique de tour : producteur -> critique -> [revision -> producteur ->
@@ -34,7 +34,7 @@ import sys
 import time
 from pathlib import Path
 
-TRACK_ROOT = Path(__file__).resolve().parents[3] / "ML" / "DataScienceWithAgents" / "07-Orchestration-d-Agents"
+TRACK_ROOT = Path(__file__).resolve().parents[3] / "ML" / "OrchestrationAgents"
 sys.path.insert(0, str(TRACK_ROOT))
 
 import google.adk
@@ -100,7 +100,7 @@ call_log: list[dict] = []
 
 def load_api_key() -> str:
     """Cle d'acces : `PILOT_API_KEY` (endpoint local) d'abord, puis
-    `OPENAI_API_KEY` de l'environnement, puis master.env."""
+    master.env s'il existe, puis `OPENAI_API_KEY` de l'environnement."""
     if os.getenv("PILOT_API_KEY"):
         return os.environ["PILOT_API_KEY"]
     if not MASTER_ENV.is_file():
@@ -145,10 +145,16 @@ INSTR_ARBITRE = (
 )
 
 
-def pin_temperature(agent, temperature: float = 0.0) -> None:
+def pin_temperature(agent, temperature: float = 0.0, probe: bool = False) -> None:
     """Epingle la temperature via le champ PUBLIC generate_content_config (lecon T3 :
-    fusionne APRES les kwargs du constructeur LiteLlm, donc gagne sur tout defaut)."""
-    agent.generate_content_config = types.GenerateContentConfig(temperature=temperature)
+    fusionne APRES les kwargs du constructeur LiteLlm, donc gagne sur tout defaut).
+    Porte aussi la graine (PILOT_SEED) et le budget de jetons : PROBE_TOKENS pour
+    les sondes, MAX_TOKENS pour les runs de distillation."""
+    agent.generate_content_config = types.GenerateContentConfig(
+        temperature=temperature,
+        seed=int(SEED) if SEED else None,
+        max_output_tokens=PROBE_TOKENS if probe else MAX_TOKENS,
+    )
 
 
 def _somme_usage(cle: str) -> str:
@@ -323,7 +329,7 @@ async def sonde(config: ProviderConfig) -> str:
     global llm_calls
     llm_calls += 1
     agent = build_agent(name="sonde", description="Sonde", instruction="Reponds exactement: OK", config=config)
-    pin_temperature(agent)
+    pin_temperature(agent, probe=True)
     session_service = InMemorySessionService()
     sid = "sonde-probe"
     await session_service.create_session(app_name=APP_NAME, user_id="track2-user", session_id=sid)
@@ -354,7 +360,7 @@ async def sonde_echec(api_key: str) -> str:
         max_tokens=MAX_TOKENS,
     )
     agent = build_agent(name="sonde_echec", description="Sonde", instruction="Reponds: OK", config=config)
-    pin_temperature(agent)
+    pin_temperature(agent, probe=True)
     session_service = InMemorySessionService()
     sid = "sonde-echec"
     await session_service.create_session(app_name=APP_NAME, user_id="track2-user", session_id=sid)

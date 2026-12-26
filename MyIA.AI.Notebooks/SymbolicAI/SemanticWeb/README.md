@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 46
-breakdown: SemanticWeb=46
-maturity: BETA=40, ALPHA=6
+pedagogical_count: 53
+breakdown: SemanticWeb=53
+maturity: BETA=46, ALPHA=7
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -44,7 +44,7 @@ flowchart BT
 | # | Notebook | Ce qu'on y apprend | Durée | Statut |
 |---|----------|--------------------|-------|--------|
 | SW-01 | [SW-01-Setup-CSharp](SW-01-Setup-CSharp.ipynb) | Installer dotNetRDF, créer un premier graphe RDF, comprendre l'architecture en couches du W3C | 20 min | FONDATION |
-| SW-02 | [SW-02-RDFBasics-CSharp](SW-02-RDFBasics-CSharp.ipynb) | Le triplet RDF (sujet-prédicat-objet), les types de nœuds, les littéraux typés, les sérialisations Turtle / N-Triples / RDF-XML | 45 min | FONDATION |
+| SW-02 | [SW-02-RDFBasics-CSharp](SW-02-RDFBasics-CSharp.ipynb) · [jumeau Rust](SW-02-RDFBasics-Rust.ipynb) | Le triplet RDF (sujet-prédicat-objet), les types de nœuds, les littéraux typés, les sérialisations Turtle / N-Triples / RDF-XML | 45 min | FONDATION |
 | SW-02 (Py) | [SW-02-RDFBasics-Python](SW-02-RDFBasics-Python.ipynb) | Le même socle RDF avec rdflib | 45 min | MIROIR |
 | SW-03 | [SW-03-GraphOperations-CSharp](SW-03-GraphOperations-CSharp.ipynb) | Lire/écrire des graphes, fusionner, sélectionner par pattern, requêter les triplets avec LINQ, manipuler les listes RDF | 50 min | FONDATION |
 | SW-03 (Py) | [SW-03-GraphOperations-Python](SW-03-GraphOperations-Python.ipynb) | Les mêmes opérations de graphes avec rdflib | 50 min | MIROIR |
@@ -52,26 +52,28 @@ flowchart BT
 | SW-03b | [SW-03b-Operations-Avancees-CSharp](SW-03b-Operations-Avancees-CSharp.ipynb) | Les opérations avancées de dotNetRDF : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF | 45 min | ACCRETION |
 | SW-03b (Py) | [SW-03b-Operations-Avancees-Python](SW-03b-Operations-Avancees-Python.ipynb) | Les mêmes opérations avancées avec rdflib : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
 | SW-03b (Rust) | [SW-03b-Operations-Avancees-Rust](SW-03b-Operations-Avancees-Rust.ipynb) | Les mêmes opérations avancées avec la famille oxigraph (crates `oxrdf`, `oxttl`, `ureq`) : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
-| SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
+| SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) · [jumeau Rust](SW-04-SPARQL-Rust.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
 | SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
 | SW-05 (Py) | [SW-05-LinkedData-Python](SW-05-LinkedData-Python.ipynb) | DBpedia / Wikidata avec SPARQLWrapper, catalogue DCAT de data.europa.eu | 50 min | MIROIR |
-| SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
+| SW-06 | [SW-06-RDFS-CSharp](SW-06-RDFS-CSharp.ipynb) · [jumeau Rust](SW-06-RDFS-Rust.ipynb) | Le vocabulaire RDFS, les hiérarchies de classes, l'inférence et sa matérialisation | 40 min | FONDATION |
 | SW-06 (Py) | [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb) | RDFS avec rdflib / owlrl | 40 min | MIROIR |
 | SW-07 | [SW-07-OWL-CSharp](SW-07-OWL-CSharp.ipynb) | OWL 2 et ses profils (EL, QL, RL), les constructeurs logiques, les restrictions, le raisonnement | 50 min | FONDATION |
 | SW-07 (Py) | [SW-07-OWL-Python](SW-07-OWL-Python.ipynb) | Les ontologies OWL avec OWLReady2 | 50 min | MIROIR |
 | SW-08 | [SW-08-SHACL-Python](SW-08-SHACL-Python.ipynb) | SHACL : NodeShapes, PropertyShapes, contraintes de cardinalité et de type, validation avec pySHACL | 45 min | STANDARD |
 | SW-08 (C#) | [SW-08-SHACL-CSharp](SW-08-SHACL-CSharp.ipynb) | La validation SHACL avec dotNetRDF | 45 min | JUMEAU |
 | SW-08 (Rust) | [SW-08-SHACL-Rust](SW-08-SHACL-Rust.ipynb) | Le même contrat SHACL avec un second moteur indépendant, `rudof` (crates `shacl` et `rudof_rdf`) : les 33 mesures du jumeau Python concordent à tolérance 0, et six écarts sont documentés — lecteur Turtle strict, absence d'inférence RDFS, messages rédigés par le moteur, réponse brute fausse dès qu'un résultat existe, ordre des résultats, sérialisations non déterministes | 45 min | MIROIR |
+| SW-08b | [SW-08b-Quarantaine-Apres-Inference-Python](SW-08b-Quarantaine-Apres-Inference-Python.ipynb) | Accrétion de SW-08 : revalidation SHACL après clôture OWL-RL, planificateur STRIPS et journal RDF d'un orchestrateur sense-plan-act — un document valide à l'assertion peut devenir invalide après inférence | 45 min | STANDARD |
 | SW-09 | [SW-09-JSONLD-Python](SW-09-JSONLD-Python.ipynb) | JSON-LD : @context, @id, @type, Schema.org, les formes compactée / étendue / aplatie | 40 min | STANDARD |
 | SW-09 (C#) | [SW-09-JSONLD-CSharp](SW-09-JSONLD-CSharp.ipynb) | Le parsing / l'écriture JSON-LD avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 | [SW-10-RDFStar-Python](SW-10-RDFStar-Python.ipynb) | RDF-Star : quoted triples, provenance, confiance — et la réification classique qui la remplace sous rdflib | 45 min | STANDARD |
 | SW-10 (C#) | [SW-10-RDFStar-CSharp](SW-10-RDFStar-CSharp.ipynb) | La réification, les annotations de confiance et les graphes nommés avec dotNetRDF | 40 min | JUMEAU |
 | SW-10 (Rust) | [SW-10-RDFStar-Rust](SW-10-RDFStar-Rust.ipynb) | La même matière avec la famille oxigraph (oxrdf, oxttl, oxrdfxml, oxjsonld) et un moteur SPARQL en mémoire (`oxigraph::Store`) — quoted triples derrière la feature `rdf-12`, réification et graphes nommés en attendant | 45 min | MIROIR |
-| SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV), l'interroger en SPARQL et le visualiser ; kglab, l'analyse, la qualité et le graphe du cursus se pratiquent dans les carnets d'accrétion SW-11b à SW-11e | 40 min | STANDARD |
-| SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
+| SW-11 | [SW-11-KnowledgeGraphs-Python](SW-11-KnowledgeGraphs-Python.ipynb) | Construire un graphe de connaissances (import CSV), l'interroger en SPARQL et le visualiser ; kglab, l'analyse, la qualité et le graphe du cursus se pratiquent dans les carnets d'accrétion SW-11b à SW-11e | 40 min | STANDARD |
+| SW-11 (C#) | [SW-11-KnowledgeGraphs-CSharp](SW-11-KnowledgeGraphs-CSharp.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
+| SW-11 (Rust) | [SW-11-KnowledgeGraphs-Rust](SW-11-KnowledgeGraphs-Rust.ipynb) | Le même KG en Rust : construction en mémoire `oxrdf`, moteur SPARQL `oxigraph::Store`, parcours BFS, agrégation SPARQL `GROUP_CONCAT(STR(?g))` (l'`GROUP_CONCAT` d'oxigraph 0.5 n'agrège que les littéraux chaîne — un argument IRI renvoie une chaîne vide, conforme spec, mesuré et documenté), qualité et centralité | 45 min | MIROIR |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
-| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
+| SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) · [jumeau Rust](SW-11c-GraphQuality-Rust.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
 | SW-11d | [SW-11d-CurriculumGraph-Python](SW-11d-CurriculumGraph-Python.ipynb) | Le cursus du dépôt vu comme graphe de connaissances : le catalogue généré projeté en RDF, hiérarchie des sous-séries et prérequis entre concepts interrogés en SPARQL, qualification sur deux axes, contrat SHACL prouvé par un carnet cassé, graphe exposé comme service HTTP | 30 min | STANDARD |
 | SW-11e | [SW-11e-KGWorkshop-Python](SW-11e-KGWorkshop-Python.ipynb) | L'atelier du Knowledge Graph : construire et interroger un graphe complet sur les jeux vidéo, poser kglab au-dessus d'un graphe rdflib, enrichir un graphe existant, construire son propre graphe sur un domaine libre | 35 min | STANDARD |
 | SW-12 | [SW-12-GraphRAG-Python](SW-12-GraphRAG-Python.ipynb) | GraphRAG : le fil de la série — architecture du pipeline, exemple guidé complet sur un domaine libre et exercices de synthèse | 50 min | STANDARD |
@@ -84,7 +86,7 @@ flowchart BT
 | SW-14 | [SW-14-Coup-Ontologique-Python](SW-14-Coup-Ontologique-Python.ipynb) | Étendre un vocabulaire comme diff de graphe : le juge SHACL, le delta owlrl, la provenance par réification | 40 min | EXTENSION |
 | SW-14 (C#) | [SW-14-Coup-Ontologique-CSharp](SW-14-Coup-Ontologique-CSharp.ipynb) | Le même geste en dotNetRDF, avec OWL-RL via Python.NET (recette Linux de préparation du pont incluse) | 90 min | EXTENSION |
 | SW-14 (Rust) | [SW-14-Coup-Ontologique-Rust](SW-14-Coup-Ontologique-Rust.ipynb) | Le même geste avec les crates de l'écosystème Cargo : `oxrdf`, `shacl`, `reasonable`, `oxigraph` | 60 min | MIROIR |
-| SW-15 | [SW-15-Coup-Argumentatif-Python](SW-15-Coup-Argumentatif-Python.ipynb) | Greffer un graphe d'argumentation AIF : le coup bascule l'extension grounded de Dung | 45 min | EXTENSION |
+| SW-15 | [SW-15-Coup-Argumentatif-Python](SW-15-Coup-Argumentatif-Python.ipynb) · [jumeau Rust](SW-15-Coup-Argumentatif-Rust.ipynb) | Greffer un graphe d'argumentation AIF : le coup bascule l'extension grounded de Dung | 45 min | EXTENSION |
 | SW-15 (C#) | [SW-15-Coup-Argumentatif-CSharp](SW-15-Coup-Argumentatif-CSharp.ipynb) | Le coup argumentatif en dotNetRDF : SHACL natif, fermeture OWL-RL via le pont Python.NET, bascule de Dung calculee en C# | 90 min | EXTENSION |
 | SW-16 | [SW-16-ProofCarryingOntologies-Python](SW-16-ProofCarryingOntologies-Python.ipynb) | Le certificat d'inférence : une conclusion vérifiable par un checker indépendant | 50 min | EXTENSION |
 | SW-16 (C#) | [SW-16-ProofCarryingOntologies-CSharp](SW-16-ProofCarryingOntologies-CSharp.ipynb) | Le même contrat en C# sur la seule BCL : checker découplé prouvé par scan IL, jambe réelle open-ontologies v1.4.0 invoquée par Process (SHA256 vérifié) | 50 min | JUMEAU |
@@ -198,7 +200,7 @@ La **provenance des assertions** reste une limite écrite des certificats du SW-
 
 ### Pour le jumeau Rust du SW-14
 
-- Le noyau Jupyter `rust` (evcxr) : `cargo install evcxr_jupyter`, puis `evcxr_jupyter --install`
+- Le noyau Jupyter `rust` (evcxr), dont l'installation est décrite dans [la référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr)
 - Une chaîne Cargo (les crates se compilent à la première exécution de la cellule de dépendances)
 - `reasonable` se déclare avec `features = ["rdf-12"]`, sans quoi son noyau avorte au premier appel
 

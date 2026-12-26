@@ -144,9 +144,9 @@ class GenAIValidator:
         self.log("Vérification notebooks essentiels...", "INFO")
         
         essential_notebooks = [
-            "00-GenAI-Environment/00-1-Environment-Setup.ipynb",
-            "00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
-            "00-GenAI-Environment/00-4-Environment-Validation.ipynb",
+            "00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb",
+            "00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
+            "00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb",
             "01-Images-Foundation/01-1-Generation-Image-Texte-API.ipynb",
             "01-Images-Foundation/01-2-GPT-5-Image-Generation.ipynb",
             "01-Images-Foundation/01-3-Basic-Image-Operations.ipynb",
@@ -243,9 +243,9 @@ class GenAIValidator:
         self.log("Vérification exemples sectoriels...", "INFO")
         
         required_examples = [
-            "examples/science-diagrams.ipynb",
-            "examples/history-geography.ipynb",
-            "examples/literature-visual.ipynb",
+            "Image/examples/Image-science-diagrams-Python.ipynb",
+            "Image/examples/Image-history-geography-Python.ipynb",
+            "Image/examples/Image-literature-visual-Python.ipynb",
             "examples/mathematics-physics.ipynb"
         ]
         

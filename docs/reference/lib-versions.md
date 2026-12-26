@@ -1,6 +1,6 @@
 # Versions de bibliotheques chargees par les carnets
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-22
 
 Organe : `scripts/notebook_tools/check_lib_versions.py` — manifeste :
 `scripts/notebook_tools/lib_versions_manifest.json` — issue : #23073.
@@ -120,11 +120,11 @@ donc relevee dans les sorties, et non dans les lignes d'epinglage :
   "ecosystem": "observed",
   "observe_outputs": true,
   "canonical_by_series": [
-    { "series": "RL", "canonical": "2.13.0" },
+    { "series": "ML/ApprentissageParRenforcement", "canonical": "2.13.0" },
     {
-      "series": "ML/DataScienceWithAgents/04-Vision",
+      "series": "ML/Vision",
       "canonical_source": "artifact",
-      "organ_path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/requirements.txt"
+      "organ_path": "MyIA.AI.Notebooks/ML/Vision/requirements.txt"
     }
   ]
 }
@@ -133,19 +133,20 @@ donc relevee dans les sorties, et non dans les lignes d'epinglage :
 Deux mecanismes cohabitent :
 
 - **`canonical_by_series`** — la version attendue peut differer d'une serie a
-  l'autre. Le **prefixe le plus long** gagne (`RL/PostTraining` decrit une
-  sous-serie plus fine que `RL`), et la frontiere d'un prefixe est un
-  **segment** : `RL` ne couvre pas `RLance`. Une serie non couverte retombe
+  l'autre. Le **prefixe le plus long** gagne
+  (`ML/ApprentissageParRenforcement/PostTraining` decrit une sous-serie plus
+  fine que `ML/ApprentissageParRenforcement`), et la frontiere d'un prefixe est un
+  **segment** : `ML` ne couvre pas `ML.Net`. Une serie non couverte retombe
   sur la canonique unique de la bibliotheque.
 - **`canonical_source: "artifact"`** — la version est lue dans un artefact de
   la serie au moment de l'execution (`torch==2.14.0` dans le `requirements.txt`
-  de `04-Vision`). Le manifeste **pointe**, il ne recopie pas. Un `>=` est
+  de `ML/Vision`). Le manifeste **pointe**, il ne recopie pas. Un `>=` est
   lu comme un plancher.
 
 Pour une bibliotheque **observee**, la canonique d'une serie est un
 **plancher de convergence**, pas une version exacte : la serie tourne
 legitimement sous plusieurs versions voisines (2.13 et 2.14 dans la serie RL,
-2.13 a 2.14.1 dans `04-Vision`), et elle converge vers le haut. Seul un
+2.13 a 2.14.1 dans `ML/Vision`), et elle converge vers le haut. Seul un
 version **inferieure** au plancher est un recul ; une version superieure n'est
 pas un defaut. C'est ce qui distingue cette semantique de celle des
 epinglages, ou un ecart dans les deux sens est signale.
@@ -189,7 +190,7 @@ doit porter.
 ```json
 {
   "id": "<nom du siege>",
-  "series": "ML/DataScienceWithAgents",
+  "series": ["ML/PythonDonnees", "ML/Vision", "ML/DataScienceWithAgents"],
   "languages": ["C#"],
   "facts": [
     { "id": "numpy", "labels": ["NumPy"], "expected": "<version>" },
@@ -200,7 +201,13 @@ doit porter.
 
 ### Ce qu'un siège couvre
 
-- **Une série** (`series`), **bornée par le langage du kernel** (`languages`).
+- **Une ou plusieurs séries** (`series`), **bornées par le langage du kernel**
+  (`languages`). `series` est une chaîne (un siège, une série) ou une liste
+  de préfixes : l'éclatement de `DataScienceWithAgents` (#17417) a dispersé
+  la série en sous-séries (`ML/PythonDonnees`, `ML/Vision`...) qui partagent
+  le même poste .NET d'exécution — le siège déclare alors toutes ses
+  sous-séries. Chaque préfixe s'applique à la frontière d'un segment, comme
+  pour `canonical_by_series`.
   Une série peut mélanger les kernels, et des kernels différents s'exécutent
   sur des postes différents : les carnets Python d'une série .NET impriment
   eux aussi une bannière à tubes, avec les versions de leur propre
@@ -344,14 +351,15 @@ Stock mesure le 2026-11-22 (`--census --json`) :
 | bibliotheque | version portee | canonique | carnets |
 |---|---|---|---|
 | pythonnet | 3.0.5 | 3.1.0 | 23 |
-| pythonnet | 3.2.1 | 3.1.0 | 1 (`GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb`) |
+| pythonnet | 3.2.1 | 3.1.0 | 1 (`GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb`) |
 | dotNetRDF | 3.4.1 | 3.5.2 | 13 (SW-01 a SW-11, SW-13, SL-8) |
 | CsvHelper | 27.1.1 | 33.0.1 | 1 (`GradeBook.ipynb`) |
 
 Soit 38 epinglages divergents a converger et 1 justifie (IKVM 8.14.0),
 pour 131 epinglages canoniques. Le meme recensement releve 16 carnets a
 epinglage flottant (Google.OrTools 14, mealpy 2) et 4 carnets sous le
-plancher de leur serie (torch 2.13.0 contre 2.14.0 en `04-Vision`) : ce sont
+plancher de leur serie (torch 2.13.0 contre 2.14.0 en `04-Vision`, devenue
+`ML/Vision` au #17417) : ce sont
 des classes distinctes, rapportees par le recensement, non jugees par la
 garde de PR.
 

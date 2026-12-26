@@ -1,7 +1,7 @@
 - name: "NLP-05 HMM Viterbi"
   family: NLP
-  python: MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb
-  csharp: MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb
+  python: MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les calculs pédagogiques HMM sont réalisés dans chaque langage ; C# invoque les vrais témoins hmmlearn et NLTK via Python.NET."

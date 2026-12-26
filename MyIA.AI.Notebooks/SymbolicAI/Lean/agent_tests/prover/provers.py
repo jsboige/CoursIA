@@ -18,7 +18,9 @@ from agent_framework import ToolResultCompactionStrategy
 
 from .trace import TraceLogger
 from .state import ProofState, SorryContext, ProofPhase, PHASE_TRANSITIONS, TacticAttempt
-from .p4_final_verify import _evaluate_final_verify, _structural_proof_verdict
+from .p4_final_verify import (_evaluate_final_verify, _structural_proof_verdict,
+                              _verdict_integrity_gate,
+                              _proved_axiom_verdict)
 from .prover_gates import (
     REVERIFY_LEG_PRESERVE,
     REVERIFY_LEG_UNKNOWN,
@@ -27,6 +29,7 @@ from .prover_gates import (
     _deadline_keeps_latched_proof,
     _final_verify_is_false_negative,
     _guard_baseline_sorry_count,
+    _proof_verdict_from_organ,
     _stmt_mutation_guard,
     decide_def_body_sorry,
     decide_honest_sorry,
@@ -59,7 +62,11 @@ from .agents import (
 )
 from .p6_routing import _validate_provider_override
 from .workflow import ProofWorkflowBuilder, ProofMessage
-from .instructions import AUTONOMOUS_PROVER_INSTRUCTIONS, augment_instructions
+from .instructions import (
+    AUTONOMOUS_PROVER_INSTRUCTIONS,
+    augment_instructions,
+    autonomous_prover_instructions,
+)
 from .config import create_client, HONEST_SORRIES
 from . import attempt_history
 from .knowledge import ProofKnowledgeBase
@@ -1086,7 +1093,19 @@ class MultiAgentSorryProver:
             else:
                 final_msg = initial_msg
 
-            proof_found = getattr(final_msg, 'proof_found', False)
+            # T3 (#29828): le champ proof_found du flot d'agents n'entre pas
+            # dans le verdict -- il n'est qu'une revendication. La decision
+            # vient du verrou de l'organe, reconfronte au fichier livre.
+            _agent_flow_claim = bool(getattr(final_msg, 'proof_found', False))
+            proof_found, _proof_refusal = _proof_verdict_from_organ(
+                _agent_flow_claim, tactic_tools)
+            if _proof_refusal:
+                self.trace.log(
+                    "guard-t3", "verdict",
+                    f"{_proof_refusal}: the agent flow claimed a proof but "
+                    f"no organ-verified proof survives on the delivered "
+                    f"file -- the run stays no_progress",
+                )
             provider_outage = getattr(final_msg, 'provider_outage', False)
             provider_failures = getattr(final_msg, 'provider_failures', 0)
         except _asyncio.TimeoutError:
@@ -1400,6 +1419,36 @@ class MultiAgentSorryProver:
             and final_build_ok
             and not is_worsened_unproven(final_sorry, original_sorry_count, proof_found)
         )
+        # #29828 (T1): the gates above each ask a narrower question than "is
+        # this verdict earned". Every theorem that lost a sorry must still be
+        # the same theorem -- same statement, same context above it, same
+        # elaborated type -- or the verdict is refused; a finding that
+        # establishes a fact about the file puts the entry content back.
+        integrity = {"status": "NOT_EVALUATED", "reason": None}
+        if success:
+            integrity = _verdict_integrity_gate(
+                filepath, original_content, trace=self.trace)
+            if integrity.get("status") != "PROVED":
+                success = False
+                if integrity.get("restore"):
+                    Path(filepath).write_text(original_content, encoding="utf-8")
+                    final_sorry = original_sorry_count
+                    structural_progress = False
+        # T2 (#29828): a PROVED verdict carries its measured axioms. FX-13
+        # structural verdicts already do (structurally_proved); every other
+        # success that asserts the target proved -- a workflow proof, or a
+        # sorry drop authored by build-verified tactics -- is probed now, and
+        # a fresh axiom or a transitive ``sorryAx`` turns it into a refusal.
+        proved_axioms = _proved_axiom_verdict(
+            filepath, original_content, sorry_line, demo,
+            proved=bool(success and not structurally_proved and (
+                proof_found
+                or (final_sorry < original_sorry_count
+                    and verified_tactic_count > 0))),
+            trace=self.trace,
+        )
+        if proved_axioms.get("status") == "REFUSED":
+            success = False
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
         # Persist outcome to cross-session history (best-effort)
@@ -1540,6 +1589,17 @@ class MultiAgentSorryProver:
             # and FX-6 decided alone, as before.
             "structural_proof": structurally_proved,
             "structural_proof_decision": structural_decision,
+            # T1 (#29828): what the verdict-integrity gate decided, refusal
+            # reason included. NOT_EVALUATED when no gate above it said
+            # ``success``: a refusal must be readable without the trace.
+            "integrity_verdict": integrity.get("status"),
+            "integrity_decision": integrity,
+            # T2 (#29828): the axiom probe that now runs on every PROVED
+            # verdict. ``axiom_verdict`` is NOT_EVALUATED when the run claimed
+            # no proof; ``axioms`` is the measured transitive list otherwise.
+            "axiom_verdict": proved_axioms.get("status"),
+            "axioms": list(proved_axioms.get("axioms") or []),
+            "axiom_decision": proved_axioms,
             # FX-6 (#1453): diagnostic fields for the statement-mutation guard.
             "verified_tactic_count": verified_tactic_count,
             **({"flag": "STMT_MUTATION_FALSE_SUCCESS"} if stmt_mutation else {}),
@@ -1804,7 +1864,7 @@ class AutonomousProver:
         agent = Agent(
             client=client,
             instructions=augment_instructions(
-                AUTONOMOUS_PROVER_INSTRUCTIONS, goal=goal_state or ""
+                autonomous_prover_instructions(), goal=goal_state or ""
             ),
             tools=agent_tools,
             name="AutonomousProver",
@@ -2449,6 +2509,30 @@ class AutonomousProver:
             verified_tactic_count=verified_tactic_count,
             structurally_proved=structurally_proved,
         )
+        # #29828 (T1): same verdict-integrity gate as the multi-agent path.
+        integrity = {"status": "NOT_EVALUATED", "reason": None}
+        if success:
+            integrity = _verdict_integrity_gate(
+                filepath, original_file_content, trace=self.trace)
+            if integrity.get("status") != "PROVED":
+                success = False
+                if integrity.get("restore"):
+                    Path(filepath).write_text(original_file_content, encoding="utf-8")
+                    final_sorry = original_sorry_count
+                    structural_progress_autonomous = False
+        # T2 (#29828): mirror of the multi-agent gate -- a PROVED verdict
+        # carries its measured axioms. A structural decomposition is not a
+        # PROVED verdict (its sorries are still open); an FX-13 structural
+        # proof already carries its list.
+        proved_axioms = _proved_axiom_verdict(
+            filepath, original_file_content, sorry_line, demo,
+            proved=bool(success and not structurally_proved
+                        and final_sorry < original_sorry_count
+                        and verified_tactic_count > 0),
+            trace=self.trace,
+        )
+        if proved_axioms.get("status") == "REFUSED":
+            success = False
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
         # Persist outcome to cross-session history (best-effort, never raises)
@@ -2557,6 +2641,12 @@ class AutonomousProver:
             # FX-13 (#24581): mirror of the multi-agent fields -- see there.
             "structural_proof": structurally_proved,
             "structural_proof_decision": structural_decision,
+            # T1, T2 (#29828): mirror of the multi-agent fields -- see there.
+            "integrity_verdict": integrity.get("status"),
+            "integrity_decision": integrity,
+            "axiom_verdict": proved_axioms.get("status"),
+            "axioms": list(proved_axioms.get("axioms") or []),
+            "axiom_decision": proved_axioms,
             # FX-6 (#1453): diagnostic fields for the statement-mutation guard.
             "verified_tactic_count": verified_tactic_count,
             **({"flag": "STMT_MUTATION_FALSE_SUCCESS"} if stmt_mutation else {}),

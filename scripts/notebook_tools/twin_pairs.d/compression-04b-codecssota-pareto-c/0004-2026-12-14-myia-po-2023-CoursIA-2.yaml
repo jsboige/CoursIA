@@ -1,0 +1,14 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA-2
+python_sha: 04bcdd9bf8e96d37d3dc9dc0eb91cdebc5da1e66
+csharp_sha: 43c66ebc3816cece0770392cc9c72599e83a3239
+content_python_sha: 6027682db79f0dbaa8f7e408cc7b3afdef32ade4e3a903f3ea70494ad785d40e
+content_csharp_sha: e6dff4455b5aafef97327c6ed8bfc027a886e7cc43424c09de97a0b305db2a3a
+reason: 'Relu firsthand les deux cotes de la paire : cote Python modifie par 211b13112f
+  (normalisation du chemin corpus a trois niveaux ../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt,
+  delta fingerprint non structurel) ; cote C# inchange depuis 6dc3b89d6b car il utilisait
+  deja le chemin equivalent a trois niveaux (Path.Combine sur ''..'',''..'',''..'',''GenAI'',''Audio'',''04-Applications'',''datasets'',''le_horla_1887.txt'').
+  Les deux cotes resolutionnent le meme corpus Horla depuis le meme repertoire Compression/
+  : parite pedagogique conservee, asymetrie de mouvement legitime (seul le cote Python
+  avait besoin de la normalisation).'
+audit_kind: manual

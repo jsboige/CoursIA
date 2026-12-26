@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2023:CoursIA-2
+python_sha: 9bc3c1cc54ba5fcaa299c511eade5819263400c0
+csharp_sha: 620c58144bb37a8bb7571f9a247fa86b7f36f761
+content_python_sha: f03b73e0f786a2c75b408e5827103a167276d3c1ed69bed1e7ef9bd5636b474f
+content_csharp_sha: 87d1d0adc17f5ca2c14bb142198ae02ce4b22cd750f07bef42f1b8dccd792095
+reason: 'PR #32507 : fusion de main dans la branche. Le cote C# bouge par le sweep
+  discovery output-only du PR (retrait du bootstrap .NET discovery, 117 lignes de
+  sortie, 0 ligne de source semantique) ; delta firsthand verifie (merged == branche
+  PR, 0 diff ; vs main = retrait banniere). L''attestation 0005 de main enregistrait
+  le contenu pre-sweep (40bb26eb). Rebaseline a la nouvelle tete.'
+audit_kind: manual

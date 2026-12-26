@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-SemanticKernel
-pedagogical_count: 26
-breakdown: SemanticKernel=26
-maturity: BETA=21, TEMPLATE=3, DRAFT=2
+pedagogical_count: 28
+breakdown: SemanticKernel=28
+maturity: BETA=22, TEMPLATE=3, DRAFT=2, ALPHA=1
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Génération de texte](../Texte/README.md)
@@ -15,6 +15,8 @@ Cette série pédagogique vous guidera à travers la transition entre le prompt 
 
 **Fil rouge** : le NotebookMaker, un système à 3 agents (Admin, Coder, Reviewer) qui génère automatiquement des notebooks pédagogiques. Ce démonstrateur incarne l'essence même de Semantic Kernel : orchestrer des agents spécialisés pour résoudre des problèmes complexes.
 
+> **Et Microsoft Agent Framework ?** C'est le successeur de Semantic Kernel, qui reste maintenu jusqu'à début avril 2027. Les carnets portés sur ce moteur vivent dans un dossier distinct, [AgentFramework](../AgentFramework/README.md), sous le même numéro qu'ici : les deux versions se lisent côte à côte. Rien n'est remplacé dans la présente série.
+
 ## Comment lire ce README
 
 Le parcours principal suit les numéros nus ; les lettres approfondissent un palier et restent facultatives. Cette série applique le principe des [parcours à plusieurs vitesses](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) présenté dans le README racine.
@@ -23,29 +25,39 @@ Le parcours principal suit les numéros nus ; les lettres approfondissent un pal
 - Vous creusez un palier : ouvrez sa section d'approfondissements.
 - Vous cherchez les applications et les ressources : consultez les démos, les templates et « Pour aller plus loin ».
 
+### Suivre un appel de fonction de bout en bout
+
+Un assistant doit rechercher un document, puis citer un passage. Commencez par appeler la fonction de recherche avec des arguments fixés à la main. Le [contrôle de configuration](SemanticKernel-00-Environnement-Python.ipynb) permet d’identifier les paramètres requis par l’activité. Les introductions en [Python](SemanticKernel-01-Intro-Python.ipynb) et en [C#](SemanticKernel-01-Intro-CSharp.ipynb) montrent ensuite comment enregistrer le service et exposer une fonction au noyau.
+
+Rendez au modèle la liberté de choisir cette fonction. Dans [la boucle d’agent](SemanticKernel-03-Agents-Python.ipynb), conservez le nom demandé, les arguments et la valeur renvoyée. [Les filtres et les traces](SemanticKernel-04-Filters-Observability-Python.ipynb) séparent le temps de l’appel au modèle de celui de l’outil. Pour comprendre une attente anormalement longue, repérez dans [la trace OpenTelemetry](aspire-otel/README.md) la dernière opération terminée.
+
+[Le client MCP en C#](SemanticKernel-08-MCP-CSharp.ipynb) et [le transport HTTP distant](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) dissocient encore une étape. On peut découvrir des outils et produire une réponse sourcée déterministe sans modèle de langage. Lors de la comparaison avec le service REST, garder la même taille de page ne garantit ni la même sélection ni le même instant de consultation. Examinez les enregistrements eux-mêmes avant de comparer les durées.
+
 ## Parcours principal
 
 Le parcours commence par les fondations Python, puis va des agents et de leurs outils vers le NotebookMaker et l'interopérabilité. Les numéros nus forment la progression ; les durées sont les estimations déjà associées aux carnets.
 
 | # | Notebook | Ce qu'on y apprend | Durée | Pour approfondir |
 |---|----------|-------------------|-------|-------------------|
-| 01 | [SK-1-Fundamentals](01-SemanticKernel-Intro.ipynb) | Kernel, Services, Plugins, Chat | 45 min | — |
-| 02 | [SK-2-Functions](02-SemanticKernel-Advanced.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
-| 03 | [SK-3-Agents](03-SemanticKernel-Agents.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 55 min | — |
-| 04 | [SK-4-Filters](04-SemanticKernel-Filters-Observability.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
-| 05 | [SK-5-VectorStores](05-SemanticKernel-VectorStores.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
-| 06 | [SK-6-ProcessFramework](06-SemanticKernel-ProcessFramework.ipynb) | Workflows, Orchestration, State | 40 min | — |
-| 07 | [SK-7-MultiModal](07-SemanticKernel-MultiModal.ipynb) | DALL-E, Whisper, GPT-5.6 Vision | 45 min | — |
-| 08 | [SK-8-MCP](08-SemanticKernel-MCP.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](08a-SemanticKernel-MCP-Remote-HTTP.ipynb) |
-| 09 | [SK-9-Building-CLR](09-SemanticKernel-Building-CLR.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
-| 10 | [SK-10-NotebookMaker](10-SemanticKernel-NotebookMaker.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) · [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) |
-| 11 | [SK-11-A2A](11-SemanticKernel-A2A.ipynb) | Le protocole Agent2Agent à côté de MCP : AgentCard, serveur FastAPI local, cycle de vie des tâches, échange client réel | 40 min | — |
+| 00 | [Préparer son environnement](SemanticKernel-00-Environnement-Python.ipynb) | Variables, services et protection des secrets ; exemples fictifs sans connexion distante | 20 min | — |
+| 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | [01 C#](SemanticKernel-01-Intro-CSharp.ipynb) |
+| 02 | [SK-2-Functions](SemanticKernel-02-Functions-Advanced-Python.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
+| 03 | [SK-3-Agents](SemanticKernel-03-Agents-Python.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
+| 04 | [SK-4-Filters](SemanticKernel-04-Filters-Observability-Python.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
+| 05 | [SK-5-VectorStores](SemanticKernel-05-VectorStores-Python.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
+| 06 | [SK-6-ProcessFramework](SemanticKernel-06-ProcessFramework-Python.ipynb) | Workflows, Orchestration, State | 40 min | — |
+| 07 | [SK-7-MultiModal](SemanticKernel-07-MultiModal-Python.ipynb) | gpt-image-1 (génération), Whisper (transcription), GPT-5.6 (analyse visuelle) | 45 min | — |
+| 08 | [SK-8-MCP](SemanticKernel-08-MCP-Python.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) · [version Agent Framework](../AgentFramework/AgentFramework-08-MCP-Python.ipynb) |
+| 09 | [SK-9-Building-CLR](SemanticKernel-09-Building-CLR-Python.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
+| 10 | [SK-10-NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) · [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) |
+| 11 | [SK-11-A2A](SemanticKernel-11-A2A-Python.ipynb) | Le protocole Agent2Agent à côté de MCP : AgentCard, serveur FastAPI local, cycle de vie des tâches, échange client réel | 40 min | — |
 
 ## Parité Python / C#
 
 | Sujet | Python | C# | Particularités |
 |---|---|---|---|
-| MCP et Semantic Kernel | [SK-8](08-SemanticKernel-MCP.ipynb) | [SK-8 C#](08-SemanticKernel-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
+| Fondations : Kernel, Services, Plugins, Chat | [SK-1](SemanticKernel-01-Intro-Python.ipynb) | [SK-1 C#](SemanticKernel-01-Intro-CSharp.ipynb) | C# : le Kernel se construit via un builder immuable (`Kernel.CreateBuilder()`), le plugin se charge par `ImportPluginFromPromptDirectory`, et les fonctions sémantiques inline par `CreateFunctionFromPrompt` (variables inférées du template, pas d'`InputVariable` à déclarer). Le `.env` est lu par un parseur key=value local — aucune valeur de clé n'est affichée. |
+| MCP et Semantic Kernel | [SK-8](SemanticKernel-08-MCP-Python.ipynb) | [SK-8 C#](SemanticKernel-08-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. Le carnet Python a une **contrepartie migrée** sur Microsoft Agent Framework : [AgentFramework-08-MCP-Python](../AgentFramework/AgentFramework-08-MCP-Python.ipynb) (`MCPStdioTool`, SDK `mcp` 2.2.0). |
 
 ## Approfondissements
 
@@ -55,7 +67,7 @@ Ces carnets approfondissent le palier 08 (MCP) sans être des étapes requises. 
 
 | Notebook | Apport | Prérequis | Durée |
 |----------|--------|-----------|-------|
-| [SK-8a-MCP-Remote-HTTP](08a-SemanticKernel-MCP-Remote-HTTP.ipynb) | Transport Streamable HTTP : `initialize`/`tools/list`/`tools/call` à la main, agent `MCPStreamableHttpPlugin` déterministe sans LLM qui cite ses sources, comparaison MCP vs REST mesurée | [08](08-SemanticKernel-MCP.ipynb) ; réseau (aucune clé) | 45 min |
+| [SK-8a-MCP-Remote-HTTP](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) | Transport Streamable HTTP : `initialize`/`tools/list`/`tools/call` à la main, agent `MCPStreamableHttpPlugin` déterministe sans LLM qui cite ses sources, comparaison MCP vs REST mesurée | [08](SemanticKernel-08-MCP-Python.ipynb) ; réseau (aucune clé) | 45 min |
 
 ### Autour de 10 — NotebookMaker
 
@@ -63,30 +75,30 @@ Ces deux variantes reprennent le NotebookMaker introduit en 10 et ajoutent des m
 
 | Notebook | Apport | Prérequis | Durée |
 |----------|--------|-----------|-------|
-| [SK-10a-NotebookMaker-batch](10a-SemanticKernel-NotebookMaker-batch.ipynb) | Version batch avec contexte agentique borné et budget de tours | NotebookMaker [10](10-SemanticKernel-NotebookMaker.ipynb) | 30 min |
-| [SK-10b-NotebookMaker-batch-param](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) | Version batch paramétrée pour Papermill | NotebookMaker [10](10-SemanticKernel-NotebookMaker.ipynb) ; variante batch [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) ; paramètres Papermill | 30 min |
+| [SK-10a-NotebookMaker-batch](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) | Version batch avec contexte agentique borné et budget de tours | NotebookMaker [10](SemanticKernel-10-NotebookMaker-Python.ipynb) | 30 min |
+| [SK-10b-NotebookMaker-batch-param](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | Version batch paramétrée pour Papermill | NotebookMaker [10](SemanticKernel-10-NotebookMaker-Python.ipynb) ; variante batch [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) ; paramètres Papermill | 30 min |
 
 ## Démos interactives (curriculum)
 
-Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font partie du curriculum (exercices stub inclus), mais sont listés à part car ils ne suivent pas la numérotation principale 01-11.
+Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font partie du curriculum (exercices stub inclus), mais sont listés à part : leurs numéros (12 à 18) prolongent la numérotation sans faire partie du parcours principal 01-11.
 
 | Notebook | Langage | Contenu | Exercices |
 |----------|---------|---------|-----------|
-| [Semantic-kernel-AutoInteractive](Semantic-kernel-AutoInteractive.ipynb) | C# (.NET) | **Conception de notebook assistée** : SK + OpenAI function calling pour générer et exécuter d'autres notebooks .NET interactifs | 3 |
-| [Créateur de mail personnalisé](Créateur%20de%20mail%20personnalisé.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
-| [fort-boyard-csharp](fort-boyard-csharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
-| [fort-boyard-python](fort-boyard-python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (TerminationStrategy personnalisee) | 3 |
-| [Semantic-fleet-Radix-PromptMatcher](Semantic-fleet-Radix-PromptMatcher.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
-| [Semantic-fleet-MultiConnector-Routing](Semantic-fleet-MultiConnector-Routing.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
-| [Semantic-fleet-Claudish-Routing](Semantic-fleet-Claudish-Routing.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |
+| [SemanticKernel-12-AutoInteractive-CSharp](SemanticKernel-12-AutoInteractive-CSharp.ipynb) | C# (.NET) | **Conception de notebook assistée** : SK + OpenAI function calling pour générer et exécuter d'autres notebooks .NET interactifs | 3 |
+| [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) | Python | Workflow multi-agents SK (InputCollector, EmailGenerator) pour la rédaction de courriels | 3 |
+| [SemanticKernel-14-Fort-Boyard-CSharp](SemanticKernel-14-Fort-Boyard-CSharp.ipynb) | C# (.NET) | AgentGroupChat : duel Père Fouras vs Laurent Jalabert (jeu de devinette) | 3 |
+| [SemanticKernel-14-Fort-Boyard-Python](SemanticKernel-14-Fort-Boyard-Python.ipynb) | Python | Contrepartie Python du duel Fort Boyard (`TerminationStrategy` personnalisée) ; [version Agent Framework](../AgentFramework/AgentFramework-14-Fort-Boyard-Python.ipynb) | 3 |
+| [SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp](SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector par préfixe** : matcher radix-tree de l'organe réel du sous-module `semantic-fleet` (plus long préfixe) vs scan O(n), incluant le branchement drop-in du délégué `PromptMatcher` | 3 |
+| [SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp](SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb) | C# (.NET) | **Routage MultiConnector entre modèles réels** : l'organe `Connectors.AI.MultiConnector` route chaque prompt (par préfixe de signature) vers trois fournisseurs réels — OpenAI direct et deux modèles via OpenRouter — avec arbitre pondéré coût/latence, repli du connecteur principal et échec bloquant sur préfixe inconnu | 3 |
+| [SemanticKernel-18-Fleet-Claudish-Routing-CSharp](SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb) | C# (.NET) | **Routage multi-modèles via la passerelle claudish** : découverte des alias servis, fabrique native `ClaudishConnectorConfiguration`, appels réels vers trois alias, sélection effective de `MultiTextCompletion`, rôle de `VettingLevel` et lecture du comparateur coût/latence | 3 |
 
 ## Templates
 
 | Template | Description |
 |----------|-------------|
-| [Notebook-Template](Notebook-Template.ipynb) | Template de base C# |
-| [Workbook-Template](Workbook-Template.ipynb) | Template workbook C# |
-| [Workbook-Template-Python](Workbook-Template-Python.ipynb) | Template Python |
+| [SemanticKernel-90-Notebook-Template-Python](SemanticKernel-90-Notebook-Template-Python.ipynb) | Gabarit de base du NotebookMaker Python (10, 10a, 10b), noyau `python3` |
+| [SemanticKernel-91-Workbook-Template-CSharp](SemanticKernel-91-Workbook-Template-CSharp.ipynb) | Template workbook C# |
+| [SemanticKernel-91-Workbook-Template-Python](SemanticKernel-91-Workbook-Template-Python.ipynb) | Template Python |
 
 ## Artefacts générés (hors curriculum)
 
@@ -94,10 +106,16 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 
 | Fichier | Nature | Origine |
 |---------|--------|---------|
-| [Notebook-Generated](Notebook-Generated.ipynb) | Scaffold généré (dataset Titanic) | Output du [NotebookMaker](10-SemanticKernel-NotebookMaker.ipynb) / [AutoInteractive](Semantic-kernel-AutoInteractive.ipynb) |
-| `Créateur de mail personnalisé_output.ipynb` | Copie exécutée Papermill | Artefact d'exécution de [Créateur de mail personnalisé](Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb) (suffixe `_output`, non tracké : produit local d'une exécution Papermill) |
+| [SemanticKernel-99-Notebook-Generated-Python](SemanticKernel-99-Notebook-Generated-Python.ipynb) | Scaffold généré (dataset Titanic) | Output du [NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) / [AutoInteractive](SemanticKernel-12-AutoInteractive-CSharp.ipynb) |
+| `SemanticKernel-13-Createur-Mail-Personnalise-Python_output.ipynb` | Copie exécutée Papermill | Artefact d'exécution de [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) (suffixe `_output`, non tracké : produit local d'une exécution Papermill) |
 
-Le notebook canonique « Créateur de mail personnalisé » (sans suffixe `_output`) est, lui, un vrai notebook de curriculum (cf. table [Démos interactives](#démos-interactives-curriculum)).
+Le notebook canonique « SemanticKernel-13-Createur-Mail-Personnalise-Python » (sans suffixe `_output`) est, lui, un vrai notebook de curriculum (cf. table [Démos interactives](#démos-interactives-curriculum)).
+
+### Quand le travail dépasse la fenêtre de contexte
+
+Dans [la version non interactive de NotebookMaker](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb), suivez une consigne depuis l’inventaire compact du carnet jusqu’à la lecture ciblée d’une cellule. Quelle information reste disponible quand l’agent ouvre une nouvelle partie du carnet ? Quelle vérification doit relire le document entier pour détecter une définition contradictoire ?
+
+Les [pilotes d’évaluation](eval-pilots/README.md) apprennent enfin à distinguer la présence d’une méthode dans une API, la succession d’appels réellement enregistrée et la réussite du travail demandé. Pour comparer deux cadres d’orchestration, commencez par vérifier qu’ils ont traité la même charge avec les mêmes outils.
 
 ## Prérequis
 
@@ -119,7 +137,7 @@ Créer un fichier `.env` dans le répertoire :
 
 ```bash
 OPENAI_API_KEY=sk-...
-OPENAI_CHAT_MODEL_ID=gpt-5-mini
+OPENAI_CHAT_MODEL_ID=gpt-5.6-luna
 
 # Optionnel : Qdrant pour notebook 05
 QDRANT_URL=https://qdrant.myia.io
@@ -195,15 +213,19 @@ dotnet --version
 
 Le fil rouge de cette série est le NotebookMaker, un système multi-agents qui génère automatiquement des notebooks pédagogiques. Voici comment les notebooks s'articulent :
 
-1. **Fondations (01-03)** : [01](01-SemanticKernel-Intro.ipynb) crée un Kernel et connecte un LLM. [02](02-SemanticKernel-Advanced.ipynb) ajoute le function calling et la mémoire. [03](03-SemanticKernel-Agents.ipynb) introduit les agents autonomes et la collaboration via AgentGroupChat.
+1. **Fondations (01-03)** : [01](SemanticKernel-01-Intro-Python.ipynb) crée un Kernel et connecte un LLM. [02](SemanticKernel-02-Functions-Advanced-Python.ipynb) ajoute le function calling et la mémoire. [03](SemanticKernel-03-Agents-Python.ipynb) introduit les agents autonomes et la collaboration via AgentGroupChat.
 
-2. **Observabilité et données (04-06)** : [04](04-SemanticKernel-Filters-Observability.ipynb) intercepte et log les appels. [05](05-SemanticKernel-VectorStores.ipynb) connecte une base vectorielle (RAG). [06](06-SemanticKernel-ProcessFramework.ipynb) orchestre des workflows avec état.
+2. **Observabilité et données (04-06)** : [04](SemanticKernel-04-Filters-Observability-Python.ipynb) intercepte et log les appels. [05](SemanticKernel-05-VectorStores-Python.ipynb) connecte une base vectorielle (RAG). [06](SemanticKernel-06-ProcessFramework-Python.ipynb) orchestre des workflows avec état.
 
-3. **Extensions (07-08)** : [07](07-SemanticKernel-MultiModal.ipynb) ajoute les capacités multimodales (images, audio). [08](08-SemanticKernel-MCP.ipynb) connecte le Kernel au protocole MCP pour l'interopérabilité.
+3. **Extensions (07-08)** : [07](SemanticKernel-07-MultiModal-Python.ipynb) ajoute les capacités multimodales (images, audio). [08](SemanticKernel-08-MCP-Python.ipynb) connecte le Kernel au protocole MCP pour l'interopérabilité.
 
-4. **Interopérabilité et NotebookMaker (09-11)** : [09](09-SemanticKernel-Building-CLR.ipynb) prépare l'interop Python/C#. [10](10-SemanticKernel-NotebookMaker.ipynb) assemble le système à 3 agents (Admin, Coder, Reviewer), puis [11](11-SemanticKernel-A2A.ipynb) explore le protocole Agent2Agent. Les versions facultatives [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) et [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) approfondissent le mode batch et sa paramétrisation Papermill.
+4. **Interopérabilité et NotebookMaker (09-11)** : [09](SemanticKernel-09-Building-CLR-Python.ipynb) prépare l'interop Python/C#. [10](SemanticKernel-10-NotebookMaker-Python.ipynb) assemble le système à 3 agents (Admin, Coder, Reviewer), puis [11](SemanticKernel-11-A2A-Python.ipynb) explore le protocole Agent2Agent. Les versions facultatives [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) et [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) approfondissent le mode batch et sa paramétrisation Papermill.
 
 ### Historique des versions
+
+### Décembre 2026
+
+- Renommage de tous les carnets au canon de la série (`SemanticKernel-NN-<Titre>-<Langage>`), avec un identifiant stable par carnet. Les gabarits portent les numéros 90-91 et la sortie du générateur le numéro 99 ; les anciens noms sont conservés dans le registre des renommages (`docs/reference/rename-ledger.d/`).
 
 ### Février 2026
 
@@ -234,16 +256,16 @@ pip show semantic-kernel
 pip install semantic-kernel>=1.30.0 python-dotenv openai
 ```
 
-Les notebooks 01-03 utilisent les APIs stables (`Kernel`, `ChatCompletionAgent`, `AgentGroupChat`). Les APIs dépréciées (`Planner`, `SKContext`) ont été remplacées par `FunctionChoiceBehavior.Auto()` depuis janvier 2026. Si votre code utilise encore `Planner`, consulter le notebook [02](02-SemanticKernel-Advanced.ipynb) pour la migration.
+Les notebooks 01-03 utilisent les APIs stables (`Kernel`, `ChatCompletionAgent`, `AgentGroupChat`). Les APIs dépréciées (`Planner`, `SKContext`) ont été remplacées par `FunctionChoiceBehavior.Auto()` depuis janvier 2026. Si votre code utilise encore `Planner`, consulter le notebook [02](SemanticKernel-02-Functions-Advanced-Python.ipynb) pour la migration.
 
 #### Le NotebookMaker génère des notebooks vides ou incomplets
 
-Le NotebookMaker (notebook [10](10-SemanticKernel-NotebookMaker.ipynb)) orchestre 3 agents (Admin, Coder, Reviewer) pour générer un notebook. Si le résultat est vide ou incomplet :
+Le NotebookMaker (notebook [10](SemanticKernel-10-NotebookMaker-Python.ipynb)) orchestre 3 agents (Admin, Coder, Reviewer) pour générer un notebook. Si le résultat est vide ou incomplet :
 
 - Vérifier que le modèle LLM configuré supporte le function calling. Avec un serveur vLLM compatible OpenAI, l'erreur HTTP 400 `"auto" tool choice requires --enable-auto-tool-choice and --tool-call-parser` signifie que le serveur doit être redémarré avec ces deux options et un parseur adapté au modèle ; désactiver les outils empêcherait les agents de modifier et valider le notebook.
-- Si une erreur HTTP 400 signale que la longueur du contexte dépasse la fenêtre du modèle, ne pas réinjecter le notebook brut à chaque tour : ses outputs et métadonnées Papermill s'accumulent dans l'historique. La variante [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) expose un inventaire JSON compact, permet de relire une cellule ciblée sans les rendus volumineux et conserve un budget explicite de 24 messages agentiques.
-- Le système nécessite généralement 3 à 5 itérations agentiques pour converger. La variante paramétrée [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) permet en plus de piloter la tâche avec Papermill.
-- Les filtres d'observabilité (notebook [04](04-SemanticKernel-Filters-Observability.ipynb)) permettent de tracer chaque échange agentique et diagnostiquer les blocages.
+- Si une erreur HTTP 400 signale que la longueur du contexte dépasse la fenêtre du modèle, ne pas réinjecter le notebook brut à chaque tour : ses outputs et métadonnées Papermill s'accumulent dans l'historique. La variante [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) expose un inventaire JSON compact, permet de relire une cellule ciblée sans les rendus volumineux et conserve un budget explicite de 24 messages agentiques.
+- Le système nécessite généralement 3 à 5 itérations agentiques pour converger. La variante paramétrée [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) permet en plus de piloter la tâche avec Papermill.
+- Les filtres d'observabilité (notebook [04](SemanticKernel-04-Filters-Observability-Python.ipynb)) permettent de tracer chaque échange agentique et diagnostiquer les blocages.
 
 #### Quelle différence entre Semantic Kernel et LangChain ?
 
@@ -261,15 +283,15 @@ Si vous travaillez dans l'écosystème Microsoft (Azure, .NET, Teams), Semantic 
 
 #### Les agents SK bouclent sans converger
 
-L'`AgentGroupChat` (notebook [03](03-SemanticKernel-Agents.ipynb)) peut entrer en boucle infinie si la `SelectionStrategy` ne définit pas de condition de terminaison claire. Mitigation :
+L'`AgentGroupChat` (notebook [03](SemanticKernel-03-Agents-Python.ipynb)) peut entrer en boucle infinie si la `SelectionStrategy` ne définit pas de condition de terminaison claire. Mitigation :
 
 - Utiliser une `TerminationStrategy` explicite (nombre max de tours, mot-clé de fin).
 - Limiter `maximum_iterations` dans la configuration du chat.
-- La `SelectionStrategy` par défaut est round-robin — pour des agents spécialisés, implémenter une stratégie basée sur le contexte (voir NotebookMaker notebook [10](10-SemanticKernel-NotebookMaker.ipynb)).
+- La `SelectionStrategy` par défaut est round-robin — pour des agents spécialisés, implémenter une stratégie basée sur le contexte (voir NotebookMaker notebook [10](SemanticKernel-10-NotebookMaker-Python.ipynb)).
 
 #### VectorStores / RAG : Qdrant injoignable
 
-Le notebook [05](05-SemanticKernel-VectorStores.ipynb) utilise Qdrant pour le RAG. Si erreur de connexion :
+Le notebook [05](SemanticKernel-05-VectorStores-Python.ipynb) utilise Qdrant pour le RAG. Si erreur de connexion :
 
 ```bash
 # Vérifier que Qdrant est actif
@@ -284,7 +306,7 @@ Le notebook fonctionne en mode démo avec un magasin en mémoire si Qdrant n'est
 
 #### Comment utiliser les filtres pour déboguer les appels LLM ?
 
-Les filtres SK (notebook [04](04-SemanticKernel-Filters-Observability.ipynb)) interceptent chaque appel LLM avant et après exécution. Pour le debug :
+Les filtres SK (notebook [04](SemanticKernel-04-Filters-Observability-Python.ipynb)) interceptent chaque appel LLM avant et après exécution. Pour le debug :
 
 ```python
 from semantic_kernel.filters import FilterTypes

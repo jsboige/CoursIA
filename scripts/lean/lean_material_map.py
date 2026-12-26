@@ -118,19 +118,21 @@ ACCRETION_VERDICTS = [
         "Arc 16f : `GameTheory-16f-Lean-Assignment-Lean.ipynb` importe"
         " `Assignment.KuhnMunkres`. Toolchain et pin Mathlib identiques a"
         " `game_theory_lean` (v4.33.0, db584cd6), zero import croise, theorie"
-        " (affectation hongroise, Kuhn-Munkres) absente des 8 branches du lac"
+        " (affectation hongroise, Kuhn-Munkres) absente des branches du lac"
         " de la serie.",
     ),
     (
         "asymmetric_information_lean",
         "(3) compagnon d'arc",
         "legitime-documente",
-        "Arc 17b-17e : `GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb`"
-        " importe `AsymmetricInformation.Lemons`, `GameTheory-17d-Lean-"
-        "Screening-Signaling-Lean.ipynb` en importe 4 modules. Path dep non"
+        "Sous-serie MultiAgentRL-01 a MultiAgentRL-04 :"
+        " `MultiAgentRL-02-Lean-Lemons-Certificat-Lean.ipynb`"
+        " importe `AsymmetricInformation.Lemons`,"
+        " `MultiAgentRL-03-Lean-Screening-Signaling-Lean.ipynb` en importe 4"
+        " modules. Path dep non"
         " negociable vers `lean_game_defs_ext` (#12848) : la fusion imposerait"
-        " ce pont aux 31 modules de `game_theory_lean` (42 avant la descente"
-        " SocialChoice #24183 T3). Zero import croise.",
+        " ce pont a tous les modules de `game_theory_lean`."
+        " Zero import croise.",
     ),
 ]
 
@@ -166,7 +168,7 @@ def _git(*args: str) -> str:
     """
     try:
         r = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(REPO_ROOT), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

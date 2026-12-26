@@ -2,12 +2,12 @@
 # Rebuild five Tweety shade jars for IKVM 8.x compilation (issue #10411):
 # bipolar-1.21, social-1.21, setaf-1.21, weighted-1.30, extended-1.30.
 #
-# Like rebuild-causal.sh (c.210), all 5 Maven jars from Maven Central are
+# Like rebuild-causal-1.30.sh (c.210), all 5 Maven jars from Maven Central are
 # bytecode major 59 (Java 15), which IKVM 8.x silently drops (IKVM0101
 # warning). Strategy: source-recompile the dep chain from sources using
 # javac --release 8, then shade into a fat-jar consumable by IKVM 8.x.
 #
-# Pipeline mirrors rebuild-causal.sh (c.210). A SINGLE compilation chain is
+# Pipeline mirrors rebuild-causal-1.30.sh (c.210). A SINGLE compilation chain is
 # used for all 5 modules — dung-1.21 itself imports org.tweetyproject.logics.pl
 # and org.tweetyproject.logics.commons, so we cannot skip them. commons sources
 # (GitHub tarball) include a logics.commons subset which we drop before shade
@@ -35,9 +35,14 @@ set -e
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=resolve_java_home.sh
 source "$SCRIPT_DIR/resolve_java_home.sh"
+# shellcheck source=outils_systeme.sh
+source "$SCRIPT_DIR/outils_systeme.sh"
+coursia_exiger_bash4 || exit 1
 JAVA_HOME=$(coursia_resolve_java_home) || exit 1
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
+PYTHON=$(coursia_resolve_python) || exit 1
+CPSEP=$(coursia_classpath_separator "$JAVA_HOME")
 
 cd "$SCRIPT_DIR"
 WORK=$(pwd)
@@ -125,11 +130,11 @@ for v in 1.21 1.30; do
   done
 done
 
-# Math transitive deps (same as rebuild-causal.sh).
+# Math transitive deps (same as rebuild-causal-1.30.sh).
 _M2A="https://"
 _M2B="repo1.maven.org/maven2"
 M2="${_M2A}${_M2B}"
-JAMA_P="nz/ac/waikato/cms/weka/Jama/1.0.3/Jama-1.0.3.jar"
+JAMA_P="gov/nist/math/jama/1.0.3/jama-1.0.3.jar"
 JAMA_O="jama-1.0.3.jar"
 SLF4J_P="org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar"
 SLF4J_O="slf4j-api-1.7.36.jar"
@@ -149,7 +154,7 @@ for url_pkg in \
   "$M2/$OJA_P:$OJA_O" \
   "$M2/$SAT_P:$SAT_O" \
   ; do
-  url="${url_pkg%%:*}"
+  url="${url_pkg%:*}"  # au dernier « : » : l'adresse en contient un
   out="${url_pkg##*:}"
   if [ ! -f "jars/$out" ]; then
     rc=$(curl -sL -o "jars/$out" -w "%{http_code}" "$url")
@@ -165,20 +170,22 @@ for m in "${!VERSIONS[@]}"; do
   if [ "$m" = "commons" ]; then
     if [ ! -f "sources-jar/commons-${v}-sources.jar" ]; then
       TARBALL="/tmp/tweety-${v}-commons.tar.gz"
-      TMPDIR=$(mktemp -d)
+      EXTRACTION=$(mktemp -d)
       if [ ! -f "$TARBALL" ]; then
         curl -sL "https://github.com/TweetyProjectTeam/TweetyProject/archive/refs/tags/v${v}.tar.gz" -o "$TARBALL"
       fi
-      cd "$TMPDIR"
+      cd "$EXTRACTION"
       tar -xzf "$TARBALL" "TweetyProject-${v}/org-tweetyproject-commons/src/main/java/"
       cd "TweetyProject-${v}/org-tweetyproject-commons/src/main/java"
       jar cf "$WORK/sources-jar/commons-${v}-sources.jar" .
       cd "$WORK"
-      rm -rf "$TMPDIR"
+      rm -rf "$EXTRACTION"
       echo "  got: commons-${v}-sources.jar (from GitHub v${v}.tar.gz)"
     fi
     continue
   fi
+  # bipolar, social et setaf vivent sous arg/ : la boucle des cinq modules, plus bas, les prend.
+  [ -n "${ARTIFACT_PATH[$m]:-}" ] || continue
   artifact="${ARTIFACT_ID[$m]}"
   group_path="${ARTIFACT_PATH[$m]}"
   if [ ! -f "sources-jar/${m}-${v}-sources.jar" ]; then
@@ -238,9 +245,9 @@ echo ""
 echo "=== Step 3: extract sources ==="
 for m in "${!VERSIONS[@]}"; do
   v=${VERSIONS[$m]}
-  rm -rf "sources-extracted/$m"
-  mkdir -p "sources-extracted/$m"
-  cd "sources-extracted/$m"
+  rm -rf "sources-extracted/$m-$v"
+  mkdir -p "sources-extracted/$m-$v"
+  cd "sources-extracted/$m-$v"
   unzip -q "$WORK/sources-jar/${m}-${v}-sources.jar"
   cd "$WORK"
   echo "  extracted: $m-$v"
@@ -278,11 +285,28 @@ done
 # ClaimBasedTheory.java (ojalgo class is package-private; the import is dead code).
 for ver in 1.21 1.30; do
   if [ -f "sources-extracted/dung-${ver}/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java" ]; then
-    sed -i '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' \
+    coursia_sed_sur_place '/^import org.ojalgo.matrix.store.SuperimposedStore;$/d' \
       "sources-extracted/dung-${ver}/org/tweetyproject/arg/dung/syntax/ClaimBasedTheory.java"
     echo "  patched: removed unused ojalgo SuperimposedStore import (dung-${ver})"
   fi
 done
+
+# Patch: l'archive GitHub v1.21 (etiquette deplacee en amont depuis) appelle du Java 11 dans
+# Parser.java (Files.readString, Path.of, isBlank), que javac --release 8 refuse. Meme
+# adaptation que rebuild-preferences.sh, etape 3.5.
+"$PYTHON" - "sources-extracted/commons-1.21/org/tweetyproject/commons/Parser.java" <<'PYEOF'
+import sys, pathlib
+p = pathlib.Path(sys.argv[1])
+src = p.read_text(encoding='utf-8')
+src = src.replace(
+    'import java.nio.file.Files;\nimport java.nio.file.Path;\n',
+    'import java.nio.charset.StandardCharsets;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.nio.file.Paths;\n')
+src = src.replace('Files.readString(Path.of(filename))',
+                  'new String(Files.readAllBytes(Paths.get(filename)), StandardCharsets.UTF_8)')
+src = src.replace('kb_string.isBlank()', 'kb_string.trim().isEmpty()')
+p.write_text(src, encoding='utf-8')
+print('  patched: commons-1.21 Parser.java -> Java 8')
+PYEOF
 
 # Patch: rewrite Java 14+ switch expressions in dung-1.30 reasoner files into
 # classic if-else chains so javac --release 8 accepts them. These 3 files are
@@ -294,8 +318,8 @@ done
 # Implementation: the rewrites are inline Python heredocs. They regenerate the
 # patched file from scratch using a regex-based transform that converts
 # arrow-case `switch` patterns to classic if-else chains. Sensitive to source
-# formatting — keep README.md §dung-1.30 reasoner patch in sync if Tweety
-# upstream changes the switch statement shape.
+# formatting — if Tweety upstream changes the switch statement shape, patch
+# this heredoc itself (the patch lives here, not in README.md).
 PATCH_PY="$(mktemp -d)/c211_switch_patch.py"
 cat > "$PATCH_PY" <<'PYEOF'
 import re, sys, pathlib, os
@@ -563,7 +587,7 @@ for tgt in \
   ; do
   if [ -f "$tgt" ]; then
     if ! grep -q "\[c211 patch\]" "$tgt"; then
-      python "$PATCH_PY" "$tgt" || exit 1
+      "$PYTHON" "$PATCH_PY" "$tgt" || exit 1
     fi
   fi
 done
@@ -585,6 +609,12 @@ LOGICS_PL_EXCLUDE=(
   # (stream/datastructure, postulates evaluators). The 5 target modules never
   # reference logics.pl.examples.* — exclude the whole subpackage.
   "org/tweetyproject/logics/pl/examples/"
+)
+# commons/examples/* et le generateur de pages d'exemples dependent de junit et de
+# Java 9+ ; aucun des 5 modules ne les importe (meme liste que rebuild-dialogues.sh).
+COMMONS_EXCLUDE=(
+  "org/tweetyproject/commons/examples/"
+  "org/tweetyproject/commons/util/ExamplesHTMLGenerator.java"
 )
 GRAPHS_EXCLUDE=(
   "org/tweetyproject/graphs/util/GraphPlotter.java"
@@ -673,6 +703,11 @@ for module in bipolar social setaf extended weighted; do
         files=$(echo "$files" | grep -v "$ex" || true)
       done
     fi
+    if [ "$m" = "commons" ]; then
+      for ex in "${COMMONS_EXCLUDE[@]}"; do
+        files=$(echo "$files" | grep -v "$ex" || true)
+      done
+    fi
     if [ "$m" = "logics.pl" ]; then
       for ex in "${LOGICS_PL_EXCLUDE[@]}"; do
         files=$(echo "$files" | grep -v "$ex" || true)
@@ -692,23 +727,23 @@ for module in bipolar social setaf extended weighted; do
     # Classpath: bootstrap jars + math transitive deps + previously compiled classes.
     CP=""
     for j in commons-1.21 graphs-1.21; do
-      [ -f "jars/$j.jar" ] && CP="$CP;jars/$j.jar"
+      [ -f "jars/$j.jar" ] && CP="$CP${CPSEP}jars/$j.jar"
     done
     # math-1.30 algebra package — provides Semiring/BooleanSemiring/etc. for weighted-1.30.
     # math-1.21 does NOT contain algebra.
     if [ -d "classes/math-1.30-algebra" ]; then
-      CP="$CP;classes/math-1.30-algebra"
+      CP="$CP${CPSEP}classes/math-1.30-algebra"
     fi
     # Math transitive deps (jama, slf4j, commons-math, ojalgo, sat4j) needed by
     # math sources + downstream (commons needs math for compilation, the 5 target
     # modules import some of these — e.g. bipolar uses org.apache.commons.math.random).
     if [ "$m" = "math" ] || [ "$m" = "commons" ] || [ "$m" = "graphs" ] || [ "$m" = "logics.commons" ] || [ "$m" = "logics.pl" ] || [ "$m" = "dung" ] || [ "$m" = "bipolar" ] || [ "$m" = "social" ] || [ "$m" = "setaf" ] || [ "$m" = "extended" ] || [ "$m" = "weighted" ]; then
-      [ -f "jars/jama-1.0.3.jar" ] && CP="$CP;jars/jama-1.0.3.jar"
-      [ -f "jars/slf4j-api-1.7.36.jar" ] && CP="$CP;jars/slf4j-api-1.7.36.jar"
-      [ -f "jars/commons-math-2.2.jar" ] && CP="$CP;jars/commons-math-2.2.jar"
-      [ -f "jars/commons-math3-3.6.1.jar" ] && CP="$CP;jars/commons-math3-3.6.1.jar"
-      [ -f "jars/ojalgo-45.1.1.jar" ] && CP="$CP;jars/ojalgo-45.1.1.jar"
-      [ -f "jars/org.sat4j.core-2.3.1.jar" ] && CP="$CP;jars/org.sat4j.core-2.3.1.jar"
+      [ -f "jars/jama-1.0.3.jar" ] && CP="$CP${CPSEP}jars/jama-1.0.3.jar"
+      [ -f "jars/slf4j-api-1.7.36.jar" ] && CP="$CP${CPSEP}jars/slf4j-api-1.7.36.jar"
+      [ -f "jars/commons-math-2.2.jar" ] && CP="$CP${CPSEP}jars/commons-math-2.2.jar"
+      [ -f "jars/commons-math3-3.6.1.jar" ] && CP="$CP${CPSEP}jars/commons-math3-3.6.1.jar"
+      [ -f "jars/ojalgo-45.1.1.jar" ] && CP="$CP${CPSEP}jars/ojalgo-45.1.1.jar"
+      [ -f "jars/org.sat4j.core-2.3.1.jar" ] && CP="$CP${CPSEP}jars/org.sat4j.core-2.3.1.jar"
     fi
     # Add previously compiled module classes (in COMPILE_ORDER)
     for prev in "${COMPILE_ORDER[@]}"; do
@@ -716,7 +751,7 @@ for module in bipolar social setaf extended weighted; do
       prev_name="${prev%%:*}"
       prev_ver="${prev##*:}"
       if [ -d "classes/${prev_name}-${prev_ver}" ]; then
-        CP="$CP;classes/${prev_name}-${prev_ver}"
+        CP="$CP${CPSEP}classes/${prev_name}-${prev_ver}"
       fi
     done
 
@@ -761,8 +796,8 @@ for module in bipolar social setaf extended weighted; do
 
   echo ""
   echo "=== Step 7: bytecode audit (must be major 52 only) for $module ==="
-  WIN_OUT_JAR="$(cygpath -w "$OUT_JAR")"
-  python -c "
+  WIN_OUT_JAR="$(coursia_native_path "$OUT_JAR")"
+  "$PYTHON" -c "
 import zipfile
 from collections import Counter
 with zipfile.ZipFile(r'$WIN_OUT_JAR') as z:

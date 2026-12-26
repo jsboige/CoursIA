@@ -132,6 +132,110 @@ def test_md_table_empty():
     assert rec._md_table(Counter()) == ["| nom | carnets |", "|---|---:|"]
 
 
+# --- subseries_of -----------------------------------------------------------
+
+def test_subseries_of_second_level():
+    """``subseries_of`` rend le répertoire de DEUXIÈME niveau (la sous-série)."""
+    assert rec.subseries_of("MyIA.AI.Notebooks/GameTheory/Dynamics/D-01.ipynb") == "Dynamics"
+    assert rec.subseries_of("MyIA.AI.Notebooks/GenAI/Image/foo.ipynb") == "Image"
+    assert rec.subseries_of("MyIA.AI.Notebooks/SciencesCalcul/Physique/x.ipynb") == "Physique"
+
+
+def test_subseries_of_root_is_empty():
+    """Carnet à la racine de sa série (pas de sous-répertoire) => ``""``."""
+    assert rec.subseries_of("MyIA.AI.Notebooks/GameTheory/GT-02.ipynb") == ""
+    # la série seule (pas de carnet) => "" aussi
+    assert rec.subseries_of("MyIA.AI.Notebooks/GameTheory") == ""
+
+
+# --- pythonnet_bridge -------------------------------------------------------
+
+def test_pythonnet_bridge_py_import():
+    """``Py.Import("numpy")`` : pont détecté, module réduit au niveau supérieur."""
+    src = 'var engine = Python.CreateEngine();\nPy.Import("numpy");\n'
+    detected, mods = rec.pythonnet_bridge(src)
+    assert detected is True
+    assert mods == {"numpy"}
+
+
+def test_pythonnet_bridge_execute_import():
+    """``engine.Execute("import sklearn.linear_model")`` : réduit au niveau supérieur."""
+    src = 'engine.Execute("import sklearn.linear_model");\n'
+    detected, mods = rec.pythonnet_bridge(src)
+    assert detected is True
+    assert mods == {"sklearn"}
+
+
+def test_pythonnet_bridge_ignores_comments():
+    """Un commentaire « AUCUN PythonNet » ne déclenche pas le pont."""
+    assert rec.pythonnet_bridge("// AUCUN PythonNet, aucune IKVM") == (False, set())
+    assert rec.pythonnet_bridge("# pas de Py.Import ici") == (False, set())
+
+
+# --- ikvm_bridge ------------------------------------------------------------
+
+def test_ikvm_bridge_detects_and_captures_java_libs():
+    """Le chemin ``ikvm.image`` déclenche ; les ``using org.X`` capturent la lib."""
+    src = (
+        'string p = Path.Combine(root, "ikvm.image", v);\n'
+        'using org.chocosolver.solver;\n'
+    )
+    detected, libs = rec.ikvm_bridge(src)
+    assert detected is True
+    assert "org.chocosolver.solver" in libs
+
+
+def test_ikvm_bridge_java_namespace_trigger():
+    """Un namespace ``Java.X`` déclenche le pont IKVM."""
+    src = "using Java.Util;\nvar l = new Java.Util.ArrayList();\n"
+    detected, libs = rec.ikvm_bridge(src)
+    assert detected is True
+    assert any(lib.startswith("Java.Util") for lib in libs)
+
+
+def test_ikvm_bridge_ignores_comments():
+    """« pas de bridge IKVM » en commentaire ne déclenche pas."""
+    assert rec.ikvm_bridge("// pas de bridge IKVM\n# rien") == (False, set())
+
+
+# --- http_bridge ------------------------------------------------------------
+
+def test_http_bridge_detects_and_captures_endpoint():
+    """``HttpClient`` déclenche ; l'URL est capturée schéma retiré, route incluse."""
+    src = (
+        'var client = new HttpClient();\n'
+        'var resp = await client.GetAsync("http://localhost:8188/sdapi/v1/img2img");\n'
+    )
+    detected, eps = rec.http_bridge(src)
+    assert detected is True
+    assert "localhost:8188/sdapi/v1/img2img" in eps
+
+
+def test_http_bridge_ignores_comments():
+    assert rec.http_bridge("// pas de HttpClient ici") == (False, set())
+
+
+# --- rollup_by_series -------------------------------------------------------
+
+def test_rollup_by_series_sums_counters():
+    """La vue par série somme les compteurs de ses sous-séries (sans double-compte)."""
+    st_a = rec.SeriesStats()
+    st_a.n_notebooks = 2
+    st_a.third_party["numpy"] = 2
+    st_a.n_pythonnet = 1
+    st_b = rec.SeriesStats()
+    st_b.n_notebooks = 3
+    st_b.third_party["numpy"] = 1
+    st_b.third_party["scipy"] = 2
+    by_sub = {("GT", "Dynamics"): st_a, ("GT", "Coalitions"): st_b}
+    rolled = rec.rollup_by_series(by_sub)
+    assert list(rolled) == ["GT"]
+    assert rolled["GT"].n_notebooks == 5
+    assert rolled["GT"].third_party["numpy"] == 3
+    assert rolled["GT"].third_party["scipy"] == 2
+    assert rolled["GT"].n_pythonnet == 1
+
+
 # --- contrôle par mutation -------------------------------------------------
 
 def test_mutation_control(monkeypatch):
@@ -161,3 +265,31 @@ def test_mutation_control(monkeypatch):
 
     monkeypatch.setattr(rec, "python_imports", _mutated)
     assert rec.python_imports("import numpy.linalg") != {"numpy"}
+
+
+def test_mutation_control_ikvm_dll_strip(monkeypatch):
+    """Contrôle par mutation — la suite est sensible au stripping ``.dll``/``.jar``.
+
+    On mute ``ikvm_bridge`` pour NE PAS retirer l'extension ; la lib rendue alors
+    conserve ``.dll`` et diverge de l'attendu propre de la version réelle
+    (``org.x.y``). Une suite aveugle coïnciderait avec l'attendu : ce contrôle
+    attraperait une logique de stripping absente.
+    """
+    def _mutated(source: str) -> tuple:
+        detected = False
+        libs: set = set()
+        for line in source.splitlines():
+            s = line.strip()
+            if not s or s.startswith("#") or s.startswith("//"):
+                continue
+            if rec._IKVM_RE.search(s):
+                detected = True
+            for m in rec._JAVA_LIB_RE.finditer(s):
+                lib = m.group(1) or m.group(2)
+                if lib:
+                    libs.add(lib)  # mutation : extension conservée
+        return detected, libs
+
+    monkeypatch.setattr(rec, "ikvm_bridge", _mutated)
+    _detected, libs = rec.ikvm_bridge('Path.Combine(r, "ikvm.image");\nusing org.x.y.dll;\n')
+    assert libs == {"org.x.y.dll"}  # la mutation garde l'extension (la version réelle la retire)

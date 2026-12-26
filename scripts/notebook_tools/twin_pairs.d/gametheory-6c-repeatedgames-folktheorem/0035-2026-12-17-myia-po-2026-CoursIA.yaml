@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 2a6e0dcbdd4abaa027fb58d82f93b2e0be03571b
+csharp_sha: cf93d6f70a720c5ba958ae1785d562cbd4d67d14
+content_python_sha: 77f921f9d89408c2effda315cd7f10b1107890e7e156c09f38d9cf4b689f4768
+content_csharp_sha: b9ee9f9a21a213ac258860a1d2e8c2374eb2daeebdad7c4e0bf3bbdc29c4eda9
+rust_sha: acc25163364d172ccda1eb778092304d57e4e3c3
+content_rust_sha: 49b94da9c2706f95c3384fd4b07d170a625b3665555f797eec2df4a30b08ad85
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb,
+  kernel evcxr, 40 cellules, 14 de code, execute de bout en bout (0 erreur). Les sorties
+  déterministes sont comparées au Python ; les simulations utilisent des générateurs
+  différents et sont comparées par leurs propriétés. Les figures et les estimateurs
+  natifs diffèrent. Cote Python : seul le lien jumeau Rust de la navigation est ajoute
+  (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

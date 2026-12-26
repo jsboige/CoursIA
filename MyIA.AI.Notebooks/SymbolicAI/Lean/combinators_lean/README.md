@@ -33,7 +33,7 @@ losange sur des sous-termes stricts plus profonds que les fils immédiats.
 ## Construction
 
 Toolchain `leanprover/lean4:v4.33.0`, Mathlib épinglé `v4.33.0` (voir
-`lakefile.lean`). Depuis WSL (build borné mémoire, cf. règles du dépôt) :
+`lakefile.lean`). Depuis un terminal (sous Windows : dans WSL ; build borné mémoire, cf. règles du dépôt) :
 
 ```bash
 lake exe cache get   # oleans Mathlib pré-compilés
@@ -43,7 +43,7 @@ lake build
 ## Témoin empirique
 
 Le carnet pédagogique
-[`Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb`](../../../InformationCalcul/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb)
+[`Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb`](../../../SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb)
 (section 6) mesure la confluence empiriquement (30 ordres de réduction
 aléatoires d'un même terme convergent vers la même forme normale) — le témoin
 que cette preuve formalise.

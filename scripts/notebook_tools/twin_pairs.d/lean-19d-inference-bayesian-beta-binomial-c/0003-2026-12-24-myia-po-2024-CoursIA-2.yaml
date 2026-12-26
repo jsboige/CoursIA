@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-2
+python_sha: 92bed9d68907de2a77f6d160757e59810c9f7c73
+csharp_sha: 4dcb69d5583e44219d25250b042f307e0630b474
+content_python_sha: f601e31d69176066978f7fde011fad2f15055be7c17d49ffff1235c5c4eb7a65
+content_csharp_sha: 679d843610fa892430b7fdca99d6ebcaff5f90aabab876ba7eb0a600958f7a6e
+reason: '#34348 reparation CHANGES_REQUESTED : Verifier booleen, gate de tailles avant
+  lecture attendus, comptage/CONFORME par resultat reel ; jumeau Python inchange verifie
+  (diff b16a412..HEAD : seul le carnet C#), re-execution 8/8, strip_probe_banner applique'
+audit_kind: manual

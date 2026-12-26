@@ -68,6 +68,8 @@ layout: cover
 
 # Théories de l'argumentation (1/2)
 
+**Principales approches théoriques de l'argumentation**
+
 - **Dans la logique formelle**
   - Utilise des règles et des symboles
   - Logiques propositionnelle, des prédicats, modale, argumentative
@@ -406,6 +408,11 @@ layout: section
 
 # Raisonnement logique : Intelligences
 
+- **Procédurale** : Automates, Algorithmes
+- **Exploratoire** : Recherche de chemin, Escalades, Arbres de jeux, Satisfaction de contraintes
+- **Symbolique** : Raisonnement, Bases de connaissances, Solveurs, Planificateurs, Smart-contracts
+- **Probabiliste** : Modèles graphiques, Réseaux de décision, Politiques Markoviennes, Théorie des jeux
+
 <div style="display: flex; flex-direction: row; gap: 1rem; justify-content: center; align-items: center; flex-wrap: nowrap;">
 <img src="./images/img_001.jpg" style="max-width: 28%; height: auto;" alt="Procedural intelligence - digital network">
 <img src="./images/img_002.png" style="max-width: 26%; height: auto;" alt="Probabilistic intelligence - state graph">
@@ -466,6 +473,18 @@ layout: two-cols
   - Étude de ce qui existe
 - **Épistémologie**
   - Étude de ce qui peut être connu
+- **Logique propositionnelle**, **logique du premier ordre**, **d'ordre supérieur**
+- **Logiques modales** (dont la **logique temporelle**)
+- **Logiques polyvalentes**, **logiques probabilistes**, **logique floue**, **théorie des probabilités**
+- **Logiques non-monotones**
+
+| Langage | Position ontologique | Position épistémologique |
+|---------|----------------------|--------------------------|
+| Logique propositionnelle | faits | vrai/faux/inconnu |
+| Logique du premier ordre | faits, objets, relations | vrai/faux/inconnu |
+| Logique temporelle | faits, objets, relations, temps | vrai/faux/inconnu |
+| Théorie des probabilités | faits | degré de croyance ∈ [0,1] |
+| Logique floue | faits + degré de vérité ∈ [0,1] | intervalle de valeur connu |
 
 
 ---
@@ -647,6 +666,8 @@ layout: two-cols
 
 
 # Extensions de Dung
+
+**Autres logiques argumentatives : extensions de Dung**
 
 - **ASPIC (Argumentation with Structured Preferences and Inconsistency Constraints)**
   - Règles, contraintes, attaques entre arguments

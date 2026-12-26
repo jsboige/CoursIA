@@ -304,13 +304,13 @@ def _inspect(main_rows, approfond_rows=None):
     "row",
     [
         # Lien court dans la derniere colonne : la forme que la doctrine autorise.
-        "| 01 | [Shannon-Fano](Compression-01-ShannonFano-Prefixe-Python.ipynb) "
+        "| 01 | [Shannon-Fano](Serie-01-ShannonFano-Prefixe-Python.ipynb) "
         "| Construire un arbre de code | Decouverte | [01b - preuves Lean](#autour-de-01) |",
         # Plusieurs liens lettres dans la derniere colonne.
-        "| 02 | [Huffman](Compression-02-Huffman-Python.ipynb) "
+        "| 02 | [Huffman](Serie-02-Huffman-Python.ipynb) "
         "| Reconstruire les mots de code | Decouverte | [02b - codecs](#a), [02c - fronts](#b) |",
         # Ligne sans aucun lien lettre.
-        "| 03 | [LZ77](Compression-03-LZ77-Python.ipynb) "
+        "| 03 | [LZ77](Serie-03-LZ77-Python.ipynb) "
         "| Remplacer une repetition par une reference | Intermediaire | - |",
     ],
 )

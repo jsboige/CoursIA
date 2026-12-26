@@ -27,8 +27,8 @@ Outils internes du livre, sans exemple de stratégie à reproduire.
 
 | Module | Rôle | Équivalent dans le dépôt |
 |--------|------|--------------------------|
-| `backtestlib` | `rough_daily_backtest()`, courbe de capital approchée | [QC-Py-12-Backtesting-Analysis](Python/QC-Py-12-Backtesting-Analysis.ipynb) (courbe de capital, pire baisse) |
-| `tearsheet` | graphiques de performance | [QC-Py-12-Backtesting-Analysis](Python/QC-Py-12-Backtesting-Analysis.ipynb), [QC-Py-14-Portfolio-Construction-Execution](Python/QC-Py-14-Portfolio-Construction-Execution.ipynb) |
+| `backtestlib` | `rough_daily_backtest()`, courbe de capital approchée | [QC-Py-12-Backtesting-Analysis-Python](Python/QC-Py-12-Backtesting-Analysis-Python.ipynb) (courbe de capital, pire baisse) |
+| `tearsheet` | graphiques de performance | [QC-Py-12-Backtesting-Analysis-Python](Python/QC-Py-12-Backtesting-Analysis-Python.ipynb), [QC-Py-14-Portfolio-Construction-Execution-Python](Python/QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) |
 
 ---
 
@@ -36,27 +36,27 @@ Outils internes du livre, sans exemple de stratégie à reproduire.
 
 | # | Script du livre | Technique | Ressource du dépôt | Statut |
 |---|-----------------|-----------|--------------------|--------|
-| 01 | ExploratoryDataAnalysis | analyse exploratoire (Sweetviz) | [QC-Py-04-Research-Workflow](Python/QC-Py-04-Research-Workflow.ipynb), [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) (`describe()`, pas de Sweetviz) | PARTIAL |
-| 02 | IdentifyingMissingData | détection des valeurs manquantes | [QC-Py-31-Transformer-Training](Python/QC-Py-31-Transformer-Training.ipynb) (`isna().sum()` par colonne) | COVERED |
+| 01 | ExploratoryDataAnalysis | analyse exploratoire (Sweetviz) | [QC-Py-04-Research-Workflow-Python](Python/QC-Py-04-Research-Workflow-Python.ipynb), [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) (`describe()`, pas de Sweetviz) | PARTIAL |
+| 02 | IdentifyingMissingData | détection des valeurs manquantes | [QC-Py-31-Transformer-Training-Python](Python/QC-Py-31-Transformer-Training-Python.ipynb) (`isna().sum()` par colonne) | COVERED |
 | 03 | UsingBoxPlotToIdentifyOutliers | boîte à moustaches | [Ensemble-DLinear-TFT](projects/Ensemble-DLinear-TFT/) (compare des Sharpe, ne repère pas de valeurs aberrantes) | PARTIAL |
-| 04 | UsingZScoreToIdentifyOutliers | score z | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | COVERED |
-| 05 | UsingIQRToIdentifyOutliers | écart interquartile | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) (Partie 7) | COVERED |
-| 06 | RemovingOutliers | filtrage des valeurs aberrantes | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | PARTIAL |
-| 07 | TransformingOutliers | transformation logarithmique | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) (logarithme de la capitalisation, sans lien explicite avec les valeurs aberrantes) | PARTIAL |
-| 08 | CappingFlooringOutliers | écrêtage (winsorisation) | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) (`clip`) | COVERED |
-| 09 | FeatureEngineering | moyennes mobiles, RSI, bandes de Bollinger, rendements décalés | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | COVERED |
-| 10 | Normalization | `MinMaxScaler` | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | COVERED |
-| 11 | Standardization | `StandardScaler` | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | COVERED |
-| 12 | TransformingTimeSeriesFeaturesToStationary | différenciation | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | COVERED |
+| 04 | UsingZScoreToIdentifyOutliers | score z | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | COVERED |
+| 05 | UsingIQRToIdentifyOutliers | écart interquartile | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) (Partie 7) | COVERED |
+| 06 | RemovingOutliers | filtrage des valeurs aberrantes | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | PARTIAL |
+| 07 | TransformingOutliers | transformation logarithmique | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) (logarithme de la capitalisation, sans lien explicite avec les valeurs aberrantes) | PARTIAL |
+| 08 | CappingFlooringOutliers | écrêtage (winsorisation) | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) (`clip`) | COVERED |
+| 09 | FeatureEngineering | moyennes mobiles, RSI, bandes de Bollinger, rendements décalés | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | COVERED |
+| 10 | Normalization | `MinMaxScaler` | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | COVERED |
+| 11 | Standardization | `StandardScaler` | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | COVERED |
+| 12 | TransformingTimeSeriesFeaturesToStationary | différenciation | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | COVERED |
 | 13 | ADFTest | test ADF, différenciation fractionnaire | [ML-EnhancedPairs](projects/ML-EnhancedPairs/) (`adfuller`, sans différenciation fractionnaire) | PARTIAL |
 | 14 | Engle-GrangerTest | cointégration | [ETF-Pairs](projects/ETF-Pairs/), [ML-EnhancedPairs](projects/ML-EnhancedPairs/) (`coint`) | COVERED |
 | 15 | HurstCoefficient | exposant de Hurst | [ML-Reversion-Trending](projects/ML-Reversion-Trending/) | COVERED |
-| 16 | CorrelationAnalysis | corrélation de Pearson, carte de chaleur | [QC-Py-03-Data-Management](Python/QC-Py-03-Data-Management.ipynb), [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) | COVERED |
-| 17 | FeatureImportanceAnalysis | importance des variables (forêt aléatoire) | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb), [QC-Py-19-ML-Supervised-Classification](Python/QC-Py-19-ML-Supervised-Classification.ipynb) | COVERED |
-| 18 | AutoIdentificationOfFeatures | élimination récursive des variables (RFE) | [QC-Py-18-ML-Features-Engineering](Python/QC-Py-18-ML-Features-Engineering.ipynb) (Partie 6, `RFE` sur les features déjà filtrées par corrélation) | COVERED |
-| 19 | PCA | analyse en composantes principales | [PCA-StatArbitrage](projects/PCA-StatArbitrage/), [QC-Py-Cloud-06-PCA-StatArb](Python/QC-Py-Cloud-06-PCA-StatArb.ipynb) | COVERED |
-| 20 | DataSplit | séparation apprentissage / test | [QC-Py-21-Portfolio-Optimization-ML](Python/QC-Py-21-Portfolio-Optimization-ML.ipynb) (`train_test_split`) | COVERED |
-| 21 | KFoldCrossValidation | validation croisée | [QC-Py-19-ML-Supervised-Classification](Python/QC-Py-19-ML-Supervised-Classification.ipynb), [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) (`TimeSeriesSplit`, variante temporelle) | PARTIAL |
+| 16 | CorrelationAnalysis | corrélation de Pearson, carte de chaleur | [QC-Py-03-Data-Management-Python](Python/QC-Py-03-Data-Management-Python.ipynb), [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | COVERED |
+| 17 | FeatureImportanceAnalysis | importance des variables (forêt aléatoire) | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb), [QC-Py-19-ML-Supervised-Classification-Python](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) | COVERED |
+| 18 | AutoIdentificationOfFeatures | élimination récursive des variables (RFE) | [QC-Py-18-ML-Features-Engineering-Python](Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) (Partie 6, `RFE` sur les features déjà filtrées par corrélation) | COVERED |
+| 19 | PCA | analyse en composantes principales | [PCA-StatArbitrage](projects/PCA-StatArbitrage/), [QC-Py-Cloud-06-PCA-StatArb-Python](Python/QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | COVERED |
+| 20 | DataSplit | séparation apprentissage / test | [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) (`train_test_split`) | COVERED |
+| 21 | KFoldCrossValidation | validation croisée | [QC-Py-19-ML-Supervised-Classification-Python](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb), [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) (`TimeSeriesSplit`, variante temporelle) | PARTIAL |
 
 ---
 
@@ -64,24 +64,24 @@ Outils internes du livre, sans exemple de stratégie à reproduire.
 
 | # | Script du livre | Modèle | Ressource du dépôt | Statut |
 |---|-----------------|--------|--------------------|--------|
-| 01 | LinearRegression | régression linéaire | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) | COVERED |
-| 02 | PolynomialRegression | régression polynomiale | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) (Partie 2, degrés 1/2/3 comparés) | COVERED |
-| 03 | LassoRegression | régularisation L1 | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb), [Stoploss-Volatility-ML](projects/Stoploss-Volatility-ML/) | COVERED |
-| 04 | RidgeRegression | régularisation L2 | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb), [ML-Regression](projects/ML-Regression/) | COVERED |
+| 01 | LinearRegression | régression linéaire | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) | COVERED |
+| 02 | PolynomialRegression | régression polynomiale | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) (Partie 2, degrés 1/2/3 comparés) | COVERED |
+| 03 | LassoRegression | régularisation L1 | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb), [Stoploss-Volatility-ML](projects/Stoploss-Volatility-ML/) | COVERED |
+| 04 | RidgeRegression | régularisation L2 | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb), [ML-Regression](projects/ML-Regression/) | COVERED |
 | 05 | MarkovSwitchingDynamicRegression | régression à changement de régime (statsmodels) | [Markov-Regime-Detection](projects/Markov-Regime-Detection/) (`MarkovRegression`) | COVERED |
 | 06 | DecisionTreeRegression | arbre de régression | [Dividend-Harvesting-ML](projects/Dividend-Harvesting-ML/), [TradingCosts-Optimization](projects/TradingCosts-Optimization/) | COVERED |
 | 07 | SupportVectorMachinesRegressionWithWaveletForecasting | SVR et ondelettes | [ML-FX-SVM-Wavelet](projects/ML-FX-SVM-Wavelet/), [SVM-Wavelet-Forecasting](projects/SVM-Wavelet-Forecasting/) | COVERED |
-| 08 | SVRGridSearch | SVR et recherche en grille | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) (`SVR`, `GridSearchCV`) | COVERED |
-| 09 | MulticlassRandomForestModel | forêt aléatoire multiclasse | [QC-Py-19-ML-Supervised-Classification](Python/QC-Py-19-ML-Supervised-Classification.ipynb), [ML-RandomForest](projects/ML-RandomForest/) | COVERED |
+| 08 | SVRGridSearch | SVR et recherche en grille | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) (`SVR`, `GridSearchCV`) | COVERED |
+| 09 | MulticlassRandomForestModel | forêt aléatoire multiclasse | [QC-Py-19-ML-Supervised-Classification-Python](Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb), [ML-RandomForest](projects/ML-RandomForest/) | COVERED |
 | 10 | LogisticRegression | régression logistique | [ML-TextClassification](projects/ML-TextClassification/) (sur des titres de presse simulés, pas sur des prix) | PARTIAL |
-| 11 | HiddenMarkovModels | `GaussianHMM` (hmmlearn) | [Markov-Regime-Detection](projects/Markov-Regime-Detection/), [HMM-KMeans-Voting](projects/HMM-KMeans-Voting/), [QC-Py-24-Autoencoders-Anomaly](Python/QC-Py-24-Autoencoders-Anomaly.ipynb) | COVERED |
+| 11 | HiddenMarkovModels | `GaussianHMM` (hmmlearn) | [Markov-Regime-Detection](projects/Markov-Regime-Detection/), [HMM-KMeans-Voting](projects/HMM-KMeans-Voting/), [QC-Py-24-Autoencoders-Anomaly-Python](Python/QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | COVERED |
 | 12 | GaussianNaiveBayes | classifieur bayésien naïf gaussien | [ML-Gaussian-Classifier](projects/ML-Gaussian-Classifier/), [Gaussian-Direction-Classifier](projects/Gaussian-Direction-Classifier/) | COVERED |
 | 13 | ConvolutionalNeuralNetworks | réseau convolutif | [ML-Temporal-CNN](projects/ML-Temporal-CNN/), [ML-HeadShoulders-CNN](projects/ML-HeadShoulders-CNN/) | COVERED |
 | 14 | LGBRankerRanking | apprentissage du classement (`LGBMRanker`) | [Clustering-Fundamentals-ML](projects/Clustering-Fundamentals-ML/) | COVERED |
-| 15 | OPTICSClustering | partitionnement par densité (OPTICS) | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) (Partie 6, détection de régimes) | COVERED |
-| 16 | OpenAILanguageModel | modèle de langage OpenAI | [QC-Py-26-LLM-Trading-Signals](Python/QC-Py-26-LLM-Trading-Signals.ipynb), [ML-LLM-Summarization](projects/ML-LLM-Summarization/) | COVERED |
+| 15 | OPTICSClustering | partitionnement par densité (OPTICS) | [QC-Py-20-ML-Regression-Prediction-Python](Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) (Partie 6, détection de régimes) | COVERED |
+| 16 | OpenAILanguageModel | modèle de langage OpenAI | [QC-Py-26-LLM-Trading-Signals-Python](Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb), [ML-LLM-Summarization](projects/ML-LLM-Summarization/) | COVERED |
 | 17 | AmazonChronosModel | Chronos (prévision de séries) | [ML-Chronos-Foundation](projects/ML-Chronos-Foundation/), [Chronos-Foundation-Forecasting](projects/Chronos-Foundation-Forecasting/) | COVERED |
-| 18 | FinBERTModel | FinBERT (sentiment financier) | [QC-Py-Cloud-01-FinBERT-Sentiment](Python/QC-Py-Cloud-01-FinBERT-Sentiment.ipynb), [ML-FinBERT-Sentiment](projects/ML-FinBERT-Sentiment/) | COVERED |
+| 18 | FinBERTModel | FinBERT (sentiment financier) | [QC-Py-Cloud-01-FinBERT-Sentiment-Python](Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb), [ML-FinBERT-Sentiment](projects/ML-FinBERT-Sentiment/) | COVERED |
 
 ---
 
@@ -92,7 +92,7 @@ Algorithmes LEAN complets sur données de marché. Les exemples 04, 08, 18 et 19
 | # | Exemple du livre | Projet(s) du dépôt | Statut | Statut QC | Remarque |
 |---|------------------|--------------------|--------|-----------|----------|
 | 01 | ML Trend Scanning with MLFinlab | [ML-Trend-Scanning](projects/ML-Trend-Scanning/) | COVERED | Needs-improvement | étiquetage par balayage de tendance réécrit sans MLFinLab (licence payante) |
-| 02 | Factor Preprocessing Techniques for Regime Detection | [QC-Py-28c-Factor-Preprocessing-Regime](Python/QC-Py-28c-Factor-Preprocessing-Regime.ipynb) | COVERED | — | port du `research.ipynb` du livre ; la partie locale tourne sur une série synthétique à régimes (convention de la série), le livre ne fournissant qu'un notebook QuantBook. Ajoute la mesure absente du livre : la classe majoritaire de la fenêtre de test, qu'aucun des quatre prétraitements ne dépasse (#18958) |
+| 02 | Factor Preprocessing Techniques for Regime Detection | [QC-Py-28c-Factor-Preprocessing-Regime-Python](Python/QC-Py-28c-Factor-Preprocessing-Regime-Python.ipynb) | COVERED | — | port du `research.ipynb` du livre ; la partie locale tourne sur une série synthétique à régimes (convention de la série), le livre ne fournissant qu'un notebook QuantBook. Ajoute la mesure absente du livre : la classe majoritaire de la fenêtre de test, qu'aucun des quatre prétraitements ne dépasse (#18958) |
 | 03 | Reversion vs Trending - Strategy Selection by Classification | [ML-Reversion-Trending](projects/ML-Reversion-Trending/) | COVERED | Needs-improvement | classifieur `GradientBoostingClassifier` et exposant de Hurst |
 | 04/01 | Alpha by Hidden Markov Models — Equities | [Markov-Regime-Detection](projects/Markov-Regime-Detection/) | COVERED | Needs-improvement | |
 | 04/02 | Alpha by Hidden Markov Models — Equity Options | [Markov-Regime-Detection-Equity-Options](projects/Markov-Regime-Detection-Equity-Options/) | COVERED | Vivant (NO BEATS) | straddles SPY par régime de volatilité ; Sharpe -2,188 sur la fenêtre du livre, contre +106 % pour SPY détenu |
@@ -107,14 +107,14 @@ Algorithmes LEAN complets sur données de marché. Les exemples 04, 08, 18 et 19
 | 10 | Stock Selection through Clustering Fundamental Data | [Clustering-Fundamentals-ML](projects/Clustering-Fundamentals-ML/) | PARTIAL | Needs-improvement | la version actuelle (v4) classe les actions par z-scores de 8 facteurs fondamentaux, sans PCA ni `LGBMRanker` |
 | 11 | Inverse Volatility Rank and Allocate to Future Contracts | [InverseVolatility-Rank](projects/InverseVolatility-Rank/) | COVERED | NO BEATS (#23630, #23638) | |
 | 12 | Trading Costs Optimization | [TradingCosts-Optimization](projects/TradingCosts-Optimization/) | COVERED | Démo | |
-| 13 | PCA Statistical Arbitrage Mean Reversion | [PCA-StatArbitrage](projects/PCA-StatArbitrage/), [QC-Py-Cloud-06-PCA-StatArb](Python/QC-Py-Cloud-06-PCA-StatArb.ipynb) | COVERED | Needs-improvement (tranche 15) | |
-| 14 | Temporal CNN Prediction | [ML-Temporal-CNN](projects/ML-Temporal-CNN/), [Temporal-CNN-Prediction](projects/Temporal-CNN-Prediction/), [QC-Py-Cloud-07-TemporalCNN](Python/QC-Py-Cloud-07-TemporalCNN.ipynb) | COVERED | Needs-improvement (ML-Temporal-CNN) ; Needs-improvement, meilleur de sa cohorte (Temporal-CNN-Prediction) | `Temporal-CNN-Prediction` utilise un `MLPClassifier`, sans convolution |
+| 13 | PCA Statistical Arbitrage Mean Reversion | [PCA-StatArbitrage](projects/PCA-StatArbitrage/), [QC-Py-Cloud-06-PCA-StatArb-Python](Python/QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) | COVERED | Needs-improvement (tranche 15) | |
+| 14 | Temporal CNN Prediction | [ML-Temporal-CNN](projects/ML-Temporal-CNN/), [Temporal-CNN-Prediction](projects/Temporal-CNN-Prediction/), [QC-Py-Cloud-07-TemporalCNN-Python](Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb) | COVERED | Needs-improvement (ML-Temporal-CNN) ; Needs-improvement, meilleur de sa cohorte (Temporal-CNN-Prediction) | `Temporal-CNN-Prediction` utilise un `MLPClassifier`, sans convolution |
 | 15 | Gaussian Classifier for Direction Prediction | [ML-Gaussian-Classifier](projects/ML-Gaussian-Classifier/), [Gaussian-Direction-Classifier](projects/Gaussian-Direction-Classifier/) | COVERED | Needs-improvement (les deux) | |
-| 16 | LLM Summarization of Tiingo News Articles | [ML-LLM-Summarization](projects/ML-LLM-Summarization/), [QC-Py-26-LLM-Trading-Signals](Python/QC-Py-26-LLM-Trading-Signals.ipynb) | PARTIAL | Needs-improvement (tranche 12) | sans clé d'API en paramètre du projet, `ML-LLM-Summarization` classe les articles par mots-clés, sans LLM, et l'actif est SPY, pas TSLA ; le notebook enseigne l'analyse de sentiment par LLM (réponses simulées dans ses sorties), sans résumé d'articles |
+| 16 | LLM Summarization of Tiingo News Articles | [ML-LLM-Summarization](projects/ML-LLM-Summarization/), [QC-Py-26-LLM-Trading-Signals-Python](Python/QC-Py-26-LLM-Trading-Signals-Python.ipynb) | PARTIAL | Needs-improvement (tranche 12) | sans clé d'API en paramètre du projet, `ML-LLM-Summarization` classe les articles par mots-clés, sans LLM, et l'actif est SPY, pas TSLA ; le notebook enseigne l'analyse de sentiment par LLM (réponses simulées dans ses sorties), sans résumé d'articles |
 | 17 | Head Shoulders Pattern Matching with CNN | [ML-HeadShoulders-CNN](projects/ML-HeadShoulders-CNN/) | COVERED | Vivant | |
 | 18/01 | Amazon Chronos Model — Base Model | [ML-Chronos-Foundation](projects/ML-Chronos-Foundation/), [Chronos-Foundation-Forecasting](projects/Chronos-Foundation-Forecasting/) | COVERED | Needs-improvement (les deux, tranche 14) | |
 | 18/02 | Amazon Chronos Model — Fine-Tuned Model | [ML-Chronos-Foundation](projects/ML-Chronos-Foundation/) (`main_finetuned.py`, `finetune/`) | COVERED | Non déployé (le portage s'exécute hors QC) | ré-entraînement porté et mesuré hors échantillon sur quatre graines ; voir le verdict de la tranche 3 |
-| 19/01 | FinBERT Model — Base Model | [ML-FinBERT-Sentiment](projects/ML-FinBERT-Sentiment/), [QC-Py-Cloud-01-FinBERT-Sentiment](Python/QC-Py-Cloud-01-FinBERT-Sentiment.ipynb) | COVERED | Needs-improvement (tranche 12) | le portage produit désormais ses rebalancements sur QC Cloud (v7, 2022-01/02, deux ordres, Sharpe -1,137) et son verdict `INCONCLUSIVE` est écrit (critère 4, §Métriques du README) ; [#18903](https://github.com/jsboige/CoursIA/issues/18903) se ferme au merge |
+| 19/01 | FinBERT Model — Base Model | [ML-FinBERT-Sentiment](projects/ML-FinBERT-Sentiment/), [QC-Py-Cloud-01-FinBERT-Sentiment-Python](Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb) | COVERED | Needs-improvement (tranche 12) | le portage produit désormais ses rebalancements sur QC Cloud (v7, 2022-01/02, deux ordres, Sharpe -1,137) et son verdict `INCONCLUSIVE` est écrit (critère 4, §Métriques du README) ; [#18903](https://github.com/jsboige/CoursIA/issues/18903) se ferme au merge |
 | 19/02 | FinBERT Model — Fine-Tuned Model | [ML-FinBERT-Sentiment](projects/ML-FinBERT-Sentiment/) (`main_finetuned.py`, `finetune/`) | COVERED | Non déployé (le ré-entraînement s'exécute hors QC) | ré-entraînement porté et mesuré hors échantillon sur quatre graines ; verdict **NO BEATS** (écart moyen -0,1054, -2,92 sigma, aucune graine gagnante) |
 
 ---
@@ -125,7 +125,7 @@ Algorithmes LEAN complets sur données de marché. Les exemples 04, 08, 18 et 19
 |---|------------------|--------------------|--------|-----------|----------|
 | 01 | Reinforcement Learning of Hedging Options | [RL-Options-Hedging](projects/RL-Options-Hedging/) | COVERED | Vivant | PPO 8 seeds vs delta BS quotidien, variance + CVaR 95 % sur 3 régimes, verdict NO BEATS — [#18902](https://github.com/jsboige/CoursIA/issues/18902) |
 
-Les projets [RL-DQN-Trading](projects/RL-DQN-Trading/) et [Reinforcement-Learning-Trading](projects/Reinforcement-Learning-Trading/), ainsi que les notebooks [QC-Py-25-Reinforcement-Learning](Python/QC-Py-25-Reinforcement-Learning.ipynb) et [QC-Py-32-RL-DQN-Trading](Python/QC-Py-32-RL-DQN-Trading.ipynb), appliquent l'apprentissage par renforcement au trading d'actions, pas à la couverture d'options. Leurs README les rattachent au chapitre 07, mais ils ne reproduisent pas cet exemple.
+Les projets [RL-DQN-Trading](projects/RL-DQN-Trading/) et [Reinforcement-Learning-Trading](projects/Reinforcement-Learning-Trading/), ainsi que les notebooks [QC-Py-25-Reinforcement-Learning-Python](Python/QC-Py-25-Reinforcement-Learning-Python.ipynb) et [QC-Py-32-RL-DQN-Trading-Python](Python/QC-Py-32-RL-DQN-Trading-Python.ipynb), appliquent l'apprentissage par renforcement au trading d'actions, pas à la couverture d'options. Leurs README les rattachent au chapitre 07, mais ils ne reproduisent pas cet exemple.
 
 ---
 
@@ -133,7 +133,7 @@ Les projets [RL-DQN-Trading](projects/RL-DQN-Trading/) et [Reinforcement-Learnin
 
 | # | Exemple du livre | Projet(s) du dépôt | Statut | Statut QC | Remarque |
 |---|------------------|--------------------|--------|-----------|----------|
-| 01 | Conditional Portfolio Optimization Applied | [Portfolio-Optimization-ML](projects/Portfolio-Optimization-ML/), [QC-Py-21-Portfolio-Optimization-ML](Python/QC-Py-21-Portfolio-Optimization-ML.ipynb) | PARTIAL | Recherche-phase | optimisation de portefeuille sans le service PredictNow.ai du livre (API payante) |
+| 01 | Conditional Portfolio Optimization Applied | [Portfolio-Optimization-ML](projects/Portfolio-Optimization-ML/), [QC-Py-21-Portfolio-Optimization-ML-Python](Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | PARTIAL | Recherche-phase | optimisation de portefeuille sans le service PredictNow.ai du livre (API payante) |
 | 02 | Application of Corrective Artificial Intelligence Applied | [Corrective-AI](projects/Corrective-AI/) | COVERED | Backteste | portage [#18901](https://github.com/jsboige/CoursIA/issues/18901) : primaire Breedon-Ranaldo + méta-étiquetage sans predictnow.ai (payant) |
 
 ---

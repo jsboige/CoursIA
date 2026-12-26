@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import dependency_manifest as dm
+from dependances import dependency_manifest as dm
 
 
 def test_norm_name_unifies_separators():
@@ -105,7 +105,7 @@ def test_the_published_intersection_keeps_the_exclusivity_of_its_bounds():
     resolution = dm._propose_resolution(
         "pkg", "specifier_divergent", permises, ["a", "b"]
     )
-    assert resolution["version"] == ",<=3.0"
+    assert resolution["version"] == "<=3.0"
 
 
 def test_the_published_intersection_of_inclusive_bounds_is_unchanged():
@@ -158,7 +158,7 @@ def fake_repo(tmp_path: Path) -> Path:
     (repo / "scripts/notebook_tools").mkdir(parents=True)
     _write(
         repo / dm.POLICY_RELPATH,
-        (Path(dm.__file__).resolve().parent / "dependency_manifest_policy.json")
+        (Path(dm.__file__).resolve().parent.parent / "dependency_manifest_policy.json")
         .read_text(encoding="utf-8"),
     )
     _write(repo / "MyIA.AI.Notebooks/Search/requirements.txt", "numpy>=1.24\n")

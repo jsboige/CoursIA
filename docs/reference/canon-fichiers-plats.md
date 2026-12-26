@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-05
+> REFERENCE — vivante — dernière révision 2026-12-11
 
 # Canon des répertoires à fichiers plats
 
@@ -55,13 +55,9 @@ GitHub n'exécute que les workflows situés à la racine du dossier : la partiti
 
 ## L'organe
 
-T0 (#30203, PR encore ouverte) fournit `scripts/ci/flat_dirs/check_flat_dirs.py` : un **recensement** des répertoires, avec sa propre liste écrite dans le code et un mode `--json`. Il mesure ; il ne compare pas à un canon.
+Le recensement de T0 lit les seuils et le registre dans le JSON. Depuis la racine du dépôt, `python scripts/ci/flat_dirs/check_flat_dirs.py --all` compare les fichiers directs suivis dans l’index aux seuils déclarés. Le rapport nomme les répertoires en dépassement. Il affiche aussi la dette de nommage mesurée à la création du canon et le nombre de workflows actuellement hors registre.
 
-T1 ne branche donc **aucune** garde : les seuils de ce document sont une déclaration, pas encore une porte. L'organe qui comparera les seuils déclarés ici au recensement de T0 est une tranche ultérieure, et il n'existe pas à ce jour. Le dire vaut mieux que de laisser croire que le canon mord déjà : un seuil écrit dans un document que personne ne mesure dérive au premier ajout, et cette dérive sera visible précisément parce qu'on sait qu'elle n'est pas encore surveillée.
-
-Le JSON porte `consumers: []` avec la même réserve. Une tranche qui branchera la garde y ajoutera son entrée, dans le même commit que le code.
-
-Les deux mesures se recoupent, ce qui est le seul contrôle possible aujourd'hui : sur les quatre répertoires de scripts et de docs que T0 a recensés la veille, cette tranche relève le même compte à quelques unités près, l'écart de chaque répertoire étant exactement celui des entrées ajoutées dans l'intervalle — aucun signe d'instrument différent. Les deux séries ne sont pas figées ici : le recensement de T0 se relance, et les comptes de référence vivent dans le JSON.
+Avec une référence de base à la place de `--all`, le rapport nomme les workflows ajoutés depuis l’ancêtre commun dont le nom ne respecte pas le registre de la tête. Une PR peut ainsi ajouter un domaine et son premier workflow ensemble. Le mode `--json` publie le détail dans `canon`. Ces observations alimentent le résumé consultatif du workflow. Le code de sortie du cliquet historique continue de dépendre des ajouts directs dans les répertoires à structurer.
 
 ## Ce que T1 ne fait pas
 

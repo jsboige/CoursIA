@@ -219,3 +219,24 @@ def test_mutant_all_out_is_caught_by_labelling_parity():
         f"decompte undec={with_undec}, attendu 147 (banc 212 cas, seed 42)"
     )
     assert caught == with_undec, "un cas a undec a echappe a la jambe labelling"
+
+
+def test_event_trajectory_states_match_tweety_induced_afs():
+    """Each event step matches Tweety on an independently tracked active AF."""
+    from ict import argumentation as arg
+
+    af = arg.DungAF([0, 1, 2], [(0, 1), (1, 0), (1, 2)])
+    events = [
+        ("add", 0), ("add", 1), ("add", 2),
+        ("retract", 1), ("add", 1), ("retract", 0), ("add", 0),
+    ]
+    expected_active_sets = [
+        {0}, {0, 1}, {0, 1, 2}, {0, 2}, {0, 1, 2}, {1, 2}, {0, 1, 2},
+    ]
+    trajectory = arg.belief_trajectory_events(af, events, include_empty=True)
+    assert len(trajectory) == len(expected_active_sets) + 1
+    for labeling, active_arguments in zip(trajectory[1:], expected_active_sets):
+        active_af = af.induced(active_arguments)
+        native = bridge.native_grounded(active_af)
+        expected = bridge.labelling_from_extension(active_af, native)
+        assert labeling == expected

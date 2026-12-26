@@ -80,7 +80,7 @@ Les notebooks `QC-Py-XX` sont des **supports de cours** à lire sur GitHub ou en
 1. Ouvrez `projects/EMA-Cross-Alpha/main.py` sur GitHub
 2. Copiez le contenu dans le `main.py` de votre projet QC Lab
 3. Cliquez **Backtest** pour verifier que ça marche
-4. Lisez `QC-Py-13-Alpha-Models.ipynb` pour comprendre l'architecture
+4. Lisez `QC-Py-13-Alpha-Models-Python.ipynb` pour comprendre l'architecture
 5. Modifiez le code pour implementer votre approche
 
 ---
@@ -198,7 +198,7 @@ python -m ipykernel install --user --name=quantconnect --display-name "Python (Q
 # Lancer Jupyter Lab
 jupyter lab
 
-# Ouvrir Python/QC-Py-01-Setup.ipynb
+# Ouvrir Python/QC-Py-01-Setup-Python.ipynb
 ```
 
 ---
@@ -227,7 +227,7 @@ jupyter lab
 
 ✅ Compte créé et email confirmé
 ✅ Premier backtest exécuté avec succès
-✅ Notebook `QC-Py-01-Setup.ipynb` uploadé et exécuté
+✅ Notebook `QC-Py-01-Setup-Python.ipynb` uploadé et exécuté
 
 ### Local LEAN CLI (Optionnel)
 
@@ -271,7 +271,7 @@ jupyter lab
 
 Une fois votre environnement configuré :
 
-1. **Commencer par QC-Py-04** : Le notebook [QC-Py-04-Research-Workflow.ipynb](Python/QC-Py-04-Research-Workflow.ipynb) est le tutorial de référence pour maîtriser le workflow QuantBook → Algorithm.
+1. **Commencer par QC-Py-04** : Le notebook [QC-Py-04-Research-Workflow-Python.ipynb](Python/QC-Py-04-Research-Workflow-Python.ipynb) est le tutorial de référence pour maîtriser le workflow QuantBook → Algorithm.
 
 2. **Suivre la série** dans l'ordre :
    - Phase 1 : Fondations LEAN (Notebooks 01-04)

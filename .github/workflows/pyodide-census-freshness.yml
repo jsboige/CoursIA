@@ -37,23 +37,20 @@ name: pyodide-census-freshness
 # Variable absente ou false -> tout reste sur ubuntu-latest.
 
 on:
-  pull_request:
-    paths:
-      # Les entrees du census : c'est la PR qui les touche qui rend le census
-      # de `main` perime, donc c'est elle qui doit etre prevenuee.
-      - 'MyIA.AI.Notebooks/**/*.ipynb'
-      # Les artefacts du census et son outillage.
-      - 'docs/reference/pyodide-eligibilite.md'
-      - 'docs/reference/pyodide-refus.tsv'
-      - 'docs/reference/pyodide-lock.json'
-      - 'docs/reference/pyodide-wheel-cache.json'
-      - 'scripts/notebook_tools/pyodide_eligibility.py'
-      - 'scripts/ci/check_pyodide_census_fresh.py'
-      - 'scripts/ci/freshness_attribution.py'
-      - 'scripts/tests/test_check_pyodide_census_fresh.py'
-      - 'scripts/tests/test_freshness_attribution.py'
-      - 'scripts/tests/test_pyodide_census_freshness_workflow.py'
-      - '.github/workflows/pyodide-census-freshness.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 63) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche63.yaml`.
+  #
+  # Rappel du motif retire : les carnets ne declenchent deja plus ce detecteur
+  # (#25510, tranche 61) -- une PR de carnet n'a aucun geste a faire sur le
+  # census : son proprietaire est le bot (`derived-pages-cron.yml`, 23 4 * * *),
+  # qui regenere et verifie chaque nuit, fail-closed. Le reste (artefacts du
+  # census et son outillage) est desormais selectionne par le registre.
+  # Reste ici : la relance manuelle.
+  workflow_dispatch:
 
 permissions:
   contents: read

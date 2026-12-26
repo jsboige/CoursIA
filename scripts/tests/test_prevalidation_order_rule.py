@@ -54,6 +54,12 @@ RULE = REPO_ROOT / ".claude" / "rules" / "git-workflow.md"
 RULE_DETAIL = REPO_ROOT / "docs" / "reference" / "git-workflow-detail.md"
 DETAIL = REPO_ROOT / "docs" / "reference" / "prevalidation-dossier-order-detail.md"
 ORGAN = REPO_ROOT / "scripts" / "check_adjoint_prevalidation.py"
+#: Les refus nommes par le detail sont emis par la COUCHE DE DECISION du
+#: dossier : depuis la tranche T7 de #26364, ils vivent dans le module pur
+#: ``scripts/ci/adjoint_prevalidation_dossier.py``, que l'organe appelle.
+DECISION_DOSSIER = (
+    REPO_ROOT / "scripts" / "ci" / "adjoint_prevalidation_dossier.py"
+)
 
 #: La puce qui porte la seconde moitie du mecanisme — surface UNIQUE depuis #17289,
 #: amincie par #29637 (la prescription reste, l'ordre detaille part au detail).
@@ -335,7 +341,17 @@ def test_detail_doc_defers_to_the_rule_for_the_order():
 
 
 def test_organ_still_emits_the_three_refusal_shapes():
-    """Si l'organe changeait, les verbatim cites par le detail deviendraient faux."""
+    """Si l'organe changeait, les verbatim cites par le detail deviendraient faux.
+
+    Le pin suit le code la ou il est : les refus sont emis par la couche de
+    DECISION du dossier (module pur, tranche T7 de #26364). Il verifie en outre
+    que l'organe l'appelle encore -- un module orphelin ne satisferait pas
+    l'epingle.
+    """
+    decision = DECISION_DOSSIER.read_text(encoding="utf-8")
+    assert 'f"{key} is stale: dossier=' in decision
+    assert '"head is stale: dossier=' in decision
     organ = ORGAN.read_text(encoding="utf-8")
-    assert 'f"{key} is stale: dossier=' in organ
-    assert '"head is stale: dossier=' in organ
+    assert "adjoint_prevalidation_dossier.validate_dossier(" in organ, (
+        "l'organe n'appelle plus la couche de decision du dossier"
+    )

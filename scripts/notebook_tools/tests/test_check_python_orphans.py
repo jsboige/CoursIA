@@ -77,6 +77,88 @@ def test_un_module_importe_par_un_carnet_n_est_pas_signale(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_table_d_import_dynamique_ne_compte_que_la_colonne_chargee(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["import pont"])
+    _ecrire(racine, f"{serie}/pont.py", '''import importlib
+TABLE: list[tuple[str, str]] = [("leurre", "charge")]
+AUTRE = [("faux", "non_charge")]
+REBIND = [("alias", "variable_remplacee")]
+def installer():
+    for alias, cible in TABLE:
+        importlib.import_module(cible)
+    for alias, cible in AUTRE:
+        print(cible)
+    for alias, cible in REBIND:
+        cible = "charge"
+        importlib.import_module(cible)
+''')
+    for nom in ("leurre", "charge", "faux", "non_charge", "variable_remplacee"):
+        _ecrire(racine, f"{serie}/{nom}.py", "")
+    rapport = cpo.analyser(racine)
+    assert f"{serie}/charge.py" in rapport["exposes"]
+    for nom in ("leurre", "faux", "non_charge", "variable_remplacee"):
+        assert f"{serie}/{nom}.py" in rapport["orphelins_non_couverts"]
+
+
+@pytest.mark.parametrize("liaison", [
+    "cible = 'autre'",
+    "import os as cible",
+    "from os import path as cible",
+    "def cible(): pass",
+    "async def cible(): pass",
+    "class cible: pass",
+    "try:\n            pass\n        except Exception as cible:\n            pass",
+])
+def test_table_dynamique_ignore_variable_reaffectee(liaison):
+    from dependances.python_orphans_imports import _imports_de_sources
+
+    source = (
+        'import importlib\nTABLE = [("alias", "fantome")]\n'
+        'def installer():\n    for alias, cible in TABLE:\n'
+        f'        {liaison}\n        importlib.import_module(cible)\n'
+    )
+    modules = [item.module for item in _imports_de_sources([source])]
+    assert "importlib" in modules
+    assert "fantome" not in modules
+
+
+@pytest.mark.parametrize("signature, affectation", [
+    ("TABLE", ""),
+    ("", "TABLE = []\n    "),
+])
+def test_table_dynamique_ignore_table_locale(signature, affectation):
+    from dependances.python_orphans_imports import _imports_de_sources
+
+    source = (
+        'import importlib\nTABLE = [("alias", "fantome")]\n'
+        f'def installer({signature}):\n    {affectation}'
+        'for alias, cible in TABLE:\n        importlib.import_module(cible)\n'
+    )
+    modules = [item.module for item in _imports_de_sources([source])]
+    assert "importlib" in modules
+    assert "fantome" not in modules
+
+
+def test_filtre_serie_conserve_les_racines_et_chemins_inter_series(tmp_path):
+    """Le filtre porte sur le resultat, pas sur le graphe de visibilite."""
+    racine = _arbre(tmp_path)
+    cible = "MyIA.AI.Notebooks/Cible"
+    autre = "MyIA.AI.Notebooks/Autre"
+    _ecrire(racine, f"{cible}/visible.py", "")
+    _ecrire(racine, f"{cible}/absent.py", "")
+    _ecrire(racine, f"{autre}/relais.py", "import visible")
+    _carnet(racine, f"{autre}/Carnet.ipynb", ["import relais"])
+    global_ = cpo.analyser(racine)
+    filtre = cpo.analyser(racine, series="Cible")
+    assert f"{cible}/visible.py" in global_["exposes"]
+    assert filtre["exposes"] == [f"{cible}/visible.py"]
+    assert filtre["orphelins_non_couverts"] == [f"{cible}/absent.py"]
+    assert filtre["modules_univers"] == 2
+    assert filtre["modules_exposes"] == 1
+
+
 def test_magic_matplotlib_ne_masque_pas_imports(tmp_path):
     """Deux imports reels restent visibles apres une magic d'affichage."""
     racine = _arbre(tmp_path)
@@ -88,6 +170,82 @@ def test_magic_matplotlib_ne_masque_pas_imports(tmp_path):
     assert "MyIA.AI.Notebooks/Serie/premier.py" in rapport["exposes"]
     assert "MyIA.AI.Notebooks/Serie/second.py" in rapport["exposes"]
     assert rapport["orphelins_non_couverts"] == ["MyIA.AI.Notebooks/Serie/cache.py"]
+
+
+@pytest.mark.parametrize("exemple", [
+    "",
+    'texte = """\n#!csharp\nimport cache\n"""\n',
+], ids=["imports-seuls", "selecteur-dans-chaine"])
+def test_preambule_autoreload_conserve_le_rapport_des_imports(tmp_path, exemple):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    carnet = f"{serie}/Carnet.ipynb"
+    imports = exemple + "import premier\nfrom second import demo"
+    for nom in ("premier", "second", "cache"):
+        _ecrire(racine, f"{serie}/{nom}.py", "def demo(): return 1")
+    _carnet(racine, carnet, [imports])
+    temoin = cpo.analyser(racine)
+
+    _carnet(racine, carnet, [
+        "# Recharger les modules locaux\n%load_ext autoreload\n%autoreload 2\n" + imports
+    ])
+    rapport = cpo.analyser(racine)
+    assert rapport == temoin
+    assert rapport["exposes"] == [f"{serie}/premier.py", f"{serie}/second.py"]
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/cache.py"]
+
+
+@pytest.mark.parametrize("source", [
+    "%load_ext autoreload\n%autoreload 1\nimport faux",
+    "%autoreload 2\nimport faux",
+    "%load_ext autoreload\nimport faux",
+    "x = 1\n%load_ext autoreload\n%autoreload 2\nimport faux",
+    "%%bash\n%load_ext autoreload\n%autoreload 2\nimport faux",
+    "#!csharp\n%load_ext autoreload\n%autoreload 2\nimport faux",
+    "%load_ext autoreload\n%autoreload 2\n#!csharp\nimport faux",
+    'texte = """\n%load_ext autoreload\n%autoreload 2\nimport faux\n"""',
+], ids=["autre-mode", "sans-extension", "sans-mode", "apres-code", "shell",
+        "selecteur-csharp-initial", "selecteur-csharp-apres", "chaine"])
+def test_directives_hors_preambule_ne_creent_pas_d_import(tmp_path, source):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", [source, "import voisin"])
+    for nom in ("faux", "voisin"):
+        _ecrire(racine, f"{serie}/{nom}.py", "")
+    rapport = cpo.analyser(racine)
+    assert rapport["exposes"] == [f"{serie}/voisin.py"]
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/faux.py"]
+
+
+@pytest.mark.parametrize(("kernelspec", "metadata_cellule"), [
+    ({"name": ".net-csharp", "language": "C#", "display_name": ".NET (C#)"}, {}),
+    ({"name": "python3", "language": "python", "display_name": "Python"},
+     {"polyglot_notebook": {"kernelName": "csharp"}}),
+], ids=["noyau-csharp", "cellule-polyglotte-csharp"])
+def test_preambule_des_cellules_non_python_est_ignore(tmp_path, kernelspec, metadata_cellule):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    cellule = {"cell_type": "code", "id": "temoin", "metadata": metadata_cellule,
+               "execution_count": None, "outputs": [],
+               "source": "%load_ext autoreload\n%autoreload 2\nimport faux"}
+    carnet = {"nbformat": 4, "nbformat_minor": 5,
+              "metadata": {"kernelspec": kernelspec}, "cells": [cellule]}
+    _ecrire(racine, f"{serie}/Carnet.ipynb", json.dumps(carnet))
+    _ecrire(racine, f"{serie}/faux.py", "")
+    rapport = cpo.analyser(racine)
+    assert rapport["exposes"] == []
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/faux.py"]
+
+
+def test_le_preambule_ipython_ne_valide_pas_un_import_transitif_dans_un_module(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["import visible"])
+    _ecrire(racine, f"{serie}/visible.py", "%load_ext autoreload\n%autoreload 2\nimport faux")
+    _ecrire(racine, f"{serie}/faux.py", "")
+    rapport = cpo.analyser(racine)
+    assert rapport["exposes"] == [f"{serie}/visible.py"]
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/faux.py"]
 
 
 def test_magic_dans_chaine_et_cellule_shell_ne_sont_pas_du_python():
@@ -139,6 +297,26 @@ def test_un_module_atteint_par_l_outillage_est_du_support(tmp_path):
     rapport = cpo.analyser(racine)
     assert rapport["modules_support_exclus"] == 1
     assert rapport["orphelins_total"] == 0
+
+
+def test_import_qualifie_execute_les_paquets_parents(tmp_path):
+    racine = _arbre(tmp_path)
+    serie = "MyIA.AI.Notebooks/Serie"
+    _carnet(racine, f"{serie}/Carnet.ipynb", ["from app.sous.service import demo"])
+    for chemin, source in {
+        "app/__init__.py": "import dependance",
+        "app/sous/__init__.py": "",
+        "app/sous/service.py": "def demo(): return 1",
+        "dependance.py": "",
+        "autre/__init__.py": "",
+    }.items():
+        _ecrire(racine, f"{serie}/{chemin}", source)
+    rapport = cpo.analyser(racine)
+    assert set(rapport["exposes"]) == {
+        f"{serie}/app/__init__.py", f"{serie}/app/sous/__init__.py",
+        f"{serie}/app/sous/service.py", f"{serie}/dependance.py",
+    }
+    assert rapport["orphelins_non_couverts"] == [f"{serie}/autre/__init__.py"]
 
 
 def test_une_serie_a_deux_niveux_est_resolue(tmp_path):
@@ -459,7 +637,7 @@ def test_une_cellule_non_python_qui_lance_un_script_l_expose(tmp_path):
     """Regle 4 hors Python (#29128) : une cellule C# qui COMPOSE un chemin et
     LANCE un processus execute le script qu'elle nomme.
 
-    Mesure fondatrice : `Search/Part4-Metaheuristics/MGS-07-TSP.ipynb`
+    Mesure fondatrice : `Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb`
     cellule 29 -- `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`, garde
     `File.Exists`, puis `new ProcessStartInfo` / `Process.Start`. La cellule
     ne parse pas en Python : le nom est lu en TEXTE.
@@ -529,3 +707,75 @@ def test_un_generateur_sous_data_est_du_support(tmp_path):
                + rapport["orphelins_fond"])
     # Le generateur reste dans l'univers -- il est seulement classe support.
     assert rapport["modules_support_exclus"] >= 1
+
+
+
+def _oversight(tmp_path: Path, cellule: str, dossier_carnet: str) -> dict:
+    """Un generateur declare, son lecteur de cles, et un carnet."""
+    racine = _arbre(tmp_path)
+    securite = "MyIA.AI.Notebooks/GenAI/Security"
+    _carnet(racine, f"{securite}/{dossier_carnet}/Carnet.ipynb", [cellule])
+    _ecrire(racine, f"{securite}/Oversight/oversight_llm_cachegen.py",
+            "from cles import charge")
+    _ecrire(racine, f"{securite}/Oversight/cles.py", "def charge(): pass")
+    return cpo.analyser(racine)
+
+
+def test_un_generateur_declare_dont_la_sortie_est_lue_est_du_support(tmp_path):
+    rapport = _oversight(
+        tmp_path, 'open("oversight-nim-llm-cache.json")', "Oversight")
+    assert rapport["orphelins_total"] == 0
+    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt.
+    dossier = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+    assert rapport["supports_declares"] == [
+        f"{dossier}/cles.py",
+        f"{dossier}/oversight_llm_cachegen.py",
+    ]
+
+
+@pytest.mark.parametrize("cellule, dossier", [
+    ('open("autre-cache.json")', "Oversight"),
+    ('open("oversight-nim-llm-cache.json")', "Ailleurs"),
+])
+def test_une_declaration_non_verifiee_ne_masque_rien(tmp_path, cellule, dossier):
+    """La sortie n'est plus lue, ou lue hors du dossier : le signalement
+    revient, declaration ou pas."""
+    rapport = _oversight(tmp_path, cellule, dossier)
+    assert rapport["orphelins_total"] == 2
+    assert rapport["supports_declares"] == []
+
+
+def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
+    racine = _arbre(tmp_path)
+    projet = "MyIA.AI.Notebooks/cross-series/matching-cv"
+    autre = "MyIA.AI.Notebooks/cross-series/autre"
+    _ecrire(racine, f"{projet}/main.py", "import moteur")
+    _ecrire(racine, f"{projet}/moteur.py", "import noyau")
+    _ecrire(racine, f"{projet}/noyau.py", "pass")
+    _ecrire(racine, f"{projet}/scripts/fairness_report.py", "import mesure")
+    _ecrire(racine, f"{projet}/mesure.py", "pass")
+    _ecrire(racine, f"{autre}/main.py", "pass")
+
+    rapport = cpo.analyser(racine, "cross-series")
+    assert rapport["exposes"] == [
+        f"{projet}/{nom}.py" for nom in ("main", "mesure", "moteur", "noyau")
+    ]
+    assert rapport["orphelins_non_couverts"] == [f"{autre}/main.py"]
+    assert rapport["entrees_applicatives"] == [
+        f"{projet}/main.py", f"{projet}/scripts/fairness_report.py"
+    ]
+    assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []
+
+
+def test_lanceur_prover_documente_est_une_entree(tmp_path):
+    racine = _arbre(tmp_path)
+    projet = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
+    _ecrire(racine, f"{projet}/run_prover_bg.py", "from prover import moteur")
+    _ecrire(racine, f"{projet}/prover/__init__.py", "")
+    _ecrire(racine, f"{projet}/prover/moteur.py", "pass")
+    _ecrire(racine, f"{projet}/autre.py", "pass")
+
+    rapport = cpo.analyser(racine, "SymbolicAI")
+    assert f"{projet}/run_prover_bg.py" in rapport["entrees_applicatives"]
+    assert f"{projet}/prover/moteur.py" in rapport["exposes"]
+    assert f"{projet}/autre.py" in rapport["orphelins_non_couverts"]

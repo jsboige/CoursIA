@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 64da9c0a4861c3d337eaa6dc5dd4469a9aa1da08
+csharp_sha: ec86361fbea4602a7ab21722312d949e5efaf55d
+content_python_sha: 9548964cca82e69e2203deb7570a68425e8e06db5ba6b3fea2e47c094d889d68
+content_csharp_sha: 413d7d6aec63affe2a98020e97425938657096c46e55110affc4fc57c59d73d6
+reason: 'Reaudit après correction du nombre de graines dans la prose : quatre graines
+  déclarées et utilisées, exécution intégrale réussie ; attestation réémise sur le
+  HEAD contenant le notebook corrigé et normalisé.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA-2
+python_sha: 74f2efe8d8425680c893f3aa1558155e374cf8bd
+csharp_sha: bf2506479c5dcbece8c7bffa40a0197e99382098
+content_python_sha: 2265963c14d68e66f66ef0e986fed7b5591fffe57c730d9af3cb2a03b8d10a4e
+content_csharp_sha: b69cb9330601e42f951355fac77ac06a5c0a258d1f8ca080f01eca1708b9cc91
+reason: 'Re-attestation apres fusion d''origin/main : les deux cotes ont recu la section
+  Source du credit Yurichev (#19278, PR #31779, cellules markdown seules) ; le cote
+  C# porte en plus la lecture chiffree recalee sur les sorties commitees (#31761)
+  -- durees verifiees dans les sorties des jumeaux du 16 (Python : 0.14 ms, 1.8 ms,
+  18.7 ms ; C# : 1,15 ms, 20,3 ms, 13,8 ms) et 1245 ms dans la sortie locale. Aucune
+  cellule de code ni sortie modifiee.'
+audit_kind: manual

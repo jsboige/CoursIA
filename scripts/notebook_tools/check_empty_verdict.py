@@ -1,6 +1,6 @@
 """Detect a verdict asserted on an INVALID measurement in a committed output.
 
-Issue #21750. Measured instance: ``MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb``
+Issue #21750. Measured instance: ``MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb``
 (cell 25, ``test_logit_bias_consistency``), at the head of PR #21162.
 
 The cell measures one endpoint, then prints a conclusion:
@@ -227,7 +227,7 @@ def _git(root: Path, args: list[str]) -> str:
     """Un appel git dont l'echec est une MESURE IMPOSSIBLE, pas un ensemble vide."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(root), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(root), *args],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             check=True,
         )

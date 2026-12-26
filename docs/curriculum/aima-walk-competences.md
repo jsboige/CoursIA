@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-24
+
 <!--
   FICHIER MANUEL — cartographie compétences du parcours pilote (issue #17982, étapes 1-2).
   Compagnon de docs/curriculum/aima-walk.md (EPIC #13844 Phase 2, #15807) : ce fichier
@@ -41,21 +43,21 @@ référencent les phases de [aima-walk.md](aima-walk.md).
 
 | Étape | Notebook(s) | Compétences | Justification (ce que le notebook fait faire) |
 |---|---|---|---|
-| 1 (P1) | Search-01-StateSpace | RCA-4C, AI4K12-2 | L'apprenant formule un problème en triple état-initial/successeurs/but — le geste exact de la délimitation de problème — et acquiert le vocabulaire de représentation que tout le reste du parcours réutilise. |
-| 2 (P1) | Search-02-Uninformed + 02b-NetworkX | RCA-3C, AI4K12-2 | Il implémente puis instrumente BFS/DFS/coût uniforme dans NetworkX, distinguant sur des traces d'exécution ce que chaque stratégie garantit (complétude, optimalité) — les fondements, exécutés. |
-| 3 (P1) | Search-03-Informed + 03e-AStar-Optimality | RCA-3C, RCA-3A, AI4K12-2 | Il règle A* avec des heuristiques dont il vérifie l'admissibilité et la cohérence, puis le compagnon formel lui fait relire la preuve d'optimalité — comprendre le fondement, pas seulement appeler la fonction. |
-| 4 (P2) | Search-04-LocalSearch | RCA-3C, RCA-3A | Il compare hill-climbing et recuit simulé sur des paysages où le premier se fige dans un optimum local : il applique une technique en observant ses conditions de défaillance. |
-| 5 (P2) | Search-05-GeneticAlgorithms + MGS-01-Introduction | RCA-3A, RCA-4A, AI4K12-3 | Il fait tourner un algorithme génétique puis ouvre sur les métaheuristiques composées de la série MGS : assembler opérateurs et boucle évolutionnaire relève de la conception d'architecture de solveur. |
-| 6 (P3) | Search-06-AdversarialSearch | RCA-3C, AI4K12-2 | Il développe l'arbre de jeu de minimax et l'élague en alpha-bêta : représenter un adversaire comme un arbre de décision séquentiel et raisonner dessus. |
-| 7 (P3) | Search-07-MCTS-And-Beyond | RCA-3A, AI4K12-3 | Il fait échantillonner Monte-Carlo Tree Search par bandits sur des simulations répétées — appliquer une technique d'apprentissage par exploration à la décision séquentielle. |
+| 1 (P1) | Search-01-StateSpace-Python | RCA-4C, AI4K12-2 | L'apprenant formule un problème en triple état-initial/successeurs/but — le geste exact de la délimitation de problème — et acquiert le vocabulaire de représentation que tout le reste du parcours réutilise. |
+| 2 (P1) | Search-02-Uninformed-Python + 02b-NetworkX | RCA-3C, AI4K12-2 | Il implémente puis instrumente BFS/DFS/coût uniforme dans NetworkX, distinguant sur des traces d'exécution ce que chaque stratégie garantit (complétude, optimalité) — les fondements, exécutés. |
+| 3 (P1) | Search-03-Informed-Python + 03e-AStar-Optimality | RCA-3C, RCA-3A, AI4K12-2 | Il règle A* avec des heuristiques dont il vérifie l'admissibilité et la cohérence, puis le compagnon formel lui fait relire la preuve d'optimalité — comprendre le fondement, pas seulement appeler la fonction. |
+| 4 (P2) | Search-04-LocalSearch-Python | RCA-3C, RCA-3A | Il compare hill-climbing et recuit simulé sur des paysages où le premier se fige dans un optimum local : il applique une technique en observant ses conditions de défaillance. |
+| 5 (P2) | Search-05-GeneticAlgorithms-Python + MGS-01-Introduction-CSharp | RCA-3A, RCA-4A, AI4K12-3 | Il fait tourner un algorithme génétique puis ouvre sur les métaheuristiques composées de la série MGS : assembler opérateurs et boucle évolutionnaire relève de la conception d'architecture de solveur. |
+| 6 (P3) | Search-06-AdversarialSearch-Python | RCA-3C, AI4K12-2 | Il développe l'arbre de jeu de minimax et l'élague en alpha-bêta : représenter un adversaire comme un arbre de décision séquentiel et raisonner dessus. |
+| 7 (P3) | Search-07-MCTS-And-Beyond-Python | RCA-3A, AI4K12-3 | Il fait échantillonner Monte-Carlo Tree Search par bandits sur des simulations répétées — appliquer une technique d'apprentissage par exploration à la décision séquentielle. |
 | 8 (P4) | CSP-01-Fundamentals-Python | RCA-4C, AI4K12-2 | Il modélise un problème en variables/domaines/contraintes puis le résout par backtracking : une seconde famille de délimitation formelle de problème. |
 | 9 (P4) | CSP-02-Consistency-Python | RCA-3A | Il propage la cohérence d'arc (AC-3) et ordonne les variables (MRV, forward-checking), mesurant l'effet de chaque heuristique sur l'arbre de recherche. |
 | 10 (P5) | Tweety-2-Basic-Logics | RCA-3C, AI4K12-2 | Il représente des énoncés en logique propositionnelle et fait répondre un solveur Tweety : la représentation symbolique comme fondement vérifié par la machine. |
 | 11 (P5) | Tweety-2c-FOL-Csharp | RCA-3A, AI4K12-2 | Il transpose les mêmes requêtes en logique du premier ordre sur le twin .NET : transférer une représentation d'un formalisme à une API sœur. |
 | 12 (P5) | Tweety-03-Advanced-Logics-Python | RCA-3C | Il exécute des inférences en logiques par défaut et modales : comprendre que « raisonner » se décline en sémantiques différentes selon ce qu'on veut capturer. |
 | 13 (P6) | Série Planners (PDDL/STRIPS) | RCA-4C, RCA-3A | Il décrit des domaines et problèmes en PDDL puis enchaîne les plans d'un solveur STRIPS : la planification comme CSP séquencé, délimitée puis résolue. |
-| 14 (P7) | PyMC-04-Bayesian-Networks | RCA-3C, RCA-3A, AI4K12-2 | Il code un réseau bayésien, en lance l'inférence exacte puis MCMC, et voit la distribution posterieure se construire : raisonnement probabiliste représenté ET appliqué. |
-| 15 (P7) | PyMC-05-Causal-Inference | RCA-3A, AI4K12-2 | Il intervient sur un graphe causal (`do`, contre-factuels) et compare à l'observation simple : appliquer la distinction corrélation/causalité sur des calculs qu'il exécute. |
+| 14 (P7) | PyMC-04-Bayesian-Networks-Python | RCA-3C, RCA-3A, AI4K12-2 | Il code un réseau bayésien, en lance l'inférence exacte puis MCMC, et voit la distribution posterieure se construire : raisonnement probabiliste représenté ET appliqué. |
+| 15 (P7) | PyMC-05-Causal-Inference-Python | RCA-3A, AI4K12-2 | Il intervient sur un graphe causal (`do`, contre-factuels) et compare à l'observation simple : appliquer la distinction corrélation/causalité sur des calculs qu'il exécute. |
 | 16 (P8) | Probas/DecisionTheory (DecPyMC-01 + 07) | RCA-3C, RCA-3A, AI4K12-2, AI4K12-3 | Il combine un posterior (Phase 7) avec une fonction d'utilité pour choisir l'action à utilité espérée maximale, évalue la valeur de l'information d'une observation avant de l'acquérir, et pose un MDP à Bellman (bandits) : la décision sous incertitude, représentée et exécutée. |
 | 17 (P9) | GameTheory-02-NormalForm | RCA-3C, AI4K12-2 | Il calcule des équilibres purs et mixtes de jeux sous forme normale : représenter une interaction stratégique et raisonner jusqu'à ses points fixes. |
 | 18 (P9) | GameTheory-06-EvolutionTrust | RCA-3A, AI4K12-3 | Il programme des stratégies et les affronte dans un tournoi d'Axelrod où la coopération émerge des scores cumulés : appliquer l'apprentissage par répétition à la dynamique de confiance. |
@@ -148,4 +150,4 @@ futurs mappings restent comparables.
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2023 - AI4K12 AAAI-CSTA - Five Big Ideas in AI poster v2 EN.pdf`
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2020 - AI4K12 AAAI-CSTA - Cinq grandes idees en IA poster FR.pdf`
 - Parcours cartographié : [aima-walk.md](aima-walk.md) (#15807, PR #15820) ; nomenclature des blocs RCA/RCE extraite des tableaux 1 de chaque référentiel UNESCO, vérifiée sur les PDF archivés.
-- Ancrages de contenu vérifiés dans les sources des carnets : objectifs « hallucinations » et « enjeux éthiques » de `GenAI/Texte/01_OpenAI_Intro.ipynb` (cellules 2-3), « réduire les hallucinations » / « vérifiabilité » de `05_RAG_Modern.ipynb` (cellules 8, 33).
+- Ancrages de contenu vérifiés dans les sources des carnets : objectifs « hallucinations » et « enjeux éthiques » de `GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` (cellules 2-3), « réduire les hallucinations » / « vérifiabilité » de `05_RAG_Modern.ipynb` (cellules 8, 33).

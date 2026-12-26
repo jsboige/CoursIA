@@ -1,0 +1,9 @@
+- name: "KNOTS-04 Geometrie-Hyperbolique"
+  family: SymbolicAI/Lean/Noeuds
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-11 (myia-po-2023:CoursIA-2, #30809) : paire declaree apres audit firsthand. Le jumeau C# recalcule le coeur mathematique (volume de Bloch-Wigner par serie de Clausen, equation de raccordement z . z' . z'' = -1, formes des tetraedres ideaux de 4_1) en BCL seule ; il reprend les valeurs que seul SnapPy sait produire (volumes de remplissages de Dehn, volumes des autres noeuds) comme constantes de reference declarees, avec controle par assertions de proprietes calculables (classification hyperbolique, monotonie, borne, egalite 2 . D(z) = volume total)."
+    - "Precision : le jumeau Python calcule D(z) avec `mpmath` a 50 decimales ; le jumeau C# travaille en double precision avec des series tronquees (2 000 000 / 1 000 000 termes), d'ou une erreur de troncature de l'ordre de 1/N^2 (~1e-13 en route 1, ~1e-12 en route 2, soit 12-13 chiffres) — pas l'epsilon machine. Il compare a la reference avec une tolerance de 1e-11. Aucun moteur de theorie des noeuds n'est invoque du cote C#."
+    - "Exercices 1 a 3 : stubs non resolus des deux cotes (meme signature d'appel, meme forme de sortie)."

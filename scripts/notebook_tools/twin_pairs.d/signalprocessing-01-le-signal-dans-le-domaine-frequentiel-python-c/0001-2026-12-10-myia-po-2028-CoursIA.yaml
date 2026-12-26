@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 962041040300e4dab38adaa3b8063fb428335bfc
+csharp_sha: 2d6e985adf092d006b2198e1b4909c4c8828aaf3
+content_python_sha: 310ea82b4df20d7956e5efa23b625807ee1c990bca7526b17b54cf61c0335525
+content_csharp_sha: e02e729d145a5f91d94180c404b40396a44698081a29cac63949a9cd7842b421
+reason: 'Portage C# ecrit a la main, execute sur noyau .net-csharp neuf (dotnet_executor.py)
+  : 11 cellules code, 0 erreur ; les onze grandeurs imprimees verifiees egales a celles
+  du carnet Python (50,0 Hz, 501 bins, 400/300 Hz, 500,0->500,0 et 500,0->0,000, 0,45/0,68,
+  [6,4,4,6], ecart 5,5, controle exhaustif 900/388/0/588/7/0). Residus d''arrondi
+  propres a la TFD du carnet (1.998e-15 contre 1.3322676295501878e-15) nommes dans
+  la lecture de resultat.'
+audit_kind: manual

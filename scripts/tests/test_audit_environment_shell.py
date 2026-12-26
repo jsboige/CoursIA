@@ -64,6 +64,7 @@ printf '%s\n' "$OS_MODE"
     "python3": r'''#!/usr/bin/env bash
 if [[ "$1" == "--version" ]]; then echo 'Python 3.12.0'; exit 0; fi
 if [[ "$1" == "-m" && "$2" == "pip" ]]; then exit 1; fi
+if [[ "$1" == "-c" && "$2" == *EXTERNALLY-MANAGED* ]]; then echo "${MANAGED:-non}"; fi
 exit 0
 ''',
     "conda": r'''#!/usr/bin/env bash
@@ -74,10 +75,15 @@ exit 0
     "jupyter": r'''#!/usr/bin/env bash
 if [[ "$1" == "--version" ]]; then echo 'Selected Jupyter core packages'; exit 0; fi
 if [[ "$1" == "lab" ]]; then echo '4.0.0'; exit 0; fi
+if [[ "$1" == "kernelspec" ]]; then printf 'Available kernels:\n%b' "${KERNELS:-}"; fi
 exit 0
 ''',
     "dotnet": r'''#!/usr/bin/env bash
-if [[ "$1" == "--list-sdks" ]]; then echo '9.0.100 [/fake/sdk]'; exit 0; fi
+if [[ "$1" == "--list-sdks" ]]; then
+  echo '9.0.100 [/fake/sdk]'
+  [[ -z "${SDK10:-}" ]] || echo '10.0.100 [/fake/sdk]'
+  exit 0
+fi
 if [[ "$1" == "tool" ]]; then printf 'Package Id Version\nmicrosoft.dotnet-interactive 1.0.0\n'; exit 0; fi
 exit 0
 ''',
@@ -108,7 +114,10 @@ def audit_runner(
     calls_file = tmp_path / "df-calls.txt"
 
     def run(
-        mode: str = "empty", os_name: str = "Linux", free_kb: int = 83886080
+        mode: str = "empty",
+        os_name: str = "Linux",
+        free_kb: int = 83886080,
+        **overrides: str,
     ) -> subprocess.CompletedProcess[str]:
         env = dict(os.environ)
         env.update(
@@ -118,13 +127,15 @@ def audit_runner(
             FREE_KB=str(free_kb),
             DF_CALLS=str(calls_file),
         )
+        env.update(overrides)
         return subprocess.run(
             [BASH, str(SCRIPT)],
             cwd=tmp_path,
             env=env,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             capture_output=True,
-            timeout=15,
+            timeout=60,  # 15 s sont dépassées sous Windows sur une machine chargée
         )
 
     return run, calls_file
@@ -206,3 +217,40 @@ def test_pgrep_bsd_sans_option_count(audit_runner, mode: str, count: int) -> Non
         assert f"{warning} {count} instance(s) en cours" in result.stdout
     else:
         assert warning not in result.stdout
+
+
+def _erreurs_critiques(result: subprocess.CompletedProcess[str]) -> str:
+    return next(line for line in result.stdout.splitlines() if "Erreurs critiques" in line)
+
+
+def test_conda_absent_nest_pas_une_erreur(audit_runner) -> None:
+    """Le README demande un venv ; Conda reste facultatif."""
+    run, calls_file = audit_runner
+    path = f"{calls_file.parent / 'bin'}:/usr/bin:/bin"
+    with_conda = run(PATH=path)
+    (calls_file.parent / "bin" / "conda").unlink()
+    without_conda = run(PATH=path)
+
+    assert "[INFO] Conda Absent du PATH" in without_conda.stdout
+    assert _erreurs_critiques(without_conda) == _erreurs_critiques(with_conda)
+
+
+def test_noyaux_et_sdk_manquants_donnent_leur_commande(audit_runner) -> None:
+    run, _ = audit_runner
+    result = run()
+    assert "[WARNING] Kernel .net-csharp Non enregistré" in result.stdout
+    assert "dotnet interactive jupyter install" in result.stdout
+    assert "[WARNING] .NET SDK 10 Absent" in result.stdout
+
+    complete = run(
+        KERNELS="  python3  /fake/python3\\n  .net-csharp  /fake/csharp\\n", SDK10="1"
+    )
+    assert "[OK] Kernel python3 Enregistré" in complete.stdout
+    assert "[OK] Kernel .net-csharp Enregistré" in complete.stdout
+    assert ".NET SDK 10" not in complete.stdout
+
+
+def test_python_gere_par_le_systeme_recommande_un_venv(audit_runner) -> None:
+    run, _ = audit_runner
+    assert "-m venv venv" in run(MANAGED="oui").stdout
+    assert "-m venv venv" not in run().stdout

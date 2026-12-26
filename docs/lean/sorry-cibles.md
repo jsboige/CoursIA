@@ -1,5 +1,7 @@
 # Sorry-cibles documentés — format et usage
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 Règle courte : [`.claude/rules/anti-regression.md`](../../.claude/rules/anti-regression.md), section « Sorry-cibles documentés ». Cette note en donne le format, les niveaux et le lien avec le harnais prover.
 
 ## Pourquoi

@@ -18,9 +18,16 @@ fait un test parametre par fichier) et le reparateur
 (`fix_quote_path_calls.py`, qui applique la correction deterministe). La
 definition d'un appel fautif vit donc ici, une seule fois.
 
+Le predicat ne depend pas du NOM du helper : `_git`, `git_output`,
+`run_git` emettent les memes chemins que `git`, et un predicat qui ne lisait
+que le nom litteral `git` laissait VERTS des fichiers dont le wrapper
+emettait des chemins cites (angle mort mesure sur #32632).
+
 L'exemption par runner est mesuree, jamais declaree par son nom : un litteral
 execute par un runner local n'est couvert que si le corps de ce runner injecte
-vraiment le drapeau a chaque passage (`runner_injects`).
+vraiment le drapeau a chaque passage (`runner_injects`). L'exemption des
+fichiers de temoins est mesuree de meme : elle tient a l'assertion qui exige
+une sortie CITEE (`has_citation_assertion`).
 """
 from __future__ import annotations
 
@@ -43,14 +50,32 @@ INJECTING_RUNNERS = {
     "anti_entropy_register.py": "_run",
 }
 
+# Fichiers de TEMOINS : ils doivent reproduire le comportement fautif pour le
+# prouver -- une sortie citee ne s'observe pas sur un `git` qui desactive le
+# citement. L'exemption est MESUREE : le fichier doit asserter qu'il attend
+# une sortie citee (`has_citation_assertion`). Retirer cette assertion rend
+# l'exemption perimee, et l'invariant la reclame alors.
+WITNESS_FILES = {
+    "test_quote_path_notebook_organs.py",
+    # Temoin du cite OCTAL : ce fichier epingle `core.quotePath=true` dans
+    # le depot qu'il construit, pour montrer que `git diff --name-status`
+    # sans `-z` cite une destination accentuee en echappements octal. Le
+    # drapeau du depot `core.quotePath=false` neutraliserait le piege que le
+    # temoin mesure -- le temoin doit reproduire le comportement fautif.
+    # L'exemption reste MESUREE : le fichier asserte qu'il attend une sortie
+    # CITEE (le chemin cite commence par un guillemet).
+    "test_cell_order_ci.py",
+}
+
 
 @dataclass(frozen=True)
 class Offense:
     """Un appel git emetteur de chemins qui ne desactive pas le citement.
 
-    `kind` : `literal` (litteral d'argv fautif), `helper` (le helper `git()`
-    appele avec une sous-commande/option emettrice doit porter le drapeau dans
-    son propre litteral), `runner` (le runner declare n'injecte pas).
+    `kind` : `literal` (litteral d'argv fautif), `helper` (un helper dont le
+    corps construit un argv `git` appele avec une sous-commande/option
+    emettrice doit porter le drapeau dans son propre litteral), `runner` (le
+    runner declare n'injecte pas).
     """
 
     kind: str
@@ -75,6 +100,13 @@ def strings_of(node: ast.AST) -> list[str]:
     return string_elements(node)
 
 
+def before_pathspec(elements: list[str]) -> list[str]:
+    """Les options Git precedent le separateur des chemins litteraux."""
+    if "--" in elements:
+        return elements[:elements.index("--")]
+    return elements
+
+
 def is_path_emitting(elements: list[str]) -> bool:
     """L'appel emet-il des chemins ? Option emettrice OU sous-commande git.
 
@@ -94,8 +126,10 @@ def is_safe(elements: list[str]) -> bool:
     La cle de configuration git est insensible a la casse : `core.quotepath=false`
     vaut `core.quotePath=false`.
     """
-    return any(e in SAFE_ARGS for e in elements) or any(
-        e.strip().lower() == SAFE_CONFIG for e in elements)
+    options = before_pathspec(elements)
+    return any(e in SAFE_ARGS for e in options) or any(
+        flag == "-c" and value.lower() == SAFE_CONFIG
+        for flag, value in zip(options, options[1:]))
 
 
 def git_lists(tree: ast.AST) -> Iterator[ast.List | ast.Tuple]:
@@ -139,17 +173,61 @@ def runner_injects(tree: ast.AST, helper_name: str) -> bool:
 
 def helper_git_list(tree: ast.AST, helper_name: str) -> ast.List | ast.Tuple | None:
     """Le litteral d'argv du corps d'un helper `def helper(*args)`."""
+    return git_helper_literals(tree).get(helper_name)
+
+
+def git_helper_literals(tree: ast.AST) -> dict[str, ast.List | ast.Tuple]:
+    """Tout helper dont le corps construit un argv `git`.
+
+    Le predicat ne doit pas dependre du NOM du helper : un wrapper renomme
+    (`_git`, `git_output`, `run_git`) emet exactement les memes chemins qu'un
+    helper `git`, et l'audit qui ne lisait que le nom litteral `git` le
+    rendait VERT sur un fichier dont le wrapper emettait des chemins cites
+    (angle mort mesure sur #32632).
+
+    Le litteral retenu est le PREMIER argv `git` du corps de la fonction ;
+    un litteral de comparaison (motif de reconnaissance) est exclu par le
+    reparateur, qui refuse de l'ecrire tout seul.
+    """
+    out: dict[str, ast.List | ast.Tuple] = {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == helper_name:
-            for sub in ast.walk(node):
-                if (isinstance(sub, (ast.List, ast.Tuple))
-                        and string_elements(sub)[:1] == ["git"]):
-                    return sub
-    return None
+        if not isinstance(node, ast.FunctionDef):
+            continue
+        for sub in ast.walk(node):
+            if (isinstance(sub, (ast.List, ast.Tuple))
+                    and string_elements(sub)[:1] == ["git"]):
+                out.setdefault(node.name, sub)
+                break
+    return out
 
 
-def helper_calls_emitting_paths(tree: ast.AST, helper_name: str) -> list[ast.Call]:
-    """Appels `helper("ls-files", ...)` / `helper("--name-only", ...)`."""
+def helper_call_protects_paths(call: ast.Call) -> bool:
+    """Ne reconnait que les préfixes littéraux de commande sans ambiguïté.
+
+    Dans `git ls-files --exclude -z`, le motif vaut « -z ». Une option
+    dynamique avant le drapeau pourrait aussi en consommer la valeur.
+    """
+    prefix = []
+    for arg in call.args:
+        if not isinstance(arg, ast.Constant) or not isinstance(arg.value, str):
+            break
+        prefix.append(arg.value)
+    commands = ("ls-tree", "ls-files", "diff", "show", "log")
+    if (len(prefix) >= 3 and prefix[0] == "-c"
+            and prefix[1].lower() == SAFE_CONFIG and prefix[2] in commands):
+        return True
+    if not prefix or prefix[0] not in commands:
+        return False
+    for option in prefix[1:]:
+        if option == "-z":
+            return True
+        if option not in ("-r", "--name-only", "--name-status"):
+            break
+    return False
+
+
+def unsafe_helper_path_calls(tree: ast.AST, helper_name: str) -> list[ast.Call]:
+    """Appels du helper qui emettent des chemins sans protection a cet appel."""
     hits: list[ast.Call] = []
     for node in ast.walk(tree):
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
@@ -157,12 +235,31 @@ def helper_calls_emitting_paths(tree: ast.AST, helper_name: str) -> list[ast.Cal
             strings: list[str] = []
             for arg in node.args:
                 strings.extend(strings_of(arg))
-            if is_path_emitting(strings):
+            if is_path_emitting(strings) and not helper_call_protects_paths(node):
                 hits.append(node)
     return hits
 
 
-def audit_tree(tree: ast.AST, *, runner: str | None = None) -> list[Offense]:
+def has_citation_assertion(tree: ast.AST) -> bool:
+    """Le fichier exige-t-il explicitement une sortie CITEE ?
+
+    Un temoin du comportement fautif doit le prouver : il asserte que la
+    sortie commence par un guillemet. C'est cette assertion qui autorise le
+    fichier a garder une invocation `git` nue ; sa suppression rend
+    l'exemption perimee.
+    """
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "startswith" and node.args):
+            arg = node.args[0]
+            if (isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                    and arg.value.startswith('"')):
+                return True
+    return False
+
+
+def audit_tree(tree: ast.AST, *, runner: str | None = None,
+               witness: bool = False) -> list[Offense]:
     """Les appels fautifs d'un arbre syntaxique, avec leur nature."""
     direct = direct_subprocess_argvs(tree)
     runner_safe = bool(runner) and runner_injects(tree, runner)
@@ -183,12 +280,28 @@ def audit_tree(tree: ast.AST, *, runner: str | None = None) -> list[Offense]:
         offenders.append(Offense(
             "runner", 0, f"runner `{runner}()` sans core.quotePath=false"))
 
-    helper = helper_git_list(tree, "git")
-    if (helper is not None and helper_calls_emitting_paths(tree, "git")
-            and not is_safe(string_elements(helper))):
+    # Un fichier de temoin doit reproduire la sortie citee : ses helpers nus
+    # ne sont pas fautifs, ils sont la preuve.
+    if witness:
+        return offenders
+
+    # Tout helper dont le corps construit un argv `git` est juge, quel que
+    # soit son NOM : `_git` emet les memes chemins que `git`. Le runner declare
+    # est juge par SA regle (il doit injecter) : le meme site ne peut pas etre
+    # signale deux fois.
+    for helper_name, helper in git_helper_literals(tree).items():
+        if helper_name == runner:
+            continue
+        if is_safe(string_elements(helper)):
+            continue
+        if not unsafe_helper_path_calls(tree, helper_name):
+            continue
+        # Un litteral execute par un runner qui injecte est couvert.
+        if runner_safe and id(helper) not in direct:
+            continue
         offenders.append(Offense(
             "helper", helper.lineno,
-            "helper git() sans core.quotePath=false", helper))
+            f"helper {helper_name}() sans core.quotePath=false", helper))
 
     return offenders
 
@@ -197,4 +310,6 @@ def audit_source(text: str, *, filename: str = "<source>",
                  runner: str | None = None) -> list[Offense]:
     """Les appels fautifs d'une source Python (le runner se deduit du nom)."""
     tree = ast.parse(text, filename=filename)
-    return audit_tree(tree, runner=runner or INJECTING_RUNNERS.get(filename))
+    witness = (filename in WITNESS_FILES and has_citation_assertion(tree))
+    return audit_tree(tree, runner=runner or INJECTING_RUNNERS.get(filename),
+                      witness=witness)

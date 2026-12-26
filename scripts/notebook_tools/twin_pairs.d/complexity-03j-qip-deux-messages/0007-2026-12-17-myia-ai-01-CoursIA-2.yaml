@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: 420182e675f831d565e18f9a96719f79f8083833
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: 1b06a38623093b4a71dc0b9c115ec8a89c15ec08d0fb8a88aa56226d3c117b79
+reason: '§2c du jumeau C# passe sur Google.OrTools / GLOP (route de bibliotheque)
+  ; le simplexe dual BCL devient la lettre from scratch ; execution complete 51 cellules
+  / 22 de code, 0 erreur ; seize optima identiques a la source ; une difference declaree
+  : optimum unique, loi qui l''atteint non unique'
+audit_kind: manual

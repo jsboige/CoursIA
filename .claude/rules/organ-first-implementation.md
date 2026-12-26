@@ -1,3 +1,7 @@
+---
+paths: MyIA.AI.Notebooks/**
+---
+
 # Organ-first implementation — nommer l'organe natif avant de réimplémenter
 
 S'applique à toute PR qui ajoute ou modifie une implémentation de sémantique dans une série de notebooks, quand une **autre série du dépôt possède déjà l'organe** correspondant (librairie, lake, module, service). Justification, exemple fondateur, détecteur et renvois : [le détail](../../docs/reference/harness-rules-detail.md#organ-first-implementation).

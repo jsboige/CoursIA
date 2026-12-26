@@ -4,8 +4,9 @@ name: Lean derived pages gate
 # -------
 # DETECTEUR de derive des pages derivees de l'arbre Lean, porte par le garde
 # `scripts/lean/check_lean_derived_pages.py` : `docs/reference/lean-theorem-duplicates.md`,
-# `docs/reference/lean-material-map.md` et la table « Statut de maturite » du
-# README de la serie Lean. Elles sont **regenerees**, jamais ecrites a la main
+# `docs/reference/lean-material-map.md`, la table « Statut de maturite » du
+# README de la serie Lean et `docs/reference/lean-notebook-lake-map.md` (#24913).
+# Elles sont **regenerees**, jamais ecrites a la main
 # -- et depuis #30822 elles ne sont plus regenerees par les PR de feature.
 #
 # **Qui possede les pages.** Le bot de regeneration (`derived-pages-cron.yml`,
@@ -75,6 +76,9 @@ name: Lean derived pages gate
 #   - **/lakefile.toml             (les lacs declares hors `.lean`)
 #   - scripts/lean/lean_*.py      (les generateurs, proprietaires des pages)
 #   - scripts/lean/check_lean_derived_pages.py (ce garde)
+#   - scripts/lean/notebook_lake_map.py, scripts/lean/notebook_lake_map_tree.py
+#                                  (le generateur de lean-notebook-lake-map.md et
+#                                  son module feuille : hors du motif lean_*.py)
 #   - docs/reference/lean-*.md    (les pages derivees)
 #   - MyIA.AI.Notebooks/SymbolicAI/Lean/README.md (table « Statut de maturite »,
 #                                  image generee de la table de description --
@@ -100,23 +104,12 @@ name: Lean derived pages gate
 # demande aucun droit.
 
 on:
-  pull_request:
-    paths:
-      - '**/*.lean'
-      - '**/lakefile.toml'
-      - 'scripts/lean/lean_*.py'
-      - 'scripts/lean/check_lean_derived_pages.py'
-      - 'scripts/ci/freshness_attribution.py'
-      - 'scripts/tests/test_freshness_attribution.py'
-      - 'docs/reference/lean-*.md'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/README.md'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb'
-      - '.github/workflows/**'
-      - 'scripts/lean/ci_lakes.json'
-      - 'scripts/lean/lean_births.json'
-      - 'scripts/lean/check_axiom_gate_coverage.py'
-      - 'scripts/lean/count_code_sorry.py'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
   workflow_dispatch:
 
 permissions:

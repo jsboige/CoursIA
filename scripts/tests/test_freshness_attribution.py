@@ -35,6 +35,7 @@ Le quatrieme ferme le sens inverse : « je n'ai pas pu mesurer » n'est jamais
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -48,6 +49,7 @@ from freshness_attribution import (  # noqa: E402
     VERDICTS,
     attribuer,
     base_lisible,
+    echapper,
     entrees_touchees,
     fichiers_propres,
     message,
@@ -155,6 +157,53 @@ def test_controle_negatif_une_pr_qui_ajoute_un_carnet_est_causee(depot):
     assert verdict["bloquant"] is True
 
 
+@pytest.mark.parametrize("quote_path", ["true", "false"])
+def test_carnet_accentue_attribue_dans_ordre_des_commits(depot, quote_path):
+    _git(depot, "config", "core.quotePath", quote_path)
+    carnet = "MyIA.AI.Notebooks/GenAI/SemanticKernel/Carnet-accentué-Python.ipynb"
+    _commit(depot, carnet, "v1", "ajout du carnet")
+    _commit(depot, "notes.md", "notes", "autre fichier")
+    _commit(depot, carnet, "v2", "mise à jour du carnet")
+
+    fichiers = fichiers_propres(depot, "main")
+    assert fichiers == [carnet, "notes.md"]
+    assert attribuer(True, fichiers, MOTIFS) == {
+        "verdict": "causee", "bloquant": True, "fichiers_entree": [carnet],
+    }
+
+
+@pytest.mark.skipif(os.name != "posix", reason="noms de fichiers propres à POSIX")
+def test_noms_git_conservent_separateurs_blancs_et_octets(depot):
+    carnet = os.fsdecode(b"dossier/ligne\navec\tretour\r-\xff.ipynb")
+    voisin = " carnet.ipynb "
+    _commit(depot, carnet, "{}", "carnet")
+    _commit(depot, voisin, "notes", "fichier dont le suffixe est différent")
+
+    fichiers = fichiers_propres(depot, "main")
+    assert fichiers == [voisin, carnet]
+    assert attribuer(True, fichiers, MOTIFS)["fichiers_entree"] == [carnet]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="octet hors UTF-8 dans un nom Git")
+def test_pyodide_restitue_le_nom_git_en_json_utf8(depot):
+    nom = os.fsdecode(b"module-\xff.ipynb")
+    _commit(depot, nom, "{}", "ajout d'une entrée du census")
+    # Les artefacts du census sont absents de ce dépôt : la dérive doit bloquer.
+    resultat = subprocess.run(
+        [sys.executable, os.path.join(RACINE, "scripts/ci/check_pyodide_census_fresh.py"),
+         "--repo", str(depot), "--base", "main", "--json"],
+        env={**os.environ, "PYTHONIOENCODING": "utf-8:strict"}, capture_output=True)
+    assert resultat.returncode == 1
+    attribution = json.loads(resultat.stdout.decode("utf-8"))["attribution"]
+    assert attribution == {"verdict": "causee", "bloquant": True, "fichiers_entree": [nom]}
+
+
+@pytest.mark.skipif(os.name != "posix", reason="octet hors UTF-8 dans un nom Git")
+def test_annotation_du_nom_git_tient_sur_une_ligne_utf8():
+    nom = os.fsdecode(b"caf\xc3\xa9-\xff%\n.ipynb")
+    assert echapper(nom) == r"café-\udcff%25%0A.ipynb"
+
+
 def test_controle_positif_une_fusion_de_base_perimee_est_heritee(depot, tmp_path):
     """La fusion ramene des fichiers que la branche n'ecrit pas : `--no-merges`."""
     # La base avance sur une ENTRÉE (le carnet), sans que la PR l'ecrive.
@@ -197,8 +246,9 @@ def test_les_carnets_racine_de_la_serie_lean_sont_des_entrees():
     de maturite -- echappaient a l'entree, et une PR qui les ecrivait sans
     regenerer le README etait classee `heritee` au lieu de `causee`.
 
-    Le test fige les DEUX listes -- le module et le `paths:` du workflow --
-    pour que le motif racine ne disparaisse pas en silence d'un seul cote.
+    Le test fige les DEUX listes -- le module et les `paths` des gardes de la
+    voie rapide (tranche 61 de #25510) -- pour que le motif racine ne
+    disparaisse pas en silence d'un seul cote.
     """
     sys.path.insert(0, os.path.join(RACINE, "scripts", "lean"))
     from check_lean_derived_pages import MOTIFS_ENTREE
@@ -208,9 +258,13 @@ def test_les_carnets_racine_de_la_serie_lean_sont_des_entrees():
     assert attribuer(True, [carnet_racine], MOTIFS_ENTREE)["verdict"] == "causee"
     assert "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb" in MOTIFS_ENTREE
 
-    workflow = os.path.join(RACINE, ".github", "workflows",
-                            "lean-derived-pages-gate.yml")
-    with open(workflow, encoding="utf-8") as flux:
-        contenu = flux.read()
-    assert "'MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb'" in contenu
-    assert "'MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb'" in contenu
+    yaml = pytest.importorskip("yaml")
+    tranche = os.path.join(RACINE, "scripts", "ci", "fast_lane_registry.d",
+                           "tranche61.yaml")
+    with open(tranche, encoding="utf-8") as flux:
+        gardes = [g for g in yaml.safe_load(flux)["guards"]
+                  if g["source"] == "lean-derived-pages-gate.yml"]
+    assert len(gardes) == 2
+    for garde in gardes:
+        assert "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb" in garde["paths"]
+        assert "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb" in garde["paths"]

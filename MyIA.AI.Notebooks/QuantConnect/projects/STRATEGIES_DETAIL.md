@@ -12,7 +12,7 @@ Descriptions par catégorie des projets de trading algorithmique. Pour le tablea
 | PuppiesOfTheDow | 1.99 | **0.30** | effondrement -85% |
 | ML-Trend-Scanning | 0.66 | **0.33** | effondrement -50% |
 | AllWeather | 0.67 | **0.47** | dégradation -30% |
-| LongShortHarvest | 3.39 | **1.64** | tient (PSR 98.7%, le plus robuste) |
+| LongShortHarvest | 3.39 | **1.64** | tient (PSR 98.7% : un vrai Sharpe supérieur à 1 est très probable, [lire le PSR](../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) |
 | TrendWeather | 1.16 | **0.948** | tient (PSR 56.6%, meilleur composite) |
 
 Leaders vérifiés alignés (backbone no-ML) : **EMATrend 0.611** / **composite-c2 0.574**. Discriminateur : la résistance aux frais dépend du *realized-turnover* (fréquence × taille par trade × homogénéité des frais du panier), pas de l'asset-class. Catalogue complet + comparatifs best-vs-aligned + diagnostics par stratégie : [docs/qc/qc-comparative-backtests.md](../../../docs/qc/qc-comparative-backtests.md) (See #1630).
@@ -65,7 +65,7 @@ Leaders vérifiés alignés (backbone no-ML) : **EMATrend 0.611** / **composite-
 - **MeanReversion** : Signaux RSI multi-asset, achat en survente, vente en surachat.
 - **TrendFilteredMeanReversion** : RSI(2) pullback sur SPY conditionné par régime bull (SMA200). Time stop 5 jours. Signal valide (70 % de trades gagnants) mais trop rare (8,4 trades/an sur 2015-2024).
 - **PairsTrading** : Arbitrage statistique sur paires d'actions cointégrées. Paires non cointégrées 2010-2026.
-- **ETF-Pairs** : Cointegration-based pairs trading sur ETFs. Cointégration instable.
+- **ETF-Pairs** : Pairs trading cointégré sur les 10 plus gros constituants de l'ETF IYM (actions de matières, 2015-2024). Règle annoncée enfin exécutée — et **négative** : Sharpe -0,568, gain net -8,65 %, PSR 0,000 % (avant correctifs : -0,295). Le drawdown, lui, passe de 26,6 % à 14,3 %.
 
 ## Options & Volatilité (Avancé)
 
@@ -180,9 +180,9 @@ Projets présents sur le disque sans entrée dans les sections thématiques ci-d
 - [Corrective-AI](Corrective-AI/) : Corrective AI / meta-labeling (Ch08-02) — stub planifié, pas de main.py
 - [Ensemble-DLinear-TFT](Ensemble-DLinear-TFT/) : recherche DL ensemble DLinear + TFT — pas de main.py (research)
 - [Filing-Language-Stability](Filing-Language-Stability/) : recherche NLP stabilité du langage des filings (qc-research #20966)
-- [GlobalMacro-Regime](GlobalMacro-Regime/) : rotation macro par régime — PSR 16.7 % (plus haute de la cohorte, sous le seuil)
+- [GlobalMacro-Regime](GlobalMacro-Regime/) : rotation macro par régime — PSR 16.7 % (plus haut de la cohorte, sous le seuil de tri de 50 %)
 - [GraphSAGE-MultiAsset-Ranking](GraphSAGE-MultiAsset-Ranking/) : recherche GNN ranking multi-actifs — pas de main.py (research)
-- [HAR-RV-J-Kelly](HAR-RV-J-Kelly/) : volatilité HAR-RV + Kelly (variante J) — Needs-improvement (Sharpe 0.531 aligné)
+- [HAR-RV-J-Kelly](HAR-RV-J-Kelly/) : volatilité HAR-RV + Kelly (variante J) — Needs-improvement (Sharpe 0.479 depuis la correction de la variance prévue, 0.527 avant, #34669)
 - [HAR-RV-Kelly](HAR-RV-Kelly/) : volatilité HAR-RV + Kelly — Needs-improvement (Sharpe 0.146)
 - [LowBeta-Industries-QC](LowBeta-Industries-QC/) : vérification de l'article AFP « Low Beta Portfolios Across Industries » (qc-research #18469) — 3 bras QC Cloud 2010-2026, même harnais : bras article Sharpe 0.623 vs SPY 0.615, alpha CAPM 0.042 %/mois (t = 0.27) → **NO BEATS** (See #17500, projet livré par #17509)
 - [Mamba-Crypto-Ranking](Mamba-Crypto-Ranking/) : recherche DL Mamba ranking crypto — pas de main.py (research)
@@ -194,7 +194,7 @@ Projets présents sur le disque sans entrée dans les sections thématiques ci-d
 - [Sparse-Index-Tracking-QC](Sparse-Index-Tracking-QC/) : réplication creuse d'indice (fiche squelette)
 - [ShortTermReversalFutures-QC](ShortTermReversalFutures-QC/) : vérification de l'article « Short Term Reversal With Futures » (qc-research 15366, draft) — 2 bras QC Cloud sous frais IBKR : longue 2016-2026 Sharpe **−0.474** (net −31.7 %, MaxDD 44.9 %), alignée 2018-2025 Sharpe **−0.345** (net −9.9 %) → **NO BEATS** contre le cash, aucun chiffre article à battre (liens morts) (See #18466)
 - [TFT-Crypto-Ranking](TFT-Crypto-Ranking/) : recherche DL TFT ranking crypto — pas de main.py (research)
-- [Vol-Ensemble-Conservative](Vol-Ensemble-Conservative/) : ensemble volatilité conservateur — Needs-improvement (Sharpe 0.265)
+- [Vol-Ensemble-Conservative](Vol-Ensemble-Conservative/) : ensemble volatilité conservateur — Needs-improvement (Sharpe 0.312 depuis la correction de la variance prévue, 0.269 avant, #34669)
 - [Vol-GARCH-Target](Vol-GARCH-Target/) : vol targeting GARCH — Needs-improvement (Sharpe 0.325)
 - [VolTarget-Momentum](VolTarget-Momentum/) : vol-target momentum — Needs-improvement (Sharpe 0.500)
 - [composite-c1-multiasset](composite-c1-multiasset/) : composite multi-actifs (jumeau de composite-c2-equityfactor) — Needs-improvement / near-cash

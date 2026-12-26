@@ -24,12 +24,32 @@ from __future__ import annotations
 
 import json
 import sys
+import types
 from pathlib import Path
 
 # Make the package importable regardless of how pytest is invoked.
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
+
+
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
+
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
+
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
 
 # The shape of Panel.lean on the seat: a docstring whose prose says "sorry",
 # then declarations whose proofs hold real tokens.
@@ -130,12 +150,10 @@ def test_file_find_sorry_lines_without_file_says_so():
 
 
 def test_submit_tactic_says_it_did_not_edit(tmp_path, monkeypatch):
-    import prover.verifier as verifier_mod
-
     def _no_build(_project_dir):
         raise AssertionError("submit_tactic must not reach the verifier")
 
-    monkeypatch.setattr(verifier_mod, "get_verifier", _no_build)
+    _patch_verifier(monkeypatch, _no_build)
     tools = _tactic_tools(tmp_path, PANEL_LIKE)
     answer = json.loads(tools.submit_tactic("trivial"))
     assert answer["status"] == "submitted"

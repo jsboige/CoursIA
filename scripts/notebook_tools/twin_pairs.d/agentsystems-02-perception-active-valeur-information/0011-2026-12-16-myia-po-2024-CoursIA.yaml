@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA
+python_sha: 79358fda181e43c0511e4d1c908b3b4cc4904da9
+csharp_sha: 747c4dd678e65d477def608b60f3a7624c08b9fb
+content_python_sha: b66e11361411adfa575da2516dc77ce4a57fc099fbdbde35f6dce5eabb4c01ae
+content_csharp_sha: 687f2eca948f40174fdb00516bfea263f6b2f460e56896acd2dcd43fbefd3d1a
+rust_sha: fa00f2549a289e2f97a0d9102d1706b4caff252d
+content_rust_sha: 6c95210312633076278f801cf7d5023bc42598df2997341e1a539b1031edfb7f
+reason: 'Audit firsthand des trois cotes (PR #32343) : seule la ligne Navigation du
+  jumeau Python bouge, ajout du lien Suivant vers AgentSystems-04 (carnet Python sans
+  jumeau) ; 21 cellules et 7 cellules de code aux memes rangs dans les trois carnets,
+  code et sorties des trois cotes inchanges.'
+audit_kind: manual

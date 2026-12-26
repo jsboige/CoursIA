@@ -21,7 +21,7 @@ import pytest
 from scipy.stats import t as student_t
 
 NB = Path(__file__).resolve().parents[1] / (
-    "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb"
+    "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb"
 )
 
 pytestmark = pytest.mark.filterwarnings("ignore")

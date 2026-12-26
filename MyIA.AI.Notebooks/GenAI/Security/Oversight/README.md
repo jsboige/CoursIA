@@ -16,13 +16,13 @@ chaque carnet porte sa propre méthodologie et ses propres sorties.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Oversight-Scaling-Laws-Nim](Oversight-Scaling-Laws-Nim.ipynb) | Le carnet de tête : mesure empirique sur le jeu de Nim modifié, stratégie résolue par force brute, win rates contre un joueur parfait, fit des lois d'échelle. | Découverte | [GenAI Security](../README.md) |
-| 2 | [Oversight-Scaling-Laws-Analytics](Oversight-Scaling-Laws-Analytics.ipynb) | Étend le premier carnet en appliquant les formules analytiques de R12 sur un balayage paramétrique exhaustif. | Découverte | [GenAI Security](../README.md) |
-| 3 | [Oversight-Scaling-Laws-Statistics](Oversight-Scaling-Laws-Statistics.ipynb) | Le module statistique consolidé : validation de l'inversion Elo sur données contrôlées et consolidation des carnets antérieurs du parcours. | Découverte | [GenAI Security](../README.md) |
-| 4 | [Oversight-Scaling-Laws-Wargames](Oversight-Scaling-Laws-Wargames.ipynb) | Le scénario Wargames de R12, section 5, en simulation stochastique pure, sans LLM externe. | Découverte | [GenAI Security](../README.md) |
-| 5 | [Backdoor-Code-From-Scratch](Backdoor-Code-From-Scratch.ipynb) | L'autre face de la série : un pipeline de backdoor construit et mesuré de bout en bout. | Découverte | [GenAI Security](../README.md) |
-| 6 | [Backdoor-Dormant-Neurons](Backdoor-Dormant-Neurons.ipynb) | La porte dérobée par les poids : la reprogrammation d'un neurone dormant, mesurée de bout en bout (ASR, fuite, dérive bénigne). | Recherche | [GenAI Security](../README.md) |
-| 7 | [Backdoor-Detection-Spectral-Clustering](Backdoor-Detection-Spectral-Clustering.ipynb) | La détection de la porte par **activation** : signature spectrale (Tran) et clustering des activations (Chen) sur un petit classifieur de texte empoisonné, nettoyage et mesure multi-graine, limite du déclencheur paraphrasé. | Recherche | [GenAI Security](../README.md) |
+| 1 | [Security-01-Oversight-Scaling-Laws-Nim-Python](Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb) | Le carnet de tête : mesure empirique sur le jeu de Nim modifié, stratégie résolue par force brute, win rates contre un joueur parfait, fit des lois d'échelle. | Découverte | [GenAI Security](../README.md) |
+| 2 | [Security-02-Oversight-Scaling-Laws-Analytics-Python](Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb) | Étend le premier carnet en appliquant les formules analytiques de R12 sur un balayage paramétrique exhaustif. | Découverte | [GenAI Security](../README.md) |
+| 3 | [Security-03-Oversight-Scaling-Laws-Statistics-Python](Security-03-Oversight-Scaling-Laws-Statistics-Python.ipynb) | Le module statistique consolidé : validation de l'inversion Elo sur données contrôlées et consolidation des carnets antérieurs du parcours. | Découverte | [GenAI Security](../README.md) |
+| 4 | [Security-04-Oversight-Scaling-Laws-Wargames-Python](Security-04-Oversight-Scaling-Laws-Wargames-Python.ipynb) | Le scénario Wargames de R12, section 5, en simulation stochastique pure, sans LLM externe. | Découverte | [GenAI Security](../README.md) |
+| 5 | [Security-05-Backdoor-Code-From-Scratch-Python](Security-05-Backdoor-Code-From-Scratch-Python.ipynb) | L'autre face de la série : un pipeline de backdoor construit et mesuré de bout en bout. | Découverte | [GenAI Security](../README.md) |
+| 6 | [Security-06-Backdoor-Dormant-Neurons-Python](Security-06-Backdoor-Dormant-Neurons-Python.ipynb) | La porte dérobée par les poids : la reprogrammation d'un neurone dormant, mesurée de bout en bout (ASR, fuite, dérive bénigne). | Recherche | [GenAI Security](../README.md) |
+| 7 | [Security-07-Backdoor-Detection-Spectral-Clustering-Python](Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb) | La détection de la porte par **activation** : signature spectrale (Tran) et clustering des activations (Chen) sur un petit classifieur de texte empoisonné, nettoyage et mesure multi-graine, limite du déclencheur paraphrasé. | Recherche | [GenAI Security](../README.md) |
 
 Chaque carnet porte, en fin de corps, sa ligne de navigation vers le précédent,
 cet index et le suivant.
@@ -37,6 +37,21 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 
 ## Fichiers annexes
 
-Le dossier contient les caches d'exécution (`*.json`, `llm_cache/`) et les
-générateurs (`oversight_*_cachegen.py`) produits par les carnets : ils ne font
-pas partie de la lecture.
+Les fichiers `oversight-*.json` sont les traces, les caches de réponses et le
+terrain des campagnes. Les carnets 01 et 05 rejouent ces campagnes depuis les
+fichiers commités, sans rappeler les modèles.
+
+Ces fichiers sont produits par les scripts `oversight_*_cachegen.py`, qui
+documentent chacun leur protocole et appellent réellement les modèles. On ne les
+lance que pour refaire une campagne (les clés sont lues par `oversight_cles.py`
+depuis l'environnement ou le dossier `.secrets/`, ignoré par git) :
+
+| Script | Sortie relue par le carnet |
+|---|---|
+| `oversight_llm_cachegen.py` | `oversight-nim-llm-cache.json` (carnet 01) |
+| `oversight_backdoor_cachegen.py` | `oversight-backdoor.trace.json` (carnet 05) |
+| `oversight_backdoor_h4_cachegen.py` | `oversight-backdoor-h4.trace.json` (carnet 05) |
+| `oversight_backdoor_apps_cachegen.py` | `oversight-backdoor-apps-terrain.json` et `oversight-backdoor-apps.trace.json` (carnet 05) |
+
+Le sous-dossier `llm_cache/` garde les réponses brutes que le carnet 01 met
+lui-même en cache (`counting_to_21.json`) et une sonde de budget de jetons.

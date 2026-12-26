@@ -111,8 +111,34 @@ def test_initialize_jvm_does_not_propagate_exceptions(
     bad.write_text("# not importable")
     # Make the inner `from Tweety.tweety_init import init_tweety` fail by ensuring
     # no Tweety package is on sys.path from tmp_path. initialize_jvm catches Exception.
-    result = _jvm_compat.initialize_jvm(verbose=False)
-    assert result is False
+    tweety_module_names = ("Tweety", "Tweety.tweety_init")
+    modules_present_before = {
+        name: name in sys.modules for name in tweety_module_names
+    }
+    modules_before = {
+        name: sys.modules.get(name) for name in tweety_module_names
+    }
+    sys_path_before = sys.path.copy()
+    try:
+        result = _jvm_compat.initialize_jvm(verbose=False)
+        assert result is False
+    finally:
+        # The probe imports the intentionally broken module from tmp_path. Keep
+        # that namespace and the path added by initialize_jvm() out of later
+        # tests, especially the real Tweety bridge integration test.
+        sys.path[:] = sys_path_before
+        for name in tweety_module_names:
+            sys.modules.pop(name, None)
+            if modules_present_before[name]:
+                sys.modules[name] = modules_before[name]
+
+    assert sys.path == sys_path_before
+    assert {
+        name: name in sys.modules for name in tweety_module_names
+    } == modules_present_before
+    for name in tweety_module_names:
+        if modules_present_before[name]:
+            assert sys.modules[name] is modules_before[name]
 
 
 # ---------------------------------------------------------------------------

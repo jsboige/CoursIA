@@ -11,8 +11,8 @@ Le dossier se lit dans l'ordre des identifiants `04-NN`, mais il est rangé par 
 Trois entrées selon votre but :
 
 - **Produire un cours narré** : [04-1](Audio-04-01-Educational-Audio-Content-Python.ipynb) pour la narration, [04-2](Audio-04-02-Transcription-Pipeline-Python.ipynb) pour la transcription et les sous-titres, [04-4](Audio-04-04-Audio-Video-Sync-Python.ipynb) pour l'assemblage avec la vidéo.
-- **Construire un audiobook** : [04-6](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) pour la vue d'ensemble, puis [04-7](04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb), [04-8](04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb), [04-9](04-Voix/Audio-04-09-Voice-Casting-Python.ipynb), [04-10](04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb), [04-11](04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) et [04-12](04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb). [04-13](04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) rejoue la chaîne entière sur un autre service.
-- **Travailler la musique** : [04-3](Audio-04-03-Music-Composition-Workflow-Python.ipynb) pour générer et remixer, puis la sous-série [`04-Musique/`](04-Musique/) — comprendre avec [04-15](04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb), transcrire avec [04-16](04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) et [04-18](04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb), analyser avec [04-17](04-Musique/Audio-04-17-MIR-Classique-Python.ipynb), séparer et mesurer avec [04-20](04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) et [04-21](04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb).
+- **Construire un audiobook** : [04-6](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) pour la vue d'ensemble, puis [04-7](04-Voix/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb), [04-8](04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb), [04-9](04-Voix/Audio-04-09-Voice-Casting-Python.ipynb), [04-10](04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb), son accrétion [04-10b](04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb), [04-11](04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) et [04-12](04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb). [04-13](04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb) rejoue la chaîne entière sur un autre service.
+- **Travailler la musique** : [04-3](Audio-04-03-Music-Composition-Workflow-Python.ipynb) pour générer et remixer, puis la sous-série [`04-Musique/`](04-Musique/) — comprendre avec [04-15](04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb), transcrire avec [04-16](04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb) et [04-18](04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb), analyser avec [04-17](04-Musique/Audio-04-17-MIR-Classique-Python.ipynb), séparer et mesurer avec [04-20](04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) et [04-21](04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb).
 
 Deux carnets restent à part et se lisent quand leur question se pose : [04-5](Audio-04-05-LiveCoding-LLM-Music-Python.ipynb) fait écrire du code musical par un modèle, [04-14](Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) rend audible une progression d'accords optimisée ailleurs dans le dépôt.
 
@@ -35,9 +35,10 @@ Deux carnets restent à part et se lisent quand leur question se pose : [04-5](A
 | [04-6 — Pipeline audiobook](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) | Extraire personnages et dialogues d'un texte, écrire un script multi-voix, synthétiser une voix par personnage et assembler un chapitre. | Vue d'ensemble de la chaîne, en cinq passes. |
 | [04-8 — Lecture analytique](04-Audiobook/Audio-04-08-Lecture-Analytique-Python.ipynb) | Découper un texte en chapitres et paragraphes, séparer narration et dialogues, préparer les répliques à annoter. | Le texte, avant toute voix. |
 | [04-10 — Annotation prosodique](04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb) | Annoter les répliques avec des balises expressives avant la synthèse, pour piloter l'émotion et le rythme de chaque personnage. | L'intention de jeu, entre le texte et la voix. |
+| [04-10b — Mesure syllabique](04-Audiobook/Audio-04-10b-Mesure-Syllabique-Python.ipynb) | Mesurer la prosodie que la voix produit : transcrire un clip en une note par syllabe, opposer l'axe local à l'axe structurel, savoir s'abstenir sous 60 syllabes. | Accrétion de 04-10 : le contrôle, après l'intention. |
 | [04-11 — Génération TTS](04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb) | Transformer les annotations et la configuration vocale en fichiers audio, avec leurs métadonnées de génération. | La voix, avec deux moteurs selon la cible de production. |
 | [04-12 — Compilation audio](04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb) | Concaténer les segments avec transitions, normaliser le volume, contrôler durée et saturation, exporter l'audiobook et son manifeste. | Le fichier final et ses contrôles. |
-| [04-13 — Audiobook avec FishAudio S2-Pro](04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) | Parcourir l'architecture en huit phases, employer les balises de prosodie officielles du service et valider le rendu par le taux d'erreur sur les mots. | La chaîne entière sur un autre service, jusqu'à sa vérification. |
+| [04-13 — Audiobook avec FishAudio S2-Pro](04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb) | Parcourir l'architecture en huit phases, employer les balises de prosodie officielles du service et valider le rendu par le taux d'erreur sur les mots. | La chaîne entière sur un autre service, jusqu'à sa vérification. |
 
 ### Voix
 
@@ -51,10 +52,10 @@ Deux carnets restent à part et se lisent quand leur question se pose : [04-5](A
 
 | Notebook | Ce qu'on y apprend | Place dans le parcours |
 |---|---|---|
-| [04-15 — Compréhension musicale par MERT2](04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb) | Interroger des embeddings musicaux : similarité entre extraits, recherche sur un contexte long, sondes linéaires qui testent ce que les couches retiennent. | Point de départ côté représentation. |
-| [04-16 — De l'audio à la partition](04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) | Convertir un enregistrement en informations symboliques — mélodie, accords, temps forts, tonalité, structure — et confronter la sortie à une référence connue par construction. | Transcription globale vers une partition exploitable. |
+| [04-15 — Compréhension musicale par MERT2](04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) | Interroger des embeddings musicaux : similarité entre extraits, recherche sur un contexte long, sondes linéaires qui testent ce que les couches retiennent. | Point de départ côté représentation. |
+| [04-16 — De l'audio à la partition](04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb) | Convertir un enregistrement en informations symboliques — mélodie, accords, temps forts, tonalité, structure — et confronter la sortie à une référence connue par construction. | Transcription globale vers une partition exploitable. |
 | [04-17 — Analyse musicale classique](04-Musique/Audio-04-17-MIR-Classique-Python.ipynb) | Estimer tempo, tonalité et grille d'accords par des descripteurs du signal et un peu de statistique, sur une vérité terrain synthétique puis sur de vraies œuvres. | Socle de traitement du signal, en regard des modèles appris. |
-| [04-18 — Transcription note à note](04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) | Détecter les notes une à une — instant, hauteur, durée —, mesurer rappel et précision contre une vérité terrain, et balayer les seuils du décodeur. | Transcription à la note, exécutable sur CPU. |
+| [04-18 — Transcription note à note](04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb) | Détecter les notes une à une — instant, hauteur, durée —, mesurer rappel et précision contre une vérité terrain, et balayer les seuils du décodeur. | Transcription à la note, exécutable sur CPU. |
 | [04-20 — Séparation et qualité mesurée](04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | Comparer des modèles de séparation sur une piste accompagnée de ses stems de référence, lire le rapport signal-sur-distorsion par source et repérer ce qui échoue. | Évaluation de moteurs sur un enregistrement réel. |
 | [04-21 — Contre-épreuve SI-SDR](04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb) | Étalonner la métrique elle-même : mélange fabriqué depuis les stems, invariance d'échelle, lot de contrôle et effet du ratio d'énergie sur le point zéro. | Interpréter le zéro de la mesure avant de classer les modèles. |
 
@@ -91,7 +92,7 @@ Le module se lit sur un axe — produire un audiobook — que trois métiers tra
 
 ### Deux numérotations de phases dans la chaîne audiobook
 
-Les carnets de la chaîne se renvoient entre eux **par numéro de phase** (« contrat P1 », « passage à P3 »). Deux vocabulaires y coexistent : [04-6](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) décrit cinq passes `P1`–`P5`, [04-13](04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb) décrit huit phases `P0`–`P7`. Quatre des cinq étapes changent de numéro d'une table à l'autre.
+Les carnets de la chaîne se renvoient entre eux **par numéro de phase** (« contrat P1 », « passage à P3 »). Deux vocabulaires y coexistent : [04-6](04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb) décrit cinq passes `P1`–`P5`, [04-13](04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb) décrit huit phases `P0`–`P7`. Quatre des cinq étapes changent de numéro d'une table à l'autre.
 
 | Étape | `04-6` (P1–P5) | `04-13` (P0–P7) |
 |---|---|---|
@@ -103,6 +104,17 @@ Les carnets de la chaîne se renvoient entre eux **par numéro de phase** (« co
 | Vérification | — | P7 `p7_verify` |
 
 **Règle de lecture** : la table à cinq passes est la **vue grossière** — cinq étages, un par carnet de la chaîne. Les huit phases en sont le **raffinement d'implémentation**, celui de `04-13` : elles séparent la recherche narrative de la segmentation, isolent le catalogue de locuteurs et ajoutent la vérification finale. Un renvoi « P4 » se lit donc selon le carnet qui le porte — l'annotation dans le vocabulaire à cinq passes, la génération dans celui à huit. Cette correspondance est la seule table d'équivalence du dossier.
+
+### Lancer les huit phases en ligne de commande
+
+Le carnet [04-13](04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb) exécute les phases P4, P5 et P7 sur un extrait. La chaîne entière, de la recherche narrative (P0) à la vérification (P7), traite le texte intégral [`boule_de_suif_full.txt`](boule_de_suif_full.txt) avec le paquet [`v4/`](v4/), depuis ce dossier :
+
+```bash
+python -m v4.run_pipeline --phase all          # P0 à P7 (avec P1.5), dans l'ordre
+python -m v4.run_pipeline --phase p5 --force   # une phase, sorties en cache ignorées
+```
+
+Les sorties de chaque phase s'écrivent dans `v4/outputs/` et servent d'entrée à la suivante. Il faut un modèle de langage (service local ou clé OpenAI, lus dans `GenAI/.env`), une instance SearXNG pour P0, FishAudio S2-Pro (port 8197), Whisper (port 8190) et FFmpeg. La génération vocale du texte entier est longue : commencer par le carnet.
 
 ### Chaînes de référence
 
@@ -137,7 +149,7 @@ Texte -> MusicGen -> edition MIDI
 
 ### Poids, corpus et licences
 
-Les carnets de musique s'appuient sur des corpus publics — MUSDB18 pour la séparation — et sur des poids pré-entraînés. Les poids de MERT2 et de SheetSage2 sont publiés sous licence CC BY-NC 4.0 : vérifiez les conditions de réutilisation avant tout usage hors apprentissage. Leur téléchargement demande un GPU ; [04-17](04-Musique/Audio-04-17-MIR-Classique-Python.ipynb) et [04-18](04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) décrivent une voie CPU.
+Les carnets de musique s'appuient sur des corpus publics — MUSDB18 pour la séparation — et sur des poids pré-entraînés. Les poids de MERT2 et de SheetSage2 sont publiés sous licence CC BY-NC 4.0 : vérifiez les conditions de réutilisation avant tout usage hors apprentissage. Leur téléchargement demande un GPU ; [04-17](04-Musique/Audio-04-17-MIR-Classique-Python.ipynb) et [04-18](04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb) décrivent une voie CPU.
 
 Une version allégée du carnet de rendu du voice leading — réécriture des voix et synthèse MIDI, sans le modèle génératif — est conservée sous [`../_archive/`](../_archive/). Le carnet [04-14](Audio-04-14-VoiceLeading-Rendu-GenAI-Python.ipynb) de ce dossier reste la référence.
 
@@ -162,7 +174,7 @@ pip install pydub    # manipulation audio
 
 ### Noyaux dédiés
 
-La plupart des carnets tournent sur le noyau `python3`. Ceux de la sous-série musique qui chargent un modèle demandent le leur : [04-15](04-Musique/Audio-04-15-MERT2-Music-Understanding-Python.ipynb) sur `mert2-gpu`, [04-16](04-Musique/Audio-04-16-SheetSage2-Audio-To-Score-Python.ipynb) sur `sheetsage2-gpu` et [04-18](04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) sur `basicpitch-t4`, qui tourne sur CPU. Les versions des bibliothèques de chaque noyau sont celles de son environnement, pas de cette page.
+La plupart des carnets tournent sur le noyau `python3`. Ceux de la sous-série musique qui chargent un modèle demandent le leur : [04-15](04-Musique/Audio-04-15-Comprehension-Musicale-Embeddings-Python.ipynb) sur `mert2-gpu`, [04-16](04-Musique/Audio-04-16-Audio-Vers-Partition-Python.ipynb) sur `sheetsage2-gpu` et [04-18](04-Musique/Audio-04-18-Transcription-Note-a-Note-Python.ipynb) sur `basicpitch-t4`, qui tourne sur CPU. Les versions des bibliothèques de chaque noyau sont celles de son environnement, pas de cette page.
 
 ## Pour aller plus loin — Recherche
 

@@ -178,7 +178,7 @@ class: nb-map nb-k92
   - Proposition élémentaire construites par assignation
     - E.g. Temps = ensoleillé, Carie = faux (¬Carie)
   - Proposition complexe formée par élémentaires + connecteurs logiques
-    - E.g. Temps = ensoleillé ∧ Carie = faux
+    - E.g. Temps = ensoleillé ∨ Carie = faux
 - **Evènement atomique: spécification complète de l'état incertain**
   - Ex pour 2 variables aléatoires: Carie = false ∧ MalDeDent = true
   - Mutuellement exclusifs et exhaustifs
@@ -245,7 +245,8 @@ class: fig
 <TeachingStep placement="below" size="lg" class="fig-full">
 
 - Pour une variable continue, $P(X = x) = 0$ : on raisonne avec une **densité** $p(x)$, et $P(a \le X \le b) = \int_a^b p(x)\,dx$.
-- **Uniforme** sur $[18, 26]$ (à gauche) : densité constante $1/8 = 0{,}125$, d’intégrale 1. **Gaussienne** (à droite) : $p(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/2\sigma^2}$.
+- **Uniforme** sur $[18, 26]$ (à gauche) : densité constante $1/8 = 0{,}125$, d’intégrale 1. Écrire $p(20{,}5) = 0{,}125$ signifie : $\displaystyle\lim_{dx \to 0} \frac{P(20{,}5 \le X \le 20{,}5 + dx)}{dx} = 0{,}125$.
+- **Gaussienne** (à droite) : $p(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/2\sigma^2}$. **Théorème central limite** : la somme d’un grand nombre de variables indépendantes, de même loi et de variance finie, suit à peu près une loi normale.
 
 <template #visual>
 <div class="fig-row">
@@ -324,7 +325,7 @@ $$
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (énumération, élimination de variables) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs</a> (même approche en PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (énumération, élimination de variables) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs-Python</a> (même approche en PyMC).</p>
 
 ---
 layout: dense
@@ -496,7 +497,7 @@ layout: section
   - Une distribution conditionnelle est représentée par une table de probabilités conditionnelles (CPT)
   - Donnant la distribution en Xᵢ pour chaque combinaison de valeur parente
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> (RB classiques : CPT, topologie, compacité) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">PyMC-04-Bayesian-Networks</a> (jumeau PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> (RB classiques : CPT, topologie, compacité) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb" target="_blank" rel="noopener">PyMC-04-Bayesian-Networks-Python</a> (jumeau PyMC).</p>
 
 <!-- Reseau bayesien : DAG + tables de probabilités conditionnelles (CPT) -->
 
@@ -638,106 +639,50 @@ class: fig
 
 # Construction dans l’ordre M, J, A, B, E
 
-<TeachingStep placement="end" size="md">
+<TeachingStep placement="end" size="md" class="f1-fusion">
 
 **Supposons qu’on choisisse l’ordre M, J, A, B, E**
 
-- $P(J \mid M) = P(J)$ ?
-
-<template #visual>
-<img src="./images/img_013.png" alt="Construction dans l'ordre M, J, A, B, E — étape 1 : MaryCalls puis JohnCalls" />
-</template>
-
-</TeachingStep>
-
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
+<v-click at="1">
 
 - $P(J \mid M) = P(J)$ ? **Non**
-- $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ?
 
-<template #visual>
-<img src="./images/img_014.png" alt="Ordre M, J, A, B, E — étape 2 : JohnCalls dépend de MaryCalls" />
-</template>
+</v-click>
 
-</TeachingStep>
+<v-click at="2">
 
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
-
-- $P(J \mid M) = P(J)$ ? **Non**
 - $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ? **Non**
-- $P(B \mid A, J, M) = P(B \mid A)$ ?
-- $P(B \mid A, J, M) = P(B)$ ?
 
-<template #visual>
-<img src="./images/img_015.png" alt="Ordre M, J, A, B, E — étape 3 : Alarm dépend de JohnCalls et MaryCalls" />
-</template>
+</v-click>
 
-</TeachingStep>
+<v-click at="3">
 
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
-
-- $P(J \mid M) = P(J)$ ? **Non**
-- $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ? **Non**
 - $P(B \mid A, J, M) = P(B \mid A)$ ? **Oui**
 - $P(B \mid A, J, M) = P(B)$ ? **Non**
-- $P(E \mid B, A, J, M) = P(E \mid A)$ ?
-- $P(E \mid B, A, J, M) = P(E \mid A, B)$ ?
 
-<template #visual>
-<img src="./images/img_016.png" alt="Ordre M, J, A, B, E — étape 4 : Burglary ne dépend que d'Alarm" />
-</template>
+</v-click>
 
-</TeachingStep>
+<v-click at="4">
 
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
-
-- $P(J \mid M) = P(J)$ ? **Non**
-- $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ? **Non**
-- $P(B \mid A, J, M) = P(B \mid A)$ ? **Oui**
-- $P(B \mid A, J, M) = P(B)$ ? **Non**
 - $P(E \mid B, A, J, M) = P(E \mid A)$ ? **Non**
 - $P(E \mid B, A, J, M) = P(E \mid A, B)$ ? **Oui**
 
+</v-click>
+
+<v-click at="5">
+
 Sachant que l’alarme sonne, apprendre un cambriolage rend le séisme moins probable : Earthquake garde deux parents.
 
+</v-click>
+
 <template #visual>
-<img src="./images/img_017.png" alt="Ordre M, J, A, B, E — réseau final : Earthquake dépend d'Alarm et de Burglary" />
+<div class="fusion-images">
+<img v-click.hide="1" src="./images/img_013.png" alt="Construction dans l'ordre M, J, A, B, E — étape 1 : MaryCalls puis JohnCalls" />
+<img v-click="[1, 2]" src="./images/img_014.png" alt="Ordre M, J, A, B, E — étape 2 : JohnCalls dépend de MaryCalls" />
+<img v-click="[2, 3]" src="./images/img_015.png" alt="Ordre M, J, A, B, E — étape 3 : Alarm dépend de JohnCalls et MaryCalls" />
+<img v-click="[3, 4]" src="./images/img_016.png" alt="Ordre M, J, A, B, E — étape 4 : Burglary ne dépend que d'Alarm" />
+<img v-click="4" src="./images/img_017.png" alt="Ordre M, J, A, B, E — réseau final : Earthquake dépend d'Alarm et de Burglary" />
+</div>
 </template>
 
 </TeachingStep>
@@ -896,7 +841,7 @@ layout: default
 
 - **Mise à jour Beta–binomiale** : a priori $\text{Beta}(\alpha, \beta)$, $k$ succès sur $n$ essais, a posteriori $\text{Beta}(\alpha + k,\ \beta + n - k)$. Les paramètres se lisent comme des succès et des échecs « virtuels » observés avant les données.
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> (lois conjuguées, sur le temps de trajet d’un cycliste : trajets ordinaires autour de 15 minutes, exceptionnels autour de 27) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (a priori Beta-Bernoulli, biais d’une pièce).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> (lois conjuguées, sur le temps de trajet d’un cycliste : trajets ordinaires autour de 15 minutes, exceptionnels autour de 27) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb" target="_blank" rel="noopener">PyMC-01-Setup-Python</a> (a priori Beta-Bernoulli, biais d’une pièce).</p>
 
 ---
 layout: default
@@ -905,15 +850,19 @@ class: fig
 
 # Inférence exacte dans les réseaux bayésiens
 
-<TeachingStep placement="below" size="lg" class="fig-xl">
-
-- **Énumération** : sommer la conjointe factorisée sur les variables cachées. **Élimination de variables** : ranger chaque somme au plus près des facteurs qui en dépendent, et ne calculer chaque facteur qu’une fois.
+- **Énumération** : sommer la conjointe factorisée. **Élimination de variables** : ranger chaque somme au plus près des facteurs qui en dépendent, et ne calculer chaque facteur qu’une fois.
 
 $$
 \mathbf P(B \mid j, m) = \alpha\,\underbrace{\mathbf P(B)}_{f_1(B)} \sum_e \underbrace{P(e)}_{f_2(E)} \sum_a \underbrace{\mathbf P(a \mid B, e)}_{f_3(A,B,E)}\,\underbrace{P(j \mid a)}_{f_4(A)}\,\underbrace{P(m \mid a)}_{f_5(A)}
 $$
 
-- **Clustering** (figure) : fusionner des nœuds en méga-nœuds (Sprinkler + Rain) pour obtenir un polyarbre, où l’inférence est linéaire.
+- Une variable qui n’est ancêtre ni de la requête ni d’une observation se retire d’emblée.
+
+<TeachingStep placement="end" size="lg">
+
+- L’**ordre** d’élimination fixe la taille du plus grand facteur.
+- **Complexité** : linéaire dans un polyarbre ; sinon #P-difficile, au pire exponentielle.
+- **Clustering** (figure) : un méga-nœud Sprinkler + Rain rend un polyarbre ; $n$ requêtes : $O(n)$ au lieu de $O(n^2)$.
 
 <template #visual>
 <img src="./images/img_029.png" alt="Réseau Cloudy, Sprinkler, Rain, WetGrass, puis sa version regroupée avec le méga-nœud Spr+Rain" />
@@ -928,11 +877,12 @@ layout: default
 # Inférence approchée dans les réseaux bayésiens
 
 - **Échantillonnage a priori** : tirer chaque variable dans l’ordre topologique selon sa CPT ; la fréquence d’un événement estime sa probabilité.
-- **Échantillonnage par rejet** : jeter les échantillons incompatibles avec l’observation — un gaspillage quand l’observation est rare.
-- **Pondération par vraisemblance** : fixer les variables observées et pondérer chaque échantillon par la vraisemblance de l’observation, $w(\mathbf z, \mathbf e) = \prod_{i=1}^{m} P(e_i \mid \text{parents}(E_i))$.
-- **MCMC (Gibbs, Metropolis-Hastings)** : une marche aléatoire dans l’espace des états ; Gibbs retire chaque variable non observée sachant sa couverture de Markov. La chaîne converge vers la loi cible $\pi$ grâce à l’**équilibre détaillé** : $\pi(\mathbf x)\,q(\mathbf x \to \mathbf x') = \pi(\mathbf x')\,q(\mathbf x' \to \mathbf x)$.
+- **Échantillonnage par rejet** : jeter les échantillons incompatibles avec l’observation — un gaspillage si elle est rare. L’erreur décroît en $1/\sqrt n$, pour $n$ échantillons **gardés**.
+- **Pondération par vraisemblance** : fixer les variables observées et pondérer par $w = \prod_i P(e_i \mid \text{parents}(E_i))$ ; consistante, mais presque tous les poids s’effondrent quand les observations se multiplient.
+- **MCMC (Gibbs, Metropolis-Hastings)** : une marche aléatoire dans l’espace des états, comme le recuit simulé ou WalkSAT ; Gibbs retire chaque variable non observée sachant sa couverture de Markov. La chaîne converge vers la loi cible $\pi$ grâce à l’**équilibre détaillé** : $\pi(\mathbf x)\,q(\mathbf x \to \mathbf x') = \pi(\mathbf x')\,q(\mathbf x' \to \mathbf x)$.
+- **Autres méthodes** : les méthodes **[variationnelles](https://fabiandablander.com/r/Variational-Inference.html)** optimisent une version simplifiée du problème ; la **[propagation bouclée](https://en.wikipedia.org/wiki/Belief_propagation)** étend les messages du polyarbre aux réseaux à cycles, sans garantie de convergence (décodage des turbocodes).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">Probas-MCMC-Echantillonnage-Metropolis-Python</a> (Metropolis-Hastings et Gibbs codés à la main, diagnostics) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">version C#</a>.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">Probas-MCMC-Echantillonnage-Metropolis-Python</a> (Metropolis-Hastings et Gibbs codés à la main, diagnostics) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">version C#</a>.</p>
 
 ---
 layout: default
@@ -984,7 +934,7 @@ layout: default
   - Combinaison avec FOL = Modèles probabilistes relationnels (MPR)
   - + Incertitude d'existence et d'identité = MP en Univers Ouvert
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (inférence exacte) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs</a> (inférence approchée) · pas de notebook dédié pour les MPR/univers ouverts.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> (inférence exacte) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb" target="_blank" rel="noopener">PyMC-03-Factor-Graphs-Python</a> (inférence approchée) · pas de notebook dédié pour les MPR/univers ouverts.</p>
 
 
 ---
@@ -997,15 +947,15 @@ class: nb-map nb-k84
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Premiers modèles</p><p class="nb-what">Variables aléatoires, a priori, observation, a posteriori : la règle de Bayes exécutée par un moteur d’inférence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a></p></div>
+<div class="nb-card"><p class="nb-step">Premiers modèles</p><p class="nb-what">Variables aléatoires, a priori, observation, a posteriori : la règle de Bayes exécutée par un moteur d’inférence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb" target="_blank" rel="noopener">PyMC-01-Setup-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Graphes de facteurs</p><p class="nb-what">Monty Hall, énigme du meurtre, témoins : la conjointe factorisée et l’inférence exacte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">PyMC-03</a></p></div>
+<div class="nb-card"><p class="nb-step">Graphes de facteurs</p><p class="nb-what">Monty Hall, énigme du meurtre, témoins : la conjointe factorisée et l’inférence exacte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs.ipynb" target="_blank" rel="noopener">Infer-03-Factor-Graphs</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb" target="_blank" rel="noopener">PyMC-03</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Réseaux bayésiens</p><p class="nb-what">Le réseau de l’herbe mouillée (pluie ou arroseur), la d-séparation (un critère graphique d’indépendance conditionnelle), voir contre intervenir, diagnostic médical.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">PyMC-04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb" target="_blank" rel="noopener">Infer-05</a></p></div>
+<div class="nb-card"><p class="nb-step">Réseaux bayésiens</p><p class="nb-what">Le réseau de l’herbe mouillée (pluie ou arroseur), la d-séparation (un critère graphique d’indépendance conditionnelle), voir contre intervenir, diagnostic médical.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb" target="_blank" rel="noopener">Infer-04-Bayesian-Networks</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb" target="_blank" rel="noopener">PyMC-04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb" target="_blank" rel="noopener">Infer-05</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Variables continues</p><p class="nb-what">Gaussiennes, lois conjuguées, mélanges : le scénario du cycliste.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">PyMC-02</a></p></div>
+<div class="nb-card"><p class="nb-step">Variables continues</p><p class="nb-what">Gaussiennes, lois conjuguées, mélanges : le scénario du cycliste.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb" target="_blank" rel="noopener">Infer-02-Gaussian-Mixtures</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb" target="_blank" rel="noopener">PyMC-02</a></p></div>
 
-<div class="nb-card"><p class="nb-step">MCMC à la main</p><p class="nb-what">Metropolis-Hastings et Gibbs codés pas à pas, avec leurs diagnostics de convergence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">MCMC Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">MCMC C#</a></p></div>
+<div class="nb-card"><p class="nb-step">MCMC à la main</p><p class="nb-what">Metropolis-Hastings et Gibbs codés pas à pas, avec leurs diagnostics de convergence.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb" target="_blank" rel="noopener">MCMC Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb" target="_blank" rel="noopener">MCMC C#</a></p></div>
 
 <div class="nb-card"><p class="nb-step">De l’observation à l’intervention</p><p class="nb-what">P(Y | X) n’est pas P(Y | do(X)) : l’échelle de Pearl et l’inférence causale.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb" target="_blank" rel="noopener">Infer-05-Causal-Inference</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb" target="_blank" rel="noopener">Causalite-00</a></p></div>
 
@@ -1157,7 +1107,7 @@ class: fig
 - **Attention** : ici, les nœuds sont des **valeurs** de la variable, pas des variables comme dans un réseau bayésien.
 
 <template #visual>
-<img src="./images/img_036.png" alt="Diagramme d'états soleil et pluie avec les probabilités de transition" />
+<img src="./images/fig_chaine_markov_soleil_pluie.svg" alt="Diagramme d'états soleil et pluie avec les probabilités de transition" />
 </template>
 
 </TeachingStep>
@@ -1239,7 +1189,7 @@ class: fig
 - **Idée** : propager la distribution d’un instant au suivant, au lieu d’énumérer les séquences.
 
 $$
-P(x_t) = \sum_{x_{t-1}} P(x_t \mid x_{t-1})\,P(x_{t-1})
+P(x_1)\ \text{connue} \qquad P(x_t) = \sum_{x_{t-1}} P(x_{t-1}, x_t) = \sum_{x_{t-1}} P(x_t \mid x_{t-1})\,P(x_{t-1})
 $$
 
 - Chaque pas coûte $O(|X|^2)$ ; le calcul de $P(X_t)$ devient linéaire en $t$.
@@ -1325,7 +1275,7 @@ class: fig
 
 - **PageRank** : chaque page est un état ; la distribution initiale est uniforme.
 - **Transitions** : avec la probabilité $c$, saut vers une page au hasard (pointillés) ; avec $1 - c$, suivre un lien sortant au hasard (traits pleins).
-- **Distribution stationnaire** : on passe plus de temps sur les pages très accessibles ; le classement résiste assez bien au spam de liens.
+- **Distribution stationnaire** : on passe plus de temps sur les pages très accessibles (p. ex. la page de téléchargement d’un lecteur PDF, citée partout) ; le classement résiste assez bien au spam de liens.
 - **Google 1.0** classait les pages contenant les mots-clés par PageRank décroissant. Les moteurs actuels combinent l’analyse de liens avec bien d’autres signaux.
 
 <template #visual>
@@ -1426,58 +1376,34 @@ class: fig
 
 # Indépendance conditionnelle dans un HMM
 
-<TeachingStep placement="below" size="lg" class="fig-xl">
+<TeachingStep placement="below" size="lg" class="fig-xl f2-fusion">
 
 - **Un HMM a deux propriétés d’indépendance importantes :**
-  - le processus caché est markovien : le futur ne dépend du passé qu’à travers le présent.
 
-<template #visual>
-<img src="./images/img_054.png" alt="HMM : l'état présent sépare les états passés des états futurs" />
-</template>
+<v-click at="1">
 
-</TeachingStep>
+  - Le processus caché est markovien : le futur dépend du passé seulement par l’état présent.
 
----
-layout: default
-class: fig
----
+</v-click>
 
-# Indépendance conditionnelle dans un HMM
+<v-click at="2">
 
-<TeachingStep placement="below" size="lg" class="fig-xl">
+  - L’observation courante est indépendante du reste sachant l’état courant.
 
-- **Un HMM a deux propriétés d’indépendance importantes :**
-  - le processus caché est markovien : le futur ne dépend du passé qu’à travers le présent ;
-  - l’observation courante est indépendante de tout le reste sachant l’état courant.
+</v-click>
 
-<template #visual>
-<img src="./images/img_055.png" alt="HMM : l'observation courante ne dépend que de l'état courant" />
-</template>
+<v-click at="3">
 
-</TeachingStep>
-
----
-layout: default
-class: fig
----
-
-# Indépendance conditionnelle dans un HMM
-
-<TeachingStep placement="below" size="lg" class="fig-xl">
-
-- **Un HMM a deux propriétés d’indépendance importantes :**
-  - le processus caché est markovien : le futur ne dépend du passé qu’à travers le présent ;
-  - l’observation courante est indépendante de tout le reste sachant l’état courant.
-- **Quiz** : les observations sont-elles indépendantes entre elles quand on n’observe rien ?
-
-<v-click>
-
-- **Réponse : non.** Sans évidence, les observations restent corrélées à travers la chaîne cachée : voir $E_1$ renseigne sur $X_1$, donc sur $X_2$, donc sur $E_2$.
+- **Quiz :** sans évidence, les observations sont-elles indépendantes ? **Non.** Elles communiquent par la chaîne cachée : $E_1$ renseigne sur $X_1$, donc sur $X_2$, donc sur $E_2$.
 
 </v-click>
 
 <template #visual>
-<img src="./images/img_056.png" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
+<div class="fusion-images">
+<img v-click.hide="2" src="./images/fig_hmm_passe_futur.svg" alt="HMM : l'état présent sépare les états passés des états futurs" />
+<img v-click="[2, 3]" src="./images/fig_hmm_observation_courante.svg" alt="HMM : l'observation courante ne dépend que de l'état courant" />
+<img v-click="3" src="./images/fig_hmm_quiz.svg" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
+</div>
 </template>
 
 </TeachingStep>
@@ -1734,9 +1660,11 @@ $$
 \mu_{t+1} = \frac{(\sigma_t^2 + \sigma_x^2)\,z_{t+1} + \sigma_z^2\,\mu_t}{\sigma_t^2 + \sigma_x^2 + \sigma_z^2} \qquad \sigma_{t+1}^2 = \frac{(\sigma_t^2 + \sigma_x^2)\,\sigma_z^2}{\sigma_t^2 + \sigma_x^2 + \sigma_z^2}
 $$
 
-- En dimension $n$, la même chose avec la gaussienne multivariée $\mathcal N(\boldsymbol\mu, \Sigma)$.
+- En dimension $n$ : idem avec la gaussienne $\mathcal N(\boldsymbol\mu, \Sigma)$.
 - **Limite** : une seule bosse. L’oiseau qui file vers l’arbre l’évitera par la gauche ou par la droite — une loi bimodale qu’un filtre de Kalman ne représente pas.
-- **Applications** : navigation GPS, suivi de véhicules, robotique mobile, traitement du signal.
+- **Au-delà** : le filtre **étendu** linéarise un modèle non linéaire autour de l’estimation courante ; des filtres **commutés** suivent chaque hypothèse en parallèle, pondérés par leur vraisemblance.
+- **Lissage** : relire toute la série donne une trajectoire plus régulière, sauf aux extrémités.
+- **Applications** : radar, GPS, particules, robotique, météo, économie.
 
 <template #visual>
 <img src="./images/img_072.png" alt="Un oiseau vole vers un arbre : prédiction gaussienne unimodale contre loi bimodale (contourner par la gauche ou la droite)" />
@@ -1814,11 +1742,11 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">HMM et Viterbi</p><p class="nb-what">Séquences d’états cachés : Viterbi contre une classification point par point, coût O(T·K²).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb" target="_blank" rel="noopener">Infer-13-Sequences</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb" target="_blank" rel="noopener">PyMC-13</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Filtre de Kalman</p><p class="nb-what">Prédiction, correction, réglage des bruits Q et R, borne de Riccati, lissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">PyMC-16</a></p></div>
+<div class="nb-card"><p class="nb-step">Filtre de Kalman</p><p class="nb-what">Prédiction, correction, réglage des bruits Q et R, borne de Riccati, lissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-16-Kalman-Filter.ipynb" target="_blank" rel="noopener">Infer-16-Kalman-Filter</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-16-Kalman-Filter-Python.ipynb" target="_blank" rel="noopener">PyMC-16</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Points de rupture</p><p class="nb-what">Quand le régime d’une série change-t-il ? Catastrophes minières (Poisson), deux ruptures, changement de variance.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb" target="_blank" rel="noopener">Infer-17-Change-Point</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb" target="_blank" rel="noopener">PyMC-17</a></p></div>
+<div class="nb-card"><p class="nb-step">Points de rupture</p><p class="nb-what">Quand le régime d’une série change-t-il ? Catastrophes minières (Poisson), deux ruptures, changement de variance.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point.ipynb" target="_blank" rel="noopener">Infer-17-Change-Point</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point-Python.ipynb" target="_blank" rel="noopener">PyMC-17</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Analyse de survie</p><p class="nb-what">Durées jusqu’à l’événement, données censurées, fonctions de risque.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb" target="_blank" rel="noopener">Infer-18-Survival-Analysis</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb" target="_blank" rel="noopener">PyMC-18</a></p></div>
+<div class="nb-card"><p class="nb-step">Analyse de survie</p><p class="nb-what">Durées jusqu’à l’événement, données censurées, fonctions de risque.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb" target="_blank" rel="noopener">Infer-18-Survival-Analysis</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb" target="_blank" rel="noopener">PyMC-18</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Processus gaussiens</p><p class="nb-what">Une loi a priori sur les fonctions ; classification probit, base parcimonieuse.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">Infer-15-Sparse-Gaussian-Process</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb" target="_blank" rel="noopener">PyMC-15</a></p></div>
 
@@ -1870,17 +1798,17 @@ layout: section
 # Programmation probabiliste
 
 - **Principales librairies**
-  - Infer.Net (C# / .NET)
-  - Pyro (Python / PyTorch)
-  - Tensorflow Probability (Python / TensorFlow)
-  - PyMC (Python / Aesara, Jax)
-  - Stan (C++ / Wrappers)
+  - [Infer.Net](https://dotnet.github.io/infer/default.html) (C# / .NET)
+  - [Pyro](https://pyro.ai/) (Python / PyTorch)
+  - [Tensorflow Probability](https://www.tensorflow.org/probability?hl=fr) (Python / TensorFlow)
+  - [PyMC](https://www.pymc.io/) (Python / Aesara, Jax)
+  - [Stan](https://mc-stan.org/) (C++ / Wrappers)
 - **Tutoriels Infer.Net**
-  - Prise en main (en français)
-  - Tutoriels (en anglais)
-  - Guide utilisateur
+  - [Prise en main](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb) (en français)
+  - [Tutoriels et exemples](https://dotnet.github.io/infer/userguide/Infer.NET%20tutorials%20and%20examples.html) (en anglais)
+  - [Guide utilisateur](https://dotnet.github.io/infer/userguide/)
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (Infer.NET prise en main) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb" target="_blank" rel="noopener">PyMC-01-Setup</a> (PyMC) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb" target="_blank" rel="noopener">Pyro_RSA_Hyperbole</a> (Pyro, bases bayésiennes).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb" target="_blank" rel="noopener">Infer-01b-Premiers-Modeles</a> (Infer.NET prise en main) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb" target="_blank" rel="noopener">PyMC-01-Setup-Python</a> (PyMC) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb" target="_blank" rel="noopener">Pyro_RSA_Hyperbole</a> (Pyro, bases bayésiennes).</p>
 
 <!-- Voir notebooks Probas/Infer/ pour exemples de code Infer.NET -->
 
@@ -1921,7 +1849,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb" target="_blank" rel="noopener">DecInfer-01-Utility-Foundations</a> (axiomes, fondements) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb" target="_blank" rel="noopener">DecInfer-02-Utility-Money</a> (utilité monétaire, aversion au risque) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb" target="_blank" rel="noopener">DecInfer-04-Decision-Networks</a> (réseaux de décision).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-01-Utility-Foundations-CSharp</a> (axiomes, fondements) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-02-Utility-Money-CSharp</a> (utilité monétaire, aversion au risque) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-04-Decision-Networks-CSharp</a> (réseaux de décision).</p>
 
 ---
 layout: default
@@ -1937,6 +1865,7 @@ EU(a \mid \mathbf e) = \sum_{s'} P(\text{Result}(a) = s' \mid a, \mathbf e)\,U(s
 $$
 
 - **Principe MEU** (*maximum expected utility*) : un agent rationnel maximise l’utilité espérée.
+- **Malédiction de l’optimiseur** : retenir l’action la mieux notée, c’est souvent retenir l’estimation la plus optimiste ; on s’en protège en modélisant l’erreur d’estimation.
 - **Préférences entre loteries** $L = [p_1, S_1 ; p_2, S_2 ; \dots ; p_n, S_n]$ : on note $A \succ B$ (préférence), $A \sim B$ (indifférence).
 - **Décision simple** : problèmes épisodiques, une seule décision à prendre.
 
@@ -1969,7 +1898,8 @@ $$
 U([p_1, S_1 ; \dots ; p_n, S_n]) = \sum_i p_i\,U(S_i)
 $$
 
-- $U$ n’est définie qu’à une transformation affine positive près : $U'(S) = a\,U(S) + b$ avec $a > 0$ décrit le même comportement.
+- $U$ n’est définie qu’à une transformation affine positive près : $U'(S) = a\,U(S) + b$ avec $a > 0$ décrit le même comportement. On fixe donc l’échelle : $u_\bot = 0$ pour le pire résultat, $u_\top = 1$ pour le meilleur.
+- **Calibrage** : l’utilité de $S$ est la probabilité $p$ qui rend l’agent indifférent entre $S$ et la loterie $[p, \text{meilleur} ; 1-p, \text{pire}]$. Pour la sécurité, deux unités servent d’étalon : le **micromort** (une chance sur un million de mourir) et la **QALY** (une année de vie en bonne santé).
 - **Utilité monétaire** : l’utilité de l’argent n’est pas linéaire. L’**équivalent certain** d’une loterie est la somme sûre jugée équivalente ; la **prime de risque** est l’écart entre la valeur monétaire espérée et l’équivalent certain — ce que l’assuré accepte de payer en plus.
 
 ---
@@ -1989,6 +1919,7 @@ $$
 $$
 
 - Alors $S_1$ est préférée à $S_2$ pour **toute** utilité croissante : on décide sans connaître $U$.
+- **L’humain s’écarte de ce modèle** : effet de certitude, aversion à l’ambiguïté, cadrage, ancrage, oubli du retour à la moyenne.
 
 <template #visual>
 <div class="fig-stack">
@@ -2019,7 +1950,7 @@ $$
 U = k_1 U_1 + k_2 U_2 + k_3 U_3 + k_1 k_2 U_1 U_2 + k_2 k_3 U_2 U_3 + k_3 k_1 U_3 U_1 + k_1 k_2 k_3 U_1 U_2 U_3
 $$
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb" target="_blank" rel="noopener">DecInfer-03-Multi-Attribute</a> (fonctions de valeur et d’utilité, indépendance préférentielle) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb" target="_blank" rel="noopener">DecPyMC-03-Multi-Attribute</a> (version PyMC).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-03-Multi-Attribute-CSharp</a> (fonctions de valeur et d’utilité, indépendance préférentielle) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb" target="_blank" rel="noopener">DecPyMC-03-Multi-Attribute-Python</a> (version PyMC).</p>
 
 ---
 layout: default
@@ -2036,6 +1967,7 @@ class: fig
   - nœud d’**utilité** (losange) : fonction de ses parents.
 - **Exemple** (figure) : le site d’un aéroport influe sur les morts, le bruit et le coût, eux-mêmes soumis au trafic, aux litiges et à la construction.
 - **Évaluation** : fixer l’évidence ; pour chaque valeur de la décision, calculer la loi a posteriori des parents de l’utilité, puis l’utilité espérée ; retenir la meilleure action.
+- **Forme simplifiée** : sans les nœuds de résultat, l’utilité dépend directement de l’état courant et de l’action ; c’est une fonction action-utilité, ou **fonction Q**.
 
 <template #visual>
 <img src="./images/img_090.png" alt="Réseau de décision du site d'aéroport : AirportSite, AirTraffic, Litigation, Construction, Deaths, Noise, Cost et utilité U" />
@@ -2043,7 +1975,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb" target="_blank" rel="noopener">DecInfer-04-Decision-Networks</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb" target="_blank" rel="noopener">DecPyMC-04-Decision-Networks</a>.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-04-Decision-Networks-CSharp</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb" target="_blank" rel="noopener">DecPyMC-04-Decision-Networks-Python</a>.</p>
 
 ---
 layout: default
@@ -2065,7 +1997,7 @@ $$
 VPI_{\mathbf e}(E_j) = \Big(\sum_k P(E_j = e_{jk} \mid \mathbf e)\,EU(\alpha_{e_{jk}} \mid \mathbf e, E_j = e_{jk})\Big) - EU(\alpha \mid \mathbf e)
 $$
 
-- Toujours $\ge 0$ en espérance ; nulle si l’information ne peut pas changer la décision.
+- Toujours $\ge 0$ en espérance ; nulle si l’information ne peut pas changer la décision. **Pas additive** : $VPI(E_j, E_k) = VPI(E_j) + VPI(E_k \mid E_j)$, qui diffère en général de $VPI(E_j) + VPI(E_k)$.
 
 ---
 layout: default
@@ -2077,7 +2009,8 @@ class: fig
 <TeachingStep placement="below" size="lg" class="fig-xl">
 
 - Avant d’agir, l’agent demande l’observation $E_j$ qui maximise $VPI(E_j)/\text{Cost}(E_j)$, si sa VPI dépasse son coût ; sinon, il agit.
-- **Agent myope** : il évalue chaque observation isolément, comme si c’était la dernière, et peut manquer une combinaison d’observations qui, ensemble, changeraient la décision.
+- **Agent myope** : il évalue chaque observation isolément, comme si c’était la dernière, et peut manquer une combinaison d’observations qui, ensemble, changeraient la décision. En pratique, un humain fixe souvent le plan d’examens.
+- **Chasse au trésor** : chaque lieu $i$ a sa probabilité $P(i)$ et son coût de fouille $C(i)$, indépendants ; l’ordre idéal fouille d’abord les lieux où $P(i)/C(i)$ est le plus grand.
 
 <template #visual>
 <img src="./images/img_093.png" alt="Pseudo-code INFORMATION-GATHERING-AGENT : demander l'observation de VPI maximale si elle dépasse son coût, sinon agir" />
@@ -2085,7 +2018,7 @@ class: fig
 
 </TeachingStep>
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb" target="_blank" rel="noopener">DecInfer-05-Value-Information</a> (EVPI et EVSI : la valeur espérée d’une information parfaite, puis d’une information imparfaite) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb" target="_blank" rel="noopener">DecPyMC-05-Value-Information</a>.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-05-Value-Information-CSharp</a> (EVPI et EVSI : la valeur espérée d’une information parfaite, puis d’une information imparfaite) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb" target="_blank" rel="noopener">DecPyMC-05-Value-Information-Python</a>.</p>
 
 ---
 layout: default
@@ -2103,7 +2036,7 @@ layout: default
   - Incertaines : une fonction d’utilité probabiliste (variable aléatoire dédiée).
   - À affiner : intervention humaine, analogue à la VPI — p. ex. le jeu de l’interrupteur (*off-switch game*) et ses extensions bayésiennes.
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb" target="_blank" rel="noopener">DecInfer-06-Expert-Systems</a> (minimax, regret de Savage, sensibilité) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb" target="_blank" rel="noopener">DecPyMC-06-Expert-Systems</a>.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-06-Expert-Systems-CSharp</a> (minimax, regret de Savage, sensibilité) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb" target="_blank" rel="noopener">DecPyMC-06-Expert-Systems-Python</a>.</p>
 
 ---
 class: nb-map nb-k92
@@ -2115,17 +2048,17 @@ class: nb-map nb-k92
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Fondements de l’utilité</p><p class="nb-what">Axiomes de von Neumann–Morgenstern, utilité de l’argent, aversion au risque ; utilité espérée prouvée en Lean.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb" target="_blank" rel="noopener">DecInfer-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb" target="_blank" rel="noopener">DecInfer-02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb" target="_blank" rel="noopener">DecInfer-01b (Lean)</a></p></div>
+<div class="nb-card"><p class="nb-step">Fondements de l’utilité</p><p class="nb-what">Axiomes de von Neumann–Morgenstern, utilité de l’argent, aversion au risque ; utilité espérée prouvée en Lean.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb" target="_blank" rel="noopener">DecInfer-01b (Lean)</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Multi-attributs</p><p class="nb-what">Fonctions de valeur et d’utilité, indépendance préférentielle, dominance.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb" target="_blank" rel="noopener">DecInfer-03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb" target="_blank" rel="noopener">DecPyMC-03</a></p></div>
+<div class="nb-card"><p class="nb-step">Multi-attributs</p><p class="nb-what">Fonctions de valeur et d’utilité, indépendance préférentielle, dominance.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb" target="_blank" rel="noopener">DecPyMC-03</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Réseaux de décision</p><p class="nb-what">Nœuds de chance, de décision et d’utilité ; évaluation de la meilleure action.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb" target="_blank" rel="noopener">DecInfer-04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb" target="_blank" rel="noopener">DecPyMC-04</a></p></div>
+<div class="nb-card"><p class="nb-step">Réseaux de décision</p><p class="nb-what">Nœuds de chance, de décision et d’utilité ; évaluation de la meilleure action.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-04</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb" target="_blank" rel="noopener">DecPyMC-04</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Valeur de l’information</p><p class="nb-what">EVPI et EVSI : combien payer une observation avant de décider ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb" target="_blank" rel="noopener">DecInfer-05</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb" target="_blank" rel="noopener">DecPyMC-05</a></p></div>
+<div class="nb-card"><p class="nb-step">Valeur de l’information</p><p class="nb-what">EVPI et EVSI : combien payer une observation avant de décider ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-05</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb" target="_blank" rel="noopener">DecPyMC-05</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Systèmes experts</p><p class="nb-what">Décision robuste : minimax, regret de Savage, analyse de sensibilité.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb" target="_blank" rel="noopener">DecInfer-06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb" target="_blank" rel="noopener">DecPyMC-06</a></p></div>
+<div class="nb-card"><p class="nb-step">Systèmes experts</p><p class="nb-what">Décision robuste : minimax, regret de Savage, analyse de sensibilité.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb" target="_blank" rel="noopener">DecInfer-06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb" target="_blank" rel="noopener">DecPyMC-06</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Actuariat</p><p class="nb-what">Prime pure et chargement, puis valeur de l’information en souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement.ipynb" target="_blank" rel="noopener">Actuariat-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb" target="_blank" rel="noopener">Actuariat-05</a></p></div>
+<div class="nb-card"><p class="nb-step">Actuariat</p><p class="nb-what">Prime pure et chargement, puis valeur de l’information en souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb" target="_blank" rel="noopener">Actuariat-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb" target="_blank" rel="noopener">Actuariat-05</a></p></div>
 
 </div>
 
@@ -2166,14 +2099,15 @@ class: fig
 <TeachingStep placement="end" size="md">
 
 - **Problèmes de décision séquentiels** : l’utilité dépend d’une séquence de décisions ; la planification en est un cas particulier.
-- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions markoviennes $P(s' \mid s, a)$, récompense $R(s)$.
-- **Grille 4 × 3** (en haut) : états terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs ; l’action voulue réussit avec la probabilité $0{,}8$, et dévie à angle droit avec $0{,}1$ de chaque côté.
-- **Solution** : une politique $\pi(s)$ ; la politique optimale $\pi^*$ maximise l’utilité espérée. En bas : $\pi^*$ pour $-0{,}4278 < R(s) < -0{,}0850$.
+- **Processus de décision markovien (MDP)**, entièrement observable : états $s$, actions $A(s)$, transitions $P(s' \mid s, a)$, récompense $R(s)$.
+- **Grille 4 × 3** : terminaux $+1$ et $-1$, $R(s) = -0{,}04$ ailleurs. L’action voulue réussit à $0{,}8$ et dévie à angle droit à $0{,}1$ de chaque côté.
+- **Solution** : une politique $\pi(s)$ ; l’optimale $\pi^*$ maximise l’utilité espérée.
+- **En bas**, à $-0{,}04$ par pas, l’agent en $(3, 1)$ rebrousse chemin pour ne pas longer le $-1$ ; si le pas coûte plus cher, il coupe au plus court.
 
 <template #visual>
 <div class="fig-stack">
-<img src="./images/img_094.png" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
-<img src="./images/img_095.png" alt="Politique optimale sur la grille pour -0,4278 < R(s) < -0,0850" />
+<img src="./images/fig_grille_43_modele.svg" alt="Grille 4 par 3 avec départ, obstacle, terminaux +1 et -1, et modèle de transition 0,8 / 0,1 / 0,1" />
+<img src="./images/fig_politiques_grille_43_cout.svg" alt="Politiques optimales sur la grille pour R(s) = -0,04 et pour -0,4526 < R(s) < -0,0850 ; les cases (2,1) et (3,1) changent d’action" />
 </div>
 </template>
 
@@ -2191,7 +2125,7 @@ class: fig
 - **Horizon fini** : $\pi^*$ est non stationnaire, elle dépend du temps restant. **Horizon infini** : $\pi^*$ est stationnaire.
 - **Préférences stationnaires**, deux façons de cumuler les récompenses :
   - **additives** : $U_h([s_0, s_1, \dots]) = R(s_0) + R(s_1) + \dots$, ce qui exige une politique *propre*, garantie d’atteindre un état terminal ;
-  - **escomptées**, avec $\gamma \in [0, 1)$ :
+  - **escomptées**, avec $\gamma \in [0, 1)$ : les humains le font, l’argent placé rapporte, l’avenir est incertain, et $U$ reste bornée :
 
 $$
 U_h([s_0, s_1, \dots]) = \sum_{t=0}^{\infty} \gamma^t R(s_t) \le \frac{R_{\max}}{1 - \gamma}
@@ -2200,7 +2134,7 @@ $$
 - Sinon, récompense moyenne. En figure : $\pi^*$ pour $-0{,}0221 < R(s) < 0$, où vivre coûte si peu que l’agent évite le $-1$ quitte à rallonger.
 
 <template #visual>
-<img src="./images/img_097.png" alt="Politique optimale sur la grille pour -0,0221 < R(s) < 0" />
+<img src="./images/fig_politique_optimale_grille_43.svg" alt="Politique optimale sur la grille pour -0,0221 < R(s) < 0" />
 </template>
 
 </TeachingStep>
@@ -2227,6 +2161,7 @@ $$
 $$
 
 - En figure : les utilités de la grille pour $\gamma = 1$ et $R(s) = -0{,}04$ ; elles croissent à l’approche du $+1$.
+- Avec l’escompte, $\pi^*$ ne dépend pas de l’état de départ.
 
 <template #visual>
 <img src="./images/img_098.png" alt="Utilités des états de la grille 4 par 3 pour gamma = 1 et R = -0,04" />
@@ -2262,7 +2197,7 @@ $$
 R'(s, a, s') = R(s, a, s') + \gamma\,\Phi(s') - \Phi(s)
 $$
 
-Récompenses rares : la valeur se propage d’une case par itération ; le potentiel, un nombre par case, guide vers le but.
+Récompenses rares : la valeur se propage d’une case par itération ; le potentiel, un nombre par case, guide vers le but. Avec $\Phi = U$, suivre la meilleure récompense immédiate suffit : la politique gloutonne est optimale.
 
 
 ---
@@ -2281,6 +2216,7 @@ $$
 - **Le rôle de $\gamma$** : l’erreur initiale pèse peu (elle décroît en $\gamma^i$), $\gamma$ beaucoup. Proche de 1, la convergence est lente ; petit, l’agent devient myope.
 - **Arrêt** : si $\lVert U_{i+1} - U_i \rVert < \epsilon (1 - \gamma)/\gamma$, alors $\lVert U_{i+1} - U \rVert < \epsilon$.
 - **Perte de politique** : $\lVert U^{\pi_i} - U \rVert \to 0$, et la politique gloutonne $\pi_i$ est souvent optimale bien avant que les utilités aient convergé.
+- **À manipuler** : la grille interactive de [REINFORCEjs](https://cs.stanford.edu/people/karpathy/reinforcejs/gridworld_dp.html), un balayage à la fois.
 
 ---
 class: nb-concept nb-k80
@@ -2349,7 +2285,7 @@ layout: default
 - **Mesuré dans DecPyMC-07** (grille 4 × 3, $\gamma = 0{,}9$) : la politique est stable à la **3ᵉ** itération de la politique, contre **14** balayages pour l’itération de la valeur, et les deux politiques sont identiques.
 - **Le raffinement** : moins d’itérations ne veut pas dire moins de calcul. Chaque itération de la politique résout une évaluation complète ; compter les itérations ne compare pas les coûts.
 
-<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a> (itération de la politique, comparaison VI / PI).</p>
+<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential-Python</a> (itération de la politique, comparaison VI / PI).</p>
 
 <style>
 table { margin: 8px 0 14px; }
@@ -2378,7 +2314,7 @@ Grille du cours, cases notées (colonne, ligne) : le contrôle négatif garde le
 
 </div>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a> (§ façonnage de la récompense).</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential-Python</a> (§ façonnage de la récompense).</p>
 
 ---
 layout: default
@@ -2418,7 +2354,7 @@ Grille du cours (4 × 3, $\gamma = 0{,}9$), cases notées (colonne, ligne). Tout
 - **Exact sur le chemin emprunté, faux ailleurs** : 63,6 % des états seulement sont à moins de 0,1 de la valeur de référence, et l’écart maximal atteint 0,63.
 - **Le raffinement** : RTDP ne cherche pas $V^*$ partout, seulement une bonne action dans les états qu’on rencontre depuis le départ. C’est un atout pour un grand MDP, un défaut si l’agent peut partir de n’importe où.
 
-<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a> (RTDP, comparaison VI / PI / RTDP).</p>
+<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential-Python</a> (RTDP, comparaison VI / PI / RTDP).</p>
 
 <style>
 table { margin: 8px 0 14px; }
@@ -2439,7 +2375,7 @@ $$
 
 - Jouer le bras d’indice maximal est optimal (récompenses escomptées, loi a priori connue). Calcul : MDP à redémarrage (*restart MDP*) dans les cas simples, sinon approximations (MDP tronqué).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb" target="_blank" rel="noopener">DecInfer-07b-Lean-Gittins</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08-Thompson-Sampling</a> (bandits bayésiens).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b-Gittins-Lean</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08-Thompson-Sampling</a> (bandits bayésiens).</p>
 
 ---
 layout: default
@@ -2460,7 +2396,7 @@ layout: default
 | UCB1 | 81,6 | 36,5 | 1715 |
 | Thompson sampling | 41,3 | −3,8 | 1841 |
 
-<p class="nb-ref">Le regret réalisé négatif de Greedy est de la chance de tirage, pas une meilleure décision. Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb" target="_blank" rel="noopener">DecPyMC-07b-Bandits</a>.</p>
+<p class="nb-ref">Le regret réalisé négatif de Greedy est de la chance de tirage, pas une meilleure décision. Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b-Bandits-Python</a>.</p>
 
 <style>
 table { margin: 2px 0 6px; font-size: 0.92em; }
@@ -2485,7 +2421,7 @@ Pseudo-regret moyen ± écart-type sur 20 graines. Non stationnaire (4000 tirage
 - **Le classement se renverse** : le bonus d’UCB1 rend vite intéressant un bras délaissé, alors que la loi a posteriori de Thompson, concentrée après 2000 tirages, met longtemps à se déloger.
 - **À retenir** : aucune stratégie ne domine dans tous les régimes. Choisir, c’est d’abord se demander si le monde peut changer.
 
-<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb" target="_blank" rel="noopener">DecPyMC-07b-Bandits</a> (robustesse sur 20 graines, contrôle de l’avantage du greedy en pseudo-regret, bandit non stationnaire).</p>
+<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b-Bandits-Python</a> (robustesse sur 20 graines, contrôle de l’avantage du greedy en pseudo-regret, bandit non stationnaire).</p>
 
 <style>
 table { margin: 8px 0 14px; }
@@ -2532,7 +2468,7 @@ $$
   - Méthodes à points de croyance (PBVI) : n’optimiser que sur un échantillon de croyances.
   - **Agents en ligne** : recherche dans l’arbre des croyances à partir du réseau de décision dynamique, à la manière d’un expectimax. En grand : filtrage particulaire et simulations Monte-Carlo (POMCP).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential</a> (MDP, POMDP, itération de la valeur) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP</a> (croyances, diagnostics de convergence de l’échantillonnage MCMC par la bibliothèque ArviZ).</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential</a> (MDP, POMDP, itération de la valeur) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP-Python</a> (croyances, diagnostics de convergence de l’échantillonnage MCMC par la bibliothèque ArviZ).</p>
 
 ---
 class: nb-concept nb-center nb-k96
@@ -2554,7 +2490,7 @@ class: nb-concept nb-center nb-k96
 
 <p class="nb-foot"><strong>À observer.</strong> Exercice 2 du notebook : à b = 0,5, une écoute suivie de la meilleure ouverture vaut-elle mieux qu’ouvrir tout de suite ? C’est un calcul à horizon limité, pas la politique optimale.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP</a> (problème du tigre, maintenance, diagnostics ArviZ).</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP-Python</a> (problème du tigre, maintenance, diagnostics ArviZ).</p>
 
 ---
 class: nb-map nb-k88
@@ -2566,16 +2502,16 @@ class: nb-map nb-k88
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">MDP et solveurs</p><p class="nb-what">Itération de la valeur et de la politique, RTDP, façonnage de la récompense mesuré.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
+<div class="nb-card"><p class="nb-step">MDP et solveurs</p><p class="nb-what">Itération de la valeur et de la politique, RTDP, façonnage de la récompense mesuré.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
+<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Gittins en Lean</p><p class="nb-what">L’indice de Gittins formalisé en Lean 4 ; l’énoncé du théorème y est écrit, sa preuve reste ouverte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb" target="_blank" rel="noopener">DecInfer-07b (Lean)</a></p></div>
+<div class="nb-card"><p class="nb-step">Gittins en Lean</p><p class="nb-what">L’indice de Gittins formalisé en Lean 4 ; l’énoncé du théorème y est écrit, sa preuve reste ouverte.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb" target="_blank" rel="noopener">DecInfer-07b (Lean)</a></p></div>
 
-<div class="nb-card"><p class="nb-step">POMDP</p><p class="nb-what">Le tigre, la maintenance prédictive, des croyances vérifiées par ArviZ.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07 § POMDP</a></p></div>
+<div class="nb-card"><p class="nb-step">POMDP</p><p class="nb-what">Le tigre, la maintenance prédictive, des croyances vérifiées par ArviZ.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb" target="_blank" rel="noopener">DecPyMC-07c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07 § POMDP</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Face à un prédicteur</p><p class="nb-what">Newcomb&nbsp;: une boîte opaque, pleine si un prédicteur a prévu que vous la preniez seule. EDT la prend seule, CDT prend les deux&nbsp;; CCDT est une voie médiane, UDT choisit une politique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb" target="_blank" rel="noopener">DecInfer-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb" target="_blank" rel="noopener">ReglesDeDecision-01</a></p></div>
-<div class="nb-card"><p class="nb-step">Capstone actuariel</p><p class="nb-what">Toute la chaîne : modèle bayésien, utilité, décision de souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb" target="_blank" rel="noopener">DecPyMC-08</a></p></div>
+<div class="nb-card"><p class="nb-step">Face à un prédicteur</p><p class="nb-what">Newcomb&nbsp;: une boîte opaque, pleine si un prédicteur a prévu que vous la preniez seule. EDT la prend seule, CDT prend les deux&nbsp;; CCDT est une voie médiane, UDT choisit une politique.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb" target="_blank" rel="noopener">DecInfer-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb" target="_blank" rel="noopener">ReglesDeDecision-01</a></p></div>
+<div class="nb-card"><p class="nb-step">Capstone actuariel</p><p class="nb-what">Toute la chaîne : modèle bayésien, utilité, décision de souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb" target="_blank" rel="noopener">DecPyMC-08</a></p></div>
 
 </div>
 
@@ -2649,13 +2585,13 @@ class: nb-map nb-k96
 
 <div class="nb-card"><p class="nb-step">Infer.NET avancé</p><p class="nb-what">Compétences (IRT), TrueSkill, modèles de sujets (LDA), modèles hiérarchiques, recommandation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb" target="_blank" rel="noopener">10</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb" target="_blank" rel="noopener">11</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb" target="_blank" rel="noopener">14</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Fondations</p><p class="nb-what">Le théorème central limite par la simulation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb" target="_blank" rel="noopener">CLT Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb" target="_blank" rel="noopener">CLT C#</a></p></div>
+<div class="nb-card"><p class="nb-step">Fondations</p><p class="nb-what">Le théorème central limite par la simulation.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb" target="_blank" rel="noopener">CLT Python</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb" target="_blank" rel="noopener">CLT C#</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Causalité</p><p class="nb-what">Calcul do, puis DoWhy : estimand, contrefactuels individuels, découverte de structure.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb" target="_blank" rel="noopener">03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb" target="_blank" rel="noopener">04</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Actuariat</p><p class="nb-what">Prime pure, fréquence-sévérité hiérarchique, crédibilité, ruine de Lundberg.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb" target="_blank" rel="noopener">03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg.ipynb" target="_blank" rel="noopener">04</a></p></div>
+<div class="nb-card"><p class="nb-step">Actuariat</p><p class="nb-what">Prime pure, fréquence-sévérité hiérarchique, crédibilité, ruine de Lundberg.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb" target="_blank" rel="noopener">02</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb" target="_blank" rel="noopener">03</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb" target="_blank" rel="noopener">04</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Applications</p><p class="nb-what">Percolation, concentration de la mesure (KLS), pragmatique bayésienne avec Pyro.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-01-Supercritique-Python.ipynb" target="_blank" rel="noopener">Percolation-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Probas-KLS-Concentration.ipynb" target="_blank" rel="noopener">KLS</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb" target="_blank" rel="noopener">RSA Pyro</a></p></div>
+<div class="nb-card"><p class="nb-step">Applications</p><p class="nb-what">Percolation, concentration de la mesure (KLS), pragmatique bayésienne avec Pyro.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-01-Supercritique-Python.ipynb" target="_blank" rel="noopener">Percolation-01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/KLS-01-Concentration-Python.ipynb" target="_blank" rel="noopener">KLS</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb" target="_blank" rel="noopener">RSA Pyro</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Capstone</p><p class="nb-what">Le seuil de percolation comme problème inverse : modèle hiérarchique, puis décision.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb" target="_blank" rel="noopener">Capstone percolation bayésienne</a></p></div>
 

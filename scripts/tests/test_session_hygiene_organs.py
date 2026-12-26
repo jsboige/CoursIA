@@ -1,4 +1,4 @@
-"""Tests de ``check_scheduled_organs`` (scripts/coordination/session_hygiene.py) -- #17748.
+r"""Tests de ``check_scheduled_organs`` (scripts/coordination/session_hygiene.py) -- #17748.
 
 Cas fondateur (2026-09-25, ai-01) : le siege ``D:\CoursIA-wt-merge-ready`` purge, la
 tache ``merge_ready`` se declenchait toutes les 20 min et mourait avant d'ouvrir son
@@ -28,8 +28,8 @@ def _install(appdata: Path, repo: Path, log_age_min: float | None) -> Path:
     state = appdata / "CoursIA" / "merge_ready"
     (state / "logs").mkdir(parents=True)
     (state / "run_hidden.vbs").write_text(
-        'WScript.Quit WshShell.Run("C:\Python314\python.exe '
-        f'{repo}\scripts\coordination\install_merge_ready_task.py --run --repo {repo}", 0, True)\n',
+        'WScript.Quit WshShell.Run("C:\\Python314\\python.exe '
+        f'{repo}\\scripts\\coordination\\install_merge_ready_task.py --run --repo {repo}", 0, True)\n',
         encoding="utf-8",
     )
     if log_age_min is not None:

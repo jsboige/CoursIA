@@ -1,0 +1,85 @@
+name: curriculum-ttl-freshness
+
+# Porte de derive de CURRICULUM.generated.ttl (issue #32111, section 2).
+#
+# Le TTL est un artefact derive : catalogue-cron.yml le regenere quotidiennement,
+# mais il est livre a main par une PR longue duree (chore/catalog-refresh-pending).
+# Quand cette PR n'est pas mergee, le TTL committe vierit pendant que le catalogue
+# et la taxonomie advances -- et un graphe perime repond faux sans le dire.
+#
+# Cet organe regenere le TTL dans un fichier temporaire et compare les triplets
+# au TTL committe. Verdict STALE avec le nombre de triplets d'ecart.
+#
+# ADVISORY, pas une porte dure : le job porte `advisory` dans son nom (ce que
+# `scripts/pr_gate.py` classifie, regle 6). Il rougit pour signaler la derive,
+# sans bloquer les PR. La fraicheur de main reste portee par l'automatisation
+# (catalog-cron.yml + sa PR permanente) -- ce workflow est le voyant, pas le
+# mecanisme de correction.
+#
+# Declencheur : push sur main quand le catalogue, la taxonomie, le TTL ou le
+# generateur changent (ce sont les entrees qui rendent le TTL perime), plus
+# workflow_dispatch pour une mesure manuelle.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'COURSE_CATALOG.generated.json'
+      - 'CURRICULUM.generated.ttl'
+      - 'docs/curriculum/taxonomy/**'
+      - 'scripts/notebook_tools/generate_curriculum_rdf.py'
+      - 'scripts/notebook_tools/agent_interfaces.json'
+      - 'scripts/notebook_tools/curriculum-shapes.ttl'
+      - 'scripts/ci/check_curriculum_ttl_freshness.py'
+      - '.github/workflows/curriculum-ttl-freshness.yml'
+  workflow_dispatch:
+
+# Annulation UNIQUEMENT sur la voie PR : sur push:main, github.ref est constant
+# (<name>-refs/heads/main), donc cancel-in-progress: true tuerait chaque run
+# precedent dans une cascade de merges (#13372 / #13488). La voie push se
+# serialise, la voie PR conserve l'annulation (remede canonique de
+# check_concurrency_conj.py).
+concurrency:
+  group: curriculum-ttl-freshness-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: "Curriculum TTL freshness (advisory)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install RDF dependencies
+        # Memes bornes que catalog-cron.yml : un bump majeur non pinne
+        # reecrirait le graphe (rdflib 8 change la serialisation).
+        run: pip install "rdflib>=7.0.0,<8.0.0" "pyshacl>=0.27.0"
+
+      - name: Check TTL freshness
+        run: |
+          set +e
+          output=$(python scripts/ci/check_curriculum_ttl_freshness.py --json 2>&1)
+          rc=$?
+          echo "$output"
+          if [ "$rc" -eq 0 ]; then
+            echo "::notice title=Curriculum TTL::FRESH -- le TTL committe est aligne sur une generation fraiche."
+          elif [ "$rc" -eq 1 ]; then
+            verdict=$(echo "$output" | python -c "import sys,json; d=json.load(sys.stdin); print(f\"STALE -- {d['only_in_committed']} triplets seulement dans le committe, {d['only_in_fresh']} seulement dans la generation fraiche\")" 2>/dev/null || echo "STALE")
+            echo "::error title=Curriculum TTL::$verdict. Le catalogue ou la taxonomie a advances sans que le TTL soit regenere. Remede : laisser catalog-cron.yml livrer le TTL via la PR permanente."
+            exit 1
+          else
+            echo "::error title=Curriculum TTL::UNMEASURABLE -- la mesure n'a pas pu etre faite (generateur en echec ou TTL absent). Un refus de mesure n'est pas un vert."
+            exit 1
+          fi

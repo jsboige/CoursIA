@@ -97,7 +97,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/GameTheory/",            # tranche 2 #10923 (56)
     "MyIA.AI.Notebooks/Probas/",                # tranche 2 #10923 (58)
     "MyIA.AI.Notebooks/CaseStudies/",            # tranche 15 #10923 (6)
-    "MyIA.AI.Notebooks/InformationCalcul/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
@@ -108,6 +108,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/QuantConnect/",           # tranche 19 #18423 (203 rendus, 221 git-tracked - 18 sous /archive/ ; sous-familles : projects, Python, research, ML-Training-Pipeline, partner-course-quant-trading, kelly_lean)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/",  # tranche 19 #18423 (6)
     "MyIA.AI.Notebooks/GenAI/3D/",                # serie 3D Pli 2 #19949 (2, NeRF from scratch + critique des limitations)
+    "MyIA.AI.Notebooks/GenAI/AgentFramework/",  # dossier Agent Framework #34061
     "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/",  # tranche 18 #13581 (9, deplace depuis GenAI/Aspire/ en tranche T2 hub .NET) -- couvert aussi par Integrations-DotNet/ ci-dessous (dedup OK)
     "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/",  # tranche 19 #18423 (15 sur 4 sous-familles : Aspire, CopilotSDK, EFCore, Orleans ; 9 deja couverts via Aspire ci-dessus, 6 nouveaux uniques)
     "MyIA.AI.Notebooks/GenAI/Audio/",            # tranche 15 #10923 (30)
@@ -126,30 +127,29 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/GenAI/Video/",            # tranche 15 #10923 (21)
     "MyIA.AI.Notebooks/IIT/",                    # tranche 15 #10923 (56)
     "MyIA.AI.Notebooks/ML/",                     # tranche 15 #10923 (48)
-    "MyIA.AI.Notebooks/RL/",                     # tranche 15 #10923 (21)
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/",                     # tranche 15 #10923 (21)
     "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",  # tranche 3 #10923 (25, EPITA Argumentum)
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/",         # tranche 5 #10923 (26, RDF/OWL/SPARQL EPITA-Sub-symbolic)
     "MyIA.AI.Notebooks/SymbolicAI/SMT/",               # tranche 14 #10923 (46 notebooks Z3/SMT)
     "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/",    # tranche 14 #10923 (27 notebooks blockchain)
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/",            # tranche 4 #10923 (32, manipulation arguments)
     "MyIA.AI.Notebooks/SymbolicAI/Planners/",          # tranche 6 #10923 (24)
-    "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/",  # tranche 6 #10923 (23)
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/",  # tranche 6 #10923 (23)
     # SymbolicAI/Lean/ couvre aussi Mathematiques/Geometry/ depuis le re-parenting #18601
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
     "MyIA.AI.Notebooks/cross-series/",                # tranche 13 #10923 (1)
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/",                 # tranche finale #18423 (1, codes prefixes Shannon-Fano -> Huffman)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/",                 # tranche finale #18423 (1, codes prefixes Shannon-Fano -> Huffman)
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                     # serie Physique #23161 (Jauge : Noether, jauge U(1)/SU(2), reseau de Wilson)
     # Prefix famille : couvre OR-tools-Stiegler.ipynb au niveau racine de
     # SymbolicAI/ (38 cellules, pedagogique). Les sous-repertoires deja
     # couverts par leurs entrees individuelles ci-dessus restent dedup
     # (precedent Integrations-DotNet/ <- Aspire/, tranche 18 #13581).
     "MyIA.AI.Notebooks/SymbolicAI/",                  # tranche finale #18423 (prefix famille, +1 racine)
-    "MyIA.AI.Notebooks/InformationCalcul/Cryptography/",  # sous-serie Cryptography du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369)
-    "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous la famille InformationCalcul)
-    "MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub InformationCalcul)
-    "MyIA.AI.Notebooks/InformationCalcul/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
-    "MyIA.AI.Notebooks/InformationCalcul/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL) ; sous-serie du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369) -- entree unique, doublon retire (#31335)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous le hub SciencesCalcul/Informatique)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub SciencesCalcul/Informatique)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
 )
 
 # Notebook subtrees that must NOT render (archived families only — vendored
@@ -167,7 +167,7 @@ NOTEBOOK_EXCLUDE_MARKERS = (
 # 1.10.18 (pin CI mis a jour). Verifie firsthand (2026-08-14, standalone) :
 #   - App-9b-EdgeDetection-CSharp.ipynb : 1.7.32 >= 15 min sans progression
 #     -> 1.10.18 rend en ~6 s (HTML 4.88 MB).
-#   - MGS-09-EverestRelief / MGS-15-LandscapeAnalysis : 1.10.18 rendent en
+#   - MGS-09-EverestRelief-CSharp / MGS-15-LandscapeAnalysis-CSharp : 1.10.18 rendent en
 #     7 s / 3 s (leger vs lourd de la famille MetaGeneticSharp).
 #   - Mini-repro minimal (1 cellule code, ligne de source terminant par \n +
 #     1 display_data) : 1.7.32 pend, 1.10.18 rend en ~13 s.
@@ -187,10 +187,10 @@ NOTEBOOKS_HORS_PERIMETRE = {
     # Outil interne de notation (GradeBookApp), pas un carnet de cours.
     "MyIA.AI.Notebooks/GradeBook.ipynb",
     # Recherche interne (validation e2e quant), hors publication pedagogique.
-    "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb",
     # Recherche interne (pilote RAG04-BPE, parite tokenizer C#/Qwen), hors
     # publication pedagogique -- precedent e2e_quant_validation ci-dessus.
-    "MyIA.AI.Notebooks/GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
     # Sondes d'outillage : reproduction du bug .NET #17361, smoke runtime.
     "scripts/notebook_tools/probes/dotnet-restore-bug-17361.ipynb",
     "scripts/notebook_tools/verify_runtime_smoke.ipynb",
@@ -205,6 +205,14 @@ NOTEBOOKS_HORS_PERIMETRE = {
     "docker-configurations/notebook-runner/witness/witness-net-powershell.ipynb",
     "docker-configurations/notebook-runner/witness/witness-rust.ipynb",
     "docker-configurations/notebook-runner/witness/witness-lean4.ipynb",
+    # Carnets temoins du test scan_media sur un vrai noyau (#30546) : donnees de
+    # test, jamais rendues pour le site.
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_et_texte_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/html_markdown_meme_uri.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_display.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/image_natif_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_expression_finale.ipynb",
+    "scripts/notebook_tools/tests/fixtures/scan_media_render_noyau/texte_seul_print.ipynb",
 }
 
 # Sous-arbres `docs/` dont les `*.md` non-README sont rendus en HTML par
@@ -1083,7 +1091,9 @@ def _load_added_files(path: str | None) -> set[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description="Regenerate Quarto render list or check it for staleness."
+    )
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if _quarto.yml render list is stale")
     ap.add_argument("--check-readme-links", action="store_true",

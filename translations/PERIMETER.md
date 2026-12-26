@@ -41,16 +41,57 @@ déclaré).
 | `translations/genai/texte.csv` | - | - | - | - | - | - | - | (pre-T3) |
 | `translations/genai/video.csv` | - | - | - | - | - | - | - | (pre-T3) |
 | `translations/partner-course-quant-trading/partner-course.csv` | **en** | - | - | - | - | - | - | #10032 (en) |
-| Autres 25 CSV (search-, probas-, gametheory, …) | - | - | - | - | - | - | - | (pre-T3) |
+| Autres 24 CSV (search-, probas-, gametheory, …) | - | - | - | - | - | - | - | (pre-T3) |
 
 CSV « Autres » : `casestudies`, `gametheory`, `iit`, `ml-datascience`,
 `mlnet`, `planners`, `probas_decinfer`, `probas_infer`, `probas_pymc`,
 `quantconnect-py`, `rl`, `search-applications`, `search-part1`,
-`search-part2`, `search-part3`, `search-part4`, `semanticweb`,
+`search-part2`, `search-part4`, `semanticweb`,
 `smartcontracts`, `z3-api`, `z3-linq2z3`, `sudoku`, `argumentanalysis`,
 `symbolicai-lean`, `symboliclearning`, `tweety`. T3 ne touche aucun de
 ces CSV tant que la décision d'élargir le périmètre n'est pas prise par
 PR dédiée.
+
+## Affectation des pivots aux séries de carnets — Search (#30933)
+
+La matrice ci-dessus ne porte que les **langues cibles** par CSV ; elle ne dit
+pas quel CSV couvre quelle série de carnets. Cette section le déclare pour
+`Search`. `scripts/translation/check_pivot_coverage.py`, lancé sans argument,
+la lit et échoue si elle manque ou si elle diverge : tout changement des CSV ou
+des carnets qui déplace un compte se reporte ici. Les chemins de pivot sont
+relatifs à `translations/`.
+
+Périmètre mesuré : `MyIA.AI.Notebooks/Search`
+
+| Pivot | Série | Carnets de la série | Carnets du pivot | Références périmées |
+|---|---|---|---|---|
+| `search-part1/search-part1.csv` | `MyIA.AI.Notebooks/Search/Part1-Foundations` | 75 | 75 | 0 |
+| `search-part2/search-part2.csv` | `MyIA.AI.Notebooks/Search/Part2-CSP` | 28 | 28 | 7 |
+| `search-applications/search-applications.csv` | `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques` | 64 | 64 | 1 |
+| `search-part3/search-part3.csv` | `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques` | 64 | 15 | 0 |
+| `search-part4/search-part4.csv` | `MyIA.AI.Notebooks/Search/Part4-Metaheuristics` | 44 | 44 | 0 |
+| `search-part5/search-part5.csv` | `MyIA.AI.Notebooks/Search/Part5-Frontieres` | 28 | 28 | 0 |
+| `(aucun)` | `MyIA.AI.Notebooks/Search/_archive` | 2 | 2 | 0 |
+
+Pour la ligne `(aucun)`, la colonne « Carnets du pivot » compte les carnets sans
+pivot. Une référence périmée est un chemin cité par le CSV et absent de l'arbre
+(rattachement : #30716, #30732).
+
+Recouvrements (carnets cités par deux CSV, cellules de même clé
+`(notebook, cell_id)`) :
+
+| Pivot A | Pivot B | Carnets communs | Cellules communes |
+|---|---|---|---|
+| `search-applications/search-applications.csv` | `search-part3/search-part3.csv` | 15 | 627 |
+
+**Affectation** :
+- `search-applications` est le pivot de `Part3-Cas-pratiques` (nom descriptif
+  conservé).
+- `search-part3` couvre une partie des carnets de la même série. Ses cellules
+  figurent toutes dans `search-applications`, à l'identique sauf pour
+  `App-22-AlgorithmSelection-CSharp`, où le texte pivot et ses hashs diffèrent
+  sur quelques lignes : la version de `search-applications` est celle qui suit
+  le carnet. Le recouvrement est déclaré tel quel, aucune ligne n'est retirée.
 
 ## Ru-orphelins (résorption, Epic #10038 §4 D3)
 
@@ -64,8 +105,8 @@ produites par un POC antérieur au gate T3 (avant #6949 / Epic #4957).
 | `genai/casestudies.csv` | Barbie-Schreck | 13 | oui (13/13) | kept (paired) |
 | `genai/casestudies.csv` | Fort-Boyard | 10 | oui (10/10) | kept (paired) |
 | `genai/casestudies.csv` | Medical-Chatbot | 2 | oui (23/2 partiel) | kept (paired, partial fill) |
-| `genai/image.csv` | 01-1-Generation-Image-Texte-API | 13 | non | kept (orphan justifié, image.csv `en` activé) |
-| `genai/image.csv` | 01-2-Generation-Image-API | 13 | non | kept (orphan justifié, image.csv `en` activé) |
+| `genai/image.csv` | Image-01-1-Generation-Image-Texte-API-Python | 13 | non | kept (orphan justifié, image.csv `en` activé) |
+| `genai/image.csv` | Image-01-2-Generation-Image-API-Python | 13 | non | kept (orphan justifié, image.csv `en` activé) |
 
 **Justification** : la décision D3 demande « `en` seul d'abord » mais
 ne demande PAS de détruire du contenu déjà traduit. Les `text_ru` POC

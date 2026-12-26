@@ -69,6 +69,18 @@ LANES = ("po-2023", "po-2024", "po-2025", "po-2026", "po-2027", "po-2028", "web1
 # check_unaddressed_nits, check_adjoint_prevalidation).
 COORDINATOR_APP_SLUG = "coursia-coord-ai01"
 
+# Le pilote de la machine hote : App 5036190, deja creee et installee sur
+# `jsboige/CoursIA` (mesure du 24/11 : bucket 5000/5000 sur le core et sur le
+# GraphQL). Il n'est PAS dans LANES : il n'est jamais recree, son etat est
+# constate. Sa CLE, elle, est un geste depose siege par siege -- et c'est
+# exactement elle que l'organe de bascule `scripts/ci/gh_app_failover.py`
+# cherche sur CE siege (`coursia-lane-ai-01.pem`, via
+# `app_slug(lane_of_host())`). Le listing en lecture seule la nomme donc,
+# comme il nomme celle de l'App du coordinateur : sans cette ligne, la cle
+# manquante est INVISIBLE -- le flux `--serve` ne depose de cle que comme
+# produit de la CREATION d'une App, et celle-ci existe deja.
+PILOT_APP_SLUG = "coursia-lane-ai-01"
+
 PERMISSIONS = {
     "metadata": "read",            # obligatoire pour toute App
     "contents": "write",           # push de branches, update-branch
@@ -283,6 +295,12 @@ def main(argv: list[str] | None = None) -> int:
     coord_done = (key_dir / f"{COORDINATOR_APP_SLUG}.pem").exists()
     print(f"{COORDINATOR_APP_SLUG:24} "
           f"{'cle deposee' if coord_done else 'cle absente (App 5763709 creee hors script)'}")
+    # Le pilote de la machine hote (App 5036190, deja creee et installee) :
+    # jamais de bouton de creation, mais l'etat de sa cle est nomme -- c'est
+    # elle que `scripts/ci/gh_app_failover.py` cherche sur ce siege.
+    pilot_done = (key_dir / f"{PILOT_APP_SLUG}.pem").exists()
+    print(f"{PILOT_APP_SLUG:24} "
+          f"{'cle deposee' if pilot_done else 'cle absente (App 5036190, a deposer sur ce siege)'}")
     if not args.serve:
         return 0
     if not is_git_ignored(key_dir / "probe.pem"):

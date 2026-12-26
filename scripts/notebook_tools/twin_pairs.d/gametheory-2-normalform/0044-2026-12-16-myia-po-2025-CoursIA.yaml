@@ -1,0 +1,14 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: 516fc6cbaec733792bb24195510d4145d2023fda
+csharp_sha: 03674a7db0bbc76fd935527d9ec48bce31756e70
+content_python_sha: 3e56742c246530b6292386715815f7720d9e9f17141d1419a95c892d23cee81f
+content_csharp_sha: 182b73aa4ef54db25074645a6d6c29b7574765d2cae4a50bfe94cd21ab771792
+rust_sha: a165ce6047dc7fcfca3dcb1b93bf7b52560dcf49
+content_rust_sha: 1740b16f11754bdc7e18db5225ffc4a943f62314a8c3ac4dbaff9c92b0e2f5ce
+reason: 'Relu les trois cotes : seule la cellule de code 27 du carnet Rust change,
+  par l''ajout de commentaires // demandes par la garde Uncommented code (#26690).
+  Le code hors commentaires est identique ; carnet re-execute (noyau rust), sorties
+  des 17 cellules de code identiques a l''octet a celles attestees en 0043. Cotes
+  Python et C# inchanges.'
+audit_kind: manual

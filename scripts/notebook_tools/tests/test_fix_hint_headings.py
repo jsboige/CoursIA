@@ -14,7 +14,7 @@ TOUS de vraies sections (``### Solution : Plugins``, ``## Step 1: Load USDCAD
 Price Data``, ``### Note : mode batch``, ``#### Etape 1 : creer un fichier Lean``).
 Les backticker transformerait un titre de section en ligne de code -- le remede
 serait pire que le defaut. Une section legitime du corpus (``### Indices`` dans
-``QC-Py-02-Platform-Fundamentals``) doit rester intacte pour la meme raison.
+``QC-Py-02-Platform-Fundamentals-Python``) doit rester intacte pour la meme raison.
 
 L'invariant de round-trip est verifie comme une propriete, pas sur un cas
 choisi : pour toute ligne modifiee, retirer les backticks redonne la ligne

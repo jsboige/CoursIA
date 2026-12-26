@@ -12,6 +12,12 @@ c'est la lecture de l'issue par le secretariat, et l'organe ne la voyait pas
 (mesure du 03/12 : 3 des 11 issues « a zero visite » du dispatch c0242
 venaient d'etre examinees le jour meme).
 
+La visite s'ecrit dans les deux ordres : `[INFO] Visite ...` ou `[INFO] lane
+<machine:workspace> -- visite ...` (#31613). Mesure du 11/12 sur 7 jours
+(6 908 commentaires, 889 lignes `[INFO]`) : 9 visites de la seconde forme, de
+trois lanes, aucune lue -- contre 591 de la premiere. Decision du 03/12
+(#30204) : l'organe lit ce que les lanes ecrivent.
+
 Une lecture n'est pas une avancee : ces evenements comptent pour les visites
 et jamais pour `avancee()`, qui ne voit que `[DELIVERED]` et les commits
 cites.
@@ -34,10 +40,21 @@ from coordination.tapis_marqueurs import (
 # 03/12 : l'organe lit ce que les lanes ecrivent). L'ensemble est ferme sur
 # purpose : un signal automatique (`## SIGNAL`, garde runner-variance) est un
 # bot, pas une lane, et sa forme ne porte ni `[INFO]` ni tag de lane.
+#
+# La lane peut **preceder** le mot : `[INFO] lane <machine:workspace> -- visite`
+# (#31613). Mesure du 11/12 sur 7 jours : 9 lignes de cette forme, de trois
+# lanes (7 du coordinateur, le meme jour), aucune lue ; l'issue visitee passait
+# pour jamais servie. La forme est etroite a dessein -- le mot `lane`, un
+# jeton `<machine:workspace>` (la grammaire de `_LANE_RE`), un tiret, puis
+# « visite » immediatement -- pour ne pas rouvrir les deux controles negatifs
+# du 21/11 : une ligne `[INFO] lane ...` sans le mot, et un compte rendu qui
+# en parle (`[INFO] lane X -- la visite du dossier ...`). Une lane nue
+# (`[INFO] myia-...:... -- visite`) n'est pas lue : 0 ligne sur la fenetre.
 _TAGS_LANE = ("SECRETARY",)
+_LANE_AVANT_RE = r"(?:lane\s*:?\s+`?[\w.-]+:[\w.-]+`?[ \t]*[-\u2013\u2014]+[ \t]*)?"
 _INFO_VISITE_RE = re.compile(
     _DECOR + r"\[INFO\][ \t]*(?:\[\s*(?:" + "|".join(_TAGS_LANE) + r")\s*\][ \t]*[^\n]*"
-    r"|visite\b[^\n]*)", re.MULTILINE | re.IGNORECASE)
+    r"|" + _LANE_AVANT_RE + r"visite\b[^\n]*)", re.MULTILINE | re.IGNORECASE)
 #: Une visite **annulee** n'est pas une visite : la ligne dit que la lecture
 #: n'a pas eu lieu. Forme mesuree : `[INFO] Visite annulee -- ...`.
 _ANNULEE_RE = re.compile(r"\bvisite\s+annul", re.IGNORECASE)
@@ -72,9 +89,11 @@ def _ligne_de(texte: str, debut: int) -> str:
 def evenements_info(comments: list[dict]) -> list[Evt]:
     """Les evenements de visite portes par une lecture de lane.
 
-    Trois formes `[INFO]` (la visite, le double tag d'une lane, la livraison
-    constatee) et le **dossier de cloture** (`[CLOSURE PREFLIGHT]`), qui est
-    une lecture de l'issue par une lane comme les trois autres.
+    Trois formes `[INFO]` (la visite, dans les deux ordres -- le mot apres le
+    tag ou apres la lane --, le double tag d'une lane, la livraison constatee)
+    et le **dossier de cloture** (`[CLOSURE PREFLIGHT]`), qui est une lecture
+    de l'issue par une lane comme les trois autres. La lane est celle qui suit
+    le mot `lane`, quelle que soit sa place sur la ligne.
 
     La deduplication se fait par **ligne**, pas par le fragment capture : une
     ligne qui repond aux deux formes (`[INFO] Visite ... candidate-delivered`)

@@ -399,14 +399,14 @@ def test_le_mode_pr_unique_rend_le_motif_atteste_du_blocked(stub, capsys):
 def test_le_gel_complète_le_verdict_sans_l_inverser(stub, capsys):
     """A frozen campaign refuses the merge without inverting the verdict."""
     module, organ = stub
-    organ.frozen_reason = "frozen:#11601(veto #17040)"
+    organ.frozen_reason = "frozen:#90001(veto #17040)"
     organ.ready = False
     rc = module.run(["123"])
     out = capsys.readouterr()
     assert rc == module._O().EXIT_BLOCKED_WITH_SUBSTANCE
     assert out.out == (
         "FROZEN -- PR #123 belongs to a frozen campaign "
-        "(frozen:#11601(veto #17040)); do not merge, dispatch to the lane author.\n"
+        "(frozen:#90001(veto #17040)); do not merge, dispatch to the lane author.\n"
     )
 
 

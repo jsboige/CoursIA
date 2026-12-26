@@ -1,6 +1,6 @@
 # Secrets hygiene & coordinator discipline — detail
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 
 
@@ -18,7 +18,7 @@ Detail des deux regles HARD :
 
 
 
-2026-05-14 : `scripts/whisper_int8_comparison.py` (commit `b34e3a05` direct main par po-2023) — cle API GenAI service hardcoded comme **fallback `os.getenv("KEY", "<literal-secret>")`**. NanoClaw l'a attrape post-hoc sur PR #1071, mais la push direct main avait deja landed le secret. **Recurring, pas isole.**
+2026-05-14 : `scripts/notebook_tools/whisper_int8_comparison.py` (commit `b34e3a05` direct main par po-2023) — cle API GenAI service hardcoded comme **fallback `os.getenv("KEY", "<literal-secret>")`**. NanoClaw l'a attrape post-hoc sur PR #1071, mais la push direct main avait deja landed le secret. **Recurring, pas isole.**
 
 
 
@@ -209,7 +209,7 @@ gh pr merge <N> --squash   # x N PRs
 
 
 
-`gh auth switch -u jsboige` est reserve aux operations qui l'exigent reellement : lecture/ecriture de la protection de branche, et le cas des PRs etudiantes (cf [student-pr-reviews.md](../../.claude/rules/student-pr-reviews.md)).
+`gh auth switch -u jsboige` est reserve aux operations qui l'exigent reellement : lecture/ecriture de la protection de branche. Le merge des PRs etudiantes n'en fait plus partie (exception retiree, Q16) : jeton epinge par commande — `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com) gh pr merge <N> --admin --squash` (cf [student-pr-reviews.md](../../.claude/rules/student-pr-reviews.md)).
 
 
 

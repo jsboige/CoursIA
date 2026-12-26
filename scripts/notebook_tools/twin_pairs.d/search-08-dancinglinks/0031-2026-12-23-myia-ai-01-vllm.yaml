@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: bbffeeaa3ffd9acf9965c0c9581da1f180bf205b
+csharp_sha: 2a5643802c857d252905c88a309e5f7fdcc7cd9e
+content_python_sha: 44b70bc275a277e0dae0f714ccccbc5f1d7950c795560c73175693d2826571a1
+content_csharp_sha: 5c0076c3c3e5bb3c3bc6a0c4301696ca25fcee848cd3762b49ab436932c5b96d
+rust_sha: eb6527f846fc7d4f52923430c85b64139801fe4c
+content_rust_sha: fdf0c752a8d5807234048da4d86c1e105a120b92d4ff79e7ca261ca2e7e5327b
+reason: 'relecture #33768 lot 8 : figure de l''extrait de Sudoku et texte des grilles
+  de 20 cases'
+audit_kind: manual

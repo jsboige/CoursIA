@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2026:CoursIA
+python_sha: 148939748a2199b3b559df01d54014d4f87e6e75
+content_python_sha: fa61dfb6fb2cf95cbea848114bffa03fb2fc8bfd742c00e34df704611f315fe2
+rust_sha: 71e3b32aa3728b0d7bc5322b256089c4b89c0857
+content_rust_sha: b9da3f94d0fa8bbd5cf2b57440839d135651169cdca69ecd90a6f834c2b9b5a8
+reason: 'tranche Serre100 #29533 : liens markdown vers Serre100 reecrits des deux
+  cotes (cellules 0 et 40 : chemin ../../../SymbolicAI/Lean/Serre100/28-... -> ../Serre100/28-...),
+  sorties, execution_count et metadonnees identiques a origin/main'
+audit_kind: manual

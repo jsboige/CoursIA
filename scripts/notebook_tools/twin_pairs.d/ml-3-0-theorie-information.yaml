@@ -1,10 +1,13 @@
 - name: "ML 3.0 Theorie Information"
   family: ML
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00-Theorie-Information-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00-Theorie-Information-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Algorithmes pédagogiques from scratch des deux côtés ; sklearn make_classification est utilisé réellement par les deux, via Python.NET pour le seul jeu de données côté C#."
   known_differences:
+    - "2026-12-23 (myia-po-2024:CoursIA, PR #33903) : EDITION SYMETRIQUE des deux cotes, markdown seulement -- le renvoi vers la distillation 3Blue1Brown est repointe de la page de distillation (supprimee, son contenu verse dans le README de la serie Compression) vers la section « Partie 2. L'entropie croisée comme coût d'un mauvais code » du README (../../../SciencesCalcul/Informatique/Compression/README.md#partie-2-lentropie-croisée-comme-coût-dun-mauvais-code) ; une ligne par carnet, aucune cellule de code, aucune sortie ni execution_count touches. Parite semantique inchangee."
+    - "2026-12-14 (myia-po-2027:CoursIA, PR #32112, renommage #27170 tranche 5) : EDITION SYMETRIQUE des deux cotes, markdown seulement -- substitution mecanique du chemin du carnet 2.8 (2.8-Theorie-PAC.ipynb vers MLC-08-Theorie-PAC-Python.ipynb) dans la seule ligne de navigation de chacun des deux carnets ; une ligne par carnet, aucune cellule de code, aucune sortie ni execution_count touches. Parite semantique inchangee."
+    - "2026-12-14 (myia-po-2027:CoursIA, PR #32024, renommage #27170 tranche 1) : EDITION SYMETRIQUE des deux cotes, markdown seulement -- substitution mecanique du chemin du carnet 2.3 (2.3-Regression-lineaire-logistique.ipynb vers MLC-03-Regression-lineaire-logistique-Python.ipynb) dans la ligne de navigation et le paragraphe d ouverture de chacun des deux carnets ; deux lignes par carnet, aucune cellule de code, aucune sortie ni execution_count touches. Parite semantique inchangee."
     - "Python utilise NumPy et Matplotlib ; C# utilise la BCL et des SVG statiques. La perturbation aléatoire de q emploie des générateurs différents."
     - "Les deux carnets corrigent les conventions des zéros, la demi-MSE et la conversion des nats en bits."

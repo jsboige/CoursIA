@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: 7bffd2d5bc65ea5a35e4ef57c3b6c0a5eb4eb795
+csharp_sha: 65a0a81e42541ba679e2b51065e203fd8862f6dd
+content_python_sha: ed492f25c23ae51054b3d3adbff80fefa514b9a6b06953519f06aba24ae56c66
+content_csharp_sha: 9603cccd19c44859ac73c3a569ca2b405bcd1d1dfa42560b8ac2ab26ce20d5ab
+reason: 'Les deux faces ont ete relues : la prose de la cellule 19 (''Lire le renversement'')
+  citait des decimales absentes des sorties commitees. La face Python a ete reecrite
+  pour renvoyer a la colonne MRV/naif du tableau de la cellule 18 ; la face C# portait
+  le meme defaut (decimales d''une execution anterieure, borne haute 7,3 qui ne recouvrait
+  pas 8,676) et a recu le meme texte partage, son paragraphe final specifique (durees
+  C#) etant conserve. Les cellules de code et les sorties ne sont pas touchees.'
+audit_kind: manual

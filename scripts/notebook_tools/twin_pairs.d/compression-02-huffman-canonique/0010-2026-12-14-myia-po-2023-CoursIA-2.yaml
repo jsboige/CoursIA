@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA-2
+python_sha: eddd9d9eb36f7d17b8c79cb545b15efb508897a7
+csharp_sha: 858dbcc0ecd36106ac0596049c7c736137417afd
+content_python_sha: a4bb32e87a7c8713aeae90ad0bacc4c2cfbc37dcfdd5600dcbcf7e08ea1c3309
+content_csharp_sha: 50543fe661f2d7d251a141bbae6a07ea0ad40b621b2cfc16ae5f240f3269885e
+reason: 'Re-sealing apres strip_probe_banner : le jumeau C# Compression-02 a ete re-execute
+  (correction SVG decimales + commentaires #31331) puis normalise ; le blob et le
+  contenu C# ont bouge apres le scellement precedent (etait scelle sur l''etat pre-strip).
+  Le jumeau Python reste le twin semantique de reference (inchange). Parite verifiee
+  firsthand : les deux carnets lus, correction cote C# uniquement car le defaut etait
+  C# uniquement.'
+audit_kind: manual

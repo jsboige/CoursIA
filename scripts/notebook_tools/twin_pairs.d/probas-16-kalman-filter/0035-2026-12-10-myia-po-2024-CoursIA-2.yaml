@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2024:CoursIA-2
+python_sha: 4d1c8d0d75263e90cbfc18e258d84f92d98ce33a
+csharp_sha: 96280c92ac33e9a5d47655313d78acda853e5479
+content_python_sha: 31af3014ec0bae43869232135967077b670f50666dfed088b60ac6ffe8a9c9ca
+content_csharp_sha: 6783c880f68624a418c0bf403bc56508d44a5af32563754bc026efb5467b377d
+reason: 'Retouche markdown cote C# seule (PR #31311, reserve adjoint c0317): lien
+  de navigation vers le 16b relibelle en ''lisseur exact forward-backward du HMM''
+  (etait ''l forward exact HMM''). Changement de TEXTE dans la table ''Ponts avec
+  la serie'' (cellule 23), aucun code, aucune sortie, aucun exercice touche. Cote
+  Python PyMC-16 byte-identique a main (mesure python=inchange par l organe). Parite
+  de contenu inchangee: attestation du deplacement du blob SHA, pas reparation.'
+audit_kind: manual

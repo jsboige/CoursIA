@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-ai-01:CoursIA-2
+python_sha: 397452b7dec789dffb49fd3c6239b90e8b5fe68d
+csharp_sha: c5e68ed3ee2b2fbea1a3b2192754d6b577111f38
+content_python_sha: c3389b651154e14739ce055fe6969d1d40a4b4a92921fd9ffe609b9667a4d411
+content_csharp_sha: 72522d1904d838d62957e3bbc722e2a072a6dd40f911aaeb90d10eddf16f4065
+reason: 'Portage C# du jumeau Python GROTH-07b : lecture des deux cotes (meme plan,
+  30 cellules, 12 de code, memes chiffres imprimes, figures SVG au lieu de matplotlib),
+  attestation de premiere main'
+audit_kind: manual

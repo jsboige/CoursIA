@@ -15,7 +15,7 @@
    "missing_imports": [],
    "motifs": [],
    "network_detail": [],
-   "path": "MyIA.AI.Notebooks/GenAI/3D/10-SIG-3D-Tiles-Python.ipynb",
+   "path": "MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb",
    "problemes": [],
    "pure_wheels": [],
    "pyodide_packages": [
@@ -65,7 +65,7 @@
    "missing_imports": [],
    "motifs": [],
    "network_detail": [],
-   "path": "MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb",
+   "path": "MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-Python.ipynb",
    "problemes": [],
    "pure_wheels": [],
    "pyodide_packages": [
@@ -114,7 +114,7 @@
    "missing_imports": [],
    "motifs": [],
    "network_detail": [],
-   "path": "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-AudioDiffusion-Comparison-A-vs-B-Python.ipynb",
+   "path": "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb",
    "problemes": [],
    "pure_wheels": [],
    "pyodide_packages": [],

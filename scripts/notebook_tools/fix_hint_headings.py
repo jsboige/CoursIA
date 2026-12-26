@@ -9,7 +9,7 @@ Une ligne de commentaire Python recopiee telle quelle dans une cellule
     - # Indice : cout = (input_tokens/1000) * prix_in
 
 rend un ``<h1>`` a 29 px **a l'interieur d'une puce**. Mesure du 2026-08-21 sur
-``QC-Py-26-LLM-Trading-Signals.ipynb`` (rendu GitHub, ``getComputedStyle``) :
+``QC-Py-26-LLM-Trading-Signals-Python.ipynb`` (rendu GitHub, ``getComputedStyle``) :
 6 titres H1 a ``29.0304px``, la plus grosse police de la page, pour des
 commentaires d'exercice. Le meme notebook ecrit ailleurs la forme correcte --
 ``- `# Indice` : ...`` -- ce qui rend l'incoherence interne au fichier.
@@ -40,7 +40,7 @@ refuse d'ecrire s'il est viole.
 Ce que le script NE fait PAS
 ---------------------------
 Il ne touche pas ``oversized_hint``. Cette regle-la matche aussi des titres de
-section legitimes -- ``### Indices`` dans ``QC-Py-02-Platform-Fundamentals``
+section legitimes -- ``### Indices`` dans ``QC-Py-02-Platform-Fundamentals-Python``
 est une vraie section (Principe / Objectif / Indices), pas un commentaire fuite.
 Reparer les deux avec le meme geste casserait le second cas.
 
@@ -82,7 +82,7 @@ MARKER = re.compile(
 # directement par les dieses. Deux conditions, et la seconde a ete mesuree.
 #
 # 1. Le **deux-points** separe ``# Indice : X`` (marqueur + corps) de
-#    ``### Indices`` -- la section legitime de ``QC-Py-02-Platform-Fundamentals``
+#    ``### Indices`` -- la section legitime de ``QC-Py-02-Platform-Fundamentals-Python``
 #    (Principe / Objectif / Indices) que ce script ne touche pas.
 #
 # 2. Le **niveau h1 seulement**. Le deux-points seul ne suffit pas : mesure du

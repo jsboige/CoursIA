@@ -1,5 +1,7 @@
 # Schéma de motifs et de réactions de Game of Life — tranches 1-4 de #15635
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Le moteur cellulaire de #15571 cherche un motif en énumérant des cellules dans
 une boîte, puis en encodant son évolution en SAT. Son espace de recherche croît
 avec la surface, la période et la cardinalité, et il ignore tout ce que la

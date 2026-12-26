@@ -4,6 +4,8 @@ Merci de votre intérêt pour contribuer au projet CoursIA ! Ce document fournit
 
 ## Deux façons de contribuer
 
+En dehors des deux modes ci-dessous, le dépôt dispose d'un troisième lieu d'échange : [GitHub Discussions](https://github.com/jsboige/CoursIA/discussions) — questions d'usage et d'installation sans défaut identifié, réalisations dérivées d'un TP, défis courts et annonces. La proposition de l'espace (catégories, articulation avec les issues et les Pull Requests, règles de modération) est détaillée dans [l'issue #27559](https://github.com/jsboige/CoursIA/issues/27559).
+
 ### 1. Signaler une erreur ou proposer une amélioration
 
 Vous pouvez [ouvrir une issue](https://github.com/jsboige/CoursIA/issues/new?template=content-feedback.yml) pour :
@@ -157,6 +159,8 @@ python scripts/notebook_tools/notebook_tools.py execute <path>
 # Analyse structure (stats cellules, outputs, index NIE)
 python scripts/notebook_tools/notebook_tools.py analyze <path>
 ```
+
+Pour une PR de documentation (liens, coquilles, prose) : `python scripts/check_docs_links.py --check --base origin/main`.
 
 ### Hooks pre-commit (securite + H.3)
 

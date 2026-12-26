@@ -1,0 +1,15 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 6f5b6199394a2882c78c63411b5624affcfb0ed9
+csharp_sha: b0b4c8c4377f9fd93980f0933d27373910d13a56
+content_python_sha: 22bb607f14f002b1c497e67ba46ecb8a7863f5715a55f12766a434e0e60cf5ba
+content_csharp_sha: 0f872ab03d03edf19d33321bc5405a90371f05f07d3316c84c759fe5e46a327b
+reason: 'asymetrie relue : un seul cote a bouge, le cote python (2 cellules markdown
+  : navigation, prerequis et phrase de prose qui citent le carnet renomme DecPyMC-02-Utility-Money,
+  devenu DecPyMC-02-Utility-Money-Python) ; le cote csharp est strictement inchange
+  (aucune cellule modifiee). Aucun compteur structurel ne bouge d aucun cote (cellules,
+  cellules de code, cellules markdown, exercices, stubs, solutions, assertions, cellules
+  avec sorties) ; aucune cellule ajoutee ni retiree. Reecriture de chemins en markdown
+  seul : aucune cellule de code, aucune sortie, aucun execution_count touche, donc
+  aucune re-execution due.'
+audit_kind: manual

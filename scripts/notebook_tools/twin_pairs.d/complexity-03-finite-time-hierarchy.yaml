@@ -1,11 +1,12 @@
 - name: "Complexity-03 Finite-Time Hierarchy"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Jumeau solver-free by design : les deux côtés illustrent trois objets finis (budgets, quatre machines booléennes et observations bornées), sans prétendre construire une machine universelle ni démontrer une hiérarchie asymptotique. Python utilise ses entiers natifs ; C# utilise BigInteger et bool? pour représenter les budgets et observations du même modèle. Aucun moteur externe n'est requis par l'expérience source."
   known_differences:
+    - "2026-12-18 (myia-po-2026:CoursIA, #28430 jalon 4) : la cellule 15 (section Relativisation) gagne en fin de paragraphe la phrase « Et les deux autres barrières ? » qui renvoie à Complexity-03g (natural proofs, algébrisation) — même texte au jumeau C# (cellule 18) ; le jumeau _en reçoit la phrase anglaise en lockstep (cellule 15), même compte de cellules. Markdown seul, 0 cellule code, 0 sortie ; attestation manual après relecture des deux carnets."
     - "Rebaseline 2026-11-21 (myia-po-2028:claudish, PR CoursIA #27311) : la ligne Navigation du jumeau C# gagne le lien entrant [03b (C#)] vers le nouveau Hartmanis-Stearns CSharp — edition metadata-only, aucun changement de cellule de code ni de sortie."
     - "Le calcul Python utilise les entiers arbitraires natifs ; le port C# utilise System.Numerics.BigInteger."
     - "Le port C# rend l'absence d'observation explicite avec bool? ; Python emploie None."

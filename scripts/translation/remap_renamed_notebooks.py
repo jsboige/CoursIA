@@ -95,30 +95,39 @@ def run_git(repo: Path, *args: str) -> str:
     result = subprocess.run(
         ["git", "-C", str(repo), *args],
         capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
         check=False,
     )
     if result.returncode != 0:
         raise RemapError(
             f"git {' '.join(args)} a echoue ({result.returncode}) : "
-            f"{result.stderr.strip()[:400]}"
+            f"{result.stderr.decode('utf-8', errors='replace').strip()[:400]}"
         )
-    return result.stdout
+    # Le mode texte de subprocess normaliserait les retours chariot des noms.
+    return os.fsdecode(result.stdout)
 
 
 def list_files(repo: Path, rev: str) -> set[str]:
-    out = run_git(repo, "ls-tree", "-r", "--name-only", rev)
-    return {line for line in out.splitlines() if line}
+    out = run_git(repo, "ls-tree", "-r", "-z", "--name-only", rev)
+    return set(out.split("\0")[:-1])
 
 
 def csv_paths(repo: Path, rev: str, translations_dir: str) -> list[str]:
-    out = run_git(repo, "ls-tree", "-r", "--name-only", rev, "--", translations_dir)
-    return sorted(p for p in out.splitlines() if p.endswith(".csv"))
+    out = run_git(repo, "ls-tree", "-r", "-z", "--name-only", rev, "--", translations_dir)
+    return sorted(p for p in out.split("\0") if p.endswith(".csv"))
 
 
 # ------------------------------------------------------------ mode 1 : renommages
+
+
+def _notebook_renames(out: str) -> list[tuple[str, str]]:
+    """Triplets NUL de Git --diff-filter=R --name-status -z : statut, ancien, nouveau."""
+    fields = out.split("\0")[:-1]
+    renames = []
+    for i in range(0, len(fields), 3):
+        _, old, new = fields[i:i + 3]
+        if old.endswith(".ipynb") and new.endswith(".ipynb"):
+            renames.append((old, new))
+    return renames
 
 
 def detect_renames(repo: Path, base: str, head: str) -> list[tuple[str, str]]:
@@ -127,17 +136,9 @@ def detect_renames(repo: Path, base: str, head: str) -> list[tuple[str, str]]:
     Renvoie la liste (ancien, nouveau) des seuls `.ipynb`, dans l'ordre ou
     git les donne.
     """
-    out = run_git(repo, "diff", "-M", "--name-status", f"{base}...{head}")
-    renames: list[tuple[str, str]] = []
-    for line in out.splitlines():
-        if not line.strip():
-            continue
-        parts = line.split("\t")
-        if parts[0].startswith("R") and len(parts) >= 3:
-            old, new = parts[1], parts[2]
-            if old.endswith(".ipynb") and new.endswith(".ipynb"):
-                renames.append((old, new))
-    return renames
+    out = run_git(repo, "diff", "-M", "--diff-filter=R", "--name-status", "-z",
+                  f"{base}...{head}")
+    return _notebook_renames(out)
 
 
 def build_rename_map(renames: list[tuple[str, str]]) -> dict[str, str]:
@@ -186,21 +187,15 @@ def rename_history_map(repo: Path, head: str, limit: int = 5000) -> dict[str, st
     out = run_git(
         repo,
         "log",
+        "-M",
         "--diff-filter=R",
         "--name-status",
-        "--format=%x1e%H",
+        "-z",
+        "--format=",
         f"-n{limit}",
         head,
     )
-    mapping: dict[str, str] = {}
-    for block in out.split("\x1e"):
-        for line in block.splitlines():
-            parts = line.split("\t")
-            if parts[0].startswith("R") and len(parts) >= 3:
-                old, new = parts[1], parts[2]
-                if old.endswith(".ipynb") and new.endswith(".ipynb"):
-                    mapping.setdefault(old, new)
-    return mapping
+    return build_rename_map(_notebook_renames(out))
 
 
 def resolve_orphan(
@@ -326,7 +321,7 @@ def attach_by_cell_ids(
         with io.open(handle, "w", encoding="utf-8", newline="") as pattern_file:
             pattern_file.write("\n".join(all_ids) + "\n")
         out = run_git(
-            repo, "grep", "-l", "-F", "-f", patterns_name, head, "--", "*.ipynb"
+            repo, "grep", "-l", "-z", "-F", "-f", patterns_name, head, "--", "*.ipynb"
         )
     finally:
         try:
@@ -334,9 +329,7 @@ def attach_by_cell_ids(
         except OSError:
             pass
 
-    candidates = sorted(
-        {line.split(":", 1)[1] for line in out.splitlines() if ":" in line}
-    )
+    candidates = sorted(entry.removeprefix(f"{head}:") for entry in out.split("\0") if entry)
     cache: dict[str, set[str]] = {}
     for rel in candidates:
         if rel in files_head:

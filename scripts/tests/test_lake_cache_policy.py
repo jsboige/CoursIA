@@ -46,8 +46,12 @@ WORKFLOW = REPO / ".github" / "workflows" / "lean-build.yml"
 # >= 5 min par run froid, ou jambe >= 30 min. Ajouter un lac ici est une
 # decision de quota, pas un defaut : le test echoue tant que la decision
 # n'est pas ecrite deux fois, dans le manifeste et ici.
+# `nf-bb-185` (#27537, 22/12) : build a froid mesure 6 min 39 sous WSL, dont
+# l'archive amont et les 268 sources epinglees sont materialisees sous
+# `.lake/upstream/nf185/` par le pas `pre-build-script` ; l'archive `.lake`
+# restauree les porte deja et evite leur re-telechargement.
 CACHED_LAKES = {"knot", "conway", "busybeaver", "torchlean",
-                "formal_logic", "galois"}
+                "formal_logic", "galois", "nf-bb-185"}
 
 RESTORE_IF = "inputs.lake-cache == 'true'"
 SAVE_IF = ("github.ref == 'refs/heads/main' && matrix.lake-cache == 'true'"

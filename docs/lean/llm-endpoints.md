@@ -1,5 +1,7 @@
 # Lean Prover LLM Endpoints
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Configuration des providers LLM utilises par le multi-agent prover dans `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/`.
 
 **Cles et URLs concretes** : stockees dans `MyIA.AI.Notebooks/SymbolicAI/Lean/.env` (gitignored). Ne **JAMAIS** committer ce fichier. Si une cle semble invalide, tester avec `curl /v1/models` avant de demander a l'user.

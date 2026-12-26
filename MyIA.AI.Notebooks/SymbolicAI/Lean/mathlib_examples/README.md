@@ -32,6 +32,7 @@ projets plus ambitieux (`calibration_lean`, `JeuDeLaVie/conway_lean`, `sensitivi
 | [`MathLibExamples/CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean) | [`MathLibExamples/CartierMillerQuarterPoint_en.lean`](MathLibExamples/CartierMillerQuarterPoint_en.lean) | 0 | Le facteur `8⁻ⁿ` entre les deux énoncés du point de quart : `a_n · 8ⁿ = C(2n,n)`, l'équivalence sous `τ ≡ C(2n,n)`, et le contre-exemple chiffré `p = 97`, `n = 24` |
 | [`MathLibExamples/CartierMillerTrace.lean`](MathLibExamples/CartierMillerTrace.lean) | [`MathLibExamples/CartierMillerTrace_en.lean`](MathLibExamples/CartierMillerTrace_en.lean) | 0 | La trace de Frobenius de la courbe `j = 1728` sur l'objet de Mathlib : comptage des points, `a_p = -∑ x, χ (x³ + x)`, et le cas chiffré `p = 97` calculé par le noyau |
 | [`MathLibExamples/CartierMillerSerre.lean`](MathLibExamples/CartierMillerSerre.lean) | [`MathLibExamples/CartierMillerSerre_en.lean`](MathLibExamples/CartierMillerSerre_en.lean) | 0 | La formule de Serre sur `j = 1728` : pour tout premier `p ≥ 5`, le coefficient de `X^(p - 1)` dans `(X³ + X)^((p - 1) / 2)` est la trace de Frobenius dans `ZMod p` ; raccord à l'opérateur polynomial, cas `p = 97` |
+| [`MathLibExamples/CartierMillerIdentity.lean`](MathLibExamples/CartierMillerIdentity.lean) | [`MathLibExamples/CartierMillerIdentity_en.lean`](MathLibExamples/CartierMillerIdentity_en.lean) | 0 | Réduction préfixe ↔ trace sur `j = 1728` : le scalaire de Cartier au degré `1` est l'opposée de la somme de caractère `∑ x, (x³ + x)^((p - 1) / 2)` ; descente le long du polynôme de la courbe, cas supersingulier `p ≡ 3 (mod 4)` et cas chiffré `p = 97` |
 
 ## Après le jeu : un premier module
 
@@ -92,6 +93,12 @@ sauf lorsque `p - 1` divise `m`, où elle vaut `-1` pour `m ≠ 0` ; comme le de
 coefficient est le terme de degré `1` de l'image de `X² (X³ + X)^((p - 1) / 2)`
 par `CartierMillerOperator.cartier`. En `p = 97`, il vaut `18` : le module
 transporte la trace déjà calculée par le noyau, sans recalcul du polynôme.
+[`CartierMillerIdentity.lean`](MathLibExamples/CartierMillerIdentity.lean)
+réduit ensuite le scalaire de Cartier au degré `1` à la somme de caractère
+`∑ x, (x³ + x)^((p - 1) / 2)` (`cartier_scalaire_eq_sommeCaractere`), prouve
+la descente de Cartier le long du polynôme de la courbe, et en déduit la
+nullité du scalaire quand `p ≡ 3 (mod 4)` ; l'identité explicite du
+manuscrit, sur une courbe générale, y reste énoncée sans preuve.
 
 Ce que la couche **ne** prouve pas, et qu'il ne faut pas y lire : l'identification
 de la somme des coefficients à l'évaluation de Cartier–Miller, l'égalité de `a_n`
@@ -114,9 +121,10 @@ lake build MathLibExamples.CartierMillerCoefficients MathLibExamples.CartierMill
 lake build MathLibExamples.CartierMillerQuarterPoint MathLibExamples.CartierMillerQuarterPoint_en
 lake build MathLibExamples.CartierMillerTrace MathLibExamples.CartierMillerTrace_en
 lake build MathLibExamples.CartierMillerSerre MathLibExamples.CartierMillerSerre_en
+lake build MathLibExamples.CartierMillerIdentity MathLibExamples.CartierMillerIdentity_en
 ```
 
-Les huit cibles importent Mathlib, comme `Basic.lean`.
+Les dix cibles importent Mathlib, comme `Basic.lean`.
 
 ## Résultats clés
 
@@ -145,7 +153,7 @@ Lean, et ce module est le terrain d'entraînement minimal pour l'acquérir.
 
 - **Rôle assumé : smoke-test, environnement de validation, et — depuis Lean-44 —
   un module consommé** : ce lake vérifie que la toolchain et Mathlib résolvent
-  les quatre automatiseurs du quotidien ; `Lean-26-Munkres-Tribute.ipynb` s'en
+  les quatre automatiseurs du quotidien ; `Lean-26-Munkres-Tribute-Lean.ipynb` s'en
   sert comme **environnement d'exécution** du kernel `lean4-wsl` (résolution des
   olean Mathlib), sans consommer son contenu ;
   `Lean-44-Trace-Frobenius-1728-Lean.ipynb` est le **premier carnet à en importer
@@ -170,7 +178,7 @@ pour les étudiants, pas un aperçu exhaustif.
 
 - **Prise en main Mathlib côté notebook** : `Lean-06-Mathlib-Essentials-Lean.ipynb`
   (tactiques exercées sur Mathlib importé directement) et
-  `Lean-26-Munkres-Tribute.ipynb` (cours 18.901 de Munkres, exécuté sur ce lake).
+  `Lean-26-Munkres-Tribute-Lean.ipynb` (cours 18.901 de Munkres, exécuté sur ce lake).
 - **La couche Cartier–Miller exposée** : `Lean-44-Trace-Frobenius-1728-Lean.ipynb`
   importe `MathLibExamples.CartierMillerTrace` et la déroule de bout en bout —
   comptage des points, identité `a_p = -∑ x, χ (x³ + x)`, cas supersingulier,

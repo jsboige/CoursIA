@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: f3afc14f901e309822a3b10f16e9a0bbf8a7bd00
+csharp_sha: fa51a9fecb5ebe7fc722d9e03c3ccaca2cae02f0
+content_python_sha: b8820469660da71829527b1acb5f6385666594f62f83b569e37b6126d9920e9c
+content_csharp_sha: 731fe379e748c8279de9dc539d4e02469addba3590b31e174ef12e25ed788037
+reason: 'Commentaires ajoutes aux cellules 18, 21 et 23 (garde #26690) puis re-execution
+  papermill du carnet C# (15/15, 0 erreur) pour #31292 : les sorties sont celles du
+  nouveau run (temps muraux, deux makespans du front 89 -> 83 aux relachements 20
+  et 22, un statut de sonde FEASIBLE/UNKNOWN -> FEASIBLE/FEASIBLE), les artefacts
+  CSV/JSON sont regeneres avec ces valeurs, et la phrase de la section 6 sur le cout
+  relatif des deux encodages est corrigee (rapport instable x1,62 -> x0,61).'
+audit_kind: manual

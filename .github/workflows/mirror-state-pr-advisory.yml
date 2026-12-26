@@ -66,7 +66,10 @@
 #   - un compteur VIEUX au-dessus du seuil = NOTE, pas rouge : la boucle de
 #     rafraichissement est arretee, c'est une autre cause ;
 #   - etat illisible = NOTE, jamais rouge : l'absence du miroir ici ne prouve
-#     rien sur le miroir ailleurs (discipline anti-FP).
+#     rien sur le miroir ailleurs (discipline anti-FP) ;
+#   - scripts du slot en retard sur `main` (#31373) = AVERTISSEMENT nommant
+#     l'hote et le geste de reconstruction (organe
+#     `scripts/ci/check_runner_image_drift.py`, dernier pas du job).
 name: Mirror state advisory (PR)
 
 on:
@@ -133,3 +136,70 @@ jobs:
             exit 1
           fi
           echo "miroir : aucun gel constate ($fails echec(s) consecutif(s), seuil $seuil)."
+      # Scripts embarques du slot en retard sur `main` (#31373). Meme surface,
+      # meme slot, meme absence de checkout : ce qui s'execute dans le slot
+      # (`/opt/runner`) et ce que porte l'image (`/opt/runner-dist`) sont
+      # compares a `main`. Cas fondateur, po-2025 le 15/12 : image construite
+      # sur l'epingle du 26/10, sans l'export d'alternates de #22760 ; le garde
+      # `assert_image_fresh` compare l'image a l'epingle, jamais a `main`, et
+      # rendait « fraiche ». Sur les deux slots, 540 jobs sur 3 945 a plus de
+      # 3 fois leur mediane depuis le 03/12, checkout dominant sur chaque job
+      # lent releve.
+      #
+      # AVERTISSEMENT, pas rouge : le retard est un etat de l'HOTE, que
+      # l'auteur de la PR ne peut pas corriger, et un correctif d'entrypoint
+      # merge laisse chaque hote en retard jusqu'a sa reconstruction. Le rendre
+      # rouge est une decision du coordinateur, pas de cet organe.
+      # `if: always()` : un miroir fige (pas precedent rouge) ne doit pas
+      # masquer ce constat.
+      #
+      # Organe absent de la tete de la PR = branche nee AVANT l'organe, pas un
+      # organe deplace. Mesure du 16/12 : apres le merge de #32369 (09:01Z),
+      # chaque PR basee plus tot rendait 404 ici, et le job rougissait sur
+      # #32448, #32450... alors que ce pas ne doit jamais rougir. Repli sur la
+      # base de la PR, puis sur `main`, ou l'organe vit ; introuvable des
+      # trois cotes = avertissement et resume, jamais rouge (#32529).
+      - name: Scripts du slot face a main
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set +e
+          base="https://raw.githubusercontent.com/jsboige/CoursIA"
+          chemin="scripts/ci/check_runner_image_drift.py"
+          dest="${RUNNER_TEMP:-/tmp}/check_runner_image_drift.py"
+          organe=""
+          # 3 x 15 s pour les telechargements (tete, base, main) + 2 x 30 s
+          # pour la sonde : 120 - 45 - 60 = 15 s sur les 120 s du pas pour
+          # produire le diagnostic.
+          for ref in "${{ github.event.pull_request.head.sha }}" "${{ github.event.pull_request.base.sha }}" main; do
+            if curl -fsSL --max-time 15 "$base/$ref/$chemin" -o "$dest"; then
+              organe="$ref"
+              break
+            fi
+          done
+          if [ -z "$organe" ]; then
+            note="organe introuvable a la tete de la PR, a sa base ni sur main ($chemin). Contrat : l'organe doit rester a ce chemin."
+            echo "::warning title=Scripts du slot non mesures::$note"
+            {
+              echo "### Scripts du runner en retard sur main (#31373)"
+              echo
+              echo "- $note"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "organe recupere depuis la ref $organe"
+          report=$(python3 "$dest")
+          rc=$?
+          set -e
+          printf '%s\n' "$report"
+          if [ "$rc" -eq 1 ]; then
+            last=$(printf '%s\n' "$report" | tail -n 1)
+            echo "::warning title=Scripts du runner en retard sur main::$last"
+            {
+              echo "### Scripts du runner en retard sur main (#31373)"
+              echo
+              printf '%s\n' "$report" | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$rc" -ne 0 ]; then
+            echo "scripts du slot : non mesure (rc=$rc) -- une lecture ratee n'est pas une fraicheur mesuree."
+          fi

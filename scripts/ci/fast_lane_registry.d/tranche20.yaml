@@ -12,7 +12,7 @@ guards:
     name: "Live-read freshness (committed output vs current source)"
     argv: ["python", "scripts/notebook_tools/check_live_read_freshness.py"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_live_read_freshness.py", "scripts/notebook_tools/live_read_registry.json", "scripts/notebook_tools/tests/test_live_read_freshness.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**", "scripts/tests/test_fast_lane.py", "$live_read_guard_paths"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_live_read_freshness.py", "scripts/notebook_tools/live_read_registry.json", "scripts/notebook_tools/live_read_registry.d/**", "scripts/notebook_tools/tests/test_live_read_freshness.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**", "scripts/tests/test_fast_lane.py", "$live_read_guard_paths"]
     blocking: true
     absorbed: true
     pre_argv: ["python", "scripts/notebook_tools/check_live_read_freshness.py", "--self-test"]

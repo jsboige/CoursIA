@@ -53,6 +53,7 @@ from pyodide_eligibility import (  # noqa: E402
 )
 from pyodide_eligibility_report import select_lot  # noqa: E402
 from pyodide_suffisance import roue_pure, suffisance_carnet  # noqa: E402
+from pyodide_target_stdlib import target_stdlib_names  # noqa: E402
 
 #: Racine du site JupyterLite dans le site Quarto publie.
 SOUS_DOSSIER = "jupyterlite"
@@ -85,6 +86,12 @@ def cache_par_defaut(root: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 
+def _cible_pyodide(lock_path: Optional[Path]) -> Tuple[Dict[str, str], Set[str]]:
+    """Paquets de la distribution et bibliotheque standard du Python cible."""
+    packages, lock_info = load_pyodide_lock(lock_path)
+    return packages, target_stdlib_names(lock_info.get("python"))
+
+
 def verdicts(root: Path,
              lock_path: Optional[Path] = None,
              cache_path: Optional[Path] = None,
@@ -95,9 +102,13 @@ def verdicts(root: Path,
     carnets actifs, analyse, famille Python. Aucun acces reseau sans
     `--probe-pypi`.
     """
-    pyodide_packages, _lock_info = load_pyodide_lock(lock_path)
+    pyodide_packages, stdlib_names = _cible_pyodide(lock_path)
+    return _verdicts(root, pyodide_packages, stdlib_names, cache_path, probe)
+
+
+def _verdicts(root: Path, pyodide_packages: Dict[str, str], stdlib_names: Set[str],
+              cache_path: Optional[Path], probe: bool) -> List[NotebookVerdict]:
     wheel_cache = load_wheel_cache(cache_path)
-    stdlib_names = set(sys.stdlib_module_names)
 
     out: List[NotebookVerdict] = []
     for rel in git_ls_files(root, ["*.ipynb"]):
@@ -465,7 +476,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     source_dir = Path(args.source_dir).resolve() if args.source_dir else root / ".tmp" / "lite-site"
     output_dir = Path(args.output_dir).resolve() if args.output_dir else source_dir / "_output"
 
-    lot_notebooks = lot(root, args.taille, lock_path, cache_path, args.probe_pypi)
+    try:
+        pyodide_packages, stdlib_names = _cible_pyodide(lock_path)
+    except ValueError as exc:
+        parser.error(str(exc))
+    candidats = _verdicts(root, pyodide_packages, stdlib_names, cache_path, args.probe_pypi)
+    lot_notebooks = select_lot(candidats, args.taille)
     if not lot_notebooks:
         print("lot vide : aucun carnet eligible (critere 2.1) -- rien a deployer",
               file=sys.stderr)
@@ -475,9 +491,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # le bundle. Un carnet dont un module local exige un paquet absent de la
     # distribution Pyodide n'est pas publie ; le motif est inscrit dans le
     # manifeste (rien n'est ecarte en silence).
-    pyodide_packages, _lock_info = load_pyodide_lock(lock_path)
     wheel_cache = load_wheel_cache(cache_path)
-    stdlib_names = set(sys.stdlib_module_names)
     publie, refus = suffisance(root, lot_notebooks, pyodide_packages,
                                stdlib_names, wheel_cache)
 

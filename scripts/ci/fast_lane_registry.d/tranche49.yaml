@@ -30,3 +30,25 @@ guards:
     diff_bounded: true
     absorbed: true
     pre_argv: ["python", "scripts/notebook_tools/check_rich_output_as_text.py", "--self-test"]
+  -
+    # #32035 (trou T1 de #31426) : la figure vide ou non rendue (SVG dans
+    # text/html, SVG casse) n'etait gardée par AUCUN organe cable (registre 0,
+    # workflows 0, pre-commit 0 -- preuve dans le commentaire de livraison de
+    # #31426). Ce garde est un cliquet : `--base {base_ref}` ne juge que les
+    # cellules ajoutees ou changees depuis la base, un appel par carnet changed
+    # (`iterates_paths` + `{changed_paths}`), verdict publie, conclusion
+    # neutre (advisory). Le stock (300 constats SVG_IN_HTML au census du
+    # 11/12) n'est PAS juge : seuls les constats NOUVEAUX d'une PR le sont.
+    # Durcissement en bloquant sur les seuls BROKEN_SVG : apres traitement du
+    # stock (issue separee, pas cette PR).
+    name: "Figure rendering ratchet (base vs PR, advisory)"
+    argv: ["python", "scripts/notebook_tools/check_figure_rendering.py", "--base", "{base_ref}", "--json", "{changed_paths}"]
+    source: "native"
+    paths: ["**.ipynb", "scripts/notebook_tools/check_figure_rendering.py", "scripts/notebook_tools/tests/test_check_figure_rendering.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    iterates_paths: true
+    iterate_paths: ["**.ipynb"]
+    pre_argv: ["python", "scripts/notebook_tools/check_figure_rendering.py", "--self-test"]

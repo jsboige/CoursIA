@@ -1,0 +1,9 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: f8b53e327d324fbffb19ec84ea07d2a118335ab8
+csharp_sha: 6db1b856d71296dcbc852309182e70ad21545cbb
+content_python_sha: 5899c9b0c5eb8ae38d4fe28163f38ea2d1e31aa872c09bb5f4a504958f096faa
+content_csharp_sha: adc437436c0e4e891ed2990acb325e9803100a0abc1eaaf4718c169c2090b3bc
+reason: Lecture de la cellule 31 du jumeau C# corrigee (Chomp impartial, lien ChompIsLosing),
+  cellule markdown seule ; parite semantique relue, sorties inchangees (#30892)
+audit_kind: manual

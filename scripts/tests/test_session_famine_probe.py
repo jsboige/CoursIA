@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de `scripts/session_famine_probe.py` -- la famine de session Windows.
+"""Tests de `scripts/coordination/session_famine_probe.py` -- la famine de session Windows.
 
 Ce que ces tests verrouillent, dans l'ordre du degre de dommage si on se trompe :
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 
 import session_famine_probe as sfp  # noqa: E402
 

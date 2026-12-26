@@ -3,7 +3,7 @@
 Deuxieme replique du pilote identique dans les trois moteurs. Ce qui ne change
 PAS par rapport a P1 (replica SK, `sk_distillation_pilot.py`) :
 - la charge : la fixture figee `distill_charge_fixture.md` (cellules 0..8 de
-  01-SemanticKernel-Intro.ipynb, tete 8e9eaaaa0) — byte-stable entre moteurs ;
+  SemanticKernel-01-Intro-Python.ipynb, tete 8e9eaaaa0) — byte-stable entre moteurs ;
 - les trois roles et leurs instructions : producteur (<= 120 mots), critique a
   verdict impose (`VERDICT: ACCEPTE|REVISION:`), arbitre (`DECISION:`) ;
 - la politique de tour : producteur -> critique -> [revision -> producteur ->
@@ -67,7 +67,7 @@ def maf_versions() -> str:
 
 def load_api_key() -> str:
     """Cle d'acces : `PILOT_API_KEY` (endpoint local) d'abord, puis
-    `OPENAI_API_KEY` de l'environnement, puis master.env."""
+    master.env s'il existe, puis `OPENAI_API_KEY` de l'environnement."""
     if os.getenv("PILOT_API_KEY"):
         return os.environ["PILOT_API_KEY"]
     if not MASTER_ENV.is_file():
@@ -307,7 +307,7 @@ async def run_distillation(client: CountingClient, options: ChatOptions, charge:
 async def sonde(client: CountingClient) -> str:
     """Sonde le modele epingle avec 1 appel minuscule ; echoue fort, ne bascule jamais."""
     agent = Agent(client=client, instructions="Reponds exactement: OK", name="sonde")
-    reponse = await agent.run(messages="ping")
+    reponse = await agent.run(messages="ping", options=ChatOptions(max_tokens=PROBE_TOKENS))
     return (getattr(reponse, "text", None) or str(reponse))[:20]
 
 
@@ -316,7 +316,7 @@ async def sonde_echec(api_key: str) -> str:
     client = make_client("ce-modele-n-existe-pas", api_key)
     agent = Agent(client=client, instructions="Reponds: OK", name="sonde_echec")
     try:
-        await agent.run(messages="ping")
+        await agent.run(messages="ping", options=ChatOptions(max_tokens=PROBE_TOKENS))
     except Exception as exc:  # l'erreur exacte, jamais la cle
         return f"{type(exc).__name__}"
     return "AUCUNE_ERREUR (inespere)"
@@ -346,7 +346,10 @@ async def main() -> int:
     print(f"endpoint: {OPENAI_BASE} | modele: {MODEL_ID} | temperature 0 | jetons max: {MAX_TOKENS}")
 
     client = make_client(MODEL_ID, api_key)
-    options = ChatOptions(temperature=0.0, max_tokens=MAX_TOKENS)
+    options_kwargs: dict = {"temperature": 0.0, "max_tokens": MAX_TOKENS}
+    if SEED:
+        options_kwargs["seed"] = int(SEED)
+    options = ChatOptions(**options_kwargs)
 
     runs = []
     for run_index in (1, 2):

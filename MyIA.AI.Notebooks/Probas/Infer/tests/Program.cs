@@ -52,6 +52,19 @@ try
         Require(!selectedA.Contains("CarnetB", StringComparison.Ordinal), "Le graphe A ne doit pas contenir le modèle B.");
         Require(selectedB.Contains("CarnetB", StringComparison.Ordinal), "La sélection explicite doit rendre le graphe B.");
         Require(!selectedB.Contains("CarnetA", StringComparison.Ordinal), "Le graphe B ne doit pas contenir le modèle A.");
+        var captionedGv = FactorGraphHelper.ConvertAndGetGvHtml(modelA, caption: "Graphe <A>");
+        Require(captionedGv.Contains("Graphe &lt;A&gt;", StringComparison.Ordinal),
+            "La conversion Graphviz doit transmettre et echapper le titre explicite.");
+        var svgStart = captionedGv.IndexOf("<svg", StringComparison.Ordinal);
+        var svgEnd = captionedGv.LastIndexOf("</svg>", StringComparison.Ordinal) + "</svg>".Length;
+        var svgXml = System.Xml.Linq.XElement.Parse(captionedGv.Substring(svgStart, svgEnd - svgStart));
+        System.Xml.Linq.XNamespace svgNs = "http://www.w3.org/2000/svg";
+        Require(svgXml.Descendants(svgNs + "g").Any(e => (string?)e.Attribute("id") == "fg-legend"),
+            "Le SVG Graphviz doit contenir la legende.");
+        Require(svgXml.Elements(svgNs + "text").Any(e => e.Value == "Graphe <A>"),
+            "Le titre explicite doit aussi apparaitre dans le SVG nu.");
+        Require(svgXml.Descendants(svgNs + "text").Any(e => e.Value == "CarnetA"),
+            "La composition doit conserver le graphe Graphviz.");
     }
 
     File.Delete(modelA);
@@ -142,10 +155,30 @@ try
     var scopeDir = Path.Combine(testDirectory, "GeneratedSource", "A");
     Directory.CreateDirectory(scopeDir);
     var scopedSvg = Path.Combine(scopeDir, "Model_scoped.svg");
-    File.WriteAllText(scopedSvg, "<svg><text>SCOPED_OK</text></svg>");
+    File.WriteAllText(scopedSvg, "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 80\" width=\"100pt\" height=\"80pt\"><text>SCOPED_OK</text></svg>");
     var scopedOk = FactorGraphHelper.GetLatestFactorGraphHtml(modelScope: "A");
     Require(scopedOk.Contains("SCOPED_OK", StringComparison.Ordinal),
         "Un SVG dans GeneratedSource/<portee>/ doit etre rendu pour cette portee.");
+    Require(scopedOk.Contains(">A</div>", StringComparison.Ordinal),
+        "La portee doit servir de titre lisible, pas le nom du fichier.");
+    var captioned = FactorGraphHelper.GetLatestFactorGraphDisplay(
+        modelScope: "A", caption: "Modele <A> & temoin");
+    Require(captioned.Html.Contains("Modele &lt;A&gt; &amp; temoin", StringComparison.Ordinal),
+        "Le titre explicite doit etre echappe dans le HTML.");
+    Require(captioned.Svg != null && captioned.Svg.Contains("SCOPED_OK", StringComparison.Ordinal),
+        "Le SVG nu doit conserver le modele selectionne.");
+    var cachedXml = System.Xml.Linq.XElement.Parse(captioned.Svg!);
+    System.Xml.Linq.XNamespace cachedNs = "http://www.w3.org/2000/svg";
+    Require(cachedXml.Descendants(cachedNs + "g").Any(e => (string?)e.Attribute("id") == "fg-legend"),
+        "Le SVG en cache doit aussi porter la legende.");
+    Require(cachedXml.Elements(cachedNs + "text").Any(e => e.Value == "Modele <A> & temoin"),
+        "Le titre du SVG en cache doit conserver les caracteres speciaux.");
+    Require(cachedXml.Descendants(cachedNs + "svg").Any(e => (string?)e.Attribute("viewBox") == "0 0 100 80"),
+        "La composition doit conserver le viewBox du graphe.");
+    const string unmeasuredSvg = "<svg xmlns=\"http://www.w3.org/2000/svg\"><text>KEEP</text></svg>";
+    var unmeasured = FactorGraphHelper.GetSvgContentHtml(unmeasuredSvg);
+    Require(unmeasured.Contains(unmeasuredSvg, StringComparison.Ordinal),
+        "Sans viewBox, le SVG original doit etre conserve sans inventer sa geometrie.");
 
     // Plusieurs .gv dans la portee + un seul .svg, sans Graphviz : l'ambiguite des
     // .gv prime — le .svg unique est "etranger" a l'ensemble ambiguo et n'est PAS
@@ -174,12 +207,14 @@ try
     }
 
     // --- ConfigureEngine : routage du dossier d'ecriture vers la portee ---
-    // (suivi #25362 sur #25276) : ConfigureEngine doit activer le graphe de
-    // facteurs ET porter la portee dans GeneratedSourceFolder, sinon la
-    // selection par portee ne trouve jamais les artefacts.
+    // (suivi #25362 sur #25276) : la portee doit aller dans GeneratedSourceFolder,
+    // sinon la selection par portee ne trouve jamais les artefacts.
+    // (#30139, geste 2) : ConfigureEngine NE POSE PLUS ShowFactorGraph. Ce drapeau
+    // declenche le visualiseur Infer.NET (Model_<date>.* au cwd + ouverture du SVG
+    // par le shell) ; le rendu inline vient de SaveFactorGraphToFolder seul.
     var fakeScoped = new FakeEngine();
     FactorGraphHelper.ConfigureEngine(fakeScoped, "Infer-02-Gaussian-Mixtures");
-    Require(fakeScoped.ShowFactorGraph, "ConfigureEngine doit activer ShowFactorGraph.");
+    Require(!fakeScoped.ShowFactorGraph, "ConfigureEngine ne doit plus poser ShowFactorGraph (#30139).");
     Require(fakeScoped.Compiler.WriteSourceFiles, "ConfigureEngine doit activer WriteSourceFiles.");
     Require(fakeScoped.Compiler.GeneratedSourceFolder == Path.Combine("GeneratedSource", "Infer-02-Gaussian-Mixtures"),
         "ConfigureEngine doit router GeneratedSourceFolder vers GeneratedSource/<portee>/.");

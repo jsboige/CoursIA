@@ -3,7 +3,7 @@
 Premiere replique du pilote identique dans les trois moteurs (protocole en tete du
 body, mandat user 2026-09-23) : trois agents -- producteur, critique, arbitre --
 distillent une section REELLE d'un carnet du depot (fixture figee
-`distill_charge_fixture.md`, cellules 0..8 de 01-SemanticKernel-Intro.ipynb) sur
+`distill_charge_fixture.md`, cellules 0..8 de SemanticKernel-01-Intro-Python.ipynb) sur
 au plus deux tours.
 
 Ce qui est delegue au MOTEUR ici : la boucle de conversation conditionnelle --
@@ -114,7 +114,7 @@ call_log: list[dict] = []
 
 def load_api_key() -> str:
     """Cle d'acces : `PILOT_API_KEY` (endpoint local) d'abord, puis
-    `OPENAI_API_KEY` de l'environnement, puis master.env."""
+    master.env s'il existe, puis `OPENAI_API_KEY` de l'environnement."""
     if os.getenv("PILOT_API_KEY"):
         return os.environ["PILOT_API_KEY"]
     if not MASTER_ENV.is_file():
@@ -129,7 +129,7 @@ def load_api_key() -> str:
                 if not value:
                     raise SystemExit("ERREUR: OPENAI_API_KEY vide dans master.env")
                 return value
-    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + MASTER_ENV)
+    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + str(MASTER_ENV))
 
 
 class CountingOpenAI(OpenAIChatCompletion):

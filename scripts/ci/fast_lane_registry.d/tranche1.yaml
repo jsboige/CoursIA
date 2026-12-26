@@ -56,16 +56,16 @@ guards:
     name: "zero-pad guard (series declarees)"
     argv: ["python", "scripts/notebook_tools/check_series_zero_pad.py"]
     source: "series-naming-gate.yml"
-    paths: ["MyIA.AI.Notebooks/GameTheory/**", "MyIA.AI.Notebooks/GenAI/FineTuning/**", "MyIA.AI.Notebooks/IIT/**", "MyIA.AI.Notebooks/ML/ML.Net/**", "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/**", "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/**", "MyIA.AI.Notebooks/Probas/Infer/**", "MyIA.AI.Notebooks/Probas/PyMC/**", "MyIA.AI.Notebooks/RL/**", "MyIA.AI.Notebooks/Search/Part1-Foundations/**", "MyIA.AI.Notebooks/Search/Part2-CSP/**", "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/**", "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/**", "MyIA.AI.Notebooks/Sudoku/**", "MyIA.AI.Notebooks/SymbolicAI/Lean/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/00-Environment/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/**", "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/**", "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/**", "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation/**", "MyIA.AI.Notebooks/SymbolicAI/Tweety/**", "scripts/notebook_tools/zero_pad_series.json", "scripts/notebook_tools/check_series_zero_pad.py", "scripts/notebook_tools/naming_canon.py", ".github/workflows/series-naming-gate.yml"]
+    paths: ["MyIA.AI.Notebooks/GameTheory/**", "MyIA.AI.Notebooks/GenAI/FineTuning/**", "MyIA.AI.Notebooks/IIT/**", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/**", "MyIA.AI.Notebooks/ML/ML.Net/**", "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/**", "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/**", "MyIA.AI.Notebooks/Probas/Infer/**", "MyIA.AI.Notebooks/Probas/PyMC/**", "MyIA.AI.Notebooks/Search/Part1-Foundations/**", "MyIA.AI.Notebooks/Search/Part2-CSP/**", "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/**", "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/**", "MyIA.AI.Notebooks/Sudoku/**", "MyIA.AI.Notebooks/SymbolicAI/Lean/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/00-Environment/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/**", "MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/**", "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/**", "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/**", "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation/**", "MyIA.AI.Notebooks/SymbolicAI/Tweety/**", "scripts/notebook_tools/zero_pad_series.json", "scripts/notebook_tools/check_series_zero_pad.py", "scripts/notebook_tools/naming_canon.py", ".github/workflows/series-naming-gate.yml"]
     blocking: true
     absorbed: true
   -
     name: "Exercice-solution HIGH delta guard (#8053)"
     argv: ["python", "scripts/notebook_tools/detect_solution_leaks.py", "--scan-all"]
     source: "exercise-leak-ci.yml"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/detect_solution_leaks.py", "scripts/notebook_tools/exercise_leak_delta.py", ".github/workflows/exercise-leak-ci.yml"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/detect_solution_leaks.py", "scripts/notebook_tools/curriculum/exercise_leak_delta.py", ".github/workflows/exercise-leak-ci.yml"]
     blocking: true
     needs_base: true
-    delta_argv: ["python", "scripts/notebook_tools/exercise_leak_delta.py", "{base_json}", "{head_json}"]
+    delta_argv: ["python", "scripts/notebook_tools/curriculum/exercise_leak_delta.py", "{base_json}", "{head_json}"]
     swap_paths: ["MyIA.AI.Notebooks"]
     absorbed: true

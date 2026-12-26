@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 1617cf07da341ece384c1056588fc2820af4769e
+csharp_sha: 1e4e9d1cfeacd04c43b2aae1c278201c472773a4
+content_python_sha: 1020af0c01f59be4f992a1fb2bf19add59f9c522300be314204dbe0ff8c56fa1
+content_csharp_sha: f566b9ba8b48fdf8490e35fe044cca1ba359e01baadd96e5a1cee040d6835b22
+reason: 'Les deux cotes ont bouge sans changement de structure : liens de navigation
+  vers les jumeaux renommes (suffixe -Python) en cellule 0 des deux cotes et cellule
+  33 cote C#. Aucune cellule de code, aucune sortie, aucun execution_count touche
+  ; delta structurel nul (36 cellules Python, 34 C#) ; aucune re-execution due.'
+audit_kind: manual

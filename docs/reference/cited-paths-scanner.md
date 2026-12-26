@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-23
 
 # Scanner de jetons de chemin cités — `scripts/ci/check_cited_paths.py`
 
@@ -40,8 +40,9 @@ Un jeton est un chemin : au moins un `/`, une extension connue
 ou un tiret bas. La forme est celle de l'organe des liens, dont elle étend
 seulement l'ensemble des extensions.
 
-**Mesure sur `origin/main` (`232c94df`, 01/12) : 21 574 occurrences** — dont
-13 091 excusées par famille et 451 non résolues.
+**Mesure sur `main` (`5b11ab3812`, 23/12, après le rebase de #33901) :
+16 066 excusées par famille et **391 non résolues**
+(la baseline est réécrite à cette mesure, § La baseline).
 
 ## L'ancrage : deux politiques, pas une
 
@@ -71,39 +72,76 @@ exclusion plus générale ne masque jamais une raison plus précise.
 
 | Famille | Règle | Occurrences excusées |
 |---|---|---|
-| `arbre-de-test` | le fichier qui cite est une fixture : une fixture est une valeur, pas une citation | 1 350 |
-| `outil-embarque` | le fichier vit dans l'arbre d'un outil tiers livré dans le dépôt (`Roo-Code/`, `Claude-Code/`, `Claw-Systems/`) : ses chemins sont ceux de l'outil | 4 057 |
-| `page-generee` | la page porte l'en-tête de production (`<!-- FICHIER GENERE -->`) : elle est régénérée après le merge, la corriger à la main est interdit | 36 |
-| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 996 |
-| `sortie-prefixe` | le chemin commence par un répertoire de sortie (`results/`, `outputs/`, `cache/`, `.tmp/`…) | 131 |
-| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 6 521 |
+| `arbre-de-test` | le fichier qui cite est une fixture : une fixture est une valeur, pas une citation | 1 860 |
+| `outil-embarque` | le fichier vit dans l'arbre d'un outil tiers livré dans le dépôt (`Roo-Code/`, `Claude-Code/`, `Claw-Systems/`) : ses chemins sont ceux de l'outil | 4 061 |
+| `page-generee` | la page porte l'en-tête de production (`<!-- FICHIER GENERE -->`) : elle est régénérée après le merge, la corriger à la main est interdit | 232 |
+| `sortie` | le texte précède le chemin d'un marqueur de sortie (`--out`, `open(`, `write_text(`…) : le chemin désigne ce que le code va écrire | 1 233 |
+| `sortie-prefixe` | le chemin commence par un répertoire de sortie (`results/`, `outputs/`, `cache/`, `.tmp/`…) | 146 |
+| `arbre-tiers` | le premier segment n'est pas une entrée de notre dépôt : le chemin désigne l'arbre d'un tiers | 8 493 |
+| `gabarit-illustratif` | la tige du nom de base est un gabarit (`notebook`, `foo`, …) : « corriger » fabriquerait une citation | 34 |
+| `local-non-versionne` | chemin propre à une machine, non versionné (`.claude/local/`, …) | 7 |
 
-**Total excusé : 13 091 occurrences.**
+**Total excusé : 16 066 occurrences.**
 
-## Le reliquat : 451 jetons non résolus
+## Le reliquat : 391 jetons non résolus
 
 C'est la mesure que la tranche T4 traitera en lots. Elle est produite par
 l'organe, elle n'est pas annoncée à l'avance.
 
 | Surface | Jetons |
 |---|---|
-| `md-prose` | 204 |
-| `code-comment` | 144 |
-| `notebook` | 103 |
+| `md-prose` | 162 |
+| `code-comment` | 115 |
+| `notebook` | 114 |
 
 | Premier segment | Jetons |
 |---|---|
-| `scripts/` | 160 |
-| `docs/` | 99 |
-| `MyIA.AI.Notebooks/` | 88 |
-| `../` | 49 |
-| `tests/` | 18 |
-| `.github/` | 16 |
-| `.claude/` | 10 |
+| `scripts/` | 136 |
+| `docs/` | 109 |
+| `MyIA.AI.Notebooks/` | 78 |
+| `../` | 28 |
+| `.github/` | 14 |
+| `.claude/` | 8 |
+| `tests/` | 8 |
 | `slides/` | 8 |
+| `./` / `translations/` | 2 |
 
 Le reliquat n'est pas homogène ; un échantillon lu à la main montre au moins
-trois classes que T4 devra trier :
+trois classes. T4-b (tranche de #26793) les a triées, classe par classe :
+
+- **exemple illustratif** — `.claude/agents/notebook-validator.md:48` cite un
+  gabarit, pas un carnet :
+
+  ```text
+  MyIA.AI.Notebooks/ML/notebook.ipynb
+  ```
+
+  → famille nommée **`gabarit-illustratif`** : la tige du nom de base
+  (`notebook`, `foo`, `new_topic`, …) appartient à un ensemble de gabarits ;
+  « corriger » fabriquerait une citation.
+- **fichier local non versionné** — un chemin propre à une machine, donc pas
+  vérifiable en CI :
+
+  ```text
+  .claude/local/arbitrations-user.md
+  ```
+
+  → famille nommée **`local-non-versionne`** : liste nommée, pas regexp —
+  chaque entrée est une règle gitignore mesurée (`.claude/local/`,
+  `.claude/settings.local.json`).
+- **chemin relatif au répertoire d'exécution d'un dépôt tiers** — les
+  documents de `docs/transients/` issus de la campagne `inventaire externe
+  #18220` citent des chemins relatifs au répertoire d'exécution du dépôt
+  externe ; ils ne peuvent pas résoudre contre notre arbre, et les « corriger »
+  fabriquerait une citation vers chez nous :
+
+  → famille nommée **`inventaire-externe`** : le document porte en en-tête
+  (12 premières lignes) le marqueur `inventaire externe #<campagne>` +
+  `Source :` ; c'est la déclaration, pas une mention dans le corps, qui ouvre
+  la famille.
+
+La troisième classe du reliquat — **déplacement de fichier** — reste à traiter
+par correction, pas par exclusion ; elle reste dans la baseline :
 
 - **déplacement de fichier** — `.claude/rules/anti-regression.md:23` cite un
   document qui a changé d'emplacement :
@@ -113,29 +151,18 @@ trois classes que T4 devra trier :
   ```
 
   c'est une citation **morte**, invisible pour l'organe des liens puisqu'elle
-  n'est pas un lien ;
-- **exemple illustratif** — `.claude/agents/notebook-validator.md:48` cite un
-  gabarit, pas un carnet :
-
-  ```text
-  MyIA.AI.Notebooks/ML/notebook.ipynb
-  ```
-
-- **fichier local non versionné** — un chemin propre à une machine, donc pas
-  vérifiable en CI :
-
-  ```text
-  .claude/local/arbitrations-user.md
-  ```
-
-T4 décidera, classe par classe, de la correction ou de l'exclusion nommée.
+  n'est pas un lien.
 
 ## La baseline et le contrôle positif qui mord
 
-- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les 451 jetons
-  connus. L'organe sort en **1** sur un jeton **nouveau** hors baseline, en **0**
-  sinon. La baseline est donc le « contrat de non-régression » de l'organe, et
-  elle se rétrécit à mesure que T4 traite le reliquat.
+- **Baseline** : `scripts/tests/baseline_cited_paths.json` fige les **391
+  jetons connus** mesurés sur `main` (`2d21085536`, 22/12) avec
+  la détection des chemins par segments ancrés à la racine (#31335) : la
+  réécriture absorbe un jeton nouveau que cette détection relève
+  (`TWEETY_DIR / "scripts" / "download_tweety_tools.py"`, mort). L'organe sort
+  en **1** sur un jeton **nouveau** hors baseline, en **0** sinon. La baseline
+  est donc le « contrat de non-régression » de l'organe, et elle se rétrécit à
+  mesure que T4 traite le reliquat.
 - **Contrôle positif** : `--expect-broken N` sort en **0 si et seulement si** le
   nombre de jetons non résolus vaut exactement `N` **et** qu'aucun jeton
   **nouveau** n'est apparu hors baseline. Le cardinal seul n'est pas une preuve :
@@ -143,6 +170,7 @@ T4 décidera, classe par classe, de la correction ou de l'exclusion nommée.
   contrôle positif dirait « conforme » sur une régression. Sans lui, « aucun
   jeton cassé » serait indiscernable d'un chemin de détection mort — un scanner
   qui ne regarde plus rien rend le même verdict qu'un dépôt sain.
+  Mesure du 22/12 : `--expect-broken 391` conforme (0 nouveau hors baseline).
 - **Code de sortie de l'instrument** : un **2** dit « je n'ai rien mesuré ».
   Il sort quand `git ls-files` échoue (racine qui n'est pas un dépôt) ou quand
   il ne rend aucun fichier alors que la racine en est un : un scan vide est une
@@ -166,9 +194,13 @@ détection a été désactivée à tour de rôle, et le témoin doit tomber.
 # verdict complet (rc 1 si un jeton nouveau hors baseline)
 python scripts/ci/check_cited_paths.py
 
-# contrôle positif : rc 0 si et seulement si 451 jetons non résolus
+# contrôle positif : rc 0 si et seulement si 391 jetons non résolus
 # ET aucun jeton nouveau hors baseline
-python scripts/ci/check_cited_paths.py --expect-broken 451
+python scripts/ci/check_cited_paths.py --expect-broken 391
+
+# mode diff (#31710) : rc 1 si la PR introduit un jeton nouveau hors baseline ;
+# les révisions sont lues par git, sans checkout
+python scripts/ci/check_cited_paths.py --base "$BASE_SHA" --head "$HEAD_SHA"
 
 # rc 2 : l'instrument n'a rien mesuré (racine illisible, dépôt sans fichier)
 python scripts/ci/check_cited_paths.py --repo-root <racine sans depot>
@@ -180,14 +212,48 @@ python scripts/ci/check_cited_paths.py --write-baseline
 python scripts/ci/check_cited_paths.py --json
 ```
 
-Durée mesurée : **~57 s** (scan complet de l'arbre suivi par git, hors baseline).
+Durée mesurée : **~1 min** (scan complet de l'arbre suivi par git, hors baseline).
+
+## Câblage en CI
+
+L'organe est câblé depuis #31710 : le step « Chemins cités (diff de PR) » de
+`.github/workflows/always-on-guards.yml` lance `--base "$BASE_SHA" --head
+"$HEAD_SHA"` sur les pull requests, sous un plafond interne de 540 s — un
+dépassement finit en rouge nommé « mesure incomplète », jamais en vert muet.
+Le mode diff ne voit que les fichiers touchés par la PR, ce qui le rend
+compatible avec le budget du job ; le scan complet reste la mesure de la
+baseline.
+
+Le déplacement de sous-arbre passe par le même organe : `move_subtree.py`
+(#31544) appelle `check_cited_paths` en post-contrôle après un déplacement, et
+l'invariant I2 y est respecté — les cellules de code ne sont jamais
+réécrites par le déploiement, la détection des citations ne porte que sur la
+lecture. L'organe frère `check_toplevel_series.py` porte quant à lui la
+famille d'allowlist `dead_lines` (#32922) ; ce scanner n'a pas d'équivalent.
+
+## Les chemins par segments ancrés à la racine (#31335)
+
+Une cellule de carnet construit souvent son chemin par segments, jamais en
+un seul jeton : `RACINE / "MyIA.AI.Notebooks" / "Compression" /
+"symbol_codec_bridge.py"`, `Path.cwd() / ...`, `Path(repo, ...)` en Python,
+`Path.Combine(cwd, ...)` en C#. La détection `citations_cellule_code` relève
+cette forme quand la base est un **nom non littéral** (`RACINE`, `REPO_ROOT`,
+`Path.cwd()`, `cwd`, `repo`…) et que les segments littéraux, pris dans
+l'ordre, commencent par une entrée de premier niveau du dépôt
+(`MyIA.AI.Notebooks/`, `docs/`, `scripts/`, `slides/`, `.github/`, `.claude/`,
+`dotnet/`, `docker-configurations/`, `tests/`). Le jeton reconstruit est
+vérifié comme un jeton racine : un déplacement de la série le rend mort,
+sans que l'échelle des ancêtres puisse le sauver. Un chemin d'un tiers, ou un
+nom nu sans segment racine, reste ignoré.
 
 ## Limites déclarées
 
-- **L'organe n'est pas câblé en CI.** Un garde bloquant est une obligation
-  nouvelle, soumise à la gouvernance de CLAUDE.md §A ; le câblage vient avec T4,
-  quand le reliquat traité permet un garde vert. En attendant, l'organe se lance
-  à la main et son verdict est celui qu'on announce.
+- **L'arithmétique de niveau est hors périmètre, par nom.** Un carnet qui
+  remonte la racine par `NB_DIR.parents[3]` (ou tout autre `parents[n]`)
+  n'est pas interprété : le scanner ne sait pas quel niveau `n` désigne la
+  racine, et deviner fabriquerait des citations. La forme par segments
+  ci-dessus est la voie couverte ; l'arithmétique `parents[n]` reste une
+  limite nommée, pas une détection manquante à corriger par extension.
 - **Les extensions sont fermées** : une citation vers un fichier sans
   extension connue n'est pas un jeton.
 - **Les docstrings Python sont lues**, comme les commentaires `#` : le lexique

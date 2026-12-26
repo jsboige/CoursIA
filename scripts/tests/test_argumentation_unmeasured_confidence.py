@@ -48,6 +48,25 @@ class _StubFinder:
         return importlib.machinery.ModuleSpec(fullname, _StubLoader(fullname))
 
 
+def _no_op_kernel_function(*args, **kwargs):
+    """Decorateur sans effet : la methode qu'il decorate reste appelable.
+
+    Le stand-in sert `semantic_kernel.*` en attributs `MagicMock`. Un
+    decorateur `MagicMock` n'est PAS un decorateur : la methode qu'il
+    decorate devient un mock, et le module qui lie ce decorateur au niveau
+    module (les plugins de la serie : `_state_manager_plugin.py`,
+    `_guarded_state.py`) s'y lie POUR TOUJOURS dans le processus de pytest.
+    Un stand-in qui n'accepte rien doit malgre tout servir un decorateur
+    utilisable, sinon il empoisonne les modules importes apres lui.
+    """
+    def decorator(func):
+        return func
+
+    if args and callable(args[0]) and not kwargs:
+        return args[0]
+    return decorator
+
+
 class _StubLoader:
     def __init__(self, fullname: str):
         self.fullname = fullname
@@ -56,6 +75,15 @@ class _StubLoader:
         module = types.ModuleType(self.fullname)
         module.__getattr__ = lambda name: MagicMock(name=f"{self.fullname}.{name}")
         module.__path__ = []
+        if self.fullname in (
+            "semantic_kernel.functions",
+            "semantic_kernel.functions.kernel_function_decorator",
+        ):
+            # Les deux formes d'import des plugins de la serie
+            # (`from semantic_kernel.functions import kernel_function` et
+            # `from ...kernel_function_decorator import kernel_function`)
+            # doivent resoudre vers un decorateur, pas vers un mock.
+            module.kernel_function = _no_op_kernel_function
         return module
 
     def exec_module(self, module):
@@ -63,7 +91,9 @@ class _StubLoader:
 
 
 def _load_models():
-    sys.path.insert(0, str(ARGUMENT_ANALYSIS_DIR))
+    # The upstream body imports `core.fallacy_attribution` at load (#3754):
+    # the bridge must be installed first, which `_load_plugin` does.
+    _load_plugin()
     from argumentation_lib import _identification_models
 
     return _identification_models

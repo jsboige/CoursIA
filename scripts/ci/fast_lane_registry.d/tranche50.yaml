@@ -1,13 +1,60 @@
 # TRANCHE50 -- genere depuis scripts/ci/fast_lane_registry.py (#28117), ne pas editer a la main sans relire le chargeur.
+#
+# La jambe enrich-quality de cette tranche a ete RETIREE le 23/12/2026 (#33796) :
+# elle absorbait le meme organe que la garde de la tranche 61, sous un autre
+# nom. Elle en etait la version faible : `enrich_quality_delta.py` sans
+# `--pr-body-file` ne lit pas les marqueurs `enrich-quality: reecriture
+# assumee -- <notebook> : <raison>` du corps de la PR (#17744), donc une
+# reecriture ANNONCEE y comptait comme une regression ; et `blocking: false`
+# laissait le constat dans le corps du check-run sans jamais le poser. La
+# garde absorbee de la tranche 61 lit le corps (`--pr-body-file
+# {pr_body_file}`, canal `ENRICH_QUALITY_PR_BODY`) et bloque : c'est elle qui
+# reste, sous le nom du job d'origine ("No enrich-quality regression in
+# changed notebooks").
 group: TRANCHE50
 guards:
   -
-    name: "Enrich-quality regression (base vs PR, advisory)"
-    argv: ["python", "scripts/notebook_tools/enrich_quality_delta.py", "--base-ref", "{base_ref}"]
+    # #32036 (trou T2 de #31426) : les derives d'ordinal H1 etaient mesurees
+    # (42 au census du 11/12, tete aff9c149e0) mais cablees nulle part --
+    # registre 0, workflows 0, pre-commit 0. Ce garde juge les carnets CHANGES
+    # par la PR : un appel par carnet (`iterates_paths` + `{changed_paths}`),
+    # `--fail` pour que la derive d'ordinal porte un verdict distinct,
+    # conclusion neutre (advisory). Le stock n'est pas juge : seuls les constats
+    # des carnets touches le sont. Les classes `generic` / `ambiguous` /
+    # `missing_h1` sont raportees dans la sortie publiee sans faire rage --
+    # ce sont des decisions de convention de nommage, pas des derives (#22291).
+    name: "H1 ordinal agreement (changed notebooks, advisory)"
+    argv: ["python", "scripts/notebook_tools/check_h1_ordinal_agreement.py", "--json", "--fail", "--paths", "{changed_paths}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/enrich_quality_delta.py", "scripts/notebook_tools/enrich_quality_ci.py", "scripts/notebook_tools/scan_enrich_quality.py", "scripts/ci/filter_pr_introduced_notebooks.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_h1_ordinal_agreement.py", "scripts/notebook_tools/tests/test_check_h1_ordinal_agreement.py"]
     blocking: false
-    needs_base: true
-    diff_bounded: true
+    iterates_paths: true
+    iterate_paths: ["**.ipynb"]
     absorbed: false
-    pre_argv: ["python", "scripts/notebook_tools/enrich_quality_delta.py", "--self-test"]
+    pre_argv: ["python", "scripts/notebook_tools/check_h1_ordinal_agreement.py", "--self-test"]
+  -
+    # #32036 (trou T2 de #31426) : jambe PR de `h1_hygiene_scan.py`. Le
+    # balayage existant est nocturne (`h1-hygiene-advisory.yml`, declencheur
+    # `schedule`, sortie suivie de `|| true`) : rien ne jugeait une PR sur ses
+    # titres H1. Cette jambe est BORNEE aux carnets changes (un appel par
+    # carnet) et reste advisory par construction -- l'organe rend toujours 0
+    # (#11840) : son signal vit dans la sortie publiee, pas dans un code de
+    # retour. Le balayage nocturne du stock reste en place. Garde NATIF : cette
+    # jambe PR est une emission neuve de la voie rapide, elle n'absorbe pas le
+    # balayage nocturne (schedule-only, nom de job distinct) -- elle est donc
+    # exemptee du controle d'identite byte-a-byte des gardes absorbes (#12396),
+    # qui n'exige l'alignement nom-du-garde == nom-de-job que pour un garde
+    # absorbe depuis un workflow pull_request.
+    name: "H1 hygiene scan (changed notebooks, advisory)"
+    argv: ["python", "scripts/notebook_tools/prose/h1_hygiene_scan.py", "--json", "{changed_paths}"]
+    source: "native"
+    paths: ["**.ipynb", "scripts/notebook_tools/prose/h1_hygiene_scan.py", "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"]
+    blocking: false
+    iterates_paths: true
+    iterate_paths: ["**.ipynb"]
+    absorbed: false
+    # #32037 P3 (revue NanoClaw) : un detecteur qui ne peut pas prouver qu'il
+    # tire est indiscernable d'un detecteur debranche (#11685). Le self-test
+    # de l'organe (cas synthetiques, sans lire le depot) est cable ici, comme
+    # la jambe soeur d'ordinal.
+    pre_argv: ["python", "scripts/notebook_tools/prose/h1_hygiene_scan.py", "--self-test"]

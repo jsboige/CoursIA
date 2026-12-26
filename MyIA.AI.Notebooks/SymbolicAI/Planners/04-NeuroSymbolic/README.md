@@ -1,74 +1,85 @@
-# Partie 4 — Neuro-Symbolique
+# Planification neuro-symbolique — qui vérifie le plan proposé ?
 
-[← Partie 3 — Avancée](../03-Advanced/README.md) | [↑ Planification](../README.md)
+[← Contraintes, temps et hiérarchie](../03-Advanced/README.md) · [↑ Planification](../README.md) · [Retour aux heuristiques](../02-Classical/README.md)
 
-## Ouverture — ce que cette partie enseigne (Découverte)
+Le robot va de A à B, saisit un objet, revient en A et le dépose. Le trajet paraît raisonnable. Pourtant, à la fin de la [simulation du carnet 10](Planners-10-LLM-Planning-Python.ipynb), l'objet est encore en B. Le plan proposé appelle l'objet `objet1`. Le monde dans lequel il doit s'exécuter connaît seulement `obj1`.
 
-Les trois parties précédentes construisent des solveurs que l'on *conçoit* : un modèle, un algorithme de recherche, une heuristique écrite à la main. Cette dernière partie regarde ce qui change quand on *apprend* à planifier. Le geste reste identique — un état, un but, une séquence d'actions — mais l'agent qui cherche n'est plus un programme dont on a fixé les règles : c'est un modèle de langage, ou un réseau entraîné sur des plans résolus.
+Deux lettres de trop suffisent à faire échouer la prise. Le robot peut revenir à vide. Au moment de déposer l'objet, il lui manque une seconde précondition, le tenir. Cette trace fournit au lecteur une question pour toute la suite. **Quelle partie du travail peut-on confier à un modèle appris, et comment reconnaître le moment où sa proposition cesse de correspondre au monde ?**
 
-Trois numéros et un palier, dans cet ordre : le LLM employé directement comme planificateur, avec ses variantes de raisonnement et ses échecs mesurés ; une interface qui rend un modèle PDDL portable d'un moteur à l'autre, seul moyen honnête de comparer ; puis *Learning to Plan*, où la politique et l'heuristique sortent de l'entraînement plutôt que d'une règle. Le palier 10b prend le contrepied : le LLM n'y résout rien, il **réduit** l'espace que le solveur déterministe explorera — et la mesure montre ce que cette division du travail achète.
+## Comment lire ce README — Découverte
 
-Le fil de la série tient : la structure symbolique persiste sous l'apprentissage. Un plan reste une suite d'actions dont la validité se vérifie ; ce qui change est l'origine de la recherche. C'est cette structure, et non le moteur qui la produit, que l'on emporte au-delà de Planners.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour suivre le robot, partez de **10** avec les notions d'état, d'action et de but. Pour comparer des solveurs sans interroger de modèle de langue, ouvrez **11**. Si vous connaissez déjà les réseaux de neurones, **12** permet d'étudier ce qu'une politique apprend en imitant un planificateur. Le [détour par les grilles](#approfondissements-découverte) relie ces trois questions. La partie vient après les parties 1 à 3 de la série (carnets 1 à 9). Les carnets eux-mêmes demandent les bases de la planification et du PDDL (01 et 02) pour 10 et 11, et les heuristiques du 05 avec PyTorch pour 12.
 
-**À qui elle s'adresse.** Un lecteur qui a suivi les parties 1 à 3 — modélisation PDDL, recherche heuristique, contraintes et temps — et qui veut voir ce que l'apprentissage apporte, ou n'apporte pas, à ce cadre. Les prérequis exacts sont en [Installation](#installation).
+### Objectifs d'apprentissage
 
-## Les idées fortes de la partie (Découverte)
+1. **Rejouer** les actions proposées et localiser la première précondition en défaut.
+2. **Comparer** des moteurs sur le même problème en précisant l'objectif et les limites de chaque moteur.
+3. **Mesurer** la part des problèmes résolus et le travail de recherche restant après une intervention du modèle.
 
-- **Un plan éloquent n'est pas un plan valide.** Le LLM produit volontiers une séquence plausible ; le carnet 10 ne s'y fie qu'après validation — le domaine PDDL qu'il génère passe quatre étapes de vérification, et un plan fautif se répare plutôt qu'il ne se recommence.
-- **On ne compare des moteurs qu'à modèle constant.** `unified-planning` décrit le problème une fois et le confie à plusieurs moteurs : c'est la seule façon de dire qu'un moteur fait mieux qu'un autre sans changer la question en route.
-- **Une politique apprise se juge contre un solveur complet, sur des instances qu'elle n'a pas vues.** Sur le banc jouet du carnet 12, l'imitation apprise résout 60,0 % de 15 instances inédites, une politique aléatoire 33,3 %, le BFS exact 100 % : l'apprentissage apporte quelque chose, et la mesure dit exactement combien il manque.
-- **Le LLM est souvent plus utile comme réducteur que comme solveur.** Le palier 10b ne lui demande pas de résoudre, mais de désigner les primitives à essayer ; le moteur déterministe cherche ensuite dans un espace réduit de plusieurs ordres de grandeur, et c'est lui qui garantit la solution.
-
-## Comment lire ce README (Découverte)
-
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par la section « Pour aller plus loin ». Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
-
-- **Vous suivez le cœur de la partie** : la table du parcours principal, de haut en bas (les numéros 10, 11, 12).
-- **Vous creusez un palier** : le palier lettré 10b, accroché au numéro 10, en [Approfondissements](#approfondissements-découverte).
-- **Vous cherchez la recherche en cours** : allez directement à [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche).
-
-## Parcours principal (Découverte)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 10 | [Planners-10-LLM-Planning](Planners-10-LLM-Planning-Python.ipynb) | Le LLM comme planificateur direct : état, actions et prompt, puis les variantes de raisonnement — Chain-of-Thought, et Tree-of-Thought qui retient ici un plan sur les 3 branches explorées. Traduction langage naturel → PDDL, validation du domaine généré en 4 étapes, plan repair, et le LLM employé comme **heuristique** plutôt que comme solveur | Découverte | [Palier 10b](#approfondissements-découverte) : le LLM comme réducteur d'espace |
-| 11 | [Planners-11-Unified-Planning](Planners-11-Unified-Planning-Python.ipynb) · [C#](Planners-11-Unified-Planning-CSharp.ipynb) | L'interface `unified-planning` : un problème décrit une fois (types, fluents, actions), résolu par plusieurs moteurs. Dans le run Python, `pyperplan` et `fast-downward` rendent chacun un plan de 6 actions ; leurs temps de calcul, imprimés dans le carnet, varient d'une machine à l'autre et ne se lisent qu'en ordre de grandeur. Actions duratives, fluents numériques et coûts (version optimisante face à la version satisfaisante), export et import PDDL | Découverte | [Partie 3 — Avancée](../03-Advanced/README.md) : les paradigmes que ces moteurs implémentent |
-| 12 | [Planners-12-LOOP](Planners-12-LOOP-Python.ipynb) | *Learning to Plan* (framework LOOP) : encoder un état PDDL, réseaux de politique et de valeur, boucle d'entraînement — la perte passe de 14,02 à 2,12 sur 50 époques — puis un banc jouet mesuré à l'exécution, où l'imitation apprise couvre 60,0 % de 15 instances inédites contre 33,3 % pour une politique aléatoire et 100 % pour le BFS exact. Encodage par graphe (GNN) et fonctions de noyau (KRCL) en complément | Découverte | [Partie 2 — Classique](../02-Classical/README.md) : les heuristiques que l'on cherche ici à apprendre |
+| 10 | [Un modèle de langue propose un plan](Planners-10-LLM-Planning-Python.ipynb) | Comparer une réponse directe à plusieurs propositions, traduire un énoncé en PDDL, vérifier les transitions d'état puis employer le modèle comme heuristique. | Bases de planification | [10b · choisir les opérations à essayer](#approfondissements-découverte) |
+| 11 | [Unified Planning en Python](Planners-11-Unified-Planning-Python.ipynb) · [C#](Planners-11-Unified-Planning-CSharp.ipynb) | Décrire un problème une fois, comparer plusieurs moteurs puis changer le critère de coût. | Modélisation PDDL | [Une route plus longue et moins chère](#une-route-plus-longue-et-moins-chère) |
+| 12 | [Apprendre à planifier en Python](Planners-12-LOOP-Python.ipynb) | Suivre le cadre LOOP : encoder un état, entraîner des réseaux de politique et de valeur, puis faire agir une politique sur des départs inédits. | PyTorch et descente de gradient | [Les cases manquantes](#les-cases-manquantes) |
 
-Le carnet 11 est disponible en Python et en C#. Les carnets 10, 10b et 12 sont en Python. Les carnets 10 et 10b interrogent un service LLM externe.
+### Le premier écart
 
-**Ce que vous saurez faire à l'issue de cette partie :**
+Dans **10**, on peut solliciter plusieurs raisonnements et retenir l'une des trois branches explorées. Une version Chain-of-Thought y est aussi définie, sans être exécutée. Le choix d'une branche ne dispense jamais du contrôle que révèle le trajet du robot. Pour chaque action, partez de l'état effectivement obtenu à la fin de la précédente. Le premier refus explique souvent les suivants.
 
-1. **Conduire** un LLM sur une tâche de planification — prompt direct, chaîne de raisonnement, arbre de pensée — et lire ses échecs plutôt que son éloquence ;
-2. **Traduire** un énoncé en domaine et problème PDDL, puis **valider** le résultat avant de s'y fier ;
-3. **Abstraire** un problème avec `unified-planning` pour porter le même modèle d'un solveur à l'autre et comparer les moteurs à modèle constant ;
-4. **Entraîner** une politique ou une heuristique (LOOP) et mesurer sa coverage contre un planificateur classique, sur des instances inédites ;
-5. **Décider** où placer le LLM — solveur, heuristique, ou simple réducteur d'espace — en fonction de ce que la mesure montre.
+La même précaution s'applique au domaine PDDL produit à partir d'une description. Les quatre contrôles de structure affichés comme réussis s'appliquent au petit domaine `test_domain`. Il reste à les appliquer au domaine généré puis à vérifier qu'il traduit bien l'énoncé. La fonction `repair_plan` prépare une demande de correction et renvoie actuellement une liste vide, même après un appel. Pour terminer l'exercice, commencez par reproduire le préfixe valide du plan et précisez l'état à partir duquel il faut reprendre.
+
+### Une route plus longue et moins chère
+
+Dans **11**, `pyperplan` et Fast Downward trouvent chacun un trajet de six actions sur le même graphe de navigation. Un second exemple met en évidence ce que cette comparaison laissait de côté. Relier A à D directement coûte dix unités. En passant par B et C, trois déplacements coûtent une unité chacun. Le moteur chargé de minimiser le coût choisit le détour. La configuration chargée de trouver un plan acceptable propose ici le trajet direct. Le carnet définit aussi une action avec durée, qu'il ne résout pas.
+
+Regardez aussi le problème du robot sur batterie. Le moteur renvoie `INTERNAL_ERROR` sur cette formulation avec une quantité numérique variable. Le trajet de deux actions qui suit est le calcul attendu à la main. Le lecteur peut en vérifier le bilan de batterie et chercher un moteur qui accepte cette représentation. Lors du passage par un fichier PDDL, retrouver les mêmes nombres d'objets et d'actions est un premier contrôle. Un essai plus exigeant consisterait à rejouer le plan après réimportation.
 
 ## Approfondissements (Découverte)
 
-**10b — Le LLM comme réducteur d'espace de recherche** ([Planners-10b-LLM-Space-Reducer](Planners-10b-LLM-Space-Reducer-Python.ipynb)). Le contrepied du numéro 10, et la vue la plus utile de la partie pour qui doit choisir une architecture. Sur un mini-DSL de 8 primitives typées agissant sur des grilles, avec 115 instances par emplacement, l'espace des programmes de profondeur ≤ 4 vaut `115 + 115² + 115³ + 115⁴`, soit 176 434 840 programmes. Trois bras sont mesurés sur les mêmes trois tâches : la recherche exhaustive bornée, qui trouve les deux premières (400 puis 2 071 nœuds) et **dépasse le budget** sur la troisième à 15 001 nœuds ; le LLM-direct ; et le LLM-réducteur, qui ne résout rien mais désigne les primitives à essayer, ramenant l'espace de quelque 176 millions de programmes à quelques milliers au plus — des réductions de quatre à six ordres de grandeur dans l'exécution du carnet, qui dépendent des primitives que le LLM désigne — avant que le même moteur déterministe n'y trouve les trois solutions. Le débit mesuré de la recherche exhaustive permet d'extrapoler l'énumération de l'espace complet à l'ordre de l'heure ; c'est cette extrapolation, et non une intuition, qui situe l'intérêt du réducteur.
+### Autour de 10
 
-## Sous-séries (Découverte)
+| Palier | Notebook | Expérience | Prérequis |
+|---|---|---|---|
+| 10b | [Réduire l'espace de recherche](Planners-10b-LLM-Space-Reducer-Python.ipynb) | Proposer des familles d'opérations et une profondeur, puis laisser un programme déterministe essayer les compositions retenues. | Tableaux NumPy et composition de fonctions |
 
-Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Planification](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les parties.
+Le langage du carnet compte huit opérations, qui permettent de retourner une grille, de changer une couleur ou de recadrer une forme. Chaque choix de couleur comptant pour une instruction distincte, il offre 115 instructions possibles à chaque position. Pour une à quatre instructions, cela donne $115 + 115^2 + 115^3 + 115^4$, soit 176 434 840 programmes. La recherche exhaustive bornée résout les deux premières tâches après 400 puis 2 071 nœuds. Sur la troisième tâche, la recherche s'arrête lorsque son compteur passe à 15 001, au-delà du budget de 15 000 essais. L'estimation du temps qu'aurait pris l'énumération entière extrapole le débit observé : elle est de l'ordre d'une demi-heure dans l'exécution enregistrée.
+
+Avec la sélection d'opérations enregistrée pour cette tâche, la recherche ne considère plus que 1 884 programmes possibles et trouve une réponse au 373ᵉ essai. La réduction est de quatre à six ordres de grandeur par rapport à cet espace complet, mais une bonne part vient de la profondeur retenue : à profondeur égale, le choix des primitives divise l'espace par 1,6, 101 et 814 selon la tâche.
+
+Le modèle interrogé directement réussit lui aussi les trois tâches sur les exemples fournis. Le filtre est intéressant parce qu'on peut mesurer le travail laissé au solveur. S'il écarte une opération indispensable, la recherche limitée à ce sous-ensemble peut échouer alors qu'un programme existe.
+
+**Exercice de licence avancée.** Voici les deux réponses à la troisième tâche. Lisez chaque ligne de gauche à droite.
+
+| Origine | Opérations |
+|---|---|
+| Proposition directe | Garder la couleur 4, recadrer, retourner de haut en bas. |
+| Recherche après sélection | Retourner de haut en bas, garder la couleur 4, recadrer. |
+
+Les deux lignes appliquent les trois mêmes opérations dans un ordre différent. Dessinez une grille rectangulaire asymétrique et vérifiez que le masque de couleur et le rectangle qui entoure les cases conservées suivent le retournement. Traitez enfin le cas où la couleur 4 est absente.
+
+<details>
+<summary>Vérifier le raisonnement</summary>
+
+Le masque de couleur agit indépendamment sur chaque case : retourner puis masquer revient à masquer puis retourner. Le rectangle minimal d'une grille retournée est le rectangle retourné : le recadrage commute lui aussi avec le retournement. On passe ainsi d'une ligne à l'autre. Si la couleur 4 est absente, le masque ne laisse que des zéros et `crop_content` rend ce tableau sans le modifier. Les deux programmes donnent alors une grille de zéros aux dimensions de départ.
+
+</details>
+
+### Les cases manquantes
+
+Dans **12**, la perte affichée à la dixième époque vaut 14,02 et tombe à 2,12 à la cinquantième. Cette première boucle utilise des données synthétiques aléatoires. Pour savoir si une politique sait conduire un agent au but, passez à l'expérience distincte sur grille.
+
+L'entraînement utilise quatorze cases de départ. Sur les quinze autres, la politique aléatoire arrive au but cinq fois, l'imitation neuf fois et la recherche en largeur quinze fois. Là où elle réussit, la politique apprise suit un chemin aussi court que le chemin optimal. Si l'on ne regarde que la longueur moyenne de ses réussites, les six échecs disparaissent de la comparaison. L'exemple ultérieur des blocs pose une autre limite. Les quatre prédictions correctes portent sur des exemples d'entraînement.
 
 ## Installation
 
-- **Parties 1 à 3 maîtrisées** : modélisation PDDL, planification classique, contraintes, temps et hiérarchie (notebooks 1-9).
-- **Notebooks 10 et 10b** : une clé d'API LLM (OpenAI, Anthropic ou OpenRouter) dans l'environnement, et le goût du prompt. Les cellules d'appel échouent proprement sans clé ; la lecture du raisonnement reste possible, l'exécution des appels non.
-- **Notebook 11** : `unified-planning` avec au moins deux moteurs (`pyperplan`, `fast-downward`). C'est l'installation la plus lourde de la série après le HTN.
-- **Notebook 12** : PyTorch — tenseurs, modules, boucle d'entraînement — et les notions de réseau de neurones (perte, rétropropagation) sans lesquelles la section 4 se lit sans se comprendre.
+- **10 et 10b.** Les sorties enregistrées permettent de suivre les expériences sans clé. Pour relancer les appels, vérifiez le client et la variable d'environnement de chaque section. Les paquets facultatifs figurent dans les [dépendances de la série](../requirements.txt). Le carnet 10b interroge le hub de modèles auto-hébergés du cours et lit `CLAUDISH_PROXY_KEY` ; sans elle, il omet les deux essais qui sollicitent le modèle. L'énumération bornée reste accessible. Le carnet 10 lit `OPENAI_API_KEY`, avec `OPENAI_BASE_URL` pour un point d'accès compatible tel qu'OpenRouter, et `ANTHROPIC_API_KEY` ; la traduction en PDDL et l'heuristique passent par le client Anthropic.
+- **11.** Installez `unified-planning` avec `up-pyperplan` et `up-fast-downward`. Le C# appelle les objets Python dans .NET Interactive avec `pythonnet` 3.1.0 et le [chargeur de Python](../../../Config/PythonNetLoader.cs). Vérifiez les moteurs dans l'interpréteur choisi.
+- **12.** Prévoyez NumPy, Matplotlib et PyTorch. L'expérience sur grille a été exécutée sur CPU. La lecture suppose les heuristiques du carnet 05 et des notions d'apprentissage profond (réseaux de neurones, descente de gradient). Les sections sur les graphes et les noyaux prolongent la discussion sur la représentation des états.
 
 ## Pour aller plus loin — niveau Recherche
 
-**Formalisations Lean.** Cette partie ne porte pas de formalisation propre : ce qu'elle ajoute — un modèle appris, une sortie de LLM — n'est pas de nature à être prouvé dans un assistant. Le lake `planning_lean` reste la formalisation de référence de la série et vit en [Partie 2 — Classique](../02-Classical/README.md), avec les paliers 5b et 5c ; son inventaire (modules, pins, mesure de `sorry`) est tenu dans [`LEAN_INVENTORY.md`](../LEAN_INVENTORY.md) et n'est pas recopié ici.
+À budget égal, que devient le taux de réussite si l'on remet dans la recherche une opération écartée par le modèle ? Pour chaque tâche, conservez la sélection initiale, le nombre d'essais et une grille de contrôle absente des exemples. Un échec peut venir du filtre, de la limite d'essais ou de la manière dont on reconnaît une solution.
 
-**Le fil de recherche.** Trois questions restent ouvertes et ce sont elles que la partie rend manipulables : à quelle condition un LLM est-il un planificateur plutôt qu'un générateur de texte plausible ; que mesure exactement une coverage apprise face à un solveur complet ; et où placer la frontière entre ce qu'on apprend et ce qu'on vérifie. La position défendue par le palier 10b — l'apprentissage réduit, le déterministe vérifie — est un point de départ argumenté, pas un résultat. Les statuts de maturité et les notes techniques de la série sont tenus dans le README parent.
-
-## Ressources
-
-- [Partie 3 — Avancée](../03-Advanced/README.md) : CP-SAT, PDDL temporel, HTN — les paradigmes que `unified-planning` unifie.
-- [Partie 2 — Classique](../02-Classical/README.md) : Fast Downward, théorie des heuristiques, paliers 5b/5c.
-- [Planification — README de la série](../README.md) : l'arc complet, l'inventaire Lean.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Le [cas de la rivière](../02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb) permet d'étudier séparément les deux premières causes. Cette partie ne porte pas de formalisation propre ; la référence de la série est le lake [`planning_lean`](../planning_lean/), utilisé par les paliers [05b et 05c](../02-Classical/README.md#approfondissements-découverte) de la partie classique. L'[inventaire Lean](../LEAN_INVENTORY.md) conduit à la propriété complémentaire. Quand on élargit l'ensemble des plans admis par une relaxation, dans quelles conditions peut-on garantir que chaque solution d'origine reste disponible ?

@@ -18,7 +18,7 @@ the offending text so it is spot-checkable. Epic #3240.
 
 ## Arguments
 
-- `target`: a notebook path, a family subpath (`--family SymbolicAI/SymbolicLearning`), or `--all`
+- `target`: a notebook path, a family subpath (`--family ML/ApprentissageSymbolique`), or `--all`
 - `--severity HIGH|MED|LOW`: only show findings at or above this level
 - `--json`: machine-readable output (for piping / CI)
 - `--fail-on HIGH|MED|LOW`: exit 1 if any finding at/above this level (default `HIGH`)
@@ -45,7 +45,7 @@ TOC / overview cells listing ≥2 labels.
    ```bash
    python scripts/notebook_tools/scan_cell_ordering.py <target> --severity HIGH
    # or a whole family:
-   python scripts/notebook_tools/scan_cell_ordering.py --family SymbolicAI/SymbolicLearning
+   python scripts/notebook_tools/scan_cell_ordering.py --family ML/ApprentissageSymbolique
    # or the whole repo:
    python scripts/notebook_tools/scan_cell_ordering.py --all --severity HIGH
    ```

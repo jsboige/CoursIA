@@ -22,7 +22,7 @@ import asyncio
 import os
 import time
 from dataclasses import dataclass
-from typing import Optional
+from typing import Dict, List, Optional
 
 from agent_framework import (
     WorkflowBuilder,
@@ -34,10 +34,18 @@ from agent_framework import (
     Default,
 )
 
-from .state import SorryContext
+from .state import SorryContext, SEARCH_CAP_PER_COMPILE
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
 from .lean_utils import count_real_sorries
+from .lemma_admission import (
+    ABSENT_IDENTIFIER_TYPE,
+    existence_check,
+    hypothesis_names,
+    names_in_project_sources,
+    refused_names_in_tactic,
+    refused_names_message,
+)
 
 
 # Default per-agent LLM timeout. Reasoning models (z.ai GLM-5.1, Qwen3.6) burn
@@ -108,6 +116,39 @@ FAIL_STREAK_HARDCAP = 12
 # ~threshold-window: soft guard at 3 consecutive turns, hardcap after 3
 # separate revision cycles), env-overridable for calibration sweeps.
 FREEZE_LOOP_HARDCAP = int(os.environ.get("PROVER_FREEZE_LOOP_HARDCAP", "3"))
+
+
+# #32761 : source unique des decisions de routage Critic / Coordinator.
+# Le graphe (build(), add_switch_case_edge_group) et le garde du plafond de
+# recherches (AgentExecutor.handle, role search_cap_escalation) consomment ces
+# memes fonctions : la cible calculee ici est celle que le switch-case suit,
+# donc le garde sait s'il s'agit d'une route vers search sans dupliquer la
+# table de routage.
+def _critic_route(msg: "ProofMessage") -> str:
+    """Cible du switch-case Critic : tactic / coordinator / search (Default)."""
+    if msg.next_agent == "tactic":
+        return "tactic"
+    if msg.next_agent == "coordinator":
+        return "coordinator"
+    return "search"
+
+
+def _coordinator_director_edge(msg: "ProofMessage", has_director: bool,
+                               director_max_calls: int) -> bool:
+    """Arete Coordinator -> Director : cablee et budget Director restant."""
+    return (msg.next_agent == "director"
+            and bool(has_director)
+            and msg.director_calls < director_max_calls)
+
+
+def _coordinator_route(msg: "ProofMessage", has_director: bool,
+                       director_max_calls: int) -> str:
+    """Cible du switch-case Coordinator : director / tactic / search (Default)."""
+    if _coordinator_director_edge(msg, has_director, director_max_calls):
+        return "director"
+    if msg.next_agent == "tactic":
+        return "tactic"
+    return "search"
 
 
 def _transient_backoff_s(attempt: int) -> float:
@@ -235,9 +276,10 @@ class ProofMessage:
     # consulted this session. Capped at 3 to avoid budget burn.
     director_calls: int = 0
     # B2a (issue #1224): identifiers the Director flagged as absent from
-    # Mathlib / the current project. TacticAgent receives a warning to NOT
+    # Mathlib / the current project, and (#31855) names Lean's own
+    # environment does not hold. TacticAgent receives a warning to NOT
     # try these identifiers. Populated by AgentExecutor after DirectorAgent
-    # runs; consumed when TacticAgent receives the message.
+    # and SearchAgent run; consumed when TacticAgent receives the message.
     absent_identifiers: list = None
     # Feature 3: DiagnosisAgent qualitative assessment fields
     diagnosis_assessment: Optional[str] = None
@@ -340,14 +382,9 @@ class AgentExecutor(Executor):
             self._state.remaining_iterations = max(
                 0, msg.max_iterations - msg.iteration)
         _director_budget_remaining = (
-            self._state
-            and hasattr(self._state, '_has_director')
+            self._state is not None
             and self._state._has_director
-            and msg.director_calls < (
-                self._state._director_max_calls
-                if hasattr(self._state, '_director_max_calls')
-                else 3
-            )
+            and msg.director_calls < self._state._director_max_calls
         )
         _over_cap = msg.max_iterations and msg.iteration > msg.max_iterations
         _director_in_flight = (
@@ -480,8 +517,7 @@ class AgentExecutor(Executor):
         # Search→Tactic loop, Director never reached).
         if (msg.iteration == 4
                 and msg.director_calls == 0
-                and self._state
-                and hasattr(self._state, '_has_director')
+                and self._state is not None
                 and self._state._has_director):
             msg.next_agent = "director"
             if self._trace:
@@ -512,7 +548,8 @@ class AgentExecutor(Executor):
         if (msg.absent_identifiers
                 and self._agent.name == "TacticAgent"):
             warning = (
-                "WARNING — ABSENT IDENTIFIERS (Director-confirmed). "
+                "WARNING — ABSENT IDENTIFIERS (confirmed by the Director "
+                "or by Lean's own environment). "
                 "Do NOT use these in any tactic; they do not exist in "
                 "Mathlib or the current project:\n"
             )
@@ -940,6 +977,35 @@ class AgentExecutor(Executor):
                     content="SearchAgent ran — intractable gate satisfied",
                 )
 
+            # #31855 (pass 34 trace): the summary became ``msg.content``
+            # as written. Three summaries in a row led their candidate list
+            # with a name the exact oracle had refused a few calls earlier
+            # ("Candidats pour le TacticAgent : **tendsto_summable**"). The
+            # second came back as "the correct lemma name" and the Critic
+            # read "Unknown identifier" after the tactic that followed; the
+            # third tactic named it as its key correction. The same oracle
+            # now reads the summary: a name it does not hold is announced
+            # ahead of the text, next to the real names nearest to it, and
+            # joins the blocklist read below. Without an oracle for this
+            # lake nothing is written: the text passes as before.
+            checked = existence_check(
+                response_text, getattr(self._state, "target_filepath", ""))
+            if checked is not None:
+                header, absent = checked
+                response_text = header + response_text
+                if msg.absent_identifiers is None:
+                    msg.absent_identifiers = list(absent)
+                else:
+                    for ident in absent:
+                        if ident not in msg.absent_identifiers:
+                            msg.absent_identifiers.append(ident)
+                if self._trace:
+                    self._trace.log(
+                        agent="SearchAgent", role="absent_names",
+                        content=("Lean's environment does not hold: "
+                                 + ", ".join(absent)),
+                    )
+
         # F5: Coordinator can mark the current sorry intractable. End the
         # session cleanly so we don't waste iterations on a known-dead goal.
         if (self._state and getattr(self._state, "intractable", False)
@@ -957,6 +1023,46 @@ class AgentExecutor(Executor):
                 )
             await ctx.yield_output(msg)
             return
+
+        # #1453 (passe 34) : plafond de recherches par compilation. Le Critic
+        # et le Coordinator routent vers SearchAgent par defaut (ou sur
+        # designation) ; quand le budget de recherches de la compilation
+        # courante est epuise (state.searches_since_compile >=
+        # SEARCH_CAP_PER_COMPILE, alimente par SearchTools.search_mathlib_lemmas
+        # et remis a zero par toute tentative de compilation), ce routage est
+        # refuse et remplace par next_agent=tactic : le TacticAgent agit avec
+        # les candidats deja reunis au lieu de relancer une recherche a vide.
+        # Passe 34 : 18 search_mathlib_lemmas + 14 add_discovered_lemma pour un
+        # seul compile(), 2447 s jusqu'au cap d'iterations.
+        if (self._state is not None
+                and self._agent.name in ("CriticAgent", "CoordinatorAgent")):
+            _searches = getattr(self._state, "searches_since_compile", 0)
+            # #32761 : la route consommee ici est celle du switch-case de
+            # build() (_critic_route / _coordinator_route), pas une copie.
+            if self._agent.name == "CriticAgent":
+                _route_target = _critic_route(msg)
+            else:
+                _route_target = _coordinator_route(
+                    msg,
+                    has_director=self._state._has_director,
+                    director_max_calls=self._state._director_max_calls,
+                )
+            if (_route_target == "search"
+                    and _searches >= SEARCH_CAP_PER_COMPILE):
+                msg.next_agent = "tactic"
+                response_text = (
+                    f"[harness] search budget exhausted: {_searches} searches "
+                    f"since the last compile (cap {SEARCH_CAP_PER_COMPILE}). "
+                    f"The route to SearchAgent is refused; act with the "
+                    f"candidates already gathered.\n\n" + response_text
+                )
+                if self._trace:
+                    self._trace.log(
+                        agent=self._agent.name, role="search_cap_escalation",
+                        content=(f"searches_since_compile={_searches} >= "
+                                 f"cap={SEARCH_CAP_PER_COMPILE}; routing to "
+                                 f"search refused, forcing next_agent=tactic"),
+                    )
 
         # Agent output becomes the new content
         msg.content = response_text
@@ -1112,6 +1218,11 @@ class VerifyExecutor(Executor):
         # nor sorry reduction. >=3 -> force Director/yield.
         self._consecutive_noprogress = 0
         self._noprogress_threshold = 3
+        # #30707 (passe 29) : le Coordinateur a-t-il deja revise le plan
+        # d'attaque pour CE marche sans progres ? Une seule revision par
+        # episode ; le drapeau est remis a zero des qu'un progres reel
+        # survient (preuve trouvee ou reduction du nombre de sorry).
+        self._coordinator_consulted_for_no_progress = False
         self._original_sorry_count: Optional[int] = None
 
     @handler
@@ -1317,6 +1428,9 @@ class VerifyExecutor(Executor):
                     self._consecutive_build_fails = 0
                     self._consecutive_sorry_rejections = 0
                     self._consecutive_noprogress = 0
+                    # #30707 : un progres reel redonne au Coordinateur son
+                    # droit de revision pour l'episode suivant.
+                    self._coordinator_consulted_for_no_progress = False
                     # P1 (#1453 forensic): reset compile stagnation counter
                     if self._tactic_tools is not None:
                         self._tactic_tools.reset_stagnation()
@@ -1348,13 +1462,43 @@ class VerifyExecutor(Executor):
                              f"to verify_sorry_replacement: {_latch_err}"),
                 )
 
-        result = verify_sorry_replacement(
-            filepath=self._sorry_ctx.filepath,
-            sorry_line=self._sorry_ctx.sorry_line,
-            replacement=msg.tactic,
-            persist_on_success=True,  # #1453: write the verified tactic to the
-            # REAL file + confirm via real-module rebuild, else success is a lie
-        )
+        # #32526 (pass 34 trace): a name the exact oracle refused at admission
+        # is not paid for twice. Two submissions named such a name 690.3 s and
+        # 313.9 s after its first refusal, and each paid a build (117.97 s,
+        # then 25.16 s) to hear a generic ``unsolved_goals``. The refusal runs
+        # no build: it counts for the no-progress bound (P1), not as a
+        # BUILD-FAIL. It sits after the in-place latch on purpose: a proof
+        # already on disk is not judged on the tactic recorded beside it.
+        refused: Dict[str, List[str]] = {}
+        try:
+            refused = self._refused_names(msg.tactic)
+        except Exception as _gate_err:
+            if self._trace:
+                self._trace.log(
+                    agent="VerifyExecutor", role="absent_identifier_gate_error",
+                    content=(f"refused-name check failed, falling through "
+                             f"to verify_sorry_replacement: {_gate_err}"),
+                )
+        no_build = bool(refused)
+        if no_build:
+            result = {"success": False, "errors": refused_names_message(refused),
+                      "error_type": ABSENT_IDENTIFIER_TYPE, "no_build": True,
+                      "refused_names": refused}
+        else:
+            result = verify_sorry_replacement(
+                filepath=self._sorry_ctx.filepath,
+                sorry_line=self._sorry_ctx.sorry_line,
+                replacement=msg.tactic,
+                persist_on_success=True,  # #1453: write the verified tactic to the
+                # REAL file + confirm via real-module rebuild, else success is a lie
+            )
+
+        # #1453 (passe 34) : le build de verification est une tentative de
+        # compilation — il rouvre le budget de recherches Mathlib
+        # (SEARCH_CAP_PER_COMPILE) pour le cycle suivant, que le resultat soit
+        # un succes ou un echec.
+        if self._state is not None:
+            self._state.searches_since_compile = 0
 
         if result["success"]:
             msg.proof_found = True
@@ -1365,6 +1509,9 @@ class VerifyExecutor(Executor):
             self._consecutive_build_fails = 0
             self._consecutive_sorry_rejections = 0
             self._consecutive_noprogress = 0  # P1: real progress
+            # #30707 : un progres reel redonne au Coordinateur son droit de
+            # revision pour l'episode suivant.
+            self._coordinator_consulted_for_no_progress = False
             # P1 (#1453 forensic): reset compile stagnation counter
             if self._tactic_tools is not None:
                 self._tactic_tools.reset_stagnation()
@@ -1401,7 +1548,8 @@ class VerifyExecutor(Executor):
 
         # Check if decomposition introduced new sorry
         new_sorry_count = self._count_sorry(msg.tactic)
-        if msg.is_decomposition and new_sorry_count > msg.sorry_count:
+        if (not no_build and msg.is_decomposition
+                and new_sorry_count > msg.sorry_count):
             msg.sorry_count = new_sorry_count
             msg.error = f"Decomposition: {msg.sorry_count} sorry remaining"
             msg.next_agent = "tactic"
@@ -1411,21 +1559,41 @@ class VerifyExecutor(Executor):
             # P1: decomposition with sorry reduction is structural progress
             if new_sorry_count < self._original_sorry_count:
                 self._consecutive_noprogress = 0
+                # #30707 : un progres reel redonne au Coordinateur son droit
+                # de revision pour l'episode suivant.
+                self._coordinator_consulted_for_no_progress = False
         else:
             msg.error = result.get("errors", "")[:500]
             msg.error_type = result.get("error_type", "unknown")
+            if no_build:
+                # #32526: no build ran, so no BUILD-FAIL counter moves. The
+                # names join the blocklist the TacticAgent is warned with.
+                blocked = msg.absent_identifiers
+                if blocked is None:
+                    blocked = msg.absent_identifiers = []
+                for name in refused:
+                    if name not in blocked:
+                        blocked.append(name)
+                if self._trace:
+                    self._trace.log(
+                        agent="VerifyExecutor", role="absent_identifier_gate",
+                        content=("refused before build: " + "; ".join(
+                            f"{name} -> {', '.join(near) or 'no near name'}"
+                            for name, near in refused.items())),
+                    )
             # Reco 1: filter probe errors from build-fail counter.
             # "GoalExtract exact ()" is a Lean server transient, not a tactic failure.
-            is_probe_error = "GoalExtract" in (msg.error or "")
-            if not is_probe_error:
-                self._consecutive_build_fails += 1
-                self._total_fails += 1
-                self._cumulative_fails += 1  # B2c: never resets
-            elif self._trace:
-                self._trace.log(
-                    agent="VerifyExecutor", role="probe_filter",
-                    content=f"filtered GoalExtract probe error, counters unchanged",
-                )
+            else:
+                is_probe_error = "GoalExtract" in (msg.error or "")
+                if not is_probe_error:
+                    self._consecutive_build_fails += 1
+                    self._total_fails += 1
+                    self._cumulative_fails += 1  # B2c: never resets
+                elif self._trace:
+                    self._trace.log(
+                        agent="VerifyExecutor", role="probe_filter",
+                        content=f"filtered GoalExtract probe error, counters unchanged",
+                    )
             # Reco 1: wall-clock force trigger — if elapsed > 1500s AND
             # total_fails > 10, force Director regardless of per-line counter.
             elapsed = time.monotonic() - self._session_start
@@ -1492,11 +1660,11 @@ class VerifyExecutor(Executor):
                 # aren't reliable enough — when the same sorry_line has
                 # failed N times in a row, the attack plan is wrong, not
                 # the local tactic.
-                # F7 (2026-05-15): if the Director lane is wired and budget
-                # not spent, route DIRECTLY to Director (Opus 4.7). The
-                # Coordinator already ran once at session start and won't
-                # produce a new attack plan from another invocation — only
-                # the frontier model has a chance on stuck targets. C34-03
+                # F7 (2026-05-15): with a wired Director and budget left,
+                # route DIRECTLY to Director. Without a Director, P1 owns
+                # the one plan revision of the episode; once it has consulted
+                # the Coordinator, F1 keeps the Critic in charge instead of
+                # asking for a second revision. C34-03
                 # forensic: Director was wired but never invoked because
                 # Coordinator never set next_agent="director" itself.
                 if (self._has_director
@@ -1504,28 +1672,36 @@ class VerifyExecutor(Executor):
                     msg.next_agent = "director"
                     escalation_target = "Director"
                     escalation_role = "f1_escalation_director"
+                elif self._coordinator_consulted_for_no_progress:
+                    # #30707: P1 already gave the Coordinator its plan
+                    # revision for this no-progress episode. F1 must not
+                    # ask for a second one: keep the Critic in charge and
+                    # let P1 yield if the session stalls again.
+                    msg.next_agent = "critic"
+                    escalation_target = None
                 else:
                     msg.next_agent = "coordinator"
                     escalation_target = "Coordinator"
                     escalation_role = "f1_escalation_coordinator"
-                escalation_note = (
-                    f"[F1 escalation -> {escalation_target}] "
-                    f"{self._consecutive_build_fails} consecutive BUILD-FAIL "
-                    f"on sorry_line {self._sorry_ctx.sorry_line}. Local "
-                    f"tactics aren't converging. Last error: {msg.error}"
-                )
-                msg.error = escalation_note
-                if self._trace:
-                    self._trace.log(
-                        agent="VerifyExecutor", role=escalation_role,
-                        content=(f"consecutive_fails="
-                                 f"{self._consecutive_build_fails} >= "
-                                 f"threshold={self._escalation_threshold}, "
-                                 f"forcing route to {escalation_target} "
-                                 f"(director_calls={msg.director_calls}/"
-                                 f"{self._director_max_calls}, "
-                                 f"has_director={self._has_director})"),
+                if escalation_target is not None:
+                    escalation_note = (
+                        f"[F1 escalation -> {escalation_target}] "
+                        f"{self._consecutive_build_fails} consecutive BUILD-FAIL "
+                        f"on sorry_line {self._sorry_ctx.sorry_line}. Local "
+                        f"tactics aren't converging. Last error: {msg.error}"
                     )
+                    msg.error = escalation_note
+                    if self._trace:
+                        self._trace.log(
+                            agent="VerifyExecutor", role=escalation_role,
+                            content=(f"consecutive_fails="
+                                     f"{self._consecutive_build_fails} >= "
+                                     f"threshold={self._escalation_threshold}, "
+                                     f"forcing route to {escalation_target} "
+                                     f"(director_calls={msg.director_calls}/"
+                                     f"{self._director_max_calls}, "
+                                     f"has_director={self._has_director})"),
+                        )
                 # Reset so we don't immediately re-escalate on the next fail;
                 # give the new agent a fresh window of `threshold` attempts.
                 self._consecutive_build_fails = 0
@@ -1563,9 +1739,49 @@ class VerifyExecutor(Executor):
                     self._consecutive_build_fails = 0
                     self._consecutive_sorry_rejections = 0
                 elif self._consecutive_noprogress >= self._noprogress_threshold:
+                    # #30707 (passe 29) : sans Director, sur une suite
+                    # d'echecs de build, ce seuil (3) precede F1 (5) — les
+                    # deux compteurs montent de pair sur le meme echec de
+                    # verification. La session rendait donc la main sans
+                    # jamais reconsulter le Coordinateur, seul agent
+                    # capable de reviser le plan d'attaque (4 etapes prises
+                    # au demarrage, jamais revisees depuis). Trace passe 34
+                    # (multi_custom_Panel_L88_local_pass34) : trois echecs
+                    # ``unsolved_goals`` a +697.8 s, +1828.1 s et +2435.4 s,
+                    # puis ``p1_noprogress_yield`` a +2447.1 s — aucune
+                    # revision de plan entre les trois.
+                    # Route : une revision de plan, puis la main rendue.
+                    without_progress = self._consecutive_noprogress
+                    if not self._coordinator_consulted_for_no_progress:
+                        self._coordinator_consulted_for_no_progress = True
+                        self._consecutive_noprogress = 0
+                        msg.next_agent = "coordinator"
+                        msg.error = (
+                            f"\n[P1 no-progress -> Coordinator] {without_progress} "
+                            f"consecutive iterations without sorry reduction. "
+                            f"The attack plan has not been revised yet: the "
+                            f"Coordinator is asked for a new plan before the "
+                            f"session hands the budget back. Last error: {msg.error}"
+                        )
+                        if self._trace:
+                            self._trace.log(
+                                agent="VerifyExecutor",
+                                role="p1_noprogress_coordinator",
+                                content=(f"consecutive_noprogress={without_progress} "
+                                         f">= threshold={self._noprogress_threshold}, "
+                                         f"no Director available, routing to the "
+                                         f"Coordinator for a plan revision"),
+                            )
+                        self._log_verify(msg, no_build, yielded=False)
+                        self._mirror_error_to_state(msg)
+                        await ctx.send_message(msg)
+                        return
                     # No Director available or budget spent -> yield
+                    # #32526: the count is read before the reset (the trace
+                    # used to print 0), and the verification is written
+                    # before the hand-back.
                     msg.error += (
-                        f"\n[P1 no-progress] {self._consecutive_noprogress} "
+                        f"\n[P1 no-progress] {without_progress} "
                         f"consecutive iterations without sorry reduction. "
                         f"Yielding to avoid wasting compute."
                     )
@@ -1573,10 +1789,10 @@ class VerifyExecutor(Executor):
                     if self._trace:
                         self._trace.log(
                             agent="VerifyExecutor", role="p1_noprogress_yield",
-                            content=(f"consecutive_noprogress="
-                                     f"{self._consecutive_noprogress}, no Director "
-                                     f"available, yielding"),
+                            content=(f"consecutive_noprogress={without_progress}, "
+                                     f"no Director available, yielding"),
                         )
+                    self._log_verify(msg, no_build, yielded=True)
                     self._mirror_error_to_state(msg)
                     await ctx.yield_output(msg)
                     return
@@ -1591,16 +1807,55 @@ class VerifyExecutor(Executor):
                             f"— the current set may be insufficient."
                         )
 
-        if self._trace:
-            self._trace.log(
-                agent="VerifyExecutor", role="verify",
-                content=f"tactic={msg.tactic[:60]} -> {msg.error_type or 'decomp'}",
-                tool_name="verify_sorry_replacement",
-                tool_result=f"success=False, error_type={msg.error_type}",
-            )
-
+        self._log_verify(msg, no_build)
         self._mirror_error_to_state(msg)
         await ctx.send_message(msg)
+
+    def _refused_names(self, tactic: str) -> Dict[str, List[str]]:
+        """``{name: nearest real names}`` for the refused names ``tactic``
+        uses (#32526), empty without a shared state or without a refusal.
+
+        A refused name that the project's own sources write is left out:
+        the admission scan reads no constructor, projection, instance,
+        ``alias`` or ``private`` name, so that one may well exist, and the
+        build decides as before.
+        """
+        if self._state is None:
+            return {}
+        absent = getattr(self._state, "absent_lemma_names", None)
+        hypotheses = getattr(self._state, "available_hypotheses", None)
+        refused = refused_names_in_tactic(
+            tactic, absent if isinstance(absent, dict) else {},
+            hypothesis_names(hypotheses
+                             if isinstance(hypotheses, (list, tuple)) else ()))
+        written = names_in_project_sources(refused, self._sorry_ctx.filepath)
+        return {name: near for name, near in refused.items()
+                if name not in written}
+
+    def _log_verify(self, msg: ProofMessage, no_build: bool = False,
+                    yielded: bool = False) -> None:
+        """The trace entry of one rejected verification (#32526).
+
+        One entry per passage of the verifier, whichever way it ends. On the
+        pass 34 trace the entry of the verification that handed the session
+        back came after its own ``return``: 3 passages of the verifier
+        (spans), 2 entries, and two reports read the third candidate as
+        never verified.
+        """
+        if not self._trace:
+            return
+        outcome = f"success=False, error_type={msg.error_type}"
+        if no_build:
+            outcome += ", no_build=True"
+        if yielded:
+            outcome += ", yielded=True"
+        self._trace.log(
+            agent="VerifyExecutor", role="verify",
+            content=f"tactic={msg.tactic[:60]} -> {msg.error_type or 'decomp'}",
+            tool_name=("absent_identifier_gate" if no_build
+                       else "verify_sorry_replacement"),
+            tool_result=outcome,
+        )
 
     def _mirror_error_to_state(self, msg: ProofMessage) -> None:
         """Publish the executor's verdict on the shared state (#1453, pass 29).
@@ -1828,6 +2083,10 @@ class ProofWorkflowBuilder:
             if director_agent else None
         )
         self._director_max_calls = 3
+        # #32761 : le budget Director vit sur ProofState (declare dans
+        # state.py) ; le graphe le pose ici, seule ecriture du graphe.
+        if state is not None:
+            state._director_max_calls = self._director_max_calls
         self._verify = VerifyExecutor(
             sorry_context, imports, trace, kb=kb,
             has_director=bool(self._director),
@@ -1918,10 +2177,8 @@ class ProofWorkflowBuilder:
         if self._director:
             verify_cases.append(
                 Case(
-                    condition=lambda msg: (
-                        msg.next_agent == "director"
-                        and msg.director_calls < self._director_max_calls
-                    ),
+                    condition=lambda msg: _coordinator_director_edge(
+                        msg, True, self._director_max_calls),
                     target=self._director,
                 )
             )
@@ -1938,11 +2195,11 @@ class ProofWorkflowBuilder:
             source=self._critic,
             cases=[
                 Case(
-                    condition=lambda msg: msg.next_agent == "tactic",
+                    condition=lambda msg: _critic_route(msg) == "tactic",
                     target=self._tactic,
                 ),
                 Case(
-                    condition=lambda msg: msg.next_agent == "coordinator",
+                    condition=lambda msg: _critic_route(msg) == "coordinator",
                     target=self._coordinator,
                 ),
                 Default(target=self._search),
@@ -1955,14 +2212,13 @@ class ProofWorkflowBuilder:
                 source=self._coordinator,
                 cases=[
                     Case(
-                        condition=lambda msg: (
-                            msg.next_agent == "director"
-                            and msg.director_calls < self._director_max_calls
-                        ),
+                        condition=lambda msg: _coordinator_route(
+                            msg, True, self._director_max_calls) == "director",
                         target=self._director,
                     ),
                     Case(
-                        condition=lambda msg: msg.next_agent == "tactic",
+                        condition=lambda msg: _coordinator_route(
+                            msg, True, self._director_max_calls) == "tactic",
                         target=self._tactic,
                     ),
                     Default(target=self._search),
@@ -1973,7 +2229,8 @@ class ProofWorkflowBuilder:
                 source=self._coordinator,
                 cases=[
                     Case(
-                        condition=lambda msg: msg.next_agent == "tactic",
+                        condition=lambda msg: _coordinator_route(
+                            msg, False, self._director_max_calls) == "tactic",
                         target=self._tactic,
                     ),
                     Default(target=self._search),

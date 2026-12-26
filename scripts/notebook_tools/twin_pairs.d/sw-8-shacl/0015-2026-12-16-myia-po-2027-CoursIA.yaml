@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2027:CoursIA
+python_sha: b85b896daed282aea582d33c09801d749bcc9ed8
+csharp_sha: 9a4930bef6252db35f056f847bb3110a1c736cd5
+content_python_sha: 1fef70be30b93ff40b69de09fbfd70566cbf87e70efbdc66e2d4bc907051f150
+content_csharp_sha: 0afafd9bef3992f520bb4918285732b17da9d6b8060d865ce5b59237ec9f554c
+rust_sha: c92c4d1ac7e8abb060d9422cea01fb9664dd2aad
+content_rust_sha: dc9091ebfbee6376d9fb458d80d383d00222ff7060bc97aef62e348c8c2b17d5
+reason: 'Relu les deux carnets : delta Python = cellules markdown 0 (ligne de navigation,
+  lien vers SW-08b) et 68 (Ressources, lien vers SW-08b), 0 cellule de code, 0 sortie,
+  0 execution_count modifiee ; cote C# inchange ; SW-08b est un carnet d''accretion
+  Python-only. Variation non structurelle (liens), parite native-both preservee.'
+audit_kind: manual

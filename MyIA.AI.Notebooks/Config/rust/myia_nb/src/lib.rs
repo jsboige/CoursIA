@@ -25,6 +25,30 @@
 //!
 //! Le `:dep` se place **en tete** du carnet : ajoute en cours de route, il
 //! recompile la session et efface les variables deja saisies.
+//!
+//! # Modules de modelisation
+//!
+//! Les carnets de la serie ML-Cours (jumeaux Rust) n'importent aucune crate
+//! externe : leurs moteurs vivent ici, portes depuis les implementations de
+//! reference (scikit-learn 1.8.0 pour la foret et la standardisation, L-BFGS-B
+//! et MINPACK pour la regression logistique).
+//!
+//! - [`skforest`] : generateur MT19937, arbre CART et foret aleatoire en `f32`,
+//!   decoupage stratifie et validation croisee stratifiee ;
+//! - [`sklogit`] : standardisation, regression logistique optimisee par
+//!   L-BFGS-B (More-Thuente), fonction `expit` ;
+//! - [`isotonic`] : regression isotonique (PAVA, interpolation lineaire) ;
+//! - [`sha256`] : SHA-256 en Rust standard, pour les empreintes d'exercice ;
+//! - [`skdata`] : jeux de donnees embarques dans la crate.
+//! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
+//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python.
+
+pub mod isotonic;
+pub mod pyrandom;
+pub mod sha256;
+pub mod skdata;
+pub mod skforest;
+pub mod sklogit;
 
 use std::fmt::Display;
 use std::time::{Duration, Instant};

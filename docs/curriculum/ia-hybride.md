@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-25
+
 <!--
   FICHIER MANUEL — parcours narratif écrit à la main, PAS un artefact du
   catalogue. scripts/notebook_tools/generate_parcours.py n'écrit que les
@@ -136,7 +138,7 @@ contenu — et sa durée catalogue.
 
 ### Bloc 3 — Le LLM comme moteur de recherche (série QuantConnect/Python)
 
-8. **[QC-Py-42 — Alpha mining par évolution et LLM](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb)**
+8. **[QC-Py-42 — Alpha mining par évolution et LLM](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb)**
    (`QC-Py-42`, 45 min)
    - **Apporte** : l'hybride par la génération — un LLM propose des expressions alpha dans
      une grammaire contrainte, au même budget d'évaluations qu'une évolution `deap`, et la
@@ -171,7 +173,7 @@ contenu — et sa durée catalogue.
 - **SymbolicLearning** — `SL-09` (boucle LLM-vérification symbolique, ~40 min, suppose
   SL-01 à SL-04 ≈ 3 h), puis `SL-07` (T-norms différentiables, Logic Tensor Networks) et
   `SL-11` (capstone : du texte brut aux faits découverts, LLM réel aux deux extrémités,
-  suppose SL-01 à SL-10). Cf [README SymbolicLearning](../../MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md).
+  suppose SL-01 à SL-10). Cf [README SymbolicLearning](../../MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md).
 - **Lean 7-10, la preuve à l'ère des LLMs** — intégration LLM, preuve agentique,
   orchestration multi-agents, LeanDojo (suppose les fondations Lean-1 à Lean-6 ≈ 4 h 30).
   Cf [README Lean](../../MyIA.AI.Notebooks/SymbolicAI/Lean/README.md).

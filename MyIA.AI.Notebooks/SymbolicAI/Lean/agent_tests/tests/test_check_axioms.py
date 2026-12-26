@@ -358,11 +358,17 @@ def test_extract_axioms_ignores_non_axiom_lines():
 # ──────────────────────────────────────────────────────────────────────────
 
 def _check_with_output(decls, fake_stdout, *, fail_on_sorry=False, project_dir=".",
-                        returncode=0, whitelist=None):
+                        returncode=0, whitelist=None, prepend_marker=True):
     verifier = LeanVerifier(project_dir)
     # Since #15666 lean_server spawns nothing itself: every lake call goes
     # through ``_organ_run`` (contract ``(rc, out, err)``), which replaced
     # ``_resolve_lake_command`` + ``subprocess.run``. Mock that boundary.
+    # T2 (#29828): the generated stdin snippet always prints
+    # ``AXIOM_PROBE_BEGIN`` between its import and its verdict commands, so a
+    # faithful organ output carries the marker; ``prepend_marker=False``
+    # reproduces a snippet that never ran as written.
+    if prepend_marker:
+        fake_stdout = (lean_server.AXIOM_PROBE_BEGIN + "\n" + (fake_stdout or ""))
     with patch.object(lean_server, "_enumerate_module_declarations", return_value=decls), \
             patch.object(lean_server, "_organ_run",
                          return_value=(returncode, fake_stdout, "")):
@@ -377,6 +383,104 @@ def test_clean_proof_passes_gate():
     assert r["has_sorry"] is False
     assert r["enumerated"] is True
     assert r["declarations"] == ["Knots.Basic.t1"]
+
+
+def test_missing_probe_marker_is_no_verdict():
+    """T2 (#29828): a stdin run that never printed the marker proves nothing."""
+    out = _axiom_line("Knots.Basic.t1", ["Classical.choice"])
+    r = _check_with_output(["Knots.Basic.t1"], out, fail_on_sorry=True,
+                           prepend_marker=False)
+    assert r["success"] is False
+    assert r["error"] == "axiom_probe_marker_absent"
+
+
+def test_a_marker_with_no_verdict_line_is_no_verdict():
+    """P3 of the Hermes review on #32060: a marker alone is not a verdict.
+
+    Before this guard a stdin run returning rc 0 with the marker and nothing
+    after it produced ``success=True, axioms=[], forbidden=[]`` -- the exact
+    shape of a clean axiom-free proof, while nothing proved Lean reached the
+    ``#print axioms`` commands (an ``#exit`` above them interrupts the run
+    and still exits 0, measured on Lean 4.32.1). Fail closed, with the cause
+    named.
+    """
+    r = _check_with_output(["Knots.Basic.t1"], "", fail_on_sorry=True)
+    assert r["success"] is False
+    assert r["error"] == "axiom_probe_no_verdict_line"
+    assert r["axioms"] == []
+    assert r["forbidden"] == []
+
+
+def test_a_warning_only_window_is_not_a_verdict():
+    """A window that carries only warnings proves nothing either."""
+    r = _check_with_output(
+        ["Knots.Basic.t1"], "warning: unused variable 'x'\n",
+        fail_on_sorry=True)
+    assert r["success"] is False
+    assert r["error"] == "axiom_probe_no_verdict_line"
+
+
+def test_an_axiom_free_verdict_line_still_passes():
+    """The guard must not turn a REAL axiom-free proof into a red."""
+    r = _check_with_output(
+        ["Knots.Basic.t1"], "'Knots.Basic.t1' does not depend on any axioms",
+        fail_on_sorry=True)
+    assert r["success"] is True
+    assert r["axioms"] == []
+
+
+def test_read_axiom_verdicts_rederives_the_organs_lists():
+    """P2 of #32060: the prover gate re-derives lists with the organ itself.
+
+    The point is the WHITELIST argument: ``read_axiom_verdicts`` must apply
+    the caller's trust list, not the organ's default, and must not trust a
+    ``forbidden`` field it never computed.
+    """
+    window = "'T.t' depends on axioms: [propext, funext]"
+    lists = lean_server.read_axiom_verdicts(window, ["propext", "funext"])
+    assert lists["forbidden"] == []
+    assert lists["has_sorry"] is False
+    lists = lean_server.read_axiom_verdicts(window, ["propext"])
+    assert lists["forbidden"] == ["funext"], (
+        "The prover's trusted list is narrower than the organ's default: "
+        "funext is fresh there."
+    )
+
+
+def test_read_axiom_verdicts_sees_a_transitive_sorry():
+    lists = lean_server.read_axiom_verdicts(
+        "'T.t' depends on axioms: [Classical.choice, sorryAx]",
+        ["Classical.choice"])
+    assert lists["has_sorry"] is True
+    assert lists["forbidden"] == [], (
+        "sorryAx is not a whitelist matter: it is the sorry witness."
+    )
+
+
+def test_read_axiom_verdicts_on_an_empty_window_is_not_a_clean_bill():
+    lists = lean_server.read_axiom_verdicts("", ["propext"])
+    assert lists == {"axioms": [], "forbidden": [], "has_sorry": False}
+
+
+def test_forbidden_axioms_normalizes_both_sides():
+    """The reported-list predicate is the organ's, decoration included."""
+    assert lean_server.forbidden_axioms(
+        ["propext."], ["propext"]) == []
+    assert lean_server.forbidden_axioms(
+        ["myAxiom"], ["propext"]) == ["myAxiom"]
+    assert lean_server.forbidden_axioms(
+        ["sorryAx"], []) == [], "sorryAx is excluded, as in check_axioms."
+
+
+def test_output_before_the_probe_marker_is_not_read():
+    """T2 (#29828): import-time noise before the marker is not verdict text."""
+    noise = _axiom_line("Knots.Basic.old", ["myPrivateAxiom"])
+    verdict = _axiom_line("Knots.Basic.t1", ["Classical.choice"])
+    full = noise + lean_server.AXIOM_PROBE_BEGIN + "\n" + verdict
+    r = _check_with_output(["Knots.Basic.t1"], full, prepend_marker=False)
+    assert r["success"] is True
+    assert r["axioms"] == ["Classical.choice"]
+    assert r["forbidden"] == []
 
 
 def test_transitive_sorry_fails_ci_gate():

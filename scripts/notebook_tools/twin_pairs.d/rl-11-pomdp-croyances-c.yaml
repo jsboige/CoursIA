@@ -1,7 +1,10 @@
 - name: "RL-11-POMDP-Croyances C#"
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-11-POMDP-Croyances-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-11-POMDP-Croyances-Rust.ipynb
   parity_level: native-both
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (cellule md 35 de chacun) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de RL-11-POMDP-Croyances-Python.ipynb. Execution reelle sur kernel .net-csharp : 11 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."
+    - "2026-12-25 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, RL-11-POMDP-Croyances-Rust.ipynb, 36 cellules dont 11 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 11, 21). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 21 mesure(s) dans rust_conformance.d/rl-11-pomdp-croyances.yaml. écarts et cellules non mesurées : c11: figure côté Python, aucune ligne chiffrée à comparer ; c21: figure côté Python, 6 ligne(s) de son texte mesurée(s)"

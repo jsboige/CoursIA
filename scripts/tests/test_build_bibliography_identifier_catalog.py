@@ -400,3 +400,102 @@ def test_first_page_doi_suffix_does_not_become_a_false_arxiv():
     assert "1610.04222" in arxiv  # le vrai stamp arXiv survit
     assert any(l["type_id"] == "doi" and l["id"] == "10.3389/frobt.2017.00060"
                for l in lignes)
+
+
+# === #14407 : un `_` du nom de fichier peut remplacer un `:` ou un second `/` --
+#
+# Mesure du scan complet du gisement (2026-12-16, rapporte sur #30990) : le
+# nom de Guyon 2002 porte `DOI 10.1023_A_1012487302797` ; l'organe le lisait
+# `10.1023/A_1012487302797`, et la table A3 qui cite `10.1023/A:1012487302797`
+# ne le retrouvait pas. Meme forme pour Breiman 2001 (Kluwer `A:`), AMS
+# `10.1090/mcom/3134` lu `10.1090/mcom_3134`, Research Square `.../v1` lu
+# `..._v1`. Un chapitre Springer garde en revanche un vrai `_`.
+
+NOM_GUYON = ("2002 - Guyon et al - Gene Selection for Cancer Classification using"
+             " Support Vector Machines (Machine Learning 46 389-422, DOI"
+             " 10.1023_A_1012487302797, version publiee Kluwer).pdf")
+CHEMIN_GUYON = "MachineLearning/SVM and Kernel Methods/" + NOM_GUYON
+
+
+def _ligne_du_nom(chemin: str) -> dict:
+    nom = chemin.rsplit("/", 1)[-1]
+    ligne = dict(bcc.extraire_du_nom(nom)[0])
+    ligne["chemin_gisement"] = chemin
+    return ligne
+
+
+def test_cle_confond_slash_deux_points_et_underscore_du_suffixe():
+    """Les trois formes d'un meme DOI ont la meme cle ; le registre reste
+    separe du suffixe par son `/`, et un arXiv n'est pas touche."""
+    cle = bcc._cle_identifiant
+    assert cle("doi", "10.1023/A:1012487302797") == cle("doi", "10.1023/A_1012487302797")
+    assert cle("doi", "10.1090/mcom/3134") == cle("doi", "10.1090/mcom_3134")
+    assert cle("doi", "10.21203/rs.3.rs-3275287/v1") == cle("doi", "10.21203/rs.3.rs-3275287_v1")
+    assert cle("doi", "10.1007/978-0-387-98197-0_19")[1] == "10.1007/978-0-387-98197-0_19"
+    assert cle("arxiv", "1706.03762") == ("arxiv", "1706.03762")
+
+
+def test_cle_garde_distincts_deux_dois_differents():
+    """CONTROLE NEGATIF : la tolerance ne confond pas deux DOI distincts."""
+    cle = bcc._cle_identifiant
+    assert cle("doi", "10.1023/A:1012487302797") != cle("doi", "10.1023/A:1010933404324")
+    assert cle("doi", "10.1090/mcom/3134") != cle("doi", "10.1090/mcom/3135")
+
+
+def test_a1_join_resolves_a_cited_doi_whose_colon_the_filename_lost(tmp_path):
+    """Le cas mesure : Guyon, cite `10.1023/A:...`, lu `10.1023/A_...` dans son
+    nom de fichier, est desormais resolu par la jointure A1."""
+    catalogue = [_ligne_du_nom(CHEMIN_GUYON)]
+    assert catalogue[0]["id"] == "10.1023/A_1012487302797"
+    a1 = _write_a1(tmp_path, [{
+        "id": "10.1023/a:1012487302797", "verdict": "DETENU",
+        "titre_api": "Gene Selection...", "chemin_gisement": "",
+    }])
+
+    jointure = bcc.joindre_a1(catalogue, [str(a1)])["a1"][0]
+
+    assert jointure["resolus"] == 1
+    assert jointure["non_resolus"] == 0
+
+
+def test_crosswalk_replaces_the_filename_form_by_the_cited_form(tmp_path):
+    """Meme fichier, meme DOI, deux formes : le crosswalk n'ajoute pas de
+    seconde ligne, il remplace la forme lue dans le nom par la forme citee."""
+    pdf = tmp_path / CHEMIN_GUYON
+    pdf.parent.mkdir(parents=True)
+    pdf.write_bytes(b"%PDF-1.4\n")
+    a1 = _write_a1(tmp_path, [{
+        "id": "10.1023/A:1012487302797", "verdict": "DETENU",
+        "titre_api": "Gene Selection...", "chemin_gisement": CHEMIN_GUYON,
+    }])
+    catalogue = [_ligne_du_nom(CHEMIN_GUYON)]
+
+    stats = bcc.appliquer_crosswalk_a1(catalogue, [str(a1)], tmp_path)
+
+    assert stats["appliques"] == 0
+    assert stats["deja_presents"] == 1
+    assert stats["formes_corrigees"] == 1
+    assert len(catalogue) == 1
+    assert catalogue[0]["id"] == "10.1023/A:1012487302797"
+    assert catalogue[0]["source"] == "nom_fichier"
+
+
+def test_crosswalk_does_not_rewrite_a_form_found_under_another_path(tmp_path):
+    """La forme n'est corrigee que pour le meme fichier : sous un autre chemin,
+    la ligne est deja presente et reste telle quelle (pas de doublon, pas de
+    reecriture)."""
+    autre = "Ailleurs/" + NOM_GUYON
+    pdf = tmp_path / CHEMIN_GUYON
+    pdf.parent.mkdir(parents=True)
+    pdf.write_bytes(b"%PDF-1.4\n")
+    a1 = _write_a1(tmp_path, [{
+        "id": "10.1023/A:1012487302797", "verdict": "DETENU",
+        "titre_api": "Gene Selection...", "chemin_gisement": CHEMIN_GUYON,
+    }])
+    catalogue = [_ligne_du_nom(autre)]
+
+    stats = bcc.appliquer_crosswalk_a1(catalogue, [str(a1)], tmp_path)
+
+    assert stats["deja_presents"] == 1
+    assert stats["formes_corrigees"] == 0
+    assert catalogue[0]["id"] == "10.1023/A_1012487302797"

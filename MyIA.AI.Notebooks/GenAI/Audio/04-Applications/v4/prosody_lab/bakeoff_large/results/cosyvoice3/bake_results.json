@@ -1,0 +1,91 @@
+{
+  "model": "CosyVoice3-0.5B-2512",
+  "hf_repo": "FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
+  "license": "Apache-2.0",
+  "size": "0.5B",
+  "client": "bakeoff_large/clients/cosyvoice3.py",
+  "bench": "bakeoff_large/banc_phase_a0.py",
+  "measured_at_utc": "2026-12-13",
+  "run_id": "run-20261213-090700",
+  "gdrive_path": "G:\\Mon Drive\\MyIA\\Projets\\BibliothequesSonores\\run-20261213-090700\\A0-bakeoff\\cosyvoice3\\",
+  "machine": "myia-po-2023:CoursIA-2 -- RTX 3080 Ti Laptop GPU 16 Go, device 0 par defaut (CUDA_VISIBLE_DEVICES non surcharge sur cette execution ; la carte d'index 1 est la RTX 3090 24 Go, utilisee pour la mesure VoxCPM2 -- RTF non comparable)",
+  "reference_wav": "_runtime/CosyVoice/asset/zero_shot_prompt.wav (voix zh, meme asset que les clients cosyvoice3 et zonos)",
+  "reference_text": "希望你以后能够做的比我还好呦。",
+  "whisper_model": "faster-whisper-tiny",
+  "prosody_organ": "scripts/tts_verification/verify_prosody.py --single <wav>",
+  "results": [
+    {
+      "extract": "A",
+      "wer": 0.43283582089552236,
+      "n_ref": 67,
+      "n_hyp": 70,
+      "edit_distance": 29,
+      "hyp_first200": "Pendant plusieurs jours de suite des lambos d'armée,  on déroute, avait traversé la ville,  ce n'était point de la troupe, mais des hors de débendée.  Les hommes avaient l'abarbe longue et salle,  des",
+      "duration_s": 28.04,
+      "sample_rate": 24000,
+      "rtf": 0.9853230648476116,
+      "vram_peak_gb": 3.452920436859131,
+      "mode": "zero_shot",
+      "language": "French",
+      "n_chunks": 2,
+      "n_syll": 95,
+      "effective_notes": 13.8,
+      "melody_verdict": "EXPRESSIVE",
+      "melodic_span_st": 17.7,
+      "mean_abs_interval_st": 4.16,
+      "pct_flat_transitions": 14.9,
+      "global_range_st": 13.3,
+      "breath_verdict": "STEADY",
+      "voice_verdict": "CONSISTENT",
+      "n_voice_clusters": 1,
+      "gate": "WARN",
+      "reasons": [
+        "ERRATIC"
+      ],
+      "reason_kinds": [
+        "finding"
+      ],
+      "erratic_axes": [
+        "motion"
+      ],
+      "prosody_interpreter": "D:/Dev/CoursIA-17586-voxcpm2/_runtime/venv-cosyvoice3/Scripts/python.exe"
+    },
+    {
+      "extract": "B",
+      "wer": 0.23684210526315788,
+      "n_ref": 76,
+      "n_hyp": 75,
+      "edit_distance": 18,
+      "hyp_first200": "Qu'est-ce que vous voulez ? Le compte pris la parole ?  Nous désirons partir, monsieur.  Non, oserage-vous demander la cause de ce refus ?  Ce que je ne veux pas.  Je vous ferai respecte tuessement ob",
+      "duration_s": 21.08,
+      "sample_rate": 24000,
+      "rtf": 1.3227539338468375,
+      "vram_peak_gb": 3.4149742126464844,
+      "mode": "zero_shot",
+      "language": "French",
+      "n_chunks": 2,
+      "n_syll": 69,
+      "effective_notes": 15.6,
+      "melody_verdict": "EXPRESSIVE",
+      "melodic_span_st": 18.2,
+      "mean_abs_interval_st": 3.05,
+      "pct_flat_transitions": 19.1,
+      "global_range_st": 14.39,
+      "breath_verdict": "STEADY",
+      "voice_verdict": "CONSISTENT",
+      "n_voice_clusters": 1,
+      "gate": "WARN",
+      "reasons": [
+        "ERRATIC"
+      ],
+      "reason_kinds": [
+        "finding"
+      ],
+      "erratic_axes": [
+        "span",
+        "motion"
+      ],
+      "prosody_interpreter": "D:/Dev/CoursIA-17586-voxcpm2/_runtime/venv-cosyvoice3/Scripts/python.exe"
+    }
+  ]
+}

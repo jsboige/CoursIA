@@ -154,11 +154,11 @@ def test_every_produced_trace_is_oracle_accepted(name):
 
 
 def _unsolved_by_inference() -> InferenceSolver:
-    for p in _load("Sudoku_gen_moyen.txt"):
-        s = InferenceSolver(p)
-        if not s.solve().solved:
-            return s
-    pytest.skip("aucune grille moyenne non resolue par inference pure")
+    # Grille a solution unique, encore bloquee apres les 33 regles.
+    puzzle = "1....7.9..3..2...8..96..5....53..9...1..8...26....4...3......1..4......7..7...3.."
+    solver = InferenceSolver(puzzle)
+    assert solver.solve().stalled, "choisir un nouveau temoin si la frontiere progresse"
+    return solver
 
 
 def test_negative_witness_bad_elimination_rejected():
@@ -210,7 +210,12 @@ def test_no_backtracking_unsolved_is_stalled():
 
 
 def test_coverage_rows_keep_solved_and_unsolved():
-    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"))
+    # Figer la frontiere historique des 29 regles : la nouvelle regle resout
+    # maintenant toutes les grilles moyennes, sans invalider ce temoin.
+    historical_rules = tuple(rule for rule in InferenceSolver.RULE_ORDER
+                             if rule not in {"xor_coloring", "aic", "als_xz",
+                                             "sue_de_coq"})
+    rows = measure_coverage(_load("Sudoku_gen_moyen.txt"), rules=historical_rules)
     assert len(rows) == 10
     # temoins des deux classes conserves
     solved = [r for r in rows if r.solved_by_inference]
@@ -537,6 +542,110 @@ def test_fish_ignores_units_with_single_position():
     assert 8 in solver.cands[1][7], "aucune elimination ne doit survenir"
 
 
+# ---------------------------------------------------------------------------
+# Lot 10 (#27533) : fish avec ailerons -- finned X-Wing et finned Swordfish
+# ---------------------------------------------------------------------------
+
+
+def test_finned_x_wing_eliminates_in_the_fin_block():
+    """Fish a ailerons, base lignes : l'aileron est la position hors couvertures.
+
+    v=7 : lignes 0 et 4, couvertures colonnes 0 et 1, aileron (0,2) dans le
+    bloc (0,0) avec les couvertures. Aileron faux, le motif est un X-Wing et
+    la valeur sort des colonnes 0 et 1 hors bases ; aileron vrai, elle sort du
+    reste de son bloc. Les deux cas tuent les memes quatre cases.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 0), (0, 1), (0, 2),
+                           (4, 0), (4, 1)])
+    solver.cands[1][0].add(7)
+    solver.cands[2][1].add(7)
+    step = solver._finned_x_wing()
+    assert step is not None and step.rule == "finned_x_wing"
+    assert sorted(step.eliminations) == [(1, 0, 7), (2, 1, 7)]
+    assert 7 in solver.cands[0][2], "l'aileron n'est jamais elimine"
+    assert 7 in solver.cands[4][0], "une case de base n'est pas eliminee"
+
+
+def test_finned_x_wing_column_base_orientation():
+    """Le meme motif transpose : base COLONNES, couvertures lignes.
+
+    Etat : colonne 0 en (0,0),(1,0),(2,0) ; colonnes 1, 2 et 4 en (0,*) et
+    (1,*) ; les cases des lignes 0 et 1 dans le bloc (0,0) portent 6. Le scan
+    a base lignes ne conclut pas (chaque colonne de couverture candidate
+    n'apparait qu'a une place par ligne), alors que la base colonnes 0 et 1
+    tient un fish a ailerons dont (2,0) est l'aileron : la valeur sort des
+    couvertures lignes 0 et 1 dans le bloc, et l'aileron reste candidat.
+
+    Ordonnancement : l'organe enumere les combinaisons de bases dans l'ordre
+    des indices ; les colonnes {0,1} passent avant {0,4}, et les deux sont des
+    motifs valides. Le test verifie donc l'ORIENTATION et la regle de cible,
+    pas une combinaison particuliere.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 0), (1, 0), (2, 0),
+                           (0, 4), (1, 4)])
+    for (r, c) in [(0, 1), (0, 2), (1, 1), (1, 2)]:
+        solver.cands[r][c].add(6)
+    step = solver._finned_x_wing()
+    assert step is not None and step.rule == "finned_x_wing"
+    assert "colonnes" in step.premises, step.premises
+    assert step.eliminations, "le motif doit eliminer au moins une case"
+    for (r, c, v) in step.eliminations:
+        assert v == 6
+        assert (r // 3, c // 3) == (0, 0), "cible hors du bloc de l'aileron"
+        assert (r, c) not in {(0, 0), (1, 0), (2, 0)}, "cible sur une base"
+    assert 6 in solver.cands[2][0], "l'aileron n'est jamais elimine"
+
+
+def test_finned_swordfish_eliminates_in_the_fin_block():
+    """Fish a ailerons d'ordre 3 : bases lignes 0, 4 et 8, couvertures 1, 2 et
+    3, aileron (0,4) dans le bloc (0,1) qui porte la couverture 3."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 1), (0, 2), (0, 3), (0, 4),
+                           (4, 1), (4, 2), (4, 3),
+                           (8, 1), (8, 2), (8, 3)])
+    for (r, c) in [(1, 3), (2, 3)]:
+        solver.cands[r][c].add(5)
+    step = solver._finned_swordfish()
+    assert step is not None and step.rule == "finned_swordfish"
+    assert sorted(step.eliminations) == [(1, 3, 5), (2, 3, 5)]
+    assert 5 in solver.cands[0][4], "l'aileron n'est jamais elimine"
+
+
+def test_finned_x_wing_silent_when_fins_span_two_boxes():
+    """Temoin negatif : les ailerons hors couvertures tombent dans deux blocs.
+
+    v=5, bases lignes 0 et 4, couvertures 0 et 1 ; (0,6) est hors couverture
+    dans le bloc (0,2), mais aucune unite de couverture n'y passe : rien a
+    eliminer. L'autre lecture ({0,6} en couvertures) met les ailerons dans
+    deux blocs et ne conclut pas.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (0, 6),
+                           (4, 0), (4, 1)])
+    solver.cands[1][0].add(5)   # cible d'une conclusion fausse : doit rester
+    assert solver._finned_x_wing() is None
+    assert 5 in solver.cands[1][0], "aucune elimination ne doit survenir"
+
+
+def test_finned_x_wing_silent_on_a_plain_fish():
+    """Temoin negatif : sans aileron, le motif reste au poisson ordinaire.
+
+    Meme etat qu'un X-Wing nu : le scan a ailerons ne produit aucune etape,
+    et ``x_wing`` tire -- l'ordre de RULE_ORDER place les poissons ordinaires
+    avant celui-ci.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 3, [(0, 1), (0, 4), (5, 1), (5, 4)])
+    solver.cands[2][1].add(3)
+    assert solver._finned_x_wing() is None
+    assert 3 in solver.cands[2][1], "aucune elimination ne doit survenir"
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.eliminations == [(2, 1, 3)]
+
+
 def test_skyscraper_eliminates_value_from_cells_seeing_both_roofs():
     solver = _blank_solver()
     # v=5 : lignes 0 et 1 a deux positions, ancrees en colonne 2 ; toits
@@ -823,6 +932,178 @@ def test_xy_chain_requires_bivalue_cells() -> None:
     assert 1 in solver.cands[0][2], "aucune elimination ne doit survenir"
 
 
+def _aic_motif() -> InferenceSolver:
+    solver = _blank_solver()
+    for r in range(9):
+        for c in range(9):
+            solver.cands[r][c] = set(range(3, 10))
+    for r, c, value in [(0, 0, 1), (0, 4, 1), (0, 4, 2),
+                        (4, 4, 2), (4, 1, 2), (1, 1, 1),
+                        (4, 7, 2), (2, 2, 1), (8, 1, 1)]:
+        solver.cands[r][c].add(value)
+    solver.cands[4][1] = {1, 2}
+    return solver
+
+
+def test_aic_chaine_mixte_elimine_un_candidat() -> None:
+    solver = _aic_motif()
+    # Les liens faibles intermediaires ne sont pas tous des liens XOR.
+    for rule in ("_x_chain", "_xy_chain", "_xor_coloring"):
+        assert getattr(copy.deepcopy(solver), rule)() is None
+    step = solver._aic()
+    assert step is not None
+    assert step.rule == "aic"
+    assert step.premises == (
+        "chaine [(0, 0, 1), (0, 4, 1), (0, 4, 2), "
+        "(4, 4, 2), (4, 1, 2), (4, 1, 1)]")
+    assert step.eliminations == [(1, 1, 1)]
+
+
+def test_aic_troisieme_place_rompt_le_lien_fort() -> None:
+    solver = _aic_motif()
+    solver.cands[0][8].add(1)
+    solver._aic()
+    assert 1 in solver.cands[1][1]
+
+
+def test_aic_grille_reelle_controlee_par_dlx() -> None:
+    puzzle = _load("Sudoku_top95.txt", 1)[0].replace(".", "0")
+    solution = _solution(puzzle)
+    solver = InferenceSolver(puzzle)
+    step = solver._aic()
+    assert step is not None and step.eliminations
+    assert all(solution[9 * r + c] != value for r, c, value in step.eliminations)
+
+
+def test_aic_sans_liens_forts_ne_modifie_rien() -> None:
+    solver = _blank_solver()
+    before = _lot5_state(solver)
+    assert solver._aic() is None
+    assert _lot5_state(solver) == before
+
+
+# -- ALS-XZ -----------------------------------------------------------------
+
+
+def _als_motif() -> InferenceSolver:
+    """A = (0,0) (0,1) = {1,2,5}, B = (4,0) (4,4) = {1,5,7}. Le 1 est restreint
+    (colonne 0) ; (0,4) voit les trois places du 5."""
+    solver = _blank_solver()
+    solver.cands[0][0] = {1, 2, 5}
+    solver.cands[0][1] = {2, 5}
+    solver.cands[4][0] = {1, 7}
+    solver.cands[4][4] = {5, 7}
+    return solver
+
+
+def test_als_xz_elimine_z_des_seules_cases_qui_voient_tout() -> None:
+    solver = _als_motif()
+    # La case a trois candidats sort le motif des chaines et des ailes.
+    for rule in ("_naked_pair", "_naked_triple", "_x_chain", "_xy_wing",
+                 "_xyz_wing", "_xy_chain", "_xor_coloring", "_aic"):
+        assert getattr(copy.deepcopy(solver), rule)() is None
+    step = solver._als_xz()
+    assert step is not None
+    assert step.rule == "als_xz"
+    assert step.premises == (
+        "ALS (0,0) (0,1) = [1, 2, 5] et ALS (4,0) (4,4) = [1, 5, 7], "
+        "candidat restreint 1 : 5 elimine")
+    # (4,1) voit (0,1) mais pas (0,0) : elle garde son 5.
+    assert step.eliminations == [(0, 4, 5)]
+    assert 5 in solver.cands[4][1]
+    assert support("als_xz", step.premises, _lot5_state(solver)) == 4
+
+
+def test_als_xz_candidat_commun_non_restreint_ne_modifie_rien() -> None:
+    solver = _als_motif()
+    solver.cands[4][4] = {1, 5, 7}      # un 1 de B que le 1 de A ne voit pas
+    before = _lot5_state(solver)
+    assert solver._als_xz() is None
+    assert _lot5_state(solver) == before
+
+
+def test_als_xz_grille_reelle_resolue_et_controlee_par_dlx() -> None:
+    """top95, rang 39 : les 31 regles anterieures s'arretent, ALS-XZ ferme."""
+    puzzle = _load("Sudoku_top95.txt")[39].replace(".", "0")
+    before = tuple(r for r in InferenceSolver.RULE_ORDER
+                   if r not in {"als_xz", "sue_de_coq"})
+    assert InferenceSolver(puzzle).solve(rules=before).stalled
+    trace = InferenceSolver(puzzle).solve()
+    assert trace.solved
+    solution = _solution(puzzle)
+    used = [step for step in trace.steps if step.rule == "als_xz"]
+    assert used
+    assert all(solution[9 * r + c] != value
+               for step in used for r, c, value in step.eliminations)
+    assert verify_trace(trace).accepted
+
+
+# -- Sue de Coq ---------------------------------------------------------------
+
+
+def _sdc_motif() -> InferenceSolver:
+    """Noyau (0,0) (0,1) = {1,2,3,4} sur la ligne 0 et le bloc 0 ; secteur de
+    ligne (0,5) = {1,2}, secteur de bloc (1,1) = {3,4}."""
+    solver = _blank_solver()
+    solver.cands[0][0] = {1, 2, 3}
+    solver.cands[0][1] = {2, 3, 4}
+    solver.cands[0][5] = {1, 2}
+    solver.cands[1][1] = {3, 4}
+    return solver
+
+
+def test_sue_de_coq_elimine_de_la_ligne_et_du_bloc() -> None:
+    solver = _sdc_motif()
+    step = solver._sue_de_coq()
+    assert step is not None
+    assert step.rule == "sue_de_coq"
+    assert step.premises == (
+        "intersection (0,0) (0,1) = [1, 2, 3, 4], ligne (0,5) = [1, 2], "
+        "bloc (1,1) = [3, 4]")
+    line = {(0, c) for c in (3, 4, 6, 7, 8)}
+    block = {(r, c) for r in (1, 2) for c in range(3)} - {(1, 1)}
+    expected = ([(r, c, v) for r, c in line for v in (1, 2)]
+                + [(r, c, v) for r, c in block for v in (3, 4)]
+                # (0,2) est sur la ligne et dans le bloc : elle perd les quatre.
+                + [(0, 2, v) for v in (1, 2, 3, 4)])
+    assert step.eliminations == sorted(expected)
+    assert solver.cands[0][5] == {1, 2} and solver.cands[1][1] == {3, 4}
+    assert support("sue_de_coq", step.premises, _lot5_state(solver)) == 4
+
+
+@pytest.mark.parametrize("cell, values", [
+    ((1, 1), {1, 4}),       # les deux secteurs partagent le 1
+    ((1, 1), {3, 7}),       # cinq valeurs pour quatre cases
+    ((0, 5), {7, 8}),       # le secteur de ligne ne touche pas le noyau
+    ((0, 1), {1, 2, 3}),    # noyau a trois candidats pour deux cases
+])
+def test_sue_de_coq_motif_rompu_ne_modifie_rien(cell, values) -> None:
+    solver = _sdc_motif()
+    solver.cands[cell[0]][cell[1]] = set(values)
+    before = _lot5_state(solver)
+    assert solver._sue_de_coq() is None
+    assert _lot5_state(solver) == before
+
+
+def test_sue_de_coq_grille_reelle_controlee_par_dlx() -> None:
+    """top95, rang 30 : les 32 regles anterieures s'arretent, Sue de Coq retire
+    deux candidats sans fermer la grille."""
+    puzzle = _load("Sudoku_top95.txt")[30].replace(".", "0")
+    before = InferenceSolver.RULE_ORDER[:-1]
+    assert InferenceSolver(puzzle).solve(rules=before).stalled
+    trace = InferenceSolver(puzzle).solve()
+    used = [step for step in trace.steps if step.rule == "sue_de_coq"]
+    assert [step.premises for step in used] == [
+        "intersection (6,0) (7,0) (8,0) = [2, 4, 5, 6, 8, 9], colonne (4,0) = "
+        "[5, 9], bloc (7,1) (8,2) = [4, 6, 8]"]
+    assert used[0].eliminations == [(8, 1, 4), (8, 1, 6)]
+    solution = _solution(puzzle)
+    assert all(solution[9 * r + c] != value
+               for r, c, value in used[0].eliminations)
+    assert verify_trace(trace).accepted
+    assert trace.stalled
+
+
 def test_xy_chain_is_not_a_naked_pair() -> None:
     # deux cases de memes candidats : l'affaire de ``naked_pair`` ; une chaine
     # XY compte au moins trois cases.
@@ -945,6 +1226,31 @@ def test_unique_rectangle_type4_needs_one_confined_unit(
     if step is not None:
         assert ", type 4 :" in step.premises
         assert support(step.rule, step.premises, before) == 4
+
+
+def test_unique_rectangle_type4_ignores_a_fixed_cell_that_carries_the_value() -> None:
+    """Type 4 : la condition qui manquait.
+
+    Dans l'unite qui porte les deux coins laches, la valeur ``v`` doit n'avoir
+    d'autre place qu'en eux, et elle ne doit pas y etre deja placee. Ici
+    ``(0, 2)`` porte ``1``, fixee : la valeur ``1`` est placee dans la ligne
+    *et* dans le bloc des deux coins laches. L'echange ``a`` <-> ``b`` ne
+    donnerait alors plus une seconde solution, et l'elimination de ``2``
+    serait fausse : la regle ne doit pas eliminer ``2`` des coins laches. La
+    lecture inverse (``v = 2``) reste applicable : elle elimine ``1``.
+
+    L'etat est synthetique -- une valeur placee reste candidate ailleurs
+    dans sa ligne -- : c'est ce qui rend la condition observable, puisque le
+    solveur reel taille toujours les candidats par les valeurs placees.
+    """
+    solver = _lot5_motif([(1, list(_RECT)), (2, list(_RECT)), (3, [_A]), (4, [_C])],
+                         [(_A, {1, 2, 3}), (_B, {1, 2}), (_C, {1, 2, 4}), (_D, {1, 2})])
+    solver.grid[0][2] = 1
+    step = solver._unique_rectangle()
+    assert step is not None, "la lecture inverse (v = 2) doit rester applicable"
+    assert step.eliminations == [(0, 0, 1), (0, 1, 1)], "2 ne doit pas etre elimine"
+    assert 2 in solver.cands[0][0], "2 reste candidat du coin lache"
+    assert 2 in solver.cands[0][1], "2 reste candidat du coin lache"
 
 
 def test_unique_rectangle_type6_silent_when_a_value_escapes_the_lines() -> None:
@@ -1551,19 +1857,26 @@ def test_solve_plays_only_the_selected_rules() -> None:
 
 
 def test_lot6_corpus_oracle_and_coverage() -> None:
-    """Ordre du lot 6, les deux motifs du lot 8 ecartes : toutes les traces des
-    trois corpus generes restent acceptees par l'oracle, la couverture
-    progresse par rapport au lot 5 (mesure #27533 lot 6 : difficile 6/10 ->
-    9/10), et les deux regles du lot 6 tirent.
+    """Ordre du lot 6, les motifs des lots posterieurs (8, 10 et 11) ecartes :
+    toutes les traces des trois corpus generes restent acceptees par l'oracle,
+    la couverture progresse par rapport au lot 5 (mesure #27533 lot 6 :
+    difficile 6/10 -> 9/10), et les deux regles du lot 6 tirent.
 
-    Dans l'ordre par defaut, le lot 8 les precede et reprend leurs
+    Dans l'ordre par defaut, les lots 8 et 10 les precedent et reprennent leurs
     eliminations : sur les 187 grilles du pilote, ``x_chain`` passe de 69 a 14
-    pas et ``remote_pairs`` de 6 a 1 -- plus aucun pas de paires distantes sur
-    les trois corpus generes. Ce temoin du lot 6 se mesure donc a ordre
-    constant, en ecartant ``skyscraper`` et ``two_string_kite``.
+    pas et ``remote_pairs`` de 6 a 1 sous le seul lot 8 ; sur les trois corpus
+    generes du temoin, le lot 10 fait passer ``x_chain`` de 6 a 1 et
+    ``remote_pairs`` de 1 a 0 (mesure du 07/12). Le rectangle vide du lot 11
+    agit de meme : dans l'ordre du lot 6 ou seuls les lots 8 et 10 sont
+    ecartes, il tire 14 pas sur huit grilles difficiles et fait tomber
+    ``x_chain`` de 6 a 1 et ``remote_pairs`` de 1 a 0, sans changer la
+    couverture. Ce temoin du lot 6 se mesure donc a ordre constant, en ecartant
+    ``skyscraper``, ``two_string_kite``, ``finned_x_wing`` et
+    ``finned_swordfish``, puis ``empty_rectangle``.
     """
-    lot8 = ("skyscraper", "two_string_kite")
-    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    later = ("skyscraper", "two_string_kite",
+             "finned_x_wing", "finned_swordfish", "empty_rectangle")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     fired: set[str] = set()
     for name, minimum in (("Sudoku_gen_facile.txt", 10),
                           ("Sudoku_gen_moyen.txt", 9),
@@ -1579,14 +1892,19 @@ def test_lot6_corpus_oracle_and_coverage() -> None:
 
 
 def test_lot6_rules_fire_on_pilot_grids_and_the_oracle_accepts() -> None:
-    """Grilles reelles, ordre du lot 6 (lot 8 ecarte) : la 6e grille du corpus
-    difficile porte deux pas de chaine X puis un pas de paires distantes ; la
-    17e grille du Top95 porte un pas de paires distantes a deux cibles. Les
-    traces sont acceptees. Dans l'ordre par defaut, le lot 8 joue ces
-    eliminations avant les chaines (mesure du pilote : ``x_chain`` 69 -> 14,
-    ``remote_pairs`` 6 -> 1), donc le temoin se mesure a ordre constant."""
-    lot8 = ("skyscraper", "two_string_kite")
-    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    """Grilles reelles, ordre du lot 6 (lots 8, 10 et 11 ecartes) : la 6e grille
+    du corpus difficile porte deux pas de chaine X puis un pas de paires
+    distantes ; la 17e grille du Top95 porte un pas de paires distantes a deux
+    cibles. Les traces sont acceptees. Dans l'ordre par defaut, les lots 8 et
+    10 jouent ces eliminations avant les chaines (pilote : ``x_chain`` 69 -> 14
+    et ``remote_pairs`` 6 -> 1 pour le lot 8 ; trois corpus generes :
+    ``x_chain`` 6 -> 1 et ``remote_pairs`` 1 -> 0 des que le lot 10 entre dans
+    l'ordre), puis le rectangle vide du lot 11 : sur la 17e du Top95, quatre
+    de ses pas jouent les quatre eliminations du pas de paires distantes. Le
+    temoin se mesure donc a ordre constant."""
+    later = ("skyscraper", "two_string_kite",
+             "finned_x_wing", "finned_swordfish", "empty_rectangle")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve(rules=rules)
     assert verify_trace(trace).accepted
     assert [step.rule for step in trace.steps].count("x_chain") == 2
@@ -2010,8 +2328,10 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
     faite. Les traces sont acceptees."""
     wings: list[tuple[int, Step]] = []
     solved = accepted = 0
+    historical_rules = tuple(rule for rule in InferenceSolver.RULE_ORDER
+                             if rule not in {"aic", "als_xz", "sue_de_coq"})
     for index, puzzle in enumerate(_load("Sudoku_top95.txt")):
-        trace = InferenceSolver(puzzle).solve()
+        trace = InferenceSolver(puzzle).solve(rules=historical_rules)
         solved += trace.solved
         accepted += verify_trace(trace).accepted
         assert not any(step.rule == "simple_coloring" for step in trace.steps)
@@ -2034,12 +2354,13 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
 
 
 def _stalled_trace() -> Trace:
-    """Trace terminale ``stalled`` sur une grille moyenne (solveur neuf)."""
-    for puzzle in _load("Sudoku_gen_moyen.txt"):
-        trace = InferenceSolver(puzzle).solve()
-        if trace.stalled and not trace.solved:
-            return trace
-    pytest.skip("aucune grille moyenne non resolue par inference pure")
+    """Trace terminale ``stalled`` sur une grille du corpus (solveur neuf)."""
+    for corpus in ("Sudoku_gen_moyen.txt", "Sudoku_gen_difficile.txt", "Sudoku_hardest.txt"):
+        for puzzle in _load(corpus):
+            trace = InferenceSolver(puzzle).solve()
+            if trace.stalled and not trace.solved:
+                return trace
+    pytest.fail("aucune grille du corpus selectionne ne produit une trace bloquee")
 
 
 def _solved_document() -> dict:
@@ -2495,3 +2816,357 @@ def test_coverage_render_shows_every_rule_and_the_never_fired_line():
         assert f"`{rule}`" in text
     if report["rules_never_fired"]:
         assert "ne tirent dans aucun document accepte" in text
+
+
+# -- lot 11 (#27533) : rectangle vide -----------------------------------------
+
+
+def test_empty_rectangle_removes_the_value_at_the_far_corner() -> None:
+    """Cas colonne : dans le bloc (0,0), 5 n'a de places qu'en ligne 0 et en
+    colonne 2, et le coin (0,2) n'en porte pas. La colonne 5 a deux places :
+    le pivot (0,5) est sur la ligne du coin, l'autre extremite (7,5) est hors
+    du bloc. (7,2) voit (7,5) et ferme la colonne 2 : il ne porte pas 5.
+    Une troisieme place en ligne 7, (7,8), empeche le lien fort que cette
+    ligne formerait sinon, lequel conclurait aussi sur (0,5) : la sculpture ne
+    porte qu'un motif."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (1, 2), (2, 2),   # places du bloc
+                           (0, 5), (7, 5),                    # lien fort, colonne 5
+                           (7, 2),                           # cible
+                           (7, 8)])                          # pas de lien fort en ligne 7
+    before = _lot5_state(solver)
+    step = solver._empty_rectangle()
+    assert step is not None and step.rule == "empty_rectangle"
+    assert step.eliminations == [(7, 2, 5)]
+    assert step.premises == (
+        "rectangle vide de coin (0,2) et lien fort de colonne 5 entre (0,5) "
+        "et (7,5) : 5 elimine en (7,2)")
+    assert support(step.rule, step.premises, before) == 4
+    for (r, c) in [(0, 0), (0, 1), (1, 2), (2, 2), (0, 5), (7, 5)]:
+        assert 5 in solver.cands[r][c], "les cases du motif restent candidates"
+
+
+def test_empty_rectangle_transposed_reads_a_strong_link_in_a_row() -> None:
+    """Cas ligne, transpose du precedent : dans le bloc (0,0), 5 n'a de places
+    qu'en colonne 0 et en ligne 2, coin (2,0) libre ; la ligne 5 a deux places,
+    le pivot (5,0) est sur la colonne du coin, (5,7) en est l'autre extremite ;
+    (2,7) ne porte pas 5. Une troisieme place en colonne 7, (8,7), empeche le
+    lien fort que cette colonne formerait sinon, lequel conclurait aussi sur
+    (5,0)."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (1, 0), (2, 1), (2, 2),   # places du bloc
+                           (5, 0), (5, 7),                    # lien fort, ligne 5
+                           (2, 7),                           # cible
+                           (8, 7)])                          # pas de lien fort en colonne 7
+    before = _lot5_state(solver)
+    step = solver._empty_rectangle()
+    assert step is not None and step.rule == "empty_rectangle"
+    assert step.eliminations == [(2, 7, 5)]
+    assert step.premises == (
+        "rectangle vide de coin (2,0) et lien fort de ligne 5 entre (5,0) "
+        "et (5,7) : 5 elimine en (2,7)")
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_empty_rectangle_silent_when_the_target_lies_in_the_block() -> None:
+    """Temoin negatif : l'autre extremite (2,5) est dans la bande du bloc, la
+    cible (2,2) tombe donc dans le bloc -- et c'est elle-meme une place de 5.
+    Vraie, elle fournit la place du bloc et rien ne se contredit ; la regle
+    conclut rien, le candidat reste."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (1, 2), (2, 2), (0, 5), (2, 5)])
+    assert solver._empty_rectangle() is None
+    assert 5 in solver.cands[2][2], "aucune elimination ne doit survenir"
+
+
+def test_empty_rectangle_silent_without_a_strong_link_on_the_corner_line() -> None:
+    """Temoin negatif : sans paire conjuguee sur la ligne du coin (5 n'a qu'une
+    place en colonne 5), ou quand aucune extremite n'est sur cette ligne
+    ((4,5) et (7,5)), le motif ne conclut rien."""
+    for cells in ([(0, 0), (0, 1), (1, 2), (2, 2), (0, 5), (7, 2)],
+                  [(0, 0), (0, 1), (1, 2), (2, 2), (4, 5), (7, 5), (7, 2)]):
+        solver = _blank_solver()
+        _keep_only(solver, 5, cells)
+        assert solver._empty_rectangle() is None
+        assert 5 in solver.cands[7][2], "aucune elimination ne doit survenir"
+
+
+def test_lot11_fires_on_a_pilot_grid_and_the_oracle_accepts() -> None:
+    """Grille reelle (mesure #27533 lot 11) : la 19e grille du Top95 porte deux
+    pas du meme motif, le coin (0,8) et un lien fort en colonne 0 dont le
+    pivot (0,0) est sur la ligne du coin -- la valeur sort de (5,8), pour 1
+    puis pour 4. La grille se resout ensuite ; sans le rectangle vide, elle ne
+    se resout pas. C'est la seule du corpus que le lot 11 ajoute au lot 10."""
+    puzzle = _load("Sudoku_top95.txt", 19)[18]
+    trace = InferenceSolver(puzzle).solve()
+    assert trace.solved
+    assert verify_trace(trace).accepted
+    steps = [step for step in trace.steps if step.rule == "empty_rectangle"]
+    assert len(steps) == 2
+    assert [step.premises for step in steps] == [
+        "rectangle vide de coin (0,8) et lien fort de colonne 0 entre (0,0) "
+        "et (5,0) : 1 elimine en (5,8)",
+        "rectangle vide de coin (0,8) et lien fort de colonne 0 entre (0,0) "
+        "et (5,0) : 4 elimine en (5,8)"]
+    assert [step.eliminations for step in steps] == [[(5, 8, 1)], [(5, 8, 4)]]
+    # ALS-XZ, arrivee apres, ferme aussi cette grille : frontiere figee sans elle.
+    without = tuple(r for r in InferenceSolver.RULE_ORDER
+                    if r not in {"empty_rectangle", "als_xz", "sue_de_coq"})
+    assert not InferenceSolver(puzzle).solve(rules=without).solved
+
+
+def test_lot11_pilot_grids_oracle_and_coverage() -> None:
+    """Garde d'integration du lot 11 (mesure du 07/12, lot 10 sous-jacent) :
+    sur les six corpus, toutes les traces restent acceptees par l'oracle. Le
+    rectangle vide tire 8 pas, sur le seul corpus ou il s'applique une fois les
+    fish a ailerons en place : le Top95, grilles 18, 19, 28, 47, 64 et 88, ou
+    la couverture passe de 50 a 51 grilles sur 95. Joue avant les ailes et les
+    chaines, il prive ``x_chain`` d'un pas (3 -> 2) et ``remote_pairs`` de son
+    dernier (1 -> 0) sur les 186 grilles distinctes du pilote (meme mesure)."""
+    fired: dict[str, list[int]] = {}
+    for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
+                 "Sudoku_gen_difficile.txt", "Sudoku_Easy51.txt",
+                 "Sudoku_hardest.txt", "Sudoku_top95.txt"):
+        rows = measure_coverage(_load(name))
+        assert all(row.trace_accepted for row in rows), name
+        fired[name] = [i for i, row in enumerate(rows)
+                       if row.rules_used.get("empty_rectangle")]
+    assert {name: grids for name, grids in fired.items() if grids} == {
+        "Sudoku_top95.txt": [18, 19, 28, 47, 64, 88]}
+    top = measure_coverage(_load("Sudoku_top95.txt"))
+    assert sum(row.solved_by_inference for row in top) >= 51, (
+        "couverture Top95 : >= 51/95 apres le lot 11 (50 au lot 10)")
+    assert sum(row.rules_used.get("empty_rectangle", 0) for row in top) == 8
+    hard = measure_coverage(_load("Sudoku_gen_difficile.txt"))
+    assert sum(row.solved_by_inference for row in hard) >= 9, (
+        "couverture difficile : >= 9/10 (garde du lot 6 preservee)")
+
+
+def _bug_witness_state() -> InferenceSolver:
+    """Grille generee sous unicite : etat avant le 39e pas historique."""
+    puzzle = "058060200000021000030070500941000000000002000500010609600300000010000807400000030"
+    solver = InferenceSolver(puzzle)
+    assert len(solver.solve(max_steps=38).steps) == 38
+    return solver
+
+
+def test_bug_plus_one_generated_unique_witness() -> None:
+    solver = _bug_witness_state()
+    step = solver._bug_plus_one()
+    assert step is not None
+    assert step.placements == [(6, 8, 2)]
+    trace = InferenceSolver(solver.puzzle).solve(max_steps=38)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_bug_plus_one_rejects_two_triples_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col].add(next(v for v in range(1, 10)
+                                   if v not in solver.cands[row][col]))
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_bug_plus_one_rejects_wrong_unit_counts_without_mutation() -> None:
+    import copy
+
+    solver = _bug_witness_state()
+    row, col = next((r, c) for r in range(9) for c in range(9)
+                    if len(solver.cands[r][c]) == 2)
+    solver.cands[row][col] = {8, 9} if solver.cands[row][col] != {8, 9} else {1, 2}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._bug_plus_one() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_real_stalled_witness() -> None:
+    """Temoin multi-chiffres : les 29 regles anterieures sont bloquees."""
+    import copy
+
+    puzzle = "...92......68.3...19..7...623..4.1....1...7....8.3..297...8..91...5.72......64..."
+    solver = InferenceSolver(puzzle)
+    historical_rules = tuple(rule for rule in solver.RULE_ORDER
+                             if rule not in {"xor_coloring", "aic", "als_xz",
+                                             "sue_de_coq"})
+    trace = solver.solve(rules=historical_rules)
+    assert len(trace.steps) == 31 and trace.stalled
+    expected_grid, expected_cands = copy.deepcopy((solver.grid, solver.cands))
+    expected_cands[3][7].remove(8)
+    step = solver._xor_coloring()
+    assert step is not None
+    assert step.eliminations == [(3, 7, 8)]
+    assert (solver.grid, solver.cands) == (expected_grid, expected_cands)
+    # L'oracle controle les valeurs, pas la fidelite de la derivation ;
+    # les 29 regles precedentes incluent des deductions par unicite.
+    step.index = len(trace.steps)
+    trace.steps.append(step)
+    assert verify_trace(trace).accepted
+
+
+def test_xor_coloring_odd_cycle_does_not_mutate() -> None:
+    """Un cycle XOR impair ne certifie pas la dichotomie des couleurs."""
+    solver = InferenceSolver("." * 81)
+    solver.cands = [[set() for _ in range(9)] for _ in range(9)]
+    solver.cands[0][0] = {1}
+    solver.cands[0][1] = {1, 2}
+    solver.cands[1][0] = {1, 2}
+    solver.cands[1][2] = {1, 3, 4}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._xor_coloring() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_no_links_does_not_mutate() -> None:
+    import copy
+
+    solver = InferenceSolver("." * 81)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._xor_coloring() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_xor_coloring_single_link_has_no_target() -> None:
+    import copy
+
+    solver = InferenceSolver("." * 81)
+    solver.cands = [[set() for _ in range(9)] for _ in range(9)]
+    solver.cands[0][0] = {1, 2}
+    before = copy.deepcopy(solver.cands)
+    assert solver._xor_coloring() is None
+    assert solver.cands == before
+
+
+@pytest.mark.parametrize("rule", [
+    "naked_single", "hidden_single", "naked_pair", "naked_quad",
+    "hidden_triple", "hidden_quad", "pointing_pair", "jellyfish",
+    "finned_swordfish",
+])
+def test_full_candidates_do_not_trigger_rule(rule: str) -> None:
+    solver = _blank_solver()
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert getattr(solver, "_" + rule)() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_single_isolated_placement() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0] = {5}
+    step = solver._naked_single()
+    assert step is not None and step.rule == "naked_single"
+    assert step.placements == [(0, 0, 5)]
+    assert solver.grid[0][0] == 5
+    assert 5 not in solver.cands[0][1]
+    assert 5 in solver.cands[4][4]
+
+
+def test_hidden_single_isolated_placement() -> None:
+    solver = _blank_solver()
+    for col in range(1, 9):
+        solver.cands[0][col].discard(5)
+    step = solver._hidden_single()
+    assert step is not None and step.rule == "hidden_single"
+    assert step.placements == [(0, 0, 5)]
+    assert solver.grid[0][0] == 5
+    assert 5 not in solver.cands[1][0]
+
+
+def test_naked_single_rejects_two_candidates() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0] = {5, 6}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_single() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_hidden_single_rejects_two_positions() -> None:
+    solver = _blank_solver()
+    for col in range(2, 9):
+        solver.cands[0][col].discard(5)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._hidden_single() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_pair_rejects_different_pairs() -> None:
+    solver = _blank_solver()
+    solver.cands[0][0], solver.cands[0][1] = {1, 2}, {1, 3}
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_pair() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_naked_quad_rejects_five_value_union() -> None:
+    solver = _blank_solver()
+    for col, values in ((0, {1, 2, 3, 4}), (1, {1, 2}),
+                        (2, {3, 4}), (3, {2, 5}), (5, {4, 9})):
+        solver.cands[0][col] = values
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._naked_quad() is None
+    assert (solver.grid, solver.cands) == before
+
+
+@pytest.mark.parametrize(("rule", "digits"), [
+    ("hidden_triple", (7, 8, 9)),
+    ("hidden_quad", (6, 7, 8, 9)),
+])
+def test_hidden_tuple_rejects_an_extra_position(
+    rule: str, digits: tuple[int, ...],
+) -> None:
+    solver = _blank_solver()
+    for col in range(9):
+        solver.cands[0][col].difference_update(digits)
+    for col in range(len(digits) + 1):
+        solver.cands[0][col].update(digits)
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert getattr(solver, "_" + rule)() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_pointing_pair_rejects_non_aligned_candidates() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (1, 1), (0, 4)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._pointing_pair() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_jellyfish_rejects_five_cover_columns() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 1), (0, 3), (2, 3), (2, 5), (4, 5),
+                            (4, 7), (6, 1), (6, 8), (1, 1)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._jellyfish() is None
+    assert (solver.grid, solver.cands) == before
+
+
+def test_finned_swordfish_rejects_unfinned_fish() -> None:
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 1), (0, 2), (0, 3), (4, 1), (4, 2),
+                            (4, 3), (8, 1), (8, 2), (8, 3), (1, 3), (2, 3)])
+    before = copy.deepcopy((solver.grid, solver.cands))
+    assert solver._finned_swordfish() is None
+    assert (solver.grid, solver.cands) == before
+    ordinary = solver._swordfish()
+    assert ordinary is not None and ordinary.rule == "swordfish"
+    assert (1, 3, 5) in ordinary.eliminations
+
+
+@pytest.mark.parametrize(("placements", "eliminations"), [
+    ([(0, 1, 3)], []),
+    ([], [(0, 1, 4)]),
+    ([], [(0, 0, 0)]),
+    ([], [(0, 0, 10)]),
+])
+def test_oracle_checks_solution_compatibility_not_replay(
+    placements: list[tuple[int, int, int]],
+    eliminations: list[tuple[int, int, int]],
+) -> None:
+    puzzle = "034678912672195348198342567859761423426853791713924856961537284287419635345286179"
+    step = Step(0, "test", "", placements=placements, eliminations=eliminations)
+    assert verify_trace(Trace(puzzle, steps=[step])).accepted

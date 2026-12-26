@@ -4,7 +4,7 @@
 Ce que ce fichier garde
 -----------------------
 `derived-pages-cron.yml` est le seul automate qui régénère les pages à
-propriétaire **sur `main`** (le census Pyodide et les trois pages Lean
+propriétaire **sur `main`** (le census Pyodide et les quatre pages Lean
 dérivées). Les deux gardes `pull_request` (`pyodide-census-freshness.yml`,
 `lean-derived-pages-gate.yml`) ne font que **détecter** la dérive : ils lisent
 la tête de la PR et ne voient jamais la fusion, donc ils ne peuvent pas
@@ -30,13 +30,19 @@ Les invariants, un par un :
 - **post-condition** — après la régénération, les deux organes doivent être
   interrogés : une PR régénérée que les organes refusent ne doit pas
   partir ;
-- **les cinq artefacts** — les cinq fichiers régénérés sont bien ceux
-  qu'engendrent les quatre générateurs ;
+- **tous les artefacts** — les six fichiers régénérés sont bien ceux
+  qu'engendrent les cinq générateurs ;
+- **toutes les pages de l'organe** — chaque paire `(générateur, page)` de
+  `PAGES` (`scripts/lean/check_lean_derived_pages.py`) est régénérée et
+  engagée par le cron : une page que la post-condition vérifie sans que le
+  cron la réécrive ferait échouer le job dès qu'elle dérive sur `main`, et
+  avec elle la régénération des autres (#24913, suite 2) ;
 - **fermeture propre** — quand `main` est canonique, la PR de livraison est
   refermée : une PR de livraison ouverte sans rien à fusionner est du bruit.
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 from pathlib import Path
@@ -45,6 +51,7 @@ import pytest
 
 RACINE = Path(__file__).resolve().parents[2]
 WORKFLOW = RACINE / ".github" / "workflows" / "derived-pages-cron.yml"
+ORGANE = RACINE / "scripts" / "lean" / "check_lean_derived_pages.py"
 BRANCHE_LIVRAISON = "chore/derived-pages-refresh-pending"
 
 ARTEFACTS = (
@@ -52,6 +59,7 @@ ARTEFACTS = (
     "docs/reference/pyodide-refus.tsv",
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
+    "docs/reference/lean-notebook-lake-map.md",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
 )
 
@@ -60,6 +68,7 @@ GENERATEURS = (
     "scripts/lean/lean_theorem_duplicates.py",
     "scripts/lean/lean_material_map.py",
     "scripts/lean/lean_series_maturity.py",
+    "scripts/lean/notebook_lake_map.py",
 )
 
 ORGANES = (
@@ -178,17 +187,55 @@ def test_le_push_vise_la_branche_de_longue_duree(texte: str) -> None:
     )
 
 
-def test_les_cinq_artefacts_sont_regenérés(texte: str) -> None:
+def test_les_artefacts_sont_regenérés(texte: str) -> None:
     for artefact in ARTEFACTS:
         assert artefact in texte, "l'artefact %s doit etre regenere" % artefact
 
 
-def test_les_quatre_generateurs_sont_invoques(texte: str) -> None:
+def test_les_generateurs_sont_invoques(texte: str) -> None:
     for generateur in GENERATEURS:
         assert generateur in texte, "le generateur %s doit etre invoque" % generateur
-    # Les trois generateurs Lean s'ecrivent en mode `--write` ; le mode
-    # `--check` sert a la verification d'apres.
-    assert texte.count("--write") >= 3, "les trois generateurs Lean doivent ecrire"
+    # Les generateurs Lean s'ecrivent en mode `--write` ; le mode `--check`
+    # sert a la verification d'apres. Le compte se deduit de la liste, il n'est
+    # pas ecrit en dur : un generateur ajoute sans son `--write` doit rougir.
+    generateurs_lean = sum(1 for g in GENERATEURS if g.startswith("scripts/lean/"))
+    assert texte.count("--write") >= generateurs_lean, (
+        "les %d generateurs Lean doivent ecrire" % generateurs_lean
+    )
+
+
+def test_toutes_les_pages_de_l_organe_sont_regenerees(texte: str, yaml: object) -> None:
+    """Chaque paire `(generateur, page)` que l'organe verifie est regeneree ici.
+
+    La post-condition interrogera l'organe sur l'arbre regenere. Une page
+    declaree dans `PAGES` que le cron ne reecrit pas ferait donc echouer le
+    job des qu'elle derive sur `main` -- et avec elle la regeneration de
+    toutes les autres pages, Pyodide compris. Temoin fondateur : la page
+    `lean-notebook-lake-map.md`, declaree dans l'organe (#24913) alors que ce
+    workflow enumerait ses generateurs en dur.
+
+    La lecture est **structurelle** pour les etapes (YAML) : un commentaire ou
+    l'en-tete cite aussi les generateurs, et une lecture textuelle confondait
+    l'annonce avec l'etape reelle.
+    """
+    if not ORGANE.is_file():
+        pytest.skip("organe absent de ce checkout : %s" % ORGANE)
+    spec = importlib.util.spec_from_file_location("check_lean_derived_pages", ORGANE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    regen = str(_step(texte, yaml, "regenerate the owner pages").get("run", ""))
+    engagement = str(_step(texte, yaml, "commit").get("run", ""))
+    for generateur, page in module.PAGES:
+        assert "python %s --write" % generateur in regen, (
+            "le cron doit regenerer %s par `python %s --write`" % (page, generateur)
+        )
+        assert page in engagement, (
+            "la page %s doit figurer dans la liste `git add` du cron" % page
+        )
+    assert set(ARTEFACTS) == {page for _, page in module.PAGES} | {
+        "docs/reference/pyodide-eligibilite.md",
+        "docs/reference/pyodide-refus.tsv",
+    }, "ARTEFACTS doit suivre PAGES de l'organe (plus les deux fichiers du census Pyodide)"
 
 
 def test_post_condition_par_les_deux_organes(texte: str, yaml: object) -> None:

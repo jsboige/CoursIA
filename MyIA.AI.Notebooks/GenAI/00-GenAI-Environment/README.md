@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-00-GenAI-Environment
-pedagogical_count: 7
-breakdown: 00-GenAI-Environment=7
-maturity: BETA=7
+pedagogical_count: 10
+breakdown: 00-GenAI-Environment=10
+maturity: BETA=10
 -->
 
 [← GenAI](../README.md) | [↑ ..](../README.md) | [→ Image](../Image/README.md)
@@ -35,13 +35,18 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 | # | Notebook | Ce qu'on y apprend |
 |---|----------|--------------------|
-| 1 | [00-1-Environment-Setup](00-1-Environment-Setup.ipynb) | Poser l'environnement Python, le fichier `.env` et les variables que tous les autres carnets consomment |
-| 2 | [00-2-Docker-Services-Management](00-2-Docker-Services-Management.ipynb) | Démarrer, arrêter et surveiller les conteneurs — ComfyUI, Ollama, Jupyter, Redis, PostgreSQL — et lire leur état |
-| 3 | [00-3-API-Endpoints-Configuration](00-3-API-Endpoints-Configuration.ipynb) | Renseigner et tester les endpoints des fournisseurs : OpenAI, Anthropic, OpenRouter et les services locaux |
-| 4 | [00-4-Environment-Validation](00-4-Environment-Validation.ipynb) | Passer chaque composant au diagnostic et interpréter un échec : 401, 502, service absent |
-| 5 | [00-5-ComfyUI-Local-Test](00-5-ComfyUI-Local-Test.ipynb) | Vérifier que le service ComfyUI local répond, et ce qu'un silence côté serveur signifie |
-| 6 | [00-6-Local-Docker-Deployment](00-6-Local-Docker-Deployment.ipynb) | Déployer l'infrastructure GenAI complète sur un poste de travail, GPU compris |
-| 7 | [00-7-Terminal-Long-Runs](00-7-Terminal-Long-Runs.ipynb) | Tenir un job long dans tmux et joindre une machine distante par tunnel SSH sans le perdre au délog |
+| 1 | [GenAIEnv-00-1-Environment-Setup-Python](GenAIEnv-00-1-Environment-Setup-Python.ipynb) | Poser l'environnement Python, le fichier `.env` et les variables que tous les autres carnets consomment |
+| 2 | [GenAIEnv-00-2-Docker-Services-Management-Python](GenAIEnv-00-2-Docker-Services-Management-Python.ipynb) | Démarrer, arrêter et surveiller les conteneurs — ComfyUI, Ollama, Jupyter, Redis, PostgreSQL — et lire leur état |
+| 3 | [GenAIEnv-00-3-API-Endpoints-Configuration-Python](GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | Renseigner et tester les endpoints des fournisseurs : OpenAI, Anthropic, OpenRouter et les services locaux |
+| 4 | [GenAIEnv-00-4-Environment-Validation-Python](GenAIEnv-00-4-Environment-Validation-Python.ipynb) | Passer chaque composant au diagnostic et interpréter un échec : 401, 502, service absent |
+| 5 | [GenAIEnv-00-5-ComfyUI-Local-Test-Python](GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb) | Vérifier que le service ComfyUI local répond, et ce qu'un silence côté serveur signifie |
+| 6 | [GenAIEnv-00-6-Local-Docker-Deployment-Python](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | Déployer l'infrastructure GenAI complète sur un poste de travail, GPU compris |
+| 7 | [GenAIEnv-00-7-Terminal-Long-Runs-Python](GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb) | Tenir un job long dans tmux et joindre une machine distante par tunnel SSH sans le perdre au délog |
+| 8 | [GenAIEnv-00-8-Admission-et-charge-partagee-Python](GenAIEnv-00-8-Admission-et-charge-partagee-Python.ipynb) | Admettre ou refuser un job sur un poste partagé : la charge de commit de l'hôte, la marge qui reste, et la trace du refus |
+| 9 | [GenAIEnv-00-9-File-de-reservation-et-equite-Python](GenAIEnv-00-9-File-de-reservation-et-equite-Python.ipynb) | Partager une carte GPU entre plusieurs agents : l'ordre de service de la file, le verdict de la porte et le routage vers une autre machine |
+| 10 | [GenAIEnv-00-10-Job-et-observabilite-Python](GenAIEnv-00-10-Job-et-observabilite-Python.ipynb) | Lancer un job sous les plafonds du lanceur et lire ce qu'il laisse : verdict d'admission, journal, code de retour |
+
+Trois carnets de la série couvrent le **partage d'une carte GPU entre plusieurs agents** : le carnet 00-8 pose la porte d'admission, le carnet 00-9 la file de réservation, le carnet 00-10 le lancement et son observabilité. Ils ne sont pas nécessaires à un poste qui n'exploite qu'une seule carte, mais ils sont le mode d'emploi de la régie : la porte, la file, puis la trace.
 
 ## Approfondissements
 
@@ -67,7 +72,7 @@ Le module porte enfin deux outils d'exploitation, que les carnets de ce dossier 
 
 ### Les notebooks échouent avec "OPENAI_API_KEY not found" ou variable manquante
 
-Le notebook [00-1-Environment-Setup](00-1-Environment-Setup.ipynb) configure les variables d'environnement, mais il faut les créer au préalable dans le fichier `.env` du répertoire `GenAI/` :
+Le notebook [GenAIEnv-00-1-Environment-Setup-Python](GenAIEnv-00-1-Environment-Setup-Python.ipynb) configure les variables d'environnement, mais il faut les créer au préalable dans le fichier `.env` du répertoire `GenAI/` :
 
 ```bash
 # Template .env (voir .env.example pour la liste complète)
@@ -86,7 +91,7 @@ Points fréquents :
 
 ### Docker Desktop ne démarre pas ou les conteneurs échouent
 
-Les notebooks [00-2](00-2-Docker-Services-Management.ipynb) et [00-6](00-6-Local-Docker-Deployment.ipynb) requièrent Docker Desktop (v29.5.2+ recommandé). Si erreur :
+Les notebooks [00-2](GenAIEnv-00-2-Docker-Services-Management-Python.ipynb) et [00-6](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) requièrent Docker Desktop (v29.5.2+ recommandé). Si erreur :
 
 ```bash
 # Vérifier Docker
@@ -102,11 +107,11 @@ nvidia-smi
 docker run --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi
 ```
 
-Pour les services ComfyUI (notebooks [00-5](00-5-ComfyUI-Local-Test.ipynb)), le conteneur doit avoir accès au GPU. Sur Windows : Docker Desktop > Settings > Resources > cocher "Enable GPU". Sur Linux : installer `nvidia-container-toolkit`.
+Pour les services ComfyUI (notebooks [00-5](GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb)), le conteneur doit avoir accès au GPU. Sur Windows : Docker Desktop > Settings > Resources > cocher "Enable GPU". Sur Linux : installer `nvidia-container-toolkit`.
 
 ### Le script de validation échoue sur certains services
 
-Le notebook [00-4-Environment-Validation](00-4-Environment-Validation.ipynb) teste chaque service individuellement. Si certains échouent :
+Le notebook [GenAIEnv-00-4-Environment-Validation-Python](GenAIEnv-00-4-Environment-Validation-Python.ipynb) teste chaque service individuellement. Si certains échouent :
 
 - **ComfyUI (401/502)** : le bearer token dans `.env` peut drift par rapport au token réel du conteneur. Récupérer le token actuel : `docker exec <container> cat login/PASSWORD` et mettre à jour `.env`.
 - **vLLM/Z-Image** : le service peut être DOWN si le GPU est insuffisant (16 GB VRAM minimum). Ce n'est pas bloquant pour les autres notebooks.
@@ -118,11 +123,11 @@ Le script `genai.py docker status` montre l'état de chaque conteneur. Les servi
 
 | Approche | Notebooks | Avantage | Inconvénient |
 |----------|-----------|----------|--------------|
-| **API cloud** (OpenAI, Anthropic) | [00-3](00-3-API-Endpoints-Configuration.ipynb) | Aucun setup local | Coût par appel |
-| **Docker local** (ComfyUI, Forge, Z-Image) | [00-5](00-5-ComfyUI-Local-Test.ipynb), [00-6](00-6-Local-Docker-Deployment.ipynb) | Gratuit, contrôle total | GPU requise, setup lourd |
-| **OpenRouter** | [00-3](00-3-API-Endpoints-Configuration.ipynb) | Multi-modèles, une clé | Dépend d'OpenRouter |
+| **API cloud** (OpenAI, Anthropic) | [00-3](GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | Aucun setup local | Coût par appel |
+| **Docker local** (ComfyUI, Forge, Z-Image) | [00-5](GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb), [00-6](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | Gratuit, contrôle total | GPU requise, setup lourd |
+| **OpenRouter** | [00-3](GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | Multi-modèles, une clé | Dépend d'OpenRouter |
 
-Les notebooks GenAI utilisent un mélange : APIs cloud pour les modeaux de langage (GPT, Claude), Docker local pour les modeaux d'image/audio (ComfyUI, Whisper). Le notebook [00-1](00-1-Environment-Setup.ipynb) configure les deux.
+Les notebooks GenAI utilisent un mélange : APIs cloud pour les modeaux de langage (GPT, Claude), Docker local pour les modeaux d'image/audio (ComfyUI, Whisper). Le notebook [00-1](GenAIEnv-00-1-Environment-Setup-Python.ipynb) configure les deux.
 
 ### Peut-on exécuter les notebooks GenAI sans Docker ?
 
@@ -133,7 +138,7 @@ Partiellement. Les notebooks qui utilisent uniquement des APIs cloud (OpenAI, An
 - **Video** (ComfyUI Video) : Docker requis
 - **SemanticKernel** : API cloud uniquement, Docker non requis
 
-Le notebook [00-6](00-6-Local-Docker-Deployment.ipynb) détaille le déploiement Docker complet. Si vous n'avez pas de GPU, utiliser Google Colab pour les notebooks GPU-intensifs.
+Le notebook [00-6](GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) détaille le déploiement Docker complet. Si vous n'avez pas de GPU, utiliser Google Colab pour les notebooks GPU-intensifs.
 
 ## Utilisation
 

@@ -50,6 +50,23 @@ excuse chaque jeton, de sorte que la politique est lisible et auditable.
                    (``--out``, ``>``, ``savefig(...)``, ...) : c'est une
                    ecriture, pas une reference.
 ``sortie-prefixe`` le chemin commence par un repertoire de sortie connu.
+``inventaire-externe`` le document declare un inventaire de depot tiers
+                   (en-tete ``inventaire externe #<campagne>`` + ``Source :``) :
+                   ses jetons sont **relatifs au repertoire d'execution du
+                   depot externe** (les commandes qu'il decrit tournent la-bas),
+                   pas a notre arbre. L'organe resout depuis le document qui
+                   cite ; ces jetons ne peuvent donc pas resoudre, et les
+                   « corriger » fabriquerait une citation vers notre arbre.
+``gabarit-illustratif`` le nom du fichier est un **nom generique**
+                   (``foo.py``, ``new_topic.ipynb``, ``notebook.ipynb`` cite
+                   en colonne « Exemple ») : c'est un gabarit, pas une
+                   citation. Recensement #26793 : classe « gabarit
+                   illustratif », exclusion.
+``local-non-versionne`` la cible est un chemin de **machine**, gitignore par
+                   construction (``.claude/local/...``, ``.claude/settings.
+                   local.json``, mesure ``.gitignore:1086``) : propre a une
+                   machine, pas verifiable en CI. Recensement #26793 :
+                   classe « chemin local non versionne », exclusion.
 
 Controle positif
 ----------------
@@ -68,12 +85,18 @@ le nombre est mesure par cet organe, il n'est pas annonce a l'avance.
 from __future__ import annotations
 
 import argparse
+import ast
+from bisect import bisect_right
 import contextlib
+import functools
+from itertools import islice
 import json
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -82,6 +105,17 @@ if str(REPO_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import check_docs_links as DOCS  # noqa: E402  (import apres le sys.path)
+import cited_paths_diff as DIFF  # noqa: E402
+# La baseline est un module a part (#26364 : plafond des 800 lignes) ; ses
+# fonctions sont reexportees ici pour que la surface publique de l'organe
+# (`check_cited_paths.lire_baseline`) ne change pas.
+from cited_paths_baseline import (  # noqa: E402
+    baseline_path,
+    cles_baseline as _cles_baseline,
+    ecrire_baseline,
+    lire_baseline,
+)
+from cited_paths_rendu import formater as _formater  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Surface et jetons
@@ -105,10 +139,207 @@ CITED_EXTENSIONS = (
 # forme reprend celle de `DOCS_CITATION_PATTERN` de l'organe des liens, dont
 # elle etend seulement l'ensemble des extensions.
 _SEGMENT = r"\.?[A-Za-z0-9_][A-Za-z0-9_.\-]*"
+_CITED_END = rf"{_SEGMENT}\.(?:{'|'.join(CITED_EXTENSIONS)})"
+_CITED_BOUNDARY = r"(?<![\w./~@-])"
 CITED_PATH_PATTERN = re.compile(
-    rf"(?<![\w./~@-])((?:\.\.?/)*(?:{_SEGMENT}/)+{_SEGMENT}"
-    rf"\.(?:{'|'.join(CITED_EXTENSIONS)}))(?![A-Za-z0-9_])"
+    rf"{_CITED_BOUNDARY}((?:\.\.?/)*(?:{_SEGMENT}/)+{_CITED_END})(?![A-Za-z0-9_])"
 )
+# Variante locale : une ancre explicite fournit deja un separateur, meme si
+# le fichier est directement dans le repertoire parent. Le scan historique
+# conserve CITED_PATH_PATTERN et ses resultats inchanges.
+EXPLICIT_CITED_PATH_PATTERN = re.compile(
+    rf"{_CITED_BOUNDARY}((?:\.\.?/)+(?:{_SEGMENT}/)*{_CITED_END})(?![A-Za-z0-9_])"
+)
+
+
+# Un appel doit contenir au moins deux composants entiers, chacun dans son
+# propre litteral. Une citation d'un seul tenant reste au lexique historique.
+_COMPONENT = rf"(?:\.\.?|{_SEGMENT})"
+_QUOTED_COMPONENT = rf"""(?:"{_COMPONENT}"|'{_COMPONENT}')"""
+_CALL = (
+    rf"""(?<![\w.])(?P<call>(?:pathlib\.)?Path|(?:System\.IO\.)?Path\.Combine)\s*\(\s*"""
+    rf"""(?P<args>{_QUOTED_COMPONENT}(?:\s*,\s*{_QUOTED_COMPONENT})+)"""
+    r"""\s*,?\s*\)"""
+)
+_PY_CALL = re.compile(_CALL)
+# Chemin absolu par segments ancre a la racine (#31335) : la base est un nom
+# non litteral (RACINE, REPO_ROOT, Path.cwd(), cwd, repo...), les segments
+# cites suivent entre guillemets et le premier doit etre une entree de
+# premier niveau du depot. La grammaire _CALL n'accepte que des composants
+# litteraux : une base nommee n'y matche pas, d'ou cette seconde grammaire.
+ROOT_ANCHOR_SEGMENTS = (
+    "MyIA.AI.Notebooks", "docs", "scripts", "slides", ".github",
+    ".claude", "dotnet", "docker-configurations", "tests",
+)
+_RACINE_BASE = (
+    r"""[A-Za-z_][\w]*(?:\.[A-Za-z_]\w*)*(?:\s*\([^()]*\))?"""
+)
+_CALL_RACINE_CS = (
+    rf"""(?<![\w.])(?:System\.IO\.)?Path\.Combine\s*\(\s*"""
+    rf"""(?P<racine_base>{_RACINE_BASE})\s*,\s*"""
+    rf"""(?P<racine_args>{_QUOTED_COMPONENT}(?:\s*,\s*{_QUOTED_COMPONENT})+)"""
+    r"""\s*,?\s*\)"""
+)
+_CS_TOKENS = re.compile(
+    # Sauter commentaires et chaines avant de chercher un nom d'appel, y
+    # compris les exemples multilignes et les chaines verbatim de C#.
+    r"""\#[^\r\n]*|//[^\r\n]*|/\*[\s\S]*?(?:\*/|\Z)"""
+    r"""|(?P<delimiter>"{3,}|'{3})[\s\S]*?(?:(?P=delimiter)|\Z)"""
+    r'''|@"(?:[^"]|"")*(?:"|\Z)|"(?:[^"\\]|\\[\s\S])*(?:"|\Z)'''
+    r"""|'(?:[^'\\]|\\[\s\S])*(?:'|\Z)"""
+    + "|" + _CALL + "|" + _CALL_RACINE_CS
+)
+
+
+def _citations_ligne(ligne: str, motif: re.Pattern) -> list[tuple[str, str]]:
+    return [(ligne[:m.start()], m[1]) for m in motif.finditer(ligne)]
+
+
+def langue_cellule(carnet: dict, cellule: dict) -> str:
+    metadata = cellule.get("metadata") or {}
+    nbmeta = carnet.get("metadata") or {}
+    return ((metadata.get("polyglot_notebook") or {}).get("kernelName")
+            or (metadata.get("dotnet_interactive") or {}).get("language")
+            or (nbmeta.get("kernelspec") or {}).get("language")
+            or (nbmeta.get("language_info") or {}).get("name") or "").lower()
+
+
+def _appels_litteraux(source: str, lignes: list[str], debuts: list[int], langue: str):
+    # L'AST distingue les noms du code des exemples en chaine, et la division
+    # entiere Python des commentaires C#. Les colonnes AST sont en octets.
+    if langue in ("", "python", "python3"):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                arbre = ast.parse(source)
+        except (SyntaxError, ValueError, RecursionError):
+            pass  # cellule interactive ou C# sans metadonnees de langue
+        else:
+            for nom in ast.walk(arbre):
+                if isinstance(nom, ast.Name) and nom.id in ("Path", "pathlib", "System"):
+                    no = nom.lineno - 1
+                    prefixe = lignes[no].encode("utf-8")[:nom.col_offset].decode("utf-8")
+                    appel = _PY_CALL.match(source, debuts[no] + len(prefixe))
+                    if appel:
+                        yield appel
+            return
+    for appel in _CS_TOKENS.finditer(source):
+        if appel["call"]:
+            yield appel
+
+
+def _chemins_racine(source: str, lignes: list[str], debuts: list[int],
+                    langue: str):
+    """Chemins ancrés à la racine construits par segments (#31335).
+
+    Rend ``(debut, cible)`` : le jeton reconstruit à partir de la base
+    non-littérale suivie de segments littéraux dont le premier est une
+    entrée de premier niveau du dépôt. La cible est un jeton racine
+    (``resout`` ne la résout qu'à la racine), ce qui est exactement le
+    verdict voulu : une série déplacée rend la citation morte sans que
+    l'ancrage d'ancêtres puisse la sauver. Les appelants doivent encore
+    passer le jeton dans ``CITED_PATH_PATTERN`` (extension connue).
+    """
+    if langue in ("", "python", "python3"):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                arbre = ast.parse(source)
+        except (SyntaxError, ValueError, RecursionError):
+            return
+        # Les BinOp de division imbriqués à gauche sont des sous-chaînes
+        # d'une chaîne plus longue : seuls les plus externes se rendent.
+        internes = set()
+        for noeud in ast.walk(arbre):
+            if isinstance(noeud, ast.BinOp) and isinstance(noeud.op, ast.Div) \
+                    and isinstance(noeud.left, ast.BinOp) \
+                    and isinstance(noeud.left.op, ast.Div):
+                internes.add(id(noeud.left))
+        for noeud in ast.walk(arbre):
+            cible = None
+            if isinstance(noeud, ast.BinOp) and isinstance(noeud.op, ast.Div) \
+                    and id(noeud) not in internes:
+                base, ops = noeud, []
+                while isinstance(base, ast.BinOp) and isinstance(base.op, ast.Div):
+                    ops.append(base.right)
+                    base = base.left
+                ops.reverse()
+                if not isinstance(base, ast.Constant) and len(ops) >= 2 \
+                        and all(isinstance(op, ast.Constant)
+                                and isinstance(op.value, str) for op in ops) \
+                        and ops[0].value in ROOT_ANCHOR_SEGMENTS:
+                    cible = "/".join(op.value for op in ops)
+            elif isinstance(noeud, ast.Call):
+                est_path = (isinstance(noeud.func, ast.Name)
+                            and noeud.func.id == "Path") or (
+                    isinstance(noeud.func, ast.Attribute)
+                    and noeud.func.attr == "Path"
+                    and isinstance(noeud.func.value, ast.Name)
+                    and noeud.func.value.id == "pathlib")
+                if est_path and len(noeud.args) >= 3 \
+                        and not isinstance(noeud.args[0], ast.Constant) \
+                        and all(isinstance(arg, ast.Constant)
+                                and isinstance(arg.value, str)
+                                for arg in noeud.args[1:]) \
+                        and noeud.args[1].value in ROOT_ANCHOR_SEGMENTS:
+                    cible = "/".join(arg.value for arg in noeud.args[1:])
+            if cible is not None:
+                no = noeud.lineno - 1
+                prefixe = lignes[no].encode("utf-8")[:noeud.col_offset].decode("utf-8")
+                yield debuts[no] + len(prefixe), cible
+        return
+    if langue in ("c#", "csharp"):
+        for appel in _CS_TOKENS.finditer(source):
+            if appel["racine_args"]:
+                cible = "/".join(part.strip()[1:-1]
+                                 for part in appel["racine_args"].split(","))
+                if cible.split("/")[0] in ROOT_ANCHOR_SEGMENTS:
+                    yield appel.start(), cible
+
+
+def citations_cellule_code(source: str, motif: re.Pattern,
+                          langue: str = "") -> list[list[tuple[str, str]]]:
+    """Citations par ligne (prefixe, cible), chemin entier ou appel litteral.
+
+    La reconstruction couvre (pathlib.)Path et (System.IO.)Path.Combine avec
+    au moins deux segments simples entre guillemets, dont une ancre explicite.
+    Les separateurs, les commentaires entre arguments, les alias et les
+    expressions sortent de cette grammaire. La ligne est celle du constructeur.
+    Les autres noyaux et les magies %% gardent le scan du chemin entier.
+    """
+    lignes = source.splitlines(True)
+    citations = [_citations_ligne(ligne, motif) for ligne in lignes]
+    if (("Path" not in source and "/" not in source)
+            or source.lstrip().startswith("%%")
+            or langue not in ("", "python", "python3", "c#", "csharp")):
+        return citations
+    debuts = [0]
+    for ligne in lignes:
+        debuts.append(debuts[-1] + len(ligne))
+    for appel in _appels_litteraux(source, lignes, debuts, langue):
+        args = appel["args"]
+        combine = appel["call"].endswith(".Combine")
+        if (langue in ("c#", "csharp") and not combine
+                or langue in ("python", "python3") and combine):
+            continue
+        if combine and "'" in args:
+            continue  # une chaine C# utilise les guillemets doubles
+        cible = "/".join(part.strip()[1:-1] for part in args.split(","))
+        if EXPLICIT_CITED_PATH_PATTERN.fullmatch(cible):
+            no = bisect_right(debuts, appel.start()) - 1
+            citations[no].append((source[debuts[no]:appel.start()], cible))
+    for debut, cible in _chemins_racine(source, lignes, debuts, langue):
+        if not CITED_PATH_PATTERN.fullmatch(cible):
+            continue
+        no = bisect_right(debuts, debut) - 1
+        if any(citation[1] == cible for citation in citations[no]):
+            continue
+        citations[no].append((source[debuts[no]:debut], cible))
+    for par_ligne in citations:
+        if len(par_ligne) > 1:
+            par_ligne.sort(key=lambda citation: len(citation[0]))
+    return citations
+
 
 # Lien markdown : le lien et sa cible sont retires avant le scan des jetons,
 # sinon le lien serait compte deux fois (une fois par l'organe des liens,
@@ -128,6 +359,9 @@ EXCL_ARBRE_DE_TEST = "arbre-de-test"
 EXCL_PAGE_GENEREE = "page-generee"
 EXCL_SORTIE = "sortie"
 EXCL_SORTIE_PREFIXE = "sortie-prefixe"
+EXCL_INVENTAIRE_EXTERNE = "inventaire-externe"
+EXCL_GABARIT_ILLUSTRATIF = "gabarit-illustratif"
+EXCL_LOCAL_NON_VERSIONNE = "local-non-versionne"
 
 # Arbres de la documentation d'un outil tiers livre dans le depot : leurs
 # chemins sont ceux de l'outil, pas les notres.
@@ -145,12 +379,75 @@ SORTIE_PREFIXES = (
     ".tmp/",
 )
 
+# Inventaire externe : les documents transients qui declarent l'inventaire
+# d'un depot tiers portent en en-tete le marqueur `inventaire externe
+# #<campagne>` (campagne #18220 du 2026-12-07 ; documents retires le
+# 2026-12-18). Leurs jetons sont **relatifs au repertoire
+# d'execution du depot externe** — les commandes qu'ils decrivent tournent
+# la-bas — et l'organe resout depuis le document qui cite : ces jetons ne
+# peuvent pas resoudre contre notre arbre, et les « corriger » fabriquerait
+# une citation vers chez nous.
+_INVENTAIRE_EXTERNE_MARQUEUR = re.compile(r"inventaire externe #\d+")
+
+
+@functools.lru_cache(maxsize=4096)
+def _entete_est_inventaire_externe(root: str, rel: str) -> bool:
+    """Le document declare-t-il un inventaire de depot tiers (en-tete) ?
+
+    Seules les 12 premieres lignes sont lues : le marqueur vit dans le bloc
+    d'en-tete (`> RAPPORT -- ... -- inventaire externe #<campagne> -- fige`),
+    jamais dans le corps. Une mention hors en-tete n'est pas une declaration.
+    """
+    try:
+        with (Path(root) / rel).open(encoding="utf-8", errors="replace") as f:
+            entete = "".join(islice(f, 12))
+    except OSError:
+        return False
+    return bool(_INVENTAIRE_EXTERNE_MARQUEUR.search(entete))
+
+
+# Gabarit illustratif : noms de fichiers generiques. Le recensement de
+# #26793 classe « nom generique : foo.py, new_topic.ipynb » en exclusion —
+# « corriger » fabriquerait une citation. La tige est la partie du nom de
+# base avant le premier point, comparee sans casse. `notebook` y est parce
+# que l'exemple canonique de la documentation de l'organe est
+# `notebook.ipynb` cite en colonne « Exemple » de
+# `.claude/agents/notebook-validator.md` ; dans ce depot les carnets portent
+# un prefixe de serie, donc un nom nu est un gabarit par convention.
+GABARIT_STEMS = frozenset({
+    "foo", "bar", "baz", "new_topic", "placeholder", "template",
+    "sample", "notebook",
+})
+
+
+def _est_gabarit_illustratif(target: str) -> bool:
+    nom = pathlib.PurePosixPath(target).name
+    return nom.split(".", 1)[0].lower() in GABARIT_STEMS
+
+
+# Chemin local non versionne : cibles propres a une machine, gitignorees par
+# construction. Mesure : `.gitignore:1086` couvre
+# `.claude/settings.local.json` ; la classe du recensement de #26793 couvre
+# `.claude/local/...`. Liste nommee, pas regexp large : chaque entree est
+# une regle gitignore mesuree.
+LOCAL_NON_VERSIONNE_PREFIXES = (".claude/local/",)
+LOCAL_NON_VERSIONNE_CIBLES = (".claude/settings.local.json",)
+
+
+def _est_local_non_versionne(target: str) -> bool:
+    return (target.startswith(LOCAL_NON_VERSIONNE_PREFIXES)
+            or target in LOCAL_NON_VERSIONNE_CIBLES)
+
+
 # Familles d'exclusion, dans l'ordre d'application. L'ordre compte : une
 # exclusion plus specifique passe avant une plus generale.
 FAMILLES_EXCLUSION = (
     EXCL_ARBRE_DE_TEST,
     EXCL_OUTIL_EMBARQUE,
     EXCL_PAGE_GENEREE,
+    EXCL_INVENTAIRE_EXTERNE,
+    EXCL_GABARIT_ILLUSTRATIF,
+    EXCL_LOCAL_NON_VERSIONNE,
     EXCL_SORTIE,
     EXCL_SORTIE_PREFIXE,
     EXCL_ARBRE_TIERS,
@@ -193,6 +490,8 @@ class ScanResult:
     non_resolus: list[CitedToken] = field(default_factory=list)
     excuses: dict[str, int] = field(default_factory=dict)
     fichiers: int = 0
+    # Mode --base : noms retires par le diff, et la voie qui les a cherches.
+    preselection: dict[str, int] = field(default_factory=dict)
 
     def par_surface(self) -> dict[str, int]:
         """Compte des jetons non resolus par surface."""
@@ -250,25 +549,36 @@ def md_prose_lines(text: str) -> list[tuple[int, str]]:
     return lignes
 
 
-def notebook_lines(path: Path) -> list[tuple[int, str]]:
-    """Lignes des cellules d'un carnet (markdown ET code).
-
-    Le numero de ligne est celui de la cellule, pas celui du fichier : un
-    carnet n'a pas de ligne de fichier, et le rapport doit pouvoir pointer
-    la cellule citee.
-    """
+def _cellules(texte: str):
     try:
-        carnet = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return []
-    lignes: list[tuple[int, str]] = []
+        carnet = json.loads(texte)
+    except json.JSONDecodeError:
+        return
     for cellule in carnet.get("cells", []):
         source = cellule.get("source", [])
-        if isinstance(source, str):
-            source = source.splitlines(True)
-        for ligne in source:
-            lignes.append((len(lignes) + 1, ligne))
-    return lignes
+        lignes = source.splitlines(True) if isinstance(source, str) else source
+        yield cellule.get("cell_type"), lignes, langue_cellule(carnet, cellule)
+
+
+def notebook_lines(path: Path) -> list[tuple[int, str]]:
+    """Lignes physiques des cellules, numerotees continument dans le carnet."""
+    try:
+        texte = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    lignes = (line for _, source, _ in _cellules(texte) for line in source)
+    return list(enumerate(lignes, 1))
+
+
+def _citations_carnet(texte: str):
+    citations = []
+    for genre, lignes, langue in _cellules(texte):
+        if genre == "code":
+            citations.extend(citations_cellule_code("".join(lignes), CITED_PATH_PATTERN, langue))
+        else:
+            citations.extend(_citations_ligne(line, CITED_PATH_PATTERN)
+                             for line in lignes)
+    return list(enumerate(citations, 1))
 
 
 def code_comment_lines(suffix: str, content: str) -> list[tuple[int, str]]:
@@ -311,6 +621,13 @@ def famille_exclusion(jeton: CitedToken, prefixe: str, root: Path,
         return EXCL_OUTIL_EMBARQUE
     if rel.lower().endswith((".md", ".qmd")) and _est_page_generee(rel, root):
         return EXCL_PAGE_GENEREE
+    if rel.lower().endswith((".md", ".qmd")) and _entete_est_inventaire_externe(
+            str(root), rel):
+        return EXCL_INVENTAIRE_EXTERNE
+    if _est_gabarit_illustratif(target):
+        return EXCL_GABARIT_ILLUSTRATIF
+    if _est_local_non_versionne(target):
+        return EXCL_LOCAL_NON_VERSIONNE
     if DOCS._is_output_position(prefixe):
         return EXCL_SORTIE
     if target.startswith(SORTIE_PREFIXES):
@@ -342,15 +659,15 @@ def resout(target: str, rel_source: str, root: Path) -> bool:
     L Existence, elle, n'est pas reimplementee : c'est `check_link`, l'oracle
     des liens, qui repond a chaque ancrage.
     """
-    if target.startswith(("./", "../")):
-        return DOCS.check_link(target, root / rel_source, root=root)
-    dossier = (root / rel_source).parent
-    for candidat in (dossier, *dossier.parents):
-        if DOCS.check_link(target, candidat / "__root_anchor__", root=root):
-            return True
-        if candidat == root:
-            break
-    return False
+    return any(DOCS.check_link(target, root / ancre, root=root)
+               for ancre in _ancrages(target, rel_source))
+
+
+def _ancrages(target: str, rel_source: str):
+    yield rel_source
+    if not target.startswith(("./", "../")):
+        for parent in Path(rel_source).parent.parents:
+            yield (parent / "__root_anchor__").as_posix()
 
 
 # ---------------------------------------------------------------------------
@@ -379,53 +696,82 @@ def _racine_documents(root: Path):
         DOCS.REPO_ROOT = ancien
 
 
-def scan(root: Path) -> ScanResult:
-    """Scanne les surfaces et classe chaque jeton."""
-    resultat = ScanResult()
-    with _racine_documents(root):
-        top_level = DOCS._repo_top_level()
-        return _scan_dans(root, top_level, resultat)
-
-
-def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanResult:
-    """Parcours des fichiers suivis, jeton par jeton."""
+def _textes_suivis(root: Path):
     for rel in tracked_files(root):
         path = root / rel
-        suffixe = path.suffix.lower()
-        if suffixe not in (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs"):
-            continue
-        if any(part in DOCS.SKIP_DIRS for part in pathlib.PurePosixPath(rel).parts):
+        if not DIFF.est_surface(rel) or any(part in DOCS.SKIP_DIRS for part in Path(rel).parts):
             continue
         try:
-            texte = path.read_text(encoding="utf-8")
+            yield rel, path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        if suffixe in (".md", ".qmd"):
-            spans = [(SURFACE_MD, no, ligne)
-                     for no, ligne in md_prose_lines(texte)]
-        elif suffixe == ".ipynb":
-            spans = [(SURFACE_NOTEBOOK, no, ligne)
-                     for no, ligne in notebook_lines(path)]
+
+
+def scan(root: Path) -> ScanResult:
+    """Scanne les surfaces et classe chaque jeton."""
+    with _racine_documents(root):
+        return _scan_textes(root, DOCS._repo_top_level(), _textes_suivis(root),
+                            lambda cible, rel: resout(cible, rel, root))
+
+
+def _scan_revision(arbre, sources, top_level):
+    # Seuls les en-têtes Markdown sont consultés sur disque par l'oracle
+    # des pages générées. L'existence des cibles vient de l'arbre Git.
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        sources = {p for p in sources if not set(Path(p).parts).intersection(DOCS.SKIP_DIRS)}
+
+        def textes():
+            for rel, texte in arbre.textes(sources):
+                if Path(rel).suffix.lower() in (".md", ".qmd"):
+                    path = root / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(texte[:4096], encoding="utf-8")
+                yield rel, texte
+
+        def existe(cible, rel):
+            for ancre in _ancrages(cible, rel):
+                cible_git, ancre_git = cible, ancre
+                if arbre.liens:
+                    cible_git = arbre.dereference(Path(ancre).parent / cible)
+                    ancre_git = "__root_anchor__"
+                if cible_git is not None and DOCS._link_exists_in_tree(
+                        cible_git, ancre_git, arbre.fichiers, arbre.dossiers, None):
+                    return True
+            return False
+
+        with _racine_documents(root):
+            return _scan_textes(root, top_level, textes(), existe)
+
+
+def _scan_textes(root, top_level, textes, existe) -> ScanResult:
+    resultat = ScanResult()
+    for rel, texte in textes:
+        suffixe = Path(rel).suffix.lower()
+        if suffixe == ".ipynb":
+            surface = SURFACE_NOTEBOOK
+            citations = _citations_carnet(texte)
         else:
-            spans = [(SURFACE_CODE, no, ligne)
-                     for no, ligne in code_comment_lines(suffixe, texte)]
-        if not spans:
-            continue
-        resultat.fichiers += 1
-        for surface, no, ligne in spans:
-            for match in CITED_PATH_PATTERN.finditer(ligne):
-                target = match.group(1)
+            if suffixe in (".md", ".qmd"):
+                surface, lignes = SURFACE_MD, md_prose_lines(texte)
+            else:
+                surface, lignes = SURFACE_CODE, code_comment_lines(suffixe, texte)
+            citations = [(no, _citations_ligne(ligne, CITED_PATH_PATTERN))
+                         for no, ligne in lignes]
+        if citations:
+            resultat.fichiers += 1
+        for no, par_ligne in citations:
+            for prefixe, target in par_ligne:
                 resultat.occurrences += 1
                 jeton = CitedToken(source=rel, surface=surface, line=no,
                                    target=target)
-                famille = famille_exclusion(jeton, ligne[:match.start()], root,
-                                            top_level)
+                famille = famille_exclusion(jeton, prefixe, root, top_level)
                 if famille:
                     resultat.excuses[famille] = resultat.excuses.get(famille, 0) + 1
                     jeton.famille = famille
                     resultat.jetons.append(jeton)
                     continue
-                if not resout(target, rel, root):
+                if not existe(target, rel):
                     resultat.non_resolus.append(jeton)
                 resultat.jetons.append(jeton)
     return resultat
@@ -434,68 +780,14 @@ def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanRes
 # ---------------------------------------------------------------------------
 # Baseline
 # ---------------------------------------------------------------------------
-
-def baseline_path(root: Path) -> Path:
-    """Fichier de baseline de l'organe."""
-    return root / "scripts" / "tests" / "baseline_cited_paths.json"
-
-
-def ecrire_baseline(resultat: ScanResult, chemin: Path) -> None:
-    """Fige l'etat courant des jetons non resolus."""
-    entrees = sorted(
-        ({"source": j.source, "surface": j.surface, "target": j.target}
-         for j in resultat.non_resolus),
-        key=lambda d: (d["source"], d["target"]),
-    )
-    donnees = {
-        "jetons_non_resolus": entrees,
-        "occurrences": resultat.occurrences,
-        "fichiers": resultat.fichiers,
-    }
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    chemin.write_text(json.dumps(donnees, indent=2, ensure_ascii=False) + "\n",
-                      encoding="utf-8")
-
-
-def lire_baseline(chemin: Path) -> set[tuple[str, str]]:
-    """Jetons connus de la baseline ; ensemble vide si la baseline manque."""
-    if not chemin.is_file():
-        return set()
-    try:
-        donnees = json.loads(chemin.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return set()
-    return {(d["source"], d["target"]) for d in donnees.get("jetons_non_resolus", [])}
+# Les fonctions sont dans `cited_paths_baseline` (module sans dependance) ;
+# elles sont importees en tete de ce fichier et reexportees ici -- la
+# surface publique de l'organe ne change pas.
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
-
-def _formater(resultat: ScanResult, nouveaux: list[CitedToken],
-              attendus: int | None) -> str:
-    lignes = [
-        f"jetons cites : {resultat.occurrences} occurrences dans "
-        f"{resultat.fichiers} fichiers",
-    ]
-    if resultat.excuses:
-        detail = ", ".join(f"{nom}={n}" for nom, n in sorted(resultat.excuses.items()))
-        lignes.append(f"exclus par famille : {detail}")
-    lignes.append(f"jetons non resolus : {len(resultat.non_resolus)}"
-                  f" (nouveaux hors baseline : {len(nouveaux)})")
-    par_surface = resultat.par_surface()
-    if par_surface:
-        lignes.append("par surface : " +
-                      ", ".join(f"{k}={v}" for k, v in sorted(par_surface.items())))
-    for jeton in nouveaux[:50]:
-        lignes.append(f"  {jeton.source}:{jeton.line} [{jeton.surface}] {jeton.target}")
-    if len(nouveaux) > 50:
-        lignes.append(f"  ... et {len(nouveaux) - 50} autres")
-    if attendus is not None:
-        lignes.append(f"controle positif --expect-broken {attendus} : "
-                      f"{'conforme' if len(resultat.non_resolus) == attendus else 'NON conforme'}")
-    return "\n".join(lignes)
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -510,14 +802,24 @@ def main(argv: list[str] | None = None) -> int:
                         help="Ecrit la baseline (l'etat courant) et sort.")
     parser.add_argument("--baseline", default=None,
                         help="Chemin de la baseline (defaut : scripts/tests/baseline_cited_paths.json).")
+    parser.add_argument("--base", help="Comparer le HEAD suivi à son ancêtre commun avec cette base.")
+    parser.add_argument("--head", help="Tête Git à comparer en mode --base (défaut : HEAD).")
     parser.add_argument("--json", action="store_true",
                         help="Sortie machine (JSON).")
     args = parser.parse_args(argv)
 
+    if args.head is not None and args.base is None:
+        parser.error("--head exige --base")
+    if args.base is not None and args.write_baseline:
+        parser.error("--write-baseline exige un inventaire complet")
     root = Path(args.repo_root).resolve()
     try:
-        resultat = scan(root)
-    except InstrumentError as exc:
+        if args.base is None:
+            resultat = scan(root)
+        else:
+            resultat, donnees_base = DIFF.scan_diff(
+                root, args.base, args.head or "HEAD", _scan_revision, CITED_EXTENSIONS)
+    except (InstrumentError, DIFF.ErreurGit) as exc:
         # Un scan qui n'a rien lu n'est pas un verdict « sain » : c'est une
         # panne de l'instrument, et elle se dit par un exit dedie.
         print(f"instrument : {exc}", file=sys.stderr)
@@ -536,13 +838,21 @@ def main(argv: list[str] | None = None) -> int:
                              ensure_ascii=False))
         return 0
 
-    connus = lire_baseline(chemin_base)
+    if args.base is not None and args.baseline is None:
+        try:
+            connus = _cles_baseline(json.loads(donnees_base)) if donnees_base is not None else set()
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"instrument : baseline Git illisible : {exc}", file=sys.stderr)
+            return 2
+    else:
+        connus = lire_baseline(chemin_base)
     nouveaux = [j for j in resultat.non_resolus if j.cle not in connus]
     # Sans baseline, il n'y a rien contre quoi comparer : le compte est
     # alors la seule preuve, et le controle positif garde son sens. Avec une
     # baseline, un jeton nouveau est une regression, meme si un jeton
     # disparu compense le compte.
-    baseline_lu = chemin_base.exists()
+    baseline_lu = (donnees_base is not None if args.base is not None and args.baseline is None
+                   else chemin_base.exists())
 
     if args.json:
         print(json.dumps({
@@ -552,6 +862,7 @@ def main(argv: list[str] | None = None) -> int:
             "nouveaux": len(nouveaux),
             "par_surface": resultat.par_surface(),
             "excusations": resultat.excuses,
+            "preselection": resultat.preselection,
             "jetons": [{"source": j.source, "line": j.line, "surface": j.surface,
                         "target": j.target} for j in nouveaux],
         }, indent=2, ensure_ascii=False))

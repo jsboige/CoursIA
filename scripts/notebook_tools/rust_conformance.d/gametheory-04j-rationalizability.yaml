@@ -1,0 +1,328 @@
+- name: "GameTheory-04j Rationalizability"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Rust.ipynb
+  measures:
+    - id: python_runtime
+      description: "Cellule 2 : versions Python affichées ; absence correspondante côté Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(numpy 2\\.5\\.4 \\| nashpy 0\\.0\\.43)"
+          transform: "text"
+        rust:
+          cell: 1
+          absent: "numpy 2.5.4"
+    - id: rust_runtime
+      description: "Cellule 2 : dépendance HiGHS affichée ; absence correspondante côté Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 1
+          absent: "HiGHS 2.4.0"
+        rust:
+          cell: 1
+          pattern: "(HiGHS 2\\.4\\.0)"
+          transform: "text"
+    - id: ecart_a_ligne
+      description: "Cellule 4 : ecart_a_ligne Table 5.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "A - B \\(ecart par colonne\\) : \\[(-?\\d+\\.)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "A - B \\(ecart par colonne\\) : \\[(-?\\d+\\.0)"
+          transform: "float"
+    - id: ecart_a_colonne
+      description: "Cellule 4 : ecart_a_colonne Table 5.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "A - B \\(ecart par colonne\\) : \\[-?\\d+\\.\\s*(-?\\d+\\.)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "A - B \\(ecart par colonne\\) : \\[-?\\d+\\.0, (-?\\d+\\.0)"
+          transform: "float"
+    - id: ecart_c_ligne
+      description: "Cellule 4 : ecart_c_ligne Table 5.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "C - B \\(ecart par colonne\\) : \\[\\s*(-?\\d+\\.)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "C - B \\(ecart par colonne\\) : \\[(-?\\d+\\.0)"
+          transform: "float"
+    - id: ecart_c_colonne
+      description: "Cellule 4 : ecart_c_colonne Table 5.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "C - B \\(ecart par colonne\\) : \\[\\s*-?\\d+\\.\\s*(-?\\d+\\.)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "C - B \\(ecart par colonne\\) : \\[-?\\d+\\.0, (-?\\d+\\.0)"
+          transform: "float"
+    - id: marge_table58
+      description: "Cellule 4 : marge_table58 Table 5.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "marge minimale sur B : ([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 3
+          pattern: "marge minimale sur B : ([\\d.]+)"
+          transform: "float"
+    - id: pearce_a_best_response
+      description: "Cellule 7 : marge best_response pour A"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\s*A\\s+\\|\\s+([-\\d.]+)\\s+\\|"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\s*A\\s+\\|\\s+([-\\d.]+)\\s+\\|"
+          transform: "float"
+    - id: pearce_a_mixed_dominance
+      description: "Cellule 7 : marge mixed_dominance pour A"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\s*A\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\s*A\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
+          transform: "float"
+    - id: pearce_b_best_response
+      description: "Cellule 7 : marge best_response pour B"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\s*B\\s+\\|\\s+([-\\d.]+)\\s+\\|"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\s*B\\s+\\|\\s+([-\\d.]+)\\s+\\|"
+          transform: "float"
+    - id: pearce_b_mixed_dominance
+      description: "Cellule 7 : marge mixed_dominance pour B"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\s*B\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\s*B\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
+          transform: "float"
+    - id: pearce_c_best_response
+      description: "Cellule 7 : marge best_response pour C"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\s*C\\s+\\|\\s+([-\\d.]+)\\s+\\|"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\s*C\\s+\\|\\s+([-\\d.]+)\\s+\\|"
+          transform: "float"
+    - id: pearce_c_mixed_dominance
+      description: "Cellule 7 : marge mixed_dominance pour C"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^\\s*C\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "(?m)^\\s*C\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
+          transform: "float"
+    - id: pearce_witness_1
+      description: "Cellule 7 : poids 1 de la mixte dominatrice retournée par HiGHS"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\[([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "\\[([\\d.]+)"
+          transform: "float"
+    - id: pearce_witness_2
+      description: "Cellule 7 : poids 2 de la mixte dominatrice retournée par HiGHS"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\[\\d+\\.\\d*\\s+([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "\\[\\d+\\.\\d*\\s+([\\d.]+)"
+          transform: "float"
+    - id: pearce_witness_3
+      description: "Cellule 7 : poids 3 de la mixte dominatrice retournée par HiGHS"
+      tolerance: 1e-06
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\[\\d+\\.\\d*\\s+\\d+\\.\\d*\\s+([\\d.]+)"
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: "\\[\\d+\\.\\d*\\s+\\d+\\.\\d*\\s+([\\d.]+)"
+          transform: "float"
+    - id: idsds_trace
+      description: "Cellule 10 : trace IDSDS calculée par HiGHS, identique à la référence ; la figure qui suit le texte est hors mesure (le jumeau Rust ne porte pas matplotlib)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A(.*?)(?:<Figure size|\\Z)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "\\A(.*?)(?:<Figure size|\\Z)"
+          transform: "text"
+    - id: nash_profile
+      description: "Cellule 12 : profil d'équilibre pur (A,D) de G0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\((A, D)\\)"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "\\((A, D)\\)"
+          transform: "text"
+    - id: exercise1
+      description: "Cellule 15 : message de complétion exercice 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 14
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: prisoners_dilemma
+      description: "Cellule 17 : classement du dilemme du prisonnier"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(purge -> singleton = equilibre)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(purge -> singleton = equilibre)"
+          transform: "text"
+    - id: inclusion_battle_of_the_sexes
+      description: "Cellule 17 : inclusion stricte pour Battle of the Sexes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^\\s*Battle of the Sexes\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^\\s*Battle of the Sexes\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
+          transform: "text"
+    - id: inclusion_chasse_au_cerf
+      description: "Cellule 17 : inclusion stricte pour Chasse au cerf"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^\\s*Chasse au cerf\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^\\s*Chasse au cerf\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
+          transform: "text"
+    - id: inclusion_matching_pennies
+      description: "Cellule 17 : inclusion stricte pour Matching Pennies"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m)^\\s*Matching Pennies\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?m)^\\s*Matching Pennies\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
+          transform: "text"
+    - id: exercise2
+      description: "Cellule 20 : message de complétion exercice 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 19
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercise3
+      description: "Cellule 23 : message de complétion exercice 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"

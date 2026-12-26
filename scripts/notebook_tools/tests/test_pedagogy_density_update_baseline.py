@@ -434,6 +434,105 @@ class TestCommittedBaselineIsCanonical:
         assert json.loads(text)["count"] == len(pairs)
 
 
+class TestMoveKeyRename:
+    """#32047 : un renommage deplace la cle sans re-mesurer sa valeur."""
+
+    NEW_KEY = "MyIA.AI.Notebooks/Foo/A-renamed.ipynb"
+
+    def test_move_key_conserve_la_valeur_et_trie(self, baseline_file):
+        baseline_file.write_text(json.dumps({
+            "metric": "prose_chars / code_cells",
+            "count": 2,
+            "notebooks": {B_KEY: 20.0, A_KEY: 10.0},
+        }), encoding="utf-8")
+
+        assert pd._move_baseline_keys([(A_KEY, self.NEW_KEY)]) == 0
+
+        payload = _payload(baseline_file)
+        assert A_KEY not in payload["notebooks"]
+        assert payload["notebooks"][self.NEW_KEY] == 10.0
+        assert payload["notebooks"][B_KEY] == 20.0
+        assert list(payload["notebooks"]) == sorted(payload["notebooks"])
+        assert payload["count"] == 2
+
+    def test_move_key_ne_remesure_pas(self, baseline_file, monkeypatch):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+
+        def _boom(_path):
+            raise AssertionError("_measure ne doit pas etre appele en mode move-key")
+
+        monkeypatch.setattr(pd, "_measure", _boom)
+        assert pd._move_baseline_keys([(A_KEY, self.NEW_KEY)]) == 0
+        assert _payload(baseline_file)["notebooks"] == {self.NEW_KEY: 10.0}
+
+    def test_move_key_dans_le_fragment_proprietaire(self, baseline_file):
+        baseline_file.write_text(json.dumps({
+            "count": 1, "notebooks": {A_KEY: 10.0}}), encoding="utf-8")
+        fragments = pd.BASELINE_FRAGMENTS_DIR
+        fragments.mkdir()
+        frag = fragments / "lane-a.json"
+        frag.write_text(json.dumps({"notebooks": {B_KEY: 20.0}}), encoding="utf-8")
+
+        assert pd._move_baseline_keys([(B_KEY, self.NEW_KEY)]) == 0
+
+        assert _payload(baseline_file)["notebooks"] == {A_KEY: 10.0}
+        assert json.loads(frag.read_text(encoding="utf-8"))["notebooks"] == {
+            self.NEW_KEY: 20.0}
+
+    def test_move_key_refuse_source_absente(self, baseline_file, capsys):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        assert pd._move_baseline_keys([(B_KEY, self.NEW_KEY)]) == 2
+        assert _payload(baseline_file)["notebooks"] == {A_KEY: 10.0}
+        assert "absente" in capsys.readouterr().err
+
+    def test_move_key_refuse_destination_deja_presente(self, baseline_file, capsys):
+        baseline_file.write_text(json.dumps({
+            "notebooks": {A_KEY: 10.0, B_KEY: 20.0}}), encoding="utf-8")
+        assert pd._move_baseline_keys([(A_KEY, B_KEY)]) == 2
+        assert _payload(baseline_file)["notebooks"] == {A_KEY: 10.0, B_KEY: 20.0}
+        assert "deja presente" in capsys.readouterr().err
+
+    def test_fins_de_ligne_crlf_preservees(self, baseline_file):
+        payload = json.dumps({"notebooks": {A_KEY: 10.0, B_KEY: 20.0}},
+                             indent=2, ensure_ascii=False) + "\n"
+        baseline_file.write_bytes(payload.replace("\n", "\r\n").encode("utf-8"))
+
+        assert pd._move_baseline_keys([(A_KEY, self.NEW_KEY)]) == 0
+
+        raw = baseline_file.read_bytes()
+        assert raw.count(b"\n") == raw.count(b"\r\n")
+        assert b"\r\n" in raw
+        assert self.NEW_KEY.encode() in raw
+
+    def test_fins_de_ligne_lf_non_contaminees(self, baseline_file):
+        payload = json.dumps({"notebooks": {A_KEY: 10.0}}, indent=2,
+                             ensure_ascii=False) + "\n"
+        baseline_file.write_bytes(payload.encode("utf-8"))
+
+        assert pd._move_baseline_keys([(A_KEY, self.NEW_KEY)]) == 0
+
+        raw = baseline_file.read_bytes()
+        assert b"\r" not in raw
+
+    def test_cli_move_key(self, baseline_file):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        assert pd.main(["--update-baseline", "--move-key", A_KEY,
+                        self.NEW_KEY]) == 0
+        assert _payload(baseline_file)["notebooks"] == {self.NEW_KEY: 10.0}
+
+    def test_move_key_hors_update_baseline_est_refuse(self, baseline_file):
+        with pytest.raises(SystemExit):
+            pd.main(["--move-key", A_KEY, self.NEW_KEY])
+
+    def test_move_key_exclusif_de_only(self, baseline_file):
+        with pytest.raises(SystemExit):
+            pd.main(["--update-baseline", "--only", A_KEY,
+                     "--move-key", A_KEY, self.NEW_KEY])
+
+
 class TestCli:
     """The CLI surface of the two flags."""
 
