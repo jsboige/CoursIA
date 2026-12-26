@@ -314,7 +314,7 @@ SymbolicAI/
 ├── SemanticWeb/         # RDF, SPARQL, OWL, SHACL, graphes de connaissances (C#, Python, Rust)
 ├── Lean/                # tutoriel, chapitres et escaliers ; lakes *_lean
 │   ├── Analyse/  Galois/  Geometry/  Grothendieck/  JeuDeLaVie/  LINEAR/
-│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/  Verif/
+│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/
 ├── SMT/
 │   ├── Z3-API/          # z3-py, jumeaux C# et Rust, service gateway/
 │   ├── Z3-Linq2Z3/      # Z3.Linq (C#)
@@ -328,6 +328,8 @@ SymbolicAI/
 ```
 
 La série Geometry vit dans `SciencesCalcul/Mathematiques/Geometry/`, à côté de son lake `geometry_lean`.
+
+La série Verif (VERIF-01 à VERIF-07, README et carnets) vit dans `SciencesCalcul/Informatique/Verification/`, sous-série entière descendue le 2026-12-26 ; ses trois lacs (`erc20_lean`, `calibration_lean`, `formal_logic_lean`) restent sous `SymbolicAI/`.
 
 La série SymbolicLearning vit dans `ML/ApprentissageSymbolique/` : l'apprentissage à partir de connaissances est rangé sous la série ML. Elle reste l'étape 9 du parcours ci-dessus, et ses carnets gardent leur préfixe `SL-`.
 

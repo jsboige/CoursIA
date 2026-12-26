@@ -23606,9 +23606,9 @@ La sortie ci-dessus met en œuvre deux patterns de sécurité fondamentaux en So
 **2. Finalisation idempotente (garde-fou de machine à états).** La fonction `auctionEnd()` effectue la transition **OPEN → CLOSED** exactement une fois : le second appel déclenche `revert ""Auction already finalized""`. Le booléen `ended` fait office de verrou d'état. L'enjeu est double — éviter un **double-paiement** au bénéficiaire, et garantir que la levée des fonds ne puisse pas être rejouée. C'est l'application directe du principe « une transition d'état critique est une opération *one-shot* » : tout effet financier irréversible (ici, le transfert des 2 ETH au bénéficiaire) doit être protégé par un garde-fou explicite, jamais supposé implicite.
 
 > **À retenir** : sur une enchère, ces deux patterns se complètent — le « pull » protège les **remboursements** (plusieurs enchérisseuses et enchérisseurs, confiance nulle), la finalisation protège le **paiement final** (bénéficiaire unique, exactement une fois). Ensemble, ils font du contrat une petite machine à états déterministe, robuste face à des participants potentiellement hostiles.",,,,,,,,578830eafa5f02d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,4f9a042f,markdown,fr,95dfac0b1ab6b58e,"# SC-7b : ERC-20 + Lean — vérification formelle de l'invariant Σ balances = totalSupply
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,4f9a042f,markdown,fr,e2338949bf6b6310,"# SC-7b : ERC-20 + Lean — vérification formelle de l'invariant Σ balances = totalSupply
 
-**Navigation** : [<< Précédent : SC-7 (ERC-20 Token Standards)](./SC-07-Token-Standards-Python.ipynb) | [Retour au sommaire SmartContracts](../README.md) | [Suivant : SC-7c (ERC-20 Lean natif) >>](./SC-07c-ERC20-Lean.ipynb)
+**Navigation** : [<< Précédent : SC-7 (ERC-20 Token Standards)](./SC-07-Token-Standards-Python.ipynb) | [Retour au sommaire SmartContracts](../README.md) | [Suivant : SC-7c (ERC-20 Lean natif) >>](./SC-07c-ERC20-Lean.ipynb) | [jumeau Rust](SC-07b-ERC20-Invariant-Verification-Rust.ipynb)
 
 ***
 
@@ -23616,7 +23616,7 @@ MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-In
 
 Le notebook précédent `[SC-07-Token-Standards-Python.ipynb](./SC-07-Token-Standards-Python.ipynb)` déployait un jeton ERC-20 complet sur anvil et démontrait son cycle `transfer` / `approve` / `transferFrom`. Chaque test Foundry y vérifiait que les soldes réagissent aux opérations comme attendu — **sur un scénario**. La question qui restait : ce contrat peut-il **un jour** violer l'invariant `Σ balances = totalSupply`, sur un scénario qu'on n'a pas testé ?
 
-Le notebook [`../../Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb`](../../Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb), lui, ne se contente pas d'observer : il **prouve** qu'aucune séquence arbitraire d'opérations `mint`/`burn`/`transfer` (sur l'espace d'états fini d'`ERC20.State`) ne peut violer cet invariant. C'est une propriété **vérifiée mécaniquement** par Lean 4 + Mathlib dans le lac `erc20_lean`.
+Le notebook [`../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb`](../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb), lui, ne se contente pas d'observer : il **prouve** qu'aucune séquence arbitraire d'opérations `mint`/`burn`/`transfer` (sur l'espace d'états fini d'`ERC20.State`) ne peut violer cet invariant. C'est une propriété **vérifiée mécaniquement** par Lean 4 + Mathlib dans le lac `erc20_lean`.
 
 Ce notebook-ci est le **pont narratif** entre les deux : il prend le contrat Solidity déployé par SC-7, observe l'invariant sur des traces réelles, puis confronte ces observations à la **garantie formelle** du lac Lean. Aucune connaissance du vérifieur n'est requise pour suivre ; la profondeur technique est volontairement modeste.
 
@@ -23626,7 +23626,7 @@ Ce notebook-ci est le **pont narratif** entre les deux : il prend le contrat Sol
 - Notions de ERC-20 (cf. SC-7, section 1).
 - Aucune connaissance préalable de Lean 4 (les références au lac servent d'**illustration**, pas d'outil).
 
-### Durée estimée : 25 minutes",,,,,,,,95dfac0b1ab6b58e,,,,,,,,,,,,,,,
+### Durée estimée : 25 minutes",,,,,,,,e2338949bf6b6310,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,d9a5e061,markdown,fr,80038189a759e67f,"## 1. L'invariant, vu côté Solidity
 
 Côté Solidity (SC-7), on encode les soldes par un `mapping(address => uint256)` et l'offre totale par un `uint256 _totalSupply`. L'invariant *attendu* :
@@ -23694,9 +23694,9 @@ s = mint(s, 1, 50); assert_invariant(s, ""t2 mint Bob 50"")
 s = transfer(s, 0, 1, 30); assert_invariant(s, ""t3 Alice -> Bob 30, supply INCHANGE"")
 s = burn(s, 0, 20); assert_invariant(s, ""t4 burn Alice 20"")
 ",,,,,,,,38feb8140277516a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,fd6df62c,markdown,fr,784c5a48f097b391,"**Lecture de la sortie.** L'invariant tient à chaque étape, et le `transfer` (t3) est le pivot : `totalSupply` reste à 150 alors que les soldes d'Alice et de Bob ont bougé de 30 unités. C'est ce **double comptage** (ce que chaque adresse possède vs ce que le contrat dit détenir au total) qui sert de signature à un jeton ERC-20 et qu'on voit dans SC-7 comme une simple `mapping` mise à jour à chaque transition.
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,fd6df62c,markdown,fr,456560c7aef6d062,"**Lecture de la sortie.** L'invariant tient à chaque étape, et le `transfer` (t3) est le pivot : `totalSupply` reste à 150 alors que les soldes d'Alice et de Bob ont bougé de 30 unités. C'est ce **double comptage** (ce que chaque adresse possède vs ce que le contrat dit détenir au total) qui sert de signature à un jeton ERC-20 et qu'on voit dans SC-7 comme une simple `mapping` mise à jour à chaque transition.
 
-**Côté Solidity** (cf. SC-7 cellule 3) :
+**Côté Solidity** (cf. SC-7) :
 - `transfer` : `_balances[from] -= amount ; _balances[to] += amount ;` (offre non touchée).
 - `mint` : `_balances[to] += amount ; _totalSupply += amount ;` (offre et soldes en parallèle).
 - `burn` (pattern OpenZeppelin) : `_balances[from] -= amount ; _totalSupply -= amount ;` (idem, symétrique).
@@ -23712,13 +23712,13 @@ def supplyInvariant (s : State n) : Prop :=
   ∑ a : Address n, s.balances a = s.totalSupply
 ```
 
-Et il **prouve** -- via 5 théorèmes dans `Invariant.lean` -- que les trois transitions (`mint`, `burn`, `transfer`) préservent ce prédicat, et par induction que toute trace `Reachable` le préserve aussi. C'est la garantie « sur **tous** les cas » : pour chaque combinaison possible de `(s : State n, op : Op n, ...)` atteignable depuis un état initial valide, l'invariant tient à l'état résultant.
+Et il **prouve** -- via les théorèmes de `Invariant.lean` -- que les trois transitions (`mint`, `burn`, `transfer`) préservent ce prédicat, et par induction que toute trace `Reachable` le préserve aussi. C'est la garantie « sur **tous** les cas » : pour chaque combinaison possible de `(s : State n, op : Op n, ...)` atteignable depuis un état initial valide, l'invariant tient à l'état résultant.
 
 | Source de vérité | Vérification | Portée |
 |------------------|--------------|--------|
 | Spec ERC-20 | EIP-20 (Vogelsteller / Buterin, 2015) | Standard Ethereum |
 | Comportement runtime (SC-7) | Tests Foundry / web3py | Sur les cas déroulés |
-| **Garantie formelle (lac `erc20_lean`)** | **Lean 4 + Mathlib** | **Sur tous les cas possibles** |",,,,,,,,784c5a48f097b391,,,,,,,,,,,,,,,
+| **Garantie formelle (lac `erc20_lean`)** | **Lean 4 + Mathlib** | **Sur tous les cas possibles** |",,,,,,,,456560c7aef6d062,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,c3d95ab2,code,fr,b0685ee312a63e9a,"# Code 2.1 - Comparaison directe des signatures Solidity et Lean sur les 3 ops
 #
 # On aligne les noms ERC-20 (`from`/`to`, mots-cles Solidity) avec les noms
@@ -23768,19 +23768,19 @@ print(""Lean (erc20_lean/ERC20/Ops.lean) :"")
 print(""  def burn (s src amount) : State n :="")
 print(""    { balances := fun a => if a = src then s.balances a - amount else s.balances a,"")
 print(""      totalSupply := s.totalSupply - amount }    # <- -amount ici ET la"")",,,,,,,,b0685ee312a63e9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,bd9769a3,markdown,fr,a64ed659a358429a,"**Lecture des codes.** Les trois transitions ont **la même structure** dans les deux langages :
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,bd9769a3,markdown,fr,4a0f020e7713bf49,"**Lecture des codes.** Les trois transitions ont **la même structure** dans les deux langages :
 - `transfer` : `from -= amount` ET `to += amount`, **offre inchangée**.
 - `mint` : `to += amount` ET `totalSupply += amount` (parallèle).
 - `burn` : `from -= amount` ET `totalSupply -= amount` (parallèle, garde `from >= amount`).
 
-C'est précisément cette **symétrie** entre soldes et offre qui fait marcher l'invariant. Le lac Lean ne se contente pas de **croire** cette symétrie : il la **vérifie** par des preuves non-triviales (l'extraction additive `sum_univ_split` joue un rôle clé pour `transfer_preserves_supply`, détaillé dans [`Lean-23`](../../Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) section 2.1).
+C'est précisément cette **symétrie** entre soldes et offre qui fait marcher l'invariant. Le lac Lean ne se contente pas de **croire** cette symétrie : il la **vérifie** par des preuves non-triviales (l'extraction additive `sum_univ_split` joue un rôle clé pour `transfer_preserves_supply`, détaillé dans [`Lean-23`](../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) section 2.1).
 
 **Différence de garde-fou** :
 - **Solidity** : la garde `require(balance >= amount, ""..."")` *revert* sur sous-flow. Sans le test Foundry, un cas extrême pourrait passer inaperçu.
 - **Lean** : la garde `s.balances src ≥ amount` est une **hypothèse** des deux théorèmes, jamais une conséquence : `transfer_preserves_supply` (`ERC20/Invariant.lean` l.93-94) et `transfer_no_underflow` (l.132-133) la prennent tous deux en hypothèse et ne démontrent rien à son sujet. Elle n'est donc pas dispensable : sans elle, `transfer` soustrait en `ℕ` (troncature à 0) et l'invariant peut être violé.
 
 Autrement dit, Lean transforme « est-ce que mon test couvre tous les cas » en « est-ce que la preuve couvre tous les cas » -- la question est devenue **mécanique**, plus affaire de pari sur la qualité du test.
-",,,,,,,,a64ed659a358429a,,,,,,,,,,,,,,,
+",,,,,,,,4a0f020e7713bf49,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,37064d15,markdown,fr,92d3d05b82681b37,"## 3. Et la garantie formelle, concrètement ?
 
 L'idée du lac `erc20_lean` est de remplacer « on observe l'invariant sur 10 000 cas Foundry » par « on **prouve** l'invariant pour les 2^N × M^L cas possibles, par induction sur la trace ». Voici la chaîne complète :
@@ -23885,7 +23885,7 @@ MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-In
 - Lean = « le compilateur a vérifié tous les cas pour `n = Fin n` » → garantie mécanique, reproductible, auditable.
 
 Pour ERC-20 spécifiquement, le gap entre « testing » et « preuve formelle » n'est pas critique (les bugs ERC-20 viennent plutôt de la **sémantique d'exécution** : réentrance, gas, etc., pas de l'invariant de conservation). Mais **pour des invariants plus subtils** (e.g. « pas d'`approve` redondant », « pas de `mint` après `renounceOwnership` »), l'écart devient décisif. Le pattern formel du lac s'applique indépendamment de la complexité du prédicat.",,,,,,,,cdd7d0200ec26865,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,488f0932,markdown,fr,de857429f524db18,"## 4. Résumé
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,488f0932,markdown,fr,87620d2481c6372f,"## 4. Résumé
 
 Ce notebook a confronté deux points de vue sur le **même** invariant ERC-20 `Σ balances = totalSupply` :
 
@@ -23902,31 +23902,31 @@ Pour ERC-20 spécifiquement, l'invariant de conservation est **simple** (3 règl
 
 ## 5. Pour aller plus loin
 
-- **Le lac `erc20_lean`** : `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean/`. Voir `README.md` (modèle et théorèmes), `ERC20/Invariant.lean` (les 5 théorèmes de préservation + l'induction).
-- **Le notebook noyau** : [`VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb`](../../Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) -- qui interroge directement le lac via `#check` et `#print axioms`.
-- **Le contrat Solidity déployable** : [`SC-07-Token-Standards-Python.ipynb`](./SC-07-Token-Standards-Python.ipynb) (cellule 7, `contract SimpleERC20 is IERC20`) -- c'est le pendant déployable, déployé par SC-7 sur anvil ; il n'a pas de fichier `.sol` dans le dépôt. Le répertoire `erc20_lean/` cité plus haut est le **lac Lean**, pas un contrat.
+- **Le lac `erc20_lean`** : `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean/`. Voir `README.md` (modèle et théorèmes), `ERC20/Invariant.lean` (les théorèmes de préservation + l'induction).
+- **Le notebook noyau** : [`../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb`](../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) -- qui interroge directement le lac via `#check` et `#print axioms`.
+- **Le contrat Solidity déployable** : [`SC-07-Token-Standards-Python.ipynb`](./SC-07-Token-Standards-Python.ipynb) (`contract SimpleERC20 is IERC20`) -- c'est le pendant déployable, déployé par SC-7 sur anvil ; il n'a pas de fichier `.sol` dans le dépôt. Le répertoire `erc20_lean/` cité plus haut est le **lac Lean**, pas un contrat.
 - **Le notebook SC-7** : `[SC-07-Token-Standards-Python.ipynb](./SC-07-Token-Standards-Python.ipynb)` -- la base runtime, sans laquelle la garantie formelle n'aurait pas de scène.
-",,,,,,,,de857429f524db18,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,705e941a,markdown,fr,642b0c3ca414965b,"## Exercices
+",,,,,,,,87620d2481c6372f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,705e941a,markdown,fr,d3e7d751003b5187,"## Exercices
 
 Les exercices portent sur la **confrontation** runtime ↔ formel : les trois registres couvrent les structures Solidity (équivalence Python), la garantie Lean (ce qui reste vrai même quand Solidity ne le garantit pas), et la rédaction de tests Foundry ciblés sur les invariants (le pont pratique entre les deux).
 
-### Exercice 1 : contre-exemple Solidity qui LEAN exclut par construction
+### Exercice 1 : contre-exemple Solidity que Lean exclut
 
-Construisez un contrat `BrokenERC20` qui **brise** l'invariant `Σ balances = totalSupply` au moins une fois (par exemple, un `transfer` qui oublie de mettre à jour `totalSupply`, ou un `mint` qui crédite le destinataire sans ajuster l'offre). Expliquez ensuite pourquoi la garantie formelle du lac `erc20_lean` **exclut par construction** cette classe de bug (la définition Lean de `transfer` modifie `balances` mais laisse `totalSupply := s.totalSupply` -- aucune chance d'oublier).
+Construisez un contrat `BrokenERC20` qui **brise** l'invariant `Σ balances = totalSupply` au moins une fois (par exemple, un `transfer` qui modifie `totalSupply` à tort, ou un `mint` qui crédite le destinataire sans ajuster l'offre). Expliquez ensuite pourquoi la garantie formelle du lac `erc20_lean` exclut cette classe de bug : sur une telle définition, les théorèmes de préservation d'`Invariant.lean` ne pourraient pas être démontrés.
 
-**Indice 1 (Solidity)** : héritez de `IERC20` (cf. SC-7 cellule 2) et remplacez `transfer` par une version buggy : `_balances[from] -= amount; _balances[to] += amount;` mais `_totalSupply -= 1;` (ou `+= 1`). L'invariant sera violé après un seul transfer.
+**Indice 1 (Solidity)** : héritez de `IERC20` (cf. SC-7) et remplacez `transfer` par une version buggy : `_balances[from] -= amount; _balances[to] += amount;` mais `_totalSupply -= 1;` (ou `+= 1`). L'invariant sera violé après un seul transfer.
 
-**Indice 2 (Lean)** : regardez `ERC20/Ops.lean` ligne 38-43 (`transfer`) : `totalSupply` n'apparaît qu'**une seule fois** dans la définition, à droite du `:=`, et c'est `s.totalSupply` -- la valeur **avant**. La garantie est « si l'invariant tient avant, il tient après » par construction syntaxique de la définition.
+**Indice 2 (Lean)** : regardez `ERC20/Ops.lean` (`transfer`) : l'offre est recopiée telle quelle (`totalSupply := s.totalSupply`). La préservation de l'invariant ne découle pas de cette seule ligne : `transfer_preserves_supply` (`ERC20/Invariant.lean`) la démontre sous deux hypothèses, solde suffisant et `src ≠ dst`.
 
 ### Exercice 2 : mesure du pire cas Monte-Carlo
 
 Étendez le code 3.1 à `n_trials=1000, ops_per_trial=200` (200 000 transitions au total). Vérifiez qu'aucune violation n'apparaît. Si une apparaît, c'est un **bug** de votre implémentation Python (pas du contrat Solidity), à investiguer : écrivez une version corrigée.
 
-**Indice 1 (statistique)** : sur 200 000 transitions, la borne supérieure de Hoeffding pour `P(violation|transition)` à 95 % de confiance avec 0 violation observée est `P ≤ 3/200000 ≈ 1.5e-5`. C'est très confortable, mais pas zéro.
+**Indice 1 (statistique)** : avec 0 violation observée sur 200 000 transitions, la « règle de trois » donne la borne supérieure à 95 % de confiance `P(violation|transition) ≤ 3/200000 ≈ 1.5e-5` (en traitant les transitions comme des essais indépendants). C'est très confortable, mais pas zéro.
 
 **Indice 2 (sanité)** : `result[""pire_solde""] >= 0` (soldes jamais négatifs) et `result[""pire_ecart_totalSupply""] == 0` (offre toujours alignée aux soldes). Si `pire_solde < 0`, votre garde `require(balance >= amount)` côté Python a une fuite.
-",,,,,,,,642b0c3ca414965b,,,,,,,,,,,,,,,
+",,,,,,,,d3e7d751003b5187,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,b9f70586,code,fr,cd12f1eac1bdbdab,"# Exercice 1 : contrat Solidity qui brise l'invariant Σ = totalSupply
 # TODO etudiant : hereditez de IERC20, implementez un transfer buggy qui
 # modifie totalSupply par erreur, deployez-le, montrez la violation en
@@ -23983,17 +23983,17 @@ result = None  # TODO etudiant : {""hypothese_cle"": ""..."", ""lemme_intermedia
 # Etape 4 : reperer omega et expliquer pourquoi il suffit (somme deja decomposee).
 
 print(""Exercice a completer : pinpoint de la preuve de transfer_preserves_supply"")",,,,,,,,f241aa3f1988f54d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,0a17eb56,markdown,fr,7a7211b9ee7325b1,"## Références
+MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb,0a17eb56,markdown,fr,bcf531e473bd8c3f,"## Références
 
 - **Issue #4047** — Epic source du lac `erc20_lean` (phase 1 livrée : scaffolding, modèle, transitions gardées, préservation de l'invariant, absence de `sorry`).
 - **EIP-20** (F. Vogelsteller, V. Buterin, 2015) — *ERC-20 Token Standard*, Ethereum.
 - **K. Bhargavan et al.**, *Formal Verification of Smart Contracts: Short Paper*, **PLAS@CCS 2016** (Vienna, 24/10/2016, p. 91-96, DOI 10.1145/2993600.2993611) — pionnier sur la vérification formelle Bitcoin/Ethereum ; citée dans le `README.md` du lac `erc20_lean`.
 - **`SC-07-Token-Standards-Python.ipynb`** (`SmartContracts/02-Solidity-Advanced/`) — le notebook précédent, qui déploie `SimpleERC20` sur anvil et démontre les transitions ERC-20.
 - **Le lac `erc20_lean`** (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean/`) — la version Lean 4 + Mathlib, le « moteur formel » du présent notebook.
-- **Le notebook compagnon [`Lean-23`](../../Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)** — qui interroge directement le lac Lean pour ses `#check` réels.
+- **Le notebook compagnon [`Lean-23`](../../../SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)** — qui interroge directement le lac Lean pour ses `#check` réels.
 - **EPIC #4980** — convention i18n Lean (sibling pair FR/EN dans `ERC20.lean` / `ERC20_en.lean`).
-- Notebooks associés : `[SC-08-DeFi-Primitives-Python](./SC-08-DeFi-Primitives-Python.ipynb)`, `[SC-11 (LLM-Assisted)](./SC-11-LLM-Assisted-Python.ipynb)`, `[Lean-22 (Galois) >](../../Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb)`.
-",,,,,,,,7a7211b9ee7325b1,,,,,,,,,,,,,,,
+- Notebooks associés : `[SC-08-DeFi-Primitives-Python](./SC-08-DeFi-Primitives-Python.ipynb)`, `[SC-11 (LLM-Assisted)](./SC-11-LLM-Assisted-Python.ipynb)`, `[Lean-22 (Galois) >](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`.
+",,,,,,,,bcf531e473bd8c3f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SmartContracts/04-Privacy-Cryptography/SC-15-Zero-Knowledge-Proofs-Python.ipynb,f1a2b3c4,markdown,fr,ae8478eb1e3629c9,"### Exercice 1 : Implementer la transformation de Fiat-Shamir
 
 La classe `SchnorrZKP` ci-dessus implemente la transformation de Fiat-Shamir pour

@@ -653,17 +653,10 @@ Lean/
 ├── Noeuds/KNOTS-02-Invariants-Python.ipynb # Python kernel - invariants de nœuds (PD-codes, Reidemeister, Fox tricolorability), compagnon knot_lean
 ├── Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb # Python kernel - companion formel knot_lean (modules non cités par 17b, murs R2/R3, miroir i18n)
 ├── Lean-20-Capstone-Digestions-Tao-Python.ipynb # Python kernel - escalier capstone vers la sous-série ANALYSE : digestion du travail formel de T. Tao, règle de chaîne, distance de Ruzsa
-├── Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb # Python kernel - invariant ERC-20 (lecture statique du lake erc20_lean, Monte-Carlo)
-├── Verif/VERIF-03-ERC20-Invariant-Lean.ipynb # Lean4 (WSL) kernel - ERC-20 natif (17 déclarations résolues par le kernel)
-├── Verif/VERIF-04-Calibration-Lean.ipynb # Lean4 (WSL) kernel - calibration_lean natif (cibles prover P1-P5, #print axioms)
-├── Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb # Python kernel - cohérence de de Finetti (Dutch book, miroir exact de decision_theory_lean)
 ├── Lean-26-Munkres-Tribute-Lean.ipynb # Lean4 (WSL) kernel - hommage Munkres, cours 18.901 dans Mathlib (mathlib_examples, #check/#print axioms natifs)
 ├── Lean-27-EdgeColoring-Tutte-Lean.ipynb # Lean4 (WSL) kernel - coloration d'arêtes & Tutte (définitions SimpleGraph, Petersen exécutable, decide/eval)
 ├── Lean-28-Complex-Structure-S6-Python.ipynb # Python kernel - problème de Hopf sur S⁶ (digestion Engel + reproduction plby/HopfProblem piné, comparator double kernel)
 ├── Lean-33-Distribution-Spaces-Lean.ipynb # Lean4 (WSL) kernel - espaces de Schwartz natifs (lake calibration_lean, module Calibration.Distribution)
-├── Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb # Python kernel - arrêt, point fixe, Gödel I/II, Rosser, Tarski, Löb (lake formal_logic_lean CONSUMER_PINNÉ)
-├── Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb # Python kernel - FairBot par Löb (Barasz et al. 2014) : Löb postulé en L2, théorème en L3 (FormalLogic.FairBotLoeb), cadres de Kripke, combat modal GL
-├── Verif/VERIF-01-Confiance-Preuves-Lean.ipynb # Lean4 (WSL) kernel - fiabilité d'un certificat : mis-définition, axiomes de secours (#print axioms), certificat vs headline (lake mathlib_examples)
 ├── Lean-36-Structures-Finies-MUH-Lean.ipynb # Lean4 (WSL) kernel - Annexe A de Tegmark : structures finies, encodage/complexité, C₃/C₂/NAND, Aut(S), frontière du décideur exhibée (lake tegmark_muh_lean, sans Mathlib)
 ├── Lean-37-Capstone-Serre100-Python.ipynb # Python kernel - escalier capstone vers la sous-série Serre 100 : entrée, démos, prérequis de la série distillations
 ├── Lean-29-Capstone-Langlands-Python.ipynb # Python kernel - escalier capstone vers la sous-série Langlands : la relation de Hecke de la table de Ramanujan au lac hecke_lean, et le pont Moonshine
@@ -688,6 +681,7 @@ Lean/
 │   ├── ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb # Jumeau EN (code byte-identique)
 │   ├── ANALYSE-14-Euler-Navier-Stokes-Python.ipynb # Reproduction pinée Euler/Navier-Stokes (openai/NavierStokesAndEuler, ex-Lean-31) : gates séparés, confinement, chronologie sourcée, GIFs animés
 │   └── README.md
+# Verif/ — déplacée sous SciencesCalcul/Informatique/Verification/, sous-série entière (VERIF-01..07 ; décision du 2026-12-26, lacs inchangés sous SymbolicAI) — [README](../../SciencesCalcul/Informatique/Verification/README.md)
 # Geometry/ — déplacée sous SciencesCalcul/Mathematiques/Geometry/, avec son capstone d'entrée : sous-série géométrie formelle et automatisation des preuves, Wu, Ritt, DD+AR, lac companion — [README](../../SciencesCalcul/Mathematiques/Geometry/README.md)
 ├── JeuDeLaVie/                           # Sous-série Jeu de la Vie comme modèle de calcul : échelle des témoins (règle, canons, Hashlife prouvé) — [README](JeuDeLaVie/README.md)
 │   ├── GOL-01-Regles-Vie-Lean-Python.ipynb       # La règle B3/S23 formalisée et prouvée (python3-lean)

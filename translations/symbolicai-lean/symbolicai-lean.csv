@@ -29996,11 +29996,11 @@ L'Epic Terry Tao 2026 est complète au sens de notre serie : on a digeste les **
 - PR #10761 (Phase 1 Sendov corps, MERGEABLE).
 - Carnet courant (Phase 2 Analysis, ANALYSE-02).
 - Lean-12 Sensitivity (Huang), Lean-13 Kochen-Specker, Lean-15b Grothendieck, Lean-17 Knots, A* Optimalite (Search-03e), ANALYSE-01 Sendov.",,,,,,,,32f8550a6b55a3fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,ed6b7e023535692c,"# GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,fd2cc2fd3ffda85d,"# GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
 
 **Série** : SymbolicAI / Lean — Théorie des groupes sporadiques et problème inverse de Galois
 
-**Navigation** : [<< MIMO-04 Capstone](../../../SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | [Index](README.md) | [Lean-23 (ERC-20) >>](../../../SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)
+**Navigation** : [<< MIMO-04 Capstone](../../../SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | [Index](README.md) | [Lean-23 (ERC-20) >>](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)
 
 **Kernel** : Python 3 (vérifications exécutables sympy + extraction Steiner) + Lean 4 via WSL
 (`galois_lean`, source de vérité formelle — sections 3 et 4)
@@ -30019,7 +30019,7 @@ Ce notebook démontre **à l'écran** deux énoncés de nature mathématique tr�
 La confusion entre ces deux énoncés serait la même que celle entre « ce groupe existe et est simple »
 et « ce groupe apparaît comme groupe de symétries d'une équation polynomiale à coefficients rationnels ».
 Le premier est un fait de théorie des groupes finis ; le second est un fait de théorie des nombres
-algébriques — et il a résisté quarante ans de plus.",,,,,,,,ed6b7e023535692c,,,,,,,,,,,,,,,
+algébriques — et il a résisté quarante ans de plus.",,,,,,,,fd2cc2fd3ffda85d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,b2927c0b,markdown,fr,20d8590e2dc77b9c,"## 1. L'histoire : de Hilbert au 9 août 2026
 
 Le **problème inverse de Galois**, posé dans l'ère Hilbert (1890s), demande : *tout groupe fini
@@ -71323,10 +71323,10 @@ La preuve KAW (Konyagin-Arkhipov-de Moitra 2015) clot la *pluie polynomiale* de 
 **Dette 4 -- Pont vers la serie ICT non formalise.** La section 7 evoque le pont « entropie comme monnaie commune » avec la serie [ICT](../../../IIT/ICT-Series/), mais le pont formel entre `PFR.ForMathlib.Entropy.Basic` et `InformationFlow.lean` (ICT) n'est pas etabli. Une issue de suivi pourrait nommer ce deficit dans l'EPIC #13106 (tranche D, hors cette PR).
 
 **Statut au 2026-09** : ces quatre dettes sont *documentees*, pas *resolues*. Elles relevent d'un travail ulterieur, pas d'un fix de fond dans ce notebook. La mention explicite sert deux fins : (a) empecher un lecteur de croire la preuve close sur les points quantitatifs ; (b) ouvrir la voie a un futur grain qui attaquerait l'une des quatre.",,,,,,,,0f2cd0a3cb44b1c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb,mur00,markdown,fr,cf0887fe3268fe09,"# Langlands 06 : les opérateurs de Hecke $T_p$ et $U_p$ — compagnon natif du lake `hecke_lean`
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb,mur00,markdown,fr,b3c9cd1150368859,"# Langlands 06 : les opérateurs de Hecke $T_p$ et $U_p$ — compagnon natif du lake `hecke_lean`
 
 [← 05 — Szpiro–Pasten](LANGLANDS-05-szpiro-pasten-2026-Python.ipynb) | [Série Langlands](README.md)
-**Série** : [SymbolicAI / Lean](../../../SymbolicAI/Lean/README.md) — companions natifs (cf. [Lean-24 calibration](../../../SymbolicAI/Lean/Verif/VERIF-04-Calibration-Lean.ipynb), [Lean-23b ERC-20](../../../SymbolicAI/Lean/Verif/VERIF-03-ERC20-Invariant-Lean.ipynb))
+**Série** : [SymbolicAI / Lean](../../../SymbolicAI/Lean/README.md) — companions natifs (cf. [Lean-24 calibration](../../Informatique/Verification/VERIF-04-Calibration-Lean.ipynb), [Lean-23b ERC-20](../../Informatique/Verification/VERIF-03-ERC20-Invariant-Lean.ipynb))
 
 Compagnon **natif** du lake [`hecke_lean`](hecke_lean/) : ici le lake est **importé et exécuté** dans un kernel Lean 4 réel (`lean4-wsl`), et chaque définition / théorème est interrogé par `#check` ou `#print axioms` — les sorties de ce notebook sont des sorties du compilateur Lean, pas de la prose à propos de Lean.
 
@@ -71334,7 +71334,7 @@ Le lake formalise les **opérateurs de Hecke classiques** sur le demi-plan supé
 
 **Provenance** : le lake est un port du dépôt `anthropics/fermats-last-theorem` (opérateurs : `Definitions/Def_ModularForm_HeckeOperator.lean` ; routes cyclotomiques et FLT : `P2M/Sol/S_IsCyclotomicExtension_Rat_{seven,eleven}_pid.lean`, `S_ModularForm_S2_Gamma0_2_eq_zero.lean` ; commit `aa2d8b34692b`), docstrings pédagogiques en français et exemples calculables ajoutés ; licence Apache-2.0 préservée (voir [`hecke_lean/NOTICE.md`](hecke_lean/NOTICE.md)).
 
-",,,,,,,,cf0887fe3268fe09,,,,,,,,,,,,,,,
+",,,,,,,,b3c9cd1150368859,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb,mur01,markdown,fr,a60e8004e365ee38,"## Pourquoi ce lake dans CoursIA
 
 **L'enjeu de ce que le lake porte.** Les opérateurs de Hecke ne sont pas un objet d'exposition : ils sont la charnière par laquelle une forme modulaire devient une **suite de nombres comparable à autre chose**. Une forme propre normalisée — un vecteur propre commun de tous les $T_p$ — a ses coefficients de Fourier $a(p)$ égaux à ses valeurs propres, et c'est cette suite que le théorème de modularité apparie aux comptages de points $\#E(\mathbb{F}_p)$ d'une courbe elliptique sur $\mathbb{Q}$. La chaîne courbe de Frey $\rightarrow$ abaissement du niveau $\rightarrow$ modularité, qui clôt le dernier théorème de Fermat, passe donc par la relation $a(np) + p^{k-1} a(n/p)$ — celle que `coeffHeckeT` porte ici, et que la section 5 fait calculer. Le dépôt amont dont ce lake est un port, `anthropics/fermats-last-theorem`, est un chantier de formalisation de cette chaîne. **Le lake en formalise les opérateurs, pas la preuve** : c'est un fragment de fondation, et la section 8 en prouve la dernière étape — $S_2(\Gamma_0(2)) = 0$ — pendant que la section 9 mesure exactement ce que le lake démontre et ce qu'il suppose.
@@ -82873,9 +82873,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-
 # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,b8b5e0154a855e00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-00,markdown,fr,a11be23fce4b2dd9,"# GALOIS-03 : le lake `galois_lean` par ses énoncés — compagnon formel natif
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-00,markdown,fr,29a1c3b4f40ea1b5,"# GALOIS-03 : le lake `galois_lean` par ses énoncés — compagnon formel natif
 
-**Navigation** : [Index](README.md) | [<< GALOIS-03 (jumeau Python)](GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | [Lean-23 (ERC-20) >>](../../../SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< GALOIS-03 (jumeau Python)](GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | [Lean-23 (ERC-20) >>](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)
 
 Compagnon **natif** du notebook Python [GALOIS-03](GALOIS-03-Probleme-Inverse-M23-Python.ipynb) : même objet — le problème inverse de Galois, refermé sur M₂₃ — et même source de vérité formelle, le lake [`galois_lean/`](galois_lean/). Là-bas, Python lance `lake env lean` en sous-processus et lit du texte ; ici, le lake est **importé dans un kernel Lean 4 réel**, et chaque énoncé est interrogé par `#check` / `#print axioms` / `#eval`, la signature étant rendue par le compilateur lui-même.
 
@@ -82886,7 +82886,7 @@ Compagnon **natif** du notebook Python [GALOIS-03](GALOIS-03-Probleme-Inverse-M2
 3. Complétion adique — le noyau de la troncature, joué sur ℤ.
 4. Groupes de ramification inférieure — la tour, sa monotonie, sa normalité.
 5. Exercices.
-",,,,,,,,a11be23fce4b2dd9,,,,,,,,,,,,,,,
+",,,,,,,,29a1c3b4f40ea1b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-01,markdown,fr,3461f75ab8703053,"## 1. Le lake et ses trois modules
 
 `galois_lean` tient en trois modules d'origines différentes, et c'est cette hétérogénéité qu'un kernel natif rend lisible : chacun est importé, donc chacun expose ses énoncés au même interpréteur.
