@@ -20,9 +20,9 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 355 |
+| Notebooks | 353 |
 | PRODUCTION | 0 |
-| BETA | 330 |
+| BETA | 328 |
 | ALPHA | 25 |
 
 ## GenAI/00-GenAI-Environment (10 notebooks)
@@ -177,7 +177,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 1 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb) | BETA | Oui |
 | 2 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb) | BETA | Oui |
 
-## GenAI/Image (37 notebooks)
+## GenAI/Image (35 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -205,19 +205,17 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 22 | [MiniMax H3 (Hailuo) — Génération d'images par le…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-5-Generation-Image-Cloud-Python.ipynb) | BETA | Non |
 | 23 | [AesCode-8B — Documents visuels générés comme code](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-6-AesCode-Visual-Documents-Python.ipynb) | BETA | Non |
 | 24 | [Décrire une image par une phrase : le modèle, la…](../../MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-7-Description-Ecart-Humain-Python.ipynb) | BETA | Non |
-| 25 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-CSharp.ipynb) | BETA | Oui |
-| 26 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-Python.ipynb) | BETA | Non |
-| 27 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-CSharp.ipynb) | BETA | Oui |
-| 28 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-Python.ipynb) | BETA | Non |
-| 29 | [05-0 — Générateurs symboliques : l'art algorithmique…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb) | BETA | Oui |
-| 30 | [Les 7 groupes de frieze — art génératif de symétrie 1D](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb) | BETA | Oui |
-| 31 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb) | BETA | Oui |
-| 32 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb) | BETA | Oui |
-| 33 | [Les 17 groupes de pavage — fermer un groupe, lire sa…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0f-Groupes-De-Pavage-Python.ipynb) | BETA | Oui |
-| 34 | [05-0g — Groupes de rosace : ce que le plan autorise…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0g-Groupes-De-Rosace-Python.ipynb) | BETA | Oui |
-| 35 | [05-1 — GANs : des portraits adversariaux au moment NFT](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | BETA | Non |
-| 36 | [05-2 — DiscoDiffusion : la CLIP-guided diffusion…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | BETA | Non |
-| 37 | [05-3 — CLIPasso : le sketching sémantique par CLIP…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | BETA | Non |
+| 25 | [05-0b — La démoscène : l'intro comme argument de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-Python.ipynb) | BETA | Non |
+| 26 | [05-0c — Low-complexity art : la beauté comme…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb) | BETA | Non |
+| 27 | [05-0 — Générateurs symboliques : l'art algorithmique…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb) | BETA | Oui |
+| 28 | [Les 7 groupes de frieze — art génératif de symétrie 1D](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb) | BETA | Oui |
+| 29 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-CSharp.ipynb) | BETA | Oui |
+| 30 | [05-0e — Une seule règle pour mesurer la longueur de…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb) | BETA | Oui |
+| 31 | [Les 17 groupes de pavage — fermer un groupe, lire sa…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0f-Groupes-De-Pavage-Python.ipynb) | BETA | Oui |
+| 32 | [05-0g — Groupes de rosace : ce que le plan autorise…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0g-Groupes-De-Rosace-Python.ipynb) | BETA | Oui |
+| 33 | [05-1 — GANs : des portraits adversariaux au moment NFT](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | BETA | Non |
+| 34 | [05-2 — DiscoDiffusion : la CLIP-guided diffusion…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | BETA | Non |
+| 35 | [05-3 — CLIPasso : le sketching sémantique par CLIP…](../../MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | BETA | Non |
 
 ## GenAI/Integrations-DotNet (17 notebooks)
 
