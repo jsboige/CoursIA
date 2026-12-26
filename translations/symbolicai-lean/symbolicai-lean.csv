@@ -55993,7 +55993,7 @@ Chaque carnet de la sous-série a donc **deux versants**, et c'est ce diptyque q
 | La **preuve** | le lake [`serre100_lean/`](../../SciencesCalcul/Mathematiques/Serre100/serre100_lean/) (kernel `lean4-wsl`) | le même énoncé est démontré, ou vérifié par le noyau sur les mêmes instances |
 
 Le carnet *mesure*, le lake *prouve*. Lire l'un sans l'autre laisse la moitié du geste de côté — c'est pourquoi ce capstone cite le lake nommément, section 3.",,,,,,,,d3561443c13af8ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb,45c25256,markdown,fr,b95cf9ba9133b02d,"## 2. Où entrer : les trente-quatre carnets
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb,45c25256,markdown,fr,db5693697a4fd554,"## 2. Où entrer : les trente-quatre carnets
 
 La sous-série vit dans le dossier [`Serre100/`](../../SciencesCalcul/Mathematiques/Serre100/README.md) — trente-quatre carnets, un README et le lake. Le tableau dit, par carnet, ce qu'il distille.
 
@@ -56008,7 +56008,7 @@ La sous-série vit dans le dossier [`Serre100/`](../../SciencesCalcul/Mathematiq
 | 06 | [bulles diaboliques de Minkowski](../../SciencesCalcul/Mathematiques/Serre100/SERRE-06-bulles-minkowski-Python.ipynb) | la géométrie des nombres, calculée |
 | 07 | [zéros de fonctions L, gaps et statistique GUE](../../SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb) | les zéros et leurs écarts, confrontés à la statistique GUE |
 | 08 | [Serre dans Mathlib](../../SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb) | le tour des cinq monuments de Serre présents dans Mathlib |
-| 09 | [τ de Ramanujan](../../SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb) | les congruences de τ, la borne de Deligne, et la lacunarité qui s'arrête aux portes de Δ |
+| 09 | [τ de Ramanujan](../../SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) | les congruences de τ, la borne de Deligne, et la lacunarité qui s'arrête aux portes de Δ |
 | 10 | [empilements de sphères](../../SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb) | la borne linéaire de Cohn–Elkies, évaluée par programmation linéaire |
 | 11 | [corps quadratiques imaginaires](../../SciencesCalcul/Mathematiques/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb) | la réciprocité quadratique et les densités de Chebotarev |
 | 12 | [formes quadratiques binaires](../../SciencesCalcul/Mathematiques/Serre100/SERRE-12-formes-quadratiques-binaires-nombre-classes-Python.ipynb) | le nombre de classes des formes quadratiques binaires |
@@ -56034,7 +56034,7 @@ La sous-série vit dans le dossier [`Serre100/`](../../SciencesCalcul/Mathematiq
 | 30 | [fonction de partition](../../SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb) | la fonction de partition p(n) par le théorème des nombres pentagonaux d'Euler |
 | 31 | [squelette de Soulé](../../SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb) | le squelette de Soulé pour SL₃(ℤ) : le rétracte, sa dimension et son quotient compact |
 
-Trente-trois carnets tournent sur le kernel `python3` ; seul `08` exige le kernel Lean et le lake construit. La section 5 **mesure** cette répartition au lieu de la supposer.",,,,,,,,b95cf9ba9133b02d,,,,,,,,,,,,,,,
+Trente-trois carnets tournent sur le kernel `python3` ; seul `08` exige le kernel Lean et le lake construit. La section 5 **mesure** cette répartition au lieu de la supposer.",,,,,,,,db5693697a4fd554,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb,318cad0c,markdown,fr,396ca98f2252d6d1,"## 3. Le versant preuves : le lake `serre100_lean`
 
 Le lake [`Serre100/serre100_lean/`](../../SciencesCalcul/Mathematiques/Serre100/serre100_lean/) porte **cinq modules** et leurs miroirs i18n `_en` (convention *sibling pair* de l'EPIC #4980), pinnés sur les mêmes références Mathlib que `hecke_lean`. Chacun adosse un carnet de la sous-série à de vraies déclarations — c'est la citation qui donne au parcours principal son résultat formel :
@@ -67473,9 +67473,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions
 - **M. L. Mehta**, *Random Matrices* — l'ensemble gaussien unitaire (GUE), la loi de Wigner $p(s) = \tfrac{32}{\pi^2}\, s^2\, e^{-4s^2/\pi}$ et la répulsion des petits gaps.
 - **A. Odlyzko**, *On the distribution of spacings between zeros of the zeta function* (1987) — la référence numérique sur la statistique des gaps et le couplage GUE.
 - **D. Goldfeld**, *Automorphic forms and L-functions* — la formule de Dirichlet pour le comptage des zéros de $L(s, \chi)$ modulo $q$.",,,,,,,,f80765a1b35f9ced,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb,c1c46354,markdown,fr,97adb616c25bb025,"# Serre dans Mathlib — tour guidé des cinq monuments
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb,c1c46354,markdown,fr,07c4758f1c9a4839,"# Serre dans Mathlib — tour guidé des cinq monuments
 
-**Navigation** : [↑ Lean-37 — capstone de la série Lean](../../../SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) | [<< SERRE-07-zeros-fonctions-l-gaps-gue-Python](SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb) | [Index](README.md) | [09-congruences-tau-lacunarite-delta >>](09-congruences-tau-lacunarite-delta.ipynb)
+**Navigation** : [↑ Lean-37 — capstone de la série Lean](../../../SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) | [<< SERRE-07-zeros-fonctions-l-gaps-gue-Python](SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb) | [Index](README.md) | [SERRE-09-congruences-tau-lacunarite-delta-Python >>](SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb)
 
 Ce carnet de la série [Serre 100](../../../SymbolicAI/Lean/README.md) présente cinq constructions associées à Serre dans Mathlib en regard du module Lean [`serre100_lean/`](serre100_lean/) : il en montre le versant **preuves**.
 
@@ -67499,7 +67499,7 @@ station 4), et **deux** aucune (stations 2 et 5).
 
 **Prérequis** : le kernel `lean4-wsl` partage **un** environnement Lean entre
 toutes les cellules — les `import` ne sont légaux qu'en tête de session,
-dans la première cellule de code (pattern du carnet [Langlands 06](../../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb), ex-Lean-29).",,,,,,,,97adb616c25bb025,,,,,,,,,,,,,,,
+dans la première cellule de code (pattern du carnet [Langlands 06](../../../SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb), ex-Lean-29).",,,,,,,,07c4758f1c9a4839,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb,8ec4410c,markdown,fr,4ca25c9926a36b77,"## Mise en route
 
 Le module compagnon `Serre100.Tour` (dans [`serre100_lean/`](serre100_lean/))
@@ -67775,7 +67775,7 @@ ce notebook en est le versant preuves.
   compagnon : `db584cd6d46c` (v4.33.0).
 
 > *Provenance de production : l’EPIC [Serre 100 (#16334)](https://github.com/jsboige/CoursIA/issues/16334) · index des `#check` associé : issue [#16374](https://github.com/jsboige/CoursIA/issues/16374).*",,,,,,,,9a2575bf3d3ae7c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c00,markdown,fr,298a7906397da214,"# τ de Ramanujan — congruences, borne de Deligne, et la lacunarité qui s'arrête aux portes de Δ
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c00,markdown,fr,298a7906397da214,"# τ de Ramanujan — congruences, borne de Deligne, et la lacunarité qui s'arrête aux portes de Δ
 
 **Navigation** : [<< SERRE-08-serre-dans-mathlib-Lean](SERRE-08-serre-dans-mathlib-Lean.ipynb) | [Index](README.md) | [SERRE-10-empilements-borne-lp-cohn-elkies-Python >>](SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb)
 
@@ -67793,7 +67793,7 @@ la forme parabolique de poids 12 — la fonction η de Dedekind élevée à la p
 Le geste de la série : l'énoncé devient une sortie, la preuve reste citée.
 
 > *« Is Ramanujan the opposite of that?… Ramanujan is completely opposite of Grothendieck. Ramanujan consists entirely of examples and calculations. »* -- R. Borcherds, *The most magical subject in math* (2026, [27:46-28:02]) -- éclairage direct sur ce carnet : les congruences de τ sont des miracles **calculatoires**, découverts sans théorie générale, par le style exactement opposé à la montée de théories -- ce que les sections suivantes vérifient nombre par nombre.",,,,,,,,298a7906397da214,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c01,markdown,fr,673d16c949039432,"## Plan
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c01,markdown,fr,673d16c949039432,"## Plan
 
 1. Le discriminant $\Delta$ — une seule série entière, calculée en exact (§1)
 2. Multiplicativité et récurrence $\tau(p^{k+1}) = \tau(p)\,\tau(p^k) - p^{11}\,\tau(p^{k-1})$
@@ -67803,12 +67803,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacun
 6. Exercices (§5)
 
 **Dépendances** : stdlib (`math`, `itertools`) et `matplotlib` pour l'unique figure du §3. Tout le reste est de l'arithmétique entière exacte — les entiers de Python n'ont pas de borne, et c'est l'outil qui porte tout le notebook.",,,,,,,,673d16c949039432,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c02,markdown,fr,820b866128d163df,"## 1. Le discriminant modulaire Δ — la série calculée en exact
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c02,markdown,fr,820b866128d163df,"## 1. Le discriminant modulaire Δ — la série calculée en exact
 
 Toute l'infrastructure du notebook tient en une fonction : multiplier des séries en $q$ représentées par des listes d'entiers, l'indice étant l'exposant. Le discriminant s'obtient en enchaînant les facteurs $(1 - q^n)^{24}$ — le binôme se développe exactement, coefficient par coefficient, sans qu'aucun flottant n'approche le calcul.
 
 $\Delta$ n'est pas une série comme les autres : c'est la forme modulaire parabolique de poids 12 sur $SL_2(\mathbb{Z})$, unique à scalaire près. Ses coefficients $\tau(n)$ encodent la cohomologie $l$-adique de la droite projective privée de l'infini — mais pour les calculer, un produit et une boucle suffisent.",,,,,,,,820b866128d163df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c03,code,fr,29725c628129b147,"# Noyau de calcul : series en q = listes d'entiers, indice = exposant.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c03,code,fr,29725c628129b147,"# Noyau de calcul : series en q = listes d'entiers, indice = exposant.
 # Tout le notebook repete ce seul schema : multiplication exacte de polynomes tronques.
 
 N = 600  # horizon de calcul : tous les tau(n) pour n <= N
@@ -67854,13 +67854,13 @@ seuil = 10 ** 9
 n_star = next(n for n in range(1, N + 1) if abs(tau[n]) > seuil)
 print(f""premier |tau(n)| > 10^9 : n = {n_star}, tau({n_star}) = {tau[n_star]}"")
 ",,,,,,,,29725c628129b147,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c04,markdown,fr,d8f744831f05b7a2,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c04,markdown,fr,d8f744831f05b7a2,"### Lecture du résultat
 
 Les premières valeurs $1, -24, 252, -1472, 4830, -6048, -16744, 84480, \dots$ sont la table A000594 de l'OEIS — la table que Ramanujan a calculée à la main en 1916 et que le produit reproduit en une fraction de seconde. Deux régularités sautent aux yeux et structurent la suite :
 
 - la **croissance** : $\tau(100) = 37\,534\,859\,200$ — plus de $3{,}7 \times 10^{10}$ alors que $n = 100$ seulement, et le premier $|\tau(n)| > 10^9$ arrive dès $n = 47$ ($\tau(47) = 2\,687\,348\,496$, seuil franchi dans la sortie ci-dessus). Le §3 montrera que cette croissance est exactement de l'ordre de $n^{11/2}$, et pas un de plus ;
 - les **signes alternent sans motif apparent** : ni périodicité, ni monotonie. C'est le signe que τ n'est pas une fonction arithmétique élémentaire comme $\sigma_k$ — mais le §2 révèle qu'elle en imite une modulo 691.",,,,,,,,d8f744831f05b7a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c05,markdown,fr,6090c2a4741b7af2,"### Multiplicativité — τ se comporte comme une série de Hecke
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c05,markdown,fr,6090c2a4741b7af2,"### Multiplicativité — τ se comporte comme une série de Hecke
 
 La propriété structurante : $\tau$ est **multiplicative** au sens fort des formes de Hecke —
 
@@ -67871,7 +67871,7 @@ et sur les puissances d'un même premier, la récurrence à deux termes
 $$\tau(p^{k+1}) = \tau(p)\,\tau(p^k) - p^{11}\,\tau(p^{k-1}).$$
 
 Le terme $-p^{11}$ est la signature du poids 12 : c'est lui qui distingue τ d'une simple fonction multiplicativa comme $\sigma_{11}$. Vérifions les deux lois sur tout le domaine calculé.",,,,,,,,6090c2a4741b7af2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c06,code,fr,471465806f940559,"from math import gcd
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c06,code,fr,471465806f940559,"from math import gcd
 
 def est_premier(n):
     if n < 2:
@@ -67910,12 +67910,12 @@ for p in premiers_testes:
         k += 1
 print(""recurrence premier, p <= 37 :"", len(violations_rec), ""violation(s)"",
       ""| premiers testes :"", len(premiers_testes))",,,,,,,,471465806f940559,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c07,markdown,fr,67dbff4cb0d101f1,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c07,markdown,fr,67dbff4cb0d101f1,"### Lecture du résultat
 
 Zéro violation sur les deux lois, sur tout le domaine $n \leq 600$. La récurrence des puissances premières est la plus parlante : elle dit que toute la fonction τ est **déterminée par ses valeurs sur les premiers** — donnez-moi $\tau(p)$ pour chaque premier $p$, et $\tau(n)$ suit pour tout $n$ par factorisation. C'est exactement la structure d'une forme propre de Hecke (Hecke, 1937), et Δ en est l'exemple prototype de poids 12.
 
 C'est aussi la bonne nouvelle algorithmique : calculer τ par le produit coûte $O(N^2)$ ; par la factorisation, $O(\text{nb premiers})$ — l'exercice 1 fera construire cette voie rapide.",,,,,,,,67dbff4cb0d101f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c08,markdown,fr,6beedeed62e99c9d,"## 2. Congruences — 691 et la parité
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c08,markdown,fr,6beedeed62e99c9d,"## 2. Congruences — 691 et la parité
 
 Deux congruences, deux époques. Celle de **Ramanujan** (1916) : pour tout $n$,
 
@@ -67924,7 +67924,7 @@ $$\tau(n) \equiv \sigma_{11}(n) \pmod{691}, \qquad \sigma_{11}(n) = \sum_{d \mid
 Autrement dit : modulo 691, la forme parabolique τ imite la série d'Eisenstein $E_{12}$ — le monde des formes paraboliques et celui des séries d'Eisenstein se touchent. L'explication tient en un nombre : $691$ divise le numérateur du nombre de Bernoulli $B_{12} = -691/2730$, et c'est ce unique facteur qui fait fuiter la constante de $E_{12}$ dans les coefficients de $\Delta$.
 
 Celle de la **parité** : $\tau(n)$ est impair si et seulement si $n$ est un **carré impair**. Elle se lit sur le produit : modulo 2, $(1-q^n)^{24}$ se réduit par triple application de $(1-x)^2 \equiv 1 + x^2$, et le produit télescopé engendre exactement les carrés impairs.",,,,,,,,6beedeed62e99c9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c09,code,fr,68c6c9d68cfe76fe,"def sigma_k(n, k):
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c09,code,fr,68c6c9d68cfe76fe,"def sigma_k(n, k):
     """"""Somme des k-iemes puissances des diviseurs de n.""""""
     total = 0
     for d in range(1, n + 1):
@@ -67959,12 +67959,12 @@ print(f""cas n=10 : tau={t10}, sigma_11={s10}"")
 print(f""  difference = {t10 - s10} = {(t10 - s10) // 691} x 691"")
 print(""sigma_11(100) ="", sigma_k(100, 11), ""-- seuil d'exactitude du double 2^53 ="", 2 ** 53)
 ",,,,,,,,68c6c9d68cfe76fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c10,markdown,fr,046d19b9461d5058,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c10,markdown,fr,046d19b9461d5058,"### Lecture du résultat
 
 Les deux lois tiennent sur tout le domaine. La congruence de 691 est la plus spectaculaire : $\tau(10) = -115920$ et $\sigma_{11}(10) = 100\,048\,830\,174$ n'ont visiblement rien à voir — leur différence est $-100\,048\,946\,094 = 691 \times (-144\,788\,634)$, un multiple exact de $691$ — le cas $n = 10$ est imprimé en entier dans la sortie ci-dessus. Multiplier des entiers sans erreur d'arrondi, c'est la condition de possibilité de cette distillation : en flottant, $\sigma_{11}(100) = 10\,004\,885\,401\,585\,844\,040\,103 \approx 10^{22}$ dépasse déjà le seuil d'exactitude des doubles ($2^{53} \approx 9{,}0 \times 10^{15}$, deux valeurs mesurées dans la sortie ci-dessus) — sur tout le domaine $n \le 500$, la congruence ne serait même plus vérifiable.
 
 La loi de parité est le genre de résultat que la computation *découvre* avant que la théorie ne l'explique : la liste des $n$ à $\tau(n)$ impair est exactement $1, 9, 25, 49, \dots$ — les carrés des impairs. Le §4 refera ce geste à plus grande échelle : lire une classification (celle de Serre) directement dans les densités mesurées.",,,,,,,,046d19b9461d5058,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c11,markdown,fr,004bcd2cbc74a334,"## 3. La borne de Ramanujan–Deligne — |τ(p)| ≤ 2 p^(11/2)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c11,markdown,fr,004bcd2cbc74a334,"## 3. La borne de Ramanujan–Deligne — |τ(p)| ≤ 2 p^(11/2)
 
 La conjecture centrale de Ramanujan (1916) : pour tout premier $p$,
 
@@ -67973,7 +67973,7 @@ $$|\tau(p)| \leq 2\,p^{11/2}.$$
 C'est l'analogue pour $\Delta$ de l'inégalité $|2\cos\theta| \leq 2$ : on peut écrire $\tau(p) = 2\,p^{11/2}\cos\theta_p$, et la borne dit que l'angle $\theta_p$ est **réel**. La preuve a demandé un demi-siècle : Deligne 1974, comme corollaire des conjectures de Weil — la même machinerie que la borne de Hasse–Weil du notebook 01 de cette série, un étage au-dessus. Aucune preuve élémentaire n'est connue.
 
 Ce que le calcul peut faire : mesurer le ratio $r(p) = |\tau(p)| / (2\,p^{11/2})$ sur tous les premiers $p \leq 300$, et vérifier que la barre à 1 n'est jamais franchie — tout en s'en approchant.",,,,,,,,004bcd2cbc74a334,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c12,code,fr,b80b819708157880,"import matplotlib
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c12,code,fr,b80b819708157880,"import matplotlib
 # Backend inline (convention serie) : la figure vit dans la sortie de cellule
 matplotlib.use('module://matplotlib_inline.backend_inline')
 import matplotlib.pyplot as plt
@@ -67997,7 +67997,7 @@ ax.set_title(r""La borne $|\tau(p)| \leq 2p^{11/2}$ mesuree sur les premiers $p 
 ax.legend(loc=""lower right"", fontsize=9)
 fig.tight_layout()
 plt.show()",,,,,,,,b80b819708157880,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c13,markdown,fr,4f3abbc9a7eb7a61,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c13,markdown,fr,4f3abbc9a7eb7a61,"### Lecture du résultat
 
 Le nuage danse **sous** la ligne rouge et s'en approche par en dessous : ratio maximal $0{,}96$ (atteint en $p = 103$), minimum $0{,}009$ (en $p = 43$), jamais au-dessus. Deux lectures s'offrent, et la seconde est la vraie richesse de la figure :
 
@@ -68005,7 +68005,7 @@ Le nuage danse **sous** la ligne rouge et s'en approche par en dessous : ratio m
 - **la borne est optimale** — les ratios ne s'écrasent pas vers 0 en croissant : ils peuplent tout l'intervalle $[0, 1]$ avec une densité qui ne diminue pas. C'est la **conjecture de Sato–Tate** (démontrée par Barnet-Lamb, Geraghty, Harris et Taylor en 2011) : les angles $\theta_p$ s'équidistribuent selon la loi $(2/\pi)\sin^2\theta$. Un au-dessus de 1 infirmerait Deligne ; un nuage qui fuirait vers 0 infirmerait Sato–Tate. Le calcul ne voit ni l'un ni l'autre.
 
 Les nombres premiers où $r(p)$ monte vers son maximum (les $\theta_p$ proches de 0 ou $\pi$) sont rares mais présents à toute échelle — exactement ce que prédit la densité $\sin^2$ aux extrémités.",,,,,,,,4f3abbc9a7eb7a61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c14,markdown,fr,8bc6d99efce1ba73,"## 4. Lacunarité des puissances de η — Euler, Jacobi, Serre
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c14,markdown,fr,8bc6d99efce1ba73,"## 4. Lacunarité des puissances de η — Euler, Jacobi, Serre
 
 Une série est **lacunaire** si une proportion positive de ses coefficients est nulle. La fonction η de Dedekind,
 
@@ -68018,7 +68018,7 @@ $$\eta^r \text{ lacunaire} \iff r \in \{1, 2, 3, 4, 6, 8, 10, 14, 26\}.$$
 Les deux premiers exposants par Euler (1747, théorème des nombres pentagonaux) et Jacobi (1829) ; les sept exposants pairs par Serre (*Sur la lacunarité des puissances de η*, Glasgow Math. J. **27**, 1985) — chacun correspond à une forme à **multiplication complexe**, série thêta d'un caractère de Hecke sur un corps quadratique imaginaire. Pour tout autre $r$, la densité de zéros est nulle.
 
 Le calcul mesure la frontière : développer $\prod (1-q^n)^r$ en exact — c'est $\eta^r$ au facteur $q^{r/24}$ près, décalage qui ne change ni les zéros ni la densité — compter les zéros sur 600 coefficients, et lire la classification dans la table.",,,,,,,,8bc6d99efce1ba73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c15,code,fr,5532e0f5a269ff06,"# Densite de zeros des coefficients de eta^r, dans et hors la liste de Serre
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c15,code,fr,5532e0f5a269ff06,"# Densite de zeros des coefficients de eta^r, dans et hors la liste de Serre
 N4 = 600
 exposants = [1, 2, 3, 4, 6, 8, 10, 14, 26, 12, 24, 48]
 liste_serre = {2, 4, 6, 8, 10, 14, 26}
@@ -68041,14 +68041,14 @@ for r in exposants:
     else:
         verdict = ""non lacunaire -- 0 zero mesure""
     print(f""{r:>4} {z:>7} {N4:>6} {d:>9.3%}  {verdict}"")",,,,,,,,5532e0f5a269ff06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c16,markdown,fr,391ddcf6d5965bc2,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c16,markdown,fr,391ddcf6d5965bc2,"### Lecture du résultat
 
 La table se lit en deux blocs. Les neuf exposants de la liste affichent des densités massives, de 16,5 % ($r = 26$) à 94,3 % ($r = 3$) ; les trois hors liste — 12, 24, 48 — affichent **zéro zéro** sur 600 termes. La frontière de Serre n'est pas progressive : elle est sèche.
 
 Et $r = 24$ dans la colonne non lacunaire, c'est Δ lui-même. Aucune puissance $\Delta^b = \eta^{24b}$ ne peut appartenir à la liste — $24b \geq 24$ ne coïncide jamais avec un exposant de Serre — donc **aucune puissance de Δ n'est lacunaire**. La question la plus fine reste ouverte : la conjecture de Lehmer demande si $\tau(n)$ peut s'annuler *une seule fois* — aucun zéro n'est connu, et il n'y en a pas un seul pour $n \leq 600$ ici.
 
 Les zéros des exposants à multiplication complexe n'obéissent à aucune progression simple : ceux de $\eta^2$ visitent les quatre classes modulo 4. Leur structure vit dans la théorie des caractères de Hecke. Mais pour $r = 1$ et $r = 3$, les deux aînés, la structure est complète — et vérifiable coefficient par coefficient.",,,,,,,,391ddcf6d5965bc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c17,code,fr,6e59f41be8eadabb,"# Les deux lacunarites EXACTES : Euler (r=1) et Jacobi (r=3)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c17,code,fr,6e59f41be8eadabb,"# Les deux lacunarites EXACTES : Euler (r=1) et Jacobi (r=3)
 #   prod(1-q^n)   : non nuls aux nombres pentagonaux g_k = k(3k+-1)/2, valeurs (-1)^k
 #   prod(1-q^n)^3 : non nuls aux nombres triangulaires t_k = k(k+1)/2, valeurs (-1)^k(2k+1)
 P1 = produit_e(1, N4)
@@ -68066,7 +68066,7 @@ jacobi_support = all((P3[n] == 0) == (n not in triangulaires) for n in range(1, 
 jacobi_valeurs = all(P3[k * (k + 1) // 2] == (-1) ** k * (2 * k + 1) for k in range(0, 35))
 print(""Jacobi : zeros de prod(1-q^n)^3 = exactement les non-triangulaires :"", jacobi_support)
 print(""        coefficients en t_k = (-1)^k (2k+1)                        :"", jacobi_valeurs)",,,,,,,,6e59f41be8eadabb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c18,markdown,fr,45141c475efe2255,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c18,markdown,fr,45141c475efe2255,"### Lecture du résultat
 
 Deux identités complètes, vérifiées coefficient par coefficient sur 600 termes :
 
@@ -68076,10 +68076,10 @@ Deux identités complètes, vérifiées coefficient par coefficient sur 600 term
 La lacunarité de ces deux-là est **exponentiellement forte** (presque tous les coefficients sont nuls), celle des sept exposants de Serre est **positive** (de 16 % à 50 %) — deux régimes que la table sépare nettement. Entre 1829 et 1985 : la classification des formes à multiplication complexe, que le théorème de densité de Chebotarev fournit à Serre.
 
 Quant à $\Delta = \eta^{24}$ : hors liste, zéro zéro — et personne n'en a jamais trouvé un seul depuis que Lehmer a posé la question en 1947.",,,,,,,,45141c475efe2255,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c19,markdown,fr,3552642274c58518,"## 5. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c19,markdown,fr,3552642274c58518,"## 5. Exercices
 
 Trois exercices, du plus direct au plus ouvert. Les stubs sont volontairement incomplets (convention C.1) : chaque fonction retourne `None` tant que l'étudiant ne l'a pas écrite, et le notebook s'exécute de bout en bout sans erreur.",,,,,,,,3552642274c58518,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c20,code,fr,8b375a40b076d06d,"# Exercice 1 : tau par factorisation — la voie rapide.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c20,code,fr,8b375a40b076d06d,"# Exercice 1 : tau par factorisation — la voie rapide.
 # La recurrence du §1 determine tau(n) a partir des seules valeurs tau(p) :
 #   tau(mn) = tau(m) tau(n) si gcd(m, n) = 1
 #   tau(p^{k+1}) = tau(p) tau(p^k) - p^11 tau(p^{k-1})
@@ -68098,7 +68098,7 @@ def tau_rapide(n):
 resultat_1 = tau_rapide(100)
 if resultat_1 is not None:
     print(""tau_rapide(100) ="", resultat_1, ""| attendu :"", tau[100])",,,,,,,,8b375a40b076d06d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c21,code,fr,9c523cc5d71a6577,"# Exercice 2 : le premier depassement — quand tau croise un seuil.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c21,code,fr,9c523cc5d71a6577,"# Exercice 2 : le premier depassement — quand tau croise un seuil.
 # Trouver le plus petit n tel que |tau(n)| > 10^10 (le tableau tau[] monte
 # a N = 600 : la reponse y est, mais l'exercice est de la chercher par
 # balayage, puis de commenter la position trouvee au regard de la borne
@@ -68115,7 +68115,7 @@ resultat_2 = premier_depassement(10**10)
 if resultat_2 is not None:
     print(""premier n avec |tau(n)| > 1e10 :"", resultat_2)
     print(""a titre de comparaison : n^{11/2} pour ce n ="", resultat_2 ** 5.5)",,,,,,,,9c523cc5d71a6577,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c22,code,fr,119593a7e0140771,"# Exercice 3 : predire la lacunarite AVANT de mesurer.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c22,code,fr,119593a7e0140771,"# Exercice 3 : predire la lacunarite AVANT de mesurer.
 # Pour r = 9 et r = 16 : la liste {1, 2, 3, 4, 6, 8, 10, 14, 26} tranche
 # sans calcul. Ecrire densite_zeros(r, horizon) qui developpe prod(1-q^n)^r
 # et retourne (nb_zeros, densite), verifier la prediction — puis expliquer
@@ -68133,7 +68133,7 @@ for r_exo in (9, 16):
     resultat_3 = densite_zeros(r_exo, 300)
     if resultat_3 is not None:
         print(f""r = {r_exo} : {resultat_3[0]} zeros, densite {resultat_3[1]:.3%}"")",,,,,,,,119593a7e0140771,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c23,markdown,fr,c65018078c011ba9,"## Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c23,markdown,fr,c65018078c011ba9,"## Conclusion
 
 Ce que la distillation a calculé :
 
@@ -68143,7 +68143,7 @@ Ce que la distillation a calculé :
 - **la classification de Serre** est lisible dans les densités : neuf exposants $\eta^r$ lacunaires — $\eta$ et $\eta^3$ exactement (Euler : pentagonaux, $\pm 1$ ; Jacobi : triangulaires, $(-1)^k(2k+1)$), les sept exposants à multiplication complexe entre 16 % et 51 % — et zéro zéro pour tous les autres, $\Delta = \eta^{24}$ compris, dont Lehmer conjecture qu'il ne s'annule jamais ;
 
 La frontière reste nette entre distiller et prouver : les quatre lois se **vérifient** ici, aucune ne se démontre en stdlib — la borne de Deligne vit dans la cohomologie étale, la lacunarité dans Chebotarev. Le versant formel de cette distillation est développé dans les lakes compagnons ([`serre100_lean/`](serre100_lean/)).",,,,,,,,c65018078c011ba9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb,serre09-c24,markdown,fr,513d6784d57f6d0e,"## Ressources
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,serre09-c24,markdown,fr,513d6784d57f6d0e,"## Ressources
 
 ### Références et provenance
 
@@ -68157,9 +68157,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacun
 - Richard Borcherds, entretien *Theories of Everything* (C. Jaimungal, [2021](https://www.youtube.com/watch?v=xu15ZbxxnUQ)) — sur les deux acteurs de ce carnet : à la question de ses mathématiciens vivants préférés, « the one I like reading most is probably J.P. Serre... he's so good at writing that I try and read almost everything he's written » ([46:30](https://www.youtube.com/watch?v=xu15ZbxxnUQ&t=2790s)) — le *A Course in Arithmetic* qui ouvre cette liste en est une illustration ; et sur Ramanujan, à qui ce carnet doit $\tau$ : « I'm just overwhelmed by it... he managed by his own unaided efforts to turn himself into one of the greatest mathematicians » ([68:04](https://www.youtube.com/watch?v=xu15ZbxxnUQ&t=4084s)). Transcriptions timestampées archivées : `G:\Mon Drive\MyIA\IA\Bibliographie IA\NumberTheory\` (hors dépôt, œuvres de tiers).
 
 - Série *Serre 100* — EPIC [#16334](https://github.com/jsboige/CoursIA/issues/16334) ; lake compagnon, PR [#16374](https://github.com/jsboige/CoursIA/pull/16374).",,,,,,,,513d6784d57f6d0e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb,4b6f8c24,markdown,fr,8c18948eca75b29b,"# 10 — Empilements de sphères : la borne linéaire de Cohn–Elkies, calculée
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb,4b6f8c24,markdown,fr,7f14c207e185fd76,"# 10 — Empilements de sphères : la borne linéaire de Cohn–Elkies, calculée
 
-**Navigation** : [<< 09-congruences-tau-lacunarite-delta](09-congruences-tau-lacunarite-delta.ipynb) | [Index](README.md) | [SERRE-11-corps-quadratiques-reciprocite-quadratique-Python >>](SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb)
+**Navigation** : [<< SERRE-09-congruences-tau-lacunarite-delta-Python](SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) | [Index](README.md) | [SERRE-11-corps-quadratiques-reciprocite-quadratique-Python >>](SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb)
 
 Le carnet 09 s'est arrêté sur $\Delta = \eta^{24}$, la puissance de $\eta$ qui n'est jamais lacunaire, et sur le monde des formes modulaires $E_4$, $E_6$ dont $\Delta$ est le discriminant. En 2016, ce monde revient sur le devant de la scène par un problème a priori sans rapport : **l'empilement des sphères**. Maryna Viazovska, puis avec ses coauteurs en dimension 24, démontre que les réseaux $E_8$ et de Leech sont *les* empilements les plus denses — et ses fonctions optimales sont fabriquées à partir des formes modulaires, la famille directe du $\Delta$ du carnet 09.
 
@@ -68169,7 +68169,7 @@ Le geste « distillation » de la série, appliqué ici :
 
 1. **construire** les fonctions d'essai du théorème au solveur LP (dictionnaire de Gaussiennes) ;
 2. **mesurer** leur admissibilité — y compris ce qui arrive quand on s'en passe ;
-3. **voir la borne sortir** : bornes valides en dimensions 1, 2, 3, et frontière — pourquoi 8 et 24 exigent plus qu'un LP.",,,,,,,,8c18948eca75b29b,,,,,,,,,,,,,,,
+3. **voir la borne sortir** : bornes valides en dimensions 1, 2, 3, et frontière — pourquoi 8 et 24 exigent plus qu'un LP.",,,,,,,,7f14c207e185fd76,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb,plan-17601-serre10,markdown,fr,fdd911a3dd785cb3,"## Plan
 
 1. Le problème : majorer la densité d'un empilement — les trois repères calculés en dimensions 1, 2, 3 (§1)
@@ -68477,15 +68477,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-bor
 3. **La dimension compte, littéralement.** La transformée de Fourier d'une Gaussienne porte un $c^{-n/2}$ : se tromper de dimension casse Poisson de 37 % (mesuré).
 
 Et la boucle de la série : le $\Delta = \eta^{24}$ du carnet 09, qui n'engendre aucune puissance lacunaire de $\eta$, reparaît chez Viazovska — ses formes modulaires cousines rendent le théorème de ce carnet *exact* en dimensions 8 et 24. L'analyse harmonique qui porte les bornes d'Odlyzko–Serre sur les discriminants porte aussi, soixante ans plus tard, la solution du problème de Kepler en haute dimension.",,,,,,,,ea5d654ebd6c8c95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb,3d6623c9,markdown,fr,b31cb7cb6f3e702b,"## Ressources
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb,3d6623c9,markdown,fr,a9c5defb2501f01f,"## Ressources
 
 - H. Cohn, N. Elkies, *New upper bounds on sphere packings I*, Annals of Mathematics **157** (2003), 689–714 — [arXiv:math/0110009](https://arxiv.org/abs/math/0110009). Le théorème, la lignée LP (codes → empilements), les valeurs numériques 0,9998 / 0,7796.
 - M. Viazovska, *The sphere packing problem in dimension 8*, Annals of Mathematics **185** (2017) — [arXiv:1603.04246](https://arxiv.org/abs/1603.04246) ; et Cohn, Kumar, Miller, Radchenko, Viazovska, *The sphere packing problem in dimension 24*, Annals **185** (2017) — [arXiv:1603.06518](https://arxiv.org/abs/1603.06518).
 - H. Cohn, *The work of Maryna Viazovska*, ICM 2022 (laudatio) — vue d'ensemble des dimensions 8/24 et du rôle des formes modulaires.
 - J.-P. Serre, note aux C. R. A. S. (1975) sur les bornes de discriminants d'Odlyzko — l'ancêtre « théorie des nombres » de la machinerie Poisson-LP de ce carnet.
-- Carnet compagnon : [09-congruences-tau-lacunarite-delta.ipynb](09-congruences-tau-lacunarite-delta.ipynb) — $\eta^r$, lacunarité, $\Delta = \eta^{24}$, Lehmer.
+- Carnet compagnon : [SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb](SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) — $\eta^r$, lacunarité, $\Delta = \eta^{24}$, Lehmer.
 
-Solveur : `scipy.optimize.linprog` (HiGHS) — le vrai solveur LP, invoqué directement (les sorties commitées sont celles du solveur).",,,,,,,,b31cb7cb6f3e702b,,,,,,,,,,,,,,,
+Solveur : `scipy.optimize.linprog` (HiGHS) — le vrai solveur LP, invoqué directement (les sorties commitées sont celles du solveur).",,,,,,,,a9c5defb2501f01f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb,md-0,markdown,fr,2563670597e4c685,"# 11 — Corps quadratiques imaginaires, caractères de Legendre et Kronecker
 
 **Navigation** : [<< SERRE-10-empilements-borne-lp-cohn-elkies-Python](SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb) | [Index](README.md) | [SERRE-12-formes-quadratiques-binaires-nombre-classes-Python >>](SERRE-12-formes-quadratiques-binaires-nombre-classes-Python.ipynb)
@@ -97592,7 +97592,7 @@ Console.WriteLine(""Critere general : la famille couvre si et seulement si le pg
 Console.WriteLine(""c'est-a-dire si les f engendrent l'ideal unite (f_1, ..., f_n) = Z."");
 Console.WriteLine(""Sur un anneau A quelconque, le meme critere s'ecrit (f_1, ..., f_n) = A."");
 ",,,,,,,,ab2f143cf70db09e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md36,markdown,fr,7b30d7f323d58789,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,md36,markdown,fr,d9b015aae11a3d29,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
@@ -97601,10 +97601,10 @@ Les huit sections qui precedent sont la visite en images d'un seul geste : la ma
 | 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](../../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (trois fragilites), [Serre100/07](../../SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb) (contre-exemple Terjanian), [Serre100/08](../../SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
-| 4 | **Les correspondances** -- le charme | [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb), [02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](../../SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](../../SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
+| 4 | **Les correspondances** -- le charme | [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb), [02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](../../SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) a [15](../../SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](../../SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb), [04](../../SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100-Python.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,7b30d7f323d58789,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,d9b015aae11a3d29,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb,cd37,code,fr,04c9ab9d4442b273,"
 // V1 -- Les deux styles : la maree montante et le pont vertical.
 var ax1 = new PlanVue(39.4, 76.0, 611.5, 611.5, ""La maree montante : la generalite qui dissout"")
@@ -97990,7 +97990,7 @@ Les quatre etages ne sont pas quatre theories differentes : c'est **la meme** co
 **Le premier etage est le seul que l'on voit.** Les trois suivants remplacent tour a tour « ouvert » par « fleche », puis « union » par « crible », puis « espace » par « categorie ». A chaque remplacement, un theoreme de recollement reste au meme endroit -- mais il s'applique desormais a des objets qui n'ont aucun sens geometrique naif.
 
 **Le mot de la fin.** Ce carnet a dessine six figures. Aucune n'est une preuve : ce sont des **cartes**. La carte ne remplace pas le territoire -- `GROTH-04` compile les enonces, `GROTH-02` les catalogue, `GROTH-03` les met en exercice. Ce que la carte apporte est different : elle permet de savoir ou l'on est avant d'ouvrir un fichier.",,,,,,,,36ef6257fe5adb1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,7b30d7f323d58789,"## 9. Le fil : le charme et la maree
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c36,markdown,fr,d9b015aae11a3d29,"## 9. Le fil : le charme et la maree
 
 Les huit sections qui precedent sont la visite en images d'un seul geste : la maree montante. Le corpus Grothendieck du depot se lit aussi comme un recit en cinq mouvements, guide par le dialogue des deux styles que Serre lui-meme met en scene (distille dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section Le dialogue des deux styles) : la **maree** de Grothendieck -- la generalite qui dissout les problemes -- contre le **charme** des correspondances -- ces ponts que rien ne laissait attendre.
 
@@ -97999,10 +97999,10 @@ Les huit sections qui precedent sont la visite en images d'un seul geste : la ma
 | 1 | **L'idee** -- pourquoi une preuve eclaire | [Geometry-01](../../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) puis [Geo-02](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb) (greffe Sheydvasser) | une figure devient equation, une equation devient preuve |
 | 2 | **Le langage** -- la maree montante | ce carnet (figures 1 a 7), [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb) | categories, cribles, topologie, faisceaux, Yoneda, Zariski -- en images |
 | 3 | **Les fragilites** -- ou la maree s'arrete | [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (trois fragilites), [Serre100/07](../../SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb) (contre-exemple Terjanian), [Serre100/08](../../SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb) | le contre-exemple comme professeur, les limites assumees |
-| 4 | **Les correspondances** -- le charme | [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb), [02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](../../SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb) a [15](../../SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
+| 4 | **Les correspondances** -- le charme | [Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb), [02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb), [Serre100/09](../../SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) a [15](../../SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb) | q-expansions calculees, tables verifiees : la liberte Python |
 | 5 | **Le pont** -- les deux styles se serrent la main | [Serre100/03](../../SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb), [04](../../SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb), lakes `grothendieck_lean` et `hecke_lean`, [Lean-37](Lean-37-Capstone-Serre100-Python.ipynb) | Cech et Yoneda *calcules* : le pont rendu calculable |
 
-Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,7b30d7f323d58789,,,,,,,,,,,,,,,
+Trois visuels ferment la visite, un par temps fort du recit : **V1** les deux styles face a face, **V2** le point unique qui ferme une conjecture, **V3** neuf nombres et quatre carres -- le charme, calcule.",,,,,,,,d9b015aae11a3d29,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb,c40,markdown,fr,673f8446e049c5c4,"**Un point suffit.** La conjecture d'Artin n'etait pas publiee ; c'est le contre-exemple qui a tranche, glisse a l'oreille de Serre pendant l'expose de Bombieri -- le recit et la citation sont distilles dans [Serre100/07](../../SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb). Le point rouge ne contredit pas un detail : il ferme une conjecture entiere, et il verifie la regle 18 > 4^2 -- c'est bien dans le bleu qu'il est plante.
 
 La lecon que le corpus en distille est double. *Un temoin se verifie, il ne se croit pas* -- le carnet Serre100/07 derive ses zeros par deux methodes plus un comptage avant d'en croire un seul. Et *un contre-exemple est un theoreme* -- il se concoit, se lance et se demontre comme tel. C'est le tournant dramatique du fil (mouvement 3) : la maree de la section 7 avait laisse penser que generalite et existence marchaient de pair ; le point rouge marque ou elle s'arrete -- et ou recommence le travail : les fragilites assumees de [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), les frontieres de Mathlib relevees dans [Serre100/08](../../SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb).",,,,,,,,673f8446e049c5c4,,,,,,,,,,,,,,,
@@ -109844,13 +109844,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12-zeros-simples-ligne
 3. **max|Re(rho_k) − 1/2| = 0,0** et **max|zeta(rho_k)| = 6,05e-29**, très en dessous du seuil de 1e-25 (H1 confirmée). Les cent zéros sont sur la partie réelle 1/2 **par construction de l'énumération** (`zetazero` calcule *sur* la ligne ; un zéro hors ligne lui est invisible) : la mesure ne teste donc pas la ligne, seulement que ce sont de vrais zéros. Le carnet vérifie en outre min|zeta'(rho_k)| = 0,7932 (seuil 1e-3), donc ζ' ne s'annule en aucun des cent zéros échantillonnés — H2 confirmée sur ce qu'elle teste : la simplicité des 100 premiers zéros, non la localisation des zéros de ζ' sur la bande critique.
 
 </details>",,,,,,,,e08709d039dc9541,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12-zeros-simples-ligne-critique.ipynb,e9e746a5,markdown,fr,fffe6d4bf65de0d2,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12-zeros-simples-ligne-critique.ipynb,e9e746a5,markdown,fr,e15e49a856b8e096,"## Pour aller plus loin
 
 - **Navigation — accrétion de ce carnet** : [12b-grh-ce-quon-peut-calculer](12b-grh-ce-quon-peut-calculer.ipynb) — les briques qu'un lecteur peut calculer lui-même autour d'une annonce de démonstration, à lire avec son statut épistémique en tête.
 - **Carnet suivant** : [13-bernoulli-zeta-negatifs-todd](13-bernoulli-zeta-negatifs-todd.ipynb) — les valeurs de zeta aux entiers négatifs, qui ferment la série par le côté arithmétique.
 - **Dans la même série** : [09-riemann-lebesgue-fourier](09-riemann-lebesgue-fourier.ipynb) (la décroissance des coefficients, le langage des séries) · [11-riemann-roch](11-riemann-roch.ipynb) (les gaps, du côté géométrique).
-- **Carnet voisin d'une autre série** : [Serre100-09-congruences-tau-lacunarite-delta](../Serre100/09-congruences-tau-lacunarite-delta.ipynb) — les congruences de la fonction tau, un autre lien entre zéros et coefficients.
-- **Frontière Lean** : [`riemann200_lean/Riemann200/LiminfForme.lean`](riemann200_lean/Riemann200/LiminfForme.lean) est le versant formel de ce carnet : il déclare `liminf_ge_iff_eps`, `liminf_ge_mono` et `proportion_depuis_eps`, soit la forme epsilon du théorème A et le passage au comptage (c − ε)·N(T) ≤ X(T).",,,,,,,,fffe6d4bf65de0d2,,,,,,,,,,,,,,,
+- **Carnet voisin d'une autre série** : [Serre100-09-congruences-tau-lacunarite-delta](../Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) — les congruences de la fonction tau, un autre lien entre zéros et coefficients.
+- **Frontière Lean** : [`riemann200_lean/Riemann200/LiminfForme.lean`](riemann200_lean/Riemann200/LiminfForme.lean) est le versant formel de ce carnet : il déclare `liminf_ge_iff_eps`, `liminf_ge_mono` et `proportion_depuis_eps`, soit la forme epsilon du théorème A et le passage au comptage (c − ε)·N(T) ≤ X(T).",,,,,,,,e15e49a856b8e096,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12b-grh-ce-quon-peut-calculer.ipynb,cce24974,markdown,fr,da1a944a53792cce,"# GRH : ce qu'on peut calculer — les briques vérifiables d'une annonce
 
 Accrétion du carnet [12-zeros-simples-ligne-critique](12-zeros-simples-ligne-critique.ipynb), dans la série [Riemann 200](README.md) (EPIC [#20403](https://github.com/jsboige/CoursIA/issues/20403), point 3 de l'issue [#27589](https://github.com/jsboige/CoursIA/issues/27589)).
@@ -111298,7 +111298,7 @@ flowchart TD
 ```
 
 Deux détails que l'interview donne et que le diagramme résume : le calcul de Zagier (« two pages on his desk [...] five days later, he returned six handwritten pages ») a produit **la série en la dérivée de ζ** qui a permis de prouver le RR arithmétique conjecturé ; et le premier calcul du Todd genus arithmétique s'est fait **avec un ordinateur** — Mestre et Soulé essayant les signes d'un polynôme (« let's try one last possibility and then go for a drink [...] miraculously, we obtained a beautiful result »). L'interview situe l'usage de Maple et Maxima par Soulé à cette période en 1987-88 ; **Bonn n'appartient pas à cet épisode** : c'est celui de l'Arbeitstagung où Soulé, avec l'aide de Maxima, confiait à Zagier deux nombres définis pour tout entier n (nœud « Zagier » du diagramme). Ce carnet fait, en miniature et sans l'enjeu, ce qu'ils faisaient : sommer la série et regarder.",,,,,,,,59accd792ad12cf5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb,f6eca6b4,markdown,fr,c960c5b222c4c120,"## 6. Le 691, deux visages
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb,f6eca6b4,markdown,fr,5692e9ee5601a7f6,"## 6. Le 691, deux visages
 
 > « In my thesis, I thus showed that $K_{22}(\mathbb{Z})$ contains an element of order 691, which is the numerator of the twelfth Bernoulli number. » — C. Soulé (interview, **cité** ; thèse d'État 1978, *Groupes arithmétiques et K-théorie des anneaux d'entiers de corps de nombres*)
 
@@ -111306,9 +111306,9 @@ Le même entier vit deux vies indépendantes :
 
 - **Ici (mesuré)** : $B_{12} = -691/2730$, où $691$ est le numérateur et $2730 = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 13$ exactement le produit des premiers $p$ avec $p - 1 \mid 12$ — von Staudt–Clausen pour $k = 6$.
 - **En K-théorie (cité)** : l'ordre d'un élément de $K_{22}(\mathbb{Z})$, exemple des conjectures de Lichtenbaum (les ordres des groupes de K-théorie prédits par les Bernoulli — c'est Loday qui les a présentées à Soulé, ICM Vancouver 1974).
-- **Côté formes modulaires (mesuré dans une autre série)** : $\tau(n) \equiv \sigma_{11}(n) \pmod{691}$ — le carnet [Serre 100-09](../Serre100/09-congruences-tau-lacunarite-delta.ipynb) mesure cette congruence de Ramanujan. Le pont entre les deux visages (Bernoulli ↔ τ) n'est pas démontré ici : il vit dans la théorie, pas dans ce carnet.
+- **Côté formes modulaires (mesuré dans une autre série)** : $\tau(n) \equiv \sigma_{11}(n) \pmod{691}$ — le carnet [Serre 100-09](../Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) mesure cette congruence de Ramanujan. Le pont entre les deux visages (Bernoulli ↔ τ) n'est pas démontré ici : il vit dans la théorie, pas dans ce carnet.
 
-Et pour boucler la boucle des dénominateurs : Sullivan avait montré en note aux CRAS que la classe d'Euler de $SL_n(\mathbb{Z})$ est annihilée par le dénominateur du $n$-ième nombre de Bernoulli (interview, **cité**) — c'est en allant voir Sullivan à propos de cette note que le jeune Soulé s'est fait dire : « You and I do not have the same conception of mathematics. »",,,,,,,,c960c5b222c4c120,,,,,,,,,,,,,,,
+Et pour boucler la boucle des dénominateurs : Sullivan avait montré en note aux CRAS que la classe d'Euler de $SL_n(\mathbb{Z})$ est annihilée par le dénominateur du $n$-ième nombre de Bernoulli (interview, **cité**) — c'est en allant voir Sullivan à propos de cette note que le jeune Soulé s'est fait dire : « You and I do not have the same conception of mathematics. »",,,,,,,,5692e9ee5601a7f6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb,1a7ff5fb,code,fr,6a93b51a26d895fa,"# 691 : le numerateur de B_12 en exact, et la ligne von Staudt qui le porte.
 print(""B_12 ="", B[12])
 print(""Numerateur :"", B[12].numerator, ""| premier ?"",
@@ -111382,12 +111382,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-nega
 - **Le versant « cité » est large, et c'est un choix** : Arakelov, $K_{22}(\mathbb{Z})$, Lichtenbaum, Zagier et Bismut sont racontés par l'interview, pas mesurés. Le carnet tient la frontière : ce qu'il affirme de ces objets est toujours la citation datée, jamais un théorème déguisé.
 - **mpmath est une exception déclarée** (ligne d'outils de l'EPIC, déjà ouverte par R-01/R-02 et R-12) : ζ, sa dérivée et les zéros n'existent pas dans la stdlib.
 - **Le pont 691 entre Bernoulli et τ n'est pas démontré** : les deux visages sont mesurés/cités chacun de son côté, la théorie qui les relie (quitte à passer par $K_{22}$) est hors du carnet.",,,,,,,,061be51adb42cf7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb,3ce5c417,markdown,fr,ab5bd823f04dfbcd,"## Renvois
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb,3ce5c417,markdown,fr,51f7219549a2134e,"## Renvois
 
 - [R-11 — Riemann–Roch](11-riemann-roch.ipynb) : le théorème de 1857 mesuré sur $y^2 = P(x)$ — le socle de la tour.
-- [Serre 100-09](../Serre100/09-congruences-tau-lacunarite-delta.ipynb) : l'autre visage du 691, la congruence $\tau(n) \equiv \sigma_{11}(n)$ mesurée.
+- [Serre 100-09](../Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) : l'autre visage du 691, la congruence $\tau(n) \equiv \sigma_{11}(n)$ mesurée.
 - [R-01 — ζ 1859](01-zeta-1859.ipynb) et [R-12 — zéros simples](12-zeros-simples-ligne-critique.ipynb) : le reste du versant analytique de ζ dans la série.
-- Sources archivées (gisement `Bibliographie IA`) : l'interview Soulé/Pansu (lue en entier avant écriture) ; la lettre Serre–Soulé 1972 et la thèse 1978 sont les sources du grain jumeau [#25101](https://github.com/jsboige/CoursIA/issues/25101), citées ici pour la provenance — la lettre est un scan de 4 pages sans couche texte, ce carnet ne lui attribue rien.",,,,,,,,ab5bd823f04dfbcd,,,,,,,,,,,,,,,
+- Sources archivées (gisement `Bibliographie IA`) : l'interview Soulé/Pansu (lue en entier avant écriture) ; la lettre Serre–Soulé 1972 et la thèse 1978 sont les sources du grain jumeau [#25101](https://github.com/jsboige/CoursIA/issues/25101), citées ici pour la provenance — la lettre est un scan de 4 pages sans couche texte, ce carnet ne lui attribue rien.",,,,,,,,51f7219549a2134e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb,3646399a,markdown,fr,a828dfa94c4973c0,"## À retenir
 
 1. **Les nombres de Bernoulli s'annulent à tous les rangs impairs au-delà de 1.** Les 33 valeurs B_0 à B_32 sont calculées en fractions exactes, et la nullité des 15 rangs impairs est vérifiée sans aucune violation ; B_1 = -1/2, B_2 = 1/6, B_4 = -1/30, B_6 = 1/42, B_10 = 5/66 et B_12 = -691/2730.
@@ -120593,9 +120593,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-29-reciprocite-qua
 Retour à la série : [README de *Serre 100*](README.md)
 
 > *Provenance de production : EPIC [Serre 100 (#16334)](https://github.com/jsboige/CoursIA/issues/16334).*",,,,,,,,e735fad158b062e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb,21135023,markdown,fr,cc36a504f980bad7,"# Serre 100 — Carnet 30 : la fonction de partition p(n) par le théorème des nombres pentagonaux
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb,21135023,markdown,fr,76558de9cdfb9e8f,"# Serre 100 — Carnet 30 : la fonction de partition p(n) par le théorème des nombres pentagonaux
 
-**Navigation** : [<< SERRE-29-reciprocite-quadratique-legendre-Python](SERRE-29-reciprocite-quadratique-legendre-Python.ipynb) | [Index](README.md) | [30b-identites-rogers-ramanujan-Python >>](30b-identites-rogers-ramanujan-Python.ipynb)
+**Navigation** : [<< SERRE-29-reciprocite-quadratique-legendre-Python](SERRE-29-reciprocite-quadratique-legendre-Python.ipynb) | [Index](README.md) | [SERRE-30b-identites-rogers-ramanujan-Python >>](SERRE-30b-identites-rogers-ramanujan-Python.ipynb)
 
 La **fonction de partition** `p(n)` compte le nombre de façons d'écrire l'entier `n` comme
 somme non ordonnée d'entiers positifs (une *partition* : `5 = 4+1 = 3+2 = 3+1+1 = 2+2+1 = …`,
@@ -120619,7 +120619,7 @@ Le parcours est en trois temps :
    log, asymptotique de Hardy–Ramanujan confrontée aux valeurs exactes.
 
 Trois exercices reprennent chacun un fil du carnet : réimplémenter la récurrence, vérifier
-numériquement l'identité du produit, tracer la convergence de l'asymptotique.",,,,,,,,cc36a504f980bad7,,,,,,,,,,,,,,,
+numériquement l'identité du produit, tracer la convergence de l'asymptotique.",,,,,,,,76558de9cdfb9e8f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb,3c8bd0d9,code,fr,cc51f23b02c0b322,"import math
 
 # Python stdlib uniquement (matplotlib pour la figure), comme le reste de la serie.
@@ -120931,9 +120931,9 @@ Hardy–Ramanujan est le premier terme), les identités de Rogers–Ramanujan (p
 contrainte d'écart entre parts), et les congruences de Ramanujan — dont la sortie de la
 section 1 offre déjà trois instances : `p(4) = 5`, `p(9) = 30` et `p(14) = 135` sont toutes
 divisibles par 5, comme l'exige `p(5k+4) ≡ 0 (mod 5)`.",,,,,,,,a825086f098464cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb,31-01,markdown,fr,6d2171fac21862d3,"# 31 — Le squelette de Soulé : de l'arbre de Farey à SL₃(ℤ)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb,31-01,markdown,fr,0c79cfdfba11e6c7,"# 31 — Le squelette de Soulé : de l'arbre de Farey à SL₃(ℤ)
 
-**Navigation** : [<< 30b-identites-rogers-ramanujan-Python](30b-identites-rogers-ramanujan-Python.ipynb) | [Index](README.md)
+**Navigation** : [<< SERRE-30b-identites-rogers-ramanujan-Python](SERRE-30b-identites-rogers-ramanujan-Python.ipynb) | [Index](README.md)
 
 Ce carnet prolonge le fil des carnets 19 et 20c. Le carnet 19 mesure l'arbre de Farey et la structure de SL₂(ℤ) ; le carnet 20c calcule H¹ et H² de groupes finis. Ici, nous suivons le passage de l'arbre au squelette de dimension 3 construit par Christophe Soulé pour SL₃(ℤ).
 
@@ -120941,7 +120941,7 @@ Le fil historique est simple. Godement demande à Serre s'il existe, pour les gr
 
 **Ce que ce carnet fait, et ce qu'il ne fait pas.** Il mesure des objets finis et exacts : ordres finis dans SL₂(ℤ) et SL₃(ℤ) sur une boîte bornée, dénominateurs de Bernoulli, graphe d'incidence du plan projectif fini, vecteurs minimaux du réseau A₃. Il ne recalcule pas H*(SL₃(ℤ)) et ne prouve pas le théorème du rétracte : ces résultats restent cités de la thèse de 1978.
 
-**Convention de statut.** *Mesuré* signifie que la sortie du carnet contient le calcul. *Cité* signifie que l'énoncé vient d'une source archivée et n'est pas revérifié ici.",,,,,,,,6d2171fac21862d3,,,,,,,,,,,,,,,
+**Convention de statut.** *Mesuré* signifie que la sortie du carnet contient le calcul. *Cité* signifie que l'énoncé vient d'une source archivée et n'est pas revérifié ici.",,,,,,,,0c79cfdfba11e6c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb,31-02,markdown,fr,8ad6afa7c88f38ec,"## 1. Le fil historique
 
 L'entretien de Pierre Pansu avec Christophe Soulé (IHES) raconte la genèse. Godement avait demandé à Serre si, comme pour SL₂(ℤ), il existait un arbre associé aux groupes fuchsiens. Serre a écrit *Trees*. Soulé a ensuite proposé une idée pour construire un objet analogue en dimension supérieure ; Serre a répondu par une lettre qui commence par « Your statement is quite natural... » et donne une idée de preuve.
@@ -125346,17 +125346,17 @@ Le tableau de la section précédente se lit de trois façons, qui ne se valent 
 
 **Ce que la mesure ne dit pas.** L'accord entre la chaîne de R-08 et la chaîne lemniscatique du carnet se tient à $2{,}5\times 10^{-7}$ près — $3{,}6\times 10^{-8}$ avec la quadrature fine. C'est un contrôle d'implémentation, pas une preuve de justesse : les deux écritures pourraient être fautives de la même façon. Et l'exposant mesuré reste **le nôtre**, attaché à **notre** protocole ; il ne comble pas le vide que la section 5.3 a constaté chez Rodin–Sullivan, dont la preuve ne donne aucun taux de convergence.
 ",,,,,,,,a88cec4f75f08d86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb,0933a8ec,markdown,fr,f7aa6b532121fe0e,"### Où ce pont s'insère — les voisins, et ce que les plis Stacks portent
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb,0933a8ec,markdown,fr,58cc08b34fa37d2c,"### Où ce pont s'insère — les voisins, et ce que les plis Stacks portent
 
 | Voisin | Ce qu'il mesure, dans ses sorties | Ce qu'il laisse dehors |
 |---|---|---|
-| [09 — τ de Ramanujan, congruences, lacunarité de Δ](09-congruences-tau-lacunarite-delta.ipynb) | la borne de Ramanujan–Deligne $\|\tau(p)\| \le 2p^{11/2}$ sur les premiers $p \le 300$ ; 691 et la parité ; la liste des $\eta^r$ lacunaires | la preuve : « la preuve, elle, vit dans la cohomologie étale » |
+| [09 — τ de Ramanujan, congruences, lacunarité de Δ](SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) | la borne de Ramanujan–Deligne $\|\tau(p)\| \le 2p^{11/2}$ sur les premiers $p \le 300$ ; 691 et la parité ; la liste des $\eta^r$ lacunaires | la preuve : « la preuve, elle, vit dans la cohomologie étale » |
 | [21 — les opérateurs de Hecke, calculés](SERRE-21-operateurs-hecke-formes-modulaires-Python.ipynb) | la même borne sur $p \le 800$ (139 premiers, maximum $0{,}96$ à $p = 103$) ; l'algèbre de Hecke de $S_{24}$ en matrices entières | le carnet le dit lui-même : il « ne calcule aucune fonction $L$ » |
 | [12b — GRH : ce qu'on peut calculer](../Riemann200/12b-grh-ce-quon-peut-calculer.ipynb) | partie A : les points d'une courbe sur $\mathbb{F}_{p^n}$, la borne de Hasse (rapport $\le 0{,}671$ sur six courbes) ; partie B : $\psi$, les zéros de $\zeta$ | l'hypothèse de Riemann **classique** — $\zeta$ sur les complexes ; sa partie A ne calcule aucune zêta |
 
 Trois carnets, donc, et trois fenêtres distinctes. Les deux premiers mesurent une **conséquence** de Deligne 1974 sur des coefficients ($\tau(p)$) ; le troisième travaille côté **analyse** ($\zeta$ et ses zéros, dont la ligne critique est l'objet de RH/GRH). Aucun ne calcule $Z_X(T) = \exp\bigl(\sum_{m \ge 1} \#X(\mathbb{F}_{q^m})\,T^m/m\bigr)$, la fonction zêta **de la variété** : c'est cet objet, et lui seul, dont la rationalité et les valeurs propres de Frobenius sont les conjectures de Weil — c'est lui que la section 6 calcule. La distinction n'est pas une nuance de vocabulaire : l'hypothèse de Riemann classique — et l'annonce dont 12b examine les briques — porte sur les zéros de $\zeta$ sur $\mathbb{C}$ ; la conjecture de Weil porte sur les valeurs propres de Frobenius en caractéristique $p$.
 
-**Les plis Stacks (#25066), délimités.** Le README de Weil, lu à la révision `27cdb20`, dit construire la formalisation « on Mathlib and on the Stacks Project in Lean », et rattache le théorème de Deligne au **tag Stacks `03VH`** (`LAdicSheaf.weightBound`, prouvé côté `StacksFrontier`). Nos plis, eux, portent les fondations et l'outillage : carte des 119 chapitres et relevé des tags (pli 1, #26786), adjonctions entre notre lake Grothendieck et les tags Stacks avec un organe qui vérifie la provenance de chaque tag (pli 2), passerelle tags ↔ Parties du lake. Leur fil ne nomme ni Weil ni fonction zêta : un relevé de tags, pas une formalisation. Le pont se fait par le **tag**, chacun depuis son bord — et la lecture croisée s'arrête là. C'est la frontière honnête : la compilation Lean reste non faite ici (voir « ce que l'expérience ne démontre pas »).",,,,,,,,f7aa6b532121fe0e,,,,,,,,,,,,,,,
+**Les plis Stacks (#25066), délimités.** Le README de Weil, lu à la révision `27cdb20`, dit construire la formalisation « on Mathlib and on the Stacks Project in Lean », et rattache le théorème de Deligne au **tag Stacks `03VH`** (`LAdicSheaf.weightBound`, prouvé côté `StacksFrontier`). Nos plis, eux, portent les fondations et l'outillage : carte des 119 chapitres et relevé des tags (pli 1, #26786), adjonctions entre notre lake Grothendieck et les tags Stacks avec un organe qui vérifie la provenance de chaque tag (pli 2), passerelle tags ↔ Parties du lake. Leur fil ne nomme ni Weil ni fonction zêta : un relevé de tags, pas une formalisation. Le pont se fait par le **tag**, chacun depuis son bord — et la lecture croisée s'arrête là. C'est la frontière honnête : la compilation Lean reste non faite ici (voir « ce que l'expérience ne démontre pas »).",,,,,,,,58cc08b34fa37d2c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb,6c5e2f72,markdown,fr,61ee224b81487ca5,"## 7. Compter dans les extensions — la prédiction de la trace, mise à l'épreuve
 
 La section 5 a **déduit** les comptages $N_r = \#E(\mathbb{F}_{p^r})$ de la seule trace, par la formule de Frobenius ; la section 6 en a tiré la fonction zêta, là encore depuis la trace. Aucun de ces nombres n'a été **compté** : la vérification $r = 1$ de la section 5 est la seule où le carnet confronte la formule à un dénombrement. Il manque le geste qui donne à ces valeurs le statut de comptages — les dénombrer dans les extensions, sans rien emprunter à la prédiction.

@@ -58,7 +58,7 @@ Le travail Grothendieck de la série se lit aussi comme un parcours transversal,
 1. **L'idée** — quand une figure devient équation, puis preuve : [Geometry-01](../../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) et [Geometry-02](../../SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb).
 2. **Le langage** — le vocabulaire grothendieckien (cribles, topologies, faisceaux) : [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), l'atelier [GROTH-03](Grothendieck/GROTH-03-Atelier-Python.ipynb), le companion formel [GROTH-04](Grothendieck/GROTH-04-Companion-Lean.ipynb), la visite visuelle [Lean-15](Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
 3. **Les fragilités** — ce que le langage ne garantit pas : les trois fragilités de [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), la frontière des zéros avec Terjanian ([Serre100/07](../../SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb)) et Serre dans Mathlib ([Serre100/08](../../SciencesCalcul/Mathematiques/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb)).
-4. **Les correspondances** — les liens qui dépassent le langage : formes modulaires ([Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb)), Moonshine et l'invariant j ([Langlands 02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb)), la chaîne Serre100 de [09](../../SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb) à [15](../../SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb).
+4. **Les correspondances** — les liens qui dépassent le langage : formes modulaires ([Langlands 01](../../SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb)), Moonshine et l'invariant j ([Langlands 02](../../SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb)), la chaîne Serre100 de [09](../../SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb) à [15](../../SciencesCalcul/Mathematiques/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb).
 5. **Le pont** — de la géométrie à la cohomologie : Čech ([Serre100/03](../../SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb)), Yoneda ([Serre100/04](../../SciencesCalcul/Mathematiques/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb)), les lakes `grothendieck_lean` et `hecke_lean`, jusqu'au capstone [Lean-37](Lean-37-Capstone-Serre100-Python.ipynb).
 
 ### La ligne des cinq temps — les 18 carnets « outil »
@@ -727,7 +727,7 @@ Lean/
 │   ├── SERRE-06-bulles-minkowski-Python.ipynb
 │   ├── SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb
 │   ├── SERRE-08-serre-dans-mathlib-Lean.ipynb
-│   ├── 09-congruences-tau-lacunarite-delta.ipynb
+│   ├── SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb
 │   ├── serre100_lean/             # Lake Serre 100 (Hasse, MZV, Yoneda, caractères — modules FR + jumeaux _en)
 │   └── README.md
 ├── MIMO/                          # Sous-série détection MIMO par flips (budget de descente, seuil 2·log N, converse natif) : [README](MIMO/README.md)
