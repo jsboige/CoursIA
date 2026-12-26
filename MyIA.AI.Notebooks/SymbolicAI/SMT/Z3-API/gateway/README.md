@@ -134,7 +134,9 @@ Lisez aussi la fin de `solve_grid`. Le code extrait une grille uniquement pour `
 
 ### Du lanceur au noyau
 
-Le lanceur prend pour point de départ son propre dossier, le communique au noyau par `Z3_GATEWAY_CORE_DIR` et démarre Jupyter Kernel Gateway en mode `notebook-http`. Le paquet installé s’appelle `jupyter_kernel_gateway` et le module Python `kernel_gateway`.
+#### Échec de démarrage — ce que voit l'opérateur
+
+Le lanceur prend pour point de départ son propre dossier, le communique au noyau par `Z3_GATEWAY_CORE_DIR` et démarre Jupyter Kernel Gateway en mode `notebook-http`. Il peut être appelé depuis un autre répertoire en indiquant le chemin de `run_gateway.py` ; les instructions de démarrage ci-dessus se placent dans son dossier pour simplifier les commandes. Le paquet installé s’appelle `jupyter_kernel_gateway` et le module Python `kernel_gateway`.
 
 La cellule de préparation cherche d’abord le cœur dans le dossier indiqué par la variable, puis dans le répertoire courant et à partir des répertoires parents. Si le premier emplacement est inutilisable, la recherche se poursuit. En cas d’échec de chargement, la cellule peut encore transmettre un diagnostic au client si le noyau fonctionne.
 
