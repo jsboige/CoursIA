@@ -69,7 +69,7 @@ Chaque requête repart des paramètres initiaux. Pour conserver le résultat de 
 }
 ```
 
-Les rangs égaux indiquent le nul. Avec cette probabilité de nul, les moyennes se rapprochent de 25 et atteignent 26,0604 et 23,9396. L’écart-type commun descend à 5,6926. Supprimez le champ `draw_probability`. Sa valeur par défaut est zéro et la marge de nul est alors nulle. Dans cette implémentation, le même historique donne 26,0562 et 23,9438, avec un écart-type de 7,1945.
+Les rangs égaux indiquent le nul. Avec cette probabilité de nul, les moyennes se rapprochent de 25 et atteignent 26,0604 et 23,9396. L’écart-type commun descend à 5,6926. Supprimez le champ `draw_probability`. Sa valeur par défaut est zéro et la marge de nul est alors nulle. Dans l’implémentation corrigée par #34906, le même historique donne 26,0562 et 23,9438, avec un écart-type de 5,6904.
 
 ### Lire les entrées et les erreurs
 

@@ -75,6 +75,67 @@ Pour des événements qui se recouvrent, [DutchBook.lean](Coherence/DutchBook.le
 
 Reprenez la machine du début et supposez que sa moyenne soit inconnue. Après une récompense faible, une politique pourrait changer de bras. Quelle information devrait figurer dans l’état pour que la valeur d’une observation future puisse infléchir le choix ? Comparez votre proposition à [l’exemple où un signal modifie la décision de forer](../voi/README.md).
 
+### Ce qui est formalisé
+
+Le problème général du bandit actualisé consiste à choisir des bras incertains en tenant compte des observations et de leur valeur future. Le projet en formalise ici un **modèle à moyennes connues** : `BanditArm` porte `trueMean`, l'indice est défini comme cette moyenne et la valeur actualisée somme les moyennes choisies. Ce n'est ni une définition de l'indice général par arrêt optimal, ni une espérance probabiliste formalisée. Les identités géométriques sont prouvées ; l'optimalité de la politique dans ce modèle est énoncée mais sa preuve reste admise.
+
+La représentation de von Neumann–Morgenstern relie les préférences entre loteries à l'espérance d'une fonction d'utilité. Ici, l'existence d'une représentation entraîne les axiomes de rationalité ; la construction inverse reste ouverte. La complétude et la transitivité découlent de l'ordre des réels, l'indépendance de l'affinité de l'espérance et la continuité d'une interpolation. Une transformation affine positive préserve une représentation existante : ce résultat ne démontre pas à lui seul l'unicité de toutes les représentations. Les primitives comprennent les loteries finies, leur espérance et leur mélange convexe.
+
+La cohérence de de Finetti relie les prix de paris à l'absence de perte certaine. Le projet construit un Dutch Book lorsque l'inclusion–exclusion est violée et en déduit une condition d'additivité. Il traite aussi les prix d'un ticket unique et certains portefeuilles issus de poids normalisés. L'équivalence générale pour des portefeuilles arbitraires reste ouverte.
+
+#### Mécanisme du Dutch Book — pourquoi la cohérence force l'additivité
+
+```mermaid
+flowchart TD
+    P[Prix des tickets sur A, B, leur intersection et leur union]
+    P --> D{Inclusion-exclusion violée ?}
+    D -->|Oui| B[Mises opposées sur les quatre tickets]
+    B --> C[Les paiements dépendant de l'état se compensent]
+    C --> L[Le signe des mises donne une perte certaine]
+    L --> A[Par contraposée : cohérence implique inclusion-exclusion]
+```
+
+#### Pourquoi des probabilités ?
+
+L'argument relie les prix de paris cohérents à des contraintes que satisfont les probabilités. Il fournit ainsi une motivation épistémique pour les distributions utilisées dans les parcours Infer.NET et PyMC, distincte des préférences sous risque étudiées par `Utility`. Les résultats effectivement prouvés sont ceux indiqués ci-dessus, pas une équivalence générale déjà établie.
+
+### Modules
+
+| Fichier | Contenu |
+|---|---|
+| [Gittins/Basic.lean](Gittins/Basic.lean) | Bras, instances, politiques et historiques. |
+| [Gittins/Discount.lean](Gittins/Discount.lean) | Sommes géométriques et actualisation. |
+| [Gittins/Panel.lean](Gittins/Panel.lean) | Exemples et convergence des sommes partielles actualisées. |
+| [Gittins/GittinsTheorem.lean](Gittins/GittinsTheorem.lean) | Indice à moyenne connue, politique et énoncé d'optimalité admis. |
+| [Gittins.lean](Gittins.lean) | Imports du module. |
+| [Utility/Basic.lean](Utility/Basic.lean) | Loteries, espérance et mélange convexe. |
+| [Utility/Axioms.lean](Utility/Axioms.lean) | Axiomes de préférence. |
+| [Utility/Representation.lean](Utility/Representation.lean) | Représentation, rationalité et stabilité affine. |
+| [Utility.lean](Utility.lean) | Imports du module. |
+| [Coherence/Basic.lean](Coherence/Basic.lean) | Événements, prix et indicatrices. |
+| [Coherence/DutchBook.lean](Coherence/DutchBook.lean) | Livrets de paris et inclusion-exclusion. |
+| [Coherence/Probability.lean](Coherence/Probability.lean) | Prix cohérents et probabilités dans les cas formalisés. |
+| [Coherence/Premium.lean](Coherence/Premium.lean) | Application des prix cohérents aux primes d'assurance. |
+| [Coherence.lean](Coherence.lean) | Imports du module. |
+
+### État du verrou Gittins
+
+| Élément | État dans le modèle | Limite |
+|---|---|---|
+| `gittinsIndex` et `gittins_index_known_arm` | Définition par `trueMean` et égalité définitionnelle | Aucun apprentissage ni arrêt optimal général. |
+| `discountedValue` | Somme actualisée des moyennes des bras choisis | Pas d'espérance sur une loi de récompense. |
+| `gittins_optimality` | Énoncé pour le modèle à moyennes connues | Preuve admise par `sorry`. |
+
+L'ancien obstacle d'ordre sur `Float` a été évité par le passage à `ℝ` (#5272) : la réflexivité s'applique aux réels, tandis que `NaN ≤ NaN` ne vaut pas pour les flottants. `gittins_index_monotone_discount` exprime cette égalité dans le modèle actuel. `gittins_beats_greedy` est un témoin `True := trivial`, pas une comparaison substantielle. La définition de `discountedValue` a remplacé un ancien site admis (#24705) ; elle donne un sens à l'énoncé indépendamment de sa preuve.
+
+#### Pourquoi la question générale reste ouverte
+
+Pour le problème général, une formalisation devrait représenter l'incertitude, l'évolution des connaissances et l'arrêt optimal, puis justifier le choix d'une politique. La note historique mentionne notamment programmation dynamique, décomposabilité des indices et récurrence sur l'horizon. Ces besoins ne prouvent pas que l'énoncé simplifié actuel exige toutes ces constructions : sa preuve reste à examiner séparément. Voir [l'issue #34879](https://github.com/jsboige/CoursIA/issues/34879).
+
+Dans `Discount.lean`, `geometric_series_converges`, `present_value_constant` et `discount_monotone` établissent les identités d'actualisation ; les sommes partielles et leur forme close sont également présentes (#4252). Dans `Representation.lean`, `rep_complete`, `rep_transitive`, `rep_independent` et `rep_continuous` contribuent à la direction de représentation vers rationalité ; `rep_strict_iff` et `rep_indifference_iff` caractérisent préférence stricte et indifférence (#4250).
+
+Dans `DutchBook.lean`, `non_additive_implies_dutch_book` utilise des mises explicites sur les tickets de A, B, leur intersection et leur union ; `coherent_on_implies_additive` en est la contraposée. `single_coherent_iff_prob_bounds` traite les bornes pour un ticket (#4193), et `priceFromWeights_single_coherent` construit des prix mono-cohérents à partir de poids appropriés (#4244). Pour un parcours connexe, [Infer](../../Infer/README.md) et [PyMC](../../PyMC/README.md) appliquent le calcul d'espérances à des distributions postérieures.
+
 ## Ressources — Tous niveaux
 
 - [Imports du module sur les bandits](Gittins.lean) · [Utilité espérée](Utility.lean) · [Cohérence des prix](Coherence.lean)
