@@ -25,6 +25,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,16 +54,16 @@ def git_show_blob(sha: str, path: str) -> str | None:
 
 def scan_against_base(head_text: str, base_text: str, label: str) -> tuple[int, dict]:
     """Run the organ with --base on two temp files. Return (count, by_kind)."""
-    scratch = Path("/tmp")
-    base_p = scratch / f"_base_{label}.ipynb"
-    head_p = scratch / f"_head_{label}.ipynb"
-    base_p.write_text(base_text, encoding="utf-8")
-    head_p.write_text(head_text, encoding="utf-8")
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), str(head_p), "--base", str(base_p), "--json"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
-    )
+    with tempfile.TemporaryDirectory(prefix="positive_control_17464_") as scratch:
+        base_p = Path(scratch) / f"_base_{label}.ipynb"
+        head_p = Path(scratch) / f"_head_{label}.ipynb"
+        base_p.write_text(base_text, encoding="utf-8")
+        head_p.write_text(head_text, encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), str(head_p), "--base", str(base_p), "--json"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
+        )
     if proc.returncode not in (0, 2):
         raise RuntimeError(f"organ crashed for {label}: rc={proc.returncode}\nstderr={proc.stderr}")
     rows = json.loads(proc.stdout)

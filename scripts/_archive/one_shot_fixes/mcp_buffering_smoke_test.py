@@ -29,6 +29,7 @@ Requirements:
 import json
 import os
 import sys
+import tempfile
 import time
 import traceback
 from datetime import datetime
@@ -175,7 +176,8 @@ def create_stress_notebook(path: str, mode: str = "long_output") -> dict:
 
 def run_smoke_test():
     """Main smoke test entry point. Creates notebooks and prints test plan."""
-    output_dir = Path(os.environ.get('SMOKE_OUTPUT_DIR', '/tmp/mcp_smoke_results'))
+    output_dir = Path(os.environ.get(
+        'SMOKE_OUTPUT_DIR', os.path.join(tempfile.gettempdir(), 'mcp_smoke_results')))
     output_dir.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')

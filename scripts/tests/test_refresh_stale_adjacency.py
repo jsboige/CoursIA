@@ -27,6 +27,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -283,6 +284,37 @@ def test_refresh_one_refreshes_when_stale_failing(fake_run):
     assert result["always_on_failing"] is True
     assert result["would_refresh"] is True
     assert result["refreshed"] is True  # dry-run, virtual
+
+
+def test_refresh_one_file_fallback_leaves_nothing_behind(fake_run, monkeypatch):
+    """Si gh refuse `--body-file -`, le corps passe par un fichier éphémère.
+
+    Le fichier vit dans un dossier temporaire du système (#34900 : `/tmp` en
+    dur visait `<lecteur>:\\tmp` sous Windows), porte le corps complet au moment
+    de l'appel, et n'existe plus après.
+    """
+    _setup_fake_for_pr(fake_run, 13812, PR_BODY_OK, always_on_failing=True)
+    fake_run.specs[("pr", "edit", "13812", "--body-file", "-")] = (
+        1, "", "unknown flag: --body-file -")
+    vus: list[tuple[Path, str]] = []
+    appel = rsa.run_gh
+
+    def run_gh(*args, **kwargs):
+        if args[:2] == ("pr", "edit"):
+            vus.append((Path(args[-1]), Path(args[-1]).read_text(encoding="utf-8")))
+        return appel(*args, **kwargs)
+
+    monkeypatch.setattr(rsa, "run_gh", run_gh)
+    merged_window = [
+        {"number": 999, "body": "Grain: MED/tooling -- lane myia-po-2026:CoursIA -- prev: MED/guard #998\n",
+         "mergedAt": "2026-09-01T07:00:00Z"},
+    ]
+    result = rsa.refresh_one(13812, dry_run=False, merged_window=merged_window)
+    assert result["refreshed"] is True
+    [(chemin, corps)] = vus
+    assert Path(tempfile.gettempdir()) in chemin.parents
+    assert "<!-- refresh-adj:" in corps and PR_BODY_OK.strip() in corps
+    assert not chemin.exists()
 
 
 def test_refresh_one_refuses_when_real_failing(fake_run):
