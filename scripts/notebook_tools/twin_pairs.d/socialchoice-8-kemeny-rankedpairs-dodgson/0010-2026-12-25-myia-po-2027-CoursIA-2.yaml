@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA-2
+python_sha: 1c15cc7c66aa6853997bb192f9457e8a9f01fc5e
+csharp_sha: dd0984846d4ad7b7567025696cabd549412c94eb
+content_python_sha: b665bb778a3596062881b4c4ccac313ee21e7da44b0a213cfed0e1d7f3f33ffe
+content_csharp_sha: fe5143077ddc77c90fb1df161cc6a01cbc66fb114896bf7f1a2a141434336789
+rust_sha: f19ab49fb9cf9eb7392f6febaa83e3db6f2f9fe4
+content_rust_sha: f3c0f52eab06845d6eb777322a91e64640d2c48578cb29d24f628627fee56631
+reason: 'H1 seul : SocialChoice -> ChoixSocial'
+audit_kind: manual

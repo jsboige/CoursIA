@@ -1,0 +1,8 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA-2
+python_sha: 457ba05949b2c8f713a705e60e046cf0a911391d
+csharp_sha: bfd9f3db07ec24b9f3d90c7bdd9b50d9ef28857e
+content_python_sha: 4a7e4b4c6ab22f7c85c5baa07e306b62a7b05e1f442afcf5bb1f25ad52a22b22
+content_csharp_sha: 0aca2ea0cc99b38b68ff7e0c0d7c15554cb59c34a6bbe1e8bcc23297908f2d55
+reason: 'H1 seul : SocialChoice -> ChoixSocial'
+audit_kind: manual
