@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: 05ade2b8090a38e0b850fc55b3f2a2b372ad25c3
+csharp_sha: 31f522df39ed2f2ab64a97cd0cb034a7de0cfc2a
+content_python_sha: 95acde677d390c127167acd3f16cc0fe5cf13aff17fd837ac8f6d037f8507d38
+content_csharp_sha: 80a94128ce43b5818512792d05e906d558c25eacda2fad26a20f277ca24230b2
+rust_sha: 8b0a62777830a1edd81369da85af3b993da14335
+content_rust_sha: 341a0d01854786fbb12a1d189ab8a3fdd6d27a155a09eadd15f222827ece8f83
+reason: 'Issue #34647, fiche #34122 : titre du second graphique (maximum proche de
+  f*), consigne de l''exercice 1 (pas de valeur si f* <= 0) et conclusion (deux valeurs
+  proches, pas une symetrie exacte) alignes en Python et en C# ; sorties textuelles
+  identiques.'
+audit_kind: manual
