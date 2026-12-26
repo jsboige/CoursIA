@@ -1,6 +1,6 @@
 # Secrets hygiene & coordinator discipline — detail
 
-> REFERENCE — vivante — dernière révision 2026-12-23
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 
 
@@ -366,7 +366,7 @@ Les 4 mecanismes correctifs (chaque cycle, par lane) :
 > des trois mesures, l'invocation de l'organe, l'avertissement sur `exit 0` et la table de decision
 > restent dans la rule, ou elles sont operatoires. Ce qui suit est le recit de l'incident et la
 > justification des defauts d'arbitrage — le contexte qui explique *pourquoi* la garde a cette forme,
-> pas la garde elle-meme. L'organe reel est `scripts/check_coordinator_identity.py` et ses tests : ils
+> pas la garde elle-meme. L'organe reel est `scripts/ci/check_coordinator_identity.py` et ses tests : ils
 > portent les deux premieres mesures et **ne coutent rien au contexte**.
 
 **Incident fondateur (2026-09-11).** Un reboot machine a tue la session coordinateur et son cron

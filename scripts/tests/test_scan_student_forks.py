@@ -1,4 +1,4 @@
-"""Tests for scripts/scan_student_forks.py — student fork scanner.
+"""Tests for scripts/ci/scan_student_forks.py — student fork scanner.
 
 Tests focus on pure functions (name normalization, dataclass construction).
 API-calling functions (gh_api, list_forks, etc.) are excluded from unit tests
@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
 from scan_student_forks import (
     ECE_REPOS,
     REPOS,

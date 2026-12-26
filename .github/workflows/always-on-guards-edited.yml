@@ -231,7 +231,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/base_not_main.py --pr "${{ github.event.pull_request.number }}"
+        run: python scripts/ci/base_not_main.py --pr "${{ github.event.pull_request.number }}"
 
       # ------------------------------------------------------------------
       # ORGANE 2 (advisory) : stale-base-warning. Porte verbatim depuis
