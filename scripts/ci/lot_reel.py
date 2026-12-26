@@ -88,8 +88,8 @@ ARTEFACT = "lot-attribution"
 #: Etats de la suite lourde (`suite_lourde`) dont le verdict revient au lot.
 A_JUGER = ("sautee", "interrompue")
 
-#: Taille d'un lot. La suite coute le meme temps pour une PR ou pour vingt-cinq ;
-#: seule la recherche du coupable grandit avec le lot (un rejeu par PR).
+#: Taille max du lot : garde le coût de la recherche du coupable à 25 rejeux
+#: individuels au plus après le test commun. La suite complète, elle, est fixe.
 TAILLE_MAX = 25
 #: Ecart minimal entre deux departs : laisse le temps au lot de se remplir.
 INTERVALLE_S = 90 * 60
@@ -388,26 +388,40 @@ def eligibles(prs: list[dict]) -> list[dict]:
     return sorted(retenues, key=lambda p: (not p["approuvee"], p["pr"]))
 
 
-def choisir(forge: Forge, etat: dict, seules: list[int]) -> list[dict]:
-    """La composition du prochain lot : une moitie en attente, sinon les PRs a tester."""
+def choisir(forge: Forge, etat: dict, seules: list[int]) -> tuple[list[dict], int]:
+    """Rend le prochain lot et le nombre d'approuvees a juger laisse hors lot."""
     candidates = eligibles(forge.prs_ouvertes())
     if seules:
-        return [p for p in candidates if p["pr"] in seules]
+        return [p for p in candidates if p["pr"] in seules], 0
     # Deux pannes de suite a cette tete : une troisieme n'apprendrait rien. Un push,
     # ou `--pr`, la remet en jeu.
     deja = etat.get("sans_verdict", {})
     etat["sans_verdict"] = {str(p["pr"]): p["tete"] for p in candidates
                             if deja.get(str(p["pr"])) == p["tete"]}
     candidates = [p for p in candidates if str(p["pr"]) not in etat["sans_verdict"]]
-    while etat["a_scinder"]:
-        moitie = set(etat["a_scinder"].pop(0))
-        restantes = [p for p in candidates if p["pr"] in moitie]
-        if restantes:
-            return restantes
     with ThreadPoolExecutor(max_workers=8) as pool:
         etats = pool.map(lambda pr: suite_lourde(forge.jambes(pr["tete"])), candidates)
-        a_juger = [pr for pr, etat in zip(candidates, etats) if etat in A_JUGER]
-    return a_juger[:TAILLE_MAX]
+        a_juger = [pr for pr, etat_pr in zip(candidates, etats) if etat_pr in A_JUGER]
+
+    # Une moitie interrompue garde la priorite, mais n'echappe pas au filtre : une
+    # PR dont la suite est absente ne peut ni retenir cette moitie ni son remplissage.
+    moitie_a_juger: list[dict] = []
+    while etat["a_scinder"] and not moitie_a_juger:
+        moitie = set(etat["a_scinder"].pop(0))
+        moitie_a_juger = [pr for pr in a_juger if pr["pr"] in moitie]
+
+    if moitie_a_juger:
+        ids_moitie = {pr["pr"] for pr in moitie_a_juger}
+        remplissage = [pr for pr in a_juger if pr["pr"] not in ids_moitie]
+        selection = (moitie_a_juger + remplissage)[:TAILLE_MAX]
+    else:
+        selection = a_juger[:TAILLE_MAX]
+
+    ids_selection = {pr["pr"] for pr in selection}
+    approuvees_hors_lot = sum(
+        pr["approuvee"] for pr in a_juger if pr["pr"] not in ids_selection
+    )
+    return selection, approuvees_hors_lot
 
 
 # --- le tour ---------------------------------------------------------------------------
@@ -751,8 +765,9 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
     attente = INTERVALLE_S - (time.time() - etat["dernier_depart"])
     if attente > 0 and not maintenant and not etat["a_scinder"]:
         return " | ".join([*dit, f"prochain lot dans {int(attente // 60)} min"])
-    prs = choisir(forge, etat, seules or [])
+    prs, approuvees_hors_lot = choisir(forge, etat, seules or [])
     dit.append(partir(forge, etat, prs, a_blanc) if prs else "aucune PR a tester")
+    dit.append(f"{approuvees_hors_lot} PR approuvee(s) restent hors du lot")
     return " | ".join(dit)
 
 
