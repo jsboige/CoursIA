@@ -14977,7 +14977,7 @@ if (diagnostic is { } constat)
 }
 else
     Console.WriteLine(""À compléter : segment et seuil sur la grille."");",,,,,,,,ecf510594f74e45c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb,cb4d4b81062d,markdown,fr,f041582480dcdf32,"## À retenir
+MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb,cb4d4b81062d,markdown,fr,f0641896217c6b06,"## À retenir
 
 - Les références séparée et commune tirent des conséquences opposées de l’hétérogénéité.
 - La mise en commun partielle estime la force du collectif à partir des données.
@@ -15004,8 +15004,8 @@ Une grande hétérogénéité signifie qu’une prime commune gomme des différe
 ## Pour aller plus loin
 
 - [Crédibilité de Bühlmann–Straub](Actuariat-03-Actuarial-Credibility-Python.ipynb).
-- [Modèles hiérarchiques en Infer.NET](../../../Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb) et [en PyMC](../../../Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb).
-- [Diagnostic des divergences NUTS](https://www.pymc.io/projects/examples/en/latest/diagnostics_and_criticism/Diagnosing_biased_Inference_with_Divergences.html).",,,,,,,,f041582480dcdf32,,,,,,,,,,,,,,,
+- [Modèles hiérarchiques en Infer.NET](../../../Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb) et [en PyMC](../../../Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb).
+- [Diagnostic des divergences NUTS](https://www.pymc.io/projects/examples/en/latest/diagnostics_and_criticism/Diagnosing_biased_Inference_with_Divergences.html).",,,,,,,,f0641896217c6b06,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb,a5205cfa,markdown,fr,880f76778559cd94,"# Actuariat-02 — Fréquence × sévérité hiérarchique : le partial pooling qui rétablit la vérité
 
 [Version C#](Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb)
@@ -22400,10 +22400,10 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Pytho
 **Retour au sommaire** : [Index Probas](../../README.md)
 
 **Navigation** : [<< DecPyMC-02](DecPyMC-02-Utility-Money-Python.ipynb) | [DecPyMC-04 >>](DecPyMC-04-Decision-Networks-Python.ipynb)",,,,,,,,e427a62bb0a705cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb,4d1dbaac,markdown,fr,583d56cad752da4c,"# DecPyMC-04-Decision-Networks-Python : Réseaux de Decision
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb,4d1dbaac,markdown,fr,17b8dd30ec8c4023,"# DecPyMC-04-Decision-Networks-Python : Réseaux de Decision
 **Série** : Programmation Probabiliste avec PyMC (4/7)  
 **Durée estimee** : 55 minutes  
-**Prérequis** : [PyMC-03 — Graphes de facteurs](../../PyMC/PyMC-03-Factor-Graphs.ipynb) (graphes probabilistes), [DecPyMC-01 — Fondements de l'utilité](DecPyMC-01-Utility-Foundations-Python.ipynb), [DecPyMC-02 — Utilité de l'argent et aversion au risque](DecPyMC-02-Utility-Money-Python.ipynb) et [DecPyMC-03 — Utilité multi-attributs](DecPyMC-03-Multi-Attribute-Python.ipynb)
+**Prérequis** : [PyMC-03 — Graphes de facteurs](../../PyMC/PyMC-03-Factor-Graphs-Python.ipynb) (graphes probabilistes), [DecPyMC-01 — Fondements de l'utilité](DecPyMC-01-Utility-Foundations-Python.ipynb), [DecPyMC-02 — Utilité de l'argent et aversion au risque](DecPyMC-02-Utility-Money-Python.ipynb) et [DecPyMC-03 — Utilité multi-attributs](DecPyMC-03-Multi-Attribute-Python.ipynb)
 
 ***
 
@@ -22424,7 +22424,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Pyt
 
 **Variante jumelle** : [DecInfer-04-Decision-Networks-CSharp](../DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) — correspondance : équivalence vérifiée · noyau : `python3` (PyMC) · différence utile : les deux jumeaux exposent la même mécanique (diagrammes d'influence, arcs informationnels, backward induction, politique optimale, test de marché, décisions séquentielles, application MAUT) ; celui-ci visualise le DAG, traite le cas du test imparfait par une prévalence hiérarchique et quantifie l'incertitude du MAUT par simulation Monte Carlo ; le jumeau C# visualise les factor graphs du réseau de diagnostic et du modèle MAUT et traite les décisions séquentielles par une approche pratique Infer.NET.
 
-***",,,,,,,,583d56cad752da4c,,,,,,,,,,,,,,,
+***",,,,,,,,17b8dd30ec8c4023,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb,d7c821db,markdown,fr,28dd45b6246a6aad,"## 1. Des Réseaux Bayesiens aux Réseaux de Decision
 
 **Rappel : Réseaux Bayesiens**

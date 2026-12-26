@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: fbfa685b7eb689ae7742cc34e131740709d75b0e
+csharp_sha: 9de008b0540ed7d67dbc77915bacc419662a14cf
+content_python_sha: a0d2957e7b770846b1a1fb74307751d794aff959b79f47e5bfa9d02b5112faba
+content_csharp_sha: e459bd36033caddccffcbabef072b55890e8f0dcddb9ff4034e87f7b67750027
+rust_sha: 04cefb4b25ca120b214c71bd748e59c628f20310
+content_rust_sha: e5d3e9e881a70739b161a03abd59286059902d7257d80a6a435adc37a7839c5d
+reason: 'Relecture des deux implementations et des sorties : le cote Python corrige
+  les regions de PD/SH/CH et distingue correctement Kakutani (1950) de Brouwer (1951)
+  ; le jumeau C# et le Rust restent inchanges. Le socle Nash pur/mixte est preserve,
+  parity native-both.'
+audit_kind: manual

@@ -2196,7 +2196,7 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/check_markdown_claims_output.py",
     "scripts/tests/test_check_markdown_claims_output.py",
-    "scripts/check_factual_mislabel.py",
+    "scripts/ci/check_factual_mislabel.py",
     "scripts/tests/test_check_factual_mislabel.py",
     "scripts/check_listing_coherence.py",
     "scripts/tests/test_check_listing_coherence.py",
@@ -2237,7 +2237,7 @@
      "header": "factual-mislabel-advisory",
      "argv": [
       "python",
-      "scripts/check_factual_mislabel.py",
+      "scripts/ci/check_factual_mislabel.py",
       "--json",
       "{changed_paths}"
      ],

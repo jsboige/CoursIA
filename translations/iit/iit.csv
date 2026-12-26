@@ -85882,11 +85882,11 @@ print(""surcompte massivement (~400-410 pour n_samples = 400). Le"")
 print(""compteur depend du choix de projection, pas de la topologie du"")
 print(""noeud : ce n'est pas un invariant topologique du noeud."")
 ",,,,,,,,e62d7e6dfd26cc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,f317cdc68bfd9a38,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,1aa40bd199c5a10b,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
 
 Le carnet enchaine la theorie de Thom (cette section 8.1) avec la theorie
 des noeuds de la serie **`knot_lean`** (carnets `KNOTS-01/02/03`, dont le lake vit sous
-`SymbolicAI/Lean/Noeuds/` (ex-`KNOTS/`) ; cf. #19572). Le pont aller est trace ici : la
+`SciencesCalcul/Mathematiques/Noeuds/` (ex-`Lean/Noeuds/`, ex-`KNOTS/`) ; cf. #19572 et #29533). Le pont aller est trace ici : la
 cubique cuspidale `y^2 = x^3` (singularite A2 de Thom) est l'invariant
 algebrique commun au trefle (Lickorish 1997, Theorem 4.5).
 
@@ -85907,9 +85907,8 @@ retour ferme la boucle en montrant que la theorie de Thom a un
 temoignage *non-trivial* dans la theorie des noeuds, et reciproquement.
 Le pont est place **dans la trame** du carnet, et non laisse en
 greffe apres la conclusion : il rend visible la dependance entre les
-deux series.
-",,,,,,,,f317cdc68bfd9a38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,1b93d652b063dfa8,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
+deux series.",,,,,,,,1aa40bd199c5a10b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,279cbe163e206243,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
 # Lecture effective du fichier Lean (pas un literal hardcode) :
 # on parse l'enonce du theoreme `alexander_trefoil` et on extrait
 # les coefficients du polynome annonce, puis on compare avec la
@@ -85999,12 +85998,12 @@ def parse_lean_polynomial(poly_str):
     return [acc.get(md - i, 0) for i in range(md + 1)], None
 
 
-# Chemin du lake knot_lean, sous Lean/Noeuds/ (descente #19572, puis
-# renommage CamelCase des repertoires capstones #26056).
+# Chemin du lake knot_lean, sous SciencesCalcul/Mathematiques/Noeuds/ (delestage
+# #29533 ; ex-Lean/Noeuds/, descente #19572, puis renommage CamelCase #26056).
 # `alexander_trefoil` a ete deplace de Conway.lean vers AlexanderTrivial.lean
 # (arc #21107) ; l'enonce multi-ligne reste parse car le polynome
 # tient sur une seule ligne (les \s* du regex absorbent les sauts).
-LEAN_PATH = ICT_ROOT.parents[1] / ""SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
+LEAN_PATH = ICT_ROOT.parents[1] / ""SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
 lean_src = LEAN_PATH.read_text(encoding=""utf-8"")
 m = re.search(
     r""theorem\s+alexander_trefoil\s*:\s*alexanderPolynomial trefoil\s*=\s*([^\n]+?)\s*:=\s*by"",
@@ -86099,8 +86098,7 @@ print()
 for n in (5, 7):
     coeffs_n = alexander_torus_knot(n)
     print(f""  n = {n} : coefficients = {coeffs_n[::-1].tolist()}"")
-    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")
-",,,,,,,,1b93d652b063dfa8,,,,,,,,,,,,,,,
+    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")",,,,,,,,279cbe163e206243,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,3c0565c4,markdown,fr,0cb6907003b0dd81,"## Pour aller plus loin
 
 - **[ICT-24 — Workspace ignition](ICT-24-WorkspaceIgnition-Python.ipynb)** : la boucle RL reelle dont ce carnet trace la carte -- la lecture IIT et la lecture GWT y sont confrontees sur le meme substrat S4, et le resultat est un negatif honnete, gates a l'appui.

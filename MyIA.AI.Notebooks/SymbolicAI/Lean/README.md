@@ -37,18 +37,18 @@ L'hommage à John Conway passe par le Game of Life comme modèle de calcul ([GOL
 
 ### Théorie des nœuds
 
-La série dédiée (companion `knot_lean`) développe trois vues complémentaires : les nœuds les plus simples classés par nombre de croisements ([Lean-17a](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)), le couple de mutants Conway (11n34) / Kinoshita-Terasaka (11n42) dont Lisa Piccirillo prouva que seul le second borne un disque lisse (slice), puis le polynôme d'Alexander — trivial (= 1) pour ce couple, et donc incapable à lui seul de distinguer leur sliceness ([Lean-17b](Noeuds/KNOTS-02-Invariants-Python.ipynb)).
+La série dédiée (companion `knot_lean`) développe trois vues complémentaires : les nœuds les plus simples classés par nombre de croisements ([Lean-17a](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb)), le couple de mutants Conway (11n34) / Kinoshita-Terasaka (11n42) dont Lisa Piccirillo prouva que seul le second borne un disque lisse (slice), puis le polynôme d'Alexander — trivial (= 1) pour ce couple, et donc incapable à lui seul de distinguer leur sliceness ([Lean-17b](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb)).
 
 <p align="center">
-  <a href="Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb"><img src="assets/readme/lean-knot-conway.png" width="420" alt="Les trois premiers nœuds par nombre de croisements : nœud trivial (unknot), trèfle (3₁) et nœud de huit (4₁)."></a>
+  <a href="../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb"><img src="assets/readme/lean-knot-conway.png" width="420" alt="Les trois premiers nœuds par nombre de croisements : nœud trivial (unknot), trèfle (3₁) et nœud de huit (4₁)."></a>
 </p>
 
 <p align="center">
-  <a href="Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb"><img src="assets/readme/lean-knot-piccirillo.png" width="420" alt="Nœuds mutants de Conway (11n34) et Kinoshita-Terasaka (11n42) : même polynôme d'Alexander (= 1), sliceness lisse différente."></a>
+  <a href="../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb"><img src="assets/readme/lean-knot-piccirillo.png" width="420" alt="Nœuds mutants de Conway (11n34) et Kinoshita-Terasaka (11n42) : même polynôme d'Alexander (= 1), sliceness lisse différente."></a>
 </p>
 
 <p align="center">
-  <a href="Noeuds/KNOTS-02-Invariants-Python.ipynb"><img src="assets/readme/lean-knot-invariants.png" width="420" alt="Polynômes d'Alexander Δ(t) du trèfle, du nœud de huit et du couple Conway/Kinoshita-Terasaka (Δ(t) = 1, trivial comme l'unknot)."></a>
+  <a href="../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb"><img src="assets/readme/lean-knot-invariants.png" width="420" alt="Polynômes d'Alexander Δ(t) du trèfle, du nœud de huit et du couple Conway/Kinoshita-Terasaka (Δ(t) = 1, trivial comme l'unknot)."></a>
 </p>
 
 ## Fil de lecture — « Le charme et la marée »
@@ -135,7 +135,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | Companion **natif** (kernel Lean) : le programme Erdős et le pattern conjecture-as-sorry — EGZ importé de Mathlib (`#print axioms` = `[propext, Classical.choice, Quot.sound]`), équation d'Erdős–Moser restatée (`[sorryAx]` visible), témoin calculé dans `ZMod 3` | 25 min |
 | 8c | [Lean-08c-TauCeti-Feuille-Route-Noyau-Grille](Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb) | Tau Ceti en kernel : lecture d'une feuille de route réelle et de son rapport généré (couches et états), paquet épinglé Tau Ceti + Mathlib dont le noyau vérifie un énoncé, boucle proposition de modèle → verdict du noyau → grille de relecture écrite, témoin négatif refusé par le noyau | 2 h |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Semantic Kernel, orchestration multi-agents | 45 min |
-| 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) | LeanDojo: tracing, theorems, Dojo interactif | 45 min |
+| 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) · [jumeau C#](Lean-10-LeanDojo-Lean-CSharp.ipynb) | LeanDojo: tracing, theorems, Dojo interactif ; port pédagogique .NET à données citées, sans exécution Lean en C# | 45 min |
 | 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) · [jumeau C#](Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb) | LeanDojo-**v2** : base dynamique (`DynamicDatabase`, curriculum random/novel_premises), serveur RPC **Pantograph** (but → tactique → état, pas à pas et preuve entière `check_compile`), pipeline « tracage → politique → vérification Lean » qui réalise l'exercice 3 de Lean-10 ; port pédagogique .NET à données citées, sans exécution Lean en C# | 40 min |
 | 11 | [Lean-11-TorchLean-Lean](Lean-11-TorchLean-Lean.ipynb) | TorchLean: réseaux de neurones vérifiés, IBP, CROWN | 1h30-2h |
 | 11b | [Lean-11b-TorchLean-Python](Lean-11b-TorchLean-Python.ipynb) | Implémentation Python des algorithmes de vérification (IBP, CROWN) | 1h30-2h |
@@ -186,9 +186,9 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
 | 17 | [Lean-17-Conway-Bridge-to-Knots-Python](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) · [Version C#](Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) | **Portail/escalier** : le pont entre Conway (16) et KNOTS-01/02/03 (17a/b/c). La mutation de moitié du planeur Life modifie la population (5 → 8) ; elle se distingue de la symétrie axiale complète. Le couple Conway/Kinoshita–Terasaka partage Δ(t)=1 mais diffère par la sliceness lisse : K11n34 est topologiquement slice, mais pas slice lisse. Le Python illustre les nœuds avec SnapPy ; le port C# BCL recalcule les mesures Life et cite les faits topologiques. Stubs d'exercices C.1 | 30 min |
-| KNOTS-01 | [Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | Conway, les nœuds et la preuve de Piccirillo : le noeud de Conway (11n34), slice-genre et nombre de dénouement, contexte de la preuve (Piccirillo 2020, le noeud de Conway n'est pas slice) - hommage narratif | 40 min |
-| KNOTS-02 | [Noeuds/KNOTS-02-Invariants-Python](Noeuds/KNOTS-02-Invariants-Python.ipynb) | Invariants de nœuds : PD-codes, mouvements de Reidemeister, tricolorabilité de Fox, diagrammes bien formés - companion `knot_lean` (transfer forward #3000 sorry-free + backward #3124 partiel) | 60 min |
-| KNOTS-03 | [Noeuds/KNOTS-03-Companion-Formel-Lean-Python](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | Companion formel du lake `knot_lean` en kernel python3 (kernel lean4-wsl gelé #11874) : les modules que Lean-17 ne cite pas (Basic, Invariant, Reidemeister) interrogés par leurs déclarations réelles, murs nommés R2/R3, sorries réels (14) vs prose, miroir i18n byte-identique attesté par l'instrument canonique | 40 min |
+| KNOTS-01 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | Conway, les nœuds et la preuve de Piccirillo : le noeud de Conway (11n34), slice-genre et nombre de dénouement, contexte de la preuve (Piccirillo 2020, le noeud de Conway n'est pas slice) - hommage narratif | 40 min |
+| KNOTS-02 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | Invariants de nœuds : PD-codes, mouvements de Reidemeister, tricolorabilité de Fox, diagrammes bien formés - companion `knot_lean` (transfer forward #3000 sorry-free + backward #3124 partiel) | 60 min |
+| KNOTS-03 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | Companion formel du lake `knot_lean` en kernel python3 (kernel lean4-wsl gelé #11874) : les modules que Lean-17 ne cite pas (Basic, Invariant, Reidemeister) interrogés par leurs déclarations réelles, murs nommés R2/R3, sorries réels (14) vs prose, miroir i18n byte-identique attesté par l'instrument canonique | 40 min |
 
 ### Annexe méthodologique : bornes de concentration et inférence bayésienne (détection MIMO)
 
@@ -384,9 +384,9 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | GOL-08 | [JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python](JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`) |
 | GOL-09 | [JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
 | 17 | [Lean-17-Conway-Bridge-to-Knots-Python](Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
-| KNOTS-01 | [Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | 14 | 5 | **NOUVEAU** (kernel `python3-lean`) |
-| KNOTS-02 | [Noeuds/KNOTS-02-Invariants-Python](Noeuds/KNOTS-02-Invariants-Python.ipynb) | 27 | 5 | **NOUVEAU** (kernel `python3`) |
-| KNOTS-03 | [Noeuds/KNOTS-03-Companion-Formel-Lean-Python](Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
+| KNOTS-01 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | 14 | 5 | **NOUVEAU** (kernel `python3-lean`) |
+| KNOTS-02 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | 27 | 5 | **NOUVEAU** (kernel `python3`) |
+| KNOTS-03 | [../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | 17 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19 | [Lean-19-Detection-MIMO-Index-Python](Lean-19-Detection-MIMO-Index-Python.ipynb) | 7 | 3 | **NOUVEAU** |
 | 19b | [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19c | [Lean-19c-Borne-Bernstein-Python](Lean-19c-Borne-Bernstein-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
@@ -617,6 +617,7 @@ Lean/
 ├── Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb # Python kernel (python3-lean) - Tau Ceti : feuille de route lue, paquet épinglé, boucle noyau/grille, témoin négatif
 ├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Python kernel - Semantic Kernel
 ├── Lean-10-LeanDojo-Lean-Python.ipynb          # Python kernel - LeanDojo
+├── Lean-10-LeanDojo-Lean-CSharp.ipynb          # .NET C# - port pédagogique ; traces LeanDojo/REPL citées, filtres et formatage recalculés localement
 ├── Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb # Python kernel (WSL venv leandojo-v2) - LeanDojo-v2 : DynamicDatabase + serveur RPC Pantograph
 ├── Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb # .NET C# - port pédagogique ; traces LeanDojo/Pantograph citées, agrégats recalculés localement
 ├── Lean-11-TorchLean-Lean.ipynb         # Lean4 kernel - NN verification
@@ -649,9 +650,7 @@ Lean/
 ├── Lean-13d-CHSH-Indeterminisme-Lean.ipynb # Lean4 (WSL) kernel - pont CHSH <-> libre arbitre : modèle local déterministe, frontière état par état, conclusion d'indéterminisme
 ├── Lean-14-Finiteness-Derivatives-Lean-Python.ipynb # Python kernel - dérivées symboliques de Brzozowski (finitude, matching linéaire)
 ├── Lean-14b-Finiteness-Lean.ipynb # Lean kernel - companion natif du lake finiteness_lean (7 déclarations citées)
-├── Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb # Python kernel - Conway, les nœuds et la preuve de Piccirillo (noeud de Conway)
-├── Noeuds/KNOTS-02-Invariants-Python.ipynb # Python kernel - invariants de nœuds (PD-codes, Reidemeister, Fox tricolorability), compagnon knot_lean
-├── Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb # Python kernel - companion formel knot_lean (modules non cités par 17b, murs R2/R3, miroir i18n)
+# Noeuds/ — déplacée sous SciencesCalcul/Mathematiques/Noeuds/, avec son lac knot_lean : Conway/Piccirillo, invariants et companion formel — [README](../../SciencesCalcul/Mathematiques/Noeuds/README.md)
 ├── Lean-20-Capstone-Digestions-Tao-Python.ipynb # Python kernel - escalier capstone vers la sous-série ANALYSE : digestion du travail formel de T. Tao, règle de chaîne, distance de Ruzsa
 ├── Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb # Python kernel - invariant ERC-20 (lecture statique du lake erc20_lean, Monte-Carlo)
 ├── Verif/VERIF-03-ERC20-Invariant-Lean.ipynb # Lean4 (WSL) kernel - ERC-20 natif (17 déclarations résolues par le kernel)
@@ -935,7 +934,7 @@ Lean n'est pas un langage de programmation de plus : c'est le point où **le cod
 
 ### Prochaines étapes
 
-- **Poussez un port jusqu'au bout** : le projet [`knot_lean/`](Noeuds/knot_lean/) est le companion formel de Lean-17b. Les invariants de nœuds (PD-codes, Reidemeister, Fox) y sont portés avec quelques `sorry` résiduels documentés — un terrain concret où une preuve formelle est *en cours*, pas achevée.
+- **Poussez un port jusqu'au bout** : le projet [`knot_lean/`](../../SciencesCalcul/Mathematiques/Noeuds/knot_lean/) est le companion formel de Lean-17b. Les invariants de nœuds (PD-codes, Reidemeister, Fox) y sont portés avec quelques `sorry` résiduels documentés — un terrain concret où une preuve formelle est *en cours*, pas achevée.
 - **Croisez avec la théorie des jeux** : les résultats formels d'Arrow/Sen/Shapley/Voting (notebooks 16b-16f) rencontrent la série **[GameTheory](../../GameTheory/)** — où le choix social est étudié à la fois formellement et computationnellement.
 - **Appliquez au monde réel** : la vérification formelle n'est pas qu'abstraite. La série **[SmartContracts](../SmartContracts/)** (SC-14) applique les mêmes principes aux smart contracts — SMT solvers automatiques bornés d'un côté, Lean interactif expressif de l'autre, même ambition : certifier la correction d'un programme exécuté.
 - **Élargissez au Web Sémantique** : les shapes SHACL sont des invariants sur les données, analogues aux spécifications Lean. La série **[SemanticWeb](../SemanticWeb/)** (SW-7 OWL, SW-8 SHACL) explore une autre face de la certification — valider la cohérence d'une base de connaissances plutôt que prouver un théorème.

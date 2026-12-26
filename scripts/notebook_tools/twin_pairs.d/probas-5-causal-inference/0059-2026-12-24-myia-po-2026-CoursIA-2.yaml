@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: e11ac8e3f7a978f2fd41c17716fe777d02135037
+csharp_sha: 1d6e7f8fcfd539cdfabaebf971bfef50ea155641
+content_python_sha: 81d608b820faa2dd94d9a94ec8711e4b11f68fa9975c0e4a1fbfd434c59e163f
+content_csharp_sha: 3e76b8a608cb370b917bb8db2c21cb1f06601e53367ee967153065bf367250ba
+reason: 'Relecture firsthand des deux cotes : changements = renommage canonique PyMC
+  -> -Python (#31809) + referents reecrits par rename_notebooks.py (+ re-execution
+  PyMC-05 et PyMC-16b), aucun contenu pedagogique modifie.'
+audit_kind: manual

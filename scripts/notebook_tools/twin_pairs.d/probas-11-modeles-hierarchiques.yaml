@@ -1,6 +1,6 @@
 - name: Probas-11 Modeles-Hierarchiques
   family: Probas/Infer.NET-PyMC
-  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb
+  python: MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK

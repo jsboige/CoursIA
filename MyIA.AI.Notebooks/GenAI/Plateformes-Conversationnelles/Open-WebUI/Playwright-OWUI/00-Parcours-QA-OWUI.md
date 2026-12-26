@@ -1,6 +1,6 @@
 # Parcours QA-OWUI — Cadrage de la mission
 
-> **Document de cadrage (Phase 0 de la refonte #4433).** Ce fichier pose le fil rouge narratif, la carte de la mission, le projet de certification final (capstone) et les acquis d'apprentissage de la série. Il sert de fondation au notebook chapeau `00-Parcours-QA-OWUI.ipynb` (livré en Phase 1) et à l'enrobage pédagogique des cinq modules existants.
+> **Document de cadrage (Phase 0 de la refonte #4433).** Ce fichier pose le fil rouge narratif, la carte de la mission, le projet de certification final (capstone) et les acquis d'apprentissage de la série. Il sert de fondation au notebook chapeau `OWUI-00-Parcours-QA-Python.ipynb` (livré en Phase 1) et à l'enrobage pédagogique des cinq modules existants.
 
 [← Documentation GenAI](../../../README.md) | [↑ Open-WebUI](../README.md) | [Série Playwright-OWUI](./README.md) | [→ Vibe-Coding](../../../Vibe-Coding/README.md)
 
@@ -63,7 +63,7 @@ Ce capstone transforme « j'ai écrit des tests qui passent » en « **je sais c
 
 Cette refonte adopte un **format hybride**, validé pour le parcours :
 
-- Un **notebook chapeau** (`00-Parcours-QA-OWUI.ipynb`, Phase 1) porte la narration de la mission, orchestre l'exécution des tests (`npx playwright test` lancé depuis des cellules), affiche et interprète les résultats, et propose des **cellules `## Exercice` exécutables**.
+- Un **notebook chapeau** (`OWUI-00-Parcours-QA-Python.ipynb`, Phase 1) porte la narration de la mission, orchestre l'exécution des tests (`npx playwright test` lancé depuis des cellules), affiche et interprète les résultats, et propose des **cellules `## Exercice` exécutables**.
 - Les **fichiers `.spec.ts` sont conservés** comme moteur de test réel (backend). On ne jette rien : la matière première (helpers, sélecteurs multilingues, approche API-first) est excellente et reste la suite E2E qui tourne contre une vraie plateforme.
 
 On obtient le meilleur des deux mondes : un format catalogable et interactif au standard CoursIA (notebooks `.ipynb` avec exercices), **et** une suite de tests de bout en bout qui valide une application de production.
@@ -75,7 +75,7 @@ Refonte conduite sous la gouvernance de l'Epic-parapluie **#4427** (coordination
 | Phase | Objet | État |
 |-------|-------|------|
 | **P0** | Cadrage : fil rouge, carte de mission, capstone, acquis d'apprentissage (ce document) | **en cours** |
-| **P1** | Notebook chapeau `00-Parcours-QA-OWUI.ipynb` (narration + orchestration + exercices) | ✔ livré |
+| **P1** | Notebook chapeau `OWUI-00-Parcours-QA-Python.ipynb` (narration + orchestration + exercices) | ✔ livré |
 | **P2** | Couche notebook par module (×5), `.spec.ts` conservés en backend | ✔ livré |
 | **P3** | Revalidation réelle contre **Open WebUI v0.11.0** (drift DOM, payload chat `chat_id`+`id`) | ✔ livré (campagne #9854, 2026-08-10) |
 | **P4** | Intégration au catalogue + fil rouge transverse (README parent, diagramme de mission) | ✔ partiel (fil rouge + README parent + bandeau README rafraîchis + `WHATS-NEW-v0.11.md` atterri via #12307 ; le diagramme de mission a été **descopé à la clôture de #4433**) |
