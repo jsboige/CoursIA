@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2477. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2544. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -198,25 +198,26 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 |---|---|---|---|
 | BioMedecine | 47 / 47 | 3 / 33 | 9 % |
 | Compression | 142 / 142 | 23 / 46 | 50 % |
-| GameTheory | 194 / 194 | 57 / 307 | 18 % |
-| IIT | 62 / 62 | 10 / 173 | 5 % |
+| GameTheory | 194 / 194 | 57 / 316 | 18 % |
+| IIT | 62 / 62 | 10 / 175 | 5 % |
 | Planners | 111 / 111 | 26 / 34 | 76 % |
 | Probas | 135 / 135 | 34 / 130 | 26 % |
-| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 61 | 4 % |
+| SciencesCalcul (`sciencescalcul-mathematiques`) | 25 / 25 | 3 / 109 | 2 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`) | 22 / 22 | 2 / 2 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | 41 / 41 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 74 / 74 | 13 / 14 | 92 % |
-| SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 3 | complète |
+| SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | 59 / 59 | 8 / 12 | 66 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 4 | 75 % |
 | SciencesCalcul (`sciencescalcul-physique`) | 85 / 85 | 16 / 49 | 32 % |
 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 12 | complète |
-| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 10 | 90 % |
-| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 8 | 75 % |
+| SciencesCalcul (`sciencescalcul-physique-echelles`) | 56 / 56 | 9 / 12 | 75 % |
+| SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 9 | 66 % |
 | SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 9 | 88 % |
 | SciencesCalcul (`sciencescalcul-physique-jauge`) | 37 / 37 | 7 / 15 | 46 % |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
-| SciencesCalcul (`sciencescalcul-physique-physiqueml`) | 50 / 50 | 7 / 7 | complète |
-| Search | 121 / 121 | 26 / 257 | 10 % |
-| SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 52 | 15 % |
+| SciencesCalcul (`sciencescalcul-physique-physiqueml`) | 50 / 50 | 7 / 14 | 50 % |
+| Search | 121 / 121 | 26 / 258 | 10 % |
+| SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 53 | 15 % |
 | SymbolicAI (`tweety`) | 26 / 26 | 5 / 40 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
 
@@ -257,12 +258,13 @@ flowchart LR
     s14["SciencesCalcul (`sciencescalcul-mathematiques-nombres`)"]
     s15["Planners"]
     s16["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
-    s17["SciencesCalcul (`sciencescalcul-physique`)"]
-    s18["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
-    s19["SciencesCalcul (`sciencescalcul-physique-jauge`)"]
-    s20["SciencesCalcul (`sciencescalcul-physique-constructeur`)"]
-    s17 -.->|"2 prérequis"| s18
-    s17 -.->|"Plan du boost et directions nulles"| s19
+    s17["SciencesCalcul (`sciencescalcul-mathematiques-langlands`)"]
+    s18["SciencesCalcul (`sciencescalcul-physique`)"]
+    s19["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
+    s20["SciencesCalcul (`sciencescalcul-physique-jauge`)"]
+    s21["SciencesCalcul (`sciencescalcul-physique-constructeur`)"]
+    s18 -.->|"2 prérequis"| s19
+    s18 -.->|"Plan du boost et directions nulles"| s20
     s0 ---|"6 notions"| s1
     s0 ---|"4 notions"| s2
     s0 ---|"3 notions"| s3
@@ -285,13 +287,15 @@ flowchart LR
     s15 ---|"Contrôle par témoins indépendants…"| s14
     s15 ---|"20 notions"| s11
     s15 ---|"Ordonnancement d'atelier…"| s12
+    s2 ---|"Première route, Kummer : la…"| s17
     s8 ---|"Pseudo-reste et pseudo-division"| s11
     s8 ---|"10 notions"| s12
+    s17 ---|"2 notions"| s4
     s14 ---|"Contrôle par témoins indépendants…"| s11
     s14 ---|"Largeur des entiers fixes et…"| s12
-    s17 ---|"2 notions"| s18
-    s20 ---|"2 notions"| s18
-    s20 ---|"Conservation de Noether relue…"| s19
+    s18 ---|"2 notions"| s19
+    s21 ---|"2 notions"| s19
+    s21 ---|"Conservation de Noether relue…"| s20
     s5 ---|"Régler Q et R : couverture et NIS"| s6
     s11 ---|"Ordonnancement d'atelier…"| s12
 ```
@@ -315,7 +319,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-91 alignement(s) déclaré(s) entre séries :
+94 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -361,6 +365,9 @@ citée dans un carnet d'une autre série.
 | Témoin non dégénéré après saturation | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Arithmétique réelle exacte | Z3-Linq2Z3 | close |
 | Témoin négatif : le test sait dire non | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
 | Vérification indépendante par Gröbner saturé | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | Preuve par réfutation | Z3-Linq2Z3 | close |
+| Première route, Kummer : la factorialité des corps cyclotomiques | SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | Cas cyclique : Q(ζ₅)/Q et exposants dans (Z/n)* | SciencesCalcul (`sciencescalcul-mathematiques-galois`) | close |
+| Le pont : compter les points de la courbe elliptique 11a1 | SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | La courbe elliptique du sunrise : quartique de genre 1 | SciencesCalcul (`sciencescalcul-physique-integrales`) | close |
+| q-expansions : séries formelles à coefficients entiers | SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | Paramètre modulaire τ(s) non constant et module naïf du carnet 02 | SciencesCalcul (`sciencescalcul-physique-integrales`) | close |
 | Inverse modulaire | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Inverse modulaire et rang sur F_p | IIT | close |
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Planners | close |
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |

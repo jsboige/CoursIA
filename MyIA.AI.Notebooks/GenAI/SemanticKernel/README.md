@@ -25,6 +25,14 @@ Le parcours principal suit les numéros nus ; les lettres approfondissent un pal
 - Vous creusez un palier : ouvrez sa section d'approfondissements.
 - Vous cherchez les applications et les ressources : consultez les démos, les templates et « Pour aller plus loin ».
 
+### Suivre un appel de fonction de bout en bout
+
+Un assistant doit rechercher un document, puis citer un passage. Commencez par appeler la fonction de recherche avec des arguments fixés à la main. Le [contrôle de configuration](SemanticKernel-00-Environnement-Python.ipynb) permet d’identifier les paramètres requis par l’activité. Les introductions en [Python](SemanticKernel-01-Intro-Python.ipynb) et en [C#](SemanticKernel-01-Intro-CSharp.ipynb) montrent ensuite comment enregistrer le service et exposer une fonction au noyau.
+
+Rendez au modèle la liberté de choisir cette fonction. Dans [la boucle d’agent](SemanticKernel-03-Agents-Python.ipynb), conservez le nom demandé, les arguments et la valeur renvoyée. [Les filtres et les traces](SemanticKernel-04-Filters-Observability-Python.ipynb) séparent le temps de l’appel au modèle de celui de l’outil. Pour comprendre une attente anormalement longue, repérez dans [la trace OpenTelemetry](aspire-otel/README.md) la dernière opération terminée.
+
+[Le client MCP en C#](SemanticKernel-08-MCP-CSharp.ipynb) et [le transport HTTP distant](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) dissocient encore une étape. On peut découvrir des outils et produire une réponse sourcée déterministe sans modèle de langage. Lors de la comparaison avec le service REST, garder la même taille de page ne garantit ni la même sélection ni le même instant de consultation. Examinez les enregistrements eux-mêmes avant de comparer les durées.
+
 ## Parcours principal
 
 Le parcours commence par les fondations Python, puis va des agents et de leurs outils vers le NotebookMaker et l'interopérabilité. Les numéros nus forment la progression ; les durées sont les estimations déjà associées aux carnets.
@@ -38,7 +46,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | 04 | [SK-4-Filters](SemanticKernel-04-Filters-Observability-Python.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
 | 05 | [SK-5-VectorStores](SemanticKernel-05-VectorStores-Python.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
 | 06 | [SK-6-ProcessFramework](SemanticKernel-06-ProcessFramework-Python.ipynb) | Workflows, Orchestration, State | 40 min | — |
-| 07 | [SK-7-MultiModal](SemanticKernel-07-MultiModal-Python.ipynb) | DALL-E, Whisper, GPT-5.6 Vision | 45 min | — |
+| 07 | [SK-7-MultiModal](SemanticKernel-07-MultiModal-Python.ipynb) | gpt-image-1 (génération), Whisper (transcription), GPT-5.6 (analyse visuelle) | 45 min | — |
 | 08 | [SK-8-MCP](SemanticKernel-08-MCP-Python.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) · [version Agent Framework](../AgentFramework/AgentFramework-08-MCP-Python.ipynb) |
 | 09 | [SK-9-Building-CLR](SemanticKernel-09-Building-CLR-Python.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
 | 10 | [SK-10-NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) · [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) |
@@ -102,6 +110,12 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 | `SemanticKernel-13-Createur-Mail-Personnalise-Python_output.ipynb` | Copie exécutée Papermill | Artefact d'exécution de [SemanticKernel-13-Createur-Mail-Personnalise-Python](SemanticKernel-13-Createur-Mail-Personnalise-Python.ipynb) (suffixe `_output`, non tracké : produit local d'une exécution Papermill) |
 
 Le notebook canonique « SemanticKernel-13-Createur-Mail-Personnalise-Python » (sans suffixe `_output`) est, lui, un vrai notebook de curriculum (cf. table [Démos interactives](#démos-interactives-curriculum)).
+
+### Quand le travail dépasse la fenêtre de contexte
+
+Dans [la version non interactive de NotebookMaker](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb), suivez une consigne depuis l’inventaire compact du carnet jusqu’à la lecture ciblée d’une cellule. Quelle information reste disponible quand l’agent ouvre une nouvelle partie du carnet ? Quelle vérification doit relire le document entier pour détecter une définition contradictoire ?
+
+Les [pilotes d’évaluation](eval-pilots/README.md) apprennent enfin à distinguer la présence d’une méthode dans une API, la succession d’appels réellement enregistrée et la réussite du travail demandé. Pour comparer deux cadres d’orchestration, commencez par vérifier qu’ils ont traité la même charge avec les mêmes outils.
 
 ## Prérequis
 
