@@ -16,7 +16,7 @@ guards:
     name: "Markdown claims anchored to previous output (#11435 advisory)"
     argv: []
     source: "markdown-claims-output-advisory.yml"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/check_markdown_claims_output.py", "scripts/tests/test_check_markdown_claims_output.py", "scripts/check_factual_mislabel.py", "scripts/tests/test_check_factual_mislabel.py", "scripts/check_listing_coherence.py", "scripts/tests/test_check_listing_coherence.py", ".github/workflows/markdown-claims-output-advisory.yml"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/check_markdown_claims_output.py", "scripts/tests/test_check_markdown_claims_output.py", "scripts/ci/check_factual_mislabel.py", "scripts/tests/test_check_factual_mislabel.py", "scripts/check_listing_coherence.py", "scripts/tests/test_check_listing_coherence.py", ".github/workflows/markdown-claims-output-advisory.yml"]
     blocking: false
     absorbed: true
     commenters:
@@ -30,7 +30,7 @@ guards:
         max_paths: 50
       -
         header: "factual-mislabel-advisory"
-        argv: ["python", "scripts/check_factual_mislabel.py", "--json", "{changed_paths}"]
+        argv: ["python", "scripts/ci/check_factual_mislabel.py", "--json", "{changed_paths}"]
         body: "factual_mislabel"
         artifact_name: "factual-mislabel-report"
         artifact_file: "factual-mislabel.json"

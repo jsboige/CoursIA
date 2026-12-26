@@ -1,7 +1,7 @@
 - name: "NLP-06 TF-IDF BM25"
   family: NLP
-  python: MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb
-  csharp: MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb
+  python: MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux côtés implémentent depuis zéro, sans moteur de recherche externe, le corpus pédagogique, TF brut, TF-IDF cosinus, BM25 avec idf=ln(N/df), les classements déterministes et Recall@k. La formule est une variante pédagogique explicite; ce n’est pas l’IDF RSJ de Lucene."

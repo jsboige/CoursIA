@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Archive header (standard _archive convention, 2026-08)
-# - Date archived : 2026-09-15 (PR #16002, sweep de renumérotation #11840)
+# - Date archived : 2026-08-06 (PR #9724, renommage archive/ -> _archive/) ;
+#   renumérotation de la série le 2026-09-15 (PR #16002, sweep #11840)
 # - Superseded by : none (script one-shot, opération terminée) — le résultat vit
 #   dans la série renumérotée Tweety-06-Structured-Argumentation-{CSharp,Python}.ipynb
 # - Verdict recorded in : PR #16002 ;

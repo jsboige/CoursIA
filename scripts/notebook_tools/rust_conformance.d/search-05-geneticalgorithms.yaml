@@ -1,0 +1,776 @@
+- name: "Search-05 GeneticAlgorithms"
+  family: "Search/Part1-Foundations"
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05-GeneticAlgorithms-Rust.ipynb
+  measures:
+    - id: c04_binaire
+      description: "Chromosome binaire affiche"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Binaire \\(OneMax\\)\\s*: (\\[[^\\]]*\\])"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "Binaire \\(OneMax\\)\\s*: (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c04_onemax
+      description: "Fitness OneMax du chromosome binaire"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "fitness = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 4
+          pattern: "fitness = (\\d+)"
+          transform: "int"
+    - id: c04_entier
+      description: "Chromosome entier (coloration)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Entier \\(coloration\\) : (\\[[^\\]]*\\])"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "Entier \\(coloration\\) : (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c04_couleurs
+      description: "Nombre de couleurs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "-> (\\d+) couleurs"
+          transform: "int"
+        rust:
+          cell: 4
+          pattern: "-> (\\d+) couleurs"
+          transform: "int"
+    - id: c04_reels
+      description: "Chromosome reel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "R.el \\(optimisation\\) : (\\[[^\\]]*\\])"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "R.el \\(optimisation\\) : (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c04_permutation
+      description: "Chromosome permutation (TSP)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Permutation \\(TSP\\)\\s*: (\\[[^\\]]*\\])"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "Permutation \\(TSP\\)\\s*: (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c07_selections
+      description: "Methodes de selection definies"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Trois m.thodes de s.lection d.finies : ([^\\r\\n]*)"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "Trois m.thodes de s.lection d.finies : ([^\\r\\n]*)"
+          transform: "text"
+    - id: c09_roulette_comptes
+      description: "Selections par individu, methode roulette"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 9
+        rust:
+          cell: 9
+          pattern: "(?m)^Roulette\\s+\\|((?:\\s+\\d+){10})\\s*$"
+          transform: "text"
+    - id: c09_roulette_freq89
+      description: "Frequence (%) de l'individu de fitness 89, methode roulette"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 9
+        rust:
+          cell: 9
+          pattern: "(?s)Fr.quences.*?\\nRoulette\\s+\\|(?:\\s+[\\d.]+){9}\\s+([\\d.]+)"
+          transform: "float"
+    - id: c09_tournoi_comptes
+      description: "Selections par individu, methode tournoi"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 9
+        rust:
+          cell: 9
+          pattern: "(?m)^Tournoi \\(k=3\\)\\s+\\|((?:\\s+\\d+){10})\\s*$"
+          transform: "text"
+    - id: c09_tournoi_freq89
+      description: "Frequence (%) de l'individu de fitness 89, methode tournoi"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 9
+        rust:
+          cell: 9
+          pattern: "(?s)Fr.quences.*?\\nTournoi \\(k=3\\)\\s+\\|(?:\\s+[\\d.]+){9}\\s+([\\d.]+)"
+          transform: "float"
+    - id: c09_rang_comptes
+      description: "Selections par individu, methode rang"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 9
+        rust:
+          cell: 9
+          pattern: "(?m)^Rang\\s+\\|((?:\\s+\\d+){10})\\s*$"
+          transform: "text"
+    - id: c09_rang_freq89
+      description: "Frequence (%) de l'individu de fitness 89, methode rang"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 9
+        rust:
+          cell: 9
+          pattern: "(?s)Fr.quences.*?\\nRang\\s+\\|(?:\\s+[\\d.]+){9}\\s+([\\d.]+)"
+          transform: "float"
+    - id: c12_pmx
+      description: "Couples d'enfants PMX valides sur 1000"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "PMX defini mais jamais exerce cote Python"
+          cell: 12
+        rust:
+          cell: 12
+          pattern: "PMX : (\\d+)/1000"
+          transform: "int"
+    - id: c12_operateurs
+      description: "Nombre d'operateurs de crossover"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(\\w+) op.rateurs de crossover"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(\\w+) op.rateurs de crossover"
+          transform: "text"
+    - id: c14_single
+      description: "Enfants du crossover single"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 14
+        rust:
+          cell: 14
+          pattern: "(?m)^Single-point\\s*: enfant 1 = (\\[[^\\]]*\\], enfant 2 = \\[[^\\]]*\\])"
+          transform: "text"
+    - id: c14_two
+      description: "Enfants du crossover two"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 14
+        rust:
+          cell: 14
+          pattern: "(?m)^Two-point\\s*: enfant 1 = (\\[[^\\]]*\\], enfant 2 = \\[[^\\]]*\\])"
+          transform: "text"
+    - id: c14_uniform
+      description: "Enfants du crossover uniform"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 14
+        rust:
+          cell: 14
+          pattern: "(?m)^Uniform\\s*: enfant 1 = (\\[[^\\]]*\\], enfant 2 = \\[[^\\]]*\\])"
+          transform: "text"
+    - id: c17_original
+      description: "Chromosome avant mutation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Original : (\\[[^\\]]*\\])"
+          transform: "text"
+        rust:
+          cell: 17
+          pattern: "Original : (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c17_mute
+      description: "Chromosome apres mutation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Mut.\\s*: (\\[[^\\]]*\\])"
+          transform: "text"
+        rust:
+          cell: 17
+          pattern: "Mut.\\s*: (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c17_genes
+      description: "Nombre de genes modifies"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "G.nes modifi.s : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 17
+          pattern: "G.nes modifi.s : (\\d+)"
+          transform: "int"
+    - id: c21_fitness
+      description: "Meilleur fitness OneMax n=50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Meilleur fitness\\s*: (\\d+)/50"
+          transform: "int"
+        rust:
+          cell: 21
+          pattern: "Meilleur fitness\\s*: (\\d+)/50"
+          transform: "int"
+    - id: c21_generations
+      description: "Generations utilisees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "utilis.es\\s*: (\\d+)"
+          transform: "int"
+        rust:
+          cell: 21
+          pattern: "utilis.es\\s*: (\\d+)"
+          transform: "int"
+    - id: c21_chromosome
+      description: "Meilleur chromosome"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Meilleur chromosome\\s*: ([01]+)"
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: "Meilleur chromosome\\s*: ([01]+)"
+          transform: "text"
+    - id: c23_table
+      description: "Tableau meilleur/moyenne/pire par generation"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 23
+        rust:
+          cell: 23
+          pattern: "(?s)Moyenne \\| Pire\\n(.*?)\\nLe meilleur"
+          transform: "text_lf"
+    - id: c23_monotone
+      description: "Le meilleur ne recule jamais"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 23
+        rust:
+          cell: 23
+          pattern: "ne recule jamais : (\\w+)"
+          transform: "text"
+    - id: c26_pop20
+      description: "Generations, meilleur, cout (pop20)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^pop=20\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_pop50
+      description: "Generations, meilleur, cout (pop50)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^pop=50\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_pop100
+      description: "Generations, meilleur, cout (pop100)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^pop=100\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_pop200
+      description: "Generations, meilleur, cout (pop200)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^pop=200\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_mut0001
+      description: "Generations, meilleur, cout (mut0001)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^mut=0\\.001\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_mut001
+      description: "Generations, meilleur, cout (mut001)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^mut=0\\.01\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_mut005
+      description: "Generations, meilleur, cout (mut005)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^mut=0\\.05\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c26_mut02
+      description: "Generations, meilleur, cout (mut02)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 26
+        rust:
+          cell: 26
+          pattern: "(?m)^mut=0\\.2\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c29_onemax_hc
+      description: "Hill-climber sur onemax : graines a l'optimum"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*(\\d+/20)"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*(\\d+/20)"
+          transform: "text"
+    - id: c29_onemax_hc_evals
+      description: "Hill-climber sur onemax : evaluations"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
+        rust:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
+    - id: c29_onemax_ag
+      description: "AG sur onemax : graines a l'optimum"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*(\\d+/20)"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*(\\d+/20)"
+          transform: "text"
+    - id: c29_onemax_ag_evals
+      description: "AG sur onemax : evaluations consommees"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python n'affiche pas les evaluations de l'AG"
+          cell: 29
+        rust:
+          cell: 29
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
+    - id: c29_trap_hc
+      description: "Hill-climber sur trap : graines a l'optimum"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*(\\d+/20)"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*(\\d+/20)"
+          transform: "text"
+    - id: c29_trap_hc_evals
+      description: "Hill-climber sur trap : evaluations"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
+        rust:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
+    - id: c29_trap_ag
+      description: "AG sur trap : graines a l'optimum"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*(\\d+/20)"
+          transform: "text"
+        rust:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*(\\d+/20)"
+          transform: "text"
+    - id: c29_trap_ag_evals
+      description: "AG sur trap : evaluations consommees"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "le carnet Python n'affiche pas les evaluations de l'AG"
+          cell: 29
+        rust:
+          cell: 29
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
+    - id: c31_onemax20
+      description: "Cadran a 3000 evaluations, regime onemax20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^OneMax L=20[^|\\n]*\\|\\s*\\d+\\s*\\|([^\\n]*)$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^OneMax L=20[^|\\n]*\\|\\s*\\d+\\s*\\|([^\\n]*)$"
+          transform: "text"
+    - id: c31_trap20
+      description: "Cadran a 3000 evaluations, regime trap20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^Trap L=20[^|\\n]*\\|\\s*\\d+\\s*\\|([^\\n]*)$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^Trap L=20[^|\\n]*\\|\\s*\\d+\\s*\\|([^\\n]*)$"
+          transform: "text"
+    - id: c31_onemax100
+      description: "Cadran a 3000 evaluations, regime onemax100"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^OneMax L=100[^|\\n]*\\|\\s*\\d+\\s*\\|([^\\n]*)$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^OneMax L=100[^|\\n]*\\|\\s*\\d+\\s*\\|([^\\n]*)$"
+          transform: "text"
+    - id: c33_runs
+      description: "Runs atteignant l'optimum"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "atteignant l'optimum 20 : (\\d+/20)"
+          transform: "text"
+        rust:
+          cell: 33
+          pattern: "atteignant l'optimum 20 : (\\d+/20)"
+          transform: "text"
+    - id: c33_best
+      description: "Best moyen final sur 20 runs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Best moyen final sur 20 runs : ([\\d.]+)/20"
+          transform: "float"
+        rust:
+          cell: 33
+          pattern: "Best moyen final sur 20 runs : ([\\d.]+)/20"
+          transform: "float"
+    - id: c33_g0_g10
+      description: "Best moyen aux generations 0 et 10, P10-P90"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 33
+        rust:
+          cell: 33
+          pattern: "g.n.rations 0 et 10 : ([^\\n]*)"
+          transform: "text"
+    - id: c33_moyenne20
+      description: "Premiere generation ou la moyenne vaut 20"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 33
+        rust:
+          cell: 33
+          pattern: "la moyenne vaut 20 : (\\d+)"
+          transform: "int"
+    - id: c33_par_graine
+      description: "Premiere generation a 20, graine par graine"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 33
+        rust:
+          cell: 33
+          pattern: "graine par graine : (\\[[^\\]]*\\])"
+          transform: "text"
+    - id: c41_avec
+      description: "Avec elitisme : generations, max, final, reculs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 41
+        rust:
+          cell: 41
+          pattern: "(?m)^Avec .litisme\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c41_sans
+      description: "Sans elitisme : generations, max, final, reculs"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 41
+        rust:
+          cell: 41
+          pattern: "(?m)^Sans .litisme\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c44_taux
+      description: "Taux adaptatif aux generations 0 et 199"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 44
+        rust:
+          cell: 44
+          pattern: "(?m)^(Taux . la g.n.ration 0[^\\n]*)$"
+          transform: "text"
+    - id: c44_seuil
+      description: "Premiere generation sous 0,02"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 44
+        rust:
+          cell: 44
+          pattern: "sous 0,02 : (\\d+)"
+          transform: "int"
+    - id: c48_single
+      description: "Courbe moyenne, crossover un point"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 48
+        rust:
+          cell: 48
+          pattern: "(?m)^Single-point\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c48_two
+      description: "Courbe moyenne, crossover deux points"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 48
+        rust:
+          cell: 48
+          pattern: "(?m)^Two-point\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c48_uniform
+      description: "Courbe moyenne, crossover uniforme"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 48
+        rust:
+          cell: 48
+          pattern: "(?m)^Uniform\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c51_fixe
+      description: "Meilleur final, mutation fixe"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 51
+          pattern: "Fixe\\s*: meilleur = (\\d+/100)"
+          transform: "text"
+        rust:
+          cell: 51
+          pattern: "Fixe\\s*: meilleur = (\\d+/100)"
+          transform: "text"
+    - id: c51_adaptatif
+      description: "Meilleur final, mutation adaptative"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 51
+          pattern: "Adaptatif\\s*: meilleur = (\\d+/100)"
+          transform: "text"
+        rust:
+          cell: 51
+          pattern: "Adaptatif\\s*: meilleur = (\\d+/100)"
+          transform: "text"
+    - id: c51_table_fixe
+      description: "Courbe et premiere generation a 100, taux fixe"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 51
+        rust:
+          cell: 51
+          pattern: "(?m)^Fixe\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c51_table_adaptatif
+      description: "Courbe et premiere generation a 100, taux adaptatif"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 51
+        rust:
+          cell: 51
+          pattern: "(?m)^Adaptatif\\s+\\|([^\\n]*)$"
+          transform: "text"
+    - id: c51_taux
+      description: "Trajectoire du taux adaptatif"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "sortie Python = figure matplotlib, aucun texte"
+          cell: 51
+        rust:
+          cell: 51
+          pattern: "Taux adaptatif : ([^\\n]*)"
+          transform: "text"
