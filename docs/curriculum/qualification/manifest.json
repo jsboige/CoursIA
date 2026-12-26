@@ -215,7 +215,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -241,7 +241,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R1",
           "criteres": {
@@ -527,7 +527,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb",
           "difficulte": "D4",
           "recherche": "R2",
           "criteres": {
@@ -553,7 +553,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb",
           "difficulte": "D4",
           "recherche": "R2",
           "criteres": {
@@ -579,7 +579,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {

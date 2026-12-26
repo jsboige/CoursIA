@@ -18,7 +18,7 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 |---|---|---|---|---|---|---|
 | NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb | **D2** | R1 | 1 | 3 | 2 | Python 3 (coursia-ml-training) |
 | NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb | **D2** | R1 | 2 | 3 | 2 | coursia-ml-training |
-| 05_CRF_Etiquetage_Sequentiel.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
+| NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
 | NLP-04-PCFG_CYK_Parsing-Python.ipynb | **D3** | R1 | 3 | 2 | 3 | Python 3 (coursia-ml-training) |
 | 03-HMM-Viterbi.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
 | NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb | **D2** | R1 | 1 | 1 | 2 | Python 3 |
@@ -26,7 +26,7 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 | 08-Word2Vec-CBOW-SkipGram.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
 | 09-FastText-Subword-Vectors.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
 | NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb | **D2** | R1 | 2 | 2 | 2 | Python 3 |
-| 11-Classement-Texte-RegressionLogistique-FromScratch.ipynb | **D4** | R2 | 3 | 2 | 4 | Python3 |
+| NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb | **D4** | R2 | 3 | 2 | 4 | Python3 |
 
 ## Ce que la série montre
 
@@ -62,7 +62,7 @@ Prérequis : notions de probabilité (MLE, perplexité, lissage) — niveau lice
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `coursia-ml-training` · exigences api=False gpu=False cloud=False wsl=False
 
-### 05_CRF_Etiquetage_Sequentiel.ipynb
+### NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb
 
 **D3 · R2** — prérequis 3, outillage 2, autonomie 3
 
@@ -126,7 +126,7 @@ Prérequis : probabilités — Bayes, MLE, espace log, lissage — notions de li
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3` · exigences api=False gpu=False cloud=False wsl=False
 
-### 11-Classement-Texte-RegressionLogistique-FromScratch.ipynb
+### NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb
 
 **D4 · R2** — prérequis 3, outillage 2, autonomie 4
 
