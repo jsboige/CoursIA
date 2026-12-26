@@ -173,8 +173,8 @@ on:
       # ressort de la baseline : c'est un fichier genere, dont le generateur
       # est deja dans le filtre (remarque de #32460).
       - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
-      - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
-      - 'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de

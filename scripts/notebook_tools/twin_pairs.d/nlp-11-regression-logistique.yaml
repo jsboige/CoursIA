@@ -1,7 +1,7 @@
 - name: "NLP-11 Regression logistique"
   family: NLP
-  python: MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb
-  csharp: MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb
+  python: MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux calculs principaux sont pédagogiques from scratch ; le témoin réel scikit-learn est appelé directement en Python et via Python.NET en C#."
