@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: 6767d3c81fcfc4b4572073f36cb15c25c6cdefce
+csharp_sha: d6a3b80b24fe4deb476732b349bbb1929f6ed256
+content_python_sha: 4f39f0b1cc2b1cca119fd4ad5a9738080795b01c695db613877d194f1c60e7c0
+content_csharp_sha: d42d1defb31e7ef5188b10fb17f95ed37fa2425dae8039653c709dc992e41370
+reason: 'Audit manuel: comparaison des sorties des 16 cellules C# avant/apres; apres
+  normalisation virgule decimale -> point et retrait du bandeau bootstrap, aucune
+  difference residuelle de sortie. Jumeau Python inchange; changement limite a la
+  culture de formatage et aux metadonnees d execution.'
+audit_kind: manual

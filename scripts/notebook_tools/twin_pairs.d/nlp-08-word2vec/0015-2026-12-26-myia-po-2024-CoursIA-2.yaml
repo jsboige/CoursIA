@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: 5a2444fab23738d7d7358e4fac38f2ab66634dc9
+csharp_sha: 574701224e9ba284ef48d9adad0dcb244f409791
+content_python_sha: 48792a42568c0dd52c515c3f837520fc531c438b1eb018ad19ef118f2a7b1638
+content_csharp_sha: 85816c8d95de3d17446d4560503b586301d543117bbbe7d282757120e7102b91
+reason: 'Audit manuel: comparaison des sorties des 14 cellules C# avant/apres; apres
+  normalisation virgule decimale -> point et retrait du bandeau bootstrap, aucune
+  difference residuelle de sortie. Jumeau Python inchange; lr=0.05 corrige uniquement
+  le libelle affiche.'
+audit_kind: manual
