@@ -114,8 +114,16 @@ class TestComfyUIConfig:
         import dataclasses
         fields = {f.name for f in dataclasses.fields(ComfyUIConfig)}
         expected = {"host", "port", "protocol", "api_key", "timeout",
-                    "max_retries", "retry_delay", "verify_ssl"}
+                    "max_retries", "retry_delay", "verify_ssl", "base_url"}
         assert fields == expected
+
+    def test_base_url_vide_replie_sur_host_port(self):
+        cfg = ComfyUIConfig(host="localhost", port=8188, base_url=None)
+        assert cfg.base_url is None
+
+    def test_base_url_accepte_une_url_complete(self):
+        cfg = ComfyUIConfig(base_url="https://qwen-image-edit.myia.io")
+        assert cfg.base_url == "https://qwen-image-edit.myia.io"
 
     def test_repr_contains_class_name(self):
         cfg = ComfyUIConfig()
