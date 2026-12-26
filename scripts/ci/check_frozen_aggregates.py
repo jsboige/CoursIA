@@ -18,6 +18,20 @@ Le verdict est BORNE AU DIFF (``base...head``, merge-base) : une PR n'est
 chargee que de ce qu'elle change, et une PR qui ne touche aucun des trois
 fichiers est verte par construction.
 
+La version de reference d'un agregat gele (celle contre laquelle la preuve
+par inversion est faite) est le POINT DE DIVERGENCE de ``base`` et ``head`` --
+le meme que celui du diff. La reference employee est IMPRIMEE dans le verdict.
+Une reference qui ne peut pas etre etablie n'est jamais remplacee en silence
+par la pointe de ``base`` : la garde refuse de conclure (code 2).
+
+**La tete a passer est celle de la PR.** En CI, l'arbre extrait est le commit
+de FUSION de la PR (``refs/pull/<N>/merge``). Mesure sur ce commit : son point
+de divergence avec la base est son premier parent (la base au moment de la
+fusion), non celui de la PR, et une ecriture de la PR que la base porte deja
+n'y figure pas. Le registre de la voie rapide passe donc la tete de PR
+(``{head_sha}``, ``FAST_LANE_HEAD_SHA``) -- forme que les autres gardes du
+registre utilisent deja.
+
 **Exception du deplacement de cle atteste** (reco (a) de la revue
 CHANGES_REQUESTED de #31546) : un ecris dans un agregat gele est EXCUSE
 (vert) quand il se reduce a des deplacements de cle attestés par le diff.
@@ -56,7 +70,7 @@ valide dans ``scripts/tests/test_check_frozen_aggregates.py``.
 
 Usage
 -----
-    check_frozen_aggregates.py --base origin/main --head HEAD
+    check_frozen_aggregates.py --base origin/main --head <tete de PR>
     check_frozen_aggregates.py --self-test
 
 Codes de sortie
@@ -65,8 +79,9 @@ Codes de sortie
        modifications d'agrégat gelé sont des deplacements de cle attestés
     1  le diff modifie au moins un agrégat gelé au-dela de deplacements de
        cle attestés (déposer les entrées dans le dossier ``.d/`` à la place)
-    2  la mesure a échoué (git n'a pas rendu de diff) — jamais un vert sur
-       un diff illisible
+    2  la mesure a échoué (git n'a pas rendu de diff, ou le point de
+       divergence n'a pas pu être établi) — jamais un vert sur un diff
+       illisible, jamais un repli silencieux sur la pointe de la base
 """
 from __future__ import annotations
 
@@ -171,6 +186,52 @@ def show_at(rev: str, path: str, repo: Path,
     return out if rc == 0 else None
 
 
+def common_bases(base: str, head: str, repo: Path,
+                 runner: Runner = run_subprocess) -> list[str] | None:
+    """Points de divergence de ``base`` et ``head`` (``git merge-base --all``).
+
+    Le diff est borne a ``base...head`` ; la version de reference d'un agregat
+    gele doit l'etre aussi. Lue a la pointe de ``base``, elle contient les
+    renommages fusionnes depuis l'ouverture de la PR, et le deplacement atteste
+    de la PR devient indemontrable (faux rouge mesure sur #33726 et #33413 a la
+    fusion de #32580).
+
+    Rend la liste des points de divergence -- plusieurs quand l'historique
+    croise deux fusions -- ou ``None`` si git n'en rend aucun. Aucun repli sur
+    ``base`` : une reference qui ne peut pas etre etablie se dit, elle ne se
+    substitue pas en silence (:func:`verdict` refuse alors de conclure).
+    """
+    rc, out, _ = runner(["git", "-C", str(repo), "merge-base", "--all", base, head],
+                        timeout=60.0)
+    if rc != 0:
+        return None
+    found = [line.strip() for line in out.splitlines() if line.strip()]
+    return found or None
+
+
+def divergence(base: str, head: str, repo: Path,
+               runner: Runner = run_subprocess) -> tuple[str | None, str]:
+    """ ``(reference, message)`` : le point de divergence de ``base`` et ``head``
+    et la ligne qui le nomme dans le verdict.
+
+    ``reference`` est ``None`` quand la reference ne peut pas etre etablie et
+    ``message`` dit pourquoi : git n'a rendu aucun point de divergence, ou il en
+    a rendu plusieurs et la garde n'en choisit aucun.
+    """
+    bases = common_bases(base, head, repo, runner)
+    if bases is None:
+        return None, (f"point de divergence illisible : git merge-base --all n'a "
+                      f"rien rendu pour {base} et {head}")
+    if len(bases) > 1:
+        return None, (f"{len(bases)} points de divergence entre {base} et {head} "
+                      f"({', '.join(bases)}) : la garde n'en choisit pas -- "
+                      "fusionner la base dans la PR, ou la rebaser, pour n'en "
+                      "garder qu'un")
+    return (bases[0],
+            f"reference de la preuve : {bases[0]} "
+            f"(point de divergence de {base} et {head})")
+
+
 def _is_ledger_file(rel: str) -> bool:
     """True si ``rel`` est une entree du registre des renommages (``.tsv`` sous
     ``rename-ledger.d/``)."""
@@ -218,6 +279,13 @@ def renamed_pairs(base: str, head: str, repo: Path, changed: Sequence[str],
     return pairs
 
 
+class _DuplicateNew(Exception):
+    """Deux anciens distincts attestés vers un même nouveau : le registre
+    est contradictoire (un chemin ne peut pas hériter de deux origines) --
+    en garder un seul masquerait l'autre, et le choix dépendrait de
+    l'ordre d'itération du ``set`` d'attestations."""
+
+
 def attested_new_to_old(attested: set[tuple[str, str]]) -> dict[str, str]:
     """Table ``nouveau -> ancien`` des renommages attestés, sous les deux
     FORMES de chemin dont un agregat gele designe un carnet.
@@ -230,12 +298,52 @@ def attested_new_to_old(attested: set[tuple[str, str]]) -> dict[str, str]:
 
     Une chaine dont le nouveau nom ne correspond a aucun renommage atteste
     n'est jamais remappee.
+
+    Un nouveau attesté par deux anciens distincts n'est pas forcement
+    contradictoire : un déplacement fait en deux temps (renommage puis
+    déménagement, ou l'inverse) atteste la chaine ``racine -> intermédiaire
+    -> nouveau`` -- l'ancien retenu est alors la racine, l'ancien qui
+    n'est le nouveau d'aucune autre paire. Deux racines distinctes vers
+    un même nouveau restent contradictoires : :class:`_DuplicateNew` est
+    levée, en forme complète ou en forme relative -- le cas symétrique
+    de :class:`_InversionAmbigue`, refuse au lieu d'un choix arbitraire
+    (l'ordre d'un ``set`` change d'un processus à l'autre).
     """
-    new_to_old = {new: old for old, new in attested}
+    def _racines(cle: str, par_nouveau: dict[str, set[str]],
+                 vu: frozenset[str]) -> set[str]:
+        """Les anciens racines de ``cle`` : on remonte, par tous les
+        anciens qui sont eux-mêmes des nouveaux attestés, jusqu'aux
+        anciens qui n'en sont le nouveau d'aucune paire. Une boucle
+        rend la chaine indécidable : _DuplicateNew."""
+        if cle in vu:
+            raise _DuplicateNew(cle)
+        candidats = par_nouveau.get(cle)
+        if not candidats:
+            return {cle}
+        racines: set[str] = set()
+        for candidat in candidats:
+            racines |= _racines(candidat, par_nouveau, vu | {cle})
+        return racines
+
+    def _racine(cle: str, par_nouveau: dict[str, set[str]]) -> str:
+        racines = _racines(cle, par_nouveau, frozenset())
+        if len(racines) != 1:
+            raise _DuplicateNew(cle)
+        return next(iter(racines))
+
+    par_nouveau: dict[str, set[str]] = {}
+    for old, new in attested:
+        par_nouveau.setdefault(new, set()).add(old)
+    new_to_old = {new: _racine(new, par_nouveau) for new in par_nouveau}
+    par_nouveau_rel: dict[str, set[str]] = {}
     for old, new in attested:
         if old.startswith(NOTEBOOKS_ROOT) and new.startswith(NOTEBOOKS_ROOT):
-            new_to_old.setdefault(new[len(NOTEBOOKS_ROOT):],
-                                  old[len(NOTEBOOKS_ROOT):])
+            par_nouveau_rel.setdefault(new[len(NOTEBOOKS_ROOT):], set()).add(
+                old[len(NOTEBOOKS_ROOT):])
+    for rel_new in par_nouveau_rel:
+        choisi = _racine(rel_new, par_nouveau_rel)
+        if new_to_old.setdefault(rel_new, choisi) != choisi:
+            raise _DuplicateNew(rel_new)
     return new_to_old
 
 
@@ -352,7 +460,11 @@ def is_pure_rename_move(base: str, head: str, repo: Path, path: str,
         head_obj = json.loads(head_text)
     except json.JSONDecodeError:
         return False
-    return _retablit_la_base(head_obj, base_obj, attested_new_to_old(attested))
+    try:
+        table = attested_new_to_old(attested)
+    except _DuplicateNew:
+        return False
+    return _retablit_la_base(head_obj, base_obj, table)
 
 
 def verdict(base: str, head: str, repo: Path,
@@ -372,7 +484,12 @@ def verdict(base: str, head: str, repo: Path,
         return (f"VERDICT : CLEAN -- {len(changed)} fichier(s) dans le diff, "
                 "aucun agrégat gelé touché.", EXIT_CLEAN)
     attested = renamed_pairs(base, head, repo, changed, runner)
-    excused = [p for p in hits if is_pure_rename_move(base, head, repo, p, attested, runner)]
+    ref, trace = divergence(base, head, repo, runner)
+    if ref is None:
+        return (f"VERDICT : UNREADABLE -- {trace} ; la preuve par inversion "
+                "n'est pas tentee, aucun repli sur la pointe de la base.",
+                EXIT_UNREADABLE)
+    excused = [p for p in hits if is_pure_rename_move(ref, head, repo, p, attested, runner)]
     real = [p for p in hits if p not in excused]
     if real:
         lines = ["VERDICT : FROZEN WRITE -- le diff écrit dans un agrégat gelé :"]
@@ -383,10 +500,11 @@ def verdict(base: str, head: str, repo: Path,
         lines.append("Les agrégats sont gelés sur main (#30822, voie 1, arbitrage c0274).")
         if excused:
             lines.append("Excusé(s) comme deplacement de cle atteste : " + ", ".join(excused))
+        lines.append(trace + ".")
         return "\n".join(lines), EXIT_FROZEN_WRITE
     return (f"VERDICT : CLEAN -- {len(changed)} fichier(s) dans le diff, "
             f"{len(excused)} ecriture(s) d'agregat gelé excusée(s) comme "
-            "deplacement de cle atteste (renommage).", EXIT_CLEAN)
+            f"deplacement de cle atteste (renommage) ; {trace}.", EXIT_CLEAN)
 
 
 def self_test() -> int:
@@ -447,6 +565,21 @@ def self_test() -> int:
         pass
     else:
         failures.append("inversion : une collision de cles ne fait pas echouer la preuve")
+    # Deux anciens distincts attestes vers le meme nouveau : la table refuse
+    # au lieu de garder un des deux selon l'ordre du set (forme complete,
+    # puis forme relative).
+    for paires in (
+        {("Foo/ancien.ipynb", "Foo/nouveau.ipynb"),
+         ("Bar/ancien.ipynb", "Foo/nouveau.ipynb")},
+        {(f"{NOTEBOOKS_ROOT}Foo/ancien.ipynb", f"{NOTEBOOKS_ROOT}Foo/nouveau.ipynb"),
+         (f"{NOTEBOOKS_ROOT}Bar/ancien.ipynb", f"{NOTEBOOKS_ROOT}Foo/nouveau.ipynb")},
+    ):
+        try:
+            attested_new_to_old(paires)
+        except _DuplicateNew:
+            pass
+        else:
+            failures.append(f"doublon nouveau : {paires} n'est pas refuse")
     if failures:
         print("self-test: ECHEC")
         for line in failures:

@@ -105,9 +105,9 @@ sort des autres cases de son bloc. Les deux cas tuent les memes cases --
 l'intersection des unites de couverture et du bloc de l'aileron --, qui est
 donc eliminee sans supposer la solution unique. Les deux regles se jouent
 apres les trois poissons ordinaires et avant les motifs a liens forts.
-Portee declaree : chaque unite de base porte au moins deux positions, comme
-``_fish`` ; la variante sashimi, ou un aileron reduit une unite de base a une
-seule position, n'est donc pas jouee. Meme discipline : definition
+Portee declaree : chaque unite de base porte au moins deux positions,
+ailerons compris -- la variante sashimi est donc jouee ; une base a une seule
+position au total est un singleton cache. Meme discipline : definition
 mathematique, aucune copie de code des depots sources, noms geles.
 
 Lot 11 (#27533) : ``empty_rectangle`` -- dans un bloc, les places d'une valeur
@@ -715,10 +715,10 @@ class InferenceSolver:
         ``v``. Les deux cas tuent les memes cases : les unites de couverture
         dans le bloc de l'aileron.
 
-        Portee declaree : chaque base porte au moins deux positions, comme
-        ``_fish``, et les ailerons sont au plus trois cases d'un meme bloc ; la
-        variante sashimi (une base reduite a une position par l'aileron) n'est
-        pas jouee. Les deux orientations de base sont explorees, lignes
+        Portee declaree : chaque base porte au moins deux positions, ailerons
+        compris, et les ailerons sont au plus trois cases d'un meme bloc ; la
+        variante sashimi (une base a une seule position dans les couvertures)
+        est donc jouee. Les deux orientations de base sont explorees, lignes
         d'abord ; un motif sans aileron reste aux poissons ordinaires
         (``x_wing``, ``swordfish``), joues avant celui-ci.
         """
@@ -1302,7 +1302,12 @@ class InferenceSolver:
           (leur ligne, ou leur bloc) ne porte v (l'une de a, b) qu'en eux. Si
           un lache vaut l'autre valeur w, son serre vaut v, le second lache
           vaut v aussi, et son serre w : motif mortel. Donc aucun des deux ne
-          vaut w.
+          vaut w. L'unite doit en outre porter la valeur : au moins une case
+          vide de l'unite peut la prendre (sinon le filtre qui retient les
+          cases vides porteuses de v est vide et la regle se declenche a
+          vide), et aucune case fixee de l'unite ne la porte (la valeur y
+          serait deja placee, l'echange a <-> b ne donnerait plus une seconde
+          solution, et l'elimination de w serait fausse).
         - type 6 : deux coins serres en diagonale, et v n'a d'autre place
           dans les deux lignes et les deux colonnes qu'en des coins. Un serre
           qui vaut l'autre valeur force les deux laches a v, et le second
@@ -1390,11 +1395,23 @@ class InferenceSolver:
                 br, bc = 3 * (p1[0] // 3), 3 * (p1[1] // 3)
                 units.append([(r, c) for r in range(br, br + 3)
                               for c in range(bc, bc + 3)])
+            # Les deux conditions de l'unite : la valeur v n'a d'autre place
+            # qu'en les deux coins laches, et elle n'y est pas deja placee.
+            # La premiere est enoncee sans filtre : le filtre "case vide qui
+            # porte v" ne doit pas retenir de case, sinon la regle se
+            # declenche sans que la valeur soit placee dans l'unite. La
+            # seconde exclut une case fixee qui porte v : la valeur y serait
+            # deja placee, l'argument d'echange ne vaudrait plus, et
+            # l'elimination de l'autre valeur serait fausse.
             for v, w in ((a, b), (b, a)):
                 for unit in units:
-                    if all(x in (p1, p2) for x in unit
-                           if self.grid[x[0]][x[1]] == 0
-                           and v in self.cands[x[0]][x[1]]):
+                    porteurs = [x for x in unit
+                                if self.grid[x[0]][x[1]] == 0
+                                and v in self.cands[x[0]][x[1]]]
+                    fixees = [x for x in unit if self.grid[x[0]][x[1]] == v]
+                    if (porteurs
+                            and all(x in (p1, p2) for x in porteurs)
+                            and not fixees):
                         step = self._elim_step(
                             "unique_rectangle",
                             head + f"type 4 : {v} n'a d'autre place, dans une "

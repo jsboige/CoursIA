@@ -153,7 +153,7 @@ guards:
     name: "arXiv attributions registry"
     argv: ["python", "scripts/check_arxiv_attributions.py", "--strict"]
     source: "arxiv-attributions-guard.yml"
-    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb", "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
     blocking: true
     needs_base: false
     absorbed: true
@@ -197,7 +197,7 @@ guards:
     name: "Twin index collision gate (#23208)"
     argv: ["python", "scripts/ci/run_absorbed_gate.py", "twin-index-collision", "--base", "{base_sha}", "--head", "{head_sha}", "--pr", "{pr_number}"]
     source: "twin-index-collision-gate.yml"
-    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/notebook_tools/twin_open_claims.py", ".github/workflows/twin-index-collision-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/notebook_tools/jumeaux/twin_open_claims.py", ".github/workflows/twin-index-collision-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
     blocking: true
     needs_base: true
     diff_bounded: true
@@ -302,10 +302,18 @@ guards:
     needs_base: false
     absorbed: true
   -
+    # `--head` est la TETE DE PR (`{head_sha}` = `FAST_LANE_HEAD_SHA`), pas `HEAD` :
+    # en CI l'arbre extrait est le commit de FUSION de la PR (`refs/pull/<N>/merge`).
+    # Mesure sur ce commit : `git merge-base <base> HEAD` rend son premier parent (la
+    # base au moment de la fusion), non le point de divergence de la PR ; et une
+    # ecriture de la PR que la base porte deja en est absente. La tete de PR est la
+    # forme que les autres gardes du registre utilisent deja (`{head_sha}`, comme
+    # `reference` et `math-render`). Hors CI, `{head_sha}` est vide : le drapeau est
+    # retire et l'organe lit HEAD.
     name: "No writes to frozen aggregates (#30822)"
-    argv: ["python", "scripts/ci/check_frozen_aggregates.py", "--base", "{base_ref}", "--head", "HEAD"]
+    argv: ["python", "scripts/ci/check_frozen_aggregates.py", "--base", "{base_ref}", "--head", "{head_sha}"]
     source: "frozen-aggregates-witness.yml"
-    paths: ["scripts/notebook_tools/live_read_registry.json", "scripts/tests/baseline_nb_nav_coverage.json", "scripts/notebook_tools/pedagogy_density_baseline.json", ".github/workflows/frozen-aggregates-witness.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    paths: ["scripts/notebook_tools/live_read_registry.json", "scripts/tests/baseline_nb_nav_coverage.json", "scripts/notebook_tools/pedagogy_density_baseline.json", ".github/workflows/frozen-aggregates-witness.yml", "scripts/ci/check_frozen_aggregates.py", "scripts/tests/test_check_frozen_aggregates.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
     blocking: true
     needs_base: true
     diff_bounded: true

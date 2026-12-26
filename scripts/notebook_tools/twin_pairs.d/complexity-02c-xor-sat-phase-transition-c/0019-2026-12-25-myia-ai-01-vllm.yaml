@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: df0456ee7b3b59ffb5111e7d8bfd59f94271b500
+csharp_sha: 9d651e9c9cd22d1fb0acbbb560c98946e162ecd7
+content_python_sha: 9e2b6cf9908157f06dd8fc71b220537312f21c6c1b24e107befeef269d07f1f1
+content_csharp_sha: 7bf046ba761bf58c2c8cfa3a5b61cd6d3cf17e9de796294fbf252aab984b8148
+rust_sha: ed02579efd20d34aad8118c81e5e5616134aa3cc
+content_rust_sha: 462f25f0db9d909655454c9e787561eadd9fdcf446cdee90da1aaedddc6f845e
+reason: 'relu les deux carnets : renvoi vers 02b en sections 1 et 7 (Python cellule
+  38 et C# cellule 40), reponses et cellules 11/28/31 ; jumeau Rust inchange'
+audit_kind: manual

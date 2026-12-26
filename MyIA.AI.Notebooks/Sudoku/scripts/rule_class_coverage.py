@@ -27,7 +27,10 @@ regles 26 et 27 (``finned_x_wing``, ``finned_swordfish``) sont declarees
 vrai) ; le chiffre de tete (classe `a`) ne bouge donc pas. Elle l'est a nouveau
 au lot 11 : la 28e regle (``empty_rectangle``) est declaree ``cas_borne``, sa
 preuve supposant la cible porte la valeur pour en tirer une contradiction ; le
-chiffre de tete ne bouge pas davantage.
+chiffre de tete ne bouge pas davantage. Sur le corpus pilote mesure le
+24/12/2026, avant et apres la documentation de ``xor_coloring``, les comptes
+(a), (b), (c) restent respectivement 145, 150 et 152 grilles sur 186 : ecart
+nul pour cette modification, qui ne change ni les regles ni leur classement.
 
 Le critere de classement est celui que les docstrings du module nomment deja :
 
@@ -39,6 +42,9 @@ Le critere de classement est celui que les docstrings du module nomment deja :
     conflit de couleur -- chaine, comme ``x_chain`` dont elle est la variante
     coloriee ; son pas de conflit conclut un placement par reductio sur la
     dichotomie des couleurs, ce que le commentaire de mesure signale ;
+  - ``xor_coloring`` : coloration bipartite de liens exclusifs entre candidats
+    de plusieurs chiffres ; la dichotomie des couleurs classe la regle parmi
+    les chaines, en prolongement de ``simple_coloring`` ;
   - ``empty_rectangle`` : rectangle vide plus paire conjuguee, dont la
     conclusion est une preuve par un cas borne (la cible porte la valeur, d'ou
     contradiction) -- cas borne, comme ``xy_chain``, et non chaine : le pas
@@ -432,16 +438,18 @@ def render_markdown(result: Dict[str, object], n_temoins: int = 3) -> str:
                      "acceptee ; la recherche exacte epuisee sous limite 2 reste "
                      "comme garde.")
         lines.append("")
-    lines.append(f"Etats arretes les plus simples ({n_temoins} premiers sur "
-                 f"{lake['etats_arretes']}) :")
-    lines.append("")
-    lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
-    lines.append("|---|---:|---:|---:|---:|---|---|")
-    for etat in lake["etats"][:max(n_temoins, 0)]:
-        lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
-                     f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
-                     f"`{etat['etat']}` |")
-    lines.append("")
+    montres = lake["etats"][:max(n_temoins, 0)]
+    if montres:
+        lines.append(f"Etats arretes les plus simples ({len(montres)} premiers sur "
+                     f"{lake['etats_arretes']}) :")
+        lines.append("")
+        lines.append("| Corpus | Cases vides | Candidats | Pas | Solutions | Grille | Etat |")
+        lines.append("|---|---:|---:|---:|---:|---|---|")
+        for etat in montres:
+            lines.append(f"| {etat['corpus']} | {etat['cases_vides']} | {etat['candidats']} | "
+                         f"{etat['pas']} | {etat['solutions']} | `{etat['puzzle']}` | "
+                         f"`{etat['etat']}` |")
+        lines.append("")
     return "\n".join(lines)
 
 

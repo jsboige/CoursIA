@@ -30,7 +30,7 @@ L'API z3-py expose l'intégralité du solveur Z3 en Python — `Solver`, `Optimi
 
 Ce README suit la [signalétique de lecture du dépôt](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : un parcours principal pour comprendre, des paliers d'approfondissement pour aller plus loin.
 
-- **Numéros nus au parcours, lettres en approfondissement** : les carnets numérotés sans lettre (`01` à `06` puis `08` à `21` — la série ne comporte pas de `07`) forment le parcours principal ; les suffixes en lettres (`01b`, `13b`, `16b` à `16e`) sont des compagnons regroupés sous « [Approfondissements](#approfondissements-découverte) », jamais des étapes obligatoires du parcours.
+- **Numéros nus au parcours, lettres en approfondissement** : les carnets numérotés sans lettre (`01` à `06` puis `08` à `21` — la série ne comporte pas de `07`) forment le parcours principal ; les suffixes en lettres (`01b`, `13b`, `16b` à `16e`) sont des compagnons regroupés sous « [Approfondissements](#approfondissements-découverte) », jamais des étapes obligatoires du parcours. Le numéro `07` n'a jamais été attribué à un carnet (vérifié dans l'historique : aucun `Z3-07` n'y a jamais été commité) : le parcours passe de `06` à `08` sans lacune à combler, et aucun sujet de l'index chapitré ne lui correspond.
 - **« jumeau [C#] »** : le même notebook rejoué en .NET via le binding `Microsoft.Z3` (NuGet) — même moteur Z3, autre langage. Les twins portent le numéro du notebook Python suivi de l'exposant `ᶜˢ`.
 - **Statuts** : tout notebook du parcours est PRODUCTION, sauf mention inline « **(BETA)** » ; les compagnons d'approfondissement sont signalés dans leur palier.
 
@@ -40,18 +40,18 @@ Ce README suit la [signalétique de lecture du dépôt](https://github.com/jsboi
 |---|----------|---------------------|--------|------------------|
 | 01 | [Introduction](Z3-01-Introduction-Python.ipynb) — jumeau [C#](Z3-01-Introduction-CSharp.ipynb) | `Solver`, `Int`/`Bool`/`Real`, sat/unsat, `Optimize` | Découverte | [Autour de 01](#autour-de-01) |
 | 02 | [Sudoku](Z3-02-Sudoku-Python.ipynb) — jumeau [C#](Z3-02-Sudoku-CSharp.ipynb) | Sudoku comme CSP, `Distinct`, visualisation matplotlib | Découverte | — |
-| 03 | [Tactiques et théories](Z3-03-Tactics-Python.ipynb) — jumeau [C#](Z3-03-Tactics-CSharp.ipynb) | `Tactic`, `BitVec`, `Array` | Découverte | — |
+| 03 | [Tactiques et théories](Z3-03-Tactics-Python.ipynb) — jumeau [C#](Z3-03-Tactics-CSharp.ipynb) · [Rust](Z3-03-Tactics-Rust.ipynb) | `Tactic`, `BitVec`, `Array` | Découverte | — |
 | 04 | [Chaînes et expressions régulières](Z3-04-Strings-Regex-Python.ipynb) — jumeau [C#](Z3-04-Strings-Regex-CSharp.ipynb) | `String`, `Re` (théorie des chaînes Z3) | Découverte | — |
 | 05 | [Quantificateurs et preuves](Z3-05-Quantifiers-Proofs-Python.ipynb) — jumeau [C#](Z3-05-Quantifiers-Proofs-CSharp.ipynb) | `ForAll`, `Exists`, preuves par réfutation, `unknown` | Découverte | — |
 | 06 | [Optimisation avancée](Z3-06-Advanced-Optimization-Python.ipynb) — jumeau [C#](Z3-06-Advanced-Optimization-CSharp.ipynb) | Pareto, objectifs multiples, `Optimize` hiérarchique, MaxSAT | Découverte | — |
 | 08 | [Ordonnancement (Job-Shop Scheduling)](Z3-08-Ordonnancement-Python.ipynb) — jumeau [C#](Z3-08-Ordonnancement-CSharp.ipynb) · [jumeau Rust](Z3-08-Ordonnancement-Rust.ipynb) | `Optimize.minimize`, contrainte disjonctive `Or(...)`, makespan minimal, diagramme de Gantt | Découverte | — |
 | 09 | [L'énigme d'Einstein (Zebra puzzle)](Z3-09-Enigme-Einstein-Python.ipynb) — jumeau [C#](Z3-09-Enigme-Einstein-CSharp.ipynb) · [jumeau Rust](Z3-09-Enigme-Einstein-Rust.ipynb) | Encodage par position, `Distinct`, adjacences, satisfiabilité vs optimisation, unicité prouvée | Découverte | — |
-| 10 | [Cryptarithmes (SEND + MORE = MONEY)](Z3-10-Cryptarithmetic-Python.ipynb) — jumeau [C#](Z3-10-Cryptarithmetic-CSharp.ipynb) | `Int`, `Distinct`, équation positionnelle, propagation vs brute force, retenues déduites | Découverte | — |
+| 10 | [Cryptarithmes (SEND + MORE = MONEY)](Z3-10-Cryptarithmetic-Python.ipynb) — jumeau [C#](Z3-10-Cryptarithmetic-CSharp.ipynb) · [Rust](Z3-10-Cryptarithmetic-Rust.ipynb) | `Int`, `Distinct`, équation positionnelle, propagation vs brute force, retenues déduites | Découverte | — |
 | 11 | [Coloration de graphe (Petersen)](Z3-11-Graph-Coloring-Python.ipynb) — jumeau [C#](Z3-11-Graph-Coloring-CSharp.ipynb) · [jumeau Rust](Z3-11-Graph-Coloring-Rust.ipynb) | `Int` par sommet, contraintes d'arêtes `!=`, recherche linéaire du nombre chromatique, `unsat` = preuve d'optimalité, rendu SVG statique de la coloration | Découverte | — |
 | 12 | [Arithmétique réelle](Z3-12-Real-Arithmetic-Python.ipynb) — jumeau [C#](Z3-12-Real-Arithmetic-CSharp.ipynb) · [jumeau Rust](Z3-12-Real-Arithmetic-Rust.ipynb) | Théorie `Real`, solution rationnelle exacte, irrationnel algébrique (racine de 2 comme `root-obj`), preuve d'absence sur R (`unsat`) | Découverte | — |
 | 13 | [UNSAT cores](Z3-13-UnsatCores-Python.ipynb) — jumeau [C#](Z3-13-UnsatCores-CSharp.ipynb) · [jumeau Rust](Z3-13-UnsatCores-Rust.ipynb) | `assert_and_track`, `unsat_core()`, noyau minimal d'insatisfiabilité, diagnostic des contraintes conflictuelles — le jumeau Rust rejoue la même démonstration par le crate `z3` (`assert_and_track` + `get_unsat_core`) | Découverte | [Autour de 13](#autour-de-13) |
-| 14 | [Bit-vectors](Z3-14-BitVectors-Overflow-Python.ipynb) — jumeau [C#](Z3-14-BitVectors-Overflow-CSharp.ipynb) | Théorie `BitVec`, débordement arithmétique (`ULT`/`UGE`), preuve d'inévitabilité/sécurité, extraction de champ bit-à-bit | Découverte | — |
-| 15 | [Tableaux imbriqués et grilles 2D](Z3-15-Nested-Arrays-2D-Python.ipynb) — jumeau [C#](Z3-15-Nested-Arrays-2D-CSharp.ipynb) | Grille 2D déclarative (`Distinct`/`Sum`) vs brute (`Array` de `Array`, `Store`/`Select`), carré latin, Sudoku 4×4, carré magique | Découverte | — |
+| 14 | [Bit-vectors](Z3-14-BitVectors-Overflow-Python.ipynb) — jumeau [C#](Z3-14-BitVectors-Overflow-CSharp.ipynb) · [Rust](Z3-14-BitVectors-Overflow-Rust.ipynb) | Théorie `BitVec`, débordement arithmétique (`ULT`/`UGE`), preuve d'inévitabilité/sécurité, extraction de champ bit-à-bit | Découverte | — |
+| 15 | [Tableaux imbriqués et grilles 2D](Z3-15-Nested-Arrays-2D-Python.ipynb) — jumeau [C#](Z3-15-Nested-Arrays-2D-CSharp.ipynb) · [Rust](Z3-15-Nested-Arrays-2D-Rust.ipynb) | Grille 2D déclarative (`Distinct`/`Sum`) vs brute (`Array` de `Array`, `Store`/`Select`), carré latin, Sudoku 4×4, carré magique | Découverte | — |
 | 16 | [Meal-Planner déclaratif](Z3-16-Meal-Planner-Python.ipynb) — jumeau [C#](Z3-16-Meal-Planner-CSharp.ipynb) | Menu équilibré (index / énumération / booléen), `Optimize.minimize` du coût, plan hebdomadaire matriciel `jours × plats` vs glouton | Découverte | [Autour de 16](#autour-de-16) |
 | 17 | [Théorie des tableaux](Z3-17-Array-Theory-Python.ipynb) — jumeau [C#](Z3-17-Array-Theory-CSharp.ipynb) · [jumeau Rust](Z3-17-Array-Theory-Rust.ipynb) | `Array` sort, `Select`/`Store`, axiomes de McCarthy (read-over-write) vérifiés comme théorèmes, tableau trié / égalité de tableaux | Découverte | — |
 | 18 | [Sudoku 4×4 : modes Array vs Constants](Z3-18-Sudoku-Modes-Python.ipynb) — jumeau [C#](Z3-18-Sudoku-Modes-CSharp.ipynb) · [jumeau Rust](Z3-18-Sudoku-Modes-Rust.ipynb) | Même Sudoku 4×4 encodé deux fois (variables `Int` par cellule vs `Array(Int, Int)`), comparaison des deux modes d'encodage | Découverte | — |
@@ -71,7 +71,7 @@ Des compagnons regroupés par palier : chaque palier prolonge un notebook du par
 
 | # | Notebook | Ce qu'on y apprend |
 |---|----------|---------------------|
-| 01b | [Du style déclaratif LINQ au solveur Z3](Z3-01b-Style-Declaratif-Linq-Python.ipynb) | Pont C# Z3.Linq ↔ pyz3 : `assert_and_track`, `unsat_core`, coloration de graphe (Australie) — où le déclaratif surpasse l'impératif |
+| 01b | [Du style déclaratif LINQ au solveur Z3](Z3-01b-Style-Declaratif-Linq-Python.ipynb) · [jumeau Rust](Z3-01b-Style-Declaratif-Linq-Rust.ipynb) | Pont C# Z3.Linq ↔ pyz3 : `assert_and_track`, `unsat_core`, coloration de graphe (Australie) — où le déclaratif surpasse l'impératif |
 
 ### Autour de 13
 

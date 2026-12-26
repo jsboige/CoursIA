@@ -470,7 +470,7 @@ def _run_audit():
     """Scan all notebooks and return (output_dict, notebook_count).
 
     Shared by the human-readable report (default) and the ``--json`` machine
-    output consumed by ``solution_leak_delta.py`` (CI WARN-mode gate, #8053).
+    output consumed by ``curriculum/solution_leak_delta.py`` (CI WARN-mode gate, #8053).
     """
     notebooks = [n for n in _walk_notebooks(NOTEBOOKS_DIR)
                  if '_executed' not in n.name]
@@ -506,7 +506,7 @@ def main(argv=None):
     parser.add_argument(
         '--json', action='store_true',
         help="Emit the findings dict as a single JSON document on stdout (for "
-             "solution_leak_delta.py CI consumption). Suppresses the markdown "
+             "curriculum/solution_leak_delta.py CI consumption). Suppresses the markdown "
              "report and the results-file write.",
     )
     args = parser.parse_args(argv)
