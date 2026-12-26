@@ -1,0 +1,9 @@
+date: '2026-12-16'
+by: myia-po-2026:CoursIA
+python_sha: f914895e0e345223acf881ac0f881e852de3057e
+csharp_sha: bc4255303f81bf070e5a5dcbceaa7cc5650f192b
+content_python_sha: d650aeeb0909d1832eaee5f7ea401cb4b459e0bd4e9dde014a9c07b92d66db97
+content_csharp_sha: de69a371aee41d0a0f3c686aba4f531d5db52fef115735ab667d74767e16860d
+reason: 'tranche Noeuds #29533 : chemins reecrits vers SciencesCalcul/Mathematiques/Noeuds
+  des deux cotes, jumeaux en lockstep (re-execution KNOTS-09 C# alignee sur 197/801e26f8)'
+audit_kind: manual
