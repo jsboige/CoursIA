@@ -50,7 +50,7 @@ La réponse contient `"status": "sat"` et la chaîne suivante dans `solution`.
 534678912672195348198342567859761423426853791713924856961537284287419635345286179
 ```
 
-Découpez-la en lignes de neuf chiffres. Les deux premiers indices, 5 et 3, sont restés en place. Vérifiez de même tous les indices, puis cherchez les chiffres de 1 à 9 dans chacun des 27 groupes. Remplacez maintenant le début `530` par `550` sans modifier la suite, puis essayez le corps `{"puzzle":"530"}`.
+Découpez-la en lignes de neuf chiffres. Dans la première ligne découpée, les deux premiers indices, 5 et 3, sont restés en place. Vérifiez de même tous les indices, puis cherchez les chiffres de 1 à 9 dans chacun des 27 groupes. Remplacez maintenant le début `530` par `550` sans modifier la suite, puis essayez le corps `{"puzzle":"530"}`.
 
 ## Contrat
 
@@ -63,11 +63,46 @@ Découpez-la en lignes de neuf chiffres. Les deux premiers indices, 5 et 3, sont
 
 Dans les trois premiers cas, `time_ms` mesure le traitement dans `solve_request`. Le client attend aussi que le noyau soit prêt et que la requête et la réponse circulent. L’écart se remarque surtout au premier appel, pendant l’initialisation du carnet.
 
+### Réponses observées et diagnostic
+
+Les trois réponses suivantes ont été enregistrées le 13 novembre 2026 avec le carnet servi ; les durées dépendent de la machine et ne sont pas garanties. Ce sont des traces historiques, non un rejeu effectué pour cette modification.
+
+```json
+{"status": "sat", "solution": "534678912672195348198342567859761423426853791713924856961537284287419635345286179", "time_ms": 58.65}
+{"status": "unsat", "solution": null, "time_ms": 26.426}
+{"status": "invalid", "solution": null, "time_ms": 0.01}
+```
+
+La première correspond au puzzle facile ci-dessus, la seconde à deux 5 sur sa première ligne et la troisième à une entrée trop courte. En cas de cœur introuvable, une réponse historique du noyau encore actif était :
+
+```json
+{"status": "error", "error": "kernel core unavailable", "detail": "module z3_sudoku_core.py introuvable ; dossiers essayes : ..."}
+```
+
+Le pré-contrôle refuse quant à lui le démarrage avant de servir la route. Trace historique du 25 octobre 2026, où le cœur était absent :
+
+```text
+$ python run_gateway.py --check-only
+[gateway] coeur absent : <dossier>/z3_sudoku_core.py
+[gateway] demarrage refuse : dans cet etat le service repondrait 200
+sur /_api/spec/swagger.json sans jamais repondre sur /sudoku/solve (voir #22439).
+$ echo $?
+2
+```
+
+Le descripteur OpenAPI historique servi par Kernel Gateway 3.x était :
+
+```json
+{"swagger": "2.0", "paths": {"/sudoku/solve": {"post": {"responses": {"200": {"description": "Success"}}}}}, "info": {"version": "0.0.0", "title": "Z3-02-Sudoku-Python"}}
+```
+
+Il décrit la route et son code HTTP, mais pas les quatre formes applicatives ci-dessus ; interrogez aussi la route pour vérifier le noyau.
+
 ## Approfondissements — Licence et Master
 
 ### Une solution ou une seule solution
 
-Une réponse `sat` fournit un témoin. Pour établir l’unicité, ajoutez au modèle une contrainte demandant qu’au moins une case diffère de la première solution, puis cherchez à nouveau. C’est le prolongement proposé par l’exercice de comptage. Le zéro affiché dans sa cellule à compléter ne constitue pas un dénombrement du puzzle résolu plus haut.
+Une réponse `sat` fournit un témoin. Pour établir l’unicité, ajoutez au modèle une contrainte demandant qu’au moins une case diffère de la première solution, puis cherchez à nouveau. C’est le prolongement proposé par l’exercice de comptage. Le zéro affiché dans la cellule de cet exercice non complété ne constitue pas un dénombrement du puzzle résolu plus haut ni une sortie de la passerelle.
 
 Lisez aussi la fin de `solve_grid`. Le code extrait une grille uniquement pour `sat` et renvoie `None` dans tous les autres cas. Le service traduirait donc un éventuel `unknown` de Z3 en `unsat`. Pour interpréter une absence de solution comme une preuve d’impossibilité, il faudrait conserver le verdict exact du solveur. Dans l’exemple contradictoire, la répétition du 5 apporte indépendamment cette preuve.
 

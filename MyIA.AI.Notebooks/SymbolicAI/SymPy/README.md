@@ -33,11 +33,24 @@ Le premier carnet se décline en Python et en C#. Les étapes suivantes s'appuie
 | 01 | [Expressions et symboles](SymPy-01-Expressions-Symboles-Python.ipynb) · [C#](SymPy-01-Expressions-Symboles-CSharp.ipynb) | Construire un rationnel et un arbre d'expression. Prédire quelles substitutions sont possibles. | Algèbre élémentaire | [Qui calcule le tiers ?](#le-tiers-avant-la-somme) |
 | 02 | [Simplification et réécriture](SymPy-02-Simplification-Reecriture-Python.ipynb) | Développer, factoriser ou changer de fonctions selon la propriété que l'on veut lire. | Polynômes et trigonométrie | [Une égalité et son domaine](#une-égalité-et-son-domaine) |
 | 03 | [Résolution](SymPy-03-Resolution-Python.ipynb) | Lire un ensemble de solutions, une condition sur un paramètre et les cas qu'une formule laisse de côté. | Équations et systèmes | [Le sens d'une réponse vide](#le-sens-dune-réponse-vide) |
-| 04 | [Calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) | Vérifier une dérivée par une limite et une primitive par dérivation. Mesurer l'erreur d'une série tronquée. | Analyse à une variable | [Un second calcul](#un-second-calcul) |
+| 04 | [Calcul différentiel et intégral](SymPy-04-Calcul-Differentiel-Integral-Python.ipynb) | Vérifier une dérivée par une limite et une primitive par dérivation. Mesurer l'erreur d'une série tronquée. | Dérivation, primitives et séries à une variable | [Un second calcul](#un-second-calcul) |
 | 05 | [Équation différentielle linéaire](SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) | Construire une solution exacte, l'utiliser pour évaluer un solveur et distinguer stabilité et précision. | Équations différentielles du premier ordre | [Un refroidissement modulé](#un-refroidissement-modulé) |
 | 06 | [Algèbre linéaire exacte](SymPy-06-Algebre-Lineaire-Exacte-Python.ipynb) | Relier pivots, rang et noyau. Vérifier une diagonalisation et comprendre pourquoi elle peut échouer. | Calcul matriciel | [Une matrice comme témoin](#une-matrice-comme-témoin) |
 | 07 | [Du symbole au nombre](SymPy-07-Passage-Au-Numerique-Lambdify-Python.ipynb) | Transformer une expression avec `lambdify` et retrouver les hypothèses qu'un appel numérique devra respecter. | Fonctions Python et NumPy | [Le retour de la racine](#le-retour-de-la-racine) |
 | 08 | [Dialogue avec Lean](SymPy-08-Dialogue-Avec-Lean-Python.ipynb) | Conjecturer une formule, chercher le cas oublié, puis lire l'énoncé qui couvre toutes les tailles. | Récurrence et ensembles | [Deux droites dans une grille](#deux-droites-dans-une-grille) |
+
+### Retrouver les détails des huit étapes
+
+Le tableau ci-dessus relie chaque étape à son carnet et à une section de ce README. Pour retrouver les détails du parcours antérieur, ouvrez le carnet indiqué :
+
+1. **Expressions** : nombres exacts, hypothèses, substitutions et arbre dans **01** ; voir aussi [Le tiers avant la somme](#le-tiers-avant-la-somme).
+2. **Réécriture** : développement, factorisation, fonctions ciblées et annulation numérique dans **02** ; voir [Une égalité et son domaine](#une-égalité-et-son-domaine).
+3. **Résolution** : `solve`, `solveset`, conditions et systèmes dans **03** ; voir [Le sens d'une réponse vide](#le-sens-dune-réponse-vide).
+4. **Calcul infinitésimal** : dérivées, intégrales, limites et séries dans **04** ; voir [Un second calcul](#un-second-calcul).
+5. **Équation différentielle** : solution exacte, tolérances, stabilité et comparaison Lean dans **05** ; voir [Un refroidissement modulé](#un-refroidissement-modulé) et [Calculer et certifier](#calculer-et-certifier).
+6. **Algèbre linéaire** : déterminant, rang, noyau, diagonalisation et systèmes dans **06** ; voir [Une matrice comme témoin](#une-matrice-comme-témoin).
+7. **Passage au numérique** : cibles de `lambdify`, domaines, hypothèses et stabilité dans **07** ; voir [Le retour de la racine](#le-retour-de-la-racine).
+8. **Dialogue avec Lean** : calcul, conjecture, hypothèses et lecture de la preuve dans **08** ; voir [Deux droites dans une grille](#deux-droites-dans-une-grille).
 
 ## Approfondissements — Licence avancée
 
