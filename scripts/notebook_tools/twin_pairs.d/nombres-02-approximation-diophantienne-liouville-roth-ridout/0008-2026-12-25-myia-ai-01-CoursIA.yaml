@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: cc6a0832658a0675fe78694776336877155c69cd
+content_python_sha: b6e1f05b9966fadd074bc25e6475ade7d3e641304f0349a0d2a0e85c9e359a49
+rust_sha: 85eb1adf83056f9fdcf8e32217e5ccdf3c09a80a
+content_rust_sha: 4f6d39892ae57b5e888c62cb694fe2088d4638c8f504f7df0fbfabe3d343a10c
+reason: 'Cellule 13 des deux jumeaux, markdown seul : « suit le quotient » remplace
+  par « precede le quotient » aux deux occurrences (22/7 avant a_2 = 15, 355/113 avant
+  a_4 = 292), la meme phrase corrigee des deux cotes, relue cote a cote. Aucune cellule
+  de code ni sortie touchee. Ecart connu et conserve : la phrase de contraste sur
+  sqrt(2) et le nombre d''or (q_9 = 2378, q_11 = 144, exposants 2.1508 et 2.1793)
+  n''existe que cote Python, ses valeurs n''ayant pas ete relues dans les sorties
+  du jumeau Rust.'
+audit_kind: manual

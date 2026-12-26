@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA
+python_sha: 8f302a7ba033055834c1f7c54655c8dbb9cfdbca
+content_python_sha: c036f9eaf3705c0ea274f8d746f4fd756616f283c9ef551b6b3793b2f265d3fa
+rust_sha: 3a6d139aee4453566e03402edc0387e3ec0553fb
+content_rust_sha: e2c5dd9618dc8861a2d7559f57ae0aca2b96084bdef49deebb62d69e675a1dad
+reason: 'Cellule 13 des deux jumeaux : meme phrase sur 140/99 et meme conclusion sur
+  l''exposant ponctuel ; aucun code ni sortie modifie.'
+audit_kind: manual
