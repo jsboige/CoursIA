@@ -21,7 +21,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 | # | Étape | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 1 | [Tour de la plateforme](00-Tour-Plateforme/README.md) | À quoi sert Open WebUI et comment on s'en sert, section par section : la connexion et la première vue, le chat avec ses modèles, son affichage en flux et ses pièces jointes, l'espace de travail où l'on crée des assistants, des prompts, des outils et des bases de connaissances, les canaux, les notes et les réglages, puis l'administration et le multi-tenant. Des exercices de manipulation jalonnent le parcours. | Toute personne qui découvre la plateforme ; l’administration s’étudie sur schéma, sans compte administrateur | [Architecture — administration et multi-tenant](00-Tour-Plateforme/architecture.md) |
-| 2 | [Tests de bout en bout avec Playwright](Playwright-OWUI/README.md) | Tester cette même plateforme : choisir des sélecteurs robustes, réutiliser une session authentifiée, attendre et vérifier une réponse générée, écrire des tests conditionnels pour des fonctions que l'instance n'a pas toujours, interroger l’API sans interaction avec l’interface et examiner l’isolation entre instances, puis trancher pour ou contre une mise en production. | Étudiant, développeur, testeur | [Carnet chapeau de la mission](Playwright-OWUI/00-Parcours-QA-OWUI.ipynb) |
+| 2 | [Tests de bout en bout avec Playwright](Playwright-OWUI/README.md) | Tester cette même plateforme : choisir des sélecteurs robustes, réutiliser une session authentifiée, attendre et vérifier une réponse générée, écrire des tests conditionnels pour des fonctions que l'instance n'a pas toujours, interroger l’API sans interaction avec l’interface et examiner l’isolation entre instances, puis trancher pour ou contre une mise en production. | Étudiant, développeur, testeur | [Carnet chapeau de la mission](Playwright-OWUI/OWUI-00-Parcours-QA-Python.ipynb) |
 
 Les deux étapes se répondent : le tour montre comment se servir d’une fonction, puis la série de tests montre comment vérifier certains de ses comportements. Une réussite ne vaut que pour les assertions réellement exécutées.
 
@@ -35,13 +35,15 @@ La page [Architecture — administration et multi-tenant](00-Tour-Plateforme/arc
 
 Les images du tour ne sont pas faites à la main. Le dossier [`capture/`](00-Tour-Plateforme/capture/README.md) contient le script Playwright qui les génère, avec un compte non administrateur et le masquage des zones sensibles ; le dossier [`assets/`](00-Tour-Plateforme/assets/README.md) dit quelle image illustre quelle section. Le script ne capture par défaut que les surfaces sans contenu réel, et se met en pause de lui-même tant que ses variables ne sont pas renseignées. Les surfaces qui exposeraient le contenu d'un établissement — listes de modèles, bases de connaissances, canaux — restent schématisées plutôt que capturées.
 
+L'édition du tour décrit Open WebUI 0.10.2. Les [captures ont été renouvelées en 0.11.0](00-Tour-Plateforme/assets/readme/MANIFEST.md). Sur la [vue de la mémoire](00-Tour-Plateforme/assets/05-memoire.png), la fonction est activée, la liste des souvenirs est vide et l'interface porte la mention « EXPÉRIMENTAL ». Sur la [vue du dossier](00-Tour-Plateforme/assets/03-dossier-equipe.png), le champ de création appartient au panneau « Fichiers ». Pour vérifier le partage d'une conversation, il faut encore l'ouvrir depuis le compte d'un membre du groupe.
+
 Prérequis en plus : pour régénérer les captures, Node.js, une instance et un compte non administrateur, déclarés par les variables `DEMO_OWUI_*` du gabarit `capture/.env.example`.
 
 ### Autour de 2 — lire un test rouge, suivre les versions
 
 La série de tests s'accompagne de guides qui se lisent pour eux-mêmes. Le [guide de triage](Playwright-OWUI/TRIAGE-INFRA-VS-TEST.md) apprend à distinguer, devant un test qui échoue, une régression de l'application, une dérive du test et une panne d'infrastructure. Les notes de version — [v0.9.1](Playwright-OWUI/WHATS-NEW-v0.9.1.md), [v0.10](Playwright-OWUI/WHATS-NEW-v0.10.md), [v0.11](Playwright-OWUI/WHATS-NEW-v0.11.md) — disent pour chaque montée ce qui ne change pas, ce qui casse une suite de tests, et ce qu'on peut tester de nouveau.
 
-Prérequis en plus : aucun pour ces lectures.
+Prérequis en plus : aucun pour ces lectures. La [campagne 0.11.0](Playwright-OWUI/WHATS-NEW-v0.11.md) rapporte 37 réussites, un échec et quatre tests ignorés en 6,7 minutes pour les modules 01 à 06. Le diagnostic a attribué l'échec au test. Ce relevé daté se distingue du rapport fictif que vous apprenez à classer dans le carnet d'introduction.
 
 ### Du geste utilisateur à la preuve dans le rapport
 
@@ -87,6 +89,8 @@ Aucun GPU n'est requis par ces supports : le besoin en calcul est celui du moteu
 - **Des captures sans contenu réel** : elles sont produites par script, avec un compte non administrateur neuf, sur des invites fictives, avec le masquage des zones sensibles, et chaque image est relue avant d'être versionnée.
 - **Aucun fichier `.env` versionné** : seuls les fichiers `.env.example` documentent les variables attendues, avec des valeurs neutres. L'état de session que Playwright sauvegarde, qui contient un jeton, est lui aussi ignoré par Git.
 
+Gardez les rapports, vidéos, traces et pièces jointes d'échec en accès restreint. Les images prises automatiquement en cas d'échec peuvent échapper au masquage du script. Avant de rendre le compte de démonstration, vérifiez les conversations, les messages des canaux, les dossiers et les souvenirs laissés par la séance.
+
 ## Pour aller plus loin
 
 *Niveau Recherche.*
@@ -94,6 +98,7 @@ Aucun GPU n'est requis par ces supports : le besoin en calcul est celui du moteu
 - **Une plateforme autonome, ou une couche dans un site ?** Le [comparatif](../AI-Engine-WordPress/02-Comparatif/comparatif-owui-vs-ai-engine.md) ne désigne pas de vainqueur : il aide à dire quand l'une convient mieux que l'autre, et quand elles cohabitent.
 - **Garantir la qualité d'une application non déterministe.** La série de tests pose la question sans la fermer : où s'arrête une assertion tolérante, et que vaut un test sauté ? Ses pistes sont dans la section « Pour aller plus loin » de [son README](Playwright-OWUI/README.md#pour-aller-plus-loin).
 - **Ce qu'un assistant personnalisé a le droit de faire.** L'espace de travail permet de créer des assistants spécialisés par un prompt ; la note [Cadrer ce qu'un agent a le droit de faire](../cadrer-les-agents.md) explique pourquoi ce prompt n'est pas une frontière de sécurité.
+- **Comment vérifier la mise à jour d'une source ?** Dans l'exercice sur les citations, modifiez la date sur une copie de la fiche. Comparez l'extrait cité dans un fil neuf et dans le fil précédent, puis recommencez sans fiche. Relevez la version du document pour distinguer l'effet de l'historique de celui de l'indexation.
 - **L'infrastructure qui sert les modèles.** Le chapitre [LLMs locaux et serving](../../Texte/LLMs-Locaux-Serving/README.md) décrit ce qui tourne derrière le sélecteur de modèles.
 
 ## Ressources
@@ -101,5 +106,6 @@ Aucun GPU n'est requis par ces supports : le besoin en calcul est celui du moteu
 - [Plateformes conversationnelles](../README.md) — la famille, et la plateforme voisine.
 - [Parcours QA d'AI Engine](../AI-Engine-WordPress/05-Playwright-AI-Engine/README.md) — le pendant de la série de tests sur l'autre plateforme.
 - [Dépôt d'Open WebUI](https://github.com/open-webui/open-webui) — le code et les notes de version de la plateforme.
+- [Licence de la version 0.11.0](https://github.com/open-webui/open-webui/blob/v0.11.0/LICENSE) — les conditions de réutilisation et de modification de la marque.
 - [Documentation de Playwright](https://playwright.dev/) — la référence de l'outil de test.
 - [Spécification du protocole MCP](https://modelcontextprotocol.io) — la référence du protocole.

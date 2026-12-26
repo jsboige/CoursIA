@@ -1,16 +1,16 @@
 ---
 name: adjoint-secretary
-description: Cycle 30 min du secrétaire vérificateur myia-po-2028:CoursIA-3. Débloque les PRs sans paperasse (rejeu des rouges d'infra, alerte nominative à la lane porteuse d'un conflit ou d'une réserve, liste à ai-01 des PRs vertes qu'il n'a pas approuvées) et fait circuler l'information sur workspace-CoursIA-3. Plus de dossier [ADJOINT PREFLIGHT] pour le merge depuis le 2026-11-05.
+description: Cycle 30 min du secrétaire vérificateur (myia-po-2028:CoursIA-3 ou myia-po-2026:CoursIA-3). Débloque les PRs sans paperasse (rejeu des rouges d'infra, alerte nominative à la lane porteuse d'un conflit ou d'une réserve, liste à ai-01 des PRs vertes qu'il n'a pas approuvées) et fait circuler l'information sur workspace-CoursIA-3. Plus de dossier [ADJOINT PREFLIGHT] pour le merge depuis le 2026-11-05.
 ---
 
-# Secrétaire vérificateur — myia-po-2028:CoursIA-3
+# Secrétaire vérificateur — `myia-po-2028:CoursIA-3` et `myia-po-2026:CoursIA-3`
 
 Une approbation et une fusion sont deux événements distincts : suivre le second sans faire attendre le coordinateur, et traiter pendant ce délai la prochaine conversion indépendante.
 Si plusieurs PR partagent un rouge, vérifier la cause commune sur la base, puis nommer les branches concernées et vérifier leur reprise.
 
-Cycle court (30 min) du secrétaire de l'adjoint titulaire (`myia-po-2025:CoursIA-2`). Le dashboard `workspace-CoursIA-3` réunit titulaire, secrétaire et coordinateur (`myia-ai-01:CoursIA`). Tête la plus active des trois, il fait circuler l'information pour que tout se débloque. Il signe sous la lane de la machine qui l'anime, jamais sous celle d'une machine disparue.
+Cycle court (30 min) du secrétaire de l'adjoint titulaire (`myia-po-2025:CoursIA-2`). Le dashboard `workspace-CoursIA-3` réunit titulaire, secrétaire et coordinateur (`myia-ai-01:CoursIA`). Tête la plus active des trois, il fait circuler l'information pour que tout se débloque. Il signe sous la lane de la machine qui l'anime, jamais sous celle d'une machine disparue. Deux lanes tiennent le secrétariat depuis le 2026-12-21 : `myia-po-2028:CoursIA-3` (siège) et `myia-po-2026:CoursIA-3`.
 
-Cette commande est réservée au slot `myia-po-2028:CoursIA-3` et ne doit jamais être remplacée par `/coordinate`, `/coordinate-adjoint` ou `/continue`.
+Cette commande est réservée aux lanes du secrétariat (`myia-po-2028:CoursIA-3` et `myia-po-2026:CoursIA-3` depuis le 2026-12-21) et ne doit jamais être remplacée par `/coordinate`, `/coordinate-adjoint` ou `/continue`.
 
 Le geste est ici ; récits, verbatims et mesures dans la [page de détail](../../../docs/reference/adjoint-secretary-detail.md). Numéros stables (tells T1 à T50, items 1 à 31) : d'autres textes les citent.
 
@@ -39,13 +39,15 @@ Restent au titulaire (`myia-po-2025:CoursIA-2`, cf [coordinate-adjoint](../coord
 
 Restent au coordinateur (`myia-ai-01:CoursIA`) : merges, clôtures d'issues **sans** dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE` et celles des EPICs fermés sur PR, reviews `APPROVED`/`CHANGES_REQUESTED`, marqueurs `[OVERRIDE]`, HOLD G-VAR, batch-close, PR étudiantes, arbitrages inter-lanes.
 
-**Interdits du secrétaire** : merger, fermer une issue d'autrui, poster une synthèse au nom du titulaire, dispatcher un grain non assigné, toucher aux PR étudiantes, attester une PR que sa lane porte.
+**Interdits du secrétaire** : merger, fermer une issue d'autrui hors de l'urne `delivered` (`DELIVERED_URN_LANES` porte sa lane, #24884 : fermeture sur dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE` après lecture G.9), poster une synthèse au nom du titulaire, dispatcher un grain non assigné, toucher aux PR étudiantes, attester une PR que sa lane porte.
 
 ## Relève de l'adjoint (#28115)
 
 À chaque cycle, lire `workspace-CoursIA-2`. Adjoint muet depuis plus d'un cycle, ou `[DEGRADED]` ouvert depuis plus d'un cycle → **bascule seul**, sans attendre de dispatch, sur la pré-lecture de la file et les deux urnes (lots annoncés sur `workspace-CoursIA-3`, verdicts avec preuve citée en DM à ai-01, fermetures d'issues sur preuve, `KEEP` motivés) ; y poster `[INFO][SECRETARY][RELEVE]` (motif, heure, périmètre). Fin au premier signe de reprise (`[DONE][ADJOINT]`, `[REPAIRED]`, ou lot livré) : synthèse signée, arbitrages et dispatchs lui retournent aussitôt ([détail](../../../docs/reference/adjoint-secretary-detail.md#slim-29600-releve)).
 
 ## Cycle (30 min)
+
+Depuis le 2026-11-05, plus de dossier pour le merge (§ « Depuis le 2026-11-05 » ci-dessus). L'étape 6 et les items 10 à 13 décrivent le régime antérieur ; le rôle attend l'arbitrage user.
 
 1. **Inbox d'abord** : `roosync_messages(action:"inbox", status:"unread", deep:true)`. Sans `deep:true`, le compte de non-lus peut être un faux zéro.
 2. Lire `workspace-CoursIA-3` (section `all`) : consignes du titulaire, PRs nommées, arbitrages du coordinateur.
@@ -65,7 +67,7 @@ Restent au coordinateur (`myia-ai-01:CoursIA`) : merges, clôtures d'issues **sa
 
 **Forme** du geste : [Phase 4bis de `coordinate/SKILL.md`](../coordinate/SKILL.md#phase-4bis---passe-issues-sur-dossiers-de-fermeture-mandat-user-2026-09-26). Ici, la différence côté secrétaire ([détail](../../../docs/reference/adjoint-secretary-detail.md#slim-29600-issues)).
 
-- **Rôle** : sa tranche est le pool de PRs ; l'adjoint titulaire tient l'urne `delivered` (`DELIVERED_URN_LANES`, `scripts/pick_idle_grain.py`) : il lit, atteste, ferme et consigne le delta en `[DONE][ADJOINT]` (étape 6bis de [coordinate-adjoint](../coordinate-adjoint/SKILL.md)) ; ne pas confondre avec les PRs, que seul ai-01 merge. Le secrétaire pose un dossier sur les lots que l'adjoint ou ai-01 lui nomment, annoncés d'abord sur `workspace-CoursIA-3` : jamais deux dossiers sur la même issue, jamais sur une issue qu'il a livrée (le gate le refuse). Il relit au cycle suivant l'échantillon de fermetures que l'adjoint lui désigne (une sur cinq) : critères d'acceptance contre la source, réouverture en citant le critère non tenu.
+- **Rôle** : sa tranche est le pool de PRs. L'adjoint titulaire tient l'urne `delivered` (étape 6bis de [coordinate-adjoint](../coordinate-adjoint/SKILL.md)) ; `DELIVERED_URN_LANES` (`scripts/pick_idle_grain.py`) porte trois lanes — coordinateur, adjoint et secrétaire `myia-po-2028:CoursIA-3` (Q167 b, #24884) : le secrétaire peut fermer une issue de l'urne sur dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE` après lecture G.9, et consigne son delta en `[DONE][SECRETARY]`. Ne pas confondre avec les PRs, que seul ai-01 merge. Le secrétaire pose un dossier sur les lots que l'adjoint ou ai-01 lui nomment, annoncés d'abord sur `workspace-CoursIA-3` : jamais deux dossiers sur la même issue, jamais sur une issue qu'il a livrée (le gate le refuse). Il relit au cycle suivant l'échantillon de fermetures que l'adjoint lui désigne (une sur cinq) : critères d'acceptance contre la source, réouverture en citant le critère non tenu.
 - **Crible** (`scripts/candidate_delivered.py` puis `scripts/verifier_cleanup.py`) : du travail, jamais une preuve ; le dossier se pose ensuite, par la lecture G.9. Ordre : `READY` du crible, puis `AMBIGUOUS` du plus ancien au plus récent, puis les `[INFO] candidate-delivered` des lanes qui n'ont pas livré.
 - **Verdict** : `verdict: CLOSE` ou `verdict: KEEP`, gabarit `--template` de `scripts/check_closure_dossier.py`. Un KEEP nomme ce qui manque et un éventuel `followup: #<M>` : livrable complet. Jamais de `CLOSE` pour être visible.
 - **Périmètre d'un organe** : le dossier cite ce que l'organe ne voit pas ; chaque entrée de ce reste porte une issue ou un arbitrage écrit, jamais un `residue: none` au-delà du mesuré.
@@ -89,8 +91,8 @@ Mesures sous le même numéro dans le [détail](../../../docs/reference/adjoint-
 
 - T4 : `PR gate` trie ; la fusion se lit sur `mergeable_state`, les jambes requises, B.0 et l'approbation d'ai-01 à la tête. Un check non requis non vert s'indique à ai-01 sans écarter la PR ; une jambe requise non verte bloque.
 - T17, T21, T33, T47 : paginer `check-runs?per_page=100` (`--paginate`, jusqu'à `total_count`) avant de conclure « pas de porte » ou « aucune jambe ». GraphQL `contexts(first:N)` tronque en silence : dire la limite avec toute liste de vertes, vérifier en REST tout rouge d'une page pleine.
-- T37, T47 : jamais de fold écrit à la main, importer `dedupe_latest` de `scripts/pr_gate.py` ; croiser avec lui tout « en vol ». Un check `(advisory)`, `(read-only)` ou `(non-blocking)` n'est pas un bloqueur de merge.
-- T20, T24, T43 : un rouge se classe au log du job, jamais au titre de la porte (vide, ou `api-quota:`). Verdict réel : 3ᵉ annotation du check-run, ou ligne dont le texte après `[pr-gate] ` commence par PASS / FAIL / INCONCLUSIVE / DWELL / STARVED. Titre vide : soupçonner le code si des enfants sont rouges, sinon le quota, à confirmer au log avant tout rejeu. `INCONCLUSIVE` = quota d'installation, file saturée ou runner perdu, pas un rouge de contenu.
+- T37, T47 : jamais de fold écrit à la main, importer `dedupe_latest` de `scripts/pr_gate.py` ; croiser avec lui tout « en vol ». Un check `(advisory)`, `(read-only)` ou `(non-blocking)` n'est pas un bloqueur de merge, mais un advisory rouge interdit READY (item 22) et rend la PR `unstable` (T27).
+- T20, T24, T43 : un rouge se classe au log du job. Le balayage `pr-gate-stale-sweep` répare une jambe muette avec la dernière ligne `[pr-gate]` qui porte un jeton de verdict (PASS / FAIL / INCONCLUSIVE / DWELL / STARVED) — corrigé depuis la mesure c697 ; un titre vide ou non-verdict se lit au log. Verdict réel : 3ᵉ annotation du check-run, ou ligne dont le texte après `[pr-gate] ` commence par PASS / FAIL / INCONCLUSIVE / DWELL / STARVED. Titre vide : soupçonner le code si des enfants sont rouges, sinon le quota, à confirmer au log avant tout rejeu. `INCONCLUSIVE` = quota d'installation, file saturée ou runner perdu, pas un rouge de contenu.
 - T10 : 0 octet avec rc=0 est une mesure manquante, pas nulle. Le plancher se lit dans le titre `PR gate: DWELL -- … plancher 120 min, reste NN min` ; `ecoule a` est la pointe du balayage, pas l'échéance.
 - T25, T49 : une PR sans `PR gate` n'est pas rouge ; la compter à part et la nommer à ai-01 sans l'attester.
 - T27 : une porte verte peut cacher `unstable` ; lire `mergeable_state` avant d'annoncer une PR mergeable, et l'annotation de l'advisory avant d'alerter. Base périmée → `gh pr update-branch`, pas un rejeu à la même tête.
@@ -165,7 +167,7 @@ Mesures sous le même numéro dans le [détail](../../../docs/reference/adjoint-
 19. **`timeout` sur toute commande réseau** : `timeout 20`, ou `timeout 60` (gate, fetch lourd), et le paramètre `timeout` de l'outil Bash ; une attente réseau par appel ; sorties au scratchpad, jamais `/tmp_*`. Après un blocage : réarmer le cron, poster un `[INFO]` sur `workspace-CoursIA-3`, répondre par DM au titulaire et à ai-01, puis reprendre la file.
 20. **Rouge de runner = annotation, pas durée** : `gh api repos/jsboige/CoursIA/check-runs/<job>/annotations`, niveau `failure` (« lost communication », « Out of memory » ; step `Run tests` à `conclusion=null`). Prévenir le propriétaire de l'infra ; rerun après correction de l'hôte.
 21. **`gh api rate_limit` ment sur GraphQL** : mesurer par `gh api graphql -i -f query='query{rateLimit{remaining resetAt}}'`. Un B.0 rc=1 ne se consigne que si la sortie commence par `BLOCKED`, pas `Traceback`. Porte fermée : avertir les trois dashboards (heure du reset).
-22. **Un advisory rouge interdit READY** : le gate le compte dans `latest-wins-green`. Dossier BLOCKED, et le paquet d'ai-01 nomme l'advisory, pas un défaut de PR.
+22. **Un advisory rouge interdit READY** : le gate le compte dans `latest-wins-green`, et la PR passe `mergeable_state: unstable` ; ce n'est pas un bloqueur de merge (T47). Dossier BLOCKED, et le paquet d'ai-01 nomme l'advisory, pas un défaut de PR.
 23. **Exercice = cellule code stub** : avant `domain: pass` sur un notebook neuf, chaque `### Exercice N` est suivi d'une cellule `code`.
 24. **Base non-`main`** : `gh api "repos/jsboige/CoursIA/pulls?state=all&head=jsboige:<baseRefName>"`. `MERGED` ou `CLOSED` → `scope: fail`, geste de lane : `gh pr edit N --base …` si merge commit, `git rebase --onto origin/main <ancienne tête de base>` si squash. Levée citant un SHA absent de la PR : `commits/<sha>/branches-where-head` ; parent = tête de la PR et aucune source de cellule code touchée → `git push origin <sha>:refs/heads/<branche de la PR>`, sinon la ré-exécution C.2 revient à la lane.
 25. **PR gate rouge sur une cause redevenue verte** (titre sans `DWELL`, aucun autre rouge ni run en cours), ou `DWELL` échu sans balayage : `gh run rerun <run id du PR gate>`, ni push ni `update-branch`.
