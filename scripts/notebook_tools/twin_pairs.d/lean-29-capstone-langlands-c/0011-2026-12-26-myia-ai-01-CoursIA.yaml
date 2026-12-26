@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA
+python_sha: 71e13dd5c07146b3772170809247ef812d4b7cb9
+csharp_sha: 0147eac275d63f17556c489d20a89932b22b5c63
+content_python_sha: 1e589dab56e1f92c2f1e41a04d5383c96c17471e1e60870517826d47e9950f5c
+content_csharp_sha: 0357eada6e25f61e58d4baf81d4998712abf675e7d4085ac297062eaddf8e56f
+reason: 'Fusion de main : le texte de #34835 (escalier a six garanties) et les liens
+  vers LANGLANDS-02 au nom canonique sont presents dans les deux jumeaux ; aucune
+  cellule de code ni sortie ne change.'
+audit_kind: manual
