@@ -27,7 +27,7 @@ La durée de vie des données se prête à une enquête semblable. Votre collèg
 | 03 | [Aspire](Aspire/README.md) | Décrire les dépendances d’une application, suivre une requête dans les traces et mesurer le délai perçu par le lecteur. Construire un AppHost typé. Poursuivre avec OpenTelemetry, le flux d’un agent, les tests d’intégration, les analyseurs Roslyn et le choix entre plusieurs connecteurs. | Licence et recherche | [Diffusion HTTP](#diffusion-de-la-réponse-du-sdk-au-navigateur) |
 | 04 | [CSharpRepl](CSharpRepl/README.md) | Changer un calcul en cours d’exécution et examiner ce qui subsiste une fois la modification retirée. Comparer `#replace` et `#wrap` dans `csharprepl-demo/`. | Licence | [Les effets de l’annulation](CSharpRepl/README.md#les-effets-de-lannulation) |
 | 05 | [Orleans](Orleans/README.md) | Retrouver une conversation par sa clé et éprouver sa persistance en arrêtant les processus qui la servent. Passer d’un acteur en mémoire au silo piloté par Aspire, puis à la persistance Redis et au cluster. | Licence et recherche | [La reprise du dialogue](#persistance-de-la-session-après-un-redémarrage) |
-| 06 | [EF Core et les requêtes compilées](01-EFCore-Requetes-Compilees.ipynb) | Lire le SQL issu d’une expression C# et mesurer le coût d’une requête répétée sur SQLite. Comparer `EF.CompileQuery`, l’inspection par `ToQueryString()` et le paramétrage de `FromSqlInterpolated`. | Licence avancée | [Du code à la mesure](#le-coût-dune-requête) |
+| 06 | [EF Core et les requêtes compilées](EFCore-01-Requetes-Compilees-CSharp.ipynb) | Lire le SQL issu d’une expression C# et mesurer le coût d’une requête répétée sur SQLite. Comparer `EF.CompileQuery`, l’inspection par `ToQueryString()` et le paramétrage de `FromSqlInterpolated`. | Licence avancée | [Du code à la mesure](#le-coût-dune-requête) |
 
 ## Approfondissements — Licence et recherche
 
@@ -37,17 +37,17 @@ Dans [le laboratoire Scrutor](Scrutor/ScrutorLab/Endpoints.cs), la route `/echo`
 
 Le SDK émet des fragments. Le service les dispose au format SSE (*Server-Sent Events*) dans un `StringBuilder` et attend la fin de la lecture du canal pour renvoyer le contenu accumulé. À la lecture du code, on peut donc prévoir que le client recevra les lignes au format SSE une fois la génération terminée. L’appel HTTP à `/prompt` reste à essayer.
 
-Pour préparer la mesure, ouvrez [l’expérience de diffusion d’Aspire](Aspire/04-Aspire-Streaming-Agent.ipynb). Un programme local émet des mots à intervalles réguliers. Dans la capture, la réponse JSON arrive au bout de 378 ms. Sur la route SSE, on peut lire « un » dès 18 ms, alors que le récapitulatif arrive à 394 ms. **Quelle route choisiriez-vous si vous deviez lire la réponse à voix haute ?** Le classement s’inverse selon que vous chronométrez le début de la lecture ou la fin de l’échange.
+Pour préparer la mesure, ouvrez [l’expérience de diffusion d’Aspire](Aspire/Aspire-04-Streaming-Agent-CSharp.ipynb). Un programme local émet des mots à intervalles réguliers. Dans la capture, la réponse JSON arrive au bout de 378 ms. Sur la route SSE, on peut lire « un » dès 18 ms, alors que le récapitulatif arrive à 394 ms. **Quelle route choisiriez-vous si vous deviez lire la réponse à voix haute ?** Le classement s’inverse selon que vous chronométrez le début de la lecture ou la fin de l’échange.
 
-Le [banc d’essai Copilot en console](Aspire/09-Aspire-Harness-CopilotSdk.ipynb) et [son hébergement sous Aspire](Aspire/11-Aspire-Copilot-Harness-AppHost.ipynb) forment une autre paire d’expériences. L’*AppHost* est le programme qui décrit les ressources à lancer et leurs relations. Ici, on retrouve la configuration du service et son catalogue de modèles. Il reste à envoyer une question à [la route `/ask`](Aspire/CopilotHarness.App/Program.cs) pour vérifier le dialogue de bout en bout. Cette route attend que `SendAndWaitAsync` lui rende la réponse avant de la renvoyer en JSON. Pour connaître l’instant où le SDK a reçu le premier fragment, il faudrait aussi horodater ses événements.
+Le [banc d’essai Copilot en console](Aspire/Aspire-09-Harness-CopilotSdk-CSharp.ipynb) et [son hébergement sous Aspire](Aspire/Aspire-11-Copilot-Harness-AppHost-CSharp.ipynb) forment une autre paire d’expériences. L’*AppHost* est le programme qui décrit les ressources à lancer et leurs relations. Ici, on retrouve la configuration du service et son catalogue de modèles. Il reste à envoyer une question à [la route `/ask`](Aspire/CopilotHarness.App/Program.cs) pour vérifier le dialogue de bout en bout. Cette route attend que `SendAndWaitAsync` lui rende la réponse avant de la renvoyer en JSON. Pour connaître l’instant où le SDK a reçu le premier fragment, il faudrait aussi horodater ses événements.
 
 ### Persistance de la session après un redémarrage
 
 Commencez par un cas où l’on sait que le processus reste vivant. Dans [l’application de commandes](CSharpRepl/csharprepl-demo/Program.cs), une remise fait passer le prix de 30 à 24 euros. Retirer la remise rétablit le calcul initial. Le journal, lui, continue à numéroter les opérations. À quel moment faudrait-il relever le compteur pour savoir combien d’appels votre propre expérience a ajoutés ?
 
-Avec Orleans, la clé de conversation désigne un acteur appelé *grain*. Un processus, le *silo*, l’héberge. Un nouveau client peut retrouver les messages tant que le silo en garde la mémoire. L’expérience décisive consiste à [écrire dans un processus et relire dans un autre](Orleans/03-Orleans-Persistance-Redis.ipynb). Le stockage en mémoire rend une session vide. Avec Redis, on retrouve trois tours et 240 jetons.
+Avec Orleans, la clé de conversation désigne un acteur appelé *grain*. Un processus, le *silo*, l’héberge. Un nouveau client peut retrouver les messages tant que le silo en garde la mémoire. L’expérience décisive consiste à [écrire dans un processus et relire dans un autre](Orleans/Orleans-03-Persistance-Redis-CSharp.ipynb). Le stockage en mémoire rend une session vide. Avec Redis, on retrouve trois tours et 240 jetons.
 
-Dans [l’expérience en cluster](Orleans/04-Orleans-Aspire-Cluster-Redis.ipynb), un autre silo peut alors prendre le relais. Recréez aussi le conteneur Redis éphémère du laboratoire et l’historique disparaît. Pour décrire ce qui a survécu à une panne, indiquez quels composants ont redémarré et lesquels ont conservé leurs données.
+Dans [l’expérience en cluster](Orleans/Orleans-04-Aspire-Cluster-Redis-CSharp.ipynb), un autre silo peut alors prendre le relais. Recréez aussi le conteneur Redis éphémère du laboratoire et l’historique disparaît. Pour décrire ce qui a survécu à une panne, indiquez quels composants ont redémarré et lesquels ont conservé leurs données.
 
 ### Le coût d’une requête
 
@@ -64,20 +64,20 @@ Le chronométrage simplifie encore la question. Il ne garde que le seuil de dur�
 Ouvrez le carnet choisi depuis son répertoire avec le noyau C# de .NET Interactive. Vérifiez les SDK disponibles avec `dotnet --list-sdks` et prévoyez la restauration des paquets NuGet. Le carnet EF Core se suffit à lui-même dans ce répertoire. Les autres carnets s’appuient sur des projets compagnons, conservés auprès d’eux dans chaque sous-répertoire.
 
 - **Avec .NET 9**, le carnet EF Core utilise le paquet SQLite d’EF Core 9.0.7. Scrutor et CopilotSDK ciblent aussi .NET 9. Vérifiez les chemins des exécutables Windows avant de reprendre les cellules de lancement sur un autre système.
-- **Avec .NET 10**, commencez par le calcul local de CSharpRepl, les acteurs en mémoire d’Orleans ou le service de diffusion d’Aspire. Pour piloter une interface web sans GPU ni Docker, [l’atelier Vite](Aspire/10-Aspire-AppHost-Frontend.ipynb) demande Node.js et pnpm. Consultez le guide de chaque série pour les ports, les conteneurs et les procédures d’arrêt.
+- **Avec .NET 10**, commencez par le calcul local de CSharpRepl, les acteurs en mémoire d’Orleans ou le service de diffusion d’Aspire. Pour piloter une interface web sans GPU ni Docker, [l’atelier Vite](Aspire/Aspire-10-AppHost-Frontend-CSharp.ipynb) demande Node.js et pnpm. Consultez le guide de chaque série pour les ports, les conteneurs et les procédures d’arrêt.
 - **Avec un accès Copilot authentifié**, prévoyez la consommation éventuelle du quota et utilisez un répertoire d’essai isolé. Dans le carnet CopilotSDK, un gestionnaire refuse une écriture. Le service compagnon approuve toutes les demandes. [Comparez ces deux politiques](CopilotSDK/README.md) avant de choisir les opérations à autoriser.
 
 ## Pour aller plus loin — Recherche
 
 Le lecteur envoie son message. Le serveur enregistre le tour, puis la connexion se coupe avant le premier mot de la réponse. Le lecteur recommence. Au retour du service, comment déterminer si sa question a été comptée deux fois ?
 
-Rapprochez [les traces d’Aspire](Aspire/03-Aspire-Observabilite.ipynb) et [l’exercice de reprise d’Orleans](Orleans/README.md#pour-aller-plus-loin--recherche). Proposez un identifiant à conserver pour les deux tentatives et un autre à renouveler pour chaque envoi. Décrivez le journal et l’historique que vous vous attendriez à lire si le même utilisateur posait ensuite, volontairement, la même question. C’est en distinguant ces deux histoires que vous pourrez juger la reprise du point de vue du lecteur.
+Rapprochez [les traces d’Aspire](Aspire/Aspire-03-Observabilite-CSharp.ipynb) et [l’exercice de reprise d’Orleans](Orleans/README.md#pour-aller-plus-loin--recherche). Proposez un identifiant à conserver pour les deux tentatives et un autre à renouveler pour chaque envoi. Décrivez le journal et l’historique que vous vous attendriez à lire si le même utilisateur posait ensuite, volontairement, la même question. C’est en distinguant ces deux histoires que vous pourrez juger la reprise du point de vue du lecteur.
 
 ## Rangement
 
 Un carnet autonome se place à la racine de cette section. Lorsqu’un carnet exécute un projet .NET réel, le carnet et son projet restent ensemble dans un sous-répertoire. Cette organisation conserve les chemins relatifs qu’utilisent les cellules de compilation et de lancement.
 
-- **EF Core** utilise SQLite en mémoire sans projet compagnon. Le [carnet](01-EFCore-Requetes-Compilees.ipynb) a donc rejoint la racine de la section, conformément à la [PR #14431](https://github.com/jsboige/CoursIA/pull/14431) et au point T2 de [#13581](https://github.com/jsboige/CoursIA/issues/13581).
+- **EF Core** utilise SQLite en mémoire sans projet compagnon. Le [carnet](EFCore-01-Requetes-Compilees-CSharp.ipynb) a donc rejoint la racine de la section, conformément à la [PR #14431](https://github.com/jsboige/CoursIA/pull/14431) et au point T2 de [#13581](https://github.com/jsboige/CoursIA/issues/13581).
 - **Copilot SDK** exécute `CopilotAgent.App/` dans [CopilotSDK](CopilotSDK/README.md).
 - **Scrutor** construit et lance `ScrutorLab/` dans [Scrutor](Scrutor/README.md).
 - **CSharpRepl** utilise `csharprepl-demo/` dans [CSharpRepl](CSharpRepl/README.md). L’ensemble a été déplacé depuis `Vibe-Coding/docs/` ([#27237](https://github.com/jsboige/CoursIA/issues/27237)).
@@ -86,5 +86,5 @@ Un carnet autonome se place à la racine de cette section. Lorsqu’un carnet ex
 ## Ressources — Tous niveaux
 
 - [Registre des expériences .NET et sources de la série](Aspire/distilled-axes-registry.md)
-- [Contrôles du code asynchrone avec Roslyn](Aspire/06-Aspire-GardeFous-Roslyn.ipynb)
+- [Contrôles du code asynchrone avec Roslyn](Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb)
 - [Tests d’intégration avec PostgreSQL](Aspire/IntegrationTests/)
