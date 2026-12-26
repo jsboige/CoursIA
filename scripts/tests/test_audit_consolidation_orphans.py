@@ -15,6 +15,8 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# audit_consolidation_orphans.py vit dans scripts/audit/ (#13737, tranche 8).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "audit"))
 
 from audit_consolidation_orphans import (  # noqa: E402
     CHAPERONES,

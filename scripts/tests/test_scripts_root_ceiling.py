@@ -17,8 +17,8 @@ from scripts_root_ceiling import (  # noqa: E402
 
 def test_plafond_t3_correspond_a_la_mesure_main() -> None:
     """Le plafond est le cardinal mesure, pas un nombre arrondi ou declare."""
-    assert MAX_ROOT_SCRIPTS == 50
-    assert count_root_python_scripts(Path(__file__).resolve().parents[1]) == 50
+    assert MAX_ROOT_SCRIPTS == 44
+    assert count_root_python_scripts(Path(__file__).resolve().parents[1]) == 44
 
 
 def test_compte_uniquement_les_scripts_python_de_premier_niveau(tmp_path: Path) -> None:
@@ -38,7 +38,7 @@ def test_compte_uniquement_les_scripts_python_de_premier_niveau(tmp_path: Path) 
     assert count_root_python_scripts(scripts) == 2
 
 
-def test_le_cinquante_et_unieme_script_fait_echouer_le_plafond(
+def test_le_script_suivant_le_plafond_fait_echouer_le_plafond(
     tmp_path: Path,
 ) -> None:
     scripts = tmp_path / "scripts"
@@ -46,7 +46,7 @@ def test_le_cinquante_et_unieme_script_fait_echouer_le_plafond(
     for index in range(MAX_ROOT_SCRIPTS + 1):
         (scripts / f"tool_{index}.py").write_text("", encoding="utf-8")
 
-    assert count_root_python_scripts(scripts) == 51
+    assert count_root_python_scripts(scripts) == MAX_ROOT_SCRIPTS + 1
     assert exceeds_script_ceiling(scripts)
 
 

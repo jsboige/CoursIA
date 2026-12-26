@@ -51,9 +51,9 @@ exists for a future ratchet wire, NOT for this delivery.
 
 Usage::
 
-    python scripts/audit_consolidation_orphans.py --fetch             # gh live
-    python scripts/audit_consolidation_orphans.py --fetch --deep      # + per-issue comments
-    python scripts/audit_consolidation_orphans.py --input state.json  # offline
+    python scripts/audit/audit_consolidation_orphans.py --fetch             # gh live
+    python scripts/audit/audit_consolidation_orphans.py --fetch --deep      # + per-issue comments
+    python scripts/audit/audit_consolidation_orphans.py --input state.json  # offline
     ... --format md|json [--out report.md] [--fail-on-orphans]
 
 ``--input`` expects ``{"issues": [{"number", "title", "body"}, ...],

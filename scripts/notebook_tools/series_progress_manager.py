@@ -3,11 +3,11 @@
 Gestionnaire de sessions d'amelioration de series de notebooks.
 
 Usage:
-    python scripts/series_progress_manager.py list
-    python scripts/series_progress_manager.py status <series_id>
-    python scripts/series_progress_manager.py cancel <series_id>
-    python scripts/series_progress_manager.py resume <series_id>
-    python scripts/series_progress_manager.py report <series_id>
+    python scripts/notebook_tools/series_progress_manager.py list
+    python scripts/notebook_tools/series_progress_manager.py status <series_id>
+    python scripts/notebook_tools/series_progress_manager.py cancel <series_id>
+    python scripts/notebook_tools/series_progress_manager.py resume <series_id>
+    python scripts/notebook_tools/series_progress_manager.py report <series_id>
 """
 
 import json
