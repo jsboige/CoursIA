@@ -1938,6 +1938,668 @@ theorem rectangleType4Witness_mords :
     decide
   · simp [Effect.apply_elim]
 
+/-! ## Rectangle d'unicité de type 6 (`unique_rectangle` type 6)
+
+Les deux coins **serrés** sont en **diagonale** : les coins `0` et `3`. Les deux
+coins **lâches** sont les coins `1` et `2` : `1` est dans la seconde ligne et la
+première colonne, `2` dans la première ligne et la seconde colonne.
+
+La valeur `v` (l'une des deux valeurs partagées `a`, `b`) n'a **d'autre place**,
+dans les deux lignes et les deux colonnes du rectangle, que les quatre coins. Les
+deux lignes et les deux colonnes sont des **maisons pleines** : autant de cases
+que de valeurs, donc `v` y est placée.
+
+Sous l'hypothèse d'unicité, la conclusion du code Python est l'élimination de
+l'autre valeur `w` des deux coins serrés. La preuve est celle du type 1 : si un
+coin serré portait `w`, la valeur `v` serait placée dans sa ligne et dans sa
+colonne, donc dans les deux coins lâches ; les quatre coins ne porteraient alors
+que `a` et `b`, et l'échange des deux valeurs sur les quatre coins donnerait une
+seconde solution compatible. L'unicité serait contredite.
+
+Comme pour le type 4, deux conditions sont nécessaires, et elles sont vérifiées
+ici :
+
+- **aucune case fixée** des deux lignes et des deux colonnes ne porte `v` : la
+  valeur y serait déjà placée, l'argument d'échange ne vaudrait plus ;
+- la valeur `v` est **confinée aux coins** dans les deux lignes et les deux
+  colonnes : sans cette condition, `v` pourrait se placer ailleurs, et les coins
+  lâches ne seraient pas forcés à la porter.
+
+L'énoncé est **plus faible** que la règle Python : il ne suppose pas que les
+coins `1` et `2` soient lâches au sens strict du code (candidats autres que
+`{a, b}`). L'argument ne s'en sert pas.
+-/
+
+/-- La prémisse du rectangle d'unicité de type 6 : deux coins serrés **en
+    diagonale** (`0` et `3`), et une valeur `v` dont la seule place possible,
+    dans les deux lignes et les deux colonnes du rectangle, est un coin. -/
+structure UniqueRectangleType6 [DecidableEq ι] [Fintype ι] [Fintype V] [DecidableEq V]
+    (scopes : Scopes ι) (st : State ι V) where
+  /-- Le rectangle à deux blocs. -/
+  geometry : RectangleGeometry scopes
+  /-- La première valeur partagée. -/
+  a : V
+  /-- La seconde valeur partagée. -/
+  b : V
+  /-- Les deux valeurs partagées sont distinctes. -/
+  ab_ne : a ≠ b
+  /-- La valeur confinée aux coins. -/
+  v : V
+  /-- La valeur éliminée des coins serrés. -/
+  w : V
+  /-- Les deux valeurs sont distinctes. -/
+  vw_ne : v ≠ w
+  /-- Les deux valeurs sont les deux valeurs partagées. -/
+  vw_pair : (v = a ∧ w = b) ∨ (v = b ∧ w = a)
+  /-- Aucun coin ne porte de valeur fixée. -/
+  free : ∀ x ∈ rectangleCorners geometry.corner, st x = none
+  /-- Le coin serré `0` porte exactement `{a, b}`. -/
+  tight0 : ∀ val, State.Candidate scopes st (geometry.corner 0) val ↔ val = a ∨ val = b
+  /-- Le coin serré `3` porte exactement `{a, b}`. -/
+  tight3 : ∀ val, State.Candidate scopes st (geometry.corner 3) val ↔ val = a ∨ val = b
+  /-- Les coins de la première ligne sont les coins `0` et `2`. -/
+  row0_corners :
+    geometry.rows 0 ∩ rectangleCorners geometry.corner = {geometry.corner 0, geometry.corner 2}
+  /-- Les coins de la seconde ligne sont les coins `1` et `3`. -/
+  row1_corners :
+    geometry.rows 1 ∩ rectangleCorners geometry.corner = {geometry.corner 1, geometry.corner 3}
+  /-- Les coins de la première colonne sont les coins `0` et `1`. -/
+  col0_corners :
+    geometry.cols 0 ∩ rectangleCorners geometry.corner = {geometry.corner 0, geometry.corner 1}
+  /-- Les coins de la seconde colonne sont les coins `2` et `3`. -/
+  col1_corners :
+    geometry.cols 1 ∩ rectangleCorners geometry.corner = {geometry.corner 2, geometry.corner 3}
+  /-- Les deux lignes sont des portées de la grille. -/
+  rows_mem : ∀ i, geometry.rows i ∈ scopes
+  /-- Les deux colonnes sont des portées de la grille. -/
+  cols_mem : ∀ i, geometry.cols i ∈ scopes
+  /-- Les deux lignes sont des maisons pleines. -/
+  rows_full : ∀ i, (geometry.rows i).card = Fintype.card V
+  /-- Les deux colonnes sont des maisons pleines. -/
+  cols_full : ∀ i, (geometry.cols i).card = Fintype.card V
+  /-- La portée des deux lignes et des deux colonnes. -/
+  house : Finset ι
+  /-- Les deux lignes sont dans la portée. -/
+  house_rows : ∀ i, geometry.rows i ⊆ house
+  /-- Les deux colonnes sont dans la portée. -/
+  house_cols : ∀ i, geometry.cols i ⊆ house
+  /-- La valeur `v` n'a d'autre place, dans les deux lignes et les deux colonnes,
+      que les quatre coins. -/
+  confined : ∀ x ∈ house, st x = none → State.Candidate scopes st x v →
+    x ∈ rectangleCorners geometry.corner
+  /-- Aucune case fixée des deux lignes et des deux colonnes ne porte `v`. -/
+  no_fixed : ∀ x ∈ house, st x ≠ some v
+
+/-- **Type 6.** Sous l'hypothèse d'unicité, la valeur `w` ne peut pas être portée
+    par l'un des deux coins serrés : elle y est éliminée. -/
+theorem unique_rectangle_type6_elim_justified [DecidableEq ι] [Fintype ι]
+    [DecidableEq V] [Fintype V]
+    {scopes : Scopes ι} {st : State ι V} (R : UniqueRectangleType6 scopes st)
+    (hUniq : State.HasUniqueSolution scopes st) (i : Fin 4) (hi : i = 0 ∨ i = 3)
+    (w : V) (hw : w = R.w)
+    (hwcand : State.Candidate scopes st (R.geometry.corner i) w) :
+    Justified scopes (candidateBoard scopes st) (Effect.elim (R.geometry.corner i) w) := by
+  apply Justified.elim
+  intro σ hσ hval
+  have hstate : State.Compatible scopes st σ := hσ.1
+  -- Les deux valeurs sont parmi les deux valeurs partagées.
+  have hwab : w = R.a ∨ w = R.b := by
+    rcases R.vw_pair with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rw [hw]
+      exact Or.inr h2
+    · rw [hw]
+      exact Or.inl h2
+  have hvab : R.v = R.a ∨ R.v = R.b := by
+    rcases R.vw_pair with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Or.inl h1
+    · exact Or.inr h1
+  -- La valeur `v` est présente dans chacune des deux lignes et des deux colonnes.
+  have hpres_rows (j : Fin 2) : PresentIn σ (R.geometry.rows j) R.v :=
+    full_house_present σ (R.geometry.rows j) R.v (R.rows_full j)
+      (hstate.1 (R.geometry.rows j) (R.rows_mem j))
+  have hpres_cols (j : Fin 2) : PresentIn σ (R.geometry.cols j) R.v :=
+    full_house_present σ (R.geometry.cols j) R.v (R.cols_full j)
+      (hstate.1 (R.geometry.cols j) (R.cols_mem j))
+  -- La case qui porte `v` dans une maison est vide, porte `v` en candidat, et
+  -- est donc un coin.
+  have hcorner_of {s : Finset ι} (hshouse : s ⊆ R.house)
+      (x : ι) (hxs : x ∈ s) (hxv : σ x = R.v) :
+      x ∈ rectangleCorners R.geometry.corner := by
+    have hxhouse : x ∈ R.house := hshouse hxs
+    have hxfree : st x = none := by
+      by_cases hx : st x = none
+      · exact hx
+      · exfalso
+        have hsome : st x = some R.v := by
+          cases hx' : st x with
+          | none => exact absurd hx' hx
+          | some w' =>
+            have hw' : w' = R.v := (hstate.2 x w' hx').symm.trans hxv
+            exact congrArg some hw'
+        exact R.no_fixed x hxhouse hsome
+    have hcand : State.Candidate scopes st x R.v := by
+      rw [hxv.symm]
+      exact State.candidate_of_compatible hstate hxfree
+    exact R.confined x hxhouse hxfree hcand
+  -- Chaque coin appartient aux quatre coins du rectangle.
+  have hmem (k : Fin 4) : R.geometry.corner k ∈ rectangleCorners R.geometry.corner := by
+    fin_cases k <;> simp [rectangleCorners]
+  rcases hi with rfl | rfl
+  · -- Le coin `0` porte `w` : contradiction.
+    have h0w : σ (R.geometry.corner 0) = w := hval
+    -- `v` est placée dans la première ligne, en un coin : le coin `2`.
+    rcases hpres_rows 0 with ⟨x, hxs, hxv⟩
+    have hxc : x ∈ rectangleCorners R.geometry.corner :=
+      hcorner_of (R.house_rows 0) x hxs hxv
+    have hxedge : x = R.geometry.corner 0 ∨ x = R.geometry.corner 2 := by
+      have hmemx : x ∈ R.geometry.rows 0 ∩ rectangleCorners R.geometry.corner :=
+        Finset.mem_inter.mpr ⟨hxs, hxc⟩
+      rw [R.row0_corners] at hmemx
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hmemx
+      exact hmemx
+    rcases hxedge with hx0 | hx2
+    · subst hx0
+      exact R.vw_ne ((h0w.symm.trans hxv).symm.trans hw)
+    · subst hx2
+      have h2v : σ (R.geometry.corner 2) = R.v := hxv
+      -- `v` est placée dans la première colonne, en un coin : le coin `1`.
+      rcases hpres_cols 0 with ⟨y, hys, hyv⟩
+      have hyc : y ∈ rectangleCorners R.geometry.corner :=
+        hcorner_of (R.house_cols 0) y hys hyv
+      have hyedge : y = R.geometry.corner 0 ∨ y = R.geometry.corner 1 := by
+        have hmemy : y ∈ R.geometry.cols 0 ∩ rectangleCorners R.geometry.corner :=
+          Finset.mem_inter.mpr ⟨hys, hyc⟩
+        rw [R.col0_corners] at hmemy
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hmemy
+        exact hmemy
+      rcases hyedge with hy0 | hy1
+      · subst hy0
+        exact R.vw_ne ((h0w.symm.trans hyv).symm.trans hw)
+      · subst hy1
+        have h1v : σ (R.geometry.corner 1) = R.v := hyv
+        -- Les quatre coins ne portent que `a` et `b`.
+        have hcand3 :
+            State.Candidate scopes st (R.geometry.corner 3) (σ (R.geometry.corner 3)) :=
+          State.candidate_of_compatible hstate (R.free _ (hmem 3))
+        have hvals : ∀ x ∈ rectangleCorners R.geometry.corner, σ x = R.a ∨ σ x = R.b := by
+          intro x hx
+          simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+          rcases hx with rfl | rfl | rfl | rfl
+          · rw [h0w]
+            exact hwab
+          · rw [h1v]
+            exact hvab
+          · rw [h2v]
+            exact hvab
+          · exact (R.tight3 _).mp hcand3
+        obtain ⟨τ, hτ, hne⟩ :=
+          R.geometry.exists_swapped R.a R.b R.ab_ne σ hstate (fun _ _ h => h) R.free hvals
+        obtain ⟨σ₀, _, huniq⟩ := State.hasUniqueSolution_iff.mp hUniq
+        exact hne ((huniq τ hτ).trans (huniq σ hstate).symm)
+  · -- Le coin `3` porte `w` : contradiction.
+    have h3w : σ (R.geometry.corner 3) = w := hval
+    -- `v` est placée dans la seconde ligne, en un coin : le coin `1`.
+    rcases hpres_rows 1 with ⟨x, hxs, hxv⟩
+    have hxc : x ∈ rectangleCorners R.geometry.corner :=
+      hcorner_of (R.house_rows 1) x hxs hxv
+    have hxedge : x = R.geometry.corner 1 ∨ x = R.geometry.corner 3 := by
+      have hmemx : x ∈ R.geometry.rows 1 ∩ rectangleCorners R.geometry.corner :=
+        Finset.mem_inter.mpr ⟨hxs, hxc⟩
+      rw [R.row1_corners] at hmemx
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hmemx
+      exact hmemx
+    rcases hxedge with hx1 | hx3
+    · subst hx1
+      have h1v : σ (R.geometry.corner 1) = R.v := hxv
+      -- `v` est placée dans la seconde colonne, en un coin : le coin `2`.
+      rcases hpres_cols 1 with ⟨y, hys, hyv⟩
+      have hyc : y ∈ rectangleCorners R.geometry.corner :=
+        hcorner_of (R.house_cols 1) y hys hyv
+      have hyedge : y = R.geometry.corner 2 ∨ y = R.geometry.corner 3 := by
+        have hmemy : y ∈ R.geometry.cols 1 ∩ rectangleCorners R.geometry.corner :=
+          Finset.mem_inter.mpr ⟨hys, hyc⟩
+        rw [R.col1_corners] at hmemy
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hmemy
+        exact hmemy
+      rcases hyedge with hy2 | hy3
+      · subst hy2
+        have h2v : σ (R.geometry.corner 2) = R.v := hyv
+        -- Les quatre coins ne portent que `a` et `b`.
+        have hcand0 :
+            State.Candidate scopes st (R.geometry.corner 0) (σ (R.geometry.corner 0)) :=
+          State.candidate_of_compatible hstate (R.free _ (hmem 0))
+        have hvals : ∀ x ∈ rectangleCorners R.geometry.corner, σ x = R.a ∨ σ x = R.b := by
+          intro x hx
+          simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+          rcases hx with rfl | rfl | rfl | rfl
+          · exact (R.tight0 _).mp hcand0
+          · rw [h1v]
+            exact hvab
+          · rw [h2v]
+            exact hvab
+          · rw [h3w]
+            exact hwab
+        obtain ⟨τ, hτ, hne⟩ :=
+          R.geometry.exists_swapped R.a R.b R.ab_ne σ hstate (fun _ _ h => h) R.free hvals
+        obtain ⟨σ₀, _, huniq⟩ := State.hasUniqueSolution_iff.mp hUniq
+        exact hne ((huniq τ hτ).trans (huniq σ hstate).symm)
+      · subst hy3
+        exact R.vw_ne ((h3w.symm.trans hyv).symm.trans hw)
+    · subst hx3
+      exact R.vw_ne ((h3w.symm.trans hxv).symm.trans hw)
+
+/-- Une élimination du type 6 préserve exactement les solutions compatibles. -/
+theorem unique_rectangle_type6_preserves [DecidableEq ι] [Fintype ι]
+    [DecidableEq V] [Fintype V]
+    {scopes : Scopes ι} {st : State ι V} (R : UniqueRectangleType6 scopes st)
+    (hUniq : State.HasUniqueSolution scopes st) (i : Fin 4) (hi : i = 0 ∨ i = 3)
+    (w : V) (hw : w = R.w)
+    (hwcand : State.Candidate scopes st (R.geometry.corner i) w) :
+    Board.CompatibleSolutions scopes (Effect.apply (candidateBoard scopes st) (Effect.elim (R.geometry.corner i) w))
+      = Board.CompatibleSolutions scopes (candidateBoard scopes st) :=
+  justified_preserves (unique_rectangle_type6_elim_justified R hUniq i hi w hw hwcand)
+
+/-! ### Témoin du type 6
+
+Le modèle est un treillis de treize cellules : deux lignes (`{0, 2, 4, 5}` et
+`{1, 3, 6, 7}`), deux colonnes (`{0, 1, 8, 9}` et `{2, 3, 10, 11}`), deux blocs
+(`{0, 2, 4, 6}` et `{1, 3, 5, 7}`) et des portées auxiliaires (`{12, 5}`,
+`{12, 6}`, `{12, 8}`, `{12, 11}`). Les coins sont `0`, `1`, `2`, `3` : `0` et
+`2` forment l'arête horizontale supérieure, `1` et `3` l'arête horizontale
+inférieure ; les blocs découpent donc le rectangle selon les lignes.
+
+Les coins **serrés** sont `0` et `3` — **en diagonale** : `0` est dans la
+première ligne et la première colonne, `3` dans la seconde ligne et la seconde
+colonne. Les coins **lâches** sont `1` et `2` : `1` est dans la seconde ligne
+et la première colonne, `2` dans la première ligne et la seconde colonne.
+
+Les deux lignes et les deux colonnes sont des **maisons pleines** (quatre
+cellules pour quatre valeurs). L'état fixe les cellules `4 = 2`, `7 = 3`,
+`9 = 3`, `10 = 2` et `12 = 0` ; les quatre coins sont vides. Les candidats des
+coins `0` et `3` sont exactement `{0, 1}` ; ceux des coins `1` et `2` sont
+`{0, 1, 2}` et `{0, 1, 3}` — ils sont lâches.
+
+La valeur `0` n'a d'autre place, dans les deux lignes et les deux colonnes,
+que les coins : les cases `5`, `6`, `8` et `11` sont vides mais ne portent pas
+`0` en candidat, la case `12` étant fixée à `0` et paire avec elles. Aucune
+case fixée des deux lignes et des deux colonnes ne porte `0`.
+
+L'affectation unique du témoin est `0, 2, 3, 0, 2, 1, 1, 3, 1, 3, 2, 1, 0` : les
+deux coins serrés portent bien `0`, la valeur confinée.
+-/
+
+/-- Les portées du modèle du type 6. -/
+def rectangleType6Scopes : Scopes (Fin 13) :=
+  {({0, 2, 4, 5} : Finset (Fin 13)), {1, 3, 6, 7}, {0, 1, 8, 9}, {2, 3, 10, 11},
+    {0, 2, 4, 6}, {1, 3, 5, 7}, {12, 5}, {12, 6}, {12, 8}, {12, 11}}
+
+/-- L'état du témoin : les cellules `4` et `10` portent `2`, les cellules `7`
+    et `9` portent `3`, la cellule `12` porte `0`. -/
+def rectangleType6State : State (Fin 13) (Fin 4) :=
+  fun x => if x = 4 then some 2 else if x = 7 then some 3 else if x = 9 then some 3
+    else if x = 10 then some 2 else if x = 12 then some 0 else none
+
+/-- Les quatre coins du modèle : `0`, `1`, `2`, `3`. -/
+private def rectangleType6Corner (i : Fin 4) : Fin 13 := ⟨i.val, by omega⟩
+
+/-- La géométrie du modèle : les blocs suivent les lignes du rectangle. -/
+def rectangleType6Geometry : RectangleGeometry rectangleType6Scopes where
+  corner := rectangleType6Corner
+  corner_inj := by
+    intro i j h
+    exact Fin.ext (congrArg (fun c : Fin 13 => c.val) h)
+  rows := fun i => if i = 0 then {0, 2, 4, 5} else {1, 3, 6, 7}
+  cols := fun i => if i = 0 then {0, 1, 8, 9} else {2, 3, 10, 11}
+  blocks := fun i => if i = 0 then {0, 2, 4, 6} else {1, 3, 5, 7}
+  houses_mem := by intro i; fin_cases i <;> decide
+  row_cut := by intro i; fin_cases i <;> decide
+  col_cut := by intro i; fin_cases i <;> decide
+  block_cut := Or.inl (by intro i; fin_cases i <;> decide)
+  scope_cut := by
+    intro s hs
+    simp only [rectangleType6Scopes, Finset.mem_insert, Finset.mem_singleton] at hs
+    rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inr (Or.inl ⟨0, by decide⟩)
+    · exact Or.inr (Or.inl ⟨1, by decide⟩)
+    · exact Or.inr (Or.inr ⟨0, by decide⟩)
+    · exact Or.inr (Or.inr ⟨1, by decide⟩)
+    · exact Or.inr (Or.inl ⟨0, by decide⟩)
+    · exact Or.inr (Or.inl ⟨1, by decide⟩)
+    · exact Or.inl (by decide)
+    · exact Or.inl (by decide)
+    · exact Or.inl (by decide)
+    · exact Or.inl (by decide)
+
+/-- Décision des paires par recherche dans le type fini des portées du modèle. -/
+local instance rectangleType6PeerDecidable (x y : Fin 13) :
+    Decidable (IsPeer rectangleType6Scopes x y) :=
+  decidable_of_iff (x ≠ y ∧ ∃ s : ↥rectangleType6Scopes, x ∈ s.val ∧ y ∈ s.val) (by
+    constructor
+    · rintro ⟨hne, s, hx, hy⟩
+      exact ⟨hne, s.val, s.property, hx, hy⟩
+    · rintro ⟨hne, s, hs, hx, hy⟩
+      exact ⟨hne, ⟨s, hs⟩, hx, hy⟩)
+
+/-- Décision des candidats par parcours des treize cellules du modèle. -/
+local instance rectangleType6CandidateDecidable (x : Fin 13) (v : Fin 4) :
+    Decidable (State.Candidate rectangleType6Scopes rectangleType6State x v) := by
+  unfold State.Candidate
+  infer_instance
+
+/-- Décision de la compatibilité d'une affectation donnée, sans énumérer les solutions. -/
+local instance rectangleType6CompatibleDecidable (σ : Solution (Fin 13) (Fin 4)) :
+    Decidable (State.Compatible rectangleType6Scopes rectangleType6State σ) :=
+  decidable_of_iff
+    ((∀ s : ↥rectangleType6Scopes, ∀ x y : Fin 13,
+        x ∈ s.val → y ∈ s.val → σ x = σ y → x = y) ∧
+      (∀ x v, rectangleType6State x = some v → σ x = v)) (by
+    constructor
+    · rintro ⟨h, hagree⟩
+      exact ⟨fun s hs _ _ hx hy he => h ⟨s, hs⟩ _ _ hx hy he, hagree⟩
+    · rintro ⟨h, hagree⟩
+      exact ⟨fun s _ _ hx hy he => h s.val s.property hx hy he, hagree⟩)
+
+/-- Les prémisses du type 6 sur le témoin : les coins `0` et `3` sont serrés et
+    en diagonale, la valeur confinée est `0` et la valeur éliminée est `1`. -/
+def rectangleType6Premises : UniqueRectangleType6 rectangleType6Scopes rectangleType6State where
+  geometry := rectangleType6Geometry
+  a := 0
+  b := 1
+  ab_ne := by decide
+  v := 0
+  w := 1
+  vw_ne := by decide
+  vw_pair := by decide
+  free := by
+    intro x hx
+    change x ∈ rectangleCorners rectangleType6Corner at hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  tight0 := by
+    intro val
+    fin_cases val <;> decide
+  tight3 := by
+    intro val
+    fin_cases val <;> decide
+  row0_corners := by decide
+  row1_corners := by decide
+  col0_corners := by decide
+  col1_corners := by decide
+  rows_mem := by intro i; fin_cases i <;> decide
+  cols_mem := by intro i; fin_cases i <;> decide
+  rows_full := by intro i; fin_cases i <;> decide
+  cols_full := by intro i; fin_cases i <;> decide
+  house := {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
+  house_rows := by intro i; fin_cases i <;> decide
+  house_cols := by intro i; fin_cases i <;> decide
+  confined := by
+    intro x hx hfree hv
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact by decide
+    · exact by decide
+    · exact by decide
+    · exact by decide
+    · exact absurd hfree (by decide)
+    · exact absurd hv (by decide)
+    · exact absurd hv (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hv (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hv (by decide)
+  no_fixed := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+
+/-- L'affectation unique du témoin : les coins serrés portent la valeur confinée. -/
+def rectangleType6WitnessSolution : Solution (Fin 13) (Fin 4) :=
+  fun x => if x = 0 then 0 else if x = 1 then 2 else if x = 2 then 3 else if x = 3 then 0
+    else if x = 4 then 2 else if x = 5 then 1 else if x = 6 then 1 else if x = 7 then 3
+    else if x = 8 then 1 else if x = 9 then 3 else if x = 10 then 2 else if x = 11 then 1
+    else 0
+
+/-- Deux paires du modèle portent des valeurs différentes dans une solution. -/
+private theorem rectangleType6_ne {σ : Solution (Fin 13) (Fin 4)}
+    (hσ : State.Compatible rectangleType6Scopes rectangleType6State σ)
+    {x y : Fin 13} (hpeer : IsPeer rectangleType6Scopes x y) : σ x ≠ σ y := by
+  obtain ⟨hne, s, hs, hx, hy⟩ := hpeer
+  exact fun h => hne (hσ.1 s hs hx hy h)
+
+/-- Le témoin admet exactement une solution compatible. -/
+theorem rectangleType6Witness_unique :
+    State.HasUniqueSolution rectangleType6Scopes rectangleType6State := by
+  apply State.hasUniqueSolution_iff.mpr
+  refine ⟨rectangleType6WitnessSolution, by decide, ?_⟩
+  intro σ hσ
+  have h4 : σ 4 = 2 := hσ.2 4 2 rfl
+  have h7 : σ 7 = 3 := hσ.2 7 3 rfl
+  have h9 : σ 9 = 3 := hσ.2 9 3 rfl
+  have h10 : σ 10 = 2 := hσ.2 10 2 rfl
+  have h12 : σ 12 = 0 := hσ.2 12 0 rfl
+  have h5 : σ 5 = 1 := by
+    have h5a : σ 5 ≠ 2 := by rw [← h4]; exact rectangleType6_ne hσ (by decide)
+    have h5b : σ 5 ≠ 3 := by rw [← h7]; exact rectangleType6_ne hσ (by decide)
+    have h5c : σ 5 ≠ 0 := by rw [← h12]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 2 → z ≠ 3 → z ≠ 0 → z = 1) _ h5a h5b h5c
+  have h6 : σ 6 = 1 := by
+    have h6a : σ 6 ≠ 2 := by rw [← h4]; exact rectangleType6_ne hσ (by decide)
+    have h6b : σ 6 ≠ 3 := by rw [← h7]; exact rectangleType6_ne hσ (by decide)
+    have h6c : σ 6 ≠ 0 := by rw [← h12]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 2 → z ≠ 3 → z ≠ 0 → z = 1) _ h6a h6b h6c
+  have h0 : σ 0 = 0 := by
+    have h0a : σ 0 ≠ 2 := by rw [← h4]; exact rectangleType6_ne hσ (by decide)
+    have h0b : σ 0 ≠ 3 := by rw [← h9]; exact rectangleType6_ne hσ (by decide)
+    have h0c : σ 0 ≠ 1 := by rw [← h5]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 2 → z ≠ 3 → z ≠ 1 → z = 0) _ h0a h0b h0c
+  have h3 : σ 3 = 0 := by
+    have h3a : σ 3 ≠ 3 := by rw [← h7]; exact rectangleType6_ne hσ (by decide)
+    have h3b : σ 3 ≠ 2 := by rw [← h10]; exact rectangleType6_ne hσ (by decide)
+    have h3c : σ 3 ≠ 1 := by rw [← h6]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 3 → z ≠ 2 → z ≠ 1 → z = 0) _ h3a h3b h3c
+  have h2 : σ 2 = 3 := by
+    have h2a : σ 2 ≠ 2 := by rw [← h4]; exact rectangleType6_ne hσ (by decide)
+    have h2b : σ 2 ≠ 0 := by rw [← h0]; exact rectangleType6_ne hσ (by decide)
+    have h2c : σ 2 ≠ 1 := by rw [← h5]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 2 → z ≠ 0 → z ≠ 1 → z = 3) _ h2a h2b h2c
+  have h1 : σ 1 = 2 := by
+    have h1a : σ 1 ≠ 3 := by rw [← h7]; exact rectangleType6_ne hσ (by decide)
+    have h1b : σ 1 ≠ 0 := by rw [← h0]; exact rectangleType6_ne hσ (by decide)
+    have h1c : σ 1 ≠ 1 := by rw [← h6]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 3 → z ≠ 0 → z ≠ 1 → z = 2) _ h1a h1b h1c
+  have h8 : σ 8 = 1 := by
+    have h8a : σ 8 ≠ 3 := by rw [← h9]; exact rectangleType6_ne hσ (by decide)
+    have h8b : σ 8 ≠ 0 := by rw [← h0]; exact rectangleType6_ne hσ (by decide)
+    have h8c : σ 8 ≠ 2 := by rw [← h1]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 3 → z ≠ 0 → z ≠ 2 → z = 1) _ h8a h8b h8c
+  have h11 : σ 11 = 1 := by
+    have h11a : σ 11 ≠ 2 := by rw [← h10]; exact rectangleType6_ne hσ (by decide)
+    have h11b : σ 11 ≠ 3 := by rw [← h2]; exact rectangleType6_ne hσ (by decide)
+    have h11c : σ 11 ≠ 0 := by rw [← h3]; exact rectangleType6_ne hσ (by decide)
+    exact (by decide : ∀ z : Fin 4, z ≠ 2 → z ≠ 3 → z ≠ 0 → z = 1) _ h11a h11b h11c
+  funext i
+  fin_cases i <;> simp [rectangleType6WitnessSolution, *]
+
+/-- La cellule `0` porte les deux candidats `{0, 1}` avant l'étape. -/
+theorem rectangleType6Witness_target (v : Fin 4) :
+    State.Candidate rectangleType6Scopes rectangleType6State 0 v ↔
+      v = 0 ∨ v = 1 := by
+  fin_cases v <;> decide
+
+/-- Le type 6 justifie l'élimination de `1` en `0` sur le témoin. -/
+theorem rectangleType6Witness_fires :
+    Justified rectangleType6Scopes (candidateBoard rectangleType6Scopes rectangleType6State)
+      (Effect.elim 0 1) :=
+  unique_rectangle_type6_elim_justified rectangleType6Premises rectangleType6Witness_unique 0
+    (by decide) 1 rfl (by decide)
+
+/-- La valeur `1` est candidate en `0` avant l'étape et ne l'est plus après. -/
+theorem rectangleType6Witness_mords :
+    (candidateBoard rectangleType6Scopes rectangleType6State).cands 0 1 ∧
+    ¬ (Effect.apply (candidateBoard rectangleType6Scopes rectangleType6State)
+      (Effect.elim 0 1)).cands 0 1 := by
+  refine ⟨?_, ?_⟩
+  · have hfree : rectangleType6State 0 = none := by decide
+    rw [candidateBoard_cands_free _ _ _ _ hfree]
+    decide
+  · simp [Effect.apply_elim]
+
+/-! ### Contre-exemple du type 6
+
+Les mêmes prémisses, mais **sans unicité** : l'état fixe les cellules `4 = 2`,
+`5 = 3`, `6 = 3`, `7 = 2`, `9 = 3`, `10 = 2` et `12 = 0`. Les quatre coins sont
+vides et ne portent que `{0, 1}` en candidats ; la valeur `0` reste confinée aux
+coins dans les deux lignes et les deux colonnes. Les prémisses du type 6
+tiennent donc toujours.
+
+Mais la grille a **plusieurs solutions** : les quatre coins ne portent que
+`{0, 1}`, et l'échange des deux valeurs sur les quatre coins donne une seconde
+solution compatible. L'élimination de `1` en `0` n'est donc pas `Justified`.
+
+Le contre-exemple est **dégénéré** : les coins lâches y sont serrés aussi. C'est
+précisément ce qui rend l'argument d'échange indispensable — sur une forme
+fidèle (coins lâches strictement plus larges que `{a, b}`), les prémisses
+interdisent déjà la configuration mortelle.
+-/
+
+/-- L'état du contre-exemple du type 6. -/
+def rectangleType6CounterState : State (Fin 13) (Fin 4) :=
+  fun x => if x = 4 then some 2 else if x = 5 then some 3 else if x = 6 then some 3
+    else if x = 7 then some 2 else if x = 9 then some 3 else if x = 10 then some 2
+    else if x = 12 then some 0 else none
+
+/-- Décision des candidats sur l'état du contre-exemple. -/
+local instance rectangleType6CounterCandidateDecidable (x : Fin 13) (v : Fin 4) :
+    Decidable (State.Candidate rectangleType6Scopes rectangleType6CounterState x v) := by
+  unfold State.Candidate
+  infer_instance
+
+/-- Décision de la compatibilité sur l'état du contre-exemple. -/
+local instance rectangleType6CounterCompatibleDecidable (σ : Solution (Fin 13) (Fin 4)) :
+    Decidable (State.Compatible rectangleType6Scopes rectangleType6CounterState σ) :=
+  decidable_of_iff
+    ((∀ s : ↥rectangleType6Scopes, ∀ x y : Fin 13,
+        x ∈ s.val → y ∈ s.val → σ x = σ y → x = y) ∧
+      (∀ x v, rectangleType6CounterState x = some v → σ x = v)) (by
+    constructor
+    · rintro ⟨h, hagree⟩
+      exact ⟨fun s hs _ _ hx hy he => h ⟨s, hs⟩ _ _ hx hy he, hagree⟩
+    · rintro ⟨h, hagree⟩
+      exact ⟨fun s _ _ hx hy he => h s.val s.property hx hy he, hagree⟩)
+
+/-- Les prémisses du type 6 sur le contre-exemple : elles tiennent sans unicité. -/
+def rectangleType6CounterPremises :
+    UniqueRectangleType6 rectangleType6Scopes rectangleType6CounterState where
+  geometry := rectangleType6Geometry
+  a := 0
+  b := 1
+  ab_ne := by decide
+  v := 0
+  w := 1
+  vw_ne := by decide
+  vw_pair := by decide
+  free := by
+    intro x hx
+    change x ∈ rectangleCorners rectangleType6Corner at hx
+    simp only [rectangleCorners, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl <;> rfl
+  tight0 := by
+    intro val
+    fin_cases val <;> decide
+  tight3 := by
+    intro val
+    fin_cases val <;> decide
+  row0_corners := by decide
+  row1_corners := by decide
+  col0_corners := by decide
+  col1_corners := by decide
+  rows_mem := by intro i; fin_cases i <;> decide
+  cols_mem := by intro i; fin_cases i <;> decide
+  rows_full := by intro i; fin_cases i <;> decide
+  cols_full := by intro i; fin_cases i <;> decide
+  house := {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
+  house_rows := by intro i; fin_cases i <;> decide
+  house_cols := by intro i; fin_cases i <;> decide
+  confined := by
+    intro x hx hfree hv
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact by decide
+    · exact by decide
+    · exact by decide
+    · exact by decide
+    · exact absurd hfree (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hv (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hfree (by decide)
+    · exact absurd hv (by decide)
+  no_fixed := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+    · decide
+
+/-- Première solution du contre-exemple : le coin `0` porte la valeur visée `1`. -/
+def rectangleType6DeadlySolution : Solution (Fin 13) (Fin 4) :=
+  fun x => if x = 0 then 1 else if x = 1 then 0 else if x = 2 then 0 else if x = 3 then 1
+    else if x = 4 then 2 else if x = 5 then 3 else if x = 6 then 3 else if x = 7 then 2
+    else if x = 8 then 2 else if x = 9 then 3 else if x = 10 then 2 else if x = 11 then 3
+    else 0
+
+/-- Seconde solution du contre-exemple : le coin `0` porte `0`. -/
+def rectangleType6OtherSolution : Solution (Fin 13) (Fin 4) :=
+  fun x => if x = 0 then 0 else if x = 1 then 1 else if x = 2 then 1 else if x = 3 then 0
+    else if x = 4 then 2 else if x = 5 then 3 else if x = 6 then 3 else if x = 7 then 2
+    else if x = 8 then 2 else if x = 9 then 3 else if x = 10 then 2 else if x = 11 then 3
+    else 0
+
+/-- Les deux solutions du contre-exemple sont distinctes. -/
+theorem rectangleType6_two_solutions :
+    rectangleType6DeadlySolution ≠ rectangleType6OtherSolution := by
+  intro h
+  have he : (1 : Fin 4) = 0 := congrArg (fun σ : Solution (Fin 13) (Fin 4) => σ 0) h
+  exact absurd he (by decide)
+
+/-- Sans unicité, la solution qui porte la valeur visée réfute l'élimination. -/
+theorem rectangleType6Counter_not_justified :
+    ¬ Justified rectangleType6Scopes
+        (candidateBoard rectangleType6Scopes rectangleType6CounterState)
+      (Effect.elim 0 1) := by
+  intro h
+  cases h with
+  | elim hf =>
+    have hσ : State.Compatible rectangleType6Scopes rectangleType6CounterState
+        rectangleType6DeadlySolution := by decide
+    exact hf rectangleType6DeadlySolution
+      ((compatible_candidateBoard_iff _ _ _).mpr hσ) rfl
+
 /-! ## Rectangle d'unicité caché (`hidden_rectangle`)
 
 Le coin `3` est la cible `D` ; le coin `0`, son diagonal, est **serré** (ses candidats

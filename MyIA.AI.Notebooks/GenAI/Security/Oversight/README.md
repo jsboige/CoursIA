@@ -37,6 +37,21 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 
 ## Fichiers annexes
 
-Le dossier contient les caches d'exécution (`*.json`, `llm_cache/`) et les
-générateurs (`oversight_*_cachegen.py`) produits par les carnets : ils ne font
-pas partie de la lecture.
+Les fichiers `oversight-*.json` sont les traces, les caches de réponses et le
+terrain des campagnes. Les carnets 01 et 05 rejouent ces campagnes depuis les
+fichiers commités, sans rappeler les modèles.
+
+Ces fichiers sont produits par les scripts `oversight_*_cachegen.py`, qui
+documentent chacun leur protocole et appellent réellement les modèles. On ne les
+lance que pour refaire une campagne (les clés sont lues par `oversight_cles.py`
+depuis l'environnement ou le dossier `.secrets/`, ignoré par git) :
+
+| Script | Sortie relue par le carnet |
+|---|---|
+| `oversight_llm_cachegen.py` | `oversight-nim-llm-cache.json` (carnet 01) |
+| `oversight_backdoor_cachegen.py` | `oversight-backdoor.trace.json` (carnet 05) |
+| `oversight_backdoor_h4_cachegen.py` | `oversight-backdoor-h4.trace.json` (carnet 05) |
+| `oversight_backdoor_apps_cachegen.py` | `oversight-backdoor-apps-terrain.json` et `oversight-backdoor-apps.trace.json` (carnet 05) |
+
+Le sous-dossier `llm_cache/` garde les réponses brutes que le carnet 01 met
+lui-même en cache (`counting_to_21.json`) et une sonde de budget de jetons.

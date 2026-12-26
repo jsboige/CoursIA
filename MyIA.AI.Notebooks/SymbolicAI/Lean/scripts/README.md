@@ -1,154 +1,59 @@
-# Scripts Lean
+# Scripts Lean — du diagnostic à la première cellule exécutée
 
-Ce répertoire contient les scripts de configuration, de validation et de maintenance des notebooks Lean.
+[↑ Série Lean](../README.md) · [Installation](../Lean-01-Setup-Lean-Python.ipynb) · [Démonstrations multi-agents](../Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 
-**Toutes les commandes de ce document se lancent depuis le dossier de la série**, `MyIA.AI.Notebooks/SymbolicAI/Lean/` (le dossier parent de celui-ci) :
+Une cellule affiche le résultat d’une démonstration. Que se passera-t-il si on la relance ? Dans Lean-09, on peut lire le nom du modèle utilisé lors d’un essai précédent, retrouver le commutateur qui autorise les appels réels et vérifier quel noyau demande le carnet. **Ces trois renseignements sont accessibles avant de démarrer Jupyter.** Ils permettent de choisir la prochaine opération en connaissance de cause.
+
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Pour explorer un carnet**, commencez par [lire Lean-09](#lire-lean-09). Il suffit de Python et du fichier enregistré.
+- **Pour préparer un cours**, vérifiez [le poste et le noyau](#le-poste-et-le-noyau), puis [le périmètre de l’exécution](#du-contrôle-à-lexécution).
+- **Pour modifier une démonstration**, comparez [les cellules du gestionnaire](#les-cellules-du-gestionnaire) à celles du carnet ouvert. Deux textes diffèrent aujourd’hui : lancer `update` sans les reporter effacerait des retouches.
+
+## Parcours principal — De la découverte à l’expérimentation
+
+Toutes les commandes de ce document se lancent depuis [le dossier de la série](../README.md), `MyIA.AI.Notebooks/SymbolicAI/Lean/`, un niveau au-dessus de `scripts/`. Utilisez l’interpréteur Python où sont installés `jupyter`, `papermill` et les paquets de la série.
+
+| Étape | Outil | Ce qu'on y apprend | Effet |
+|---|---|---|---|
+| 01 | [notebook_utils.py](notebook_utils.py) | Distinguer une source, une sortie enregistrée et les métadonnées du noyau. | Lecture, sauf formatage demandé. |
+| 02 | [validate_lean_setup.py](validate_lean_setup.py) | Localiser un défaut d’installation sous Windows, WSL, Linux ou macOS. | Lance des commandes et importe des modules. |
+| 03 | [verify_lean.py](verify_lean.py) | Séparer la validation de la structure du rejeu des cellules. | Peut lancer des noyaux et produire des fichiers. |
+| 04 | [setup_wsl_python.sh](setup_wsl_python.sh) | Préparer l’environnement Python des carnets qui déclarent le noyau `python3-wsl`. | Installe ou met à jour des paquets ; hors WSL, enregistre aussi le noyau. |
+| 05 | [lean4-kernel-wrapper.py](lean4-kernel-wrapper.py) | Relier la version de Lean du projet au processus interactif qui sert Jupyter. | Démarre le noyau, écrit un journal et peut créer un lien de compatibilité. |
+| 06 | [demo_manager.py](demo_manager.py) | Comparer les démonstrations prévues par le script à celles du carnet. | La commande `update` réécrit les cellules dont le texte diffère. |
+
+### Lire Lean-09
+
+Dans les exemples Bash, la variable `nb` désigne le carnet situé dans le dossier de la série.
 
 ```bash
-cd MyIA.AI.Notebooks/SymbolicAI/Lean
+nb=Lean-09-SK-Multi-Agents-Lean-Python.ipynb
+python scripts/notebook_utils.py info "$nb"
+python scripts/notebook_utils.py list "$nb"
+python scripts/notebook_utils.py get-source "$nb" 39
+python scripts/notebook_utils.py get-output "$nb" 39
+python scripts/notebook_utils.py get-output "$nb" 43
 ```
 
-Elles s'écrivent avec `python` : utilisez l'interpréteur où sont installés `jupyter`, `papermill` et les paquets de la série.
+Les indices commencent à zéro. Repérez la cellule de configuration dans la liste avant de reprendre l’indice 39. Sa source contient `USE_LLM_MODE`. Sa sortie donne le mode annoncé lors d’une exécution antérieure. La cellule 43 porte la première démonstration : sa sortie nomme le fournisseur et le modèle retenus ce jour-là. Le noyau indiqué par `info`, ici `python3-lean`, est celui que le fichier demande. Sa présence sur votre poste reste à vérifier.
 
-## Structure
+Une sortie vide mérite un coup d’œil au carnet lui-même. `get-output` extrait les flux de texte et le texte brut des résultats d’évaluation. Une image affichée par la cellule peut donc lui échapper.
 
-```
-scripts/
-├── validate_lean_setup.py   # Validation de l'environnement (Windows, WSL, Linux, macOS)
-├── verify_lean.py           # Vérification des notebooks de la série
-├── notebook_utils.py        # Utilitaires notebooks (list, format, info)
-├── demo_manager.py          # Démonstrations du notebook Lean-09
-├── lean4-kernel-wrapper.py  # Source de référence du wrapper du noyau Lean 4
-├── setup_wsl_python.sh      # Environnement Python WSL (Windows)
-├── tests/                   # Tests
-└── _archive/                # Anciens scripts à usage unique
-```
+## Installation et prérequis
 
-## Scripts principaux
+### Le poste et le noyau
 
-### validate_lean_setup.py
+Sous Windows, ouvrez et exécutez le [carnet de configuration](../Lean-01-Setup-Lean-Python.ipynb), puis lancez le diagnostic.
 
-Validation rapide de l'environnement Lean. Le script choisit la liste des composants selon le système.
-
-```bash
+```powershell
 python scripts/validate_lean_setup.py
+jupyter kernelspec list
 ```
 
-| Système | Ce qui est vérifié |
-|---------|--------------------|
-| Linux, macOS | Python, elan, Lean, Lake, REPL, `lean4_jupyter` dans l'interpréteur du noyau, `python-dotenv`, `openai`, `anthropic`, noyaux `lean4-wsl` et `python3`, wrapper, `.env`, `lean_runner.py` |
-| Windows | Python, elan, Lean, Lake (ou installation dans WSL), `lean4-jupyter`, `python-dotenv`, `openai`, `anthropic`, noyaux `lean4` et `python3-wsl`, wrapper, `.env`, `lean_runner.py` |
-
-Sous Windows, la partie installée dans WSL se vérifie depuis WSL, dans le même dossier :
-
-```bash
-python3 scripts/validate_lean_setup.py --wsl
-```
-
-Sous Linux ou macOS, `--wsl` n'a pas d'objet : la validation habituelle est lancée à la place.
-
-Le code de retour vaut 0 si tous les composants sont présents, 1 sinon. Sur un clone neuf, `.env` manque : copiez `.env.example` vers `.env` et renseignez vos clés.
-
-Un noyau est reconnu par son nom exact, sans tenir compte de la casse. Un autre noyau qui commence par le même nom ne compte pas : `python3-wsl` et `python3-lean` ne remplacent pas `python3`, que la validation Linux et macOS contrôle. Les variantes connues de la série sont nommées dans le script : les noyaux `lean4-wsl-<projet>` (`lean4-wsl-conway`, `lean4-wsl-groth16200`, `lean4-wsl-linear`, `lean4-wsl-perc`, etc.) valent pour `lean4-wsl`, et sous Windows `lean4` accepte le noyau `lean4-wsl` et ses variantes.
-
-### verify_lean.py
-
-Vérification des notebooks `Lean-*.ipynb` du dossier de la série (les sous-dossiers ne sont pas parcourus).
-
-```bash
-# Structure de tous les notebooks, sans exécution
-python scripts/verify_lean.py --quick
-
-# Même chose, avec l'état de l'installation Lean
-python scripts/verify_lean.py --check-env
-
-# Un ou plusieurs notebooks choisis
-python scripts/verify_lean.py --notebook Lean-7
-python scripts/verify_lean.py --notebook Lean-7,Lean-8
-
-# Seulement les notebooks qui déclarent un noyau Python
-python scripts/verify_lean.py --quick --python-only
-
-# Exécuter un notebook avec Papermill
-python scripts/verify_lean.py --execute --notebook Lean-02
-
-# Exécuter un notebook cellule par cellule
-python scripts/verify_lean.py --cell-by-cell --notebook Lean-02
-```
-
-Le code de retour vaut 1 si une exécution échoue. Une erreur Lean ordinaire (preuve fausse, nom inconnu) s'affiche comme une sortie et n'est pas comptée comme un échec : lisez les sorties.
-
-`Lean-7` désigne `Lean-07-...` seulement : pour `Lean-07b-...`, écrivez `Lean-7b`.
-
-L'exécution utilise le noyau que le notebook déclare. Si ce noyau Python n'existe pas sur la machine (`python3-wsl`, `python3-lean`), `python3` le remplace. Les copies exécutées vont dans le dossier temporaire du système : le dépôt n'est pas modifié par le script.
-
-Sans `--notebook`, `--execute` et `--cell-by-cell` lancent toute la série : c'est long, plusieurs noyaux sont nécessaires (Lean, Python, .NET, Rust) et certains notebooks appellent un modèle de langage payant si `.env` contient une clé.
-
-### notebook_utils.py
-
-Utilitaires pour lire et mettre en forme un notebook. Le chemin du notebook est relatif au dossier courant.
-
-```bash
-# Lister les cellules
-python scripts/notebook_utils.py list Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-
-# Informations sur le notebook
-python scripts/notebook_utils.py info Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-
-# Source d'une cellule (numéro donné par list)
-python scripts/notebook_utils.py get-source Lean-09-SK-Multi-Agents-Lean-Python.ipynb 43
-
-# Sortie d'une cellule
-python scripts/notebook_utils.py get-output Lean-09-SK-Multi-Agents-Lean-Python.ipynb 43
-
-# Voir les cellules markdown que format changerait
-python scripts/notebook_utils.py format Lean-09-SK-Multi-Agents-Lean-Python.ipynb --dry-run
-
-# Appliquer : cette commande MODIFIE le notebook
-python scripts/notebook_utils.py format Lean-09-SK-Multi-Agents-Lean-Python.ipynb
-```
-
-`format` ajoute les lignes vides manquantes autour des titres et des blocs de code, et réduit les lignes vides doublées. Il ne touche pas au contenu des blocs de code. Relisez la liste donnée par `--dry-run` avant d'appliquer. Les textes générés par `demo_manager.py` sont déjà à la forme que `format` laisse.
-
-### demo_manager.py
-
-Les quatre démonstrations de `Lean-09-SK-Multi-Agents-Lean-Python.ipynb` sont décrites dans `DEFAULT_DEMOS`. Le script gère dix cellules du notebook, repérées par leur identifiant.
-
-```bash
-# Afficher la configuration
-python scripts/demo_manager.py show
-
-# Lister les cellules dont le texte diffère de la configuration
-python scripts/demo_manager.py update --dry-run
-
-# Réécrire ces cellules : cette commande MODIFIE le notebook s'il y en a
-python scripts/demo_manager.py update
-
-# Aperçu d'un échange de deux démonstrations (rien n'est écrit)
-python scripts/demo_manager.py reorder 2 3
-```
-
-Sur le notebook du dépôt, `update --dry-run` n'annonce aucune cellule à réécrire. Les lignes vides relèvent de `format` : `update` ne réécrit pas une cellule markdown que `format` ramène au texte de sa définition. Après `format`, `update --dry-run` n'annonce donc rien non plus. Une annonce différente signifie que le notebook a été corrigé à la main : reportez la correction dans `demo_manager.py` avant de lancer `update`, sinon elle serait écrasée. Après un `update` qui change une cellule de code, ré-exécutez le notebook.
-
-### setup_wsl_python.sh
-
-Sous Windows, crée dans WSL l'environnement Python `~/.python3-wsl-venv` des notebooks qui déclarent le noyau `python3-wsl`. Sous Linux et macOS, Lean-01 installe ces paquets par `pip`.
-
-```bash
-bash scripts/setup_wsl_python.sh
-```
-
-**Installe** : `python-dotenv`, `openai`, `anthropic`, `matplotlib`, `ipykernel`, `semantic-kernel`. Le script tourne aussi sous Linux, mais il n'enregistre aucun noyau Jupyter : sous Linux ou macOS, installez plutôt ces paquets dans votre environnement et choisissez le noyau `python3`.
-
-### lean4-kernel-wrapper.py
-
-Wrapper qui lance le noyau Lean 4 dans le bon projet Lake (via WSL sous Windows, natif sous Linux et macOS). Jupyter l'utilise à travers le noyau `lean4-wsl`, dont le nom est le même sur toutes les plateformes.
-
-## Utilisation typique
-
-### Première installation
-
-Sous Linux ou macOS (détails : [setup-linux-macos.md](../../../../docs/reference/setup-linux-macos.md)) :
+Sous Linux ou macOS, la première installation demande la chaîne Lean, les paquets Python et un fichier `.env`. Le [guide Linux et macOS](../../../../docs/reference/setup-linux-macos.md) donne le détail.
 
 ```bash
 bash ../../GameTheory/scripts/setup_wsl_lean4.sh
@@ -157,106 +62,88 @@ cp -n .env.example .env
 python scripts/validate_lean_setup.py
 ```
 
-Sous Windows, ouvrez et exécutez `Lean-01-Setup-Lean-Python.ipynb`, puis :
+Le validateur choisit la liste des composants selon le système.
+
+| Système | Ce qui est vérifié |
+|---|---|
+| Linux, macOS | Python, elan, Lean, Lake, REPL, `lean4_jupyter` dans l’interpréteur du noyau, `python-dotenv`, `openai`, `anthropic`, noyaux `lean4-wsl` et `python3`, wrapper, `.env`, [lean_runner.py](../lean_runner.py) |
+| Windows | Python, elan, Lean, Lake (ou installation dans WSL), `lean4-jupyter`, `python-dotenv`, `openai`, `anthropic`, noyaux `lean4` et `python3-wsl`, wrapper, `.env`, `lean_runner.py` |
+
+Lisez les avertissements au-dessus du bilan. Le code de retour vaut 0 si tous les composants sont présents, 1 sinon. Sur un clone neuf, `.env` manque : copiez `.env.example` vers `.env` et renseignez vos clés. Sous Linux, avec Lean installé mais sans ce fichier, le bilan se termine par `Composants OK: 13/14` ; une fois `.env` renseigné, il devient `Tous les composants OK (14/14)`.
+
+Un noyau est reconnu par son nom exact, sans tenir compte de la casse. `python3-wsl` et `python3-lean` ne remplacent donc pas `python3`, que la validation Linux et macOS contrôle. Les variantes `lean4-wsl-<projet>` nommées dans le script, comme `lean4-wsl-conway` ou `lean4-wsl-linear`, valent pour `lean4-wsl`. Sous Windows, `lean4` accepte aussi `lean4-wsl` et ses variantes.
+
+Quand le noyau `lean4-wsl` délègue à WSL, la chaîne Lean se vérifie côté Linux. Si le [contrôle commun du noyau](../../../../scripts/lean/lean_kernel_check.py) est introuvable, le validateur peut aussi sauter ce contrôle en le signalant.
+
+Dans un terminal WSL, depuis le même dossier du dépôt, commencez par le diagnostic. Si les dépendances Python manquent, le script d’installation crée ou réutilise `~/.python3-wsl-venv` et installe `python-dotenv`, `openai`, `anthropic`, `matplotlib`, `ipykernel` et `semantic-kernel`.
 
 ```bash
-python scripts/validate_lean_setup.py
-```
-
-Pour les notebooks qui utilisent WSL, depuis WSL :
-
-```bash
+python3 scripts/validate_lean_setup.py --wsl
+# Si le diagnostic signale un environnement Python à préparer
 bash scripts/setup_wsl_python.sh
 python3 scripts/validate_lean_setup.py --wsl
 ```
 
-### Avant de commiter un notebook
+Sous Linux ou macOS, `--wsl` n’a pas d’objet : la validation habituelle est lancée à la place. Le carnet Lean-01 y installe aussi les paquets de la série par `pip`, et `setup_wsl_python.sh` enregistre le noyau `python3-wsl` sur son environnement. Sous WSL, le script n’enregistre aucun noyau : la déclaration auprès du Jupyter qui ouvrira le carnet reste une étape distincte.
+
+Jupyter passe par le noyau `lean4-wsl`, dont le nom est le même sur toutes les plateformes. Son wrapper, dont [lean4-kernel-wrapper.py](lean4-kernel-wrapper.py) est la source de référence, démarre Lean 4 dans le bon projet Lake, via WSL sous Windows, en natif sous Linux et macOS. La version de Lean se lit dans les fichiers `lean-toolchain` ; elan la télécharge à la demande. Si le noyau **Lean** échoue au démarrage, cherchez dans `~/.lean4-wrapper.log` le répertoire retenu, le fichier `lean-toolchain` et la version du REPL, le processus qui reçoit les commandes Lean. Un même poste peut héberger plusieurs projets qui demandent des versions différentes.
+
+## Approfondissements — Licence et master
+
+### Du contrôle à l’exécution
 
 ```bash
-python scripts/validate_lean_setup.py
 python scripts/verify_lean.py --quick
+python scripts/verify_lean.py --check-env
+python scripts/verify_lean.py --quick --python-only
 ```
 
-## Tests
+Le premier passage examine les carnets `Lean-*.ipynb` du dossier de la série, sans parcourir les sous-dossiers, et les fichiers d’appui. Le deuxième interroge aussi l’environnement. Le troisième garde les seuls carnets qui déclarent un noyau Python. **Un contrôle de structure entièrement vert ne dit pas que les cellules s’exécutent.**
 
-Les tests suivants n'ont besoin ni de LeanDojo ni de WSL (`pip install pytest`) :
+Pour exécuter un carnet, choisissez une des deux méthodes après lecture de ses cellules. Les filtres `--notebook` et `--python-only` restreignent le contrôle de structure comme l’exécution. `--notebook` accepte une liste séparée par des virgules, par exemple `Lean-7,Lean-8`. `Lean-7` désigne `Lean-07` seulement : pour `Lean-07b`, écrivez `Lean-7b`.
 
 ```bash
-python -m pytest scripts/tests/test_verify_lean.py scripts/tests/test_demo_manager.py scripts/tests/test_notebook_utils.py scripts/tests/test_count_sorry.py scripts/tests/test_lean_notebook_utils.py scripts/tests/test_lean_runner.py scripts/tests/test_lean_runner_wsl.py
+python scripts/verify_lean.py --cell-by-cell --notebook Lean-02 --verbose
+python scripts/verify_lean.py --execute --notebook Lean-02
 ```
 
-Les fichiers `test_leandojo_*.py` demandent LeanDojo (et un jeton GitHub), et `test_wsl_lean4_jupyter.py` demande WSL. Lancer tout le dossier `scripts/tests/` sans ces outils fait donc échouer les tests LeanDojo.
+La première commande passe par `jupyter_client` et plafonne l’attente par cellule à 60 secondes. La seconde appelle Papermill et range la copie exécutée dans le dossier temporaire du système : le script ne modifie pas le dépôt. Le noyau utilisé est celui que le carnet déclare ; si un noyau Python déclaré, comme `python3-wsl` ou `python3-lean`, manque sur la machine, `python3` le remplace. Dans les deux cas, le code lancé garde ses effets habituels.
 
-## Archive
+Le code de retour vaut 1 si le contrôle relève un carnet en erreur ou manquant, ou si une exécution échoue. Une erreur Lean ordinaire (preuve fausse, nom inconnu) s’affiche comme une sortie et n’est pas comptée comme un échec : lisez les sorties.
 
-Le dossier [`_archive/`](_archive/README.md) contient 38 scripts à usage unique écrits pendant la mise au point des notebooks :
+Sans `--notebook`, `--execute` et `--cell-by-cell` lancent toute la série. C’est long, plusieurs noyaux sont nécessaires (Lean, Python, .NET, Rust) et certains carnets appellent un modèle de langage payant si `.env` contient une clé. En élargissant la sélection aux carnets d’agents, examinez les appels réseau, les identifiants nécessaires et le coût éventuel du modèle.
 
-- 15 `fix_*.py` : corrections ponctuelles
-- 10 `update_*.py` : anciennes mises à jour, dont les essais qui ont précédé `demo_manager.py`
-- 2 `test_*.py` : essais ponctuels
-- 11 autres scripts (ajout, analyse, réorganisation, validation)
-
-Ils sont conservés pour référence. Ne les lancez pas sur les notebooks actuels.
-
-## Structure de la série
-
-```
-MyIA.AI.Notebooks/SymbolicAI/Lean/
-├── Lean-*.ipynb        # Notebooks de la série (liste : ../README.md)
-├── lean_runner.py      # Backend Python pour Lean
-├── lean-toolchain      # Version de Lean des notebooks sans projet Lake
-├── .env.example        # Modèle de configuration (à copier vers .env)
-└── scripts/            # CE RÉPERTOIRE
-```
-
-La version de Lean se lit dans les fichiers `lean-toolchain` ; elan la télécharge à la demande.
-
-## Sortie attendue
-
-Fin de `validate_lean_setup.py` sous Linux, sur un clone neuf où Lean est installé mais où `.env` n'a pas encore été créé (les versions varient) :
-
-```text
-OK Python 3.13
-OK elan: elan 4.5.0 (...)
-OK Lean 4: Lean (version 4.35.0, ...)
-OK Lake: Lake version 5.0.0-src+... (Lean version 4.35.0)
-OK REPL Lean: ~/.elan/bin/repl
-OK lean4_jupyter (interpreteur du noyau: ~/.lean4-venv/bin/python3)
-OK python-dotenv: unknown
-OK openai: 3.74.1
-OK anthropic: 2.24.0
-OK Kernel Jupyter: lean4-wsl
-OK Kernel Jupyter: python3
-OK kernel.json (lean4-wsl): wrapper Python v5 correct
-X .env: Fichier manquant (...)
-OK lean_runner.py: OK (...)
-
-! Composants OK: 13/14
-```
-
-Une fois `.env` renseigné, la dernière ligne devient `Tous les composants OK (14/14)`.
-
-## Dépannage
-
-### Un paquet Python manque
+### Les cellules du gestionnaire
 
 ```bash
-pip install python-dotenv openai anthropic ipykernel
+python scripts/demo_manager.py show
+python scripts/demo_manager.py update --dry-run
+python scripts/demo_manager.py reorder 2 3
+python scripts/notebook_utils.py format "$nb" --dry-run
 ```
 
-### Environnement Python WSL abîmé (Windows, depuis WSL)
+Le premier aperçu décrit `DEFAULT_DEMOS`, les quatre démonstrations de Lean-09. Le deuxième liste les cellules dont le texte diffère de cette configuration : le script gère dix cellules du carnet, qu’il retrouve par leur identifiant. Le troisième montre l’échange de deux démonstrations sans rien écrire. Pour garder cet ordre, modifiez `DEFAULT_DEMOS`, puis lancez `update`.
+
+Sur le carnet du dépôt, `update --dry-run` annonce aujourd’hui deux cellules, `demo1_md` (indice 42) et `demo2_md` (indice 44). Leur paragraphe « Lecture de la sortie » a été récrit dans le carnet sans être reporté dans `demo_manager.py`. **Reportez-le avant de lancer `update`**, sinon la retouche serait écrasée. Après un `update` qui change une cellule de code, ré-exécutez le carnet.
+
+Le dernier aperçu concerne un autre type d’écriture. `format` ajoute les lignes vides manquantes autour des titres et des blocs de code, réduit les lignes vides doublées et laisse intact le contenu de ces blocs. Il réenregistre le fichier quand on retire `--dry-run`. Essayez-le sur une copie et comparez les sources avant de reporter les changements. Les textes générés par `demo_manager.py` sont déjà à la forme que `format` laisse, et `update` ne réécrit pas une cellule Markdown que `format` ramène au texte de sa définition.
+
+## Pour aller plus loin — Recherche
+
+### Reproduire un échec
+
+Pour rendre un diagnostic utile à un autre poste, relevez le nom du noyau demandé, celui du noyau réellement lancé, la version de Lean et la première cellule en échec. Confrontez sa source à la dernière sortie enregistrée. Un changement de version et un déplacement de cellule peuvent laisser exactement la même ancienne sortie à l’écran.
+
+Les suites ci-dessous ne demandent ni LeanDojo ni WSL. Elles couvrent notamment la sélection des carnets, la découverte du projet, le gestionnaire, les utilitaires de carnet, le compte des `sorry` et le lanceur Lean. Installez `pytest` au besoin (`pip install pytest`).
 
 ```bash
-rm -rf ~/.python3-wsl-venv
-bash scripts/setup_wsl_python.sh
+python -m pytest -q scripts/tests/test_verify_lean.py scripts/tests/test_demo_manager.py scripts/tests/test_notebook_utils.py scripts/tests/test_count_sorry.py scripts/tests/test_lean_notebook_utils.py scripts/tests/test_lean_runner.py scripts/tests/test_lean_runner_wsl.py
 ```
 
-### Le noyau Python 3 (WSL) ne démarre pas (Windows)
+Les fichiers `test_leandojo_*.py` demandent LeanDojo (et un jeton GitHub), et `test_wsl_lean4_jupyter.py` demande WSL.
 
-```bash
-# Le noyau est-il enregistré ?
-python -m jupyter kernelspec list
+## Ressources — Tous niveaux
 
-# python-dotenv est-il installé dans WSL ?
-wsl ~/.python3-wsl-venv/bin/python3 -c "import dotenv; print('ok')"
-```
+- [Tests du vérificateur](tests/test_verify_lean.py) et [tests des utilitaires multiplateformes](tests/test_lean_notebook_utils.py), ces derniers consacrés au module [lean_notebook_utils.py](../lean_notebook_utils.py).
+- [Tests d’intégration](tests/), notamment pour LeanDojo et Jupyter sous WSL, à choisir selon le poste disponible.
+- [Archive des interventions sur Lean-08 et Lean-09](_archive/README.md). Les anciens correctifs documentent une structure passée des carnets. Ils sont conservés pour référence : ne les lancez pas sur les carnets actuels.
