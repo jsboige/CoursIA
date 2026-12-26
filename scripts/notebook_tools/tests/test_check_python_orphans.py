@@ -102,6 +102,45 @@ def installer():
         assert f"{serie}/{nom}.py" in rapport["orphelins_non_couverts"]
 
 
+@pytest.mark.parametrize("liaison", [
+    "cible = 'autre'",
+    "import os as cible",
+    "from os import path as cible",
+    "def cible(): pass",
+    "async def cible(): pass",
+    "class cible: pass",
+    "try:\n            pass\n        except Exception as cible:\n            pass",
+])
+def test_table_dynamique_ignore_variable_reaffectee(liaison):
+    from dependances.python_orphans_imports import _imports_de_sources
+
+    source = (
+        'import importlib\nTABLE = [("alias", "fantome")]\n'
+        'def installer():\n    for alias, cible in TABLE:\n'
+        f'        {liaison}\n        importlib.import_module(cible)\n'
+    )
+    modules = [item.module for item in _imports_de_sources([source])]
+    assert "importlib" in modules
+    assert "fantome" not in modules
+
+
+@pytest.mark.parametrize("signature, affectation", [
+    ("TABLE", ""),
+    ("", "TABLE = []\n    "),
+])
+def test_table_dynamique_ignore_table_locale(signature, affectation):
+    from dependances.python_orphans_imports import _imports_de_sources
+
+    source = (
+        'import importlib\nTABLE = [("alias", "fantome")]\n'
+        f'def installer({signature}):\n    {affectation}'
+        'for alias, cible in TABLE:\n        importlib.import_module(cible)\n'
+    )
+    modules = [item.module for item in _imports_de_sources([source])]
+    assert "importlib" in modules
+    assert "fantome" not in modules
+
+
 def test_filtre_serie_conserve_les_racines_et_chemins_inter_series(tmp_path):
     """Le filtre porte sur le resultat, pas sur le graphe de visibilite."""
     racine = _arbre(tmp_path)
