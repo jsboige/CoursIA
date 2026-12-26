@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "SymPy", entry: "Poly, prem, factor_list et solve dans les cellules de calcul"}
+    csharp: {engine: "SymPy", entry: "Python.NET 3.1.0, PyModule.Exec vers Poly, prem, factor_list et solve"}
+  implementation_independence: same-engine
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le carnet C# appelle SymPy par le pont pythonnet 3.1.0 qualifié dans #34786 ; la pseudo-division, la factorisation et les calculs exacts restent ceux de SymPy."
   known_differences:
