@@ -600,8 +600,8 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/18-deux-annonces-familles-383-384.ipynb` | Mathematiques | python3 | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
