@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: ff9b0a22265c7f565d6e22f8b2d9968e9381688d
+csharp_sha: 3289174586539d37d79542b4f207742b8a085f80
+content_python_sha: e8ba5b18ddf113969723e54c01cb4593d0a425e913ebf4e82f8cae33bb3fb592
+content_csharp_sha: 63e74573b4296240dc7198dd32f9a6a7223e4e9e3b3ec72be3a7c81c56ad9095
+reason: 'Relecture du jumeau C# de Lean-16 (#34926) : les sections 1 et 2 et la conclusion
+  sont réécrites depuis le jumeau Python, avec accents, puis corrigées contre les
+  sources du lac et les copies archivées. Aucune cellule de code ne change et les
+  sorties sont celles du commit précédent ; le jumeau Python n''est pas modifié, ses
+  écarts de rédaction sont signalés sur #34926 pour une PR dédiée.'
+audit_kind: manual
