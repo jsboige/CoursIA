@@ -1072,7 +1072,7 @@ _COHORT_ML_DFA = frozenset((
     "02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
     "02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
     "02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
-    "02-ML-Cours/2.9-Grokking-Generalisation.ipynb",
+    "02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
     "06-Agents-de-Donnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb",
     "06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb",
     "06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb",

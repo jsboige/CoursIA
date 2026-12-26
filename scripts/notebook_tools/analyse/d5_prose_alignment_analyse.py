@@ -307,7 +307,7 @@ _BIBLIO_CONTEXT_WINDOW = 200  # fenêtre de recherche du contexte (chars avant/a
 # tombent a l'interieur d'un span de lien markdown ciblant un .ipynb. Si une
 # seule occurrence est hors-lien (potentielle mesure en prose), on ne filtre pas
 # (conservateur, 0 sur-filtrage). Verifie firsthand : 20/10895 orphelins corpus
-# supprimes (0.18%), concentres dans 2.9-Grokking-Generalisation (cellules de
+# supprimes (0.18%), concentres dans MLC-09-Grokking-Generalisation-Python (cellules de
 # conclusion/navigation referencent 2.5/2.6/2.8 via liens .ipynb -- chaque indice
 # y apparait exclusivement dans un lien). Les cellules ou l'indice apparait
 # AUSSI hors-lien (ex 1.2-NumPy « Pandas (1.3) » en prose + lien [1.3]) ne sont

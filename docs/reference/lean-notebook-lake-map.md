@@ -40,7 +40,7 @@ Mesure : 81 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `IIT/IIT-08b-Parite-et-Broadcast-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `IIT/IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb` | `lean4-wsl` | `IIT/iit_lean` (1) | `import` | `v4.33.0` |
 | `ML/ApprentissageSymbolique/SL-01b-LogicalLearning-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (14) | `import` | `v4.33.0` |
-| `ML/DataScienceWithAgents/02-ML-Cours/2.9f-Grokking-Theorie-Effective-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
+| `ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (6) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
 | `ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (1) | `import` | `v4.33.0` |

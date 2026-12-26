@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
-  "generated_from": "e3c7fadc5606957981bea6bcfb2ef5dada668033",
+  "generated_from": "bff707054dcfbafa2bbf0c5224683a71c79cbfbd",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 27029,
-    "notebooks": 3049,
-    "dependency_files": 68,
+    "tracked_files": 27147,
+    "notebooks": 3063,
+    "dependency_files": 70,
     "curriculum_dependency_files": 60,
-    "infra_dependency_files": 8,
+    "infra_dependency_files": 10,
     "groups": 311,
     "series": 13,
     "included": 81,
@@ -571,9 +571,9 @@
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
         "python3": 63,
-        "rust": 59
+        "rust": 60
       },
-      "notebook_count": 194,
+      "notebook_count": 195,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -2524,13 +2524,15 @@
       "series": "GenAI",
       "subseries": "Audio",
       "kernel_families": [
-        "Python"
+        "Python",
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 3
+        "python3": 3,
+        "rust": 1
       },
-      "notebook_count": 3,
+      "notebook_count": 4,
       "dependency_files": [],
       "package_count": 80,
       "requires_python": "",
@@ -3982,8 +3984,8 @@
       "series": "GenAI",
       "subseries": "Image",
       "kernel_families": [
-        ".NET",
-        "Python"
+        "Python",
+        ".NET"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
@@ -8815,13 +8817,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 33,
+        ".net-csharp": 36,
         "coursia-ml-training": 1,
         "pyphi-iit": 4,
         "python3": 59,
         "rust": 2
       },
-      "notebook_count": 99,
+      "notebook_count": 102,
       "dependency_files": [
         "MyIA.AI.Notebooks/IIT/ICT-Series/requirements-torchlens.txt"
       ],
@@ -9045,13 +9047,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 7,
+        ".net-csharp": 8,
         "ict-py313": 5,
         "ml313-cuda": 1,
         "py310-gpu": 1,
         "python3": 26
       },
-      "notebook_count": 40,
+      "notebook_count": 41,
       "dependency_files": [],
       "package_count": 14,
       "requires_python": "",
@@ -9899,8 +9901,8 @@
       "kernel_families": [
         "Python",
         ".NET",
-        "autre",
-        "Rust"
+        "Rust",
+        "autre"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
@@ -9922,9 +9924,9 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9e-MIPS-Extraction-Programme.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb"
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09e-MIPS-Extraction-Programme-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -10535,10 +10537,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 4,
+        ".net-csharp": 6,
         "python3": 6
       },
-      "notebook_count": 10,
+      "notebook_count": 12,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21176,10 +21178,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 4,
+        ".net-csharp": 6,
         "python3": 10
       },
-      "notebook_count": 14,
+      "notebook_count": 16,
       "dependency_files": [
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/requirements.txt"
       ],
@@ -21511,10 +21513,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 16,
-        "python3": 18,
+        "python3": 17,
         "rust": 16
       },
-      "notebook_count": 50,
+      "notebook_count": 49,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21620,10 +21622,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
-        "python3": 4,
+        "python3": 5,
         "rust": 2
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21880,9 +21882,9 @@
         ".net-csharp": 33,
         "lean4-wsl": 1,
         "python3": 33,
-        "rust": 18
+        "rust": 19
       },
-      "notebook_count": 85,
+      "notebook_count": 86,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
       ],
@@ -22488,13 +22490,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 13,
+        ".net-csharp": 14,
         "coursia-argumentanalysis": 28,
         "python3": 2,
         "python3-wsl": 1,
         "rust": 13
       },
-      "notebook_count": 57,
+      "notebook_count": 58,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
@@ -22912,7 +22914,7 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 10,
+        ".net-csharp": 11,
         "lean4-wsl": 17,
         "lean4-wsl-conway": 1,
         "lean4-wsl-groth16200": 1,
@@ -22923,7 +22925,7 @@
         "python3-wsl": 4,
         "rust": 4
       },
-      "notebook_count": 72,
+      "notebook_count": 73,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt"
       ],
@@ -23948,9 +23950,9 @@
       "kernelspecs": {
         ".net-csharp": 16,
         "python3": 24,
-        "rust": 12
+        "rust": 13
       },
-      "notebook_count": 52,
+      "notebook_count": 53,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt"
       ],
@@ -29753,6 +29755,8 @@
     }
   ],
   "infra_dependency_files": [
+    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
     "docker-configurations/notebook-runner/requirements-learning.lock.txt",
     "docker-configurations/notebook-runner/requirements-learning.txt",
     "docker-configurations/services/comfyui-qwen/workspace/requirements.txt",
