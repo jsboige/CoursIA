@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: b44156d436e28f06634b99972fc801b153168885
+csharp_sha: 382d9c836b078eb4d2bccaaeaf944c363197b135
+content_python_sha: 3224ec86291303bdb29a12a2ba4d67e8371f1bef1963e7557189e84e3de366a7
+content_csharp_sha: 155871dce52ed2b4f2591bb6037150e4094f953e0befae04459fc55d534cc313
+reason: 'Fournée F1 de #19297, blocs de fin canoniques sur les deux côtés (markdown
+  seul) : « Conclusion » renommée « À retenir », ajout de « Vérifiez votre compréhension
+  » (3 questions, réponses repliées) et de « Pour aller plus loin » ; +2 cellules
+  markdown de chaque côté, mêmes en-têtes ; aucune cellule de code ni sortie modifiée
+  (comparé à HEAD) ; décimales de prose à la virgule.'
+audit_kind: manual
