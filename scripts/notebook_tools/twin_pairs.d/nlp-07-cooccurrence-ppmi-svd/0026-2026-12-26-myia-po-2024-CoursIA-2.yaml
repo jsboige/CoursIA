@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: 11a015e9bbd1d5aa147424a75e6fe984f0479ed6
+csharp_sha: 815739a6ff9b2d9fe5651b8e850a4b15613df55e
+content_python_sha: 61b5dec6bfd1f1d78d2f9f1f637ad835a5aa1cec7f60f35ef7c952d8bc44df7f
+content_csharp_sha: abb1dec6679ae0d7ea5db5795c68f22cafb0a303bfdfc496d2fd1aaf9cd2a2d1
+reason: 'Lecture des deux carnets apres re-execution : la source C# ajoute seulement
+  un commentaire de cellule ; les sorties et les calculs sont inchanges, et le contenu
+  pedagogique reste aligne.'
+audit_kind: manual
