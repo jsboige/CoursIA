@@ -1,6 +1,6 @@
 # Scripts Tests (CPU) — point de triage unique
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 **Issue d'origine** : [#17299](https://github.com/jsboige/CoursIA/issues/17299)
 **Check** : `Scripts Tests (CPU)` (workflow `.github/workflows/scripts-tests.yml`)
@@ -58,6 +58,26 @@ par son **tell**, puis appliquer le remède qui lui correspond.
    process git ne détient le lock, `rm` ciblé + rejeu des enfants.
 7. Tout **nouveau mode** identifié s'ajoute à cette table (commentaire), pas en
    knowledge dispersée.
+
+## Les trois voies pour obtenir un verdict (ordre de préférence)
+
+| # | Voie | Quand s'y appliquer | Statut |
+|---|------|----------------------|--------|
+| 1 | **CI par PR** — le check `Scripts Tests (CPU)` de la PR elle-même | la tête n'a pas encore été jugée par un lot | **voie de base** |
+| 2 | **Lot natif** — `scripts/ci/lot_reel.py` sur le runner réservé, statut `Lot (tests mutualisés)` | plusieurs PRs s'accumulent : un seul passage de la suite lourde pour toutes | **VOIE PRINCIPALE** |
+| 3 | **Lot local** — exécution hors du runner réservé (conteneur `lotlocal-*`) | **repli** : runner réservé indisponible ou saturé | **REPLI — jamais en première intention** |
+
+**Règle (mandat du coordinateur, 26/12).** La voie 3 est un **repli**, pas une
+voie de travail : elle ne se décide pas « pour aller plus vite » ni « parce que
+la CI est rouge ». Elle ne s'engage **qu'après une porte VERTE** — un statut de
+lot credible, c'est-à-dire un statut `Lot (tests mutualisés)` posé par le
+coordinateur sur la tête exacte, avec la composition nommée (cf § « Le statut
+`Lot (tests mutualisés)` »). Un lot local joué sans cette porte produit un
+verdict **non crédible** : il n'est ni le statut du lot, ni la CI de la PR.
+
+Le lot local garde un rôle réel : il sert à **qualifier** un lot (mesurer les
+trois tests sensibles sur l'arbre du lot avant d'engager le runner réservé) et à
+**déboguer** un lot natif rouge. Il ne remplace pas la voie 2.
 
 ## Le statut `Lot (tests mutualisés)` (#25510)
 
