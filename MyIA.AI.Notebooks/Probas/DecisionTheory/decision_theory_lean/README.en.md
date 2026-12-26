@@ -123,7 +123,7 @@ by [lakefile.lean](lakefile.lean).
   `Gittins/GittinsTheorem_en.lean`, two code tokens for the same declaration),
   measured with `scripts/lean/count_code_sorry.py --lake
   MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean --json`
-  (`distinct_code_sorry`: 1 over the 29 files of the lake).
+  (`distinct_code_sorry`: 1).
   `Gittins/Discount.lean` = **0 sorry** (fully proven), `Gittins/Basic.lean` = 0,
   `Gittins/Panel.lean` = 0. The **entire `Utility` and `Coherence` modules = 0
   sorry** (fully proven, open milestones documented, not `sorry`-backed).
