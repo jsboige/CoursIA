@@ -77,15 +77,15 @@ La série juxtapose délibérément trois moyens de réduire un espace de recher
 | Aspect | Exploration systématique | Programmation par contraintes | Métaheuristiques |
 |--------|--------------------------|-------------------------------|------------------|
 | **Philosophie** | Énumérer méthodiquement | Réduire les domaines impossibles | S'inspirer de la nature, composer des primitives |
-| **Garantie** | Solution optimale (si le temps le permet) | Solution optimale (si le problème se modélise) | Aucune garantie |
+| **Garantie** | Optimale seulement sous hypothèses : énumération exhaustive (BFS, branch-and-bound) ou A\* admissible, avec réouverture si graph-search ; sinon borne ou solution, jamais optimale par défaut | Preuve seulement au statut du solveur : CP-SAT `OPTIMAL` (ou `INFEASIBLE` pour l'impossibilité) ; `FEASIBLE` = solution sans preuve, `UNKNOWN` = rien d'établi sous la limite de temps. La modélisation seule ne garantit rien | Aucune garantie d'optimalité ; certaines variantes portent des garanties conditionnelles (convergence asymptotique sous budget infini, bornes probabilistes) — à citer par méthode et budget, pas en général |
 | **Modélisation** | Espace d'états `(S, s₀, A, T, G)` | Variables, domaines, contraintes `(X, D, C)` | Fonction objectif, voisinage |
-| **Complexité** | Exponentielle (mais heuristiques) | Exponentielle (mais propagation) | Polynomiale par itération |
-| **Quand l'utiliser** | Problème bien défini, heuristique connue | Contraintes claires, domaine discret | Grands espaces, approximation acceptable |
+| **Complexité** | Pire cas exponentiel en l'espace des états ; la taille réelle dépend du facteur de branchement et de la profondeur atteinte | Pire cas exponentiel ; la propagation réduit la recherche, sans borne polynomiale générale | Par itération : population × coût d'évaluation, plus le coût du voisinage (et d'une éventuelle réparation) ; le total dépend du budget d'itérations choisi |
+| **Quand l'utiliser** | Espace borné ou heuristique admissible ; optimalité requise et budget suffisant | Contraintes claires, domaine discret ; preuve d'optimalité requise quand le statut le permet | Grands espaces, approximation acceptable, budget borné |
 | **Où la série l'enseigne** | Partie 1 | Partie 2 | Parties 1 et 4 |
 
 Un quatrième cas échappe au tableau : quand un adversaire riposte, la recherche devient un jeu — Minimax et élagage alpha-bêta, puis Monte Carlo Tree Search. La partie 1 les traite, et [App-12](Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) les fait s'affronter.
 
-Le choix, en pratique : espace d'états petit et solution optimale requise, A\* avec heuristique admissible ; contraintes complexes sur un domaine discret, CP-SAT ; grands espaces où l'approximation est acceptable, métaheuristiques ; problème NP-difficile sous limite de temps, recherche à grand voisinage dans CP-SAT.
+Le choix, en pratique : espace d'états petit et solution optimale requise, A\* avec heuristique admissible — variante tree-search, ou graph-search **avec réouverture** (l'admissibilité seule ne suffit pas sans réouverture) ; contraintes complexes sur un domaine discret, CP-SAT (optimalité seulement au statut `OPTIMAL`) ; grands espaces où l'approximation est acceptable, métaheuristiques ; problème NP-difficile sous limite de temps, recherche à grand voisinage dans CP-SAT.
 
 ### Preuves formelles — les lacs Lean 4
 
