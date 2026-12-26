@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: e11ac8e3f7a978f2fd41c17716fe777d02135037
+csharp_sha: 2614b2ef025a36f6da8357f17eefb8659e49e12e
+content_python_sha: 81d608b820faa2dd94d9a94ec8711e4b11f68fa9975c0e4a1fbfd434c59e163f
+content_csharp_sha: 948cfb9620b0821eae184ce805c9751a91a963ce54b38b084af306752fced2dc
+reason: 'fusion de origin/main 566010798a dans la branche 34925 : Infer-05 a ete modifie
+  par main (canon PyMC) apres les attestations du 24/12'
+audit_kind: manual
