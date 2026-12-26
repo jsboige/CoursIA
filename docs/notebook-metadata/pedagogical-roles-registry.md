@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -43,7 +43,7 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
   role: worked_solution
   justification: "3 exercices entièrement résolus et exécutés (ec 12/13/14, sorties présentes) ; mur_latence_exo/prix_du_rappel/filtre_multiple répondent à leur énoncé (mesuré #15080 §1)"
 
-- notebook_path: GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb
+- notebook_path: GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb
   role: open_subject
   justification: "3 sujets réellement ouverts, aucune cellule où écrire — le défaut est l'absence de support, pas l'absence de sujet (mesuré #15080 §1)"
 
@@ -86,11 +86,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : backward/MPM, balayage du lissage alpha et extension du corpus avec « couche » ; stubs aux cellules 32, 37, 42."
 
-- notebook_path: NLP/06-Recherche-Information-TFIDF-BM25.ipynb
+- notebook_path: NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : recalculer idf, calculer une contribution BM25 et implémenter Recall@k ; stubs aux cellules 26, 28, 30, sans sortie de stub."
 
-- notebook_path: NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb
+- notebook_path: NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : co-occurrence, PPMI et voisins cosinus ; stubs aux cellules 16, 18, 20, sans sortie de stub."
 
@@ -102,7 +102,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût du vocabulaire de sous-mots ; stubs aux cellules 12, 20, 26."
 
-- notebook_path: NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb
+- notebook_path: NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : variante Bernoulli, explication d’une prédiction et mesure après retrait des mots vides ; stubs aux cellules 10, 15, 20."
 
@@ -122,11 +122,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : backward/MPM, balayage alpha et extension du corpus ; stubs aux cellules 32, 37, 42."
 
-- notebook_path: NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb
+- notebook_path: NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : recalculer IDF, contribution BM25 et Recall@k ; stubs aux cellules 13, 24, 32."
 
-- notebook_path: NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb
+- notebook_path: NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb
   role: open_subject
   justification: "Sections 3, 6 et 8 demandent co-occurrence, PPMI et classement de voisins ; stubs aux cellules 10, 18, 23, avec sorties de garde présentes."
 
@@ -138,7 +138,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût des sous-mots ; stubs aux cellules 12, 20, 26."
 
-- notebook_path: NLP/10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb
+- notebook_path: NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : Bernoulli, contributions lexicales et mots vides ; stubs aux cellules 10, 15, 20."
 

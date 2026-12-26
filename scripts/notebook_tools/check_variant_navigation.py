@@ -45,16 +45,12 @@ Les contrôles
 
 Limite de lecture du comptage `MISSING_VARIANT`
 ------------------------------------------------
-La clé de notion est dérivée du **nom de fichier** (voir `notion_key`), et le
-suffixe de noyau n'est pas normalisé. Deux situations sont visibles dans la
-sortie réelle : `Infer-09-Theories-Decision-Predicteur-Python` conserve
-`-Python` dans sa clé — le carnet désigne la notion 09 (la classification), pas
-une notion propre — et les deux `Infer-08b-TrueSkill-Formules-Fermees-{CSharp,
-Python}` comptent pour deux clés distinctes. Le compteur est donc exact **sous
-cette convention** : il mélange des asymétries réelles et des artefacts de
-nommage. Un `MISSING_VARIANT` portant sur ces noms est un **signal à vérifier**,
-pas une asymétrie prouvée ; la normalisation du suffixe de noyau est le chantier
-A de #16231.
+La clé de notion est dérivée du **nom de fichier** (voir `notion_key`) et le
+suffixe de noyau y est normalisé via `naming_canon.strip_lang` : les rendus
+d'une même notion partagent la clé, quelle que soit leur langue. Le compteur
+est donc exact **sous cette convention** ; un `MISSING_VARIANT` portant sur
+ces noms signale une variante réellement absente du côté scanné, pas un
+artefact de nommage.
 
 Le type de correspondance est **dérivé** du registre, jamais déclaré à la main :
 
@@ -87,6 +83,8 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+
+from naming_canon import strip_lang
 
 try:  # PyYAML est requis par le registre ; on l'importe via le module voisin.
     import yaml
@@ -354,12 +352,16 @@ def notebook_kernel(notebook: Path) -> str | None:
 def notion_key(path: str, dirs: tuple) -> str | None:
     """Cle de notion = nom du fichier sans le prefixe de famille.
 
-    `Infer-01-Setup.ipynb` et `PyMC-01-Setup.ipynb` partagent la cle
+    `Infer-01-Setup.ipynb` et `PyMC-01-Setup-Python.ipynb` partagent la cle
     `01-Setup` ; `DecInfer-01-Utility-Foundations-CSharp` et
     `DecPyMC-01-Utility-Foundations-Python` partagent `01-Utility-Foundations`.
 
-    Le suffixe de noyau n'est pas normalise (limite lue dans le docstring du
-    module) : `-CSharp` / `-Python` restent dans la cle.
+    Le suffixe de noyau est normalise via `naming_canon.strip_lang`
+    (`-Python`, `-CSharp`, `-Lean`, `-Rust`, `-Lean-Python`, plus les
+    rendus i18n `_en`/`-en`/`_fr`/`-fr`) : deux rendus de la meme notion
+    partagent la cle, quelle que soit leur langue. Sans cette normalisation,
+    le renommage canonique #31809 (suffixe de noyau toujours present)
+    faisait diverger les cles d'un meme couple.
     """
     for d in dirs:
         prefix = d.rsplit("/", 1)[-1]
@@ -367,8 +369,8 @@ def notion_key(path: str, dirs: tuple) -> str | None:
             name = path[len(d) + 1 :]
             for sep in ("-", "_"):
                 if name.startswith(prefix + sep):
-                    return name[len(prefix) + 1 :]
-            return name
+                    return strip_lang(name[len(prefix) + 1 :])
+            return strip_lang(name)
     return None
 
 

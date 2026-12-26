@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: fd24eceae3330f34ebbfe6f2671d63b7b2033c48
+csharp_sha: dbe9e14e62e4afdbd6ee0784d1e237907487465b
+content_python_sha: 81349243cb783ac1f221a418a6fe8f6800e9afd45c54f3c01b08ed4855a3a2b7
+content_csharp_sha: abcdcfd4562cc5d26a16e01a179905bce12fb8f5bcfbfcd43ee97e09182c96ac
+rust_sha: e6804e5b3994639d49312327aee3237023e099ac
+content_rust_sha: c3ab1bf3dabbebf28db01660847edfd67e6686cd13091207867afdafe58e9c99
+reason: 'Relecture des deux implementations et des sorties Axelrod : le cote Python
+  corrige le sens du classement (plus de points = mieux) et explicite que Random contre
+  Random clone la graine 42 ; le jumeau C# et le Rust restent inchanges. Le socle
+  tournoi Axelrod/IPD/Moran est preserve, parity semantic.'
+audit_kind: manual

@@ -1,18 +1,53 @@
 # Catalogue des types de PR qu'un agent visiteur peut livrer
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-24
 
-**Statut** : **étape 2** de l'issue [#30718](https://github.com/jsboige/CoursIA/issues/30718) (préalable : l'EPIC [#4208](https://github.com/jsboige/CoursIA/issues/4208)). L'**étape 1** (note d'étude sourcée) est déjà livrée dans le dépôt : [politique-contributions-agentiques-note-etude.md](politique-contributions-agentiques-note-etude.md) ; le **circuit de revue** de ces PR par la flotte (étape 4) reste une décision du coordinateur.
+**Statut** : **étape 2** de l'issue [#30718](https://github.com/jsboige/CoursIA/issues/30718) (préalable : l'EPIC [#4208](https://github.com/jsboige/CoursIA/issues/4208)). L'**étape 1** (note d'étude sourcée) est déjà livrée dans le dépôt : [politique-contributions-agentiques-note-etude.md](politique-contributions-agentiques-note-etude.md) ; le **circuit de revue** de ces PR (étape 4) est décrit plus bas, dans « [Ce qui se passe après l'ouverture de votre PR](#ce-qui-se-passe-après-louverture-de-votre-pr) ».
 **Audience** : l'agent d'un visiteur (voir [`AGENTS.md`](../../AGENTS.md)) et le visiteur qui lui confie la tâche.
 **Méthode** : chaque type ci-dessous est un **trajet borné** déjà pratiqué par la flotte interne — l'agent visiteur y a droit, mais **seul le périmètre listé ci-dessous**, avec **l'organe nommé** comme contrat de preuve. La correspondance source → transposition (comptabilité nominale, tâches bornées, preuve par organe, revue indépendante, refus public) : [politique-contributions-agentiques-note-etude.md](politique-contributions-agentiques-note-etude.md) § 6.1.
 
 **Forme commune à tous les types** :
 
-- une **issue** d'abord (l'issue nomme le livrable, le périmètre, un critère de réussite vérifiable) ;
-- une **branche** `feature/...` depuis `main`, **une PR** de **un seul sujet** ;
+- une **issue** d'abord (l'issue nomme le livrable, le périmètre, un critère de réussite vérifiable) ; **lisez-la en JSON** — `gh issue view <N> --json title,body,comments` — car `gh issue view <N> --comments` n'affiche **rien** quand l'issue n'a encore aucun commentaire, et un agent peut alors croire l'issue vide ;
+- une **branche** `feature/...` depuis un **`main` à jour** : `git fetch origin main` puis `git rebase origin/main` **avant** de pousser, pour que le diff ne contienne pas des commits qui ne sont pas les vôtres ;
+- **une PR** de **un seul sujet** ;
 - le **body de la PR cite la sortie de l'organe** (sortie littérale, pas un résumé) ;
 - **aucun secret** dans le diff, le body ou les issues ;
 - le travail de l'agent est **rattaché au humain** qui le sponsorise (mention dans le body : « contribué par `<nom>`, via `<outils>` »).
+
+### Le corps de PR attendu
+
+Cinq points, dans cet ordre :
+
+1. le **type** de PR (T1 à T6) et l'**issue** de travail ;
+2. **ce que la PR change** ;
+3. la **sortie littérale de l'organe** : la commande, puis son texte de sortie ;
+4. la **portée du diff** : les fichiers touchés, et ce qui n'est pas touché ;
+5. la mention « contribué par `<nom>`, via `<outil>` » (en tête du body, comme dans l'exemple ci-dessous, ou en fin).
+
+Exemple rempli — extrait de la PR [#34257](https://github.com/jsboige/CoursIA/pull/34257), de type T5 :
+
+> Contribué par le mainteneur du dépôt, via Claude Code.
+>
+> Type **T5** (liens, coquilles, prose de documentation) du [catalogue des PR d'agents visiteurs](https://github.com/jsboige/CoursIA/blob/main/docs/reference/catalogue-pr-types-agents-visiteurs.md). Issue de travail : [#34250](https://github.com/jsboige/CoursIA/issues/34250).
+>
+> ## Ce que change la PR
+>
+> Un seul fichier : `translations/ml-datascience/README.md`. […]
+>
+> ## Preuves
+>
+> ```bash
+> python scripts/check_docs_links.py --check --base origin/main
+> ```
+>
+> ```
+> OK: No new broken links.
+> ```
+>
+> ## Portée
+>
+> Le diff ne touche qu'un fichier. Aucune cellule de code, aucune sortie de carnet, aucun fichier de données, aucun catalogue généré. […]
 
 ## T1 — Jumeau d'un carnet existant (C#/.NET ↔ Python, FR ↔ EN)
 
@@ -66,7 +101,8 @@
 
 **Preuve exigée** :
 
-- `python scripts/check_docs_links.py --check` **passé** (ligne « OK: No new broken links. ») et cité dans le body ;
+- `python scripts/check_docs_links.py --check --base origin/main` **passé** (sortie « OK: No new broken links. ») et cité dans le body. **Le `--base origin/main` n'est pas un détail** : sans lui, l'organe compare l'arbre entier et **sort en code 1 sur un lien déjà cassé sur `main`**, dans un fichier qui n'est pas le vôtre — vous seriez renvoyé sur un lien que vous n'avez pas cassé. La forme différentielle ne signale que ce que **votre** PR casse ;
+- les **chiffres se portent dans des tableaux**, accompagnés de la **commande qui les recalcule**, jamais dans des phrases : le dépôt refuse les compteurs d'artefacts écrits en prose. La garde à lancer est `python scripts/notebook_tools/check_prose_quantitative_claims.py --diff "origin/main...HEAD" --strict`, et sa sortie attendue est « [OK] aucun compteur quantitatif en prose. » ;
 - un diff **limité à la prose** (aucune cellule code, aucune sortie, aucun fichier de données).
 
 **Refusé d'office** : changer une **affirmation pédagogique chiffrée** (résultat mesuré, valeur citée) sans sa source ; toucher au catalogue généré (`COURSE_CATALOG.generated.*` — sa régénération appartient à l'automatisation, jamais à la main).
@@ -84,6 +120,20 @@
 **Refusé d'office** : écrire des colonnes `text_<lang>` / `hash_<lang>` **avant le GO de l'agent de traduction** de la flotte (la phase T3 du pipeline de traduction est close au public) ; « corriger » le pivot en supposant la dérive — la dérive se **mesure** avec l'organe, elle ne se **présument** pas.
 
 ---
+
+## Ce qui se passe après l'ouverture de votre PR
+
+Le parcours est le même que pour toute autre contribution. En résumé :
+
+1. **La première lecture est faite par l'équipe du dépôt.** Elle vérifie quatre choses : qu'une issue existe, que le type de PR (T1 à T6) est clair, que le diff reste dans le périmètre de l'issue, et que la sortie de l'organe est citée. C'est la seule réponse de triage que vous recevrez.
+2. **Les robots habituels commentent ensuite** : c'est la CI et la revue automatique du dépôt, les mêmes que pour toute PR. Rien de particulier n'est demandé à une contribution d'agent visiteur.
+3. **Le fond est relu par quelqu'un qui connaît la série**, et jamais par l'auteur du diff. La décision de retenir ou de refuser la PR, puis sa fusion, appartient au mainteneur.
+4. **L'escalade vers le mainteneur** a lieu quand la demande touche une licence ou une provenance incertaine, un secret ou une donnée personnelle, un choix pédagogique discutable, une source inaccessible, ou un désaccord qui dure après une réponse factuelle.
+5. **Le débit** : une seule PR ouverte à la fois par contributeur. La suivante attend la décision sur la première.
+
+**Aucun délai n'est promis.** Une PR peut rester ouverte un moment : c'est normal, et ce n'est pas un signe de rejet.
+
+Une chose à savoir, parce que son absence peut vous surprendre : la CI du dépôt demande, pour les contributions internes, une étiquette technique dans le corps de la PR. **Cette vérification ne s'exécute pas sur une PR ouverte depuis un fork** — elle s'arrête aussitôt, sans rien contrôler. Vous n'avez donc **pas** à écrire cette étiquette : votre PR vient de votre fork.
 
 ## Jamais ouvert au visiteur
 

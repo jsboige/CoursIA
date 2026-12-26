@@ -96,14 +96,15 @@ DEFAULT_DEMOS = [
         label="Reflexivite",
         recap="Pipeline validation (rfl)",
         md_reading=(
-            "**Lecture de la sortie** : `Success: True` recopie `state.proof_complete`, "
-            "qui vaut `True` des que la phase passe a `COMPLETE` — ici, une tactique "
-            "acceptee pendant cette phase suffit. Aucun tour `VerifierAgent` n'apparait "
-            "dans cette demonstration : elle ne compte qu'un tour, `SearchAgent`, qui "
-            "rend d'emblee la preuve complete (`:= by rfl`). Le drapeau vient donc de "
-            "l'orchestrateur, **pas** du compilateur Lean, et il ne dit rien de la "
-            "validite de la preuve aux yeux de Lean. Le §4.5.5 detaille ce que ce "
-            "drapeau mesure exactement."
+            "**Lecture de la sortie** : deux tours. `SearchAgent` confirme `Eq.refl` par "
+            "`check_lemma_type` puis délègue ; `TacticAgent` applique `rfl` et rapporte "
+            "la vérification par `verify_tactic_step`. Aucun tour `VerifierAgent` : la "
+            "boucle s'arrête dès qu'un agent appelle `set_proof_complete()`, quel que "
+            "soit son rôle. `Success: True` recopie `state.proof_complete` ; ce drapeau "
+            "ne vient pas du compilateur, et le §4.5 détaille ce qu'il mesure exactement.\n\n"
+            "Un tour d'agent peut durer près d'une minute : il enchaîne plusieurs appels "
+            "d'outils avant de rédiger sa réponse. La durée affichée est celle du tour "
+            "entier, pas d'un seul appel au modèle."
         ),
     ),
     DemoDefinition(
@@ -123,9 +124,15 @@ DEFAULT_DEMOS = [
         label="Distributivite",
         recap="Recherche + reecriture inversee",
         md_reading=(
-            "**Lecture de la sortie** : comme pour DEMO_1, `Success: True` vient de "
-            "`state.proof_complete` (phase `COMPLETE`) et non d'un verdict Lean ; "
-            "aucun tour `VerifierAgent` n'apparait dans cette demonstration."
+            "**Lecture de la sortie** : trois tours. `SearchAgent` ne trouve pas "
+            "`add_mul` sous ce nom et retient `Nat.right_distrib`, dont l'énoncé est "
+            "le but lu à l'envers. `TacticAgent` rapporte l'échec de `rfl` et consigne "
+            "`simp` sans le vérifier, « car le tour d'outils est clos » : un tour "
+            "n'accorde qu'un nombre borné d'appels d'outils, après quoi l'agent doit "
+            "répondre avec ce qu'il a. `VerifierAgent` reprend au tour suivant et "
+            "conclut avec `exact (Nat.right_distrib a b c).symm`. `Success: True` "
+            "vient, comme pour DEMO_1, de `state.proof_complete` et non d'un verdict "
+            "de Lean."
         ),
     ),
     DemoDefinition(

@@ -24,6 +24,15 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
       2 = prudent vol-targeted Kelly (quarter mu/sigma^2 shrunk by inverse
           realized volatility forecast, cap 0.20) - keeps mu/sigma^2 base
           but scales down in high-vol regimes
+      3 = fixed-weight control (cap 0.30 whenever the 20-day mean return is
+          positive): same signal, no variance forecast
+
+    Variance forecast (parameter variance, #34669):
+      corrected (default) = arithmetic mean over the horizon of
+          min(exp(log forecast) * smearing, largest daily variance of the
+          training window), annualised with 365 days (crypto trades every day)
+      legacy = computation used by the measurements published before #34669
+          (geometric mean, 252 / horizon); kept to replay them
 
     Assets: BTCUSDT, ETHUSDT, LTCUSDT, BCHUSDT (crypto, Binance).
 
@@ -46,6 +55,12 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
 
         # Parameter: sizing_mode 0/1/2 (see class docstring)
         self.sizing_mode = int(self.get_parameter("sizing_mode", "0"))
+
+        # Parameter: variance forecast, corrected (default) or legacy (#34669)
+        self.variance = self.get_parameter("variance", "corrected")
+        if self.variance not in ("corrected", "legacy"):
+            raise ValueError(f"unknown variance mode {self.variance!r}")
+        self.days_per_year = 365 if self.variance == "corrected" else 252
 
         # Crypto tickers (Binance-provided)
         self.tickers = ["BTCUSDT", "ETHUSDT", "LTCUSDT", "BCHUSDT"]
@@ -72,7 +87,7 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         self.daily_bpv = {t: deque(maxlen=self.train_window + 50) for t in self.tickers}
         self.daily_jumps = {t: deque(maxlen=self.train_window + 50) for t in self.tickers}
         self.daily_ret = {t: deque(maxlen=50) for t in self.tickers}
-        self.coefs = {t: None for t in self.tickers}
+        self.coefs = {t: None for t in self.tickers}  # (coefficients, smearing)
         self.last_fit_day = {t: -100 for t in self.tickers}
 
         # Trade log per asset for mode 1 (rolling trade-based Kelly).
@@ -84,6 +99,16 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         self._pre_rebalance_held = set()
 
         self.day_count = 0
+
+        # Diagnostic (#34669) : chaque prevision est comparee a la variance moyenne
+        # des cinq rendements suivants ; compteurs de poids au plafond.
+        self._pending = []   # (ticker, nombre de rendements vus, variance journaliere prevue)
+        self._seen = {t: 0 for t in self.tickers}
+        self._calib = []     # (prevue, observee)
+        self._n_weights = 0
+        self._n_capped = 0
+        self._n_shrunk = 0
+        self._gross = []
 
         # Compte cash (#20388) : un ordre envoye par le reequilibrage planifie est
         # controle et rempli a la barre quotidienne suivante, au prix de cette barre ;
@@ -134,7 +159,9 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
                     self.daily_bpv[ticker].append(bpv)
                     self.daily_jumps[ticker].append(jump)
                     self.daily_ret[ticker].append(r)
+                    self._seen[ticker] += 1
 
+        self._settle_forecasts()
         self.day_count += 1
 
         # Achats du reequilibrage, une fois toutes les ventes remplies
@@ -174,7 +201,8 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
             if var_forecast is None or var_forecast <= 0:
                 continue
 
-            vol_ann = np.sqrt(var_forecast * 252 / self.forecast_horizon)
+            vol_ann = self._annual_vol(var_forecast)
+            self._pending.append((ticker, self._seen[ticker], self._daily_var(var_forecast)))
 
             rets = list(self.daily_ret[ticker])
             if len(rets) < 5:
@@ -197,12 +225,20 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
                     w = self._size_mu_var(rets, vol_ann)
             elif self.sizing_mode == 2:
                 w = self._size_vol_targeted(rets, vol_ann)
+            elif self.sizing_mode == 3:
+                w = 0.30 if len(rets) >= 20 and np.mean(rets[-20:]) > 0 else 0.0
             else:
                 w = 0.0
 
             weights[ticker] = w * direction
+            if weights[ticker] > 0:
+                cap = 0.20 if self.sizing_mode == 2 else 0.30
+                self._n_weights += 1
+                self._n_capped += w >= cap - 1e-12
+                self._n_shrunk += vol_ann > self.vol_target
 
         total = sum(weights.values())
+        self._gross.append(min(total, self.max_gross))
         if total > self.max_gross:
             weights = {t: w * self.max_gross / total for t, w in weights.items()}
 
@@ -304,6 +340,35 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
     def on_end_of_algorithm(self):
         self.log(f"done refused={self._refused} deferred={self._deferred_n} "
                  f"completed={self._completed_n}")
+        if self._calib and self._n_weights:
+            pred, obs = np.array(self._calib).T
+            self.log(f"variance={self.variance} mode={self.sizing_mode} "
+                     f"predicted/realised={pred.mean() / obs.mean():.3f} forecasts={len(pred)} "
+                     f"weights={self._n_weights} capped={self._n_capped} "
+                     f"vol_above_target={self._n_shrunk} gross={np.mean(self._gross):.3f}")
+
+    def _daily_var(self, var_forecast):
+        """Variance journaliere effectivement utilisee par le dimensionnement."""
+        return self._annual_vol(var_forecast) ** 2 / self.days_per_year
+
+    def _annual_vol(self, var_forecast):
+        """Volatilite annualisee. `legacy` divisait la variance JOURNALIERE par l'horizon."""
+        if self.variance == "legacy":
+            return np.sqrt(var_forecast * 252 / self.forecast_horizon)
+        return np.sqrt(var_forecast * self.days_per_year)
+
+    def _settle_forecasts(self):
+        """Range (prevue, observee) des que les cinq rendements suivants sont connus."""
+        still = []
+        for ticker, seen, pred in self._pending:
+            age = self._seen[ticker] - seen
+            if age < self.forecast_horizon:
+                still.append((ticker, seen, pred))
+                continue
+            rv = list(self.daily_rv[ticker])
+            end = len(rv) - (age - self.forecast_horizon)
+            self._calib.append((pred, float(np.mean(rv[end - self.forecast_horizon:end]))))
+        self._pending = still
 
     def _size_mu_var(self, rets, vol_ann):
         """Mode 0: quarter-Kelly from mu/sigma^2 (baseline).
@@ -312,7 +377,7 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         Sized at quarter (kelly_fraction=0.25), capped at 0.30.
         """
         mu_daily = np.mean(rets[-20:]) if len(rets) >= 20 else 0.0
-        mu_ann = mu_daily * 252
+        mu_ann = mu_daily * self.days_per_year
         var_ann = vol_ann ** 2
         if var_ann <= 1e-8:
             return 0.0
@@ -356,7 +421,7 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         Cap 0.20 (tighter than baseline's 0.30) to reflect additional caution.
         """
         mu_daily = np.mean(rets[-20:]) if len(rets) >= 20 else 0.0
-        mu_ann = mu_daily * 252
+        mu_ann = mu_daily * self.days_per_year
         var_ann = vol_ann ** 2
         if var_ann <= 1e-8:
             return 0.0
@@ -391,7 +456,7 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         rv_w = float(np.mean(log_rv[-5:])) if len(log_rv) >= 5 else rv_d
         rv_m = float(np.mean(log_rv[-22:])) if len(log_rv) >= 22 else rv_w
 
-        c = self.coefs[ticker]
+        c, smear = self.coefs[ticker]
         if self.use_jumps:
             j_d = jumps[-1]
             j_w = float(np.mean(jumps[-5:])) if len(jumps) >= 5 else j_d
@@ -403,7 +468,9 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         # Iterated h-step forecast
         hist_rv = list(log_rv)
         hist_j = list(jumps) if jumps is not None else None
-        for _ in range(self.forecast_horizon - 1):
+        # `legacy` ne gardait que horizon - 1 pas
+        steps = self.forecast_horizon - (1 if self.variance == "legacy" else 0)
+        for _ in range(steps):
             tail_rv = hist_rv[-22:]
             d = tail_rv[-1]
             w = float(np.mean(tail_rv[-5:]))
@@ -419,11 +486,17 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
                 pred = c[0] + c[1]*d + c[2]*w + c[3]*m
             hist_rv.append(pred)
 
-        avg_log_rv = float(np.mean(hist_rv[len(log_rv):]))
-        return np.exp(avg_log_rv)
+        path = np.array(hist_rv[len(log_rv):])
+        if self.variance == "legacy":
+            return np.exp(float(np.mean(path)))
+        # L'exponentielle d'un logarithme prevu sous-estime la moyenne ; le facteur de
+        # lissage (moyenne des exponentielles des residus) la retablit. Les sauts entrent en niveau dans la regression ;
+        # juste apres un krach, ils poussent la prevision hors de toute echelle, d'ou la
+        # borne par la plus forte variance journaliere de la fenetre d'apprentissage.
+        return float(np.mean(np.minimum(np.exp(path) * smear, rv.max())))
 
     def _fit(self, rv, jumps):
-        """OLS fit: HAR-RV-J(6 features) or HAR Classic(3 features)."""
+        """OLS fit: HAR-RV-J(6 features) or HAR Classic(3 features). Returns (coefs, smearing)."""
         log_rv = np.log(np.maximum(rv, 1e-12))
         n = len(log_rv)
         if n < 50:
@@ -451,6 +524,7 @@ class HarrvjKellyAlgorithm(QCAlgorithm):
         y = np.array(y)
         try:
             coefs, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-            return tuple(coefs)
+            smear = float(np.mean(np.exp(y - X @ coefs)))
+            return tuple(coefs), smear
         except Exception:
             return None

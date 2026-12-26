@@ -75,13 +75,13 @@ edition,niveau,numero,titre,chapitre,page_pdf,phases,carnets,competences,couvert
 3e,section,12.5,Reasoning Systems for Categories,12,472,Phase 6,SymbolicAI/Planners/,RCA-4C; RCA-3A,oui
 3e,section,12.6,Reasoning with Default Information,12,477,Phase 6,SymbolicAI/Planners/,RCA-4C; RCA-3A,oui
 3e,section,12.7,The Internet Shopping World,12,481,Phase 6,SymbolicAI/Planners/,RCA-4C; RCA-3A,oui
-3e,chapter,13,Quantifying Uncertainty,13,499,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-3e,section,13.1,Acting under Uncertainty,13,499,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-3e,section,13.2,Basic Probability Notation,13,502,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-3e,section,13.3,Inference Using Full Joint Distributions,13,509,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-3e,section,13.4,Independence,13,513,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-3e,section,13.5,Bayes’ Rule and Its Use,13,514,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-3e,section,13.6,The Wumpus World Revisited,13,518,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,chapter,13,Quantifying Uncertainty,13,499,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,section,13.1,Acting under Uncertainty,13,499,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,section,13.2,Basic Probability Notation,13,502,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,section,13.3,Inference Using Full Joint Distributions,13,509,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,section,13.4,Independence,13,513,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,section,13.5,Bayes’ Rule and Its Use,13,514,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+3e,section,13.6,The Wumpus World Revisited,13,518,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
 3e,chapter,14,Probabilistic Reasoning,14,529,,,,non
 3e,section,14.1,Representing Knowledge in an Uncertain Domain,14,529,,,,non
 3e,section,14.2,The Semantics of Bayesian Networks,14,532,,,,non
@@ -249,14 +249,14 @@ edition,niveau,numero,titre,chapitre,page_pdf,phases,carnets,competences,couvert
 4e,section,11.5,Planning and Acting in Nondeterministic Domains,11,693,Phase 6,SymbolicAI/Planners/,RCA-4C; RCA-3A,oui
 4e,section,11.6,"Time, Schedules, and Resources",11,708,Phase 6,SymbolicAI/Planners/,RCA-4C; RCA-3A,oui
 4e,section,11.7,Analysis of Planning Approaches,11,716,Phase 6,SymbolicAI/Planners/,RCA-4C; RCA-3A,oui
-4e,chapter,12,Quantifying Uncertainty,12,729,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.1,Acting under Uncertainty,12,730,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.2,Basic Probability Notation,12,737,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.3,Inference Using Full Joint Distributions,12,750,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.4,Independence,12,755,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.5,Bayes’ Rule and Its Use,12,758,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.6,Naive Bayes Models,12,765,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,12.7,The Wumpus World Revisited,12,768,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,chapter,12,Quantifying Uncertainty,12,729,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.1,Acting under Uncertainty,12,730,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.2,Basic Probability Notation,12,737,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.3,Inference Using Full Joint Distributions,12,750,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.4,Independence,12,755,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.5,Bayes’ Rule and Its Use,12,758,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.6,Naive Bayes Models,12,765,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,12.7,The Wumpus World Revisited,12,768,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
 4e,chapter,13,Probabilistic Reasoning,13,778,,,,non
 4e,section,13.1,Representing Knowledge in an Uncertain Domain,13,781,,,,non
 4e,section,13.2,The Semantics of Bayesian Networks,13,786,,,,non
@@ -269,11 +269,11 @@ edition,niveau,numero,titre,chapitre,page_pdf,phases,carnets,competences,couvert
 4e,section,14.3,Hidden Markov Models,14,885,,,,non
 4e,section,14.4,Kalman Filters,14,894,,,,non
 4e,section,14.5,Dynamic Bayesian Networks,14,904,,,,non
-4e,chapter,15,Probabilistic Programming,15,927,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,15.1,Relational Probability Models,15,929,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,15.2,Open-Universe Probability Models,15,940,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,15.3,Keeping Track of a Complex World,15,952,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
-4e,section,15.4,Programs as Probability Models,15,959,Phase 7,PyMC-04-Bayesian-Networks.ipynb; PyMC-05-Causal-Inference.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,chapter,15,Probabilistic Programming,15,927,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,15.1,Relational Probability Models,15,929,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,15.2,Open-Universe Probability Models,15,940,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,15.3,Keeping Track of a Complex World,15,952,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
+4e,section,15.4,Programs as Probability Models,15,959,Phase 7,PyMC-04-Bayesian-Networks-Python.ipynb; PyMC-05-Causal-Inference-Python.ipynb,RCA-3C; RCA-3A; AI4K12-2,oui
 4e,chapter,16,Making Simple Decisions,16,975,Phase 8,Probas/DecisionTheory/; DecInfer/; DecPyMC/; Actuariat/; Causalite/; decision_theory_lean/; DecPyMC-01-Utility-Foundations-Python; DecPyMC-07-Sequential-Python,RCA-3C; RCA-3A; AI4K12-2; AI4K12-3,oui
 4e,section,16.1,Combining Beliefs and Desires under Uncertainty,16,976,Phase 8,Probas/DecisionTheory/; DecInfer/; DecPyMC/; Actuariat/; Causalite/; decision_theory_lean/; DecPyMC-01-Utility-Foundations-Python; DecPyMC-07-Sequential-Python,RCA-3C; RCA-3A; AI4K12-2; AI4K12-3,oui
 4e,section,16.2,The Basis of Utility Theory,16,978,Phase 8,Probas/DecisionTheory/; DecInfer/; DecPyMC/; Actuariat/; Causalite/; decision_theory_lean/; DecPyMC-01-Utility-Foundations-Python; DecPyMC-07-Sequential-Python,RCA-3C; RCA-3A; AI4K12-2; AI4K12-3,oui

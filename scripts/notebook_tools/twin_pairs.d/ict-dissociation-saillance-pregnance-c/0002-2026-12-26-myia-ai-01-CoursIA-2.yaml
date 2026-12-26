@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: fbe9c372a3e8453209ece5716ca33fcec4f5308d
+csharp_sha: 864fea113c7a495c3830de67a549e4482c72171c
+content_python_sha: 5cd7da3706afc7da5d23c6234fbafae13cd7d67bd9aa385aed1a5aad567c2921
+content_csharp_sha: d4777ed7457b76de24512205f0dc337e8d9d2d759ac4685a1a02f03d46ab6b11
+reason: 'Jumeau C# refait par pont Python.NET : l organe natif ict.salience_valence_dissociation
+  est appele depuis le kernel .net-csharp (pythonnet 3.1.0 + Config/PythonNetLoader.cs)
+  et les 13 valeurs mesurees concordent avec la source ; l acccretion BCL seule est
+  un carnet distinct, sans entree de paire. Attestation regeneree apres normalisation
+  pre-commit (strip_probe_banner), en DERNIERE operation.'
+audit_kind: manual

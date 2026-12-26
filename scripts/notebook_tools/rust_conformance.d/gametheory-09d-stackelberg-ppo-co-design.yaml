@@ -1,0 +1,432 @@
+# Conformité différentielle de GameTheory-09d-Stackelberg-PPO-Co-Design (portage Rust, #32246).
+#
+# Écrite à la main depuis les sorties COMMITÉES des deux carnets. Les `cell:`
+# sont les rangs bruts du fichier .ipynb (0-based, markdown compris). Il n'y a
+# pas de jumeau C#.
+#
+# Grandeurs déterministes (duopôle, dérivée croisée exacte, jeu simultané) :
+# tolérance nulle à la précision d'affichage.
+#
+# Grandeurs échantillonnées : les tirages diffèrent (SplitMix64 côté Rust,
+# générateur de PyTorch côté Python). Pour l'erreur médiane du théorème 1, la
+# tolérance est la moitié de l'étendue entre graines la plus large des deux
+# côtés au même N, arrondie au centième supérieur (N=256 : 0,13 ; 1024 : 0,09 ;
+# 4096 : 0,03 ; 16384 : 0,02). Pour les entraînements, seules les lignes où les
+# deux côtés convergent au même palier sont mesurées (J_L à 0,001 près).
+#
+# Non mesurés : lambda = 0,5 (la sortie du piège dépend des tirages : sur les
+# graines 100 à 139, 18 sorties sur 40 côté Rust dans le carnet, 15 sur 40 en
+# rejouant le code Python hors carnet) et les itérations de première sortie à
+# lambda = 0 ; la colonne E[k] à lambda = 1 (écarts de 0,01) ; la norme du
+# terme indirect ; les figures ; les exercices ; la cellule à 40 graines,
+# propre au Rust.
+- name: "GameTheory-09d-Stackelberg-PPO-Co-Design"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Rust.ipynb
+  known_differences:
+    - "Quatre sections propres au carnet Rust, sans pendant Python parce qu'elles décrivent le passage sans autograd : « Ce que change le portage Rust », « La dérivation à la main, sans autograd », « Ce que coûte le passage à la main » et « Contrôle des gradients à la main avant l'entraînement »."
+  measures:
+    - id: organe_cournot_q
+      description: "Organe du depot : quantite de Cournot"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "q = [\\(\\[]([0-9.]+)"
+          transform: float
+        rust:
+          cell: 2
+          pattern: "q = [\\(\\[]([0-9.]+)"
+          transform: float
+    - id: organe_stackelberg_ql
+      description: "Organe du depot : quantite du leader de Stackelberg"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\(q_L, q_F\\) = \\(([0-9.]+),"
+          transform: float
+        rust:
+          cell: 2
+          pattern: "\\(q_L, q_F\\) = \\(([0-9.]+),"
+          transform: float
+    - id: duopole_ql_lambda_0
+      description: "Duopole : q_L atteint par montee de gradient, lambda = 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*0\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "\\n\\s*0 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: duopole_ql_lambda_05
+      description: "Duopole : q_L atteint par montee de gradient, lambda = 05"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*0\\.5 \\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "\\n\\s*0\\.5 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: duopole_ql_lambda_1
+      description: "Duopole : q_L atteint par montee de gradient, lambda = 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*1\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "\\n\\s*1 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: duopole_ql_lambda_5
+      description: "Duopole : q_L atteint par montee de gradient, lambda = 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*5\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "\\n\\s*5 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: duopole_ql_lambda_10
+      description: "Duopole : q_L atteint par montee de gradient, lambda = 10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*10\\.0 \\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "\\n\\s*10 \\|\\s+([0-9.]+)"
+          transform: float
+    - id: duopole_ql_lambda_inf
+      description: "Duopole : q_L atteint par montee de gradient, lambda = inf"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\n\\s*inf \\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "\\n\\s*inf \\|\\s+([0-9.]+)"
+          transform: float
+    - id: derivee_croisee_exacte_1
+      description: "Derivee croisee exacte, composante 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){0}(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){0}(-?[0-9.]+)"
+          transform: float
+    - id: derivee_croisee_exacte_2
+      description: "Derivee croisee exacte, composante 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){1}(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){1}(-?[0-9.]+)"
+          transform: float
+    - id: derivee_croisee_exacte_3
+      description: "Derivee croisee exacte, composante 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){2}(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){2}(-?[0-9.]+)"
+          transform: float
+    - id: derivee_croisee_exacte_4
+      description: "Derivee croisee exacte, composante 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){3}(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){3}(-?[0-9.]+)"
+          transform: float
+    - id: derivee_croisee_exacte_5
+      description: "Derivee croisee exacte, composante 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){4}(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){4}(-?[0-9.]+)"
+          transform: float
+    - id: derivee_croisee_exacte_6
+      description: "Derivee croisee exacte, composante 6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){5}(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "derivee croisee exacte : \\[\\s*(?:-?[0-9.]+\\s+){5}(-?[0-9.]+)"
+          transform: float
+    - id: theoreme1_erreur_mediane_256
+      description: "Theoreme 1 : erreur relative mediane sur 4 graines, N = 256 (echantillonnee)"
+      tolerance: 0.13
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "N =\\s+256 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "N =\\s+256 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+    - id: theoreme1_erreur_mediane_1024
+      description: "Theoreme 1 : erreur relative mediane sur 4 graines, N = 1024 (echantillonnee)"
+      tolerance: 0.09
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "N =\\s+1024 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "N =\\s+1024 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+    - id: theoreme1_erreur_mediane_4096
+      description: "Theoreme 1 : erreur relative mediane sur 4 graines, N = 4096 (echantillonnee)"
+      tolerance: 0.03
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "N =\\s+4096 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "N =\\s+4096 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+    - id: theoreme1_erreur_mediane_16384
+      description: "Theoreme 1 : erreur relative mediane sur 4 graines, N = 16384 (echantillonnee)"
+      tolerance: 0.02
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "N =\\s+16384 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 9
+          pattern: "N =\\s+16384 : erreur relative par graine \\[[^\\]]*\\], mediane ([0-9.]+)"
+          transform: float
+    - id: entrainement_ek_final_lambda_inf
+      description: "Entrainement : E[k] final des 4 graines, lambda = inf"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*inf \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\n\\s*inf \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+    - id: entrainement_ek_final_lambda_10
+      description: "Entrainement : E[k] final des 4 graines, lambda = 10"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*10(?:\\.0)? \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\n\\s*10(?:\\.0)? \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+    - id: entrainement_ek_final_lambda_5
+      description: "Entrainement : E[k] final des 4 graines, lambda = 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*5(?:\\.0)? \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\n\\s*5(?:\\.0)? \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+    - id: entrainement_ek_final_lambda_0
+      description: "Entrainement : E[k] final des 4 graines, lambda = 0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*0(?:\\.0)? \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\n\\s*0(?:\\.0)? \\|\\s+([0-9. ]+?) \\|"
+          transform: text
+    - id: entrainement_jl_final_lambda_inf
+      description: "Entrainement : J_L final median, lambda = inf"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*inf \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "\\n\\s*inf \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+    - id: entrainement_jl_final_lambda_10
+      description: "Entrainement : J_L final median, lambda = 10"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*10(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "\\n\\s*10(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+    - id: entrainement_jl_final_lambda_5
+      description: "Entrainement : J_L final median, lambda = 5"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*5(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "\\n\\s*5(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+    - id: entrainement_jl_final_lambda_1
+      description: "Entrainement : J_L final median, lambda = 1"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*1(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "\\n\\s*1(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+    - id: entrainement_jl_final_lambda_0
+      description: "Entrainement : J_L final median, lambda = 0"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\n\\s*0(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "\\n\\s*0(?:\\.0)? \\|[^|]*\\|\\s+([0-9.]+)"
+          transform: float
+    - id: nash_points_fixes
+      description: "Jeu simultane : points fixes en strategies pures"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "strategies pures\\) : k = \\[([0-9, ]+)\\]"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "strategies pures\\) : k = \\[([0-9, ]+)\\]"
+          transform: text
+    - id: valeur_controleur_adapte_k3
+      description: "Valeur du concepteur avec controleur adapte, k = 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Valeur avec controleur adapte : \\{[^}]*3: (-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "Valeur avec controleur adapte : \\{[^}]*3: (-?[0-9.]+)"
+          transform: float
+    - id: valeur_controleur_adapte_k4
+      description: "Valeur du concepteur avec controleur adapte, k = 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Valeur avec controleur adapte : \\{[^}]*4: (-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 19
+          pattern: "Valeur avec controleur adapte : \\{[^}]*4: (-?[0-9.]+)"
+          transform: float
+    - id: stackelberg_k_optimal
+      description: "Optimum de Stackelberg : taille du corps"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Optimum de Stackelberg : k = (\\d+)"
+          transform: int
+        rust:
+          cell: 19
+          pattern: "Optimum de Stackelberg : k = (\\d+)"
+          transform: int

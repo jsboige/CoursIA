@@ -2,7 +2,7 @@
 
 ## Overview
 
-Three volatility-based strategies for the quant trading pedagogical kit. These strategies use **volatility forecasting** (GARCH and HAR-RV) for position sizing, not directional ML prediction. This is an honest pedagogical outcome: ML financial directional prediction is extremely difficult, and volatility-based risk budgeting provides a more robust foundation.
+Three volatility-based strategies for the quant trading pedagogical kit. These strategies use **volatility forecasting** (GARCH and HAR-RV) for position sizing, not directional ML prediction. For Vol-GARCH-Target, the #34690 measurement on QC nodes shows the 30% cap and the SMA200 filter decide the weights, not the forecast: see the project README, section « Ce que décide la prévision ». This is an honest pedagogical outcome: ML financial directional prediction is extremely difficult, and volatility-based risk budgeting provides a more robust foundation.
 
 ## Strategic Context
 
@@ -11,7 +11,7 @@ After extensive testing across M5/M6/M7/M8 and T21.26 MoE experiments:
 - Directional accuracy consistently near random (49-51%)
 - MoE regime-switching showed 0 BEATS_HAR across 10-coin panier
 
-**Pivot**: Focus on what works — volatility forecasting is a well-established academic domain (Nobel Prize 2003, Engle) with genuine edge in risk management and position sizing.
+**Pivot**: Focus on what works — volatility forecasting is a well-established academic domain (Nobel Prize 2003, Engle) with genuine edge in risk management and position sizing. Where a forecast-based rule is used, the cap still binds almost always (Vol-GARCH-Target, #34690).
 
 ## Strategies
 
@@ -22,6 +22,8 @@ After extensive testing across M5/M6/M7/M8 and T21.26 MoE experiments:
 **Sizing**: Inverse-volatility targeting at 10% annualized per asset, SMA200 direction filter
 
 **Parameters**: 500-day training window, refit every 22 days, weekly Monday rebalancing
+
+**Measurement that makes foi**: the aligned 2018-2025 backtest `a0f7a5b5` (Sharpe 0.325, MaxDD 10.8%) on cloud project 33245149, in the project README; the 2015-2025 results below come from the original window on project 31456084. The GARCH forecast does not decide the weights (#34690).
 
 **Backtest Results (2015-2025)**:
 

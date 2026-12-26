@@ -1,7 +1,7 @@
 - name: "NLP-07 Cooccurrence-PPMI-SVD"
   family: NLP/Word-Representations
-  python: MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb
-  csharp: MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb
+  python: MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb
+  csharp: MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux notebooks enseignent le comptage de cooccurrences et le PPMI depuis zéro puis effectuent une véritable SVD via NumPy (Python) et MathNet.Numerics 5.0.0 (C#). Le calcul pédagogique est solver-free by design, tandis que l'étape de factorisation utilise le moteur matriciel natif de chaque écosystème ; aucun pont interlangage n'est nécessaire."

@@ -1,0 +1,23 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: ae9eb75979c62101c631bdf231fb68403c97fd00
+csharp_sha: cdd948272070f278d6e179de11df55f937079412
+content_python_sha: ca3727181a292bf6867a23c2c9873ffa5a5144db031791fdaa64ad755c6956e7
+content_csharp_sha: 3b1c15ee12ec1a9f7fe7939986f9ea8252a6c8c81d039da8806809b10cbbb5dd
+reason: 'Relecture integrale des deux cotes au 2026-12-26 : le carnet C# rejoue les
+  11 cellules de code du carnet Python (memes graines 0, 1, 7 et 42, meme budget de
+  300 pas, meme architecture MHA 64 dim / 4 tetes / 2 couches, meme seuil edge superieur
+  ou egal a 2 sigma) ; ses 11 cellules code portent toutes un execution_count et aucune
+  sortie d''erreur. Re-seellement apres la correction du lien de navigation vers le
+  jumeau C# (markdown seule, edition du 2026-12-26 : le lien ''[Version C#]'' en prose
+  devient ''[Compagnon C# ->]'', arete de navigation explicite, sans changement de
+  cellule de code ni de sortie). Les deux cotes aboutissent aux memes conclusions
+  : single-hop sature a 1,0000 +/- 0,0000, multi-sauts au-dessus du hasard et sous
+  single-hop, CoT supervisee et answer-only du meme ordre dans le bruit (rapport 1,032
+  cote Python contre 1,035 cote C#), indirection ou la chaine informative fait perdre
+  la precision (0,910 et 0,809 contre 0,892 et 0,780), marche guidee K=2 et K=3 closee
+  des deux cotes (p 0,7317 et 0,6093 contre 0,4561 et 0,8877), selfcheck attn_banded
+  equivalent attn_masked passe des deux cotes (max_abs_diff global 1,788e-07). Les
+  valeurs different parce que PyTorch et TorchSharp ne partagent pas le meme generateur
+  : elles sont recalculees cote C#, ce que la section 13 du carnet C# declare.'
+audit_kind: manual

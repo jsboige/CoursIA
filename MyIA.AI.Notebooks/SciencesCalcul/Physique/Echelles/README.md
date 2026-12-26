@@ -12,7 +12,7 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Arc proposé — dix carnets
 
-Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; les étapes 08 à 10 restent à construire.
+Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; les étapes 09 et 10 restent à construire.
 
 | Carnet | Ce qu'on y apprend | Prérequis |
 |---|---|---|
@@ -43,6 +43,8 @@ Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets di
 
 [Échelles-07 — Lois d'échelle et exposants](Echelles-07-Lois-Echelle-Exposants-Python.ipynb) compare une puissance globale à deux ajustements de régime sur des données synthétiques réservées. Les résidus et un contrôle par différences finies distinguent l'exposant ajusté de la pente locale de la loi jouet. Le carnet comporte trois exercices non résolus ; il utilise NumPy et Matplotlib.
 
+[Échelles-08 — Température et échelles thermiques](Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb) relie le kelvin à l'énergie par la constante de Boltzmann. Il distingue trois natures de température — une mesure, une sortie de modèle, une échelle d'énergie —, recalcule des constantes et des densités publiées du rayonnement, puis oppose à l'échelle d'énergie de l'atome d'hydrogène un modèle d'ionisation à l'équilibre : la mi-ionisation y tombe quarante fois plus bas. Le carnet comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle. Il utilise NumPy et Matplotlib.
+
 ## Approfondissements
 
 Les grandeurs de cette sous-série se retrouvent ailleurs dans Physique. [Numérique](../Numerique/README.md) travaille les ordres de grandeur d'un solveur ; [Intégrales](../Integrales/README.md) pratique la comparaison de plusieurs voies de calcul avant d'interpréter un nombre. Le carnet Échelles-01 signale ses propres limites : une position sur un axe n'est pas une mesure, et un accord numérique n'établit que lui-même.
@@ -59,4 +61,6 @@ Le carnet 04 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 13
 
 Le carnet 05 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, la constante de structure fine et sa note sur `Q²`, l'énergie de Rydberg, les deux longueurs de l'électron de l'exercice 3 et la pression d'une atmosphère). Aucune publication de mécanique des fluides n'est archivée : les grandeurs de l'air et de l'eau y sont des hypothèses de travail, annoncées comme telles.
 
-Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Le carnet 07 nécessite Python 3.10 ou plus récent, `numpy` et `matplotlib`.
+Le carnet 08 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, l'énergie de Rydberg et la constante de Wien ; tableau 2.1, p. 138, pour le Soleil nominal, le fond diffus cosmologique et la densité de baryons ; note 30, p. 139, pour les densités du rayonnement). Le facteur de Boltzmann, la loi de Planck et le modèle d'ionisation à l'équilibre n'y sont pas lus dans une publication archivée : ce sont des hypothèses de modèle, annoncées comme telles.
+
+Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Les carnets 07 et 08 nécessitent Python 3.10 ou plus récent, `numpy` et `matplotlib`.

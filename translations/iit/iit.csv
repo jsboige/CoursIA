@@ -17209,7 +17209,7 @@ trapz = getattr(np, ""trapezoid"", None) or np.trapz   # numpy >= 2.0 : trapz ->
 # a = parametre de ""dedoublement"" (a<0 : bistable) ; b = parametre de ""biais"" (penche un puits)
 print(""Catastrophe fronce (cusp) -- la catastrophe elementaire a 2 parametres de controle (a, b)."")
 print(""Region bistable (2 actants) :  4a^3 + 27b^2 < 0   (donc a < 0)."")",,,,,,,,9daba068a4036e47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,46a1208d,markdown,fr,32d483ff59f9bf48,"## 1. La fronce : le squelette mesure
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,46a1208d,markdown,fr,d1df7ac239dbd5d9,"## 1. La fronce : le squelette mesure
 
 La fronce est la catastrophe a **deux paramètres de contrôle** $(a, b)$, de potentiel
 $V(x) = \tfrac{x^4}{4} + \tfrac{a}{2}x^2 + b\,x$. Les **equilibres** sont les racines de
@@ -17219,9 +17219,9 @@ separes par un col**, soit *deux actants* au sens de Thom. La courbe de bifurcat
 (la parabole semi-cubique, le « bec » de la fronce) est le lieu ou un minimum et le col **fusionnent et
 disparaissent** : un **pli**.
 
-C'est *le même objet* qu'en ICT-8 : la bifurcation pli du modèle de paturage de May etait une **section**
+C'est *le même objet* qu'en ICT-05 : la bifurcation pli du modèle de paturage de May etait une **section**
 de cette fronce ; le ralentissement critique mesure la-bas (la valeur propre $\to 0$) *est* l'aplatissement
-du puits a l'approche du pli, ci-dessous a droite.",,,,,,,,32d483ff59f9bf48,,,,,,,,,,,,,,,
+du puits a l'approche du pli, ci-dessous a droite.",,,,,,,,d1df7ac239dbd5d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,c7bc3c92,code,fr,3ea5bcd275eacea4,"fig, (axL, axR) = plt.subplots(1, 2, figsize=(13, 5))
 
 # (gauche) potentiel : monostable (a>0) vs bistable (a<0, deux puits)
@@ -17379,12 +17379,36 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,9641735a
 # for a in [-1.0, -0.6, -0.3, -0.1]:
 #     print(f""a={a:+.2f} -> aire du lacet = {aire_lacet(a)}"")
 print(""Exercice 2 a completer : l'hysteresis (aire) s'effondre quand a -> 0 (degenerescence)."")",,,,,,,,1793480203adc57a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,6f1c92ee,markdown,fr,bc87a1063f18ca50,"## 4. Le representant interne `p_hat` : anticiper la proie
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,6f1c92ee,markdown,fr,036ec4b8d836c718,"## 4. Le representant interne `p_hat` : anticiper la proie
 
 Thom (Ch.4) place dans l'etat metabolique du predateur un **representant interne** de la proie, qui
 *« anticipe »* la proie reelle (et Ch.2, p.50 : on se deplace en *« anticipant la trajectoire de
 l'objet »*). C'est le germe d'une **proto-representation** — et le pont, *sous caveat*, vers la strate 3
 (agents) et, plus loin, l'explicabilite.
+
+**Ce que dit le texte, exactement** (ch. 4, p. 84–85 ; ch. 5, p. 127). Le lacet de 1991
+n'est pas le cycle unique tracé au §3 : Thom le **dédouble**. Un cycle préliminaire précède
+celui de la capture, et les deux sont « concaténés selon la règle de coïncidence des coplis »,
+celle de la roue de moulin à canal de dérivation (ch. 3). Le réveil a un « caractère
+essentiellement discontinu », « opposé à la transition relativement continue de l'assoupissement ».
+Et le représentant interne n'est pas défini comme une copie de la proie, mais par une
+**inégalité** : « la proie réelle p a un représentant interne » dans l'état métabolique du
+prédateur, qui « anticipe le mouvement de » la proie réelle, à la condition de « se trouver en
+avance de p dans le sens des v positifs » : `v(p_hat) > v(p)`. Au chapitre 5, la même idée
+revient : « Cette proie fictive anticipe en quelque sorte (dans le SNC) le mouvement de la proie
+réelle. »
+
+**Le lien avec ce banc.** Une inégalité est quelque chose à mesurer. Les deux métriques séparées
+plus bas en sont deux essais : un pic de corrélation croisée à un décalage positif dit que
+l'estimateur ressemble au futur de la proie ; une erreur faible à l'horizon `lead` dit qu'il la
+précède. La clause de falsifiabilité de ce carnet transpose ainsi la condition d'avance — elle ne
+la réalise pas.
+
+**Ce que ce banc ne teste pas.** Chez Thom, `p_hat` est un état métabolique et moteur de
+l'organisme entier, et le lacet compte deux cycles. Ici, `p_hat` est un estimateur scalaire — un
+suiveur à vitesse constante — sur une trajectoire simulée, et le cycle du §3 n'a qu'une perception
+et une capture : ni le cycle préliminaire, ni la discontinuité du réveil ne sont
+implémentés. Le banc mesure si un estimateur précède. Il ne mesure pas la sémiophysique.
 
 On le mesure **sans complaisance**, sur un banc durci en trois directions :
 
@@ -17403,7 +17427,7 @@ On le mesure **sans complaisance**, sur un banc durci en trois directions :
 **Clause de falsifiabilite** : `p_hat` doit battre la **meilleure** des trois baselines, famille par
 famille (le gain se reporte par famille, jamais en moyenne). S'il ne gagne pas sur au moins 2 familles
 sur 3, le verdict honnete est *« avantage regime-dependant »* — pas *« p_hat anticipe »*. La ou
-`p_hat` echoue doit rester **visible** dans la sortie.",,,,,,,,bc87a1063f18ca50,,,,,,,,,,,,,,,
+`p_hat` echoue doit rester **visible** dans la sortie.",,,,,,,,036ec4b8d836c718,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,eb36d885,code,fr,523b14a99cde72f1,"familles = [""sinus"", ""derive"", ""creneau""]
 ETIQUETTES = {""sinus"": ""sinus bruite (inertie lisse)"",
               ""derive"": ""marche a derive (bruit dominant)"",
@@ -17951,23 +17975,23 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,080dce5e
 
 M1 referme la boucle avec la section 1 : $a = -3t^2$, $b = 2t^3$ satisfait $4a^3 + 27b^2 = 0$ à la précision machine, et `bifurcation_curve` le rend. Le bec de la fronce **est** la cubique cuspidale. Le pont est tenu par la mesure, pas par la figure.
 ",,,,,,,,80cfa38b0de841aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,cf40873b,markdown,fr,18fc1fe04e948fdc,"## 6. Portee et barreaux : du gradient basse-dimension aux systèmes discrets
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,cf40873b,markdown,fr,ca7f08975bc58903,"## 6. Portee et barreaux : du gradient basse-dimension aux systèmes discrets
 
 **Le caveat, droit.** La théorie des catastrophes classe les singularites des **dynamiques gradient de
 basse dimension** (les 7 catastrophes elementaires couvrent $\leq 4$ paramètres de contrôle). Un LLM
 n'est ni gradient (au sens dynamique), ni de basse dimension. **Appliquer la fronce litteralement a un
 reseau de milliards de paramètres serait une catégorie-erreur.** Thom lui-même est explicitement
-**non-predictif** (Ch.2, p.51). Ce notebook fournit donc des **designs de mesure**, pas un modèle de LLM.
+**non-predictif** (Ch.2, p. 50). Ce notebook fournit donc des **designs de mesure**, pas un modèle de LLM.
 
 **Mais le pont n'est pas sans barreaux.** Le passage « peu d'attracteurs continus -> multitude d'unites
-discretes a couplage contrôle » est *déjà* chez Thom : c'est sa transition animal->humain (Ch.2, p.35).
+discretes a couplage contrôle » est *déjà* chez Thom : c'est sa transition animal->humain (Ch.2, p. 36).
 Les barreaux intermediaires, dans nos series :
 
 | Barreau | Ou | Le passage qu'il instancie |
 |---|---|---|
 | **0. Linguistique de Thom** | Ch.2 & Ch.8 | preuve d'existence : grammaire discrete <- morphodynamique continue |
 | **1. Neurosymbolique** | serie neurosymbolique | l'ingenierie du couplage continu <-> symbolique discret |
-| **2. Lean** | serie Lean + harnais prover | l'objet discret de haute dimension (preuve = arbre), déjà couple a du continu (sélection de premisses guidee) — Ch.2 p.46 : *« la generativite interne au langage formel, sur laquelle l'homme n'a plus de prise une fois fixees les conditions initiales »* |
+| **2. Lean** | serie Lean + harnais prover | l'objet discret de haute dimension (preuve = arbre), déjà couple a du continu (sélection de premisses guidee) — Ch.2 p. 46 : *« le contrôle est défini par la générativité interne au langage formel qui décrit les situations extérieures, générativité sur laquelle l'homme n'a plus de prise, une fois fixées les conditions initiales »* |
 | **3. Auto-encodeurs epars (SAE)** | cible lointaine | trouver le squelette discret de *features* dans la variete continue d'activations — *le même geste que Thom*, a l'echelle, **sans** la garantie basse-dimension |
 
 Une brique candidate de veille a ete deposee (#4653) : les **arbres d'EML** (analogue *continu* de portes
@@ -17977,7 +18001,7 @@ telle**, et **hors ICT** (materiel serie neurosymbolique).
 **Suite immediate de la strate 2/3**, chaque metaphore restant attachee a une mesure :
 [ICT-07](ICT-07-CausalAgencyProfiles-Python.ipynb) (profils d'agence causale aux echelles micro/meso/macro) et **ICT-Synthese** (reunir $\Phi$,
 trajectoires, bassins, transitions, reparation, agence). Discipline de la serie : *ne pas ouvrir cinq
-fronts a la fois*.",,,,,,,,18fc1fe04e948fdc,,,,,,,,,,,,,,,
+fronts a la fois*.",,,,,,,,ca7f08975bc58903,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,4d328888,markdown,fr,cd63e90af32a0836,"## Vérifiez votre compréhension
 
 Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
@@ -18008,13 +18032,14 @@ On a tresse les deux fils, et le chapitre 2 de Thom les a noues a sa théorie du
 actantielle et un representant interne dont l'anticipation est mesuree — et bornee a son regime de validite. Le pont vers les LLM reste **lointain et a barreaux**
 (section 6) — mais la règle ne change pas : *une metaphore n'entre dans ICT que lorsqu'elle est attachee a
 une mesure.*",,,,,,,,97f9cfa0cb31bbcf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,159c24bb,markdown,fr,c14e724d6facd7f4,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,159c24bb,markdown,fr,a27bf01fb125e223,"## Pour aller plus loin
 
 - [ICT-05b — Régénération de l'agence](ICT-05b-AgencyRegeneration-Python.ipynb) : l'agence tenue par la mesure — le squelette catastrophique de ce carnet devient observable.
 - [ICT-07 — Profils causaux d'agence](ICT-07-CausalAgencyProfiles-Python.ipynb) : passer de la géométrie des transitions à leur lecture causale multi-échelle.
-- [ICT-12 — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : quand la fronce devient un champ que parcourt un animat.
+- [ICT-08a — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : quand la fronce devient un champ que parcourt un animat.
 - [ICT-06c — Turing 1952 contre Thom 1991](ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb) : la longueur d'onde chimique et le canal — le désaccord entre réaction-diffusion et « canalisation » instruit sur un banc (distillation externe, accrétion du palier 06).
-- [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,c14e724d6facd7f4,,,,,,,,,,,,,,,
+- [Lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série) : la lecture suivie de la *Sémiophysique* chapitre par chapitre — le lacet de prédation (ch. 4), la coïncidence des coplis (ch. 3), la proie fictive (ch. 5).
+- [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,a27bf01fb125e223,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,90e840be,markdown,fr,ff62246460bad278,"# Boucle auto-referentielle p_hat (case 2 /)
 
 **Série ICT** | Précédent : [ICT-Dissociation-SaillancePregnance](./ICT-Dissociation-SaillancePregnance-Python.ipynb) | Suivant : — | [↑ Série ICT](README.md)
@@ -18446,7 +18471,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.i
 ***
 
 > Carnet issu de l'EPIC #9533.",,,,,,,,c9dc77d0302212cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-000,markdown,fr,eb2c752798795523,"# ICT-06c — Turing 1952 contre Thom 1991 : *la longueur d'onde chimique et le canal* — jumeau C#
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-000,markdown,fr,2743105a344aad0e,"# ICT-06c — Turing 1952 contre Thom 1991 : *la longueur d'onde chimique et le canal* — jumeau C#
 
 **Navigation** : [Index](README.md) | [Version Python](ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb)
 
@@ -18455,7 +18480,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipy
 > **Comment ce jumeau est construit.** Il ne rejoue pas la source « par un algorithme équivalent » : il rejoue **les mêmes entrées**. Les tirages aléatoires de la source (`np.random.default_rng(graine)`, une seule graine par mesure) sont rejoués depuis des **tables de valeurs littérales** extraites du même générateur — le bruit du modèle est donc identique, valeur pour valeur, et le mode réalisé est le mode réalisé de la source. `scipy.fft.dct` et la transformée de Fourier de la mesure 1 sont **réimplémentés** en somme directe sur de petits tableaux, avec la même normalisation que la source par défaut ; les figures matplotlib sont rendues en **SVG** construit à la main, et les valeurs qu'elles tracent sont **imprimées puis asserées**. Chaque valeur affichée par la source est retrouvée par le jumeau et portée par une assertion **exécutable** qui lève si la valeur diffère de l'attendu.
 
 > **Série ICT** (Integrated Causal Trajectories) — **distillation externe, accrétion `ICT-06c` du palier 06** : le carnet prolonge [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb) sans ouvrir de palier neuf.
-> Prérequis conseillés : [ICT-06 — Grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb), [distillation de la Sémiophysique de Thom](thom-synthese-distillation.md).
+> Prérequis conseillés : [ICT-06 — Grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb), [lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série).
 > Rattachement : #28772 (Turing 1952, tranche T3), `Part of #28764`.
 
 Deux auteurs, une seule question, et un désaccord assez précis pour se mesurer.
@@ -18464,7 +18489,7 @@ En 1952, Turing publie *The Chemical Basis of Morphogenesis* : des substances qu
 
 Ce carnet ne résume pas les deux textes côte à côte. Il prend **une phrase précise de chacun**, et il construit un banc qui mesure laquelle des deux décrit ce qui se passe quand une géométrie est imposée à une instabilité chimique. Le verdict est en deux morceaux, et aucun des deux n'est un acquittement : la chimie fournit la **densité** des lobes, le canal fournit la **grille** des modes possibles, et aucun des deux ne suffit seul à produire la forme.
 
-Toutes les citations sont lues dans les copies archivées au gisement bibliographique, jamais dans un résumé ; les scans ne sont pas committés.",,,,,,,,eb2c752798795523,,,,,,,,,,,,,,,
+Toutes les citations sont lues dans les copies archivées au gisement bibliographique, jamais dans un résumé ; les scans ne sont pas committés.",,,,,,,,2743105a344aad0e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-001,markdown,fr,8d9a9c87cf83b777,"## 1. Ce que Turing affirme (1952)
 
 Le programme est énoncé sans détour : « The purpose of this paper is to discuss a possible mechanism by which the genes of a zygote may determine the anatomical structure of the resulting organism. » (§1, p. 37.) Puis vient la phrase que tout modèle doit garder en tête : « This model will be a simplification and an idealization, and consequently a falsification. » (p. 38.)
@@ -18500,7 +18525,7 @@ C'est une prédiction **falsifiable** : le nombre de lobes réalisé doit tomber
 | (f) | métabolique | cellules voisines en opposition de phase |
 
 Deux des six sous-cas exigent trois morphogènes ou plus : le modèle à deux substances de ce carnet ne peut donc pas tous les produire, et nous le dirons plutôt que de le maquiller.",,,,,,,,646e312f115fbf81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-003,markdown,fr,47e92b1a68efc49a,"## 3. Ce que Thom objecte (1991)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-003,markdown,fr,2b7175813595047a,"## 3. Ce que Thom objecte (1991)
 
 Dans l'*Esquisse d'une sémiophysique*, au chapitre 3, Thom vise nommément cette famille de modèles (p. 60 de la copie archivée) :
 
@@ -18515,7 +18540,22 @@ Deux thèses, donc, et elles sont symétriques :
 | Ce qui produit la forme | l'instabilité chimique | le canal |
 | Statut de la diffusion | moteur, si les coefficients diffèrent | ennemi à combattre |
 | Statut de la géométrie | choisit parmi les longueurs d'onde admissibles | produit la forme |
-| Ce que la mesure peut trancher | beaucoup | la priorité explicative : non |",,,,,,,,47e92b1a68efc49a,,,,,,,,,,,,,,,
+| Ce que la mesure peut trancher | beaucoup | la priorité explicative : non |
+
+### Ce que Thom met à la place — le chapitre 3, lu à la source
+
+L'objection ne s'arrête pas à la phrase citée. Le chapitre 3 nomme ce qui, pour Thom, produit la forme : une **géométrie plongée dans un écoulement**, qu'il appelle un préprogramme. Trois points, lus sur la copie archivée.
+
+1. **Le préprogramme.** C'est le nom que Thom donne au canal, à la paroi, à l'endiguement, dès qu'ils ont une position dans un flux. « Un tel solide S, dont la position peut opérer sur la topologie d'un flux des transformations « archétypales », sera appelé un préprogramme. » (p. 58) Plus loin, la définition s'élargit à « toute forme saillante plongée dans l'écoulement d'un fluide, dont le mouvement peut provoquer dans l'écoulement de ce fluide une ou plusieurs morphologies archétypes » (p. 61).
+2. **Quatre types de singularités, presque toujours.** Le « métathéorème » de Thom (p. 58) annonce que « pour presque tout chemin joignant deux points », « le graphe associé ne comporte que les quatre types de singularités », « ce point étant d'indice 0 (minimum), 1 (scission dichotomique), n − 1 (confluence dichotomique), n (disparition) ».
+3. **La « morphologie de containment »** (p. 59). Ses exemples : « la digue qui contient un fleuve, la paroi artérielle autour du sang, la peau autour de l'organisme, la membrane autour de la cellule. » Avec la règle qui va avec : « Toute individualité (toute prégnance individuante) requiert une paroi capable de contrôler efficacement les échanges avec l'extérieur. »
+
+**Où ce banc rejoint le texte.** Le canal y est une paroi au sens de la p. 59 : `lien = 0` pose une condition de Neumann, aucun flux ne traverse, et les compartiments qu'elle découpe sont fermés l'un à l'autre.
+
+**Où il s'en écarte.** Chez Thom, le préprogramme peut être mobile : « L'hélice, la pompe, le piston sont autant de préprogrammes mobiles » (p. 63). Ici la paroi est posée d'avance et ne bouge pas : le banc teste la version la plus pauvre du préprogramme, une frontière immobile. Le banc tranche donc une **lecture littérale** de la phrase citée — le canal comme moteur de la forme —, pas la sémiophysique elle-même : il n'implémente ni préprogramme mobile, ni l'un des modèles du chapitre 3. Ce qu'il compare, ce sont deux familles de modèles de réaction-diffusion, avec et sans canal : ce que chacune doit à la géométrie (§7) et ce qu'elle doit à la chimie (§8).
+
+La lecture chapitre par chapitre figure dans le [README de la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série).
+",,,,,,,,2b7175813595047a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-004,markdown,fr,2a0a58fb7c6430a5,"## 4. Le point exact à trancher, et ce qu'un banc 1-D peut en décider
 
 Le désaccord n'est pas métaphysique : il porte sur **qui fixe la forme quand les deux facteurs sont présents**. Un banc unidimensionnel peut décider quatre choses, et il ne peut pas décider la cinquième.
@@ -19958,12 +19998,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipy
 - Le témoin croisé tranche la lecture littérale de Thom : les parois **seules** ne produisent rien (amplitude 0,000000), et la chimie **seule** produit un motif (0,898). Ni l'un ni l'autre n'est suffisant, mais seul le canal quantifie.
 - Le seuil est bien une catastrophe au sens de Thom : pente 0,466 près du seuil pour 0,5 attendu, valeur universelle indépendante de la chimie. C'est le point où les deux théories cessent de s'opposer.
 - Turing concède lui-même le domaine de Thom : la théorie de 1952 traite l'homogène vers le motif, alors que « most of an organism, most of the time, is developing from one pattern into another ». Le désaccord est en partie un partage de régimes.",,,,,,,,3ef8689f2cc7090b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-028,markdown,fr,f58bfb2d195f8f41,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-028,markdown,fr,61d28eb3220d2748,"## Pour aller plus loin
 
 - **[ICT-06 — Grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb)** : la classification que le §6 mobilise, déployée pour elle-même — ce que le présent carnet ne mesure qu'en codimension 1.
-- **[Distillation de la Sémiophysique de Thom](thom-synthese-distillation.md)** : la lecture suivie de 1991, chapitre par chapitre, dont la citation du §3 est extraite.
+- **[Lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série)** : la lecture suivie de 1991, chapitre par chapitre, dont la citation du §3 est extraite.
 - **[ICT-23 — Persona et catastrophe](lentilles/ICT-23-PersonaCatastrophe-Python.ipynb)** : la même grammaire appliquée à un objet qui n'a rien de chimique, ce qui éprouve son universalité.
-- **[ICT-02 — Trajectoires phi](ICT-02-PhiTrajectories-Python.ipynb)** : le point d'entrée de la série, si ce carnet est lu hors séquence.",,,,,,,,f58bfb2d195f8f41,,,,,,,,,,,,,,,
+- **[ICT-02 — Trajectoires phi](ICT-02-PhiTrajectories-Python.ipynb)** : le point d'entrée de la série, si ce carnet est lu hors séquence.",,,,,,,,61d28eb3220d2748,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb,cell-029,code,fr,50b2588aa04755d2,"// Port C# (BCL .NET) du carnet ICT-06c.
 // Cellule 29 : attestation finale.
 // La comparaison EXECUTEE est rejouee ici, section par section : chaque valeur
@@ -20025,12 +20065,12 @@ Verif.Vrai(""le journal des assertions n'est pas vide"", totalValeurs > 0, true)
 Verif.Vrai(""toutes les valeurs sont dans leur tolerance"",
            Verif.Journal.All(e => e.Ecart <= e.Tolerance), true);
 ",,,,,,,,50b2588aa04755d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,ddc60d76,markdown,fr,f34536e8798862e5,"# ICT-06c — Turing 1952 contre Thom 1991 : *la longueur d'onde chimique et le canal*
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,ddc60d76,markdown,fr,e3405851e2d43b7a,"# ICT-06c — Turing 1952 contre Thom 1991 : *la longueur d'onde chimique et le canal*
 
 **Navigation** : [Index](README.md) | [Version C#](ICT-06c-Turing1952-Thom-Morphogenese-CSharp.ipynb)
 
 > **Série ICT** (Integrated Causal Trajectories) — **distillation externe, accrétion `ICT-06c` du palier 06** : le carnet prolonge [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb) sans ouvrir de palier neuf.
-> Prérequis conseillés : [ICT-06 — Grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb), [distillation de la Sémiophysique de Thom](thom-synthese-distillation.md).
+> Prérequis conseillés : [ICT-06 — Grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb), [lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série).
 > Rattachement : #28772 (Turing 1952, tranche T3), `Part of #28764`.
 
 Deux auteurs, une seule question, et un désaccord assez précis pour se mesurer.
@@ -20039,7 +20079,7 @@ En 1952, Turing publie *The Chemical Basis of Morphogenesis* : des substances qu
 
 Ce carnet ne résume pas les deux textes côte à côte. Il prend **une phrase précise de chacun**, et il construit un banc qui mesure laquelle des deux décrit ce qui se passe quand une géométrie est imposée à une instabilité chimique. Le verdict est en deux morceaux, et aucun des deux n'est un acquittement : la chimie fournit la **densité** des lobes, le canal fournit la **grille** des modes possibles, et aucun des deux ne suffit seul à produire la forme.
 
-Toutes les citations sont lues dans les copies archivées au gisement bibliographique, jamais dans un résumé ; les scans ne sont pas committés.",,,,,,,,f34536e8798862e5,,,,,,,,,,,,,,,
+Toutes les citations sont lues dans les copies archivées au gisement bibliographique, jamais dans un résumé ; les scans ne sont pas committés.",,,,,,,,e3405851e2d43b7a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,b6ae52ae,markdown,fr,8d9a9c87cf83b777,"## 1. Ce que Turing affirme (1952)
 
 Le programme est énoncé sans détour : « The purpose of this paper is to discuss a possible mechanism by which the genes of a zygote may determine the anatomical structure of the resulting organism. » (§1, p. 37.) Puis vient la phrase que tout modèle doit garder en tête : « This model will be a simplification and an idealization, and consequently a falsification. » (p. 38.)
@@ -20075,7 +20115,7 @@ C'est une prédiction **falsifiable** : le nombre de lobes réalisé doit tomber
 | (f) | métabolique | cellules voisines en opposition de phase |
 
 Deux des six sous-cas exigent trois morphogènes ou plus : le modèle à deux substances de ce carnet ne peut donc pas tous les produire, et nous le dirons plutôt que de le maquiller.",,,,,,,,646e312f115fbf81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,fde8f837,markdown,fr,47e92b1a68efc49a,"## 3. Ce que Thom objecte (1991)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,fde8f837,markdown,fr,2b7175813595047a,"## 3. Ce que Thom objecte (1991)
 
 Dans l'*Esquisse d'une sémiophysique*, au chapitre 3, Thom vise nommément cette famille de modèles (p. 60 de la copie archivée) :
 
@@ -20090,7 +20130,22 @@ Deux thèses, donc, et elles sont symétriques :
 | Ce qui produit la forme | l'instabilité chimique | le canal |
 | Statut de la diffusion | moteur, si les coefficients diffèrent | ennemi à combattre |
 | Statut de la géométrie | choisit parmi les longueurs d'onde admissibles | produit la forme |
-| Ce que la mesure peut trancher | beaucoup | la priorité explicative : non |",,,,,,,,47e92b1a68efc49a,,,,,,,,,,,,,,,
+| Ce que la mesure peut trancher | beaucoup | la priorité explicative : non |
+
+### Ce que Thom met à la place — le chapitre 3, lu à la source
+
+L'objection ne s'arrête pas à la phrase citée. Le chapitre 3 nomme ce qui, pour Thom, produit la forme : une **géométrie plongée dans un écoulement**, qu'il appelle un préprogramme. Trois points, lus sur la copie archivée.
+
+1. **Le préprogramme.** C'est le nom que Thom donne au canal, à la paroi, à l'endiguement, dès qu'ils ont une position dans un flux. « Un tel solide S, dont la position peut opérer sur la topologie d'un flux des transformations « archétypales », sera appelé un préprogramme. » (p. 58) Plus loin, la définition s'élargit à « toute forme saillante plongée dans l'écoulement d'un fluide, dont le mouvement peut provoquer dans l'écoulement de ce fluide une ou plusieurs morphologies archétypes » (p. 61).
+2. **Quatre types de singularités, presque toujours.** Le « métathéorème » de Thom (p. 58) annonce que « pour presque tout chemin joignant deux points », « le graphe associé ne comporte que les quatre types de singularités », « ce point étant d'indice 0 (minimum), 1 (scission dichotomique), n − 1 (confluence dichotomique), n (disparition) ».
+3. **La « morphologie de containment »** (p. 59). Ses exemples : « la digue qui contient un fleuve, la paroi artérielle autour du sang, la peau autour de l'organisme, la membrane autour de la cellule. » Avec la règle qui va avec : « Toute individualité (toute prégnance individuante) requiert une paroi capable de contrôler efficacement les échanges avec l'extérieur. »
+
+**Où ce banc rejoint le texte.** Le canal y est une paroi au sens de la p. 59 : `lien = 0` pose une condition de Neumann, aucun flux ne traverse, et les compartiments qu'elle découpe sont fermés l'un à l'autre.
+
+**Où il s'en écarte.** Chez Thom, le préprogramme peut être mobile : « L'hélice, la pompe, le piston sont autant de préprogrammes mobiles » (p. 63). Ici la paroi est posée d'avance et ne bouge pas : le banc teste la version la plus pauvre du préprogramme, une frontière immobile. Le banc tranche donc une **lecture littérale** de la phrase citée — le canal comme moteur de la forme —, pas la sémiophysique elle-même : il n'implémente ni préprogramme mobile, ni l'un des modèles du chapitre 3. Ce qu'il compare, ce sont deux familles de modèles de réaction-diffusion, avec et sans canal : ce que chacune doit à la géométrie (§7) et ce qu'elle doit à la chimie (§8).
+
+La lecture chapitre par chapitre figure dans le [README de la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série).
+",,,,,,,,2b7175813595047a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,987dc518,markdown,fr,2a0a58fb7c6430a5,"## 4. Le point exact à trancher, et ce qu'un banc 1-D peut en décider
 
 Le désaccord n'est pas métaphysique : il porte sur **qui fixe la forme quand les deux facteurs sont présents**. Un banc unidimensionnel peut décider quatre choses, et il ne peut pas décider la cinquième.
@@ -20532,12 +20587,12 @@ Avec `Dv = 1` : amplitude **0,000000** avec et sans parois — le canal seul ne 
 
 Pente mesurée **0,466** dans la fenêtre asymptotique (`ε` de 0,05 à 0,20), stable sur deux segments indépendants (0,4662 et 0,4658), pour **0,5** attendu d'une catastrophe de codimension 1 ; sur toute la plage jusqu'à `ε = 1,6`, la pente chute à 0,404 — la saturation, le terme cubique de la forme normale (§6). L'exposant ne dépend ni de Schnakenberg ni des valeurs de `A` et `B` : la **nature** du seuil est universelle. Thom a raison de dire qu'une morphogenèse se décrit comme une traversée de catastrophe ; Turing a raison de dire que l'instabilité linéaire est ce qui fait traverser — deux descriptions du même seuil, pas deux mécanismes concurrents.
 </details>",,,,,,,,814397b64243d3e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,d3f2a6e2,markdown,fr,f58bfb2d195f8f41,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb,d3f2a6e2,markdown,fr,61d28eb3220d2748,"## Pour aller plus loin
 
 - **[ICT-06 — Grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb)** : la classification que le §6 mobilise, déployée pour elle-même — ce que le présent carnet ne mesure qu'en codimension 1.
-- **[Distillation de la Sémiophysique de Thom](thom-synthese-distillation.md)** : la lecture suivie de 1991, chapitre par chapitre, dont la citation du §3 est extraite.
+- **[Lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série)** : la lecture suivie de 1991, chapitre par chapitre, dont la citation du §3 est extraite.
 - **[ICT-23 — Persona et catastrophe](lentilles/ICT-23-PersonaCatastrophe-Python.ipynb)** : la même grammaire appliquée à un objet qui n'a rien de chimique, ce qui éprouve son universalité.
-- **[ICT-02 — Trajectoires phi](ICT-02-PhiTrajectories-Python.ipynb)** : le point d'entrée de la série, si ce carnet est lu hors séquence.",,,,,,,,f58bfb2d195f8f41,,,,,,,,,,,,,,,
+- **[ICT-02 — Trajectoires phi](ICT-02-PhiTrajectories-Python.ipynb)** : le point d'entrée de la série, si ce carnet est lu hors séquence.",,,,,,,,61d28eb3220d2748,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-07-CausalAgencyProfiles-Python.ipynb,b5a9e26c,markdown,fr,1d35b91054f8d7bd,"# ICT-07 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?
 
 **Série ICT** | Précédent : [ICT-33-SoupCollisions](./ICT-33-SoupCollisions-Python.ipynb) | Suivant : [ICT-08-DissociationSaillancePregnance](./ICT-08-DissociationSaillancePregnance-Python.ipynb) | [↑ Série ICT](README.md)
@@ -85827,11 +85882,11 @@ print(""surcompte massivement (~400-410 pour n_samples = 400). Le"")
 print(""compteur depend du choix de projection, pas de la topologie du"")
 print(""noeud : ce n'est pas un invariant topologique du noeud."")
 ",,,,,,,,e62d7e6dfd26cc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,f317cdc68bfd9a38,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,1aa40bd199c5a10b,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
 
 Le carnet enchaine la theorie de Thom (cette section 8.1) avec la theorie
 des noeuds de la serie **`knot_lean`** (carnets `KNOTS-01/02/03`, dont le lake vit sous
-`SymbolicAI/Lean/Noeuds/` (ex-`KNOTS/`) ; cf. #19572). Le pont aller est trace ici : la
+`SciencesCalcul/Mathematiques/Noeuds/` (ex-`Lean/Noeuds/`, ex-`KNOTS/`) ; cf. #19572 et #29533). Le pont aller est trace ici : la
 cubique cuspidale `y^2 = x^3` (singularite A2 de Thom) est l'invariant
 algebrique commun au trefle (Lickorish 1997, Theorem 4.5).
 
@@ -85852,9 +85907,8 @@ retour ferme la boucle en montrant que la theorie de Thom a un
 temoignage *non-trivial* dans la theorie des noeuds, et reciproquement.
 Le pont est place **dans la trame** du carnet, et non laisse en
 greffe apres la conclusion : il rend visible la dependance entre les
-deux series.
-",,,,,,,,f317cdc68bfd9a38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,1b93d652b063dfa8,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
+deux series.",,,,,,,,1aa40bd199c5a10b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,279cbe163e206243,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
 # Lecture effective du fichier Lean (pas un literal hardcode) :
 # on parse l'enonce du theoreme `alexander_trefoil` et on extrait
 # les coefficients du polynome annonce, puis on compare avec la
@@ -85944,12 +85998,12 @@ def parse_lean_polynomial(poly_str):
     return [acc.get(md - i, 0) for i in range(md + 1)], None
 
 
-# Chemin du lake knot_lean, sous Lean/Noeuds/ (descente #19572, puis
-# renommage CamelCase des repertoires capstones #26056).
+# Chemin du lake knot_lean, sous SciencesCalcul/Mathematiques/Noeuds/ (delestage
+# #29533 ; ex-Lean/Noeuds/, descente #19572, puis renommage CamelCase #26056).
 # `alexander_trefoil` a ete deplace de Conway.lean vers AlexanderTrivial.lean
 # (arc #21107) ; l'enonce multi-ligne reste parse car le polynome
 # tient sur une seule ligne (les \s* du regex absorbent les sauts).
-LEAN_PATH = ICT_ROOT.parents[1] / ""SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
+LEAN_PATH = ICT_ROOT.parents[1] / ""SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
 lean_src = LEAN_PATH.read_text(encoding=""utf-8"")
 m = re.search(
     r""theorem\s+alexander_trefoil\s*:\s*alexanderPolynomial trefoil\s*=\s*([^\n]+?)\s*:=\s*by"",
@@ -86044,8 +86098,7 @@ print()
 for n in (5, 7):
     coeffs_n = alexander_torus_knot(n)
     print(f""  n = {n} : coefficients = {coeffs_n[::-1].tolist()}"")
-    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")
-",,,,,,,,1b93d652b063dfa8,,,,,,,,,,,,,,,
+    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")",,,,,,,,279cbe163e206243,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,3c0565c4,markdown,fr,0cb6907003b0dd81,"## Pour aller plus loin
 
 - **[ICT-24 — Workspace ignition](ICT-24-WorkspaceIgnition-Python.ipynb)** : la boucle RL reelle dont ce carnet trace la carte -- la lecture IIT et la lecture GWT y sont confrontees sur le meme substrat S4, et le resultat est un negatif honnete, gates a l'appui.

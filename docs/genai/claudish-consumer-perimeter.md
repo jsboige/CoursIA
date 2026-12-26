@@ -110,7 +110,7 @@ La branche « vision consommée » n'est plus une condition : elle est **livrée
 
 **Vérifié sur `main` au 2026-11-30** par le parse JSON des cellules de code, l'instrument que ce document prescrit : **0** lecture de `VLLM_API_KEY`, `CLAUDISH_PROXY_KEY` en lecture, `CLAUDISH_BASE_URL` pour seule base URL, aucune sortie d'erreur. La ligne du tableau du § « Le périmètre mesuré » décrit cet état ; l'état du 2026-11-03 reste lisible dans l'historique de ce document, il n'est pas réécrit.
 
-**Ce qui ne bouge pas** : `10b` et `10c` gardent l'exception (a) — `seed` et `logprobs` ne sont toujours pas relayés ; `e2e_quant_validation` reste l'exception structurelle de la branche 2 ; `10_LocalLlama` reste l'exception « sujet serving ». La fournée C (`02-Aspire-GenAiStack-Reel`) attend toujours la réponse de la lane propriétaire de la stack.
+**Ce qui ne bouge pas** : `10b` et `10c` gardent l'exception (a) — `seed` et `logprobs` ne sont toujours pas relayés ; `e2e_quant_validation` reste l'exception structurelle de la branche 2 ; `10_LocalLlama` reste l'exception « sujet serving ». La fournée C (`Aspire-02-GenAiStack-Reel-CSharp`) attend toujours la réponse de la lane propriétaire de la stack.
 
 ## Condition de réouverture
 

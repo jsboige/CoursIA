@@ -114,9 +114,9 @@ sont nommés en **Angles morts** en fin de page.
 
 ### Phase 7 — Raisonnement probabiliste et modèles graphiques (AIMA ch. 12-15) — PyMC, ~1 h
 
-14. **[`PyMC-04-Bayesian-Networks.ipynb`](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb)** (30 min) — réseaux bayésiens, inférence
+14. **[`PyMC-04-Bayesian-Networks-Python.ipynb`](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb)** (30 min) — réseaux bayésiens, inférence
     exacte puis MCMC. *Suppose : bases de probabilités.*
-15. **[`PyMC-05-Causal-Inference.ipynb`](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb)** (30 min) — do-calculus, contre-factuels — la
+15. **[`PyMC-05-Causal-Inference-Python.ipynb`](../../MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb)** (30 min) — do-calculus, contre-factuels — la
     jonction moderne d'AIMA ch. 16. *Annexe probabiliste : le [`README PyMC`](../../MyIA.AI.Notebooks/Probas/PyMC/README.md) (4 parcours,
     ~10 h) prolonge cette phase (embryon #5 de [`2026-09-02-curriculum-inventory.md`](../transients/2026-09-02-curriculum-inventory.md)).*
 

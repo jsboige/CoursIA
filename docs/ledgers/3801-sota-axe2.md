@@ -516,7 +516,7 @@ Famille `MyIA.AI.Notebooks/Probas/Infer/` = 19 notebooks `Infer-{1..19}-*.ipynb`
 | Mentions SOTA API (`Variable`/`VariableArray`/`Range`/`InferenceEngine`/`Bernoulli`/`Gaussian`/`Gamma`/`Beta`/`Dirichlet`) | **3 031 occurrences cumulées** | Regex scan des 20 notebooks — preuve d'usage massif, pas import décoratif |
 | Violations C.1 (`raise NotImplementedError` / `assert False` / `1/0`) | **0** | `grep -nE "raise NotImplementedError\|assert False\|1/0"` sur les 20 nb = 0 résultat |
 | CJK parasites | **0** | 4 ranges Unicode scannés = 0 parasite |
-| Fallback Python/PyMC/Julia | **1 disclosure honnête** | Infer-5 cellules markdown 0/13/36/37 = cross-check pédagogique "cross-validation avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb` + cell 14 = cellule mixte (Python + Infer.NET côte à côte) — **validation croisée cross-family**, pas un fallback |
+| Fallback Python/PyMC/Julia | **1 disclosure honnête** | Infer-5 cellules markdown 0/13/36/37 = cross-check pédagogique "cross-validation avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb` + cell 14 = cellule mixte (Python + Infer.NET côte à côte) — **validation croisée cross-family**, pas un fallback |
 | Helper `FactorGraphHelper.cs` | **existe, 274 lignes** | `wc -l FactorGraphHelper.cs` = 274 — wrapper Graphviz légitime (résolution PATH + fallback conda/Program Files, issue #3473) |
 
 ### Findings détaillés
@@ -542,7 +542,7 @@ Famille `MyIA.AI.Notebooks/Probas/Infer/` = 19 notebooks `Infer-{1..19}-*.ipynb`
 
 ### Disclosures honnêtes vérifiées
 
-- (a) `Infer-05-Causal-Inference.ipynb` cellules 0/13/36/37 (markdown) = commentaires pédagogiques "cross-check avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb`. Cellule 14 (code) contient côte à côte une comparaison `pm.sample()` PyMC et `Variable<bool> cloudySpr = Variable.Bernoulli(0.5)` Infer.NET sur le même réseau bayésien `Cloudy → Sprinkler → WetGrass`. **Le moteur primaire reste Infer.NET** (9 appels `.Infer<>()` avec outputs réels dans ce notebook). Ce n'est **pas** un fallback, c'est une **validation croisée cross-family** — force pédagogique, à discloser honnêtement dans le ledger mais **SOTA-OK (Infer.NET autonome)**.
+- (a) `Infer-05-Causal-Inference.ipynb` cellules 0/13/36/37 (markdown) = commentaires pédagogiques "cross-check avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb`. Cellule 14 (code) contient côte à côte une comparaison `pm.sample()` PyMC et `Variable<bool> cloudySpr = Variable.Bernoulli(0.5)` Infer.NET sur le même réseau bayésien `Cloudy → Sprinkler → WetGrass`. **Le moteur primaire reste Infer.NET** (9 appels `.Infer<>()` avec outputs réels dans ce notebook). Ce n'est **pas** un fallback, c'est une **validation croisée cross-family** — force pédagogique, à discloser honnêtement dans le ledger mais **SOTA-OK (Infer.NET autonome)**.
 
 **Cross-check double-vérifié** : (1) audit sub-agent a identifié la présence de `PyMC` dans 4 markdown cells + 1 code cell mixt ; (2) vérification firsthand worker via `python -c` confirme ces 5 cellules — claim confirmée.
 
@@ -2724,7 +2724,7 @@ Part of #3801, #1385
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb` (1 .ipynb — causalité bayésienne + do-calculus, parité Infer-05-Causal-Inference entry #006) |
+| Famille | `MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb` (1 .ipynb — causalité bayésienne + do-calculus, parité Infer-05-Causal-Inference entry #006) |
 | Kernel | `python3` |
 | Owner-lane | **po-2025 strict** (lane Python bayésienne native ; entry #028 PyMC 1-15 c.411 + Infer-extension #018 PyMC-16..19) |
 | Date audit | 2026-07-16 (c.538) |
@@ -2757,7 +2757,7 @@ Part of #3801, #1385
 - **Backdoor adjustment** cell 16 : `P(tempete|do(barometre))=0.310` via formule de Somme vs `pm.do` direct → « Les deux méthodes coïncident (0.310 ~ 0.310) : vérification de cohérence. »
 - **Front-door adjustment** cell 18 : smoke→tar→cancer + U genotype non observé, formule front-door restitue `do(X=1)=0.689` = mutilation directe → « la formule front-door restitue l'effet causal. »
 - **Paradoxe de Simpson** cell 20 : `P(Rec|do(Drug))=0.700` vs `P(Rec|do(NoDrug))=0.500` → « le médicament AIDE causalement » (renversement agrégé vs conditionnel démontré).
-- **Cross-check PyMC-4** cell 14 : réseau Sprinkler sous-graphe `Cloudy→Rain`, pointe `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb` (cross-family validation, pas fallback).
+- **Cross-check PyMC-4** cell 14 : réseau Sprinkler sous-graphe `Cloudy→Rain`, pointe `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb` (cross-family validation, pas fallback).
 
 ### Prong B — problème non-trivial (DISCRIMINATING)
 

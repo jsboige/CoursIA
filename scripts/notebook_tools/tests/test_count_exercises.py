@@ -1752,7 +1752,7 @@ class TestD01CompletedSolutionWithTodo:
             # in some classifiers, but the whitelist here is short and the
             # cost of an exercise slightly under-counted is much smaller
             # than the cost of falsely counting a worked classifier. See
-            # ``00-Parcours-QA-OWUI.ipynb`` cells 13 (`classer` returning
+            # ``OWUI-00-Parcours-QA-Python.ipynb`` cells 13 (`classer` returning
             # ``"a determiner"``) and 15 (`verdict` returning
             # ``"a trancher"``).
             '# Exercice 1 : determiner la categorie.\n'
@@ -2088,7 +2088,7 @@ class TestGenericNoneAssignGate15713:
 
 class TestD01UnpairedHeaders:
     def test_headers_with_no_code_cell_are_declared_instances(self, tmp_path):
-        """CSK (01-GitHub-Copilot-SDK-Binding) holds three exercise headings whose
+        """CSK (CopilotSDK-01-GitHub-Binding-CSharp) holds three exercise headings whose
         `csharp` blocks live INSIDE markdown -- no code cell exists to write in.
         The counter must report them as declared-but-empty, distinct from a
         notebook with genuinely no exercise (R05b demo), which renders 0 with no

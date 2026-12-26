@@ -750,7 +750,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
           "title": "Aspire : orchestrer notre pile GenAI en C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -763,7 +763,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
           "title": "Aspire 3 : Observabilite .NET moderne — Serilog, OpenTelemetry, ActivitySource",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -776,7 +776,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb",
+          "path": "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb",
           "title": "Orleans : des acteurs stateful pour les workloads IA",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -811,7 +811,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/01-Decouverte-QA-OWUI.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/OWUI-01-Decouverte-QA-Python.ipynb",
           "title": "Module 01 — Découverte de Playwright & Open WebUI",
           "duration_minutes": 30,
           "kernel": "Python 3 (ipykernel)",
@@ -824,7 +824,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/03-Chat-Streaming-QA-OWUI.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb",
           "title": "Module 03 — Chat & Streaming LLM",
           "duration_minutes": 30,
           "kernel": "Python 3 (ipykernel)",

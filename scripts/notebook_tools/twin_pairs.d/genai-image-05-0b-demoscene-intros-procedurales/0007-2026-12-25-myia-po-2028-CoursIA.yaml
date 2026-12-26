@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: b083033cb734eb3e1701f66037fbbb0b3337ae1f
+csharp_sha: 10b87895d6ab31f96a851b52a1c964e4dac67aab
+content_python_sha: 87b0871f16e22e90778dd1fb49c9a70906834d5f2d03d8fc3aa47641709080c0
+content_csharp_sha: 45f43b2dbb0f793011d2b20ecae5671a90af0d65c49f86412e3bebd86fc8e0a3
+reason: 'Renommage #31805 (prefixe Image-). Source : liens markdown vers les carnets
+  renommes, et cote C# la constante Carnet de la cellule 5 ; memes nombres de cellules
+  (29 Python, 36 C#). C# re-execute : les 5 images sont identiques pixel pour pixel
+  (seuls des blocs PNG de metadonnees different) et une ligne de duree passe de 3.44
+  s a 3.43 s. Parite semantique conservee.'
+audit_kind: manual
