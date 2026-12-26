@@ -16,12 +16,12 @@
     "MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
     "MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference.ipynb",
     "MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02b-Debugging-Python.ipynb",
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb",
@@ -128,7 +128,7 @@
       "decimal_path": "1.2.1",
       "depth": 2,
       "label_fr": "Configuration et premier modèle",
-      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -136,7 +136,7 @@
       "decimal_path": "1.2.2",
       "depth": 2,
       "label_fr": "Distributions gaussiennes et mélanges",
-      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -152,7 +152,7 @@
       "decimal_path": "1.2.4",
       "depth": 2,
       "label_fr": "Graphes de facteurs et inférence discrète",
-      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -160,7 +160,7 @@
       "decimal_path": "1.2.5",
       "depth": 2,
       "label_fr": "Réseaux bayésiens",
-      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -168,7 +168,7 @@
       "decimal_path": "1.2.6",
       "depth": 2,
       "label_fr": "Inférence causale et do-calculus",
-      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb"
     },
     {
       "level": "subseries",
@@ -387,7 +387,7 @@
           "cell_id": "7d81c7cb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "9d50c4ba"
         }
       ],
@@ -462,23 +462,23 @@
           "cell_id": "d9afb302"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a23ff6f4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "238dab2d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "lecture-post-simple"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "a7fc7c4a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "bd33d3f1"
         }
       ],
@@ -505,7 +505,7 @@
           "cell_id": "c23c8e87"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "f1b6f5e3"
         },
         {
@@ -577,11 +577,11 @@
           "cell_id": "gmwk6d9jwa8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a23ff6f4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "bd33d3f1"
         }
       ],
@@ -635,11 +635,11 @@
           "cell_id": "4lc7vfku415"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "3593c7fd"
         },
         {
@@ -690,11 +690,11 @@
           "cell_id": "torgwp4e0jr"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "cc8c056e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "50e11458"
         }
       ],
@@ -722,7 +722,7 @@
           "cell_id": "kh0nkt1drvg"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-5"
         }
       ],
@@ -835,11 +835,11 @@
           "cell_id": "ftpakk1jco9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "7814aa2d"
         }
       ],
@@ -870,7 +870,7 @@
           "cell_id": "a8595e01"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a1b2c3d4"
         },
         {
@@ -909,15 +909,15 @@
           "cell_id": "274f88c9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "e1ab7aeb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "bc07ac6b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "aa0ed7e"
         }
       ],
@@ -1096,7 +1096,7 @@
           "cell_id": "388daa33"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "c8e2590a"
         }
       ],
@@ -1142,7 +1142,7 @@
           "cell_id": "1f0748dd"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-14"
         },
         {
@@ -1271,7 +1271,7 @@
           "cell_id": "8bb873fa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "86532f58"
         },
         {
@@ -1302,7 +1302,7 @@
           "cell_id": "34a6aa88"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "978a8128"
         }
       ],
@@ -1330,11 +1330,11 @@
           "cell_id": "29bc2eb0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "4c9f1798"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-11"
         }
       ],
@@ -1361,19 +1361,19 @@
           "cell_id": "66769df0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "d6903ecf"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "3c8c3c62"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "ecca77c2"
         }
       ],
@@ -1396,11 +1396,11 @@
           "cell_id": "34a6aa88"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "a5c00340"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-3"
         }
       ],
@@ -1427,11 +1427,11 @@
           "cell_id": "f5e89e66"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "96d9e8e5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "6e953cce"
         }
       ],
@@ -1526,7 +1526,7 @@
           "cell_id": "1a5627132eb9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "715907fb"
         }
       ],
@@ -1550,11 +1550,11 @@
           "cell_id": "d0f03c183fca"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "44f7b002"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "60980a51"
         }
       ],
@@ -1577,7 +1577,7 @@
           "cell_id": "1a5627132eb9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "715907fb"
         }
       ],
@@ -1601,7 +1601,7 @@
           "cell_id": "cb4121b7afaf"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "2b6c5490"
         }
       ],
@@ -1629,11 +1629,11 @@
           "cell_id": "63bf5b6e6dda"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "fe765a62"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "8e4b4a3b"
         }
       ],
@@ -1661,11 +1661,11 @@
           "cell_id": "fab734cd4991"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "90d84c36"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "ca712ea1"
         }
       ],
@@ -1693,11 +1693,11 @@
           "cell_id": "424580f7d8cd"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "aeba42bb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "df8d337b"
         }
       ],
@@ -1728,11 +1728,11 @@
           "cell_id": "infer22-mediation-code"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "055e8d7c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "71042066"
         }
       ],
@@ -1768,19 +1768,19 @@
           "cell_id": "965894bd88ad"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "152cc56b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-13"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "ee6dfddb"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "b4477684"
         }
       ],
@@ -1808,11 +1808,11 @@
           "cell_id": "7300698aebb9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "14c3de0b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb",
           "cell_id": "77ffc216"
         }
       ],
@@ -1840,11 +1840,11 @@
           "cell_id": "a2bd7ba0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "791be0b9"
         }
       ],
@@ -1868,11 +1868,11 @@
           "cell_id": "umwfz1ze02"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "791be0b9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "61bdfe5c"
         }
       ],
@@ -1918,11 +1918,11 @@
       "definition_en": "Formulation of the mixture in which the discrete assignment is summed out analytically: the likelihood becomes continuous again and a gradient-based sampler can handle it without a discrete step.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-12"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "bcea493b"
         }
       ],
@@ -1986,7 +1986,7 @@
           "cell_id": "884410f2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a1b2c3d4"
         }
       ],
@@ -2053,7 +2053,7 @@
           "cell_id": "92ff340e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-6"
         }
       ],
@@ -2072,15 +2072,15 @@
       "definition_en": "Adaptive Hamiltonian Monte Carlo sampler, PyMC's default for continuous parameters: it uses the gradient of the log-density and therefore does not apply to discrete variables.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "62138dcd"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "2a1ef25d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "fuse-4"
         },
         {
@@ -2088,7 +2088,7 @@
           "cell_id": "7f697f0e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-6"
         }
       ],
@@ -2123,11 +2123,11 @@
           "cell_id": "7fd8aeb8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "bbf5d6a0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "ceed91aa"
         },
         {
@@ -2135,15 +2135,15 @@
           "cell_id": "8d8cbdfe"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "18cc824f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "aa05d7e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-6"
         },
         {
@@ -2182,11 +2182,11 @@
           "cell_id": "7fd8aeb8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "bbf5d6a0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "ceed91aa"
         },
         {
@@ -2198,15 +2198,15 @@
           "cell_id": "a162ffb1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "18cc824f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-03-Factor-Graphs-Python.ipynb",
           "cell_id": "aa05d7e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
           "cell_id": "fuse-6"
         },
         {
@@ -2229,11 +2229,11 @@
       "definition_en": "Warnings raised by the Hamiltonian sampler when its numerical integrator fails in a region of high curvature; they indicate that the posterior is poorly explored there.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "bbf5d6a0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "82343736"
         },
         {
@@ -2441,11 +2441,11 @@
           "cell_id": "ykn7nybgejj"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a1b2c3d4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "e5f60718"
         },
         {
@@ -2484,11 +2484,11 @@
       "definition_en": "Effect of a hierarchical model: each group's estimate is pulled towards the population mean, the more strongly the fewer data the group has.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "9a0b1c2d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "3e4f5a6b"
         },
         {
@@ -2511,7 +2511,7 @@
       "definition_en": "Shape of the posterior of a hierarchical model in its centred parameterisation: the spread of the group effects narrows as the population standard deviation becomes small, and the sampler produces divergences there.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a1b2c3d4"
         },
         {
@@ -2543,11 +2543,11 @@
       "definition_en": "Rewriting a group effect as the population mean plus the population standard deviation times a standardised variable; it decouples the levels of the model and avoids the funnel.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "a1b2c3d4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-01-Setup-Python.ipynb",
           "cell_id": "82343736"
         },
         {
@@ -2668,11 +2668,11 @@
       "definition_en": "Check of a fitted model: data are simulated from the posterior and compared with the observed data; a systematic gap reveals a flaw in the model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "ppc-check-intro-8081"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb",
           "cell_id": "ppc-check-8081"
         },
         {
