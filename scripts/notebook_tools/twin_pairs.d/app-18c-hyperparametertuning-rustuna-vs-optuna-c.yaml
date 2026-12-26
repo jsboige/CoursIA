@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "optuna + rustuna", entry: "optuna (TPESampler) et rustuna (portage Rust officiel Optuna) ; terrain k-NN CV en numpy"}
+    csharp: {engine: "code du carnet", entry: "BCL .NET 9 pure, 0 NuGet : terrain k-NN CV et moteur TPE reimplementes from-scratch"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Python = numpy + optuna (TPE) + rustuna (portage Rust officiel par l'equipe Optuna). C# = BCL .NET 9 pure, 0 NuGet, 0 reseau : terrain k-NN CV et moteur TPE reimplementes from-scratch, les deux colonnes Optuna/Rustuna reposant sur UN SEUL moteur TPE a deux flux RNG derives de la graine (seed et seed XOR 0x9E3779B9). Les valeurs exactes du jumeau Python (flux PCG64/numpy, temps Rust contre Python) ne sont pas reproductibles en BCL et sont citees comme donnees ; chaque cellule C# est jugee sur des invariants declares (determinisme a graine fixee, convergence, best_trial egal au max sur les trials, 0/150 suggestions identiques, parite des qualites). Aucun speedup Rust/Python n'est simule : les temps du jumeau mesurent un seul code, la parite y est l'invariant."
   known_differences:
