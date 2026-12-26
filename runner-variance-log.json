@@ -1,107 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-25T08:04:08.737933Z",
-   "runners": {
-    "myia-po-2023-linux-docker-1": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 1.78,
-       "pool_median_minutes": 0.55,
-       "ratio": 3.24,
-       "conclusion": "success",
-       "run_id": 51745197351,
-       "job_id": 159965114611,
-       "started_at": "2026-12-25T07:11:58Z",
-       "completed_at": "2026-12-25T07:13:45Z"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-2": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 1.72,
-       "pool_median_minutes": 0.55,
-       "ratio": 3.12,
-       "conclusion": "success",
-       "run_id": 51750412261,
-       "job_id": 159981784089,
-       "started_at": "2026-12-25T07:50:42Z",
-       "completed_at": "2026-12-25T07:52:25Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001288262": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.85,
-       "pool_median_minutes": 0.52,
-       "ratio": 3.58,
-       "conclusion": "success",
-       "run_id": 51748632462,
-       "job_id": 159976104247,
-       "started_at": "2026-12-25T07:40:26Z",
-       "completed_at": "2026-12-25T07:42:17Z"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-8": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.92,
-       "pool_median_minutes": 0.52,
-       "ratio": 3.71,
-       "conclusion": "success",
-       "run_id": 51748721082,
-       "job_id": 159976381477,
-       "started_at": "2026-12-25T07:37:31Z",
-       "completed_at": "2026-12-25T07:39:26Z"
-      }
-     ]
-    },
-    "GitHub Actions 1001288298": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Secret Scan :: Gitleaks secret scanner",
-       "duration_minutes": 1.75,
-       "pool_median_minutes": 0.52,
-       "ratio": 3.39,
-       "conclusion": "success",
-       "run_id": 51749456384,
-       "job_id": 159978740703,
-       "started_at": "2026-12-25T07:46:38Z",
-       "completed_at": "2026-12-25T07:48:23Z"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-6": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
-       "duration_minutes": 1.72,
-       "pool_median_minutes": 0.51,
-       "ratio": 3.38,
-       "conclusion": "success",
-       "run_id": 51751348165,
-       "job_id": 159984783213,
-       "started_at": "2026-12-25T07:58:11Z",
-       "completed_at": "2026-12-25T07:59:54Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-25T16:50:11.126957Z",
    "runners": {
     "myia-po-2028-linux-docker-3": {
@@ -227,7 +126,30 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-26T10:35:51.750131Z",
+   "runners": {
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.78,
+       "pool_median_minutes": 0.62,
+       "ratio": 4.51,
+       "conclusion": "success",
+       "run_id": 51933186791,
+       "job_id": 160566910144,
+       "started_at": "2026-12-26T10:19:57Z",
+       "completed_at": "2026-12-26T10:22:44Z"
+      }
+     ]
+    }
+   }
   }
  ],
- "signaled": {}
+ "signaled": {
+  "myia-po-2028-linux-docker-1": 2
+ }
 }
