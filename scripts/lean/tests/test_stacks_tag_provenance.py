@@ -17,7 +17,7 @@ import check_stacks_tag_provenance as provenance
 
 class TestStacksTagProvenance(unittest.TestCase):
     def setUp(self):
-        lean_root = REPO_ROOT / "MyIA.AI.Notebooks/SymbolicAI/Lean"
+        lean_root = REPO_ROOT / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques"
         [self.groth_root] = [
             lean_root / name
             for name in ("GROTH", "Grothendieck")
@@ -94,7 +94,7 @@ class TestStacksTagProvenance(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             checker = self.copy_checker(root)
-            lean_root = root / "MyIA.AI.Notebooks/SymbolicAI/Lean"
+            lean_root = root / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques"
             self.copy_witnesses(lean_root / "GROTH")
             for name in ("GROTH", "Grothendieck"):
                 with self.subTest(name=name):
@@ -112,7 +112,7 @@ class TestStacksTagProvenance(unittest.TestCase):
             self.assertNotEqual(missing.returncode, 0)
             self.assertIn("répertoire GROTH ou Grothendieck introuvable", missing.stderr)
 
-            lean_root = root / "MyIA.AI.Notebooks/SymbolicAI/Lean"
+            lean_root = root / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques"
             readme_path, lake_path = self.copy_witnesses(lean_root / "GROTH")
             self.copy_witnesses(lean_root / "Grothendieck")
             ambiguous = self.run_checker(checker)

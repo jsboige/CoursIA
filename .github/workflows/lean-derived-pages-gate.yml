@@ -91,6 +91,12 @@ name: Lean derived pages gate
 #                                  et le fichier, donc `Lean-06-...ipynb` -- la
 #                                  majorite de la table de maturite -- declenchait
 #                                  la porte ; le module porte les deux motifs)
+#   - MyIA.AI.Notebooks/GameTheory/README.md (table des lakes, colonne
+#                                  « Carnets » generee par
+#                                  lean_gametheory_lakes.py -- #24183) et les
+#                                  carnets GameTheory (racine et sous-series),
+#                                  dont les imports remplissent cette colonne
+#   - scripts/lean/check_lean_inventory.py (lecture des `lean_lib`)
 #   - .github/workflows/**         (la carte du materiel lit la couverture CI)
 #   - scripts/lean/ci_lakes.json, scripts/lean/lean_births.json,
 #     scripts/lean/check_axiom_gate_coverage.py, scripts/lean/count_code_sorry.py
