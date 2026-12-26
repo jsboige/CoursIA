@@ -51,6 +51,29 @@ def _run(cmd: list[str], cwd: Path) -> None:
     assert proc.returncode == 0, f"{cmd} failed:\n{proc.stdout}\n{proc.stderr}"
 
 
+@pytest.mark.skipif(
+    os.name != "nt" or shutil.which("powershell") is None,
+    reason="Windows PowerShell 5.1 requis (#33050)",
+)
+def test_windows_powershell_parser_reads_the_script():
+    """Le script s'execute sous PowerShell 7 (#Requires), mais l'analyseur de 5.1
+    doit le lire sans erreur : sans BOM, un tiret cadratin y ferme une chaine."""
+    command = (
+        "$t = $null; $e = $null; "
+        "[void][System.Management.Automation.Language.Parser]::ParseFile("
+        "$env:TARGET_SCRIPT, [ref]$t, [ref]$e); "
+        "$e | ForEach-Object { 'L{0} {1}' -f $_.Extent.StartLineNumber, $_.ErrorId }; "
+        "'errors={0}' -f $e.Count"
+    )
+    proc = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
+        env={**os.environ, "TARGET_SCRIPT": str(SCRIPT)},
+        capture_output=True, timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr[-1500:]
+    assert proc.stdout.split()[-1:] == [b"errors=0"], proc.stdout[-1500:]
+
+
 def _make_project(root: Path, name: str, *, with_checkout: bool) -> Path:
     # with_checkout=False ne crée PAS le répertoire mathlib (même pas vide) :
     # un répertoire vide serait backupé par l'Apply (hadBackup=True) et le
