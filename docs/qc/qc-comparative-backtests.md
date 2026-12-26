@@ -6,6 +6,7 @@
 **Generated** : 2026-06-04 (automated catalog, pending live backtests)
 **Updated** : 2026-06-11 — +3 baselines (MeanReversion v5.2 IBKR, AdaptiveAssetAllocation, PairsTrading). MeanReversion promoted Tier 2 → Tier 1 (0.29 → 0.81). AAA promoted Tier 4 → Tier 1 (untested → 0.509).
 **Updated** : 2026-12-24 — rang 62 (`ETF-Pairs`) : les valeurs publiées (-0,71) ne correspondaient à aucun code ; mesuré QC Cloud 2015-01-01 → 2024-12-31 sur le code livré (dispatch du modèle alpha corrigé, run `a8a6c9656af8fcde2c52026261f89562`) : Sharpe -0,568 / CAGR -0,900 % / MaxDD 14,3 % / gain net -8,65 % / PSR 0,000 %. Le contre-exemple reste un contre-exemple, mais pour la bonne raison : la règle écrite s'exécute et perd de l'argent. See #34379 / #34461.
+**Updated** : 2026-12-26 — rang 61 (`PairsTrading`) : mesure remplacée par celle du code livré, QC Cloud 2015-01-01 → 2024-12-31, projet 41588496, run `774046a861d016e219fff9211c4e5b7c` : Sharpe -0,323 / CAGR +1,234 % / MaxDD 11,300 % / gain net +13,058 % / PSR 0,000 % (496 ordres). Le rendement absolu est positif malgré un Sharpe négatif ; les anciens runs -0,361 et -0,280 proviennent du code v2 non livré (projet 28693651), pas du code du dépôt. Voir #34708.
 **Updated** : 2026-10-22 — rang 17 vérifié post-#2801 et dégradé historique (0.69 → 0.467, re-run natif MCP qc-mcp) ; rang 31b dédoublonné avec le rang 31 (re-exécution native : runtime error). See #21852.
 **Post-#2801 verification** : 2026-06-14 — campaign started. The remediation #2801 (brokerage
 model on 52 strategies via Lot 1 #2812, real fees via Lot 2 #2823/#2864, fixed end-dates via
@@ -275,7 +276,7 @@ Negative Sharpe — either failed strategies or market conditions unfavorable.
 | 58 | EMA-Cross-Alpha | IND | Equities | -0.01 | 2.8 | exploratoire |
 | 59 | TrendFilteredMeanReversion | IND | Equities (SPY) | -0.02 | — | exploratoire |
 | 60 | ForexCarry | IND | FX | -1.11 | -0.5 | exploratoire |
-| 61 | PairsTrading | STAT | Equities | -0.36 | — | exploratoire |
+| 61 | PairsTrading | STAT | Equities | -0.323 | 1.234 | exploratoire — code livré mesuré QC Cloud 2015-01-01 → 2024-12-31, projet 41588496, run `774046a8` ; gain net +13,058 % malgré le Sharpe négatif (voir #34708) |
 | 62 | ETF-Pairs | STAT | Equities (10 constituants de l'ETF IYM) | -0.568 | -0.9 | exploratoire — mesuré QC Cloud **2015-01-01 → 2024-12-31** (fenêtre de dix ans), hors de la période commune **2018-01-01 → 2024-12-31** : valeurs non comparables terme à terme avec les lignes alignées du #1630 |
 
 ***
@@ -361,7 +362,7 @@ Standardized backtest results from QC Cloud via MCP qc-mcp-lite. Period: 2018-01
 | MeanReversion v5.2 | 30776121 | 2015-2024 | **0.810** | 10.040 | 7.5 | 46.8 | `b2c5b08f` | Promoted Tier 2→1. Calmar 1.34 (best risk-adj). PSR 46.8% |
 | AdaptiveAssetAllocation | 28693649 | 2008-2024 | 0.509 | 8.008 | 18.9 | 10.6 | `89e8aaef` | Promoted Tier 4→1. Min-var + momentum |
 | Cloud-MeanReversion-Sectors (v1) | 33211207 | 2018-2025 | 0.067 | 3.793 | 41.7 | 1.0 | `85bcef2b` | RSI(14) mean-rev 11 sector ETFs, IBKR. v1 default (no regime filter). Near-zero aligned, PSR 1.0%, MaxDD 42% (no regime filter exits bears). Promoted Tier 4→2. v2/v3 (regime filter + stop-loss) variants untested |
-| PairsTrading | 28693651 | 2015-2024 | -0.280 | 1.101 | 15.9 | 0.0 | `1ed0de9d` | Confirms exploratoire. PSR 0.001% |
+| PairsTrading | 41588496 | 2015-2024 | -0.323 | 1.234 | 11.300 | 0.0 | `774046a8` | Code livré du dépôt, QC Cloud : 496 ordres ; gain net +13,058 % (+$15,019.88) malgré le Sharpe négatif. `main.py` fixe le capital initial à $100,000 (`set_cash`), mais le rapport MCP ne fournit pas de champ distinct de capital initial ; aucune valeur n'est déduite des montants arrondis. Les anciens runs `a743cb3f` (-0,361) et `1ed0de9d` (-0,280) viennent du v2 non livré, projet 28693651. |
 | AssetClassMomentum-QC | 33209767 | 2018-2025 | 0.22 | 6.644 | 28.1 | 3.8 | `6746f155` | 5-ETF momentum top-3 (SPY/EFA/BND/VNQ/GSG, 252d), IBKR. Weak aligned, PSR 3.8%. Promoted Tier 4→2 |
 | Cloud-RiskParity-Composite | 30820857 | 2018-2025 | 0.027 | 3.504 | 24.4 | 1.2 | `b184b13e` | 6-asset rotation (SPY/TLT/GLD/EFA/EEM/DBC, SMA200+6m mom, eq-wt, IBKR). Near-flat aligned, PSR 1.2%. Promoted Tier 4→2. totalOrders=0 = wrapper extraction artifact (CAGR 3.5% ⇒ real trades) |
 | Cloud-SectorRotation-Momentum | 30821748 | 2018-2025 | -0.029 | 2.125 | 42.7 | 0.5 | `58fb0a94` | 5-ETF momentum-weighted rotation (QQQ/SPY/EFA/GLD/IWM+SHY, SMA200+6m), IBKR. First Tier-3 backbone (negative), momentum-weighting underperformed equal-weight #79. Promoted Tier 4→3 |
@@ -538,7 +539,7 @@ ou `Sigma` est la **matrice de covariance** complete (correlations incluses). R�
 
 20. **AdaptiveAssetAllocation: confirmed robuste**: Sharpe 0.509, CAGR 8.0%, MaxDD 18.9% (2008-2024, 16 years). Min-var + momentum approach produces steady returns. PSR 10.6%.
 
-21. **PairsTrading: structural failure confirmed**: Sharpe -0.28 on aligned period, PSR 0.001%. OLS hedge + cointegration still produces negative alpha. Remains exploratoire/pedagogical.
+21. **PairsTrading: le code livré s'exécute, mais son Sharpe est négatif** : QC Cloud 2015-01-01 → 2024-12-31, projet 41588496, run `774046a8` : Sharpe -0,323, CAGR +1,234 %, MaxDD 11,300 %, gain net +13,058 % (+$15,019.88), PSR 0,000 %, 496 ordres. Le gain absolu est positif ; il ne rend pas le Sharpe positif. Les anciens -0,361 et -0,280 décrivent le v2 non livré, pas ce code. La stratégie reste un contre-exemple pédagogique ; voir #34708.
 
 ### Première vague de backbones no-ML, 2026-06-22 (#22-#28)
 
@@ -720,7 +721,7 @@ The table makes the family hierarchy explicit: the regime switch (#26) is the di
 | HighBookToMarketFScore-QC | 2.09 | 0.411 | -1.679 | 2.09 = Sharpe OOS 1 an de la fiche, autre fenêtre (#25264) ; MaxDD 60% |
 | MeanReversion | 0.29 (old) | **0.810** (v5.2) | +0.520 | v5.2 IBKR dramatically better. Calmar 1.34 |
 | AdaptiveAssetAllocation | untested | 0.509 | +0.509 | First aligned baseline. Min-var + momentum |
-| PairsTrading | -0.36 | -0.280 | +0.080 | Marginal improvement, still exploratoire |
+| PairsTrading | -0.361 (v2, 2010-2026) | -0.280 (v2, 2015-2024) | n/a | Deux runs historiques du projet 28693651 portent sur un code v2 non livré ; fenêtres différentes, donc delta non comparable. Mesure séparée du code livré : -0.323 (2015-2024), projet 41588496, run `774046a8` ; voir #34708. |
 
 ***
 
@@ -732,7 +733,7 @@ The table makes the family hierarchy explicit: the regime switch (#26) is the di
 
 3. ~~**Student strategies (ESGF #1405)**: DualMomentum, RiskParity, ValueFactor, OptionWheel backtestees~~ — Done, 4/6 valides
 
-3b. ~~**Run baselines for MeanReversion, AAA, PairsTrading**~~ — Done 2026-06-11. MeanReversion promoted Tier 2→1 (0.81), AAA promoted Tier 4→1 (0.509), PairsTrading confirmed exploratoire (-0.28)
+3b. ~~**Run baselines for MeanReversion, AAA, PairsTrading**~~ — Done 2026-06-11. MeanReversion promoted Tier 2→1 (0.81), AAA promoted Tier 4→1 (0.509). Le run historique PairsTrading (-0.280, projet 28693651) portait le v2 non livré ; il est superseded pour le code livré par la mesure QC Cloud 2015-2024 (-0.323, projet 41588496, run `774046a8` ; #34708).
 
 4. ~~**Transaction cost sensitivity analysis**: Estimated turnover and cost impact for all 10 research baselines~~ — Done (See #1407)
 
@@ -809,7 +810,7 @@ Source code analysis of all 10 research projects. Zero strategies have explicitl
 | ForexCarry | 28657908 | NONE | `OANDA, MARGIN` | YES (`brokerage=oanda/none`) | OANDA schedule |
 | AdaptiveAssetAllocation | 28693649 | NONE | NONE | NO | QC defaults |
 | MeanReversion | 30776121 | NONE | `IBKR, MARGIN` | NO | IBKR tiered (v5.2 IBKR baseline) |
-| PairsTrading | 28693651 | NONE | NONE | NO | QC defaults |
+| PairsTrading | 41588496 | NONE | `IBKR, MARGIN` | NO | IBKR tiered (code livré, `set_brokerage_model`; run `774046a8`) |
 
 ### Turnover Estimation
 
@@ -948,6 +949,6 @@ Backtest-validated fee sensitivity for strategies with configurable brokerage pa
 
 ## Data Source
 
-- QC Cloud API via `qc-mcp-lite` — backtest IDs verified 2026-06-05, updated 2026-06-11 (MeanReversion, AAA, PairsTrading)
+- QC Cloud API via `qc-mcp-lite` — backtest IDs verified 2026-06-05 ; MeanReversion and AAA updated 2026-06-11 ; PairsTrading remeasured on code livré 2026-12-26 (run `774046a8`, #34708)
 - `projects/catalog.json` (dossier `MyIA.AI.Notebooks/QuantConnect/projects/`) — métadonnées de référence ; le nombre d'entrées se mesure par `python -c "import json;print(len(json.load(open('MyIA.AI.Notebooks/QuantConnect/projects/catalog.json',encoding='utf-8'))))"`
 - `projects/README.md` + `STRATEGIES_DETAIL.md` — human-readable catalog

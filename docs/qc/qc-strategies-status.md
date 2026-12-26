@@ -124,7 +124,7 @@ Backtests cross-stratégies 2022–2024 (stress test) — un visiteur peut antic
 | Recherche uniquement (pas d'algo déployable) | 5 | notebook de recherche sans `main.py` déployable |
 | Stub (code non créé) | 2 | README : exercice planifié, fichiers de code non créés |
 | Squelette/template (pas de stratégie active) | 2 | README : template/skeleton, pas de stratégie active |
-| Contre-exemple pédagogique | 2 | `PairsTrading` BROKEN (pédagogie) ; `ETF-Pairs` dispatch du modèle alpha corrigé le 24/12/2026 (mesuré QC Cloud 2015-01-01 → 2024-12-31 : Sharpe -0,568 / PSR 0,000 % — reste un contre-exemple, la règle écrite s'exécute et perd de l'argent) |
+| Contre-exemple pédagogique | 2 | `PairsTrading` : QC Cloud 2015-01-01 → 2024-12-31, projet 41588496, run `774046a8` : Sharpe -0,323 mais gain net +13,058 % (rendement absolu positif, Sharpe négatif) ; `ETF-Pairs` : Sharpe -0,568 et gain net -8,65 % (perte absolue). Les deux restent des contre-exemples pour des motifs distincts ; voir #34708 et #34379 / #34461. |
 | Archivé / superseded | 3 | README/en-tête : archived / plafond structurel documenté (MomentumStrategy, SectorMomentum reclassés firsthand c.570) |
 | Research phase | 1 | README : research phase (WIP) |
 | Démonstration pédagogique | 1 | README : educational demo |
@@ -914,12 +914,12 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 | `RL-Portfolio` | `projects/RL-Portfolio/` | RL (squelette) | Squelette | README : « Template/skeleton (no active strategy) » + main.py: class RLPortfolioAlgorithm(QCAlgorithm) |
 | `Reinforcement-Learning-Trading` | `projects/Reinforcement-Learning-Trading/` | RL (squelette) | Squelette | README : « Template/skeleton (no active strategy) » + main.py: class ReinforcementLearningTrading(QCAlgorithm) |
 
-#### Contre-exemple pédagogique (1 BROKEN + 1 dispatch corrigé, résultat négatif) (2)
+#### Contre-exemple pédagogique (2 stratégies mesurées : Sharpe négatif avec gain absolu positif, et perte absolue) (2)
 
 | Stratégie | Chemin | Type | Statut (best-guess) | Signal source (fichier/ligne ou nom) |
 |-----------|--------|------|---------------------|--------------------------------------|
 | `ETF-Pairs` | `projects/ETF-Pairs/` | Pairs (dispatch corrigé) | Contre-exemple (mesuré) | README : « Statut : DEFAUTS CORRIGES, RESULTAT NEGATIF (24/12/2026) » + main.py: class ETFPairsTrading(QCAlgorithm) — mesuré QC Cloud 2015-01-01 → 2024-12-31 : Sharpe -0,568 / CAGR -0,900 % / MaxDD 14,3 % / gain net -8,65 % / PSR 0,000 % — reste un contre-exemple : la règle annoncée s'exécute enfin, et elle perd de l'argent — **dépendance de fusion** : la correction du modèle alpha (#34461) doit être fusionnée avant ce census (#34379) ; voir #34379 / #34461 |
-| `PairsTrading` | `projects/PairsTrading/` | Pairs (cassé) | Contre-exemple | README : « Statut : BROKEN — contre-exemple à visée pédagogique » + main.py: class PairsTrading(QCAlgorithm) |
+| `PairsTrading` | `projects/PairsTrading/` | Pairs (code livré, QC Cloud 2015-2024) | Contre-exemple mesuré | Projet 41588496, run `774046a8` : Sharpe -0,323, CAGR +1,234 %, MaxDD 11,300 %, gain net +13,058 %, PSR 0,000 %, 496 ordres. Le gain absolu est positif malgré le Sharpe négatif ; `main.py` définit le capital initial à $100,000 (`set_cash`), mais le rapport ne donne pas de champ distinct de capital initial. Voir #34708. |
 
 #### Archivé / superseded (3)
 
