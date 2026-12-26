@@ -1,4 +1,4 @@
-- name: "ICT-Dissociation-SaillancePregnance C#"
+- name: "ICT-Dissociation Saillance Pregnance C#"
   family: IIT/ICT-Series
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb
