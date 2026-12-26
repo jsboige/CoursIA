@@ -1135,8 +1135,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_en.ipynb",
-   "sha1_fr": "dbdfedb88cbd829d420d75fed02a4f88edac00cc",
-   "sha1_en": "2d460fe1dc358712b6c33e91e95bd00e094d35da",
+   "sha1_fr": "78953eaf824eb56c4e762923e7feb68eb59c0043",
+   "sha1_en": "d86263c5dfe6b9ed07c5e63b5d8d7c48fa71a75f",
    "sources_sha1_fr": "c9f812747e2de286c0a8d38e6231b1bf5a0bc83d",
    "sources_sha1_en": "704ca4f1affa062c9524238b67cdc220c5911c69"
   },
@@ -1162,8 +1162,8 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research_en.ipynb",
-   "sha1_fr": "707f8a44b526fe83dd04d95dc9c2939050ef6099",
-   "sha1_en": "35a7359f2817bfcc3d7a88520925e9a3993d2e33",
+   "sha1_fr": "8efaf013d8de0a3390f966f1f69ad356b85dc829",
+   "sha1_en": "fe310775e3b32623430d1fcc0c1caac9c85d000d",
    "sources_sha1_fr": "f4d1c5cb911e7267db79d25abd2a98d8b7a78796",
    "sources_sha1_en": "0a0ae402e43743a59cdf0fabf5fb7a3c1cc820aa"
   },
