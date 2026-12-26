@@ -1,0 +1,16 @@
+- name: "ICT-19-EnjeuBattery C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le paquet `ict` est un module Python local du depot, sans equivalent .NET qualifie : la voie SOTA est le pont qualifie Python.NET (`pythonnet` 3.1.0 + `Config/PythonNetLoader.cs`), effectivement branche et execute sur le noyau `.net-csharp`. Le cote C# appelle donc les organes Python natifs plutot que de les reimplementer. L'accretion 'from scratch' (BCL .NET seule, ICT-19c) est livree a cote et n'est pas un jumeau."
+  engines:
+    python: {engine: "ict package on numpy", entry: "ict.stake.stake_index, ict.reaction_diffusion.GrayScott, ict.agency.recovery_score, ict.time_arrow.entropy_production"}
+    csharp: {engine: "ict package on numpy", entry: "pont Python.NET qualifie (pythonnet 3.1.0) : PythonNetLoader.Initialize + Py.CreateScope + scope.Exec, memes points d'entree `ict` que le cote Python"}
+  implementation_independence: same-engine
+  known_differences:
+    - "Jumeau de pont : les deux cotes obtiennent le resultat du MEME moteur (le paquet local `ict` sur numpy) -- le cote C# y accede par le pont Python.NET qualifie. La parite est donc verifiee par construction : chaque valeur affichee par la source est retrouvee par le pont et portee par une assertion executable (tolerance = demi-unite d'affichage de la source, 5e-4 / 5e-5 / 5e-6). Verdict dual identique a la source : gate ENJEU-1 champ OK, gate scalaire FAIL, gate ENJEU-2 partiel FAIL."
+    - "La source trace `recovery_curve` avec matplotlib ; le jumeau C# n'a pas de bibliotheque graphique : il affiche les invariants de la MEME courbe (ecart |x-ancre| de 5.0000 a 0.0528 sur 50 pas pour la restauratrice, a 24.1746 pour la marche biaisee), calcules par le meme organe `ict.stake.recovery_curve`."
+    - "Les trois exercices (S1, S3 et le pas personnalise) sont des stubs C# (`S1Step`, `S3Step`, `CustomStep`) qui rendent l'entree et affichent 'Exercice a completer -- TODO etudiant' : aucune erreur volontaire (regle C.1 du depot) ; les consignes, les indices et les references de section de la source sont conserves."
+    - "Accretion 'from scratch' livree a cote : ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb (BCL .NET seule, aucun paquet NuGet ni reseau) reecrit les mesures en C# autonome. Ce n'est pas un jumeau : aucune entree de registre, et le carnet Python ne le presente pas comme sa 'Version C#'."

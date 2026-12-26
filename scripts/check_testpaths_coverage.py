@@ -238,6 +238,10 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # BTC-VolTarget-QC/tests (#34473) : dossier neuf apporté avec le test des
         # quantités, câblé des trois côtés dans la même PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests",
+        # HAR-RV-J-Kelly/tests et Vol-Ensemble-Conservative/tests (#34669) :
+        # dossiers neufs, prevision de variance de main.py extraite par AST.
+        "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/tests",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/tests",
         # Paradox46Correlation/tests (#34552) : dossier neuf apporté avec le test
         # du rééquilibrage mensuel, câblé des trois côtés dans la même PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Correlation/tests",

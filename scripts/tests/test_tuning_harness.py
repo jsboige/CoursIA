@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "MyIA.AI.Notebooks" / "Search" / "Part3-Cas-p
 from tuning_harness import (  # noqa: E402
     BenchResult,
     bench,
+    best_trace_of,
     best_value_of,
     compare,
     render_table,
@@ -95,6 +96,19 @@ class TestBestValueOf:
         l'argmax de valeurs toutes negatives reste le plus proche de zero."""
         study = FakeStudy([FakeTrial([-600.1]), FakeTrial([-900.9])])
         assert best_value_of(study) == -600.1
+
+
+class TestBestTraceOf:
+    def test_returns_cumulative_maximum_for_list_values(self):
+        study = FakeStudy([FakeTrial([-3.0]), FakeTrial([-1.0]), FakeTrial([-2.0])])
+        assert best_trace_of(study) == (-3.0, -1.0, -1.0)
+
+    def test_skips_failed_trials_without_resetting_best(self):
+        study = FakeStudy([FakeTrial([-4.0]), FakeTrial(None), FakeTrial([-2.0])])
+        assert best_trace_of(study) == (-4.0, -2.0)
+
+    def test_empty_study_returns_empty_trace(self):
+        assert best_trace_of(FakeStudy([])) == ()
 
 
 class TestBench:

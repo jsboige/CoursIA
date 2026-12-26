@@ -6,7 +6,7 @@ Logique reprise du jumeau ``Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb``
 contrat REST JSON du service notebook-http (issue #27217).
 
 L'organe natif du calcul est la forme fermee EP : elle est implementee ici en
-Python pur (``math.erf``), SANS reimplementation du moteur Infer.NET. La
+Python pur (module ``math`` seul), SANS reimplementation du moteur Infer.NET. La
 bibliotheque publique ``trueskill`` (Heungsub Lee, reference communautaire)
 n'est utilisee QUE par les tests, comme verification independante du cœur —
 jamais appelee par ce module (regle organ-first : l'organe calcule, la
@@ -53,6 +53,116 @@ def _phi(t: float) -> float:
 def _Phi(t: float) -> float:
     """Fonction de repartition de la Gaussienne centree reduite."""
     return 0.5 * (1.0 + math.erf(t / math.sqrt(2.0)))
+
+
+_RACINE_2 = math.sqrt(2.0)
+_RACINE_PI_SUR_2 = math.sqrt(math.pi / 2.0)
+
+
+def _erfcx(t: float) -> float:
+    """``exp(t^2) * erfc(t)`` pour ``t >= 0``, sans debordement ni sous-flottement.
+
+    ``erfc(t)`` tombe a zero a partir de ``t ~ 27,3`` alors que ce produit
+    reste d'ordre ``1 / (t * sqrt(pi))`` : c'est la queue de la Gaussienne
+    rapportee a sa densite. En dessous de 26, le produit se calcule tel quel ;
+    au-dela, il prend son developpement asymptotique
+
+        erfcx(t) = (1 / (t * sqrt(pi))) * (1 - 1/(2 t^2) + 3/(2 t^2)^2 - ...),
+
+    dont les termes decroissent assez vite des 26 pour que sept suffisent
+    (le huitieme peserait moins de 2e-17).
+    """
+    if t < 26.0:
+        return math.exp(t * t) * math.erfc(t)
+    terme = 1.0 / (t * math.sqrt(math.pi))
+    somme = terme
+    raison = -1.0 / (2.0 * t * t)
+    for k in range(1, 7):
+        terme *= (2.0 * k - 1.0) * raison
+        somme += terme
+    return somme
+
+
+def _integrale_bande(a: float, w: float, e: float) -> float:
+    """Integrale de ``0`` a ``w`` de ``exp(a*u - u^2/2)``, pour ``a <= 0`` et ``w > 0``.
+
+    ``e = a*w - w^2/2`` (``<= 0``) est le logarithme du rapport de l'integrand
+    entre ses deux bords. La forme est choisie d'apres ce rapport :
+
+    - bande etroite (``e > -1``) : la somme ``w * S``, avec
+
+          S = somme(n >= 0) He_n(a) * w^n / (n+1)!,
+
+      ou ``He_n`` est le polynome de Hermite probabiliste ; c'est le
+      developpement en serie de la primitive, dont les termes restent de
+      l'ordre du resultat ;
+    - sinon : la forme fermee
+
+          sqrt(pi/2) * (erfcx(-a/sqrt(2)) - erfcx(-(a - w)/sqrt(2)) * exp(e)),
+
+      ou la difference ne porte que sur des quantites de meme ordre.
+    """
+    if e > -1.0:
+        p = a * w
+        q = 0.5 * w * w
+        anterieur, courant = 1.0, p
+        factorielle = 1.0
+        somme = 1.0
+        petits = 0
+        for n in range(1, 60):
+            factorielle *= n + 1
+            terme = courant / factorielle
+            somme += terme
+            petits = petits + 1 if abs(terme) < 1e-19 else 0
+            if petits == 3:
+                break
+            anterieur, courant = courant, p * courant - 2.0 * q * n * anterieur
+        return w * somme
+    return _RACINE_PI_SUR_2 * (
+        _erfcx(-a / _RACINE_2) - _erfcx(-(a - w) / _RACINE_2) * math.exp(e)
+    )
+
+
+def _moments_bande(a: float, b: float) -> Tuple[float, float]:
+    """``(V, W)`` de la Gaussienne centree reduite tronquee a la bande [b, a].
+
+    Pour ``Z`` de loi N(0, 1) conditionnee a ``b <= Z <= a`` : ``V = E[Z]`` et
+    ``W = 1 - Var(Z)``. Par integration par parties, avec ``D = Phi(a) - Phi(b)``,
+
+        V = (phi(b) - phi(a)) / D,
+        W = V^2 + (a*phi(a) - b*phi(b)) / D.
+
+    Evaluees telles quelles, ces expressions divisent par zero des que ``D``
+    n'est plus representable (marge nulle, bande lointaine) et perdent leurs
+    chiffres bien avant, parce que ``D`` est une difference de nombres plus
+    grands que lui. Trois cas, sans aucune difference de ce genre :
+
+    - ``a == b`` : la bande se reduit a un point, la loi tronquee est
+      degeneree : ``V = a`` et ``W = 1`` ;
+    - bande a cheval sur zero (``b < 0 < a``) : ``D`` est la difference de
+      deux termes de signes opposes,
+      ``0.5 * (erf(a/sqrt(2)) - erf(b/sqrt(2)))`` ; les numerateurs gardent
+      leur forme directe ;
+    - bande a gauche de zero (``b < a <= 0``) : tout est rapporte a la densite
+      du bord le plus proche de zero. Avec ``w = a - b``,
+      ``e = a*w - w^2/2``, ``I1 = 1 - exp(e)`` et ``I0`` l'integrale rendue
+      par ``_integrale_bande(a, w, e)`` (``D = phi(a) * I0``),
+
+          V = -I1 / I0,        W = V^2 + (w + b*I1) / I0.
+    """
+    if a == b:
+        return a, 1.0
+    if b < 0.0 < a:
+        denom = 0.5 * (math.erf(a / _RACINE_2) - math.erf(b / _RACINE_2))
+        phi_a, phi_b = _phi(a), _phi(b)
+        v = (phi_b - phi_a) / denom
+        return v, v * v + (a * phi_a - b * phi_b) / denom
+    w = a - b
+    e = a * w - 0.5 * w * w
+    i1 = -math.expm1(e)
+    i0 = _integrale_bande(a, w, e)
+    v = -i1 / i0
+    return v, v * v + (w + b * i1) / i0
 
 
 def V(t: float) -> float:
@@ -137,27 +247,42 @@ def draw_margin(draw_probability: float, size: int, beta: float) -> float:
     return _ppf((draw_probability + 1) / 2.0) * math.sqrt(size) * beta
 
 
-def V_draw(diff: float, margin: float) -> float:
-    """V du match nul, troncature bilaterale sur |d| < margin."""
+def _moments_nul(diff: float, margin: float) -> Tuple[float, float]:
+    """``(V, W)`` du facteur de nul, pour une marge normalisee ``margin``.
+
+    La troncature bilaterale porte sur ``|d| < margin`` : bande de travail
+    ``[b, a] = [-margin - |diff|, margin - |diff|``, retournee par symetrie
+    quand ``diff < 0``.
+    """
     abs_diff = abs(diff)
-    a = margin - abs_diff
-    b = -margin - abs_diff
-    denom = _Phi(a) - _Phi(b)
-    numer = _phi(b) - _phi(a)
-    v = (numer / denom) if denom else a
-    return v * (-1.0 if diff < 0 else 1.0)
+    v, w = _moments_bande(margin - abs_diff, -margin - abs_diff)
+    return v * (-1.0 if diff < 0 else 1.0), w
+
+
+def V_draw(diff: float, margin: float) -> float:
+    """V du match nul, troncature bilaterale sur ``|d| < margin``.
+
+    Marge nulle : la bande se reduit au point ``d = 0`` et ``V`` vaut sa
+    limite, ``-diff``.
+    """
+    return _moments_nul(diff, margin)[0]
 
 
 def W_draw(diff: float, margin: float) -> float:
-    """W du match nul, troncature bilaterale sur |d| < margin."""
-    abs_diff = abs(diff)
-    a = margin - abs_diff
-    b = -margin - abs_diff
-    denom = _Phi(a) - _Phi(b)
-    if not denom:
-        return 0.0
-    v = V_draw(diff, margin)
-    return (v ** 2) + (a * _phi(a) - b * _phi(b)) / denom
+    """W du match nul, troncature bilaterale sur ``|d| < margin``.
+
+    ``W = 1 - Var`` de la loi tronquee, en unite de variance prior : c'est le
+    facteur commun de reduction de la variance. Il tend vers ``1`` chaque fois
+    que la loi tronquee devient de variance quasi nulle :
+
+    - marge nulle (``draw_probability`` nul, valeur par defaut du contrat) : la
+      bande se reduit au point ``d = 0`` ; l'egalite exacte des performances
+      est observee ;
+    - bande tres eloignee de la moyenne (``A = |d| - margin`` grand) : la loi
+      tronquee se concentre au bord de la bande, avec une variance en
+      ``1/A^2``.
+    """
+    return _moments_nul(diff, margin)[1]
 
 
 def match_update_draw(
@@ -263,7 +388,9 @@ def _apply_game(
 
     Deux equipes de meme rang font match nul : la paire est traitee par le
     facteur de nul (rapprochement des competences), avec la marge de nul
-    deduite de ``draw_probability`` et du nombre de joueurs de la paire.
+    deduite de ``draw_probability`` et du nombre de joueurs de la paire. Une
+    probabilite de nul nulle laisse la marge nulle : le nul est alors
+    l'observation exacte de l'egalite des performances.
     """
     beta2 = beta * beta
     for i in range(len(teams) - 1):

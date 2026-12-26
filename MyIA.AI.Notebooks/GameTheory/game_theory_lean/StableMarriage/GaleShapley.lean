@@ -122,10 +122,11 @@ theorem gale_shapley_stable (prof : PrefProfile n) :
     fun m w => gsNoBlockingPairs prof hterm hcon hwp hdown hmp hbest m w⟩
 
 /--
-Le matching de Gale-Shapley est man-optimal : chaque homme obtient la meilleure
+Il existe un mariage man-optimal : chaque homme y obtient la meilleure
 partenaire possible parmi tous les mariages stables.
 
-C'est le théorème d'optimalité pour le côté qui propose.
+L'énoncé établit l'existence d'un tel mariage, à partir d'un mariage stable ;
+il ne dit pas que c'est le mariage rendu par l'algorithme de Gale-Shapley.
 -/
 theorem gale_shapley_man_optimal (prof : PrefProfile n) :
     ∃ μ : Matching n, IsManOptimal prof μ :=

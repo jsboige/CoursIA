@@ -40,7 +40,7 @@ if str(_PYMC_DIR) not in sys.path:
 
 import pymc_causal_organs as pco  # noqa: E402
 
-_NOTEBOOK = _PYMC_DIR / "PyMC-05-Causal-Inference.ipynb"
+_NOTEBOOK = _PYMC_DIR / "PyMC-05-Causal-Inference-Python.ipynb"
 
 
 def _code_cells() -> list[str]:

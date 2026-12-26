@@ -13,6 +13,7 @@ import Sudoku.Wings
 import Sudoku.Fish
 import Sudoku.Chains
 import Sudoku.TraceCheck
+import Sudoku.Stalled
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -150,6 +151,13 @@ Voir issue #4055 (roadmap Lean #4038).
   trace réelle de 52 pas d'une grille d'Easy51 est acceptée (`trace_corpus_acceptee`),
   sa grille rejouée est complète (`trace_corpus_complete`), et deux traces fausses
   sont rejetées (`trace_faussee_valeur`, `trace_faussee_portee`).
+- `Sudoku.Stalled` : le **témoin d'un état où les règles s'arrêtent** (T7 de #29197) —
+  une seule portée de deux cellules, l'état vide : deux solutions compatibles
+  distinctes (`stalled_two_solutions`), aucun effet `Justified`, ni placement ni
+  élimination (`stalled_system_stops`, `stalled_no_place`, `stalled_no_elim`), huit
+  enveloppes `stalled_no_*` qui réfutent les prémisses des quinze règles comptées par
+  `rule_class_coverage.py`, et `stalled_not_unique`. Limite assumée : le témoin a deux
+  solutions, la question d'un arrêt sur un état à solution unique reste ouverte.
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
@@ -160,7 +168,9 @@ Voir issue #4055 (roadmap Lean #4038).
   temps : sens direct `solution_imp_exact_cover` + sens retour
   `exact_cover_imp_solution` ; (3) le **transfert d'unicité**
   `unique_solution_iff_unique_exact_cover` — unicité de solution et unicité de
-  couverture exacte sont la même propriété, toujours sous « pleine maison ».
+  couverture exacte sont la même propriété, toujours sous « pleine maison » ;
+  (4) un **témoin d'arrêt** — un état qui garde des solutions compatibles alors
+  qu'aucun effet n'y est justifié (`stalled_system_stops`).
 - Axiomes : trio standard du noyau Lean 4 (`propext`, `Classical.choice`,
   `Quot.sound`) — `Classical.choice` intervient pour la construction non
   constructive `fromSelection` (extraire un témoin par cellule depuis l'`∃!` de

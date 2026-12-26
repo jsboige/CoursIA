@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 3872b8381898c848341a2d386f5ea2268b0dfb65
+csharp_sha: 8c8b59866de953801f77637b252146dd1cec4021
+content_python_sha: 3baac0a5747b135e521a15fe2926385fa66a49d5e719757a8290698ea45e24e0
+content_csharp_sha: 1fa0d88dce84f6f516fc3fa76e9bc4df24e5c2b90ee325abb0d505cdbe22f0cc
+rust_sha: b7586e701efbe38c94099f2fbbd362992c354da7
+content_rust_sha: 9d8efe8aa37a7ba8d37a4e623adbd3229a8f128cf8b0e85fcb021593bdc199e4
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [GROTH-05b-GelfandKirillov-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 44a3f5f3f2e5
+  / contenu b5cc8e40d217 (attestation scripts/notebook_tools/twin_pairs.d/groth-05b-gelfandkirillov-c/0003-2026-12-23-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

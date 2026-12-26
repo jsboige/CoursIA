@@ -5,9 +5,9 @@
       "id": "fondations-probabilistes",
       "description": "PyMC : mise en route, réseaux bayésiens et hiérarchie avant les axiomes de décision DecPyMC-01 à 03. Le prérequis relève de la modélisation probabiliste, sans confondre les séries.",
       "notebooks": [
-        "Probas/PyMC/PyMC-01-Setup.ipynb",
-        "Probas/PyMC/PyMC-04-Bayesian-Networks.ipynb",
-        "Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb",
+        "Probas/PyMC/PyMC-01-Setup-Python.ipynb",
+        "Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb",
+        "Probas/PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb",
         "Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
         "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
         "Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb"
@@ -63,8 +63,8 @@
       "branch": "actuariat",
       "notebooks": [
         "ML/ML.Net/ML-05b-Series-Temporelles-Classiques-Python.ipynb",
-        "Probas/PyMC/PyMC-16-Kalman-Filter.ipynb",
-        "Probas/PyMC/PyMC-17-Change-Point.ipynb"
+        "Probas/PyMC/PyMC-16-Kalman-Filter-Python.ipynb",
+        "Probas/PyMC/PyMC-17-Change-Point-Python.ipynb"
       ]
     },
     {

@@ -111,9 +111,9 @@ def render_markdown(
     refuses = [v for v in verdicts if not v.eligible]
 
     lines: List[str] = []
-    lines.append("# Eligibilite Pyodide (JupyterLite) des carnets Python")
+    lines.append("<!-- FICHIER GENERE par scripts/notebook_tools/pyodide_eligibility.py -- ne pas editer a la main. -->")
     lines.append("")
-    lines.append("<!-- Genere par scripts/notebook_tools/pyodide_eligibility.py -- ne pas editer a la main. -->")
+    lines.append("# Eligibilite Pyodide (JupyterLite) des carnets Python")
     lines.append("")
     lines.append("Perimetre : carnets Python suivis par git, hors `_output`, `_en` et `_archive`.")
     lines.append("La famille Python se lit sur la langue declaree (`language_info.name`), le nom du")

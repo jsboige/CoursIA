@@ -423,7 +423,7 @@ Trois sous-dossiers complètent la série sans être des notebooks :
 
 <!-- CATALOG-STATUS
 series: GenAI
-pedagogical_count: 376
-breakdown: Texte=62, Audio=53, Image=37, PostTraining=30, Plateformes-Conversationnelles=28, SemanticKernel=28, Video=23, FineTuning=22, Integrations-DotNet=19, RAG-et-Memoire-Semantique=18, 3D=12, Security=12, 00-GenAI-Environment=10, CaseStudies=8, Vibe-Coding=7, FallacyDetection=5, AgentFramework=1, HumorDetection=1
-maturity: BETA=326, ALPHA=25, DRAFT=22, TEMPLATE=3
+pedagogical_count: 383
+breakdown: Texte=63, Audio=53, Image=38, PostTraining=30, Plateformes-Conversationnelles=29, SemanticKernel=28, Video=24, FineTuning=22, Integrations-DotNet=19, RAG-et-Memoire-Semantique=18, 3D=12, Security=12, 00-GenAI-Environment=10, CaseStudies=8, Vibe-Coding=7, FallacyDetection=5, AgentFramework=3, HumorDetection=2
+maturity: BETA=330, ALPHA=25, DRAFT=25, TEMPLATE=3
 -->

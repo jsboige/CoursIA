@@ -2,27 +2,44 @@
 # Astar — racine du sous-lac `search_lean` (A* optimalité)
 
 Agrégateur canonique français du sous-lac `search_lean` (namespace `Astar`).
-Regroupe les quatre briques de la formalisation en Lean 4 / Mathlib 4 de
+Regroupe les six briques de la formalisation en Lean 4 / Mathlib 4 de
 l'**optimalité de A*** sous heuristique admissible (Hart, Nilsson & Raphael,
 1968).
 
 ## Contenu du sous-lac
 
 - `Astar.Graph` — modèle abstrait : graphe orienté pondéré à arêtes
-  non-négatives (`NNReal`), chemins comme listes de sommets, coût d'un chemin
-  comme somme des poids des arcs consécutifs.
+  non-négatives (`NNReal`), **arcs existants distincts du poids nul**
+  (`edge : V → V → Option NNReal`, `HasArc`, `cost`), chemins comme listes
+  de sommets, coût d'un chemin comme somme des poids des arcs consécutifs ;
+  `PathFrom` ne porte que sur les chemins **valides**.
 - `Astar.Heuristic` — définitions centrales : heuristique `h : V → NNReal`,
   « vrai coût optimal restant » `hStar`, conditions d'**admissibilité**
-  (`h ≤ hStar`) et de **consistance** (relaxation de Bellman,
-  `h n ≤ edge n n' + h n'`).
+  (`h ≤ hStar`) et de **consistance** (relaxation de Bellman restreinte aux
+  arcs existants, `h n ≤ cost n n' + h n'`).
 - `Astar.Optimality` — théorème phare (registre **#3801** prong B « problème
   non-trivial », cf. aussi **#4048** et la roadmap **#4038**) : sous
   heuristique admissible, la borne en `f = g + h` reste sous le coût optimal
   en tout point d'un chemin optimal. Formalisé par un **lemme abstrait
   d'optimalité**, sans modéliser la file de priorité complète.
+- `Astar.OptimalCost` — le **coût optimal** (`optimalCost`) comme borne
+  inférieure des coûts des chemins valides : existence, **atteinte** par un
+  chemin quand le type des sommets est fini (`exists_optimal_pathFrom`), et
+  borne inférieure pour un suffixe (`optimal_suffix_le`).
 - `Astar.Consistency` — pont localité/globalité : la **consistance**
   (condition locale par arc) **implique l'admissibilité** (condition globale
-  par chemin), par **téléscopage** le long des arcs.
+  par chemin), par **téléscopage** le long des arcs ; porte aussi la borne
+  en `g + h` sans `hStar` (`consistent_prefix_bound`).
+- `Astar.Examples` — témoins contrôlés sur un graphe à trois sommets :
+  arc absent rejeté, arc de poids nul accepté, but inatteignable, et
+  consistance restreinte aux arcs existants.
+
+## Portée
+
+Ces énoncés portent sur les **chemins** et le **coût optimal**, non sur
+l'**algorithme** de A* : ni file de priorité, ni sommets fermés, ni condition
+d'arrêt ne sont modélisés, et la recherche arborescente n'y est pas
+distinguée de la recherche dans le graphe (avec ou sans réouverture).
 
 ## Convention i18n #4980 (sibling pair)
 
@@ -51,4 +68,6 @@ Série `Search/Part1-Foundations/` :
 import Astar.Graph
 import Astar.Heuristic
 import Astar.Optimality
+import Astar.OptimalCost
 import Astar.Consistency
+import Astar.Examples

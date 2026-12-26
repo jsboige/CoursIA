@@ -43,7 +43,7 @@ Probas/PyMC/    (Python — 19 carnets, SÉRIE DÉCLARÉE zero-pad #15489)
 
 | Paire (registre) | C# (Infer) | Python (PyMC) | Verdict identifiant | Commentaire |
 |---|---|---|---|---|
-| Probas-1 Setup | `Infer-1-Setup` | `PyMC-01-Setup` | **PAD-DIVERGENT** (1 ↔ 01) | numéro pair, padding non |
+| Probas-1 Setup | `Infer-1-Setup` | `PyMC-01-Setup-Python` | **PAD-DIVERGENT** (1 ↔ 01) | numéro pair, padding non |
 | Probas-2 Gaussian-Mixtures | `Infer-2-Gaussian-Mixtures` | `PyMC-02-…` | **PAD-DIVERGENT** | |
 | Probas-2b Debugging | `Infer-2b-Debugging-Bonnes-Pratiques` | `PyMC-02b-Debugging-Python` | **PAD + TITRE-DIVERGENT** | le titre porte le SOUS-TITRE du contenu, pas le concept commun ; `-Python` en fin de titre Python est un résidu du renommage #14873 |
 | Probas-3 Factor-Graphs | `Infer-3-…` | `PyMC-03-…` | **PAD-DIVERGENT** | |

@@ -1,0 +1,15 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 09fad00f98985799d6fd4e0e7cedb3761fa325d6
+csharp_sha: 71f7f161588a790549c3ac66b4a17bd9b38b6043
+content_python_sha: d83310f16b0ea80f7cc5edb095d2c483af44b5548953eef47b0e6a4cf0b99610
+content_csharp_sha: 9849a4f7e7f835c6832259eca3679b0aa42df2418f583dc2de06fe384f0e140a
+reason: 'Lot 3 de #34076, cote Python seul : la reponse 2 de la cellule 24 (markdown
+  seul) dit sur quoi se lit la valeur d''action trop basse d''epsilon-greedy -- la
+  recompense moyenne des 50 derniers episodes, 0.100 sur chacune des dix graines,
+  soit la valeur du piege -- et declare que les valeurs d''action ne sont affichees
+  par aucune cellule du carnet Python. Parite relue cote a cote : le jumeau C# ne
+  porte ni cette question ni cette phrase ; les valeurs Q(0) qu''il affiche sont ses
+  propres mesures (difference deja connue). Aucune cellule de code, aucune sortie,
+  aucun execution_count ne changent.'
+audit_kind: manual
