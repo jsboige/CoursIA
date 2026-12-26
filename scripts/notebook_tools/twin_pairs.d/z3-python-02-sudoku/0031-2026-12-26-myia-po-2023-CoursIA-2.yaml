@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2023:CoursIA-2
+python_sha: 439225e22ba2fc0b365d9e64fa06899ea034974a
+csharp_sha: 150489ca7b110ac4bee9ddfe98c1c5084e1ae6c1
+content_python_sha: 6924c926be3246133c9aad4a3d9f7d23d677fca27e063898a19408ca5ee8802e
+content_csharp_sha: f13a3aa811e32a74502ad3c2991c66f678cab755bd0a3a8dccd34903ecef3126
+reason: 'PR #34890 point 2 (#34866) : cote Python seul, cellule 22 -- reference cellule
+  5 corrige en cellule 8 (resoudre_sudoku) ; cellule re-executee. Cote C# relu firsthand
+  : 17 cellules, source byte-identique a origin/main.'
+audit_kind: manual
