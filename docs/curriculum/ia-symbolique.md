@@ -330,7 +330,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 164 | [KNOTS-07 — Feuilletages : la classe de Godbillon–Vey,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb) | BETA | Non |
 | 165 | [KNOTS-08 — Les trois alternatives de Thurston : ce que…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb) | BETA | Non |
 | 166 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb) | BETA | Non |
-| 167 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | BETA | Non |
+| 167 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | BETA | Non |
 | 168 | [KNOTS-10 — Le monoïde de somme connexe des sphères…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb) | BETA | Non |
 | 169 | [VERIF-01 : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01-Confiance-Preuves-Lean.ipynb) | BETA | Non |
 | 170 | [VERIF-01b : Vero — un banc où l'agent écrit le code et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb) | BETA | Non |
