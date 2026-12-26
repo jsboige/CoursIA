@@ -163,6 +163,24 @@ def test_une_pr_empilee_ne_masque_pas_le_coupable_du_groupe() -> None:
     assert len(appels) < 15, appels
 
 
+def test_une_pr_empilee_sur_le_coupable_ne_casse_pas_la_validation_finale() -> None:
+    appels: list[list[int]] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str] | None:
+        appels.append(prs)
+        # La PR 8 ne se construit que si sa dépendance coupable 11 est présente.
+        if 8 in prs and 11 not in prs:
+            return None
+        return verifs if 11 in prs else set()
+
+    rapport = lot_arbre.attribuer(list(range(1, 13)), {"t"}, jouer)
+
+    assert rapport["verdict"] == "attribue", rapport
+    assert rapport["coupables"] == {"11": ["t"]}
+    assert rapport["dependantes"] == [8]
+    assert len(appels) < 15, appels
+
+
 def test_une_attribution_sauvegarde_chaque_mesure_et_cherche_par_groupes() -> None:
     appels: list[list[int]] = []
     checkpoints: list[dict] = []
