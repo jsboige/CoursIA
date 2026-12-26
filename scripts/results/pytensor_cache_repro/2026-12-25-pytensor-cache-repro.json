@@ -2,11 +2,11 @@
   "schema": 1,
   "issue": 31209,
   "generated_by": "scripts/research/pytensor_cache_repro.py",
-  "generated_at_utc": "2026-12-25T07:34:33+00:00",
+  "generated_at_utc": "2026-12-25T15:43:21+00:00",
   "title": "Divergence NUTS induite par le cache PyTensor : reproduction commitee et test de la meme loi",
   "protocol": {
     "organ": "scripts/research/pytensor_cache_repro.py",
-    "commande": "python scripts/research/pytensor_cache_repro.py run --out-dir <dossier> --json <fichier.json> --series-dir <dossier> --draws 2000 --tune 1000 --chains 4",
+    "commande": "python scripts/research/pytensor_cache_repro.py run --out-dir <dossier> --json <fichier.json> --series-dir <dossier> --draws 1000 --tune 1000 --chains 4",
     "modele": "issue #31209, verbatim : modele hierarchique non centre, 5 groupes, 4 groupes observes, loi de Poisson",
     "graine_donnees": 20240825,
     "graines_echantillonnage": [
@@ -14,7 +14,9 @@
       20240826,
       20240827
     ],
-    "protocole_echantillonnage": "pm.sample(draws=2000, tune=1000, chains=4, cores=1, target_accept=0.95, progressbar=False, random_seed=<graine>)",
+    "protocole_echantillonnage": "pm.sample(draws=1000, tune=1000, chains=4, cores=1, target_accept=0.95, progressbar=False, random_seed=<graine>)",
+    "protocole_issue": "issue #31209 : pm.sample(draws=1000, tune=1000, chains=4, cores=1, target_accept=0.95)",
+    "protocole_aligne_sur_issue": true,
     "etats": "chaque graine a son propre dossier de compilation : passe froide (dossier vide) puis passe chaude (meme dossier, cache recharge)",
     "empreinte": "sha256 des octets de idata.posterior['theta'].values, prefixe 16",
     "erreur_mc_ecart_type": "bootstrap par blocs glissants (bloc 50, 400 tirages), par chaine",
@@ -29,8 +31,8 @@
     "pytensor_cxx": "",
     "pytensor_linker": "NumbaLinker",
     "pytensor_linker_config": "auto",
-    "pytensor_base_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240825",
-    "pytensor_flags": "base_compiledir=C:/Users/MYIA/AppData/Local/Temp/pytensor-cache-repro-gicc66c9/cold_20240825",
+    "pytensor_base_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240825",
+    "pytensor_flags": "base_compiledir={TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240825",
     "numba__cache": true,
     "numba__fastmath": true,
     "numba_cpu_name": "",
@@ -55,13 +57,13 @@
   },
   "samples": {
     "reproduction": {
-      "cold_fingerprint": "4c7856eaa827d92b",
-      "warm_fingerprint": "5e7eb3f6ecf68896",
+      "cold_fingerprint": "967f7b051b0d87a9",
+      "warm_fingerprint": "09fc7412b04fa6f0",
       "identical": false
     },
     "determinism_control": {
-      "warm_fingerprint": "5e7eb3f6ecf68896",
-      "warm_fingerprint_repeat": "5e7eb3f6ecf68896",
+      "warm_fingerprint": "09fc7412b04fa6f0",
+      "warm_fingerprint_repeat": "09fc7412b04fa6f0",
       "identical": true
     },
     "law_test": {
@@ -70,61 +72,61 @@
           "seeds": [
             {
               "sampler_seed": 20240825,
-              "fingerprint": "4c7856eaa827d92b",
-              "mean": 0.09454428778946171,
-              "std": 0.03853895713336994,
-              "mcse_mean": 0.000584486026958427,
-              "mcse_std": 0.002206201493684971
+              "fingerprint": "967f7b051b0d87a9",
+              "mean": 0.09404146347660214,
+              "std": 0.034971622128094085,
+              "mcse_mean": 0.0007353340744092524,
+              "mcse_std": 0.0015361890166486823
             },
             {
               "sampler_seed": 20240826,
-              "fingerprint": "30bfb75d6928b9b6",
-              "mean": 0.09429750820069631,
-              "std": 0.03471025846228103,
-              "mcse_mean": 0.0005439367878828618,
-              "mcse_std": 0.0013689010171883615
+              "fingerprint": "233a74d1e2a5457d",
+              "mean": 0.09471250804462686,
+              "std": 0.036319467337000984,
+              "mcse_mean": 0.0008626951570156786,
+              "mcse_std": 0.002068433736308856
             },
             {
               "sampler_seed": 20240827,
-              "fingerprint": "54ef23f62589e0dd",
-              "mean": 0.09527272598657309,
-              "std": 0.039411287112491825,
-              "mcse_mean": 0.0007048360193974557,
-              "mcse_std": 0.0024924484160192576
+              "fingerprint": "1935dacfd7aac18e",
+              "mean": 0.09507100482060633,
+              "std": 0.03751657399685761,
+              "mcse_mean": 0.0009095534352018075,
+              "mcse_std": 0.0030878583225916376
             }
           ],
-          "spread_mean": 0.0009752177858767808,
-          "spread_std": 0.004701028650210798
+          "spread_mean": 0.001029541344004195,
+          "spread_std": 0.002544951868763523
         },
         "warm": {
           "seeds": [
             {
               "sampler_seed": 20240825,
-              "fingerprint": "5e7eb3f6ecf68896",
-              "mean": 0.09532036697126978,
-              "std": 0.04279291834092144,
-              "mcse_mean": 0.0007961287578853095,
-              "mcse_std": 0.00383562798977933
+              "fingerprint": "09fc7412b04fa6f0",
+              "mean": 0.09557150172689971,
+              "std": 0.04443134618259533,
+              "mcse_mean": 0.0013135875974020167,
+              "mcse_std": 0.004504501899329065
             },
             {
               "sampler_seed": 20240826,
-              "fingerprint": "89144735f6bcd2e6",
-              "mean": 0.09489082558718044,
-              "std": 0.0393284403612071,
-              "mcse_mean": 0.0006304212880574322,
-              "mcse_std": 0.0019673871842822597
+              "fingerprint": "e7c47aa1636f75c0",
+              "mean": 0.09497845917979214,
+              "std": 0.04042637111351097,
+              "mcse_mean": 0.0008678601250335704,
+              "mcse_std": 0.0028346138838764336
             },
             {
               "sampler_seed": 20240827,
-              "fingerprint": "31da2f314b124d44",
-              "mean": 0.09555722379997156,
-              "std": 0.039212456824689615,
-              "mcse_mean": 0.0006168452690832805,
-              "mcse_std": 0.002278002714754855
+              "fingerprint": "de7ad5cc07382e65",
+              "mean": 0.09559545049334367,
+              "std": 0.037802980614069455,
+              "mcse_mean": 0.0008328310571337073,
+              "mcse_std": 0.0033670131213819243
             }
           ],
-          "spread_mean": 0.0006663982127911167,
-          "spread_std": 0.003580461516231828
+          "spread_mean": 0.0006169913135515293,
+          "spread_std": 0.006628365568525876
         }
       },
       "seeds": [
@@ -135,37 +137,37 @@
       "paired_differences": [
         {
           "sampler_seed": 20240825,
-          "delta_mean": 0.0007760791818080676,
-          "delta_std": 0.004253961207551504,
-          "mcse_mean": 0.0009876461485986024,
-          "mcse_std": 0.004424857862882877,
-          "z_mean": 0.785786673607007,
-          "z_std": 0.9613780463402206
+          "delta_mean": 0.0015300382502975718,
+          "delta_std": 0.009459724054501246,
+          "mcse_mean": 0.0015053998063756068,
+          "mcse_std": 0.004759245114083871,
+          "z_mean": 1.0163667112335322,
+          "z_std": 1.9876522069660603
         },
         {
           "sampler_seed": 20240826,
-          "delta_mean": 0.0005933173864841323,
-          "delta_std": 0.0046181818989260714,
-          "mcse_mean": 0.0008326453204386111,
-          "mcse_std": 0.0023967691436050757,
-          "z_mean": 0.71256917191535,
-          "z_std": 1.926836346023581
+          "delta_mean": 0.0002659511351652821,
+          "delta_std": 0.004106903776509983,
+          "mcse_mean": 0.0012236928252472477,
+          "mcse_std": 0.0035090531475265026,
+          "z_mean": 0.21733488149817876,
+          "z_std": 1.1703737743057268
         },
         {
           "sampler_seed": 20240827,
-          "delta_mean": 0.00028449781339846825,
-          "delta_std": -0.00019883028780220968,
-          "mcse_mean": 0.0009366386177339023,
-          "mcse_std": 0.0033766248644093405,
-          "z_mean": 0.3037434160965736,
-          "z_std": -0.058884328519268385
+          "delta_mean": 0.0005244456727373364,
+          "delta_std": 0.00028640661721184707,
+          "mcse_mean": 0.0012332457262094433,
+          "mcse_std": 0.0045685497020341685,
+          "z_mean": 0.42525642829454197,
+          "z_std": 0.0626909272945686
         }
       ],
       "verdict": {
-        "max_abs_z_mean": 0.785786673607007,
-        "max_abs_z_std": 1.926836346023581,
-        "within_state_spread_mean": 0.0009752177858767808,
-        "within_state_spread_std": 0.004701028650210798,
+        "max_abs_z_mean": 1.0163667112335322,
+        "max_abs_z_std": 1.9876522069660603,
+        "within_state_spread_mean": 0.001029541344004195,
+        "within_state_spread_std": 0.006628365568525876,
         "same_law": true,
         "criterion": "z < 2 sur la moyenne et sur l'ecart-type, l'ecart inter-etats etant compare a l'erreur MC (bootstrap par blocs) et a l'etendue entre graines a etat de cache fixe"
       }
@@ -244,6 +246,30 @@
         "max_ulp_grad": 0.0
       }
     },
+    "probe_cold__vs__probe_warm": {
+      "joint": {
+        "n_points": 40,
+        "n_logp_differing": 40,
+        "logp_identical": false,
+        "max_abs_delta_logp": 4.547473508864641e-13,
+        "max_ulp_logp": 37.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      },
+      "separate": {
+        "n_points": 40,
+        "n_logp_differing": 40,
+        "logp_identical": false,
+        "max_abs_delta_logp": 4.547473508864641e-13,
+        "max_ulp_logp": 37.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      }
+    },
     "control_nocache_cold__vs__control_nocache_warm": {
       "joint": {
         "n_points": 40,
@@ -292,30 +318,6 @@
         "max_ulp_grad": 0.0
       }
     },
-    "probe_cold__vs__probe_warm": {
-      "joint": {
-        "n_points": 40,
-        "n_logp_differing": 40,
-        "logp_identical": false,
-        "max_abs_delta_logp": 4.547473508864641e-13,
-        "max_ulp_logp": 37.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      },
-      "separate": {
-        "n_points": 40,
-        "n_logp_differing": 40,
-        "logp_identical": false,
-        "max_abs_delta_logp": 4.547473508864641e-13,
-        "max_ulp_logp": 37.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      }
-    },
     "cold_reference__vs__cold_seed20240826": {
       "joint": {
         "n_points": 40,
@@ -341,6 +343,30 @@
       }
     },
     "cold_reference__vs__cold_seed20240827": {
+      "joint": {
+        "n_points": 40,
+        "n_logp_differing": 0,
+        "logp_identical": true,
+        "max_abs_delta_logp": 0.0,
+        "max_ulp_logp": 0.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      },
+      "separate": {
+        "n_points": 40,
+        "n_logp_differing": 0,
+        "logp_identical": true,
+        "max_abs_delta_logp": 0.0,
+        "max_ulp_logp": 0.0,
+        "n_grad_differing": 0,
+        "grad_identical": true,
+        "max_abs_delta_grad": 0.0,
+        "max_ulp_grad": 0.0
+      }
+    },
+    "cold_reference__vs__probe_cold": {
       "joint": {
         "n_points": 40,
         "n_logp_differing": 0,
@@ -411,395 +437,67 @@
         "max_abs_delta_grad": 4.547473508864641e-13,
         "max_ulp_grad": 40.0
       }
-    },
-    "cold_reference__vs__probe_cold": {
-      "joint": {
-        "n_points": 40,
-        "n_logp_differing": 0,
-        "logp_identical": true,
-        "max_abs_delta_logp": 0.0,
-        "max_ulp_logp": 0.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      },
-      "separate": {
-        "n_points": 40,
-        "n_logp_differing": 0,
-        "logp_identical": true,
-        "max_abs_delta_logp": 0.0,
-        "max_ulp_logp": 0.0,
-        "n_grad_differing": 0,
-        "grad_identical": true,
-        "max_abs_delta_grad": 0.0,
-        "max_ulp_grad": 0.0
-      }
     }
   },
   "controls": {
     "numba_cache_false": {
       "cold": {
-        "fingerprint": "bd07caea5c36068c",
-        "theta_e_mean": 0.09497955504139081,
-        "theta_e_std": 0.04304512609821097,
+        "fingerprint": "cfdec8cecf32698d",
+        "theta_e_mean": 0.0961147000295679,
+        "theta_e_std": 0.04417805957929578,
         "n_new_cache_entries": 0,
         "cache_total_bytes": 0
       },
       "warm": {
-        "fingerprint": "bd07caea5c36068c",
-        "theta_e_mean": 0.09497955504139081,
-        "theta_e_std": 0.04304512609821097,
+        "fingerprint": "cfdec8cecf32698d",
+        "theta_e_mean": 0.0961147000295679,
+        "theta_e_std": 0.04417805957929578,
         "n_new_cache_entries": 0,
         "cache_total_bytes": 0
       }
     },
     "numba_fastmath_false": {
       "cold": {
-        "fingerprint": "988a50888a887f77",
-        "theta_e_mean": 0.09495803733193475,
-        "theta_e_std": 0.0428479082179576,
+        "fingerprint": "daf9ffca7c672822",
+        "theta_e_mean": 0.09504600706764918,
+        "theta_e_std": 0.03765023175669683,
         "n_new_cache_entries": 82,
-        "cache_total_bytes": 1022333
+        "cache_total_bytes": 1022423
       },
       "warm": {
-        "fingerprint": "988a50888a887f77",
-        "theta_e_mean": 0.09495803733193475,
-        "theta_e_std": 0.0428479082179576,
+        "fingerprint": "daf9ffca7c672822",
+        "theta_e_mean": 0.09504600706764918,
+        "theta_e_std": 0.03765023175669683,
         "n_new_cache_entries": 0,
-        "cache_total_bytes": 1022333
+        "cache_total_bytes": 1022423
       }
     }
   },
   "passes": [
     {
       "label": "cold_reference",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240825",
-      "fingerprint": "4c7856eaa827d92b",
-      "theta_e_mean": 0.09454428778946171,
-      "theta_e_std": 0.03853895713336994,
-      "theta_e_ess": 4586.591799058162,
-      "theta_e_mcse_mean": 0.000584486026958427,
-      "theta_e_mcse_std": 0.002206201493684971,
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240825",
+      "fingerprint": "967f7b051b0d87a9",
+      "theta_e_mean": 0.09404146347660214,
+      "theta_e_std": 0.034971622128094085,
+      "theta_e_ess": 2161.2968319678107,
+      "theta_e_mcse_mean": 0.0007353340744092524,
+      "theta_e_mcse_std": 0.0015361890166486823,
       "theta_e_quantiles": {
-        "q05": 0.050009789913514784,
-        "q50": 0.09063197371903342,
-        "q95": 0.15154157867329174
+        "q05": 0.04912470459718901,
+        "q50": 0.09040982320566862,
+        "q95": 0.1513166520706515
       },
-      "n_divergences": 5,
+      "n_divergences": 2,
       "step_size_mean": 0.1458034592936584,
-      "mean_tree_depth": 4.66625,
-      "n_draws_total": 8000,
+      "mean_tree_depth": 4.6555,
+      "n_draws_total": 4000,
       "cache_entries_after": 82,
       "cache_new_entries": 82,
-      "cache_total_bytes": 1110957,
+      "cache_total_bytes": 1111099,
       "cache_reused": false,
       "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240825,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "cold_seed20240826",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240826",
-      "fingerprint": "30bfb75d6928b9b6",
-      "theta_e_mean": 0.09429750820069631,
-      "theta_e_std": 0.03471025846228103,
-      "theta_e_ess": 4325.266700499345,
-      "theta_e_mcse_mean": 0.0005439367878828618,
-      "theta_e_mcse_std": 0.0013689010171883615,
-      "theta_e_quantiles": {
-        "q05": 0.05125514713074219,
-        "q50": 0.09080057457510173,
-        "q95": 0.1462750537537525
-      },
-      "n_divergences": 5,
-      "step_size_mean": 0.1410069793533838,
-      "mean_tree_depth": 4.731875,
-      "n_draws_total": 8000,
-      "cache_entries_after": 82,
-      "cache_new_entries": 82,
-      "cache_total_bytes": 1110735,
-      "cache_reused": false,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240826,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "cold_seed20240827",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240827",
-      "fingerprint": "54ef23f62589e0dd",
-      "theta_e_mean": 0.09527272598657309,
-      "theta_e_std": 0.039411287112491825,
-      "theta_e_ess": 3910.5751294474953,
-      "theta_e_mcse_mean": 0.0007048360193974557,
-      "theta_e_mcse_std": 0.0024924484160192576,
-      "theta_e_quantiles": {
-        "q05": 0.05126394711510222,
-        "q50": 0.09124929926491959,
-        "q95": 0.14944821914168818
-      },
-      "n_divergences": 5,
-      "step_size_mean": 0.16303088484640182,
-      "mean_tree_depth": 4.6805,
-      "n_draws_total": 8000,
-      "cache_entries_after": 82,
-      "cache_new_entries": 82,
-      "cache_total_bytes": 1111246,
-      "cache_reused": false,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240827,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "control_nocache_cold",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\control_cache",
-      "fingerprint": "bd07caea5c36068c",
-      "theta_e_mean": 0.09497955504139081,
-      "theta_e_std": 0.04304512609821097,
-      "theta_e_ess": 4267.512012176939,
-      "theta_e_mcse_mean": 0.0007478763182187711,
-      "theta_e_mcse_std": 0.0034386375367955794,
-      "theta_e_quantiles": {
-        "q05": 0.048664807689649876,
-        "q50": 0.09095194404543155,
-        "q95": 0.1490363855727386
-      },
-      "n_divergences": 3,
-      "step_size_mean": 0.13558616292674563,
-      "mean_tree_depth": 4.666,
-      "n_draws_total": 8000,
-      "cache_entries_after": 0,
-      "cache_new_entries": 0,
-      "cache_total_bytes": 0,
-      "cache_reused": true,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240825,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "control_nocache_warm",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\control_cache",
-      "fingerprint": "bd07caea5c36068c",
-      "theta_e_mean": 0.09497955504139081,
-      "theta_e_std": 0.04304512609821097,
-      "theta_e_ess": 4267.512012176939,
-      "theta_e_mcse_mean": 0.0007478763182187711,
-      "theta_e_mcse_std": 0.0034386375367955794,
-      "theta_e_quantiles": {
-        "q05": 0.048664807689649876,
-        "q50": 0.09095194404543155,
-        "q95": 0.1490363855727386
-      },
-      "n_divergences": 3,
-      "step_size_mean": 0.13558616292674563,
-      "mean_tree_depth": 4.666,
-      "n_draws_total": 8000,
-      "cache_entries_after": 0,
-      "cache_new_entries": 0,
-      "cache_total_bytes": 0,
-      "cache_reused": true,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240825,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "control_nofastmath_cold",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\control_fastmath",
-      "fingerprint": "988a50888a887f77",
-      "theta_e_mean": 0.09495803733193475,
-      "theta_e_std": 0.0428479082179576,
-      "theta_e_ess": 4038.0039651388606,
-      "theta_e_mcse_mean": 0.0008111525648867393,
-      "theta_e_mcse_std": 0.004092544073620544,
-      "theta_e_quantiles": {
-        "q05": 0.04913771263261503,
-        "q50": 0.09056289233215216,
-        "q95": 0.15188877656477115
-      },
-      "n_divergences": 5,
-      "step_size_mean": 0.1288274262111595,
-      "mean_tree_depth": 4.729375,
-      "n_draws_total": 8000,
-      "cache_entries_after": 82,
-      "cache_new_entries": 82,
-      "cache_total_bytes": 1022333,
-      "cache_reused": false,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240825,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "control_nofastmath_warm",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\control_fastmath",
-      "fingerprint": "988a50888a887f77",
-      "theta_e_mean": 0.09495803733193475,
-      "theta_e_std": 0.0428479082179576,
-      "theta_e_ess": 4038.0039651388606,
-      "theta_e_mcse_mean": 0.0008111525648867393,
-      "theta_e_mcse_std": 0.004092544073620544,
-      "theta_e_quantiles": {
-        "q05": 0.04913771263261503,
-        "q50": 0.09056289233215216,
-        "q95": 0.15188877656477115
-      },
-      "n_divergences": 5,
-      "step_size_mean": 0.1288274262111595,
-      "mean_tree_depth": 4.729375,
-      "n_draws_total": 8000,
-      "cache_entries_after": 82,
-      "cache_new_entries": 0,
-      "cache_total_bytes": 1022333,
-      "cache_reused": true,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240825,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "probe_cold",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\probe",
-      "fingerprint": null,
-      "theta_e_mean": null,
-      "theta_e_std": null,
-      "theta_e_ess": null,
-      "theta_e_mcse_mean": null,
-      "theta_e_mcse_std": null,
-      "theta_e_quantiles": null,
-      "n_divergences": null,
-      "step_size_mean": null,
-      "mean_tree_depth": null,
-      "n_draws_total": null,
-      "cache_entries_after": 75,
-      "cache_new_entries": 75,
-      "cache_total_bytes": 991007,
-      "cache_reused": false,
-      "config": {
-        "draws": 2000,
-        "tune": 1000,
-        "chains": 4,
-        "sampler_seed": 20240825,
-        "data_seed": 20240825,
-        "target_accept": 0.95,
-        "cores": 1,
-        "observed_counts": [
-          2,
-          15,
-          90,
-          219,
-          618
-        ]
-      }
-    },
-    {
-      "label": "probe_warm",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\probe",
-      "fingerprint": null,
-      "theta_e_mean": null,
-      "theta_e_std": null,
-      "theta_e_ess": null,
-      "theta_e_mcse_mean": null,
-      "theta_e_mcse_std": null,
-      "theta_e_quantiles": null,
-      "n_divergences": null,
-      "step_size_mean": null,
-      "mean_tree_depth": null,
-      "n_draws_total": null,
-      "cache_entries_after": 75,
-      "cache_new_entries": 0,
-      "cache_total_bytes": 991007,
-      "cache_reused": true,
-      "config": {
-        "draws": 2000,
+        "draws": 1000,
         "tune": 1000,
         "chains": 4,
         "sampler_seed": 20240825,
@@ -817,28 +515,28 @@
     },
     {
       "label": "warm_reference",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240825",
-      "fingerprint": "5e7eb3f6ecf68896",
-      "theta_e_mean": 0.09532036697126978,
-      "theta_e_std": 0.04279291834092144,
-      "theta_e_ess": 3321.7817159205524,
-      "theta_e_mcse_mean": 0.0007961287578853095,
-      "theta_e_mcse_std": 0.00383562798977933,
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240825",
+      "fingerprint": "09fc7412b04fa6f0",
+      "theta_e_mean": 0.09557150172689971,
+      "theta_e_std": 0.04443134618259533,
+      "theta_e_ess": 1566.3758048331986,
+      "theta_e_mcse_mean": 0.0013135875974020167,
+      "theta_e_mcse_std": 0.004504501899329065,
       "theta_e_quantiles": {
-        "q05": 0.05037588048267234,
-        "q50": 0.09073372016489584,
-        "q95": 0.15263888431636868
+        "q05": 0.05081977246562599,
+        "q50": 0.09054147767799542,
+        "q95": 0.1522637508771837
       },
-      "n_divergences": 4,
+      "n_divergences": 2,
       "step_size_mean": 0.13949848742508322,
-      "mean_tree_depth": 4.61925,
-      "n_draws_total": 8000,
+      "mean_tree_depth": 4.609,
+      "n_draws_total": 4000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
-      "cache_total_bytes": 1110957,
+      "cache_total_bytes": 1111099,
       "cache_reused": true,
       "config": {
-        "draws": 2000,
+        "draws": 1000,
         "tune": 1000,
         "chains": 4,
         "sampler_seed": 20240825,
@@ -856,28 +554,28 @@
     },
     {
       "label": "warm_reference_repeat",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240825",
-      "fingerprint": "5e7eb3f6ecf68896",
-      "theta_e_mean": 0.09532036697126978,
-      "theta_e_std": 0.04279291834092144,
-      "theta_e_ess": 3321.7817159205524,
-      "theta_e_mcse_mean": 0.0007961287578853095,
-      "theta_e_mcse_std": 0.00383562798977933,
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240825",
+      "fingerprint": "09fc7412b04fa6f0",
+      "theta_e_mean": 0.09557150172689971,
+      "theta_e_std": 0.04443134618259533,
+      "theta_e_ess": 1566.3758048331986,
+      "theta_e_mcse_mean": 0.0013135875974020167,
+      "theta_e_mcse_std": 0.004504501899329065,
       "theta_e_quantiles": {
-        "q05": 0.05037588048267234,
-        "q50": 0.09073372016489584,
-        "q95": 0.15263888431636868
+        "q05": 0.05081977246562599,
+        "q50": 0.09054147767799542,
+        "q95": 0.1522637508771837
       },
-      "n_divergences": 4,
+      "n_divergences": 2,
       "step_size_mean": 0.13949848742508322,
-      "mean_tree_depth": 4.61925,
-      "n_draws_total": 8000,
+      "mean_tree_depth": 4.609,
+      "n_draws_total": 4000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
-      "cache_total_bytes": 1110957,
+      "cache_total_bytes": 1111099,
       "cache_reused": true,
       "config": {
-        "draws": 2000,
+        "draws": 1000,
         "tune": 1000,
         "chains": 4,
         "sampler_seed": 20240825,
@@ -894,29 +592,29 @@
       }
     },
     {
-      "label": "warm_seed20240826",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240826",
-      "fingerprint": "89144735f6bcd2e6",
-      "theta_e_mean": 0.09489082558718044,
-      "theta_e_std": 0.0393284403612071,
-      "theta_e_ess": 4121.072760551956,
-      "theta_e_mcse_mean": 0.0006304212880574322,
-      "theta_e_mcse_std": 0.0019673871842822597,
+      "label": "cold_seed20240826",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240826",
+      "fingerprint": "233a74d1e2a5457d",
+      "theta_e_mean": 0.09471250804462686,
+      "theta_e_std": 0.036319467337000984,
+      "theta_e_ess": 1977.0047658045382,
+      "theta_e_mcse_mean": 0.0008626951570156786,
+      "theta_e_mcse_std": 0.002068433736308856,
       "theta_e_quantiles": {
-        "q05": 0.050509268733610974,
-        "q50": 0.09084762016738901,
-        "q95": 0.14877737354593565
+        "q05": 0.05200559841035172,
+        "q50": 0.09076215865649194,
+        "q95": 0.14618708279500095
       },
-      "n_divergences": 2,
-      "step_size_mean": 0.13758431937557067,
-      "mean_tree_depth": 4.742875,
-      "n_draws_total": 8000,
+      "n_divergences": 4,
+      "step_size_mean": 0.1410069793533838,
+      "mean_tree_depth": 4.71825,
+      "n_draws_total": 4000,
       "cache_entries_after": 82,
-      "cache_new_entries": 0,
-      "cache_total_bytes": 1110735,
-      "cache_reused": true,
+      "cache_new_entries": 82,
+      "cache_total_bytes": 1117524,
+      "cache_reused": false,
       "config": {
-        "draws": 2000,
+        "draws": 1000,
         "tune": 1000,
         "chains": 4,
         "sampler_seed": 20240826,
@@ -933,29 +631,68 @@
       }
     },
     {
-      "label": "warm_seed20240827",
-      "effective_compiledir": "C:\\Users\\MYIA\\AppData\\Local\\Temp\\pytensor-cache-repro-gicc66c9\\cold_20240827",
-      "fingerprint": "31da2f314b124d44",
-      "theta_e_mean": 0.09555722379997156,
-      "theta_e_std": 0.039212456824689615,
-      "theta_e_ess": 4634.646463761768,
-      "theta_e_mcse_mean": 0.0006168452690832805,
-      "theta_e_mcse_std": 0.002278002714754855,
+      "label": "warm_seed20240826",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240826",
+      "fingerprint": "e7c47aa1636f75c0",
+      "theta_e_mean": 0.09497845917979214,
+      "theta_e_std": 0.04042637111351097,
+      "theta_e_ess": 2154.524328816271,
+      "theta_e_mcse_mean": 0.0008678601250335704,
+      "theta_e_mcse_std": 0.0028346138838764336,
       "theta_e_quantiles": {
-        "q05": 0.05031654199589424,
-        "q50": 0.09123805827982231,
-        "q95": 0.15367094181652777
+        "q05": 0.0505697955149231,
+        "q50": 0.0908959616525707,
+        "q95": 0.1497907011028201
       },
       "n_divergences": 1,
-      "step_size_mean": 0.17290414922979716,
-      "mean_tree_depth": 4.669,
-      "n_draws_total": 8000,
+      "step_size_mean": 0.13758431937557067,
+      "mean_tree_depth": 4.73925,
+      "n_draws_total": 4000,
       "cache_entries_after": 82,
       "cache_new_entries": 0,
-      "cache_total_bytes": 1111246,
+      "cache_total_bytes": 1117524,
       "cache_reused": true,
       "config": {
-        "draws": 2000,
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240826,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "cold_seed20240827",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240827",
+      "fingerprint": "1935dacfd7aac18e",
+      "theta_e_mean": 0.09507100482060633,
+      "theta_e_std": 0.03751657399685761,
+      "theta_e_ess": 1985.672169001908,
+      "theta_e_mcse_mean": 0.0009095534352018075,
+      "theta_e_mcse_std": 0.0030878583225916376,
+      "theta_e_quantiles": {
+        "q05": 0.04987443044863921,
+        "q50": 0.09127270883191185,
+        "q95": 0.15021955908094184
+      },
+      "n_divergences": 5,
+      "step_size_mean": 0.16303088484640182,
+      "mean_tree_depth": 4.68425,
+      "n_draws_total": 4000,
+      "cache_entries_after": 82,
+      "cache_new_entries": 82,
+      "cache_total_bytes": 1111131,
+      "cache_reused": false,
+      "config": {
+        "draws": 1000,
         "tune": 1000,
         "chains": 4,
         "sampler_seed": 20240827,
@@ -970,8 +707,273 @@
           618
         ]
       }
+    },
+    {
+      "label": "warm_seed20240827",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/cold_20240827",
+      "fingerprint": "de7ad5cc07382e65",
+      "theta_e_mean": 0.09559545049334367,
+      "theta_e_std": 0.037802980614069455,
+      "theta_e_ess": 2361.6717376617867,
+      "theta_e_mcse_mean": 0.0008328310571337073,
+      "theta_e_mcse_std": 0.0033670131213819243,
+      "theta_e_quantiles": {
+        "q05": 0.051167249257954454,
+        "q50": 0.09130746412681576,
+        "q95": 0.15352999232992912
+      },
+      "n_divergences": 1,
+      "step_size_mean": 0.17290414922979716,
+      "mean_tree_depth": 4.6745,
+      "n_draws_total": 4000,
+      "cache_entries_after": 82,
+      "cache_new_entries": 0,
+      "cache_total_bytes": 1111131,
+      "cache_reused": true,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240827,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "probe_cold",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/probe",
+      "fingerprint": null,
+      "theta_e_mean": null,
+      "theta_e_std": null,
+      "theta_e_ess": null,
+      "theta_e_mcse_mean": null,
+      "theta_e_mcse_std": null,
+      "theta_e_quantiles": null,
+      "n_divergences": null,
+      "step_size_mean": null,
+      "mean_tree_depth": null,
+      "n_draws_total": null,
+      "cache_entries_after": 75,
+      "cache_new_entries": 75,
+      "cache_total_bytes": 991348,
+      "cache_reused": false,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240825,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "probe_warm",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/probe",
+      "fingerprint": null,
+      "theta_e_mean": null,
+      "theta_e_std": null,
+      "theta_e_ess": null,
+      "theta_e_mcse_mean": null,
+      "theta_e_mcse_std": null,
+      "theta_e_quantiles": null,
+      "n_divergences": null,
+      "step_size_mean": null,
+      "mean_tree_depth": null,
+      "n_draws_total": null,
+      "cache_entries_after": 75,
+      "cache_new_entries": 0,
+      "cache_total_bytes": 991348,
+      "cache_reused": true,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240825,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "control_nocache_cold",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/control_cache",
+      "fingerprint": "cfdec8cecf32698d",
+      "theta_e_mean": 0.0961147000295679,
+      "theta_e_std": 0.04417805957929578,
+      "theta_e_ess": 2419.0063400909817,
+      "theta_e_mcse_mean": 0.0009541136791250193,
+      "theta_e_mcse_std": 0.004009658050558228,
+      "theta_e_quantiles": {
+        "q05": 0.05087444995961694,
+        "q50": 0.0913583213827929,
+        "q95": 0.15394054967320187
+      },
+      "n_divergences": 1,
+      "step_size_mean": 0.13558616292674563,
+      "mean_tree_depth": 4.6705,
+      "n_draws_total": 4000,
+      "cache_entries_after": 0,
+      "cache_new_entries": 0,
+      "cache_total_bytes": 0,
+      "cache_reused": true,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240825,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "control_nocache_warm",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/control_cache",
+      "fingerprint": "cfdec8cecf32698d",
+      "theta_e_mean": 0.0961147000295679,
+      "theta_e_std": 0.04417805957929578,
+      "theta_e_ess": 2419.0063400909817,
+      "theta_e_mcse_mean": 0.0009541136791250193,
+      "theta_e_mcse_std": 0.004009658050558228,
+      "theta_e_quantiles": {
+        "q05": 0.05087444995961694,
+        "q50": 0.0913583213827929,
+        "q95": 0.15394054967320187
+      },
+      "n_divergences": 1,
+      "step_size_mean": 0.13558616292674563,
+      "mean_tree_depth": 4.6705,
+      "n_draws_total": 4000,
+      "cache_entries_after": 0,
+      "cache_new_entries": 0,
+      "cache_total_bytes": 0,
+      "cache_reused": true,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240825,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "control_nofastmath_cold",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/control_fastmath",
+      "fingerprint": "daf9ffca7c672822",
+      "theta_e_mean": 0.09504600706764918,
+      "theta_e_std": 0.03765023175669683,
+      "theta_e_ess": 2076.0653524652307,
+      "theta_e_mcse_mean": 0.0008834727951024882,
+      "theta_e_mcse_std": 0.0021041993031466204,
+      "theta_e_quantiles": {
+        "q05": 0.05070301588221748,
+        "q50": 0.09057339547542037,
+        "q95": 0.15175887815541733
+      },
+      "n_divergences": 3,
+      "step_size_mean": 0.1288274262111595,
+      "mean_tree_depth": 4.74575,
+      "n_draws_total": 4000,
+      "cache_entries_after": 82,
+      "cache_new_entries": 82,
+      "cache_total_bytes": 1022423,
+      "cache_reused": false,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240825,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
+    },
+    {
+      "label": "control_nofastmath_warm",
+      "effective_compiledir": "{TEMP}/pytensor-cache-repro-2q4ncebu/control_fastmath",
+      "fingerprint": "daf9ffca7c672822",
+      "theta_e_mean": 0.09504600706764918,
+      "theta_e_std": 0.03765023175669683,
+      "theta_e_ess": 2076.0653524652307,
+      "theta_e_mcse_mean": 0.0008834727951024882,
+      "theta_e_mcse_std": 0.0021041993031466204,
+      "theta_e_quantiles": {
+        "q05": 0.05070301588221748,
+        "q50": 0.09057339547542037,
+        "q95": 0.15175887815541733
+      },
+      "n_divergences": 3,
+      "step_size_mean": 0.1288274262111595,
+      "mean_tree_depth": 4.74575,
+      "n_draws_total": 4000,
+      "cache_entries_after": 82,
+      "cache_new_entries": 0,
+      "cache_total_bytes": 1022423,
+      "cache_reused": true,
+      "config": {
+        "draws": 1000,
+        "tune": 1000,
+        "chains": 4,
+        "sampler_seed": 20240825,
+        "data_seed": 20240825,
+        "target_accept": 0.95,
+        "cores": 1,
+        "observed_counts": [
+          2,
+          15,
+          90,
+          219,
+          618
+        ]
+      }
     }
   ],
-  "series_dir": "D:/CoursIA-2/.tmp/pytensor_campaign2/series",
+  "series_dir": "./.tmp/pytensor_suite/series",
   "note_series": "Les series completes des tirages (theta_E par chaine) restent hors du depot : elles sont volumineuses et regenerables par la commande ci-dessus. L'agregat porte les empreintes, les statistiques, les ecarts bit a bit et les controles ; les passes conservees permettent de reconstruire l'agregat sans re-echantillonner."
 }

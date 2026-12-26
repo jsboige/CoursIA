@@ -38,19 +38,28 @@ ciblee.
 Chaque experience dechute dans son propre dossier de compilation : l'etat
 "froid" est un dossier vide, l'etat "chaud" est le meme dossier reutilise. Un
 controle de determinisme (deux passes chaudes de meme graine) verifie que
-l'etat du cache est bien la seule variable.
+l'etat du cache est bien la variable manipulee entre les deux passes ; le
+verdict `cache_state_is_the_sole_variable` distingue l'etat du cache des
+autres variables (graines d'echantillonnage, fastmath).
 
 Usage :
 
     python scripts/research/pytensor_cache_repro.py run --out-dir <dossier> \\
-        --json <fichier.json>
+        --json <fichier.json> [--draws N] [--tune N] [--chains N]
 
-    python scripts/research/pytensor_cache_repro.py pass --label <nom> \\
+    python scripts/research/pytensor_cache_repro.py single --label <nom> \\
         --compiledir <dossier> --out <fichier.json> [--draws N] [--tune N] \\
-        [--sampler-seed N] [--no-sample] [--no-numba-cache] [--no-fastmath]
+        [--chains N] [--sampler-seed N] [--no-sample] [--no-numba-cache] \\
+        [--no-fastmath]
 
     python scripts/research/pytensor_cache_repro.py compare --passes <f1.json> \\
         <f2.json> ... --out <fichier.json>
+
+Les options `--no-numba-cache` et `--no-fastmath` agissent sur l'environnement
+du processus fils : elles sont donc lues par `run` (elles s'appliquent a toutes
+les passes) et par `single` (une passe isolee). La commande `pass`, dont
+l'environnement vient du parent, ne les declare pas : une option sans effet ne
+doit pas exister.
 
 Environnement mesure (25/12) : Windows 11, Python 3.13.18, PyMC 6.3.2,
 PyTensor 3.3.7, Numba 0.68.0, llvmlite 0.50.0, NumPy 2.5.5. Le lien par defaut
@@ -91,6 +100,57 @@ N_PROBE_POINTS = 20
 # Longueur de bloc du bootstrap par blocs utilise pour l'erreur MC de l'ecart-type.
 BOOTSTRAP_BLOCK = 50
 N_BOOTSTRAP = 400
+
+# Protocole d'echantillonnage de l'issue #31209, verbatim : la reproduction
+# doit l'appliquer tel quel, sinon elle mesure autre chose que l'issue.
+ISSUE_PROTOCOL = {
+    "draws": 1000,
+    "tune": 1000,
+    "chains": 4,
+    "cores": 1,
+    "target_accept": 0.95,
+}
+# Racine du depot : sert a relativiser les chemins que l'agregat porte.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def relativize_path(value: Any) -> str:
+    """Rend un chemin lisible par tous : plus de prefixe machine dans l'agregat.
+
+    L'agregat est commite : il ne doit pas porter le nom d'utilisateur ni le
+    repertoire de travail de la machine qui l'a produit. Un chemin sous le depot
+    devient relatif a la racine, un chemin sous le dossier temporaire ou le
+    dossier personnel devient `{TEMP}/...` ou `{HOME}/...`.
+    """
+    if value is None:
+        return ""
+    text = str(value).replace("\\", "/")
+    if not text:
+        return text
+    prefixes = (
+        (Path(tempfile.gettempdir()).as_posix(), "{TEMP}"),
+        (REPO_ROOT.as_posix(), "."),
+        (Path.home().as_posix(), "{HOME}"),
+    )
+    for prefix, token in prefixes:
+        if text.lower().startswith(prefix.lower()):
+            rest = text[len(prefix) :].lstrip("/")
+            return f"{token}/{rest}" if rest else token
+    return text
+
+
+def relativize_flags(value: str) -> str:
+    """Relativise les valeurs de chemin d'une ligne `PYTENSOR_FLAGS`."""
+    if not value:
+        return value
+    parts = []
+    for item in value.split(","):
+        key, sep, val = item.partition("=")
+        if sep and ("/" in val or "\\" in val):
+            parts.append(f"{key}={relativize_path(val)}")
+        else:
+            parts.append(item)
+    return ",".join(parts)
 
 
 # --------------------------------------------------------------------------
@@ -153,8 +213,8 @@ def environment_fingerprint() -> dict[str, Any]:
         "pytensor_cxx": cfg.cxx,
         "pytensor_linker": type(mode.linker).__name__,
         "pytensor_linker_config": str(getattr(cfg, "linker", "")),
-        "pytensor_base_compiledir": str(cfg.base_compiledir),
-        "pytensor_flags": os.environ.get("PYTENSOR_FLAGS", ""),
+        "pytensor_base_compiledir": relativize_path(cfg.base_compiledir),
+        "pytensor_flags": relativize_flags(os.environ.get("PYTENSOR_FLAGS", "")),
         "numba__cache": bool(cfg.numba__cache),
         "numba__fastmath": bool(cfg.numba__fastmath),
         "numba_cpu_name": os.environ.get("NUMBA_CPU_NAME", ""),
@@ -196,7 +256,7 @@ def cache_inventory(compiledir: Path) -> dict[str, Any]:
                 entries.append({"name": path.name, "size": path.stat().st_size})
     lines = "\n".join(f"{entry['name']}:{entry['size']}" for entry in entries)
     return {
-        "numba_dir": str(numba_dir),
+        "numba_dir": relativize_path(numba_dir),
         "n_files": len(entries),
         "total_bytes": sum(entry["size"] for entry in entries),
         "digest": hashlib.sha256(lines.encode()).hexdigest()[:16],
@@ -414,8 +474,8 @@ def run_pass(args: argparse.Namespace) -> dict[str, Any]:
     model, n_sinistres = build_model()
     record: dict[str, Any] = {
         "label": args.label,
-        "compiledir": str(compiledir),
-        "effective_compiledir": str(effective),
+        "compiledir": relativize_path(compiledir),
+        "effective_compiledir": relativize_path(effective),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "environment": environment_fingerprint(),
         "config": {
@@ -797,6 +857,7 @@ def _spawn_pass(
     label: str,
     args: argparse.Namespace,
     no_sample: bool = False,
+    no_probe: bool = False,
 ) -> None:
     """Lance une passe dans un processus fils et verifie qu'elle a abouti."""
     cmd = [
@@ -822,6 +883,8 @@ def _spawn_pass(
     ]
     if no_sample:
         cmd.append("--no-sample")
+    if no_probe:
+        cmd.append("--no-probe")
     proc = subprocess.run(
         cmd,
         env=env,
@@ -852,11 +915,16 @@ def run_experiments(args: argparse.Namespace) -> dict[str, Any]:
         label: str,
         compiledir: Path,
         sampler_seed: int,
-        no_numba_cache: bool = False,
-        no_fastmath: bool = False,
+        no_numba_cache: bool | None = None,
+        no_fastmath: bool | None = None,
         no_sample: bool = False,
     ) -> None:
-        env = _child_env(compiledir, no_numba_cache, no_fastmath, args.numba_cpu_name)
+        # `None` signifie "herit de la ligne de commande" : les options
+        # `--no-numba-cache` et `--no-fastmath` de la commande `run` s'appliquent
+        # donc a toutes les passes, sauf celles qui les forcent (les controles).
+        cache_off = args.no_numba_cache if no_numba_cache is None else no_numba_cache
+        fastmath_off = args.no_fastmath if no_fastmath is None else no_fastmath
+        env = _child_env(compiledir, cache_off, fastmath_off, args.numba_cpu_name)
         out_path = out_dir / f"{label}.json"
         local = argparse.Namespace(**vars(args))
         local.label = label
@@ -927,6 +995,43 @@ def run_experiments(args: argparse.Namespace) -> dict[str, Any]:
     return aggregate
 
 
+def run_single(args: argparse.Namespace) -> dict[str, Any]:
+    """Une passe isolee, avec les options de cache et de fastmath.
+
+    C'est ici que `--no-numba-cache` et `--no-fastmath` prennent effet : ces
+    options modifient l'environnement du processus fils, donc elles ne
+    peuvent pas etre appliquees par la seule commande `pass`, dont
+    l'environnement lui vient du parent.
+    """
+    script = Path(__file__).resolve()
+    compiledir = Path(args.compiledir).resolve()
+    out_path = Path(args.out).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    series_dir = (
+        Path(args.series_dir).resolve()
+        if args.series_dir
+        else out_path.parent / "series"
+    )
+    series_dir.mkdir(parents=True, exist_ok=True)
+    env = _child_env(
+        compiledir, args.no_numba_cache, args.no_fastmath, args.numba_cpu_name
+    )
+    local = argparse.Namespace(**vars(args))
+    local.out = str(out_path)
+    local.series_dir = str(series_dir)
+    _spawn_pass(
+        script,
+        env,
+        compiledir,
+        out_path,
+        args.label,
+        local,
+        args.no_sample,
+        args.no_probe,
+    )
+    return json.loads(out_path.read_text(encoding="utf-8"))
+
+
 TITRE_AGREGAT = (
     "Divergence NUTS induite par le cache PyTensor : reproduction commitee "
     "et test de la meme loi"
@@ -941,14 +1046,28 @@ NOTE_SERIES = (
 )
 
 
-def _protocol_block() -> dict[str, Any]:
-    """Le protocole, tel que l'organe l'applique (et tel que l'issue l'etait)."""
+def _protocol_block(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Le protocole, tel que l'organe l'applique (et tel que l'issue l'etait).
+
+    Les valeurs viennent des passes mesurees, pas d'une constante ecrite en
+    dur : l'agregat dit donc exactement ce qui a ete echantillonne, meme si la
+    commande a ete relancee avec d'autres arguments.
+    """
+    config = (records[0].get("config") if records else None) or {}
+    draws = int(config.get("draws", ISSUE_PROTOCOL["draws"]))
+    tune = int(config.get("tune", ISSUE_PROTOCOL["tune"]))
+    chains = int(config.get("chains", ISSUE_PROTOCOL["chains"]))
+    aligne = (
+        draws == ISSUE_PROTOCOL["draws"]
+        and tune == ISSUE_PROTOCOL["tune"]
+        and chains == ISSUE_PROTOCOL["chains"]
+    )
     return {
         "organ": "scripts/research/pytensor_cache_repro.py",
         "commande": (
             "python scripts/research/pytensor_cache_repro.py run --out-dir "
             "<dossier> --json <fichier.json> --series-dir <dossier> --draws "
-            "2000 --tune 1000 --chains 4"
+            f"{draws} --tune {tune} --chains {chains}"
         ),
         "modele": (
             "issue #31209, verbatim : modele hierarchique non centre, 5 "
@@ -957,9 +1076,14 @@ def _protocol_block() -> dict[str, Any]:
         "graine_donnees": DATA_SEED,
         "graines_echantillonnage": list(COMPARISON_SAMPLER_SEEDS),
         "protocole_echantillonnage": (
-            "pm.sample(draws=2000, tune=1000, chains=4, cores=1, "
+            f"pm.sample(draws={draws}, tune={tune}, chains={chains}, cores=1, "
             "target_accept=0.95, progressbar=False, random_seed=<graine>)"
         ),
+        "protocole_issue": (
+            "issue #31209 : pm.sample(draws=1000, tune=1000, chains=4, "
+            "cores=1, target_accept=0.95)"
+        ),
+        "protocole_aligne_sur_issue": aligne,
         "etats": (
             "chaque graine a son propre dossier de compilation : passe froide "
             "(dossier vide) puis passe chaude (meme dossier, cache recharge)"
@@ -984,7 +1108,7 @@ def _pass_entry(rec: dict[str, Any]) -> dict[str, Any]:
     cache_after = rec.get("cache_after", {})
     return {
         "label": rec.get("label"),
-        "effective_compiledir": rec.get("effective_compiledir"),
+        "effective_compiledir": relativize_path(rec.get("effective_compiledir")),
         "fingerprint": sample.get("fingerprint"),
         "theta_e_mean": sample.get("theta_e_mean"),
         "theta_e_std": sample.get("theta_e_std"),
@@ -1020,7 +1144,7 @@ def build_aggregate(
         "generated_by": "scripts/research/pytensor_cache_repro.py",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "title": TITRE_AGREGAT,
-        "protocol": _protocol_block(),
+        "protocol": _protocol_block(records),
         "environment": records[0].get("environment", {}) if records else {},
         "verdict": comparison["verdict"],
         "samples": comparison["samples"],
@@ -1036,7 +1160,7 @@ def build_aggregate(
             },
         },
         "passes": [_pass_entry(rec) for rec in records],
-        "series_dir": series_dir,
+        "series_dir": relativize_path(series_dir),
         "note_series": NOTE_SERIES,
     }
     return aggregate
@@ -1076,29 +1200,47 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out-dir", required=True, help="dossier des JSON de passe")
     run.add_argument("--json", required=True, help="fichier de l'agregat")
     run.add_argument("--series-dir", default=None, help="dossier des series completes")
-    run.add_argument("--draws", type=int, default=2000)
-    run.add_argument("--tune", type=int, default=1000)
-    run.add_argument("--chains", type=int, default=4)
+    run.add_argument("--draws", type=int, default=ISSUE_PROTOCOL["draws"])
+    run.add_argument("--tune", type=int, default=ISSUE_PROTOCOL["tune"])
+    run.add_argument("--chains", type=int, default=ISSUE_PROTOCOL["chains"])
     run.add_argument("--sampler-seed", type=int, default=REFERENCE_SAMPLER_SEED)
     run.add_argument("--numba-cpu-name", default="", help="NUMBA_CPU_NAME force")
     run.add_argument("--no-numba-cache", action="store_true")
     run.add_argument("--no-fastmath", action="store_true")
     run.add_argument("--skip-controls", action="store_true")
 
-    single = sub.add_parser("pass", help="une passe de mesure")
+    single = sub.add_parser("pass", help="une passe de mesure (environnement fourni par le parent)")
     single.add_argument("--label", required=True)
     single.add_argument("--compiledir", required=True)
     single.add_argument("--out", required=True)
     single.add_argument("--series-dir", default=None)
-    single.add_argument("--draws", type=int, default=2000)
-    single.add_argument("--tune", type=int, default=1000)
-    single.add_argument("--chains", type=int, default=4)
+    single.add_argument("--draws", type=int, default=ISSUE_PROTOCOL["draws"])
+    single.add_argument("--tune", type=int, default=ISSUE_PROTOCOL["tune"])
+    single.add_argument("--chains", type=int, default=ISSUE_PROTOCOL["chains"])
     single.add_argument("--sampler-seed", type=int, default=REFERENCE_SAMPLER_SEED)
     single.add_argument("--no-sample", action="store_true")
     single.add_argument("--no-probe", action="store_true")
-    single.add_argument("--no-numba-cache", action="store_true")
-    single.add_argument("--no-fastmath", action="store_true")
-    single.add_argument("--numba-cpu-name", default="")
+
+    one = sub.add_parser(
+        "single",
+        help=(
+            "une passe isolee, avec les options de cache numba et de fastmath "
+            "(--no-numba-cache, --no-fastmath)"
+        ),
+    )
+    one.add_argument("--label", required=True)
+    one.add_argument("--compiledir", required=True)
+    one.add_argument("--out", required=True)
+    one.add_argument("--series-dir", default=None)
+    one.add_argument("--draws", type=int, default=ISSUE_PROTOCOL["draws"])
+    one.add_argument("--tune", type=int, default=ISSUE_PROTOCOL["tune"])
+    one.add_argument("--chains", type=int, default=ISSUE_PROTOCOL["chains"])
+    one.add_argument("--sampler-seed", type=int, default=REFERENCE_SAMPLER_SEED)
+    one.add_argument("--no-sample", action="store_true")
+    one.add_argument("--no-probe", action="store_true")
+    one.add_argument("--no-numba-cache", action="store_true")
+    one.add_argument("--no-fastmath", action="store_true")
+    one.add_argument("--numba-cpu-name", default="")
 
     cmp_parser = sub.add_parser(
         "compare",
@@ -1118,6 +1260,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         comparison = run_experiments(args)
         print(json.dumps(comparison["verdict"], indent=2))
+        return 0
+    if args.command == "single":
+        record = run_single(args)
+        print(
+            json.dumps(
+                {
+                    "label": record["label"],
+                    "fingerprint": record.get("sample", {}).get("fingerprint"),
+                    "theta_e_mean": record.get("sample", {}).get("theta_e_mean"),
+                    "theta_e_std": record.get("sample", {}).get("theta_e_std"),
+                    "n_new_cache_entries": record["cache_after"]["n_new_entries"],
+                    "effective_compiledir": record.get("effective_compiledir"),
+                },
+                indent=2,
+            )
+        )
         return 0
     if args.command == "pass":
         record = run_pass(args)
