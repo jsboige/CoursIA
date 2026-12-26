@@ -64,7 +64,7 @@ demo-1-web-orchestration-dirigee/
 - **Services détaillés** : Marketing Digital, Développement Web, Design UI/UX, etc.
 - **Portfolio showcase** avec projets fictifs mais crédibles
 
-Dans [`contact.html`](contact.html), le script [`js/contact.js`](js/contact.js) intercepte la soumission et vérifie les champs. Pour une saisie valide, il simule un délai puis affiche un succès ou une erreur selon un tirage aléatoire. **Aucun message n'est transmis à un service de messagerie.** Pour observer la différence entre validation et envoi simulé, soumettez d'abord un formulaire incomplet, puis remplissez les champs obligatoires avec des données fictives. Le message affiché dans le second cas décrit le résultat de la simulation, pas une livraison.
+Dans [`contact.html`](contact.html), le script [`js/contact.js`](js/contact.js) intercepte la soumission et vérifie les champs. Pour une saisie valide, il simule un délai puis affiche un succès — le message d'erreur ne s'affiche que si le navigateur est hors ligne. **Aucun message n'est transmis à un service de messagerie.** Pour observer la différence entre validation et envoi simulé, soumettez d'abord un formulaire incomplet, puis remplissez les champs obligatoires avec des données fictives. Le message affiché dans le second cas décrit le résultat de la simulation, pas une livraison.
 
 ## 📚 Processus d'orchestration observé
 
