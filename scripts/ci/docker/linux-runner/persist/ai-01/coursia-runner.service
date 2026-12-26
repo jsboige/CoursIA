@@ -34,18 +34,15 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-# LE 8 CI-DESSOUS N'EST PAS CE QUI TOURNE, et le lire comme tel est le piege
-# que ce commentaire existe pour fermer. La machine vivante porte un drop-in,
-# `coursia-runner.service.d/10-sizing.conf` (tracke a cote depuis #15091), qui
-# remet ExecStart a 4 slots et pose COURSIA_RUNNER_MEMORY=1536m.
+# Le nombre de slots n'est plus encode dans l'unite ni dans les drop-ins de
+# dimensionnement. Le wrapper lit COURSIA_RUNNER_SLOTS au demarrage et retombe
+# sur 1 si la variable est absente ; un override a 2 est reserve a une porte
+# memoire VERTE. Le wrapper refuse toute valeur superieure a 2.
 #
-# Sans ce drop-in, cette ligne demande 8 slots et supervise.sh l.82 retombe sur
-# son defaut `${COURSIA_RUNNER_MEMORY:-4g}` : 8 x 4096 = 32768 Mo contre un
-# budget de slice de 12288 Mo. Le garde de budget refuse, Restart=always
-# reboucle, le pool ne monte jamais -- la panne des quatre redemarrages manuels.
-# Ce fichier est marque « a deployer » dans persist/README.md : le deployer
-# SEUL reproduit la panne. Les deux fichiers partent ensemble, ou aucun.
-ExecStart=/usr/local/bin/coursia-runner-start.sh 8
+# Ancien comportement (historique) : cette unite demandait 8 slots, puis des
+# drop-ins imposaient 4, 14 et enfin 10. Tous ces chiffres fixes ont ete retires
+# des commandes ExecStart pour qu'un redemarrage ne ressuscite pas le pool a 8.
+ExecStart=/usr/local/bin/coursia-runner-start.sh
 # ExecStop PASSE PAR LE WRAPPER (#15091). La version precedente appelait
 # supervise.sh directement, donc sans COURSIA_RUNNER_STATE_DIR : le sentinel
 # atterrissait dans $HOME/.coursia-runner/ -- que supervise.sh CREE lui-meme --

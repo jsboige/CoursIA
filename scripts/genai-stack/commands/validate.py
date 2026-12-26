@@ -28,12 +28,87 @@ from config import (
     COMFYUI_URL, FORGE_URL, VLLM_ZIMAGE_URL, WHISPER_URL, COMFYUI_VIDEO_URL,
     EXPECTED_QWEN_NODES, EXPECTED_NUNCHAKU_NODES, REQUIRED_NATIVE_NODES,
     NOTEBOOK_SERVICE_MAP, NOTEBOOK_SERIES, NOTEBOOK_SEARCH_DIRS,
-    MODEL_CONFIGS, WORKFLOWS_DIR, GENAI_DIR,
+    MODEL_CONFIGS, WORKFLOWS_DIR, GENAI_DIR, SERVICES, load_env,
 )
 from core.auth_manager import GenAIAuthManager
 from core.comfyui_client import ComfyUIClient, ComfyUIConfig, WorkflowManager
 
 logger = logging.getLogger("ComfyUIValidator")
+
+# --- Resolution de l'endpoint et du jeton ----------------------------------
+#
+# Le service ComfyUI n'est pas forcement local : comfyui-qwen est heberge sur
+# po-2023 et expose en https://qwen-image-edit.myia.io. Un validateur qui vise
+# en dur http://localhost:8188 declare mort un service qui repond, et un
+# validateur qui n'a pas le bon jeton declare infructueux un serviceprotege.
+# Les deux controles sont distincts : la disponibilite du service, puis
+# l'authentification de l'appel.
+#
+# Ces deux fonctions sont pures et injectables : le test les rejoue sans
+# reseau, sans .env et sans secret.
+
+VARIABLES_URL = ("COMFYUI_API_URL", "COMFYUI_URL")
+VARIABLES_JETON = ("COMFYUI_AUTH_TOKEN", "COMFYUI_API_TOKEN")
+
+SOURCE_FICHIER_ENV = "fichier .env"
+SOURCE_ENVIRONNEMENT = "environnement"
+SOURCE_HASH_STOCKE = "hash bcrypt stocke"
+
+
+def resolve_endpoint(env_vars=None, environ=None, remote_url=None,
+                     local_url=COMFYUI_URL, local_probe=None) -> str:
+    """L'endpoint ComfyUI a interroger, sans barre finale.
+
+    Ordre : l'URL declaree par l'environnement (`.env` puis variables du
+    processus), sinon le service local **s'il repond**, sinon l'endpoint publie
+    du service (`SERVICES["comfyui-qwen"]["remote_url"]`).
+
+    `local_probe` est un appelable sans argument : il rend True quand le
+    service local repond, quoi qu'il refuse ensuite. Injected pour que le
+    test n'ait besoin d'aucun reseau.
+    """
+    env_vars = env_vars or {}
+    environ = os.environ if environ is None else environ
+    for nom in VARIABLES_URL:
+        valeur = (env_vars.get(nom) or environ.get(nom) or "").strip()
+        if valeur:
+            return valeur.rstrip("/")
+    if local_probe is not None and local_probe():
+        return local_url.rstrip("/")
+    publie = remote_url or SERVICES["comfyui-qwen"]["remote_url"]
+    return publie.rstrip("/")
+
+
+def resolve_token(env_vars=None, environ=None, stored_hash=None):
+    """Le jeton Bearer a presenter, et l'endroit dont il vient (jamais sa valeur).
+
+    Ordre : le `.env` GenAI (`COMFYUI_AUTH_TOKEN`, alias `COMFYUI_API_TOKEN`),
+    puis l'environnement du processus, puis le hash bcrypt stocke par
+    l'auth manager en repli.
+
+    Le hash bcrypt **n'est pas un credential Bearer** : c'est le hachage du mot
+    de passe de l'interface web. Il est conserve en dernier repli pour que le
+    diagnostic reste possible, mais il ne peut pas authentifier un appel
+    (mesure : `/system_stats` repond 401 avec ce hachage). L'auth manager le
+    signale des lors de son audit.
+
+    Rendue : `(jeton, source)` ; `source` vaut None quand aucun jeton n'a ete
+    trouve.
+    """
+    env_vars = env_vars or {}
+    environ = os.environ if environ is None else environ
+    for nom in VARIABLES_JETON:
+        valeur = (env_vars.get(nom) or "").strip()
+        if valeur:
+            return valeur, SOURCE_FICHIER_ENV
+    for nom in VARIABLES_JETON:
+        valeur = (environ.get(nom) or "").strip()
+        if valeur:
+            return valeur, SOURCE_ENVIRONNEMENT
+    if stored_hash:
+        return stored_hash, SOURCE_HASH_STOCKE
+    return None, None
+
 
 
 class VRAMManager:
@@ -188,21 +263,49 @@ class ComfyUIValidator:
     def __init__(self):
         self.auth_manager = GenAIAuthManager()
         self.config = self.auth_manager.load_config()
-        self.token = self.config.get('bcrypt_hash') if self.config else None
+        self.skipped = []
+        env_vars = load_env()
+        self.endpoint = resolve_endpoint(
+            env_vars=env_vars,
+            remote_url=SERVICES["comfyui-qwen"]["remote_url"],
+            local_probe=self._local_service_alive,
+        )
+        self.is_remote = self.endpoint != COMFYUI_URL.rstrip("/")
+        self.token, self.token_source = resolve_token(
+            env_vars=env_vars,
+            stored_hash=self.config.get('bcrypt_hash') if self.config else None,
+        )
+        if self.token_source == SOURCE_HASH_STOCKE:
+            logger.warning(
+                "Aucun jeton Bearer trouve : repli sur le hash bcrypt stocke, "
+                "qui ne peut pas authentifier un appel (401 attendu)"
+            )
         self.session = requests.Session()
-        client_config = ComfyUIConfig(host="localhost", port=8188, api_key=self.token, timeout=300)
+        client_config = ComfyUIConfig(
+            host="localhost", port=8188, base_url=self.endpoint,
+            api_key=self.token, timeout=300,
+        )
         self.client = ComfyUIClient(client_config)
 
-    def check_service_health(self) -> bool:
-        logger.info("Verification disponibilite service...")
+    @staticmethod
+    def _local_service_alive() -> bool:
+        """Le service local repond-il ? Un 401 compte : le service est vivant et protege."""
         try:
-            if not self.client.is_reachable():
-                logger.error("ComfyUI inaccessible sur localhost:8188")
+            reponse = requests.get(f"{COMFYUI_URL}/system_stats", timeout=3)
+            return reponse.status_code < 500
+        except requests.RequestException:
+            return False
+
+    def check_service_health(self) -> bool:
+        logger.info("Verification disponibilite service (%s)...", self.endpoint)
+        try:
+            if not self.client.is_alive():
+                logger.error("ComfyUI inaccessible sur %s", self.endpoint)
                 return False
         except Exception as e:
             logger.error("ComfyUI inaccessible: %s", e)
             return False
-        logger.info("Service ComfyUI en ligne")
+        logger.info("Service ComfyUI en ligne (%s)", self.endpoint)
         return True
 
     def check_auth(self) -> bool:
@@ -216,9 +319,15 @@ class ComfyUIValidator:
 
         headers = {"Authorization": f"Bearer {self.token}"}
         try:
-            resp = self.session.get(f"{COMFYUI_URL}/system_stats", headers=headers, timeout=5)
+            resp = self.session.get(f"{self.endpoint}/system_stats", headers=headers, timeout=5)
             if resp.status_code == 200:
-                logger.info("Authentification reussie")
+                logger.info("Authentification reussie (%s)", self.endpoint)
+            elif resp.status_code in (401, 403):
+                logger.error(
+                    "Echec authentification (HTTP %d) sur %s : le service est vivant, "
+                    "le jeton (%s) est refuse", resp.status_code, self.endpoint, self.token_source
+                )
+                return False
             else:
                 logger.error("Echec authentification (HTTP %d)", resp.status_code)
                 return False
@@ -228,7 +337,7 @@ class ComfyUIValidator:
 
         logger.info("Test acces API protege...")
         try:
-            resp = self.session.post(f"{COMFYUI_URL}/prompt", json={"prompt": {}}, headers=headers)
+            resp = self.session.post(f"{self.endpoint}/prompt", json={"prompt": {}}, headers=headers)
             if resp.status_code in [200, 400]:
                 logger.info("API accessible")
                 return True
@@ -283,6 +392,15 @@ class ComfyUIValidator:
         logger.info("TEST GENERATION (%s)", workflow_filename)
         logger.info("=" * 60)
 
+        if self.is_remote:
+            logger.info(
+                "Generation ignoree : endpoint distant %s (service partage heberge "
+                "par une autre lane ; aucune generation n'est declenchee a distance)",
+                self.endpoint,
+            )
+            self.skipped.append(f"generation ({workflow_filename})")
+            return True
+
         workflow_path = WORKFLOWS_DIR / workflow_filename
         if not workflow_path.exists():
             logger.error("Workflow introuvable: %s", workflow_path)
@@ -333,6 +451,8 @@ class ComfyUIValidator:
         success = all(results)
         logger.info("\n" + "=" * 60)
         logger.info("RESULTAT: " + ("SUCCES" if success else "ECHEC PARTIEL"))
+        if self.skipped:
+            logger.info("Etapes ignorees : %s", ", ".join(self.skipped))
         logger.info("=" * 60)
         return success
 

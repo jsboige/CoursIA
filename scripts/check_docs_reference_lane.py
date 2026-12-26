@@ -67,6 +67,25 @@ The organ runs in TWO modes (review of #22527, squash-merge convention):
                 ``main`` modified into docs the PR modified -- neither the
                 merge commit itself nor the ordinary commits it brings in.
 
+              A header the PR carries may still be the BASE's own revision
+              date, and that is not the PR's finding (#34189): the base
+              revised a doc AFTER the PR's own last revision of it and
+              refreshed its header; the PR merged the base (a trivial merge
+              on ``docs/``, so the merge is not the PR's revision) and now
+              carries that header, while its own last revision is older.
+              The refreshed header belongs to the base's revision -- that
+              finding belongs to the PR that made the change. So a header
+              STRICTLY NEWER than the PR's own last revision, and equal to
+              the base's own header for that doc, is not a finding. Two
+              neighbours keep the signal intact: a header OLDER than the
+              PR's own last revision stays ``STALE_DATE`` (the PR revised
+              the doc and left its date behind), and a date the PR set
+              itself -- one the base does not carry -- stays ``STALE_DATE``
+              too. The base's own header is read from the base's version of
+              the doc (``git show <base>:<doc>``); when that version cannot
+              be read (blob absent in a partial clone), the base's last
+              commit date for the doc decides instead.
+
   coverage    (both modes) a monotone ratchet over the whole perennial set: the
               number of documents carrying the header must not drop below
               ``--baseline`` (default = ``DEFAULT_BASELINE``, the coverage
@@ -393,6 +412,51 @@ def _perenne_docs(root: Path) -> list[Path]:
     return out
 
 
+def _base_header_date(root: Path, base: str, rel: str) -> tuple[str | None, bool]:
+    """The date the perennial header carries in the BASE's version of a doc,
+    and whether that version could be read at all.
+
+    ``git show <base>:<rel>`` reads the doc as the base has it. The second
+    element of the pair is False when git cannot answer (path absent on the
+    base, blob unavailable in a partial clone): the caller then falls back on
+    the base's commit date for that doc.
+    """
+    try:
+        out = _git(root, "show", f"{base}:{rel}")
+    except (subprocess.CalledProcessError, OSError):
+        return None, False
+    lines = [line.strip() for line in out.splitlines() if line.strip()][:HEADER_WINDOW]
+    match = _header_match(lines)
+    return (match.group("date") if match else None), True
+
+
+def _base_commit_date(root: Path, base: str, rel: str) -> str | None:
+    """The committer date of the base's last commit touching ``rel`` (None
+    when the base never touched it or git cannot answer)."""
+    try:
+        out = _git(root, "log", "-1", "--format=%cs", base, "--", rel)
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    for line in out.splitlines():
+        if line.strip():
+            return line.strip()
+    return None
+
+
+def _header_is_base_own(root: Path, base: str, rel: str, header_date: str) -> bool:
+    """Whether the header date the PR carries is the BASE's own revision date
+    for that doc -- the signal that the header belongs to the base's
+    revision, not to the PR's (see ``scan_perenne``)."""
+    base_date, readable = _base_header_date(root, base, rel)
+    if readable:
+        # The base's own header is readable: it decides. A base that carries
+        # no header at all introduced none, so the PR's header is its own.
+        return base_date == header_date
+    # The base's version could not be read: fall back on the base's last
+    # commit date for that doc (commits and trees only, no blob).
+    return _base_commit_date(root, base, rel) == header_date
+
+
 def _changed_docs(root: Path, base: str, head: str = "HEAD") -> set[str] | None:
     """Docs under docs/ changed between ``base`` and ``head`` (repo-relative,
     forward slashes), or None when git cannot answer (fail-closed).
@@ -474,12 +538,26 @@ def scan_perenne(
         if last is None:
             continue  # the PR's own commits never touched it: not its revision
         date_checked += 1
-        if last != match.group("date"):
+        header_date = match.group("date")
+        if last != header_date:
+            # The header the PR carries may be the BASE's own revision date:
+            # the base revised that doc after the PR's own last revision, and
+            # the PR merged the base (a trivial merge on docs/, so the merge
+            # is not the PR's revision). The refreshed header then belongs to
+            # the base's revision -- that finding belongs to the PR that made
+            # the change, not to the one that merged the base (#34189). An
+            # OLDER header stays a finding: the PR revised the doc and left
+            # its date behind. A header the PR set itself (a date the base
+            # does not carry) stays a finding too.
+            if header_date > last and base is not None and _header_is_base_own(
+                root, base, rel_str, header_date
+            ):
+                continue
             findings.append(
                 {
                     "file": rel_str,
                     "reason": "STALE_DATE: en-tete {} != derniere revision {} "
-                    "(a rafraichir)".format(match.group("date"), last),
+                    "(a rafraichir)".format(header_date, last),
                 }
             )
     if covered < baseline:

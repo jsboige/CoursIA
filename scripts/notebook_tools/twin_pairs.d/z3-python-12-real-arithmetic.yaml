@@ -5,6 +5,10 @@
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes resolvent nativement par le meme coeur C++ Z3 : pyz3 (`from z3 import *`, `Solver()` x7 puis `.check()` x10 et `.model()` x3) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3, 4.12.2`, un `Context`, `MkSolver` x7 puis `.Check()` x8 et `.Model` x2) ; aucune reimplementation de la resolution a la main. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code."
+  engines:
+    python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+  implementation_independence: same-engine
   known_differences:
     - "Credit de la source 2026-12-12 (#19278, PR #31779, lane myia-po-2024:CoursIA-3) : cellules markdown seules, les deux cotes (Python, C#) : une section Source credite le livre-ancrage de la serie (Yurichev, SAT/SMT by Example, edition du 12 fevrier 2023, chapitres et pages cites, chemin de la copie archivee au gisement). Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges."
     - "2026-12-05 (myia-po-2025:CoursIA, #26081) : audit d'inscription, structurel et token-level ; les sorties numeriques n'ont PAS ete comparees cellule a cellule. Python : 27 cellules (9 code, 18 markdown), executees 9/9, 0 sortie error. C# : 25 cellules (8 code, 17 markdown), executees 8/8, 0 sortie error. Les 8 cellules de code C# correspondent une a une aux cellules Python d'indice 0 a 5, 7 et 8 (meme commentaire d'entete)."

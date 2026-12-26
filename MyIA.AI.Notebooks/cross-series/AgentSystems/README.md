@@ -152,7 +152,7 @@ Ce projet présente une méthode transversale : il assemble perception, raisonne
 
 ## Ressources
 
-- [Un maintien de vérité construit pas à pas](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb), le mécanisme que le 05 réutilise
+- [Un maintien de vérité construit pas à pas](../../SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb), le mécanisme que le 05 réutilise
 - [La sélection des opérations dans Compression-07b](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)
 - [Les comparaisons entre sorties Python et Rust](../../../scripts/notebook_tools/rust_conformance.d/)
 - [Les projets transversaux](../README.md), dont [l'appariement de profils](../matching-cv/) et [la description d'un système par ses métadonnées](../socle-metadata-driven/)

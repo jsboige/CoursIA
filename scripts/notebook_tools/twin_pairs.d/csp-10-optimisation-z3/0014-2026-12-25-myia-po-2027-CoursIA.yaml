@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA
+python_sha: 0095e90f776a042dc817cb9b7c600bafe8178a5e
+csharp_sha: 9c3dfdfa94b7f4264cc3c42fccd80514c8e4b1c2
+content_python_sha: e40215af588e9598dffacc8fd77bbed59e80639cb688851e9a335a466353bfde
+content_csharp_sha: b7dd433280aa3db823803251a5d32b7423c636d95ba63dd2ab1afafac2214285
+reason: 'Liens de remontee #19297 : ajout d''une cellule markdown de navigation en
+  fin de carnet (README de la partie, README de la serie, index des carnets), cote
+  Python comme cote C# ; le carnet Rust recoit le meme pied de page ; aucune cellule
+  de code touchee, aucune sortie modifiee.'
+audit_kind: manual

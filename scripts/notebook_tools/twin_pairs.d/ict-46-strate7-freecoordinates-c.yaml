@@ -1,0 +1,19 @@
+- name: "ICT-46-Strate7-FreeCoordinates C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-46-Strate7-FreeCoordinates-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "code du carnet et modules du depot", entry: "ict.free_coordinates, ict.order_interaction, numpy"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule (PCG64, Shapley et Bondareva-Shapley ecrits dans le carnet)"}
+  implementation_independence: independent-rewrite
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "La source calcule sur de petits jeux finis avec ict/free_coordinates.py, ict/order_interaction.py et numpy. Le jumeau C# réécrit les mêmes fonctions en BCL seule, sans pont ni NuGet : tirages PCG64 de numpy (random, choice pondéré, integers), Shapley par permutations, cœur par le théorème de Bondareva-Shapley à la place de scipy.optimize.linprog. Les mêmes graines rejouent les mêmes tirages, et les valeurs affichées par la version Python sont assertées."
+  known_differences:
+    - "Générateur aléatoire : les états initiaux de PCG64 pour les graines 2026, 42 et 7 sont cités de numpy (la dérivation par SeedSequence n'est pas réécrite) ; les tirages témoins sont assertés à l'égalité exacte."
+    - "Section 2 : la source explique l'écart entre 0,938 et 0,881 bit par le lissage de Laplace. Mesuré, la même moyenne sans lissage vaut 0,940 bit ; le jumeau affiche ces deux nombres et attribue l'écart à la fenêtre des 30 derniers coups (20 « vendre »)."
+    - "Section 5 : la prose de la source annonce « environ 0,03 bit » pour la copie marginalisée alors que sa sortie affiche 0,000. Le jumeau affiche les comptes des deux échantillons (160 et 160) et dit que ce zéro exact tient à leur coïncidence pour cette graine."
+    - "Sections 10 et 11 : le cœur est décidé par énumération des collections équilibrées minimales (1, 5 et 1291 à 2, 3 et 5 joueurs) au lieu d'un programme linéaire ; la figure est un SVG tracé par le carnet au lieu de matplotlib, mêmes valeurs tracées."
+    - "Sections propres au jumeau, qui découpent ou complètent celles de la source : « Retrouver le hasard de la version Python » (les tirages témoins de PCG64), « Le prédicteur dans un espace fixé » et « Trois mesures sur le même générateur » (les sections 2 et 5 découpées en définitions puis mesures), « Le cœur, sans solveur de programmation linéaire » (Bondareva-Shapley expliqué), « Le lemme, le trésor et la figure »."
+    - "Les données reprises d'ailleurs (valeurs du jeu du trésor, sièges par bloc) sont marquées comme citées."
+    - "Livraison (myia-po-2028:claudish, issue #30839) : portage écrit à la main depuis la source courante de main (46 cellules, dont 14 de code ; l'issue en décrit 37), exécution réelle sur le noyau .net-csharp, 17 cellules de code, 0 erreur ; bannières de sonde .NET retirées par l'outil du dépôt ; l'avertissement CS1701 du noyau reste dans deux sorties. Aucune vérification indépendante avant la PR : jugement laissé à la review. Le README de la série renvoie au jumeau."

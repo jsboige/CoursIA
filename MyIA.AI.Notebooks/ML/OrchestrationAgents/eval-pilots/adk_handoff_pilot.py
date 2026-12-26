@@ -35,8 +35,8 @@ from config.providers import ProviderConfig, ProviderType
 from utils.adk_orchestrator import AdkOrchestrator
 from utils.adk_runtime import AdkRuntimeUnavailable, build_agent, run_agent_turn
 
-# Racine du depot depuis ce fichier : eval-pilots -> Track2 -> DataScienceWithAgents -> ML -> MyIA.AI.Notebooks -> racine
-MASTER_ENV = Path(__file__).resolve().parents[5] / ".secrets" / "master.env"
+# Racine du depot depuis ce fichier : eval-pilots -> OrchestrationAgents -> ML -> MyIA.AI.Notebooks -> racine
+MASTER_ENV = Path(__file__).resolve().parents[4] / ".secrets" / "master.env"
 OPENAI_BASE = "https://api.openai.com/v1"
 BUDGET = 12
 
@@ -91,7 +91,7 @@ def load_api_key() -> str:
                 if not value:
                     raise SystemExit("ERREUR: OPENAI_API_KEY vide dans master.env")
                 return value
-    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + MASTER_ENV)
+    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + str(MASTER_ENV))
 
 
 def pin_temperature(agent, temperature: float = 0.0) -> None:

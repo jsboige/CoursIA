@@ -1,0 +1,1428 @@
+{
+ "nature": "exploration sur graine pilote, aucun verdict",
+ "graine": 1001,
+ "torch": "2.14.0+cu126",
+ "fils": 2,
+ "pas": {
+  "veille": 2400,
+  "sommeil": 2400
+ },
+ "garde": {
+  "enonces": 8192,
+  "beta": 1.0,
+  "mu": 1.0,
+  "cache_routeur": 32
+ },
+ "variantes": {
+  "lineaire": {
+   "points": {
+    "T0": {
+     "tache0": {
+      "val": 0.996528,
+      "test_id": 0.986111,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.229167,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.302083,
+      "test_ood": 0.208333
+     }
+    },
+    "W1": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.225694,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.791667,
+      "test_id": 0.895833,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.291667,
+      "test_id": 0.239583,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.21875,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     }
+    },
+    "S1": {
+     "tache0": {
+      "val": 0.232639,
+      "test_id": 0.243056,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.5,
+      "test_id": 0.541667,
+      "test_ood": 0.4375
+     },
+     "tache2": {
+      "val": 0.3125,
+      "test_id": 0.302083,
+      "test_ood": 0.239583
+     },
+     "tache3": {
+      "val": 0.270833,
+      "test_id": 0.291667,
+      "test_ood": 0.28125
+     }
+    },
+    "W2": {
+     "tache0": {
+      "val": 0.260417,
+      "test_id": 0.329861,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.302083,
+      "test_id": 0.322917,
+      "test_ood": 0.208333
+     },
+     "tache2": {
+      "val": 0.739583,
+      "test_id": 0.635417,
+      "test_ood": 0.416667
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.239583,
+      "test_ood": 0.21875
+     }
+    },
+    "S2": {
+     "tache0": {
+      "val": 0.232639,
+      "test_id": 0.201389,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.34375,
+      "test_id": 0.260417,
+      "test_ood": 0.28125
+     },
+     "tache2": {
+      "val": 0.65625,
+      "test_id": 0.59375,
+      "test_ood": 0.375
+     },
+     "tache3": {
+      "val": 0.239583,
+      "test_id": 0.270833,
+      "test_ood": 0.3125
+     }
+    },
+    "W3": {
+     "tache0": {
+      "val": 0.284722,
+      "test_id": 0.284722,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.25,
+      "test_id": 0.364583,
+      "test_ood": 0.333333
+     },
+     "tache2": {
+      "val": 0.375,
+      "test_id": 0.28125,
+      "test_ood": 0.333333
+     },
+     "tache3": {
+      "val": 0.791667,
+      "test_id": 0.760417,
+      "test_ood": 0.489583
+     }
+    },
+    "S3": {
+     "tache0": {
+      "val": 0.215278,
+      "test_id": 0.270833,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.354167,
+      "test_id": 0.260417,
+      "test_ood": 0.270833
+     },
+     "tache2": {
+      "val": 0.3125,
+      "test_id": 0.291667,
+      "test_ood": 0.40625
+     },
+     "tache3": {
+      "val": 0.666667,
+      "test_id": 0.645833,
+      "test_ood": 0.4375
+     }
+    }
+   },
+   "K2": [
+    true,
+    true,
+    true
+   ],
+   "secondes": {
+    "veille": 583.4,
+    "sommeil": 773.2
+   },
+   "selectivite_S3": {
+    "expert0_couche0_tache0": {
+     "entite": 3.241191,
+     "dernier": 2.980258
+    },
+    "expert1_couche0_tache0": {
+     "entite": 2.738804,
+     "dernier": 2.612413
+    },
+    "expert2_couche0_tache0": {
+     "entite": 3.014536,
+     "dernier": 3.582681
+    },
+    "expert0_couche1_tache0": {
+     "entite": 0.889848,
+     "dernier": 1.556152
+    },
+    "expert1_couche1_tache0": {
+     "entite": 0.512461,
+     "dernier": 1.088902
+    },
+    "expert2_couche1_tache0": {
+     "entite": 0.469691,
+     "dernier": 0.719882
+    },
+    "expert0_couche0_tache1": {
+     "entite": 3.453162,
+     "dernier": 3.08298
+    },
+    "expert1_couche0_tache1": {
+     "entite": 2.717377,
+     "dernier": 2.446593
+    },
+    "expert2_couche0_tache1": {
+     "entite": 2.910922,
+     "dernier": 3.541585
+    },
+    "expert0_couche1_tache1": {
+     "entite": 0.744643,
+     "dernier": 1.348919
+    },
+    "expert1_couche1_tache1": {
+     "entite": 0.535787,
+     "dernier": 0.927121
+    },
+    "expert2_couche1_tache1": {
+     "entite": 0.438684,
+     "dernier": 0.746718
+    },
+    "expert0_couche0_tache2": {
+     "entite": 3.6479,
+     "dernier": 3.08298
+    },
+    "expert1_couche0_tache2": {
+     "entite": 2.506477,
+     "dernier": 2.446593
+    },
+    "expert2_couche0_tache2": {
+     "entite": 3.067926,
+     "dernier": 3.541585
+    },
+    "expert0_couche1_tache2": {
+     "entite": 0.928149,
+     "dernier": 1.516057
+    },
+    "expert1_couche1_tache2": {
+     "entite": 0.520678,
+     "dernier": 1.002924
+    },
+    "expert2_couche1_tache2": {
+     "entite": 0.466444,
+     "dernier": 0.736227
+    },
+    "expert0_couche0_tache3": {
+     "entite": 3.565311,
+     "dernier": 3.08298
+    },
+    "expert1_couche0_tache3": {
+     "entite": 2.561384,
+     "dernier": 2.446593
+    },
+    "expert2_couche0_tache3": {
+     "entite": 2.930884,
+     "dernier": 3.541585
+    },
+    "expert0_couche1_tache3": {
+     "entite": 0.728278,
+     "dernier": 1.473444
+    },
+    "expert1_couche1_tache3": {
+     "entite": 0.491959,
+     "dernier": 0.963741
+    },
+    "expert2_couche1_tache3": {
+     "entite": 0.433438,
+     "dernier": 0.806705
+    }
+   },
+   "portes_S3": null,
+   "biais_min_max": null
+  },
+  "lineaire_garde": {
+   "points": {
+    "T0": {
+     "tache0": {
+      "val": 0.996528,
+      "test_id": 0.986111,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.229167,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.302083,
+      "test_ood": 0.208333
+     }
+    },
+    "W1": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.225694,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.791667,
+      "test_id": 0.895833,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.291667,
+      "test_id": 0.239583,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.21875,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     }
+    },
+    "S1": {
+     "tache0": {
+      "val": 0.847222,
+      "test_id": 0.857639,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.5,
+      "test_id": 0.59375,
+      "test_ood": 0.427083
+     },
+     "tache2": {
+      "val": 0.239583,
+      "test_id": 0.25,
+      "test_ood": 0.229167
+     },
+     "tache3": {
+      "val": 0.3125,
+      "test_id": 0.270833,
+      "test_ood": 0.1875
+     }
+    },
+    "W2": {
+     "tache0": {
+      "val": 0.340278,
+      "test_id": 0.305556,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.177083,
+      "test_id": 0.3125,
+      "test_ood": 0.270833
+     },
+     "tache2": {
+      "val": 0.979167,
+      "test_id": 0.96875,
+      "test_ood": 0.614583
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.291667,
+      "test_ood": 0.166667
+     }
+    },
+    "S2": {
+     "tache0": {
+      "val": 0.642361,
+      "test_id": 0.628472,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.364583,
+      "test_id": 0.364583,
+      "test_ood": 0.34375
+     },
+     "tache2": {
+      "val": 0.864583,
+      "test_id": 0.8125,
+      "test_ood": 0.604167
+     },
+     "tache3": {
+      "val": 0.270833,
+      "test_id": 0.3125,
+      "test_ood": 0.197917
+     }
+    },
+    "W3": {
+     "tache0": {
+      "val": 0.375,
+      "test_id": 0.361111,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.208333,
+      "test_id": 0.197917,
+      "test_ood": 0.260417
+     },
+     "tache2": {
+      "val": 0.260417,
+      "test_id": 0.28125,
+      "test_ood": 0.322917
+     },
+     "tache3": {
+      "val": 0.90625,
+      "test_id": 0.895833,
+      "test_ood": 0.614583
+     }
+    },
+    "S3": {
+     "tache0": {
+      "val": 0.503472,
+      "test_id": 0.517361,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.270833,
+      "test_id": 0.302083,
+      "test_ood": 0.364583
+     },
+     "tache2": {
+      "val": 0.65625,
+      "test_id": 0.6875,
+      "test_ood": 0.479167
+     },
+     "tache3": {
+      "val": 0.791667,
+      "test_id": 0.71875,
+      "test_ood": 0.458333
+     }
+    }
+   },
+   "K2": [
+    true,
+    true,
+    true
+   ],
+   "secondes": {
+    "veille": 447.2,
+    "sommeil": 1321.0
+   },
+   "selectivite_S3": {
+    "expert0_couche0_tache0": {
+     "entite": 0.566006,
+     "dernier": 1.123333
+    },
+    "expert1_couche0_tache0": {
+     "entite": 1.033927,
+     "dernier": 1.448393
+    },
+    "expert2_couche0_tache0": {
+     "entite": 1.306834,
+     "dernier": 1.319639
+    },
+    "expert0_couche1_tache0": {
+     "entite": 0.987952,
+     "dernier": 1.225555
+    },
+    "expert1_couche1_tache0": {
+     "entite": 0.642848,
+     "dernier": 0.597779
+    },
+    "expert2_couche1_tache0": {
+     "entite": 0.676206,
+     "dernier": 0.560559
+    },
+    "expert0_couche0_tache1": {
+     "entite": 0.813255,
+     "dernier": 0.994177
+    },
+    "expert1_couche0_tache1": {
+     "entite": 1.07168,
+     "dernier": 1.292526
+    },
+    "expert2_couche0_tache1": {
+     "entite": 1.38201,
+     "dernier": 1.079254
+    },
+    "expert0_couche1_tache1": {
+     "entite": 1.223042,
+     "dernier": 1.767118
+    },
+    "expert1_couche1_tache1": {
+     "entite": 0.753779,
+     "dernier": 0.501972
+    },
+    "expert2_couche1_tache1": {
+     "entite": 0.708404,
+     "dernier": 0.647167
+    },
+    "expert0_couche0_tache2": {
+     "entite": 0.614619,
+     "dernier": 0.994177
+    },
+    "expert1_couche0_tache2": {
+     "entite": 1.139659,
+     "dernier": 1.292526
+    },
+    "expert2_couche0_tache2": {
+     "entite": 1.329335,
+     "dernier": 1.079254
+    },
+    "expert0_couche1_tache2": {
+     "entite": 1.020959,
+     "dernier": 1.224937
+    },
+    "expert1_couche1_tache2": {
+     "entite": 0.747552,
+     "dernier": 0.572989
+    },
+    "expert2_couche1_tache2": {
+     "entite": 0.677864,
+     "dernier": 0.512869
+    },
+    "expert0_couche0_tache3": {
+     "entite": 0.646465,
+     "dernier": 0.994177
+    },
+    "expert1_couche0_tache3": {
+     "entite": 1.104593,
+     "dernier": 1.292526
+    },
+    "expert2_couche0_tache3": {
+     "entite": 1.596743,
+     "dernier": 1.079254
+    },
+    "expert0_couche1_tache3": {
+     "entite": 1.11603,
+     "dernier": 1.264106
+    },
+    "expert1_couche1_tache3": {
+     "entite": 0.748412,
+     "dernier": 0.524907
+    },
+    "expert2_couche1_tache3": {
+     "entite": 0.749505,
+     "dernier": 0.571921
+    }
+   },
+   "portes_S3": null,
+   "biais_min_max": null
+  },
+  "relu": {
+   "points": {
+    "T0": {
+     "tache0": {
+      "val": 0.996528,
+      "test_id": 0.986111,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.229167,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.302083,
+      "test_ood": 0.208333
+     }
+    },
+    "W1": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.225694,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.791667,
+      "test_id": 0.895833,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.291667,
+      "test_id": 0.239583,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.21875,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     }
+    },
+    "S1": {
+     "tache0": {
+      "val": 0.246528,
+      "test_id": 0.305556,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.78125,
+      "test_id": 0.90625,
+      "test_ood": 0.604167
+     },
+     "tache2": {
+      "val": 0.208333,
+      "test_id": 0.21875,
+      "test_ood": 0.302083
+     },
+     "tache3": {
+      "val": 0.333333,
+      "test_id": 0.3125,
+      "test_ood": 0.239583
+     }
+    },
+    "W2": {
+     "tache0": {
+      "val": 0.336806,
+      "test_id": 0.371528,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.145833,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.947917,
+      "test_id": 0.947917,
+      "test_ood": 0.614583
+     },
+     "tache3": {
+      "val": 0.270833,
+      "test_id": 0.25,
+      "test_ood": 0.197917
+     }
+    },
+    "S2": {
+     "tache0": {
+      "val": 0.305556,
+      "test_id": 0.25,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.208333,
+      "test_id": 0.25,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.927083,
+      "test_id": 0.885417,
+      "test_ood": 0.5
+     },
+     "tache3": {
+      "val": 0.239583,
+      "test_id": 0.208333,
+      "test_ood": 0.270833
+     }
+    },
+    "W3": {
+     "tache0": {
+      "val": 0.236111,
+      "test_id": 0.309028,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.3125,
+      "test_id": 0.239583,
+      "test_ood": 0.322917
+     },
+     "tache2": {
+      "val": 0.260417,
+      "test_id": 0.208333,
+      "test_ood": 0.291667
+     },
+     "tache3": {
+      "val": 0.833333,
+      "test_id": 0.864583,
+      "test_ood": 0.53125
+     }
+    },
+    "S3": {
+     "tache0": {
+      "val": 0.291667,
+      "test_id": 0.263889,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.260417,
+      "test_ood": 0.291667
+     },
+     "tache2": {
+      "val": 0.3125,
+      "test_id": 0.34375,
+      "test_ood": 0.354167
+     },
+     "tache3": {
+      "val": 0.78125,
+      "test_id": 0.833333,
+      "test_ood": 0.447917
+     }
+    }
+   },
+   "K2": [
+    true,
+    true,
+    true
+   ],
+   "secondes": {
+    "veille": 467.7,
+    "sommeil": 718.0
+   },
+   "selectivite_S3": {
+    "expert0_couche0_tache0": {
+     "entite": 1.314703,
+     "dernier": 2.20798
+    },
+    "expert1_couche0_tache0": {
+     "entite": 3.233668,
+     "dernier": 2.272189
+    },
+    "expert2_couche0_tache0": {
+     "entite": 3.952942,
+     "dernier": 3.004539
+    },
+    "expert0_couche1_tache0": {
+     "entite": 0.805179,
+     "dernier": 0.985189
+    },
+    "expert1_couche1_tache0": {
+     "entite": 0.730909,
+     "dernier": 0.512354
+    },
+    "expert2_couche1_tache0": {
+     "entite": 0.529101,
+     "dernier": 0.653765
+    },
+    "expert0_couche0_tache1": {
+     "entite": 1.458727,
+     "dernier": 2.154929
+    },
+    "expert1_couche0_tache1": {
+     "entite": 3.465852,
+     "dernier": 2.324138
+    },
+    "expert2_couche0_tache1": {
+     "entite": 4.053266,
+     "dernier": 2.91805
+    },
+    "expert0_couche1_tache1": {
+     "entite": 0.784257,
+     "dernier": 0.984236
+    },
+    "expert1_couche1_tache1": {
+     "entite": 0.702273,
+     "dernier": 0.515278
+    },
+    "expert2_couche1_tache1": {
+     "entite": 0.546991,
+     "dernier": 0.609008
+    },
+    "expert0_couche0_tache2": {
+     "entite": 1.431586,
+     "dernier": 2.154929
+    },
+    "expert1_couche0_tache2": {
+     "entite": 3.004344,
+     "dernier": 2.324138
+    },
+    "expert2_couche0_tache2": {
+     "entite": 3.776592,
+     "dernier": 2.91805
+    },
+    "expert0_couche1_tache2": {
+     "entite": 0.809053,
+     "dernier": 0.919281
+    },
+    "expert1_couche1_tache2": {
+     "entite": 0.666504,
+     "dernier": 0.478274
+    },
+    "expert2_couche1_tache2": {
+     "entite": 0.521533,
+     "dernier": 0.559534
+    },
+    "expert0_couche0_tache3": {
+     "entite": 1.393167,
+     "dernier": 2.154929
+    },
+    "expert1_couche0_tache3": {
+     "entite": 3.363121,
+     "dernier": 2.324138
+    },
+    "expert2_couche0_tache3": {
+     "entite": 4.449645,
+     "dernier": 2.91805
+    },
+    "expert0_couche1_tache3": {
+     "entite": 0.748215,
+     "dernier": 0.927482
+    },
+    "expert1_couche1_tache3": {
+     "entite": 0.721471,
+     "dernier": 0.507771
+    },
+    "expert2_couche1_tache3": {
+     "entite": 0.534898,
+     "dernier": 0.624518
+    }
+   },
+   "portes_S3": null,
+   "biais_min_max": [
+    [
+     -0.150119,
+     0.092101
+    ],
+    [
+     -0.088847,
+     0.198123
+    ],
+    [
+     -0.148751,
+     0.093633
+    ],
+    [
+     -0.108459,
+     0.176003
+    ],
+    [
+     -0.175122,
+     0.10017
+    ],
+    [
+     -0.080077,
+     0.152623
+    ]
+   ]
+  },
+  "relu_garde": {
+   "points": {
+    "T0": {
+     "tache0": {
+      "val": 0.996528,
+      "test_id": 0.986111,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.229167,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.302083,
+      "test_ood": 0.208333
+     }
+    },
+    "W1": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.225694,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.791667,
+      "test_id": 0.895833,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.291667,
+      "test_id": 0.239583,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.21875,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     }
+    },
+    "S1": {
+     "tache0": {
+      "val": 0.885417,
+      "test_id": 0.881944,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.53125,
+      "test_id": 0.5625,
+      "test_ood": 0.375
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.208333,
+      "test_ood": 0.25
+     },
+     "tache3": {
+      "val": 0.291667,
+      "test_id": 0.302083,
+      "test_ood": 0.1875
+     }
+    },
+    "W2": {
+     "tache0": {
+      "val": 0.315972,
+      "test_id": 0.263889,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.208333,
+      "test_id": 0.229167,
+      "test_ood": 0.166667
+     },
+     "tache2": {
+      "val": 0.875,
+      "test_id": 0.90625,
+      "test_ood": 0.520833
+     },
+     "tache3": {
+      "val": 0.270833,
+      "test_id": 0.270833,
+      "test_ood": 0.364583
+     }
+    },
+    "S2": {
+     "tache0": {
+      "val": 0.875,
+      "test_id": 0.850694,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.447917,
+      "test_id": 0.510417,
+      "test_ood": 0.354167
+     },
+     "tache2": {
+      "val": 0.802083,
+      "test_id": 0.802083,
+      "test_ood": 0.552083
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.260417,
+      "test_ood": 0.208333
+     }
+    },
+    "W3": {
+     "tache0": {
+      "val": 0.350694,
+      "test_id": 0.322917,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.302083,
+      "test_id": 0.25,
+      "test_ood": 0.302083
+     },
+     "tache2": {
+      "val": 0.385417,
+      "test_id": 0.3125,
+      "test_ood": 0.3125
+     },
+     "tache3": {
+      "val": 0.84375,
+      "test_id": 0.864583,
+      "test_ood": 0.5625
+     }
+    },
+    "S3": {
+     "tache0": {
+      "val": 0.829861,
+      "test_id": 0.802083,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.416667,
+      "test_id": 0.541667,
+      "test_ood": 0.333333
+     },
+     "tache2": {
+      "val": 0.822917,
+      "test_id": 0.791667,
+      "test_ood": 0.520833
+     },
+     "tache3": {
+      "val": 0.708333,
+      "test_id": 0.59375,
+      "test_ood": 0.489583
+     }
+    }
+   },
+   "K2": [
+    true,
+    true,
+    true
+   ],
+   "secondes": {
+    "veille": 507.3,
+    "sommeil": 1490.2
+   },
+   "selectivite_S3": {
+    "expert0_couche0_tache0": {
+     "entite": 0.212147,
+     "dernier": 0.188588
+    },
+    "expert1_couche0_tache0": {
+     "entite": 0.315748,
+     "dernier": 0.417225
+    },
+    "expert2_couche0_tache0": {
+     "entite": 0.290568,
+     "dernier": 0.226789
+    },
+    "expert0_couche1_tache0": {
+     "entite": 0.522781,
+     "dernier": 0.339226
+    },
+    "expert1_couche1_tache0": {
+     "entite": 0.375421,
+     "dernier": 0.424509
+    },
+    "expert2_couche1_tache0": {
+     "entite": 0.248844,
+     "dernier": 0.261697
+    },
+    "expert0_couche0_tache1": {
+     "entite": 0.54116,
+     "dernier": 0.0
+    },
+    "expert1_couche0_tache1": {
+     "entite": 0.150985,
+     "dernier": 0.233962
+    },
+    "expert2_couche0_tache1": {
+     "entite": 0.174066,
+     "dernier": 0.0
+    },
+    "expert0_couche1_tache1": {
+     "entite": 0.494236,
+     "dernier": 1.017319
+    },
+    "expert1_couche1_tache1": {
+     "entite": 0.373921,
+     "dernier": 0.383688
+    },
+    "expert2_couche1_tache1": {
+     "entite": 0.17791,
+     "dernier": 0.299411
+    },
+    "expert0_couche0_tache2": {
+     "entite": 0.033347,
+     "dernier": 0.0
+    },
+    "expert1_couche0_tache2": {
+     "entite": 0.857191,
+     "dernier": 0.233962
+    },
+    "expert2_couche0_tache2": {
+     "entite": 0.131692,
+     "dernier": 0.0
+    },
+    "expert0_couche1_tache2": {
+     "entite": 0.528708,
+     "dernier": 0.449188
+    },
+    "expert1_couche1_tache2": {
+     "entite": 0.435546,
+     "dernier": 0.44866
+    },
+    "expert2_couche1_tache2": {
+     "entite": 0.207219,
+     "dernier": 0.295387
+    },
+    "expert0_couche0_tache3": {
+     "entite": 0.037952,
+     "dernier": 0.0
+    },
+    "expert1_couche0_tache3": {
+     "entite": 0.189281,
+     "dernier": 0.233962
+    },
+    "expert2_couche0_tache3": {
+     "entite": 0.846488,
+     "dernier": 0.0
+    },
+    "expert0_couche1_tache3": {
+     "entite": 0.464794,
+     "dernier": 0.687337
+    },
+    "expert1_couche1_tache3": {
+     "entite": 0.423175,
+     "dernier": 0.475617
+    },
+    "expert2_couche1_tache3": {
+     "entite": 0.228,
+     "dernier": 0.510706
+    }
+   },
+   "portes_S3": null,
+   "biais_min_max": [
+    [
+     -0.386899,
+     -0.074588
+    ],
+    [
+     -0.229364,
+     0.119206
+    ],
+    [
+     -0.376289,
+     -0.081982
+    ],
+    [
+     -0.155023,
+     0.12021
+    ],
+    [
+     -0.449549,
+     -0.038799
+    ],
+    [
+     -0.449852,
+     0.074843
+    ]
+   ]
+  },
+  "routeur": {
+   "points": {
+    "T0": {
+     "tache0": {
+      "val": 0.996528,
+      "test_id": 0.986111,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.229167,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.302083,
+      "test_ood": 0.208333
+     }
+    },
+    "W1": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.225694,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.791667,
+      "test_id": 0.895833,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.291667,
+      "test_id": 0.239583,
+      "test_ood": 0.270833
+     },
+     "tache3": {
+      "val": 0.21875,
+      "test_id": 0.21875,
+      "test_ood": 0.239583
+     }
+    },
+    "S1": {
+     "tache0": {
+      "val": 1.0,
+      "test_id": 0.989583,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.510417,
+      "test_id": 0.6875,
+      "test_ood": 0.479167
+     },
+     "tache2": {
+      "val": 0.260417,
+      "test_id": 0.229167,
+      "test_ood": 0.260417
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.291667,
+      "test_ood": 0.197917
+     }
+    },
+    "W2": {
+     "tache0": {
+      "val": 0.315972,
+      "test_id": 0.34375,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.322917,
+      "test_id": 0.239583,
+      "test_ood": 0.270833
+     },
+     "tache2": {
+      "val": 0.833333,
+      "test_id": 0.78125,
+      "test_ood": 0.5625
+     },
+     "tache3": {
+      "val": 0.229167,
+      "test_id": 0.270833,
+      "test_ood": 0.239583
+     }
+    },
+    "S2": {
+     "tache0": {
+      "val": 0.864583,
+      "test_id": 0.881944,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.510417,
+      "test_id": 0.6875,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.802083,
+      "test_id": 0.78125,
+      "test_ood": 0.46875
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.291667,
+      "test_ood": 0.15625
+     }
+    },
+    "W3": {
+     "tache0": {
+      "val": 0.315972,
+      "test_id": 0.34375,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.427083,
+      "test_id": 0.239583,
+      "test_ood": 0.34375
+     },
+     "tache2": {
+      "val": 0.4375,
+      "test_id": 0.40625,
+      "test_ood": 0.395833
+     },
+     "tache3": {
+      "val": 0.875,
+      "test_id": 0.864583,
+      "test_ood": 0.5625
+     }
+    },
+    "S3": {
+     "tache0": {
+      "val": 0.861111,
+      "test_id": 0.878472,
+      "test_ood": null
+     },
+     "tache1": {
+      "val": 0.510417,
+      "test_id": 0.6875,
+      "test_ood": 0.46875
+     },
+     "tache2": {
+      "val": 0.802083,
+      "test_id": 0.78125,
+      "test_ood": 0.46875
+     },
+     "tache3": {
+      "val": 0.84375,
+      "test_id": 0.760417,
+      "test_ood": 0.572917
+     }
+    }
+   },
+   "K2": [
+    true,
+    true,
+    true
+   ],
+   "secondes": {
+    "veille": 454.5,
+    "sommeil": 854.5
+   },
+   "selectivite_S3": {
+    "expert0_couche0_tache0": {
+     "entite": 0.022825,
+     "dernier": 0.021051
+    },
+    "expert1_couche0_tache0": {
+     "entite": 0.501627,
+     "dernier": 0.293563
+    },
+    "expert2_couche0_tache0": {
+     "entite": 0.010899,
+     "dernier": 0.011648
+    },
+    "expert0_couche1_tache0": {
+     "entite": 0.004607,
+     "dernier": 0.005641
+    },
+    "expert1_couche1_tache0": {
+     "entite": 0.080552,
+     "dernier": 0.173771
+    },
+    "expert2_couche1_tache0": {
+     "entite": 0.001241,
+     "dernier": 0.002893
+    },
+    "expert0_couche0_tache1": {
+     "entite": 4.223728,
+     "dernier": 4.073736
+    },
+    "expert1_couche0_tache1": {
+     "entite": 0.004227,
+     "dernier": 0.004068
+    },
+    "expert2_couche0_tache1": {
+     "entite": 0.001319,
+     "dernier": 0.001416
+    },
+    "expert0_couche1_tache1": {
+     "entite": 0.772076,
+     "dernier": 1.14882
+    },
+    "expert1_couche1_tache1": {
+     "entite": 0.000931,
+     "dernier": 0.000843
+    },
+    "expert2_couche1_tache1": {
+     "entite": 0.000323,
+     "dernier": 0.000338
+    },
+    "expert0_couche0_tache2": {
+     "entite": 0.07637,
+     "dernier": 0.059589
+    },
+    "expert1_couche0_tache2": {
+     "entite": 3.195564,
+     "dernier": 2.960028
+    },
+    "expert2_couche0_tache2": {
+     "entite": 0.002793,
+     "dernier": 0.002674
+    },
+    "expert0_couche1_tache2": {
+     "entite": 0.019044,
+     "dernier": 0.017342
+    },
+    "expert1_couche1_tache2": {
+     "entite": 0.636315,
+     "dernier": 0.720932
+    },
+    "expert2_couche1_tache2": {
+     "entite": 0.000401,
+     "dernier": 0.000595
+    },
+    "expert0_couche0_tache3": {
+     "entite": 0.020699,
+     "dernier": 0.019217
+    },
+    "expert1_couche0_tache3": {
+     "entite": 0.00407,
+     "dernier": 0.004581
+    },
+    "expert2_couche0_tache3": {
+     "entite": 2.359819,
+     "dernier": 2.479802
+    },
+    "expert0_couche1_tache3": {
+     "entite": 0.007337,
+     "dernier": 0.006595
+    },
+    "expert1_couche1_tache3": {
+     "entite": 0.001405,
+     "dernier": 0.001162
+    },
+    "expert2_couche1_tache3": {
+     "entite": 0.652185,
+     "dernier": 0.640695
+    }
+   },
+   "portes_S3": {
+    "expert0_tache0": 0.004596,
+    "expert0_tache1": 0.823668,
+    "expert0_tache2": 0.012041,
+    "expert0_tache3": 0.003899,
+    "expert1_tache0": 0.166749,
+    "expert1_tache1": 0.001184,
+    "expert1_tache2": 0.85972,
+    "expert1_tache3": 0.001338,
+    "expert2_tache0": 0.004283,
+    "expert2_tache1": 0.000463,
+    "expert2_tache2": 0.000874,
+    "expert2_tache3": 0.812874
+   },
+   "biais_min_max": null
+  }
+ },
+ "controles": {
+  "K2": {
+   "lineaire": true,
+   "lineaire_garde": true,
+   "relu": true,
+   "relu_garde": true,
+   "routeur": true
+  },
+  "K3": true,
+  "K1": true
+ },
+ "controles_tous_vrais": true
+}

@@ -1,0 +1,15 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 3a430a6ec116feb959f817777890256f99d673f3
+csharp_sha: 74f0ae93b1f7cb6d2aa5f30ea9969a6e4f2ffc06
+content_python_sha: 45c30bff6d4a366359bc0ab19e3123c014ba0f1e9fdb83ef71ebd7c992f71216
+content_csharp_sha: 0ebeccb2a1840fe29c166b5899cced1872fa35e4e2c61c950e4ff52352859168
+rust_sha: 93129eeeaaf0eaa462e01516723a0bc89f125fc7
+content_rust_sha: f11b500ab688fc0aaff288c13e403ade4e51ae4371ab0591c1a5f21267417ebb
+reason: 'Finding F1 de l''audit Hermes (cycle 1647, commentaire 8074374748 sur #23013)
+  : la cellule Outils annoncait que la cellule suivante imprime l''environnement du
+  carnet ; elle n''imprime aucune version. Paragraphe reecrit sur ce que la cellule
+  imprime (bibliotheque standard seule, graine, etat initial du generateur). Markdown
+  seul, 8 lignes pour 5, remplacement au niveau des octets ; aucune cellule de code,
+  aucune sortie, aucun execution_count touche ; cotes Python et C# inchanges.'
+audit_kind: manual

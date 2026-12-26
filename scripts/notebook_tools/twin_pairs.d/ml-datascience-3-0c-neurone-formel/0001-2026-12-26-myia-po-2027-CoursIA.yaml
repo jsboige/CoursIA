@@ -1,0 +1,15 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA
+python_sha: 7ac07080a1be17feecbd8afb38812ddd6c27615b
+content_python_sha: 252798f71f812ebd5e75c4dadc3194d0d52097ba2698c8f679716df17f69bbca
+rust_sha: afcac04bb0518514d35ac4b421513b26b3afd140
+content_rust_sha: eb2e530915aab45c01ac5c9446f37fcddb927080fd75dd62cecca00ab028ba5f
+reason: 'Troisieme cote ajoutee a la paire (#27134) : 3.0c-Le-Neurone-Formel-Rust.ipynb,
+  kernel evcxr, 26 cellules, 10 de code, execute de bout en bout (0 erreur). PORTAGE
+  RUST (lot 6 ML de l''Epic Origami Rust, #27134) : ajout du jumeau Rust 3.0c-Le-Neurone-Formel-Rust,
+  kernel evcxr, moteur candle 0.11.1, execute de bout en bout (10 cellules de code,
+  0 erreur). Les valeurs affichees sont celles du jumeau Python : les tirages de la
+  source sont recopies en constantes. Cote Python : seul le lien `jumeau Rust` de
+  la navigation est ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count).
+  Cote C# inchange.'
+audit_kind: measured

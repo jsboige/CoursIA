@@ -114,7 +114,7 @@ call_log: list[dict] = []
 
 def load_api_key() -> str:
     """Cle d'acces : `PILOT_API_KEY` (endpoint local) d'abord, puis
-    `OPENAI_API_KEY` de l'environnement, puis master.env."""
+    master.env s'il existe, puis `OPENAI_API_KEY` de l'environnement."""
     if os.getenv("PILOT_API_KEY"):
         return os.environ["PILOT_API_KEY"]
     if not MASTER_ENV.is_file():
@@ -129,7 +129,7 @@ def load_api_key() -> str:
                 if not value:
                     raise SystemExit("ERREUR: OPENAI_API_KEY vide dans master.env")
                 return value
-    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + MASTER_ENV)
+    raise SystemExit("ERREUR: OPENAI_API_KEY absent de " + str(MASTER_ENV))
 
 
 class CountingOpenAI(OpenAIChatCompletion):

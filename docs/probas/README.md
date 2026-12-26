@@ -1,6 +1,6 @@
 # Documentation Probabilités — index de référence
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 Index de découvrabilité des documents déportés qui portent sur la famille **Probabilités** du dépôt (`MyIA.AI.Notebooks/Probas/`). Cette page est symétrique de [`docs/genai/`](../genai/) et [`docs/lean/`](../lean/) ; son rôle est de signaler ce qui existe comme référence durable à côté des notebooks.
 
@@ -50,7 +50,7 @@ Inventaire cluster complet, versions des kernels et commandes de réparation : [
 | **Message passing déterministe (EP/VMP)** | Infer-1..19-*, DecInfer-* (C#) | Infer.NET (Microsoft) — EP par défaut, Gibbs échantillonneur en option |
 | **Inférence causale** (Pearl, échelle 1→3) | Infer-5, PyMC-05, DecPyMC-01..03, Causalite (DoWhy 1-5) | `dowhy`, `causal-learn` (PC/GES/LiNGAM), backdoor/front-door/IV |
 | **Modèles hiérarchiques** (multi-niveaux, partial pooling) | Infer-11, PyMC-11 | PyMC v5+, modèles multi-niveaux |
-| **IRT / Skills rating** (compétences annotées, partial pooling par item) | Infer-06-Skills-IRT, PyMC-06-Skills-IRT | PyMC v5+, modèles de compétences annotées |
+| **IRT / Skills rating** (compétences annotées, partial pooling par item) | Infer-06-Skills-IRT, PyMC-06-Skills-IRT-Python | PyMC v5+, modèles de compétences annotées |
 | **TrueSkill** | Infer-07, PyMC-07 | TrueSkill 2007 (Herbrich), approximation EP/VMP |
 | **LDA / Topic Models** | Infer-10, PyMC-10 | NumPyro (LDA performant), PyMC v5 |
 | **HMM / Séquences** | Infer-13, PyMC-13 | `hmmlearn`, NumPyro |

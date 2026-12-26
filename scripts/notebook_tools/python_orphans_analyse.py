@@ -76,6 +76,14 @@ LES REGLES DE RESOLUTION (mesurees sur l'arbre, 28/11)
    entree declaree qui disparait de l'arbre ne masque rien : ses modules
    redeviennent orphelins.
 
+6. **Les generateurs d'artefacts declares** (triage #29128, tranche GenAI).
+   Un carnet qui REJOUE une campagne commitee lit un cache ou une trace, et
+   n'importe jamais le script qui l'a produit. Ce generateur est du support
+   s'il est DECLARE dans `SUPPORTS_DECLARES` avec sa sortie ET si un carnet
+   du meme repertoire nomme cette sortie dans une cellule de code. La
+   seconde condition est verifiee a chaque mesure : une sortie que plus
+   aucun carnet ne lit ne masque plus son generateur.
+
 PERIMETRE ET EXCLUSIONS
 -----------------------
 Univers : les fichiers SUIVIS (`git ls-files`) `*.py` sous
@@ -104,9 +112,9 @@ CE QUE LE MODULE REND
 Un rapport : les compteurs (carnets lus, modules de l'univers, modules
 exposes, modules de support), les DEUX listes d'orphelins (le code de fond,
 atteint par un test mais vu par personne ; le code non couvert, ni vu ni
-verifie), la liste des exposes et celle des entrees applicatives declarees
-presentes dans l'arbre. L'organe en fait le rapport texte, le
-rapport JSON et le code de sortie.
+verifie), la liste des exposes, celle des entrees applicatives declarees
+presentes dans l'arbre et celle des generateurs declares honores. L'organe
+en fait le rapport texte, le rapport JSON et le code de sortie.
 """
 
 from __future__ import annotations
@@ -144,6 +152,25 @@ ENTREES_APPLICATIVES: dict[str, str] = {
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/run_prover_bg.py":
         "lanceur autonome documente dans agent_tests/prover/RUNBOOK.md "
         "(section Quick Start) ; imports du moteur suivis statiquement",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/run_pipeline.py":
+        "ligne de commande des huit phases que le carnet 04-13 presente : "
+        "`python -m v4.run_pipeline --phase all` (README de 04-Applications)",
+}
+
+#: Regle 6 : les GENERATEURS d'artefacts commites qu'un carnet REJOUE (#29128).
+#: Aucun carnet ne les importe, par construction : le carnet lit leur sortie
+#: pour que sa re-execution ne demande ni cle ni reseau. Chaque entree nomme
+#: l'artefact produit et n'est honoree que si un carnet du MEME repertoire
+#: nomme cet artefact dans une cellule de code ; une sortie que plus aucun
+#: carnet ne lit redevient un signalement.
+_OVERSIGHT = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+SUPPORTS_DECLARES: dict[str, str] = {
+    f"{_OVERSIGHT}/oversight_llm_cachegen.py": "oversight-nim-llm-cache.json",
+    f"{_OVERSIGHT}/oversight_backdoor_cachegen.py": "oversight-backdoor.trace.json",
+    f"{_OVERSIGHT}/oversight_backdoor_h4_cachegen.py":
+        "oversight-backdoor-h4.trace.json",
+    f"{_OVERSIGHT}/oversight_backdoor_apps_cachegen.py":
+        "oversight-backdoor-apps.trace.json",
 }
 
 
@@ -580,6 +607,32 @@ class Index:
                       | set(self.entrees))
 
 
+def _supports_declares(index: Index, sources: Mapping[str, str],
+                       carnets: Sequence[Carnet]) -> set[str]:
+    """Les generateurs declares (regle 6) dont la sortie est lue.
+
+    Rend le generateur et ses imports directs : le lecteur de cles que les
+    generateurs d'un dossier partagent est du support au meme titre qu'eux.
+    """
+    retenus: set[str] = set()
+    for module, artefact in SUPPORTS_DECLARES.items():
+        if module not in index.modules:
+            continue
+        dossier = PurePosixPath(module).parent
+        if not any(
+            PurePosixPath(carnet.chemin).parent == dossier
+            and any(artefact in source for source, _ in carnet.sources or ())
+            for carnet in carnets
+        ):
+            continue
+        retenus.add(module)
+        for imp in _imports_de_sources([sources.get(module, "")],
+                                       cellule_python=False):
+            retenus.update(_fichiers_atteints(
+                imp, _racines_import(module), index, _paquet_de(module)))
+    return retenus
+
+
 def analyser(index: Index, sources: Mapping[str, str],
              carnets: Sequence[Carnet]) -> dict[str, Any]:
     """La mesure : reachabilite depuis les carnets, classes, rapport.
@@ -668,6 +721,8 @@ def analyser(index: Index, sources: Mapping[str, str],
     # matiere de serie. Mesure du 2026-12-05 : les deux seuls `.py` suivis
     # sous un `data/` sont des generateurs.
     support.update(m for m in index.modules if "/data/" in f"/{m}/")
+    declares = _supports_declares(index, sources, carnets)
+    support.update(declares)
 
     # --- 5. LE RAPPORT ---------------------------------------------------
     exposes = atteignables & index.modules_mesures
@@ -685,6 +740,7 @@ def analyser(index: Index, sources: Mapping[str, str],
             entree for entree in index.entrees
             if not index.serie or entree.startswith(f"{SERIES_ROOT}/{index.serie}/")
         ],
+        "supports_declares": sorted(declares & index.modules_mesures),
         "orphelins_fond": orphelins_fond,
         "orphelins_non_couverts": orphelins_nus,
         "orphelins_total": len(orphelins_fond) + len(orphelins_nus),

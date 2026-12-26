@@ -81,7 +81,7 @@ La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise 
 | [ICT-36-FLens-FactoredGeometry-Python](ICT-36-FLens-FactoredGeometry-Python.ipynb) | **F-Lens, mode factored-geometry** — sous-espaces et additivité, primitives numpy seules, CPU |
 | [ICT-36b-RuzsaOnFactorGeometry-Python](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [jumeau C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | **Distance de Ruzsa appliquée à la factor geometry** — greffe des primitives entropiques de PFR (#18405) |
 | [ICT-36c-FLens-HiguchiBridge-Python](ICT-36c-FLens-HiguchiBridge-Python.ipynb) | **Pont F-Lens × Higuchi** — quatre instruments de dimensionnalité sur terrain à facteurs contrôlés |
-| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
+| [ICT-36d-FLens-DecorrelationTemporelle-Python](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [accrétion C# from scratch](ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) | **Pont F-Lens × HFD** — la décorrélation temporelle à carte de facteurs constante |
 | [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **Pont F-Lens × SNR** — la référence au plancher de bruit |
 | [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Pont F-Lens × specparam** — l'instrument spectral du papier LSD |
 | [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **Pont F-Lens × interaction substance × musique** — le plan factoriel de l'hypothèse H3 et la complexité par région, dans les instruments du papier LSD |
@@ -126,7 +126,7 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 | Carnet | Ce qu'il mesure |
 |---|---|
 | [ICT-42-InoculationBifurcation-Pilot-Python](ICT-42-InoculationBifurcation-Pilot-Python.ipynb) · [jumeau C#](ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb) | **Inoculation et bifurcation représentationnelle — pilote multi-échelle** |
-| [ICT-42b-InoculationBifurcation-9B-Python](ICT-42b-InoculationBifurcation-9B-Python.ipynb) | **3e échelle (9B) + fidélité J-lens sur cinq échelles** |
+| [ICT-42b-InoculationBifurcation-9B-Python](ICT-42b-InoculationBifurcation-9B-Python.ipynb) · [jumeau C#](ICT-42b-InoculationBifurcation-9B-CSharp.ipynb) | **3e échelle (9B) + fidélité J-lens sur cinq échelles** |
 | [ICT-42c-InoculationHysteresis-Python](ICT-42c-InoculationHysteresis-Python.ipynb) | **Hystérésis de l'inoculation** — insertion contrastive séquentielle |
 | [ICT-42d-InoculationMatchedPair-Python](ICT-42d-InoculationMatchedPair-Python.ipynb) | **Contrôle apparié** — la divergence dépend-elle de l'histoire ou de la position ? |
 | [ICT-42e-InoculationNegativeWitness-Python](ICT-42e-InoculationNegativeWitness-Python.ipynb) | **Témoin négatif** — la signature d'histoire survit-elle à un préfixe vierge ? |
@@ -157,7 +157,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 - [36b — Ruzsa sur la factor geometry](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) · [jumeau C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) — la distance de Ruzsa greffée sur la géométrie factorisée : primitives entropiques de PFR importées avec attribution, et le constat que l'identité d[X; X] = 0 n'est vraie que sur un coset de sous-groupe.
 - [36c — Pont F-Lens × Higuchi](ICT-36c-FLens-HiguchiBridge-Python.ipynb) — la réponse calibrée de quatre instruments de dimensionnalité au nombre de facteurs partagés, à plancher de bruit fixe.
-- [36d — Décorrélation temporelle](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) — la même réponse quand seule varie la persistance des facteurs, carte de facteurs constante : la HFD ne sépare que marginalement, la LZC répond en dôme.
+- [36d — Décorrélation temporelle](ICT-36d-FLens-DecorrelationTemporelle-Python.ipynb) · [accrétion C# from scratch](ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb) — la même réponse quand seule varie la persistance des facteurs, carte de facteurs constante : la HFD ne sépare que marginalement, la LZC répond en dôme.
 - [36e — Pont F-Lens × SNR](ICT-36e-FLens-SNR-Python.ipynb) — le plancher de bruit comme variable, à nombre de facteurs fixe : HFD et LZC montent avec lui, seuil de récupération et témoin hors du jouet.
 - [36f — Pont F-Lens × specparam](ICT-36f-FLens-SpecParam-Python.ipynb) — l'instrument spectral du papier LSD : paramétrisation FOOOF vérifiée sur spectres simulés, puis décalage des fréquences de pic (H1) et suppression « genuine » de la puissance oscillatoire (H2), avec le piège de l'aire.
 - [36g — Interaction substance × musique](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) — l'instrument de H3 (plan factoriel, permutation appariée, correction FDR) calibré sur l'absence d'effet et sur la puissance détectable.
@@ -168,7 +168,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 ### Escalier inoculation
 
-- [42b — Inoculation à la troisième échelle (9B)](ICT-42b-InoculationBifurcation-9B-Python.ipynb) — la question du pilote reposée sur Qwen3.5-9B-Base (SAE W64K-L0_50) et la fidélité du relevé linéaire J-Lens sur cinq échelles.
+- [42b — Inoculation à la troisième échelle (9B)](ICT-42b-InoculationBifurcation-9B-Python.ipynb) · [jumeau C#](ICT-42b-InoculationBifurcation-9B-CSharp.ipynb) — la question du pilote reposée sur Qwen3.5-9B-Base (SAE W64K-L0_50) et la fidélité du relevé linéaire J-Lens sur cinq échelles.
 - [42c — Hystérésis de l'inoculation](ICT-42c-InoculationHysteresis-Python.ipynb) — insertion contrastive séquentielle : inoculer, relâcher, ré-inoculer dans le même contexte, puis lire l'aire d'hystérésis et le retour à l'état initial.
 - [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour séparer ce qui tient à l'histoire de ce qui tient au niveau local du clamp.
 - [42e — Témoin négatif](ICT-42e-InoculationNegativeWitness-Python.ipynb) — même intensité et même position avec un préfixe vierge : la signature d'histoire survit-elle ?

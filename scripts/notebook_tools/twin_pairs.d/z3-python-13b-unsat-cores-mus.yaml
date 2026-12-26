@@ -5,5 +5,9 @@
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les deux carnets exécutent les mêmes modèles d'ordonnancement et l'algorithme de suppression sur les bindings natifs Z3 Python et Microsoft.Z3 .NET.
+  engines:
+    python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+  implementation_independence: same-engine
   known_differences:
     - Les deux versions fournissent des modèles étiquetés et contrôlent les réponses ; le binding NuGet 4.12.2 utilise le chargeur natif de la série.

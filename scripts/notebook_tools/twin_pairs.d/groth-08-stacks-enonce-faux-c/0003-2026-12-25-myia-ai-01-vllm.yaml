@@ -1,0 +1,18 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: e9ed925eebaa03edda0daef9adf4a96bc6b384b4
+csharp_sha: 10407965222ade7016000430a5d288aeed6e92d4
+content_python_sha: 2de02348a6a8bd345ea5e7a6cdf3ce1761da215c40229f9b31bb924f4cad7c28
+content_csharp_sha: 7173af5a8bcabf42265a65fc4a5b9cce4f4b4fd54685157a38e1099e184e43b8
+rust_sha: 353a6d89b94b9e5b9e7ad306ba5ef06785692bac
+content_rust_sha: c508544dd6064b63a48def54ec7431fb281ad64d9a24c221e4c54ff50fa193d6
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [GROTH-08-Stacks-Enonce-Faux-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-08-Stacks-Enonce-Faux-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob af0eb81ebe53, contenu identique au content_python_sha attesté fbc4f7c43c3b
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté e6bd858a70c1
+  non relu) / contenu fbc4f7c43c3b (attestation scripts/notebook_tools/twin_pairs.d/groth-08-stacks-enonce-faux-c/0002-2026-12-06-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

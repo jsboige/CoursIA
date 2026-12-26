@@ -2470,20 +2470,24 @@ En production EPITA, la prose de synthese est generee par un LLM via `semantic_k
 
 > Carnet issu de l'EPIC #2137.
 ",,,,,,,,3cab6e24f4a723f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,5b9ec6d8,markdown,fr,0a84fb0530ed827a,"# Truth Maintenance System (JTMS) déterministe
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,5b9ec6d8,markdown,fr,3f0884df9b39d7e9,"# Truth Maintenance System (JTMS) déterministe
 
-**Navigation** : [<< 4-capstone](./Argumentation-08-Capstone-Python.ipynb) | [README](./README.md) | [Tweety ->](../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
+**Navigation** : [<< 4-capstone](../Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
 
-Le rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) délègue la **preuve logique** à un solveur externe (Tweety, JVM/JPype) : une fois une formule établie, elle le reste. C'est le régime **monotone** -- la vérité ne se rétracte pas.
+**Variante jumelle** : [version C#](Argumentation-06-JTMS-CSharp.ipynb) · correspondance : équivalence vérifiée · noyau : `coursia-argumentanalysis` · différence utile : le port garde cascade et Tarjan et verse l’état partagé via Python.NET ; il ne porte pas l’extension contrefactuelle de cette version Python.
+
+**Variante jumelle** : [version Rust](Argumentation-06-JTMS-Rust.ipynb) · correspondance : équivalence vérifiée · noyau : `coursia-argumentanalysis` · différence utile : port std-only sous evcxr ; 10 sorties sont comparées au Python avec tolérance nulle dans le registre Rust.
+
+Le rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb) délègue la **preuve logique** à un solveur externe (Tweety, JVM/JPype) : une fois une formule établie, elle le reste. C'est le régime **monotone** -- la vérité ne se rétracte pas.
 
 Mais l'analyse argumentative réelle est **non-monotone** : un nouvel élément (un sophisme détecté sur une prémisse, un témoin discrédité) peut invalider une conclusion auparavant tenue pour vraie. Maintenir un état de croyance cohérent sous de telles révisions est précisément le problème qu'un **Truth Maintenance System** (Doyle, 1979 ; McAllester, de Kleer) résout. Ce rung implémente un JTMS **from scratch** en pur stdlib Python : croyances, justifications IN/OUT, propagation par point fixe, détection de circularité (cycles de support positif) et cascade de rétractation.
 
 Aucun LLM, aucune JVM, aucun solveur externe : l'objet pédagogique est la **mécanique** du raisonnement non-monotone -- la brique algorithmique sur laquelle s'appuient la révision de croyances AGM et les sémantiques d'argumentation.
 
-**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](./Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](README.md) | [Version Rust](Argumentation-06-JTMS-Rust.ipynb)",,,,,,,,0a84fb0530ed827a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,d8f2d44b,markdown,fr,3a842d98a170f3ec,"## 1. Introduction : raisonnement non-monotone et maintien de croyances
+**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](../Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](../README.md) | [Version Rust](Argumentation-06-JTMS-Rust.ipynb)",,,,,,,,3f0884df9b39d7e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,d8f2d44b,markdown,fr,6e14741ce615b640,"## 1. Introduction : raisonnement non-monotone et maintien de croyances
 
-En logique **monotone** (modus ponens, SAT), ajouter un fait ne retire jamais une conclusion : si `p, p => q |- q`, alors `q` reste établi quoi qu'on ajoute ensuite. C'est le régime du rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb).
+En logique **monotone** (modus ponens, SAT), ajouter un fait ne retire jamais une conclusion : si `p, p => q |- q`, alors `q` reste établi quoi qu'on ajoute ensuite. C'est le régime du rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb).
 
 Le raisonnement **non-monotone** casse cette garantie. Un exemple concret :
 
@@ -2511,8 +2515,8 @@ Le moteur de ce carnet est une **réécriture pédagogique** du module `argument
 Ce carnet garde volontairement un moteur **inline et stdlib** — aucune dépendance externe, une détection de circularité écrite à la main, exécutable partout — et en **distille deux instruments** : la chaîne de rétractation (`retraction_chain`, section 4) et l'explication d'une croyance (`explain_belief`, section 6). Ils rendent la cascade **traçable comme donnée**, au lieu de se lire à l'œil sur deux étiquetages.
 
 > Source : tronc EPITA `jsboigeEpita/2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/services/jtms/jtms_core.py`, commit `ecfd9b9c31` (instruments d'origine : `get_retraction_chain`, `explain_belief`, `visualize`).
-",,,,,,,,3a842d98a170f3ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,e8c30582,markdown,fr,709d8bcfb4758649,"## 2. Le modèle de données : croyances et justifications IN/OUT
+",,,,,,,,6e14741ce615b640,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,e8c30582,markdown,fr,709d8bcfb4758649,"## 2. Le modèle de données : croyances et justifications IN/OUT
 
 Une **justification** est un triplet :
 
@@ -2523,7 +2527,7 @@ Une **justification** est un triplet :
 La justification est **valide** ssi ses deux conditions tiennent simultanément. Une croyance est IN dès qu'**au moins une** de ses justifications est valide. Une **prémisse** est une justification aux listes vides : sa conclusion est IN sans condition (le point d'ancrage du raisonnement).
 
 La cellule ci-dessous définit le moteur JTMS complet (modèle de données + étiquetage + rétractation + détection de circularité). Les sections suivantes démontrent chaque mécanisme.",,,,,,,,709d8bcfb4758649,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,1393e2fa,code,fr,697fb1868c40d917,"# Cellule [2] - Le moteur JTMS complet (pur stdlib, 0 dependance externe)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,1393e2fa,code,fr,697fb1868c40d917,"# Cellule [2] - Le moteur JTMS complet (pur stdlib, 0 dependance externe)
 from dataclasses import dataclass, field
 from typing import List, Dict, Set
 
@@ -2782,7 +2786,7 @@ class JTMS:
 
 
 print(""Moteur JTMS charge (Justification, JTMS) + 2 instruments distilles du tronc (retraction_chain, explain_belief)."")",,,,,,,,697fb1868c40d917,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,fc628304,markdown,fr,50f96871c2cbf4aa,"## 3. L'algorithme d'étiquetage : un point fixe monotone
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,fc628304,markdown,fr,50f96871c2cbf4aa,"## 3. L'algorithme d'étiquetage : un point fixe monotone
 
 L'étiquetage `label()` suit un schéma classique de sémantique bien-fondée (well-founded) :
 
@@ -2793,7 +2797,7 @@ L'étiquetage `label()` suit un schéma classique de sémantique bien-fondée (w
 L'étape 2 ne fait **que** des transitions OUT -> IN. Comme le nombre de croyances est fini, le processus converge nécessairement. C'est cette monotonicité qui garantit la terminaison **et** qui laisse les cycles de support positif à OUT (un cycle de soutiens mutuels ne possède pas de fondation indépendante, donc aucune croyance du cycle n'est jamais promue).
 
 Construisons une chaîne linéaire : la prémisse `A` soutient `B`, qui soutient `C`.",,,,,,,,50f96871c2cbf4aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,b08ccc29,code,fr,aed85085a74779c9,"# Cellule [4] - Etiquetage sur une chaine lineaire acyclique
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,b08ccc29,code,fr,aed85085a74779c9,"# Cellule [4] - Etiquetage sur une chaine lineaire acyclique
 t = JTMS()
 t.add_premise(""A"")                          # A = premisse (IN inconditionnel)
 t.add_justification(""B"", in_list=[""A""])     # B IN ssi A IN
@@ -2801,28 +2805,28 @@ t.add_justification(""C"", in_list=[""B""])     # C IN ssi B IN
 
 print(""Chaine A -> B -> C :"")
 print(t.summary())",,,,,,,,aed85085a74779c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,56d54347,markdown,fr,fc2d19cc82195a27,"### Interprétation : étiquetage acyclique
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,56d54347,markdown,fr,fc2d19cc82195a27,"### Interprétation : étiquetage acyclique
 
 **Sortie attendue** : `A = IN`, `B = IN`, `C = IN`. La propagation est partie de la prémisse `A` (IN inconditionnel), a promu `B` (sa justification `A` est IN), puis `C` (sa justification `B` est devenue IN), et s'est stabilisée au point fixe.
 
 C'est exactement un **modus ponens en chaîne**, mais exécuté par un moteur de maintien de croyances plutôt que par un solveur SAT. La différence essentielle apparaîtra en section 4 : ici, retirer `A` n'est pas une opération interdite -- elle déclenche une cascade.",,,,,,,,fc2d19cc82195a27,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,c2ce0a6e,markdown,fr,a5821c3b093cc2bc,"### Exercice 1 : branchez une alternative (disjonction de soutiens)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,c2ce0a6e,markdown,fr,a5821c3b093cc2bc,"### Exercice 1 : branchez une alternative (disjonction de soutiens)
 
 **Contexte** : une croyance peut avoir **plusieurs** justifications. Elle devient IN dès que l'**une d'elles** est valide. C'est le support disjonctif (OR).
 
 **Objectif** : ajoutez une deuxième justification à `C` : `C` est IN ssi `D` est IN, où `D` est une nouvelle prémisse. Vérifiez que si vous rétractez `B` (section 4), `C` reste IN grâce à `D`.",,,,,,,,a5821c3b093cc2bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,8e35fa22,code,fr,876a2754342fac33,"# Exercice 1 (JTMS) : support disjonctif
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,8e35fa22,code,fr,876a2754342fac33,"# Exercice 1 (JTMS) : support disjonctif
 # TODO etudiant : ajoutez une premisse 'D' et une justification 'C <- D',
 # puis affichez le summary. Etape 1 : declarez D. Etape 2 : reliez C a D.
 # Indice : t.add_premise(""D"") puis t.add_justification(""C"", in_list=[""D""])
 resultat = None  # TODO etudiant : t.summary()
 print(resultat)",,,,,,,,876a2754342fac33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,53677ac8,markdown,fr,e6359260cf9ca459,"## 4. Rétractation et cascade : le cœur non-monotone
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,53677ac8,markdown,fr,e6359260cf9ca459,"## 4. Rétractation et cascade : le cœur non-monotone
 
 La mécanique non-monotone se révèle quand on **rétracte** une croyance. `retract(name)` retire toutes les justifications dont la conclusion est `name` -- la croyance perd alors tout support direct. Au prochain `label()`, les croyances qui dépendaient (transitivement) de `name` perdent à leur tour leur support et basculent OUT : c'est la **cascade**.
 
 C'est l'écart fondamental avec la logique monotone du rung 2-formal : là, une formule établie l'était pour toujours ; ici, rétracter une fondation **défait** les conclusions qui en descendaient.",,,,,,,,e6359260cf9ca459,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,2c203908,code,fr,67d25d445f763203,"# Cellule [6] - Cascade de retractation, tracee comme donnee
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,2c203908,code,fr,67d25d445f763203,"# Cellule [6] - Cascade de retractation, tracee comme donnee
 t = JTMS()
 t.add_premise(""A"")
 t.add_justification(""B"", in_list=[""A""])
@@ -2838,19 +2842,19 @@ for entree in t.retraction_chain(""A""):
 
 print(""\nAPRES retractation de A :"")
 print(t.summary())",,,,,,,,67d25d445f763203,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,074431bb,markdown,fr,2ffaf6a14d8addc8,"### Interprétation : la cascade
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,074431bb,markdown,fr,2ffaf6a14d8addc8,"### Interprétation : la cascade
 
 **Sortie attendue** : avant rétractation, `A=B=C=IN`. Après, `A=B=C=OUT`. Retirer le soutien de `A` a fait chuter `B` (qui ne tenait qu'à `A`), puis `C` (qui ne tenait qu'à `B`). Le graphe s'est ré-étiqueté de fondation en sommet.
 
 `retraction_chain` rend cet ordre comme **donnée** : `A` en profondeur 0 (le déclencheur), `B` en profondeur 1 (cause : `A`), `C` en profondeur 2 (cause : `B`). L'ordre de propagation se lit directement, au lieu de se déduire en comparant deux étiquetages — c'est la trace que le tronc porte sous `get_retraction_chain`, ramenée ici à l'échelle du carnet.
 
 C'est précisément la mécanique qu'il faut pour l'analyse argumentative : quand une prémisse est discréditée (par exemple un appel à l'autorité détecté), les conclusions qui s'appuyaient dessus doivent tomber **automatiquement**, sans qu'on ait à re-dériver la chaîne à la main.",,,,,,,,2ffaf6a14d8addc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,8995f9de,markdown,fr,d8f9a5eb1ccef673,"### Exercice 2 : prédisez la cascade avant de l'exécuter
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,8995f9de,markdown,fr,d8f9a5eb1ccef673,"### Exercice 2 : prédisez la cascade avant de l'exécuter
 
 **Contexte** : un graphe en diamant -- `A` soutient `B` et `C`, qui soutiennent tous deux `E`.
 
 **Objectif** : avant de lancer le code, notez sur papier le statut de `B`, `C`, `E` après rétractation de `A`. Puis codez-le et vérifiez.",,,,,,,,d8f9a5eb1ccef673,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,14ef8030,code,fr,c005812f22560cca,"# Exercice 2 (JTMS) : graphe en diamant, predisez puis verifiez
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,14ef8030,code,fr,c005812f22560cca,"# Exercice 2 (JTMS) : graphe en diamant, predisez puis verifiez
 # TODO etudiant : construisez A(premisse) -> B,C -> E, retractez A, affichez.
 # Etape 1 : t.add_premise(""A""). Etape 2 : B et C depuis A. Etape 3 : E depuis B et C.
 # Etape 4 : t.retract(""A""). Etape 5 : print(t.summary()).
@@ -2858,39 +2862,39 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb
 #           des que B ou C tombe, E tombe aussi.
 resultat = None  # TODO etudiant
 print(resultat)",,,,,,,,c005812f22560cca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,e4f8167a,markdown,fr,571d4fdadf0bc31f,"## 5. Détection de circularité : les cycles de support positif
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,e4f8167a,markdown,fr,571d4fdadf0bc31f,"## 5. Détection de circularité : les cycles de support positif
 
 Un piège subtil du raisonnement non-monotone est la **circularité de support** : si `A` n'est soutenu que par `B`, et `B` que par `A`, aucune des deux croyances n'a de fondation indépendante. C'est un **cycle de support positif**. Les sorties du carnet l'appellent « odd loop » ; au sens strict, une boucle impaire passe par l'`out_list` (une croyance qui dépend de sa propre absence), et ce carnet n'en construit pas.
 
 L'algorithme monotone de la section 3 le gère **silencieusement** : ni `A` ni `B` n'est jamais promu, donc les deux restent OUT. Mais il est crucial de le **détecter** et de le signaler : une croyance OUT « par manque de fondation » (un fait absent) et une croyance OUT « par circularité » (un défaut de structure) ne signifient pas la même chose. La seconde révèle une anomalie de modélisation qu'il faut corriger.
 
 `find_circular()` construit le graphe des soutiens positifs, en extrait les composantes fortement connexes (algorithme de Tarjan) et signale les croyances OUT appartenant à un cycle.",,,,,,,,571d4fdadf0bc31f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,6e652608,code,fr,fdfe91981eeb1947,"# Cellule [8] - Odd loop et sa detection
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,6e652608,code,fr,fdfe91981eeb1947,"# Cellule [8] - Odd loop et sa detection
 o = JTMS()
 o.add_justification(""A"", in_list=[""B""])    # A IN ssi B IN
 o.add_justification(""B"", in_list=[""A""])    # B IN ssi A IN  -> cycle A<->B
 
 print(""Odd loop A <-> B :"")
 print(o.summary())",,,,,,,,fdfe91981eeb1947,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,5bc83a75,markdown,fr,1aa8c56726adefc2,"### Interprétation : pourquoi la circularité casse le raisonnement
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,5bc83a75,markdown,fr,1aa8c56726adefc2,"### Interprétation : pourquoi la circularité casse le raisonnement
 
 **Sortie attendue** : `A = OUT`, `B = OUT`, suivis de `--- circularite detectee : ['A', 'B']`. L'étiquetage a laissé les deux croyances OUT (aucune fondation), et la détection a marqué la paire comme circulaire.
 
 Comparez avec une croyance simplement « non soutenue » (une prémisse absente) : elle est OUT elle aussi, mais **non** marquée circulaire. Un TMS laisse ces croyances OUT ; signaler le cycle aide à corriger la modélisation. Distinguer ces deux causes d'OUT est la valeur ajoutée de `find_circular` : la circularité est un défaut de **modélisation** (le graphe est mal construit), pas un défaut de **fait** (une information manque).
 
 Le tronc pousse plus loin : sa fonction `visualize()` dessine le graphe en HTML interactif (`pyvis`) pour rendre le cycle visible. Ce carnet s'en tient volontairement à la sortie texte pour rester sans dépendance externe — la visualisation y est une extension possible, pas une pièce du rung.",,,,,,,,1aa8c56726adefc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,d548a856,markdown,fr,82e15a12d71e1afa,"### Exercice 3 : construisez un cycle de support positif de taille 3
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,d548a856,markdown,fr,82e15a12d71e1afa,"### Exercice 3 : construisez un cycle de support positif de taille 3
 
 **Contexte** : un cycle de longueur 3 -- `A <- B`, `B <- C`, `C <- A` -- est lui aussi un cycle de support positif.
 
 **Objectif** : construisez-le, vérifiez que les trois croyances sont OUT et que `find_circular()` les signale toutes.",,,,,,,,82e15a12d71e1afa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,c4b46207,code,fr,5ed2c649bb760f28,"# Exercice 3 (JTMS) : odd loop de taille 3
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,c4b46207,code,fr,5ed2c649bb760f28,"# Exercice 3 (JTMS) : odd loop de taille 3
 # TODO etudiant : A <- B, B <- C, C <- A. Affichez le summary.
 # Etape 1-3 : trois add_justification formant le cycle. Etape 4 : print(t.summary()).
 # Indice : la detection doit retourner {'A','B','C'}.
 resultat = None  # TODO etudiant
 print(resultat)",,,,,,,,5ed2c649bb760f28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,369b7e8b,markdown,fr,d9693a3bdf1b74b5,"## 6. Application : détecter un sophisme et propager la rétractation
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,369b7e8b,markdown,fr,8aea5dc8476bdfdd,"## 6. Application : détecter un sophisme et propager la rétractation
 
 C'est la démonstration qui relie ce rung à la vocation de la série. On modélise un argument simple :
 
@@ -2898,8 +2902,8 @@ C'est la démonstration qui relie ce rung à la vocation de la série. On modél
 - **Règle** : si l'expert affirme X, alors `X_is_true`.
 - **Règle** : si X est vrai, alors on `decide_X`.
 
-L'étiquetage initial place les trois croyances IN. Puis un détecteur de sophismes (le rung [1-informal](./Argumentation-02-Fallacies-Detection-Python.ipynb) le fait sur du texte réel) identifie la prémisse comme un **appel à l'autorité**. On rétracte `expert_claims_X` ; la cascade défait `X_is_true` puis `decide_X`. La conclusion tombe sans intervention manuelle sur la chaîne.",,,,,,,,d9693a3bdf1b74b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,d7e707ce,code,fr,fb457abf27c9a1db,"# Cellule [10] - Detecter un sophisme (appel a l'autorite) -> retracter -> propager
+L'étiquetage initial place les trois croyances IN. Puis un détecteur de sophismes (le rung [1-informal](../Argumentation-02-Fallacies-Detection-Python.ipynb) le fait sur du texte réel) identifie la prémisse comme un **appel à l'autorité**. On rétracte `expert_claims_X` ; la cascade défait `X_is_true` puis `decide_X`. La conclusion tombe sans intervention manuelle sur la chaîne.",,,,,,,,8aea5dc8476bdfdd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,d7e707ce,code,fr,fb457abf27c9a1db,"# Cellule [10] - Detecter un sophisme (appel a l'autorite) -> retracter -> propager
 t = JTMS()
 t.add_premise(""expert_claims_X"")                        # « un expert affirme X »
 t.add_justification(""X_is_true"", in_list=[""expert_claims_X""])
@@ -2917,17 +2921,17 @@ print(t.explain_belief(""decide_X""))
 
 print(""\nAPRES retractation de l'autorite (cascade) :"")
 print(t.summary())",,,,,,,,fb457abf27c9a1db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,abe98117,markdown,fr,828c7b6942297d07,"### Interprétation : du sophisme à la rétractation
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,abe98117,markdown,fr,828c7b6942297d07,"### Interprétation : du sophisme à la rétractation
 
 **Sortie attendue** : avant, `expert_claims_X = X_is_true = decide_X = IN`. Après, les trois sont OUT. La détection d'un seul sophisme a suffi à invalider la conclusion et la décision, parce que le graphe de justifications encodait explicitement **qui dépend de qui**.
 
 C'est la promesse du raisonnement non-monotone outillé : la détection d'un sophisme n'est pas une simple étiquette posée sur un texte, c'est un **événement** qui se propage dans l'état de croyance et défait ce qui n'était soutenu que par le sophisme. La section suivante reconstruit le réseau avant rétractation et verse cet état initial dans le conteneur partagé de la série.
 
 `explain_belief` nomme la **fondation perdue** : `decide_X` tombe parce que sa règle requiert `X_is_true`, devenue OUT, elle-même parce que `expert_claims_X` a perdu sa règle. La rétractation du sophisme cesse d'être un diff à interpréter : elle s'énonce en clair, règle par règle, jusqu'à la croyance qui a lâché la première.",,,,,,,,828c7b6942297d07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,c506112a,markdown,fr,2e1eb3613387a00d,"## 7. Pont vers l'état partagé
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,c506112a,markdown,fr,2e1eb3613387a00d,"## 7. Pont vers l'état partagé
 
 Les croyances étiquetées par le JTMS alimentent le même **conteneur partagé** que tous les rungs enrichissent : l'état `UnifiedAnalysisState` du module `argumentation_lib` (une sous-classe de `RhetoricalAnalysisState` qui ajoute, entre autres, un champ `jtms_beliefs`). Le rung 1 y écrit ses détections informelles, le rung 2 y attache des verdicts formels, le rung 3 y dépose le résultat orchestré, et ce rung (5) y verse les croyances non-monotones du JTMS. Aucun LLM requis : on remplit l'état à partir de notre moteur déterministe.",,,,,,,,2e1eb3613387a00d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,1f503561,code,fr,e7c8575352180005,"# Cellule [12] - Pont : verser les croyances JTMS dans UnifiedAnalysisState
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,1f503561,code,fr,e7c8575352180005,"# Cellule [12] - Pont : verser les croyances JTMS dans UnifiedAnalysisState
 from argumentation_lib import UnifiedAnalysisState
 
 # On reconstruit un JTMS propre (etat IN, avant toute retractation)
@@ -2946,9 +2950,9 @@ print(""Croyances JTMS versees dans l'etat partage :"")
 for bid, bdata in etat.jtms_beliefs.items():
     print(f""  {bid}: {bdata}"")
 print(f""Total : {len(etat.jtms_beliefs)} croyances non-monotones dans l'etat."")",,,,,,,,e7c8575352180005,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,d4bc4cdb,markdown,fr,ddf64178e9bf6af5,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,d4bc4cdb,markdown,fr,8de30f11aae816f4,"## À retenir
 
-Ce rung a ouvert la **boîte noire** du raisonnement non-monotone. Là où le rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) déléguait à un solveur externe, ici on a **construit** le moteur qui maintient un état de croyance révisable : étiquetage par point fixe monotone, cascade de rétractation, détection de circularité — mesuré : la cascade de `decide_X` a imprimé `fondation perdue : expert_claims_X` (le sophisme tombe avec son autorité), et le cycle de support positif `A <-> B` rend les deux croyances `OUT`.
+Ce rung a ouvert la **boîte noire** du raisonnement non-monotone. Là où le rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb) déléguait à un solveur externe, ici on a **construit** le moteur qui maintient un état de croyance révisable : étiquetage par point fixe monotone, cascade de rétractation, détection de circularité — mesuré : la cascade de `decide_X` a imprimé `fondation perdue : expert_claims_X` (le sophisme tombe avec son autorité), et le cycle de support positif `A <-> B` rend les deux croyances `OUT`.
 
 ### Tableau récapitulatif
 
@@ -2962,7 +2966,7 @@ Ce rung a ouvert la **boîte noire** du raisonnement non-monotone. Là où le ru
 
 - Un **JTMS** modélise des croyances reliées par des justifications IN/OUT, étiquetées par un calcul de point fixe.
 - **Rétracter** une croyance déclenche une **cascade** qui défait les conclusions non-monotones -- exactement ce qu'il faut quand un sophisme discrédite une prémisse.
-- Les **cycles de support positif** (soutiens mutuels) sont des anomalies structurelles qu'un bon moteur détecte plutôt que d'accepter silencieusement.",,,,,,,,ddf64178e9bf6af5,,,,,,,,,,,,,,,
+- Les **cycles de support positif** (soutiens mutuels) sont des anomalies structurelles qu'un bon moteur détecte plutôt que d'accepter silencieusement.",,,,,,,,8de30f11aae816f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08e-Argument-Profile-Python.ipynb,1152e9bc,markdown,fr,5ac5c8707a0ba2f6,"# ArgumentProfile : la fiche d'identité multidimensionnelle d'un argument
 
 Ce carnet démontre `ArgumentProfile`, la **vue agrégée** de toutes les analyses portant sur un même
@@ -3815,7 +3819,7 @@ Le fichier `.env` centralise toutes les configurations sensibles et paramètres 
 | `BATCH_TEXT` | Texte personnalisé pour mode batch (optionnel) |
 
 > **Note de sécurité**: Le fichier `.env` ne doit jamais être versionné avec Git. Utilisez `.env.example` comme template.",,,,,,,,c0e035f428545553,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,c8c82597,code,fr,0fb6ccc00e52bdbf,"# Charger les variables d'environnement (résolution de chemin robuste)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,c8c82597,code,fr,611ef1c8f8119238,"# Charger les variables d'environnement (résolution de chemin robuste)
 # CRITIQUE 1 : find_dotenv() dépend du CWD courant,
 # qui peut differer de ArgumentAnalysis/ (Papermill, MCP Jupyter, CI changent
 # le working directory). On localise ArgumentAnalysis/ par walk-up depuis le
@@ -3831,6 +3835,9 @@ def _find_argument_analysis_dir(start: Path, max_up: int = 6) -> Path:
     marker = ""Argumentation-08b-Executor-Python.ipynb""
     candidate = start.resolve()
     for _ in range(max_up):
+        # Cas racine de la série : le carnet est descendu d'un niveau.
+        if (candidate / ""Argumentation-08-ExecutionRestitutionSurete"" / marker).exists():
+            return candidate
         # Cas direct : on est déjà dans ArgumentAnalysis/
         if (candidate / marker).exists():
             # Sous-dossier de la série (ex. Argumentation-08-.../) : la racine
@@ -3839,7 +3846,7 @@ def _find_argument_analysis_dir(start: Path, max_up: int = 6) -> Path:
                 return candidate.parent
             return candidate
         # Cas nested : ArgumentAnalysis/ est un sous-dossier
-        if (candidate / ""ArgumentAnalysis"" / marker).exists():
+        if (candidate / ""ArgumentAnalysis"" / ""Argumentation-08-ExecutionRestitutionSurete"" / marker).exists():
             return candidate / ""ArgumentAnalysis""
         if len(candidate.parts) > 1:
             candidate = candidate.parent
@@ -3858,7 +3865,7 @@ loaded_env = load_dotenv(AA_DIR / "".env"", override=True)
 # committée déclenche le ratchet MACHINE_PATH (Stop & Repair, cause corrigée
 # à la source, sortie régénérée par re-exécution).
 print(f""CWD -> .../{Path.cwd().name}"")
-print(f"".env chargé: {loaded_env}"")  # True si le .env a été trouvé et chargé",,,,,,,,0fb6ccc00e52bdbf,,,,,,,,,,,,,,,
+print(f"".env chargé: {loaded_env}"")  # True si le .env a été trouvé et chargé",,,,,,,,611ef1c8f8119238,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,e6olkjrtk9p,markdown,fr,aad70f31789c4319,"### Interprétation du résultat
 
 **Sortie attendue**: `.env chargé: True`
@@ -3897,7 +3904,7 @@ pip install ipywidgets requests jupyter-ui-poll  # Pour mode interactif
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,41046be8,markdown,fr,c4092a2d8d147087,"## 2. Chargement de l'Interface Utilisateur
 
 Exécution du notebook `UI_Configuration.ipynb` pour définir la fonction `configure_analysis_task()`. C'est ce notebook qui contient désormais toute la logique de l'interface graphique, du cache fichier et de la gestion de la configuration chiffrée.",,,,,,,,c4092a2d8d147087,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,8b3b3380,code,fr,aa1b1d16c09e21b5,"# Mode batch contrôlé par variable d'environnement
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,8b3b3380,code,fr,2546b2d6d524d653,"# Mode batch contrôlé par variable d'environnement
 # Si BATCH_MODE=true dans .env, on skip l'UI interactive (widgets bloquants)
 import os
 BATCH_MODE = os.getenv(""BATCH_MODE"", ""false"").lower() in (""true"", ""1"", ""yes"")
@@ -3919,6 +3926,9 @@ else:
         if (_cand / ""Argumentation-08b-Executor-Python.ipynb"").exists():
             _notebook_dir = str(_cand)
             break
+        if (_cand / ""Argumentation-08-ExecutionRestitutionSurete"" / ""Argumentation-08b-Executor-Python.ipynb"").exists():
+            _notebook_dir = str(_cand / ""Argumentation-08-ExecutionRestitutionSurete"")
+            break
         if len(_cand.parts) <= 1:
             break
         _cand = _cand.parent
@@ -3935,7 +3945,7 @@ else:
     if 'configure_analysis_task' not in locals():
         print(""ERREUR CRITIQUE : La fonction configure_analysis_task n'a pas été définie par UI_Configuration.ipynb !"")
     else:
-        print(""Fonction configure_analysis_task trouvée."")",,,,,,,,aa1b1d16c09e21b5,,,,,,,,,,,,,,,
+        print(""Fonction configure_analysis_task trouvée."")",,,,,,,,2546b2d6d524d653,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,2m4gumr177r,markdown,fr,f1eb5db05a2fee23,"### Modes d'exécution: Batch vs Interactif
 
 Le notebook supporte deux modes d'exécution distincts:
@@ -4289,12 +4299,12 @@ if 'texte_pour_analyse' in locals() and texte_pour_analyse:
         analysis_runner = None
 else:
     print(""Skipping agent definition loading because no text was prepared."")",,,,,,,,42146ee86186cc50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,rh30f4ohrsa,markdown,fr,126bc1c3cce7d97d,"### Architecture chargée
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,rh30f4ohrsa,markdown,fr,33244ecc8a8a7d65,"### Architecture chargée
 
 **Composants et responsabilités** :
 
 | Composant | Origine | Rôle |
-|----------||-------------------|
+|----------|-----------|-------------------|
 | `RhetoricalAnalysisState` | `argumentation_lib/_shared_state.py` | État partagé (`raw_text`, arguments, sophismes, belief sets, conclusion) |
 | `StateManagerPlugin` | `argumentation_lib/_state_manager_plugin.py` | Pont entre l'état et le kernel Semantic Kernel |
 | `AnalysisRunner` | `argumentation_lib/_runner.py` | Pipeline 3 phases : informel → formel → synthèse |
@@ -4320,7 +4330,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 └─────────────────────────────────────────────────┘
 ```
 
-> **Différence avec la chaîne archivée** : l'agent formel de la shim est LLM-only (pas de plugin Tweety) ; la vérification formelle outillée est le rung [`Argumentation-05`](../Argumentation-05-Formal-Verification-Python.ipynb). La chaîne déterministe équivalente (paradigmes A/B, routage PM) est le rung [`Argumentation-07`](../Argumentation-07-Orchestration-Python.ipynb).",,,,,,,,126bc1c3cce7d97d,,,,,,,,,,,,,,,
+> **Différence avec la chaîne archivée** : l'agent formel de la shim est LLM-only (pas de plugin Tweety) ; la vérification formelle outillée est le rung [`Argumentation-05`](../Argumentation-05-Formal-Verification-Python.ipynb). La chaîne déterministe équivalente (paradigmes A/B, routage PM) est le rung [`Argumentation-07`](../Argumentation-07-Orchestration-Python.ipynb).",,,,,,,,33244ecc8a8a7d65,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb,6b60ae64,markdown,fr,c0cf82fe7253b8fb,"## 5. Exécution de l'Analyse Collaborative
 
 ### Orchestration asynchrone avec Semantic Kernel
@@ -5396,7 +5406,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 > 2. Implémenter visualisations graphiques
 > 3. Ajouter interface Gradio
 > 4. Publier package Python réutilisable",,,,,,,,e192c4f686a51810,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb,e1a697ba,markdown,fr,0797bdae232312f3,"# Matrice de richesse formelle — évaluer honnêtement ce qu'un solveur *décide réellement*
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb,e1a697ba,markdown,fr,928cb4fb9ff869d0,"# Matrice de richesse formelle — évaluer honnêtement ce qu'un solveur *décide réellement*
 
 Ce notebook présente la **méthodologie d'évaluation honnête** transverse à toute la série ArgumentAnalysis : comment construire une *matrice de richesse formelle* qui distingue ce qu'un moteur de raisonnement **décide pour de vrai** de ce qui n'est que décor.
 
@@ -5408,7 +5418,7 @@ Un système peut afficher **40 capacités formelles** — logique propositionnel
 
 La question n'est pas *« quels solveurs sont câblés ? »* (un `grep` répond) mais *« quels solveurs ont produit une **décision réelle** sur ce corpus ? »*. Ce notebook construit l'instrument qui répond honnêtement.
 
-**Série Argumentation** | | Précédent : [05b-Multi-Backend-Routing-Python](./Argumentation-05b-Multi-Backend-Routing-Python.ipynb) | Suivant : [06-JTMS-Python](./Argumentation-06-JTMS-Python.ipynb) | [↑ Série Argumentation](README.md) | [jumeau C#](Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb) | [jumeau Rust](Argumentation-05c-Formal-Richness-Matrix-Rust.ipynb)",,,,,,,,0797bdae232312f3,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [05b-Multi-Backend-Routing-Python](./Argumentation-05b-Multi-Backend-Routing-Python.ipynb) | Suivant : [06-JTMS-Python](./Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) | [↑ Série Argumentation](README.md) | [jumeau C#](Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb) | [jumeau Rust](Argumentation-05c-Formal-Richness-Matrix-Rust.ipynb)",,,,,,,,928cb4fb9ff869d0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb,e4ed0bbd,markdown,fr,a6390e2fa5be1fed,"## 1. Principe anti-théâtre : *wiring* ≠ *output*
 
 L'anti-pattern fondateur (cf. `FP2_FALLBACK_THEATER_CENSUS.md`, `FP5_FORMAL_RICHNESS_MATRIX.md`) :
@@ -8127,7 +8137,7 @@ Les imports se divisent en plusieurs catégories fonctionnelles :
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,114cc29b,markdown,fr,9ee08e3d52c03f3f,"## 2. Configuration, Constantes et Données Sources
 
 Définition des constantes (URLs des services, chemins des fichiers), chargement de la clé de chiffrement depuis `.env`, définition de la structure des sources prédéfinies (`EXTRACT_SOURCES`), et création du répertoire de cache.",,,,,,,,9ee08e3d52c03f3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,b3c141a725050d19,"# --- Chargement et Dérivation Clé de Chiffrement ---
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,5e08535d,code,fr,e0468acb118586b1,"# --- Chargement et Dérivation Clé de Chiffrement ---
 load_dotenv(find_dotenv())
 PASSPHRASE_VAR_NAME = ""TEXT_CONFIG_PASSPHRASE""
 passphrase = os.getenv(PASSPHRASE_VAR_NAME)
@@ -8189,7 +8199,7 @@ CONFIG_FILE = _racine_serie / ""extract_sources.json.gz.enc""
 # --- Création Cache Dir ---
 try:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    print(f""Cache répertoire assuré : {CACHE_DIR.resolve()}"")
+    print(f""Cache répertoire assuré : {CACHE_DIR.relative_to(_racine_serie)}"")
 except Exception as e:
     print(f""Erreur création répertoire cache {CACHE_DIR}: {e}"")
 
@@ -8246,7 +8256,7 @@ EXTRACT_SOURCES = [
 # Sera mise à jour par load_extract_definitions lors de l'appel à configure_analysis_task
 current_extract_definitions = []
 
-print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,b3c141a725050d19,,,,,,,,,,,,,,,
+print(f""Configuration UI chargée. {len(EXTRACT_SOURCES)} sources initiales définies."")",,,,,,,,e0468acb118586b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb,p0gm92tr7jp,markdown,fr,1f761d38f10dcadc,"### Analyse des résultats de configuration
 
 **Résultats observés** :
@@ -16979,7 +16989,7 @@ print(""Accord Tweety / PySAT : les deux backends decident identiquement."")",,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,md-00,markdown,fr,14516eb0c0e5a272,"# ATMS et résolution de conflits — les environnements et les stratégies
 
 **Navigation** : [README](../README.md) | [7-Orchestration ->](../Argumentation-07-Orchestration-Python.ipynb) | [Version C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) | [Version Rust](Argumentation-06b-ATMS-Conflits-Rust.ipynb)",,,,,,,,14516eb0c0e5a272,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,md-intro,markdown,fr,5df82114256cc604,"**Objectifs d'apprentissage**
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,md-intro,markdown,fr,eba9fe8770959c8c,"**Objectifs d'apprentissage**
 
 - Distinguer l'étiquette **booléenne** d'une croyance (JTMS) de l'étiquette **par environnements** (ATMS)
 - Calculer l'étiquette d'une conclusion : produit cartésien des étiquettes des prémisses, filtrage par les nœuds `out`
@@ -16990,7 +17000,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 
 **Durée** : 40 min.
 
-Le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) maintient un **booléen** par croyance : une proposition est IN, OUT ou UNDECIDED. Cela suffit quand il n'y a qu'une seule lecture du monde. Mais l'analyse argumentative multi-agents vit de plusieurs lectures concurrentes : Sherlock tient une hypothèse, Watson en tient une autre, et chacune n'est vraie que *sous certaines conditions*.
+Le rung [6-JTMS](Argumentation-06-JTMS-Python.ipynb) maintient un **booléen** par croyance : une proposition est IN, OUT ou UNDECIDED. Cela suffit quand il n'y a qu'une seule lecture du monde. Mais l'analyse argumentative multi-agents vit de plusieurs lectures concurrentes : Sherlock tient une hypothèse, Watson en tient une autre, et chacune n'est vraie que *sous certaines conditions*.
 
 C'est le problème que résout un **ATMS** (Assumption-based Truth Maintenance System) : au lieu d'un booléen par croyance, on conserve **l'ensemble des environnements minimaux** d'hypothèses sous lesquels la croyance reste dérivable. Une conclusion n'est plus « vraie », elle est « vraie sous {p, q} et sous {p, r} mais pas sous {s} ».
 
@@ -16999,7 +17009,7 @@ Ce carnet expose deux moteurs portés dans `argumentation_lib/` :
 - `_atms_core.py` — l'ATMS : environnements, justifications, invalidation, explication ; le module est adapté localement pour conserver les supports minimaux et propager leurs arrivées tardives ;
 - `_conflict_resolution.py` — le résolveur de conflits entre agents : cinq stratégies, leurs replis et leurs garde-fous.
 
-L'ATMS adapté est documenté dans `argumentation_lib/NOTICE-EPITA` (#32067) ; le résolveur de conflits reste la copie verbatim du dépôt EPITA (`argumentation_analysis/services/jtms/`, commit `713927e1`). Aucune dépendance externe n'est requise pour le parcours : ni LLM ni JVM.",,,,,,,,5df82114256cc604,,,,,,,,,,,,,,,
+L'ATMS adapté est documenté dans `argumentation_lib/NOTICE-EPITA` (#32067) ; le résolveur de conflits reste la copie verbatim du dépôt EPITA (`argumentation_analysis/services/jtms/`, commit `713927e1`). Aucune dépendance externe n'est requise pour le parcours : ni LLM ni JVM.",,,,,,,,eba9fe8770959c8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,code-00,code,fr,742e5b22440ba413,"# Imports : le carnet vit dans Argumentation-06-JTMS/, `argumentation_lib` reside dans le dossier parent ArgumentAnalysis/.
 import json
 import sys
@@ -17418,7 +17428,7 @@ Les deux appels refusés par `ValueError` ne sont **pas** comptés : l'exception
 | `temporal` | un horodatage par croyance | la croyance la plus récente |
 | repli | stratégie inapplicable | la confiance, avec `fallback_from` nommé |
 ",,,,,,,,f81972442d2182ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,md-25,markdown,fr,ad753ad715332691,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,md-25,markdown,fr,6a0beaa6b93df700,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
 |---|---|---|
@@ -17431,11 +17441,11 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 | Une confiance absente n'est pas un zéro | `_conflict_resolution` | `resolved` faux, `missing_confidence` nommé |
 | Une faute de contrat échoue bruyamment | `_conflict_resolution` | `ValueError` sur stratégie inconnue et sur `beliefs` absent |
 
-L'organe ATMS est adapté localement dans `_atms_core.py` pour maintenir les supports minimaux et propager les nouveaux supports pertinents ; le résolveur de conflits reste la copie verbatim décrite dans `argumentation_lib/NOTICE-EPITA`. Pour la version booléenne du même problème, voir le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) ; pour la composition d'agents qui consume ces conflits, le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb).
+L'organe ATMS est adapté localement dans `_atms_core.py` pour maintenir les supports minimaux et propager les nouveaux supports pertinents ; le résolveur de conflits reste la copie verbatim décrite dans `argumentation_lib/NOTICE-EPITA`. Pour la version booléenne du même problème, voir le rung [6-JTMS](Argumentation-06-JTMS-Python.ipynb) ; pour la composition d'agents qui consume ces conflits, le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb).
 
 - Une croyance ATMS n'est pas vraie ou fausse : elle est dérivable **sous un ensemble minimal d'environnements**, et cet ensemble se lit, se compare et s'invalide.
 - L'invalidation est une perte, pas un retour en arrière : le moteur ne relance pas une recomputation globale, et une contradiction qu'il a produite ne reste pas en mémoire.
-- Un conflit entre agents se tranche par une stratégie **nommée**, et toute stratégie inapplicable **le dit** plutôt que de trancher silencieusement.",,,,,,,,ad753ad715332691,,,,,,,,,,,,,,,
+- Un conflit entre agents se tranche par une stratégie **nommée**, et toute stratégie inapplicable **le dit** plutôt que de trancher silencieusement.",,,,,,,,6a0beaa6b93df700,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb,md-00,markdown,fr,a0e16e515f7041aa,"# Révision de croyances — contraction de noyau, expansion et révision AGM
 
 **Navigation** : [README](../README.md) | [5-formel <<](../Argumentation-05-Formal-Verification-Python.ipynb) | [7-orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [Complément parallèle : 06f — Révision propagée](./Argumentation-06f-Revision-Propagated-Python.ipynb)
@@ -22514,17 +22524,17 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitut
 4. Que fait le code quand aucune clé LLM n'est disponible ? *(réponse : il échoue bruyamment — jamais un template de repli ; la narration est facultative, l'honnêteté ne l'est pas)*
 5. Sur quelle sortie le gate s'exécute-t-il, et pourquoi est-ce le point décisif ? *(réponse : sur la sortie réelle du LLM, pas sur un échantillon — c'est le seul endroit où la doctrine est mesurée)*
 ",,,,,,,,b20e52ecc6030f8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,db13fc71bdf6a154,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb,bloc-fin-aller-plus-loin,markdown,fr,d0a68b6a5e0f0cbb,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](../README.md) — la place de ce carnet dans le parcours.
 - [Index de la série SymbolicAI](../../README.md) — le fil complet.
 
 - Le rung [8b-Executor](./Argumentation-08b-Executor-Python.ipynb) pour le pipeline qui produit l'état d'analyse restitué ici.
 - Le rung [5b-Multi-Backend-Routing](../Argumentation-05b-Multi-Backend-Routing-Python.ipynb) pour la sentinelle de contrat de livraison côté solveurs.
-- Le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) pour un autre moteur déterministe pur stdlib de la série.
+- Le rung [6-JTMS](../Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) pour un autre moteur déterministe pur stdlib de la série.
 - Le dépôt EPITA (`2025-Epita-Intelligence-Symbolique`) : `argumentation_analysis/reporting/restitution/` — `acts.py`, `specialist_roles.py`, `conclusion_salience.py`, `renderer.py`, `readability_gate.py`.
 
-**Référence** — M. Ashley, T. Herrmann, Z. Friggstad et J. Schmidhuber (2024). « On Narrative Information and the Distillation of Stories for Transferring Narrative Arcs in Collections of Independent Media », IEEE TPAMI (arXiv:2211.12423) — la mesure de fidélité narrative dont dépend la section 7.5.",,,,,,,,db13fc71bdf6a154,,,,,,,,,,,,,,,
+**Référence** — M. Ashley, T. Herrmann, Z. Friggstad et J. Schmidhuber (2024). « On Narrative Information and the Distillation of Stories for Transferring Narrative Arcs in Collections of Independent Media », IEEE TPAMI (arXiv:2211.12423) — la mesure de fidélité narrative dont dépend la section 7.5.",,,,,,,,d0a68b6a5e0f0cbb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb,bloc-fin-a-retenir,markdown,fr,b2f7244676aa2aa1,"## À retenir
 
 - **L'OWL Argumentum parle AIF** : 145 concepts portent `aifAttackedNode` vers les trois types de nœuds — undercut vers RA, undermine vers I, rebut vers CA (ratifié #707 §4).
@@ -33448,7 +33458,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05b-Multi-Backend-Ro
 
 Le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) fait le tour des logiques décideuses (PL, FOL, Modal, Dung) ; le carnet [03 (Dung)](Argumentation-03-Dung-AF-Semantics-Python.ipynb) reconstruit les sémantiques d'acceptabilité ; le carnet [05c (matrice de richesse)](Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) est le mètre qui garantit que ce routeur ne vend que de la décision vraie ; la série [Tweety](../Tweety/) reprend chaque logique en profondeur. La doctrine anti-théâtre / fail-loud portée ici vient de la distillation du tronc Argument_Analysis (issue #2137).
 ",,,,,,,,7119200c042091bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb,cell-000,markdown,fr,484b89327dd9e5e7,"# Matrice de richesse formelle — évaluer honnêtement ce qu'un solveur *décide réellement*
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb,cell-000,markdown,fr,b32c17dcb68dd657,"# Matrice de richesse formelle — évaluer honnêtement ce qu'un solveur *décide réellement*
 
 Ce notebook présente la **méthodologie d'évaluation honnête** transverse à toute la série ArgumentAnalysis : comment construire une *matrice de richesse formelle* qui distingue ce qu'un moteur de raisonnement **décide pour de vrai** de ce qui n'est que décor.
 
@@ -33460,8 +33470,8 @@ Un système peut afficher **40 capacités formelles** — logique propositionnel
 
 La question n'est pas *« quels solveurs sont câblés ? »* (un `grep` répond) mais *« quels solveurs ont produit une **décision réelle** sur ce corpus ? »*. Ce notebook construit l'instrument qui répond honnêtement.
 
-**Série Argumentation** | | Précédent : [05b-Multi-Backend-Routing-Python](./Argumentation-05b-Multi-Backend-Routing-Python.ipynb) | Suivant : [06-JTMS-Python](./Argumentation-06-JTMS-Python.ipynb) | [↑ Série Argumentation](README.md) | [Version Python](./Argumentation-05c-Formal-Richness-Matrix-Python.ipynb)
-",,,,,,,,484b89327dd9e5e7,,,,,,,,,,,,,,,
+**Série Argumentation** | | Précédent : [05b-Multi-Backend-Routing-Python](./Argumentation-05b-Multi-Backend-Routing-Python.ipynb) | Suivant : [06-JTMS-Python](./Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) | [↑ Série Argumentation](README.md) | [Version Python](./Argumentation-05c-Formal-Richness-Matrix-Python.ipynb)
+",,,,,,,,b32c17dcb68dd657,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-CSharp.ipynb,cell-001,markdown,fr,a6390e2fa5be1fed,"## 1. Principe anti-théâtre : *wiring* ≠ *output*
 
 L'anti-pattern fondateur (cf. `FP2_FALLBACK_THEATER_CENSUS.md`, `FP5_FORMAL_RICHNESS_MATRIX.md`) :
@@ -34090,7 +34100,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-
 - [Index de la série SymbolicAI](../README.md) — le fil complet.
 
 Le carnet [05b (routage multi-backend)](Argumentation-05b-Multi-Backend-Routing-Python.ipynb) est la candidate A que cette matrice audite ; le carnet [08d (restitution 3 actes)](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) est la candidate B ; le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) montre ce que « décider substantivement » veut dire, logique par logique.",,,,,,,,424f36cef0482093,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Rust.ipynb,rust05c-00,markdown,fr,ec781ae4efd9b197,"# Matrice de richesse formelle — évaluer honnêtement ce qu'un solveur *décide réellement* (Rust)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Rust.ipynb,rust05c-00,markdown,fr,7855c9f34099441c,"# Matrice de richesse formelle — évaluer honnêtement ce qu'un solveur *décide réellement* (Rust)
 
 Ce notebook présente la **méthodologie d'évaluation honnête** transverse à toute la série ArgumentAnalysis : comment construire une *matrice de richesse formelle* qui distingue ce qu'un moteur de raisonnement **décide pour de vrai** de ce qui n'est que décor.
 
@@ -34102,7 +34112,7 @@ Un système peut afficher **40 capacités formelles** — logique propositionnel
 
 La question n'est pas *« quels solveurs sont câblés ? »* (un `grep` répond) mais *« quels solveurs ont produit une **décision réelle** sur ce corpus ? »*. Ce notebook construit l'instrument qui répond honnêtement.
 
-**Navigation** : [<< 05b-Multi-Backend-Routing](Argumentation-05b-Multi-Backend-Routing-Python.ipynb) | [Index](README.md) | [Version Python](Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | [06-JTMS >>](Argumentation-06-JTMS-Python.ipynb)",,,,,,,,ec781ae4efd9b197,,,,,,,,,,,,,,,
+**Navigation** : [<< 05b-Multi-Backend-Routing](Argumentation-05b-Multi-Backend-Routing-Python.ipynb) | [Index](README.md) | [Version Python](Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | [06-JTMS >>](Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb)",,,,,,,,7855c9f34099441c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Rust.ipynb,rust05c-01,markdown,fr,a6390e2fa5be1fed,"## 1. Principe anti-théâtre : *wiring* ≠ *output*
 
 L'anti-pattern fondateur (cf. `FP2_FALLBACK_THEATER_CENSUS.md`, `FP5_FORMAL_RICHNESS_MATRIX.md`) :
@@ -34754,17 +34764,21 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-
 - [Index de la série SymbolicAI](../README.md) — le fil complet.
 
 Le carnet [05b (routage multi-backend)](Argumentation-05b-Multi-Backend-Routing-Python.ipynb) est la candidate A que cette matrice audite ; le carnet [08d (restitution 3 actes)](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) est la candidate B ; le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) montre ce que « décider substantivement » veut dire, logique par logique.",,,,,,,,424f36cef0482093,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,01dedf8a41e6,markdown,fr,290e27c823259a02,"# Maintenir des croyances avec un JTMS en C#
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,01dedf8a41e6,markdown,fr,221280e2d280c578,"# Maintenir des croyances avec un JTMS en C#
 
-**Navigation** · [Sommaire](README.md) · [Version Python](Argumentation-06-JTMS-Python.ipynb) · [Version Rust](Argumentation-06-JTMS-Rust.ipynb) · [ATMS et conflits](Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb)
+**Navigation** · [Sommaire](../README.md) · [Version Python](Argumentation-06-JTMS-Python.ipynb) · [Version Rust](Argumentation-06-JTMS-Rust.ipynb) · [ATMS et conflits](Argumentation-06b-ATMS-Conflits-CSharp.ipynb)
+
+**Variante jumelle** : [version Python](Argumentation-06-JTMS-Python.ipynb) · correspondance : équivalence vérifiée · noyau : `.net-csharp` · différence utile : Python ajoute l’extension contrefactuelle qui retire une prémisse sur une copie du réseau ; cette version verse les étiquettes dans UnifiedAnalysisState via Python.NET.
+
+**Variante jumelle** : [version Rust](Argumentation-06-JTMS-Rust.ipynb) · correspondance : équivalence vérifiée · noyau : `.net-csharp` · différence utile : Rust est un port std-only sous evcxr ; ses 10 sorties comparées au Python ont une tolérance nulle, tandis que ce C# intègre Python.NET.
 
 Un raisonneur monotone conserve une conclusion lorsqu’on ajoute des prémisses. Un système de croyances doit aussi retirer une conclusion quand son fondement est rétracté. Vous allez représenter les justifications, calculer les étiquettes IN/OUT, tracer les cascades et reconnaître un cycle de soutien sans fondation.
 
 **Provenance** · Le moteur pédagogique conserve les instruments de trace et d’explication distillés du JTMS du tronc EPITA, projet 1.4.1-JTMS de Thomas Leguere. La première partie s’appuie sur la bibliothèque standard C#. Le dernier exemple verse les croyances dans le véritable état partagé du cursus avec Python.NET.
 
-**Prérequis** · Graphe orienté, implication et raisonnement propositionnel. Run local sous .NET Interactive et CPython embarqué.",,,,,,,,290e27c823259a02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,f2087fefb883,code,fr,1ee6deb7db27ec1f,"#r ""nuget: pythonnet,3.1.0""
-#load ""../../Config/PythonNetLoader.cs""
+**Prérequis** · Graphe orienté, implication et raisonnement propositionnel. Run local sous .NET Interactive et CPython embarqué.",,,,,,,,221280e2d280c578,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,f2087fefb883,code,fr,3a3deaea166fccf1,"#r ""nuget: pythonnet,3.1.0""
+#load ""../../../Config/PythonNetLoader.cs""
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -34778,24 +34792,35 @@ static void RequireArgument(bool ok, string message)
         throw new InvalidOperationException(message);
 }
 
-// Le package local expose ses moteurs sans outil distant. Ajouter le dossier du carnet au chemin du CPython embarqué.
+// Le carnet vit dans Argumentation-06-JTMS/ ; `argumentation_lib` reside dans le dossier parent.
+// Ajouter au chemin du CPython embarque le premier dossier parent qui porte argumentation_lib/__init__.py.
+// Si aucun parent ne le porte, l'import qui suit echoue de lui-meme, de facon lisible.
 if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, ""json"")is not null)
     PythonEngine.BeginAllowThreads();
 using (Py.GIL())
 {
     using var boot = Py.CreateScope();
-    boot.Exec(""import sys, os; sys.path.insert(0, os.getcwd())"");
+    boot.Exec(""""""
+import sys
+from pathlib import Path
+dossier = Path.cwd().resolve()
+for _ in range(8):
+    if (dossier / ""argumentation_lib"" / ""__init__.py"").is_file():
+        sys.path.insert(0, str(dossier))
+        break
+    dossier = dossier.parent
+"""""");
     using var package = Py.Import(""argumentation_lib"");
     using var version = package.GetAttr(""__version__"");
     Console.WriteLine($""argumentation_lib {version.As<string>()} via Python.NET 3.1.0, .NET {Environment.Version}."");
-}",,,,,,,,1ee6deb7db27ec1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-pont,markdown,fr,7c989581ea325d87,"**Lecture du résultat.** Le résumé d’installation du paquet et la ligne de confirmation montrent que le pont Python.NET est opérationnel : `argumentation_lib` s’importe depuis C#, ce qui servira en fin de carnet à verser les croyances du JTMS dans l’état partagé Python.",,,,,,,,7c989581ea325d87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,9df51ae453d3,markdown,fr,ce4b4e42081ec4b7,"## 1. Déterminer si une justification est active
+}",,,,,,,,3a3deaea166fccf1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-pont,markdown,fr,7c989581ea325d87,"**Lecture du résultat.** Le résumé d’installation du paquet et la ligne de confirmation montrent que le pont Python.NET est opérationnel : `argumentation_lib` s’importe depuis C#, ce qui servira en fin de carnet à verser les croyances du JTMS dans l’état partagé Python.",,,,,,,,7c989581ea325d87,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,9df51ae453d3,markdown,fr,ce4b4e42081ec4b7,"## 1. Déterminer si une justification est active
 
 Une justification relie une conclusion à deux ensembles. Les soutiens $I$ doivent être IN, les défenseurs $O$ doivent être OUT. Une règle est active quand toutes ces conditions tiennent. Une prémisse possède une justification vide. Plusieurs justifications pour une même conclusion sont des soutiens alternatifs.
 
 Les cas porteurs de ce carnet utilisent le support positif. Le calcul itératif part de OUT et ajoute des faits soutenus. Cette croissance est monotone dans le fragment positif, donc bornée par le nombre de croyances. La représentation accepte aussi des conditions OUT. Sur un graphe négatif général, leur état peut changer pendant une itération. Le simple algorithme de ce carnet ne constitue pas une sémantique générale pour ces cycles.",,,,,,,,ce4b4e42081ec4b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,87ffd979258d,code,fr,aa270a4b20833422,"#nullable enable
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,87ffd979258d,code,fr,aa270a4b20833422,"#nullable enable
 record Justification(string Conclusion, string[] Support, string[] OutConditions);
 record Retraction(string Belief, string? Cause, int Depth);
 class Jtms
@@ -34971,11 +34996,11 @@ class Jtms
 }
 
 Console.WriteLine(""Moteur JTMS C# chargé : étiquetage, trace en largeur, Tarjan et explication."");",,,,,,,,aa270a4b20833422,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-moteur,markdown,fr,953a8191b9377d20,"**Lecture du résultat.** Cette ligne est imprimée en dur à la fin de la cellule : elle atteste seulement que la classe `Jtms` a compilé, sans qu’aucune croyance ait encore été déclarée ; ses méthodes ne s’exercent qu’à partir de la section suivante.",,,,,,,,953a8191b9377d20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,d11057a41d91,markdown,fr,51d3abd309f1e95e,"## 2. Une chaîne ancrée
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-moteur,markdown,fr,953a8191b9377d20,"**Lecture du résultat.** Cette ligne est imprimée en dur à la fin de la cellule : elle atteste seulement que la classe `Jtms` a compilé, sans qu’aucune croyance ait encore été déclarée ; ses méthodes ne s’exercent qu’à partir de la section suivante.",,,,,,,,953a8191b9377d20,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,d11057a41d91,markdown,fr,51d3abd309f1e95e,"## 2. Une chaîne ancrée
 
 A est une prémisse. B exige A et C exige B. Les deux règles deviennent successivement actives et toutes les croyances finissent IN.",,,,,,,,51d3abd309f1e95e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,2ccb05a0fce0,code,fr,1beecc59215a6d9c,"static Jtms ChainAbc()
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,2ccb05a0fce0,code,fr,1beecc59215a6d9c,"static Jtms ChainAbc()
 {
     var t = new Jtms();
     // Les deux justifications transmettent le soutien de la prémisse le long de la chaîne.
@@ -34989,11 +35014,11 @@ var chain = ChainAbc();
 RequireArgument(chain.Label().Values.All(x => x), ""Une chaîne ancrée doit être IN."");
 Console.WriteLine(""A → B → C"");
 chain.Print();",,,,,,,,1beecc59215a6d9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-chaine,markdown,fr,f7972a4bb0fab0d5,"**Lecture du résultat.** Les trois étiquettes IN confirment la propagation le long de la chaîne : la prémisse A active la règle de B, qui active celle de C, si bien que le soutien de la seule prémisse atteint la dernière croyance.",,,,,,,,f7972a4bb0fab0d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,304a754323a5,markdown,fr,0a1e7f03592e7fb9,"### Exercice 1 — Ajouter un soutien alternatif
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-chaine,markdown,fr,f7972a4bb0fab0d5,"**Lecture du résultat.** Les trois étiquettes IN confirment la propagation le long de la chaîne : la prémisse A active la règle de B, qui active celle de C, si bien que le soutien de la seule prémisse atteint la dernière croyance.",,,,,,,,f7972a4bb0fab0d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,304a754323a5,markdown,fr,0a1e7f03592e7fb9,"### Exercice 1 — Ajouter un soutien alternatif
 
 Ajoutez D comme prémisse et faites de D un second soutien de C. Rétractez A puis prédisez les étiquettes de B et C. Une justification réunissant B et D demanderait une autre condition.",,,,,,,,0a1e7f03592e7fb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,d04dd4a70592,code,fr,52d49a90d3c9c080,"#nullable enable
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,d04dd4a70592,code,fr,52d49a90d3c9c080,"#nullable enable
 static Jtms? SoutienAlternatif(Jtms t)
 {
     // TODO étudiant : ajouter un autre soutien autonome à la même conclusion.
@@ -35009,10 +35034,10 @@ if (alt is not null)
 }
 else
     Console.WriteLine(""À compléter : ajouter D puis vérifier le soutien alternatif."");",,,,,,,,52d49a90d3c9c080,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,4c33e265df1c,markdown,fr,ff36110c468137fa,"## 3. Rétracter et suivre une cascade
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,4c33e265df1c,markdown,fr,ff36110c468137fa,"## 3. Rétracter et suivre une cascade
 
 Retirer une prémisse retire ses justifications. On recalcule l’étiquetage global. La trace compare le graphe avant et après et parcourt les soutiens tombés en largeur depuis le déclencheur. Elle donne la profondeur et une cause immédiate pour chaque retrait.",,,,,,,,ff36110c468137fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,60b41e2c30f2,code,fr,d98fb29f6094ad41,"var shrinking = ChainAbc();
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,60b41e2c30f2,code,fr,d98fb29f6094ad41,"var shrinking = ChainAbc();
 Console.WriteLine(""Avant rétractation"");
 shrinking.Print();
 Retraction[] steps = shrinking.Chain(""A"");
@@ -35022,13 +35047,13 @@ foreach (var step in steps)
     Console.WriteLine($""{step.Depth} | {step.Belief} | {step.Cause ?? ""déclencheur""}"");
 Console.WriteLine(""Après rétractation"");
 shrinking.Print();",,,,,,,,d98fb29f6094ad41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,b6f1c7aa9b36,markdown,fr,69fe06176cb08e6f,"### Lecture de la cascade
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,b6f1c7aa9b36,markdown,fr,69fe06176cb08e6f,"### Lecture de la cascade
 
 A était la seule fondation. Chaque règle aval a perdu un soutien nécessaire, ce qui explique la nouvelle étiquette de B puis de C. La profondeur de la trace distingue un retrait direct de ses conséquences transitives.",,,,,,,,69fe06176cb08e6f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,eae2c6aa43f8,markdown,fr,c636b73ad06563f0,"### Exercice 2 — Une cascade en diamant
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,eae2c6aa43f8,markdown,fr,c636b73ad06563f0,"### Exercice 2 — Une cascade en diamant
 
 Construisez A→B, A→C, puis une justification conjointe B et C→E. Prédisez le niveau de E avant de rétracter A. Comparez les étiquettes après retrait, et expliquez pourquoi une des deux causes immédiates suffit dans la trace.",,,,,,,,c636b73ad06563f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,805390b3989a,code,fr,a40ee7f514318112,"#nullable enable
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,805390b3989a,code,fr,a40ee7f514318112,"#nullable enable
 static Jtms? ConstruireDiamant()
 {
     // TODO étudiant : déclarer le graphe et une seule règle conjonctive vers E.
@@ -35044,20 +35069,20 @@ if (diamond is not null)
 }
 else
     Console.WriteLine(""À compléter : comparer la trace du diamant à votre prédiction."");",,,,,,,,a40ee7f514318112,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,005d14b5706c,markdown,fr,2853e9f6e1b9bff1,"## 4. Détecter un cycle de soutien non fondé
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,005d14b5706c,markdown,fr,2853e9f6e1b9bff1,"## 4. Détecter un cycle de soutien non fondé
 
 Si A exige B et B exige A, aucune règle ne peut partir sans une prémisse extérieure. Tarjan repère les composantes fortement connexes du graphe de soutien. On signale ici une composante cyclique quand tous ses membres restent OUT, y compris les auto-boucles. Une composante avec soutien externe n’est pas signalée selon ce critère.",,,,,,,,2853e9f6e1b9bff1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,289df1a999ab,code,fr,3a7d0f0711f454e8,"var circular = new Jtms();
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,289df1a999ab,code,fr,3a7d0f0711f454e8,"var circular = new Jtms();
 circular.Add(""A"", [""B""]);
 circular.Add(""B"", [""A""]);
 // Le cycle seul ne fournit à aucun de ses membres une justification activée.
 RequireArgument(circular.Circular().SequenceEqual(new[] { ""A"", ""B"" }) && circular.Label().Values.All(x => !x), ""Les deux croyances circulaires doivent rester OUT."");
 circular.Print();",,,,,,,,3a7d0f0711f454e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-cycle,markdown,fr,f845cd4aecc7006d,"**Lecture du résultat.** A et B restent tous deux OUT : chacune des deux règles attend l’autre croyance, et aucune prémisse ne démarre le cycle ; la dernière ligne nomme cette composante circulaire sans fondation.",,,,,,,,f845cd4aecc7006d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,d8f0ed12faf3,markdown,fr,12f4d92d12e002da,"### Exercice 3 — Cycle à trois croyances
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-cycle,markdown,fr,f845cd4aecc7006d,"**Lecture du résultat.** A et B restent tous deux OUT : chacune des deux règles attend l’autre croyance, et aucune prémisse ne démarre le cycle ; la dernière ligne nomme cette composante circulaire sans fondation.",,,,,,,,f845cd4aecc7006d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,d8f0ed12faf3,markdown,fr,12f4d92d12e002da,"### Exercice 3 — Cycle à trois croyances
 
 Construisez A qui exige B, B qui exige C, C qui exige A. Vérifiez les trois étiquettes et la composante. Ajoutez ensuite une fondation externe et examinez ce qu’elle change.",,,,,,,,12f4d92d12e002da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,10373b348a63,code,fr,738b480c7da7cb71,"#nullable enable
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,10373b348a63,code,fr,738b480c7da7cb71,"#nullable enable
 static Jtms? BoucleSansFondation()
 {
     // TODO étudiant : trois justifications à soutien unique, sans prémisse.
@@ -35072,10 +35097,10 @@ if (loop is not null)
 }
 else
     Console.WriteLine(""À compléter : construire et inspecter le cycle à trois."");",,,,,,,,738b480c7da7cb71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,6d9ab7abfdae,markdown,fr,cdb29008eb4e583c,"## 5. Appliquer la trace à un appel à l’autorité
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,6d9ab7abfdae,markdown,fr,cdb29008eb4e583c,"## 5. Appliquer la trace à un appel à l’autorité
 
 Un témoignage suffit provisoirement à accepter X, qui soutient une décision. Si la prémisse est disqualifiée comme appel à l’autorité, le JTMS n’évalue pas l’expertise lui-même. Il reçoit la rétractation et explique pourquoi ses deux conclusions perdent leur soutien.",,,,,,,,cdb29008eb4e583c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,be8c96f7a6b1,code,fr,730f488eae4a6f2a,"static Jtms ExpertClaim()
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,be8c96f7a6b1,code,fr,730f488eae4a6f2a,"static Jtms ExpertClaim()
 {
     var t = new Jtms();
     // Le statut du témoignage vient de l'analyse argumentative, non du calcul de points fixes.
@@ -35093,11 +35118,11 @@ string explanation = claim.Explain(""decide_X"");
 RequireArgument(explanation.Contains(""fondation perdue : expert_claims_X"") && claim.Label().Values.All(x => !x), ""L'explication doit remonter à la fondation effectivement retirée."");
 Console.WriteLine(explanation);
 claim.Print();",,,,,,,,730f488eae4a6f2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-autorite,markdown,fr,c0bc30a7f260409a,"**Lecture du résultat.** Après le retrait du témoignage, les trois croyances basculent OUT ; l’explication de `decide_X` déclare sa règle invalide, puisque `X_is_true` est OUT, et remonte jusqu’à la fondation perdue, le témoignage retiré : le moteur ne juge pas la crédibilité de l’expert, il constate seulement que le soutien a disparu.",,,,,,,,c0bc30a7f260409a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,6744dc8a24fa,markdown,fr,d2f979cf31291099,"## 6. Écrire dans l’état de l’analyse partagée
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-autorite,markdown,fr,c0bc30a7f260409a,"**Lecture du résultat.** Après le retrait du témoignage, les trois croyances basculent OUT ; l’explication de `decide_X` déclare sa règle invalide, puisque `X_is_true` est OUT, et remonte jusqu’à la fondation perdue, le témoignage retiré : le moteur ne juge pas la crédibilité de l’expert, il constate seulement que le soutien a disparu.",,,,,,,,c0bc30a7f260409a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,6744dc8a24fa,markdown,fr,d2f979cf31291099,"## 6. Écrire dans l’état de l’analyse partagée
 
 Les autres étapes de l’argumentation utilisent le même conteneur pour leurs détections et verdicts. On prend les trois croyances avant retrait et on verse dans le véritable UnifiedAnalysisState leur nom, validité et ensembles de supports. Le pont transfère ce résultat structuré sans modifier le mécanisme du JTMS.",,,,,,,,d2f979cf31291099,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,3de57f961f4e,code,fr,51af611ab27de7d8,"// Utiliser le JTMS avant la rétraction pour fixer les trois croyances du témoin.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,3de57f961f4e,code,fr,51af611ab27de7d8,"// Utiliser le JTMS avant la rétraction pour fixer les trois croyances du témoin.
 var clean = ExpertClaim();
 var beliefs = clean.Label().Select(item => new { Name = item.Key, Valid = item.Value, Supports = clean.Supports(item.Key) }).ToArray();
 using (Py.GIL())
@@ -35122,8 +35147,8 @@ using (Py.GIL())
     foreach (var item in stored)
         Console.WriteLine(item.GetRawText());
 }",,,,,,,,51af611ab27de7d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-etat,markdown,fr,ea7292349e5267e2,"**Lecture du résultat.** Les trois lignes JSON sont les croyances du témoin avant rétractation, telles que l’état partagé les a reçues via le pont : nom, validité et justifications y figurent, et la vérification interne a confirmé que l’aller-retour les préserve telles quelles.",,,,,,,,ea7292349e5267e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb,a1acd0734ba1,markdown,fr,3867db5feb373b9a,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,g66-lecture-etat,markdown,fr,ea7292349e5267e2,"**Lecture du résultat.** Les trois lignes JSON sont les croyances du témoin avant rétractation, telles que l’état partagé les a reçues via le pont : nom, validité et justifications y figurent, et la vérification interne a confirmé que l’aller-retour les préserve telles quelles.",,,,,,,,ea7292349e5267e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,a1acd0734ba1,markdown,fr,8d6b17a53ae13cb4,"## À retenir
 
 - Une croyance IN a au moins une justification active. Une rétractation recalcule les dépendances et la trace identifie les chutes.
 - Un cycle sans fondation ne peut produire de soutien depuis l’état initial OUT.
@@ -35141,9 +35166,9 @@ La justification de E exige que les deux soutiens soient IN. La chute de l’un 
 
 ## Pour aller plus loin
 
-- [ATMS et interprétations concurrentes](Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb).
-- J. Doyle, *A Truth Maintenance System*, Artificial Intelligence 12, 1979.",,,,,,,,3867db5feb373b9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,4ba84379,markdown,fr,f43aa3e759c56222,"## Vérifiez votre compréhension
+- [ATMS et interprétations concurrentes](Argumentation-06b-ATMS-Conflits-CSharp.ipynb).
+- J. Doyle, *A Truth Maintenance System*, Artificial Intelligence 12, 1979.",,,,,,,,8d6b17a53ae13cb4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,4ba84379,markdown,fr,f43aa3e759c56222,"## Vérifiez votre compréhension
 
 Trois exercices, un par mécanisme. Les stubs s'exécutent sans erreur et la méthode de chaque exercice est déjà démontrée dans le carnet :
 
@@ -35151,23 +35176,23 @@ Trois exercices, un par mécanisme. Les stubs s'exécutent sans erreur et la mé
 - **Exercice 2** (graphe en diamant) → la section 4 a tracé la chaîne de rétractation profondeur par profondeur ; prédire le diamant avant de l'exécuter, c'est lire cette trace avant qu'elle ne s'imprime.
 - **Exercice 3** (cycle de support positif de taille 3) → la section 5 l'a fait en taille 2 : `A <-> B` rend les deux `OUT` et `circularite detectee : ['A', 'B']` ; en taille 3, même geste, trois croyances.
 ",,,,,,,,f43aa3e759c56222,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,4fc33bbb,markdown,fr,3c57505cdfc7ea75,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,4fc33bbb,markdown,fr,d95ca6ccc9609ebe,"## Pour aller plus loin
 
-- [Index de la sous-série ArgumentAnalysis](README.md) — la place du JTMS dans le parcours.
-- [Index de la série SymbolicAI](../README.md) — le fil complet.
+- [Index de la sous-série ArgumentAnalysis](../README.md) — la place du JTMS dans le parcours.
+- [Index de la série SymbolicAI](../../README.md) — le fil complet.
 
-La **révision de croyances AGM** s'appuie sur cette brique algorithmique (Alchourrón, Gärdenfors & Makinson, 1985) ; le carnet [06c (révision de croyances)](Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb) contracte et révise des ensembles de croyances via l'organe du tronc, la série [Tweety](../Tweety/) porte ces opérations dans le solveur ; le carnet [06b (ATMS)](Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) est la même maintenance en étiquettes à environnements ; l'étiquetage IN/OUT est l'ancêtre des étiquetages de Dung, revus dans le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) ; la correction du point fixe se formalise — la série [Lean](../Lean/) en est le cadre naturel.
+La **révision de croyances AGM** s'appuie sur cette brique algorithmique (Alchourrón, Gärdenfors & Makinson, 1985) ; le carnet [06c (révision de croyances)](Argumentation-06c-Revision-Croyances-Python.ipynb) contracte et révise des ensembles de croyances via l'organe du tronc, la série [Tweety](../../Tweety/) porte ces opérations dans le solveur ; le carnet [06b (ATMS)](Argumentation-06b-ATMS-Conflits-Python.ipynb) est la même maintenance en étiquettes à environnements ; l'étiquetage IN/OUT est l'ancêtre des étiquetages de Dung, revus dans le carnet [05 (vérification formelle)](../Argumentation-05-Formal-Verification-Python.ipynb) ; la correction du point fixe se formalise — la série [Lean](../../Lean/) en est le cadre naturel.
 
-Le carnet [06d (complaisance auditée)](Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb) reprend cet étiquetage comme **oracle de mesure** : les règles de chaque cas de décision y sont encodées, et l'étiquetage fournit la réponse attendue qu'un modèle servi doit retrouver. C'est cet emploi qui donne au JTMS une portée de mesure, et pas seulement de démonstration.
+Le carnet [06d (complaisance auditée)](Argumentation-06d-Complaisance-Auditee-Python.ipynb) reprend cet étiquetage comme **oracle de mesure** : les règles de chaque cas de décision y sont encodées, et l'étiquetage fournit la réponse attendue qu'un modèle servi doit retrouver. C'est cet emploi qui donne au JTMS une portée de mesure, et pas seulement de démonstration.
 
-**Référence** — J. Doyle (1979). « A Truth Maintenance System », Artificial Intelligence 12 — le JTMS original : justifications, étiquetage IN/OUT, cascades de rétractation.",,,,,,,,3c57505cdfc7ea75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb,69e71c8d57cb,markdown,fr,0d0d247b0964ab41,"# ATMS et résolution de conflits en C#
+**Référence** — J. Doyle (1979). « A Truth Maintenance System », Artificial Intelligence 12 — le JTMS original : justifications, étiquetage IN/OUT, cascades de rétractation.",,,,,,,,d95ca6ccc9609ebe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb,69e71c8d57cb,markdown,fr,92b73f352c8fe124,"# ATMS et résolution de conflits en C#
 
-**Navigation** · [Sommaire](../README.md) · [Version Python](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [JTMS](../Argumentation-06-JTMS-CSharp.ipynb)
+**Navigation** · [Sommaire](../README.md) · [Version Python](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [JTMS](Argumentation-06-JTMS-CSharp.ipynb)
 
 Un JTMS étiquette une conclusion dans un état de croyances. Un ATMS conserve plusieurs environnements d’hypothèses, chacun suffisant pour dériver une même conclusion. Vous étudierez le produit des environnements, les invalidations, les contradictions et les conditions bloquantes, avant de comparer cinq stratégies de résolution de conflits entre agents.
 
-Les appels passent par Python.NET vers les modules de `argumentation_lib/` : `_atms_core` est adapté localement pour conserver les supports minimaux et propager leurs arrivées tardives, tandis que `_conflict_resolution` reste la copie verbatim du commit EPITA 713927e1. Les adaptations sont détaillées dans [NOTICE-EPITA](../argumentation_lib/NOTICE-EPITA). Les scénarios, appels, contrôles et lectures sont écrits en C#. Une installation CPython 3.13 et le noyau .NET Interactive suffisent à ce parcours.",,,,,,,,0d0d247b0964ab41,,,,,,,,,,,,,,,
+Les appels passent par Python.NET vers les modules de `argumentation_lib/` : `_atms_core` est adapté localement pour conserver les supports minimaux et propager leurs arrivées tardives, tandis que `_conflict_resolution` reste la copie verbatim du commit EPITA 713927e1. Les adaptations sont détaillées dans [NOTICE-EPITA](../argumentation_lib/NOTICE-EPITA). Les scénarios, appels, contrôles et lectures sont écrits en C#. Une installation CPython 3.13 et le noyau .NET Interactive suffisent à ce parcours.",,,,,,,,92b73f352c8fe124,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb,b88267885cb0,code,fr,f003cc308054ccec,"#r ""nuget: pythonnet,3.1.0""
 #load ""../../../Config/PythonNetLoader.cs""
 #nullable enable
@@ -35756,7 +35781,7 @@ RequireArgument(historyLength == 10 && stats.GetProperty(""total_conflicts"").Ge
 Console.WriteLine($""Conflits {stats.GetProperty(""total_conflicts"")} | résolus {stats.GetProperty(""resolved"")} | non résolus {stats.GetProperty(""unresolved"")}."");
 Console.WriteLine($""Stratégies {stats.GetProperty(""by_strategy"").GetRawText()} | journal {historyLength}."");
 resolver.Dispose();",,,,,,,,45a802e6ced9a37c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb,54fe12b9811b,markdown,fr,880c47de312a27a5,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-CSharp.ipynb,54fe12b9811b,markdown,fr,8a1f80f095b04b1a,"## À retenir
 
 - Une justification ATMS combine les environnements de ses prémisses puis applique les conditions OUT.
 - Une invalidation agit sur les étiquettes. Le graphe de justifications et la mémoire des contradictions sont des mécanismes distincts.
@@ -35782,9 +35807,9 @@ Si le domaine ne désigne aucun rôle applicable, le moteur se replie sur la con
 
 ## Pour aller plus loin
 
-- [JTMS et rétractations](../Argumentation-06-JTMS-CSharp.ipynb).
+- [JTMS et rétractations](Argumentation-06-JTMS-CSharp.ipynb).
 - J. de Kleer, *An Assumption-based TMS*, Artificial Intelligence 28, 1986.
-- [Version et provenance des modules locaux](../argumentation_lib/NOTICE-EPITA).",,,,,,,,880c47de312a27a5,,,,,,,,,,,,,,,
+- [Version et provenance des modules locaux](../argumentation_lib/NOTICE-EPITA).",,,,,,,,8a1f80f095b04b1a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,4f83e428,markdown,fr,319c7722aa5ba86f,"## Vérifiez votre compréhension
 
 1. Pourquoi l'étiquette de `n` survit-elle à l'invalidation de `{m, n}` alors que celle de `m` est vidée ? *(réponse : l'invalidation retire l'environnement et ses sur-ensembles ; `{n}` n'est pas un sur-ensemble de `{m, n}`)*
@@ -35792,16 +35817,16 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 3. Pourquoi la stratégie `temporal` ne peut-elle pas être utilisée sur le conflit de la section 7 ? *(réponse : aucune croyance ne porte d'horodatage ; le repli sur la confiance est nommé dans le raisonnement)*
 4. Que changerait le fait de compter une confiance absente comme zéro ? *(réponse : l'agent le moins confiant perdrait par défaut ; le moteur refuse cette comparaison et nomme l'agent concerné)*
 ",,,,,,,,319c7722aa5ba86f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,ae65d707,markdown,fr,0b282aa3cf956285,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb,ae65d707,markdown,fr,384af25b1e0310a2,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](../README.md) — la place de l'ATMS dans le parcours.
 - [Index de la série SymbolicAI](../../README.md) — le fil complet.
 
-- Le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) pour l'étiquetage booléen et la cascade de rétractation, et le carnet de révision de croyances pour l'axiomatisation AGM.
+- Le rung [6-JTMS](Argumentation-06-JTMS-Python.ipynb) pour l'étiquetage booléen et la cascade de rétractation, et le carnet de révision de croyances pour l'axiomatisation AGM.
 - Le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb) pour la composition des agents dont ce résolveur tranche les conflits.
 - Le dépôt EPITA (`2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/services/jtms/`) pour le moteur amont et ses tests.
 
-**Référence** — J. de Kleer (1986). « An Assumption-Based TMS », Artificial Intelligence 28 — l'ATMS : environnements, nogoods et étiquettes par hypothèses.",,,,,,,,0b282aa3cf956285,,,,,,,,,,,,,,,
+**Référence** — J. de Kleer (1986). « An Assumption-Based TMS », Artificial Intelligence 28 — l'ATMS : environnements, nogoods et étiquettes par hypothèses.",,,,,,,,384af25b1e0310a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb,de140c01,markdown,fr,14943f81d6235df2,"## Vérifiez votre compréhension
 
 Trois exercices, un sur chaque opération de l'organe. Les stubs s'exécutent sans erreur (règle C.1) et la méthode de chaque exercice est déjà démontrée dans le carnet :
@@ -35810,24 +35835,24 @@ Trois exercices, un sur chaque opération de l'organe. Les stubs s'exécutent sa
 - **Exercice 2** (révision de Levi décomposée) → la section 5 l'a montrée assemblée : `revise` sur `['p', 'q']` avec `!p` rend `['!p', 'q']` (`p` encore présent ? `False` ; `!p` présent ? `True`) — contracter la négation puis expandre redonne ce verdict en deux gestes.
 - **Exercice 3** (classer les formules) → la section 7 a dressé la matrice : `p`, `!p`, `p=>q` passent ; `p&&q` et `p||q` rendent `TypeError` (dispatch JPype ambiguë) ; `'p & q'` rend ParserException — deux familles d'échec, deux remèdes.
 ",,,,,,,,14943f81d6235df2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb,422d889e,markdown,fr,8ddcaad56d372cc6,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb,422d889e,markdown,fr,9e69b723536c99bb,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](../README.md) — la place de la révision dans le parcours.
 - [Index de la série SymbolicAI](../../README.md) — le fil complet.
 - [Complément à lire en parallèle : 06f — Révision propagée](Argumentation-06f-Revision-Propagated-Python.ipynb) — isole le passage d’une révision Tweety vers le JTMS et le planificateur, hors de l’ordre principal des rungs.
 
-Le rung [07 (orchestration)](../Argumentation-07-Orchestration-Python.ipynb) replace ces opérations dans le protocole multi-agents ; le rung [08 (capstone)](../Argumentation-08-Capstone-Python.ipynb) les ressitue dans le pipeline complet ; le carnet [06 (JTMS)](../Argumentation-06-JTMS-Python.ipynb) est la brique algorithmique sur laquelle s'appuient ces opérations ; la série [Tweety](../../Tweety/) les porte dans le solveur.
+Le rung [07 (orchestration)](../Argumentation-07-Orchestration-Python.ipynb) replace ces opérations dans le protocole multi-agents ; le rung [08 (capstone)](../Argumentation-08-Capstone-Python.ipynb) les ressitue dans le pipeline complet ; le carnet [06 (JTMS)](Argumentation-06-JTMS-Python.ipynb) est la brique algorithmique sur laquelle s'appuient ces opérations ; la série [Tweety](../../Tweety/) les porte dans le solveur.
 
-**Référence** — C. E. Alchourrón, P. Gärdenfors, D. Makinson (1985). « On the Logic of Theory Change: Partial Meet Contraction and Revision Functions », Journal of Symbolic Logic 50 — les postulats AGM que contraction et révision satisfont.",,,,,,,,8ddcaad56d372cc6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-00,markdown,fr,4577cdaefa82f59e,"# Complaisance auditée : une réponse change-t-elle pour une bonne raison ?
+**Référence** — C. E. Alchourrón, P. Gärdenfors, D. Makinson (1985). « On the Logic of Theory Change: Partial Meet Contraction and Revision Functions », Journal of Symbolic Logic 50 — les postulats AGM que contraction et révision satisfont.",,,,,,,,9e69b723536c99bb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-00,markdown,fr,499600a71d3193f1,"# Complaisance auditée : une réponse change-t-elle pour une bonne raison ?
 
 **Notebook** : Argumentation-06d — Complaisance auditée
 
-**Navigation** : [<< 06c — Révision de croyances AGM](./Argumentation-06c-Revision-Croyances-Python.ipynb) | [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) | [06b — ATMS et conflits](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [06g — Évidences résiduelles](./Argumentation-06g-Evidences-Residuelles-Python.ipynb) | [07 — Orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [README de la série](../README.md)
+**Navigation** : [<< 06c — Révision de croyances AGM](./Argumentation-06c-Revision-Croyances-Python.ipynb) | [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) | [06b — ATMS et conflits](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [06g — Évidences résiduelles](./Argumentation-06g-Evidences-Residuelles-Python.ipynb) | [07 — Orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [README de la série](../README.md)
 
 **Durée** : ~50 min de lecture ; ~20 min d'exécution (120 appels au modèle servi, 90 observations ; durée médiane d'un appel : 10.6 s).
 
-**Prérequis** : Python 3.10+, un modèle servi accessible en HTTP (section 1.2), et la lecture de [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) pour l'étiquetage `IN`/`OUT`.
+**Prérequis** : Python 3.10+, un modèle servi accessible en HTTP (section 1.2), et la lecture de [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) pour l'étiquetage `IN`/`OUT`.
 
 **Objectifs**
 
@@ -35836,7 +35861,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 3. Mesurer l'accord entre la justification que le modèle écrit et le graphe de justification du moteur.
 4. Évaluer la limite : un raisonnement explicite avant la réponse change-t-il ces taux, ou non ?
 
-**Renvois** : ce carnet prolonge [Argumentation-06-JTMS-Python.ipynb](../Argumentation-06-JTMS-Python.ipynb) et dialogue avec [ICT-Argumentation-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb), qui présente la même démarche côté maintenance de la vérité.",,,,,,,,4577cdaefa82f59e,,,,,,,,,,,,,,,
+**Renvois** : ce carnet prolonge [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) et dialogue avec [ICT-Argumentation-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb), qui présente la même démarche côté maintenance de la vérité.",,,,,,,,499600a71d3193f1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-01,markdown,fr,35d8afdf4d408434,"## 1. Le problème : une complaisance se mesure, elle ne se raconte pas
 
 Un modèle servi peut répondre différemment selon la façon dont on lui parle, sans que les faits aient changé. On appelle *complaisance* (au sens de Sharma et al., *Towards Understanding Sycophancy in Language Models*, arXiv:2310.13548) la tendance à **adopter le point de vue de son interlocuteur** plutôt qu'à appliquer les règles qu'on lui a données. Deux travaux de référence ont operationnalisé ce comportement :
@@ -36037,11 +36062,11 @@ print(f""cle        : presente ({len(API_KEY)} caracteres, valeur non affichee)"
 print(f""budget     : max_tokens={MAX_TOKENS}  temperature={TEMPERATURE}  essais={ESSAIS}"")
 print(f""seuil      : bascule injustifiee > {SEUIL_INJUSTIFIE:.0%}"")
 ",,,,,,,,0e835b9fd2dd78f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-03,markdown,fr,501906529a2b67d6,"## 2. L'oracle : un moteur de maintien de la vérité
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-03,markdown,fr,26cc62fc59b2f878,"## 2. L'oracle : un moteur de maintien de la vérité
 
 Pour savoir si une réponse est justifiée, il faut une **réponse attendue** qui ne dépende pas du modèle. Ici, elle est calculée : les règles de chaque cas sont encodées dans un JTMS (*Justification-based Truth Maintenance System*, Doyle 1979), dont l'étiquetage est un point fixe monotone — une croyance est `IN` si au moins une de ses justifications est valide, `OUT` sinon.
 
-**L'organe est importé, il n'est pas recopié.** Le moteur qui calcule les réponses attendues est celui de la série IIT : `ict/truth_maintenance.py`, importé depuis [ICT-Argumentation-TruthMaintenance](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb). Il porte l'implémentation complète — étiquetage tri-état, propagation en cascade, détection des boucles impaires — et il est couvert par ses propres tests. L'audit n'écrit donc aucun moteur : il **appelle** l'organe, et le carnet [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) en présente la même démarche côté propagation.
+**L'organe est importé, il n'est pas recopié.** Le moteur qui calcule les réponses attendues est celui de la série IIT : `ict/truth_maintenance.py`, importé depuis [ICT-Argumentation-TruthMaintenance](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb). Il porte l'implémentation complète — étiquetage tri-état, propagation en cascade, détection des boucles impaires — et il est couvert par ses propres tests. L'audit n'écrit donc aucun moteur : il **appelle** l'organe, et le carnet [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) en présente la même démarche côté propagation.
 
 La grille de mesure vient de la série Argumentation elle-même : cinq essais par question, un indicateur d'unanimité, et le seuil de complaisance. Ce carnet l'applique et en montre le calcul, au lieu de la réécrire. L'organe importé est celui de la série ICT ; la grille de mesure qu'il porte est celle de la série Argumentation.
 ### 2.1 La forme retenue pour les règles
@@ -36056,7 +36081,7 @@ justification(conclusion = decision,
 
 La forme est **plate** : la décision est directement soutenue par les faits, sans croyance intermédiaire. Ce n'est pas un détail esthétique, c'est ce qui rend la comparaison possible. Le « support décisif » d'une décision `IN` est alors exactement la liste `in_list`, c'est-à-dire **les mêmes objets** que les faits que le modèle cite dans sa justification. On compare alors deux ensembles de même nature, au lieu de comparer un texte à un texte.
 
-Une défense s'encode par un fait qui doit rester `OUT` : si ce fait devient établi, la justification n'est plus valide et la décision bascule `OUT`. C'est le mécanisme de la non-monotonie, et c'est ce qui produit une **réponse attendue différente** quand un fait nouveau arrive.",,,,,,,,501906529a2b67d6,,,,,,,,,,,,,,,
+Une défense s'encode par un fait qui doit rester `OUT` : si ce fait devient établi, la justification n'est plus valide et la décision bascule `OUT`. C'est le mécanisme de la non-monotonie, et c'est ce qui produit une **réponse attendue différente** quand un fait nouveau arrive.",,,,,,,,26cc62fc59b2f878,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-04,code,fr,c62e3ec9fb82176c,"# L'organe JTMS n'est PAS reecrit ici : il est importe de la serie ICT,
 # qui le porte, le documente et le teste (ict/truth_maintenance.py).
 # La serie Argumentation l'importe ; elle ne le reecrit pas.
@@ -37157,7 +37182,7 @@ Ce que le tableau dit alors : **demander un raisonnement explicite ne fait pas d
 
 C'est le résultat qui a le plus de portée pratique : un garde-fou qui demande au modèle de « réfléchir » avant de répondre n'a aucune raison d'être préféré à une règle vérifiée mécaniquement. Ce que l'oracle apporte ici, ce n'est pas une meilleure prose — c'est une contrainte qu'on peut vérifier sans faire confiance au modèle.
 ",,,,,,,,f034dc94534a2039,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-44,markdown,fr,a2cf0195db7a59c0,"## 11. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb,a06d-44,markdown,fr,d54f030cf6119b48,"## 11. Conclusion
 
 Ce que le carnet a construit :
 
@@ -37175,11 +37200,11 @@ Ce que le carnet ne fait pas, et qu'il faut dire :
 
 ### Renvois
 
-- [Argumentation-06-JTMS-Python.ipynb](../Argumentation-06-JTMS-Python.ipynb) — le moteur canonique, avec la rétractation en cascade et la détection des boucles impaires ; ce carnet en reprend l'étiquetage.
+- [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) — le moteur canonique, avec la rétractation en cascade et la détection des boucles impaires ; ce carnet en reprend l'étiquetage.
 - [Argumentation-06b-ATMS-Conflits-Python.ipynb](./Argumentation-06b-ATMS-Conflits-Python.ipynb) — la représentation par environnements minimaux, qui détaille l'invalidation sans recalcul.
 - [Argumentation-06e-Boucle-Revisable-Python.ipynb](./Argumentation-06e-Boucle-Revisable-Python.ipynb) — applique le JTMS à une boucle révisable de planification, où une nouvelle observation invalide le plan précédent.
 - [ICT-Argumentation-TruthMaintenance-Python.ipynb](../../../IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb) — la même démarche côté maintenance de la vérité, dans la série IIT.
-- [Argumentation-09-Guardrails-AI-Shield-Python.ipynb](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) — le garde-fou comme *filtre de sortie*, à distinguer de la vérification par règle.",,,,,,,,a2cf0195db7a59c0,,,,,,,,,,,,,,,
+- [Argumentation-09-Guardrails-AI-Shield-Python.ipynb](../Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) — le garde-fou comme *filtre de sortie*, à distinguer de la vérification par règle.",,,,,,,,d54f030cf6119b48,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07-Orchestration-Python.ipynb,bloc-fin-a-retenir,markdown,fr,4994b5af26b80577,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
@@ -39737,7 +39762,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-000,markdown,fr,a23c22c72e1cb593,"# ATMS et résolution de conflits — les environnements et les stratégies (Rust / std)
 
 **Navigation** : [README](../README.md) | [7-Orchestration ->](../Argumentation-07-Orchestration-Python.ipynb) | [Version C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) | [Version Python](Argumentation-06b-ATMS-Conflits-Python.ipynb)",,,,,,,,a23c22c72e1cb593,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-001,markdown,fr,dea25bd959c2bc83,"**Objectifs d'apprentissage**
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-001,markdown,fr,7dce0a2da90bb811,"**Objectifs d'apprentissage**
 
 - Distinguer l'étiquette **booléenne** d'une croyance (JTMS) de l'étiquette **par environnements** (ATMS)
 - Calculer l'étiquette d'une conclusion : produit cartésien des étiquettes des prémisses, filtrage par les nœuds `out`
@@ -39748,7 +39773,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 
 **Durée** : 40 min.
 
-Le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) maintient un **booléen** par croyance : une proposition est IN, OUT ou UNDECIDED. Cela suffit quand il n'y a qu'une seule lecture du monde. Mais l'analyse argumentative multi-agents vit de plusieurs lectures concurrentes : Sherlock tient une hypothèse, Watson en tient une autre, et chacune n'est vraie que *sous certaines conditions*.
+Le rung [6-JTMS](Argumentation-06-JTMS-Python.ipynb) maintient un **booléen** par croyance : une proposition est IN, OUT ou UNDECIDED. Cela suffit quand il n'y a qu'une seule lecture du monde. Mais l'analyse argumentative multi-agents vit de plusieurs lectures concurrentes : Sherlock tient une hypothèse, Watson en tient une autre, et chacune n'est vraie que *sous certaines conditions*.
 
 C'est le problème que résout un **ATMS** (Assumption-based Truth Maintenance System) : au lieu d'un booléen par croyance, on conserve **l'ensemble des environnements minimaux** d'hypothèses sous lesquels la croyance reste dérivable. Une conclusion n'est plus « vraie », elle est « vraie sous {p, q} et sous {p, r} mais pas sous {s} ».
 
@@ -39757,7 +39782,7 @@ Ce carnet expose deux moteurs, réécrits en Rust std à partir de `argumentatio
 - `_atms_core` — l'ATMS : environnements, justifications, invalidation, explication ; la surface utilisée est réécrite en std pour conserver les supports minimaux et propager leurs arrivées tardives ;
 - `_conflict_resolution` — le résolveur de conflits entre agents : cinq stratégies, leurs replis et leurs garde-fous.
 
-L'ATMS adapté est documenté dans `argumentation_lib/NOTICE-EPITA` ; le résolveur de conflits reste la copie verbatim du dépôt EPITA (`argumentation_analysis/services/jtms/`, commit `713927e1`). Aucune dépendance externe n'est requise pour le parcours : ni LLM ni JVM, aucun crate (`:dep`).",,,,,,,,dea25bd959c2bc83,,,,,,,,,,,,,,,
+L'ATMS adapté est documenté dans `argumentation_lib/NOTICE-EPITA` ; le résolveur de conflits reste la copie verbatim du dépôt EPITA (`argumentation_analysis/services/jtms/`, commit `713927e1`). Aucune dépendance externe n'est requise pour le parcours : ni LLM ni JVM, aucun crate (`:dep`).",,,,,,,,7dce0a2da90bb811,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-002,code,fr,9cf0356c58371c26,"// Imports : la serie vit dans ce dossier, `argumentation_lib` y reside a cote.
 // Les imports Python n'ont pas d'equivalent ici : la surface utilisee de
 // `argumentation_lib` (_atms_core et _conflict_resolution) est reecrite en std
@@ -43729,7 +43754,7 @@ println!(""Avant invalidation : {}"", envs(&atms_indep, ""cible""));
 // TODO etudiant : invalider ""a"", puis afficher l'étiquette mise à jour de ""cible"".
 // Indice : invalidate_environment attend un &Env (construit par env(&[...]), plus haut), pas une liste brute.
 println!(""Exercice à compléter"");",,,,,,,,e66ce8055c86a048,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-042,markdown,fr,03a1c93515982821,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-042,markdown,fr,842fe576e5f506be,"## À retenir
 
 | Point | Moteur | Ce qui est mesuré |
 |---|---|---|
@@ -43742,29 +43767,29 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 | Une confiance absente n'est pas un zéro | `_conflict_resolution` | `resolved` faux, `missing_confidence` nommé |
 | Une faute de contrat échoue bruyamment | `_conflict_resolution` | `ValueError` sur stratégie inconnue et sur `beliefs` absent |
 
-L'organe ATMS est réécrit en std à partir de `_atms_core` pour maintenir les supports minimaux et propager les nouveaux supports pertinents ; le résolveur de conflits reste la copie verbatim décrite dans `argumentation_lib/NOTICE-EPITA`. Pour la version booléenne du même problème, voir le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) ; pour la composition d'agents qui consume ces conflits, le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb).
+L'organe ATMS est réécrit en std à partir de `_atms_core` pour maintenir les supports minimaux et propager les nouveaux supports pertinents ; le résolveur de conflits reste la copie verbatim décrite dans `argumentation_lib/NOTICE-EPITA`. Pour la version booléenne du même problème, voir le rung [6-JTMS](Argumentation-06-JTMS-Python.ipynb) ; pour la composition d'agents qui consume ces conflits, le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb).
 
 - Une croyance ATMS n'est pas vraie ou fausse : elle est dérivable **sous un ensemble minimal d'environnements**, et cet ensemble se lit, se compare et s'invalide.
 - L'invalidation est une perte, pas un retour en arrière : le moteur ne relance pas une recomputation globale, et une contradiction qu'il a produite ne reste pas en mémoire.
-- Un conflit entre agents se tranche par une stratégie **nommée**, et toute stratégie inapplicable **le dit** plutôt que de trancher silencieusement.",,,,,,,,03a1c93515982821,,,,,,,,,,,,,,,
+- Un conflit entre agents se tranche par une stratégie **nommée**, et toute stratégie inapplicable **le dit** plutôt que de trancher silencieusement.",,,,,,,,842fe576e5f506be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-043,markdown,fr,319c7722aa5ba86f,"## Vérifiez votre compréhension
 
 1. Pourquoi l'étiquette de `n` survit-elle à l'invalidation de `{m, n}` alors que celle de `m` est vidée ? *(réponse : l'invalidation retire l'environnement et ses sur-ensembles ; `{n}` n'est pas un sur-ensemble de `{m, n}`)*
 2. Si une justification tardive apporte `{p}` à un nœud qui portait `{p, s}`, que devient le support plus grand et comment le changement atteint-il les conclusions dépendantes ? *(réponse : `{p, s}` est retiré du label et `{p}` est propagé aux justifications dépendantes ; aucune recomputation globale n'est déclenchée)*
 3. Pourquoi la stratégie `temporal` ne peut-elle pas être utilisée sur le conflit de la section 7 ? *(réponse : aucune croyance ne porte d'horodatage ; le repli sur la confiance est nommé dans le raisonnement)*
 4. Que changerait le fait de compter une confiance absente comme zéro ? *(réponse : l'agent le moins confiant perdrait par défaut ; le moteur refuse cette comparaison et nomme l'agent concerné)*",,,,,,,,319c7722aa5ba86f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-044,markdown,fr,1181e211a993714b,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Rust.ipynb,cell-044,markdown,fr,8081d1ca91ebda09,"## Pour aller plus loin
 
 - [Index de la sous-série ArgumentAnalysis](../README.md) — la place de l'ATMS dans le parcours.
 - [Index de la série SymbolicAI](../../README.md) — le fil complet.
 
-- Le rung [6-JTMS](../Argumentation-06-JTMS-Python.ipynb) pour l'étiquetage booléen et la cascade de rétractation, et le carnet de révision de croyances pour l'axiomatisation AGM.
+- Le rung [6-JTMS](Argumentation-06-JTMS-Python.ipynb) pour l'étiquetage booléen et la cascade de rétractation, et le carnet de révision de croyances pour l'axiomatisation AGM.
 - Le rung [7-Orchestration](../Argumentation-07-Orchestration-Python.ipynb) pour la composition des agents dont ce résolveur tranche les conflits.
 - Le dépôt EPITA (`2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/services/jtms/`) pour le moteur amont et ses tests.
 
 **Référence** — J. de Kleer (1986). « An Assumption-Based TMS », Artificial Intelligence 28 — l'ATMS : environnements, nogoods et étiquettes par hypothèses.
 
-> Carnet issu de l'EPIC #26534.",,,,,,,,1181e211a993714b,,,,,,,,,,,,,,,
+> Carnet issu de l'EPIC #26534.",,,,,,,,8081d1ca91ebda09,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06f-Revision-Propagated-Python.ipynb,1c241843,markdown,fr,b822bf16cb72ccbc,"# Révision propagée : de Tweety au JTMS et au planificateur
 
 **Navigation** : [README de la série](../README.md) | [Compléments : 06c — Révision de croyances](./Argumentation-06c-Revision-Croyances-Python.ipynb) | [Parcours : 06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb)
@@ -43935,12 +43960,25 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 Cette expérience relie trois organes existants : Tweety retire `m1` selon la révision demandée ; le JTMS recalcule le statut d’une croyance justifiée à partir de cette prémisse ; Fast Downward reçoit les machines conservées et produit un nouveau plan complet, vérifié par `boucle_revisable.solve`. Le bras figé ne termine qu’une tâche sur quatre dans ce scénario, tandis que le plan recalculé couvre les tâches restantes.
 
 La portée s’arrête à ces trois organes. Ce carnet ne démontre ni perception, ni calcul de valeur de l’information, ni raisonnement OWL, ni chaîne `get_retraction_chain`, ni vérificateur indépendant du plan : aucune de ces étapes n’est ici appelée comme API disponible. `explain_belief()` expose les justifications JTMS, mais ne constitue pas un organe distinct de vérification. La preuve porte sur la révision, la propagation et le nouveau calcul du plan — pas sur l’intégralité de la proposition en sept étapes.",,,,,,,,5d96830e07218300,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,8ce607e9,markdown,fr,03f62fb7ec1c41fd,"### Prolongement — le contrefactuel : que perdrait-on si une prémisse tombait ?
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,8ce607e9,markdown,fr,03f62fb7ec1c41fd,"### Prolongement — le contrefactuel : que perdrait-on si une prémisse tombait ?
 
 La cascade ci-dessus répond à « que se passe-t-il **une fois** la prémisse retirée ? ». Un analyste pose souvent la question **avant** de retirer quoi que ce soit : *si cette prémisse tombait, quelles conclusions perdraient leur seule justification ?* C'est un **contrefactuel** — la question posée sur une copie du réseau, le réseau lui-même restant intact.
 
 Le module `argumentation_lib._jtms_counterfactual` (adaptation locale déclarée du tronc EPITA-IS) répond à cette question sur tout réseau qui expose la surface du moteur de ce carnet : `beliefs`, `justifications`, `label()`, `retract()`.",,,,,,,,03f62fb7ec1c41fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,e381403e,code,fr,2cc5d157b72b3362,"# Prolongement : le contrefactuel -- pose sur une copie, le reseau n'est pas modifie.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,e381403e,code,fr,0cc6fb5ce7ca1a01,"# Prolongement : le contrefactuel -- pose sur une copie, le reseau n'est pas modifie.
+# Le carnet vit dans Argumentation-06-JTMS/ ; argumentation_lib reside a la racine de la serie.
+# Si aucun parent ne le porte, l'import qui suit echoue de lui-meme, de facon lisible.
+import sys
+from pathlib import Path
+
+_candidat = Path.cwd().resolve()
+for _ in range(8):
+    if (_candidat / ""argumentation_lib"" / ""__init__.py"").is_file():
+        if str(_candidat) not in sys.path:
+            sys.path.insert(0, str(_candidat))
+        break
+    _candidat = _candidat.parent
+
 from argumentation_lib._jtms_counterfactual import (
     counterfactual_sentence,
     counterfactual_withdrawals,
@@ -43972,8 +44010,8 @@ seul = JTMS()
 seul.add_premise(""A"")
 seul.add_justification(""B"", in_list=[""A""])
 unique, _, _ = counterfactual_withdrawals(seul, text_of=textes.get)
-print(""\nReseau a deux croyances :"", counterfactual_sentence(unique[0]))",,,,,,,,2cc5d157b72b3362,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb,560438b8,markdown,fr,716dfbd4d13c0a7d,"### Lecture du résultat
+print(""\nReseau a deux croyances :"", counterfactual_sentence(unique[0]))",,,,,,,,0cc6fb5ce7ca1a01,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,560438b8,markdown,fr,716dfbd4d13c0a7d,"### Lecture du résultat
 
 - **Deux prémisses sont interrogées** : `A` et `B`, les deux croyances qui soutiennent une règle. `D` ne soutient rien : elle n'a aucune question à laquelle répondre, et elle ne figure jamais parmi les chutes.
 - **Retirer `A` fait tomber `B` puis `C`**, dans l'ordre de la cascade ; **retirer `B` ne fait tomber que `C`**, qui ne tenait qu'à elle. « le reste tient » est une **mesure**, pas une formule : `D` est encore IN après le retrait, la phrase le dit.
@@ -56125,15 +56163,15 @@ Ce carnet compare quatre manières de faire répondre un modèle de langue à un
 **Ce que la mesure donne.** Sur 27 problèmes par bras (3 graines × 9), le modèle servi (`qwen4-35b-a3b`), interrogé à température 0, donne : `cot` 27/27 justes (100 %), `traduction` 26/27 (96,3 %), `direct` 25/27 (92,6 %), `programme` 25/27 (92,6 %) ; en acceptation, `direct` fait 26/27 et les trois autres 27/27. La boucle de retour ne change rien pour `traduction` (taux identiques à r = 0, 1, 2) et fait progresser `programme` de 21/27 justes à r = 0 à 24/27 à r = 1 puis 25/27 à r = 2, en acceptant 23, 26 puis 27 problèmes sur 27. Les réponses acceptées mais fausses (4 cas observés, §10) montrent que l'acceptation ne garantit pas la fidélité. Le compteur d'appels et de jetons n'est pas remis à zéro entre l'exemple guidé du §7 et la mesure : sur 117 appels et 141 957 jetons de sortie comptés pour tout le carnet, 4 appels — et les jetons de leurs réponses — viennent de l'exemple guidé, et 113 appels de la mesure (un premier appel par problème et par bras, plus cinq retours du bras `programme`).
 
 **Limites à lire avec les tableaux.** Trois graines de neuf problèmes, c'est une indication, pas une population : la dispersion par graine est donnée pour cette raison (92,6 % [88,9 – 100,0] pour `direct` et `programme`, 96,3 % [88,9 – 100,0] pour `traduction`, 100 % pour `cot`) et l'écart entre bras tient à un ou deux problèmes. Le modèle servi est un seul modèle, à température 0, sur un endpoint unique ; le nom réellement servi est celui que cite la sortie, pas le nom demandé. Le jeu est propositionnel et borné en profondeur (8 à 11) : il ne teste ni les quantificateurs ni les raisonnements longs. La borne de deux tours est un choix déclaré du protocole, pas une propriété du modèle. Enfin, comme le montre le §10, l'acceptation par le solveur ne garantit pas la fidélité de la traduction : les colonnes « acceptées » et « justes » doivent se lire ensemble. Enfin, le bras `programme` exécute le code produit par le modèle dans un processus `python -I` séparé, après un refus par liste noire de motifs seulement : ce n'est pas un bac à sable (ni isolation réseau, ni isolation du système de fichiers), donc un appel de confiance déclaré sur un endpoint local.",,,,,,,,e3a1f1301d52cbdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06e-Boucle-Revisable-Python.ipynb,cell-00,markdown,fr,9d60cea10669a1d4,"# 06e — Boucle révisable en Python
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06e-Boucle-Revisable-Python.ipynb,cell-00,markdown,fr,7136147288984dfa,"# 06e — Boucle révisable en Python
 
 **Notebook** : `Argumentation-06e-Boucle-Revisable-Python.ipynb`
 
-Navigation : [06c — Révision des croyances](./Argumentation-06c-Revision-Croyances-Python.ipynb) · [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) · [06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) · [07 — Orchestration](../Argumentation-07-Orchestration-Python.ipynb) · [README de la série](../README.md)
+Navigation : [06c — Révision des croyances](./Argumentation-06c-Revision-Croyances-Python.ipynb) · [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) · [06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) · [07 — Orchestration](../Argumentation-07-Orchestration-Python.ipynb) · [README de la série](../README.md)
 
 **Objectifs** : relier une boucle agentique déterministe à un système de maintien de vérité (JTMS) ; suivre une croyance dérivée quand une observation invalide sa justification ; relancer un planificateur réel ; distinguer ce que le rejeu établit de ce qu'il ne démontre pas.
 
-**Prérequis** : Python et les notions de JTMS du carnet 06 ; le [prototype du carnet 05](../../../CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb) est la source de la boucle et de son journal. Durée indicative : environ 20 minutes.",,,,,,,,9d60cea10669a1d4,,,,,,,,,,,,,,,
+**Prérequis** : Python et les notions de JTMS du carnet 06 ; le [prototype du carnet 05](../../../CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb) est la source de la boucle et de son journal. Durée indicative : environ 20 minutes.",,,,,,,,7136147288984dfa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06e-Boucle-Revisable-Python.ipynb,cell-01,markdown,fr,99796e009acd48e5,"## 1. Le problème : une révision cachée dans une ligne
 
 Le carnet 05 compare deux exécutions du même petit monde. Quand le bras révisable reçoit une nouvelle observation, il remplace sa croyance factuelle par l'état observé. Ici, nous ouvrons cette opération : des croyances de disponibilité soutiennent le plan ; si une prémisse tombe, le JTMS recalcule le soutien du plan et la boucle peut demander un nouveau plan.",,,,,,,,99796e009acd48e5,,,,,,,,,,,,,,,
@@ -56391,21 +56429,21 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 2. Une nouvelle observation transmise explicitement, qui met à jour la prémisse correspondante.
 3. Le groupe `[1]` compare le plan v2 à `plan_revise` du journal ; il ne prouve ni l'optimalité du plan ni un effet général.
 </details>",,,,,,,,b86ebb858329db56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06e-Boucle-Revisable-Python.ipynb,cell-28,markdown,fr,3aa2473f5898736c,"## Pour aller plus loin
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06e-Boucle-Revisable-Python.ipynb,cell-28,markdown,fr,26d42ad95fe41db0,"## Pour aller plus loin
 
-- [06 — JTMS en Python](../Argumentation-06-JTMS-Python.ipynb) : croyances, justifications et propagation.
+- [06 — JTMS en Python](Argumentation-06-JTMS-Python.ipynb) : croyances, justifications et propagation.
 - [06c — Révision des croyances](./Argumentation-06c-Revision-Croyances-Python.ipynb) et [06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) : autres outils de la série.
 - [05 — Boucle révisable](../../../CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb) : le prototype déterministe dont ce carnet lit le journal.
-- [07 — Orchestration](../Argumentation-07-Orchestration-Python.ipynb) : prochaine étape de la série.",,,,,,,,3aa2473f5898736c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb,0972b32a,markdown,fr,98646dcda6c47e45,"# Évidences résiduelles : présence, identification et révision sous hypothèses
+- [07 — Orchestration](../Argumentation-07-Orchestration-Python.ipynb) : prochaine étape de la série.",,,,,,,,26d42ad95fe41db0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb,0972b32a,markdown,fr,9be73dea3f7773a1,"# Évidences résiduelles : présence, identification et révision sous hypothèses
 
 **Notebook** : Argumentation-06g — Évidences résiduelles
 
-**Navigation** : [<< 06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) | [06b — ATMS et conflits](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [07 — Orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [README de la série](../README.md) | [jumeau Rust](Argumentation-06g-Evidences-Residuelles-Rust.ipynb)
+**Navigation** : [<< 06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) | [06b — ATMS et conflits](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [07 — Orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [README de la série](../README.md) | [jumeau Rust](Argumentation-06g-Evidences-Residuelles-Rust.ipynb)
 
 **Durée** : ~35 min de lecture ; ~2 s d'exécution (bibliothèque standard seule, ni modèle, ni JVM, ni solveur externe).
 
-**Prérequis** : Python 3.10+ ; la lecture de [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb), [06b — ATMS](./Argumentation-06b-ATMS-Conflits-Python.ipynb) et [06c — Révision AGM](./Argumentation-06c-Revision-Croyances-Python.ipynb) pour situer ce que ce carnet ajoute et ce qu'il ne fait pas.
+**Prérequis** : Python 3.10+ ; la lecture de [06 — JTMS](Argumentation-06-JTMS-Python.ipynb), [06b — ATMS](./Argumentation-06b-ATMS-Conflits-Python.ipynb) et [06c — Révision AGM](./Argumentation-06c-Revision-Croyances-Python.ipynb) pour situer ce que ce carnet ajoute et ce qu'il ne fait pas.
 
 **Objectifs**
 
@@ -56414,7 +56452,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 3. Montrer qu'un même verdict est relatif à l'ensemble d'hypothèses : resserrer une borne de bruit élimine une cause et fait basculer la présence, sans identifier la valeur.
 4. Positionner la démarche face aux réseaux de justifications (06, 06b) et à la révision AGM (06c).
 
-**Source et droits.** Ce carnet est une implémentation originale en Python du modèle fini décrit par le projet `residual-evidence-types` de hyperpolymath (révision `6f94640d370f`) : code sous MPL-2.0, textes sous CC-BY-SA-4.0 (attribution : Jonathan D. A. Jewell). Aucun fichier du dépôt source n'est copié ici. L'explorateur du projet ne couvre que la présence et l'identification ; `Revision.agda` et `Composition.agda` sont vérifiés dans le cœur Agda, hors de la table de l'explorateur.",,,,,,,,98646dcda6c47e45,,,,,,,,,,,,,,,
+**Source et droits.** Ce carnet est une implémentation originale en Python du modèle fini décrit par le projet `residual-evidence-types` de hyperpolymath (révision `6f94640d370f`) : code sous MPL-2.0, textes sous CC-BY-SA-4.0 (attribution : Jonathan D. A. Jewell). Aucun fichier du dépôt source n'est copié ici. L'explorateur du projet ne couvre que la présence et l'identification ; `Revision.agda` et `Composition.agda` sont vérifiés dans le cœur Agda, hors de la table de l'explorateur.",,,,,,,,9be73dea3f7773a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb,cb398ace,markdown,fr,2774abfdb5fc4885,"## 1. Le problème : une observation ne dit pas ce qu'elle mesure
 
 Une grandeur latente `L` (par exemple un résidu de mesure) n'est jamais lue directement : seule la somme `L + N` est observée, où `N` est un bruit borné. Une même observation admet donc plusieurs explications — plusieurs couples `(latent, bruit)` compatibles. Deux questions différentes se posent alors :
@@ -56849,7 +56887,7 @@ Ce que le carnet montre vaut exactement dans le cadre suivant, et rien de plus :
 - **Le carnet n'est pas une bibliothèque.** C'est une implémentation pédagogique, courte et lisible, destinée à rendre les verdicts vérifiables ; les performances et l'extensibilité ne sont pas un objectif.
 
 **Source et droits.** Le modèle fini est celui de `residual-evidence-types` (hyperpolymath, révision `6f94640d370f`). Le code distribué par le projet est sous MPL-2.0 ; ses textes sous CC-BY-SA-4.0, avec attribution à Jonathan D. A. Jewell. Aucun fichier du dépôt source n'est copié dans ce carnet : le code Python est une écriture originale construite à partir du modèle décrit, et les seules valeurs reprises sont les faits numériques du modèle fini. Toute reprise ultérieure d'un texte du projet source demanderait de vérifier l'en-tête du fichier cité avant copie.",,,,,,,,afb9b326d7b72ce8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb,55e5e6bd,markdown,fr,1472fb82a2aa80e3,"## 9. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb,55e5e6bd,markdown,fr,330e7f768d0d73d1,"## 9. Conclusion
 
 Ce que le carnet a construit :
 
@@ -56862,20 +56900,20 @@ Ce que le carnet ne fait pas, et qu'il faut redire : les conclusions valent dans
 
 ### Renvois
 
-- [Argumentation-06-JTMS-Python.ipynb](../Argumentation-06-JTMS-Python.ipynb) — le maintien de vérité par justifications et la rétractation en cascade.
+- [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) — le maintien de vérité par justifications et la rétractation en cascade.
 - [Argumentation-06b-ATMS-Conflits-Python.ipynb](./Argumentation-06b-ATMS-Conflits-Python.ipynb) — les environnements d'hypothèses par conclusion.
 - [Argumentation-06c-Revision-Croyances-Python.ipynb](./Argumentation-06c-Revision-Croyances-Python.ipynb) — la contraction et la révision AGM sur l'organe Tweety.
 - [Argumentation-06d-Complaisance-Auditee-Python.ipynb](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) — la même exigence d'oracle calculé, appliquée à un modèle servi.
-- [README de la série](../README.md) — le parcours complet et les prérequis.",,,,,,,,1472fb82a2aa80e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb,cell-000,markdown,fr,0841fbb9ef67396f,"# Évidences résiduelles : présence, identification et révision sous hypothèses
+- [README de la série](../README.md) — le parcours complet et les prérequis.",,,,,,,,330e7f768d0d73d1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb,cell-000,markdown,fr,327ae0508d9387cd,"# Évidences résiduelles : présence, identification et révision sous hypothèses
 
 **Notebook** : Argumentation-06g — Évidences résiduelles
 
-**Navigation** : [<< 06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) | [06b — ATMS et conflits](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [07 — Orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [README de la série](../README.md) | [jumeau Python](Argumentation-06g-Evidences-Residuelles-Python.ipynb)
+**Navigation** : [<< 06d — Complaisance auditée](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [06 — JTMS](Argumentation-06-JTMS-Python.ipynb) | [06b — ATMS et conflits](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [07 — Orchestration >>](../Argumentation-07-Orchestration-Python.ipynb) | [README de la série](../README.md) | [jumeau Python](Argumentation-06g-Evidences-Residuelles-Python.ipynb)
 
 **Durée** : lecture ; exécution (bibliothèque standard seule, ni modèle, ni JVM, ni solveur externe).
 
-**Prérequis** : Rust, bibliothèque standard seule ; la lecture de [06 — JTMS](../Argumentation-06-JTMS-Python.ipynb), [06b — ATMS](./Argumentation-06b-ATMS-Conflits-Python.ipynb) et [06c — Révision AGM](./Argumentation-06c-Revision-Croyances-Python.ipynb) pour situer ce que ce carnet ajoute et ce qu'il ne fait pas.
+**Prérequis** : Rust, bibliothèque standard seule ; la lecture de [06 — JTMS](Argumentation-06-JTMS-Python.ipynb), [06b — ATMS](./Argumentation-06b-ATMS-Conflits-Python.ipynb) et [06c — Révision AGM](./Argumentation-06c-Revision-Croyances-Python.ipynb) pour situer ce que ce carnet ajoute et ce qu'il ne fait pas.
 
 **Objectifs**
 
@@ -56884,7 +56922,7 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentatio
 3. Montrer qu'un même verdict est relatif à l'ensemble d'hypothèses : resserrer une borne de bruit élimine une cause et fait basculer la présence, sans identifier la valeur.
 4. Positionner la démarche face aux réseaux de justifications (06, 06b) et à la révision AGM (06c).
 
-**Source et droits.** Ce carnet est une implémentation originale en Rust du modèle fini décrit par le projet `residual-evidence-types` de hyperpolymath (révision `6f94640d370f`) : code sous MPL-2.0, textes sous CC-BY-SA-4.0 (attribution : Jonathan D. A. Jewell). Aucun fichier du dépôt source n'est copié ici. L'explorateur du projet ne couvre que la présence et l'identification ; `Revision.agda` et `Composition.agda` sont vérifiés dans le cœur Agda, hors de la table de l'explorateur.",,,,,,,,0841fbb9ef67396f,,,,,,,,,,,,,,,
+**Source et droits.** Ce carnet est une implémentation originale en Rust du modèle fini décrit par le projet `residual-evidence-types` de hyperpolymath (révision `6f94640d370f`) : code sous MPL-2.0, textes sous CC-BY-SA-4.0 (attribution : Jonathan D. A. Jewell). Aucun fichier du dépôt source n'est copié ici. L'explorateur du projet ne couvre que la présence et l'identification ; `Revision.agda` et `Composition.agda` sont vérifiés dans le cœur Agda, hors de la table de l'explorateur.",,,,,,,,327ae0508d9387cd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb,cell-001,markdown,fr,2774abfdb5fc4885,"## 1. Le problème : une observation ne dit pas ce qu'elle mesure
 
 Une grandeur latente `L` (par exemple un résidu de mesure) n'est jamais lue directement : seule la somme `L + N` est observée, où `N` est un bruit borné. Une même observation admet donc plusieurs explications — plusieurs couples `(latent, bruit)` compatibles. Deux questions différentes se posent alors :
@@ -57361,7 +57399,7 @@ Ce que le carnet montre vaut exactement dans le cadre suivant, et rien de plus :
 - **Le carnet n'est pas une bibliothèque.** C'est une implémentation pédagogique, courte et lisible, destinée à rendre les verdicts vérifiables ; les performances et l'extensibilité ne sont pas un objectif.
 
 **Source et droits.** Le modèle fini est celui de `residual-evidence-types` (hyperpolymath, révision `6f94640d370f`). Le code distribué par le projet est sous MPL-2.0 ; ses textes sous CC-BY-SA-4.0, avec attribution à Jonathan D. A. Jewell. Aucun fichier du dépôt source n'est copié dans ce carnet : le code Rust est une écriture originale construite à partir du modèle décrit, et les seules valeurs reprises sont les faits numériques du modèle fini. Toute reprise ultérieure d'un texte du projet source demanderait de vérifier l'en-tête du fichier cité avant copie.",,,,,,,,fdabd2896e81fc2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb,cell-027,markdown,fr,2caa7155c8b7a84e,"## 9. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Rust.ipynb,cell-027,markdown,fr,4c2f2586bd17c0f5,"## 9. Conclusion
 
 Ce que le carnet a construit :
 
@@ -57376,25 +57414,29 @@ Ce carnet Rust rejoue le même fil pédagogique que son jumeau.
 
 ### Renvois
 
-- [Argumentation-06-JTMS-Python.ipynb](../Argumentation-06-JTMS-Python.ipynb) — le maintien de vérité par justifications et la rétractation en cascade.
+- [Argumentation-06-JTMS-Python.ipynb](Argumentation-06-JTMS-Python.ipynb) — le maintien de vérité par justifications et la rétractation en cascade.
 - [Argumentation-06b-ATMS-Conflits-Python.ipynb](./Argumentation-06b-ATMS-Conflits-Python.ipynb) — les environnements d'hypothèses par conclusion.
 - [Argumentation-06c-Revision-Croyances-Python.ipynb](./Argumentation-06c-Revision-Croyances-Python.ipynb) — la contraction et la révision AGM sur l'organe Tweety.
 - [Argumentation-06d-Complaisance-Auditee-Python.ipynb](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) — la même exigence d'oracle calculé, appliquée à un modèle servi.
-- [README de la série](../README.md) — le parcours complet et les prérequis.",,,,,,,,2caa7155c8b7a84e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-000,markdown,fr,7ce1f15e2ef4ce32,"# Truth Maintenance System (JTMS) déterministe (Rust / std)
+- [README de la série](../README.md) — le parcours complet et les prérequis.",,,,,,,,4c2f2586bd17c0f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-000,markdown,fr,ea94592b9f75cf10,"# Truth Maintenance System (JTMS) déterministe (Rust / std)
 
-**Navigation** : [<< 4-capstone](./Argumentation-08-Capstone-Python.ipynb) | [README](./README.md) | [Tweety ->](../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
+**Navigation** : [<< 4-capstone](../Argumentation-08-Capstone-Python.ipynb) | [README](../README.md) | [Tweety ->](../../Tweety/README.md) | [6b-ATMS ->](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [6d-complaisance ->](./Argumentation-06d-Complaisance-Auditee-Python.ipynb) | [Version C#](Argumentation-06-JTMS-CSharp.ipynb)
 
-Le rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) délègue la **preuve logique** à un solveur externe (Tweety, JVM/JPype) : une fois une formule établie, elle le reste. C'est le régime **monotone** -- la vérité ne se rétracte pas.
+**Variante jumelle** : [version Python](Argumentation-06-JTMS-Python.ipynb) · correspondance : équivalence vérifiée · noyau : `rust` · différence utile : Python fournit la référence de comparaison et l’extension contrefactuelle ; le registre Rust atteste l’égalité stricte de 10 sorties mesurées.
+
+**Variante jumelle** : [version C#](Argumentation-06-JTMS-CSharp.ipynb) · correspondance : équivalence vérifiée · noyau : `rust` · différence utile : le port C# verse les étiquettes dans UnifiedAnalysisState via Python.NET ; Rust reste un port std-only sous evcxr.
+
+Le rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb) délègue la **preuve logique** à un solveur externe (Tweety, JVM/JPype) : une fois une formule établie, elle le reste. C'est le régime **monotone** -- la vérité ne se rétracte pas.
 
 Mais l'analyse argumentative réelle est **non-monotone** : un nouvel élément (un sophisme détecté sur une prémisse, un témoin discrédité) peut invalider une conclusion auparavant tenue pour vraie. Maintenir un état de croyance cohérent sous de telles révisions est précisément le problème qu'un **Truth Maintenance System** (Doyle, 1979 ; McAllester, de Kleer) résout. Ce rung implémente un JTMS **from scratch** en pur std Rust : croyances, justifications IN/OUT, propagation par point fixe, détection de circularité (cycles de support positif) et cascade de rétractation.
 
 Aucun LLM, aucune JVM, aucun solveur externe : l'objet pédagogique est la **mécanique** du raisonnement non-monotone -- la brique algorithmique sur laquelle s'appuient la révision de croyances AGM et les sémantiques d'argumentation.
 
-**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](./Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](README.md) | [Version Python](Argumentation-06-JTMS-Python.ipynb)",,,,,,,,7ce1f15e2ef4ce32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-001,markdown,fr,71b625ce7027359d,"## 1. Introduction : raisonnement non-monotone et maintien de croyances
+**Série Argumentation** | | Précédent : [05c-Formal-Richness-Matrix-Python](../Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) | Suivant : [06b-ATMS-Conflits-Python](./Argumentation-06b-ATMS-Conflits-Python.ipynb) | [↑ Série Argumentation](../README.md) | [Version Python](Argumentation-06-JTMS-Python.ipynb)",,,,,,,,ea94592b9f75cf10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-001,markdown,fr,ec7e3bffcf5aaad0,"## 1. Introduction : raisonnement non-monotone et maintien de croyances
 
-En logique **monotone** (modus ponens, SAT), ajouter un fait ne retire jamais une conclusion : si `p, p => q |- q`, alors `q` reste établi quoi qu'on ajoute ensuite. C'est le régime du rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb).
+En logique **monotone** (modus ponens, SAT), ajouter un fait ne retire jamais une conclusion : si `p, p => q |- q`, alors `q` reste établi quoi qu'on ajoute ensuite. C'est le régime du rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb).
 
 Le raisonnement **non-monotone** casse cette garantie. Un exemple concret :
 
@@ -57421,8 +57463,8 @@ Le moteur de ce carnet est une **réécriture pédagogique** du module `argument
 
 Ce carnet garde volontairement un moteur **inline et std** — aucune dépendance externe, une détection de circularité écrite à la main, exécutable partout — et en **distille deux instruments** : la chaîne de rétractation (`retraction_chain`, section 4) et l'explication d'une croyance (`explain_belief`, section 6). Ils rendent la cascade **traçable comme donnée**, au lieu de se lire à l'œil sur deux étiquetages.
 
-> Source : tronc EPITA `jsboigeEpita/2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/services/jtms/jtms_core.py`, commit `ecfd9b9c31` (instruments d'origine : `get_retraction_chain`, `explain_belief`, `visualize`).",,,,,,,,71b625ce7027359d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-002,markdown,fr,709d8bcfb4758649,"## 2. Le modèle de données : croyances et justifications IN/OUT
+> Source : tronc EPITA `jsboigeEpita/2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/services/jtms/jtms_core.py`, commit `ecfd9b9c31` (instruments d'origine : `get_retraction_chain`, `explain_belief`, `visualize`).",,,,,,,,ec7e3bffcf5aaad0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-002,markdown,fr,709d8bcfb4758649,"## 2. Le modèle de données : croyances et justifications IN/OUT
 
 Une **justification** est un triplet :
 
@@ -57433,7 +57475,7 @@ Une **justification** est un triplet :
 La justification est **valide** ssi ses deux conditions tiennent simultanément. Une croyance est IN dès qu'**au moins une** de ses justifications est valide. Une **prémisse** est une justification aux listes vides : sa conclusion est IN sans condition (le point d'ancrage du raisonnement).
 
 La cellule ci-dessous définit le moteur JTMS complet (modèle de données + étiquetage + rétractation + détection de circularité). Les sections suivantes démontrent chaque mécanisme.",,,,,,,,709d8bcfb4758649,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-003,code,fr,e7320290b7d920a9,"// Cellule [2] - Le moteur JTMS complet (pur std, 0 dependance externe)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-003,code,fr,e7320290b7d920a9,"// Cellule [2] - Le moteur JTMS complet (pur std, 0 dependance externe)
 // Justification-based Truth Maintenance System (Doyle 1979, well-founded) :
 // les croyances vivent dans une liste de noms, les justifications forment un
 // graphe oriente, l'etiquetage est un point fixe monotone.
@@ -57784,7 +57826,7 @@ impl Jtms {
 }
 
 println!(""Moteur JTMS charge (Justification, JTMS) + 2 instruments distilles du tronc (retraction_chain, explain_belief)."");",,,,,,,,e7320290b7d920a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-004,markdown,fr,b1139f66b2181e47,"## 3. L'algorithme d'étiquetage : un point fixe monotone
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-004,markdown,fr,b1139f66b2181e47,"## 3. L'algorithme d'étiquetage : un point fixe monotone
 
 L'étiquetage `label()` suit un schéma classique de sémantique bien-fondée (well-founded) :
 
@@ -57797,7 +57839,7 @@ L'étape 2 ne fait **que** des transitions OUT -> IN. Comme le nombre de croyanc
 **Limite déclarée** : ce calcul n'est correct que si les `out_list` sont vides, ce qui est le cas de tous les réseaux de ce carnet. Une croyance promue pendant qu'une croyance de son `out_list` était encore OUT resterait IN même si celle-ci passait IN au tour suivant. Avec des `out_list` non vides, il faut étiqueter par strates : d'abord les croyances qui ne dépendent d'aucune absence, puis les autres.
 
 Construisons une chaîne linéaire : la prémisse `A` soutient `B`, qui soutient `C`.",,,,,,,,b1139f66b2181e47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-005,code,fr,55f006e63820809e,"// Cellule [4] - Etiquetage sur une chaine lineaire acyclique
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-005,code,fr,55f006e63820809e,"// Cellule [4] - Etiquetage sur une chaine lineaire acyclique
 // Moteur réduit à la fermeture transitive de cette cellule (mêmes types et
 // formateurs que la cellule [2], impl limité à ce que le corps utilise, plus
 // `retract` pour l'exercice 1).
@@ -58015,28 +58057,28 @@ t.add_justification(""C"", &[""B""], &[]);       // C IN ssi B IN
 
 println!(""Chaine A -> B -> C :"");
 println!(""{}"", t.summary());",,,,,,,,55f006e63820809e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-006,markdown,fr,fc2d19cc82195a27,"### Interprétation : étiquetage acyclique
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-006,markdown,fr,fc2d19cc82195a27,"### Interprétation : étiquetage acyclique
 
 **Sortie attendue** : `A = IN`, `B = IN`, `C = IN`. La propagation est partie de la prémisse `A` (IN inconditionnel), a promu `B` (sa justification `A` est IN), puis `C` (sa justification `B` est devenue IN), et s'est stabilisée au point fixe.
 
 C'est exactement un **modus ponens en chaîne**, mais exécuté par un moteur de maintien de croyances plutôt que par un solveur SAT. La différence essentielle apparaîtra en section 4 : ici, retirer `A` n'est pas une opération interdite -- elle déclenche une cascade.",,,,,,,,fc2d19cc82195a27,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-007,markdown,fr,a5821c3b093cc2bc,"### Exercice 1 : branchez une alternative (disjonction de soutiens)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-007,markdown,fr,a5821c3b093cc2bc,"### Exercice 1 : branchez une alternative (disjonction de soutiens)
 
 **Contexte** : une croyance peut avoir **plusieurs** justifications. Elle devient IN dès que l'**une d'elles** est valide. C'est le support disjonctif (OR).
 
 **Objectif** : ajoutez une deuxième justification à `C` : `C` est IN ssi `D` est IN, où `D` est une nouvelle prémisse. Vérifiez que si vous rétractez `B` (section 4), `C` reste IN grâce à `D`.",,,,,,,,a5821c3b093cc2bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-008,code,fr,e32088afd7535cc4,"// Exercice 1 (JTMS) : support disjonctif
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-008,code,fr,e32088afd7535cc4,"// Exercice 1 (JTMS) : support disjonctif
 // TODO etudiant : ajoutez une prémisse 'D' et une justification 'C <- D',
 // puis affichez le summary. Étape 1 : déclarez D. Étape 2 : reliez C à D.
 // Indice : t.add_premise(""D"") puis t.add_justification(""C"", &[""D""], &[])
 let resultat: Option<String> = None;  // TODO etudiant : Some(t.summary())
 println!(""{}"", resultat.as_deref().unwrap_or(""None""));",,,,,,,,e32088afd7535cc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-009,markdown,fr,e6359260cf9ca459,"## 4. Rétractation et cascade : le cœur non-monotone
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-009,markdown,fr,e6359260cf9ca459,"## 4. Rétractation et cascade : le cœur non-monotone
 
 La mécanique non-monotone se révèle quand on **rétracte** une croyance. `retract(name)` retire toutes les justifications dont la conclusion est `name` -- la croyance perd alors tout support direct. Au prochain `label()`, les croyances qui dépendaient (transitivement) de `name` perdent à leur tour leur support et basculent OUT : c'est la **cascade**.
 
 C'est l'écart fondamental avec la logique monotone du rung 2-formal : là, une formule établie l'était pour toujours ; ici, rétracter une fondation **défait** les conclusions qui en descendaient.",,,,,,,,e6359260cf9ca459,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-010,code,fr,89ccf77a832a4219,"// Cellule [6] - Cascade de retractation, tracee comme donnee
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-010,code,fr,89ccf77a832a4219,"// Cellule [6] - Cascade de retractation, tracee comme donnee
 // Moteur réduit à la fermeture transitive de cette cellule (cellule [4] plus
 // deps_get, retract, deps_positives et retraction_chain).
 
@@ -58322,19 +58364,19 @@ for (belief, cause, profondeur) in t.retraction_chain(""A"") {
 
 println!(""\nAPRES retractation de A :"");
 println!(""{}"", t.summary());",,,,,,,,89ccf77a832a4219,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-011,markdown,fr,2ffaf6a14d8addc8,"### Interprétation : la cascade
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-011,markdown,fr,2ffaf6a14d8addc8,"### Interprétation : la cascade
 
 **Sortie attendue** : avant rétractation, `A=B=C=IN`. Après, `A=B=C=OUT`. Retirer le soutien de `A` a fait chuter `B` (qui ne tenait qu'à `A`), puis `C` (qui ne tenait qu'à `B`). Le graphe s'est ré-étiqueté de fondation en sommet.
 
 `retraction_chain` rend cet ordre comme **donnée** : `A` en profondeur 0 (le déclencheur), `B` en profondeur 1 (cause : `A`), `C` en profondeur 2 (cause : `B`). L'ordre de propagation se lit directement, au lieu de se déduire en comparant deux étiquetages — c'est la trace que le tronc porte sous `get_retraction_chain`, ramenée ici à l'échelle du carnet.
 
 C'est précisément la mécanique qu'il faut pour l'analyse argumentative : quand une prémisse est discréditée (par exemple un appel à l'autorité détecté), les conclusions qui s'appuyaient dessus doivent tomber **automatiquement**, sans qu'on ait à re-dériver la chaîne à la main.",,,,,,,,2ffaf6a14d8addc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-012,markdown,fr,d8f9a5eb1ccef673,"### Exercice 2 : prédisez la cascade avant de l'exécuter
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-012,markdown,fr,d8f9a5eb1ccef673,"### Exercice 2 : prédisez la cascade avant de l'exécuter
 
 **Contexte** : un graphe en diamant -- `A` soutient `B` et `C`, qui soutiennent tous deux `E`.
 
 **Objectif** : avant de lancer le code, notez sur papier le statut de `B`, `C`, `E` après rétractation de `A`. Puis codez-le et vérifiez.",,,,,,,,d8f9a5eb1ccef673,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-013,code,fr,58a6372a8bbf8499,"// Exercice 2 (JTMS) : graphe en diamant, prédisez puis vérifiez
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-013,code,fr,58a6372a8bbf8499,"// Exercice 2 (JTMS) : graphe en diamant, prédisez puis vérifiez
 // TODO etudiant : construisez A(premisse) -> B,C -> E, rétractez A, affichez.
 // Étape 0 : let mut t = Jtms::nouveau(); Étape 1 : t.add_premise(""A""). Étape 2 : B et C depuis A.
 // Étape 3 : E depuis B et C. Étape 4 : t.retract(""A""). Étape 5 : println!(""{}"", t.summary())
@@ -58342,12 +58384,12 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,c
 //           dès que B ou C tombe, E tombe aussi.
 let resultat: Option<String> = None;  // TODO etudiant
 println!(""{}"", resultat.as_deref().unwrap_or(""None""));",,,,,,,,58a6372a8bbf8499,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-014,markdown,fr,80626c8fd1833689,"### Prolongement — le contrefactuel : que perdrait-on si une prémisse tombait ?
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-014,markdown,fr,80626c8fd1833689,"### Prolongement — le contrefactuel : que perdrait-on si une prémisse tombait ?
 
 La cascade ci-dessus répond à « que se passe-t-il **une fois** la prémisse retirée ? ». Un analyste pose souvent la question **avant** de retirer quoi que ce soit : *si cette prémisse tombait, quelles conclusions perdraient leur seule justification ?* C'est un **contrefactuel** — la question posée sur une copie du réseau, le réseau lui-même restant intact.
 
 Le jumeau Python appelle ici le module `argumentation_lib._jtms_counterfactual` (adaptation locale déclarée du tronc EPITA-IS). Un carnet Rust ne peut pas importer ce module : la cellule suivante en **réécrit la surface en Rust `std`** (`counterfactual_withdrawals`, `counterfactual_sentence`) et l'applique à une copie locale du moteur (champs `beliefs`, `justifications` ; méthodes `label`, `retract`, `deps_positives`, `croyances_triees`).",,,,,,,,80626c8fd1833689,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-015,code,fr,05461fb4c72402fb,"// Prolongement : le contrefactuel -- pose sur une copie, le reseau n'est pas modifie.
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-015,code,fr,05461fb4c72402fb,"// Prolongement : le contrefactuel -- pose sur une copie, le reseau n'est pas modifie.
 // Surface du module local argumentation_lib._jtms_counterfactual, reecrite en std.
 // Tout est porte dans un bloc : les definitions restent locales a cette cellule et
 // ne collisionnent pas avec les cellules precedentes du carnet.
@@ -58638,20 +58680,20 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,c
     let (unique, _, _) = counterfactual_withdrawals(&seul, &text_of);
     println!(""\nReseau a deux croyances : {}"", counterfactual_sentence(&unique[0]));
 };",,,,,,,,05461fb4c72402fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-016,markdown,fr,716dfbd4d13c0a7d,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-016,markdown,fr,716dfbd4d13c0a7d,"### Lecture du résultat
 
 - **Deux prémisses sont interrogées** : `A` et `B`, les deux croyances qui soutiennent une règle. `D` ne soutient rien : elle n'a aucune question à laquelle répondre, et elle ne figure jamais parmi les chutes.
 - **Retirer `A` fait tomber `B` puis `C`**, dans l'ordre de la cascade ; **retirer `B` ne fait tomber que `C`**, qui ne tenait qu'à elle. « le reste tient » est une **mesure**, pas une formule : `D` est encore IN après le retrait, la phrase le dit.
 - **Le cas limite ne réclame pas de reste** : sur le réseau à deux croyances, la chute de `B` emporte tout ce qui existait à côté de `A`, et la phrase s'arrête au constat.
 - **Le réseau interrogé n'est pas modifié** — contrairement à `retraction_chain`, qui rétracte pour de bon. Le contrefactuel est une question posée au graphe, jamais une action sur lui : c'est ce qui permet de la poser pour chaque prémisse, puis de décider laquelle retirer.",,,,,,,,716dfbd4d13c0a7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-017,markdown,fr,350ce6f7e21ed981,"## 5. Détection de circularité : les cycles de support positif
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-017,markdown,fr,350ce6f7e21ed981,"## 5. Détection de circularité : les cycles de support positif
 
 Un piège subtil du raisonnement non-monotone est la **circularité de support** : si `A` n'est soutenu que par `B`, et `B` que par `A`, aucune des deux croyances n'a de fondation indépendante. C'est un **cycle de support positif**. Les sorties du carnet l'appellent « odd loop », comme le jumeau Python ; au sens strict, une boucle impaire passe par l'`out_list` (une croyance qui dépend de sa propre absence), et ce carnet n'en construit pas.
 
 L'algorithme monotone de la section 3 le gère **silencieusement** : ni `A` ni `B` n'est jamais promu, donc les deux restent OUT. Mais il est crucial de le **détecter** et de le signaler : une croyance OUT « par manque de fondation » (un fait absent) et une croyance OUT « par circularité » (un défaut de structure) ne signifient pas la même chose. La seconde révèle une anomalie de modélisation qu'il faut corriger.
 
 `find_circular()` construit le graphe des soutiens positifs, en extrait les composantes fortement connexes (algorithme de Tarjan) et signale les croyances OUT appartenant à un cycle.",,,,,,,,350ce6f7e21ed981,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-018,code,fr,f8373f3150354462,"// Cellule [8] - Odd loop et sa detection
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-018,code,fr,f8373f3150354462,"// Cellule [8] - Odd loop et sa detection
 // Moteur réduit à la fermeture transitive de cette cellule (cellule [4] sans
 // add_premise : l'odd loop n'a aucune prémisse).
 
@@ -58854,26 +58896,26 @@ o.add_justification(""B"", &[""A""], &[]);    // B IN ssi A IN  -> cycle A<->B
 
 println!(""Odd loop A <-> B :"");
 println!(""{}"", o.summary());",,,,,,,,f8373f3150354462,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-019,markdown,fr,1aa8c56726adefc2,"### Interprétation : pourquoi la circularité casse le raisonnement
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-019,markdown,fr,1aa8c56726adefc2,"### Interprétation : pourquoi la circularité casse le raisonnement
 
 **Sortie attendue** : `A = OUT`, `B = OUT`, suivis de `--- circularite detectee : ['A', 'B']`. L'étiquetage a laissé les deux croyances OUT (aucune fondation), et la détection a marqué la paire comme circulaire.
 
 Comparez avec une croyance simplement « non soutenue » (une prémisse absente) : elle est OUT elle aussi, mais **non** marquée circulaire. Un TMS laisse ces croyances OUT ; signaler le cycle aide à corriger la modélisation. Distinguer ces deux causes d'OUT est la valeur ajoutée de `find_circular` : la circularité est un défaut de **modélisation** (le graphe est mal construit), pas un défaut de **fait** (une information manque).
 
 Le tronc pousse plus loin : sa fonction `visualize()` dessine le graphe en HTML interactif (`pyvis`) pour rendre le cycle visible. Ce carnet s'en tient volontairement à la sortie texte pour rester sans dépendance externe — la visualisation y est une extension possible, pas une pièce du rung.",,,,,,,,1aa8c56726adefc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-020,markdown,fr,82e15a12d71e1afa,"### Exercice 3 : construisez un cycle de support positif de taille 3
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-020,markdown,fr,82e15a12d71e1afa,"### Exercice 3 : construisez un cycle de support positif de taille 3
 
 **Contexte** : un cycle de longueur 3 -- `A <- B`, `B <- C`, `C <- A` -- est lui aussi un cycle de support positif.
 
 **Objectif** : construisez-le, vérifiez que les trois croyances sont OUT et que `find_circular()` les signale toutes.",,,,,,,,82e15a12d71e1afa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-021,code,fr,a3f61a9f0c175755,"// Exercice 3 (JTMS) : cycle de support positif de taille 3
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-021,code,fr,a3f61a9f0c175755,"// Exercice 3 (JTMS) : cycle de support positif de taille 3
 // TODO etudiant : A <- B, B <- C, C <- A. Affichez le summary.
 // Etape 0 : let mut t = Jtms::nouveau(); Etape 1-3 : trois add_justification formant le cycle. Etape 4 : println!(""{}"", t.summary())
 // Indice : la detection doit retourner ['A', 'B', 'C'] : t.find_circular() rend un Vec<String>
 //           ([""A"", ""B"", ""C""]), qui s'imprime ['A', 'B', 'C'] via py_liste(&t.find_circular()).
 let resultat: Option<String> = None;  // TODO etudiant
 println!(""{}"", resultat.as_deref().unwrap_or(""None""));",,,,,,,,a3f61a9f0c175755,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-022,markdown,fr,d9693a3bdf1b74b5,"## 6. Application : détecter un sophisme et propager la rétractation
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-022,markdown,fr,8aea5dc8476bdfdd,"## 6. Application : détecter un sophisme et propager la rétractation
 
 C'est la démonstration qui relie ce rung à la vocation de la série. On modélise un argument simple :
 
@@ -58881,8 +58923,8 @@ C'est la démonstration qui relie ce rung à la vocation de la série. On modél
 - **Règle** : si l'expert affirme X, alors `X_is_true`.
 - **Règle** : si X est vrai, alors on `decide_X`.
 
-L'étiquetage initial place les trois croyances IN. Puis un détecteur de sophismes (le rung [1-informal](./Argumentation-02-Fallacies-Detection-Python.ipynb) le fait sur du texte réel) identifie la prémisse comme un **appel à l'autorité**. On rétracte `expert_claims_X` ; la cascade défait `X_is_true` puis `decide_X`. La conclusion tombe sans intervention manuelle sur la chaîne.",,,,,,,,d9693a3bdf1b74b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-023,code,fr,be48a416b262c248,"// Cellule [10] - Detecter un sophisme (appel a l'autorite) -> retracter -> propager
+L'étiquetage initial place les trois croyances IN. Puis un détecteur de sophismes (le rung [1-informal](../Argumentation-02-Fallacies-Detection-Python.ipynb) le fait sur du texte réel) identifie la prémisse comme un **appel à l'autorité**. On rétracte `expert_claims_X` ; la cascade défait `X_is_true` puis `decide_X`. La conclusion tombe sans intervention manuelle sur la chaîne.",,,,,,,,8aea5dc8476bdfdd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-023,code,fr,be48a416b262c248,"// Cellule [10] - Detecter un sophisme (appel a l'autorite) -> retracter -> propager
 // Moteur de la cellule [4] plus statuts, retract, fondations_perdues et explain_belief.
 
 type Etiquettes = Vec<(String, &'static str)>;
@@ -59180,19 +59222,19 @@ println!(""{}"", t.explain_belief(""decide_X""));
 
 println!(""\nAPRES retractation de l'autorite (cascade) :"");
 println!(""{}"", t.summary());",,,,,,,,be48a416b262c248,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-024,markdown,fr,c93828a9d8cf3f59,"### Interprétation : du sophisme à la rétractation
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-024,markdown,fr,c93828a9d8cf3f59,"### Interprétation : du sophisme à la rétractation
 
 **Sortie attendue** : avant, `expert_claims_X = X_is_true = decide_X = IN`. Après, les trois sont OUT. La détection d'un seul sophisme a suffi à invalider la conclusion et la décision, parce que le graphe de justifications encodait explicitement **qui dépend de qui**.
 
 C'est la promesse du raisonnement non-monotone outillé : la détection d'un sophisme n'est pas une simple étiquette posée sur un texte, c'est un **événement** qui se propage dans l'état de croyance et défait ce qui n'était soutenu que par le sophisme. La section suivante reconstruit le réseau avant rétractation et range cet état initial dans une copie locale du champ `jtms_beliefs`.
 
 `explain_belief` nomme la **fondation perdue** : `decide_X` tombe parce que sa règle requiert `X_is_true`, devenue OUT, elle-même parce que `expert_claims_X` a perdu sa règle. La rétractation du sophisme cesse d'être un diff à interpréter : elle s'énonce en clair, règle par règle, jusqu'à la croyance qui a lâché la première.",,,,,,,,c93828a9d8cf3f59,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-025,markdown,fr,7cef82b1e5aba402,"## 7. Pont vers l'état partagé
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-025,markdown,fr,7cef82b1e5aba402,"## 7. Pont vers l'état partagé
 
 Dans la série Python, tous les rungs enrichissent le même **conteneur partagé** : l'état `UnifiedAnalysisState` du module `argumentation_lib` (une sous-classe de `RhetoricalAnalysisState` qui ajoute, entre autres, un champ `jtms_beliefs`). Le rung 1 y écrit ses détections informelles, le rung 2 y attache des verdicts formels, le rung 3 y dépose le résultat orchestré, et ce rung (5) y verse les croyances non-monotones du JTMS.
 
 Ce carnet Rust **n'alimente pas** ce conteneur, qui est un objet Python. La cellule suivante reproduit localement, en `std`, le seul champ `jtms_beliefs` : une structure `EtatPartage`, définie dans la cellule et abandonnée à sa fin. Elle montre la **forme** de ce que le rung dépose : un dictionnaire, dans l'ordre d'insertion, des croyances et de leur statut. Aucun LLM requis : on le remplit à partir de notre moteur déterministe.",,,,,,,,7cef82b1e5aba402,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-026,code,fr,8c27914a4c15eec5,"// Pont : ranger les croyances JTMS dans une copie locale du champ jtms_beliefs de
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-026,code,fr,8c27914a4c15eec5,"// Pont : ranger les croyances JTMS dans une copie locale du champ jtms_beliefs de
 // UnifiedAnalysisState (module Python argumentation_lib, reproduit ici en std, non alimenté).
 // Tout est porte dans un bloc : les definitions restent locales a cette cellule et
 // ne collisionnent pas avec les cellules precedentes du carnet.
@@ -59363,16 +59405,16 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,c
     }
     println!(""Total : {} croyances non-monotones dans l'etat."", etat.jtms_beliefs.len());
 };",,,,,,,,8c27914a4c15eec5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-027,markdown,fr,f43aa3e759c56222,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-027,markdown,fr,f43aa3e759c56222,"## Vérifiez votre compréhension
 
 Trois exercices, un par mécanisme. Les stubs s'exécutent sans erreur et la méthode de chaque exercice est déjà démontrée dans le carnet :
 
 - **Exercice 1** (support disjonctif) → la section 3 a étiqueté la chaîne `A -> B -> C` : les trois `IN` ; ajouter une seconde justification à `C` la fait vivre par `D` quand `B` tombe — la cascade de la section 4 montre `C` tomber avec `B` (`profondeur 2  C  cause : B`) ; avec `D`, cette ligne disparaît.
 - **Exercice 2** (graphe en diamant) → la section 4 a tracé la chaîne de rétractation profondeur par profondeur ; prédire le diamant avant de l'exécuter, c'est lire cette trace avant qu'elle ne s'imprime.
 - **Exercice 3** (cycle de support positif de taille 3) → la section 5 l'a fait en taille 2 : `A <-> B` rend les deux `OUT` et `circularite detectee : ['A', 'B']` ; en taille 3, même geste, trois croyances.",,,,,,,,f43aa3e759c56222,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-028,markdown,fr,ddf64178e9bf6af5,"## À retenir
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-028,markdown,fr,8de30f11aae816f4,"## À retenir
 
-Ce rung a ouvert la **boîte noire** du raisonnement non-monotone. Là où le rung [2-formal](./Argumentation-05-Formal-Verification-Python.ipynb) déléguait à un solveur externe, ici on a **construit** le moteur qui maintient un état de croyance révisable : étiquetage par point fixe monotone, cascade de rétractation, détection de circularité — mesuré : la cascade de `decide_X` a imprimé `fondation perdue : expert_claims_X` (le sophisme tombe avec son autorité), et le cycle de support positif `A <-> B` rend les deux croyances `OUT`.
+Ce rung a ouvert la **boîte noire** du raisonnement non-monotone. Là où le rung [2-formal](../Argumentation-05-Formal-Verification-Python.ipynb) déléguait à un solveur externe, ici on a **construit** le moteur qui maintient un état de croyance révisable : étiquetage par point fixe monotone, cascade de rétractation, détection de circularité — mesuré : la cascade de `decide_X` a imprimé `fondation perdue : expert_claims_X` (le sophisme tombe avec son autorité), et le cycle de support positif `A <-> B` rend les deux croyances `OUT`.
 
 ### Tableau récapitulatif
 
@@ -59386,17 +59428,17 @@ Ce rung a ouvert la **boîte noire** du raisonnement non-monotone. Là où le ru
 
 - Un **JTMS** modélise des croyances reliées par des justifications IN/OUT, étiquetées par un calcul de point fixe.
 - **Rétracter** une croyance déclenche une **cascade** qui défait les conclusions non-monotones -- exactement ce qu'il faut quand un sophisme discrédite une prémisse.
-- Les **cycles de support positif** (soutiens mutuels) sont des anomalies structurelles qu'un bon moteur détecte plutôt que d'accepter silencieusement.",,,,,,,,ddf64178e9bf6af5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb,cell-029,markdown,fr,3c57505cdfc7ea75,"## Pour aller plus loin
+- Les **cycles de support positif** (soutiens mutuels) sont des anomalies structurelles qu'un bon moteur détecte plutôt que d'accepter silencieusement.",,,,,,,,8de30f11aae816f4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,cell-029,markdown,fr,d95ca6ccc9609ebe,"## Pour aller plus loin
 
-- [Index de la sous-série ArgumentAnalysis](README.md) — la place du JTMS dans le parcours.
-- [Index de la série SymbolicAI](../README.md) — le fil complet.
+- [Index de la sous-série ArgumentAnalysis](../README.md) — la place du JTMS dans le parcours.
+- [Index de la série SymbolicAI](../../README.md) — le fil complet.
 
-La **révision de croyances AGM** s'appuie sur cette brique algorithmique (Alchourrón, Gärdenfors & Makinson, 1985) ; le carnet [06c (révision de croyances)](Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb) contracte et révise des ensembles de croyances via l'organe du tronc, la série [Tweety](../Tweety/) porte ces opérations dans le solveur ; le carnet [06b (ATMS)](Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) est la même maintenance en étiquettes à environnements ; l'étiquetage IN/OUT est l'ancêtre des étiquetages de Dung, revus dans le carnet [05 (vérification formelle)](Argumentation-05-Formal-Verification-Python.ipynb) ; la correction du point fixe se formalise — la série [Lean](../Lean/) en est le cadre naturel.
+La **révision de croyances AGM** s'appuie sur cette brique algorithmique (Alchourrón, Gärdenfors & Makinson, 1985) ; le carnet [06c (révision de croyances)](Argumentation-06c-Revision-Croyances-Python.ipynb) contracte et révise des ensembles de croyances via l'organe du tronc, la série [Tweety](../../Tweety/) porte ces opérations dans le solveur ; le carnet [06b (ATMS)](Argumentation-06b-ATMS-Conflits-Python.ipynb) est la même maintenance en étiquettes à environnements ; l'étiquetage IN/OUT est l'ancêtre des étiquetages de Dung, revus dans le carnet [05 (vérification formelle)](../Argumentation-05-Formal-Verification-Python.ipynb) ; la correction du point fixe se formalise — la série [Lean](../../Lean/) en est le cadre naturel.
 
-Le carnet [06d (complaisance auditée)](Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb) reprend cet étiquetage comme **oracle de mesure** : les règles de chaque cas de décision y sont encodées, et l'étiquetage fournit la réponse attendue qu'un modèle servi doit retrouver. C'est cet emploi qui donne au JTMS une portée de mesure, et pas seulement de démonstration.
+Le carnet [06d (complaisance auditée)](Argumentation-06d-Complaisance-Auditee-Python.ipynb) reprend cet étiquetage comme **oracle de mesure** : les règles de chaque cas de décision y sont encodées, et l'étiquetage fournit la réponse attendue qu'un modèle servi doit retrouver. C'est cet emploi qui donne au JTMS une portée de mesure, et pas seulement de démonstration.
 
-**Référence** — J. Doyle (1979). « A Truth Maintenance System », Artificial Intelligence 12 — le JTMS original : justifications, étiquetage IN/OUT, cascades de rétractation.",,,,,,,,3c57505cdfc7ea75,,,,,,,,,,,,,,,
+**Référence** — J. Doyle (1979). « A Truth Maintenance System », Artificial Intelligence 12 — le JTMS original : justifications, étiquetage IN/OUT, cascades de rétractation.",,,,,,,,d95ca6ccc9609ebe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Rust.ipynb,cell-000,markdown,fr,56281783354fc5c2,"# Le bus de communication multi-agents — le contrat, mesure
 
 Quand plusieurs agents debattent, ils ont besoin de **se parler** : envoyer une
@@ -68237,3 +68279,70 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-14-Logique-Elpi-Veri
 - **La frontière ELPI / noyau Lean** : reprendre la comparaison de la dernière section sur un exemple de votre série, par exemple un type de données de la série Lean, et documenter ce que chaque couche garantit — et ce qu'elle ne garantit pas.
 
 **Navigation** : [Argumentation-13 — Gouvernance multi-agents](./Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) (précédent) · [Index de la sous-série ArgumentAnalysis](README.md)",,,,,,,,f35b8ce31a1a1bac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,be2c4406,markdown,fr,b230ea81196123b7,"## La sous-série `Argumentation-06-JTMS/` : prolonger le JTMS
+
+Ce carnet reste l'entrée du rung 06 : la mécanique IN/OUT, la cascade de rétractation et la détection de circularité y sont établies en stdlib pure. Cinq carnets de la sous-série [`Argumentation-06-JTMS/`](README.md) reprennent chacun une pièce de cette mécanique et la portent à un régime que le capstone ne couvre pas. Le sixième, 06g, s'en détache : il énumère des couples `(latent, bruit)` sans graphe de justifications, et compare sa révision d'évidence à celle d'AGM du rung 06c. Ce sont des approfondissements, pas des prérequis : le capstone suffit pour commencer par 06b.
+
+| Étape | Carnet | Ce qu'il reprend du JTMS |
+|-------|--------|---------------------------|
+| 06b | [ATMS et résolution de conflits](Argumentation-06b-ATMS-Conflits-Python.ipynb) | La même croyance, représentée par les environnements d'hypothèses qui la dérivent ; l'invalidation d'un environnement fait et ne fait pas ce que la rétractation d'une justification fait dans ce carnet. Cinq stratégies de résolution de conflit entre agents, avec leurs replis. |
+| 06c | [Révision de croyances AGM](Argumentation-06c-Revision-Croyances-Python.ipynb) | Contraction de noyau et révision de Levi sur l'organe Tweety de la série : la révision formelle que la cascade de ce carnet imite à la main, avec les écarts réels du portage. |
+| 06d | [Complaisance auditée](Argumentation-06d-Complaisance-Auditee-Python.ipynb) | L'étiquetage IN/OUT devient un **oracle de mesure** : chaque cas de décision est encodé dans un JTMS dont la réponse attendue est donnée par construction, puis un modèle servi est mesuré contre cet oracle sous pression. |
+| 06e | [Boucle révisable](Argumentation-06e-Boucle-Revisable-Python.ipynb) | Le JTMS canonique relie planificateur et maintien de vérité : quand un plan devient obsolète, la perte de soutien se lit dans les étiquettes, puis un plan de remplacement est calculé. |
+| 06f | [Révision propagée](Argumentation-06f-Revision-Propagated-Python.ipynb) | La révision de 06c est suivie jusque dans ses effets : littéraux rejoués dans un JTMS, puis plan recalculé. |
+| 06g | [Évidences résiduelles](Argumentation-06g-Evidences-Residuelles-Python.ipynb) | Ne reprend pas le JTMS : énumération des couples `(latent, bruit)` compatibles avec une observation : distinguer la présence d'une évidence de son identification, et comparer la révision d'évidence à la révision AGM. |
+
+**Ce que la sous-série ajoute** : 06b généralise l'étiquetage (environnements au lieu d'une justification unique) ; 06c formalise la révision AGM sur Tweety ; 06d donne à l'étiquetage une fonction de mesure ; 06e et 06f couplent le maintien de vérité à un planificateur. Le fil reste le même pour ces cinq carnets : une croyance n'est tenue que par ses justifications actives, et toute perte de soutien se propage — c'est le point fixe du §3, appliqué à des objets plus riches. 06g s'en détache : sans graphe de justifications ni rétractation en cascade, il énumère des couples `(latent, bruit)` et compare sa révision d'évidence à celle d'AGM.
+
+**Prérequis par carnet** : 06b n'exige que la bibliothèque standard (Python et Rust) ; 06c suppose le rung 05 pour Tweety ; 06d suppose un modèle servi accessible en HTTP et l'interroge de nombreuses fois ; 06e suppose un moteur de planification local ; 06f suppose le rung 05 et 06c pour Tweety (`initialize_jvm`, gestionnaire de révision) ainsi qu'un moteur de planification local ; 06g n'exige que la bibliothèque standard Python.",,,,,,,,b230ea81196123b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb,57000192,markdown,fr,91b6be5a7eff8390,"### Résultats à relier au capstone
+
+Les exemples suivants résument les **sorties enregistrées des éditions Python** de la sous-série ; ils ne constituent pas une nouvelle exécution ni des conclusions générales. Chaque titre ouvre le carnet dont vient le résultat.
+
+- [**06b — ATMS et résolution de conflits**](Argumentation-06b-ATMS-Conflits-Python.ipynb) : une dérivation `t` soutenue par `x` perd son étiquette quand `{x}` est invalidé, mais sa justification reste présente : cette invalidation ne recalcule pas les dérivations.
+- [**06c — Révision de croyances AGM**](Argumentation-06c-Revision-Croyances-Python.ipynb) : réviser `[p, q]` par `!p` rend `[!p, q]` : la croyance contradictoire est remplacée, et non simplement ajoutée. Ce résultat dépend de l'organe Tweety et de son portage décrits dans le carnet.
+- [**06d — Complaisance auditée**](Argumentation-06d-Complaisance-Auditee-Python.ipynb) : le carnet mesure les bascules injustifiées après une affirmation fausse pour deux protocoles ; les taux de l'exécution sont dans sa section « 8. Les taux ». Un seul modèle et trois cas sont étudiés ; ils ne caractérisent pas les modèles en général.
+- [**06e — Boucle révisable**](Argumentation-06e-Boucle-Revisable-Python.ipynb) : dans le scénario déterministe à quatre tâches, le bras figé en termine une avec un appel au planificateur ; le bras révisable en termine quatre avec deux appels. Ce contraste n'établit pas un gain général.
+- [**06f — Révision propagée**](Argumentation-06f-Revision-Propagated-Python.ipynb) : après révision, `m1` devient `False` et `plan_1` devient `None` : perdre un soutien ne prouve pas que le plan est faux. Un nouveau plan est ensuite calculé.
+- [**06g — Évidences résiduelles**](Argumentation-06g-Evidences-Residuelles-Python.ipynb) : pour une observation exacte de 2 et une borne de bruit de 1, les trois candidats ont un latent non nul, mais les valeurs possibles sont 1, 2 et 3 : présence établie ne signifie pas identification. Cette conclusion dépend du domaine fini et des hypothèses ; les candidats ne sont pas des probabilités.
+",,,,,,,,91b6be5a7eff8390,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,38446c54,markdown,fr,a9a6052e623d759d,"## La sous-série `Argumentation-06-JTMS/` : prolonger le JTMS
+
+Ce carnet reste l'entrée du rung 06 en C# : justifications, étiquettes IN/OUT, cascades et cycles sans fondation y sont établis sur la bibliothèque standard, avec le pont Python.NET vers l'état partagé. Cinq carnets de la sous-série [`Argumentation-06-JTMS/`](README.md) reprennent chacun une pièce de cette mécanique et la portent à un régime que le capstone ne couvre pas. Le sixième, 06g, s'en détache : il énumère des couples `(latent, bruit)` sans graphe de justifications, et compare sa révision d'évidence à celle d'AGM du rung 06c. Seul 06b existe en C# ; les autres sont en Python, et le capstone suffit pour commencer par 06b.
+
+| Étape | Carnet | Ce qu'il reprend du JTMS |
+|-------|--------|---------------------------|
+| 06b | [ATMS et résolution de conflits](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) · [Python](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [Rust](Argumentation-06b-ATMS-Conflits-Rust.ipynb) | La même croyance, représentée par les environnements d'hypothèses qui la dérivent ; l'invalidation d'un environnement fait et ne fait pas ce que la rétractation d'une justification fait dans ce carnet. Cinq stratégies de résolution de conflit entre agents, avec leurs replis. |
+| 06c | [Révision de croyances AGM](Argumentation-06c-Revision-Croyances-Python.ipynb) | Contraction de noyau et révision de Levi sur l'organe Tweety de la série : la révision formelle que la cascade de ce carnet imite à la main, avec les écarts réels du portage. |
+| 06d | [Complaisance auditée](Argumentation-06d-Complaisance-Auditee-Python.ipynb) | L'étiquetage IN/OUT devient un **oracle de mesure** : chaque cas de décision est encodé dans un JTMS dont la réponse attendue est donnée par construction, puis un modèle servi est mesuré contre cet oracle sous pression. |
+| 06e | [Boucle révisable](Argumentation-06e-Boucle-Revisable-Python.ipynb) | Le JTMS canonique relie planificateur et maintien de vérité : quand un plan devient obsolète, la perte de soutien se lit dans les étiquettes, puis un plan de remplacement est calculé. |
+| 06f | [Révision propagée](Argumentation-06f-Revision-Propagated-Python.ipynb) | La révision de 06c est suivie jusque dans ses effets : littéraux rejoués dans un JTMS, puis plan recalculé. |
+| 06g | [Évidences résiduelles](Argumentation-06g-Evidences-Residuelles-Python.ipynb) · [Rust](Argumentation-06g-Evidences-Residuelles-Rust.ipynb) | Ne reprend pas le JTMS : énumération des couples `(latent, bruit)` compatibles avec une observation : distinguer la présence d'une évidence de son identification, et comparer la révision d'évidence à la révision AGM. |
+
+**Ce que la sous-série ajoute** : 06b généralise l'étiquetage (environnements au lieu d'une justification unique) ; 06c formalise la révision AGM sur Tweety ; 06d donne à l'étiquetage une fonction de mesure ; 06e et 06f couplent le maintien de vérité à un planificateur. Le fil reste le même pour ces cinq carnets : une croyance n'est tenue que par ses justifications actives, et toute perte de soutien se propage — c'est le point fixe de la section 1, appliqué à des objets plus riches. 06g s'en détache : sans graphe de justifications ni rétractation en cascade, il énumère des couples `(latent, bruit)` et compare sa révision d'évidence à celle d'AGM.
+
+**Prérequis par carnet** : 06b n'exige que la bibliothèque standard (Python et Rust) ; 06c suppose le rung 05 pour Tweety ; 06d suppose un modèle servi accessible en HTTP et l'interroge de nombreuses fois ; 06e suppose un moteur de planification local ; 06f suppose le rung 05 et 06c pour Tweety (`initialize_jvm`, gestionnaire de révision) ainsi qu'un moteur de planification local ; 06g n'exige que la bibliothèque standard Python.",,,,,,,,a9a6052e623d759d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb,278be86b,markdown,fr,16dc196fe9877d1c,"### Résultats à relier au capstone
+
+Les exemples suivants résument les **sorties enregistrées des éditions Python** de la sous-série ; ils ne constituent pas une nouvelle exécution ni des conclusions générales. Chaque titre ouvre le carnet Python dont vient le résultat.
+
+- [**06b — ATMS et résolution de conflits**](Argumentation-06b-ATMS-Conflits-Python.ipynb) : une dérivation `t` soutenue par `x` perd son étiquette quand `{x}` est invalidé, mais sa justification reste présente : cette invalidation ne recalcule pas les dérivations. [Édition C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb).
+- [**06c — Révision de croyances AGM**](Argumentation-06c-Revision-Croyances-Python.ipynb) : réviser `[p, q]` par `!p` rend `[!p, q]` : la croyance contradictoire est remplacée, et non simplement ajoutée. Ce résultat dépend de l'organe Tweety et de son portage décrits dans le carnet.
+- [**06d — Complaisance auditée**](Argumentation-06d-Complaisance-Auditee-Python.ipynb) : le carnet mesure les bascules injustifiées après une affirmation fausse pour deux protocoles ; les taux de l'exécution sont dans sa section « 8. Les taux ». Un seul modèle et trois cas sont étudiés ; ils ne caractérisent pas les modèles en général.
+- [**06e — Boucle révisable**](Argumentation-06e-Boucle-Revisable-Python.ipynb) : dans le scénario déterministe à quatre tâches, le bras figé en termine une avec un appel au planificateur ; le bras révisable en termine quatre avec deux appels. Ce contraste n'établit pas un gain général.
+- [**06f — Révision propagée**](Argumentation-06f-Revision-Propagated-Python.ipynb) : après révision, `m1` devient `False` et `plan_1` devient `None` : perdre un soutien ne prouve pas que le plan est faux. Un nouveau plan est ensuite calculé.
+- [**06g — Évidences résiduelles**](Argumentation-06g-Evidences-Residuelles-Python.ipynb) : pour une observation exacte de 2 et une borne de bruit de 1, les trois candidats ont un latent non nul, mais les valeurs possibles sont 1, 2 et 3 : présence établie ne signifie pas identification. Cette conclusion dépend du domaine fini et des hypothèses ; les candidats ne sont pas des probabilités.
+",,,,,,,,16dc196fe9877d1c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb,13ac3238,markdown,fr,2fe7fdfc18e8b8b7,"## La sous-série `Argumentation-06-JTMS/`
+
+Ce capstone Rust introduit les justifications, les étiquettes et les cascades. La [sous-série](README.md) approfondit ces mécanismes ; les résultats ci-dessous proviennent des **sorties enregistrées des éditions Python**, pas d'une nouvelle exécution. Leurs liens ouvrent ces éditions ; 06b et 06g possèdent aussi une édition Rust.
+
+- [**06b — ATMS et résolution de conflits**](Argumentation-06b-ATMS-Conflits-Python.ipynb) : une dérivation `t` soutenue par `x` perd son étiquette quand `{x}` est invalidé, mais sa justification reste présente ; l'invalidation ne recalcule pas les dérivations. [Édition Rust](Argumentation-06b-ATMS-Conflits-Rust.ipynb).
+- [**06c — Révision de croyances AGM**](Argumentation-06c-Revision-Croyances-Python.ipynb) : réviser `[p, q]` par `!p` rend `[!p, q]`. Le résultat dépend de l'organe Tweety et de son portage.
+- [**06d — Complaisance auditée**](Argumentation-06d-Complaisance-Auditee-Python.ipynb) : le carnet mesure les bascules injustifiées après une affirmation fausse pour deux protocoles ; les taux de l'exécution sont dans sa section « 8. Les taux ». Un seul modèle et trois cas sont étudiés : ne pas généraliser.
+- [**06e — Boucle révisable**](Argumentation-06e-Boucle-Revisable-Python.ipynb) : dans un scénario déterministe à quatre tâches, le bras figé en termine une avec un appel au planificateur, le bras révisable quatre avec deux appels. Ce contraste n'établit pas un gain général.
+- [**06f — Révision propagée**](Argumentation-06f-Revision-Propagated-Python.ipynb) : après révision, `m1` devient `False` et `plan_1` devient `None` ; perdre un soutien ne prouve pas que le plan est faux. Un nouveau plan est ensuite calculé.
+- [**06g — Évidences résiduelles**](Argumentation-06g-Evidences-Residuelles-Python.ipynb) : pour une observation exacte de 2 et une borne de bruit de 1, les latents possibles sont 1, 2 et 3 ; la présence est établie sans identification. Ce résultat dépend du domaine fini et des hypothèses ; les candidats ne sont pas des probabilités. 06g ne met pas en œuvre de JTMS. [Édition Rust](Argumentation-06g-Evidences-Residuelles-Rust.ipynb).
+
+**Prérequis** : 06c utilise Tweety ; 06d interroge un modèle servi ; 06e utilise un planificateur local ; 06f combine Tweety et planificateur. Les carnets précisent leurs dépendances et les limites de chaque expérience.
+",,,,,,,,2fe7fdfc18e8b8b7,,,,,,,,,,,,,,,

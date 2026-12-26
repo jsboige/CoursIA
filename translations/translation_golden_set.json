@@ -284,8 +284,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/GameTheory/asymmetric_information_lean/README.md",
    "en": "MyIA.AI.Notebooks/GameTheory/asymmetric_information_lean/README.en.md",
-   "sha1_fr": "93d7321388ca0327e9d5ff282118e9e421ad1c17",
-   "sha1_en": "9d6c01c71ae2e7cc67446a993981f5a248133205"
+   "sha1_fr": "546cec8f6c32889048c5a4c1da80e93ffe230d82",
+   "sha1_en": "a2267354d3f088daf89f41b0cbe23acc273dbe28"
   },
   {
    "kind": "lean",
@@ -642,10 +642,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb",
    "en": "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python_en.ipynb",
-   "sha1_fr": "db55d1fd039535ef069c92d07d532ad84201de36",
-   "sha1_en": "abc820b8c023a1aec8179989f57eb765a42ff41d",
-   "sources_sha1_fr": "f08da2fac29c53b215305d35a1d40794f528c004",
-   "sources_sha1_en": "e295acf1f7d70a1b6255c476da2e1666ac914da7"
+   "sha1_fr": "8c0e0fb270176b40a001a60e3bbc98ceb82c246c",
+   "sha1_en": "d0fcc68547097d6d5c3e4cfceb525f81b943ba9e",
+   "sources_sha1_fr": "b96333377d6d5cce71e7123b6c962bb048c0543c",
+   "sources_sha1_en": "3aadfa588f97d3f13a500f6ad5cebb269579a269"
   },
   {
    "kind": "notebook",
@@ -727,8 +727,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/ML/learning_theory_lean/GradientFlow.lean",
    "en": "MyIA.AI.Notebooks/ML/learning_theory_lean/GradientFlow_en.lean",
-   "sha1_fr": "8d1b51c2cf3756641455700e57053e1559f9879d",
-   "sha1_en": "2176028c28aaac8b5db8dde36cd558233627478e"
+   "sha1_fr": "fa13f0988488655280c817954a023ae5f346651f",
+   "sha1_en": "c6a8082bdd47129d76d0738cf6869ce248512461"
   },
   {
    "kind": "lean",
@@ -1185,7 +1185,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Adaptive-Conformal-Risk/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Adaptive-Conformal-Risk/README.en.md",
-   "sha1_fr": "6acde9580fabee94197d32617f6ae903eec447fa",
+   "sha1_fr": "3eacb45550c14bbb2ac983f6001c3e97bbd87abf",
    "sha1_en": "f0ae1931df8ea37f8d844b2ec7ad4cf5175464f0"
   },
   {
@@ -1206,7 +1206,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/README.en.md",
-   "sha1_fr": "24215586ede2f702959c2eeaeaf03241ce81bd56",
+   "sha1_fr": "9d67ae8b1ae96e34e468e8d4b7778192545eb677",
    "sha1_en": "897a953b6ca7ece2d6388fc5bc7c409026ea6f78"
   },
   {
@@ -1234,7 +1234,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-RiskParity-Composite/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-RiskParity-Composite/README.en.md",
-   "sha1_fr": "b6891cb17f01261346cb54b10bb994c5b945cb89",
+   "sha1_fr": "5fb3d9ae12aa1342133e151cc7a98e29a57cbb16",
    "sha1_en": "a480554a1305783b662dcec9230addcb8b4aed7e"
   },
   {
@@ -1248,7 +1248,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-VolTargeting/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Cloud-VolTargeting/README.en.md",
-   "sha1_fr": "8fef0b09152aee240b3e5e0ecad7142e18914f22",
+   "sha1_fr": "a4f3e2431aaee1d825dd47e57c3fc1b1bf95e9a3",
    "sha1_en": "6ffe642d21fdc7cc866e2eca59f9dfb5bb5d7a62"
   },
   {
@@ -1290,7 +1290,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/DualMomentumNoTLT/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/DualMomentumNoTLT/README.en.md",
-   "sha1_fr": "5578dc95c8f39bc4105b8fd4d88b1d9fea69f4ac",
+   "sha1_fr": "885180392ad08dd91d8407db8e7fbe074c98f537",
    "sha1_en": "ef605d6ec0c89bcc5e562cd9fd280151aadf421e"
   },
   {
@@ -1304,14 +1304,14 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Alpha/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Alpha/README.en.md",
-   "sha1_fr": "abeb194cac5c3d2d5df7b065736bf4a8129d6af3",
+   "sha1_fr": "685a1593f110f4da5c3acd9432bb80b673b6dc36",
    "sha1_en": "62089da7d8510ba0e8f3f8d60cf30c6daeec9445"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Crypto/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Crypto/README.en.md",
-   "sha1_fr": "0e2ee57e801b28e45fd16c43c4da85619610b8cf",
+   "sha1_fr": "6e4784cb85273e70e08a0a8667ac0d486277ef3f",
    "sha1_en": "7189145be0f0b9827d3dcd0f199322be6f0b9760"
   },
   {
@@ -1339,21 +1339,21 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_FamaFrenchAllWeather/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_FamaFrenchAllWeather/README.en.md",
-   "sha1_fr": "1822b0825e467f77bd72e7b569aee11acea703de",
+   "sha1_fr": "771fffa43742e4ba6b7550fc5893c0bb4b79dbdd",
    "sha1_en": "5d6dec4a00508470ec3cdcf4e36fffa12702a8d0"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_MomentumRegime/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_MomentumRegime/README.en.md",
-   "sha1_fr": "1b42dc646ac151fb1700b09c839ced9b076c4f7a",
+   "sha1_fr": "522d4514b531b1d08f4601b92af6cc10bf13246c",
    "sha1_en": "d8c15ea8a49091664d50a5debbc855535c946692"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather/README.en.md",
-   "sha1_fr": "480170b0184115eaecbd562d6f4f46068283ec33",
+   "sha1_fr": "58369a3282b92fbecebfff31df0e61013779f843",
    "sha1_en": "d32faa563ea6024277feff2cbf84da6ec4eaa382"
   },
   {
@@ -1367,15 +1367,15 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/README.en.md",
-   "sha1_fr": "329ca532c7dba0ec8635e1d5d2b61b8b947e48bb",
-   "sha1_en": "a06b952987b6c8b13af7449ce9a8a24b3aa7c86c"
+   "sha1_fr": "aa95fd89c564b81d654470032562cfb0e6d1ab43",
+   "sha1_en": "f2fbb92231452490a7b4a11890c88718b12be817"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-Kelly/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-Kelly/README.en.md",
-   "sha1_fr": "e2742e736f6ea60afd3ddef1937f4047fbf9ae49",
-   "sha1_en": "fe58c08a458b05afcc36986ec1cad36f759aa96c"
+   "sha1_fr": "f7a3a579af807b720aadfcb9a466298f67cfb2c9",
+   "sha1_en": "dd3666a533a7eb5b2f16990052467a0d1ecbc678"
   },
   {
    "kind": "readme",
@@ -1395,7 +1395,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/LeveragedETFMomentum-QC/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/LeveragedETFMomentum-QC/README.en.md",
-   "sha1_fr": "1a37f588c628cf4b45bb70f4008b3fdad601879f",
+   "sha1_fr": "11f43902952cec3559dc66ff075f15f8ad2c0e63",
    "sha1_en": "83c5fd3250033bd76d272faeedf722e09c71e1cf"
   },
   {
@@ -1507,7 +1507,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Mamba-Crypto-Ranking/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Mamba-Crypto-Ranking/README.en.md",
-   "sha1_fr": "445429ffe60c765e78f5347e2389e6416920e571",
+   "sha1_fr": "4321578ec7b40784e3af7e6ef5c899b7b9829892",
    "sha1_en": "b23561b0367e364a3e0229e4a07de0be1604753b"
   },
   {
@@ -1535,21 +1535,21 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/MeanReversion/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/MeanReversion/README.en.md",
-   "sha1_fr": "b32d5cfcd384233553fc9d9dd19931c24c3e5547",
+   "sha1_fr": "bbebdca36410660c663a80b3f8d5da95aa596823",
    "sha1_en": "1116eaa70a1555bfe3874ee12a3e64a967bf0dfc"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/MomentumRegime-AdaptiveWeights/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/MomentumRegime-AdaptiveWeights/README.en.md",
-   "sha1_fr": "ca8529196e62177500e4c8db696a5827e5eafa47",
+   "sha1_fr": "604ad8217fd857880ec21ad5b3f2e0856fe72230",
    "sha1_en": "e04e17d896305ac2ca4d1f0b64b5d703d30d76ce"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Multi-Layer-EMA/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Multi-Layer-EMA/README.en.md",
-   "sha1_fr": "67926e248abd475d89af4623086860af8dd84d16",
+   "sha1_fr": "9299a31a1592aa1c18dcd6c7d52170670c8a965c",
    "sha1_en": "97402e6e84f3c07fbf35ebe8ce5af49cd39314f2"
   },
   {
@@ -1570,8 +1570,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/PairsTrading/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/PairsTrading/README.en.md",
-   "sha1_fr": "ac96e3a7d9cd69e16170a70a60c99b596fb1145d",
-   "sha1_en": "a8f83eb152465718954f7e569fede3d0708e21f4"
+   "sha1_fr": "dffd350deab1e4b96e221902f1bc8b5f5e011fa2",
+   "sha1_en": "6ca6f663177090ec5b71a0c67c6995939ee84ba4"
   },
   {
    "kind": "readme",
@@ -1584,7 +1584,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/RegimeSwitching/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/RegimeSwitching/README.en.md",
-   "sha1_fr": "f392fc5587ef8010aa3c13b6727f643fb07a438b",
+   "sha1_fr": "9d73c64d8ce7b2ccea7ec361b15d97b5fb16ae1c",
    "sha1_en": "149f158ba0dc479255697ab987fd6209aa1fcf92"
   },
   {
@@ -1605,7 +1605,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/SectorMomentum/README.en.md",
-   "sha1_fr": "d0851bf32910504fae4e8179713f97c72d51b3aa",
+   "sha1_fr": "76031050f662cf09fca5f4683c9dabfd249cab64",
    "sha1_en": "ff5055d1d4fa82ae8ef02c504cffd1d083258680"
   },
   {
@@ -1647,21 +1647,21 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/README.en.md",
-   "sha1_fr": "1e615eac61ab58c800684cc8d19e30b98c25db36",
-   "sha1_en": "41629afbce07b4185eddfab35659806a3a877201"
+   "sha1_fr": "b88da837ff9456b6c3b6e5fa3f6b2aa491fced9f",
+   "sha1_en": "21a7de934f98d95b3f637f54f6d4708c969c170c"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/README.en.md",
-   "sha1_fr": "358054426041f083636784d4fb59746f76446c90",
-   "sha1_en": "ab4ebfbce5390c0f54e4a6647935eec3774beccf"
+   "sha1_fr": "46417ac1317098331c64aeb7b28b53d4b2710958",
+   "sha1_en": "d7dfe3ca07ad311fde126827a82bc629f7ce8767"
   },
   {
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/VolTarget-Momentum/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/VolTarget-Momentum/README.en.md",
-   "sha1_fr": "3d0ee244eb2aef84cda62768456342c5c5213ef2",
+   "sha1_fr": "3b1e4ddb21b04b5dc43fadb7c8bf2eb118bb72f3",
    "sha1_en": "cbfea4388481685a13f0e38ee3977b8d9741f1ab"
   },
   {
@@ -1735,6 +1735,762 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups_en.lean",
+   "sha1_fr": "f330037d013bd2f779daca66fae22cec212db758",
+   "sha1_en": "494b99cc88a268e980d5303df87e106c0bad292b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Additive.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Additive_en.lean",
+   "sha1_fr": "f87cea6ea7a57e8539f2aaf2b7af7dd2c99b7be6",
+   "sha1_en": "b16b2141dcece10b7e2ffdadc0924766422ff4fd"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Basic.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Basic_en.lean",
+   "sha1_fr": "a29fbf422d7980353ba3c1e8afa5f9b94570af63",
+   "sha1_en": "b64ec8e16556bf9338338c9376202b08e84f249a"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Growth.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Growth_en.lean",
+   "sha1_fr": "7b323f767ff42e07df16f99eb5fcadec1abb3cf6",
+   "sha1_en": "ac7532f1c0c966b017792e1af18e3b5e83769f2b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Hom.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Hom_en.lean",
+   "sha1_fr": "7c00a6c2cecb1535964f3ed4bd26e6d7692bd69d",
+   "sha1_en": "f3dabe9bd1c743c7cb78ea7afafebb7859d2958d"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Iterates.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/FormalGroups/Iterates_en.lean",
+   "sha1_fr": "b8605ebb0d153e15454b33a8fb53bbdbf9d2c4d1",
+   "sha1_en": "58dcf2e58f406cfadec67c0ac4b05d5b95cddda4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/GKdim.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/GKdim_en.lean",
+   "sha1_fr": "92459dd303a1be08c1c3725dc2fe19cb4a1e9a61",
+   "sha1_en": "4f945a4a70e763af34ec3e7be0bb8b049e6b6b9d"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/GKdim/Core.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/GKdim/Core_en.lean",
+   "sha1_fr": "3ae42a8026e1f802bb784b81542b3a8c7464824d",
+   "sha1_en": "5052c6c0fa3b2c7e5586c4b9313ab01fda5bf2bb"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/GKdim/Defect.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/GKdim/Defect_en.lean",
+   "sha1_fr": "d6e7dbb26232692c7fcf7fdb830cfc54e2ced50c",
+   "sha1_en": "93c2d1d1d773275db7988f9997afa91fe99a4b89"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Adjunction.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Adjunction_en.lean",
+   "sha1_fr": "e092a5840e399ab42c0f2fba6684727aed5f2e73",
+   "sha1_en": "d970c9f60fd651586e2286e9a728bc2e82b39007"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Calibration.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Calibration_en.lean",
+   "sha1_fr": "148e2acf8880473bacf9414a00bc672b4b559dc2",
+   "sha1_en": "3855ff9dc3cb0f89b0013518e9c5346cd31c598d"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CanonicalProps.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CanonicalProps_en.lean",
+   "sha1_fr": "885d33326118835b39869e76f39c7a0b0892b4e5",
+   "sha1_en": "bbaf67a5b5b2c1ed23a1ae4024f203cec891db59"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CategoryAndSites.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CategoryAndSites_en.lean",
+   "sha1_fr": "b73ccd6706509bc33d7a591e31724292f036519c",
+   "sha1_en": "9c794b1696eabf294e169492808d89d9f0a4b760"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Classifier.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Classifier_en.lean",
+   "sha1_fr": "49db7bf8ead5b6d5851b785cffd0776cf810f8c6",
+   "sha1_en": "9243c8a55a3cad609e04e55789dd095e4e217838"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Comma.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Comma_en.lean",
+   "sha1_fr": "47912e2de611758a41ac0701d4ff150ef2ef54e4",
+   "sha1_en": "f755a4ab83d9095fd210c071fc3fbaa92390d5ae"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Conservative.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Conservative_en.lean",
+   "sha1_fr": "3dd7770d266dd3e155e332be6417116e236317c0",
+   "sha1_en": "5aec8064f78334d033183f051046e0cd08b2c5a5"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ConstantSheaf.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ConstantSheaf_en.lean",
+   "sha1_fr": "9c6cd0b5f6530f2a310c19a5baed9a21b4ff418b",
+   "sha1_en": "9e4d1e7d6173aad2c617edfed7d792f52988f5c4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Construction.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Construction_en.lean",
+   "sha1_fr": "2a0ddd9d7f995c434ed8568e00bd815abc96d57a",
+   "sha1_en": "e8348aee1e3b5688a3892db2571866a0c8d09c78"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Cover.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Cover_en.lean",
+   "sha1_fr": "ec8b782d84b6ff5f9e3e3778ed302bb18c997e36",
+   "sha1_en": "380faef8f6614261601ca284cf1546937a3cf851"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoverageGen.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoverageGen_en.lean",
+   "sha1_fr": "1ee799bf936936ef321c58c96f1cb67c3628dedf",
+   "sha1_en": "6704a2c83755ff24d6ca1737a477f5fb1903872e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversArrow_en.lean",
+   "sha1_fr": "a8962c20cc23bb281ed48207fe50651e208762f9",
+   "sha1_en": "f5ffac89803a4b57f01cde187361163db29b8b60"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversAtomicArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversAtomicArrow_en.lean",
+   "sha1_fr": "fef0718afb1fbab834964c0590d01d3a6fd480b2",
+   "sha1_en": "b8be0fcc4a9ab58e44822b0df3aa937d8b53715e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversBind.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversBind_en.lean",
+   "sha1_fr": "d6077b282f36e5bd49615a777874cff00aa544de",
+   "sha1_en": "4dd96a9dcbbc263a85243b452929cc4b64afa261"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoherentArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoherentArrow_en.lean",
+   "sha1_fr": "c6d5b7b96a4169419582d98b8b354f96b496d729",
+   "sha1_en": "fe8750f967688928fcd385b10c882b46428f2093"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreserving.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreserving_en.lean",
+   "sha1_fr": "e540fb4e33d2d32edb14f13ea5becb8d1c73cd2b",
+   "sha1_en": "0d2e73ced96b781ab0cd3057ac16361146f48750"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreservingLaws.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreservingLaws_en.lean",
+   "sha1_fr": "550eb168cbdb5e8d1e10c91938d67d56f3409bb8",
+   "sha1_en": "27a09e8b5dc31df94734267d370fcea1f367915c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverageArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverageArrow_en.lean",
+   "sha1_fr": "499d70f173cac79873fdc8a18f944094f2cb02eb",
+   "sha1_en": "045aba27c75590a3ed8b43421d96904f9756f9a0"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversEtaleArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversEtaleArrow_en.lean",
+   "sha1_fr": "786d83e8ea0ad6dd7a76c2cbcbad511d6d60169a",
+   "sha1_en": "cd4f0892aaa41d5c0ac10deeba1b5fafa12ea679"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversExtensiveArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversExtensiveArrow_en.lean",
+   "sha1_fr": "562b00332f09b5eb85132963e4214d449b910efe",
+   "sha1_en": "50616c187910c4bd202f1b3ebbcc62121eec36fa"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversExtremal.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversExtremal_en.lean",
+   "sha1_fr": "f466fa609723152b6621c8f4f7f3db2e6875ccf9",
+   "sha1_en": "747d2237e05fa92ec77dc2b9c31d707b43fc97ee"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversInducedTopology.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversInducedTopology_en.lean",
+   "sha1_fr": "ad4504a54ffce4ff2bf967a074d5d6397445fd08",
+   "sha1_en": "1f4ce02ecb2fe19a3180cc546a22bf31133024dc"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversLattice.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversLattice_en.lean",
+   "sha1_fr": "15c6814e1bd1193caa262ec8976d25b8a01392bb",
+   "sha1_en": "675765100964080b0bc6f7844e9c481f8ead7598"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversOfPretopology.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversOfPretopology_en.lean",
+   "sha1_fr": "dd2c541bf42927dd2940639db98051761313c90a",
+   "sha1_en": "f3a0d7a863abe7863584fc68b288aa935b118646"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversOrder.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversOrder_en.lean",
+   "sha1_fr": "b8057c42ea1723ad399ae539da7f546c9516016e",
+   "sha1_en": "5b9476d594490fac1d5ab5219591545acb734c81"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPrecoverageArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPrecoverageArrow_en.lean",
+   "sha1_fr": "c655dd3a16bb90d898df02d90277c4dd19c96cd1",
+   "sha1_en": "338d2928313d7ffc54ea95280b64e355948f0b2c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPretopologyArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPretopologyArrow_en.lean",
+   "sha1_fr": "cfe3f996d7315c6fc52c228d2108360faaa649dc",
+   "sha1_en": "92397b2961013c907927f57369b43a96e52e1da4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPullback.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPullback_en.lean",
+   "sha1_fr": "392645c364b4a1e33142c019646c7a4188362ac2",
+   "sha1_en": "31fff122abd0f1e8e87235a28b8d079ab04adc0b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPushforward.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversPushforward_en.lean",
+   "sha1_fr": "500c4e7d3c768ee0efcd072b84edfc7eba1baa0d",
+   "sha1_en": "e1cf2308fa208e958638a501a95db5586b0c1813"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversRegularArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversRegularArrow_en.lean",
+   "sha1_fr": "f2d0ad66d4a6c3b962d3ed7f00767f9c6710d7ab",
+   "sha1_en": "abbc43a2e12db052e999110b3f5d1a9053a4a138"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversTopologies.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversTopologies_en.lean",
+   "sha1_fr": "7997cc8da03847e92865b8138dc219f3f2872f02",
+   "sha1_en": "6735b9e7e28a44b48f9e51f47faf1de1e4038f72"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversZariskiArrow.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/CoversZariskiArrow_en.lean",
+   "sha1_fr": "a33c050f428601bc1b622f7099caf50a3e085b68",
+   "sha1_en": "f35dc9e062fe258d84ee91b884e06e9f7ebaf8a3"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/DenseTopology.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/DenseTopology_en.lean",
+   "sha1_fr": "05eb8fb8e66bca61b75334eb9eb4da171492b379",
+   "sha1_en": "1d2aa64c892d6c6f50e95cd170f4cf29ed5fdeb0"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/DirectImage.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/DirectImage_en.lean",
+   "sha1_fr": "0db9f99d8c1cf583fddd51af178411f1f189e2db",
+   "sha1_en": "4d0394065133a5b2afceaa903257514cae03767b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Equivalences.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Equivalences_en.lean",
+   "sha1_fr": "209603fe5d1d1a6becfd5c91f5dceb7583138fc2",
+   "sha1_en": "f0c3299c2522b1eb7888a9768f73709be1c95dc1"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalDirect.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalDirect_en.lean",
+   "sha1_fr": "2eb5584101040ba1df329790af87987dc39696d9",
+   "sha1_en": "42bfdfdf5208ed520ed65ef6eeb526b47ef7d3cb"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalTriple.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalTriple_en.lean",
+   "sha1_fr": "7e7d2f3119c76f091a4739bb4692428428eec1db",
+   "sha1_en": "462c5ba822ac7b1c24531fad680ef9731e2683e1"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Flasque.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Flasque_en.lean",
+   "sha1_fr": "0abfcdc36c9985eba57783f3486056f3cb526ffb",
+   "sha1_en": "8fa01c77398ef3965c365f84d744fc847064484f"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueAcyclic.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueAcyclic_en.lean",
+   "sha1_fr": "a932a306ffc05cb68886f9b374276e24c51477d8",
+   "sha1_en": "1a10a80edf791c3ea966aaa5d8840c682047dd5f"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueExact.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueExact_en.lean",
+   "sha1_fr": "4dca9acf7fd8f91166c077d278c8f82e08642adc",
+   "sha1_en": "cdb718ca893cbe78ca6fc580a7ab9b4afc8e361e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueQuotient.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueQuotient_en.lean",
+   "sha1_fr": "0744fdc7ce46c66d53e0600d0e3e90acf558f5e0",
+   "sha1_en": "70211aae1db8931971cefc3a1384f3daebe5af27"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueRetract.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueRetract_en.lean",
+   "sha1_fr": "77415cb7389d35cfc78ef3e68d3d46d493dae678",
+   "sha1_en": "96b492ab63d7b9f5718ec274a42ff00012eb3e4c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueStability.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/FlasqueStability_en.lean",
+   "sha1_fr": "bda2eabb2e8ae2b2c236d8e82cc1fcff24ea299f",
+   "sha1_en": "69b5cbe56ec1cd04852ebc4480011048c8c4280f"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Fppf.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Fppf_en.lean",
+   "sha1_fr": "6e94497f0c76c97b0f144153df89418f2485a0d9",
+   "sha1_en": "3faaef07ac2a1be5cfa15dcf24d1192cd50ce48e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Godement.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Godement_en.lean",
+   "sha1_fr": "6be96202adf3003d86bf3e04593381325ba24085",
+   "sha1_en": "0b43794393f22d02a7874e44072e664fb18eb350"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementAcyclicity.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementAcyclicity_en.lean",
+   "sha1_fr": "43f7c3ef5435b91b02f4b6aad03694553482e90f",
+   "sha1_en": "e67917f6e82f38580a4a68d3f6588ec452438c19"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementCanonicalDiff.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementCanonicalDiff_en.lean",
+   "sha1_fr": "9962007633126c02ef76a2a7fb6de78edac3f226",
+   "sha1_en": "0802b80259ae076450ef13d5ab15f7e542baa69b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementComplex.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementComplex_en.lean",
+   "sha1_fr": "b91cd7ec2a63e1b516fa65a754795338c1c3604c",
+   "sha1_en": "0075f80c5f06a811b554b787ca194d80406cbd62"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementExactness.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementExactness_en.lean",
+   "sha1_fr": "0b3269d1e746f25a08bfc149a15b640bc2aeff16",
+   "sha1_en": "f26db6a749eaa06bef7a9cb803c3aed4f87daaf3"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementFunctor.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementFunctor_en.lean",
+   "sha1_fr": "4671284bc04f80f88431967892dbd9711fd5fd91",
+   "sha1_en": "2849397fcee8b8cbc6ed3cf451177e904e63bf16"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementMono.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementMono_en.lean",
+   "sha1_fr": "dd6b8a7e3cbb42b10061fcf1c44effeeafba014e",
+   "sha1_en": "89510033c49e10199d058541089556ff4004a52a"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementResolution.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/GodementResolution_en.lean",
+   "sha1_fr": "83f5db196fe777317b48a7ea1a9aac12c7fa4360",
+   "sha1_en": "16a01f84054999cdd0111c636bece2741d654fb9"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/KanExtensions.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/KanExtensions_en.lean",
+   "sha1_fr": "2494920eb99d84a405f7fb5c233f07fa426c3e91",
+   "sha1_en": "49c670b21046559af71a9e20e3e7a64eba327b68"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/LawvereTierney.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/LawvereTierney_en.lean",
+   "sha1_fr": "e5ea305d84ad91ea7894800c6636c265ae91033b",
+   "sha1_en": "03d20b613ea3b57942c382bbab2978eb9f77268b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/LeftExact.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/LeftExact_en.lean",
+   "sha1_fr": "7b4f281b40e910798ff9fb40c302ebec15093201",
+   "sha1_en": "b42b26220433932268b01d010cc6e099dbb4cd9d"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Limits.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Limits_en.lean",
+   "sha1_fr": "d40b78c38503ea0d27967e68f852867519ef8497",
+   "sha1_en": "9550d46438944bdb415c8aa930adc86d43913899"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/LocalSurjectivitySpectrum.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/LocalSurjectivitySpectrum_en.lean",
+   "sha1_fr": "bcb1ee146d0f3109bb3465fc4239eff6715cf09c",
+   "sha1_en": "57b163d237a1ca527f7ea8c2d26e2fec69b29c98"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/MathlibMap.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/MathlibMap_en.lean",
+   "sha1_fr": "a8f16b036daf4f112f4e7ad4ba1f18ef757aeb52",
+   "sha1_en": "84d2c68a5d9153f392f016eee78cb6548e2a4cd4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/MayerVietorisSquare.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/MayerVietorisSquare_en.lean",
+   "sha1_fr": "a08316d7a1eeef4a68d7ec0a466c258b8a7009ac",
+   "sha1_en": "001965accba2c20f09d5c11c363e370a68f0fa1b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Monads.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Monads_en.lean",
+   "sha1_fr": "013206ea8fd1bdadd2a58f12d9f89d1667d49628",
+   "sha1_en": "4b7cfead725cfbeb35a66e1373e9dcf986cb0c85"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Monodromie.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Monodromie_en.lean",
+   "sha1_fr": "de05fed95012d08ec38815df6e00c3bfe96b67fb",
+   "sha1_en": "ca250edcb46c9aedd8928c66147a39721564fc5e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/MonoidalCategories.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/MonoidalCategories_en.lean",
+   "sha1_fr": "d4c5ed8048b6a3f223e121ced1508173ed0d8527",
+   "sha1_en": "a6fb3cc5716083cb3040f827a2d3957e174fbc1c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PlusConstruction.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PlusConstruction_en.lean",
+   "sha1_fr": "cd57ef10e089e92780864aa76a82fe2257bdb63d",
+   "sha1_en": "b3eeede794bb716e6abed2494b560aa061074589"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PullbackCoversLaws.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PullbackCoversLaws_en.lean",
+   "sha1_fr": "5b9242eef173b512b8924ff0d2557ee862c45c8c",
+   "sha1_en": "77a4b3d20a808c824b606b7feb8b67e58ec2ccad"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctor.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctor_en.lean",
+   "sha1_fr": "1e5adaf1c59443f00be74d13982cffa1bc4bc86d",
+   "sha1_en": "e2df3c7234e7c6f0be8c2e99bbfb874245998a18"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctorLaws.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctorLaws_en.lean",
+   "sha1_fr": "0cae31aad039951aeef768e814b494e13467a22b",
+   "sha1_en": "15166bf13021b9415d3da9e09c850578702d0258"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SchemesTour.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SchemesTour_en.lean",
+   "sha1_fr": "60711c5583a470f9e69c7bddabd64ac2ed921b32",
+   "sha1_en": "588993cf45140d216651fb005f91b3f039f3c057"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SerreMap.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SerreMap_en.lean",
+   "sha1_fr": "d9341f74f7ee7dd9ffc676b9d28688274e4d9fc8",
+   "sha1_en": "aca5151c4719730bae665b573d446fa686e96f2d"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafBasics.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafBasics_en.lean",
+   "sha1_fr": "7926b1d66cc53a16a1bb3b15f65c222e93ec8623",
+   "sha1_en": "4cf845c0c5d96dc3487da03086bf2d1538a949e1"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic_en.lean",
+   "sha1_fr": "cd3715209504e40de3921f17419571fc09f4d992",
+   "sha1_en": "8a637bffe5b54ecbf7ee617e7c9123bf81b3e2b4"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Cech.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Cech_en.lean",
+   "sha1_fr": "32f2a586f02161574517f3750cb196d76695b219",
+   "sha1_en": "306509e3a9e0523616c25dcdabc89485c896cbe2"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Godement.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Godement_en.lean",
+   "sha1_fr": "1b133c49bac8f7317710c211089df937f08c9ba6",
+   "sha1_en": "258686671fccac44e4bc8ea629ad351826073525"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris_en.lean",
+   "sha1_fr": "1ab6c9258827fd702f57be67bc6a4813aae9a126",
+   "sha1_en": "9b72eb4c8247366bba6b5ee17fd281cf259f741a"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCondition.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCondition_en.lean",
+   "sha1_fr": "bbf5bae9e8e8edd53659948c83073cf236024322",
+   "sha1_en": "ad38fe91e093f1ecd31431265951c314613215ba"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionCharacterization.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionCharacterization_en.lean",
+   "sha1_fr": "3f29001e4f55501ec3959e886b412d4a06e0e7be",
+   "sha1_en": "87abdbf0f4f9030d958fc6b2180581718896d7d3"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionInvariance.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionInvariance_en.lean",
+   "sha1_fr": "65e6925b216a9927d04cdcb08052ee0e682945d1",
+   "sha1_en": "862b2a3180c45073eec8297522e7e10d73975c5c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafHom.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafHom_en.lean",
+   "sha1_fr": "e9ecaccaf31045cd1521637518482994d0bd7b6c",
+   "sha1_en": "c77758d29b53816feffd5682e0fb339a593c221c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafTopologySpectrum.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafTopologySpectrum_en.lean",
+   "sha1_fr": "f167fa161cf7b3e677adbac5ed7535f94a2c65eb",
+   "sha1_en": "bafcadb92a589e4daf009005da872bc91110c3c5"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Sheafification.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Sheafification_en.lean",
+   "sha1_fr": "362131ee213fd5378eacff8660d929274198c43f",
+   "sha1_en": "9ed28605f9edcc8322b5b9bd020798c64a012e08"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SieveGenerate.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SieveGenerate_en.lean",
+   "sha1_fr": "7df6b3da56435aafde45d8bbc90c5ceb91725604",
+   "sha1_en": "3fa53c391faa9d339d6c5c459a3ad1a86637be2c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SieveLattice.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SieveLattice_en.lean",
+   "sha1_fr": "e86cc2733def7eb1de2e697f20e13c8fad4324ac",
+   "sha1_en": "5f07010a26eeb40435f4a75987e2d8824130975e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SieveOps.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SieveOps_en.lean",
+   "sha1_fr": "95023045031587bb4c96983380f51bad0678536c",
+   "sha1_en": "d082dfdbc66ad5263e158af94b33cea2661bb3b5"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SitePoints.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SitePoints_en.lean",
+   "sha1_fr": "89b593024fd1fc83e40663675574b2abb330ec2b",
+   "sha1_en": "33e6ca882ee0f68fa5da29fdda88f1667fa91f43"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SitesComparison.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SitesComparison_en.lean",
+   "sha1_fr": "1297e34c53bc4a5ff85ea25ee7c48d8460c9ae07",
+   "sha1_en": "0d3f0c9cad42696313417189c7f148de89af4a59"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Skyscraper.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Skyscraper_en.lean",
+   "sha1_fr": "858e73be11047400ed4262ba553a10d7b8634c4b",
+   "sha1_en": "bbe4df921318255b2d45b4185303f35b5a53b5e8"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Spaces.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Spaces_en.lean",
+   "sha1_fr": "0ce7fe7b6aeccfeb929b978deae3334b7884f930",
+   "sha1_en": "10c939a705d38d582cb91a3461e01085b9bbf541"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SpacesMathlib.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SpacesMathlib_en.lean",
+   "sha1_fr": "1b048b6223ba0b9f156660ae01f10df951826cbb",
+   "sha1_en": "6a9760db3a836f0fc4d1991ce969e7b6d1f95ee9"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SpacesSubcanonical.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SpacesSubcanonical_en.lean",
+   "sha1_fr": "5182e6b665bcaacfe700ac910b005541a6b58165",
+   "sha1_en": "8c0a0394308993a0fdcf7f44726f3debaa883ea0"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkCharacterization.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkCharacterization_en.lean",
+   "sha1_fr": "eb02beb79733d37a8eb405e8e228f1f34b294d2f",
+   "sha1_en": "6d5141354f10fdfd8c48e0d1656852790df58ee6"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkGluing.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkGluing_en.lean",
+   "sha1_fr": "7e0dd2ec0c5b14773de57d10ebeba3b21b3aa5f7",
+   "sha1_en": "a90d83a5f262dcf6f784c090d4413c333c6179f8"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkPoints.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkPoints_en.lean",
+   "sha1_fr": "d18d02bdf1bcb0567731c33696e26ffa58aed37d",
+   "sha1_en": "2f06ee72328e050858babb7a260b538945575bc5"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkSeparated.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/StalkSeparated_en.lean",
+   "sha1_fr": "b728b8608ac40eb66a1cb795b9d45bf9f4c23e73",
+   "sha1_en": "a6edb0529e375a0af29ca22102bece0d35728f0e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Stalks.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Stalks_en.lean",
+   "sha1_fr": "283108798c682552ad3bcb94e870137bede57a89",
+   "sha1_en": "0f53fe35e18b4976351d95ff60b05c887c33e248"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Subcanonical.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/Subcanonical_en.lean",
+   "sha1_fr": "188535d157c8bd29c00279df82032e0dd4c85294",
+   "sha1_en": "430d5ec630c015e8b20d783cb68d7f72810efb95"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/TopologyDictionary.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/TopologyDictionary_en.lean",
+   "sha1_fr": "91d9102cb030c88773a86444fd842eb79b5801a8",
+   "sha1_en": "4d89521d96765e39156fe23b53f670fb9947ac5e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/TopologyLattice.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/TopologyLattice_en.lean",
+   "sha1_fr": "398723073e48982bd66763d8a1de30ba7a549bf9",
+   "sha1_en": "c4d198477b4aca1b9dfd9d9a1ad5a2631ae4d770"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/YonedaLemma.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/YonedaLemma_en.lean",
+   "sha1_fr": "8b195e97d43fe49c2a445939416567d31a9aac69",
+   "sha1_en": "4abac0583067cdd885d321b861dadb9499c63037"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ZariskiSite.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/ZariskiSite_en.lean",
+   "sha1_fr": "db7dc29d605c9b23027d7dd0c174d4a4606205ec",
+   "sha1_en": "8716dc7d691b47b84d7e2010616e676cf55141a9"
+  },
+  {
+   "kind": "readme",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.md",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.en.md",
+   "sha1_fr": "5e0b433b94d7a42269567d11b7314c468078d3fb",
+   "sha1_en": "a43ff0d5c359394885fdbf4f3c29d740b8bd278a"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke_en.lean",
    "sha1_fr": "1aee3226602f775d45bca891e62f22d2ff762a87",
@@ -1795,6 +2551,181 @@
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/README.en.md",
    "sha1_fr": "57adcd39b63e22ad5e27cfdd09fb9663fb55542b",
    "sha1_en": "33dc60a7267f94fb5c4f34e45bd525a88c3528c8"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots_en.lean",
+   "sha1_fr": "56efe973e50920e313be4a5bd5ce52a848990a4e",
+   "sha1_en": "e91cf8cc4ae344a933e4c7562c7a62a54995d295"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/AlexanderTrivial.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/AlexanderTrivial_en.lean",
+   "sha1_fr": "7fc59b33bd5b7fdd84ebe35919ad9e7278f7f445",
+   "sha1_en": "e431864f98fe75e964995f25edfa895626a5c681"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ArcPartition.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ArcPartition_en.lean",
+   "sha1_fr": "211ef1fb29b0c1cfbd8e821e20e04d8a98759fa5",
+   "sha1_en": "03e7e6edfa5ca84c3ced9f4f923fa8a5fa50fc29"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Basic.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Basic_en.lean",
+   "sha1_fr": "d555cd05efe6b827c8357bbc0b3269220f0e66d5",
+   "sha1_en": "6767a4653c3942285ffb09fbdbe38d914f08f566"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/BoundedEnumeration.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/BoundedEnumeration_en.lean",
+   "sha1_fr": "b7c37c6f5d0ba1c6faa447a114415354facaf6e3",
+   "sha1_en": "c7081d130395000b9167f0c345874f99ae2fdfcd"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Conway.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Conway_en.lean",
+   "sha1_fr": "e2a297515d6ec896e95a9b9d03fe9509b576fff2",
+   "sha1_en": "b2cbdebcaa5084eb55f38dca92860a6411a398fb"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ConwayKTMutation.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ConwayKTMutation_en.lean",
+   "sha1_fr": "d86e8a0e1602c873c63bb114d3607e7721c3d1c1",
+   "sha1_en": "d6a0f543b29734deb1a72fb53048e919fe4e55ba"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ConwayNotation.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ConwayNotation_en.lean",
+   "sha1_fr": "54b8c060cc3853d51cd2b1ba1329c0cdd16821d5",
+   "sha1_en": "3db3750000d5f99a99816ba571c6dd38463dc4c5"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ConwayPD.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ConwayPD_en.lean",
+   "sha1_fr": "10896b133e27a8c4a3008b2c935ecd943a4fcee4",
+   "sha1_en": "c7ef5e9c345781503a983fd375657da4ebfbac50"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/FigureEight.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/FigureEight_en.lean",
+   "sha1_fr": "7e27b6259d65d11013faca221b8f670a7a74f7d0",
+   "sha1_en": "444a8e3e004c11e6b4046e6a4e335784001e60b9"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
+   "sha1_fr": "d1cfd8812220655b4fa240db0756c93221586124",
+   "sha1_en": "703bd23c2c39f74d8d8ce789eef3fbe00bd67902"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Jones.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Jones_en.lean",
+   "sha1_fr": "15031a2c5ee80efc4eebf5035dc885a58c56eeed",
+   "sha1_en": "6d0d9f1c0b7eb2a01a2168df80da30f5bf06714e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Khovanov.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Khovanov_en.lean",
+   "sha1_fr": "c7c8e3d608235742e7624d0cdf73f2083bb2f006",
+   "sha1_en": "562e927870df82a96180c680fc4aa348423564fa"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Lidman.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Lidman_en.lean",
+   "sha1_fr": "fefadc00c0cbf38dc5764edc1cb7ac00a44c39bd",
+   "sha1_en": "49216ecb31134899df809de9ab2598e942c7c304"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/MathlibPrerequisites.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/MathlibPrerequisites_en.lean",
+   "sha1_fr": "c6978f84a3ac3d0763ca8215354550823a691c33",
+   "sha1_en": "601034cf86ccd7f469fd70168a65ea46a122a9a3"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Mutation.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Mutation_en.lean",
+   "sha1_fr": "8fe675d948f03ddcee39b2dc13766906c5049d6e",
+   "sha1_en": "b71dc3be18ae74e13b65dccb68a81a1f19f56e78"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Redraw.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Redraw_en.lean",
+   "sha1_fr": "0b35e24144ac0c1e6cce769272d7775ee35ade88",
+   "sha1_en": "80bd683fb504f89551ae09c4940f922c7dcb4fc6"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Reidemeister.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Reidemeister_en.lean",
+   "sha1_fr": "3a1f6609ed46bb15a61335d6f967e66fc38e4431",
+   "sha1_en": "9cfb0b92bd3738ca521fbcb3a80fb340138a05a9"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterAny.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterAny_en.lean",
+   "sha1_fr": "d4f83beaef03d5bd0cd4d13a07cf81fdfe26197b",
+   "sha1_en": "f3402f3a8d2141ad063ba58d6c080ef26b91731f"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterCombinatorial.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterCombinatorial_en.lean",
+   "sha1_fr": "36c4ec383a8268068eb38d7f9b4ddf9b610e704f",
+   "sha1_en": "b61730b83c21cb2ca850d57213bef2452b0e5b22"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterInvariance.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterInvariance_en.lean",
+   "sha1_fr": "15a37ad2546edd05f87cffb1ec2ed8113e65afa1",
+   "sha1_en": "3d0b041ac20a6683d1023e9937d33ad2e24e2205"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterMoves.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterMoves_en.lean",
+   "sha1_fr": "8bcd6ee37b603a0637fc8efc71337f761231b71e",
+   "sha1_en": "6b3762d815473315d18533606b0f5d6dc93e52ea"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Slice.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Slice_en.lean",
+   "sha1_fr": "2f8844506cd3fd50ca3f506e4857e886046ecfa2",
+   "sha1_en": "a02cba9c092e6905418bfcc9446e43db25a207b8"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Tangle.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Tangle_en.lean",
+   "sha1_fr": "bef33f49fb4aca46b71d90004109b8ff27578864",
+   "sha1_en": "77505c9eeb26fcf0cc63ec702e1713c42654feaa"
+  },
+  {
+   "kind": "readme",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.md",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/README.en.md",
+   "sha1_fr": "385bb87ec3cb9ecf07b4014810cc9216a05967d7",
+   "sha1_en": "7bc0c050340c609b9d9241064330d8b13d8e5d48"
   },
   {
    "kind": "lean",
@@ -2164,8 +3095,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Rectangles_en.lean",
-   "sha1_fr": "88afdb5eead06764879dcf39f205d945193e03a9",
-   "sha1_en": "db0c29aae3c63e4884e91b10fe1c24d1a574c26b"
+   "sha1_fr": "8aaf5f445efa14c4c527743f7d88f115e39bfa85",
+   "sha1_en": "4e2727d2bc55843ad329784fc67ba1ab6b290bb2"
   },
   {
    "kind": "lean",
@@ -2240,9 +3171,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb",
-   "sha1_fr": "85622ef1a30ac891f92fa090e9eed38ff158574b",
+   "sha1_fr": "fafc545ece444e4dd5759b86331b281c7594b774",
    "sha1_en": "1ef3d6107a342bd673d29ea548b3c602d2a159f5",
-   "sources_sha1_fr": "0cb20f86c4d108d0a6b6b666be0c47600637cf70",
+   "sources_sha1_fr": "0d76f52304fa169131babc3788ae49333bf760d5",
    "sources_sha1_en": "4d3ff5dc70fd98e08fe6ec70eacf48a8ac75cd52"
   },
   {
@@ -2262,762 +3193,6 @@
    "sha1_en": "e8d390158d9c04e6627a3f1f6aa0f05d3e767541",
    "sources_sha1_fr": "fa989971eb226a761448f1f49bdc5105cd28aaa0",
    "sources_sha1_en": "85c597fb82d29296ef678f40525e4caa3f205038"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups_en.lean",
-   "sha1_fr": "f330037d013bd2f779daca66fae22cec212db758",
-   "sha1_en": "494b99cc88a268e980d5303df87e106c0bad292b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Additive.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Additive_en.lean",
-   "sha1_fr": "f87cea6ea7a57e8539f2aaf2b7af7dd2c99b7be6",
-   "sha1_en": "b16b2141dcece10b7e2ffdadc0924766422ff4fd"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Basic.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Basic_en.lean",
-   "sha1_fr": "a29fbf422d7980353ba3c1e8afa5f9b94570af63",
-   "sha1_en": "b64ec8e16556bf9338338c9376202b08e84f249a"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Growth.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Growth_en.lean",
-   "sha1_fr": "7b323f767ff42e07df16f99eb5fcadec1abb3cf6",
-   "sha1_en": "ac7532f1c0c966b017792e1af18e3b5e83769f2b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Hom.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Hom_en.lean",
-   "sha1_fr": "7c00a6c2cecb1535964f3ed4bd26e6d7692bd69d",
-   "sha1_en": "f3dabe9bd1c743c7cb78ea7afafebb7859d2958d"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Iterates.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/FormalGroups/Iterates_en.lean",
-   "sha1_fr": "b8605ebb0d153e15454b33a8fb53bbdbf9d2c4d1",
-   "sha1_en": "58dcf2e58f406cfadec67c0ac4b05d5b95cddda4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim_en.lean",
-   "sha1_fr": "92459dd303a1be08c1c3725dc2fe19cb4a1e9a61",
-   "sha1_en": "4f945a4a70e763af34ec3e7be0bb8b049e6b6b9d"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Core.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Core_en.lean",
-   "sha1_fr": "3ae42a8026e1f802bb784b81542b3a8c7464824d",
-   "sha1_en": "5052c6c0fa3b2c7e5586c4b9313ab01fda5bf2bb"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Defect.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/GKdim/Defect_en.lean",
-   "sha1_fr": "d6e7dbb26232692c7fcf7fdb830cfc54e2ced50c",
-   "sha1_en": "93c2d1d1d773275db7988f9997afa91fe99a4b89"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Adjunction.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Adjunction_en.lean",
-   "sha1_fr": "e092a5840e399ab42c0f2fba6684727aed5f2e73",
-   "sha1_en": "d970c9f60fd651586e2286e9a728bc2e82b39007"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Calibration.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Calibration_en.lean",
-   "sha1_fr": "148e2acf8880473bacf9414a00bc672b4b559dc2",
-   "sha1_en": "3855ff9dc3cb0f89b0013518e9c5346cd31c598d"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CanonicalProps.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CanonicalProps_en.lean",
-   "sha1_fr": "885d33326118835b39869e76f39c7a0b0892b4e5",
-   "sha1_en": "bbaf67a5b5b2c1ed23a1ae4024f203cec891db59"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CategoryAndSites.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CategoryAndSites_en.lean",
-   "sha1_fr": "b73ccd6706509bc33d7a591e31724292f036519c",
-   "sha1_en": "9c794b1696eabf294e169492808d89d9f0a4b760"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Classifier.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Classifier_en.lean",
-   "sha1_fr": "49db7bf8ead5b6d5851b785cffd0776cf810f8c6",
-   "sha1_en": "9243c8a55a3cad609e04e55789dd095e4e217838"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Comma.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Comma_en.lean",
-   "sha1_fr": "47912e2de611758a41ac0701d4ff150ef2ef54e4",
-   "sha1_en": "f755a4ab83d9095fd210c071fc3fbaa92390d5ae"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Conservative.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Conservative_en.lean",
-   "sha1_fr": "3dd7770d266dd3e155e332be6417116e236317c0",
-   "sha1_en": "5aec8064f78334d033183f051046e0cd08b2c5a5"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ConstantSheaf.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ConstantSheaf_en.lean",
-   "sha1_fr": "9c6cd0b5f6530f2a310c19a5baed9a21b4ff418b",
-   "sha1_en": "9e4d1e7d6173aad2c617edfed7d792f52988f5c4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Construction.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Construction_en.lean",
-   "sha1_fr": "2a0ddd9d7f995c434ed8568e00bd815abc96d57a",
-   "sha1_en": "e8348aee1e3b5688a3892db2571866a0c8d09c78"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Cover.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Cover_en.lean",
-   "sha1_fr": "ec8b782d84b6ff5f9e3e3778ed302bb18c997e36",
-   "sha1_en": "380faef8f6614261601ca284cf1546937a3cf851"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoverageGen.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoverageGen_en.lean",
-   "sha1_fr": "1ee799bf936936ef321c58c96f1cb67c3628dedf",
-   "sha1_en": "6704a2c83755ff24d6ca1737a477f5fb1903872e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversArrow_en.lean",
-   "sha1_fr": "a8962c20cc23bb281ed48207fe50651e208762f9",
-   "sha1_en": "f5ffac89803a4b57f01cde187361163db29b8b60"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversAtomicArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversAtomicArrow_en.lean",
-   "sha1_fr": "fef0718afb1fbab834964c0590d01d3a6fd480b2",
-   "sha1_en": "b8be0fcc4a9ab58e44822b0df3aa937d8b53715e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversBind.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversBind_en.lean",
-   "sha1_fr": "d6077b282f36e5bd49615a777874cff00aa544de",
-   "sha1_en": "4dd96a9dcbbc263a85243b452929cc4b64afa261"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoherentArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoherentArrow_en.lean",
-   "sha1_fr": "c6d5b7b96a4169419582d98b8b354f96b496d729",
-   "sha1_en": "fe8750f967688928fcd385b10c882b46428f2093"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreserving.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreserving_en.lean",
-   "sha1_fr": "e540fb4e33d2d32edb14f13ea5becb8d1c73cd2b",
-   "sha1_en": "0d2e73ced96b781ab0cd3057ac16361146f48750"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreservingLaws.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverPreservingLaws_en.lean",
-   "sha1_fr": "550eb168cbdb5e8d1e10c91938d67d56f3409bb8",
-   "sha1_en": "27a09e8b5dc31df94734267d370fcea1f367915c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverageArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversCoverageArrow_en.lean",
-   "sha1_fr": "499d70f173cac79873fdc8a18f944094f2cb02eb",
-   "sha1_en": "045aba27c75590a3ed8b43421d96904f9756f9a0"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversEtaleArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversEtaleArrow_en.lean",
-   "sha1_fr": "786d83e8ea0ad6dd7a76c2cbcbad511d6d60169a",
-   "sha1_en": "cd4f0892aaa41d5c0ac10deeba1b5fafa12ea679"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversExtensiveArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversExtensiveArrow_en.lean",
-   "sha1_fr": "562b00332f09b5eb85132963e4214d449b910efe",
-   "sha1_en": "50616c187910c4bd202f1b3ebbcc62121eec36fa"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversExtremal.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversExtremal_en.lean",
-   "sha1_fr": "f466fa609723152b6621c8f4f7f3db2e6875ccf9",
-   "sha1_en": "747d2237e05fa92ec77dc2b9c31d707b43fc97ee"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversInducedTopology.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversInducedTopology_en.lean",
-   "sha1_fr": "ad4504a54ffce4ff2bf967a074d5d6397445fd08",
-   "sha1_en": "1f4ce02ecb2fe19a3180cc546a22bf31133024dc"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversLattice.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversLattice_en.lean",
-   "sha1_fr": "15c6814e1bd1193caa262ec8976d25b8a01392bb",
-   "sha1_en": "675765100964080b0bc6f7844e9c481f8ead7598"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversOfPretopology.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversOfPretopology_en.lean",
-   "sha1_fr": "dd2c541bf42927dd2940639db98051761313c90a",
-   "sha1_en": "f3a0d7a863abe7863584fc68b288aa935b118646"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversOrder.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversOrder_en.lean",
-   "sha1_fr": "b8057c42ea1723ad399ae539da7f546c9516016e",
-   "sha1_en": "5b9476d594490fac1d5ab5219591545acb734c81"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPrecoverageArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPrecoverageArrow_en.lean",
-   "sha1_fr": "c655dd3a16bb90d898df02d90277c4dd19c96cd1",
-   "sha1_en": "338d2928313d7ffc54ea95280b64e355948f0b2c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPretopologyArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPretopologyArrow_en.lean",
-   "sha1_fr": "cfe3f996d7315c6fc52c228d2108360faaa649dc",
-   "sha1_en": "92397b2961013c907927f57369b43a96e52e1da4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPullback.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPullback_en.lean",
-   "sha1_fr": "392645c364b4a1e33142c019646c7a4188362ac2",
-   "sha1_en": "31fff122abd0f1e8e87235a28b8d079ab04adc0b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPushforward.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversPushforward_en.lean",
-   "sha1_fr": "500c4e7d3c768ee0efcd072b84edfc7eba1baa0d",
-   "sha1_en": "e1cf2308fa208e958638a501a95db5586b0c1813"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversRegularArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversRegularArrow_en.lean",
-   "sha1_fr": "f2d0ad66d4a6c3b962d3ed7f00767f9c6710d7ab",
-   "sha1_en": "abbc43a2e12db052e999110b3f5d1a9053a4a138"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversTopologies.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversTopologies_en.lean",
-   "sha1_fr": "7997cc8da03847e92865b8138dc219f3f2872f02",
-   "sha1_en": "6735b9e7e28a44b48f9e51f47faf1de1e4038f72"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversZariskiArrow.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/CoversZariskiArrow_en.lean",
-   "sha1_fr": "a33c050f428601bc1b622f7099caf50a3e085b68",
-   "sha1_en": "f35dc9e062fe258d84ee91b884e06e9f7ebaf8a3"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/DenseTopology.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/DenseTopology_en.lean",
-   "sha1_fr": "05eb8fb8e66bca61b75334eb9eb4da171492b379",
-   "sha1_en": "1d2aa64c892d6c6f50e95cd170f4cf29ed5fdeb0"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/DirectImage.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/DirectImage_en.lean",
-   "sha1_fr": "0db9f99d8c1cf583fddd51af178411f1f189e2db",
-   "sha1_en": "4d0394065133a5b2afceaa903257514cae03767b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Equivalences.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Equivalences_en.lean",
-   "sha1_fr": "209603fe5d1d1a6becfd5c91f5dceb7583138fc2",
-   "sha1_en": "f0c3299c2522b1eb7888a9768f73709be1c95dc1"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalDirect.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalDirect_en.lean",
-   "sha1_fr": "2eb5584101040ba1df329790af87987dc39696d9",
-   "sha1_en": "42bfdfdf5208ed520ed65ef6eeb526b47ef7d3cb"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalTriple.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ExceptionalTriple_en.lean",
-   "sha1_fr": "7e7d2f3119c76f091a4739bb4692428428eec1db",
-   "sha1_en": "462c5ba822ac7b1c24531fad680ef9731e2683e1"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Flasque.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Flasque_en.lean",
-   "sha1_fr": "0abfcdc36c9985eba57783f3486056f3cb526ffb",
-   "sha1_en": "8fa01c77398ef3965c365f84d744fc847064484f"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueAcyclic.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueAcyclic_en.lean",
-   "sha1_fr": "a932a306ffc05cb68886f9b374276e24c51477d8",
-   "sha1_en": "1a10a80edf791c3ea966aaa5d8840c682047dd5f"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueExact.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueExact_en.lean",
-   "sha1_fr": "4dca9acf7fd8f91166c077d278c8f82e08642adc",
-   "sha1_en": "cdb718ca893cbe78ca6fc580a7ab9b4afc8e361e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueQuotient.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueQuotient_en.lean",
-   "sha1_fr": "0744fdc7ce46c66d53e0600d0e3e90acf558f5e0",
-   "sha1_en": "70211aae1db8931971cefc3a1384f3daebe5af27"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueRetract.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueRetract_en.lean",
-   "sha1_fr": "77415cb7389d35cfc78ef3e68d3d46d493dae678",
-   "sha1_en": "96b492ab63d7b9f5718ec274a42ff00012eb3e4c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueStability.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/FlasqueStability_en.lean",
-   "sha1_fr": "bda2eabb2e8ae2b2c236d8e82cc1fcff24ea299f",
-   "sha1_en": "69b5cbe56ec1cd04852ebc4480011048c8c4280f"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Fppf.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Fppf_en.lean",
-   "sha1_fr": "6e94497f0c76c97b0f144153df89418f2485a0d9",
-   "sha1_en": "3faaef07ac2a1be5cfa15dcf24d1192cd50ce48e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Godement.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Godement_en.lean",
-   "sha1_fr": "6be96202adf3003d86bf3e04593381325ba24085",
-   "sha1_en": "0b43794393f22d02a7874e44072e664fb18eb350"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementAcyclicity.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementAcyclicity_en.lean",
-   "sha1_fr": "43f7c3ef5435b91b02f4b6aad03694553482e90f",
-   "sha1_en": "e67917f6e82f38580a4a68d3f6588ec452438c19"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementCanonicalDiff.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementCanonicalDiff_en.lean",
-   "sha1_fr": "9962007633126c02ef76a2a7fb6de78edac3f226",
-   "sha1_en": "0802b80259ae076450ef13d5ab15f7e542baa69b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementComplex.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementComplex_en.lean",
-   "sha1_fr": "b91cd7ec2a63e1b516fa65a754795338c1c3604c",
-   "sha1_en": "0075f80c5f06a811b554b787ca194d80406cbd62"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementExactness.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementExactness_en.lean",
-   "sha1_fr": "0b3269d1e746f25a08bfc149a15b640bc2aeff16",
-   "sha1_en": "f26db6a749eaa06bef7a9cb803c3aed4f87daaf3"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementFunctor.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementFunctor_en.lean",
-   "sha1_fr": "4671284bc04f80f88431967892dbd9711fd5fd91",
-   "sha1_en": "2849397fcee8b8cbc6ed3cf451177e904e63bf16"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementMono.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementMono_en.lean",
-   "sha1_fr": "dd6b8a7e3cbb42b10061fcf1c44effeeafba014e",
-   "sha1_en": "89510033c49e10199d058541089556ff4004a52a"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementResolution.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/GodementResolution_en.lean",
-   "sha1_fr": "83f5db196fe777317b48a7ea1a9aac12c7fa4360",
-   "sha1_en": "16a01f84054999cdd0111c636bece2741d654fb9"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/KanExtensions.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/KanExtensions_en.lean",
-   "sha1_fr": "2494920eb99d84a405f7fb5c233f07fa426c3e91",
-   "sha1_en": "49c670b21046559af71a9e20e3e7a64eba327b68"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/LawvereTierney.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/LawvereTierney_en.lean",
-   "sha1_fr": "e5ea305d84ad91ea7894800c6636c265ae91033b",
-   "sha1_en": "03d20b613ea3b57942c382bbab2978eb9f77268b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/LeftExact.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/LeftExact_en.lean",
-   "sha1_fr": "7b4f281b40e910798ff9fb40c302ebec15093201",
-   "sha1_en": "b42b26220433932268b01d010cc6e099dbb4cd9d"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Limits.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Limits_en.lean",
-   "sha1_fr": "d40b78c38503ea0d27967e68f852867519ef8497",
-   "sha1_en": "9550d46438944bdb415c8aa930adc86d43913899"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/LocalSurjectivitySpectrum.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/LocalSurjectivitySpectrum_en.lean",
-   "sha1_fr": "bcb1ee146d0f3109bb3465fc4239eff6715cf09c",
-   "sha1_en": "57b163d237a1ca527f7ea8c2d26e2fec69b29c98"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/MathlibMap.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/MathlibMap_en.lean",
-   "sha1_fr": "a8f16b036daf4f112f4e7ad4ba1f18ef757aeb52",
-   "sha1_en": "84d2c68a5d9153f392f016eee78cb6548e2a4cd4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/MayerVietorisSquare.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/MayerVietorisSquare_en.lean",
-   "sha1_fr": "a08316d7a1eeef4a68d7ec0a466c258b8a7009ac",
-   "sha1_en": "001965accba2c20f09d5c11c363e370a68f0fa1b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Monads.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Monads_en.lean",
-   "sha1_fr": "013206ea8fd1bdadd2a58f12d9f89d1667d49628",
-   "sha1_en": "4b7cfead725cfbeb35a66e1373e9dcf986cb0c85"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Monodromie.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Monodromie_en.lean",
-   "sha1_fr": "de05fed95012d08ec38815df6e00c3bfe96b67fb",
-   "sha1_en": "ca250edcb46c9aedd8928c66147a39721564fc5e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/MonoidalCategories.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/MonoidalCategories_en.lean",
-   "sha1_fr": "d4c5ed8048b6a3f223e121ced1508173ed0d8527",
-   "sha1_en": "a6fb3cc5716083cb3040f827a2d3957e174fbc1c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PlusConstruction.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PlusConstruction_en.lean",
-   "sha1_fr": "cd57ef10e089e92780864aa76a82fe2257bdb63d",
-   "sha1_en": "b3eeede794bb716e6abed2494b560aa061074589"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PullbackCoversLaws.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PullbackCoversLaws_en.lean",
-   "sha1_fr": "5b9242eef173b512b8924ff0d2557ee862c45c8c",
-   "sha1_en": "77a4b3d20a808c824b606b7feb8b67e58ec2ccad"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctor.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctor_en.lean",
-   "sha1_fr": "1e5adaf1c59443f00be74d13982cffa1bc4bc86d",
-   "sha1_en": "e2df3c7234e7c6f0be8c2e99bbfb874245998a18"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctorLaws.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/PullbackFunctorLaws_en.lean",
-   "sha1_fr": "0cae31aad039951aeef768e814b494e13467a22b",
-   "sha1_en": "15166bf13021b9415d3da9e09c850578702d0258"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SchemesTour.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SchemesTour_en.lean",
-   "sha1_fr": "60711c5583a470f9e69c7bddabd64ac2ed921b32",
-   "sha1_en": "588993cf45140d216651fb005f91b3f039f3c057"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SerreMap.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SerreMap_en.lean",
-   "sha1_fr": "d9341f74f7ee7dd9ffc676b9d28688274e4d9fc8",
-   "sha1_en": "aca5151c4719730bae665b573d446fa686e96f2d"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafBasics.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafBasics_en.lean",
-   "sha1_fr": "7926b1d66cc53a16a1bb3b15f65c222e93ec8623",
-   "sha1_en": "4cf845c0c5d96dc3487da03086bf2d1538a949e1"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic_en.lean",
-   "sha1_fr": "cd3715209504e40de3921f17419571fc09f4d992",
-   "sha1_en": "8a637bffe5b54ecbf7ee617e7c9123bf81b3e2b4"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Cech.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Cech_en.lean",
-   "sha1_fr": "32f2a586f02161574517f3750cb196d76695b219",
-   "sha1_en": "306509e3a9e0523616c25dcdabc89485c896cbe2"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Godement.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Godement_en.lean",
-   "sha1_fr": "1b133c49bac8f7317710c211089df937f08c9ba6",
-   "sha1_en": "258686671fccac44e4bc8ea629ad351826073525"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris_en.lean",
-   "sha1_fr": "1ab6c9258827fd702f57be67bc6a4813aae9a126",
-   "sha1_en": "9b72eb4c8247366bba6b5ee17fd281cf259f741a"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCondition.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCondition_en.lean",
-   "sha1_fr": "bbf5bae9e8e8edd53659948c83073cf236024322",
-   "sha1_en": "ad38fe91e093f1ecd31431265951c314613215ba"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionCharacterization.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionCharacterization_en.lean",
-   "sha1_fr": "3f29001e4f55501ec3959e886b412d4a06e0e7be",
-   "sha1_en": "87abdbf0f4f9030d958fc6b2180581718896d7d3"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionInvariance.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafConditionInvariance_en.lean",
-   "sha1_fr": "65e6925b216a9927d04cdcb08052ee0e682945d1",
-   "sha1_en": "862b2a3180c45073eec8297522e7e10d73975c5c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafHom.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafHom_en.lean",
-   "sha1_fr": "e9ecaccaf31045cd1521637518482994d0bd7b6c",
-   "sha1_en": "c77758d29b53816feffd5682e0fb339a593c221c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafTopologySpectrum.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafTopologySpectrum_en.lean",
-   "sha1_fr": "f167fa161cf7b3e677adbac5ed7535f94a2c65eb",
-   "sha1_en": "bafcadb92a589e4daf009005da872bc91110c3c5"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Sheafification.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Sheafification_en.lean",
-   "sha1_fr": "362131ee213fd5378eacff8660d929274198c43f",
-   "sha1_en": "9ed28605f9edcc8322b5b9bd020798c64a012e08"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SieveGenerate.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SieveGenerate_en.lean",
-   "sha1_fr": "7df6b3da56435aafde45d8bbc90c5ceb91725604",
-   "sha1_en": "3fa53c391faa9d339d6c5c459a3ad1a86637be2c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SieveLattice.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SieveLattice_en.lean",
-   "sha1_fr": "e86cc2733def7eb1de2e697f20e13c8fad4324ac",
-   "sha1_en": "5f07010a26eeb40435f4a75987e2d8824130975e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SieveOps.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SieveOps_en.lean",
-   "sha1_fr": "95023045031587bb4c96983380f51bad0678536c",
-   "sha1_en": "d082dfdbc66ad5263e158af94b33cea2661bb3b5"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SitePoints.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SitePoints_en.lean",
-   "sha1_fr": "89b593024fd1fc83e40663675574b2abb330ec2b",
-   "sha1_en": "33e6ca882ee0f68fa5da29fdda88f1667fa91f43"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SitesComparison.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SitesComparison_en.lean",
-   "sha1_fr": "1297e34c53bc4a5ff85ea25ee7c48d8460c9ae07",
-   "sha1_en": "0d3f0c9cad42696313417189c7f148de89af4a59"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Skyscraper.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Skyscraper_en.lean",
-   "sha1_fr": "858e73be11047400ed4262ba553a10d7b8634c4b",
-   "sha1_en": "bbe4df921318255b2d45b4185303f35b5a53b5e8"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Spaces.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Spaces_en.lean",
-   "sha1_fr": "0ce7fe7b6aeccfeb929b978deae3334b7884f930",
-   "sha1_en": "10c939a705d38d582cb91a3461e01085b9bbf541"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SpacesMathlib.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SpacesMathlib_en.lean",
-   "sha1_fr": "1b048b6223ba0b9f156660ae01f10df951826cbb",
-   "sha1_en": "6a9760db3a836f0fc4d1991ce969e7b6d1f95ee9"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SpacesSubcanonical.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SpacesSubcanonical_en.lean",
-   "sha1_fr": "5182e6b665bcaacfe700ac910b005541a6b58165",
-   "sha1_en": "8c0a0394308993a0fdcf7f44726f3debaa883ea0"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkCharacterization.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkCharacterization_en.lean",
-   "sha1_fr": "eb02beb79733d37a8eb405e8e228f1f34b294d2f",
-   "sha1_en": "6d5141354f10fdfd8c48e0d1656852790df58ee6"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkGluing.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkGluing_en.lean",
-   "sha1_fr": "7e0dd2ec0c5b14773de57d10ebeba3b21b3aa5f7",
-   "sha1_en": "a90d83a5f262dcf6f784c090d4413c333c6179f8"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkPoints.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkPoints_en.lean",
-   "sha1_fr": "d18d02bdf1bcb0567731c33696e26ffa58aed37d",
-   "sha1_en": "2f06ee72328e050858babb7a260b538945575bc5"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkSeparated.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/StalkSeparated_en.lean",
-   "sha1_fr": "b728b8608ac40eb66a1cb795b9d45bf9f4c23e73",
-   "sha1_en": "a6edb0529e375a0af29ca22102bece0d35728f0e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Stalks.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Stalks_en.lean",
-   "sha1_fr": "283108798c682552ad3bcb94e870137bede57a89",
-   "sha1_en": "0f53fe35e18b4976351d95ff60b05c887c33e248"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Subcanonical.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/Subcanonical_en.lean",
-   "sha1_fr": "188535d157c8bd29c00279df82032e0dd4c85294",
-   "sha1_en": "430d5ec630c015e8b20d783cb68d7f72810efb95"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/TopologyDictionary.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/TopologyDictionary_en.lean",
-   "sha1_fr": "91d9102cb030c88773a86444fd842eb79b5801a8",
-   "sha1_en": "4d89521d96765e39156fe23b53f670fb9947ac5e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/TopologyLattice.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/TopologyLattice_en.lean",
-   "sha1_fr": "398723073e48982bd66763d8a1de30ba7a549bf9",
-   "sha1_en": "c4d198477b4aca1b9dfd9d9a1ad5a2631ae4d770"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/YonedaLemma.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/YonedaLemma_en.lean",
-   "sha1_fr": "8b195e97d43fe49c2a445939416567d31a9aac69",
-   "sha1_en": "4abac0583067cdd885d321b861dadb9499c63037"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ZariskiSite.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/ZariskiSite_en.lean",
-   "sha1_fr": "db7dc29d605c9b23027d7dd0c174d4a4606205ec",
-   "sha1_en": "8716dc7d691b47b84d7e2010616e676cf55141a9"
-  },
-  {
-   "kind": "readme",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.md",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.en.md",
-   "sha1_fr": "5e0b433b94d7a42269567d11b7314c468078d3fb",
-   "sha1_en": "a43ff0d5c359394885fdbf4f3c29d740b8bd278a"
   },
   {
    "kind": "lean",
@@ -3317,7 +3492,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
-   "sha1_fr": "167cff10bb92a60502ed9d81aff6c095096fe55d",
+   "sha1_fr": "8cce07a06089537d305c54019280fe7935c0df7b",
    "sha1_en": "e1531005f2eee9f338a83f22e986b2e8ddb1be07"
   },
   {
@@ -3326,181 +3501,6 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/patterns/README.en.md",
    "sha1_fr": "d6698d39ca3d9b73b738eefb68e398ecfcefb2c3",
    "sha1_en": "824c148ab6ad78bdfe98641317d9ed92039bb4b6"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots_en.lean",
-   "sha1_fr": "56efe973e50920e313be4a5bd5ce52a848990a4e",
-   "sha1_en": "e91cf8cc4ae344a933e4c7562c7a62a54995d295"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial_en.lean",
-   "sha1_fr": "7fc59b33bd5b7fdd84ebe35919ad9e7278f7f445",
-   "sha1_en": "e431864f98fe75e964995f25edfa895626a5c681"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ArcPartition.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ArcPartition_en.lean",
-   "sha1_fr": "211ef1fb29b0c1cfbd8e821e20e04d8a98759fa5",
-   "sha1_en": "03e7e6edfa5ca84c3ced9f4f923fa8a5fa50fc29"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Basic.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Basic_en.lean",
-   "sha1_fr": "d555cd05efe6b827c8357bbc0b3269220f0e66d5",
-   "sha1_en": "6767a4653c3942285ffb09fbdbe38d914f08f566"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/BoundedEnumeration.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/BoundedEnumeration_en.lean",
-   "sha1_fr": "b7c37c6f5d0ba1c6faa447a114415354facaf6e3",
-   "sha1_en": "c7081d130395000b9167f0c345874f99ae2fdfcd"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Conway.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Conway_en.lean",
-   "sha1_fr": "e2a297515d6ec896e95a9b9d03fe9509b576fff2",
-   "sha1_en": "b2cbdebcaa5084eb55f38dca92860a6411a398fb"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ConwayKTMutation.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ConwayKTMutation_en.lean",
-   "sha1_fr": "d86e8a0e1602c873c63bb114d3607e7721c3d1c1",
-   "sha1_en": "d6a0f543b29734deb1a72fb53048e919fe4e55ba"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ConwayNotation.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ConwayNotation_en.lean",
-   "sha1_fr": "54b8c060cc3853d51cd2b1ba1329c0cdd16821d5",
-   "sha1_en": "3db3750000d5f99a99816ba571c6dd38463dc4c5"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ConwayPD.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ConwayPD_en.lean",
-   "sha1_fr": "10896b133e27a8c4a3008b2c935ecd943a4fcee4",
-   "sha1_en": "c7ef5e9c345781503a983fd375657da4ebfbac50"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/FigureEight.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/FigureEight_en.lean",
-   "sha1_fr": "7e27b6259d65d11013faca221b8f670a7a74f7d0",
-   "sha1_en": "444a8e3e004c11e6b4046e6a4e335784001e60b9"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
-   "sha1_fr": "d1cfd8812220655b4fa240db0756c93221586124",
-   "sha1_en": "703bd23c2c39f74d8d8ce789eef3fbe00bd67902"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Jones.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Jones_en.lean",
-   "sha1_fr": "15031a2c5ee80efc4eebf5035dc885a58c56eeed",
-   "sha1_en": "6d0d9f1c0b7eb2a01a2168df80da30f5bf06714e"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Khovanov.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Khovanov_en.lean",
-   "sha1_fr": "c7c8e3d608235742e7624d0cdf73f2083bb2f006",
-   "sha1_en": "562e927870df82a96180c680fc4aa348423564fa"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Lidman.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Lidman_en.lean",
-   "sha1_fr": "fefadc00c0cbf38dc5764edc1cb7ac00a44c39bd",
-   "sha1_en": "49216ecb31134899df809de9ab2598e942c7c304"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/MathlibPrerequisites.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/MathlibPrerequisites_en.lean",
-   "sha1_fr": "c6978f84a3ac3d0763ca8215354550823a691c33",
-   "sha1_en": "601034cf86ccd7f469fd70168a65ea46a122a9a3"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Mutation.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Mutation_en.lean",
-   "sha1_fr": "8fe675d948f03ddcee39b2dc13766906c5049d6e",
-   "sha1_en": "b71dc3be18ae74e13b65dccb68a81a1f19f56e78"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Redraw.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Redraw_en.lean",
-   "sha1_fr": "0b35e24144ac0c1e6cce769272d7775ee35ade88",
-   "sha1_en": "80bd683fb504f89551ae09c4940f922c7dcb4fc6"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Reidemeister.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Reidemeister_en.lean",
-   "sha1_fr": "3a1f6609ed46bb15a61335d6f967e66fc38e4431",
-   "sha1_en": "9cfb0b92bd3738ca521fbcb3a80fb340138a05a9"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterAny.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterAny_en.lean",
-   "sha1_fr": "d4f83beaef03d5bd0cd4d13a07cf81fdfe26197b",
-   "sha1_en": "f3402f3a8d2141ad063ba58d6c080ef26b91731f"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterCombinatorial.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterCombinatorial_en.lean",
-   "sha1_fr": "36c4ec383a8268068eb38d7f9b4ddf9b610e704f",
-   "sha1_en": "b61730b83c21cb2ca850d57213bef2452b0e5b22"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterInvariance.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterInvariance_en.lean",
-   "sha1_fr": "15a37ad2546edd05f87cffb1ec2ed8113e65afa1",
-   "sha1_en": "3d0b041ac20a6683d1023e9937d33ad2e24e2205"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterMoves.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/ReidemeisterMoves_en.lean",
-   "sha1_fr": "8bcd6ee37b603a0637fc8efc71337f761231b71e",
-   "sha1_en": "6b3762d815473315d18533606b0f5d6dc93e52ea"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Slice.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Slice_en.lean",
-   "sha1_fr": "2f8844506cd3fd50ca3f506e4857e886046ecfa2",
-   "sha1_en": "a02cba9c092e6905418bfcc9446e43db25a207b8"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Tangle.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Tangle_en.lean",
-   "sha1_fr": "bef33f49fb4aca46b71d90004109b8ff27578864",
-   "sha1_en": "77505c9eeb26fcf0cc63ec702e1713c42654feaa"
-  },
-  {
-   "kind": "readme",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.md",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/README.en.md",
-   "sha1_fr": "385bb87ec3cb9ecf07b4014810cc9216a05967d7",
-   "sha1_en": "7bc0c050340c609b9d9241064330d8b13d8e5d48"
   },
   {
    "kind": "lean",

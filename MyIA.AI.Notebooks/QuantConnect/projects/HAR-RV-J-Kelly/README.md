@@ -10,6 +10,8 @@ HAR-RV-J (Heterogeneous Autoregressive Realized Variance with Jumps — variance
 
 Mettre le paramètre `use_jumps=1` pour le HAR-RV-J (6 features) ou `use_jumps=0` pour le HAR Classic (3 features).
 
+Jusqu'au 2026-12-25, une erreur d'échelle empêchait cette prévision de décider des tailles : 435 poids sur 436 sortaient au plafond. La section [Prévision de variance](#prévision-de-variance-34669) donne la correction, activée par défaut, et ce qu'elle change. Les mesures plus anciennes de cette page se rejouent avec `variance=legacy`.
+
 ## Sensibilité du Kelly — 3 bras (test article #18312)
 
 L'article QC research #18312 (*Kelly Criterion Applications in Trading Systems*, Melchin draft) applique un Kelly roulant (1.5×, fenêtre 40 trades) sur SMA crossover IBM/SHY et rapporte Sharpe 0.183 → 0.262 face à une allocation binaire 0/1, **sans frais**, sans source primaire. L'article **ne compare pas** Kelly quart vs Kelly roulant ; il compare Kelly roulant vs allocation binaire. Le présent grain construit le **test manquant** : 3 politiques de sizing sur la **même stratégie HAR-RV-J** (signal inchangé, mêmes coûts brokerage Binance, même warm-up 250j, même période 2018-01-01 → 2025-06-01).
@@ -19,6 +21,9 @@ L'article QC research #18312 (*Kelly Criterion Applications in Trading Systems*,
 | **0** | Quart-Kelly mu/σ² (baseline) | `f = (μ/σ²)/4` | 0.30 |
 | **1** | Rolling trade-based Kelly (article-inspired) | `f = 1.5 × (p − (1−p)/b)` sur 40 derniers trades ; fallback mu/var pendant les 40 premières semaines (cold-start) | 0.30 |
 | **2** | Prudent vol-targeted Kelly | `f = (μ/σ²)/4 × min(σ_target/σ, 1)`, σ_target=40% | 0.20 |
+| **3** | Témoin à poids fixe (#34669) | `f = 0.30` si la moyenne des 20 derniers rendements est positive, sinon 0 ; aucune prévision de variance | 0.30 |
+
+Dans les quatre modes, un titre n'est acheté que si la somme de ses 5 derniers rendements est positive.
 
 ### Métriques (Binance USDT DAILY, 2018-2025, coûts brokerage inclus)
 
@@ -28,7 +33,7 @@ L'article QC research #18312 (*Kelly Criterion Applications in Trading Systems*,
 | HAR-RV-J **mode 1** (rolling trade-based Kelly 1.5×, cap 0.30), avant #20388 | 0.365 | 8.73 % | 38.0 % | 3.43 % | 292 | `db7508e3...` (c.426) |
 | HAR-RV-J **mode 2** (vol-targeted prudent, cap 0.20), avant #20388 | 0.445 | 11.05 % | **32.3 %** | 5.18 % | 641 | `fccfd1f5...` (c.426) |
 
-#### Code actuel (après #20388)
+#### Après #20388, calcul de variance d'origine (`variance=legacy`)
 
 | Variante | Sharpe | CAGR | Max DD | PSR | Ordres | Achats refusés | Backtest ID |
 |----------|--------|------|--------|-----|--------|----------------|-------------|
@@ -36,7 +41,7 @@ L'article QC research #18312 (*Kelly Criterion Applications in Trading Systems*,
 | HAR-RV-J **mode 1** | 0.475 | 12.04 % | 47.9 % | 6.07 % | 390 | 0 | `88d53bee...` |
 | HAR-RV-J **mode 2** | 0.445 | 10.97 % | **32.4 %** | 5.19 % | 620 | 0 | `ead87b26...` |
 
-Les lignes « avant #20388 » ont été mesurées sur un code dont une partie des achats était refusée faute de liquidités : voir la section suivante.
+Les lignes « avant #20388 » ont été mesurées sur un code dont une partie des achats était refusée faute de liquidités : voir la section suivante. Les mesures avec la variance corrigée sont dans la section « Prévision de variance ».
 
 ### Achats refusés sur compte cash (#20388)
 
@@ -63,16 +68,49 @@ Le signal, le dimensionnement et la période ne changent pas, et l'achat se remp
 | 1 | 17 → 0 | 0.368 → 0.475 | 38.0 % → 47.9 % |
 | 2 | 0 → 0 | 0.447 → 0.445 | 32.3 % → 32.4 % |
 
-« Avant » désigne ici une re-mesure du 2026-10-15 sur le code d'avant le correctif (backtests `3d827605`, `82e90653`, `8cc9551b`), faite dans les mêmes conditions que les lignes « Code actuel ».
+« Avant » désigne ici une re-mesure du 2026-10-15 sur le code d'avant le correctif (backtests `3d827605`, `82e90653`, `8cc9551b`), faite dans les mêmes conditions que les lignes « Après #20388 ». Les deux colonnes utilisent le calcul de variance d'origine.
 
 **Lecture.**
 
 - La pire baisse des modes 0 et 1 augmente, parce que les achats qui étaient refusés passent désormais : le portefeuille est plus investi, y compris pendant les baisses.
 - Le Sharpe du mode 0 ne bouge presque pas.
 - Le mode 1 est celui qui gagne le plus (+0.107 de Sharpe). Ses tailles sont calculées à partir du rendement du portefeuille entre deux rééquilibrages, rendement que les refus faussaient ; c'est une hypothèse, qui n'a pas été mesurée séparément.
-- Le mode 2 ne change pas. Son plafond de 0.20 par titre, encore réduit par la volatilité, le maintient sous la limite des liquidités.
+- Le mode 2 ne change pas. Son plafond de 0.20 par titre borne la somme des quatre poids à 0.80, sous la limite des liquidités.
 
 Les sections « Exposition chiffrée » et « Note historique » ci-dessous portent sur la mesure c.426, faite sur le code d'avant.
+
+### Prévision de variance (#34669)
+
+**Ce qui n'allait pas.** Le quart de Kelly divise le rendement moyen par la variance prévue : une variance trop basse donne une taille trop grande, que le plafond ramène à 0.30. La variance prévue était trop basse pour trois raisons :
+
+1. le modèle prévoit une variance *journalière* moyenne sur cinq jours ; elle était encore divisée par 5 au moment de l'annualiser ;
+2. le modèle prévoit le *logarithme* de la variance ; l'exponentielle de cette prévision est une moyenne géométrique, toujours inférieure à la variance moyenne quand celle-ci varie ;
+3. quatre des cinq jours de l'horizon étaient gardés.
+
+**Le calcul corrigé** (`variance=corrected`, valeur par défaut) garde les cinq jours, en prend la moyenne arithmétique, multiplie par un facteur de lissage (la moyenne des exponentielles des résidus de la régression) et annualise sur 365 jours, parce qu'une crypto cote tous les jours. Chaque jour prévu est borné par la plus forte variance journalière de la fenêtre d'apprentissage : les sauts entrent en niveau dans la régression, et juste après un krach ils font sortir la prévision de toute échelle.
+
+**Mesure.** Six backtests du 2026-12-25 sur les nœuds QC (projet 41623412), même période et mêmes coûts que plus haut, aucun achat refusé :
+
+| Mode | `variance` | Sharpe | CAGR | Max DD | PSR | Ordres | Poids au plafond | Backtest |
+|---|---|---|---|---|---|---|---|---|
+| 0 (quart de Kelly) | `legacy` | 0.527 | 14.36 % | 43.3 % | 7.07 % | 649 | 435 sur 436 | `532efa44` |
+| 0 (quart de Kelly) | `corrected` | 0.479 | 12.60 % | 44.0 % | 5.81 % | 647 | 364 sur 436 | `a36d45e5` |
+| 3 (témoin, 0.30 fixe) | sans effet | 0.522 | 14.19 % | 43.3 % | 6.94 % | 649 | 436 sur 436 | `0f64f106` |
+| 2 (vol-targeted) | `legacy` | 0.445 | 10.97 % | 32.4 % | 5.19 % | 620 | 435 sur 436 | `d1643abf` |
+| 2 (vol-targeted) | `corrected` | 0.323 | 7.49 % | 32.3 % | 2.80 % | 623 | 325 sur 436 | `1c97feca` |
+| 1 (trade-based) | `corrected` | 0.470 | 11.85 % | 48.0 % | 5.91 % | 390 | 171 sur 266 | `37d225e3` |
+
+Chaque prévision est aussi comparée à la variance moyenne des cinq rendements qui la suivent (1191 comparaisons). Le rapport entre la moyenne prévue et la moyenne observée vaut **0.383** avec le calcul d'origine et **1.206** avec le calcul corrigé.
+
+**Lecture.**
+
+- **`legacy` rejoue les nombres publiés** : 649 ordres et Sharpe 0.527 en mode 0, 620 ordres et Sharpe 0.445 en mode 2.
+- **Le « quart de Kelly » publié était un poids fixe.** Le témoin sans prévision envoie le même nombre d'ordres, a la même pire baisse, et son Sharpe est de 0.522 contre 0.527.
+- **La prévision corrigée décide, mais ne protège pas.** En mode 0, 72 poids sur 436 passent sous le plafond. Le Sharpe et le CAGR sont plus bas, et la pire baisse n'est pas réduite (44.0 % contre 43.3 %).
+- **Le mode 2 ne ciblait pas la volatilité.** Son facteur `min(σ_target/σ, 1)` réduisait 3 poids sur 436 avec le calcul d'origine ; il en réduit 430 avec le calcul corrigé. La pire baisse reste la même (32.3 % contre 32.4 %) et le CAGR passe de 10.97 % à 7.49 %. L'écart de pire baisse entre les modes 0 et 2 vient donc du plafond de 0.20, pas de la volatilité prévue.
+- **Limite.** Chaque ligne est un seul backtest, sur une seule période ; aucun test de significativité n'a été fait sur ces écarts.
+
+Deux des prédictions écrites avant ces backtests sont réfutées. Le rapport prévu/observé du calcul d'origine était attendu sous 0.2, d'après une mesure locale sur d'autres prix : il vaut 0.383. La pire baisse du mode 0 corrigé était attendue un peu plus faible : elle est un peu plus forte.
 
 ### Exposition chiffrée (REPAIR-2 ADJOINT #15542, c.429)
 
@@ -91,7 +129,7 @@ Les sections « Exposition chiffrée » et « Note historique » ci-dessous port
 **Interprétation (c.429 REPAIR-2).**
 
 1. **Mode 1 a le profit/ordre le plus élevé** (295 USDT vs 272 mode 0 vs 184 mode 2) — paradoxe apparent : le sizing trade-based produit moins de trades (292 vs 620) mais chacun plus rentable en moyenne. **MAIS** son profit total reste inférieur (-49 % vs mode 0) parce qu'il trade **2.1× moins souvent**. Le sizing mu/σ² du mode 0 capture plus d'opportunités (rebalance hebdomadaire qui réinvestit même quand le signal est marginalement positif).
-2. **Mode 2 a un profit/ordre 32 % plus faible que mode 0** (184 vs 272 USDT) — c'est l'effet direct du shrink `min(σ_target/σ, 1)` qui réduit la taille en régime haute vol, donc chaque trade est plus petit.
+2. **Mode 2 a un profit/ordre 32 % plus faible que mode 0** (184 vs 272 USDT) — c'est l'effet du plafond de 0.20 au lieu de 0.30. Le facteur `min(σ_target/σ, 1)` n'y est presque pour rien : avec ce calcul de variance, il ne réduit que 3 poids sur 436 (mesuré après #20388, voir « Prévision de variance »).
 3. **Mode 1 trade 2.1× moins souvent** (292 vs 620 ordres) — cohérent avec sizing dépendant du trade history (cold-start 40 trades mu/var fallback ; au-delà, le sizing trade-based filtre plus agressivement).
 
 **Limite honnête.** Les proxys « capital déployé moyen », « % capital au travail », « turnover annualisé », « trades/an » tentés en c.428 **n'étaient pas dérivables** depuis les summary stats natives — les chiffres publiés (35k/30k/22k, 22-35 %, 8.8×/an, 21.0/9.9/21.7) **étaient de la fabrication arithmétique**, pas une dérivation vérifiable. Honnêteté référentielle : **on retire** les proxys fabrication et on **conserve uniquement les ratios directement calculables** depuis `totalNetProfit / totalOrders / tradeableDates / capital_initial`. Pour exposition tick-par-tick précise : endpoint `Orders/{id}` ou courbe `equity` brute via API REST QC.
@@ -116,14 +154,14 @@ La re-exécution c.426 **ne change pas la formule de sizing** (quart-Kelly mu/σ
 
 | Question | Verdict |
 |---|---|
-| Le rolling trade-based Kelly (mode 1) **bat** le baseline mu/σ² quart (mode 0) sur cette stratégie ? | **NO BEATS** sur Sharpe, CAGR, MaxDD, PSR — régression dans **les 4 métriques** simultanément, avant comme après #20388 (code actuel : Sharpe 0.475 contre 0.527) |
-| Le vol-targeted prudent (mode 2) **bat** le baseline ? | **NO BEATS** sur Sharpe/CAGR/PSR ; **baisse** MaxDD de 10.9 pp avec le code actuel (32.4 % contre 43.3 %), de 3.2 pp avant #20388 |
-| Comment se classent les modes 1 et 2 entre eux ? | **Le classement s'est inversé avec #20388.** Avant, le mode 2 devançait le mode 1 (Sharpe 0.447 contre 0.368). Avec le code actuel, le mode 1 passe devant sur Sharpe, CAGR et PSR (0.475 contre 0.445), mais il a la pire baisse la plus forte des trois modes (47.9 %) |
+| Le rolling trade-based Kelly (mode 1) **bat** le baseline mu/σ² quart (mode 0) sur cette stratégie ? | **NO BEATS** sur Sharpe, CAGR, MaxDD, PSR — régression dans **les 4 métriques** simultanément, avant comme après #20388 (Sharpe 0.475 contre 0.527). Avec la variance corrigée, l'écart de Sharpe se resserre (0.470 contre 0.479), et le mode 1 garde un CAGR plus bas et une pire baisse plus forte ; son PSR passe devant de peu (5.91 % contre 5.81 %) |
+| Le vol-targeted prudent (mode 2) **bat** le baseline ? | **NO BEATS** sur Sharpe/CAGR/PSR ; **baisse** MaxDD de 10.9 pp après #20388 (32.4 % contre 43.3 %), de 3.2 pp avant. Avec la variance corrigée : 32.3 % contre 44.0 %, pour un CAGR de 7.49 % contre 12.60 % |
+| Comment se classent les modes 1 et 2 entre eux ? | **Le classement s'est inversé avec #20388.** Avant, le mode 2 devançait le mode 1 (Sharpe 0.447 contre 0.368). Après, le mode 1 passe devant sur Sharpe, CAGR et PSR (0.475 contre 0.445), mais il a la pire baisse la plus forte des trois modes (47.9 %). La variance corrigée garde ce classement (0.470 contre 0.323) |
 | Le trade-based Kelly de l'article transfère-t-il à la stratégie HAR-RV-J crypto ? | **INCONCLUSIVE** — l'article mesure IBM/SHY 2014-2024 sans frais, et la sensibilité reportée n'est pas robuste (38.5 % des combinaisons testées battent la baseline binaire) |
-| Le sizing vol-targeté est-il utile comme variante prudente ? | **OUI sous condition** : trade-off drawdown ↓ / rendement ↓ ; peut servir de profil "capital preservation" |
+| Le sizing vol-targeté est-il utile comme variante prudente ? | **NON ÉTABLI** : la baisse de drawdown vient du plafond de 0.20. Quand le facteur de volatilité agit vraiment (`variance=corrected`), il coûte du rendement sans réduire davantage la pire baisse |
 | Faut-il préférer l'une des variantes au baseline mu/σ² quart ? | **NON**, sauf profil de risque très conservateur — mode 2 ne devient intéressant qu'à drawdown < 25 % ou en exposition réduite |
 
-**Implication** : la politique de sizing n'est pas le levier principal de la stratégie HAR-RV-J. Le signal (HAR-RV-J forecast + direction momentum 5j) reste la source dominante de P&L ; le sizing affine le profil risque/rendement sans révolution.
+**Implication** : sur cette période, la prévision HAR-RV-J n'apporte pas de performance mesurable à la stratégie. Avec le calcul d'origine, elle ne décidait presque aucun poids ; avec le calcul corrigé, elle en décide et le résultat est un peu plus bas. Ce qui fait le résultat est la règle de direction (somme des 5 derniers rendements et moyenne des 20 derniers positives) et le plafond par titre.
 
 ### Diagnostic du mode 1 (régression)
 
@@ -155,10 +193,14 @@ Ouvrir le projet cloud 31650567, compiler et lancer un backtest avec les paramè
 | Paramètre | Valeur par défaut | Effet |
 |---|---|---|
 | `use_jumps` | `1` | HAR-RV-J (6 features) si `1`, HAR Classic (3 features) si `0` |
-| `sizing_mode` | `0` | `0` = quart-Kelly baseline, `1` = rolling trade-based, `2` = vol-targeted prudent |
+| `sizing_mode` | `0` | `0` = quart-Kelly baseline, `1` = rolling trade-based, `2` = vol-targeted prudent, `3` = témoin à poids fixe |
+| `variance` | `corrected` | `corrected` = calcul corrigé (#34669), `legacy` = calcul des mesures antérieures au 2026-12-25 |
+
+Le projet cloud 31650567 porte encore le code d'avant #34669 : y copier `main.py` avant de lancer ces variantes.
 
 Exemples :
-- `sizing_mode=0&use_jumps=1` → reproduction du baseline quart-Kelly
+- `sizing_mode=0&use_jumps=1&variance=legacy` → reproduction du baseline quart-Kelly publié
+- `sizing_mode=3` → témoin sans prévision de variance
 - `sizing_mode=1&use_jumps=1` → Kelly roulant trade-based (article-inspired)
 - `sizing_mode=2&use_jumps=1` → sizing vol-targeted prudent
 
@@ -166,7 +208,8 @@ Exemples :
 
 | Fichier | Description |
 |---------|-------------|
-| `main.py` | Prévision de volatilité HAR-RV-J avec 3 politiques de sizing Kelly sélectionnables via `sizing_mode` ; exécution adaptée au compte cash (ventes au rééquilibrage, achats depuis `on_data`, #20388) |
+| `main.py` | Prévision de volatilité HAR-RV-J avec 3 politiques de sizing Kelly et un témoin à poids fixe, sélectionnables via `sizing_mode` ; exécution adaptée au compte cash (ventes au rééquilibrage, achats depuis `on_data`, #20388) |
+| `tests/test_har_j_variance_forecast.py` | Tests hors ligne de la prévision : échelle sur une variance connue, borne après un krach, et témoins qui montrent que le calcul d'origine échoue |
 
 ## Références
 

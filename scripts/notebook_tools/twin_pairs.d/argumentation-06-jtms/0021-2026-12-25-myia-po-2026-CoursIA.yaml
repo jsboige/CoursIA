@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 97ba3a7d9d92e2858bad292363dca80d591c1333
+csharp_sha: 082478ea6d9d840f6a5b2e1e708401ef4bd52bd6
+content_python_sha: b50037f3118809f3c2681daaa35129af2570538cffb932bc7246e5d62a56fc75
+content_csharp_sha: 9c5487e905168337509aec8c8604cfe960ff1339ced39839647f21307ca79ac9
+rust_sha: 835694ed24e108b3c7de7b6c2c8705ad0d161fa8
+content_rust_sha: 4ff26473c0e6c1d3a9126c2c8efa7da8b030bf139cdeb74469d651f5e231c886
+reason: 'audit manuel cellule par cellule : retrait du capstone 08 de la PR #34777
+  (review 6509435886, sortie 2). Dans le Python et le Rust du 06-JTMS, seul le lien
+  markdown vers le capstone revient a la racine de la serie (Argumentation-08-Capstone-Python.ipynb)
+  ; le C# est inchange (sa navigation ne renvoie pas au capstone). Code et sorties
+  inchanges depuis l''attestation 0020 : aucune re-execution requise.'
+audit_kind: manual

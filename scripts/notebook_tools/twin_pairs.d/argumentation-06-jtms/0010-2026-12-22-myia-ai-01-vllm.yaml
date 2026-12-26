@@ -7,7 +7,7 @@ content_csharp_sha: 2a65a45db383bb1709af2445484eb68c631ea99c20193e7bc2e67570af14
 rust_sha: 7ec818ab29b66d5d1741450c057394a134a41a4c
 content_rust_sha: cc8fcbff723794fbf7db7f7630d0288331c97789fd9ce602242a5a18dc9464a4
 reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Argumentation-06-JTMS-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb
   (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté b71cddad8353
   / contenu 1a77483d71d4 (attestation scripts/notebook_tools/twin_pairs.d/argumentation-06-jtms/0008-2026-12-21-myia-po-2024-CoursIA.yaml)
   : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).

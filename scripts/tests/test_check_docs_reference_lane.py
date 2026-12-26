@@ -447,6 +447,84 @@ def test_positive_control_still_reddens(git_tree: Path) -> None:
     assert report["date_checked"] == 1
 
 
+def test_base_own_header_does_not_redden_the_pr_that_merged_it(git_tree: Path) -> None:
+    """#34189: the PR revises a doc on D-1; the BASE revises the same doc on D
+    and refreshes its header; the PR merges the base (a trivial merge on
+    docs/, so the merge is not the PR's revision). The header the PR now
+    carries is the BASE's revision date: that finding belongs to the PR that
+    made the change, not to the one that merged the base. Without the
+    exemption the organ read "en-tete 2026-10-25 != derniere revision
+    2026-10-24" on a PR that had refreshed nothing."""
+    doc = "docs/reference/doc.md"
+    body = "# Reference\nligne A\nligne B\nligne C\nligne D\n"
+    _write(git_tree, doc, f"{_header('2026-10-24')}\n{body}")
+    _commit(git_tree, when="2026-10-23 12:00:00 +0000")
+    _git(git_tree, "tag", "-f", "base0")  # the tree the PR starts from
+
+    # the PR's own revision on 2026-10-24: the body, the header untouched
+    _git(git_tree, "checkout", "-q", "-b", "pr")
+    _write(git_tree, doc, f"{_header('2026-10-24')}\n# Reference\nligne A\nligne B (PR)\nligne C\nligne D\n")
+    _commit(git_tree, when="2026-10-24 12:00:00 +0000")
+
+    # the base revises the same doc on 2026-10-25 and refreshes its header
+    _git(git_tree, "checkout", "-q", "main")
+    _write(git_tree, doc, f"{_header('2026-10-25')}\n{body}\nrevu par la base\n")
+    _commit(git_tree, when="2026-10-25 12:00:00 +0000")
+
+    # the PR merges the base: the two sides touched different lines, so the
+    # merge is clean -- and a clean merge is a TRIVIAL one on docs/, which
+    # stays the base's business, not the PR's revision
+    _git(git_tree, "checkout", "-q", "pr")
+    env = os.environ.copy()
+    env["GIT_AUTHOR_DATE"] = "2026-10-26 12:00:00 +0000"
+    env["GIT_COMMITTER_DATE"] = "2026-10-26 12:00:00 +0000"
+    _git(git_tree, "merge", "-q", "--no-ff", "-m", "merge main", "main", env=env)
+
+    report = ref.run(root=git_tree, baseline=1, base="main", head="pr")
+    assert report["verdict"] == "CONFORME", report["findings"]
+    assert report["date_checked"] == 1
+
+
+def test_older_header_still_reddens_even_when_the_base_carries_it(
+    git_tree: Path,
+) -> None:
+    """The negative control of the exemption: a header OLDER than the PR's own
+    last revision stays ``STALE_DATE``, even when the base carries that very
+    date (the PR revised the doc and left its date behind)."""
+    doc = "docs/reference/doc.md"
+    _write(git_tree, doc, f"{_header('2026-10-25')}\n# Reference\n")
+    _commit(git_tree, when="2026-10-25 12:00:00 +0000")
+    _git(git_tree, "tag", "-f", "base0")
+
+    _git(git_tree, "checkout", "-q", "-b", "pr")
+    _write(git_tree, doc, f"{_header('2026-10-25')}\n# Reference (PR)\n")
+    _commit(git_tree, when="2026-10-26 12:00:00 +0000")
+
+    report = ref.run(root=git_tree, baseline=1, base="base0")
+    assert report["verdict"] == "VIOLATION"
+    assert _reasons(report) == ["STALE_DATE"]
+    assert report["date_checked"] == 1
+
+
+def test_date_set_by_the_pr_itself_still_reddens(git_tree: Path) -> None:
+    """The other neighbour of the exemption: a date the PR sets itself -- one
+    the base does not carry -- stays ``STALE_DATE``, even when it is NEWER
+    than the PR's own revision (a date in the future)."""
+    doc = "docs/reference/doc.md"
+    _write(git_tree, doc, f"{_header('2026-10-25')}\n# Reference\n")
+    _commit(git_tree, when="2026-10-25 12:00:00 +0000")
+    _git(git_tree, "tag", "-f", "base0")
+
+    _git(git_tree, "checkout", "-q", "-b", "pr")
+    _write(git_tree, doc, f"{_header('2026-10-27')}\n# Reference (PR)\n")
+    _commit(git_tree, when="2026-10-26 12:00:00 +0000")
+
+    report = ref.run(root=git_tree, baseline=1, base="base0")
+    assert report["verdict"] == "VIOLATION"
+    assert _reasons(report) == ["STALE_DATE"]
+    assert report["date_checked"] == 1
+
+
 def test_merge_ref_checkout_needs_the_head_option(git_tree: Path) -> None:
     """The fast lane runs this organ on the MERGE ref (#25510). There, the
     first-parent chain of ``HEAD`` follows the base and holds none of the PR's

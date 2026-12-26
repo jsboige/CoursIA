@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 66dfe3430e4c10e75f7debec7063c20cd5800d7d
+csharp_sha: dcbde9e215c0b980e7cffa501477de36cc277f5c
+content_python_sha: 9b59c852fb9ffe8269e8c5d732636d89652084635dffc401fdf59ca71d64b228
+content_csharp_sha: 31230dee8f53f1493584498450480043e6b61f133b12d401646acdc4ddc2ce22
+reason: 'Renommage canonique NLP (#31811 tranche 2) : prefixe + padding + suffixe
+  de noyau ; referents markdown reecrits, sorties et cellules de code inchangees (verifie
+  octet a octet par application du mapping)'
+audit_kind: manual

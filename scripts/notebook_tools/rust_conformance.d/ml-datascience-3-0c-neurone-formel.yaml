@@ -1,0 +1,226 @@
+- name: "ML DataScience 3.0c neurone formel"
+  family: "ML/DataScienceWithAgents/03-Deep-Learning"
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Rust.ipynb
+  measures:
+    - id: c1_peripherique
+      description: "Peripherique annonce en tete de carnet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(device\\s+CPU \\(aucun calcul n'exige de GPU\\))"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(device\\s+CPU \\(aucun calcul n'exige de GPU\\))"
+          transform: "text"
+    - id: c3_sans_biais
+      description: "Taux d'erreur du neurone seuil sans biais (b = 0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^(sans biais \\(b = 0\\)[^\\n]*)$"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?m)^(sans biais \\(b = 0\\)[^\\n]*)$"
+          transform: "text"
+    - id: c3_avec_biais
+      description: "Taux d'erreur du neurone seuil avec biais (b = -3)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m)^(avec biais \\(b = -3\\)[^\\n]*)$"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?m)^(avec biais \\(b = -3\\)[^\\n]*)$"
+          transform: "text"
+    - id: c6_step
+      description: "Activation seuil a z = -0,50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(step \\(seuil\\)[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(step \\(seuil\\)[^\\n]*)"
+          transform: "text"
+    - id: c6_sigmoide
+      description: "Activation sigmoide a z = -0,50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(sigmoïde[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(sigmoïde[^\\n]*)"
+          transform: "text"
+    - id: c6_tanh
+      description: "Activation tanh a z = -0,50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(tanh[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(tanh[^\\n]*)"
+          transform: "text"
+    - id: c6_relu
+      description: "Activation ReLU a z = -0,50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(ReLU[^\\n]*)"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(ReLU[^\\n]*)"
+          transform: "text"
+    - id: c9_plafond_xor
+      description: "Plafond du neurone unique sur XOR et rang de la composition de deux couches lineaires"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: c12_formes
+      description: "Formes de la couche dense : entree, poids, biais, sortie"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: c13_forme_sortie
+      description: "Forme de la sortie de la couche dense"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "forme sortie \\w+ : (\\(4, 2\\))"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "forme sortie \\w+ : (\\(4, 2\\))"
+          transform: "text"
+    - id: c13_ecart_mantisse
+      description: "Mantisse de l'ecart maximal couche dense / Linear"
+      tolerance: 0.01
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "écart maximal [^\\n]+ : ([0-9.]+)e-07"
+          transform: "float"
+        rust:
+          cell: 13
+          pattern: "écart maximal [^\\n]+ : ([0-9.]+)e-07"
+          transform: "float"
+    - id: c13_ecart_exposant
+      description: "Exposant de l'ecart maximal couche dense / Linear"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "écart maximal [^\\n]+ : [0-9.]+(e-07)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "écart maximal [^\\n]+ : [0-9.]+(e-07)"
+          transform: "text"
+    - id: c13_parite
+      description: "Verdict de parite de la couche dense"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(parité : OK \\(écart < 1e-5\\))"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(parité : OK \\(écart < 1e-5\\))"
+          transform: "text"
+    - id: c16_mlp_xor
+      description: "MLP 2 -> 2 -> 1 : les quatre points de XOR et la validite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: c20_exercice_1
+      description: "Exercice 1 : ligne d'attente du stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 20
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: c22_exercice_2
+      description: "Exercice 2 : ligne d'attente du stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: c24_exercice_3
+      description: "Exercice 3 : ligne d'attente du stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: "text"

@@ -356,7 +356,7 @@ def test_finding_nomme_cellule_et_octets(tmp_path):
 # (voie-2 ai-01) = 0.
 # ---------------------------------------------------------------------------
 
-# Aveux verbatim du notebook 02-Aspire-GenAiStack-Reel (cell11/cell15)
+# Aveux verbatim du notebook Aspire-02-GenAiStack-Reel-CSharp (cell11/cell15)
 # re-execute sans stack GenAI montee.
 STACK_DOWN_WHISPER_FRAGMENT = (
     "[whisper-api] Unable to find image 'whisper-api-whisper-api:latest' locally\n"
@@ -431,6 +431,7 @@ def test_stack_down_cas_fondateur_d6dd2ae(tmp_path):
     notebook tel qu'il etait SUR la branche fix/11725-aspire-paths a ce
     commit, on scanne, et on exige >=5 findings STACK_DOWN_* distincts.
     Test sans CI : si la branche n'existe pas localement, skip."""
+    # Chemin d'epoque : `git show <sha>:<chemin>` ne connait pas les noms posterieurs.
     target = "MyIA.AI.Notebooks/GenAI/Aspire/02-Aspire-GenAiStack-Reel.ipynb"
     # Sanity check : la branche doit exister localement.
     res = subprocess.run(

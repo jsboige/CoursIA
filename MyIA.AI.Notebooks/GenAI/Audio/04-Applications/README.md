@@ -105,6 +105,17 @@ Les carnets de la chaîne se renvoient entre eux **par numéro de phase** (« co
 
 **Règle de lecture** : la table à cinq passes est la **vue grossière** — cinq étages, un par carnet de la chaîne. Les huit phases en sont le **raffinement d'implémentation**, celui de `04-13` : elles séparent la recherche narrative de la segmentation, isolent le catalogue de locuteurs et ajoutent la vérification finale. Un renvoi « P4 » se lit donc selon le carnet qui le porte — l'annotation dans le vocabulaire à cinq passes, la génération dans celui à huit. Cette correspondance est la seule table d'équivalence du dossier.
 
+### Lancer les huit phases en ligne de commande
+
+Le carnet [04-13](04-Audiobook/Audio-04-13-Audiobook-Agentique-Python.ipynb) exécute les phases P4, P5 et P7 sur un extrait. La chaîne entière, de la recherche narrative (P0) à la vérification (P7), traite le texte intégral [`boule_de_suif_full.txt`](boule_de_suif_full.txt) avec le paquet [`v4/`](v4/), depuis ce dossier :
+
+```bash
+python -m v4.run_pipeline --phase all          # P0 à P7 (avec P1.5), dans l'ordre
+python -m v4.run_pipeline --phase p5 --force   # une phase, sorties en cache ignorées
+```
+
+Les sorties de chaque phase s'écrivent dans `v4/outputs/` et servent d'entrée à la suivante. Il faut un modèle de langage (service local ou clé OpenAI, lus dans `GenAI/.env`), une instance SearXNG pour P0, FishAudio S2-Pro (port 8197), Whisper (port 8190) et FFmpeg. La génération vocale du texte entier est longue : commencer par le carnet.
+
 ### Chaînes de référence
 
 Les schémas ci-dessous résument chaque chaîne ; le détail des appels et des contrôles est dans les carnets.

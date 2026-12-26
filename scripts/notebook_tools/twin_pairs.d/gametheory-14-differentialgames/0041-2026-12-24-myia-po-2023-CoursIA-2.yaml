@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: 5a39299ec6917639aee83b14372d5885a620992b
+csharp_sha: 1c8d90d898ef97cc7f1125c638af597e31efb7fa
+content_python_sha: 9c6d850147331ce1a9ba686b20136f0c9432666e4d8ea3cb80f4e4b57e565cce
+content_csharp_sha: d00a7e3f9e05dc0ca116caf49f5ef9cb0c562636de45725ea81ac0b292854eaf
+rust_sha: befb678081708767611f44dfe85b0c8bf45776bc
+content_rust_sha: 900ae7ea93efddbc4e148290dfc9590a403f13d2552e9bcfdccec5cd46d951bc
+reason: 'GT-14: contrairement + phrase plateau/chute K(T)=0, re-execution complete
+  (reserve myia-ai-01 sur #34414)'
+audit_kind: manual

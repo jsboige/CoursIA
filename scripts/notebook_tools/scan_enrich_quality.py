@@ -66,6 +66,14 @@ Defect classes and their mechanical checks:
                                exercise cell carries a fenced block that
                                looks like a worked solution (#14161: full
                                proof protocols before `-- TODO etudiant`)
+                               The exercise cell is recognised by its
+                               markers: `TODO etudiant`, `à compléter`, or a
+                               `sorry` PLACEHOLDER -- the Lean placeholder
+                               counts only in code position, never as a
+                               mention in a string or a comment, so a cell
+                               that counts or quotes Lean `sorry`s is not
+                               an exercise (#34727); the markers and their
+                               measurement live in exercise_stub.py
 
 Precision-first, like scan_cell_ordering.py: the scanner is READ-ONLY, every
 finding cites its evidence, MED/LOW findings are signals for the reviewer,
@@ -96,6 +104,9 @@ import sys
 import unicodedata
 from pathlib import Path
 from urllib.parse import unquote
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exercise_stub import is_exercise_stub  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -512,7 +523,7 @@ def scan_solution_leak(cells: list[dict]) -> list[dict]:
         if cell.get("cell_type") != "code":
             continue
         src = _src(cell)
-        if not _TODO_RE.search(src):
+        if not is_exercise_stub(src):
             continue
         if i == 0 or cells[i - 1].get("cell_type") != "markdown":
             continue

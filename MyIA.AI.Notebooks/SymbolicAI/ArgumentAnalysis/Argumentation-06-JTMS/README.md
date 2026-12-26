@@ -1,15 +1,16 @@
 # Autour de 06 — croyances, conflits et révision
 
-[↑ Argumentation](../README.md) · [Entrée : capstone 06 — JTMS](../Argumentation-06-JTMS-Python.ipynb) · [C#](../Argumentation-06-JTMS-CSharp.ipynb)
+[↑ Argumentation](../README.md) · [Entrée : capstone 06 — JTMS](Argumentation-06-JTMS-Python.ipynb) · [C#](Argumentation-06-JTMS-CSharp.ipynb) · [Rust](Argumentation-06-JTMS-Rust.ipynb)
 
-Ce dossier rassemble les approfondissements du rung 06 — le maintien de vérité. Le capstone [Truth Maintenance System (JTMS) déterministe](../Argumentation-06-JTMS-Python.ipynb) reste à la racine de la [série](../README.md) : c'est par lui qu'on entre, avec ses justifications, ses étiquettes IN et OUT et sa cascade de rétractation. Les carnets lettrés prolongent chacun une dimension de ce socle : les environnements d'hypothèses d'un ATMS, la révision d'un ensemble de croyances, l'audit de complaisance d'un modèle servi contre l'étiquetage du JTMS, la boucle révisable qui relie planificateur et maintien de vérité, la propagation d'une révision jusqu'au planificateur, puis la révision d'évidence sur des candidats énumérés.
+Ce dossier rassemble le rung 06 — le maintien de vérité. On entre par le capstone [Truth Maintenance System (JTMS) déterministe](Argumentation-06-JTMS-Python.ipynb), avec ses justifications, ses étiquettes IN et OUT et sa cascade de rétractation. Les carnets lettrés prolongent chacun une dimension de ce socle : les environnements d'hypothèses d'un ATMS, la révision d'un ensemble de croyances, l'audit de complaisance d'un modèle servi contre l'étiquetage du JTMS, la boucle révisable qui relie planificateur et maintien de vérité, la propagation d'une révision jusqu'au planificateur, puis la révision d'évidence sur des candidats énumérés.
 
-Ils gardent leur numéro d'origine (06b à 06g) : la lettre dit ce que le carnet ajoute au rung 06, le dossier dit seulement où il se trouve.
+Ils gardent leur numéro d'origine (06b à 06g) : la lettre dit ce que le carnet ajoute au rung 06, le dossier dit seulement où il se trouve. Le capstone 06 vit dans le même dossier depuis le 25 décembre 2026 : ses trois versions y sont descendues, noms inchangés. Le `argumentation_lib` partagé reste à la racine de la série ; les versions Python et C# du capstone le localisent par remontée, quel que soit le répertoire de travail du noyau.
 
 ## Parcours principal — lecture guidée et prérequis
 
 | Étape | Carnet | Ce qu'il ajoute | Noyau | Public |
 |-------|--------|-----------------|-------|--------|
+| 06 | [Truth Maintenance System (JTMS) déterministe](Argumentation-06-JTMS-Python.ipynb) · [C#](Argumentation-06-JTMS-CSharp.ipynb) · [Rust](Argumentation-06-JTMS-Rust.ipynb) | Construire un moteur de maintien de vérité : justifications, étiquettes IN et OUT, rétractation en cascade et détection des boucles impaires | Python · C# · Rust | Parcours |
 | 06b | [ATMS et résolution de conflits](Argumentation-06b-ATMS-Conflits-Python.ipynb) · [C#](Argumentation-06b-ATMS-Conflits-CSharp.ipynb) · [Rust](Argumentation-06b-ATMS-Conflits-Rust.ipynb) | Représenter une croyance par les environnements d'hypothèses qui la dérivent ; lire ce que l'invalidation d'un environnement fait et ne fait pas ; résoudre un conflit entre agents par cinq stratégies, avec leurs replis et leurs garde-fous | Python · C# · Rust | Approfondissement |
 | 06c | [Révision de croyances AGM](Argumentation-06c-Revision-Croyances-Python.ipynb) | Appliquer la contraction de noyau et la révision de Levi sur l'organe Tweety de la série, et examiner les écarts réels du portage | Python | Approfondissement |
 | 06d | [Complaisance auditée](Argumentation-06d-Complaisance-Auditee-Python.ipynb) | Encoder des cas de décision bornés dans un JTMS, qui donne la réponse attendue par construction, puis mesurer si un modèle servi change de réponse pour une bonne raison et s'il abandonne son raisonnement quand la pression s'installe | Python | Recherche |

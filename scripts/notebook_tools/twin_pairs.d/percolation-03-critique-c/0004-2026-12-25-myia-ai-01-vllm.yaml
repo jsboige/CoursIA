@@ -1,0 +1,17 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 79fc7808db36cec105dd5d55e7a2a31f11e2274a
+csharp_sha: f510c8dd1d19f16c57fc4c40174c4f6cb5605da5
+content_python_sha: 490233d453e9d05a68198853969164c55b0f02ec757c6921195725ce0409c3f2
+content_csharp_sha: b2eb096b5621a4ac2156b630a3dbf2f15ddfca67b778d0e1756e8dd5f1d71a0f
+rust_sha: 0661ab3bb9825c9cfeea5bd5917bc1e494190ffd
+content_rust_sha: dfa35a15b6e5b6f443b9984076f6df92e9ba2e0f1223eb59018f5688e3a3518b
+reason: 'Côté Rust : une ligne ajoutée à la checklist d''acceptance de la cellule
+  cell-021 (critère 1/ν mesuré = 1.0228 contre 3/4 = 0.7500, HORS BANDE — trois tailles
+  seulement), valeurs reprises de la sortie de la cellule cell-020. Carnet comparé
+  cellule à cellule avec origin/main : seule cette source markdown change, aucune
+  cellule de code, aucune sortie, aucun compteur (23 cellules dont 10 de code). Jumeaux
+  Python et C# : inchangés, blobs et empreintes identiques à ceux de l''attestation
+  0003 ; leur cellule d''acceptance porte les quatre critères génériques, sans valeur
+  écrite et sans critère 1/ν.'
+audit_kind: manual
