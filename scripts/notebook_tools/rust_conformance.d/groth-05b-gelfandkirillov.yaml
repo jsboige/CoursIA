@@ -11,10 +11,10 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 - name: "GROTH-05b-GelfandKirillov"
-  family: "SymbolicAI/Lean/Grothendieck"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Grothendieck"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-Rust.ipynb
   measures:
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python"

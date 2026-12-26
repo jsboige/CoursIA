@@ -188,7 +188,7 @@ Ce relevé ne dit rien sur le statut (mainteneur, reviewer) de kim-em : il n'a p
 
 Mesurées sur `origin/main` `d41d24471e` :
 
-- **Grothendieck** (`MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/`) : `GROTH-01-Categories-Mathlib-Lean.ipynb` (catégories Mathlib), `GROTH-09-Sites-Topologies-Python.ipynb`, `GROTH-10-SheavesOnSpaces-Python.ipynb` — c'est le réceptacle naturel d'une piste catégories.
+- **Grothendieck** (`MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`) : `GROTH-01-Categories-Mathlib-Lean.ipynb` (catégories Mathlib), `GROTH-09-Sites-Topologies-Python.ipynb`, `GROTH-10-SheavesOnSpaces-Python.ipynb` — c'est le réceptacle naturel d'une piste catégories.
 - **Serre100** : `04-lemme-yoneda-categories-finies.ipynb`.
 - **Une seule mention de Kim Morrison dans tout le dépôt** : `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSHQuantum.lean:16` — « Kim Morrison », à propos de la décomposition en somme de carrés (CHSH). Aucun carnet, aucune documentation ne cite ses papiers de catégories.
 
