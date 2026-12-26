@@ -4,6 +4,8 @@
 
 **Amendement pré-exécution v1.1 — 2026-12-26, avant code et inférence :** le contrôle inter-paires est une permutation déterministe unique des continuations humoristiques : trier les paires par longueur tokenisée de continuation (puis par identifiant), puis effectuer une rotation circulaire d’un rang. Les 10 000 inversions restent réservées au test apparié primaire de §4 ; elles ne déclenchent pas 10 000 rescoring de modèle. Ce bornage rend le témoin exécutable sans modifier les hypothèses, les seuils ni les verdicts autorisés. La valeur de cette permutation est descriptive, sans test de significativité.
 
+**Amendement pré-exécution v1.2 — 2026-12-26, avant tout chargement de poids ou score :** la statistique du test apparié par inversion de signes est la **moyenne** des `Dᵢ`, avec alternative unilatérale positive. La médiane reste la taille d’effet minimale et la cible du bootstrap. Cette précision ne change ni les seuils, ni les comparaisons, ni le verdict autorisé ; aucun score de modèle n’a encore été calculé.
+
 **Date de scellement :** 2026-12-26 (UTC). **Issue :** [#30657](https://github.com/jsboige/CoursIA/issues/30657), volet « humour = plaisir de compression ». **Cadre préalable :** [`humour-cadre-conceptuel.md`](humour-cadre-conceptuel.md).
 
 **Série :** ICT-35, accrétion `h` après `ICT-35e`. Le `g` est déjà pris par une PR ouverte ; `35h` est le prochain suffixe libre vérifié avant édition.
@@ -64,7 +66,7 @@ L’annotation-cible est exactement la même dans les trois bras d’une paire :
 
 **H2 — spécificité face au contrôle d’édition.** Prédiction : `Dᵢ,c > 0`. H2 utilise la même règle de seuil et la même correction familiale que H1. Les scores `G(unfun)` et `G(ctrl_edit)` seront décrits ; leur proximité ne sera pas appelée équivalence sans un test d’équivalence pré-enregistré.
 
-Les seuils d’un bit sont des effets minimaux d’intérêt, non une traduction directe de « plaisir ». Les tests utilisent les paires comme unités, 10 000 inversions appariées, graine `42`, et correction de Holm sur les deux valeurs de `p`. Les intervalles bootstrap à 95 % des médianes utilisent 10 000 rééchantillonnages appariés, graine `7`.
+Les seuils d’un bit sont des effets minimaux d’intérêt, non une traduction directe de « plaisir ». Les tests utilisent les paires comme unités, la **moyenne** comme statistique d’inversion de signes, 10 000 inversions appariées, graine `42`, et correction de Holm sur les deux valeurs de `p`. Les intervalles bootstrap à 95 % des médianes utilisent 10 000 rééchantillonnages appariés, graine `7`.
 
 Verdicts autorisés :
 
