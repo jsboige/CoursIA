@@ -115,10 +115,12 @@ theorem gale_shapley_stable (prof : PrefProfile n) :
     fun m w => gsNoBlockingPairs prof hterm hcon hwp hdown hmp hbest m w⟩
 
 /--
-The Gale-Shapley matching is man-optimal: every man gets the best
+A man-optimal matching exists: every man obtains there the best
 partner he could obtain in any stable matching.
 
-This is the optimality theorem for the proposing side.
+The statement establishes the existence of such a matching, from a stable
+matching; it does not say that it is the matching produced by the
+Gale-Shapley algorithm.
 -/
 theorem gale_shapley_man_optimal (prof : PrefProfile n) :
     ∃ μ : Matching n, IsManOptimal prof μ :=

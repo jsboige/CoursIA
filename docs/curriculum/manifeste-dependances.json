@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "e87d7c160e8ad4aab6c080f07e02741f49e23f59",
+  "generated_from": "eaa8963cb139a21205d9b1fc52feba53630fd800",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 26710,
-    "notebooks": 2999,
+    "tracked_files": 26711,
+    "notebooks": 3002,
     "dependency_files": 67,
     "curriculum_dependency_files": 59,
     "infra_dependency_files": 8,
@@ -21532,10 +21532,10 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
-        "python3": 3,
+        "python3": 4,
         "rust": 2
       },
-      "notebook_count": 7,
+      "notebook_count": 8,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21681,9 +21681,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 12
+        "python3": 14
       },
-      "notebook_count": 12,
+      "notebook_count": 14,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -21694,6 +21694,7 @@
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-Python.ipynb",
           "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb",
+          "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-08-Operateurs-Neuronaux-Python.ipynb",
           "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb"
         ],
         "api_key_count": 0,
@@ -21709,7 +21710,7 @@
         {
           "origin": "mesure",
           "policy": "gpu",
-          "text": "GPU requis : marqueur mesure dans 3 carnet(s) de la serie"
+          "text": "GPU requis : marqueur mesure dans 4 carnet(s) de la serie"
         }
       ],
       "gaps": [
