@@ -10983,7 +10983,7 @@ Les modèles de sequences temporelles (HMM, ARIMA, modèles d'état) capturent l
 - Rabiner, L. R. (1989). *A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition.* Proceedings of the IEEE 77(2).
 
 Chaque section a produit une sortie mesurable : classification saturée, points ambigus lissés, régimes météo retrouvés, émissions inférées par MCMC, bloc promo détecté, motif AAC commun aux trois séquences. Durée estimée de la séance : 60 minutes, comme annoncé en ouverture.",,,,,,,,20f76764dfd8c5a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,3397f9967fac0d6e,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,d2969a06,markdown,fr,3397f9967fac0d6e,"# PyMC-14-Recommenders : Systèmes de Recommandation Probabilistes
 
 **Navigation** : [Index](../README.md) | [PyMC-15 >>](PyMC-15-Sparse-Gaussian-Process.ipynb)
 
@@ -10995,7 +10995,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d2969a06,markdown,fr,33
 **Prerequis** : PyMC-1 a PyMC-13, bases d'algebre lineaire
 **Durée estimee** : 45 minutes
 **Outils** : PyMC, ArviZ, NumPy, SciPy, Matplotlib",,,,,,,,3397f9967fac0d6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,006afef1,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,006afef1,code,fr,79ad326d925dffc4,"# Dependances : installer silencieusement seulement ce qui manque.
 # (import-guards deterministes : pas de sortie bruyante 'Requirement already satisfied'
 #  qui fuie le chemin machine, cf #3436 cause A.)
 import importlib, subprocess, sys
@@ -11006,10 +11006,10 @@ if _MISSING:
 else:
     print(""Toutes les dependances (pymc, arviz, matplotlib, numpy, scipy) sont disponibles."")
 ",,,,,,,,79ad326d925dffc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,a2ac048a,markdown,fr,e58d9ffb3ea99e5c,"### Import des bibliothèques
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,a2ac048a,markdown,fr,e58d9ffb3ea99e5c,"### Import des bibliothèques
 
 Importation de **PyMC** (moteur d'inférence bayésienne), **ArviZ** (diagnostic des chaînes MCMC : `summary`, `plot_trace`), **NumPy/SciPy** (algèbre linéaire pour la factorisation matricielle) et **matplotlib** (visualisation des traits latents). L'écosystème PyMC distingue la **modélisation** (déclaration du modèle probabiliste) de l'**inférence** (échantillonnage NUTS) — c'est cette séparation qui rend les modèles bayésiens modulaires et réutilisables.",,,,,,,,e58d9ffb3ea99e5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,c7fbd5f1,code,fr,39ca66cafc75f934,"import numpy as np
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,c7fbd5f1,code,fr,39ca66cafc75f934,"import numpy as np
 import matplotlib.pyplot as plt
 import pymc as pm
 import arviz as az
@@ -11019,14 +11019,14 @@ warnings.filterwarnings('ignore')
 
 print(f""PyMC version: {pm.__version__}"")
 print(f""ArviZ version: {az.__version__}"")",,,,,,,,39ca66cafc75f934,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,3d633d35,markdown,fr,2314d7462ff2c101,"## 1. Introduction au Filtrage Collaboratif
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,3d633d35,markdown,fr,2314d7462ff2c101,"## 1. Introduction au Filtrage Collaboratif
 
 ### Principe
 
 Le filtrage collaboratif predit les préférences d'un utilisateur en se basant sur les préférences d'utilisateurs similaires. L'approche probabiliste quantifie l'incertitude dans ces predictions.
 
 **Idee cle** : Si deux utilisateurs ont des gouts similaires sur des items connus, leurs préférences sur des items inconnus seront probablement similaires aussi.",,,,,,,,2314d7462ff2c101,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,7f6144d8,markdown,fr,3c901416014394ee,"## 2. Factorisation Matricielle Bayesienne
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,7f6144d8,markdown,fr,3c901416014394ee,"## 2. Factorisation Matricielle Bayesienne
 
 > **Origine de la méthode** : la factorisation matricielle *probabiliste* implementee ici est le modèle **PMF** (Probabilistic Matrix Factorization) de **Salakhutdinov & Mnih (2008)**, qui a formalise l'inference bayesienne (MCMC) des traits latents. Le principe general de factorisation pour la recommandation s'est impose lors du **Netflix Prize** (2006-2009), notamment via la décomposition SVD de **Simon Funk (2006)** et la synthese de **Koren, Bell & Volinsky (2009)**. Ce notebook suit la formulation bayesienne de PMF.
 
@@ -11047,10 +11047,10 @@ La note predite pour l'utilisateur $u$ sur l'item $i$ est :
 $$\hat{r}_{ui} = \mathbf{u}_u^T \cdot \mathbf{v}_i + \epsilon$$
 
 avec $\epsilon \sim \mathcal{N}(0, \sigma^2)$ le bruit d'observation. Dans PMF, les facteurs latents $\mathbf{u}_u, \mathbf{v}_i$ portent des priors gaussiens et l'inference (ici NUTS) estime leur posterieur — quantifiant l'incertitude sur chaque prediction.",,,,,,,,3c901416014394ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,9535b416,markdown,fr,d4b76a2ca0a166fc,"### Préparation des données
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,9535b416,markdown,fr,d4b76a2ca0a166fc,"### Préparation des données
 
 Nous définissons une matrice de notes **partiellement observée** (8 observations connues sur 4 utilisateurs × 5 items = 20 possibles) — c'est précisément la structure **sparse** qui caractérise les systèmes de recommandation réels : la plupart des paires (user, item) ne sont pas notées, et l'enjeu est de **prédire** les notes manquantes. Les données suivent le format standard `(user_id, item_id, rating)` exploité ensuite par le modèle de factorisation.",,,,,,,,d4b76a2ca0a166fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,21aaaf9e,code,fr,6d0c1900644f6b0c,"# Donnees : notes observees
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,21aaaf9e,code,fr,6d0c1900644f6b0c,"# Donnees : notes observees
 n_users = 4
 n_items = 5
 n_traits = 2  # dimensions latentes
@@ -11064,7 +11064,7 @@ n_obs = len(rating_obs)
 print(f""{n_obs} observations (user, item, note)"")
 for u, i, r in zip(user_obs, item_obs, rating_obs):
     print(f""  User {u} -> Item {i} : {r}/5"")",,,,,,,,6d0c1900644f6b0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,interp-c7fbd5f1,markdown,fr,0facd7125797d23d,"### Lecture du résultat : données sparse pédagogiques
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,interp-c7fbd5f1,markdown,fr,0facd7125797d23d,"### Lecture du résultat : données sparse pédagogiques
 
 La sortie montre **8 observations** réparties sur 4 utilisateurs et 5 items. Avec 40 % de densité (8/20), c'est une matrice volontairement « remplie » pour l'apprentissage — dans la vraie vie, la densité descend sous 1 %. La structure sparse est précisément ce qui rend la factorisation latente nécessaire : on doit reconstruire les 60 % de notes manquantes à partir des 40 % observées, en exploitant les **corrélations latentes** entre utilisateurs et items.
 
@@ -11076,10 +11076,10 @@ La sortie montre **8 observations** réparties sur 4 utilisateurs et 5 items. Av
 | Densité | 8/20 = 40 % (très clairsemée en pratique, souvent < 5 %) |
 
 La densité de 40 % est **pédagogiquement volontairement élevée** : dans un système réel (Netflix, Amazon), elle descend sous 1 %, ce qui rend l'inférence d'autant plus cruciale — on doit reconstruire des préférences latentes à partir de très peu de signaux.",,,,,,,,0facd7125797d23d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,420163a9,markdown,fr,275ed0c057868ec2,"### Modèle PyMC de factorisation
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,420163a9,markdown,fr,275ed0c057868ec2,"### Modèle PyMC de factorisation
 
 Le modèle définit des **priors gaussiens** sur les matrices de traits latents `U` (4×2, utilisateurs) et `V` (5×2, items), puis une **vraisemblance normale** sur les notes observées : `rating ~ Normal(U[user] · V[item], sigma)`. C'est la formulation bayésienne du **Probabilistic Matrix Factorization (PMF)** de Salakhutdinov & Mnih (2008). Le produit scalaire `U[user]·V[item]` projette utilisateurs et items dans un **espace latent commun** de dimension 2, où la similarité entre vecteurs prédit l'affinité. Le cadre bayésien (vs PMF déterministe) ajoute l'**incertitude** : on obtient des distributions postérieures sur chaque trait, pas des estimates ponctuels.",,,,,,,,275ed0c057868ec2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,35dca21b,code,fr,5d70a44b032d0220,"# Modele de factorisation avec PyMC
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,35dca21b,code,fr,5d70a44b032d0220,"# Modele de factorisation avec PyMC
 with pm.Model() as mf_model:
     # Priors sur les traits utilisateurs U (n_users x n_traits)
     U = pm.Normal('U', mu=0, sigma=1, shape=(n_users, n_traits))
@@ -11101,7 +11101,7 @@ with pm.Model() as mf_model:
 print(""Modele de factorisation defini."")
 print(f""  Variables : U({n_users}x{n_traits}), V({n_items}x{n_traits}), sigma"")
 print(f""  Observations : {n_obs} notes"")",,,,,,,,5d70a44b032d0220,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,5ca8f5ff,markdown,fr,e1531d9ffecd80da,"### Outil réutilisable : rapport de diagnostic strict MCMC
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,5ca8f5ff,markdown,fr,e1531d9ffecd80da,"### Outil réutilisable : rapport de diagnostic strict MCMC
 
 Avant la première inference, nous définissons **une seule fois** l'instrument qui jugera **toutes** les traces de ce notebook. Le rapport applique quatre critères stricts — les seuils des warnings officiels de PyMC (cf [PyMC-02b-Debugging-Python](PyMC-02b-Debugging-Python.ipynb)) :
 
@@ -11113,7 +11113,7 @@ Avant la première inference, nous définissons **une seule fois** l'instrument 
 | `ess_tail` | `> 400` | Trop peu d'échantillons effectifs pour les quantiles extrêmes |
 
 Un critère non tenu **n'interrompt pas** le notebook : le rapport l'affiche `FAIL` et la « Lecture du résultat » qui suit l'explique. Plusieurs modèles de ce notebook sont volontairement sous-contraints à des fins pédagogiques — la leçon est de **quantifier** leurs défauts de convergence, pas de les cacher.",,,,,,,,e1531d9ffecd80da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,c068431b,code,fr,7f50fb569a3a7b4c,"# Rapport de diagnostic strict, reutilisable pour toutes les traces du notebook.
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,c068431b,code,fr,7f50fb569a3a7b4c,"# Rapport de diagnostic strict, reutilisable pour toutes les traces du notebook.
 # Seuils stricts (meme regle que les warnings PyMC, cf PyMC-02b-Debugging-Python) :
 # divergences = 0, r_hat < 1.01, ess_bulk > 400, ess_tail > 400.
 # Un critere non tenu n'interrompt PAS le notebook : il s'affiche FAIL et la
@@ -11136,10 +11136,10 @@ def rapport_diagnostic_strict(trace, nom_modele):
         print(f""  [{'PASS' if ok else 'FAIL'}] {critere:<16} -> {valeur}"")
 
 print(""1 fonction definie : rapport_diagnostic_strict(trace, nom_modele)"")",,,,,,,,7f50fb569a3a7b4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ef6d0d47,markdown,fr,373866263cdfa601,"### Exécution de l'inference
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,ef6d0d47,markdown,fr,373866263cdfa601,"### Exécution de l'inference
 
 Nous utilisons **NUTS** (No-U-Turn Sampler) pour échantillonner le postérieur — c'est un algorithme Hamiltonian Monte Carlo adaptatif qui explore efficacement l'espace des paramètres en évitant la marche aléatoire. Deux chaînes de 1000 itérations (après 1000 de *tuning*) donnent 2000 échantillons postérieurs. NUTS est le sampler par défaut de PyMC pour les modèles continus ; sa convergence se diagnostique via les divergences et les statistiques R̂.",,,,,,,,373866263cdfa601,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,26039705,code,fr,f5d725b30170cd5e,"# Inference
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,26039705,code,fr,f5d725b30170cd5e,"# Inference
 with mf_model:
     trace_mf = pm.sample(1000, tune=1000, chains=2, 
                          random_seed=42, cores=1,
@@ -11151,14 +11151,14 @@ print(""Inference terminee."")
 rapport_diagnostic_strict(trace_mf, ""factorisation initiale"")
 
 az.summary(trace_mf, var_names=['sigma'], round_to=3)",,,,,,,,f5d725b30170cd5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,interp-21aaaf9e,markdown,fr,4ddbaf8e84de3361,"### Lecture du résultat : 3 divergences — seul le critère de divergence échoue (3/4 au rapport strict)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,interp-21aaaf9e,markdown,fr,4ddbaf8e84de3361,"### Lecture du résultat : 3 divergences — seul le critère de divergence échoue (3/4 au rapport strict)
 
 Le rapport strict ci-dessus affiche **3/4 critères tenus** : **3 divergences** après tuning — le seul critère en échec — tandis que `r_hat` max **1.003** (sur `V[2, 0]`), `ess_bulk` min **804** (sur `U[2, 0]`) et `ess_tail` min **816** (sur `sigma`) passent tous les trois. Le corps comme les queues de la distribution sont donc échantillonnés correctement ; ce qui reste, c'est le symptôme divergence lui-même. Une divergence signifie que NUTS a détecté un problème numérique dans l'exploration (la trajectoire hamiltonienne diverge), indiquant un postérieur mal conditionné. Causes probables ici :
 - **Modèle sous-contraint** : peu de données (8 obs) pour beaucoup de paramètres (U 4×2 + V 5×2 + sigma = 8 + 10 + 1 = **19 params**), ratio 8/19 ~ 0.4.
 - **Priors trop larges** : les gaussiennes laissent les traits dériver vers des régions pathologiques.
 
 Le warning PyMC le dit explicitement : « Increase `target_accept` or reparameterize ». La section suivante (modèle corrigé avec biais) montrera comment faire reculer ces divergences — c'est la **leçon de diagnostic MCMC** centrale de ce notebook.",,,,,,,,4ddbaf8e84de3361,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d603db24,code,fr,9e254737698c095f,"# Extraction des posteriors moyens
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,d603db24,code,fr,9e254737698c095f,"# Extraction des posteriors moyens
 U_mean = trace_mf.posterior['U'].mean(dim=['chain', 'draw']).values
 V_mean = trace_mf.posterior['V'].mean(dim=['chain', 'draw']).values
 
@@ -11184,13 +11184,13 @@ for u in range(n_users):
         print(f""{R_pred[u, i]:>5.2f}{marker}"", end="" "")
     print()
 print(""(* = observation, autres = prediction)"")",,,,,,,,9e254737698c095f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,c35767d9,markdown,fr,0d7ffb39622a39ca,"### Les traits latents et leur projection
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,c35767d9,markdown,fr,0d7ffb39622a39ca,"### Les traits latents et leur projection
 
 Les matrices `U` et `V` capturent les **préférences latentes** : chaque dimension (ici 2) représente une caractéristique abstraite apprise (genre, popularité, complexité…). Le produit scalaire `U[user]·V[item]` reconstruit la note attendue. Contrairement au filtrage collaboratif classique (similarité cosin), la factorisation latente **généralise** aux paires jamais observées — c'est ce qui permet la recommandation.
 
 Les traits utilisateurs et items projetés dans l'espace 2D latent permettent une **interprétation géométrique** : un utilisateur et un item proches dans cet espace ont une forte affinité prédite.
 ",,,,,,,,0d7ffb39622a39ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d35364ef,code,fr,0e96ebbe4d5a5e79,"fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,d35364ef,code,fr,0e96ebbe4d5a5e79,"fig, ax = plt.subplots(1, 1, figsize=(8, 6))
 
 # Utilisateurs
 for u in range(n_users):
@@ -11213,18 +11213,18 @@ ax.legend(loc='upper left', fontsize=8)
 ax.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.show()",,,,,,,,0e96ebbe4d5a5e79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,interp-latent-2d,markdown,fr,cd4d01f192083346,"### Lecture du résultat — deux familles de marqueurs sur un même plan
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,interp-latent-2d,markdown,fr,cd4d01f192083346,"### Lecture du résultat — deux familles de marqueurs sur un même plan
 
 La figure projette les deux familles de paramètres appris sur le même plan : cercles annotés `U0`–`U4` pour les utilisateurs, carrés orange annotés `I0`–`I4` pour les items. Cette superposition est ce qui rend la lecture géométrique possible — un point d'une famille et un point de l'autre ne se comparent que dans ce plan commun. La visualisation révèle des clusters naturels (items similaires, groupes d'utilisateurs aux goûts comparables) que le modèle a découverts **sans supervision**.
 ",,,,,,,,cd4d01f192083346,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f6d8bb79,markdown,fr,257037f4cebaccbd,"## 3. Factorisation avec Données Suffisantes
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,f6d8bb79,markdown,fr,257037f4cebaccbd,"## 3. Factorisation avec Données Suffisantes
 
 Le problème précédent vient d'un **ratio données/paramètres** insuffisant. Nous creons un jeu de données avec un pattern clair :
 - Users 0, 1 : preferent items 0, 1 (action)
 - Users 2, 3 : preferent items 2, 3 (comedie)
 - User 4 : gout mixte
 - Item 4 : universel (bien note par tous)",,,,,,,,257037f4cebaccbd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,1a7ade26,code,fr,baba9210402b9022,"# Configuration amelioree
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,1a7ade26,code,fr,baba9210402b9022,"# Configuration amelioree
 n_users2 = 5
 n_items2 = 5
 n_traits2 = 2
@@ -11244,12 +11244,12 @@ n_obs2 = len(rating_obs2)
 print(f""Configuration amelioree : {n_obs2} observations"")
 print(f""Ratio donnees/parametres : {n_obs2}/{n_users2*n_traits2 + n_items2*n_traits2 + 1} ""
       f""= {n_obs2/(n_users2*n_traits2 + n_items2*n_traits2 + 1):.1f}x"")",,,,,,,,baba9210402b9022,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,3821cf1c,markdown,fr,07f72dfc43b64f58,"### Modèle amélioré avec priors ajustés
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,3821cf1c,markdown,fr,07f72dfc43b64f58,"### Modèle amélioré avec priors ajustés
 
 Le premier modèle (matrix factorisation naïve) était **sous-contraint** : **3 divergences** signalaient que NUTS peinait, et son rapport strict ne tenait déjà plus que **3 des 4** critères face à un postérieur mal conditionné. La correction ajoute des **biais utilisateur et item** (`bias_user`, `bias_item`) qui capturent les tendances systématiques (un utilisateur généreux note globalement plus haut ; un item populaire attire des notes élevées) **indépendamment** des traits latents. Le modèle corrigé sépare ainsi la structure additive (biais) de la structure d'interaction (factorisation).
 
 Une précision de comptage : le ratio `25/21 = 1.2x` imprimé par la cellule de calcul ne compte que le **cœur de factorisation** (U 5×2 + V 5×2 + sigma = 10 + 10 + 1 = 21). Le modèle corrigé ajoute `bias_user` (5) et `bias_item` (5) : il porte en réalité **31 paramètres libres** pour 25 observations, soit un ratio réel **25/31 ~ 0.8x** — toujours sous 1. La correction achète de la *structure* (les biais capturent les tendances systématiques), pas un surplus de données.",,,,,,,,07f72dfc43b64f58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,909ef32d,code,fr,67cfcb4179df90f0,"# Modele ameliore avec priors ajustes
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,909ef32d,code,fr,67cfcb4179df90f0,"# Modele ameliore avec priors ajustes
 with pm.Model() as mf_model2:
     # Priors plus informatifs
     U2 = pm.Normal('U2', mu=0, sigma=2, shape=(n_users2, n_traits2))
@@ -11269,7 +11269,7 @@ with pm.Model() as mf_model2:
                         observed=rating_obs2)
 
 print(""Modele ameliore defini (avec biais utilisateur/item)."")",,,,,,,,67cfcb4179df90f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,interp-35dca21b,markdown,fr,65a42f77e29503bd,"### Lecture du résultat : divergences 3 → 0, les divergences disparaissent sans guérir le conditionnement
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,interp-35dca21b,markdown,fr,65a42f77e29503bd,"### Lecture du résultat : divergences 3 → 0, les divergences disparaissent sans guérir le conditionnement
 
 Le modèle corrigé (avec biais user/item) **fait disparaître** les divergences (**0** contre **3** au modèle naïf) : la correction les supprime, mais le conditionnement, lui, se dégrade (rapport strict **2/4**, lu ci-dessous). Trois leviers expliquent cette suppression :
 - **Biais additifs** : capturer les tendances systématiques soulage les traits latents (ils n'ont plus à tout expliquer).
@@ -11277,10 +11277,10 @@ Le modèle corrigé (avec biais user/item) **fait disparaître** les divergences
 - **Reparamétrisation** : l'ajout de structure réduit les corrélations pathologiques entre paramètres.
 
 C'est la leçon pratique du diagnostic MCMC : les divergences ne sont pas une fatalité, elles **orientent** l'amélioration du modèle. Le warning « reparameterize » du modèle naïf pointait exactement vers cette correction. Le gain n'est pas uniforme pour autant : le rapport strict chiffré (**0 divergences**, `r_hat` max **1.020** sur `U2[0, 0]` et `ess_bulk` min **157** sur `U2[0, 0]`, tous deux en échec ; `ess_tail` (450) et les divergences passent) est lu dans la cellule de lecture dédiée qui suit l'inference — les trajectoires se stabilisent (plus de divergence) pendant que l'échantillonnage effectif d'un trait latent régresse.",,,,,,,,65a42f77e29503bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,4ecb1709,markdown,fr,786a29bc71f823bd,"### Inference et predictions du modèle corrige
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,4ecb1709,markdown,fr,786a29bc71f823bd,"### Inference et predictions du modèle corrige
 
 Le modèle ameliore integre des **biais utilisateur et item** en plus des traits latents. L'inference par NUTS produit la distribution a posteriori conjointe de toutes les variables latentes. Nous extrayons ensuite les moyennes posterieures pour reconstruire la matrice de predictions complete et evaluer la qualité de l'ajustement via le RMSE.",,,,,,,,786a29bc71f823bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,edb046fe,code,fr,803ab822d4ac0464,"# Inference du modele corrige
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,edb046fe,code,fr,803ab822d4ac0464,"# Inference du modele corrige
 with mf_model2:
     trace_mf2 = pm.sample(1000, tune=1500, chains=2,
                           random_seed=42, cores=1,
@@ -11289,13 +11289,13 @@ with mf_model2:
 rapport_diagnostic_strict(trace_mf2, ""modele corrige (biais user/item)"")
 
 print(""Inference terminee."")",,,,,,,,803ab822d4ac0464,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,e3a11b15,markdown,fr,f004f54e5d32f061,"### Lecture du diagnostic : modèle corrigé — 2/4 au rapport strict, `U2[0, 0]` mal conditionné
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,e3a11b15,markdown,fr,f004f54e5d32f061,"### Lecture du diagnostic : modèle corrigé — 2/4 au rapport strict, `U2[0, 0]` mal conditionné
 
 Le rapport strict fraîchement lu affiche **2/4** : la correction a fait **disparaître les divergences** (**0** contre **3** au modèle naïf) et `ess_tail` min passe (**450**, sur `U2[1, 0]`) ; `r_hat` max **1.020** (sur `U2[0, 0]`) et `ess_bulk` min **157** (sur `U2[0, 0]`) échouent encore. Le modèle corrigé a donc **supprimé les divergences sans guérir le conditionnement** : le `ess_bulk` minimal du carnet passe de **804** (modèle naïf, sur `U[2, 0]`) à **157** (sur `U2[0, 0]`). NUTS ne diverge plus, mais il explore peu autour de ce trait — les symptômes se déplacent. Voir [PyMC-02b-Debugging-Python](PyMC-02b-Debugging-Python.ipynb).",,,,,,,,f004f54e5d32f061,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,3bde6fa0,markdown,fr,d2c045f02147098b,"### Predictions corrigées
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,3bde6fa0,markdown,fr,d2c045f02147098b,"### Predictions corrigées
 
 Après inference, nous générons les predictions en combinant les **biais additifs** (user + item) et le **produit latent** (U·V). Les notes prédites (`*` = imputation) remplissent les cases manquantes de la matrice — c'est la sortie exploitable d'un système de recommandation : pour chaque utilisateur, on classe les items par note prédite décroissante et on recommande les mieux notés qu'il n'a pas encore vus.",,,,,,,,d2c045f02147098b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,e04691b7,code,fr,2c39ff507f0d5738,"# Predictions corrigees
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,e04691b7,code,fr,2c39ff507f0d5738,"# Predictions corrigees
 U2_mean = trace_mf2.posterior['U2'].mean(dim=['chain', 'draw']).values
 V2_mean = trace_mf2.posterior['V2'].mean(dim=['chain', 'draw']).values
 bu_mean = trace_mf2.posterior['bias_user'].mean(dim=['chain', 'draw']).values
@@ -11321,7 +11321,7 @@ print(""(* = observation, autres = prediction)"")
 
 rmse = np.sqrt(np.mean((rating_obs2 - R_pred2[user_obs2, item_obs2])**2))
 print(f""\nRMSE sur les observations : {rmse:.3f}"")",,,,,,,,2c39ff507f0d5738,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,90f965d8,markdown,fr,38dec09d0a77e1f7,"## 3bis. Exemple guide : Évaluation hors echantillon (OOS)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,90f965d8,markdown,fr,38dec09d0a77e1f7,"## 3bis. Exemple guide : Évaluation hors echantillon (OOS)
 
 Jusqu'ici, le modèle etait evalue **sur les mêmes notes qu'il a apprises** : l'erreur mesuree est une borne *optimiste*. L'évaluation **hors echantillon** (out-of-sample, OOS) repond a une question différente : le modèle a-t-il *vraiment* appris la structure, ou recopie-t-il l'entraînement ?
 
@@ -11334,7 +11334,7 @@ Jusqu'ici, le modèle etait evalue **sur les mêmes notes qu'il a apprises** : l
 
 Nous utilisons la **même grille 8x8 bruitee (seed 42, ecart-type 0.3)** que le jumeau C# Infer.NET : les baselines sont byte-identiques des deux cotes.
 ",,,,,,,,38dec09d0a77e1f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,cb2a9932,code,fr,659432382484b1d9,"# Donnees OOS : grille 8x8 seed 42 (bruit gaussien 0.3, valeurs a 1 decimale) -- identique au jumeau Infer.NET
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,cb2a9932,code,fr,659432382484b1d9,"# Donnees OOS : grille 8x8 seed 42 (bruit gaussien 0.3, valeurs a 1 decimale) -- identique au jumeau Infer.NET
 oos_n_users = 8
 oos_n_items = 8
 oos_rank = 1   # structure aime/non-aime = bloc 2x2 -> rang latent 1 suffit
@@ -11371,10 +11371,10 @@ for k in range(oos_n_items):
         print(f""  WARN : item {k} absent du train"")
 print(""Representativite : chaque item present en train (0 WARN attendu)."")
 ",,,,,,,,659432382484b1d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,6b1f56ac,markdown,fr,43696385150e6760,"### Baselines OOS : le plancher a battre
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,6b1f56ac,markdown,fr,43696385150e6760,"### Baselines OOS : le plancher a battre
 
 Avant le modèle bayesien, deux baselines déterministes fixent la reference : la **moyenne globale** (GM) et la descente de coordonnees **UIBI** (biais utilisateur/item a somme nulle, même algorithme que le jumeau C#). Leur `rmse_test` autour de 1.9-2.0 montre ce que predit un modèle sans structure latente sur le masque : c'est le plancher que NUTS doit battre.",,,,,,,,43696385150e6760,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,45151e2b,code,fr,4e89a6385fae92ad,"# Baselines : GM puis UIBI (descente de coordonnees a somme nulle, meme algorithme que le twin C#)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,45151e2b,code,fr,4e89a6385fae92ad,"# Baselines : GM puis UIBI (descente de coordonnees a somme nulle, meme algorithme que le twin C#)
 def oos_coord_baseline(u, i, r, n_u, n_i):
     g = float(r.mean())
     bu = np.zeros(n_u)
@@ -11400,10 +11400,10 @@ print(f""UIBI : rmse_train={oos_rmse(pred_ui_tr, oos_rating_obs):.3f}  rmse_test
 def oos_uibi(u, i): return oos_g + oos_bu[u] + oos_bi[i]
 
 ",,,,,,,,4e89a6385fae92ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,06a17d05,markdown,fr,356a28497ea10852,"### Modèle bayesien miroir des deux jumeaux
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,06a17d05,markdown,fr,356a28497ea10852,"### Modèle bayesien miroir des deux jumeaux
 
 Le modèle NUTS reprend exactement la structure `note ~ g + bU[u] + bI[i] + U[u].V[i]` (rang latent 1) : biais additifs plus un facteur latent par paire. **Quatre chaînes** avec `target_accept=0.9` — sur un posteriori multi-modal, multiplier les chaînes augmente la probabilite d'explorer le mode a facteur actif (verifie sur le jumeau Infer/EP).",,,,,,,,356a28497ea10852,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,2d570db7,code,fr,d785b8c0e424007c,"# Modele bayesien miroir des 2 twins : note ~ g + bU[u] + bI[i] + U[u].V[i], k=1  -- inference NUTS (4 chaines)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,2d570db7,code,fr,d785b8c0e424007c,"# Modele bayesien miroir des 2 twins : note ~ g + bU[u] + bI[i] + U[u].V[i], k=1  -- inference NUTS (4 chaines)
 # note : sur 32 notes eparses le posteriori est multi-modal (facteur latent OU bruit absorbe) ;
 # 4 chaines augmentent la probabilite d'explorer le mode a facteur actif, verifie sur le jumeau Infer/EP.
 with pm.Model() as oos_model:
@@ -11421,10 +11421,10 @@ print(f""NUTS : {len(oos_trace.posterior.draw)} tirages x {len(oos_trace.posteri
 
 rapport_diagnostic_strict(oos_trace, ""OOS miroir (4 chaines, target_accept=0.9)"")
 ",,,,,,,,d785b8c0e424007c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,5beab0ec,markdown,fr,f2226e2da2cd7c44,"### Metriques OOS : erreur, classement, cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,5beab0ec,markdown,fr,f2226e2da2cd7c44,"### Metriques OOS : erreur, classement, cold-start
 
 Trois lectures du masque : **rmse/mae test** (generalisation numérique), **precision pairwise** (l'item aime du test doit etre score au-dessus de chaque item non-aime — la métrique metier d'une recommandation), et le bras **cold-start** compare a la popularite d'entraînement. Le score evalue est le **score predictif bayesien** (moyenne des predictions tirage par tirage), pas `E[U].E[V]` qui ecraserait le facteur multi-modal.",,,,,,,,f2226e2da2cd7c44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,88f2a335,code,fr,7f5668a467b777a7,"# Metriques OOS : erreur train vs test, classement pairwise (aime > non-aime), cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,88f2a335,code,fr,7f5668a467b777a7,"# Metriques OOS : erreur train vs test, classement pairwise (aime > non-aime), cold-start
 # Score PREDICTIF bayesien : moyenne sur les tirages posteriori de g + bU[u] + bI[i] + U[u].V[i].
 # (Evaluer E[U].E[V] moyen ecraserait le produit latent multimodal -- le Bayesien integre le posteriori.)
 oos_pc = oos_trace.posterior
@@ -11462,7 +11462,7 @@ print(""cold-start (pred = g + bI, U=0) :"", np.round(cs, 3))
 print(""popularite train               :"", np.round(pop, 3))
 print(f""corr(pred_cold, popularite)   = {np.corrcoef(cs, pop)[0, 1]:.3f}"")
 ",,,,,,,,7f5668a467b777a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,facc7711,markdown,fr,91eff55ed67dfde6,"### Interpretation : NUTS apprend la structure, une fois le score evalue correctement
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,facc7711,markdown,fr,91eff55ed67dfde6,"### Interpretation : NUTS apprend la structure, une fois le score evalue correctement
 
 | Métrique | GM | UIBI | Modèle NUTS |
 |----------|----|------|-------------|
@@ -11480,7 +11480,7 @@ Les RMSE des deux baselines sont imprimes par la cellule de calcul qui precede ;
 **Cold-start documente separement** : pour un nouvel utilisateur sans aucune note, la prediction retombe a `g + bI` (aucun rang latent appris pour lui) et corelle a 0.724 avec la popularite d'entraînement — c'est un **fallback**, pas une recommendation apprise. On ne le presente pas comme un apprentissage (cf. consigne OOS).
 
 **Asymetrie moteurs** : le jumeau C# Infer.NET (même modèle, même grille) obtient, lui, avec l'inference EP variationnelle : RMSE test 1.989 (= la moyenne globale) et precision pairwise 0.500 (hasard), car EP ecrase les facteurs latents sur ce corpus sparse (la latente y est vraiment a 0 — c'est EP qui echoue, pas l'évaluation). Cette valeur vient du carnet jumeau et n'est pas remesuree ici. Le contraste est le point pédagogique du `bridge_verdict` : MCMC (PyMC) explore la structure de la posteriori que l'approximation variationnelle locale (EP) aplatit.",,,,,,,,91eff55ed67dfde6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,6b703a65,markdown,fr,bcbb1f233de07f53,"## Exercice 1 : Cold-start avec features supplementaires
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,6b703a65,markdown,fr,bcbb1f233de07f53,"## Exercice 1 : Cold-start avec features supplementaires
 
 
 > *Référence.* Le cadre canonique du **cold-start** (utilisateur ou item sans historique) est formalisé par **Schein, Popescul, Ungar, Pennock & Rifkin (2002)**, « *Methods and Metrics for Cold-Start Recommendations* », *SIGIR '02*, 253-260. Ces auteurs proposent l'approche **CBFR** (Content-Based Filtering Recommendation) combinant factorisation matricielle et regression sur les features demographiques / contenu — c'est exactement la formulation hybride implementee plus bas (md[28-35]). La métrique d'évaluation « cold-start coverage » qu'ils introduisent reste la reference pour comparer les stratégies hybrides.
@@ -11494,7 +11494,7 @@ predictions pour les nouveaux utilisateurs.
 - Définir `w_extra = pm.Normal('w_extra', mu=0, sigma=1)` pour le poids supplementaire
 - La prediction combinee : `latent + feat_user + feat_item + w_extra * avg_rating`
 - Comparer les recommandations avec et sans le feature supplementaire",,,,,,,,bcbb1f233de07f53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,2f65797c,code,fr,049c4588a7c1bba5,"# TODO etudiant : etendre le modele cold-start pour un nouvel utilisateur avec features
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,2f65797c,code,fr,049c4588a7c1bba5,"# TODO etudiant : etendre le modele cold-start pour un nouvel utilisateur avec features
 # Etape 1 : definir les features d'un nouvel utilisateur (age, genre)
 # Etape 2 : utiliser les poids de regression appris (w_user_post, w_item_post)
 # Etape 3 : ajouter des features utilisateur supplementaires (par ex. historique partiel)
@@ -11502,7 +11502,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,2f65797c,code,fr,049c45
 
 result = None  # TODO etudiant : remplacer par le modele etendu
 print(""Exercice a completer"")",,,,,,,,049c4588a7c1bba5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,88307b4e,markdown,fr,965dc7a2bf7ee5c1,"### Comparaison avant/après correction
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,88307b4e,markdown,fr,965dc7a2bf7ee5c1,"### Comparaison avant/après correction
 
 | Aspect | Avant | Après |
 |--------|-------|-------|
@@ -11511,7 +11511,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,88307b4e,markdown,fr,96
 | Priors sigma | 1.0 | 0.5 |
 | RMSE | Élevé (effondrement vers 0) | Variable |
 | Predictions | Toutes ~0.0 | Differentiees |",,,,,,,,965dc7a2bf7ee5c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,8656b90f,markdown,fr,eba67f15d96454a2,"## 4. Cold-Start avec Features
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,8656b90f,markdown,fr,eba67f15d96454a2,"## 4. Cold-Start avec Features
 
 Le problème du **cold-start** : comment recommander pour un nouvel utilisateur ou item sans historique ?
 
@@ -11520,7 +11520,7 @@ Le problème du **cold-start** : comment recommander pour un nouvel utilisateur 
 Le modèle hybride combine factorisation et regression sur features :
 
 $$r_{ui} = \mathbf{u}_u^T \cdot \mathbf{v}_i + \mathbf{w}_u^T \cdot \mathbf{f}_u + \mathbf{z}_i^T \cdot \mathbf{g}_i + \epsilon$$",,,,,,,,eba67f15d96454a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,a3f65092,code,fr,5202c3484168fb99,"# Cold-start avec features utilisateur
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,a3f65092,code,fr,5202c3484168fb99,"# Cold-start avec features utilisateur
 print(""=== Cold-Start avec Features ==="")
 
 # Features utilisateurs : [age_normalise, genre_encoded]
@@ -11544,10 +11544,10 @@ n_item_features = item_features.shape[1]
 
 print(f""Features utilisateur : {n_user_features} (age, genre)"")
 print(f""Features item : {n_item_features} (action, comedie)"")",,,,,,,,5202c3484168fb99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,18a5a15c,markdown,fr,c4bbbc22982c226b,"### Modèle cold-start avec features
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,18a5a15c,markdown,fr,c4bbbc22982c226b,"### Modèle cold-start avec features
 
 Pour les **nouveaux utilisateurs sans historique** (problème du *cold-start*), la factorisation latente échoue car il n'y a pas de traits `U[new_user]` à estimer. La solution : **conditionner les traits latents à des features observables** (âge, genre côté user ; genre/acteur côté item). Le modèle apprend une régression `U[user] = W_user · features_user`, ce qui permet de **prédire les traits d'un nouvel utilisateur** dès son inscription, sans attendre qu'il note des items.",,,,,,,,c4bbbc22982c226b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,dcd879f1,code,fr,b31687c9037a9386,"# Modele cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,dcd879f1,code,fr,b31687c9037a9386,"# Modele cold-start
 with pm.Model() as coldstart_model:
     # Poids de regression pour features
     w_user = pm.Normal('w_user', mu=0, sigma=1, shape=n_user_features)
@@ -11570,10 +11570,10 @@ with pm.Model() as coldstart_model:
                           observed=rating_obs)
 
 print(""Modele cold-start defini."")",,,,,,,,b31687c9037a9386,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,76c359b6,markdown,fr,f781c9f320d07cf0,"### Inference et prediction pour un nouvel utilisateur
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,76c359b6,markdown,fr,f781c9f320d07cf0,"### Inference et prediction pour un nouvel utilisateur
 
 L'inference sur le modèle cold-start permet de recuperer les poids de regression appris sur les features utilisateur et item. Ces poids sont ensuite utilises pour predire les préférences d'un utilisateur **sans aucun historique**, uniquement a partir de ses caractéristiques (age, genre). C'est l'avantage cle du modèle hybride face au démarrage a froid.",,,,,,,,f781c9f320d07cf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,65d3746c,code,fr,e9266d75e2b7f11b,"# Inference cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,65d3746c,code,fr,e9266d75e2b7f11b,"# Inference cold-start
 with coldstart_model:
     trace_cs = pm.sample(1000, tune=1000, chains=2,
                          random_seed=42, cores=1,
@@ -11589,13 +11589,13 @@ w_item_post = trace_cs.posterior['w_item'].mean(dim=['chain', 'draw']).values
 
 print(f""\nPoids features utilisateur : age={w_user_post[0]:.3f}, genre={w_user_post[1]:.3f}"")
 print(f""Poids features item : action={w_item_post[0]:.3f}, comedie={w_item_post[1]:.3f}"")",,,,,,,,e9266d75e2b7f11b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,a4074d48,markdown,fr,8cdcbc0bfaefa953,"### Lecture du diagnostic : cold-start — postérieur mal conditionné, 2/4 au rapport strict
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,a4074d48,markdown,fr,8cdcbc0bfaefa953,"### Lecture du diagnostic : cold-start — postérieur mal conditionné, 2/4 au rapport strict
 
 Le rapport strict affiche **2/4** : **47 divergences** (critère en échec), et `r_hat` max **1.008** (sur `sigma_cs`) et `ess_bulk` min **429** (sur `sigma_cs`) passent, tandis que `ess_tail` min **381** (sur `sigma_cs`) reste juste sous le seuil strict de 400. Le modèle cold-start croise factorisation latente ET régression sur features (`U_cs`, `V_cs` + `w_user`, `w_item`) sur seulement **8 observations** — ratio données/paramètres ~0.4 (21 paramètres pour 8 notes). Cette exécution concentre les deux symptômes restants sur l'échelle du résidu : les **47 divergences** dominent (le postérieur est mal conditionné, NUTS heurte des régions pathologiques), et la **queue** de la distribution du résidu (`ess_tail` 381) frôle sous le seuil strict — le prior `sigma=1` ne suffit pas à contenir son conditionnement, mais le `r_hat` et le **corps** (`ess_bulk` 429) passent. Les poids de régression `w_user`/`w_item` (le livrable pédagogique : age, genre, action, comedie) restent interprétables, mais l'échelle du résidu ne l'est pas. Remède : plus de données, prior plus informatif sur `sigma_cs`, ou `target_accept` relevé. Voir [PyMC-02b-Debugging-Python](PyMC-02b-Debugging-Python.ipynb).",,,,,,,,8cdcbc0bfaefa953,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,9fc1e5a2,markdown,fr,7eb113daead71381,"### Prediction cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,9fc1e5a2,markdown,fr,7eb113daead71381,"### Prediction cold-start
 
 Application du modèle cold-start pour un nouvel utilisateur en combinant ses features (âge, genre) avec les poids appris. La prédiction transite par les traits latents estimés, puis le produit scalaire avec `V` donne les scores par item. C'est la **généralisation** qui fait la valeur industrielle du cold-start : on ne retombe pas sur le problème de démarrage à froid des systèmes classiques.",,,,,,,,7eb113daead71381,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,2ab9dcd4,code,fr,6569d6fa8a0439fc,"# Prediction cold-start pour un nouvel utilisateur
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,2ab9dcd4,code,fr,6569d6fa8a0439fc,"# Prediction cold-start pour un nouvel utilisateur
 print(""=== Prediction Cold-Start ==="")
 
 # Nouvel utilisateur : (age=0.4, genre=1.0) -> femme, relativement jeune
@@ -11610,12 +11610,12 @@ print(f""\nScores predits (cold-start):"")
 for i in range(n_items):
     print(f""  Item {i} : {scores[i]:.3f}"")
 print(f""\nRecommandation : Item {np.argmax(scores)}"")",,,,,,,,6569d6fa8a0439fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,interp-d603db24,markdown,fr,d14ab71d5bb264a2,"### Lecture du résultat : cold-start, reco Item 0
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,interp-d603db24,markdown,fr,d14ab71d5bb264a2,"### Lecture du résultat : cold-start, reco Item 0
 
 Pour un nouvel utilisateur (âge=0.4, genre=F) **sans aucun historique de notation**, le modèle prédit les scores et recommande **Item 0 (score 3.210)**. Lisons le prédicteur tel qu'il est écrit : `scores = (item_features * w_item) + (new_user_feat * w_user)` — le terme utilisateur est un **scalaire**, le même pour tous les items : il décale tous les scores du même montant, il ne réordonne rien. Le **classement** des items vient donc entièrement des poids `w_item` appliqués aux features d'items ; aucun trait latent `U[new_user]` n'est estimé ici. La limite honnête de ce cold-start : deux utilisateurs aux features différentes recevraient le **même ordre** d'items — seul le niveau global du score change.
 
 C'est tout de même ce mécanisme qui rend le nouvel utilisateur visible : sans features, aucun score n'existerait avant qu'il ait noté assez d'items. Mais ce qu'il gagne ici est un **niveau de score**, pas une personnalisation du classement — c'est un prédicteur à base de features (cf. l'analyse cold-start de la section suivante), pas une estimation de traits latents.",,,,,,,,d14ab71d5bb264a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,4fc5c586,markdown,fr,0cdf4f442672e4b6,"## Exercice 2 : Évaluation des predictions (RMSE)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,4fc5c586,markdown,fr,0cdf4f442672e4b6,"## Exercice 2 : Évaluation des predictions (RMSE)
 
 Evaluez la qualité du modèle de factorisation matricielle en calculant le
 **RMSE (Root Mean Squared Error)** sur un jeu de test.
@@ -11629,7 +11629,7 @@ et mesurer l'erreur de prediction sur le test.
 - Extraire U_mean, V_mean et predire les notes du jeu de test
 - RMSE = sqrt(mean((predictions - vraies_notes)^2))
 - Un RMSE < 1.0 sur une echelle de 1-5 est généralement considere comme bon",,,,,,,,0cdf4f442672e4b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,b59b509c,code,fr,2c859c9030176227,"# TODO etudiant : evaluer les predictions du modele de factorisation
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,b59b509c,code,fr,2c859c9030176227,"# TODO etudiant : evaluer les predictions du modele de factorisation
 # Etape 1 : diviser les observations en train et test (par ex. 80/20)
 # Etape 2 : entrainer le modele sur le jeu d'entrainement
 # Etape 3 : predire les notes sur le jeu de test
@@ -11637,10 +11637,10 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,b59b509c,code,fr,2c859c
 
 result = None  # TODO etudiant : remplacer par l'evaluation RMSE
 print(""Exercice a completer"")",,,,,,,,2c859c9030176227,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ba98300f,markdown,fr,a17618a403f578f8,"### Analyse cold-start
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,ba98300f,markdown,fr,a17618a403f578f8,"### Analyse cold-start
 
 Sans historique, le modèle utilise uniquement les **poids de regression sur les features**. C'est une prediction basee sur les caractéristiques observees, moins precise mais toujours informative.",,,,,,,,a17618a403f578f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,0405b7fd,markdown,fr,f708debbc9b8f33b,"## 5. Click Model : Sources Multiples
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,0405b7fd,markdown,fr,f708debbc9b8f33b,"## 5. Click Model : Sources Multiples
 
 
 > *Origine.* Le modèle dynamique de clic pour la recherche Web est formalisé par **Chapelle & Zhang (2009)**, « *A Dynamic Bayesian Network Click Model for Web Search Ranking* », *WWW '09*, 1-10. Le **DBCM** (Dynamic Bayesian Click Model) introduit un score latent depend du temps (perception + attractivité) qui genere à la fois les jugements editoriaux et les observations de clics — fusionnant plusieurs sources d'information sur la qualité d'un document. C'est exactement le modèle implementee ici (code[18-22]) avec un score latent unique et deux vraisemblances (jugements + clics).
@@ -11653,7 +11653,7 @@ Le modèle suppose un **score latent** (qualité vraie) qui genere les deux obse
 $$s_d \sim \mathcal{N}(\mu_s, \sigma_s^2)$$
 $$judgement_d \sim \mathcal{N}(s_d, \sigma_j^2)$$
 $$clicks_d \sim \mathcal{N}(s_d \cdot \alpha, \sigma_c^2)$$",,,,,,,,f708debbc9b8f33b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,de30873f,code,fr,b7998e0c8bdc1123,"# Click Model simplifie
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,de30873f,code,fr,b7998e0c8bdc1123,"# Click Model simplifie
 n_docs = 6
 
 # Observations de deux sources
@@ -11663,10 +11663,10 @@ click_rates = np.array([0.8, 0.5, 0.7, 0.3, 0.9, 0.6])
 print(f""{n_docs} documents"")
 print(f""Source 1 (jugements humains) : moy={judgements.mean():.2f}"")
 print(f""Source 2 (taux de clics) : moy={click_rates.mean():.2f}"")",,,,,,,,b7998e0c8bdc1123,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,580efd26,markdown,fr,cc5c56c73d871d6e,"### Modèle de fusion multi-sources
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,580efd26,markdown,fr,cc5c56c73d871d6e,"### Modèle de fusion multi-sources
 
 Nous combinons **deux sources d'information** (jugements humains explicites + taux de clics implicites) en un score latent unique. Chaque source a son propre bruit (`sigma_j`, `sigma_c`) et le modèle apprend à les **pondérer** selon leur fiabilité — une source bruitée pèse moins dans l'estimation du score latent. C'est le **Bayesian multi-source fusion** : le cadre probabiliste gère naturellement l'hétérogénéité et l'incertitude des sources, là où une moyenne pondérée ad hoc nécessiterait des règles manuelles.",,,,,,,,cc5c56c73d871d6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ebe0ac0d,code,fr,0b7bd4fff97a7e85,"# Modele Click avec PyMC
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,ebe0ac0d,code,fr,0b7bd4fff97a7e85,"# Modele Click avec PyMC
 with pm.Model() as click_model:
     # Score latent (qualite vraie)
     scores = pm.Normal('scores', mu=3, sigma=1.5, shape=n_docs)
@@ -11686,10 +11686,10 @@ with pm.Model() as click_model:
                      observed=click_rates)
 
 print(""Modele Click defini."")",,,,,,,,0b7bd4fff97a7e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,b1cc6c90,markdown,fr,1a11a70b0f236247,"### Inference et classement des documents
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,b1cc6c90,markdown,fr,1a11a70b0f236247,"### Inference et classement des documents
 
 Le modèle etant défini, nous echantillonnons la distribution a posteriori avec NUTS, puis extrayons les scores latents pour etablir un classement combine des documents. L'objectif est de reconcilier les jugements humains et les taux de clics en un score unique, plus robuste que chaque source prise separement.",,,,,,,,1a11a70b0f236247,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,06abf169,code,fr,b7218aabe3f6277e,"# Inference Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,06abf169,code,fr,b7218aabe3f6277e,"# Inference Click Model
 with click_model:
     trace_click = pm.sample(1000, tune=1000, chains=2,
                             random_seed=42, cores=1,
@@ -11708,13 +11708,13 @@ sigma_c_post = trace_click.posterior['sigma_c'].mean(dim=['chain', 'draw']).valu
 print(f""\nalpha (echelle clics) : {alpha_post:.4f}"")
 print(f""sigma_jugements : {sigma_j_post:.3f}"")
 print(f""sigma_clics : {sigma_c_post:.3f}"")",,,,,,,,b7218aabe3f6277e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,08637564,markdown,fr,716f6c85a474d32d,"### Lecture du diagnostic : click model — défaut de conditionnement d'échelle (`sigma_j`), 0/4
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,08637564,markdown,fr,716f6c85a474d32d,"### Lecture du diagnostic : click model — défaut de conditionnement d'échelle (`sigma_j`), 0/4
 
 Le rapport strict affiche **0/4** : **67 divergences**, et le **bruit d'observation côté jugements** porte à lui seul les pires diagnostics : `r_hat` max **1.055**, `ess_bulk` min **54** et `ess_tail` min **23**, tous trois sur `sigma_j` — **aucun** des quatre critères n'est tenu. Ce modèle est dans un régime **mixte** : les divergences restent nombreuses (67), le `r_hat` échoue nettement, et ce sont les **ess** qui s'effondrent — les trois symptômes se concentrent sur le même paramètre. Cause **structurelle** : le modèle définit `scores ~ Normal(mu=3, sigma=1.5)`, `obs_j ~ Normal(scores, sigma_j)` et `obs_c ~ Normal(scores * alpha, sigma_c)` avec `alpha ~ Normal(0.2, 0.05)`. Le score latent `scores` est observé par deux canaux — les jugements (bruit `sigma_j`) et les clics (échelle compressée par `alpha` ~0.2, bruit `sigma_c`) — et, sur ce petit corpus, l'échelle partagée reste mal déterminée : la concentration des trois pires diagnostics sur le seul `sigma_j` en est la signature directe, l'échelle latente observée par le canal des jugements portant à elle seule le mauvais conditionnement. C'est un **problème d'échelle** (reparamétrisation), pas un manque de données. Remède : fixer `alpha` ou reparamétriser le score en échelle explicite (sans multiplication), ou `target_accept` relevé. Le classement des documents (rang) reste robuste car il n'utilise que l'ordre relatif des `scores`. Voir [PyMC-02b-Debugging-Python](PyMC-02b-Debugging-Python.ipynb).",,,,,,,,716f6c85a474d32d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,9eef1705,markdown,fr,d53c81d85f306991,"### Classement final
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,9eef1705,markdown,fr,d53c81d85f306991,"### Classement final
 
 Synthèse des scores estimés en un classement final des documents. Le score latent fusionné réconcilie les deux sources (qui peuvent diverger sur un document donné) en un ordre cohérent. C'est la sortie actionnable du click model : un **ranking** exploitable pour l'affichage ou la recommandation.",,,,,,,,d53c81d85f306991,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,65ef7e87,code,fr,0c71177205af7509,"# Classement final
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,65ef7e87,code,fr,0c71177205af7509,"# Classement final
 print(""=== Classement Final ==="")
 classement = sorted(range(n_docs), key=lambda d: -scores_post[d])
 
@@ -11723,10 +11723,10 @@ print(""-"" * 40)
 for rank, doc in enumerate(classement):
     print(f""{rank+1:>5} {doc:>5} {scores_post[doc]:>8.3f} ""
           f""{judgements[doc]:>8.1f} {click_rates[doc]:>8.2f}"")",,,,,,,,0c71177205af7509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,interp-909ef32d,markdown,fr,f0925037da63c45d,"### Lecture du résultat : classement final fusionné
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,interp-909ef32d,markdown,fr,f0925037da63c45d,"### Lecture du résultat : classement final fusionné
 
 Le classement final réconcilie les deux sources (jugements humains moyens 3.75, taux de clics 0.63) en un ordre unique : **Doc 4 gagne** (score latent 5.000, juge 5.0, clics 0.90). Les deux sources sont cohérentes ici, d'où un score latent confiant. Le cadre bayésien se distingue d'une simple moyenne : chaque source contribue au **score latent unique** selon sa fiabilité estimée — si une source était bruitée, le modèle la pénaliserait automatiquement via son `sigma` élevé ; si les jugements et les clics divergent, le modèle « tranche » en pondérant par la précision de chaque source. C'est l'**auto-pondération par fiabilité** qui fait la puissance de la fusion probabiliste, et la confiance dans le résultat est **quantifiée** (intervalle de crédibilité sur le score latent), pas réduite à une estimation ponctuelle.",,,,,,,,f0925037da63c45d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,d715c456,code,fr,bfb6577816ee5504,"# Visualisation Click Model
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,d715c456,code,fr,bfb6577816ee5504,"# Visualisation Click Model
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
 # Gauche : comparaison sources vs score latent
@@ -11753,10 +11753,10 @@ axes[1].legend(fontsize=8)
 
 plt.tight_layout()
 plt.show()",,,,,,,,bfb6577816ee5504,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,9850f587,markdown,fr,632cfefaeaee961f,"## 6. Exemple guide : Recommandation de Films
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,9850f587,markdown,fr,632cfefaeaee961f,"## 6. Exemple guide : Recommandation de Films
 
 Application du modèle de factorisation à un cas pratique de recommandation de films. Cet exemple guide illustre la chaîne complète — données, modèle PyMC, inférence, prédiction — sur un scénario pédagogique proche d'un cas réel (système de streaming).",,,,,,,,632cfefaeaee961f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,727b2f3d,code,fr,794ac481a52ebeb1,"# Exemple guide : Recommandation de films
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,727b2f3d,code,fr,794ac481a52ebeb1,"# Exemple guide : Recommandation de films
 films = ['Inception', 'Titanic', 'Matrix', 'NotebookFilm', 'Terminator']
 film_users = ['Alice', 'Bob', 'Charlie']
 
@@ -11809,17 +11809,17 @@ for u in range(n_fu):
     if unseen_scores:
         best = unseen_scores[0]
         print(f""  {film_users[u]} : {films[best[0]]} (score: {best[1]:.2f})"")",,,,,,,,794ac481a52ebeb1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,7f7b0e77,markdown,fr,e7e7d87c33049773,"### Lecture du diagnostic : films — modèle sous-contraint, 0/4 au rapport strict
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,7f7b0e77,markdown,fr,e7e7d87c33049773,"### Lecture du diagnostic : films — modèle sous-contraint, 0/4 au rapport strict
 
 Le rapport strict fraîchement lu quantifie le warning : **0/4 critères tenus** — **135 divergences**, `r_hat` max **1.026** (sur `V_f[0, 1]`), `ess_bulk` min **95** (sur `U_f[0, 0]`) et `ess_tail` min **111** (sur `sigma_f`) — l'ess_bulk passe sous le seuil de vigilance 100 et l'ess_tail reste très loin du seuil strict 400. Le volume de divergences associé à des ess effondrés indique un **postérieur fortement mal conditionné** plutôt qu'une simple non-convergence. Le modèle de films n'a que **7 observations** (3 utilisateurs × 5 items = 15 paires, 7 notées) pour estimer **17 paramètres** (3×2 traits user + 5×2 traits item + 1 sigma) — ratio données/paramètres ~0.4. Avec des priors larges (`sigma=2` sur `U_f`/`V_f`), NUTS explore des régions pathologiques → trajectoires divergentes, et cette exécution concentre les symptômes sur les facteurs : le pire `ess_bulk` et le `r_hat` max portent tous deux sur des **traits latents** (`U_f[0, 0]` et `V_f[0, 1]`) — c'est l'exploration des facteurs qui est en cause. Les scores prédits et le classement restent exploitables (ordre relatif), mais l'incertitude sur les traits latents est surestimée. Remède : prior plus informatif, plus de données, ou `target_accept` relevé. Voir [PyMC-02b-Debugging-Python](PyMC-02b-Debugging-Python.ipynb) pour la lecture systématique.",,,,,,,,e7e7d87c33049773,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,560a4e7c,markdown,fr,0e4baff1207c191f,"## 7. Reproductibilité : ce que fixe `random_seed`, et ce qu'il ne fixe pas
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,560a4e7c,markdown,fr,0e4baff1207c191f,"## 7. Reproductibilité : ce que fixe `random_seed`, et ce qu'il ne fixe pas
 
 Tous les appels `pm.sample` de ce carnet passent `random_seed=42`. La graine fixe le **flux pseudo-aléatoire** de l'échantillonneur : PyMC en dérive une graine par chaîne, qui gouverne le point de départ de la chaîne, le moment tiré à chaque pas de NUTS et les choix aléatoires de la construction de l'arbre. À pile logicielle identique, deux exécutions rejouent donc exactement les mêmes tirages.
 
 La graine ne fixe **pas l'arithmétique**. Les log-densités et leurs gradients sont calculés par le code que PyTensor compile et par la bibliothèque d'algèbre linéaire (BLAS) liée à NumPy. Une autre version de PyMC, de PyTensor ou de NumPy, un autre BLAS ou un autre compilateur peuvent changer l'ordre des opérations flottantes, donc le dernier bit d'un résultat. Une trajectoire hamiltonienne amplifie un tel écart au fil des pas du saut de grenouille (*leapfrog*) : la chaîne finit par visiter d'autres points, et les comptes cités dans les lectures (divergences, `r_hat`, ESS) changent avec elle.
 
 Les valeurs citées dans ce carnet valent donc pour **la pile qui les a produites**. La cellule suivante l'imprime, avec une empreinte de chaque trace : deux exécutions de même empreinte ont produit exactement les mêmes tirages.",,,,,,,,0e4baff1207c191f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,971a5829,code,fr,2d7398bb0bfc8cdf,"# Pile logicielle de cette execution, et empreinte de chaque trace du carnet
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,971a5829,code,fr,2d7398bb0bfc8cdf,"# Pile logicielle de cette execution, et empreinte de chaque trace du carnet
 import hashlib
 import os
 import platform
@@ -11867,7 +11867,7 @@ for nom, tr in traces.items():
     taille = f""{tr.posterior.sizes['chain']} chaines x {tr.posterior.sizes['draw']} tirages""
     n_div = int(tr.sample_stats[""diverging""].sum())
     print(f""  {nom:<12} {empreinte(tr)}   {taille}, {n_div} divergences"")",,,,,,,,2d7398bb0bfc8cdf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,0decd71e,markdown,fr,3030dbff57049b52,"### Lecture du résultat : la pile et les empreintes de cette exécution
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,0decd71e,markdown,fr,3030dbff57049b52,"### Lecture du résultat : la pile et les empreintes de cette exécution
 
 Les valeurs citées dans ce carnet ont été produites sous Python 3.13.16, PyMC 6.3.2 et PyTensor 3.3.4. PyTensor compile ses graphes avec g++ 16.2.0, en `float64`. NumPy 2.5.4 s'appuie sur OpenBLAS 0.3.34. Changer un seul de ces éléments peut suffire à changer les nombres.
 
@@ -11889,12 +11889,12 @@ Les comptes de divergences reprennent ceux des sections précédentes :
 | `trace_film` (films) | 135 |
 
 Rien ne garantit en revanche qu'une autre pile retrouve ces comptes. L'expérience qui suit mesure leur sensibilité à une perturbation minimale.",,,,,,,,3030dbff57049b52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f9f342a8,markdown,fr,4fc51e8d3269422c,"### Expérience : décaler une seule note d'un ulp
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,f9f342a8,markdown,fr,4fc51e8d3269422c,"### Expérience : décaler une seule note d'un ulp
 
 On rejoue le modèle de factorisation de la section 2 avec **la même graine et les mêmes réglages** que `trace_mf`, deux fois : sur les mêmes notes, puis en remplaçant la première note (5,0) par le flottant immédiatement supérieur (`np.nextafter`), soit un écart d'un ulp. L'écart est placé dans les données parce que c'est là qu'on peut le provoquer à volonté ; un changement de BLAS ou de version le produit, lui, à l'intérieur des calculs.
 
 `U` et `V` ne sont définis qu'à une rotation près : seul leur produit entre dans la vraisemblance, et leurs priors sont invariants par rotation. Leurs moyennes ne se comparent donc pas d'une trace à l'autre. On compare `sigma` et les notes prédites `pred`, qui, elles, sont identifiables.",,,,,,,,4fc51e8d3269422c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,9c237d3a,code,fr,83bdd8a7aa03611f,"# Meme modele, meme graine, memes reglages que trace_mf (section 2) :
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,9c237d3a,code,fr,83bdd8a7aa03611f,"# Meme modele, meme graine, memes reglages que trace_mf (section 2) :
 # (a) sur les memes notes, (b) avec la note 0 remplacee par le flottant immediatement superieur
 def factorisation_graine_42(notes):
     with pm.Model():
@@ -11934,7 +11934,7 @@ print(f""  pred[{k}]     {pred_a.mean(axis=0)[k]:.4f} -> {pred_b.mean(axis=0)[k]
 print()
 rapport_diagnostic_strict(trace_mf, ""trace_mf"")
 rapport_diagnostic_strict(trace_ulp, ""note 0 decalee d'un ulp"")",,,,,,,,83bdd8a7aa03611f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ca25cfa0,markdown,fr,cad576133a412d71,"### Lecture du résultat : un ulp change toutes les valeurs, pas les conclusions
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,ca25cfa0,markdown,fr,cad576133a412d71,"### Lecture du résultat : un ulp change toutes les valeurs, pas les conclusions
 
 La note 0 passe de 5.0 à 5.000000000000001, un écart de 8,9e-16 : c'est le plus petit écart représentable en `float64` autour de 5.
 
@@ -11964,14 +11964,14 @@ Une mise à jour de PyMC ou de la bibliothèque BLAS produit le même effet que 
 - comparer un compte de divergences ou un `r_hat` **à pile égale**, en vérifiant l'empreinte ;
 - entre deux piles, n'attendre que les conclusions plus robustes que l'erreur Monte-Carlo. Ici, « 3 critères sur 4, seules les divergences échouent » se maintient, mais « exactement 3 divergences » ne se maintient pas ;
 - se méfier d'un critère proche de son seuil : un `r_hat` à 1.003 pour un seuil de 1.01 peut basculer d'une pile à l'autre.",,,,,,,,cad576133a412d71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,01d64a28,markdown,fr,9f5cd24c7fe22de2,"## Bilan : Systèmes de recommandation bayesiens
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,01d64a28,markdown,fr,9f5cd24c7fe22de2,"## Bilan : Systèmes de recommandation bayesiens
 
 | Modèle | Usage | Points clés |
 |--------|-------|-------------|
 | **Factorisation** | Décomposition U x V des préférences | Traits latents, NUTS, uncertainite sur les predictions |
 | **Cold-Start** | Nouveaux users/items | Features + regression, prediction basee sur caractéristiques |
 | **Click Model** | Fusion multi-sources | Score latent unique, reconciliation jugements + clics |",,,,,,,,9f5cd24c7fe22de2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,5890eeb5,markdown,fr,a30e1c9e3baf09f0,"## 8. Resume
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,5890eeb5,markdown,fr,a30e1c9e3baf09f0,"## 8. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -11981,14 +11981,14 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,5890eeb5,markdown,fr,a3
 | **Click model** | Fusionner plusieurs sources via un score latent |
 | **Incertitude** | PyMC quantifie l'incertitude sur chaque prediction |
 | **Reproductibilité** | La graine fixe les tirages a pile logicielle egale ; entre piles, comparer les empreintes et ne retenir que les conclusions robustes a l'erreur Monte-Carlo |",,,,,,,,a30e1c9e3baf09f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,a3e354f6,markdown,fr,1a3eac3077d3e94b,"## Distributions utilisees
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,a3e354f6,markdown,fr,1a3eac3077d3e94b,"## Distributions utilisees
 
 | Distribution | Usage | Paramètres |
 |-------------|-------|------------|
 | `Normal` | Priors traits, vraisemblance notes | $\mu, \sigma$ |
 | `HalfNormal` | Priors bruit | $\sigma$ |
 | `Deterministic` | Produit scalaire uTv | Valeur determinee |",,,,,,,,1a3eac3077d3e94b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,99f9cb2f,markdown,fr,129e714ef8bdd1c9,"## 8bis. Exemple guide : Recommandation de musique (crédité #31214 — MathisGramaglia)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,99f9cb2f,markdown,fr,129e714ef8bdd1c9,"## 8bis. Exemple guide : Recommandation de musique (crédité #31214 — MathisGramaglia)
 
 > Contribution de **MathisGramaglia** (PR étudiante #31214) — résolution reprise telle quelle.
 
@@ -12022,7 +12022,7 @@ La cellule affiche quatre choses : le résumé des paramètres scalaires, le tab
 L'exercice 3 (section 9) travaille sur le **jeu complet** : huit abonnés, six artistes, des notes réservées pour le test, deux références à battre et un diagnostic de convergence exigé au rapport strict. Le code ci-dessous ne fait aucune de ces choses : il ne réserve aucune note, ne se compare à aucune référence, ne produit pas de top 3 et ne passe pas `rapport_diagnostic_strict`. Le poser sous l'énoncé de l'exercice 3 ferait une fausse preuve. Il vaut mieux le lire pour ce qu'il apporte : une mise en œuvre compacte, lisible en une cellule, du modèle complet.
 
 **À savoir avant d'exécuter.** Cette version **laisse des divergences** à l'échantillonnage, et l'échantillonneur le signale : avec si peu de notes et des facteurs non contraints, NUTS bute sur des régions mal conditionnées. L'exemple illustre **l'outil** — l'écart-type a posteriori, qui distingue une paire notée d'une paire jamais notée — et non la convergence. L'exercice 3, lui, exige le rapport strict ; son énoncé dit comment lire un rapport qui n'est pas vert.",,,,,,,,129e714ef8bdd1c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,862e1480,code,fr,bca35c040d9093da,"# Exemple guide : recommandation de musique (credite #31214 -- MathisGramaglia)
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,862e1480,code,fr,bca35c040d9093da,"# Exemple guide : recommandation de musique (credite #31214 -- MathisGramaglia)
 # Resolution soumise par MathisGramaglia (PR #31214), reprise telle quelle.
 import numpy as np
 import pymc as pm
@@ -12111,7 +12111,7 @@ for u in range(n_mu):
     print(f""  {music_users[u]} : {artists[best]} ""
           f""(score {R_music[u, best]:.2f} +/- {R_std[u, best]:.2f})"")
 ",,,,,,,,bca35c040d9093da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,7b29c169,markdown,fr,911d20c12a0024e7,"### Lecture du résultat : l'écart-type a posteriori sépare le noté du jamais noté
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,7b29c169,markdown,fr,911d20c12a0024e7,"### Lecture du résultat : l'écart-type a posteriori sépare le noté du jamais noté
 
 **Le diagnostic d'abord.** L'échantillonneur annonce **8 divergences** sur les 2 000 tirages conservés, et recommande au moins quatre chaînes là où le code n'en demande que deux. Tous les `r_hat` valent **1.0** et les erreurs de Monte-Carlo (`mcse_mean`, `mcse_sd`) sont à 0.01 — ce qui ne blanchit pas les divergences : NUTS signale des régions mal conditionnées, et le rapport strict de l'exercice 3 refuserait ce postérieur. C'est le comportement attendu d'un modèle à vingt-deux coefficients, plus le bruit `sigma_m`, posé sur **six** notes seulement. Cette section illustre donc **l'outil**, pas la convergence.
 
@@ -12133,7 +12133,7 @@ Les six paires observées sortent toutes entre **0.47** et **0.55** d'écart-typ
 **La recommandation, lue avec son incertitude.** Le carnet propose **Mozart** à User1 (3.77 +/- 1.31), **DaftPunk** à User2 (3.85 +/- 1.45) et **Mozart** à User3 (3.51 +/- 1.47). Chaque choix devance de peu le suivant parmi les artistes non écoutés — 3.69 pour Beatles côté User1, 3.72 pour Nirvana côté User2, 3.44 pour Nirvana côté User3 — et cette marge, de l'ordre du dixième de note, est **très inférieure à l'écart-type**, qui dépasse la note entière. L'ordre proposé n'est donc pas fiable. En revanche, le modèle sait avec précision ce qu'il a vu : User1 aime DaftPunk (note observée 5, prédite 4.77 +/- 0.52), User3 n'aime pas Beatles (note observée 2, prédite 2.26 +/- 0.55). Un système qui n'afficherait que le classement cacherait exactement cette distinction entre ce qui est su et ce qui est supposé.
 
 **Ce que l'exercice 3 exige en plus.** Le jeu complet (huit abonnés, six artistes), des notes réservées hors entraînement, deux références à battre et un rapport de convergence strict — c'est-à-dire l'inverse de ce que cette section assume : la preuve, pas la démonstration. **Ce que l'exercice 4 ajoute** : décider sur la distribution elle-même plutôt que sur le score ponctuel — la probabilité qu'une note atteigne un seuil, et le risque borné qu'implique une recommandation.",,,,,,,,911d20c12a0024e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,fd87064a,markdown,fr,34dc10f81b8a8145,"## 9. Exercice 3 : Recommandation de Musique
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,fd87064a,markdown,fr,34dc10f81b8a8145,"## 9. Exercice 3 : Recommandation de Musique
 
 Un service de streaming doit recommander des artistes a huit abonnes. Le jeu de donnees, le decoupage entrainement / test et deux references sont **fournis** ; le modele et la comparaison sont **a vous**.
 
@@ -12177,7 +12177,7 @@ Attendez-vous a ce que `rapport_diagnostic_strict` ne tienne pas ses quatre crit
 - Les notes predites pour les sept paires reservees, l'ecart a la note reelle, et le RMSE a comparer aux deux references ;
 - Un classement des artistes pour deux profils contrastes : Alice (electro / pop, rejette le grunge) et Chloe (classique / jazz, basse sur la pop) ;
 - Le cas de David, dont **toutes** les notes observees valent 3.0 : le modele n'a chez lui aucune preference a exploiter, et ses recommandations doivent rester proches de la moyenne. Un modele qui lui invente un gout tranche signale un probleme de prior ou de surapprentissage.",,,,,,,,34dc10f81b8a8145,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,465fd8c8,code,fr,4327c91a4d793ef4,"# Exercice 3 : recommandation de musique
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,465fd8c8,code,fr,4327c91a4d793ef4,"# Exercice 3 : recommandation de musique
 # Artistes : 0 = Daft Punk, 1 = The Beatles, 2 = Mozart,
 #            3 = Nirvana,   4 = Miles Davis, 5 = Rihanna
 
@@ -12304,7 +12304,7 @@ print(""\nExercice a completer : ajoutez le modele PyMC et l'inference ci-dessou
 rmse_modele = None      # TODO etudiant : RMSE de votre modele sur les notes reservees
 recommendations = None  # TODO etudiant : dict utilisateur -> liste de trois artistes
 ",,,,,,,,4327c91a4d793ef4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,94868847,markdown,fr,d8cdecadc8e5263c,"## Exercice 4 : Recommander sous incertitude
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,94868847,markdown,fr,d8cdecadc8e5263c,"## Exercice 4 : Recommander sous incertitude
 
 L'exemple guidé de la section 8bis classe les artistes non écoutés d'après leur **note moyenne prédite**, et l'exercice 3 juge un modèle sur l'**écart** à des notes réservées. Les deux décident sur un score ponctuel. Or un modèle bayésien livre une distribution entière pour chaque note, et une décision peut en tirer plus qu'une moyenne : à « quelle note ce profil mettra-t-il ? » se substitue « avec quelle probabilité la note atteint-elle un seuil ? ».
 
@@ -12326,7 +12326,7 @@ Vous travaillez sur le posterior laissé en mémoire par l'exemple guidé de la 
 - Une probabilité a posteriori se lit sur les tirages eux-mêmes : c'est la part des tirages qui réalisent l'événement.
 - La note latente `R_s` ignore le bruit d'observation `sigma_m`. **Question bonus** : une note réellement donnée s'en écarte. Que change l'ajout de ce bruit sur les probabilités de l'étape 2, et sur les décisions de l'étape 4 ?
 - La section 3bis compare déjà des scores deux à deux (précision « aimé > non-aimé ») : là, un score doit en devancer un autre ; ici, une probabilité se compare à un seuil de risque, paire par paire.",,,,,,,,d8cdecadc8e5263c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,04ec92de,code,fr,51046121e77f7d72,"# Exercice 4 : recommander sous incertitude (probabilite de depasser un seuil).
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,04ec92de,code,fr,51046121e77f7d72,"# Exercice 4 : recommander sous incertitude (probabilite de depasser un seuil).
 # Le posterior de l'exemple guide (section 8bis) est encore en memoire :
 #   R_s     : notes latentes predites tirage par tirage, forme (3, 4, S)
 #   R_music : leur moyenne a posteriori, forme (3, 4)
@@ -12364,7 +12364,7 @@ profils_sans_proposition = None  # TODO etudiant : profils qui ne recoivent aucu
 
 print(""Exercice a completer"")
 ",,,,,,,,51046121e77f7d72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,f5156a33,markdown,fr,8cfc5800f2d24b24,"## Conclusion
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,f5156a33,markdown,fr,8cfc5800f2d24b24,"## Conclusion
 
 Les systèmes de recommandation bayesiens estiment les préférences utilisateur a partir d'interactions observees, avec une quantification de l'incertitude.
 
@@ -12406,7 +12406,7 @@ Les systèmes de recommandation bayesiens estiment les préférences utilisateur
 ***
 
 **Navigation** : [PyMC-13](PyMC-13-Sequences.ipynb) | **PyMC-14** | [Infer.NET original](../Infer/Infer-14-Recommenders.ipynb) | [Index](README.md)",,,,,,,,8cfc5800f2d24b24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb,ref-pmf-recommenders,markdown,fr,6797c93ac5a68bbe,"
+MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb,ref-pmf-recommenders,markdown,fr,6797c93ac5a68bbe,"
 ## References
 
 - **Salakhutdinov, R. and Mnih, A. (2008).** *Bayesian Probabilistic Matrix Factorization Using Markov Chain Monte Carlo.* In Proceedings of the 25th International Conference on Machine Learning (ICML '08), 880-887. doi:10.1145/1390156.1390267 — Le modèle PMF bayesien (priors gaussiens sur les facteurs U, V, inference MCMC) implemente dans ce notebook.

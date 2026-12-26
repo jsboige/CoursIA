@@ -1044,7 +1044,7 @@ class Test21277CitationMask:
 
 class TestNestedMaskRestoration:
     def test_citation_with_inline_code_from_pymc_15(self):
-        # Extrait réel de PyMC-14-Recommenders, cellule 15.
+        # Extrait réel de PyMC-14-Recommenders-Python, cellule 15.
         text = 'Le warning dit : « Increase `target_accept` or reparameterize ».'
         assert rac._cure_line(text, fr_context=True) == (text, 0)
 

@@ -36,7 +36,7 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | Infer/Infer-11-Modeles-Hierarchiques.ipynb | 18 (10+8) | Pooling partiel / shrinkage — modèle générique, pas de MBML spécifique |
 | **Infer/Infer-12-Crowdsourcing.ipynb** | 50 (36+14) | Worker models Honest/Biased/Community — sources canoniques = Dawid & Skene (1979), Raykar (2010), Karger (2011) + MBML Ch.7. Citations **présentes** (backfill [#8247](https://github.com/jsboige/CoursIA/pull/8247), `0ff926ded`) — le verdict « aucun cite / silencieux » du c.803 est périmé |
 | Infer/Infer-13-Sequences.ipynb | 62 (41+21) | HMM forward-backward ; MBML Chap.12 absent mais pattern canonique (Rabiner 1989) |
-| Infer/Infer-14-Recommenders.ipynb | 81 (55+26) | « [Livre MBML](https://mbmlbook.com/) » @ cell 76 (footer Pour aller plus loin) ; couvre PMF/Matchbox/ClickModel |
+| Recommenders/Infer-14-Recommenders-CSharp.ipynb | 81 (55+26) | « [Livre MBML](https://mbmlbook.com/) » @ cell 76 (footer Pour aller plus loin) ; couvre PMF/Matchbox/ClickModel |
 | Infer/Infer-15-Sparse-Gaussian-Process.ipynb | 31 (19+12) | GP sparse / EP — Titsias 2009 / MBML Chap.16 absent |
 | Infer/Infer-16-Kalman-Filter.ipynb | 20 (12+8) | Kalman canonique (1960), pas MBML Chap.15 spécifiquement |
 | Infer/Infer-17-Change-Point.ipynb | 23 (14+9) | Change-point pur, hors-scope MBML |
@@ -55,7 +55,7 @@ Les **verdicts de cycle** d'audit et les **décisions de suivi** ne vivent plus 
 | PyMC/PyMC-11-Modeles-Hierarchiques.ipynb | 23 (14+9) | Pooling partiel — attribution au jumeau Infer-11 uniquement |
 | **PyMC/PyMC-12-Crowdsourcing.ipynb** | 43 (27+16) | Worker models Honest/Biased/Community (jumeau PyMC d'Infer-12) — source canonique = Dawid & Skene (1979), **citée** (53 mentions mesurées) ; Raykar / Karger / MBML Ch.7 non mentionnés, contrairement au jumeau Infer-12 |
 | PyMC/PyMC-13-Sequences.ipynb | 39 (22+17) | HMM forward-backward échantillonné — pas d'attribution |
-| PyMC/PyMC-14-Recommenders.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
+| Recommenders/PyMC-14-Recommenders-Python.ipynb | 58 (34+24) | « Adapté de : Infer-14-Recommenders » + « Origine : PMF Salakhutdinov & Mnih (2008) » — attribution double explicite (jumeau interne + source primaire) |
 | PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb | 27 (16+11) | GP sparse — attribution au jumeau Infer-15 uniquement |
 | PyMC/PyMC-16-Kalman-Filter.ipynb | 20 (12+8) | Kalman — attribution au jumeau Infer-16 uniquement |
 | PyMC/PyMC-17-Change-Point.ipynb | 21 (13+8) | Change-point — attribution au jumeau Infer-17 uniquement |
