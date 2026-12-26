@@ -466,7 +466,7 @@ def test_une_page_mixte_ne_recoit_pas_l_ordre_de_retirer_la_page():
     reecrit que la table de maturite, le reste est edite a la main -- un carnet
     neuf y ajoute sa ligne de navigation. « Retirez la page » jetterait cette
     ligne avec la table."""
-    assert mod.PAGE_MIXTE == PAGE_MIXTE
+    assert PAGE_MIXTE in mod.PAGES_MIXTES
     rc, out, err, interroges = _run_advisory(
         ["--advisory", "--base", "origin/main"], [PAGE_MIXTE], [])
     assert rc == 0
@@ -475,6 +475,22 @@ def test_une_page_mixte_ne_recoit_pas_l_ordre_de_retirer_la_page():
     assert "table regeneree sur la branche" in out
     assert "MIXTE" in out
     assert "remettez cette section a l'etat de la base" in out
+    assert "Retirez-la de la branche" not in out
+
+
+def test_la_table_des_lakes_gametheory_est_une_page_mixte():
+    """Le README GameTheory est lui aussi mixte : seule la colonne « Carnets »
+    de la table des lakes est generee. La PR qui redige une raison de separation
+    ne doit pas etre invitee a retirer la page."""
+    page = "MyIA.AI.Notebooks/GameTheory/README.md"
+    assert page in mod.PAGES_MIXTES
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory", "--base", "origin/main"], [page], [])
+    assert rc == 0
+    assert interroges is False
+    assert "colonne « Carnets »" in out
+    assert "lean_gametheory_lakes.py" in out
+    assert "restent les votres" in out
     assert "Retirez-la de la branche" not in out
 
 
