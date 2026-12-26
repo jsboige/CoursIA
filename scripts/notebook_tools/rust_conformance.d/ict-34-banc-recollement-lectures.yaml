@@ -16,8 +16,8 @@
 
 - name: "ICT-34-BancRecollementLectures"
   family: "IIT/ICT-Series"
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb
   rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb
   measures:
     - id: c3_couverture_precision
