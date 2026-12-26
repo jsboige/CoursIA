@@ -1,6 +1,7 @@
 - name: "QC-Py-Cloud-12-SectorRotation-Momentum"
   family: QuantConnect/Python
   python: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb
+  csharp: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb
   rust: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
@@ -13,3 +14,4 @@
     - "Tirages : l'ancienne API `np.random.seed(graine)` avec `np.random.randn` (MT19937, methode polaire) et `np.random.default_rng` (PCG64, ziggurat) sont reecrits en bibliotheque standard (`Mt19937`/`AncienneApi` et `NpRng`/`Zig`) ; `np.linspace` et le calcul de l'indicateur de concentration sont ecrits sur place (`linspace`, `hhi`)."
     - "Les stubs d'exercices rendent une valeur vide (`None` cote Python, `None` d'un `Option` cote Rust) ; Rust n'a pas de valeurs par defaut de parametres, les periodes et lookbacks sont donc passes explicitement."
     - "Pas de jumeau C# pour cette serie : le schema prevoit la paire Python/Rust (deuxieme cote `rust:` sans `csharp:`), l'absence de C# n'est donc pas une dispense."
+    - "2026-12-26 (myia-ai-01:vllm, issue #34949) : troisieme cote ajoute — jumeau C# `QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb` (24 cellules dont 6 de code aux memes rangs que le jumeau Python : 6, 9, 12, 15, 17, 20), noyau `.net-csharp`, `MathNet.Numerics` 5.0.0 pour le calcul, `pythonnet` 3.1.0 (via `Config/PythonNetLoader.cs`) pour les tirages seulement, 6 cellules executees sans erreur. La fiche porte la cle `csharp:` ; l'attestation 2026-12-26 de myia-ai-01:vllm enregistre `csharp_sha` et `content_csharp_sha`."

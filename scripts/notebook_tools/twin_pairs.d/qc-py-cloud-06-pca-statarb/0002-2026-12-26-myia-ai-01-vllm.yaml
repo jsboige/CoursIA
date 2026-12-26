@@ -1,0 +1,14 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: 52594bc92c35e77f1016c875527dd4e4592cb2e9
+content_python_sha: 4ab5a602adfe5bddecaf6c3d46e477db2a995019784086a05a5bc93fe24c15f0
+rust_sha: 2a889e87fa72c3f8b2105dad2f6abfd0e73ffff2
+content_rust_sha: 5f3f3282ca062778b1c3fdd0f81385df0063c4e1b5b04a2bfc8c9182116f4df4
+reason: 'Intégration du portage C# QC-Py-Cloud-06-PCA-StatArb-CSharp (issue #34947)
+  : dans le jumeau Python, seule la cellule 0 (markdown) a changé — le lien ` | [jumeau
+  C#](QC-Py-Cloud-06-PCA-StatArb-CSharp.ipynb)` ajouté en fin de barre de navigation
+  étendue (ligne 0). Aucune autre cellule, clé de plus haut niveau, sortie, ordre
+  ni prose modifiés : 24 cellules comparées en JSON entre le point commun b515e62ff9
+  et la tête 58dfb23d44. Côté Rust inchangé (blob 2a889e87fa72). Mesuré par la lane
+  le 2026-12-26 ; le filtre automatique du harnais ne couvre que les portages Rust.'
+audit_kind: manual

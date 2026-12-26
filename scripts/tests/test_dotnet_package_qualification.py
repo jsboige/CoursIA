@@ -107,7 +107,9 @@ class TestNuspec:
 
     def test_un_nom_de_fichier_de_licence_n_est_pas_une_licence(self):
         texte = NUSPEC_MONO.replace("<license>MIT</license>", "<license>LICENSE.md</license>")
-        assert dpq.analyser_nuspec(texte)["licence"] == ""
+        analyse = dpq.analyser_nuspec(texte)
+        assert analyse["licence"] == ""
+        assert analyse["licence_fichier"] == "LICENSE.md"
 
     def test_un_nuspec_sans_dependances_rend_des_listes_vides(self):
         texte = NUSPEC_MONO.replace(
@@ -180,6 +182,13 @@ class TestMesureComplete:
         chargeurs = self._chargeurs(["1.2.3"], {"version": "1.2.3"}, NUSPEC_MONO)
         mesure = dpq.mesurer(dpq.PaquetDemande("Exemple"), *chargeurs)
         assert mesure.licence == "MIT"
+
+    def test_un_nom_de_fichier_de_licence_s_affiche_a_lire(self):
+        source = "<license>MIT</license>"
+        nuspec = NUSPEC_MONO.replace(source, "<license>LICENSE</license>")
+        chargeurs = self._chargeurs(["1.2.3"], {"version": "1.2.3"}, nuspec)
+        mesure = dpq.mesurer(dpq.PaquetDemande("Exemple"), *chargeurs)
+        assert mesure.licence == "fichier LICENSE, à lire"
 
     def test_aucune_stable_ne_rend_aucune_mesure(self):
         chargeurs = self._chargeurs(["2.0.0-beta1"], {}, "")

@@ -1,0 +1,17 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: a6de25a7ef221ec05c103ccfdf62bd50b0946572
+csharp_sha: af236f486fc9238002b2568af86848fa0655635f
+content_python_sha: ae5035a8240b223458afa11ee6649465508906ecd6cf72279ecb3fbaa7e5621c
+content_csharp_sha: db78ab265a56d993132246eb8ac24c8f4e73f5210491d4103fcf7bbb6683d60c
+rust_sha: 87a6b0733fd36533f251aba77630a6949adc9957
+content_rust_sha: 5426c4b63eb03778843998c8a79d88eab98c38faeb886ab3ec4d6d3b2b82188f
+reason: 'Troisieme cote ajoute a la fiche (issue #34949) apres le portage C# QC-Py-Cloud-12-SectorRotation-Momentum-CSharp
+  : la fiche porte desormais `csharp: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb`
+  et l''attestation enregistre csharp_sha et content_csharp_sha. Dans le jumeau Python,
+  seule la cellule 0 (markdown) a change — le lien ` | [jumeau C#](QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb)`
+  ajoute en fin de barre de navigation etendue (ligne 0) ; 24 cellules comparees en
+  JSON entre le point commun bbb7c26ed18f et la tete 3e54c45ff8e. Cote Rust inchange
+  (blob 87a6b0733fd3). Mesure par la lane le 2026-12-26 ; le filtre automatique du
+  harnais ne couvre que les portages Rust.'
+audit_kind: manual
