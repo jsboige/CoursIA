@@ -1,0 +1,15 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: c67ff8e2e34ee9d2b38f525062b8ce80e451942e
+content_python_sha: a4087ac09055d2a9aba4bf4da52bea67b752825bbf33201142eec07f56b72411
+rust_sha: c6ee723107b247f54dd03c2a40b098c4f645bdd6
+content_rust_sha: 1a7d6e921f7b95f4dd9dd4df637ef677beaa0af9db9e378cbb976fcc05340f25
+reason: 'Intégration du portage C# QC-Py-Cloud-03b-RiskParity-Composite-CSharp (issue
+  #34946) : dans le jumeau Python, seule la cellule 0 (markdown) a changé — le lien
+  ` | [jumeau C#](QC-Py-Cloud-03b-RiskParity-Composite-CSharp.ipynb)` ajouté en fin
+  de barre de navigation étendue (ligne 0). Aucune autre cellule, clé de plus haut
+  niveau, sortie, ordre ni prose modifiés : 23 cellules comparées en JSON entre le
+  point commun 316498ebde92 et la tête 67318e586dc. Côté Rust inchangé (blob c6ee723107b2).
+  Mesuré par la lane le 2026-12-26 ; le filtre automatique du harnais ne couvre que
+  les portages Rust.'
+audit_kind: manual
