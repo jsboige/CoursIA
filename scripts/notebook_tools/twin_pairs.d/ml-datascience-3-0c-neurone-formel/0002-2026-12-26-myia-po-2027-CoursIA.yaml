@@ -1,0 +1,15 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA
+python_sha: 7ac07080a1be17feecbd8afb38812ddd6c27615b
+content_python_sha: 252798f71f812ebd5e75c4dadc3194d0d52097ba2698c8f679716df17f69bbca
+rust_sha: 6a8696b98499fa8c0b77c172585c23d8c5f2da1f
+content_rust_sha: 8ba78604359a1f40013d1b36b706a5a2cbf662a5911fff012d9b430640dc2530
+reason: 'Cote Rust seul bouge depuis l attestation 0001 : commentaires // ajoutes
+  aux cellules 12, 13 et 16 (code hors commentaire strictement identique, verifie
+  cellule par cellule contre l instantane d avant edition) et re-execution du carnet
+  (papermill evcxr, 10 cellules de code, 0 erreur, 195,5 s ; sorties et execution_count
+  identiques a la run precedente). Cote Python inchange : blob 7ac07080a1be17feecbd8afb38812ddd6c27615b,
+  identique a celui de l attestation 0001. Lecture des deux cotes : les valeurs affichees
+  sont inchangees, ce que confirme le registre rust_conformance.d/ml-datascience-3-0c-neurone-formel.yaml
+  (17 mesures conformes, 0 divergence).'
+audit_kind: manual
