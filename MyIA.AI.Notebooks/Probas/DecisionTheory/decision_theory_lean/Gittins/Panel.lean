@@ -28,10 +28,11 @@ CALIBRATION), **reclassé honnêtement après sondage Lean** :
 | `panel_constant_stream_monotone` | P2 — **bas de classe : la voie directe existe** | `Summable.tsum_le_tsum` existe au pin sur ℝ (nom généré par `to_additive`, invisible au grep) ; `exact?` ne clôt pas d'un coup, mais la preuve complète fait 3 lignes (`summable_geometric_of_lt_one` + point-à-point `mul_le_mul_of_nonneg_left`) — établie en sondage |
 | `panel_partial_sums_tendsto` | P3 — composition de limites | le lake a déjà la forme fermée `geometricPartialSum_closed` et `geometric_series_converges` ; Mathlib a `tendsto_pow_atTop_nhds_zero_of_lt_one` (sondé au pin) ; `exact?` échoue sur l'énoncé (déf locale) — la difficulté est la **composition** (réécriture par forme fermée puis algèbre des limites), pas un lemme manquant |
 
-Après fusion avec `main` (P2 prouvé par #26755), l'arbre porte 2 `sorry`
-réels — le théorème de Gittins (`GittinsTheorem.lean`) et le P3
-`panel_partial_sums_tendsto` ci-dessous ; la baseline `sorry-baseline` de
-`scripts/lean/ci_lakes.json` vaut 2 (le gate exige l'égalité exacte,
+Les trois terrains du panel sont prouvés : P1 par #26766, P2 par #26755
+et P3 par #26775. Le lake porte un seul `sorry` distinct :
+`gittins_optimality` dans `GittinsTheorem.lean` et son jumeau anglais,
+identifié comme intrinsèque au MDP dans #4039. La `sorry-baseline` de
+`scripts/lean/ci_lakes.json` vaut 1 (le gate exige l'égalité exacte,
 échec bidirectionnel).
 Convention i18n (#4980) : miroir anglais dans `Gittins/Panel_en.lean`
 (namespace `Gittins_en`), docstrings seules divergentes.
