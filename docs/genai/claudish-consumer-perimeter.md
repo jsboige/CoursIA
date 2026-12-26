@@ -1,6 +1,6 @@
 # Périmètre des consommateurs claudish — carnets notebooks
 
-**État mesuré au 2026-11-03** par la lane `myia-po-2027:CoursIA` sur `origin/main`, issue #14926. **Dernier addendum : 2026-11-30** (fournée B, carnet 09 migré, lane `myia-po-2024:CoursIA` — [ci-dessous](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)).
+**État initial mesuré au 2026-11-03** par la lane `myia-po-2027:CoursIA` sur `origin/main`, issue #14926. Les addenda conservent les mesures à leur date ; le dernier présente les contrôles du [16 et du 25 décembre](#addendum-des-2026-12-16-et-2026-12-25--réouverture-de-la-fournée-a).
 
 Ce document répond à la demande du pre-flight du [runbook de flip d'authentification](auth-flip-runbook.md) (l.53) : « **énumérer les consommateurs claudish** ». Jusqu'ici cette énumération était refaite à la main à chaque audit, et elle a dérivé — la liste de huit carnets portée par le corps de #14926 (mesure du 2026-10-06) nomme encore `GameTheory-03c-Le-Joueur-LLM.ipynb` et `GameTheory-28b-Humour-Banc-Dur.ipynb`, **qui n'existent plus sous ces chemins**.
 
@@ -111,6 +111,21 @@ La branche « vision consommée » n'est plus une condition : elle est **livrée
 **Vérifié sur `main` au 2026-11-30** par le parse JSON des cellules de code, l'instrument que ce document prescrit : **0** lecture de `VLLM_API_KEY`, `CLAUDISH_PROXY_KEY` en lecture, `CLAUDISH_BASE_URL` pour seule base URL, aucune sortie d'erreur. La ligne du tableau du § « Le périmètre mesuré » décrit cet état ; l'état du 2026-11-03 reste lisible dans l'historique de ce document, il n'est pas réécrit.
 
 **Ce qui ne bouge pas** : `10b` et `10c` gardent l'exception (a) — `seed` et `logprobs` ne sont toujours pas relayés ; `e2e_quant_validation` reste l'exception structurelle de la branche 2 ; `10_LocalLlama` reste l'exception « sujet serving ». La fournée C (`Aspire-02-GenAiStack-Reel-CSharp`) attend toujours la réponse de la lane propriétaire de la stack.
+
+## Addendum des 2026-12-16 et 2026-12-25 — réouverture de la fournée A
+
+L'[organe de rejeu](../../scripts/genai/check_claudish_reouverture.py) et son [verdict pur](../../scripts/genai/claudish_reouverture_verdicts.py), livrés par #32451, rendent les quatre conditions ci-dessous rejouables. Les mesures suivantes sont datées et propres aux sièges où elles ont été prises ; elles ne certifient pas l'état actuel d'un autre siège.
+
+| Condition | [Mesure du 16 décembre](../../scripts/results/claudish_reouverture_2026-12-16.json) | [Mesure du 25 décembre](../../scripts/results/claudish_reouverture_2026-12-25.json) |
+|---|---|---|
+| Modèle visé hors repli | tenue selon l'organe : HTTP 200, écho du modèle demandé ; modèle inconnu rejeté | tenue selon l'organe sur les mêmes critères ; la réponse du modèle visé est toutefois sans contenu, arrêtée à la limite du budget |
+| Liste close des sémantiques | non tenue : `chat_template_kwargs` discriminé ; deux réponses de même graine différentes ; `logprobs` nul | non tenue : effet de `chat_template_kwargs` non démontré, témoin `seed` incomplet et `logprobs` nul |
+| Distribution locale | `render_envs.py --check` : code 1 sur le siège mesuré | code 1 sur le siège mesuré |
+| Clé distribuée acceptée par la façade | HTTP 200 ; témoin invalide rejeté (401) | HTTP 200 ; témoin invalide rejeté (401) |
+
+**Verdict enregistré : `NON_RENDU` aux deux dates.** Le 25 décembre, l'absence de contenu dans les deux essais avec et sans `chat_template_kwargs` ne prouve pas une perte du paramètre : elle ne permet pas de trancher. De même, un écho de nom et un HTTP 200 ne prouvent pas à eux seuls l'identité du serving. La comparaison de sortie avec la voie directe est indiquée « non mesurée » le 25 décembre ; le 16, les sorties comparées différaient.
+
+Le relevé des sources des deux carnets dans l'artefact du 16 décembre ne trouve ni `seed` ni `logprobs` parmi les paramètres transmis à l'API. Une reformulation du gate limitée aux paramètres effectivement utilisés est **une proposition de mesure, pas une décision** : la liste close ci-dessous reste en vigueur. L'artefact du 25 décembre ne valide pas non plus cette reformulation : le témoin de contenu du flux et celui de `chat_template_kwargs` ne démontrent pas leur passage. Les cellules d'exception dans les deux carnets ont depuis été livrées par #34838 ; aucune migration n'est déduite de ces mesures.
 
 ## Condition de réouverture
 
