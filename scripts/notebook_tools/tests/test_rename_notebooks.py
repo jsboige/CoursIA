@@ -382,6 +382,22 @@ class TestDeclaredFixturesExist(unittest.TestCase):
             self.assertTrue((root / rel).is_file(), rel)
 
 
+class TestSearch02bBothFormsDeclared(unittest.TestCase):
+    """#32023 : la fiche search-02b-networkx est encore a plat ; la
+    declaration de renommage doit preserver les DEUX formes (plate et
+    miroir), pas seulement la miroir."""
+
+    def test_les_deux_formes_sont_declarees(self):
+        self.assertIn(
+            "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
+            rn.FIXTURES_DECLARED,
+        )
+        self.assertIn(
+            "scripts/notebook_tools/twin_pairs.d/Search/Part1-Foundations/search-02b-networkx.yaml",
+            rn.FIXTURES_DECLARED,
+        )
+
+
 class TestFixtures32047AndQmd(unittest.TestCase):
     """#32047 : fixtures/exemples non referents et surface .qmd."""
 
