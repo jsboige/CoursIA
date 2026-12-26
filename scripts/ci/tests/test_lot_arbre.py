@@ -152,6 +152,56 @@ def test_une_pr_dependante_ne_masque_pas_le_coupable() -> None:
     assert rapport["dependantes"] == [2] and rapport["coupables"] == {"1": ["t"]}
 
 
+def test_une_attribution_sauvegarde_chaque_mesure_et_cherche_par_groupes() -> None:
+    appels: list[list[int]] = []
+    checkpoints: list[dict] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str]:
+        appels.append(prs)
+        return verifs if 7 in prs else set()
+
+    rapport = lot_arbre.attribuer(
+        list(range(1, 9)), {"t"}, jouer, checkpoint=checkpoints.append,
+        lot={"base": "base", "tetes": []}, run_id="run-1",
+    )
+    assert rapport["verdict"] == "attribue"
+    assert rapport["coupables"] == {"7": ["t"]}
+    assert len(appels) < 11  # full + main + 8 probes individuelles + validation
+    assert len(checkpoints) > 1
+    assert all(c["schema"] == lot_arbre.SCHEMA_ATTRIBUTION for c in checkpoints)
+    assert checkpoints[-1]["status"] == "complete"
+    assert checkpoints[0]["status"] == "partial"
+
+
+def test_une_interaction_reste_non_attribuee_et_est_checkpointable() -> None:
+    checkpoints: list[dict] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str]:
+        return verifs if {2, 3} <= set(prs) else set()
+
+    rapport = lot_arbre.attribuer([1, 2, 3, 4], {"t"}, jouer,
+                                   checkpoint=checkpoints.append)
+    assert rapport["verdict"] == "non-attribue"
+    assert rapport["coupables"] == {}
+    assert rapport["inexpliques"] == ["t"]
+    assert checkpoints[-1]["status"] == "complete"
+
+
+def test_un_checkpoint_reprend_sans_rejouer_une_mesure_deja_acquise() -> None:
+    mesures = [{"prs": [1, 2], "verifications": ["t"],
+                "constructible": True, "rouges": ["t"]}]
+    appels: list[list[int]] = []
+
+    def jouer(prs: list[int], verifs: set[str]) -> set[str]:
+        appels.append(prs)
+        return verifs if 1 in prs else set()
+
+    rapport = lot_arbre.attribuer([1, 2], {"t"}, jouer,
+                                   mesures_initiales=mesures)
+    assert rapport["verdict"] == "attribue"
+    assert [1, 2] not in appels
+
+
 # --- les jambes --------------------------------------------------------------------
 
 
@@ -224,11 +274,15 @@ def test_le_coupable_est_nomme_par_un_vrai_rejeu(depot: Path, tmp_path: Path, mo
     valeur, neuf = "tests/test_valeur.py::test_valeur", "tests/test_neuf.py::test_neuf"
     _jambe(tmp_path / "echecs", 1, "failure", [valeur, neuf])
     sortie = tmp_path / "attribution.json"
+    resume = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resume))
     monkeypatch.chdir(depot)
     lot_arbre.main(["attribuer", "--echecs", str(tmp_path / "echecs"), "--jambes", "1",
                     "--autre-suite", "adk-contracts=success", "--sortie", str(sortie)])
     rapport = json.loads(sortie.read_text(encoding="utf-8"))
+    assert rapport["status"] == "complete"
     assert rapport["verdict"] == "attribue", rapport
+    assert "mesure(s) conservee(s)" in resume.read_text(encoding="utf-8")
     assert rapport["coupables"] == {"1": [valeur], "2": [neuf]}
 
 

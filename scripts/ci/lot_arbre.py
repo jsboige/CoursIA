@@ -68,6 +68,7 @@ CONTROLES: dict[str, str] = {
     ),
 }
 PREFIXE_CONTROLE = "controle:"
+SCHEMA_ATTRIBUTION = "lot-attribution/v2"
 
 
 class Illisible(RuntimeError):
@@ -218,39 +219,213 @@ def attribuer(
     numeros: list[int],
     verifs: set[str],
     jouer: Callable[[list[int], set[str]], set[str] | None],
+    *,
+    checkpoint: Callable[[dict], None] | None = None,
+    mesures_initiales: list[dict] | None = None,
+    lot: dict | None = None,
+    run_id: str | None = None,
 ) -> dict:
-    """Nomme la PR responsable de chaque verification rouge.
+    """Cherche les PR fautives par groupes et publie chaque mesure acquise.
 
-    `jouer(prs, verifs)` rejoue les verifications sur `main` + ces PRs et rend
-    les rouges, ou None quand cet arbre ne se construit pas.
+    `jouer(prs, verifs)` rejoue les verifications sur `main` + ces PRs. `None`
+    signifie que l'arbre ne se construit pas et n'est jamais assimile a un vert.
+    Les résultats de groupe sont enregistrés dans `mesures`; un checkpoint peut
+    donc être lu après interruption et réutilisé avec les mêmes têtes et tests.
 
-    Le verdict est `attribue` seulement si TOUT est explique, et si le lot sans
-    les coupables passe : les autres PRs sont alors vertes, mesure a l'appui.
+    L'arbre complet et `main` sont d'abord mesurés. Les groupes sont ensuite
+    séparés récursivement. Une vérification rouge dans les deux côtés peut avoir
+    plusieurs causes; rouge dans aucun côté mais dans le parent indique une
+    interaction, qui reste non attribuée. Le lot composé des PR restantes est
+    enfin rejoué avant de déclarer les PR innocentes.
     """
-    tout = jouer(list(numeros), verifs) or set()
-    sur_main = (jouer([], tout) or set()) if tout else set()
+    numeros = list(dict.fromkeys(numeros))
+    verifs = set(verifs)
+    mesures = list(mesures_initiales or [])
+    cache: dict[tuple[tuple[int, ...], tuple[str, ...]], set[str] | None] = {}
+    for mesure in mesures:
+        groupe = mesure.get("prs")
+        tests = mesure.get("verifications")
+        if (not isinstance(groupe, list) or not isinstance(tests, list)
+                or not set(groupe) <= set(numeros) or not set(tests) <= verifs
+                or not isinstance(mesure.get("constructible"), bool)):
+            raise ValueError("mesure de reprise invalide ou hors du lot")
+        rouges = mesure.get("rouges", [])
+        if not isinstance(rouges, list) or not set(rouges) <= set(tests):
+            raise ValueError("rouges de reprise invalides ou hors des verifications")
+        cle = (tuple(sorted(groupe)), tuple(sorted(tests)))
+        cache[cle] = set(rouges) if mesure["constructible"] else None
+
+    coupables: dict[int, set[str]] = {}
+    dependantes: set[int] = set()
+    inexpliques: set[str] = set()
+
+    def publier(etape: str) -> None:
+        if checkpoint is None:
+            return
+        checkpoint({
+            "schema": SCHEMA_ATTRIBUTION,
+            "status": "partial",
+            "etape": etape,
+            "run_id": run_id,
+            "lot": lot,
+            "prs": numeros,
+            "verifications": sorted(verifs),
+            "mesures": mesures,
+            "coupables": {str(n): sorted(t) for n, t in sorted(coupables.items())},
+            "inexpliques": sorted(inexpliques),
+            "dependantes": sorted(dependantes),
+        })
+
+    def sonder(groupe: list[int], tests: set[str]) -> set[str] | None:
+        cle = (tuple(sorted(groupe)), tuple(sorted(tests)))
+        if cle in cache:
+            return cache[cle]
+        resultat = jouer(list(groupe), set(tests))
+        rouges = None if resultat is None else set(resultat) & tests
+        cache[cle] = rouges
+        mesures.append({
+            "prs": list(groupe),
+            "verifications": sorted(tests),
+            "constructible": resultat is not None,
+            "rouges": sorted(rouges or set()),
+        })
+        publier("mesure")
+        return rouges
+
+    tout = sonder(numeros, verifs)
+    if tout is None:
+        inexpliques.update(verifs)
+        return _rapport_attribution(
+            "non-attribue", numeros, verifs, mesures, coupables, inexpliques,
+            dependantes, lot, run_id, checkpoint,
+        )
+
+    sur_main = sonder([], tout) if tout else set()
+    if sur_main is None:
+        inexpliques.update(tout)
+        return _rapport_attribution(
+            "non-attribue", numeros, verifs, mesures, coupables, inexpliques,
+            dependantes, lot, run_id, checkpoint,
+        )
     restants = tout - sur_main
-    coupables: dict[int, list[str]] = {}
-    dependantes: list[int] = []
-    for numero in numeros if restants else []:
-        rouges = jouer([numero], restants)
-        if rouges is None:
-            dependantes.append(numero)
-        elif rouges:
-            coupables[numero] = sorted(rouges)
-    inexpliques = restants.difference(*coupables.values())
+
+    def chercher(groupe: list[int], tests: set[str]) -> None:
+        if not groupe or not tests:
+            return
+        if len(groupe) == 1:
+            numero = groupe[0]
+            rouges = sonder(groupe, tests)
+            if rouges is None:
+                dependantes.add(numero)
+                inexpliques.update(tests)
+            else:
+                if rouges:
+                    coupables.setdefault(numero, set()).update(rouges)
+            publier("verdict partiel")
+            return
+
+        milieu = len(groupe) // 2
+        gauche, droite = groupe[:milieu], groupe[milieu:]
+        rouges_gauche = sonder(gauche, tests)
+        rouges_droite = sonder(droite, tests)
+        if rouges_gauche is None:
+            dependantes.update(gauche)
+            inexpliques.update(tests)
+        if rouges_droite is None:
+            dependantes.update(droite)
+            inexpliques.update(tests)
+        gauche_connus = rouges_gauche or set()
+        droite_connus = rouges_droite or set()
+        # Rouge dans le parent mais absent des deux sous-arbres : interaction.
+        if rouges_gauche is not None and rouges_droite is not None:
+            inexpliques.update(tests - gauche_connus - droite_connus)
+        if gauche_connus:
+            chercher(gauche, gauche_connus)
+        if droite_connus:
+            chercher(droite, droite_connus)
+        publier("recherche par groupes")
+
+    if restants:
+        chercher(numeros, restants)
+
+    expliquees = set().union(*coupables.values()) if coupables else set()
+    inexpliques.update(restants - expliquees)
     if coupables and not inexpliques:
         innocentes = [n for n in numeros if n not in coupables]
-        residu = jouer(innocentes, restants) if innocentes else set()
-        inexpliques = restants if residu is None else residu
-    return {
-        "verdict": "non-attribue" if inexpliques else "attribue",
-        "coupables": {str(n): t for n, t in coupables.items()},
+        residu = sonder(innocentes, restants) if innocentes else set()
+        if residu is None:
+            inexpliques.update(restants)
+        else:
+            inexpliques.update(residu)
+
+    verdict = "non-attribue" if inexpliques else "attribue"
+    rapport = {
+        "schema": SCHEMA_ATTRIBUTION,
+        "status": "complete",
+        "verdict": verdict,
+        "run_id": run_id,
+        "lot": lot,
+        "prs": numeros,
+        "verifications": sorted(verifs),
+        "mesures": mesures,
+        "coupables": {str(n): sorted(t) for n, t in sorted(coupables.items())},
         "instables": sorted(verifs - tout),
         "rouges_sur_main": sorted(sur_main),
         "inexpliques": sorted(inexpliques),
-        "dependantes": dependantes,
+        "dependantes": sorted(dependantes),
     }
+    if checkpoint is not None:
+        checkpoint({**rapport, "etape": "termine"})
+    return rapport
+
+
+def _rapport_attribution(
+    verdict: str,
+    numeros: list[int],
+    verifs: set[str],
+    mesures: list[dict],
+    coupables: dict[int, set[str]],
+    inexpliques: set[str],
+    dependantes: set[int],
+    lot: dict | None,
+    run_id: str | None,
+    checkpoint: Callable[[dict], None] | None,
+) -> dict:
+    rapport = {
+        "schema": SCHEMA_ATTRIBUTION,
+        "status": "complete",
+        "verdict": verdict,
+        "run_id": run_id,
+        "lot": lot,
+        "prs": numeros,
+        "verifications": sorted(verifs),
+        "mesures": mesures,
+        "coupables": {str(n): sorted(t) for n, t in sorted(coupables.items())},
+        "instables": [],
+        "rouges_sur_main": [],
+        "inexpliques": sorted(inexpliques),
+        "dependantes": sorted(dependantes),
+    }
+    if checkpoint is not None:
+        checkpoint({**rapport, "etape": "termine"})
+    return rapport
+
+
+def ecrire_json_atomique(chemin: Path, contenu: dict) -> None:
+    """Remplace un JSON complet sans exposer de fichier tronqué."""
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporaire = tempfile.mkstemp(prefix=f"{chemin.stem}-", suffix=".tmp",
+                                      dir=str(chemin.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as flux:
+            json.dump(contenu, flux, ensure_ascii=False, indent=1)
+            flux.write("\n")
+            flux.flush()
+            os.fsync(flux.fileno())
+        os.replace(temporaire, chemin)
+    except BaseException:
+        Path(temporaire).unlink(missing_ok=True)
+        raise
 
 
 def lire_echecs(dossier: Path, jambes: int) -> set[str]:
@@ -296,7 +471,35 @@ def cmd_echecs(args: argparse.Namespace) -> int:
 
 def cmd_attribuer(args: argparse.Namespace) -> int:
     depot = Path.cwd()
-    rapport: dict
+    sortie = Path(args.sortie)
+    rapport: dict = {
+        "schema": SCHEMA_ATTRIBUTION, "status": "partial",
+        "verdict": "non-attribue", "etape": "initialisation",
+        "coupables": {}, "inexpliques": [], "mesures": [],
+    }
+
+    def publier(nouveau: dict) -> None:
+        nonlocal rapport
+        rapport = nouveau
+        ecrire_json_atomique(sortie, rapport)
+        resume = os.environ.get("GITHUB_STEP_SUMMARY")
+        if resume:
+            etape = str(rapport.get("etape", "mesure")).replace("\\n", " ")
+            mesures = rapport.get("mesures", [])
+            derniere = mesures[-1] if mesures else None
+            coupables = rapport.get("coupables", {})
+            ligne = (f"- {etape} : {len(mesures)} mesure(s) conservee(s); "
+                     f"statut={rapport.get('status')}; verdict={rapport.get('verdict')}; "
+                     f"candidats={coupables}")
+            if derniere:
+                ligne += (f"; PRs={derniere['prs']}; verifications="
+                          f"{len(derniere['verifications'])}; rouges={len(derniere['rouges'])}; "
+                          f"constructible={derniere['constructible']}")
+            with Path(resume).open("a", encoding="utf-8") as flux:
+                flux.write(ligne + "\n")
+
+    if not (args.reprendre and sortie.exists()):
+        publier(rapport)
     try:
         exiger_git(depot)
         lot = lire_lot(depot)
@@ -305,22 +508,41 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
         if mortes:
             raise Illisible(f"suite hors jambes en echec : {', '.join(mortes)}")
 
-        def jouer(numeros: list[int], a_rejouer: set[str]) -> set[str] | None:
-            commit = composer(depot, lot, numeros)
+        numeros = [p["pr"] for p in lot["prs"]]
+        run_id = os.environ.get("GITHUB_RUN_ID")
+        identite = {"base": lot["base"], "tetes": lot["prs"]}
+        mesures_initiales: list[dict] = []
+        if args.reprendre and sortie.exists():
+            precedent = json.loads(sortie.read_text(encoding="utf-8"))
+            if (precedent.get("schema") != SCHEMA_ATTRIBUTION
+                    or precedent.get("lot") != identite
+                    or precedent.get("prs") != numeros
+                    or precedent.get("verifications") != sorted(verifs)):
+                raise Illisible("checkpoint incompatible avec les tetes ou verifications du lot")
+            mesures_initiales = precedent.get("mesures", [])
+
+        def jouer(numeros_probe: list[int], a_rejouer: set[str]) -> set[str] | None:
+            commit = composer(depot, lot, numeros_probe)
             if commit is None:
                 return None
             git(depot, "checkout", "--quiet", "--force", "--detach", commit)
-            print(f"::group::main + {numeros or 'rien'}", flush=True)
+            print(f"::group::main + {numeros_probe or 'rien'}", flush=True)
             rouges = rejouer(depot, a_rejouer)
-            print(f"::endgroup::\nmain + {numeros or 'rien'} : {len(rouges)} rouge(s)", flush=True)
+            print(f"::endgroup::\nmain + {numeros_probe or 'rien'} : {len(rouges)} rouge(s)", flush=True)
             return rouges
 
-        rapport = attribuer([p["pr"] for p in lot["prs"]], verifs, jouer)
-        rapport["prs"] = [p["pr"] for p in lot["prs"]]
-    except (Illisible, RuntimeError, subprocess.TimeoutExpired) as exc:
-        rapport = {"verdict": "non-attribue", "motif": str(exc)[:300], "coupables": {}}
+        rapport = attribuer(
+            numeros, verifs, jouer, checkpoint=publier,
+            mesures_initiales=mesures_initiales, lot=identite, run_id=run_id,
+        )
+    except (Illisible, RuntimeError, subprocess.TimeoutExpired, ValueError, OSError) as exc:
+        rapport = {
+            **rapport, "schema": SCHEMA_ATTRIBUTION, "status": "incomplete",
+            "verdict": "non-attribue", "motif": str(exc)[:300],
+            "etape": "interrompu",
+        }
+        publier(rapport)
     texte = json.dumps(rapport, ensure_ascii=False, indent=1)
-    Path(args.sortie).write_text(texte, encoding="utf-8")
     print(texte)
     return 0
 
@@ -339,6 +561,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--autre-suite", action="append", default=[], metavar="NOM=RESULTAT",
                    help="suite sans detail par test : rouge, elle rend le lot illisible")
     p.add_argument("--sortie", required=True)
+    p.add_argument("--reprendre", action="store_true",
+                   help="reprendre les mesures d'un checkpoint compatible")
     p.set_defaults(func=cmd_attribuer)
     args = parser.parse_args(argv)
     return args.func(args)
