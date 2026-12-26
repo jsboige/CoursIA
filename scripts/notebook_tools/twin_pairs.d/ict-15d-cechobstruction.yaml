@@ -1,7 +1,7 @@
 - name: "ICT-15d CechObstruction"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : la cochaine de Cech (ProxySections, TransportResidual, Holonomy, ObstructionClass, Verdict) est une implementation maison -- paquet ict Python d'un cote, port BCL .NET 9 de l'autre. Aucun moteur externe n'est contourne : les seules primitives numpy (RNG, svd) sont remplacees par des equivalents declares (cf known_differences), et la regle de verdict est la meme expression que ict.cech_obstruction.cech_obstruction_verdict (planchers 0.05 / 0.05 / 0.5, meme ordre des branches)."

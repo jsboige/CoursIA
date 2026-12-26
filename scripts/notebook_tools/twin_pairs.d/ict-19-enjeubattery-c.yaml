@@ -1,6 +1,6 @@
 - name: "ICT-19-EnjeuBattery C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK

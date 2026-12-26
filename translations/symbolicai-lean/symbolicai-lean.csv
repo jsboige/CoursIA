@@ -32199,18 +32199,17 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-13,code
 #check @tau_strictly_decreases
 #check @entropic_PFR_conjecture
 #print axioms entropic_PFR_conjecture",,,,,,,,591f0d1152bc518f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,0c4e3b33f476bdb9,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,1a1a3863187c09cc,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
 
 La série [ICT](../../../IIT/ICT-Series/) (information et calcul) manipule l'entropie dans des contextes très différents de la combinatoire additive. PFR s'y rattache directement :
 
 | Notebook ICT | Rôle de l'entropie | Lien avec PFR |
 |---|---|---|
-| [ICT-16 — MDL](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
-| [ICT-13 — Epsilon-machine](../../../IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
-| [ICT-14 — Free energy](../../../IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
-
+| [ICT-16 — MDL](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
+| [ICT-17 — Epsilon-machine](../../../IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
+| [ICT-14 — Free energy](../../../IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
 Le slogan commun : **l'information mesure la structure**. En ICT, une faible complexité statistique révèle une machine à états petite ; en théorie additive, une **petite duplication** (peu d'entropie dans X + X′) force une **structure algébrique** — le sous-espace H de la conjecture de Marton. PFR est un théorème de « compression ⟹ structure », et il est prouvé par la théorie de l'information elle-même.
-",,,,,,,,0c4e3b33f476bdb9,,,,,,,,,,,,,,,
+",,,,,,,,1a1a3863187c09cc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-lean21-friction-8,markdown,fr,fce17823ae2106f7,"## 8. Friction et chemin de decouverte
 
 Cette section comble les **items 6 et 7** de la grille de digestion definie par l'EPIC #13106 (« Digestion et canonicalisation des mathematiques assistees par IA »). Elle n'aborde pas la preuve de PFR elle-meme - pour cela, les sections 3-6 et leurs `#check` Lean suffisent - mais le **metabolisme** qui rend la preuve difficile : ou ca coince, pourquoi l'heuristique naive echoue, et ce que chaque auteur connu a du abandonner en route. La distinction est centrale : un certificat `#check @PFR.Main` atteste la *validite formelle* du theoreme, pas sa *digestibilite* dans un corpus enseignable.
@@ -32291,7 +32290,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-19,code
 -- TODO etudiant
 
 #eval (sumset [1, 2, 4, 8, 16, 32]).length   -- amorce : |A+A| pour les 6 bases",,,,,,,,4309364bd0b0037a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-20,markdown,fr,34c907ef8222c806,"### Exercice 3 — Le maximum de l'entropie binaire
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-20,markdown,fr,1eb422e9aecbd7d1,"### Exercice 3 — Le maximum de l'entropie binaire
 
 En combinant `Real.binEntropy_le_log_two` et `Real.binEntropy_eq_log_two`, montrer que H₂ atteint son maximum sur [0, 1] **exactement** en p = 1/2, avec valeur log 2. Décrire ensuite les cas dégénérés avec `binEntropy_eq_zero`.
 
@@ -32300,7 +32299,7 @@ En combinant `Real.binEntropy_le_log_two` et `Real.binEntropy_eq_log_two`, montr
 2. Le cas d'égalité est caractérisé par `binEntropy_eq_log_two` : H₂(p) = log 2 ⟺ p = 1/2.
 3. Avec `binEntropy_eq_zero` : H₂(p) = 0 ⟺ p ∈ {0, 1} — une pièce parfaitement déterminée n'a aucune incertitude.
 
-**Conclusion attendue** : le bit le plus imprévisible possible est un bit **équilibré** — pont direct vers [ICT-16](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) : le code le plus court pour un bit est celui d'une pièce honnête.",,,,,,,,34c907ef8222c806,,,,,,,,,,,,,,,
+**Conclusion attendue** : le bit le plus imprévisible possible est un bit **équilibré** — pont direct vers [ICT-16](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) : le code le plus court pour un bit est celui d'une pièce honnête.",,,,,,,,1eb422e9aecbd7d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-21,code,fr,6848243ea62d97b9,"-- Exercice 3 - Maximum de l'entropie binaire
 -- Étape 1 : binEntropy_le_log_two donne le plafond.
 -- Étape 2 : binEntropy_eq_log_two caracterise l'egalite (p = 1/2).

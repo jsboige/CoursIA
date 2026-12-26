@@ -556,7 +556,7 @@ def test_le_recensement_nomme_les_carnets_a_trancher_hors_organe(tmp_path):
 # --- temoin sur le depot -----------------------------------------------------
 
 POSES = [
-    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/"
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/"
     "ICT-15i-Bridge1bis-2DLandscape-Python.ipynb",
 ]
 

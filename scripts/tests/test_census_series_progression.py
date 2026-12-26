@@ -352,7 +352,7 @@ def test_la_cle_la_plus_specifique_prime_entre_les_dossiers_d_ict() -> None:
         "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats"
     ) == FORME_A
     assert forme_de(
-        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity"
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK"
     ) == FORME_B
 
 

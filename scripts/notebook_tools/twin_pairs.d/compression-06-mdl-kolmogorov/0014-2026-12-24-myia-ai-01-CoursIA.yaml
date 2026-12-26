@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: d52247458e9f0705bd6444f4b955a1af2212cc26
+csharp_sha: 7f693bcf0f20b79d6464d891cccf14ae4389ca91
+content_python_sha: 8f3151d3ec444e500e9bfdbc46afde27d927e16cd3a2aad3fba4a23cfdac0564
+content_csharp_sha: 29017367cab67a80a6e075c54742b9c00530fded08fb3339170f73538a630501
+rust_sha: 639b7c81d2948581bb4ab05455dd5516eebf400c
+content_rust_sha: fc1d0a69a5dae240c2d16e30b3cdb2dab859db505be89baf5f89f885dfeb2d47
+reason: lien vers ICT-12-MDLTwoPartCode-Python suivi dans les trois jumeaux (#34189)
+  ; aucune cellule de code touchee
+audit_kind: manual
