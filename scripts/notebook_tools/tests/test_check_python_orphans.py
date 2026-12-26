@@ -102,6 +102,45 @@ def installer():
         assert f"{serie}/{nom}.py" in rapport["orphelins_non_couverts"]
 
 
+@pytest.mark.parametrize("liaison", [
+    "cible = 'autre'",
+    "import os as cible",
+    "from os import path as cible",
+    "def cible(): pass",
+    "async def cible(): pass",
+    "class cible: pass",
+    "try:\n            pass\n        except Exception as cible:\n            pass",
+])
+def test_table_dynamique_ignore_variable_reaffectee(liaison):
+    from dependances.python_orphans_imports import _imports_de_sources
+
+    source = (
+        'import importlib\nTABLE = [("alias", "fantome")]\n'
+        'def installer():\n    for alias, cible in TABLE:\n'
+        f'        {liaison}\n        importlib.import_module(cible)\n'
+    )
+    modules = [item.module for item in _imports_de_sources([source])]
+    assert "importlib" in modules
+    assert "fantome" not in modules
+
+
+@pytest.mark.parametrize("signature, affectation", [
+    ("TABLE", ""),
+    ("", "TABLE = []\n    "),
+])
+def test_table_dynamique_ignore_table_locale(signature, affectation):
+    from dependances.python_orphans_imports import _imports_de_sources
+
+    source = (
+        'import importlib\nTABLE = [("alias", "fantome")]\n'
+        f'def installer({signature}):\n    {affectation}'
+        'for alias, cible in TABLE:\n        importlib.import_module(cible)\n'
+    )
+    modules = [item.module for item in _imports_de_sources([source])]
+    assert "importlib" in modules
+    assert "fantome" not in modules
+
+
 def test_filtre_serie_conserve_les_racines_et_chemins_inter_series(tmp_path):
     """Le filtre porte sur le resultat, pas sur le graphe de visibilite."""
     racine = _arbre(tmp_path)
@@ -669,6 +708,41 @@ def test_un_generateur_sous_data_est_du_support(tmp_path):
     # Le generateur reste dans l'univers -- il est seulement classe support.
     assert rapport["modules_support_exclus"] >= 1
 
+
+
+def _oversight(tmp_path: Path, cellule: str, dossier_carnet: str) -> dict:
+    """Un generateur declare, son lecteur de cles, et un carnet."""
+    racine = _arbre(tmp_path)
+    securite = "MyIA.AI.Notebooks/GenAI/Security"
+    _carnet(racine, f"{securite}/{dossier_carnet}/Carnet.ipynb", [cellule])
+    _ecrire(racine, f"{securite}/Oversight/oversight_llm_cachegen.py",
+            "from cles import charge")
+    _ecrire(racine, f"{securite}/Oversight/cles.py", "def charge(): pass")
+    return cpo.analyser(racine)
+
+
+def test_un_generateur_declare_dont_la_sortie_est_lue_est_du_support(tmp_path):
+    rapport = _oversight(
+        tmp_path, 'open("oversight-nim-llm-cache.json")', "Oversight")
+    assert rapport["orphelins_total"] == 0
+    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt.
+    dossier = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+    assert rapport["supports_declares"] == [
+        f"{dossier}/cles.py",
+        f"{dossier}/oversight_llm_cachegen.py",
+    ]
+
+
+@pytest.mark.parametrize("cellule, dossier", [
+    ('open("autre-cache.json")', "Oversight"),
+    ('open("oversight-nim-llm-cache.json")', "Ailleurs"),
+])
+def test_une_declaration_non_verifiee_ne_masque_rien(tmp_path, cellule, dossier):
+    """La sortie n'est plus lue, ou lue hors du dossier : le signalement
+    revient, declaration ou pas."""
+    rapport = _oversight(tmp_path, cellule, dossier)
+    assert rapport["orphelins_total"] == 2
+    assert rapport["supports_declares"] == []
 
 
 def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):

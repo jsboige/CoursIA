@@ -38,7 +38,9 @@ if str(ARGUMENT_ANALYSIS_DIR) not in sys.path:
 
 from argumentation_lib import _jtms_counterfactual as cf  # noqa: E402
 
-NOTEBOOK = ARGUMENT_ANALYSIS_DIR / "Argumentation-06-JTMS-Python.ipynb"
+NOTEBOOK = (
+    ARGUMENT_ANALYSIS_DIR / "Argumentation-06-JTMS" / "Argumentation-06-JTMS-Python.ipynb"
+)
 #: First line of the engine cell the students run (stdlib alone).
 ENGINE_MARKER = "# Cellule [2] - Le moteur JTMS complet"
 

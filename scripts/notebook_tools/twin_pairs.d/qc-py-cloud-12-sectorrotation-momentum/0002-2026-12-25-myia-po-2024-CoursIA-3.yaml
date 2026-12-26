@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: b021a6921d4912eae50da6313205fdcae416ece7
+content_python_sha: 5aff80358d7107821910e42fc15d14d4b8edc5e65e75a5b658335e308d596380
+rust_sha: 87a6b0733fd36533f251aba77630a6949adc9957
+content_rust_sha: 5426c4b63eb03778843998c8a79d88eab98c38faeb886ab3ec4d6d3b2b82188f
+reason: 'Issue #34647, fiche #34154 : cellule 21 des deux cotes, l''extrait place
+  sous Code source decrit main.py, donc la v4 ponderee par le momentum. Memes deux
+  lignes changees cote Python et cote Rust ; aucun code ni sortie change.'
+audit_kind: manual

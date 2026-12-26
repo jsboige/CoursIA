@@ -529,7 +529,7 @@ class Test21277SecondFournee:
         # Les 38 formes de la fournee contextuelle ne doivent PAS entrer dans la
         # table de detection : le detecteur les signalerait dans un carnet
         # anglais qui les traverse (`std::cout`, citations, noms propres).
-        import restore_accents_canonical as rac
+        from prose import restore_accents_canonical as rac
         for form in ("etat", "etats", "cout", "couts", "predicats",
                      "problemes", "complexite", "qualite", "duree"):
             assert form in rac.CONTEXTUAL_PAIRS, form
