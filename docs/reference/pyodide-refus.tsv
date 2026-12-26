@@ -507,6 +507,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb	Physique	gpu,import_absent	gpu=torch,torch.nn,usage CUDA explicite;import_absent=torchdiffeq
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb	Physique	gpu	gpu=torch
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb	Physique	gpu	gpu=torch
+MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-08-Operateurs-Neuronaux-Python.ipynb	Physique	gpu	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb	Physique	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb	Physique	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution;absent_distribution:pytensor : absent de la distribution;absent_distribution:pytensor.tensor : absent de la distribution
 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb	Physique	gpu,import_absent	gpu=torch;import_absent=deepxde
