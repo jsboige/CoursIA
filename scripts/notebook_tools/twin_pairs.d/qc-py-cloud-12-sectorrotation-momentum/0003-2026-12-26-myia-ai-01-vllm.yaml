@@ -1,0 +1,15 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: a6de25a7ef221ec05c103ccfdf62bd50b0946572
+content_python_sha: ae5035a8240b223458afa11ee6649465508906ecd6cf72279ecb3fbaa7e5621c
+rust_sha: 87a6b0733fd36533f251aba77630a6949adc9957
+content_rust_sha: 5426c4b63eb03778843998c8a79d88eab98c38faeb886ab3ec4d6d3b2b82188f
+reason: 'Intégration du portage C# QC-Py-Cloud-12-SectorRotation-Momentum-CSharp (issue
+  #34949) : dans le jumeau Python, seule la cellule 0 (markdown) a changé — le lien
+  ` | [jumeau C#](QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb)` ajouté en
+  fin de barre de navigation étendue (ligne 0). Aucune autre cellule, clé de plus
+  haut niveau, sortie, ordre ni prose modifiés : 24 cellules comparées en JSON entre
+  le point commun bbb7c26ed18f et la tête 3e54c45ff8e. Côté Rust inchangé (blob 87a6b0733fd3).
+  Mesuré par la lane le 2026-12-26 ; le filtre automatique du harnais ne couvre que
+  les portages Rust.'
+audit_kind: manual
