@@ -85,6 +85,7 @@ class TestLiteralsAreNotPlaceholders:
         ("triple single", "s = '''\ntheorem t : True := by sorry\n'''"),
         ("csharp verbatim", 's = @"theorem t : True := by sorry";'),
         ("rust raw", 's = r#"theorem t : True := by sorry"#;'),
+        ("python raw", 's = r"theorem t : True := by sorry"'),
         ("simple line", 's = "theorem t : True := by sorry";'),
         ("backtick raw", "s = `theorem t : True := by sorry`;"),
         ("counting cell", 'if (src.Contains("sorry")) { }\n'
@@ -99,6 +100,15 @@ class TestLiteralsAreNotPlaceholders:
 class TestPlaceholdersAreSeen:
     """The three positions of a Lean placeholder, and the three prime
     identifiers that #34747 missed."""
+
+    def test_python_raw_string_with_escaped_quote_keeps_following_placeholder(self):
+        src = r'''pat = r"\""
+s = "x"
+sorry
+'''
+        compile(src, "<raw-string-counterexample>", "exec")
+        assert "sorry" in code_only(src)
+        assert is_exercise_stub(src) is True
 
     @pytest.mark.parametrize("label,src", [
         ("standalone", "theorem t : True := by\n  sorry"),
@@ -140,3 +150,18 @@ class TestCodeOnly:
         out = code_only("f'{x}' + 'abc'")
         assert "x" not in out
         assert "abc" not in out
+
+    @pytest.mark.parametrize("src", [
+        'value = "unclosed string\nsorry\n',
+        "value = 'unclosed string\nsorry\n",
+        'value = """unclosed string\nsorry\n',
+        "value = '''unclosed string\nsorry\n",
+        'value = @"unclosed string\nsorry\n',
+        'value = r#"unclosed string\nsorry\n',
+        "value = `unclosed string\nsorry\n",
+        "/* unclosed comment\nsorry\n",
+        "/- unclosed comment\nsorry\n",
+    ])
+    def test_unclosed_literal_or_block_comment_keeps_remainder_visible(self, src):
+        assert "sorry" in code_only(src)
+        assert is_exercise_stub(src) is True

@@ -37,6 +37,13 @@ comment marker opens a comment, a quote opens a literal, anything else is
 code. A quote inside a comment is never a quote, and a comment marker
 inside a literal is never a comment -- the two are decided by POSITION,
 not by a fixed order of removals.
+
+A bare `r"..."` is ambiguous between a Python raw string and a Rust raw
+string. It follows Python's escape-aware quote handling so an escaped quote
+cannot hide later code; Rust raw strings with hashes (`r#"..."#`) are
+recognized explicitly. An unclosed string or block comment leaves the
+remainder visible to the placeholder scan: malformed source must not hide a
+real `sorry`.
 """
 from __future__ import annotations
 
@@ -67,8 +74,10 @@ _PY_STRING_PREFIXES = frozenset(
     {"f", "r", "b", "u", "rb", "fr", "br", "rf"}
 )
 
-# A Rust raw string: `r"..."`, `r#"..."#`, `r##"..."##`.
-_RUST_RAW_RE = re.compile(r'r(#*)"')
+# Rust raw strings with one or more hashes (`r#"..."#`, `r##"..."##`).
+# Bare `r"..."` is ambiguous with Python raw strings, so it falls through to
+# the escape-aware ordinary-string scanner instead.
+_RUST_RAW_RE = re.compile(r'r(#+)"')
 
 
 def _is_word_char(ch: str) -> bool:
@@ -111,12 +120,18 @@ def _strip_literals_and_comments(src: str) -> str:
         # --- comments, read before the quotes -----------------------------
         if ch == "/" and nxt == "*":  # C# block comment
             j = src.find("*/", i + 2)
-            i = n if j < 0 else j + 2
+            if j < 0:
+                out.append(src[i:])
+                break
+            i = j + 2
             out.append(" ")
             continue
         if ch == "/" and nxt == "-":  # Lean block comment
             j = src.find("-/", i + 2)
-            i = n if j < 0 else j + 2
+            if j < 0:
+                out.append(src[i:])
+                break
+            i = j + 2
             out.append(" ")
             continue
         if ch == "-" and nxt == "-":  # Lean line comment
@@ -138,12 +153,18 @@ def _strip_literals_and_comments(src: str) -> str:
         # --- literals ------------------------------------------------------
         if ch == '"' and src[i:i + 3] == '"""':  # triple-quoted
             j = src.find('"""', i + 3)
-            i = n if j < 0 else j + 3
+            if j < 0:
+                out.append(src[i:])
+                break
+            i = j + 3
             out.append(" ")
             continue
         if ch == "'" and src[i:i + 3] == "'''":  # triple-quoted
             j = src.find("'''", i + 3)
-            i = n if j < 0 else j + 3
+            if j < 0:
+                out.append(src[i:])
+                break
+            i = j + 3
             out.append(" ")
             continue
         if ch == "@" and nxt == '"':  # C# verbatim string, "" escapes a quote
@@ -155,15 +176,21 @@ def _strip_literals_and_comments(src: str) -> str:
                         continue
                     break
                 j += 1
-            i = n if j >= n else j + 1
+            if j >= n:
+                out.append(src[i:])
+                break
+            i = j + 1
             out.append(" ")
             continue
-        if ch == "r":  # Rust raw string, r"..." / r#"..."#
+        if ch == "r":  # Rust raw string with one or more hashes
             m = _RUST_RAW_RE.match(src, i)
             if m:
                 hashes = m.group(1)
                 j = src.find('"' + hashes, m.end())
-                i = n if j < 0 else j + len(hashes) + 1
+                if j < 0:
+                    out.append(src[i:])
+                    break
+                i = j + len(hashes) + 1
                 out.append(" ")
                 continue
         if ch == '"':  # simple string, backslash escapes a quote
@@ -175,7 +202,10 @@ def _strip_literals_and_comments(src: str) -> str:
                 if src[j] == '"':
                     break
                 j += 1
-            i = n if j >= n else j + 1
+            if j >= n:
+                out.append(src[i:])
+                break
+            i = j + 1
             out.append(" ")
             continue
         if ch == "'" and not _apostrophe_is_prime(src, i):  # simple string
@@ -187,12 +217,18 @@ def _strip_literals_and_comments(src: str) -> str:
                 if src[j] == "'":
                     break
                 j += 1
-            i = n if j >= n else j + 1
+            if j >= n:
+                out.append(src[i:])
+                break
+            i = j + 1
             out.append(" ")
             continue
         if ch == "`":  # C# raw string
             j = src.find("`", i + 1)
-            i = n if j < 0 else j + 1
+            if j < 0:
+                out.append(src[i:])
+                break
+            i = j + 1
             out.append(" ")
             continue
 
