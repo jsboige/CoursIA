@@ -24,7 +24,7 @@ Le [tour de la plateforme](../00-Tour-Plateforme/README.md) produit ses captures
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Auditer la conformité visuelle](auditer-la-conformite-visuelle.ipynb) | Déclarer une charte, relever le style calculé dans Chromium et déterminer quels défauts échappent au test de structure. | Intégration, test, relecture éditoriale | [Matrice des résultats](#autour-de-01--lire-la-matrice-par-colonne) · [Parcours QA](../05-Playwright-AI-Engine/00-Parcours-QA-AI-Engine.ipynb) |
+| 01 | [Auditer la conformité visuelle](AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb) | Déclarer une charte, relever le style calculé dans Chromium et déterminer quels défauts échappent au test de structure. | Intégration, test, relecture éditoriale | [Matrice des résultats](#autour-de-01--lire-la-matrice-par-colonne) · [Parcours QA](../05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb) |
 
 Le protocole commence avec les pages du thème et leur ajoute des pages de démonstration, dont une référence et des variantes qui s’écartent chacune de la charte sur un point. Le premier contrôle demande une réponse HTTP 200, du texte et au moins un élément d’action. Les six pages le satisfont. Pour retrouver les défauts connus, le carnet interroge alors les couleurs, les fonds, les classes et l’opacité des éléments tels que Chromium les restitue après application des styles.
 
@@ -54,7 +54,7 @@ Le carnet crée des pages publiques par l’API de WordPress. Utilisez exclusive
 ```bash
 python -m pip install jupyterlab ipykernel requests python-dotenv playwright
 python -m playwright install chromium
-jupyter lab auditer-la-conformite-visuelle.ipynb
+jupyter lab AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb
 ```
 
 Le navigateur calcule le rendu sur processeur, sans appel à un modèle de langage. Pour travailler uniquement le calcul de contraste, la cellule qui définit `contraste_w3c` contient ses propres exemples et ne demande que la bibliothèque standard.
@@ -68,5 +68,5 @@ Cette séparation entre production et évaluation donne un usage concret à [Cad
 ## Ressources — tous niveaux
 
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) donne le cadre normatif du contraste. La [documentation Playwright pour Python](https://playwright.dev/python/) explique comment relever les valeurs dans la page rendue.
-- Le [cas d’usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) permet de situer l’audit dans une chaîne de publication. [Mesurer la dérive d’un copilot](../03-Functional/03-1-Chatbots/mesurer-la-derive-dun-copilot.ipynb) suit ce que deviennent les informations au fil des transformations.
+- Le [cas d’usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) permet de situer l’audit dans une chaîne de publication. [Mesurer la dérive d’un copilot](../03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb) suit ce que deviennent les informations au fil des transformations.
 - Le [parcours QA](../05-Playwright-AI-Engine/README.md) étudie un défaut qui dépend du moment où l’on observe. [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) rapproche ces situations.
