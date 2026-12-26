@@ -18,18 +18,25 @@ cursus:NotebookShape a sh:NodeShape ;
     sh:property [ sh:path cursus:estimatedDuration ; sh:maxCount 1 ; sh:datatype rdf:langString ] ;
     # Durée comparable (#32111) : la même durée que `estimatedDuration`, en
     # minutes entières (xsd:integer >= 1) pour que ORDER BY et les filtres
-    # comparent des nombres. Pas de `sh:minCount` ici : le TTL committé est
-    # régénéré par le bot (catalog-cron) et la passerelle le revalide au
-    # chargement ; l'exigence « libellé => minutes » viendra après cette
-    # régénération.
+    # comparent des nombres. Les deux propriétés vont ensemble : le `sh:xone`
+    # ci-dessous admet exactement deux cas — un carnet porte le libellé ET les
+    # minutes, ou ni l'un ni l'autre. Un libellé sans minutes, ou des minutes
+    # sans libellé, est non conforme (#33370, après la régénération du TTL
+    # committé par le bot).
     sh:property [ sh:path cursus:estimatedDurationMinutes ; sh:maxCount 1 ;
         sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:xone (
+        [ sh:property [ sh:path cursus:estimatedDuration ; sh:minCount 1 ] ;
+          sh:property [ sh:path cursus:estimatedDurationMinutes ; sh:minCount 1 ] ]
+        [ sh:not [ sh:property [ sh:path cursus:estimatedDuration ; sh:minCount 1 ] ] ;
+          sh:not [ sh:property [ sh:path cursus:estimatedDurationMinutes ; sh:minCount 1 ] ] ]
+    ) ;
     sh:property [ sh:path cursus:status ; sh:maxCount 1 ; sh:datatype rdf:langString ] ;
     # Qualifications du cursus (#29007) : un niveau au plus par axe, dans
     # l'échelle du manifeste (docs/curriculum/qualification/). Un niveau hors
     # échelle est refusé, jamais laissé passer ; un carnet non qualifié ne
     # porte ni l'un ni l'autre. L'échelle de chaque axe vit aussi dans
-    # curriculum_qualification.py : un test les tient égales.
+    # curriculum/curriculum_qualification.py : un test les tient égales.
     sh:property [ sh:path cursus:difficulte ; sh:maxCount 1 ; sh:datatype xsd:string ;
         sh:in ( "D1" "D2" "D3" "D4" ) ] ;
     sh:property [ sh:path cursus:dimensionRecherche ; sh:maxCount 1 ; sh:datatype xsd:string ;

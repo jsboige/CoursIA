@@ -1,7 +1,7 @@
 """Orchestration multi-agents au-dessus de Google ADK (contrat C4, #14058).
 
 Le contrat EPITA de designation : le runtime designe le prochain agent
-selon une strategie explicite. ADK 2.8 embarque un ordonnanceur dynamique
+selon une strategie explicite. ADK 2.17 embarque un ordonnanceur dynamique
 (workflow), mais aucune surface du depot n'exposait de strategie de
 selection : l'ordre multi-etapes etait code par l'appelant, etape par
 etape. Ce module porte le contrat AU-DESSUS d'ADK : un ``AdkOrchestrator``

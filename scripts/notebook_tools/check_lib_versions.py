@@ -127,17 +127,17 @@ from check_kernel_drift import body_has_derive_exemption  # noqa: E402
 
 # #26364 (tranche T7) : la COUCHE DE CONSTAT (les épinglages, les mentions
 # de version périmée, les déclarations de reproduction, la FORME des constats
-# de binaire) sort dans `scripts/notebook_tools/lib_versions_findings.py` :
+# de binaire) sort dans `scripts/notebook_tools/dependances/lib_versions_findings.py` :
 # l'organe ne doit pas grossir (cliquet de taille
 # `scripts/ci/script_size_ceilings.d/`). Le module est PUR : il ne parle ni
 # au disque ni à git -- l'organe mesure, le module décide.
 try:
-    import lib_versions_findings as lib_findings
+    from dependances import lib_versions_findings as lib_findings
 except ImportError:  # même shim que check_kernel_drift (tests hors scripts/notebook_tools/)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import lib_versions_findings as lib_findings
+    from dependances import lib_versions_findings as lib_findings
 
-from lib_versions_findings import (  # noqa: E402
+from dependances.lib_versions_findings import (  # noqa: E402
     LoadedBinary,
     Pin,
     _allowlisted,

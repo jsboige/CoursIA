@@ -2088,7 +2088,7 @@ class TestGenericNoneAssignGate15713:
 
 class TestD01UnpairedHeaders:
     def test_headers_with_no_code_cell_are_declared_instances(self, tmp_path):
-        """CSK (01-GitHub-Copilot-SDK-Binding) holds three exercise headings whose
+        """CSK (CopilotSDK-01-GitHub-Binding-CSharp) holds three exercise headings whose
         `csharp` blocks live INSIDE markdown -- no code cell exists to write in.
         The counter must report them as declared-but-empty, distinct from a
         notebook with genuinely no exercise (R05b demo), which renders 0 with no

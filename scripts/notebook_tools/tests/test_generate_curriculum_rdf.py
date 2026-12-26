@@ -401,7 +401,7 @@ def test_shacl_refuses_two_levels_on_one_axis():
 
 def test_shapes_enumerate_the_levels_of_the_qualification_organ():
     """Les formes et l'organe du manifeste disent la même échelle, axe par axe."""
-    import curriculum_qualification
+    from curriculum import curriculum_qualification
 
     shapes = Graph().parse(DEFAULT_SHAPES, format="turtle")
     for path, levels in ((VOCAB.difficulte, curriculum_qualification.DIFFICULTY_LEVELS),

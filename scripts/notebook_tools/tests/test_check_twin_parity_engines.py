@@ -18,7 +18,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_twin_parity as ctp  # noqa: E402
-import twin_parity_base as tpb  # noqa: E402
+from jumeaux import twin_parity_base as tpb  # noqa: E402
 
 
 def _moteur(engine: str, entry: str = "cellule 1") -> dict:
