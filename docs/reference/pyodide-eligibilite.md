@@ -228,7 +228,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
@@ -396,8 +396,8 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb` | ICT-Series | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb` | Image | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/GenAI/Image/05-History/05-0b-Demoscene-Intros-Procedurales-Python.ipynb` | Image | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-Python.ipynb` | Image | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0b-Demoscene-Intros-Procedurales-Python.ipynb` | Image | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb` | Image | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0d-Groupes-De-Frise-Python.ipynb` | Image | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0e-MDL-Mesure-Unique-Python.ipynb` | Image | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb` | Infer | python3 | - | - |
@@ -685,11 +685,11 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | - | - |
 | `MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb` | MyIA.AI.Notebooks/IIT | pyphi | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb` | MyIA.AI.Notebooks/NLP | python3 | scikit-learn==1.8.0 | - |
+| `MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb` | MyIA.AI.Notebooks/NLP | python3 | scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb` | MyIA.AI.Notebooks/NLP | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb` | MyIA.AI.Notebooks/NLP | python3 | nltk==3.9.4, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb` | MyIA.AI.Notebooks/NLP | coursia-ml-training | matplotlib==3.10.8, nltk==3.9.4 | - |
@@ -754,7 +754,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb` | Physique | python3 | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07b-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0, sympy==1.14.0 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0, sympy==1.14.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb` | Physique | python3 | - | - |

@@ -1,7 +1,7 @@
 """Organes canoniques des estimateurs PyMC-05 — enumeration exacte SCM (cellules 5 et 20).
 
 Issue #14051, seconde moitie de l'acceptance 1 : extraire les estimateurs
-natifs du notebook ``PyMC-05-Causal-Inference.ipynb`` vers un module
+natifs du notebook ``PyMC-05-Causal-Inference-Python.ipynb`` vers un module
 importable, a cote du notebook, pour que la substance demeure accessible
 (le notebook importe le module au lieu de definir les fonctions) et pour
 que les adaptateurs cross-engine — notamment ``ict.bridges.pymc_enumerate``
@@ -51,7 +51,7 @@ tout en devenant applicable a un autre SCM.
 References
 ----------
 
-- Source canonique : ``MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb``,
+- Source canonique : ``MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb``,
   cellules 5 et 20, branche ``origin/main``.
 - Issue #14051 — table « Module a creer », ligne ``Probas/PyMC/pymc_causal_organs.py``.
 - Le cas front-door suit Pearl (2009), *Causality*, chap. 3.3.
@@ -78,7 +78,7 @@ def enumerate_scm(
 ) -> float:
     """Inference exacte par enumeration sur un SCM discret booleen.
 
-    Reprise byte-identique de la cellule 5 de ``PyMC-05-Causal-Inference.ipynb``.
+    Reprise byte-identique de la cellule 5 de ``PyMC-05-Causal-Inference-Python.ipynb``.
 
     nodes    : liste ordonnee (topologique) de (nom, proba_true_fn). proba_true_fn(assign)
                renvoie P(nom=True | parents) en lisant les parents dans le dict `assign`.
@@ -127,7 +127,7 @@ FRONT_SCM: List[Tuple[str, Callable[[Dict[str, bool]], float]]] = [
 def p_y_given_m_x(mval: bool, xval: bool, scm: Optional[SCM] = None) -> float:
     """P(Y=True | M=mval, X=xval) — le terme interne de l'ajustement front-door.
 
-    Reprise de la cellule 20 de ``PyMC-05-Causal-Inference.ipynb``. Dans la
+    Reprise de la cellule 20 de ``PyMC-05-Causal-Inference-Python.ipynb``. Dans la
     cellule, la fonction capture ``front_scm`` par cloture ; ici le SCM est
     un argument nomme dont la valeur par defaut ``FRONT_SCM`` reproduit
     exactement le comportement natif.

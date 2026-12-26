@@ -34346,13 +34346,13 @@ c'est choisir son budget d'erreur — un compromis honnête, quantitatif, et qui
 > à « garantir une qualité calculable » — justo avant que la Partie 4 n'abandonne toute
 > garantie.
 ",,,,,,,,366b22446cc3b623,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,153addc9,markdown,fr,4279f55044611eb5,"# Search-03e : A* et l'optimalité sous heuristique admissible — visite formelle de `search_lean`
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,153addc9,markdown,fr,31ec0285d26ff369,"# Search-03e : A* et l'optimalité sous heuristique admissible — visite formelle de `search_lean`
 
 **Navigation** : [<< Lean-17b Knots Invariants](../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) | [Index](README.md) | [Search-03f — réparer localement →](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)
 
 **Kernel** : Python 3 (extraits Mathlib/search_lean exhibés via `subprocess` -> WSL `lean`)
 
-**Compagnon** : lake [`search_lean`](../../Search/search_lean/) (série Search, issue [#4048](https://github.com/jsboige/CoursIA/issues/4048), roadmap [#4038](https://github.com/jsboige/CoursIA/issues/4038)).
+**Compagnon** : lake [`search_lean`](../../Search/search_lean/) (série Search, issue [#4048](https://github.com/jsboige/CoursIA/issues/4048), roadmap [#4038](https://github.com/jsboige/CoursIA/issues/4038), arcs valides et coût optimal [#34880](https://github.com/jsboige/CoursIA/issues/34880)).
 
 ***
 
@@ -34363,9 +34363,8 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Pyth
 
 ***
 
-**Le pont** : Search-03e ↔ Lean-6 (Mathlib / `NNReal`, `List`, `linarith`) ↔ Lean-12b (cérémonie `#check` / `#print axioms`, c.8256) ↔ Search-03-Informed-Python (A* heuristique en Python, vue empirique). Search-03e est la version *formelle* de Search-3 : on calcule les chemins en Python sur des cas concrets, on prouve l'optimalité en Lean.
-",,,,,,,,4279f55044611eb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,54d2b874,markdown,fr,fbde90aac58e19e9,"## Introduction : pourquoi formaliser l'optimalité de A\* ?
+**Le pont** : Search-03e ↔ Lean-6 (Mathlib / `NNReal`, `List`, `linarith`) ↔ Lean-12b (cérémonie `#check` / `#print axioms`, c.8256) ↔ Search-03-Informed-Python (A* heuristique en Python, vue empirique). Search-03e est la version *formelle* de Search-3 : on calcule les chemins en Python sur des cas concrets, on prouve l'optimalité en Lean.",,,,,,,,31ec0285d26ff369,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,54d2b874,markdown,fr,ad154ccd63bad347,"## Introduction : pourquoi formaliser l'optimalité de A\* ?
 
 L'algorithme **A\*** (Hart, Nilsson & Raphael, 1968) déploie le nœud de fonction
 d'évaluation `f(n) = g(n) + h(n)` minimale — `g` coût déjà parcouru, `h`
@@ -34373,25 +34372,29 @@ heuristique estimant le coût restant. La garantie d'**optimalité** (A\* renvoi
 chemin de coût minimal) repose sur une hypothèse précise : l'heuristique doit être
 **admissible** (`h ≤ h*`, le vrai coût optimal restant).
 
-Le lake `search_lean` prouve **formellement** le mécanisme exact de cette
-optimalité : la **borne en `f`** qui, sous heuristique admissible, garantit qu'A\*
-ne dépasse jamais la frontière du coût optimal. Il établit aussi la chaîne
-**consistance ⟹ admissibilité** (par téléscopage) et la **connexion à Dijkstra**
-(heuristique nulle = recherche à coût uniforme).
+Le lake `search_lean` formalise le **mécanisme mathématique** qui porte cet
+argument, en distinguant trois niveaux : le **lemme de chemin** (sous heuristique
+admissible, `h` ne dépasse pas le coût du suffixe restant), la **borne en `g + h`**
+sur un préfixe (`g` = coût du préfixe déjà parcouru), et le **coût optimal
+construit et atteint** sur un type de sommets fini (`optimalCost`). Il établit
+aussi la chaîne **consistance ⟹ admissibilité** (par téléscopage le long des arcs
+existants) et la **connexion à Dijkstra** (heuristique nulle = recherche à coût
+uniforme). Il ne modélise **pas** l'algorithme de A\* (file de priorité, sommets
+fermés, arrêt) : « A\* renvoie un chemin optimal » n'y est pas un théorème.
 
 Cette visite exhibe les définitions et théorèmes clés du lake via leurs sources,
 vérifie qu'ils sont bien sans `sorry`, et les fait manipuler dans des exercices
 exécutés par le kernel Lean (via `lake env lean`).
 
-**Plan** : (1) Graphes pondérés et coût de chemin → (2) Admissibilité et
-consistance → (3) Théorème phare d'optimalité → (4) Téléscopage consistance⟹admissible →
-(5) Connexion à Dijkstra → (6) Exercices.
+**Plan** : (1) Graphes pondérés, arcs et chemins valides → (2) Admissibilité et
+consistance → (3) Théorème phare et borne en `g + h` → (4) Téléscopage
+consistance⟹admissible → (5) Coût optimal construit, témoins, chaîne causale →
+(6) Exercices.
 
 
 ***
 
-**Le pont** : A* unifie BFS / UCS / Dijkstra / A* dans un cadre unique. Lean-12b (Sensitivity) unifie aussi 4 techniques distinctes en un seul cadre. Search-03e reprend la structure 4-modules (vocabulaire / lemme / théorème / portée) de Lean-12b mais pour l'algorithmique plutôt que l'algèbre linéaire. Search-03-Informed-Python est la sister empirique.
-",,,,,,,,fbde90aac58e19e9,,,,,,,,,,,,,,,
+**Le pont** : A* unifie BFS / UCS / Dijkstra / A* dans un cadre unique. Lean-12b (Sensitivity) unifie aussi 4 techniques distinctes en un seul cadre. Search-03e reprend la structure modulaire (vocabulaire / lemme / théorème / portée) de Lean-12b mais pour l'algorithmique plutôt que l'algèbre linéaire. Search-03-Informed-Python est la sister empirique.",,,,,,,,ad154ccd63bad347,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,06366578,code,fr,f8d7d57932e3a265,"import subprocess
 import textwrap
 import re
@@ -34560,19 +34563,19 @@ def run_lean(snippet, timeout_s=300):
     rc, out, err = wsl(write_cmd + chr(10) + exec_cmd, timeout=timeout_s)
     return out + err
 ",,,,,,,,f8d7d57932e3a265,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,c8f96298,code,fr,180463f1939fde9c,"# Verification : le lake search_lean est a 0 sorry et construit
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,c8f96298,code,fr,e65d7b2baaf6d8b9,"# Verification : le lake search_lean est a 0 sorry (6 modules)
 import re
 SORRY_RE = re.compile(r'^\s*sorry\s*$|:=\s*by\s*sorry|:=\s*sorry\s*$|\bexact\s+sorry\b|^\s*[\u00b7-]\s*sorry\b')
-ASTAR_MODULES = ['Graph', 'Heuristic', 'Optimality', 'Consistency']
+ASTAR_MODULES = ['Graph', 'Heuristic', 'Optimality', 'OptimalCost', 'Consistency', 'Examples']
 total_sorry = 0
 for mod in ASTAR_MODULES:
     src = read_lean_module(mod)
     n = len(SORRY_RE.findall(src))
     total_sorry += n
     print(f""  Astar/{mod}.lean : {n} sorry"")
-print(f""\nTotal sorry (4 modules) : {total_sorry}"")
+print(f""\nTotal sorry ({len(ASTAR_MODULES)} modules) : {total_sorry}"")
 print(f""search_lean est FORMELLEMENT CERTIFIE : {'OUI' if total_sorry == 0 else 'NON'}"")
-",,,,,,,,180463f1939fde9c,,,,,,,,,,,,,,,
+",,,,,,,,e65d7b2baaf6d8b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,4d0b1a42,code,fr,ae19544100399506,"# Build du lake (confirme que les preuves compilent reellement).
 # run_lake_build capture le VRAI exit code de lake (pas celui de `tail`, qui
 # masquerait un echec) : invocation reelle du backend natif ou WSL, sans
@@ -34606,50 +34609,61 @@ else:
         if err.strip():
             print(err.strip()[-300:])
 ",,,,,,,,ae19544100399506,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,ad0e26ad,markdown,fr,ead25e84ee2b20e5,"## 1. Graphes pondérés et coût d'un chemin
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,ad0e26ad,markdown,fr,6a9f2fbfa5dff109,"## 1. Graphes pondérés, arcs et chemins valides
 
 Le modèle abstrait de `search_lean` pose un **graphe orienté pondéré** à arêtes
 non-négatives (`NNReal ≡ ℝ≥0`). La non-négativité des poids est exactement
-l'hypothèse requise pour l'optimalité de A\*. Un **chemin** est une liste de
-sommets, et son **coût** est la somme (récursive) des poids des arcs consécutifs.
+l'hypothèse requise pour l'optimalité de A\*. Un **arc** est explicite :
+`edge a b = some w` (l'arc existe, de poids `w`, éventuellement nul) ou `none`
+(pas d'arc). Un **arc absent** et un **arc de poids nul** sont deux choses
+distinctes (#34880). Un **chemin** est une liste de sommets ; il est **valide**
+(`IsValidPath`) si chacun de ses arcs consécutifs existe ; son **coût** est la
+somme (récursive) des poids de ses arcs consécutifs (`pathCost`).
 
 
 ***
 
-**Le pont** : `NNReal` est utilisé dans Lean-6 (Mathlib / `Data.NNReal`) pour toute mesure d'une grandeur physique (durée, coût, probabilité). Search-03e l'instancie pour les poids d'arêtes. Search-03-Informed-Python et App-2-GraphColoringemploient `Real` ou `Int` en Python — Search-03e est plus rigoureux sur la non-négativité.
-",,,,,,,,ead25e84ee2b20e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,a1b07c38,code,fr,f6ea8a94fc1c5eec,"# Source : WeightedGraph, pathCost, PathFrom
-display_lean_module('Graph', highlight=[20, 33, 50])
-",,,,,,,,f6ea8a94fc1c5eec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,d1a30e36,markdown,fr,14bdfa689362d3bb,"### Lecture : `WeightedGraph`, `pathCost`, `PathFrom`
+**Le pont** : `NNReal` est utilisé dans Lean-6 (Mathlib / `Data.NNReal`) pour toute mesure d'une grandeur physique (durée, coût, probabilité). Search-03e l'instancie pour les poids d'arêtes. Search-03-Informed-Python et App-2-GraphColoring emploient `Real` ou `Int` en Python — Search-03e est plus rigoureux sur la non-négativité.",,,,,,,,6a9f2fbfa5dff109,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,a1b07c38,code,fr,f9e90ccfcbfc9471,"# Source : WeightedGraph (edge Option), HasArc, cost, IsValidPath, pathCost, PathFrom
+display_lean_module('Graph', max_lines=80, highlight=[25, 31, 43, 52, 60])
+",,,,,,,,f9e90ccfcbfc9471,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,d1a30e36,markdown,fr,b3567bb1ef2468da,"### Lecture : `WeightedGraph`, `HasArc`, `pathCost`, `PathFrom`
 
 | Symbole Lean | Lecture |
 |--------------|---------|
-| `WeightedGraph V` | Graphe porté par une fonction d'arc `edge : V → V → ℝ≥0` (0 = pas d'arc) |
-| `pathCost G [v₀, v₁, …]` | Somme des poids des arcs : `edge v₀ v₁ + edge v₁ v₂ + …` |
+| `WeightedGraph V` | Graphe porté par une fonction d'arc `edge : V → V → Option NNReal` : `some w` = arc existant de poids `w` (éventuellement `0`), `none` = pas d'arc |
+| `HasArc a b` | L'arc `a → b` existe (`∃ w, edge a b = some w`) — à distinguer de `cost a b = 0` |
+| `cost a b` | Poids de l'arc (`(edge a b).getD 0`) ; par convention `0` en l'absence d'arc |
+| `IsValidPath G p` | Chacun des arcs consécutifs du chemin `p` existe |
+| `pathCost G [v₀, v₁, …]` | Somme des coûts des arcs : `cost v₀ v₁ + cost v₁ v₂ + …` |
 | `pathCost [] = 0`, `pathCost [v] = 0` | Un chemin vide ou à un seul sommet a un coût nul (aucun arc) |
-| `PathFrom start goal p` | Le chemin `p` va bien de `start` à `goal` (non-vide, bonne tête, bonne fin) |
+| `PathFrom start goal p` | Le chemin `p` va bien de `start` à `goal` : non-vide, bonne tête, bonne fin, et **valide** |
 
 Le coût `pathCost` est défini par filtrage de motif sur la liste — les trois
 lemmas `pathCost_nil` / `pathCost_singleton` / `pathCost_cons_cons` (prouvés par
-`rfl`) en figent le calcul. C'est le seul ingrédient combinatoire nécessaire : la
-preuve d'optimalité ne dépend pas d'une structure de donnée de file, seulement du
-coût additif des chemins.
+`rfl`) en figent le calcul. Le coût seul ne dit pas si un arc existe : dans
+`Astar/Examples.lean`, `exGraph.cost u v = 0` (arc existant de poids nul) et
+`exGraph.cost u w = 0` (arc absent). C'est le seul ingrédient combinatoire
+nécessaire : la preuve ne dépend pas d'une structure de donnée de file,
+seulement du coût additif des chemins.
 
 
 ***
 
-**Le pont** : `pathCost` est `Finset.sum` en Lean-6 (Mathlib / BigOperators), et `PathFrom` est `List.Chain` en Lean-6 (Mathlib / Data.List.Chain). Search-03e les spécialise pour les graphes pondérés. Search-03-Informed-Python calcule `pathCost` explicitement en Python sur des cas concrets.
-",,,,,,,,14bdfa689362d3bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,726d522b,markdown,fr,a9029b7fde498646,"## 2. Heuristique admissible et consistante
+**Le pont** : `pathCost` est `Finset.sum` en Lean-6 (Mathlib / BigOperators), et `IsValidPath` est `List.Chain` en Lean-6 (Mathlib / Data.List.Chain). Search-03e les spécialise pour les graphes pondérés. Search-03-Informed-Python calcule `pathCost` explicitement en Python sur des cas concrets.",,,,,,,,b3567bb1ef2468da,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,726d522b,markdown,fr,1f38247389403d24,"## 2. Heuristique admissible et consistante
 
 Deux prédicats centraux structurent toute la théorie :
 
 - **`Admissible h hStar`** : `h n ≤ hStar n` pour tout sommet `n` — l'heuristique
   ne **surestime** jamais le vrai coût optimal restant `hStar`. C'est l'hypothèse
   **globale** d'optimalité.
-- **`Consistent G h`** : `h n ≤ edge n n' + h n'` pour tout arc — la consistance
-  (ou monotonie) est une condition **locale** (relaxation de l'équation de Bellman).
+- **`Consistent G h`** : `h n ≤ cost n n' + h n'` pour tout **arc existant**
+  `n → n'` (`G.HasArc n n'`) — la consistance (ou monotonie) est une condition
+  **locale** (relaxation de l'équation de Bellman). Un arc absent n'est pas un arc
+  de coût nul : entre deux sommets sans arc, rien ne relie `h n` à `h n'`.
+  Exiger l'inégalité pour *tous* les couples forcerait `h n = h n'`
+  (`unrestricted_consistency_eq`).
 
 Le lake prouve leurs propriétés de base : **monotonie** (`admissible_mono`),
 **fermeture par minimum** (`admissible_min`, base de la combinaison
@@ -34660,12 +34674,11 @@ ET consistante — A\* avec heuristique nulle se réduit à la recherche à coû
 
 ***
 
-**Le pont** : l'admissibilité est `∀ n, h n ≤ hStar n` en Lean-6 (Mathlib, un simple `∀`). La consistance est `∀ n m, h n ≤ edge n m + h m` (idem). Search-03e ne réinvente rien — il **instancie** les concepts de Lean-6 dans le cadre des graphes pondérés. Search-03-Informed-Python vérifie empiriquement l'admissibilité sur des exemples concrets.
-",,,,,,,,a9029b7fde498646,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,0f97f3e5,code,fr,b6aa9eb6a61cb442,"# Source : Admissible, Consistent + lemmas compagnons
-display_lean_module('Heuristic', highlight=[30, 37, 65, 71, 76])
-",,,,,,,,b6aa9eb6a61cb442,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,85e7c5cf,markdown,fr,228bff53cec892c6,"### Lecture : pourquoi `h ≡ 0` est admissible (connexion à Dijkstra)
+**Le pont** : l'admissibilité est `∀ n, h n ≤ hStar n` en Lean-6 (Mathlib, un simple `∀`). La consistance est `∀ n n', G.HasArc n n' → h n ≤ cost n n' + h n'` (idem, restreinte aux arcs existants). Search-03e ne réinvente rien — il **instancie** les concepts de Lean-6 dans le cadre des graphes pondérés. Search-03-Informed-Python vérifie empiriquement l'admissibilité sur des exemples concrets.",,,,,,,,1f38247389403d24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,0f97f3e5,code,fr,288fa22350f36ebe,"# Source : Admissible, Consistent (sur arcs existants) + lemmas compagnons
+display_lean_module('Heuristic', highlight=[39, 46, 59, 67, 74, 80])
+",,,,,,,,288fa22350f36ebe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,85e7c5cf,markdown,fr,971f5abf83c2e8e4,"### Lecture : pourquoi `h ≡ 0` est admissible (connexion à Dijkstra)
 
 Les lemmas `zero_admissible` et `zero_consistent` (prouvés,
 `zero_le` en `ℝ≥0`) sont l'ancrage pédagogique : **Dijkstra est le cas particulier
@@ -34678,83 +34691,105 @@ pour A\* admissible s'applique donc *a fortiori* à Dijkstra.
 | `admissible_min` | Le `min` de deux admissibles est admissible (combinaison d'heuristiques) |
 | `hStar_admissible` | Le vrai coût optimal est lui-même admissible (borne supérieure) |
 | `zero_admissible` / `zero_consistent` | Heuristique nulle admissible + consistante ⇒ Dijkstra |
+| `unrestricted_consistency_eq` | Consistance exigée pour *tous* les couples ⇒ `h a = h b` entre sommets non reliés : d'où la restriction aux arcs existants |
 
 
 ***
 
-**Le pont** : `zero_admissible` est l'archétype du lemme trivial mais pédagogiquement crucial. Lean-6 (Mathlib) regorge de tels lemmes (`add_zero`, `mul_one`, etc.) qui ancrent les structures algébriques. Search-03e ancre la théorie A* dans un lemme analogue. Search-03-Informed-Python illustre les trois heuristiques (`h ≡ 0`, euclidienne, Manhattan) en Python.
-",,,,,,,,228bff53cec892c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,c942eb65,markdown,fr,003b956cb4c4f8de,"## 3. Théorème phare : admissible ⟹ optimal (borne en `f`)
+**Le pont** : `zero_admissible` est l'archétype du lemme trivial mais pédagogiquement crucial. Lean-6 (Mathlib) regorge de tels lemmes (`add_zero`, `mul_one`, etc.) qui ancrent les structures algébriques. Search-03e ancre la théorie A* dans un lemme analogue. Search-03-Informed-Python illustre les trois heuristiques (`h ≡ 0`, euclidienne, Manhattan) en Python.",,,,,,,,971f5abf83c2e8e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,c942eb65,markdown,fr,22f86e7c266c463b,"## 3. Théorème phare : lemme de suffixe et borne en `g + h`
 
-C'est le cœur mathématique de l'optimalité de A\*. On garde `hStar` abstrait — un
-« vrai coût optimal restant » satisfaisant la propriété de **borne inférieure**
-`IsTrueRemainingCost` (pour un graphe fini, `hStar` = minimum des coûts des chemins
-simples vers le but). Le théorème phare `admissible_le_suffix_cost` (anciennement
-`admissible_implies_optimal`, renommé car il borne un coût de suffixe) énonce la
-**borne en `f`** : sous heuristique admissible, pour tout nœud d'un chemin allant au
-but, `h(nœud)` ne dépasse jamais le coût du suffixe restant. Combinée à
-`f = g + h` et au fait que `g + suffixCost = pathCost`, cette borne donne
-`f(nœud) ≤ coût optimal` le long du chemin optimal — A\* (qui déploie le `f`
-minimal) ne dépasse jamais la frontière du coût optimal.
+C'est le cœur mathématique de l'argument d'optimalité de A\*. On garde `hStar`
+abstrait — une fonction satisfaisant la propriété de **borne inférieure**
+`IsTrueRemainingCost` (une borne inférieure arbitraire, par exemple la fonction
+nulle, n'est pas pour autant le coût d'un chemin : `zero_isTrueRemainingCost`).
+
+- **Le lemme de chemin** `admissible_le_suffix_cost` (anciennement
+  `admissible_implies_optimal`, renommé car il borne un coût de suffixe) : sous
+  heuristique admissible, pour tout nœud d'un chemin valide allant au but,
+  `h(nœud)` ne dépasse jamais le coût du suffixe restant.
+- **La borne en `g + h`** `admissible_prefix_bound` : sur un chemin valide
+  `pre ++ x :: suf` allant au but, `pathCost(pre) + h x ≤ pathCost(pre ++ x :: suf)`,
+  où `g` est le coût du **préfixe déjà parcouru** (`pathCost pre`). Elle s'obtient
+  du lemme de suffixe en ajoutant le coût du préfixe.
+- **Le coût optimal** (`Astar/OptimalCost.lean`, section 5) n'est pas `hStar` :
+  c'est la borne inférieure **atteinte** par un chemin valide (`optimalCost`,
+  `exists_optimal_pathFrom` sous `Fintype V`).
+
+Aucun de ces énoncés n'est un théorème sur l'**algorithme** de A\* : la sélection
+dans la file de priorité, la gestion des sommets fermés et la condition d'arrêt ne
+sont pas modélisées ; « A\* renvoie un chemin de coût optimal » n'est pas un
+théorème du lake.
 
 
 ***
 
-**Le pont** : la structure induction sur les listes + lemme auxiliaire est la même qu'en Lean-6 / `Mathlib.Data.List`. Lean-12b utilise la même structure pour la sensibilité booléenne. Search-03e l'instancie pour A*. Search-03-Informed-Python illustre cette optimalité empiriquement sur des graphes concrets.",,,,,,,,003b956cb4c4f8de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,291a2a3b,code,fr,79cce790527f9c1f,"# Source : IsTrueRemainingCost + theoreme phare admissible_le_suffix_cost
-display_lean_module('Optimality', highlight=[36, 64, 80])",,,,,,,,79cce790527f9c1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,a19783f4,markdown,fr,5acab4efb9b31e67,"### Lecture : le mécanisme exact d'optimalité
+**Le pont** : la structure induction sur les listes + lemme auxiliaire est la même qu'en Lean-6 / `Mathlib.Data.List`. Lean-12b utilise la même structure pour la sensibilité booléenne. Search-03e l'instancie pour A*. Search-03-Informed-Python illustre cette optimalité empiriquement sur des graphes concrets.",,,,,,,,22f86e7c266c463b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,291a2a3b,code,fr,dd211c88692804c2,"# Source : IsTrueRemainingCost + theoreme phare admissible_le_suffix_cost + borne g+h
+display_lean_module('Optimality', highlight=[49, 56, 97, 113])
+",,,,,,,,dd211c88692804c2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,a19783f4,markdown,fr,bd81b62eab427e61,"### Lecture : le mécanisme exact d'optimalité
 
 Le théorème `admissible_le_suffix_cost` (Optimality.lean, mis en évidence ci-dessus)
 se prouve en **deux pas** :
 
-1. **`suffix_pathFrom`** (lemme auxiliaire) : un suffixe d'un chemin allant au but
-   va encore au but — pure manipulation de listes (`List.head?_drop`, `List.getLast?_drop`).
+1. **`suffix_pathFrom`** (lemme auxiliaire) : un suffixe d'un chemin valide allant
+   au but va encore au but et reste valide — manipulation de listes
+   (`List.head?_drop`, `List.getLast?_drop`).
 2. **Composition des bornes** : `h(nœud) ≤ hStar(nœud)` (admissibilité) puis
    `hStar(nœud) ≤ pathCost(suffixe)` (`IsTrueRemainingCost` appliqué au suffixe via
    le lemme 1) — donc `h(nœud) ≤ pathCost(suffixe)` par `le_trans`.
 
-C'est la **borne en `f` en chaque nœud** : `f(nœud) = g(nœud) + h(nœud) ≤
-g(nœud) + pathCost(suffixe) = pathCost(chemin complet)`. Sur le chemin optimal,
-cela vaut le coût optimal — d'où l'optimalité de A\*. (Hart, Nilsson & Raphael, 1968.)
+C'est la **borne en `f` en chaque nœud** : `h(nœud) ≤ pathCost(suffixe)`. En
+ajoutant le coût `g` du préfixe déjà parcouru, `admissible_prefix_bound` en donne
+la forme complète `g + h ≤ pathCost(chemin entier)` — avec `g = pathCost pre` du
+préfixe courant, pas un autre coût. (Hart, Nilsson & Raphael, 1968.)
 
-> **Cadrage honnête (per #4048)** : la forme prouvée est **abstraite** — `hStar`
-> est une borne inférieure sur les coûts de chemins, pas nécessairement un coût
-> réalisé. C'est délibéré : on prouve le mécanisme d'optimalité sans modéliser la
-> file de priorité complète. La réalisabilité de `hStar` (graphe fini ⇒ minimum
-> atteint) est laissée abstraite, plus propre pédagogiquement.
+> **Cadrage honnête (#34880)** : ces bornes portent sur les **chemins**. Le coût
+> optimal lui-même est **construit et atteint** dans `Astar/OptimalCost.lean`
+> (`optimalCost`, `exists_optimal_pathFrom` sous `Fintype V`) — `hStar` n'est
+> qu'une borne inférieure abstraite. Ce qui reste hors du lac, c'est
+> l'**algorithme** : file de priorité, sommets fermés, condition d'arrêt, et la
+> distinction recherche arborescente / recherche dans le graphe (avec ou sans
+> réouverture). « A\* renvoie un chemin de coût optimal » n'est pas un théorème
+> du lake (cf #14824).
 
 
 ***
 
-**Le pont** : l'induction sur les listes est `List.recOn` en Lean-6 / `Mathlib`. Le lemme auxiliaire `suffix_pathFrom` est un `List.drop` + induction. Search-03e ne réinvente rien — il utilise les primitives de Lean-6 sur le type `PathFrom`. Lean-12b (Sensitivity) utilise exactement la même structure pour ses preuves spectrales.",,,,,,,,5acab4efb9b31e67,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,928ccb5c,markdown,fr,5d2fbb56d91a88d6,"## 4. Consistance ⟹ admissible (le téléscopage)
+**Le pont** : l'induction sur les listes est `List.recOn` en Lean-6 / `Mathlib`. Le lemme auxiliaire `suffix_pathFrom` est un `List.drop` + induction. Search-03e ne réinvente rien — il utilise les primitives de Lean-6 sur le type `PathFrom`. Lean-12b (Sensitivity) utilise exactement la même structure pour ses preuves spectrales.",,,,,,,,bd81b62eab427e61,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,928ccb5c,markdown,fr,bb3fedf03c74ba86,"## 4. Consistance ⟹ admissible (le téléscopage)
 
-La **consistance** est locale (par arc) ; l'**admissibilité** est globale. Le pont
-est un **téléscopage** : le long des arcs d'un chemin `start → … → goal`, la
-consistance se compose en
+La **consistance** est locale (par arc existant) ; l'**admissibilité** est globale.
+Le pont est un **téléscopage** : le long des arcs d'un chemin **valide**
+`start → … → goal`, la consistance se compose en
 
 ```
-h(start) ≤ edge(v₀,v₁) + h(v₁)
-         ≤ edge(v₀,v₁) + edge(v₁,v₂) + h(v₂)
+h(start) ≤ cost(v₀,v₁) + h(v₁)
+         ≤ cost(v₀,v₁) + cost(v₁,v₂) + h(v₂)
          ≤ …
          ≤ pathCost(p) + h(goal)
 ```
 
 Sous `h(goal) = 0`, il vient **`h(start) ≤ pathCost(p)`** — la même borne globale
-que l'admissibilité, atteinte sans hypothèse sur `hStar`. Le lake prouve aussi que
-la consistance rend `f = g + h` **monotone** le long des expansions
-(`consistent_implies_f_monotone`) — d'où la **non-ré-expansion** des nœuds.
+que l'admissibilité, atteinte sans hypothèse sur `hStar`
+(`consistent_implies_path_bound`). Le lake prouve aussi `consistent_prefix_bound`
+(la borne en `g + h` sans `hStar`), `consistent_le_optimalCost`
+(`h(start) ≤ optimalCost(start, goal)`) et `consistent_implies_f_monotone` :
+`f = g + h` ne décroît pas le long des **arcs existants** (`harc : G.HasArc n n'`,
+`g n' = g n + cost n n'`). C'est l'inégalité qui fonde, dans les présentations
+usuelles, l'absence de ré-expansion d'un sommet fermé — la non-ré-expansion
+elle-même suppose une file de priorité et un ensemble fermé que le lac ne modélise
+pas.
 
 
 ***
 
-**Le pont** : la récurrence sur la queue est `List.recOn` (Lean-6 / Mathlib). La tactique `linarith` est Lean-6 / `Mathlib.Tactic.Linarith`. Search-03e ne dépend que de Lean-6 pour ces preuves. Lean-12b (Sensitivity) utilise la même mécaniquepour les preuves spectrales (`f² = n Id` puis optimalité).
-",,,,,,,,5d2fbb56d91a88d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,223eaff2,code,fr,c7716a96c51c45ed,"# Source : telecopage consistent_implies_path_bound + monotonicite de f
-display_lean_module('Consistency', highlight=[55, 95, 123])
-",,,,,,,,c7716a96c51c45ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,05bb11e7,markdown,fr,634a823ada413157,"### Lecture : du local au global, et l'efficacité
+**Le pont** : la récurrence sur la queue est `List.recOn` (Lean-6 / Mathlib). La tactique `linarith` est Lean-6 / `Mathlib.Tactic.Linarith`. Search-03e ne dépend que de Lean-6 pour ces preuves. Lean-12b (Sensitivity) utilise la même mécanique pour les preuves spectrales (`f² = n Id` puis optimalité).",,,,,,,,bb3fedf03c74ba86,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,223eaff2,code,fr,029bbc6185fccb7d,"# Source : telescopage consistent_implies_path_bound + borne g+h + monotonicite de f
+display_lean_module('Consistency', highlight=[58, 95, 108, 133, 161])
+",,,,,,,,029bbc6185fccb7d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,05bb11e7,markdown,fr,1b5991fd4d6abd4c,"### Lecture : du local au global, et l'efficacité
 
 Le théorème `consistent_implies_path_bound` (mis en évidence) prouve le
 téléscopage par **récurrence sur la queue de la liste**, avec `linarith` pour
@@ -34764,48 +34799,67 @@ gratuitement la borne **globale**.
 
 | Théorème | Conclusion |
 |----------|------------|
-| `consistent_implies_path_bound` | Consistance + `h(goal)=0` ⇒ `h(start) ≤ pathCost(p)` pour tout chemin `p` |
+| `consistent_implies_path_bound` | Consistance + `h(goal)=0` ⇒ `h(start) ≤ pathCost(p)` pour tout chemin valide `p` |
 | `consistent_implies_admissible_bound` | Corollaire : la même borne que l'admissibilité, sans hypothèse sur `hStar` |
-| `consistent_implies_f_monotone` | Consistance ⇒ `f = g + h` croissante ⇒ aucun nœud ré-expansé (efficacité) |
+| `consistent_le_optimalCost` | Consistance + `h(goal)=0` ⇒ `h(start) ≤ optimalCost(start, goal)` (but atteignable) |
+| `consistent_prefix_bound` | Borne en `g + h` sur un préfixe, sans `hStar` (`g = pathCost pre`) |
+| `consistent_implies_f_monotone` | Consistance ⇒ `f = g + h` non décroissant le long des arcs existants |
 
-**Leçon** : la consistance renforce l'admissibilité — elle garantit non seulement
-l'optimalité (comme l'admissibilité) mais aussi l'**efficacité** (pas de
-ré-expansion). C'est pourquoi les heuristiques consistantes (ex. distance de
-Manhattan, distance euclidienne) sont préférées en pratique.
-
-
-***
-
-**Le pont** : `linarith` est `Mathlib.Tactic.Linarith` en Lean-6. L'induction sur les listes est `List.recOn` en Lean-6 / `Mathlib.Data.List`. Search-03e est **structurellement** un Lean-6 (Mathlib) instance : il ne réinvente aucune tactique, il assemble les primitives existantes pour A*. Lean-12b fait pareil pour la sensibilité.
-",,,,,,,,634a823ada413157,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,b454a17d,markdown,fr,57af4d84da63cfe4,"## 5. La chaîne causale complète
-
-Les quatre modules composent une chaîne unique, du local au global, qui culmine
-dans l'optimalité de A\* :
-
-```
-consistance (locale, par arc)
-   └─[téléscopage, Consistency.lean]─▶ h(start) ≤ pathCost(p)  (borne globale)
-                                            │
-                                            ├─▶ borne en f = g + h ≤ coût optimal  ⟹ A* OPTIMAL
-                                            └─▶ f monotone  ⟹ A* EFFICACE (pas de ré-expansion)
-
-admissibilité (globale, h ≤ hStar)
-   └─[Optimality.lean]─▶ borne en f en chaque nœud  ⟹ A* OPTIMAL
-
-cas particulier h ≡ 0
-   └─▶ Dijkstra (recherche à coût uniforme)
-```
-
-Les bornes et la monotonie ci-dessus sont **formellement prouvées**
-dans `search_lean`. Seul le dernier saut — « donc A\* renvoie un chemin optimal » —
-relèverait de modéliser l'algorithme lui-même (file de priorité), ce que le lake
-ne fait pas (cf #14824).
+**Leçon** : la consistance renforce l'admissibilité — elle donne des bornes sans
+`hStar` et la croissance de `f = g + h` le long des arcs existants, l'inégalité
+qui fonde la non-ré-expansion dans les présentations usuelles. La non-ré-expansion
+opérationnelle (file de priorité + sommets fermés) n'est pas modélisée par le lac.
 
 
 ***
 
-**Le pont** : Search-03e et Lean-12b sont **structurellement jumeaux** : 4 modules, preuve par induction sur les listes, théorème final issu d'une accumulation locale → globale. C'est le **template** de la série Lean : un grand théorème décomposé en 4 modules factorisés pour réutilisation.",,,,,,,,57af4d84da63cfe4,,,,,,,,,,,,,,,
+**Le pont** : `linarith` est `Mathlib.Tactic.Linarith` en Lean-6. L'induction sur les listes est `List.recOn` en Lean-6 / `Mathlib.Data.List`. Search-03e est **structurellement** un Lean-6 (Mathlib) instance : il ne réinvente aucune tactique, il assemble les primitives existantes pour A*. Lean-12b fait pareil pour la sensibilité.",,,,,,,,1b5991fd4d6abd4c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,b454a17d,markdown,fr,652d8606b91545a3,"## 5. Coût optimal construit, témoins, et chaîne causale
+
+`Astar/OptimalCost.lean` construit le **coût optimal** `optimalCost start goal` =
+borne inférieure des coûts des chemins **valides** (`sInf` dans `ℝ≥0`). Quand le
+but est inatteignable, elle vaut `0` par convention
+(`optimalCost_eq_zero_of_not_reaches`) — ce n'est pas le coût d'un chemin. Quand
+le but est atteignable et le type des sommets fini, elle est **atteinte** par un
+chemin valide (`exists_optimal_pathFrom`) : on supprime d'abord les boucles
+(`exists_nodup_pathFrom`, les poids étant non négatifs), puis les chemins sans
+répétition sont en nombre fini.
+
+`Astar/Examples.lean` fournit les **témoins contrôlés** sur le graphe
+`u --0--> v --2--> w` : arc absent rejeté (`exGraph_path_uw_invalid`), arc de
+poids nul accepté (`exGraph_path_uv_valid`), chaîne valide (`exGraph_path_uvw`),
+but inatteignable (`exGraph_not_reaches_wu`), consistance restreinte aux arcs
+existants (`exHeuristic_consistent`, `exHeuristic_not_unrestricted`), coût
+optimal `2` atteint (`exGraph_optimalCost_uw`), borne `g + h` sur `[u, v, w]`
+(`exGraph_prefix_bound`).
+
+La chaîne des six modules :
+
+```
+chemins valides (Graph : edge Option, HasArc, IsValidPath)
+   │
+   ├─[Optimality]─ admissible + hStar ─▶ h(x) ≤ coût du suffixe         (lemme de chemin)
+   │                                   └▶ pathCost(pre) + h(x) ≤ coût   (borne g + h)
+   ├─[Optimality + OptimalCost]─ optimalCost construit, atteint sous Fintype
+   │
+   └─[Consistency]─ consistance (arcs existants) ─▶ téléscopage
+                        ├▶ h(start) ≤ pathCost(p)                        (chemin entier)
+                        ├▶ pathCost(pre) + h(x) ≤ coût                   (g + h sans hStar)
+                        ├▶ h(start) ≤ optimalCost(start, goal)
+                        └▶ f = g + h non décroissant sur les arcs
+
+cas particulier h ≡ 0 ─▶ Dijkstra (recherche à coût uniforme)
+```
+
+Ce qui **n'est pas** dans le lac : l'algorithme de A\* (sélection dans la file de
+priorité, sommets fermés, condition d'arrêt, recherche arborescente vs recherche
+dans le graphe avec ou sans réouverture). Le saut « donc A\* renvoie un chemin
+optimal » relèverait de modéliser l'algorithme lui-même (cf #14824).
+
+
+***
+
+**Le pont** : Search-03e et Lean-12b sont **structurellement jumeaux** : preuve par induction sur les listes, théorème final issu d'une accumulation locale → globale. C'est le **template** de la série Lean : un grand théorème décomposé en modules factorisés pour réutilisation.",,,,,,,,652d8606b91545a3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,10e00a65,markdown,fr,1cd4f2092481e185,"## 6. Exemple guidé et exercices
 
 On manipule les structures de `search_lean`. D'abord un **exemple guidé résolu**
@@ -34822,7 +34876,7 @@ de bout en bout.
 
 **Le pont** : Search-03-Informed-Python (Python, sister de Search-03e) illustre la même triade d'exercices (prédiction, reproduction, contre-exemple) sur le même sujet A*. Search-03e est la **version formelle** de Search-3 : ce qu'on observe empiriquement en Python est **prouvé** en Lean dans ce notebook.
 ",,,,,,,,1cd4f2092481e185,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,45115592,code,fr,dfbde5b7e8c2a491,"# Exemple guide (RESOLU) : signatures des theoremes phares.
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,45115592,code,fr,0de5d9743b0cf020,"# Exemple guide (RESOLU) : signatures des theoremes phares.
 # On extrait les DECLARATIONS reelles depuis les sources du lake (lecture
 # directe, independante de l'env) plutot que via `lake env lean` (qui requiert
 # les oleans Mathlib, absents sur cette machine -- convention Lean-15).
@@ -34841,20 +34895,23 @@ def extract_signatures(mod, names):
 
 print(""--- Exemple guide : signatures extraites des sources search_lean ---"")
 for mod, names in [
-    ('Graph', ['WeightedGraph', 'pathCost']),
-    ('Heuristic', ['Admissible', 'zero_admissible']),
-    ('Optimality', ['IsTrueRemainingCost', 'admissible_le_suffix_cost']),
-    ('Consistency', ['consistent_implies_path_bound', 'consistent_implies_f_monotone']),
+    ('Graph', ['WeightedGraph', 'WeightedGraph.HasArc', 'pathCost', 'PathFrom']),
+    ('Heuristic', ['Admissible', 'Consistent', 'zero_admissible']),
+    ('Optimality', ['IsTrueRemainingCost', 'admissible_le_suffix_cost', 'admissible_prefix_bound']),
+    ('OptimalCost', ['optimalCost', 'exists_optimal_pathFrom']),
+    ('Consistency', ['consistent_implies_path_bound', 'consistent_prefix_bound', 'consistent_implies_f_monotone']),
+    ('Examples', ['exGraph_path_uw_invalid', 'exHeuristic_consistent', 'exGraph_optimalCost_uw']),
 ]:
     sigs = extract_signatures(mod, names)
     for nm in names:
         print(f""  Astar/{mod}.lean :: {nm}"")
         print(f""    {sigs.get(nm, '(non trouve -- verifier le nom)')}"")
-print(""--- fin ---"")",,,,,,,,dfbde5b7e8c2a491,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,e98124bf,code,fr,ca2a54d1e8b420b5,"# Exercice 1 : un graphe pondere concret -- predisez puis verifiez un cout
+print(""--- fin ---"")
+",,,,,,,,0de5d9743b0cf020,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,e98124bf,code,fr,3d81832cf0d90a03,"# Exercice 1 : un graphe pondere concret -- predisez puis verifiez un cout
 #
 # Objectif : on definit un WeightedGraph sur Fin 3. Predisez (de tête) le cout du
-# chemin [0, 1, 2], puis DECOMMENTEZ le #eval pour verifier avec le lake.
+# chemin [0, 1, 2], et ce que vaut edge 0 2 (arc absent ou de poids nul ?).
 # (TODO etudiant) : predisez, puis decommentez et executez (via run_lean).
 
 snippet_ex1 = '''
@@ -34864,20 +34921,22 @@ import Astar.Graph
 open Astar
 
 -- Graphe a 3 sommets (Fin 3). Arcs : 0->1 de poids 2, 1->2 de poids 3.
+-- edge : V -> V -> Option NNReal ; `none` = pas d'arc (distinct d'un arc de poids 0).
 def G3 : WeightedGraph (Fin 3) := ⟨fun i j =>
-    if i = 0 ∧ j = 1 then 2
-    else if i = 1 ∧ j = 2 then 3
-    else 0⟩
+    if i = 0 ∧ j = 1 then some 2
+    else if i = 1 ∧ j = 2 then some 3
+    else none⟩
 
--- TODO etudiant : quel est le cout du chemin [0, 1, 2] ? (edge 0-1 + edge 1-2)
--- Decommentez pour verifier votre prédiction :
+-- TODO etudiant : quel est le cout du chemin [0, 1, 2] ? (cost 0 1 + cost 1 2)
+-- Regardez aussi edge 0 2 : `none` (arc absent), donc [0, 2] n'est PAS un chemin valide.
+-- Decommentez pour verifier votre prediction :
 -- #eval pathCost G3 [0, 1, 2]
 '''
 
 print(""--- Exercice 1 (squelette a completer) ---"")
 print(snippet_ex1)
 print(""--- fin ---"")
-",,,,,,,,ca2a54d1e8b420b5,,,,,,,,,,,,,,,
+",,,,,,,,3d81832cf0d90a03,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,3dbe2a83,code,fr,17dfe26c1170edc5,"# Exercice 2 : prouvez a la main que l'heuristique nulle est admissible
 #
 # Objectif : completer le `sorry` du `example` SANS utiliser le lemme
@@ -34931,35 +34990,46 @@ print(""--- Exercice 3 (contre-exemple a construire) ---"")
 print(snippet_ex3)
 print(""--- fin ---"")
 ",,,,,,,,8c324f842752f1ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,1259861b,markdown,fr,e142930a034b5710,"## À retenir
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,1259861b,markdown,fr,7e742f8e45ad2219,"## À retenir
 
-- **Le modèle** (`Graph`) : un graphe pondéré à valeurs dans `ℝ≥0` et un coût
-  additif de chemin `pathCost` — assez pour parler d'optimalité sans simulateur.
+- **Le modèle** (`Graph`) : un graphe pondéré à valeurs dans `ℝ≥0` avec des arcs
+  **explicites** (`edge : V → V → Option NNReal`) : un arc absent (`none`) n'est
+  pas un arc de coût nul (`some 0`). Un chemin n'est valide que si ses arcs
+  consécutifs existent (`IsValidPath`), et son coût `pathCost` est additif.
 - **Deux prédicats, deux forces** (`Heuristic`) : `Admissible` (borne globale sous
-  le vrai coût restant) et `Consistent` (borne locale sur chaque arête). `h ≡ 0`
-  est admissible (`zero_admissible`) — c'est le pont vers Dijkstra.
-- **Le théorème phare** (`Optimality`) : `admissible_le_suffix_cost` borne `f` en
-  chaque nœud d'un chemin allant au but. C'est le mécanisme exact de l'optimalité
-  de A\*.
+  le vrai coût restant) et `Consistent` (borne locale sur chaque **arc existant**).
+  `h ≡ 0` est admissible (`zero_admissible`) — c'est le pont vers Dijkstra.
+- **Le théorème phare** (`Optimality`) : `admissible_le_suffix_cost` borne `h` par
+  le coût du suffixe en chaque nœud d'un chemin allant au but ;
+  `admissible_prefix_bound` en donne la forme complète `g + h` sur un préfixe
+  (`g` = coût du préfixe déjà parcouru).
+- **Le coût optimal** (`OptimalCost`) : `optimalCost` est la borne inférieure des
+  coûts des chemins valides, **atteinte** par un chemin quand le type des sommets
+  est fini (`exists_optimal_pathFrom`) ; les témoins d'`Examples` en donnent des
+  cas contrôlés.
 - **Le téléscopage** (`Consistency`) : la consistance implique l'admissibilité
-  (`consistent_implies_path_bound`) et la monotonie de `f`
-  (`consistent_implies_f_monotone`, non-ré-expansion).
+  (`consistent_implies_path_bound`), donne les bornes sans `hStar`
+  (`consistent_prefix_bound`, `consistent_le_optimalCost`) et la croissance de
+  `f = g + h` le long des arcs existants (`consistent_implies_f_monotone`).
 - **La limite, dite franchement** : « A\* renvoie un chemin optimal » n'est pas un
-  théorème du lake — la file de priorité n'est pas modélisée (#14824), et la
-  réalisabilité de `hStar` (graphe fini ⇒ minimum atteint) reste abstraite. Le
-  lake prouve la **forme abstraite** de l'optimalité (#4048) : `hStar` est une
-  borne inférieure, le cœur mathématique est isolé. C'est délibéré, et plus propre
-  pédagogiquement.
+  théorème du lake — ni la sélection dans la file de priorité, ni les sommets
+  fermés, ni la condition d'arrêt ne sont modélisés (#14824), et la recherche
+  arborescente n'y est pas distinguée de la recherche dans le graphe (avec ou sans
+  réouverture). Le lake prouve les **énoncés sur les chemins et le coût optimal** :
+  lemme de suffixe, borne en `g + h`, coût optimal construit et atteint.
 
 ## Vérifiez votre compréhension
 
-**1. Quel énoncé du lake exprime le cœur de l'optimalité de A\*, et que borne-t-il ?**
+**1. Quels énoncés du lake portent le cœur de l'optimalité de A\*, et que bornent-ils ?**
 
 <details><summary>Réponse</summary>
 
-`admissible_le_suffix_cost` : sous heuristique admissible, `f` (coût déjà parcouru
-+ estimation restante) est borné par le coût d'un chemin optimal passant par le
-nœud — et cela à chaque nœud d'un chemin allant au but.
+`admissible_le_suffix_cost` : sous heuristique admissible, `h(nœud)` est borné par
+le coût du suffixe restant, à chaque nœud d'un chemin valide allant au but.
+`admissible_prefix_bound` en donne la forme complète `g + h` sur un préfixe —
+`g` étant le coût du préfixe déjà parcouru. `optimalCost` est la borne inférieure
+des coûts des chemins valides, atteinte sous `Fintype V`. Aucun n'est un théorème
+sur l'algorithme.
 </details>
 
 **2. Pourquoi l'heuristique nulle est-elle admissible, et à quel algorithme cela relie-t-il A\* ?**
@@ -34975,18 +35045,24 @@ c'est la connexion que matérialise `zero_admissible`.
 
 <details><summary>Réponse</summary>
 
-Deux conséquences distinctes : la consistance implique l'admissibilité par
-téléscopage le long du chemin (`consistent_implies_path_bound`), et elle rend `f`
-monotone (`consistent_implies_f_monotone`), ce qui interdit la ré-expansion d'un
-nœud déjà fermé.
+Plusieurs conséquences distinctes : la consistance implique l'admissibilité par
+téléscopage le long du chemin (`consistent_implies_path_bound`) ; elle donne la
+borne `g + h` sans `hStar` (`consistent_prefix_bound`) et
+`h(start) ≤ optimalCost(start, goal)` (`consistent_le_optimalCost`) ; elle rend
+`f = g + h` non décroissant le long des **arcs existants**
+(`consistent_implies_f_monotone`), l'inégalité qui fonde la non-ré-expansion dans
+les présentations usuelles. La non-ré-expansion opérationnelle (file de priorité +
+sommets fermés) n'est pas modélisée par le lac.
 </details>
 
 **4. « A\* renvoie un chemin optimal » est-il prouvé dans `search_lean` ?**
 
 <details><summary>Réponse</summary>
 
-Non, et c'est un choix assumé : la file de priorité n'est pas modélisée (#14824).
-Le lake prouve la forme abstraite du mécanisme (coût additif + borne en `f`), pas
+Non, et c'est un choix assumé : la file de priorité, les sommets fermés et la
+condition d'arrêt ne sont pas modélisés (#14824). Le lake prouve les énoncés sur
+les chemins (lemme de suffixe, borne en `g + h`, téléscopage) et sur le coût
+optimal construit et atteint (`optimalCost`, `exists_optimal_pathFrom`), pas
 l'algorithme complet.
 </details>
 
@@ -35003,7 +35079,7 @@ l'algorithme complet.
 
 ***
 
-**Le pont** : Search-03e ↔ Lean-12b (cérémonie commune) ↔ Lean-6 (Mathlib / primitives `List`, `NNReal`, `linarith`) ↔ Search-03-Informed-Python (vue empirique Python du même sujet). Search-03e ferme la boucle : on a maintenant la version *formelle* et la version *empirique* de l'optimalité A*, comparables et complémentaires. Lean-13 (Kochen-Specker) et Lean-14 (Finiteness) poursuivent la série Lean avec d'autres théorèmes.",,,,,,,,e142930a034b5710,,,,,,,,,,,,,,,
+**Le pont** : Search-03e ↔ Lean-12b (cérémonie commune) ↔ Lean-6 (Mathlib / primitives `List`, `NNReal`, `linarith`) ↔ Search-03-Informed-Python (vue empirique Python du même sujet). Search-03e ferme la boucle : on a maintenant la version *formelle* et la version *empirique* de l'optimalité A*, comparables et complémentaires. Lean-13 (Kochen-Specker) et Lean-14 (Finiteness) poursuivent la série Lean avec d'autres théorèmes.",,,,,,,,7e742f8e45ad2219,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb,op6-titre,markdown,fr,522f368fb17ce011,"# Search-03f · Réparer localement sous garantie : la recherche incrémentale LPA*
 
 Ce carnet approfondit [Search-03 (recherche informée et A*)](Search-03-Informed-Python.ipynb) : A\* calcule un plan optimal **une fois pour toutes** — mais le monde, lui, bouge. Une route se bloque, une cellule se révèle infranchissable, et le plan optimal d'hier traverse un mur. La question de ce carnet est celle de l'**opération 6** :

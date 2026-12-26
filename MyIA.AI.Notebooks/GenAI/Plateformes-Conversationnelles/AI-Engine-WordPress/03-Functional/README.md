@@ -1,107 +1,107 @@
-# Les fonctionnalités d'AI Engine, explorées par l'API
+# AI Engine par son API — Le site connaît-il sa maison d’édition ?
 
-[← AI Engine (WordPress)](../README.md) | [↑ Plateformes conversationnelles](../../README.md) | [Instance jetable →](../instance-jetable/README.md)
+[↑ AI Engine pour WordPress](../README.md) · [Plateformes conversationnelles](../../README.md) · [Préparer Maison Valmont](../instance-jetable/README.md)
 
-Une plateforme conversationnelle se présente par ses écrans : une bulle de dialogue, un panneau de réglages, une liste d'outils. Ce niveau prend le plugin AI Engine par l'autre bout. Chaque carnet appelle réellement l'API d'une instance WordPress jetable, lit ce qu'elle répond et en tire une leçon réutilisable : où vit la configuration, qui a le droit d'appeler quoi, ce que le plugin fait vraiment d'une requête, et où s'arrête la version gratuite.
+Demandez à WordPress le nom du site. Il répond « Maison Valmont ». Demandez au modèle de vous parler de Maison Valmont. Il hésite. S’agit-il d’un hôtel particulier, d’une maison de luxe ? Vous venez pourtant d’obtenir les deux réponses à quelques cellules de distance, dans le même carnet, sur le site d’une maison d’édition.
 
-Les carnets s'adressent à qui administre ou intègre un site équipé d'AI Engine, à qui développe un agent ou une extension qui s'y branche, et à qui doit en auditer la sécurité. Il suffit de savoir lire du JSON et envoyer une requête HTTP en Python. L'instance est synthétique de bout en bout (la « Maison Valmont », maison d'édition fictive) et ses identifiants se lisent dans un fichier `.env` qui n'est jamais versionné.
+À quel moment le modèle aurait-il pu apprendre ce que WordPress savait déjà ?
 
-Deux lectures cohabitent. Une **chaîne continue**, « AI Engine par son API », où chaque carnet reprend la question laissée ouverte par le précédent ; et des **compagnons autonomes**, qui approfondissent un point et se lisent seuls. Les sous-dossiers rangent les mêmes carnets par thème.
+Pour suivre cette question dans les ateliers, imaginez le parcours d’un manuscrit. L’auteur voudrait le déposer. Le comité souhaite en tirer une fiche de lecture. Un agent pourrait se charger de l’enregistrer. Pour confier ces gestes à un assistant, il faut apprendre à suivre une information d’un endroit à l’autre. Où le site la conserve-t-il ? Dans quelle requête entre-t-elle ? Qui peut la relire et qui peut la publier ?
 
-## Comment lire ce README
+Les carnets donnent accès aux échanges entre un programme Python et l’extension AI Engine sur une installation de cours. Une première lecture demande de savoir reconnaître une question, une réponse et quelques champs dans un document JSON. Pour agir sur le site, vous aurez besoin de [l’instance jetable](#installation--une-maison-dédition-pour-les-essais).
 
-Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+## Comment lire ce README — Découverte
 
-- Vous **découvrez** : suivez le parcours principal dans l'ordre des numéros ; les rangs 1 à 4 donnent déjà une vue complète du plugin.
-- Vous **creusez un palier** : la section « Approfondissements » donne, pour chaque rang qui en a un, le compagnon qui le prolonge.
-- Vous cherchez **un thème précis ou ce qui reste ouvert** : la section « Sous-séries » range les carnets par fonctionnalité, et « Pour aller plus loin » rassemble les frontières que les mesures ont tracées.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-## Parcours principal
+- **Pour découvrir le site**, suivez les rangs 1 à 4. Vous passerez de la première question au modèle à la relecture d’un brouillon dans WordPress.
+- **Pour intégrer un assistant**, reprenez aux rangs 5 à 8. Choisissez le moteur, ouvrez une session de visiteur, obtenez une notice et examinez les droits d’un client tiers.
+- **Pour suivre un manuscrit**, rapprochez les rangs 9 à 11 de [la recherche dans un catalogue](#du-manuscrit-au-catalogue). Garder un document, retrouver un passage et s’en servir pour répondre demandent des vérifications différentes.
+- **Pour travailler sans site**, commencez par [les chemins d’un formulaire](#le-formulaire-que-voit-lauteur) ou [le choix des outils](#la-destination-de-la-fiche-de-lecture). Les maquettes s’exécutent localement.
 
-*Niveau Découverte pour les rangs 1 à 4, Approfondissement ensuite.* La chaîne se lit de haut en bas. Chaque ligne renvoie au README de la sous-série qui détaille le carnet.
+## Parcours principal — De la découverte à l’expérimentation
 
-| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+| # | Notebook ou série | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Présenter AI Engine par son API](03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb) | Le tour du plugin en quelques appels : routes par famille, chatbots, une première complétion réelle, outils MCP, formulaires. | Tout lecteur | [Multi-provider](03-5-Multi-Provider/README.md) |
-| 2 | [Configurer et interroger des chatbots](03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb) | Le chatbot est un document JSON : le lire, le dupliquer, l'écrire sans écraser les autres, et mesurer ce que les instructions d'un persona changent réellement. | Administrateur, intégrateur | [Chatbots](03-1-Chatbots/README.md) |
-| 3 | [Administrer les formulaires par l'API](03-2-Forms/AIEngine-03-Administrer-les-formulaires-Python.ipynb) | L'autre style d'API du plugin : le formulaire est un contenu WordPress, de la coquille en brouillon au rendu public, avec la frontière de la version gratuite mesurée sur ce rendu. | Administrateur, intégrateur | [Formulaires](03-2-Forms/README.md) |
-| 4 | [Piloter WordPress par MCP](03-4-MCP-Server/AIEngine-04-Piloter-WordPress-par-MCP-Python.ipynb) | La face agent : WordPress comme serveur MCP, son catalogue d'outils, des appels réels en lecture puis en écriture, et le refus de tout appel non authentifié. | Développeur d'agents | [Serveur MCP](03-4-MCP-Server/README.md) |
-| 5 | [Brancher plusieurs providers](03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb) | La régie des moteurs : environnements, matrice des usages, déclaration d'un moteur de secours, bascule et rétablissement. Et le piège de la série : une mise à jour partielle des réglages remplace tout. | Administrateur, intégrateur | [Multi-provider](03-5-Multi-Provider/README.md) |
-| 6 | [Parler au chatbot en visiteur](03-1-Chatbots/AIEngine-06-Parler-au-chatbot-en-visiteur-Python.ipynb) | La face navigateur : une conversation sans compte, amorcée par un nonce. Un nonce n'est pas une authentification. | Développeur front, auditeur | [Chatbots](03-1-Chatbots/README.md) |
-| 7 | [Obtenir des données structurées](03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb) | La case JSON que le rang 5 a laissée vide dans la matrice : la remplir, obtenir un JSON exploitable, puis mesurer l'honnêteté du résultat. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
-| 8 | [Le serveur MCP et son autorisation](03-4-MCP-Server/AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb) | La question laissée par le rang 4 : comment un client tiers se connecte-t-il sans les clés de l'administrateur ? Le parcours OAuth complet, du premier refus à la révocation. | Administrateur, auditeur | [Serveur MCP](03-4-MCP-Server/README.md) |
-| 9 | [L'assistant de l'éditeur](03-1-Chatbots/AIEngine-09-Assistant-de-l-editeur-Python.ipynb) | La quatrième face, celle de qui rédige : une route dont le contrat se découvre par les refus, et dont la réponse porte elle-même la frontière de la version gratuite. | Développeur d'extension | [Chatbots](03-1-Chatbots/README.md) |
-| 10 | [Les fichiers du chatbot — une mémoire éphémère](03-1-Chatbots/AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb) | La surface des pièces jointes : dépôt, fiche, expiration, propriété par utilisateur, suppression. Le stockage est acquis ; reste son usage. | Intégrateur, auditeur | [Chatbots](03-1-Chatbots/README.md) |
-| 11 | [Joindre un fichier au chatbot](03-1-Chatbots/AIEngine-11-Joindre-un-fichier-au-chatbot-Python.ipynb) | Ce qu'une complétion fait d'un fichier joint : ignoré, annoté puis écarté, ou réellement vu. | Intégrateur | [Chatbots](03-1-Chatbots/README.md) |
+| 1 | [Présenter AI Engine par son API](03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb) | Identifier le site, recenser ses points d’entrée et lire une première réponse du modèle. | Découverte | [Moteurs et usages](03-5-Multi-Provider/README.md) |
+| 2 | [Configurer et interroger des chatbots](03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb) | Comparer les instructions enregistrées pour le bibliothécaire et le comité, puis leurs avis sur le même texte. | Administration | [Chatbots](03-1-Chatbots/README.md) |
+| 3 | [Administrer les formulaires](03-2-Forms/AIEngine-03-Administrer-les-formulaires-Python.ipynb) | Suivre un contenu depuis l’administration jusqu’au fragment HTML livré au visiteur. | Intégration | [Formulaires](03-2-Forms/README.md) |
+| 4 | [Piloter WordPress par MCP](03-4-MCP-Server/AIEngine-04-Piloter-WordPress-par-MCP-Python.ipynb) | Comparer deux catalogues d’outils, créer un brouillon et vérifier sa disparition. | Développement | [Serveur MCP](03-4-MCP-Server/README.md) |
+| 5 | [Brancher plusieurs fournisseurs de modèles](03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb) | Modifier l’affectation du chat et retrouver les réglages perdus lors d’une écriture partielle. | Administration | [Une configuration à relire](#le-réglage-qui-a-disparu) |
+| 6 | [Parler au chatbot en visiteur](03-1-Chatbots/AIEngine-06-Parler-au-chatbot-en-visiteur-Python.ipynb) | Repérer ce que la page fournit au navigateur pour ouvrir une conversation anonyme. | Développement web | [Du visiteur à l’agent](#la-destination-de-la-fiche-de-lecture) |
+| 7 | [Obtenir des données structurées](03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb) | Affecter un moteur à la production de JSON et vérifier si la réponse suffit à remplir une notice. | Intégration | [Les critères du banc d’essai](#le-réglage-qui-a-disparu) |
+| 8 | [Suivre le consentement OAuth](03-4-MCP-Server/AIEngine-08-OAuth-du-serveur-MCP-Python.ipynb) | Retrouver la personne qui autorise un client à agir et observer le retrait de cette autorisation. | Administration | [Les droits du client](#la-destination-de-la-fiche-de-lecture) |
+| 9 | [Interroger l’assistant de l’éditeur](03-1-Chatbots/AIEngine-09-Assistant-de-l-editeur-Python.ipynb) | Distinguer une suggestion, une action sur le texte et le souvenir d’un échange. | Rédaction | [Le rôle de l’historique](#ce-que-le-modèle-a-lu) |
+| 10 | [Donner une mémoire éphémère au chatbot](03-1-Chatbots/AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb) | Déposer une pièce, en relire le contenu et contrôler sa suppression. | Intégration | [La durée de conservation](#ce-que-le-modèle-a-lu) |
+| 11 | [Joindre un fichier au chatbot](03-1-Chatbots/AIEngine-11-Joindre-un-fichier-au-chatbot-Python.ipynb) | Comparer les réponses à la même question avec et sans image. | Multimodalité | [RAG et représentations vectorielles](03-3-RAG-et-Embeddings/README.md) |
 
-Au terme de la chaîne, le plugin apparaît sous quatre faces qui ne partagent ni leurs routes ni leurs clés : l'administrateur prouve une identité, l'agent prouve une délégation, le visiteur ne prouve rien et se trouve borné autrement, le rédacteur passe par la session de l'éditeur. Trois gestes reviennent d'un carnet à l'autre et valent au-delà de ce plugin : écrire par lecture-modification-écriture, découvrir un contrat par ses refus, mesurer par l'effet observable plutôt que par le code de retour.
+## Approfondissements — Licence et master
 
-## Approfondissements
+### Le réglage qui a disparu
 
-*Niveau Approfondissement.* Les compagnons se lisent seuls ; chacun est rattaché ici au rang qu'il prolonge.
+Dans le premier carnet, le site et le modèle ont chacun répondu à la demande qu’ils ont reçue. Le nom de la maison figure dans les réglages de WordPress. Pour que le modèle situe l’éditeur, on pourrait le lui présenter dans ses instructions. Au rang 2, lisez celles des deux assistants puis soumettez-leur le début de roman proposé dans le carnet. Marie remonte une rue enneigée en serrant un manuscrit sous son manteau. « Elle savait que la décision du comité déciderait de sa carrière. » L’un commence par remercier l’auteure, l’autre relève la répétition. Refaites l’essai avec cette dernière phrase seule. Quelle part de cette différence retrouveriez-vous sur une autre page ?
 
-### Autour de 3 — la logique d'un formulaire
+Avant de changer les instructions, regardez ce qui se passe au rang 5. La configuration compte 105 clés avant l’écriture et autant après. Or l’environnement local a disparu et le module de représentation vectorielle a été désactivé. L’extension a remplacé le document de réglages. Des valeurs par défaut ont pris la place des valeurs omises. Pour modifier un seul usage, le carnet repart d’une copie complète, change l’affectation du chat et relit le résultat. Les deux environnements de l’essai désignent le même serveur. Une panne de celui-ci les toucherait ensemble.
 
-[Auditer un formulaire conditionnel](03-2-Forms/AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb) traite un formulaire dont les champs dépendent des réponses comme une machine à états : il en énumère les chemins, repère ceux qui appellent un modèle et détecte les champs qu'aucun chemin n'atteint. Il ne dépend d'aucun service, et déclare que la logique conditionnelle relève de l'offre payante du plugin.
+Au rang 7, on renseigne cette fois l’usage JSON. Un programme peut décoder une réponse qui contient pour seule information une salutation. Que va-t-il inscrire dans le champ titre ? Dans [Choisir le modèle derrière son chatbot](03-5-Multi-Provider/AIEngine-05b-Eval-choisir-son-modele-Python.ipynb), cherchez le contrôle qui vérifie les noms des clés. Imaginez une réponse qui conserve ces clés et double le nombre d’ouvrages de la médiathèque. Que vaut le verdict du banc pour le bibliothécaire ?
 
-### Autour de 4 — la qualité d'un catalogue d'outils
+### Le formulaire que voit l’auteur
 
-[Auditer un serveur MCP](03-4-MCP-Server/AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb) mesure si un serveur expose les verbes du métier ou les tables de la base, sur le catalogue réel de l'instance et sur un catalogue d'atelier. Bibliothèque standard seule ; hors ligne sur le catalogue d'atelier.
+Le brouillon que crée le carnet du rang 3 est vide. Le formulaire déjà publié que le carnet retrouve ensuite contient les consignes de dépôt. Pour savoir si l’auteur pourra donner son adresse, ouvrez la page comme le ferait un visiteur. La réponse HTTP porte le code 200. Dans le fragment réservé au formulaire, vous trouverez trois paragraphes et aucune balise `<input>`. Une recherche portant sur toute la page pourrait vous faire compter le champ de recherche du site.
 
-### Autour de 5 — le choix du moteur
+Comment demander un résumé long aux seuls auteurs qui en ont besoin ? [L’audit d’un formulaire conditionnel](03-2-Forms/AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb) propose une maquette indépendante de l’extension. Un poète termine après avoir indiqué son adresse et son genre littéraire. Pour un roman de 250 pages déjà édité, le formulaire demande aussi le résumé long et le nom de l’éditeur.
 
-[Choisir le modèle derrière son chatbot](03-5-Multi-Provider/AIEngine-05b-Eval-choisir-son-modele-Python.ipynb) remplace l'essai à la main par un banc de conformité rejouable : scénarios à assertion vérifiable, répétitions, verdicts. Prérequis en plus : un endpoint compatible OpenAI, par défaut le moteur de l'instance.
+Huit des treize chemins de la maquette solliciteraient un modèle au moins une fois. Sur deux de ces chemins, il faudrait à la fois préparer une synthèse et effectuer une vérification. Quelle proportion des soumissions coûtera effectivement quelque chose ? Pour faire l’estimation, il vous manque la fréquence des choix des auteurs. Essayez avec une maison qui reçoit presque exclusivement de la poésie.
 
-### Autour de 8 — deux serveurs devant un même agent
+### La destination de la fiche de lecture
 
-[Consommer et exposer le MCP](03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb) fusionne le catalogue du site et celui d'un second serveur réel, puis mesure sur un modèle réel, avec répétitions et intervalles de confiance, quel outil l'agent choisit pour une tâche située à la frontière. Prérequis en plus : Node.js, le paquet Python `mcp`, deux moteurs locaux.
+Au rang 6, le visiteur reçoit un jeton temporaire, le *nonce*, lors de l’ouverture de la page. L’essai qui en est dépourvu échoue et le suivant aboutit. Le lecteur reste anonyme. Au rang 8, un administrateur autorise explicitement un client à agir sur le site. Le même client voit sa demande refusée après révocation. On comprend alors pourquoi l’existence d’un outil au catalogue et la permission de s’en servir se vérifient séparément.
 
-### Autour de 9 — la dérive d'une chaîne de réécritures
+Reprenez les listes du rang 4. Le serveur MCP (*Model Context Protocol*) annonce une entrée de plus que l’interface REST. En alignant les noms, vous retrouverez `mcp_ping`, qui appartient au protocole. Dans [l’audit du serveur](03-4-MCP-Server/AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb), examinez ensuite les paramètres d’un outil de mise à jour d’article. Comment l’agent peut-il deviner quels champs constituent un avis de lecture ?
 
-[Mesurer la dérive d'un copilot](03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb) montre qu'une validation humaine à chaque étape ne protège pas une chaîne de transformations : la dérive est cumulative. Modèle déterministe d'abord, mesure sur l'instance ensuite. Prérequis en plus : pour la dernière section, un moteur local qui sert la réécriture et les embeddings.
+Donnez-lui ensuite [les outils du site et ceux d’un serveur de fichiers](03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb). « Enregistre la fiche » laisse entendre que le texte appartient encore au comité. « Publie la fiche » engage la maison. Le carnet distingue les choix d’outils proposés par les modèles des écritures réellement tentées et relues. Pour mesurer les erreurs, séparez d’abord les réponses qui se trompent de destination de celles qui choisissent la bonne destination et la mauvaise opération.
 
-### Hors chaîne — préparer et cloisonner un corpus
+### Ce que le modèle a lu
 
-Deux compagnons ne se rattachent à aucun rang, parce que la version gratuite du plugin n'ouvre aucune route pour indexer ou chercher des vecteurs. [Ingestion RAG d'un corpus long structuré](03-3-RAG-et-Embeddings/AIEngine-12-Ingestion-corpus-long-Python.ipynb) montre que le découpage du corpus détermine la qualité de la recherche, quel que soit le modèle d'embeddings. [Séparer les environnements de vecteurs](03-3-RAG-et-Embeddings/AIEngine-13-Separation-des-vecteurs-Python.ipynb) montre que la séparation des vecteurs par environnement est un contrôle d'accès, et mesure sur un modèle déclaré la fuite et l'écrasement qu'entraîne son oubli.
+Au rang 9, l’assistant de l’éditeur donne une suggestion écrite et la liste `actions` reste vide. Quand on l’interroge sur l’animal mentionné plus tôt, il répond « Chat ». Le client lui renvoie l’historique avec la question. Cette fois, il retrouve le lynx. Il aura suffi de joindre le bon passage pour transformer l’expérience.
 
-## Sous-séries
+Faites la même enquête sur les pièces jointes. Au rang 10, le fichier déposé se relit à l’identique. Sa fiche annonce une heure de conservation. Comme le carnet le supprime aussitôt après ses contrôles, il reste à observer ce qui se passerait au terme de cette heure. Au rang 11, la fiche du texte porte des marques de traitement, mais la réponse ne reprend pas le mot témoin. Peut-on encore départager un texte omis pendant le transport et un texte que le modèle aurait choisi d’ignorer ?
 
-*Niveau Découverte.* Chaque sous-série a son README, écrit dans la même forme que celui-ci.
+L’image propose un meilleur moyen de trancher. Un rectangle de seize pixels sur huit présente une moitié rouge et une moitié bleue. Avec l’image jointe, le modèle nomme les deux couleurs. Sans elle, il décrit deux tons de bleu. Pour prolonger l’expérience, inversez la disposition des couleurs et demandez laquelle occupe la moitié gauche. Gardez une série de questions sans image pour estimer ce qu’un modèle peut deviner.
 
-- **[Chatbots](03-1-Chatbots/README.md)** — la bulle de dialogue démontée pièce par pièce : le chatbot comme document de configuration, les routes distinctes de l'administrateur, du visiteur et du rédacteur, les sorties structurées, et le cycle de vie des pièces jointes. Elle porte la plus grande part de la chaîne, et le compagnon sur la dérive.
-- **[Formulaires](03-2-Forms/README.md)** — deux réalités d'un formulaire piloté par un modèle : un contenu WordPress qu'on administre de la création à la suppression, et une machine à états dont les chemins s'énumèrent.
-- **[RAG et embeddings](03-3-RAG-et-Embeddings/README.md)** — les deux décisions que l'interface ne met pas en avant : comment découper le corpus avant de le vectoriser, et dans quel espace ranger les vecteurs. Les carnets séparent ce qui est démontré sur données synthétiques de ce qui est lu sur l'instance.
-- **[Serveur MCP](03-4-MCP-Server/README.md)** — WordPress comme catalogue d'outils pour agents, pris par quatre côtés : le protocole, l'autorisation OAuth, la qualité de ce qui est exposé, et la cohabitation avec un second serveur.
-- **[Multi-provider](03-5-Multi-Provider/README.md)** — le socle de la chaîne et la régie des moteurs : présentation du plugin, environnements et matrice d'usages, puis choix argumenté d'un modèle.
+### Du manuscrit au catalogue
 
-## Installation et prérequis
+Dans un livre entier, quel passage aurait-il fallu joindre à la question ? Les carnets [RAG et représentations vectorielles](03-3-RAG-et-Embeddings/README.md) se lisent à part. Sur l’installation gratuite étudiée, les réglages déclarent des environnements de vecteurs. Le relevé de l’API ne fournit aucune route pour y indexer un document ou le rechercher. On peut tout de même étudier les deux décisions qui précèdent la réponse.
 
-*Niveau Découverte.* Le montage de l'instance est décrit pas à pas dans son [README](../instance-jetable/README.md) : Docker, un WordPress local avec le plugin en version gratuite, un contenu synthétique, et un fichier `instance-jetable/.env` qui porte le port, les identifiants de test et l'adresse du moteur de langage. Aucune adresse ni clé n'est écrite dans un carnet.
+**Quel passage choisir ?** Dans [l’ingestion d’un corpus long](03-3-RAG-et-Embeddings/AIEngine-12-Ingestion-corpus-long-Python.ipynb), cherchez comment le gardien du phare a signalé la barque. Avec des fenêtres de longueur fixe, le passage retrouvé contient bien le thème attendu. Où commence-t-il ? Avec les représentations apprises (*embeddings*), quatre des cinq extraits retrouvés commencent au milieu d’un mot. En utilisant les fréquences pondérées des termes (TF-IDF) pour classer les mêmes fragments, ce nombre tombe à trois. Sur l’ensemble du corpus, deux des vingt fragments mélangent des thèmes. Le découpage par chapitre en produit dix-huit, chacun rattaché à un ouvrage et à un chapitre. Faites varier le recouvrement dans les exercices et regardez si vous pouvez encore citer la source.
 
-| Ce qu'il faut | Pour quels carnets |
+**Qui pourra le lire ?** Dans [la séparation des environnements](03-3-RAG-et-Embeddings/AIEngine-13-Separation-des-vecteurs-Python.ipynb), une recherche destinée au public ramène parmi ses cinq premiers résultats une pièce du comité. Après filtrage, toutes les pièces viennent du catalogue public. Le carnet étudie aussi ce qu’une réindexation peut remplacer quand sa destination reste implicite. Ces résultats viennent d’une simulation construite pour rendre les erreurs visibles. Les cellules qui lisent et modifient les réglages du site constituent une expérience distincte.
+
+## Installation — Une maison d’édition pour les essais
+
+Les sorties des carnets permettent de suivre le parcours sans lancer de serveur. Pour rejouer la partie en ligne, installez [Maison Valmont sous Docker](../instance-jetable/README.md). Utilisez Python 3.10 ou plus récent avec `requests` et `python-dotenv`. Gardez les accès de test dans le fichier local `instance-jetable/.env`. Vérifiez le site visé avant toute écriture. Plusieurs carnets modifient des réglages, un contenu publié ou des comptes.
+
+| Pour refaire l’expérience | À préparer en plus |
 |---|---|
-| L'instance jetable démarrée, Python 3.10 ou plus récent, `requests` et `python-dotenv` | Toute la chaîne, et les sections « instance » des compagnons |
-| Un moteur de langage local compatible OpenAI | Rangs 1, 2, 6, 7, 9 et 11 ; le banc d'évaluation ; la dernière section de la mesure de dérive |
-| Un modèle capable de lire une image | Rang 11, pour l'état « réellement vu » |
-| Un moteur d'embeddings compatible OpenAI | La comparaison sur embeddings réels du carnet d'ingestion ; la dernière section de la mesure de dérive |
-| Deux moteurs locaux, Node.js, le paquet `mcp` | [Consommer et exposer le MCP](03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb) |
-| `openai` et `pandas` | Le banc d'évaluation |
-| `numpy`, `scikit-learn` | Les carnets RAG ; `numpy` pour la mesure de dérive |
-| Aucun service | L'audit de formulaire conditionnel ; l'audit de serveur MCP sur son catalogue d'atelier ; les parties déterministes des carnets RAG et de la mesure de dérive |
+| Réponses du modèle aux rangs 1, 2, 6, 7, 9 et 11 | Un service local compatible avec le client. Le rang 11 demande aussi un modèle capable de lire une image. |
+| Délégation et session de l’éditeur | Suivez le rang 8 avant les rangs 9 et 10 pour préparer les comptes de test. Vérifiez les comptes déjà présents si vous reprenez une instance. |
+| Comparaison de modèles et choix d’outils | `openai` et `pandas` pour le banc. Pour les deux serveurs, prévoyez `openai`, `mcp`, Node.js avec `npx`, deux moteurs locaux et un répertoire temporaire dédié. |
+| Découpage et recherche | `numpy` et `scikit-learn` pour la comparaison locale en TF-IDF. La comparaison sur représentations apprises demande un moteur de vectorisation accessible. |
+| Exercices sans service | La bibliothèque standard suffit pour les conditions du formulaire et le catalogue d’outils fictif. `numpy` suffit pour les simulations de séparation et de dérive. |
 
-Deux précautions. Suivez l'ordre de la chaîne à la première exécution : le rang 8 crée les comptes de test que les rangs 9 et 10 réutilisent. Et n'exécutez ces carnets que sur l'instance jetable : plusieurs écrivent dans la configuration, créent des contenus ou déposent des fichiers, puis remettent l'instance dans son état initial. Aucun GPU n'est requis par les carnets eux-mêmes ; le besoin en calcul est celui des moteurs que vous choisissez de servir.
+Conservez un état initial des réglages et vérifiez les valeurs après les essais. Une interruption peut précéder la restauration. Le rang 2 laisse volontairement le chatbot du comité sur le site. Distinguez le brouillon temporaire du contenu publié, puis contrôlez les fichiers, les autorisations et les comptes de test restants. Avant de partager un carnet, relisez ses sorties et retirez les données de connexion.
 
-## Pour aller plus loin
+## Pour aller plus loin — Recherche
 
-*Niveau Recherche.*
+Le comité a fini par retrouver le bon extrait. Après un résumé, une traduction et une reformulation, que reste-t-il du manuscrit ? Dans [Mesurer la dérive d’un copilot](03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb), la similarité avec l’original passe de 0,8712 à 0,7812 puis à 0,7771. La dernière transformation semble presque sans effet sur cette mesure. Un lecteur qui n’aurait vu que les deux dernières versions saurait-il repérer une omission survenue dès la première ?
 
-- **La frontière de la version gratuite** est mesurée, jamais supposée : le rendu des champs de formulaire, les actions de l'assistant de l'éditeur, l'indexation et la recherche de vecteurs relèvent de l'offre payante. Les carnets décrivent ce que l'API rend et s'arrêtent là ; le [cas d'usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) décrit, sans exécution, une installation qui dispose de ces fonctions.
-- **Ce que l'API ne voit pas.** Une valeur écrite par l'API peut être défaite par la simple ouverture d'un écran d'administration : le [parcours QA au navigateur](../05-Playwright-AI-Engine/README.md) le mesure, et l'[audit de conformité visuelle](../06-Securite-et-Methode/README.md) montre ce qu'un test de bon fonctionnement laisse passer.
-- **Cadrer ce qu'un assistant a le droit de faire** ne se règle ni dans son prompt ni dans son catalogue seul : voir la note [Cadrer les agents](../../cadrer-les-agents.md) et le carnet [Différencier plusieurs assistants](../../differencier-les-assistants.ipynb).
+Marquez dans la source les noms, les dates et une négation qui modifie le sens d’une phrase. Confiez à un groupe la comparaison de chaque texte avec le précédent et à un autre la comparaison avec l’original. Demandez à chacun de dater la première perte d’information. La maquette du carnet permet d’expliquer comment la répétition d’un terme compense la disparition d’un autre dans certaines mesures. Pour prolonger le travail sur des textes, prévoyez les services de réécriture et de vectorisation.
 
-## Ressources
+Revenez enfin à Maison Valmont. Donnez au modèle le nom du site seul, puis le passage de présentation qui précise son activité. Demandez dans les deux cas ce que publie la maison et où le lecteur peut le vérifier. À quel endroit du parcours ajouteriez-vous ce contrôle pour qu’il porte aussi sur la réponse que recevra le visiteur ?
 
-- [Architecture en modules](../01-Architecture/architecture-en-modules.md) — la carte du plugin que ces carnets parcourent.
-- [Comparatif Open WebUI et AI Engine](../02-Comparatif/comparatif-owui-vs-ai-engine.md) — les mêmes fonctions vues des deux plateformes.
-- [Tour de la plateforme](../00-Tour-Plateforme/README.md) — les écrans d'administration correspondant à ces routes.
-- [Instance jetable](../instance-jetable/README.md) — montage, maintenance et destruction de l'instance.
+## Ressources — Tous niveaux
+
+- [Tour de la plateforme](../00-Tour-Plateforme/README.md) et [architecture en modules](../01-Architecture/architecture-en-modules.md) pour passer des écrans aux requêtes.
+- [Cas d’usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) et [comparaison avec Open WebUI](../02-Comparatif/comparatif-owui-vs-ai-engine.md) pour situer les limites de l’installation de cours.
+- [Cadrer les agents](../../cadrer-les-agents.md) et [différencier les assistants](../../differencier-les-assistants.ipynb) pour répartir les rôles.
+- [Parcours au navigateur](../05-Playwright-AI-Engine/README.md) et [conformité visuelle](../06-Securite-et-Methode/README.md) pour suivre ce qui se passe après l’ouverture de la page.

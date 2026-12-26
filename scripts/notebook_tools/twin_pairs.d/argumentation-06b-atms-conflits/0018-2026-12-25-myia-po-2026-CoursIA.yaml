@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 0990d6906213ff845c234b036d6395165f743e87
+csharp_sha: 4e9bce82b7edd9adf8f6581731276c47cdaee094
+content_python_sha: ecde24c84a35c31a5770c545a75867dfb47562f992603cceea9bf4ab39d25bc3
+content_csharp_sha: 6a46228e8577dfa6462ae7413e077a21fb5e6f8eb93567f90e7fa707198fdf97
+reason: 'audit manuel cellule par cellule d''origin/main a HEAD : le capstone 06-JTMS
+  descend dans le dossier ou 06b vivait deja (#31803). Cote Python, le renvoi au rung
+  6-JTMS passe de ../Argumentation-06-JTMS-Python.ipynb au voisin de meme dossier
+  Argumentation-06-JTMS-Python.ipynb ; cote C#, lien JTMS de la barre de navigation
+  et du bloc de fin retargete de la meme facon. Code et sorties inchanges des deux
+  cotes.'
+audit_kind: manual

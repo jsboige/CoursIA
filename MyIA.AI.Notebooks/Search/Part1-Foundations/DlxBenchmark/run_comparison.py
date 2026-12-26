@@ -117,14 +117,20 @@ class EngineResult:
 # ---------------------------------------------------------------------------
 
 
-def build_instances() -> List[Instance]:
+def build_instances() -> Tuple[List[Instance], List[str]]:
     """Construit le jeu d'instances commun aux moteurs.
 
     Les instances Sudoku proviennent du corpus du depot (fichiers
     ``Puzzles/Sudoku_top95.txt`` et ``Puzzles/Sudoku_hardest.txt``), lu
     sans modification : le benchmark mesure les memes grilles que le reste
     de la serie.
+
+    Retourne ``(instances, sources_absentes)`` : une source de corpus
+    absente n'est jamais sautee en silence — elle est signalee sur stderr
+    et nommee dans le second element, que ``main`` inscrit dans le rapport
+    et traduit par un code de retour 1.
     """
+    skipped: List[str] = []
     instances = [
         Instance(
             ident="knuth",
@@ -152,6 +158,8 @@ def build_instances() -> List[Instance]:
     for source, count in (("Sudoku_top95.txt", 3), ("Sudoku_hardest.txt", 2)):
         path = PUZZLE_DIR / source
         if not path.exists():
+            skipped.append(source)
+            print(f"GRILLE ABSENTE : {path} (source {source} ignoree)", file=sys.stderr)
             continue
         for index, line in enumerate(path.read_text(encoding="utf-8").splitlines()[:count]):
             puzzle = line.strip().replace(".", "0")
@@ -166,7 +174,7 @@ def build_instances() -> List[Instance]:
                     label=f"grille 9x9 ({source}, ligne {index + 1})",
                 )
             )
-    return instances
+    return instances, skipped
 
 
 # ---------------------------------------------------------------------------
@@ -539,7 +547,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="0 = aucune limite de solutions")
     args = parser.parse_args()
 
-    instances = build_instances()
+    instances, skipped_sources = build_instances()
     command = build_harness()
     dlxlib_results, meta = run_harness(command, instances, args.repeats, args.warmup, args.limit)
 
@@ -560,6 +568,7 @@ def main() -> int:
             "machine": meta.get("machine", "inconnu"),
             "python": f"{platform.python_implementation()} {platform.python_version()}",
             "platform": platform.platform(),
+            "sources_grilles_absentes": skipped_sources,
         },
         "protocol": {
             "repeats": args.repeats,
@@ -593,6 +602,13 @@ def main() -> int:
         )
     if failures:
         print("DESACCORD sur : " + ", ".join(failures), file=sys.stderr)
+        return 1
+    if skipped_sources:
+        print(
+            "GRILLES ABSENTES : " + ", ".join(skipped_sources)
+            + " — comparaison incomplete, sources du corpus manquantes.",
+            file=sys.stderr,
+        )
         return 1
     print("Toutes les instances concordent (comptes et solutions).")
     return 0

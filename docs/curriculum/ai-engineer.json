@@ -136,9 +136,9 @@
       "description": "Detour .NET distribue : Aspire pour orchestrer la stack GenAI et l'observer, Orleans pour des agents en grains persistants. L'echelle au-dela du processus unique ; le detour montre ce que l'orchestration applicative devient quand l'application est distribuee.",
       "branch": "production-exploitation",
       "notebooks": [
-        "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
-        "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
-        "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb"
+        "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
+        "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb"
       ]
     },
     {

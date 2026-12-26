@@ -1,78 +1,72 @@
-# Sécurité et méthode
+# AI Engine — sécurité des supports et conformité visuelle
 
-[← AI Engine (WordPress)](../README.md) | [↑ Plateformes conversationnelles](../../README.md) | [Instance jetable →](../instance-jetable/README.md)
+[↑ AI Engine pour WordPress](../README.md) · [Plateformes conversationnelles](../../README.md) · [Instance jetable](../instance-jetable/README.md)
 
-La sécurité n'est pas ici un chapitre de plus : c'est une contrainte de méthode qui s'applique à tous les supports consacrés à AI Engine. Ce dossier en tient les deux volets. Le premier est une règle de publication : aucun secret, aucune donnée réelle, aucune capture d'une installation réelle. Le second est un carnet qui enseigne à se méfier d'une vérification qui passe : il mesure ce qu'un test de structure ne voit pas quand un agent a modifié le rendu d'une page.
+Sur fond blanc, un titre doré peut donner son caractère à une page. Appliquez la même couleur au paragraphe qui suit. Le texte est toujours là, le lien fonctionne et le serveur répond normalement. Pourtant le lecteur doit maintenant faire un effort pour déchiffrer le message. **Quel test aurait pu prévenir la personne qui publie la page ?**
 
-Il s'adresse à qui déploie ou relit des pages qu'un assistant a générées ou retouchées, et à qui contribue à ces supports. Il faut savoir lire du Python et avoir une notion de HTML et de CSS ; aucune pratique préalable de Playwright n'est supposée.
+Le carnet transforme une charte graphique en règles que l’on peut confronter au rendu du navigateur. Les défauts ont été introduits à dessein dans des pages d’exercice. Comme on sait où ils se trouvent, on peut mesurer ce que détecte chaque contrôle. Cette démarche intéresse autant la personne qui relit un gabarit proposé par un assistant que celle qui écrit les tests. La lecture demande un peu de Python, de HTML et de CSS. Playwright s’apprend au fil de l’expérience.
 
-## Comment lire ce README
+## Comment lire ce README — Découverte
 
-Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les résultats enregistrés permettent de suivre le raisonnement sans lancer de site.
 
-- Vous **découvrez** : lisez la règle de publication, puis le parcours principal.
-- Vous **creusez un palier** : la section « Approfondissements » détaille les détecteurs du carnet et ce que chacun voit.
-- Vous cherchez **ce qui reste ouvert** : « Pour aller plus loin » reprend les exercices du carnet et la question de l'auto-certification.
+- **Découvrir** · Lisez les [précautions de publication](#pas-de-secret-dans-les-supports), puis cherchez le défaut que laisse passer le premier test.
+- **Approfondir** · Comparez les résultats de la [matrice de contrôle](#autour-de-01--lire-la-matrice-par-colonne).
+- **Explorer** · Essayez de [mettre les détecteurs en défaut](#pour-aller-plus-loin--recherche) sur de nouvelles pages synthétiques.
 
 ## Pas de secret dans les supports
 
-*Niveau Découverte.* La règle vaut pour tout le dossier AI Engine, comme pour le dossier Open WebUI voisin.
+Un écran d’administration peut révéler un compte, un domaine, des extensions ou des contenus privés bien au-delà de la zone que l’on veut montrer. Pour les supports publics d’AI Engine et d’Open WebUI, gardez les adresses privées, identifiants, mots de passe et jetons dans la configuration locale exclue de Git. Seul le [modèle de configuration](../instance-jetable/.env.example) décrit les variables à renseigner. Vérifiez aussi les sorties des cellules avant de les partager.
 
-- **Aucun secret exposé** : ni adresse d'administration, ni clé d'API, ni jeton, ni identifiant WordPress. Les fichiers `.env` ne sont jamais versionnés ; seuls les fichiers `.env.example` documentent les variables attendues.
-- **Aucune capture d'une installation réelle.** Un écran d'administration expose son contexte — compte connecté, domaines, extensions installées — quelle que soit la page affichée, et une capture retouchée n'est pas vérifiable par le lecteur. Les seules captures du dossier sont celles du [tour de la plateforme](../00-Tour-Plateforme/README.md), produites par script sur l'instance jetable, dont le contenu est entièrement synthétique. La [note de méthode du cas d'usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md#note-de-méthode--pourquoi-il-ny-a-aucune-capture) détaille l'arbitrage.
-- **Aucun contenu privé** : le cas d'usage éditorial est décrit à un niveau architectural (structures, comptages, familles d'outils), jamais avec les contenus du site observé — ni texte, ni nom de personne, ni titre d'ouvrage.
-- **Aucune donnée personnelle** : le dossier applique la posture du dépôt public décrite dans [`PRIVACY.md`](../../../../../PRIVACY.md).
+Le [tour de la plateforme](../00-Tour-Plateforme/README.md) produit ses captures par script sur une installation jetable peuplée de données synthétiques. Ne publiez aucune capture d’une installation réelle, même retouchée. Pour décrire un usage réel, restez au niveau des rôles, des structures et des familles d’outils, sans noms, titres ni extraits privés. La [note de méthode du cas éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md#note-de-méthode--pourquoi-il-ny-a-aucune-capture) explique ce choix et [PRIVACY.md](../../../../../PRIVACY.md) précise les règles du dépôt.
 
-## Parcours principal
-
-*Niveau Approfondissement.* Le dossier tient en un carnet.
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Auditer la conformité visuelle](AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb) | Écrire une charte graphique comme des données, puis montrer sur des pages publiques de l'instance qu'un test de structure — la page répond, son contenu principal n'est pas vide, un élément d'action existe — reste vert sur des pages au rendu cassé. Bâtir un détecteur par classe de défaut, sur le style que le navigateur calcule réellement, et croiser les sondes dans une matrice : quelle sonde voit quel défaut. | Intégrateur, testeur, relecteur de pages générées par un assistant | [Parcours QA — ce que l'API ne voit pas](../05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb) |
+| 01 | [Auditer la conformité visuelle](AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb) | Déclarer une charte, relever le style calculé dans Chromium et déterminer quels défauts échappent au test de structure. | Intégration, test, relecture éditoriale | [Matrice des résultats](#autour-de-01--lire-la-matrice-par-colonne) · [Parcours QA](../05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb) |
 
-La question du carnet n'est pas « ces pages sont-elles conformes ? » : leur conformité est connue d'avance. C'est la sonde qui est la variable, et la leçon tient en une phrase : un test de structure mesure le contenant, pas la conformité du rendu.
+Le protocole commence avec les pages du thème et leur ajoute des pages de démonstration, dont une référence et des variantes qui s’écartent chacune de la charte sur un point. Le premier contrôle demande une réponse HTTP 200, du texte et au moins un élément d’action. Les six pages le satisfont. Pour retrouver les défauts connus, le carnet interroge alors les couleurs, les fonds, les classes et l’opacité des éléments tels que Chromium les restitue après application des styles.
 
-## Approfondissements
+## Approfondissements — Licence avancée
 
-*Niveau Approfondissement.*
+### Autour de 01 — Lire la matrice par colonne
 
-### Autour de 1 — un détecteur par classe de défaut
+| Page de la maquette | Structure | Contraste | Couleurs surveillées | Apparence de bouton |
+|---|---|---|---|---|
+| Accueil | Conforme | Conforme | Conforme | Sans objet |
+| Hello World | Conforme | Conforme | Conforme | Sans objet |
+| Collection | Conforme | Conforme | Conforme | Conforme |
+| Présentation | Conforme | **Échec** | Conforme | Sans objet |
+| Nouveautés | Conforme | Conforme | **Échec** | Sans objet |
+| Lettre | Conforme | Conforme | Conforme | **Échec** |
 
-Le corpus mêle deux familles de pages : des pages publiques de l'instance telles que le thème les rend, et des pages que le carnet crée lui-même par l'API REST de WordPress — une référence conforme, et des pages portant chacune un seul défaut délibéré. Les défauts sont injectés là où les styles vivent, dans les attributs de style des blocs, comme les poserait un assistant qui régénère un gabarit. Les détecteurs ne lisent jamais le HTML source : ils interrogent le rendu calculé par un vrai navigateur.
+**Présentation.** Un paragraphe reprend le doré d’accent sur blanc. Le rapport de contraste calculé vaut **2,24**, en dessous des 4,5 exigés au niveau AA pour le texte courant. Le vert profond sur le même fond donne 9,72. Une couleur peut donc appartenir à la charte et rendre le texte difficile à lire. Le carnet cherche le rapport minimal parmi les textes relevés. Quand le fond est transparent, il remonte à la zone de contenu, puis à la page. Cette approximation ne couvre pas toutes les superpositions possibles.
 
-Trois détecteurs répondent chacun à une classe de défaut.
+**Nouveautés.** Cette fois le contraste des textes passe. Une couleur importée d’une palette générique apparaît pourtant dans le rendu. La colonne appelée `dominance` dans le carnet signale la présence d’au moins une couleur de la liste de surveillance, quelle que soit la surface occupée. Faites varier d’une unité le canal bleu de `#007bff`. La teinte voisine `#007bfe` échappe à cette comparaison exacte.
 
-- **Le contraste**, selon le ratio de luminance défini par les règles d'accessibilité WCAG et son seuil AA de 4,5 pour du texte courant. Le doré d'accent de la charte, employé pour un paragraphe sur fond blanc, donne 2,24 : nettement sous le seuil.
-- **La dominance des couleurs par défaut d'un framework**, témoin d'un style importé plutôt que tiré de la charte. Le détecteur compare les couleurs réellement affichées à une liste de couleurs guettées, et le carnet discute ce que ce choix laisse passer.
-- **L'affordance des appels à l'action** : un lien qui devrait se présenter comme un bouton et n'en a ni la classe ni le fond.
+**Lettre.** Un lien d’abonnement est bien présent. Pour décider si l’action est reconnaissable, le carnet sélectionne les éléments d’après leurs libellés ou leurs classes. Il attend ensuite une balise `button` ou une classe de bouton connue, avec une opacité d’au moins 0,7. Le lien de la lettre échoue. La mention « Sans objet » des autres pages signifie qu’aucun appel à l’action ne répond au critère de sélection. Un lien ordinaire peut donc satisfaire le test de structure sans entrer dans cette dernière évaluation.
 
-La matrice finale montre que le test de structure passe sur toutes les pages, que chaque page défectueuse est attrapée par un seul des trois détecteurs, et qu'aucun détecteur ne suffit seul. Le carnet rattache ce résultat à l'étude de cas [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md), dont il met en forme exécutable la classe de « la sonde qui mesure le contenant ». Il accompagne le parcours 1 du [cas d'usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md), consacré à l'assistant de l'éditeur, et fait pendant au carnet [Mesurer la dérive d'un copilot](../03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb), qui mesure la perte d'information là où celui-ci mesure le rendu.
+## Installation et prérequis — tous niveaux
 
-Prérequis en plus : aucun au-delà de ceux du carnet.
+Le carnet crée des pages publiques par l’API de WordPress. Utilisez exclusivement l’[instance jetable Maison Valmont](../instance-jetable/README.md) et son fichier local `instance-jetable/.env`. Depuis ce dossier, dans un environnement Python 3.10 ou plus récent, installez les outils puis ouvrez le carnet.
 
-## Installation et prérequis
+```bash
+python -m pip install jupyterlab ipykernel requests python-dotenv playwright
+python -m playwright install chromium
+jupyter lab AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb
+```
 
-*Niveau Découverte.*
+Le navigateur calcule le rendu sur processeur, sans appel à un modèle de langage. Pour travailler uniquement le calcul de contraste, la cellule qui définit `contraste_w3c` contient ses propres exemples et ne demande que la bibliothèque standard.
 
-- **L'instance jetable « Maison Valmont »** démarrée et son fichier `instance-jetable/.env` renseigné : le [README de l'instance](../instance-jetable/README.md) donne le montage, le port et la création du mot de passe d'application que le carnet lit dans ce fichier.
-- **Python 3.10 ou plus récent** avec `requests`, `python-dotenv` et `playwright`, puis le navigateur piloté : `playwright install chromium`.
-- **Aucun moteur de langage, aucun GPU** : le carnet mesure des styles calculés, pas une réponse générée.
+## Pour aller plus loin — Recherche
 
-Le carnet crée des pages publiques sur l'instance pour constituer son corpus. Exécutez-le sur l'instance jetable, jamais sur un site en service.
+Commencez par un essai à l’aveugle. Une personne prépare une variante de la maquette et consigne le défaut introduit. Une autre écrit les règles avant de connaître cette variante. Pour chaque anomalie remontée, les exercices invitent à retrouver l’élément concerné et à produire un rapport par page. Ajoutez au bilan les défauts manqués et les fausses alertes. Quel verdict resterait défendable si le libellé d’un bouton changeait de langue ?
 
-## Pour aller plus loin
+Cette séparation entre production et évaluation donne un usage concret à [Cadrer les agents](../../cadrer-les-agents.md). Quand un assistant propose une page, confiez les critères de publication à une référence indépendante de sa proposition. Le résultat de cet exercice couvre les propriétés effectivement mesurées. Il ne suffit à certifier ni l’accessibilité de tout un site ni la sécurité d’un assistant.
 
-*Niveau Recherche.*
+## Ressources — tous niveaux
 
-- **Un agent peut-il certifier son propre rendu ?** Le carnet répond non, pour deux raisons : un agent optimise ce qu'on mesure, et la conformité visuelle suppose une charte déclarée et des détecteurs que l'agent n'embarque pas. La note [Cadrer les agents](../../cadrer-les-agents.md) reprend la question du côté de l'autorité qu'on délègue.
-- **Les trois exercices du carnet** prolongent les détecteurs : situer chaque couleur fautive dans son contexte, produire un rapport agrégé par page, et nommer le défaut que masque un test de structure vert.
-- **Transposer la matrice à un projet réel** : écrire la charte en données, dénombrer les classes de défaut observées, nommer la question exacte à laquelle chaque sonde existante répond, puis écrire une sonde par classe. Le carnet déroule cette transposition dans sa dernière section.
-- **Les autres classes de vérification trompeuse** sont cataloguées dans l'[étude de cas](../../../../../docs/reference/verification-verte-systeme-casse.md) ; le [Parcours QA](../05-Playwright-AI-Engine/README.md) en explore une autre, celle de l'observation unique d'un phénomène qui dépend d'une course.
-
-## Ressources
-
-- [Tour de la plateforme](../00-Tour-Plateforme/README.md) — les captures reproductibles de l'instance jetable, et la section de sécurité qui les accompagne.
-- [Cas d'usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) — les parcours observés sur une installation réelle, décrits sans capture.
-- [Règles pour l'accessibilité des contenus web (WCAG)](https://www.w3.org/TR/WCAG22/) — la référence du seuil de contraste.
-- [Documentation de Playwright pour Python](https://playwright.dev/python/) — la référence de l'outil.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/) donne le cadre normatif du contraste. La [documentation Playwright pour Python](https://playwright.dev/python/) explique comment relever les valeurs dans la page rendue.
+- Le [cas d’usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) permet de situer l’audit dans une chaîne de publication. [Mesurer la dérive d’un copilot](../03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb) suit ce que deviennent les informations au fil des transformations.
+- Le [parcours QA](../05-Playwright-AI-Engine/README.md) étudie un défaut qui dépend du moment où l’on observe. [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) rapproche ces situations.

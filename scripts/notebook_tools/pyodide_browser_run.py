@@ -253,9 +253,9 @@ def run_one(page: Any, base_url: str, name: str, timeout_s: int) -> Dict[str, An
 def render_markdown(results: List[Dict[str, Any]]) -> str:
     """Rend le rapport de mesures en Markdown."""
     lines: List[str] = []
-    lines.append("# Executions reelles sous JupyterLite (Pyodide)")
+    lines.append("<!-- FICHIER GENERE par scripts/notebook_tools/pyodide_browser_run.py -- ne pas editer a la main. -->")
     lines.append("")
-    lines.append("<!-- Genere par scripts/notebook_tools/pyodide_browser_run.py -- ne pas editer a la main. -->")
+    lines.append("# Executions reelles sous JupyterLite (Pyodide)")
     lines.append("")
     lines.append("Les carnets ci-dessous ont ete **realement executes** dans un navigateur (Chromium headless)")
     lines.append("contre le noyau Pyodide du site JupyterLite construit localement : le menu « Run » puis")
