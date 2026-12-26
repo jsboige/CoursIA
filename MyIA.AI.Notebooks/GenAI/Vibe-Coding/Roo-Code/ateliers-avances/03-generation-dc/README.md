@@ -23,14 +23,29 @@ Votre mission consiste à utiliser deux sources de données pour préparer la g�
 
 ## 3. Le Script d'Aide à la Préparation
 
-Pour vous assister, un script Python a été mis à votre disposition : `preparer_donnees.py`.
+Le script [`preparer_donnees.py`](preparer_donnees.py) charge les deux CSV avec pandas (`Nom` et `Poste` pour la base consultants, `Titre` pour les fiches de poste), demande le consultant puis la fiche de poste, et affiche les deux sélections. La base consultants contient 55 profils, les fiches de poste 40 offres : le choix se fait par le **numéro de ligne** (à partir de 0) ou par le **nom** du consultant / le **titre** de la fiche.
 
-Ce script vous permet de :
-- Charger les deux fichiers CSV.
-- Sélectionner facilement un consultant et une fiche de poste (par leur nom ou leur ID).
-- Afficher à l'écran les informations consolidées des deux sélections.
+### Exemple reproductible avec des données fictives
 
-Une fois les informations affichées, vous pouvez simplement les copier-coller dans le prompt de votre LLM favori pour réaliser la génération du Dossier de Compétences.
+Dans un dossier de travail séparé, copiez le script dans `03-generation-dc/` et créez les deux fichiers ci-dessous dans le dossier voisin `data_metier_csv/`, sans modifier les CSV du dépôt.
+
+`Base consultants.csv` :
+
+```csv
+Nom,Poste,Expériences clés,Compétences
+A,Études,Requêtes sur une base,Python et Agile
+```
+
+`Fiches de poste client.csv` :
+
+```csv
+Titre,Description brute,Secteur,Compétences clés
+Observatoire,Analyser avec Python,Data,Python et SQL
+```
+
+Avec pandas installé, lancez `python 03-generation-dc/preparer_donnees.py` depuis ce dossier de travail. Saisissez `0` pour choisir la première ligne de la base consultants et `0` pour la première fiche de poste (la numérotation des lignes commence à 0). La sortie affiche notamment `Requêtes sur une base` et `Observatoire`.
+
+Fournissez les deux sélections au LLM en distinguant les expériences attestées des compétences demandées. Par exemple, la fiche demande SQL, mais le profil ne précise pas le langage utilisé pour les requêtes : le dossier ne doit pas présenter une expérience SQL comme acquise.
 
 ## 4. Livrables Attendus
 

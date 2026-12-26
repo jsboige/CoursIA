@@ -120,9 +120,9 @@ from pathlib import PurePosixPath
 from typing import Any
 
 if __package__:
-    from .python_orphans_imports import _Import, _arbre_python, _imports_de_sources
+    from .dependances.python_orphans_imports import _Import, _arbre_python, _imports_de_sources
 else:
-    from python_orphans_imports import _Import, _arbre_python, _imports_de_sources
+    from dependances.python_orphans_imports import _Import, _arbre_python, _imports_de_sources
 
 #: Racine des series mesurees.
 SERIES_ROOT = "MyIA.AI.Notebooks"
