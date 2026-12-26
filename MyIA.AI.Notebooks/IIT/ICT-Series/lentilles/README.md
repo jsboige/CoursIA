@@ -126,7 +126,7 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 | Carnet | Ce qu'il mesure |
 |---|---|
 | [ICT-42-InoculationBifurcation-Pilot-Python](ICT-42-InoculationBifurcation-Pilot-Python.ipynb) · [jumeau C#](ICT-42-InoculationBifurcation-Pilot-CSharp.ipynb) | **Inoculation et bifurcation représentationnelle — pilote multi-échelle** |
-| [ICT-42b-InoculationBifurcation-9B-Python](ICT-42b-InoculationBifurcation-9B-Python.ipynb) | **3e échelle (9B) + fidélité J-lens sur cinq échelles** |
+| [ICT-42b-InoculationBifurcation-9B-Python](ICT-42b-InoculationBifurcation-9B-Python.ipynb) · [jumeau C#](ICT-42b-InoculationBifurcation-9B-CSharp.ipynb) | **3e échelle (9B) + fidélité J-lens sur cinq échelles** |
 | [ICT-42c-InoculationHysteresis-Python](ICT-42c-InoculationHysteresis-Python.ipynb) | **Hystérésis de l'inoculation** — insertion contrastive séquentielle |
 | [ICT-42d-InoculationMatchedPair-Python](ICT-42d-InoculationMatchedPair-Python.ipynb) | **Contrôle apparié** — la divergence dépend-elle de l'histoire ou de la position ? |
 | [ICT-42e-InoculationNegativeWitness-Python](ICT-42e-InoculationNegativeWitness-Python.ipynb) | **Témoin négatif** — la signature d'histoire survit-elle à un préfixe vierge ? |
@@ -168,7 +168,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 
 ### Escalier inoculation
 
-- [42b — Inoculation à la troisième échelle (9B)](ICT-42b-InoculationBifurcation-9B-Python.ipynb) — la question du pilote reposée sur Qwen3.5-9B-Base (SAE W64K-L0_50) et la fidélité du relevé linéaire J-Lens sur cinq échelles.
+- [42b — Inoculation à la troisième échelle (9B)](ICT-42b-InoculationBifurcation-9B-Python.ipynb) · [jumeau C#](ICT-42b-InoculationBifurcation-9B-CSharp.ipynb) — la question du pilote reposée sur Qwen3.5-9B-Base (SAE W64K-L0_50) et la fidélité du relevé linéaire J-Lens sur cinq échelles.
 - [42c — Hystérésis de l'inoculation](ICT-42c-InoculationHysteresis-Python.ipynb) — insertion contrastive séquentielle : inoculer, relâcher, ré-inoculer dans le même contexte, puis lire l'aire d'hystérésis et le retour à l'état initial.
 - [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour séparer ce qui tient à l'histoire de ce qui tient au niveau local du clamp.
 - [42e — Témoin négatif](ICT-42e-InoculationNegativeWitness-Python.ipynb) — même intensité et même position avec un préfixe vierge : la signature d'histoire survit-elle ?
