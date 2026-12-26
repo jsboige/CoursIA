@@ -68,7 +68,7 @@ class TestSelfTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0,
                          "l'autotest du garde doit rester vert\nstdout:\n%s\nstderr:\n%s"
                          % (result.stdout, result.stderr))
-        self.assertIn("SUCCES : 37 cas, 0 echec(s)", result.stdout)
+        self.assertIn("SUCCES : 65 cas, 0 echec(s)", result.stdout)
 
 
 class TestRenameAwareness(unittest.TestCase):
@@ -228,10 +228,10 @@ class TestPerimeterIsStated(unittest.TestCase):
             self.assertIn("2/2 notebooks lisibles", r.stdout)
             self.assertIn("0 a prefixe de serie", r.stdout)
 
-    def test_perimeter_counts_the_majority_convention_out_of_scope(self):
-        """La convention majoritaire (`<Prefixe>-<num>`, lue par `parse_name`
-        mais rendue `None` par `index_key`) doit tomber HORS portee -- c'est
-        exactement l'angle mort que l'issue mesure."""
+    def test_perimeter_counts_the_majority_convention_in_scope(self):
+        """La convention majoritaire (`<Prefixe>-<num>`) est lue depuis #33789 :
+        elle compte DANS la portee, et le nom sans index reste dehors. Avant, ce
+        test epinglait l'angle mort (`0/3 notebooks lisibles`)."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             _git(repo, "init", "-q")
@@ -246,8 +246,9 @@ class TestPerimeterIsStated(unittest.TestCase):
 
             r = _run_guard(repo, base)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("0/3 notebooks lisibles", r.stdout)
-            self.assertIn("2 a prefixe de serie", r.stdout)
+            self.assertIn("2/3 notebooks lisibles", r.stdout)
+            self.assertIn("dont 0 a index nu et 2 a prefixe de serie", r.stdout)
+            self.assertIn("1 sans index sont HORS de portee", r.stdout)
 
             # Un ajout reel a index LIBRE : la comparaison a effectivement lieu
             # et ne trouve rien -- c'est le seul vert qui pouvait se mal lire
@@ -262,6 +263,89 @@ class TestPerimeterIsStated(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("aucun index de serie en conflit", r.stdout)
             self.assertIn("DANS LE PERIMETRE", r.stdout)
+
+
+class TestSeriesPrefixReader(unittest.TestCase):
+    """Acceptance #33789 point 2 : la forme `<Prefixe>-<num>` est jugee.
+
+    Les fixtures sont des commits reels, comme pour les renames : c'est la sortie
+    du garde appele en sous-processus qui est lue, pas une fonction interne. Le
+    slot `Serie-03` de la base porte DEUX carnets distincts -- la dette
+    preexistante mesuree sur `main` (`Tweety-03` en porte cinq) -- pour que les
+    controles negatifs passent par le cas qui aurait rougi a tort.
+    """
+
+    def _base(self, repo: Path) -> str:
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        _write(repo, "s/Serie-03-Dung-CSharp.ipynb")
+        _write(repo, "s/Serie-03-QBF-CSharp.ipynb", '{"cells": []}\n')
+        _write(repo, "s/Serie-04-Long-Python.ipynb", '{"cells": [], "nbformat": 4}\n')
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "base")
+        return _git(repo, "rev-parse", "HEAD").strip()
+
+    def _add(self, repo: Path, *names: str) -> None:
+        for i, name in enumerate(names):
+            _write(repo, "s/" + name, '{"cells": [], "metadata": {"n": %d}}\n' % i)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "addition")
+
+    def test_positive_control_new_tenant_on_taken_prefixed_slot_reddens(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._base(repo)
+            self._add(repo, "Serie-04-Autre-Sujet-Python.ipynb")
+
+            r = _run_guard(repo, base)
+            self.assertEqual(r.returncode, 1,
+                             "un carnet neuf sur un index prefixe deja tenu doit "
+                             "rougir\nstdout:\n%s\nstderr:\n%s" % (r.stdout, r.stderr))
+            self.assertIn("COLLISION", r.stdout)
+            self.assertIn("index serie:4 deja tenu par s/Serie-04-Long-Python.ipynb",
+                          r.stdout)
+
+    def test_negative_control_free_prefixed_slot_stays_green(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._base(repo)
+            self._add(repo, "Serie-05-Autre-Sujet-Python.ipynb",
+                      "Serie-04b-Variante-Python.ipynb")
+
+            r = _run_guard(repo, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            # Le vert n'a de valeur que si les deux ajouts ont ete LUS.
+            self.assertIn("index=serie:5", r.stdout)
+            self.assertIn("index=serie:4b", r.stdout)
+
+    def test_negative_control_renderings_of_a_tenant_stay_green(self):
+        """Portage, traduction, rendu execute et partie suivante d'un carnet en
+        place : aucun ne prend de position neuve, meme sur un slot a deux tenants."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._base(repo)
+            self._add(repo,
+                      "Serie-03-Dung-Python.ipynb",
+                      "Serie-03-Dung-Python_en.ipynb",
+                      "Serie-04-Long-output-Python.ipynb",
+                      "Serie-04-Long-Part2-Suite-Python.ipynb")
+
+            r = _run_guard(repo, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("index=serie:3", r.stdout)
+            self.assertIn("aucun index de serie en conflit", r.stdout)
+
+    def test_positive_control_new_tenant_on_multi_tenant_slot_reddens(self):
+        """La regle qui absout le portage n'absout pas un TROISIEME carnet."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._base(repo)
+            self._add(repo, "Serie-03-Revision-Python.ipynb")
+
+            r = _run_guard(repo, base)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("VERDICT: COLLISION D'INDEX (2)", r.stdout)
 
 
 if __name__ == "__main__":

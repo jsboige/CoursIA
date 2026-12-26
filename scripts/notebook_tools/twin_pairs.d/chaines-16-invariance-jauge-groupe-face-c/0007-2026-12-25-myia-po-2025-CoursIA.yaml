@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 4db431405d23a30b84a364a67925643c1a1f9ae3
+csharp_sha: 83a0a331e1505c3e94a8fab8a43790bac1a5cfe3
+content_python_sha: ac666c1b1798a38a1e7bcd88a1c96dc688e7305cbd9dde8c302882d6d9fd865f
+content_csharp_sha: 874e642c8a288dbdf389f37881c3c98d71340a75593f30e02ad68c5126ba2389
+reason: '2026-12-25 : pied de page de navigation identique ajoute des deux cotes (markdown
+  seul, une cellule), lien remontant vers l''index Physique (#19297). Aucune cellule
+  de code touchee, aucune re-execution due.'
+audit_kind: manual

@@ -6,7 +6,9 @@
 
 ## Description
 
-Conservative ensemble volatility forecasting combining GARCH(1,1) and HAR-RV models on six assets (SPY, EFA, EEM, TLT, GLD, DBC). Uses the maximum of the two volatility forecasts (conservative approach). Targets 8% annualized volatility (half the normal 16% target). Applies SMA200 regime filter with 50% position reduction in bear markets, and SMA50 for trade direction. Weekly rebalance. Most conservative of the three volatility strategies.
+Conservative ensemble volatility forecasting combining GARCH(1,1) and HAR-RV models on six assets (SPY, EFA, EEM, TLT, GLD, DBC). Uses the maximum of the two volatility forecasts (conservative approach). Each asset receives a weight of 8% divided by its forecast annual volatility, capped at 25%: the 8% target applies to each asset, not to the portfolio. Applies SMA200 regime filter with 50% position reduction in bear markets, and SMA50 for trade direction. Weekly rebalance. Most conservative of the three volatility strategies.
+
+In practice, the 25% cap sets about nine weights out of ten, and until 2026-12-25 the HAR forecast never entered the maximum. The [What the forecast decides](#what-the-forecast-decides-34669) section gives the fix, now the default, and the control arms. Older measurements on this page replay with `variance=legacy`.
 
 ## How to Run
 
@@ -36,7 +38,7 @@ Standardized #1630 backbone run (QC Cloud project `33248352`, backtest `db77ae49
 | Probabilistic Sharpe Ratio | 13.6% |
 | Tradeable dates | 1761 |
 
-Interpretation: MaxDD 10.40% = tightest backbone baseline yet (beats Vol-GARCH-Target 10.80%, GlobalMacro-Regime 22.8%, HAR-RV-J-Kelly 37.1%). Positive Sharpe 0.265 but below single-GARCH Vol-GARCH-Target (0.325): the conservative overlay (max-of-ensemble HAR+GARCH forecast, half vol-target 8%, SMA200 regime -50% bear, SMA50 direction) tightened the drawdown at the cost of return, and the HAR component did not add risk-adjusted value over GARCH alone. Promoted Tier 4 -> 2 (Historique). totalOrders = 0 = wrapper extraction artifact (CAGR 6.14% implies real trades).
+Interpretation: MaxDD 10.40% = tightest backbone baseline yet (beats Vol-GARCH-Target 10.80%, GlobalMacro-Regime 22.8%, HAR-RV-J-Kelly 37.1%). Positive Sharpe 0.265 but below single-GARCH Vol-GARCH-Target (0.325): the two strategies differ by the per-asset target (8% against 10%), the cap (25% against 30%), the direction (SMA50 against SMA200) and the SMA200 regime (-50% bear). This measurement says nothing about what HAR brings: the HAR forecast was so low that it never exceeded the GARCH one, and the "ensemble" was GARCH alone (#34669, below). Promoted Tier 4 -> 2 (Historique). totalOrders = 0 = wrapper extraction artifact (CAGR 6.14% implies real trades).
 
 ## Measurement against held references (#26322)
 
@@ -108,15 +110,66 @@ QC statistics of the same backtests. The QC Sharpe subtracts a risk-free rate, t
 
 **Gap with the baseline above.** The control recovers the baseline figures — Sharpe 0.27 vs 0.265, CAGR 6.148% vs 6.142%, drawdown 10.400% vs 10.40% (rounding and price refresh between June and November) — but not its PSR: 13.6% is not reproduced (0.933%). The baseline's `totalOrders = 0` was indeed an extraction artifact: the control counts 884 orders.
 
-**Code properties, kept as-is in this measurement.** Daily returns are computed in `on_data` via `history(sym, 2, Resolution.DAILY)`, without checking that the second-to-last bar is the eve of the current one; any offset would affect the five modes alike. The account is declared on IBKR margin; the 0.25 per-asset cap and the normalization bound gross exposure. The first `w1-6040` run (`74c62256`) died with a runtime error — BND subscribed but absent from the state dictionaries — hence the guard in commit `1d12269`; the retried run (`1cdcde24`, same parameters) is the one recorded here.
+**Code properties, kept as-is in this measurement.** These ten runs use the original variance computation (`variance=legacy` since #34669). Daily returns are computed in `on_data` via `history(sym, 2, Resolution.DAILY)`, without checking that the second-to-last bar is the eve of the current one; any offset would affect the five modes alike. The account is declared on IBKR margin; the 0.25 per-asset cap and the normalization bound gross exposure. The first `w1-6040` run (`74c62256`) died with a runtime error — BND subscribed but absent from the state dictionaries — hence the guard in commit `1d12269`; the retried run (`1cdcde24`, same parameters) is the one recorded here.
 
-**Traces and basket.** The `shadow` traces of the ten runs, the eleven backtest re-reads and the outputs of the four `significance.py` executions are deposited in the shared QC traces folder, under `26322-vol-ensemble-conservative-held-references/` (the full path is read in the consignation PR). The strategy is registered as a candidate in the weekly correlation-matrix basket (#19821 brick 4), declared default variant: `w1-strategy`.
+**Traces and basket.** The `shadow` traces of the ten runs, the eleven backtest re-reads and the outputs of the four `significance.py` executions are deposited in the shared QC traces folder, under `26322-vol-ensemble-conservative-held-references/` (the full path is read in the consignation PR). The strategy is registered as a candidate in the weekly correlation-matrix basket (#19821 brick 4), declared default variant: `w1-strategy`. That trace comes from the original variance computation.
+
+## What the forecast decides (#34669)
+
+**What was wrong.**
+
+1. **HAR did not count.** The HAR model forecasts the logarithm of the variance; the exponential of that forecast, left uncorrected, is far below the average variance. Moreover, the regression was estimated only once: the GARCH function, called just before, reset the shared counter that triggers re-estimation.
+2. **GARCH lagged.** Between two estimations, the conditional variance advanced one step per week instead of one step per day, and the last return counted twice. This is defect #21782, already fixed in `Vol-GARCH-Target`.
+3. **The cap hides the forecast.** The weight `0.08/sigma` exceeds 0.25 as soon as the forecast volatility falls below 32% (16% in a bear regime). This point is not a computation error, and correcting the variance does not change it.
+
+**The `variance` parameter** defaults to `corrected`: HAR re-estimated about every 22 days and multiplied by a smearing factor (the mean of the exponentiated residuals), GARCH variance recomputed day by day over the window. `legacy` keeps the original computation.
+
+**Three control modes** are added to the `mode` parameter:
+
+- `garch`: the strategy without HAR;
+- `flat`: 0.25 on each asset above its SMA50, with neither forecast nor regime;
+- `portfolio`: weights inverse to the forecast volatility, scaled so that the forecast volatility of the *portfolio* is 8% (4% in a bear regime), using the correlation matrix of the last 500 returns, with exposure capped at 1.
+
+**Measurement.** Backtests run on QC nodes on 2026-12-25 (project 41623414), 2018-01-01 → 2025-01-01, same IBKR costs as above. QC statistics; "yearly vol." is the lowest and the highest annualized portfolio volatility over the years 2019 to 2024:
+
+| Mode | `variance` | QC Sharpe | CAGR | Max DD | PSR | Orders | Weights at the cap | Yearly vol. | Backtest |
+|---|---|---|---|---|---|---|---|---|---|
+| `strategy` | `legacy` | 0.269 | 6.15% | 10.4% | 0.93% | 883 | 900 of 1007 | 6.9 to 11.2% | `0fe91b5e` |
+| `garch` | `legacy` | 0.269 | 6.15% | 10.4% | 0.93% | 883 | 900 of 1007 | 6.9 to 11.2% | `75e63d1b` |
+| `strategy` | `corrected` | 0.312 | 6.57% | 10.4% | 1.31% | 895 | 889 of 1007 | 6.9 to 11.2% | `155fe50c` |
+| `garch` | `corrected` | 0.311 | 6.60% | 10.4% | 1.31% | 889 | 910 of 1007 | 6.9 to 11.4% | `473e5c35` |
+| `flat` | no effect | 0.349 | 7.15% | 10.4% | 1.74% | 860 | 1007 of 1007 | 6.9 to 12.4% | `a745afb2` |
+| `portfolio` | `legacy` | 0.311 | 6.07% | 7.6% | 1.26% | 1111 | 202 of 1007 | 5.2 to 8.1% | `af4afe34` |
+| `portfolio` | `corrected` | 0.232 | 5.29% | 6.8% | 0.65% | 1100 | 119 of 1007 | 4.7 to 6.8% | `6d7489ed` |
+
+In `portfolio` mode, "at the cap" means that total exposure is held at 1.
+
+Each forecast is also compared with the average variance of the five returns that follow it (1686 comparisons):
+
+| Computation | GARCH forecast / observed | HAR forecast / observed | HAR exceeds GARCH |
+|---|---|---|---|
+| `legacy` | 1.044 | 0.124 | 0.0% |
+| `corrected` | 1.001 | 0.945 | 62.3% |
+
+**Reading.**
+
+- **`legacy` is indeed the original code.** The `main.py` from before #34669, run again the same day (project 41623643, `19cdcf4f`), gives the same statistics as the first row. The gap with the 884 orders and 6.148% CAGR measured in November therefore comes from the run date, not from this change.
+- **The published "ensemble" was GARCH alone.** The first two rows are identical, and HAR exceeded GARCH in none of the 1686 comparisons.
+- **Once corrected, HAR enters the maximum and changes almost nothing**: Sharpe 0.312 with it, 0.311 without it. The cap still sets 889 of 1007 weights.
+- **The fixed weight does slightly better than the strategy on point**: Sharpe 0.349 against 0.312, with the same 10.4% maximum drawdown. That small drawdown is therefore obtained without any volatility forecast.
+- **The 8% target only acts when it applies to the portfolio.** In `portfolio` mode, the maximum drawdown falls to 6.8% and the volatility of the most turbulent year goes from 11.2% to 6.3% (2020). Volatility stays below 8% every year, partly by construction: the target is halved in a bear regime and exposure is capped at 1. The Sharpe is lower (0.232).
+- **Limit.** Each row is a single backtest over a single period; no significance test was run on these gaps. The year 2018 is spent in cash in every mode.
+
+One prediction written before these backtests is refuted: the corrected `portfolio` mode was expected to hold volatility closer to 8% than the strategy, year by year. Its average gap to 8% is 1.82 points, against 1.05 points for the original strategy, because it stays well below the target.
+
+Cloud project `33248352` still holds the code from before #34669: copy `main.py` there before running these variants.
 
 ## Files
 
 | File | Description |
 |------|-------------|
-| `main.py` | Conservative ensemble volatility targeting (max of GARCH + HAR) with regime filter |
+| `main.py` | Conservative ensemble volatility targeting (max of GARCH + HAR) with regime filter; reference and control modes (`mode`), variance computation (`variance`) |
+| `tests/test_ensemble_variance_forecast.py` | Offline tests: HAR scale on a known variance, re-estimation, day-by-day GARCH recursion, `portfolio` mode weights |
 | `config.json` | Project configuration (local-id) |
 | `research.ipynb` | Research notebook with ensemble model comparison and conservative parameter analysis |
 
