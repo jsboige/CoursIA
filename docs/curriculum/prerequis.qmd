@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2577. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2604. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -212,7 +212,7 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 12 | complète |
 | SciencesCalcul (`sciencescalcul-physique-echelles`) | 64 / 64 | 10 / 13 | 76 % |
 | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | 29 / 29 | 6 / 9 | 66 % |
-| SciencesCalcul (`sciencescalcul-physique-integrales`) | 38 / 38 | 8 / 9 | 88 % |
+| SciencesCalcul (`sciencescalcul-physique-integrales`) | 49 / 49 | 9 / 9 | complète |
 | SciencesCalcul (`sciencescalcul-physique-jauge`) | 37 / 37 | 7 / 15 | 46 % |
 | SciencesCalcul (`sciencescalcul-physique-numerique`) | 24 / 24 | 5 / 5 | complète |
 | SciencesCalcul (`sciencescalcul-physique-physiqueml`) | 50 / 50 | 7 / 15 | 46 % |
@@ -268,7 +268,7 @@ flowchart LR
     s0 ---|"6 notions"| s1
     s0 ---|"4 notions"| s2
     s0 ---|"6 notions"| s3
-    s0 ---|"5 notions"| s4
+    s0 ---|"8 notions"| s4
     s0 ---|"5 notions"| s5
     s0 ---|"12 notions"| s6
     s7 ---|"Proposeur neuronal à échelle de…"| s8
@@ -319,7 +319,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-97 alignement(s) déclaré(s) entre séries :
+100 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -385,10 +385,13 @@ citée dans un carnet d'une autre série.
 | Décomposition de Schmidt et spectre de l'état réduit | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | Matrice de coefficients et état réduit | SciencesCalcul (`sciencescalcul-physique`) | close |
 | Tenseur tripartite et rang de Schmidt | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | Rang de Schmidt et bipartition | SciencesCalcul (`sciencescalcul-physique`) | close |
 | Ancre s = 0 : planted truth | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contrôle indépendant | BioMedecine | close |
+| Confronter à la formule des trois angles | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contrôle indépendant | BioMedecine | close |
 | Contrôle négatif qui mord, et point aveugle | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contre-témoin | BioMedecine | close |
 | Famille I(s) : refus d'une forme fermée | SciencesCalcul (`sciencescalcul-physique-integrales`) | Statut d'un résultat | BioMedecine | close |
 | Indépendance des voies et portée de l'accord | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contrôle indépendant | BioMedecine | close |
+| Les boules prouvent des différences, jamais des égalités | SciencesCalcul (`sciencescalcul-physique-integrales`) | Statut d'un résultat | BioMedecine | close |
 | Portée de « certifié » et arithmétique du jumeau C# | SciencesCalcul (`sciencescalcul-physique-integrales`) | Statut d'un résultat | BioMedecine | close |
+| Un contrôle qui ne peut pas échouer n'est pas un contrôle | SciencesCalcul (`sciencescalcul-physique-integrales`) | Contre-témoin | BioMedecine | close |
 | Frontière de la preuve : table des lacunes | SciencesCalcul (`sciencescalcul-physique-numerique`) | Statut d'un résultat | BioMedecine | close |
 | Ordre de convergence atteint par la droite | SciencesCalcul (`sciencescalcul-physique-numerique`) | Ordre de convergence | BioMedecine | close |
 | Statuts des affirmations et lacune centrale | SciencesCalcul (`sciencescalcul-physique-numerique`) | Statut d'un résultat | BioMedecine | close |
