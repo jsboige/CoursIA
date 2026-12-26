@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-po-2025:CoursIA
+python_sha: b838150d0f5117f1ee68ccf5b1484c9d86c720a3
+csharp_sha: a2f8e77e0257c688cc932863a7d9bda0d49dccc2
+content_python_sha: b2267ca6ef8993ac42e1758de60ad2b6df355e8bdab7c651d2671985fe2ab0eb
+content_csharp_sha: ac0558c57c0a2fabba4b87c0d7d8d6675b4c932ba44589cc966afe548dd83933
+reason: 'Relecture des deux carnets et de leurs resultats : ajout de commentaires
+  C# descriptifs seulement, execution complete reussie ; calculs et moteur SymPy inchanges.'
+audit_kind: manual
