@@ -145,11 +145,22 @@ def test_un_residu_apres_retrait_du_coupable_n_est_pas_attribue() -> None:
     assert lot_arbre.attribuer([1, 2, 3], {"t"}, jouer)["verdict"] == "non-attribue"
 
 
-def test_une_pr_dependante_ne_masque_pas_le_coupable() -> None:
+def test_une_pr_empilee_ne_masque_pas_le_coupable_du_groupe() -> None:
+    appels: list[list[int]] = []
+
     def jouer(prs: list[int], verifs: set[str]) -> set[str] | None:
-        return None if prs == [2] else (verifs if 1 in prs else set())
-    rapport = lot_arbre.attribuer([1, 2], {"t"}, jouer)
-    assert rapport["dependantes"] == [2] and rapport["coupables"] == {"1": ["t"]}
+        appels.append(prs)
+        # La PR 8 est empilée sur la 2 : elle ne se construit pas seule,
+        # mais le lot complet et tout groupe contenant 2 se construisent.
+        if 8 in prs and 2 not in prs:
+            return None
+        return verifs if 11 in prs else set()
+
+    rapport = lot_arbre.attribuer(list(range(1, 13)), {"t"}, jouer)
+    assert rapport["verdict"] == "attribue", rapport
+    assert rapport["coupables"] == {"11": ["t"]}
+    assert rapport["dependantes"] == [8]
+    assert len(appels) < 15, appels
 
 
 def test_une_attribution_sauvegarde_chaque_mesure_et_cherche_par_groupes() -> None:

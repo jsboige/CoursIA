@@ -316,33 +316,48 @@ def attribuer(
             numero = groupe[0]
             rouges = sonder(groupe, tests)
             if rouges is None:
+                # Une feuille non constructible n'identifie rien à elle seule.
+                # Le résidu restants - expliquees décidera si le lot reste ouvert.
                 dependantes.add(numero)
-                inexpliques.update(tests)
-            else:
-                if rouges:
-                    coupables.setdefault(numero, set()).update(rouges)
+            elif rouges:
+                coupables.setdefault(numero, set()).update(rouges)
             publier("verdict partiel")
+            return
+
+        resultat_groupe = sonder(groupe, tests)
+        if resultat_groupe == set():
+            return
+        if resultat_groupe is None:
+            # Un groupe non constructible est découpé en jusqu'à trois blocs :
+            # une subdivision plus large réduit les rejeux quand la dépendance
+            # est localisée, sans déclarer aucun bloc innocent sans mesure.
+            nombre = min(3, len(groupe))
+            taille, reste = divmod(len(groupe), nombre)
+            sous_groupes: list[list[int]] = []
+            debut = 0
+            for index in range(nombre):
+                fin = debut + taille + (index < reste)
+                sous_groupes.append(groupe[debut:fin])
+                debut = fin
+            for sous_groupe in sous_groupes:
+                chercher(sous_groupe, tests)
+            publier("recherche par groupes non constructibles")
             return
 
         milieu = len(groupe) // 2
         gauche, droite = groupe[:milieu], groupe[milieu:]
         rouges_gauche = sonder(gauche, tests)
         rouges_droite = sonder(droite, tests)
-        if rouges_gauche is None:
-            dependantes.update(gauche)
-            inexpliques.update(tests)
-        if rouges_droite is None:
-            dependantes.update(droite)
-            inexpliques.update(tests)
         gauche_connus = rouges_gauche or set()
         droite_connus = rouges_droite or set()
-        # Rouge dans le parent mais absent des deux sous-arbres : interaction.
+        # Rouge dans le parent mais absent des deux sous-arbres constructibles :
+        # interaction, qui reste non attribuée.
         if rouges_gauche is not None and rouges_droite is not None:
             inexpliques.update(tests - gauche_connus - droite_connus)
-        if gauche_connus:
-            chercher(gauche, gauche_connus)
-        if droite_connus:
-            chercher(droite, droite_connus)
+        # Un sous-arbre non constructible est subdivisé avec les mêmes tests;
+        # les autres ne poursuivent que les rouges observés.
+        chercher(gauche, tests if rouges_gauche is None else gauche_connus)
+        chercher(droite, tests if rouges_droite is None else droite_connus)
         publier("recherche par groupes")
 
     if restants:
@@ -351,7 +366,7 @@ def attribuer(
     expliquees = set().union(*coupables.values()) if coupables else set()
     inexpliques.update(restants - expliquees)
     if coupables and not inexpliques:
-        innocentes = [n for n in numeros if n not in coupables]
+        innocentes = [n for n in numeros if n not in coupables and n not in dependantes]
         residu = sonder(innocentes, restants) if innocentes else set()
         if residu is None:
             inexpliques.update(restants)
