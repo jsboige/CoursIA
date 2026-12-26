@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "paquet ict maison (ict.reaction_diffusion, ict.agency, ict.bridge_testing) + NumPy"}
+    csharp: {engine: "code du carnet", entry: "port BCL .NET 9 du paquet ict (GrayScott, ablation, signature 5-D, Mahalanobis) ; Microsoft.Data.Analysis 0.24.0 pour le tableau de synthèse"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Portage fidèle du bridge #2 des deux côtés. Python : paquet ict maison (ict.reaction_diffusion, ict.agency, ict.bridge_testing) + NumPy. C# : port BCL .NET 9 du même paquet (GrayScott, ablation, signature 5-D, Mahalanobis) et Microsoft.Data.Analysis 0.24.0 (NuGet, ligne qualifiée pandas -> Microsoft.Data.Analysis de la carte #34786) pour le tableau de synthèse ; aucun moteur externe n'est contourné, la seule bibliothèque qualifiée disponible est utilisée là où le Python utilise pandas."
   known_differences:
