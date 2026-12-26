@@ -11,6 +11,7 @@
   "notebooks": [
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
@@ -58,8 +59,16 @@
     },
     {
       "level": "notebook",
-      "path": "SciencesCalcul/Physique/Integrales/02",
+      "path": "SciencesCalcul/Physique/Integrales/01b",
       "decimal_path": "1.1.6.3",
+      "depth": 3,
+      "label_fr": "Certifier l'intégrale triangle — arithmétique de boules — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/02",
+      "decimal_path": "1.1.6.4",
       "depth": 3,
       "label_fr": "Le diagramme sunrise à masses égales : la sortie des polylogarithmes — Python",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb"
@@ -67,7 +76,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Integrales/02-CSharp",
-      "decimal_path": "1.1.6.4",
+      "decimal_path": "1.1.6.5",
       "depth": 3,
       "label_fr": "Le diagramme sunrise à masses égales : la sortie des polylogarithmes — C#",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb"
@@ -75,7 +84,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Integrales/03",
-      "decimal_path": "1.1.6.5",
+      "decimal_path": "1.1.6.6",
       "depth": 3,
       "label_fr": "La bulle et la première divergence — Python",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb"
@@ -83,7 +92,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Integrales/03-CSharp",
-      "decimal_path": "1.1.6.6",
+      "decimal_path": "1.1.6.7",
       "depth": 3,
       "label_fr": "La bulle et la première divergence — C#",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb"
@@ -91,7 +100,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Integrales/04",
-      "decimal_path": "1.1.6.7",
+      "decimal_path": "1.1.6.8",
       "depth": 3,
       "label_fr": "Le rung elliptique du sunrise — Python",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb"
@@ -99,7 +108,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Physique/Integrales/04-CSharp",
-      "decimal_path": "1.1.6.8",
+      "decimal_path": "1.1.6.9",
       "depth": 3,
       "label_fr": "Le rung elliptique du sunrise — C#",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb"
@@ -1246,6 +1255,357 @@
         "77df3618-15a8-57c6-a641-0f63668631e4",
         "86354aff-612a-5237-b209-9309070898a0",
         "e3d01c35-61b4-57f2-a312-796ddf85d864"
+      ],
+      "matches": []
+    },
+    {
+      "id": "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Certifier l'intégrale triangle : arithmétique de boules",
+      "label_en": "Certifying the triangle integral: ball arithmetic",
+      "definition_fr": "Le carnet Integrales-01 calcule le triangle scalaire J(α, β, γ) par trois voies qui s'accordent à plus de vingt chiffres, et son §7 est précis sur la limite de ce résultat : précision n'est pas borne certifiée. Ce carnet franchit ce pas pour le même objet : chaque nombre y est accompagné d'un rayon d'erreur garanti, obtenu par une arithmétique de boules. Le parcours va de la boule [m ± r] à J muni de sa borne, queue de l'intégrale comprise, puis à la confrontation avec la formule des trois angles et à ce qu'un recouvrement de boules prouve, et ne prouve pas.",
+      "definition_en": "The Integrales-01 notebook computes the scalar triangle J(α, β, γ) along three routes that agree to more than twenty digits, and its §7 is precise about the limit of that result: precision is not a certified bound. This notebook takes that step for the same object: every number there comes with a guaranteed error radius, obtained by ball arithmetic. The path runs from the ball [m ± r] to J with its bound, the tail of the integral included, then to the comparison with the three-angle formula and to what an overlap of balls proves, and does not prove.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "2500da79"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "8ff18349-e6f1-5069-a356-c7f1c298eccb",
+        "13dc5975-ce0b-50b5-9543-f27a3e152a86"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a541ca0b-e55b-56f0-bc3e-795b2e4474fb",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-une-boule-nombre-avec-sa-garantie",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Une boule : un nombre avec sa garantie",
+      "label_en": "A ball: a number with its guarantee",
+      "definition_fr": "L'arithmétique flottante rend un nombre sans dire combien de ses chiffres sont justes. Une arithmétique de boules manipule des paires [m ± r], un milieu et un rayon, et arrondit chaque opération vers l'extérieur : si les entrées exactes sont dans les boules d'entrée, le résultat exact est dans la boule produite. À 60 chiffres décimaux, la racine de 2 vient avec un rayon de 5,33e-61 et 1/3 avec un rayon de 3,60e-61. Le reste (racine de 2)² − 2 n'est pas affiché comme zéro : c'est une boule de rayon 1,07e-60 qui contient zéro. Le calcul ne sait pas que ce reste est exactement nul, il sait qu'il est plus petit que son rayon. Le rayon est une borne portée par le calcul lui-même, sous la seule hypothèse que la bibliothèque est correcte.",
+      "definition_en": "Floating-point arithmetic returns a number without saying how many of its digits are right. Ball arithmetic handles pairs [m ± r], a midpoint and a radius, and rounds every operation outward: if the exact inputs lie in the input balls, the exact result lies in the produced ball. At 60 decimal digits, the square root of 2 comes with a radius of 5.33e-61 and 1/3 with a radius of 3.60e-61. The remainder (square root of 2)² − 2 is not displayed as zero: it is a ball of radius 1.07e-60 that contains zero. The computation does not know that this remainder is exactly zero, it knows that it is smaller than its radius. The radius is a bound carried by the computation itself, under the sole hypothesis that the library is correct.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c004"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "879cbead-471e-5778-86f0-1dbc0e058a25",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-annulation-catastrophique-pres-de-u-zero",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Le piège silencieux : annulation catastrophique près de u = 0",
+      "label_en": "The silent trap: catastrophic cancellation near u = 0",
+      "definition_fr": "La voie C du carnet 01 intègre exactement en v en passant par les racines r± = (B ± √(B² + 4AC))/(2A), avec A = βu. Quand u → 0, A → 0 : une racine part à l'infini, l'autre reste finie, et pour celle-ci le numérateur est une différence de deux nombres presque égaux divisée par un 2A minuscule. Pour (α, β, γ) = (1, 2, 5/2), la double précision rend 0,6116608853944083 à u = 10⁻¹⁵, faux dès le troisième chiffre, sans erreur ni avertissement ; la boule à 20 chiffres rend [0,61086 ± 4,06e-6], celle à 60 chiffres [0,61086048791610386497 ± 2,44e-21]. Le mécanisme se chiffre : la somme B + √(B² + 4AC) vaut environ 6,7 × 10⁻¹⁵ alors que chacun de ses termes vaut 1,5 en valeur absolue. Sur la même formule, la boule à 20 chiffres ne ment pas : en dessous de u = 10⁻⁸, son rayon grandit à peu près comme 1/u. Monter à 60 chiffres répare ces points, pas la cause : pour u assez petit, toute précision fixée finit par être dépassée.",
+      "definition_en": "Route C of the 01 notebook integrates exactly in v through the roots r± = (B ± √(B² + 4AC))/(2A), with A = βu. As u → 0, A → 0: one root goes to infinity, the other stays finite, and for the latter the numerator is a difference of two nearly equal numbers divided by a tiny 2A. For (α, β, γ) = (1, 2, 5/2), double precision returns 0.6116608853944083 at u = 10⁻¹⁵, wrong from the third digit on, without error or warning; the 20-digit ball returns [0.61086 ± 4.06e-6], the 60-digit one [0.61086048791610386497 ± 2.44e-21]. The mechanism is quantified: the sum B + √(B² + 4AC) is about 6.7 × 10⁻¹⁵ while each of its terms is 1.5 in absolute value. On the same formula, the 20-digit ball does not lie: below u = 10⁻⁸, its radius grows roughly like 1/u. Raising to 60 digits repairs these points, not the cause: for u small enough, every fixed precision is eventually exceeded.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c007"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "a541ca0b-e55b-56f0-bc3e-795b2e4474fb",
+        "8ff18349-e6f1-5069-a356-c7f1c298eccb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f47d4806-247d-5efb-b572-6577f53b8ab0",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-deux-ecritures-stables",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Récrire au lieu de pousser la précision : deux écritures stables",
+      "label_en": "Rewriting instead of raising precision: two stable forms",
+      "definition_fr": "Avec N = (1 − u)(α + γ) + βu, M = 2(1 − u)√(αγ) et s² = B² + 4βγ u(1 − u), l'identité N² − s² = M² fait disparaître les deux racines : I(u) = (2/s) ln((N + s)/M) = (2/N) ₂F₁(½, 1 ; 3/2 ; 1 − M²/N²). Plus de division par A, plus de différence de nombres voisins. À précision égale, 20 chiffres et u = 10⁻¹⁵, la forme récrite garde un rayon de 4,48e-20 là où la formule des racines en a un de 4,06e-6 : les chiffres étaient détruits par la formule, pas par la machine. Les deux écritures restent nécessaires : quand α = γ, par exemple sur le triangle équilatéral, la forme logarithmique est un 0/0 en u = 0 ; à l'autre extrémité, l'argument de la forme hypergéométrique tend vers 1, son point de branchement. À u = 0,7, leur écart est la boule [± 3,96e-59].",
+      "definition_en": "With N = (1 − u)(α + γ) + βu, M = 2(1 − u)√(αγ) and s² = B² + 4βγ u(1 − u), the identity N² − s² = M² removes both roots: I(u) = (2/s) ln((N + s)/M) = (2/N) ₂F₁(½, 1; 3/2; 1 − M²/N²). No more division by A, no more difference of neighbouring numbers. At equal precision, 20 digits and u = 10⁻¹⁵, the rewritten form keeps a radius of 4.48e-20 where the root formula has one of 4.06e-6: the digits were destroyed by the formula, not by the machine. Both forms remain necessary: when α = γ, for example on the equilateral triangle, the logarithmic form is a 0/0 at u = 0; at the other end, the argument of the hypergeometric form tends to 1, its branch point. At u = 0.7, their difference is the ball [± 3.96e-59].",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00a"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "879cbead-471e-5778-86f0-1dbc0e058a25"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bbe7a9c8-c684-53e4-8c92-86998cb7e3ba",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-quadrature-analyticite-et-queue",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Intégrer avec une borne : quadrature, drapeau d'analyticité et queue",
+      "label_en": "Integrating with a bound: quadrature, analyticity flag and tail",
+      "definition_fr": "`acb.integral` applique l'algorithme de Petras, décrit par Johansson pour Arb : bissection adaptative, quadrature de Gauss sur chaque morceau, et borne d'erreur calculée à partir des valeurs de l'intégrande sur des ellipses complexes entourant le morceau. La borne n'est valide que si la fonction est holomorphe à l'intérieur de ces ellipses : c'est pourquoi l'intégrande reçoit un drapeau `analytic` et doit rendre `nan` quand il ne peut pas le garantir. Un drapeau malhonnête rendrait la borne fausse sans aucun signal ; c'est la seule hypothèse que nous fournissons à la bibliothèque. Reste l'extrémité u = 1, où I diverge logarithmiquement : on s'arrête à 1 − ε et on borne la queue à la main. Comme s ≤ N, l'intégrale de I sur [1 − ε, 1] est majorée par T = (2/s_min) ε (ln(C/ε) + 1), avec C = N_max/√(αγ) ; la queue appartient à [0, T] et s'ajoute au résultat comme la boule [T/2 ± T/2].",
+      "definition_en": "`acb.integral` applies the Petras algorithm, described by Johansson for Arb: adaptive bisection, Gauss quadrature on each piece, and an error bound computed from the values of the integrand on complex ellipses surrounding the piece. The bound is valid only if the function is holomorphic inside these ellipses: this is why the integrand receives an `analytic` flag and must return `nan` when it cannot guarantee it. A dishonest flag would make the bound false without any signal; it is the only hypothesis that we supply to the library. Remains the end u = 1, where I diverges logarithmically: the integration stops at 1 − ε and the tail is bounded by hand. Since s ≤ N, the integral of I over [1 − ε, 1] is bounded above by T = (2/s_min) ε (ln(C/ε) + 1), with C = N_max/√(αγ); the tail belongs to [0, T] and is added to the result as the ball [T/2 ± T/2].",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00c"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "f47d4806-247d-5efb-b572-6577f53b8ab0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "83db0fae-b8d1-5d3c-b799-af8c9e891420",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-j-certifie-rayon-fixe-par-la-coupure",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "J certifié : un rayon fixé par la coupure",
+      "label_en": "Certified J: a radius set by the cutoff",
+      "definition_fr": "J(1, 2, 5/2) = [1,3427652838373602509493999785283837733803875244791 ± 6,68e-50], avec une queue majorée par 7,96e-50, en 0,5 s, pour une coupure ε = 2⁻¹⁷⁰. Le nombre affiché n'est plus une estimation : sous les hypothèses énoncées, J est dans la boule. Le rayon vaut la moitié de la borne de queue : la quadrature est plus fine que la coupure, et c'est k qu'il faut augmenter pour gagner des chiffres, à condition que la précision de travail suive. La borne se retrouve à la main : près de u = 1, s ≈ N ≈ β = 2 et C ≈ 1,26 ; avec ε ≈ 6,7 × 10⁻⁵², ln(C/ε) ≈ 118, d'où T ≈ 119 ε ≈ 8 × 10⁻⁵⁰. Dix bits de plus sur k divisent donc la queue par près de mille. L'exercice 2 fait mesurer le rayon et la borne de queue pour k = 60, 100, 170 et 260, puis sous une précision de travail de 90 chiffres.",
+      "definition_en": "J(1, 2, 5/2) = [1.3427652838373602509493999785283837733803875244791 ± 6.68e-50], with a tail bounded by 7.96e-50, in 0.5 s, for a cutoff ε = 2⁻¹⁷⁰. The displayed number is no longer an estimate: under the stated hypotheses, J lies in the ball. The radius is half the tail bound: the quadrature is finer than the cutoff, and it is k that must be increased to gain digits, provided the working precision follows. The bound is recovered by hand: near u = 1, s ≈ N ≈ β = 2 and C ≈ 1.26; with ε ≈ 6.7 × 10⁻⁵², ln(C/ε) ≈ 118, hence T ≈ 119 ε ≈ 8 × 10⁻⁵⁰. Ten more bits on k therefore divide the tail by nearly a thousand. Exercise 2 has the radius and the tail bound measured for k = 60, 100, 170 and 260, then under a working precision of 90 digits.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c020"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "bbe7a9c8-c684-53e4-8c92-86998cb7e3ba"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e9946e58-1fe1-53c2-8577-3b97160c1b18",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-controle-qui-peut-echouer",
+      "decimal_path": "5.6",
+      "depth": 1,
+      "label_fr": "Un contrôle qui ne peut pas échouer n'est pas un contrôle",
+      "label_en": "A control that cannot fail is not a control",
+      "definition_fr": "Le test naturel, « la différence des deux valeurs contient-elle zéro ? », a un angle mort : une boule non finie, ou de rayon énorme, contient zéro. Évaluée en u = 1 − 2⁻¹⁵⁰ à la précision de travail de soixante chiffres, l'écriture ₂F₁ rend `nan` : son argument 1 − M²/N² ne diffère de 1 que d'environ 2⁻³⁰⁰, alors que soixante chiffres décimaux ne font qu'à peu près 200 bits, et la boule de l'argument contient le point de branchement. Pourtant `(valeur − 1).contains(0)` répond vrai : il aurait « validé » l'égalité I(u) = 1. La fonction `certifie` exige en plus une valeur finie et un rayon sous la tolérance, 10⁻⁴⁰ ; c'est elle, et jamais `contains(0)` seul, qui sert dans la suite.",
+      "definition_en": "The natural test, “does the difference of the two values contain zero?”, has a blind spot: a non-finite ball, or one of huge radius, contains zero. Evaluated at u = 1 − 2⁻¹⁵⁰ at the working precision of sixty digits, the ₂F₁ form returns `nan`: its argument 1 − M²/N² differs from 1 by only about 2⁻³⁰⁰, whereas sixty decimal digits make only about 200 bits, and the ball of the argument contains the branch point. Yet `(valeur − 1).contains(0)` answers true: it would have “validated” the equality I(u) = 1. The function `certifie` additionally requires a finite value and a radius under the tolerance, 10⁻⁴⁰; it, and never `contains(0)` alone, is used afterwards.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c010"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "a541ca0b-e55b-56f0-bc3e-795b2e4474fb",
+        "f47d4806-247d-5efb-b572-6577f53b8ab0"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "71730c43-dfb8-52c5-a46a-ccbb07e89d75",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-formule-des-trois-angles",
+      "decimal_path": "5.7",
+      "depth": 1,
+      "label_fr": "Confronter à la formule des trois angles",
+      "label_en": "Comparing with the three-angle formula",
+      "definition_fr": "Davydychev et Delbourgo (1998, équation 1.2) expriment le triangle sans masse, dans le domaine λ = α² + β² + γ² − 2αβ − 2βγ − 2γα < 0, à l'aide des angles θ du triangle de côtés √α, √β, √γ, dont l'aire vaut √(−λ)/4. Ramenée à la normalisation de J du carnet : J = (2/√(−λ)) [Cl₂(2θ_α) + Cl₂(2θ_β) + Cl₂(2θ_γ)], avec Cl₂(φ) = Im Li₂(e^{iφ}). La formule couvre tout le domaine réalisable, pas seulement la famille isocèle du carnet 01. Le carnet ne la redémontre pas : il la confronte à la quadrature certifiée sur sept cinématiques, points non isocèles compris. Les deux calculs ne peuvent pas y être distingués : les écarts, certifiés, valent de 1,6e-49 à 5,3e-50, soit à chaque ligne la borne de queue de la cinématique. L'un intègre une fonction d'une variable, l'autre évalue des dilogarithmes en trois angles. L'exercice 1 fait certifier une cinématique nouvelle, (3, 5, 7).",
+      "definition_en": "Davydychev and Delbourgo (1998, equation 1.2) express the massless triangle, in the domain λ = α² + β² + γ² − 2αβ − 2βγ − 2γα < 0, using the angles θ of the triangle of sides √α, √β, √γ, whose area is √(−λ)/4. Brought to the normalization of J of the notebook: J = (2/√(−λ)) [Cl₂(2θ_α) + Cl₂(2θ_β) + Cl₂(2θ_γ)], with Cl₂(φ) = Im Li₂(e^{iφ}). The formula covers the whole realizable domain, not only the isosceles family of the 01 notebook. The notebook does not rederive it: it compares it with the certified quadrature on seven kinematics, non-isosceles points included. The two computations cannot be told apart there: the gaps, certified, range from 1.6e-49 to 5.3e-50, which is at each line the tail bound of the kinematics. One integrates a function of one variable, the other evaluates dilogarithms at three angles. Exercise 1 has a new kinematics certified, (3, 5, 7).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01e"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "83db0fae-b8d1-5d3c-b799-af8c9e891420"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "acca158a-8b3f-5dac-a0cd-0ea4e3cf3158",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-nombres-du-carnet-01-confirmes",
+      "decimal_path": "5.8",
+      "depth": 1,
+      "label_fr": "Les nombres du carnet 01 résistent à la certification",
+      "label_en": "The numbers of the 01 notebook withstand certification",
+      "definition_fr": "Le carnet 01 imprime des valeurs avec un nombre de décimales donné. Pour chacune des six cinématiques, l'écart à la boule certifiée reste sous une unité de la dernière décimale imprimée. Sur la famille isocèle, aux angles ψ de 30, 45, 120 et 150 degrés, sa forme fermée 2 Cl₂(ψ)/sin ψ s'accorde avec la quadrature certifiée. Ce contrôle pouvait échouer : les rayons sont de l'ordre de 10⁻⁴⁹, très en dessous de la dernière décimale imprimée (entre 10⁻²¹ et 10⁻²⁹), si bien qu'une erreur de deux unités sur ce dernier chiffre aurait été vue. Le carnet 01 avait établi ces nombres par accord entre méthodes flottantes ; ils portent maintenant une borne.",
+      "definition_en": "The 01 notebook prints values with a given number of decimals. For each of the six kinematics, the gap to the certified ball stays under one unit of the last printed digit. On the isosceles family, at the angles ψ of 30, 45, 120 and 150 degrees, its closed form 2 Cl₂(ψ)/sin ψ agrees with the certified quadrature. This control could have failed: the radii are of the order of 10⁻⁴⁹, far below the last printed digit (between 10⁻²¹ and 10⁻²⁹), so an error of two units on that last digit would have been seen. The 01 notebook had established these numbers by agreement between floating-point methods; they now carry a bound.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c016"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "83db0fae-b8d1-5d3c-b799-af8c9e891420",
+        "71730c43-dfb8-52c5-a46a-ccbb07e89d75",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": []
+    },
+    {
+      "id": "187ad4b7-5a84-5878-b934-3a3dc7c55370",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-differences-prouvees-jamais-egalites",
+      "decimal_path": "5.9",
+      "depth": 1,
+      "label_fr": "Les boules prouvent des différences, jamais des égalités",
+      "label_en": "Balls prove differences, never equalities",
+      "definition_fr": "Deux boules qui se recouvrent signifient seulement « indiscernables à ce rayon » ; deux boules disjointes prouvent que les deux nombres diffèrent. Deux formules fausses sont testées sur (1, 1, 2) : l'oubli du facteur 2 dans l'argument de Cl₂ donne un écart [−1,0478 ± 2,13e-5], la bonne formule décalée de 10⁻⁴⁰ un écart [−1,0000e-40 ± 2e-49] ; les deux excluent zéro, les deux formules sont réfutées, y compris celle qui ne diffère qu'à la quarantième décimale. La résolution est fixée par le rayon, de l'ordre de 10⁻⁴⁹ ; un décalage de 10⁻⁵⁵, lui, serait passé inaperçu. Quand l'écart contient zéro, on sait que |J − F| est plus petit que le rayon, pas que J = F : l'égalité est un théorème, démontré dans l'article, et aucun nombre de décimales ne le remplace. L'exercice 3 fait tester une formule concurrente, G = (4/(3√(−λ))) [Cl₂(θ_α) + Cl₂(θ_β) + Cl₂(θ_γ)], sur (1, 1, 1) puis sur (1, 1, 2), et demande ce que conclure d'un accord certifié obtenu en un seul point.",
+      "definition_en": "Two overlapping balls mean only “indistinguishable at this radius”; two disjoint balls prove that the two numbers differ. Two wrong formulas are tested on (1, 1, 2): omitting the factor 2 in the argument of Cl₂ gives a gap [−1.0478 ± 2.13e-5], the right formula shifted by 10⁻⁴⁰ a gap [−1.0000e-40 ± 2e-49]; both exclude zero, both formulas are refuted, including the one that differs only at the fortieth decimal. The resolution is set by the radius, of the order of 10⁻⁴⁹; a shift of 10⁻⁵⁵, for its part, would have gone unnoticed. When the gap contains zero, one knows that |J − F| is smaller than the radius, not that J = F: the equality is a theorem, proved in the article, and no number of decimals replaces it. Exercise 3 has a competing formula, G = (4/(3√(−λ))) [Cl₂(θ_α) + Cl₂(θ_β) + Cl₂(θ_γ)], tested on (1, 1, 1) then on (1, 1, 2), and asks what to conclude from a certified agreement obtained at a single point.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c022"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "e9946e58-1fe1-53c2-8577-3b97160c1b18",
+        "71730c43-dfb8-52c5-a46a-ccbb07e89d75"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "f7429b1e-575f-5441-9222-24789c233293",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-bord-du-domaine",
+      "decimal_path": "5.10",
+      "depth": 1,
+      "label_fr": "Au bord du domaine : la formule est plus étroite que l'objet",
+      "label_en": "At the edge of the domain: the formula is narrower than the object",
+      "definition_fr": "Quand √γ = √α + √β, le triangle est aplati : λ = 0, l'aire est nulle et la formule des trois angles prend la forme 0/0. Au-delà, aucun triplet de moments euclidiens ne réalise la cinématique ; l'intégrale, elle, reste définie tant que les trois coefficients sont positifs. Pour (1, 1, γ), à γ = 3,999999 les deux calculs répondent encore la même valeur. Sur le triangle aplati, γ = 4, la formule rend `nan`, ses angles valant 0, 0 et π, alors que la quadrature certifie une valeur qui s'accorde avec 2 ln 2, la limite annoncée par l'exercice 2 du carnet 01. À γ = 5, λ = 5 > 0 et l'un des cosinus vaut −3/2 : il n'y a plus d'angle réel, mais l'intégrale se calcule toujours. Le domaine de la formule est plus étroit que celui de l'objet qu'elle décrit.",
+      "definition_en": "When √γ = √α + √β, the triangle is flat: λ = 0, the area is zero and the three-angle formula takes the form 0/0. Beyond that, no triplet of Euclidean momenta realizes the kinematics; the integral, for its part, remains defined as long as the three coefficients are positive. For (1, 1, γ), at γ = 3.999999 the two computations still return the same value. On the flat triangle, γ = 4, the formula returns `nan`, its angles being 0, 0 and π, whereas the quadrature certifies a value that agrees with 2 ln 2, the limit announced by exercise 2 of the 01 notebook. At γ = 5, λ = 5 > 0 and one of the cosines is −3/2: there is no longer a real angle, but the integral can still be computed. The domain of the formula is narrower than that of the object it describes.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01c"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "71730c43-dfb8-52c5-a46a-ccbb07e89d75"
       ],
       "matches": []
     }
