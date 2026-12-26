@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2028:CoursIA
+python_sha: 8713c468efa057a1b78ca862f0fc672fb0902fdf
+csharp_sha: 9d3a13884ae8bf11a8ea7ef0260c7e8bb89ed916
+content_python_sha: c5abd72c7a53614819f791682200ef16ab0b4c55c69ed1f05ea50d5ddaa62d80
+content_csharp_sha: 7b1240f3e6feac4eeb62b1cbde9eb2ef0d1d03e4ee7ce8d434aeea8f0f17fe85
+rust_sha: 1f017bf1246159623681f8b64c9e5e8c0487ace4
+content_rust_sha: d946f2e1f6ed27565cd369e7f317091b3b5646f856125e26d42e0f186a9cd688
+reason: 'Fusion de main apres 0042 : section 11 Python conservee, corrections de prose
+  de la section 10 Python et Rust et du benchmark C# conservees ; aucune modification
+  de code ou de sortie par rapport a main.'
+audit_kind: manual
