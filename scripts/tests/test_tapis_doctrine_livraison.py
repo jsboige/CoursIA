@@ -43,7 +43,7 @@ from coordination.tapis_preuve import Preuve
 pytestmark = pytest.mark.usefixtures("forbid_shell_escape")
 
 #: Les reperes des temoins -- les chemins sont ceux des issues mesurees.
-GROTH = "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck"
+GROTH = "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck"
 ANALYSE = "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse"
 ICT = "MyIA.AI.Notebooks/IIT/ICT-Series/ict"
 TEST_QUOTIENT = f"{ICT}/tests/test_quotient_actions.py"

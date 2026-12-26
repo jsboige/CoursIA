@@ -786,17 +786,17 @@
       "target": "scripts/pisot_monolith.sh"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck.lean",
       "surface": "code-comment",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.en.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.en.md",
       "surface": "md-prose",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.md",
       "surface": "md-prose",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
     },
