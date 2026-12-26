@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 76825b8e875da24e045a6cca6f45fd3e96c5dab8
+csharp_sha: adb9e43ea00ba3871b6288adb12f5ddfb65b4ff5
+content_python_sha: 9a00b9bc595995dafb29b57e47212a2fdd6f60c84b715849da4a350c8ee4865b
+content_csharp_sha: fec844d1718ed2b485e4c44c1cad38c4bf35a438ad2b871bb419dc37f834ab8d
+rust_sha: 78371196931a2bee38f2986d6c243b75bd15995c
+content_rust_sha: 0f0203e671bec7e83ef52b1bc8fc1d46f785321e508eb9f6ce1f0af2de07a9eb
+reason: 'relu les deux carnets : statut des deux preprints, convexite de f, valeurs
+  imprimees reprises ; jumeau Rust inchange'
+audit_kind: manual
