@@ -82,6 +82,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1024,7 +1025,11 @@ def _measure(base, args_obj):
     try:
         from pathlib import Path
         # Path is taken from env var or .git/PR_BODY
-        pr_body_path = Path(os.environ.get("PR_BODY_FILE", "/tmp/pr_body"))
+        pr_body_path = Path(
+            os.environ.get(
+                "PR_BODY_FILE", os.path.join(tempfile.gettempdir(), "pr_body")
+            )
+        )
         if pr_body_path.exists():
             pr_body = pr_body_path.read_text(encoding="utf-8", errors="replace")
     except (ImportError, OSError):
