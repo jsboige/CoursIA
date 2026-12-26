@@ -1,0 +1,13 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: f306362b5bdf9a11d24d7a46e850356ced8cfd11
+csharp_sha: e05343f2eb22380a0e9ac2c45930e7b38e586a30
+content_python_sha: 67e1ed26a8947fc59e98477e1c9d90d54653e9f9aca04e557875582e613769a0
+content_csharp_sha: 8d127d8a1e037191095f7a6414704623f66303b4bd9c7dc20585740cb2a2717c
+reason: 'Fournée F1 de #19297, blocs de fin canoniques sur les deux côtés Python/C#
+  (markdown seul) : ajout de « À retenir » et de « Vérifiez votre compréhension »
+  (4 questions, réponses repliées) ; la liste « Pour aller plus loin » existante garde
+  ses six entrées et reçoit en tête le carnet suivant (12) ; +3 cellules markdown
+  de chaque côté, tableau des mesures inchangé ; aucune cellule de code ni sortie
+  modifiée (comparé à HEAD).'
+audit_kind: manual
