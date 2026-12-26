@@ -1,0 +1,14 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: c0dc5f196cddf29311864ecb77f16be158c6a89d
+csharp_sha: af61958c5247b97a4c6761c7710579595a70c0b2
+content_python_sha: 72b61f6ec62d8039fc7e3c1db40b19cd3a4e2e498b518f458ad0d65187df1514
+content_csharp_sha: 7ae08e8568da9f23580c681c78b4563581a5e6449224f3fe83cee78f5bb803e2
+reason: 'Deplacement de la sous-serie Grothendieck (SymbolicAI/Lean/Grothendieck ->
+  SciencesCalcul/Mathematiques/Grothendieck, #29533), apres la deuxieme fusion de
+  main (bbb7c26ed1). Mesure par comparaison de chaque cellule aux blobs d''origin/main
+  : Python et C#, 30 cellules chacun ; cellule 29 markdown differente, le lien GROTH-02
+  passant de Grothendieck/GROTH-02-Tribut-Python.ipynb a ../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb
+  ; 9 cellules de code identiques des deux cotes ; sorties, execution_count et metadata
+  identiques ; 0 lien relatif sans cible.'
+audit_kind: measured

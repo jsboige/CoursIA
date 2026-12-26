@@ -60,6 +60,7 @@ CHEMIN_LAKE = "**/*.lean"
 CHEMINS_PAGES = (
     "docs/reference/lean-*.md",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+    "MyIA.AI.Notebooks/GameTheory/README.md",
 )
 CHEMINS_GENERATEURS = (
     "scripts/lean/lean_*.py",
