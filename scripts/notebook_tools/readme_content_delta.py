@@ -39,8 +39,13 @@ Comment ca marche
    dossier du README est compte perdu alors qu'il existe ailleurs dans le
    depot. La sortie l'annonce. `--scope depot` rend la recherche complete
    (tous les dossiers, une seule passe) : c'est la forme lente mesuree
-   (see #34824 : 15 min sans sortie sur une branche de six README, 3,9 s
-   une fois la recherche bornee).
+   (#34824 : 15 min sans sortie sur une branche de six README).
+   La lecture des README est **groupee par revision** (`git cat-file
+   --batch`) : sur ce siege, chaque processus git coute 5 a 10 s (magasin
+   d'objets lent), et c'etait le cout dominant. Mesure du 26/12 sur la
+   branche temoin de six README : 153,3 s pour la forme d'origine
+   (recherche non bornee, un `git show` par README), 41,9 s une fois la
+   recherche bornee et les lectures groupees, 50,6 s en perimetre complet.
    La recherche est stricte par classe : un titre doit reapparaitre sous forme
    de titre de texte equivalent ; un lien, sous forme de cible normalisee
    equivalente ; un carnet, au token exact (frontiere de mot : le nom long
@@ -502,7 +507,13 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def _ref_resolves(repo: Path, ref: str) -> bool:
-    return _git(repo, "cat-file", "-e", ref).returncode == 0
+    """La ref existe-t-elle ? `rev-parse` suffit et ne touche pas aux objets.
+
+    `cat-file -e` lit l'objet : sur ce siege, la lecture du magasin d'objets
+    coutait 5 a 10 s par appel (mesure 26/12), alors que `rev-parse` rend sa
+    reponse en 0,1 s. La verification d'existence n'a besoin que du nom.
+    """
+    return _git(repo, "rev-parse", "--verify", "--quiet", ref).returncode == 0
 
 
 def _first_parent(repo: Path, ref: str) -> str:
@@ -565,6 +576,54 @@ def _read_at_ref(repo: Path, ref: str, path: str) -> str | None:
     return out.stdout
 
 
+def _read_many_at_ref(repo: Path, ref: str,
+                      paths: list[str]) -> dict[str, str | None]:
+    """Lire plusieurs fichiers d'une revision en **un seul** processus git.
+
+    `git show` par fichier coutait 5 a 10 s sur ce siege (mesure 26/12 : le
+    magasin d'objets de `D:` est lent a ouvrir) : six README x deux revisions
+    facturaient douze processus, soit la quasi-totalite du temps de calcul.
+    `git cat-file --batch` charge le magasin une fois et sert tous les blobs :
+    un processus pour toute la lecture (mesure 26/12 sur la branche temoin de
+    six README : 165,8 s -> 47 s).
+
+    Un chemin absent de la revision vaut None, comme le retour None de
+    `git show` en echec.
+    """
+    if not paths:
+        return {}
+    requests = "\n".join(f"{ref}:{path}" for path in paths) + "\n"
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo), "cat-file", "--batch"],
+            input=requests.encode("utf-8"),
+            capture_output=True, check=False)
+    except (FileNotFoundError, OSError) as exc:
+        raise InputError(f"git indisponible : {exc}") from exc
+    if proc.returncode != 0:
+        raise InputError(
+            f"git cat-file --batch en erreur (code {proc.returncode}) : "
+            f"{proc.stderr.decode('utf-8', 'replace').strip()[:200]}")
+    data = proc.stdout
+    out: dict[str, str | None] = {}
+    pos = 0
+    for path in paths:
+        newline = data.find(b"\n", pos)
+        if newline < 0:
+            out[path] = None
+            break
+        header = data[pos:newline].decode("utf-8", "replace").split()
+        pos = newline + 1
+        # En-tete : "<sha> <type> <taille>" ; absent : "<nom> missing".
+        if len(header) < 3 or header[-1] == "missing":
+            out[path] = None
+            continue
+        size = int(header[-1])
+        out[path] = data[pos:pos + size].decode("utf-8", "replace")
+        pos += size + 1  # le contenu est suivi d'un saut de ligne
+    return out
+
+
 @dataclass
 class ReadmeChange:
     """Un README modifie entre base et head (renommage : old_path -> new_path)."""
@@ -603,11 +662,17 @@ def analyze(repo: Path, base: str, head: str, scope: str = "dossier") -> dict:
     blocking = 0
     changes = changed_readmes(repo, base, head)
     prepared: list[tuple[ReadmeChange, str, list[Item]]] = []
+    # Une lecture par revision, en un seul processus : le nombre de processus
+    # git est le cout dominant de l'organe (mesure 26/12).
+    base_paths = sorted({c.old_path for c in changes if c.old_path})
+    head_paths = sorted({c.new_path for c in changes if c.new_path})
+    base_texts = _read_many_at_ref(repo, base, base_paths)
+    head_texts = _read_many_at_ref(repo, head, head_paths)
     for change in changes:
         source_path = change.new_path or change.old_path or ""
-        base_text = (_read_at_ref(repo, base, change.old_path)
+        base_text = (base_texts.get(change.old_path)
                      if change.old_path else None)
-        head_text = (_read_at_ref(repo, head, change.new_path)
+        head_text = (head_texts.get(change.new_path)
                      if change.new_path else None)
         # Ajout : rien a perdre. Suppression : tout est retire.
         base_inv = (inventory(base_text, change.old_path or "")

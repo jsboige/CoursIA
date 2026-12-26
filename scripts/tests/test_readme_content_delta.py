@@ -493,3 +493,32 @@ def test_sortie_annonce_le_perimetre_et_son_caractere_majorant(tmp_path):
     assert "majorant" in result.stdout
     complet = _run_organ(repo, "--commit", head, "--scope", "depot")
     assert "[PERIMETRE] tout le depot" in complet.stdout
+
+
+def test_lecture_par_lot_rend_le_meme_contenu_que_git_show(tmp_path):
+    """La lecture en un seul processus remplace `git show` fichier par fichier.
+
+    Elle doit rendre le meme contenu, octet pour octet, et None pour un
+    chemin absent de la revision (comme le retour None de `git show` en
+    echec).
+    """
+    repo = _init_repo(tmp_path)
+    head = _commit(repo, {"series/README.md": "# Serie\n\nTexte accentue.\n",
+                          "series/Autre.md": "# Autre\n"}, "base")
+    lus = mod._read_many_at_ref(repo, head,
+                                ["series/README.md", "series/Autre.md",
+                                 "series/Absent.md"])
+    for path in ("series/README.md", "series/Autre.md"):
+        attendu = subprocess.run(
+            ["git", "-C", str(repo), "show", f"{head}:{path}"],
+            capture_output=True, check=True).stdout.decode("utf-8")
+        assert lus[path] == attendu
+    assert lus["series/Absent.md"] is None
+
+
+def test_ref_inconnue_non_resolue(tmp_path):
+    """`_ref_resolves` se leve de `rev-parse` : le nom se suffit."""
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"README.md": "# Doc\n"}, "base")
+    assert mod._ref_resolves(repo, "HEAD")
+    assert not mod._ref_resolves(repo, "refs/inconnue/head")
