@@ -1,0 +1,14 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: 11b64a2432877e3915b89d679cdf8d758e5f7743
+content_python_sha: 869a19e5c4d8c513772ad91bcaff2c3f0af883228b97e54e367d77f5b60a5755
+rust_sha: 802525999bf789e85cf6210a63b4f11748abcd27
+content_rust_sha: 2345ec33845e82794fbad9d603594a34f10a138e14c3f5fa18124f7093fbf817
+reason: 'Intégration du portage C# QC-Py-Cloud-11-RegimeSwitching-CSharp (issue #34948)
+  : dans le jumeau Python, seule la cellule 0 (markdown) a changé — le lien ` | [jumeau
+  C#](QC-Py-Cloud-11-RegimeSwitching-CSharp.ipynb)` ajouté en fin de barre de navigation
+  étendue (ligne 0). Aucune autre cellule, clé de plus haut niveau, sortie, ordre
+  ni prose modifiés : 23 cellules comparées en JSON entre le point commun bbb7c26ed18f
+  et la tête c31ee7dafe7. Côté Rust inchangé (blob 802525999bf7). Mesuré par la lane
+  le 2026-12-26 ; le filtre automatique du harnais ne couvre que les portages Rust.'
+audit_kind: manual
