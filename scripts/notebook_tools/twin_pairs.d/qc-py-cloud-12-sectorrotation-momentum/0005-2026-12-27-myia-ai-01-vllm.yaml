@@ -1,0 +1,21 @@
+date: '2026-12-27'
+by: myia-ai-01:vllm
+python_sha: a6de25a7ef221ec05c103ccfdf62bd50b0946572
+csharp_sha: 053c775eb2df0f1fa7b171fa120879ff3b41fd2e
+content_python_sha: ae5035a8240b223458afa11ee6649465508906ecd6cf72279ecb3fbaa7e5621c
+content_csharp_sha: b13ebcc2f5cdff2b97f6383e0fc63bddbea67663d0108dd4060571ce8d5b733e
+rust_sha: 87a6b0733fd36533f251aba77630a6949adc9957
+content_rust_sha: 5426c4b63eb03778843998c8a79d88eab98c38faeb886ab3ec4d6d3b2b82188f
+reason: 'Attestation a trois cotes de la paire, ecrite apres le dernier commit du
+  jumeau C# (23cf986e324). Dans QC-Py-Cloud-12-SectorRotation-Momentum-CSharp, seule
+  la cellule 0 (markdown) a change depuis le portage : la barre de navigation finit
+  par « | [jumeau Rust](QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb) | [jumeau
+  Python](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) », comme les trois
+  autres jumeaux C# du lot ; 24 cellules comparees en JSON avant et apres, aucune
+  autre cellule, cle de plus haut niveau, sortie ni metadonnee modifiee. Cote Python
+  : seule la cellule 0 (markdown) differe de main (lien « jumeau C# » ajoute en fin
+  de barre de navigation). Cote Rust inchange par la branche. Lecture des trois cotes
+  par la lane le 2026-12-27 ; le filtre automatique du harnais ne couvre que les portages
+  Rust. Remplace les attestations 0003 (deux cotes) et 0004 du 2026-12-26, ecrites
+  avant ce dernier commit du carnet.'
+audit_kind: manual
