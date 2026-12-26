@@ -197,6 +197,10 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # Attestation de parite historique (#25461) : l'entree known_differences
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
     # quelle (le renvoi pointe le README du dossier, pas le carnet).
+    # Les deux formes sont declarees : la fiche est encore a plat
+    # (twin_pairs.d/search-02b-networkx.yaml) ; la forme miroir reste
+    # preservee au cas ou la migration la deplace (#32023).
+    "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
     "scripts/notebook_tools/twin_pairs.d/Search/Part1-Foundations/search-02b-networkx.yaml",
     # #31009 : les DEUX fichiers de test de cette vague citent l'ancien nom
     # comme ENTREE du test -- `canonical_target("Audio-02-8-...ipynb")` doit

@@ -235,18 +235,28 @@ def descriptor_map(registry_dir: Path) -> dict[str, Path]:
     Mémoïsée par registre : les écritures d'attestations interrogent cette
     table par paire, et une découverte par écriture coûterait un rglob sur
     l'intégralité du registre (mesure : ~7 700 fichiers).
+
+    Un slug présent à plusieurs emplacements (forme plate et miroir) est une
+    ambiguïté de registre : elle est refusée avec les deux chemins nommés,
+    comme dans `resolve_pair_paths`. Choisir le premier venu laisserait
+    `check_twin_parity` lire et écrire la fiche miroir sans que le résolveur
+    ne le sache — l'ambiguïté doit échouer avant toute écriture.
     """
-    return {
-        slug: paths[0]
-        for slug, paths in _descriptors_by_slug(Path(registry_dir)).items()
-    }
+    by_slug = _descriptors_by_slug(Path(registry_dir))
+    for slug, paths in by_slug.items():
+        if len(paths) > 1:
+            raise ValueError(
+                f"paire {slug!r} présente à plusieurs emplacements: "
+                + ", ".join(str(path) for path in paths)
+            )
+    return {slug: paths[0] for slug, paths in by_slug.items()}
 
 
 def _descriptors_by_slug(registry_dir: Path) -> dict[str, list[Path]]:
     """Table `{slug: [desripteurs]}` — les doublons restent visibles.
 
-    `descriptor_map` garde le premier ; le résolveur, lui, doit **voir** les
-    doublons pour refuser un registre ambigu (#31742).
+    `descriptor_map` et le résolveur voient tous deux les doublons et refusent
+    un registre ambigu avec les deux chemins nommés (#31742).
     """
     root = Path(registry_dir)
     cached = _DESCRIPTOR_CACHE.get(root)

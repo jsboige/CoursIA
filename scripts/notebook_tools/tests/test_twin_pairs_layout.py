@@ -9,7 +9,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import jumeaux.twin_parity_base as twin_parity_base  # noqa: E402
-from jumeaux.twin_pairs_layout import discover_fiches, resolve_pair_paths  # noqa: E402
+from jumeaux.twin_pairs_layout import (  # noqa: E402
+    audit_dirs_for,
+    descriptor_map,
+    discover_fiches,
+    resolve_pair_paths,
+)
 
 
 def test_resolves_flat_descriptor_and_audits_in_both_layouts(tmp_path: Path) -> None:
@@ -139,3 +144,35 @@ def test_new_pair_target_follows_the_notebook_parent(tmp_path: Path) -> None:
     assert paths.descriptor == (
         registry / "Probas" / "DecisionTheory" / "DecPyMC" / "dt-9.yaml"
     )
+
+
+def test_descriptor_map_refuses_mixed_flat_and_mirrored_registry(tmp_path: Path) -> None:
+    """Registre mixte p.yaml + family/p.yaml : la table de descripteurs ne
+    doit pas choisir silencieusement la fiche miroir (tri alphabetique) —
+    elle refuse comme le résolveur, les deux chemins nommes."""
+    registry = tmp_path / "twin_pairs.d"
+    flat_descriptor = registry / "p.yaml"
+    mirrored_descriptor = registry / "family" / "p.yaml"
+    flat_descriptor.parent.mkdir(parents=True)
+    mirrored_descriptor.parent.mkdir(parents=True)
+    flat_descriptor.write_text("name: P\n", encoding="utf-8")
+    mirrored_descriptor.write_text("name: P\n", encoding="utf-8")
+
+    with pytest.raises(ValueError) as error:
+        descriptor_map(registry)
+
+    assert "p" in str(error.value)
+    assert str(flat_descriptor) in str(error.value)
+    assert str(mirrored_descriptor) in str(error.value)
+
+    with pytest.raises(ValueError):
+        audit_dirs_for(registry, "p")
+
+
+def test_descriptor_map_maps_a_single_flat_fiche(tmp_path: Path) -> None:
+    registry = tmp_path / "twin_pairs.d"
+    flat_descriptor = registry / "p.yaml"
+    flat_descriptor.parent.mkdir(parents=True)
+    flat_descriptor.write_text("name: P\n", encoding="utf-8")
+
+    assert descriptor_map(registry) == {"p": flat_descriptor}
