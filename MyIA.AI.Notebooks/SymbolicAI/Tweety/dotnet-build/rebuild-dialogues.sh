@@ -110,7 +110,7 @@ for m in dung agents prob dialogues; do
   fi
 done
 
-# Math transitive deps (same as rebuild-5shades.sh / rebuild-causal.sh).
+# Math transitive deps (same as rebuild-5shades.sh / rebuild-causal-1.30.sh).
 _M2A="https://"
 _M2B="repo1.maven.org/maven2"
 M2="${_M2A}${_M2B}"
@@ -456,4 +456,4 @@ with zipfile.ZipFile(r'$WIN_OUT_JAR') as z:
 echo ""
 echo "=== DONE ==="
 echo "Next: dotnet build dotnet-build/build-TweetyDialoguesShade.csproj -c Release"
-echo "Then: cp dotnet-build/bin/Release/net8.0/org.tweetyproject.tweety-dialogues.dll ../libs/"
+echo "Then: cp dotnet-build/bin/Release/net8.0/org.tweetyproject.tweety-dialogues.dll MyIA.AI.Notebooks/SymbolicAI/Tweety/org.tweetyproject.tweety-dialogues.dll"

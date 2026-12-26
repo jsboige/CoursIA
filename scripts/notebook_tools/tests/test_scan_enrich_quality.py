@@ -256,6 +256,178 @@ class TestSolutionLeak:
         ]
         assert scan_solution_leak(cells) == []
 
+    def test_cell_counting_lean_sorry_is_not_an_exercise(self):
+        """#34727: a cell that COUNTS the `sorry` occurrences of a Lean file
+        is not a student exercise -- the `sorry`s live in string literals and
+        in comments. The Lean excerpt in front of it is the quotation of the
+        formalisation (the modules it names), not a leaked solution.
+        The cells are the ones of the KNOTS-01 C# twin, trimmed."""
+        cells = [
+            _md("## 4.1 Preuve de Piccirillo (2020) -- Le formalisme Lean\n"
+                "La chaine logique, module par module :\n"
+                "```lean\n"
+                "/-! ## 1. Mutation de Conway -- `Mutation.lean` -/\n"
+                "structure ConwaySphere where\n  points : Fin 4 -> Nat\n"
+                "def AreMutants (k1 k2 : Knot) : Prop :=\n"
+                "  exists (d1 d2 : KnotDiagram), ...\n"
+                "/-! ## 2. Codes PD -- `ConwayPD.lean` -/\n"
+                "/-! ## 3. Polynome d'Alexander trivial -- `AlexanderTrivial.lean` -/\n"
+                "theorem conway_trivial_alexander : delta(conway) = 1\n"
+                "```\n"
+                "La cellule suivante lit `knot_lean/Knots/Conway.lean`."),
+            _code("using System.IO;\n"
+                  "// Extrait structure d'un fichier Lean : compte naive de 'sorry'.\n"
+                  "static class LeanExtract\n{\n"
+                  "    public static (int decls, int sorry) Extraire(string chemin)\n"
+                  "    {\n"
+                  "        string src = File.ReadAllText(chemin, Encoding.UTF8);\n"
+                  "        if (src.Contains(\"sorry\")) { }\n"
+                  "        return (0, CountOccurrences(src, \"sorry\"));\n"
+                  "    }\n"
+                  "}\n"
+                  "string conwayPath = \"knot_lean/Knots/Conway.lean\";\n"
+                  "Console.WriteLine(\"Le contenu a migre dans Mutation.lean, "
+                  "ConwayPD.lean et AlexanderTrivial.lean.\");\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_lean_sorry_placeholder_still_fires(self):
+        """The positive witness: a `sorry` PLACEHOLDER in code position still
+        marks the cell as an exercise, so the proof in front of it is still
+        a leak."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code("theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
+    def test_sorry_after_a_csharp_multiline_string_is_still_seen(self):
+        """A `sorry` inside a C# verbatim multi-line string (`\"\"\"…\"\"\"`)
+        is a mention; the removal of the literal must not swallow the REAL
+        placeholder that follows its closing -- the cell stays an exercise."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code('string exemple = """\ntheorem cite : ... := by sorry\n""";\n'
+                  "theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
+    def test_sorry_only_inside_a_lean_block_comment_is_not_an_exercise(self):
+        """A `sorry` inside a Lean block comment (`/- … -/`) is a mention: the
+        cell is not an exercise, and the Lean excerpt in front of it is not
+        read as a leaked solution."""
+        cells = [
+            _md("### 4.1 Le formalisme Lean\n```lean\n"
+                "def AreMutants (k1 k2 : Knot) : Prop :=\n"
+                "  exists (d1 d2 : KnotDiagram), ...\n"
+                "theorem conway_trivial_alexander : delta(conway) = 1\n```"),
+            _code("/- une mention : sorry dans un commentaire de bloc -/\n"
+                  "int x = 1;\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_sorry_theorem_inside_a_python_string_is_not_an_exercise(self):
+        """#34727, forme Lean-07 : un théorème à `sorry` dans une chaîne
+        Python est une DONNEE de prompt (le template qu'on envoie au LLM),
+        pas un placeholder d'exercice. La cellule n'est donc pas un
+        exercice, et les exemples few-shot qui la précèdent ne sont pas
+        une solution fuitee.
+
+        Les cellules sont celles de Lean-07 (cellules 27 et 28), recopiées."""
+        cells = [
+            _md("#### 3. Few-shot learning : Exemples similaires\n\n"
+                "```\n"
+                "Exemple 1:\n"
+                "theorem add_comm (a b : Nat) : a + b = b + a := by\n"
+                "  exact Nat.add_comm a b\n\n"
+                "Exemple 2:\n"
+                "theorem mul_comm (a b : Nat) : a * b = b * a := by\n"
+                "  exact Nat.mul_comm a b\n"
+                "```\n"),
+            _code('theorem = "theorem add_comm_example (a b : Nat) : a + b = b + a := by sorry"\n'
+                  "prompt = LeanProofPrompt.build_initial_prompt(theorem)\n"
+                  "print(prompt[:300] + \"...\")\n"
+                  "llm_response = \"\"\"Voici la preuve:\n"
+                  "```lean\n"
+                  "theorem add_comm_example (a b : Nat) : a + b = b + a := by\n"
+                  "  exact Nat.add_comm a b\n"
+                  "```\n"
+                  "\"\"\"\n"
+                  "extracted = LeanProofPrompt.extract_lean_code(llm_response)\n"
+                  "print(f\"Code extrait: {extracted}\")\n"),
+        ]
+        assert scan_solution_leak(cells) == []
+
+    def test_sorry_placeholder_after_a_python_string_is_still_seen(self):
+        """Le jumeau positif : le même couple (exemple few-shot, cellule de
+        code), mais le `sorry` est en position de code Lean -- la cellule
+        reste un exercice, l'exemple qui la précède reste une fuite."""
+        cells = [
+            _md("#### 3. Few-shot learning : Exemples similaires\n\n"
+                "```\n"
+                "Exemple 1:\n"
+                "theorem add_comm (a b : Nat) : a + b = b + a := by\n"
+                "  exact Nat.add_comm a b\n"
+                "```\n"),
+            _code('theorem = "theorem add_comm_example (a b : Nat) : a + b = b + a := by sorry"\n'
+                  "prompt = LeanProofPrompt.build_initial_prompt(theorem)\n"
+                  "print(prompt[:300] + \"...\")\n"
+                  "llm_response = \"\"\"Voici la preuve:\n"
+                  "```lean\n"
+                  "theorem add_comm_example (a b : Nat) : a + b = b + a := by\n"
+                  "  exact Nat.add_comm a b\n"
+                  "```\n"
+                  "\"\"\"\n"
+                  "extracted = LeanProofPrompt.extract_lean_code(llm_response)\n"
+                  "print(f\"Code extrait: {extracted}\")\n"
+                  "theorem add_comm_example (a b : Nat) : a + b = b + a := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
+    def test_sorry_after_a_lean_block_comment_is_still_seen(self):
+        """The counterpart: a real placeholder AFTER the closing of a Lean
+        block comment still marks the cell as an exercise."""
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero :\n"
+                "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                "  exact PacLearning.trueError_self Dcoin (fun _ => true)\n```"),
+            _code("/- une mention : sorry dans un commentaire de bloc -/\n"
+                  "theorem exo1_self_zero :\n"
+                  "    PacLearning.trueError Dcoin (fun _ => true) (fun _ => true) = 0 := by\n"
+                  "  sorry\n"),
+        ]
+        f = scan_solution_leak(cells)
+        assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
+
+    def test_python_raw_string_with_escaped_quote_does_not_hide_solution_leak(self):
+        src = r'''pattern = r"\""
+s = "x"
+exo1_self_zero = None
+theorem = exo1_self_zero
+sorry
+'''
+        compile(src, "<raw-string-scan-counterexample>", "exec")
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero : True := by\n"
+                "  exact True.intro\n```"),
+            _code(src),
+        ]
+        findings = scan_solution_leak(cells)
+        assert _cats(findings) == {"SOLUTION_LEAK"}
+        assert findings[0]["severity"] == "HIGH"
+
 
 # ---------------------------------------------------------------------------
 # Class (d): arithmetic

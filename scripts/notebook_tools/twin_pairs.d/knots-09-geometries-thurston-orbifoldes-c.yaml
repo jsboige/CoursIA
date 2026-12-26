@@ -1,7 +1,7 @@
 - name: "KNOTS-09-Geometries-Thurston-Orbifoldes C#"
-  family: SymbolicAI/Lean/Noeuds
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb
+  family: SciencesCalcul/Mathematiques/Noeuds
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Derive de contenu relevee le 2026-12-26, cote C# : la reference [A98] a perdu, sur main, le chemin de la copie archivee (gisement GDrive de la bibliographie) -- normalisation de fuite de chemin machine operee par une autre lane ; le cote Python conserve ce chemin. Aucun ecart de contenu pedagogique : memes references, memes resultats mesures, meme couverture des huit geometries et des orbifoldes. Divergence de forme assumee, une ligne de bibliographie."

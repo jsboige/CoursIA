@@ -1,0 +1,18 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 7c78ff214f62b681552f75abcb108ec982f6f03d
+csharp_sha: 082478ea6d9d840f6a5b2e1e708401ef4bd52bd6
+content_python_sha: bb09cca1a65d3be6c4388f7cd93df1fe3e34049adcc567064095d99f98038986
+content_csharp_sha: 9c5487e905168337509aec8c8604cfe960ff1339ced39839647f21307ca79ac9
+rust_sha: 9c6ebdaec9c84967287ef9426fb43f09931ff6cf
+content_rust_sha: cb02d156e44e1f5af8ce21f950b45dc1f5d4d7bd331c040d115a91c9884d99df
+reason: 'audit manuel cellule par cellule d''origin/main a HEAD : les trois carnets
+  descendent de la racine de la serie dans Argumentation-06-JTMS/ (#31803). Python
+  : la cellule du contrefactuel prolonge par une remontee vers argumentation_lib/
+  (racine de la serie) et liens markdown en remontee ; reexecute, execution_count
+  1 a 10, sorties identiques a origin/main. C# : #load de Config/PythonNetLoader.cs
+  remonte d''un niveau et le CPython embarque cherche argumentation_lib par remontee
+  ; reexecute, execution_count 1 a 10, textes de sortie identiques hors version de
+  runtime (.NET 10.0.12 mesure sur ce siege, 10.0.15 sur main). Rust : liens markdown
+  retargetes, code et sorties inchanges.'
+audit_kind: manual
