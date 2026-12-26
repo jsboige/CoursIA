@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import dependency_manifest as dm
+from dependances import dependency_manifest as dm
 
 
 def _write(path: Path, text: str) -> None:
@@ -55,7 +55,7 @@ def fake_repo(tmp_path: Path) -> Path:
     (repo / "scripts/notebook_tools").mkdir(parents=True)
     _write(
         repo / dm.POLICY_RELPATH,
-        (Path(dm.__file__).resolve().parent / "dependency_manifest_policy.json")
+        (Path(dm.__file__).resolve().parent.parent / "dependency_manifest_policy.json")
         .read_text(encoding="utf-8"),
     )
     _write(repo / "MyIA.AI.Notebooks/Search/requirements.txt", "numpy>=1.24\n")
@@ -357,7 +357,7 @@ def test_entete_du_manifeste_reconnu_par_le_garde_prose(fake_repo: Path):
     """
     import importlib.util
 
-    organe = Path(dm.__file__).resolve().parent / "check_prose_quantitative_claims.py"
+    organe = Path(dm.__file__).resolve().parent.parent / "check_prose_quantitative_claims.py"
     spec = importlib.util.spec_from_file_location("cpq", organe)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

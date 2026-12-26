@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1735** carnets Python, **721** eligibles, **1014** refuses.
+Census : **1741** carnets Python, **722** eligibles, **1019** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -87,7 +87,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | DataScienceWithAgents | 71 | 24 | 47 | 37 | 0 | 0 | 17 | 9 |
 | DecisionTheory | 17 | 3 | 14 | 0 | 0 | 0 | 0 | 14 |
 | Diagnostic-Medical | 2 | 0 | 2 | 0 | 0 | 0 | 2 | 2 |
-| Droit | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Droit | 5 | 4 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Dynamics | 11 | 10 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Evaluation-Livraison | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | FallacyDetection | 5 | 2 | 3 | 0 | 0 | 1 | 1 | 1 |
@@ -99,7 +99,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | ICT-Series | 114 | 88 | 26 | 9 | 1 | 3 | 1 | 20 |
 | Image | 35 | 5 | 30 | 7 | 21 | 22 | 4 | 26 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Informatique | 85 | 69 | 16 | 2 | 0 | 1 | 7 | 8 |
+| Informatique | 86 | 69 | 17 | 3 | 0 | 1 | 8 | 8 |
 | Lean | 97 | 65 | 32 | 1 | 6 | 6 | 19 | 21 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
@@ -118,13 +118,13 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
-| Physique | 56 | 47 | 9 | 6 | 0 | 0 | 2 | 2 |
+| Physique | 59 | 47 | 12 | 9 | 0 | 0 | 4 | 2 |
 | Planification-Oncologie | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 2 |
 | Planners | 16 | 3 | 13 | 1 | 2 | 4 | 4 | 10 |
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
 | PostTraining | 27 | 4 | 23 | 20 | 1 | 1 | 10 | 13 |
 | PyMC | 21 | 1 | 20 | 0 | 0 | 0 | 1 | 20 |
-| Python | 76 | 16 | 60 | 15 | 4 | 4 | 42 | 31 |
+| Python | 77 | 17 | 60 | 15 | 4 | 4 | 42 | 31 |
 | PythonDonnees | 6 | 4 | 2 | 0 | 0 | 0 | 0 | 2 |
 | RAG-et-Memoire-Semantique | 14 | 0 | 14 | 4 | 1 | 5 | 3 | 14 |
 | Reseau-Electrique-Intelligent | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
@@ -161,7 +161,7 @@ par classe :
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
 | `dependance_locale` | un module de la serie a une dependance absente de la distribution | 20 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 45 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 46 |
 | `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 192 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
@@ -171,7 +171,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 967 | 721 |
+| Carnets eligibles | 969 | 722 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -228,7 +228,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04-Dialogues-Protocolises-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-04b-Knowledge-Base-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05c-Formal-Richness-Matrix-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06g-Evidences-Residuelles-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-07b-Communication-Channels-Python.ipynb` | ArgumentAnalysis | coursia-argumentanalysis | - | - |
@@ -687,8 +687,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb` | MyIA.AI.Notebooks/GameTheory | python3 | - | - |
 | `MyIA.AI.Notebooks/IIT/IIT-05-Lentilles-et-Dissociations-Python.ipynb` | MyIA.AI.Notebooks/IIT | pyphi | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb` | MyIA.AI.Notebooks/NLP | coursia-ml-training | matplotlib==3.10.8, nltk==3.9.4 | - |
-| `MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb` | MyIA.AI.Notebooks/NLP | coursia-ml-training | matplotlib==3.10.8, nltk==3.9.4, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb` | MyIA.AI.Notebooks/NLP | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
@@ -696,6 +694,8 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb` | MyIA.AI.Notebooks/NLP | python3 | scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb` | MyIA.AI.Notebooks/NLP | python3 | numpy==2.4.6, scikit-learn==1.8.0 | - |
 | `MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb` | MyIA.AI.Notebooks/NLP | python3 | nltk==3.9.4, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb` | MyIA.AI.Notebooks/NLP | coursia-ml-training | matplotlib==3.10.8, nltk==3.9.4 | - |
+| `MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb` | MyIA.AI.Notebooks/NLP | coursia-ml-training | matplotlib==3.10.8, nltk==3.9.4, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-Python.ipynb` | MyIA.AI.Notebooks/Sudoku | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb` | MyIA.AI.Notebooks/Sudoku | python3 | - | - |
 | `MyIA.AI.Notebooks/Sudoku/Sudoku-06-AIMA-CSP-Python.ipynb` | MyIA.AI.Notebooks/Sudoku | python3 | numpy==2.4.6 | - |
@@ -816,6 +816,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-12b-Backtest-Validity-Python.ipynb` | Python | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-29-Derivatives-Valuation-Python.ipynb` | Python | python3 | numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb` | Python | python3 | matplotlib==3.10.8, numpy==2.4.6, pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-47-Ecologie-Marche-Python.ipynb` | Python | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb` | Python | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-04-MeanReversion-Python.ipynb` | Python | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-06-PCA-StatArb-Python.ipynb` | Python | python3 | numpy==2.4.6 | - |
@@ -929,6 +930,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | DataScienceWithAgents | gpu, import_absent, suffisance | torchvision (10), cvxpy (4), lime.lime_tabular (2), shap (2), lime (1), umap (1) |
 | DecisionTheory | suffisance | - |
 | Diagnostic-Medical | import_absent, suffisance | z3 (2) |
+| Droit | suffisance | - |
 | Dynamics | cle, reseau | - |
 | Evaluation-Livraison | reseau | - |
 | FallacyDetection | import_absent, reseau, suffisance | fallacy_detection (1) |
@@ -937,7 +939,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Geographie | import_absent, reseau | folium (1), mapclassify (1), ortools.linear_solver (1), ortools.sat.python (1) |
 | ICT-Series | cle, gpu, import_absent, reseau, suffisance | org.tweetyproject.arg.dung.reasoner (1) |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
-| Informatique | gpu, import_absent, reseau, suffisance | pywt (3), OAI.NumberTheory.Transcendence.Schanuel.Proof (1), gqsat.models (1), pulp (1), stim (1) |
+| Informatique | gpu, import_absent, reseau, suffisance | pywt (3), gqsat.models (2), OAI.NumberTheory.Transcendence.Schanuel.Proof (1), gqsat.agents (1), minisat.minisat.gym.MiniSATEnv (1), pulp (1) |
 | Lean | cle, gpu, import_absent, reseau, suffisance | lean_interact (4), snappy (4), lean_interact.interface (3), Actual (1), Analysis.Section_9_7 (1), Converse (1) |
 | ML-Training-Pipeline | import_absent, suffisance | hmmlearn (1) |
 | ML.Net | gpu, import_absent, suffisance | onnx (1), shap (1) |
@@ -954,7 +956,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Part2-CSP | cle, import_absent | ortools.sat.python (6), pychoco (4), constraint (2), z3 (1) |
 | Part3-Cas-pratiques | import_absent, suffisance | ortools.sat.python (14), ortools.constraint_solver (3), __main__ (1), constraint (1), cvxpy (1), ortools (1) |
 | Part5-Frontieres | import_absent | ortools.sat.python (9), ortools (3), pulp (2), ortools.linear_solver (1) |
-| Physique | gpu, import_absent, suffisance | deepxde (1), flint (1) |
+| Physique | gpu, import_absent, suffisance | torchdiffeq (2), deepxde (1), flint (1) |
 | Planification-Oncologie | gpu, import_absent, suffisance | ortools.sat.python (2), pyro (2), pyro.distributions (2), pyro.infer (2), pyro.optim (2) |
 | Planners | cle, gpu, import_absent, reseau, suffisance | ortools.sat.python (3), ortools.constraint_solver (1), ortools.sat.python.cp_model (1), up_fast_downward (1) |
 | Plateformes-Conversationnelles | cle, import_absent, reseau, suffisance | playwright.sync_api (2) |

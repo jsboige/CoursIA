@@ -53,6 +53,8 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Les numéros donnent l'ordre de lecture conseillé. La colonne « Public et prérequis » reprend la rubrique de prérequis du carnet quand il en porte une. La dernière colonne renvoie à la section d'approfondissement et, quand il existe, au carnet de la série Z3-API qui traite le même sujet en Python. Les valeurs citées sont lues dans les sorties enregistrées.
 
+**07 sans fichier local.** Le carnet 07 du parcours est le jumeau C# de Z3-API 16b (préparation des données réelles, sans solveur) : il n'existe pas de `Linq2Z3-07-*.ipynb`, et aucun ne sera créé — la préparation des données est indépendante du solveur et la série sœur la porte déjà. Les prérequis « carnet 07 » renvoient à ce jumeau, et les carnets 08 et 09 lisent le cache qu'il écrit.
+
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|----------|--------------------|---------------------|------------------|
 | 01 | [Premiers théorèmes](Linq2Z3-01-Intro-CSharp.ipynb) | Écrire un système de contraintes comme un `Theorem<T>`, le résoudre avec `Solve()`, reconnaître un système insatisfiable. Sur l'énigme des missionnaires et des cannibales, `Solve()` rend un trajet valide mais long ; `Optimize` rend le plus court, de longueur 12. | Découverte. Bases de LINQ en C#. | [Autour de 01 à 05](#autour-de-01-à-05) · en Python : [Z3-API 01b](../Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb) |

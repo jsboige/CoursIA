@@ -197,7 +197,7 @@ guards:
     name: "Twin index collision gate (#23208)"
     argv: ["python", "scripts/ci/run_absorbed_gate.py", "twin-index-collision", "--base", "{base_sha}", "--head", "{head_sha}", "--pr", "{pr_number}"]
     source: "twin-index-collision-gate.yml"
-    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/notebook_tools/twin_open_claims.py", ".github/workflows/twin-index-collision-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/notebook_tools/jumeaux/twin_open_claims.py", ".github/workflows/twin-index-collision-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
     blocking: true
     needs_base: true
     diff_bounded: true
