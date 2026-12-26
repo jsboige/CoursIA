@@ -69,15 +69,43 @@
 #     `requires_dist` de `google-adk 2.17.1` : `google-genai<4,>=2.34` et
 #     `watchdog<8,>=7` -- le `watchdog` du verrou precedent (6.0.0) ne
 #     satisfait plus cette borne, d'ou `watchdog` 7.1.1.
-#   - **4 reculs** dans les 19 versions changees, a relire : 
+#   - **4 reculs** dans les 19 versions changees, a relire :
 #     `google-cloud-aiplatform` 2.13.0 -> 1.91.0,
 #     `google-cloud-storage` 3.18.2 -> 2.19.0, `graphene` 3.4.3 -> 3.0b7
 #     (pre-release) et `graphql-relay` 3.2.0 -> 3.1.0. La borne declaree
 #     par la serie reste `google-cloud-aiplatform>=1.40.0` : les versions
-#     reculees la satisfont. La cause exacte du recul de `graphene` n'est
-#     pas etablie ici (la resolution lie `graphql-core` 3.3.2 a `gql`
-#     4.4.0, lui-meme via `pysui`) : point a relire par le proprietaire
-#     de la serie `ML/OrchestrationAgents`.
+#     reculees la satisfont. Les deux causes sont etablies (PyPI,
+#     `requires_dist`, mesure du 2026-12-26) :
+#     - `google-cloud-aiplatform` : `google-adk 2.17.1` exige
+#       `google-genai<4,>=2.34` ; la resolution prend `google-genai`
+#       3.12.0, la plus haute version publiee. Des 97 versions
+#       d'`aiplatform`, de 1.91.0 a 2.13.0, lues une par une, une seule
+#       l'admet : 1.91.0, qui n'exige pas `google-genai`. Les versions
+#       1.92.0 a 1.152.0 exigent `google-genai<2.0.0` ; les versions
+#       1.153.0 a 2.13.0 exigent `google-genai<3.0.0`. 1.91.0 exige
+#       `google-cloud-storage<3.0.0,>=1.32.0`, d'ou le recul de
+#       `storage`. Aucun carnet n'importe `google.cloud.aiplatform` :
+#       seul `ML/OrchestrationAgents/requirements.txt` le declare. Le
+#       recul n'est pas force par une contrainte : `google-genai` 2.34.0,
+#       la plus haute de la lignee 2.x, satisfait aussi la borne
+#       d'`google-adk`, et les 18 versions d'`aiplatform` de 1.165.0 a
+#       2.13.0 l'admettent toutes. Une borne `google-genai<3` dans le
+#       manifeste laisserait, d'apres ces bornes, `aiplatform` en 2.13.0
+#       (resolution non rejouee avec cette borne). Le choix appartient au
+#       proprietaire de la serie et au coordinateur.
+#     - `graphene` : `pysui` (exigence directe de la projection) exige
+#       `gql[httpx]>=4.0.0` ; la resolution prend `gql` 4.4.0, qui exige
+#       `graphql-core<3.4,>=3.3.0a3`, alors que `graphene` 3.4.3 exige
+#       `graphql-core<3.3,>=3.1` : les deux bornes sont incompatibles.
+#       Des 13 versions de `graphene`, de 3.0b7 a 3.4.3, lues une par une,
+#       3.0b7 (via `mlflow`) est la seule qui admette `graphql-core` 3.3.2
+#       (`graphql-core<4,>=3.1.2`, `graphql-relay<4,>=3.0`). A cette
+#       version de `graphql-core`, `graphql-relay` 3.1.1 a 3.1.5
+#       (`graphql-core<3.2,>=3.1`) et 3.2.0 (`graphql-core<3.3,>=3.2`)
+#       sont exclues : `graphql-relay` recule en 3.1.0
+#       (`graphql-core>=3.1`). Une borne qui maintient `gql` en 4.0.0
+#       (sa borne est `graphql-core<3.3,>=3.2`) rendrait ce choix
+#       explicite : meme decideur.
 #   - les 15 autres changements sont une derive d'AMONT pure, mesuree
 #     entre le 2026-12-23 et le 2026-12-26 : `fastapi` 0.141.1 -> 0.168.5,
 #     `google-genai` 2.34.0 -> 3.12.0, `gql` 4.0.0 -> 4.4.0,
