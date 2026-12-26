@@ -1,0 +1,29 @@
+name: Lot attribution tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lot-attribution-tests:
+    name: Lot attribution tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check 'pytest>=8.0.0' 'PyYAML>=6.0.2'
+
+      - name: Run attribution and lot integration tests
+        run: >-
+          python -m pytest
+          scripts/ci/tests/test_lot_arbre.py
+          scripts/ci/tests/test_lot_reel.py
+          -q
