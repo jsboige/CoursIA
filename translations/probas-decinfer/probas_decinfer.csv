@@ -3820,7 +3820,7 @@ Reprenez le problème de choix de carriere (Startup, Grande Entreprise, Freelanc
 
 6. **Analyser l'incertitude** : Une carriere avec une V moyenne elevee mais très variable peut être moins attractive qu'une carriere stable avec V moderee - interpreter le compromis",,,,,,,,70f47346b83fb911,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb,ec011188,code,fr,84d6ea9256030a66,"// Exercice : Decision SMART avec attributs incertains via Infer.NET// Poids SMART (repris de la section 7)double w_sal = 0.30;double w_wlb = 0.25;double w_pas = 0.25;double w_sec = 0.20;// Bornes de normalisation (repris de la section 7)double salMin = 35.0, salMax = 60.0;// TODO 1 : Modeliser la Startup avec des attributs incertains// Valeurs nominales : Salaire=45k, Equilibre=3, Passion=9, Securite=4// Indice: Variable.GaussianFromMeanAndVariance(moyenne, variance) cree une variable aleatoire// Utilisez des variances raisonnables (salaire: 25, attributs 1-10: variance 0.5-2)// TODO 2 : Calculer les valeurs normalisees pour la Startup// Indice: normalisation salaire = (sal - salMin) / (salMax - salMin)//         normalisation echelle 1-10 = (val - 1) / 9//         Les operations arithmetiques sur Variable<double> fonctionnent directement// TODO 3 : Calculer la valeur totale V pour la Startup// Indice: V = w_sal * v_sal + w_wlb * v_wlb + w_pas * v_pas + w_sec * v_sec// TODO 4 : Repeter pour Grande Entreprise (Salaire=55k, Equilibre=6, Passion=5, Securite=8)//          et Freelance (Salaire=60k, Equilibre=5, Passion=8, Securite=3)// TODO 5 : Inferer les distributions de V pour les 3 carrieres// Indice: creez un InferenceEngine avec CompilerChoice.Roslyn//         puis engine.Infer<Gaussian>(variable) pour chaque carriere// TODO 6 : Afficher et comparer les distributions// Pour chaque distribution, afficher moyenne, ecart-type et un commentaire sur l incertitude// TODO 7 : Identifier la meilleure option en tenant compte de l incertitude// Indice: Si deux V moyennes sont proches, l option avec le plus petit ecart-type est plus sureConsole.WriteLine(""Exercice 4 a completer : modelisation Infer.NET des attributs incertains, propagation de l incertitude vers V."");",,,,,,,,84d6ea9256030a66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb,c98816de,markdown,fr,a1d42288dc12ee35,"## 11. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb,c98816de,markdown,fr,7c259aba4b586d21,"## 11. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -3839,7 +3839,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSh
 |-------------------|-------------|
 | Visualiser les réseaux de decision | [DecInfer-04-Decision-Networks-CSharp](DecInfer-04-Decision-Networks-CSharp.ipynb) |
 | Calculer la valeur de l'information | [DecInfer-05-Value-Information-CSharp](DecInfer-05-Value-Information-CSharp.ipynb) |
-| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+| Decisions séquentielles | [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) |
 
 ***
 
@@ -3857,7 +3857,7 @@ Dans [DecInfer-04-Decision-Networks-CSharp](DecInfer-04-Decision-Networks-CSharp
 
 - Keeney & Raiffa (1976) : Decisions with Multiple Objectives
 - Edwards & Barron (1994) : SMARTS and SMARTER
-- Russell & Norvig : AI, Chapter 16.4",,,,,,,,a1d42288dc12ee35,,,,,,,,,,,,,,,
+- Russell & Norvig : AI, Chapter 16.4",,,,,,,,7c259aba4b586d21,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb,eed22678,markdown,fr,34a879fa9771228c,"# DecInfer-04-Decision-Networks-CSharp : Réseaux de Decision
 **Série** : Programmation Probabiliste avec Infer.NET (5/10)  
 **Durée estimee** : 55 minutes  
@@ -5038,7 +5038,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-C
 | Valeur de l'information | Gain d'utilite grace a l'observation | 5 |
 | Decisions séquentielles | Plusieurs decisions dans le temps | 6 |
 | MAUT probabiliste | Multi-attributs avec incertitude | 8bis |",,,,,,,,ba2223a872b50c6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb,38e29c32,markdown,fr,13812c5ffcbca348,"## 9. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb,38e29c32,markdown,fr,974faa7ddb5eff1c,"## 9. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -5057,7 +5057,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-C
 |-------------------|-------------|
 | Calculer la valeur de l'information | [DecInfer-05-Value-Information-CSharp](DecInfer-05-Value-Information-CSharp.ipynb) |
 | Decisions robustes | [DecInfer-06-Expert-Systems-CSharp](DecInfer-06-Expert-Systems-CSharp.ipynb) |
-| Decisions séquentielles (MDPs) | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+| Decisions séquentielles (MDPs) | [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) |
 
 ***
 
@@ -5075,7 +5075,7 @@ Dans [DecInfer-05-Value-Information-CSharp](DecInfer-05-Value-Information-CSharp
 
 - Howard & Matheson (1984) : Influence Diagrams
 - Shachter (1986) : Evaluating Influence Diagrams
-- Russell & Norvig : AI, Chapter 16.5",,,,,,,,13812c5ffcbca348,,,,,,,,,,,,,,,
+- Russell & Norvig : AI, Chapter 16.5",,,,,,,,974faa7ddb5eff1c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb,ecba460e,markdown,fr,65fb9c83c3e6b533,"# DecInfer-05-Value-Information-CSharp : Valeur de l'Information
 **Série** : Programmation Probabiliste avec Infer.NET (6/10)  
 **Durée estimee** : 45 minutes  
@@ -6539,7 +6539,7 @@ Après les fondations de l'utilite (DecInfer-01 et 03 : axiomes VNM, CRRA/CARA),
 
 > **A retenir** : dans tout problème de decision sous incertitude, se demander *quelle information pourrait changer ma decision, et a quel prix* est le reflexe fondamental que la VoI formalise. Le calcul est bayesien ; l'intuition est economique.
 ",,,,,,,,9efb6638f2730e46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,d33f52ea,markdown,fr,8126a51d5c7afb5d,"# DecInfer-06-Expert-Systems-CSharp : Decisions Robustes et Systèmes Experts
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,d33f52ea,markdown,fr,be31c85129cd480d,"# DecInfer-06-Expert-Systems-CSharp : Decisions Robustes et Systèmes Experts
 **Série** : Programmation Probabiliste avec Infer.NET (7/10)  
 **Durée estimee** : 50 minutes  
 **Prérequis** : DecInfer-01 et 03-06 (arc Decision Theory)
@@ -6559,9 +6559,9 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSha
 
 | Précédent | Suivant |
 |-----------|--------|
-| [DecInfer-05-Value-Information-CSharp](DecInfer-05-Value-Information-CSharp.ipynb) | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+| [DecInfer-05-Value-Information-CSharp](DecInfer-05-Value-Information-CSharp.ipynb) | [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) |
 
-***",,,,,,,,8126a51d5c7afb5d,,,,,,,,,,,,,,,
+***",,,,,,,,be31c85129cd480d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,919c2ed5,markdown,fr,fc9ded4b0c1a61b0,"## 1. Systèmes Experts : Architecture et Historique
 
 ### Définition
@@ -7902,7 +7902,7 @@ Après avoir implemente le code, verifiez :
 2. La cause avec le posterior le plus eleve correspond-elle aux symptomes observes ?
 3. L'action minimax regret et l'action max E[U] sont-elles identiques ?
 4. Si vous ajoutez le symptome ""surchauffe"", comment le diagnostic change-t-il ?",,,,,,,,3add9cda3476d2a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,915c4277,markdown,fr,59d97415985407ae,"## 10. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,915c4277,markdown,fr,0f204b42621e8902,"## 10. Resume
 
 | Concept | Application |
 |---------|-------------|
@@ -7918,14 +7918,14 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSha
 
 | Si vous voulez... | Consultez... |
 |-------------------|-------------|
-| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+| Decisions séquentielles | [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) |
 | Reinforcement Learning | Série RL dans `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` |
 
 ***
 
 ## Prochaine étape
 
-Dans [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb), nous verrons :
+Dans [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb), nous verrons :
 
 - Les Processus de Decision Markoviens (MDPs)
 - L'itération de valeur et de politique
@@ -7939,8 +7939,8 @@ Dans [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb), nous verrons :
 
 - Shortliffe (1976) : MYCIN: Computer-Based Medical Consultations
 - Wald (1950) : Statistical Decision Functions
-- Savage (1951) : The Theory of Statistical Decision",,,,,,,,59d97415985407ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,30265789,markdown,fr,9e883d9542102cd2,"# DecInfer-07-Sequential : MDPs, Bandits et POMDPs
+- Savage (1951) : The Theory of Statistical Decision",,,,,,,,0f204b42621e8902,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,30265789,markdown,fr,ddc5f7b675183ce2,"# DecInfer-07-Sequential-CSharp : MDPs, Bandits et POMDPs
 **Serie** : Programmation Probabiliste avec Infer.NET (8/10)  
 **Duree estimee** : 60 minutes  
 **Prerequis** : DecInfer-01 et 03-07 (arc Decision Theory)
@@ -7962,12 +7962,12 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,30
 
 | Précédent | Suivant | Compagnon Lean |
 |-----------|--------|----------------|
-| [DecInfer-06-Expert-Systems-CSharp](DecInfer-06-Expert-Systems-CSharp.ipynb) | [DecInfer-08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb) | [07b — bandit actualisé et indice de Gittins](DecInfer-07b-Gittins-Lean.ipynb) |
+| [DecInfer-06-Expert-Systems-CSharp](DecInfer-06-Expert-Systems-CSharp.ipynb) | [DecInfer-08-Thompson-Sampling-CSharp](DecInfer-08-Thompson-Sampling-CSharp.ipynb) | [07b — bandit actualisé et indice de Gittins](DecInfer-07b-Gittins-Lean.ipynb) |
 
 ***
 
-**Note** : Ce notebook est une introduction conceptuelle aux decisions séquentielles. Les implementations avancees avec Deep RL sont dans la serie `RL/`.",,,,,,,,9e883d9542102cd2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,3d6c1abe,markdown,fr,48725157017afe85,"## 1. Decisions Séquentielles vs One-Shot
+**Note** : Ce notebook est une introduction conceptuelle aux decisions séquentielles. Les implementations avancees avec Deep RL sont dans la serie `RL/`.",,,,,,,,ddc5f7b675183ce2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,3d6c1abe,markdown,fr,48725157017afe85,"## 1. Decisions Séquentielles vs One-Shot
 
 ### Différence fondamentale
 
@@ -7989,7 +7989,7 @@ Pour les horizons infinis, on utilise un facteur γ ∈ [0,1) pour :
 - Modeliser la préférence pour les récompenses immediates
 - γ = 0.99 : vision long terme
 - γ = 0.5 : vision court terme",,,,,,,,48725157017afe85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,9d50d1a3,code,fr,0592ef57ae439bbd,"// Installation Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,9d50d1a3,code,fr,0592ef57ae439bbd,"// Installation Infer.NET
 #r ""nuget: Microsoft.ML.Probabilistic""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler""
 
@@ -7999,7 +7999,7 @@ using Microsoft.ML.Probabilistic.Models;
 using Microsoft.ML.Probabilistic.Algorithms;
 
 Console.WriteLine(""Infer.NET charge !"");",,,,,,,,0592ef57ae439bbd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d80d59f8,markdown,fr,3ec4529d39069ce5,"### Chargement du FactorGraphHelper
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,d80d59f8,markdown,fr,3ec4529d39069ce5,"### Chargement du FactorGraphHelper
 
 Le **FactorGraphHelper** est un utilitaire qui permet de visualiser les graphes de facteurs
 generes par Infer.NET. Ces visualisations sont essentielles pour comprendre la structure
@@ -8007,7 +8007,7 @@ des modèles probabilistes séquentiels comme les MDPs et POMDPs.
 
 Le helper utilise Graphviz pour generer des diagrammes SVG des modèles.
 ",,,,,,,,3ec4529d39069ce5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,2ab4cddc,code,fr,00e0e93196785e71,"// Charger le helper pour visualiser les factor graphs
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,2ab4cddc,code,fr,00e0e93196785e71,"// Charger le helper pour visualiser les factor graphs
 #load ""../../Infer/FactorGraphHelper.cs""
 
 // Flag pour activer les visualisations de factor graphs
@@ -8015,12 +8015,12 @@ bool ShowFactorGraph = true;
 
 Console.WriteLine(""FactorGraphHelper charge."");
 Console.WriteLine($""Graphviz disponible : {FactorGraphHelper.IsGraphvizAvailable()}"");",,,,,,,,00e0e93196785e71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,101c5555,markdown,fr,174b8d19db14a458,"### Environnement pret
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,101c5555,markdown,fr,174b8d19db14a458,"### Environnement pret
 
 L'infrastructure Infer.NET est chargee. Dans ce notebook, nous utiliserons principalement Infer.NET pour la section sur les **belief states** dans les POMDPs, ou l'inference bayesienne automatique simplifie considerablement les calculs.
 
 Commencons par définir un MDP simple : une grille de navigation avec récompenses et obstacles.",,,,,,,,174b8d19db14a458,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,55762f40,markdown,fr,f89655f458cc57ec,"## 2. Processus de Decision Markoviens (MDP)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,55762f40,markdown,fr,f89655f458cc57ec,"## 2. Processus de Decision Markoviens (MDP)
 
 ### Définition formelle
 
@@ -8039,7 +8039,7 @@ Un MDP est un tuple (S, A, P, R, γ) :
 - **Politique** π : S → A (ou distribution sur A)
 - **Fonction de valeur** V^π(s) : Utilite esperee depuis s en suivant π
 - **Fonction action-valeur** Q^π(s, a) : Utilite esperee en faisant a puis suivant π",,,,,,,,f89655f458cc57ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,6bc47229,code,fr,a76fa036a45bcfdd,"// Définition d'un MDP simple : Navigation dans une grille
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,6bc47229,code,fr,a76fa036a45bcfdd,"// Définition d'un MDP simple : Navigation dans une grille
 
 public class GridMDP
 {
@@ -8129,7 +8129,7 @@ Console.WriteLine(""  But (+1) en (3,2)"");
 Console.WriteLine(""  Piege (-1) en (3,1)"");
 Console.WriteLine(""  Mur en (1,1)"");
 Console.WriteLine($""  Gamma = {mdp.Gamma}"");",,,,,,,,a76fa036a45bcfdd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ce2979c2,markdown,fr,705799cdd0d9edad,"### Visualisation : Backup de Bellman
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,ce2979c2,markdown,fr,705799cdd0d9edad,"### Visualisation : Backup de Bellman
 
 L'équation de Bellman effectue un ""backup"" des valeurs futures vers l'etat courant :
 
@@ -8161,7 +8161,7 @@ L'équation de Bellman effectue un ""backup"" des valeurs futures vers l'etat co
 - Q(s, a₁) = R(s, a₁) + γ × 0.70
 
 **Decision** : V(s) = max{Q(s, a₁), Q(s, a₂), Q(s, a₃)}",,,,,,,,705799cdd0d9edad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,infer8-mermaid-bellman,markdown,fr,2896c741e7522e8d,"Le même **backup**, rendu sous forme de graphe : l'état `s` interroge chaque action,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,infer8-mermaid-bellman,markdown,fr,2896c741e7522e8d,"Le même **backup**, rendu sous forme de graphe : l'état `s` interroge chaque action,
 chaque action moyenne les valeurs des états successeurs pondérées par leur probabilité de
 transition.
 
@@ -8194,7 +8194,7 @@ flowchart TD
 > l'*espérance* moyenne le hasard : c'est l'alternance de ces deux opérations qui distingue la
 > programmation dynamique du simple chaînage déterministe.
 ",,,,,,,,2896c741e7522e8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,07f88d10,markdown,fr,40dc82e1554a1e03,"### Visualisation : Propagation des Valeurs dans Value Itération
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,07f88d10,markdown,fr,40dc82e1554a1e03,"### Visualisation : Propagation des Valeurs dans Value Itération
 
 Value Itération propage les valeurs depuis les etats terminaux vers les etats initiaux :
 
@@ -8215,7 +8215,7 @@ Itération 0 (initialisation)         Itération 5                        Itéra
 - Le facteur γ=0.9 garantit que les valeurs diminuent exponentiellement avec la distance
 - Convergence en O(log(1/ε)/(1-γ)) itérations
 - Pour γ=0.9 et ε=0.001 : environ 14-15 itérations",,,,,,,,40dc82e1554a1e03,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ecf27939,markdown,fr,eec2a5ca1e841ec3,"## 3. Équation de Bellman
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,ecf27939,markdown,fr,eec2a5ca1e841ec3,"## 3. Équation de Bellman
 
 ### Intuition
 
@@ -8256,7 +8256,7 @@ L'équation de Bellman est la **cle de voute** de la programmation dynamique et 
 1. Elle decompose un problème global en sous-problemes locaux
 2. Elle fournit une condition d'optimalite verifiable
 3. Elle inspire les algorithmes (VI, PI, Q-learning, etc.)",,,,,,,,eec2a5ca1e841ec3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,c7fbc315,markdown,fr,4924428a197112f0,"## 4. Itération de Valeur
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,c7fbc315,markdown,fr,4924428a197112f0,"## 4. Itération de Valeur
 
 ### Algorithme
 
@@ -8270,7 +8270,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,c7
 
 - O(|S|² |A|) par itération
 - Converge en O(log(1/ε) / (1-γ)) itérations",,,,,,,,4924428a197112f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,f20ff207,markdown,fr,9cc84fe1702a027c,"### Visualisation ASCII de la Grille MDP
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,f20ff207,markdown,fr,9cc84fe1702a027c,"### Visualisation ASCII de la Grille MDP
 
 La grille 4x3 ci-dessous illustre la structure du MDP :
 - Les fleches montrent la politique optimale calculee
@@ -8305,7 +8305,7 @@ Chaque étape temporelle forme une ""tranche"" avec :
 - Un noeud d'action a_t (variable de decision)
 - Un facteur de transition P(s_{t+1}|s_t, a_t)
 - Un facteur de récompense R(s_t, a_t)",,,,,,,,9cc84fe1702a027c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,63a7b181,code,fr,16a741b93e651433,"// Iteration de Valeur
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,63a7b181,code,fr,16a741b93e651433,"// Iteration de Valeur
 
 public class ValueIteration
 {
@@ -8411,7 +8411,7 @@ for (int y = mdp.Height - 1; y >= 0; y--)
     }
     Console.WriteLine();
 }",,,,,,,,16a741b93e651433,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5b212e3c,markdown,fr,9645b555822e490c,"### Interpretation de l'Itération de Valeur
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,5b212e3c,markdown,fr,9645b555822e490c,"### Interpretation de l'Itération de Valeur
 
 **Fonction de valeur V* :**
 - Les valeurs decroissent en s'eloignant du but (+1 en (3,2))
@@ -8431,7 +8431,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5b
 **Verification pratique :**
 - V(0,0) ≈ 0.30 : depuis (0,0), on peut atteindre le but avec un profit actualise de ~0.30
 - V(2,2) ≈ 0.80 : juste a cote du but, on y arrive presque certainement",,,,,,,,9645b555822e490c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,8dac1b7c,markdown,fr,2bb57085b9011124,"## 5. Itération de Politique
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,8dac1b7c,markdown,fr,2bb57085b9011124,"## 5. Itération de Politique
 
 ### Algorithme
 
@@ -8468,7 +8468,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,8d
 - **Modified Policy Itération** : Évaluation partielle (k itérations de Bellman au lieu de resolution exacte)
 - **Asynchronous VI** : Mise a jour d'un sous-ensemble d'etats a chaque itération
 - **Prioritized Sweeping** : Mettre a jour les etats les plus ""surprenants"" en premier",,,,,,,,2bb57085b9011124,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,db0539f4,code,fr,18a1f0370e017d7f,"// Iteration de Politique
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,db0539f4,code,fr,18a1f0370e017d7f,"// Iteration de Politique
 
 public class PolicyIteration
 {
@@ -8556,7 +8556,7 @@ foreach (var s in mdp.GetStates())
     }
 }
 if (same) Console.WriteLine(""  Politiques identiques !"");",,,,,,,,18a1f0370e017d7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,be2b43a1,markdown,fr,552985e5377879a5,"### Interpretation de l'Itération de Politique
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,be2b43a1,markdown,fr,552985e5377879a5,"### Interpretation de l'Itération de Politique
 
 **Convergence rapide :**
 - Seulement **3 itérations** contre 14 pour Value Itération !
@@ -8579,7 +8579,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,be
 | Besoin de precision exacte | Policy Itération |
 | Implementation simple | Value Itération |
 | γ très proche de 1 | Policy Itération (VI converge lentement) |",,,,,,,,552985e5377879a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,8029db1f,markdown,fr,1132924339d189d8,"### Exercice 1 : MDP Modifie - Comparaison Value Itération et Policy Itération
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,8029db1f,markdown,fr,1132924339d189d8,"### Exercice 1 : MDP Modifie - Comparaison Value Itération et Policy Itération
 
 **Contexte** : Vous disposez du MDP grille 4x3 du cours, mais avec des récompenses modifiees. Vous allez comparer la vitesse de convergence de Value Itération et Policy Itération.
 
@@ -8606,7 +8606,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,80
 - **Indice 1** : Les classes `ValueIteration.Solve()` et `PolicyIteration.Solve()` sont déjà définies
 - **Indice 2** : Pour changer gamma, recreer le MDP avec `new GridMDP(4, 3, gamma: 0.95)`
 - **Indice 3** : Le bonus en (2,2) attire l'agent vers cette case. La politique passe-t-elle par (2,2) ?",,,,,,,,1132924339d189d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,35361e6b,code,fr,778d571e30ab65c7,"// Exercice : MDP Modifie - Comparaison VI et PI avec Paramètres Différents
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,35361e6b,code,fr,778d571e30ab65c7,"// Exercice : MDP Modifie - Comparaison VI et PI avec Paramètres Différents
 
 // Creer un MDP modifie : même grille 4x3 mais recompenses différentes
 var mdpMod = new GridMDP(4, 3, gamma: 0.9);
@@ -8642,7 +8642,7 @@ Console.WriteLine(""\n--- Policy Iteration ---"");
 // TODO 5 : Analyser pourquoi le bonus en (2,2) change (ou pas) la politique
 // Indice : comparer la politique obtenue avec celle du MDP original
 Console.WriteLine(""Exercice a completer"");",,,,,,,,778d571e30ab65c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,b68a9f79,markdown,fr,2364543aacecfea9,"## 6. Alternatives : LP, Expectimax, RTDP
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,b68a9f79,markdown,fr,2364543aacecfea9,"## 6. Alternatives : LP, Expectimax, RTDP
 
 ### Programmation Lineaire (LP)
 
@@ -8669,7 +8669,7 @@ Pour les MDPs a horizon fini, on peut utiliser un arbre de recherche :
 - Mise a jour le long de trajectoires simulees
 - Focus sur les etats atteignables
 - Algorithme **anytime** : ameliore avec plus de temps",,,,,,,,2364543aacecfea9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,b9f4d274,code,fr,f187e958100f8389,"// RTDP simplifie
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,b9f4d274,code,fr,f187e958100f8389,"// RTDP simplifie
 
 public class RTDP
 {
@@ -8744,7 +8744,7 @@ foreach (var s in new[] { (0,0), (0,2), (2,2), (3,2) })
     double diff = Math.Abs(V_rtdp[s] - V[s]);
     Console.WriteLine($"" ({s.Item1},{s.Item2})   | {V_rtdp[s],8:F4} | {V[s],8:F4} | {diff,6:F4}"");
 }",,,,,,,,f187e958100f8389,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,f524c19b,markdown,fr,6d390e276cf7d4b3,"### Interpretation de RTDP (Real-Time Dynamic Programming)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,f524c19b,markdown,fr,6d390e276cf7d4b3,"### Interpretation de RTDP (Real-Time Dynamic Programming)
 
 **Comparaison RTDP vs Value Itération :**
 
@@ -8777,7 +8777,7 @@ RTDP est un algorithme **anytime** qui :
 | Solution exacte requise | Value Itération classique |
 | Temps de calcul limite | RTDP (anytime) |
 | Tous les etats importants | Value/Policy Itération |",,,,,,,,6d390e276cf7d4b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,bace8761,markdown,fr,898a37e01923d654,"### Visualisation : Reward Shaping avec Potentiel
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,bace8761,markdown,fr,898a37e01923d654,"### Visualisation : Reward Shaping avec Potentiel
 
 Le reward shaping ajoute une récompense de guidage F(s, a, s') sans modifier la politique optimale :
 
@@ -8806,7 +8806,7 @@ Le reward shaping ajoute une récompense de guidage F(s, a, s') sans modifier la
 Si F(s, a, s') = γΦ(s') - Φ(s), alors π* est preservee.
 
 Intuition : Le shaping récompense les ""progres"" sans créer de raccourcis.",,,,,,,,898a37e01923d654,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,4b46d4c2,markdown,fr,a9e25fc3310903e5,"## 7. Reward Shaping
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,4b46d4c2,markdown,fr,a9e25fc3310903e5,"## 7. Reward Shaping
 
 ### Le problème des récompenses sparses
 
@@ -8829,7 +8829,7 @@ $$R'(s, a, s') = R(s, a, s') + F(s, a, s')$$
 - Φ(s) represente ""a quel point s est proche du but""
 - F récompense les transitions vers des etats meilleurs
 - La forme spécifique garantit que les raccourcis ne sont pas crees",,,,,,,,a9e25fc3310903e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,6dff1cde,markdown,fr,4c292ceca3690e48,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,6dff1cde,markdown,fr,4c292ceca3690e48,"***
 
 ### Synthese : Comparaison des méthodes de resolution MDP
 
@@ -8865,7 +8865,7 @@ MDP a resoudre
 ```
 
 > **Note** : En pratique moderne, les grands MDPs sont souvent resolus par **Deep Reinforcement Learning** (DQN, PPO, etc.) qui approximent V ou Q avec des réseaux de neurones. Voir la serie `RL/`.",,,,,,,,4c292ceca3690e48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,a481adb3,markdown,fr,54ac124624fa7ec0,"### Visualisation : Dilemme Exploration vs Exploitation
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,a481adb3,markdown,fr,54ac124624fa7ec0,"### Visualisation : Dilemme Exploration vs Exploitation
 
 Le problème du bandit multi-bras illustre le dilemme fondamental :
 
@@ -8900,7 +8900,7 @@ Le problème du bandit multi-bras illustre le dilemme fondamental :
 - **UCB** : Ajoute un bonus d'incertitude aux bras peu explores
 - **Thompson** : Echantillonne selon la posterior de chaque bras
 - **Gittins** : Index optimal théorique (mais couteux a calculer)",,,,,,,,54ac124624fa7ec0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,infer8-mermaid-bandit,markdown,fr,240f6d3cd899d33e,"Le même dilemme, rendu sous forme de graphe : depuis un état de connaissance partielle,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,infer8-mermaid-bandit,markdown,fr,240f6d3cd899d33e,"Le même dilemme, rendu sous forme de graphe : depuis un état de connaissance partielle,
 l'agent choisit entre exploiter le meilleur bras connu ou explorer un bras encore incertain.
 
 ```mermaid
@@ -8924,7 +8924,7 @@ flowchart TD
 > Les stratégies (ε-greedy, **UCB**, **Thompson**, Gittins) diffèrent uniquement par la façon
 > dont elles pondèrent ce compromis `moyenne ↔ incertitude`.
 ",,,,,,,,240f6d3cd899d33e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,b03fd627,code,fr,1005ff909a2310f8,"// Demonstration du Reward Shaping
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,b03fd627,code,fr,1005ff909a2310f8,"// Demonstration du Reward Shaping
 
 public class ShapedGridMDP : GridMDP
 {
@@ -8975,7 +8975,7 @@ Console.WriteLine($""  F((2,2) -> (3,2)) = {0.9 * Phi((3, 2)) - Phi((2, 2)):F3} 
 Console.WriteLine();
 Console.WriteLine(""=> Le shaping recompense les mouvements vers le but,"");
 Console.WriteLine(""   mais le theoreme garantit que la politique optimale est preservee."");",,,,,,,,1005ff909a2310f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5eeffb31,markdown,fr,ec3fe0b4759d4f41,"## 8. Bandits Multi-Bras
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,5eeffb31,markdown,fr,ec3fe0b4759d4f41,"## 8. Bandits Multi-Bras
 
 ### Le problème
 
@@ -8993,7 +8993,7 @@ Vous avez K machines a sous (""bras""). Chaque bras i donne une récompense selo
 | UCB | Upper Confidence Bound : optimisme face a l'incertitude |
 | Thompson | Echantillonner selon la posterior des récompenses |
 | **Gittins** | Solution optimale pour bandits avec discount |",,,,,,,,ec3fe0b4759d4f41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,b7d42415,markdown,fr,050cbac92bbf9fd4,"### Calcul pratique de l'indice de Gittins
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,b7d42415,markdown,fr,050cbac92bbf9fd4,"### Calcul pratique de l'indice de Gittins
 
 L'indice de Gittins est **difficile a calculer** exactement car il necessite de resoudre un problème d'arret optimal pour chaque etat possible du bras.
 
@@ -9010,7 +9010,7 @@ L'indice de Gittins est **difficile a calculer** exactement car il necessite de 
 Pour un bras avec prior Beta(α, β) et récompenses Bernoulli, l'indice peut etre pre-calcule et stocke dans une table.
 
 > **En pratique** : L'indice de Gittins est rarement utilise car UCB et Thompson Sampling sont plus simples a implementer et ont des garanties théoriques similaires pour de nombreux problemes.",,,,,,,,050cbac92bbf9fd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,8f28ab9e,code,fr,01b613abdf2fe4a8,"// Bandit multi-bras avec différentes strategies
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,8f28ab9e,code,fr,01b613abdf2fe4a8,"// Bandit multi-bras avec différentes strategies
 
 public class MultiArmedBandit
 {
@@ -9124,7 +9124,7 @@ foreach (var strategy in strategies)
     Console.WriteLine($""  Regret cumule : {totalRegret:F1}"");
     Console.WriteLine($""  Tirages par bras : {string.Join("", "", counts)}\n"");
 }",,,,,,,,01b613abdf2fe4a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,f73b5648,markdown,fr,94c4cfcbeddfb163,"### Interpretation des stratégies de bandits
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,f73b5648,markdown,fr,94c4cfcbeddfb163,"### Interpretation des stratégies de bandits
 
 **Moyennes vraies (inconnues de l'agent) :** Bras 1=0.3, Bras 2=0.5, **Bras 3=0.7**, Bras 4=0.4
 
@@ -9151,7 +9151,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,f7
 - ε-greedy est simple et souvent suffisant pour des problemes simples
 - UCB brille quand les différences entre bras sont subtiles
 - Le choix depend du compromis exploration/exploitation souhaite",,,,,,,,94c4cfcbeddfb163,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,7be44fc1,markdown,fr,8b5af5f24768d8be,"### Exercice 2 : Stratégies de Bandits - Comparaison Empirique
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,7be44fc1,markdown,fr,8b5af5f24768d8be,"### Exercice 2 : Stratégies de Bandits - Comparaison Empirique
 
 **Contexte** : Vous etes responsable d'un site web et devez choisir parmi 5 versions d'une page (A/B/n testing). Chaque version a un taux de conversion inconnu. Vous devez trouver la meilleure version tout en minimisant les pertes.
 
@@ -9170,7 +9170,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,7b
 - **Indice 1** : Thompson Sampling echantillonne Beta(alpha_i, beta_i) par bras, ou alpha = succes+1, beta = echecs+1
 - **Indice 2** : Pour des récompenses gaussiennes, approximer en seuillant a [0,1] pour le comptage succes/echec
 - **Indice 3** : Le regret cumule = somme(mu* - reward_t) mesure la perte totale par rapport a l'optimal",,,,,,,,8b5af5f24768d8be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,96d1e69a,code,fr,c3880f7fa18b9126,"// Exercice : Strategies de Bandits - Comparaison Empirique
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,96d1e69a,code,fr,c3880f7fa18b9126,"// Exercice : Strategies de Bandits - Comparaison Empirique
 
 // TODO 1 : Implementer la strategie Thompson Sampling
 // Indice : Maintenir des counts de succes/echec (alpha, beta) par bras
@@ -9217,7 +9217,7 @@ int T = 500;
 // TODO 5 : Que se passe-t-il si deux bras ont des moyennes très proches ?
 // Indice : tester avec moyennes = {0.5, 0.51, 0.3, 0.2, 0.1}
 Console.WriteLine(""Exercice a completer"");",,,,,,,,c3880f7fa18b9126,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,6720fc60,markdown,fr,d098efc5103468f6,"### Visualisation : Structure du POMDP
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,6720fc60,markdown,fr,d098efc5103468f6,"### Visualisation : Structure du POMDP
 
 **Différence MDP vs POMDP** :
 
@@ -9267,7 +9267,7 @@ POMDP (etat cache):
 ```
 
 La **valeur d'ecouter** vient de la reduction d'incertitude : après observation, on peut prendre une meilleure decision.",,,,,,,,d098efc5103468f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,infer8-mermaid-pomdp,markdown,fr,499029bc2fd7104d,"Les mêmes structures, rendues sous forme de graphes. **MDP vs POMDP** — dans un POMDP,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,infer8-mermaid-pomdp,markdown,fr,499029bc2fd7104d,"Les mêmes structures, rendues sous forme de graphes. **MDP vs POMDP** — dans un POMDP,
 l'état réel est caché et la politique ne dispose que d'observations bruitées :
 
 ```mermaid
@@ -9323,7 +9323,7 @@ flowchart TD
 > sur cette croyance affinée qu'une décision d'ouverture devient bien meilleure. Un POMDP se
 > résout ainsi dans l'espace **continu des croyances**, pas dans l'espace discret des états.
 ",,,,,,,,499029bc2fd7104d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,4d41d1e6,markdown,fr,b60a7843d98f362d,"### Trois formulations du problème de bandits
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,4d41d1e6,markdown,fr,b60a7843d98f362d,"### Trois formulations du problème de bandits
 
 La théorie des bandits distingue trois natures de sequences de récompenses, chacune associant une famille d'algorithmes optimale :
 
@@ -9340,7 +9340,7 @@ La théorie des bandits distingue trois natures de sequences de récompenses, ch
 - Si les bras ont une **structure Markovienne** (etats internes et transitions connues), chaque bras est un petit MDP : Gittins decompose le problème en K sous-problemes independants.
 
 > **Cette section** se concentre sur la formulation **Markovienne** et l'indice de Gittins, qui est le cadre le plus structure et le plus elegant.",,,,,,,,b60a7843d98f362d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d13aacc9,markdown,fr,db5f790e86fba127,"### Cadre SFABP : Famille Simple de Processus Bandits Alternatifs
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,d13aacc9,markdown,fr,db5f790e86fba127,"### Cadre SFABP : Famille Simple de Processus Bandits Alternatifs
 
 L'indice de Gittins s'inscrit dans le cadre formel des **SFABP** (Simple Family of Alternative Bandit Processes). Ce formalisme précis est essentiel pour comprendre *pourquoi* la decomposition est possible.
 
@@ -9366,7 +9366,7 @@ L'espace d'etat conjoint est le produit cartesien $S_1 \times S_2 \times \cdots 
 $$\text{Nombre de politiques stationnaires} = \prod_{i=1}^{K} |A_i|^{|S_i|}$$
 
 Cette explosion combinatoire rend la programmation dynamique directe inapplicable. **L'apport de Gittins est de reduire ce problème a K calculs independants** d'un index scalaire par etat.",,,,,,,,db5f790e86fba127,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,04302366,markdown,fr,f23ac3d815b5111f,"### Preuve par les ""prevailing charges"" (charges prevalentes)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,04302366,markdown,fr,f23ac3d815b5111f,"### Preuve par les ""prevailing charges"" (charges prevalentes)
 
 L'optimalite de la politique de Gittins peut etre demontree de maniere constructive via l'argument des **charges prevalentes**. Cette preuve, dûe a Weber (1992), est particulierement elegante car elle construit une borne supérieure et montre qu'elle est atteinte.
 
@@ -9397,7 +9397,7 @@ $$\mathbb{E}\left[\sum_{t=0}^{\infty} \gamma^t R_{a_t}\right] \leq \mathbb{E}\le
 La politique de Gittins est **exactement optimale** car elle atteint la borne supérieure. L'index est indépendant par bras (pas besoin de connaitre les etats des autres), ce qui rend la complexite **lineaire en K** plutot qu'exponentielle.
 
 > **Référence** : Gittins, Glazebrook & Weber (2011), *Multi-armed Bandit Allocation Indices*, Wiley. Adapted from Zhiyu He (2024).",,,,,,,,f23ac3d815b5111f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,b402e6d6,markdown,fr,5b5a73d81117b379,"## 9. Indice de Gittins
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,b402e6d6,markdown,fr,5b5a73d81117b379,"## 9. Indice de Gittins
 
 ### Le Theoreme Fondamental (Gittins, 1979)
 
@@ -9445,7 +9445,7 @@ Le theoreme de Gittins s'applique sous des hypotheses spécifiques :
 - Une seule action par étape (pas de contraintes de ressources)
 
 > La formalisation complète de l'indice de Gittins en Lean (companion natif) : [DecInfer-07b-Gittins-Lean](DecInfer-07b-Gittins-Lean.ipynb).",,,,,,,,5b5a73d81117b379,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,a1354301,markdown,fr,5ce34c4dc6b692a3,"## 10. POMDPs : MDPs Partiellement Observables
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,a1354301,markdown,fr,5ce34c4dc6b692a3,"## 10. POMDPs : MDPs Partiellement Observables
 
 ### Motivation
 
@@ -9509,7 +9509,7 @@ Les POMDPs sont **PSPACE-complete** a resoudre exactement. En pratique, on utili
 - SARSOP
 - Monte Carlo Tree Search (MCTS)
 - Ou on approxime par des MDP avec belief states discrets",,,,,,,,5ce34c4dc6b692a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,6b62ad89,code,fr,1cca72a9a7f00345,"// POMDP simple : Tigre derriere une porte
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,6b62ad89,code,fr,1cca72a9a7f00345,"// POMDP simple : Tigre derriere une porte
 
 Console.WriteLine(""=== POMDP : Probleme du Tigre ===\n"");
 Console.WriteLine(""Deux portes : gauche (G) et droite (D)"");
@@ -9563,7 +9563,7 @@ Console.WriteLine($""E[U(ouvrir gauche)] = {EU_ouvrirGauche(b):F1}"");
 Console.WriteLine($""E[U(ouvrir droite)] = {EU_ouvrirDroite(b):F1}"");
 Console.WriteLine();
 Console.WriteLine($""=> Decision : OUVRIR DROITE (tigre probablement a gauche)"");",,,,,,,,1cca72a9a7f00345,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5d75e523,markdown,fr,513f73d65ea76245,"### Interpretation du problème du tigre (POMDP)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,5d75e523,markdown,fr,513f73d65ea76245,"### Interpretation du problème du tigre (POMDP)
 
 **Evolution du belief state :**
 
@@ -9587,7 +9587,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5d
 - L'agent ne connait pas l'etat exact (position du tigre)
 - Il maintient une **distribution de croyance** (belief)
 - La decision optimale depend du belief, pas de l'etat réel",,,,,,,,513f73d65ea76245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,fe0ab144,code,fr,0e93f74c10552d59,"// Visualisation du factor graph pour le modèle de maintenance predictive
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,fe0ab144,code,fr,0e93f74c10552d59,"// Visualisation du factor graph pour le modèle de maintenance predictive
 // En activant ShowFactorGraph, Infer.NET genere un fichier .gv
 
 Console.WriteLine(""=== Factor Graph du Modèle de Maintenance ===\n"");
@@ -9645,7 +9645,7 @@ else if (ShowFactorGraph)
     Console.WriteLine(""\nNote: Installez Graphviz pour visualiser le factor graph."");
     Console.WriteLine(""Fichier .gv genere dans le repertoire courant."");
 }",,,,,,,,0e93f74c10552d59,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ad02a50d,markdown,fr,ff614dac6204fdd2,"## 10bis. Belief State Updates avec Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,ad02a50d,markdown,fr,ff614dac6204fdd2,"## 10bis. Belief State Updates avec Infer.NET
 
 L'exemple précédent calculait les mises a jour du belief ""a la main"". Avec Infer.NET, on peut automatiser cette inference bayesienne, ce qui devient precieux pour des modèles plus complexes.
 
@@ -9665,7 +9665,7 @@ A chaque pas de temps :
 - L'etat peut se degrader (Markov)
 - On observe un signal de capteur (bruite)
 - On decide : continuer, maintenance preventive, ou remplacement",,,,,,,,ff614dac6204fdd2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,aa907b47,markdown,fr,9c0a130bcb19b906,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,aa907b47,markdown,fr,9c0a130bcb19b906,"***
 
 ### Vision d'ensemble : De la decision one-shot aux systèmes adaptatifs
 
@@ -9698,7 +9698,7 @@ Reinforcement Learning (Serie RL/)
 
 **Message cle :**
 > La théorie de la decision fournit les **fondements mathematiques** (utilite, rationalite, Bellman) sur lesquels reposent les algorithmes modernes de RL. Comprendre ces concepts permet de mieux concevoir, debugger et ameliorer les systèmes d'apprentissage.",,,,,,,,9c0a130bcb19b906,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,513a917e,code,fr,79f24d5e622d8de5,"#load ""../../Infer/SvgChartHelper.cs""
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,513a917e,code,fr,79f24d5e622d8de5,"#load ""../../Infer/SvgChartHelper.cs""
 
 // Belief State Updates avec Infer.NET : Maintenance Predictive
 
@@ -9860,7 +9860,7 @@ Console.WriteLine(""Les observations 'Anormal' successives ont fait augmenter P(
 Console.WriteLine(""declenchant le passage de 'Continuer' a 'Maintenance'."");
 Console.WriteLine(""\nC'est le principe de la maintenance predictive bayesienne !"");
 ",,,,,,,,79f24d5e622d8de5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ce194610,markdown,fr,d4ecb892a075f756,"### Interpretation de la maintenance predictive bayesienne
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,ce194610,markdown,fr,d4ecb892a075f756,"### Interpretation de la maintenance predictive bayesienne
 
 **Scénario simule :** Observations = [Normal, Anormal, Anormal]
 
@@ -9885,7 +9885,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ce
 - Ce pattern est utilise en **maintenance predictive** (Industry 4.0)
 - Les capteurs IoT fournissent des observations en continu
 - Le système decide automatiquement quand intervenir, avant la panne",,,,,,,,d4ecb892a075f756,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,41b5c234,markdown,fr,c498fcd1020fb3ec,"### Visualisation : Evolution du Belief State dans le Scénario de Maintenance
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,41b5c234,markdown,fr,c498fcd1020fb3ec,"### Visualisation : Evolution du Belief State dans le Scénario de Maintenance
 
 Le graphique ci-dessous montre comment les observations ""anormales"" successives modifient la distribution de croyance :
 
@@ -9918,7 +9918,7 @@ Le graphique ci-dessous montre comment les observations ""anormales"" successive
 1. Une observation ""Normal"" renforce P(Bon) (capteur fiable si système ok)
 2. Deux observations ""Anormal"" font basculer vers P(Degrade) majoritaire
 3. La decision optimale passe de ""Continuer"" a ""Maintenance"" quand l'incertitude sur l'etat est resolue",,,,,,,,c498fcd1020fb3ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d1ca64c0,markdown,fr,99044093620986a6,"## 11. Lien avec la Serie RL
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,d1ca64c0,markdown,fr,99044093620986a6,"## 11. Lien avec la Serie RL
 
 ### Ce notebook : Concepts fondamentaux
 
@@ -9935,7 +9935,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,d1
 | RL-3-PolicyGradient | REINFORCE, Actor-Critic |
 | RL-4-AdvancedMethods | PPO, A2C, SAC |
 | RL-5-Applications | Gym, Stable-Baselines3 |",,,,,,,,99044093620986a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,870855b1,markdown,fr,234d37e3388f2dd2,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,870855b1,markdown,fr,234d37e3388f2dd2,"***
 
 ## Exercice 3 : MDP et Itération de Valeur
 
@@ -9954,7 +9954,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,87
 ***
 
 **Navigation** : [<< Retour au README](README.md)",,,,,,,,234d37e3388f2dd2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,1133b33c,code,fr,28d2f27203cb34f2,"// Exercice : MDP et Iteration de Valeur
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,1133b33c,code,fr,28d2f27203cb34f2,"// Exercice : MDP et Iteration de Valeur
 
 // TODO: Définir les etats de la grille 3x3
 
@@ -9971,7 +9971,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,11
 // TODO: Afficher les résultats
 Console.WriteLine(""Exercice a completer"");
 ",,,,,,,,28d2f27203cb34f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,84b80204,markdown,fr,3e99004fdaa5537b,"## 12. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,84b80204,markdown,fr,3e99004fdaa5537b,"## 12. Resume
 
 | Concept | Description |
 |---------|-------------|
@@ -10021,11 +10021,11 @@ Felicitations ! Vous avez termine les notebooks sur la Decision Theory.
 - Ng, Harada, Russell (1999) : Policy Invariance Under Reward Transformations
 - Kaelbling, Littman, Cassandra (1998) : Planning and Acting in Partially Observable Stochastic Domains
 - Sutton & Barto (2018) : Reinforcement Learning: An Introduction",,,,,,,,3e99004fdaa5537b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-065982ec,markdown,fr,23bab8459723e973,"# DecInfer-08-Thompson-Sampling : Bandits bayesiens par Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-065982ec,markdown,fr,59eb6a4b93c29b97,"# DecInfer-08-Thompson-Sampling-CSharp : Bandits bayesiens par Infer.NET
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/11)
 **Durée estimee** : 60 minutes
-**Prérequis** : [Infer-06-Skills-IRT](../../Infer/Infer-06-Skills-IRT.ipynb) (posterior Beta), [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) (bandits, epsilon-greedy, UCB1)
+**Prérequis** : [Infer-06-Skills-IRT](../../Infer/Infer-06-Skills-IRT.ipynb) (posterior Beta), [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) (bandits, epsilon-greedy, UCB1)
 
 ***
 
@@ -10041,11 +10041,11 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 
 | Précédent | Suivant |
 |-----------|---------|
-| [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
+| [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) | [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) |
 
-> **Pont inter-series** : le traitement des bandits en [DecInfer-07](DecInfer-07-Sequential.ipynb) section 8 implemente epsilon-greedy, UCB1 et un exercice de Thompson **manuel** (comptage des succès/échecs, formule conjuguee codee a la main). Ce notebook en est le versant **moteur** : Infer.NET calcule le posterior Beta de chaque bras par inference variationnelle, et Thompson echantillonne depuis ce posterior.
-> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,23bab8459723e973,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-e1a1df7a,markdown,fr,ad23d47ce59090f0,"## 1. Exploration vs exploitation — pourquoi Thompson ?
+> **Pont inter-series** : le traitement des bandits en [DecInfer-07](DecInfer-07-Sequential-CSharp.ipynb) section 8 implemente epsilon-greedy, UCB1 et un exercice de Thompson **manuel** (comptage des succès/échecs, formule conjuguee codee a la main). Ce notebook en est le versant **moteur** : Infer.NET calcule le posterior Beta de chaque bras par inference variationnelle, et Thompson echantillonne depuis ce posterior.
+> **Sortie de série** : [ReglesDeDecision-01b-Theories-Decision-Predicteur](../ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) poursuit vers les théories de la decision face a un predicteur (EDT, CDT, UDT) ; la suite en causalite reste [Infer-05-Causal-Inference](../../Infer/Infer-05-Causal-Inference.ipynb).",,,,,,,,59eb6a4b93c29b97,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-e1a1df7a,markdown,fr,ad23d47ce59090f0,"## 1. Exploration vs exploitation — pourquoi Thompson ?
 
 Un **bandit multi-bras** (Robbins, 1952) : K bras, chacun d'une récompense Bernoulli de moyenne inconnue theta_k. A chaque pas de temps on choisit un bras, on percoit une récompense 0/1, et on cherche a **maximiser la récompense cumulee**. Le dilemme :
 
@@ -10065,10 +10065,10 @@ Trois familles de politiques :
 ### La valeur ajoutee Infer.NET (non-doublon avec DecInfer-07)
 
 Pour un bras Bernoulli de prior Beta(a, b), le posterior après s succès et f échecs est **conjugue** : Beta(a+s, b+f). On pourrait le coder a la main (c'est l'exercice DecInfer-07 section 8). **Ce notebook ne le fait pas** : on declare le modèle `theta ~ Beta ; reward ~ Bernoulli(theta)` et on laisse **Infer.NET inferer le posterior**. Pour ce cas conjugue le moteur recouvre exactement la forme analytique — mais la même approche se generalise a des modèles **non conjugues** ou la formule fermee n'existe pas, la ou seul un moteur d'inference (EP, VMP) sait faire.",,,,,,,,ad23d47ce59090f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-cf83f140,markdown,fr,c5ac8bd9215e8706,"## 2. Configuration d'Infer.NET
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-cf83f140,markdown,fr,c5ac8bd9215e8706,"## 2. Configuration d'Infer.NET
 
 Chargement du moteur d'inference probabiliste (même `#r ""nuget""` que toute la série).",,,,,,,,c5ac8bd9215e8706,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-eb337d48,code,fr,9661672f1a9cccc5,"#r ""nuget: Microsoft.ML.Probabilistic""
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-eb337d48,code,fr,9661672f1a9cccc5,"#r ""nuget: Microsoft.ML.Probabilistic""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler""
 using Microsoft.ML.Probabilistic;
 using Microsoft.ML.Probabilistic.Distributions;
@@ -10076,11 +10076,11 @@ using Microsoft.ML.Probabilistic.Models;
 using Microsoft.ML.Probabilistic.Algorithms;
 using Microsoft.ML.Probabilistic.Compiler;
 Console.WriteLine(""Infer.NET charge."");",,,,,,,,9661672f1a9cccc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-45c5e1c5,markdown,fr,83b8a5792b144855,Chargement du helper de visualisation des graphes de facteurs (Graphviz).,,,,,,,,83b8a5792b144855,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-b0f29d4f,code,fr,712878d44cb85a79,"#load ""../../Infer/FactorGraphHelper.cs""
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-45c5e1c5,markdown,fr,83b8a5792b144855,Chargement du helper de visualisation des graphes de facteurs (Graphviz).,,,,,,,,83b8a5792b144855,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-b0f29d4f,code,fr,712878d44cb85a79,"#load ""../../Infer/FactorGraphHelper.cs""
 Console.WriteLine(""FactorGraphHelper charge."");
 Console.WriteLine($""Graphviz disponible : {FactorGraphHelper.IsGraphvizAvailable()}"");",,,,,,,,712878d44cb85a79,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-8be332b6,markdown,fr,cdba832fcaa46150,"## 3. Le modèle Beta-Bernoulli d'un bras
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-8be332b6,markdown,fr,cdba832fcaa46150,"## 3. Le modèle Beta-Bernoulli d'un bras
 
 Soit un bras de probabilité de succès inconnue `theta`. Modèle :
 
@@ -10088,7 +10088,7 @@ Soit un bras de probabilité de succès inconnue `theta`. Modèle :
 - **Vraisemblance** : `reward_i ~ Bernoulli(theta)` pour chaque tirage observe.
 
 Après avoir observe `s` succès et `f` échecs, on demande au moteur d'inference le posterior sur `theta`. Verifions qu'Infer.NET recouvre la forme conjuguee `Beta(1+s, 1+f)` (le moteur fait le calcul, nous declarons seulement le modèle).",,,,,,,,cdba832fcaa46150,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-0629643f,code,fr,55ec0c25f73c29dc,"// Modele Beta-Bernoulli d un bras : theta ~ Beta(1,1), rewards ~ Bernoulli(theta)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-0629643f,code,fr,55ec0c25f73c29dc,"// Modele Beta-Bernoulli d un bras : theta ~ Beta(1,1), rewards ~ Bernoulli(theta)
 // On observe s succes + f echecs, le moteur infere le posterior.
 int succ = 7, fail = 3;
 var theta1 = Variable.Beta(1.0, 1.0).Named(""theta1"");
@@ -10107,10 +10107,10 @@ Console.WriteLine($""Apres {succ} succes / {fail} echecs :"");
 Console.WriteLine($""  Posterior Infer.NET = Beta({post1.TrueCount:F1}, {post1.FalseCount:F1}) ; mean = {post1.GetMean():F3}"");
 Console.WriteLine($""  Formule conjuguee   = Beta({1+succ}, {1+fail}) ; mean = {theoMean:F3}"");
 Console.WriteLine($""  => Le moteur recouvre la forme analytique (cas conjugue favorable)."");",,,,,,,,55ec0c25f73c29dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-2a769548,markdown,fr,7bd54e30200e50ec,"### 3.1 Graphe de facteurs du bras (Prong-A)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-2a769548,markdown,fr,7bd54e30200e50ec,"### 3.1 Graphe de facteurs du bras (Prong-A)
 
 Le même modèle, rendu en graphe de facteurs par Graphviz via le `FactorGraphHelper` (pattern de la série, cf [DecInfer-02](DecInfer-02-Utility-Money-CSharp.ipynb), [DecInfer-03](DecInfer-03-Multi-Attribute-CSharp.ipynb)). Le noeud `theta` (Beta) alimente les facteurs Bernoulli des observations.",,,,,,,,7bd54e30200e50ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-702b3d96,code,fr,5ac31512bb9a2fac,"// Rendu SVG reel du graphe de facteurs du Beta-Bernoulli (Graphviz)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-702b3d96,code,fr,5ac31512bb9a2fac,"// Rendu SVG reel du graphe de facteurs du Beta-Bernoulli (Graphviz)
 var thetaFG = Variable.Beta(1.0, 1.0).Named(""theta"");
 Range rFG = new Range(6).Named(""tirages"");
 var trialFG = Variable.Array<bool>(rFG).Named(""recompenses"");
@@ -10123,10 +10123,10 @@ engFG.ShowFactorGraph = true;
 var _fg = engFG.Infer<Beta>(thetaFG);
 Console.WriteLine(""Modele Beta-Bernoulli : theta (Beta) -> 6 facteurs Bernoulli (un par tirage observe)."");
 FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-08-Thompson-Sampling-engFG"").Display();",,,,,,,,5ac31512bb9a2fac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-50c9bbca,markdown,fr,a78595ec6489a6db,"### 3.2 Convergence du posterior
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-50c9bbca,markdown,fr,a78595ec6489a6db,"### 3.2 Convergence du posterior
 
 A mesure que les observations s'accumulent, le posterior se concentre autour de la vraie moyenne. Le moteur recalcule le posterior a chaque lot d'observations.",,,,,,,,a78595ec6489a6db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-5884b7f3,code,fr,83c69717162e5a67,"// Convergence : on observe des lots croissants, le moteur recalcule le posterior a chaque fois.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-5884b7f3,code,fr,83c69717162e5a67,"// Convergence : on observe des lots croissants, le moteur recalcule le posterior a chaque fois.
 double vraiTheta = 0.7;  // vraie moyenne inconnue du bras
 var rngConv = new System.Random(42);
 Console.WriteLine($""Vraie moyenne du bras = {vraiTheta:F2} (inconnue de l algorithme)"");
@@ -10151,7 +10151,7 @@ foreach (int N in new[] { 5, 20, 50, 200 }) {
     Console.WriteLine($""  {N,9} | {mean:F3}          | [{lo:F3}, {hi:F3}]"");
 }
 Console.WriteLine(""  => Le posterior se resserre autour de la vraie moyenne quand N croit."");",,,,,,,,83c69717162e5a67,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-di10-interp-a,markdown,fr,3805727c90729906,"### Lecture du résultat : le posterior se resserre au rythme des données
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-di10-interp-a,markdown,fr,3805727c90729906,"### Lecture du résultat : le posterior se resserre au rythme des données
 
 À N=5 tirages, le posterior est encore optimiste — moyenne 0,857 pour une vraie moyenne de 0,70 — et son intervalle à 95 % monte jusqu'à 1,000 : cinq observations favorables n'ont encore rien exclu. À N=200, la moyenne descend à 0,663 et l'intervalle [0,598, 0,728] contient la vraie valeur 0,70 : le moteur a digéré les données contradictoires.
 
@@ -10160,12 +10160,12 @@ Deux points à retenir pour la suite :
 - **la largeur de l'intervalle passe de 0,385 (N=5) à 0,130 (N=200)** : multiplier les données par 40 ne divise l'incertitude que par ~3 — les premières observations achètent beaucoup plus d'information que les suivantes, et le coût d'apprentissage marginal décroît vite ;
 - **l'incertitude reste quantifiée à chaque instant**. Thompson Sampling (section 5) ne tirera pas parti du seul point estimé 0,663 mais de la *distribution* entière : c'est parce que l'intervalle est explicite que l'algorithme saura *où* il manque d'information.
 ",,,,,,,,3805727c90729906,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-15063fa1,markdown,fr,6f2692cbaac3d61c,"## 4. Reutiliser le moteur compile (problematique runtime)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-15063fa1,markdown,fr,6f2692cbaac3d61c,"## 4. Reutiliser le moteur compile (problematique runtime)
 
 Un bandit réel rejoue des centaines de fois, et le posterior de chaque bras evolue a chaque récompense. Si l'on reconstruisait le modèle a chaque pas, Infer.NET **recompilerait** a chaque fois (plusieurs centaines de ms par compilation, cf. mesure §4.1 cellule suivante). La solution : un modèle a **taille fixe** `MAX` ou un **masque** `mask[i]` dit quelles cases de `obs[i]` sont de vraies observations. On compile une fois, puis on met seulement a jour `ObservedValue` des tableaux : Infer.NET **reutilise** le code compile (sub-milliseconde par re-inference sur modèle pre-compile, cf. mesure §4.1 -- soit plusieurs ordres de grandeur de moins qu'une compilation).
 
 On encapsule ce pattern dans une classe `BayesArm` : un bras dont Infer.NET calcule le posterior.",,,,,,,,6f2692cbaac3d61c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-775a0d0a,code,fr,afa1e9935301d1e2,"// Helper BayesArm : un bras de bandit dont Infer.NET calcule le posterior Beta.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-775a0d0a,code,fr,afa1e9935301d1e2,"// Helper BayesArm : un bras de bandit dont Infer.NET calcule le posterior Beta.
 // Modele a taille MAX fixe + masque (reutilise la compilation du moteur).
 public class BayesArm {
     private Variable<double> theta;
@@ -10211,10 +10211,10 @@ public class BayesArm {
     public double Mean()    => engine.Infer<Beta>(theta).GetMean();
 }
 Console.WriteLine(""Classe BayesArm definie (modele masque, moteur reutilise)."");",,,,,,,,afa1e9935301d1e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,c3757d65,markdown,fr,6df30fd32eba104e,"### 4.1 Mesure du gain de runtime : compilation vs re-inference
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,c3757d65,markdown,fr,6df30fd32eba104e,"### 4.1 Mesure du gain de runtime : compilation vs re-inference
 
 La classe `BayesArm` est concue pour compiler le moteur **une fois** (warmup dans le constructeur), puis reutiliser ce code compile a chaque `Observe`/`Posterior`. Mesurons concretement les deux regimes pour confirmer l'ordre de grandeur annonce : la **compilation** est l'opération couteuse (~centaines de ms), la **re-inference** sur un modèle pre-compile est sub-milliseconde.",,,,,,,,6df30fd32eba104e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,46507dc2,code,fr,f0db843e33682ab4,"// Mesure runtime : compilation (1 fois) vs re-inference (compile reutilise).
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,46507dc2,code,fr,f0db843e33682ab4,"// Mesure runtime : compilation (1 fois) vs re-inference (compile reutilise).
 var swMes = System.Diagnostics.Stopwatch.StartNew();
 var armMes = new BayesArm(maxN: 220);   // constructeur = warmup compilation du moteur
 swMes.Stop();
@@ -10233,13 +10233,13 @@ double tReinfer = swMes.Elapsed.TotalMilliseconds / NMes;
 Console.WriteLine($""Compilation (1 fois, warmup BayesArm)        : {tCompile:F1} ms"");
 Console.WriteLine($""Re-inference (ObservedValue, compile reutilise) : {tReinfer:F3} ms en moyenne sur {NMes} appels"");
 Console.WriteLine($""Ratio compilation / re-inference              : {tCompile/tReinfer:F0}x"");",,,,,,,,f0db843e33682ab4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-di10-interp-b,markdown,fr,d3745e5d17f3d2c3,"### Lecture du résultat : pourquoi le moteur compilé change tout
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-di10-interp-b,markdown,fr,d3745e5d17f3d2c3,"### Lecture du résultat : pourquoi le moteur compilé change tout
 
 > **Note méthodologique — séparation structurel / machine-dep** : le **rapport** entre le coût d'une compilation et celui d'une re-inférence sur modèle déjà compilé est un **invariant structurel** d'Infer.NET (plusieurs ordres de grandeur : de l'ordre de **10⁴×** dans la mesure du §4.1 ci-dessus). En revanche, les **durées absolues** (compilation en centaines de ms, re-inférence en centièmes de ms) sont **machine-dépendantes** par construction (CPU, JIT, GC, version Infer.NET) et **ne survivent pas** à une ré-exécution sur une autre machine — c'est précisément la pathologie que l'umbrella #9434/#8052/#9377 demande de **drainer** plutôt que de re-épingler. La cellule de calcul §4.1 (juste au-dessus) reste intacte et exécutable localement : l'étudiant peut y observer ses propres timings sur sa machine et **vérifier** que le rapport (structurel) garde son ordre de grandeur même quand les valeurs absolues changent. Le rapport lui-même fluctue d'une exécution à l'autre, puisque ses deux termes sont des durées : un seuil exact comme « >10000× » ne se lirait donc pas de façon stable, seul l'ordre de grandeur le fait.
 
 Infer.NET suit le modèle « compiler une fois, inférer souvent » : la première inférence génère du code spécialisé pour le graphe de facteurs, les suivantes se contentent d'observer de nouvelles données et de relancer l'inférence sur ce code déjà compilé. C'est la **différence structurelle** entre un moteur probabiliste compilé et un échantillonneur générique qui repartirait de zéro à chaque question.
 ",,,,,,,,d3745e5d17f3d2c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-5ce3ed6d,markdown,fr,26787e6ed1f80961,"## 5. Thompson Sampling multi-bras
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-5ce3ed6d,markdown,fr,26787e6ed1f80961,"## 5. Thompson Sampling multi-bras
 
 Trois bras de vraies moyennes `theta* = [0,2 ; 0,5 ; 0,8]` (inconnues de l'algorithme). A chaque pas de temps :
 
@@ -10247,7 +10247,7 @@ Trois bras de vraies moyennes `theta* = [0,2 ; 0,5 ; 0,8]` (inconnues de l'algor
 2. On **echantillonne** `theta_k ~ posterior_k` (Thompson : ""jouer selon la probabilité que chaque bras soit le meilleur"").
 3. On joue le bras d'echantillon maximum.
 4. On observe la récompense (Bernoulli(theta*)) et on met a jour le posterior du bras joue.",,,,,,,,26787e6ed1f80961,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-6acb9561,code,fr,492cd06f7b95d661,"// Thompson Sampling multi-bras : K=3 bras, T=200 pas.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-6acb9561,code,fr,492cd06f7b95d661,"// Thompson Sampling multi-bras : K=3 bras, T=200 pas.
 // theta* inconnu ; Infer.NET calcule chaque posterior ; on echantillonne puis on joue argmax.
 int K = 3;
 int T = 200;
@@ -10283,7 +10283,7 @@ Console.WriteLine(""  ----------------------------------------------------------
 Console.WriteLine($""Tirages par bras : [{tiragesParBras[0]}, {tiragesParBras[1]}, {tiragesParBras[2]}]"");
 Console.WriteLine($""Recompense totale = {totalRecompense}/{T} (optimal ~ {T*0.8:F0})"");
 Console.WriteLine($""=> Thompson converge vers le bras 3 (le meilleur, theta*=0.8)."");",,,,,,,,492cd06f7b95d661,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-di10-interp-c,markdown,fr,b0acd5f5b1e0a3ae,"### Lecture du résultat : la trace d'un run de Thompson
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-di10-interp-c,markdown,fr,b0acd5f5b1e0a3ae,"### Lecture du résultat : la trace d'un run de Thompson
 
 La sortie raconte l'algorithme pas à pas (les moyennes affichées sont celles des posteriors **après** la mise à jour du pas) :
 
@@ -10295,7 +10295,7 @@ La sortie raconte l'algorithme pas à pas (les moyennes affichées sont celles d
 
 Bilan du run : **150 récompenses sur 200**, contre ~160 pour l'oracle qui connaîtrait les vraies moyennes — un regret de run d'environ 10. Toute la compétition exploration/exploitation tient dans cet écart.
 ",,,,,,,,b0acd5f5b1e0a3ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-6229c611,markdown,fr,808589d8c2a961bd,"## 6. Comparaison du regret cumule (Prong-B)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-6229c611,markdown,fr,808589d8c2a961bd,"## 6. Comparaison du regret cumule (Prong-B)
 
 Le **regret** mesure ce qu'on perd par rapport a jouer le bras optimal des le debut : `regret(t) = theta*_max - theta*(bras joue)`. On cumule sur T pas. On compare trois politiques, moyennées sur `N_runs` repetitions (graines différentes) :
 
@@ -10304,7 +10304,7 @@ Le **regret** mesure ce qu'on perd par rapport a jouer le bras optimal des le de
 - **Thompson** (via Infer.NET) : exploration bayesienne par echantillonnage posterior.
 
 **Hypothèse (Prong-B)** : Thompson exploite l'incertitude posterior — il explore **la ou l'information manque**, pas au hasard — d'ou un regret cumule **inferieur** a epsilon-greedy.",,,,,,,,808589d8c2a961bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-f341dab0,code,fr,04a1631e53c5a64e,"// Comparaison regret cumule : epsilon-greedy vs UCB1 vs Thompson (Infer.NET), moyennes sur N_runs.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-f341dab0,code,fr,04a1631e53c5a64e,"// Comparaison regret cumule : epsilon-greedy vs UCB1 vs Thompson (Infer.NET), moyennes sur N_runs.
 // eps-greedy et UCB1 sont des calculs purs (pas de moteur) ; Thompson appelle Infer.NET.
 // Compteurs SEPARES par politique (chaque politique apprend de ses propres tirages).
 int N_runs = 15;
@@ -10365,7 +10365,7 @@ Console.WriteLine($""  Thompson (Infer.NET)       : {regretFinal[2]:F1}"");
 Console.WriteLine();
 Console.WriteLine($""=> Thompson ({regretFinal[2]:F1}) <= epsilon-greedy ({regretFinal[0]:F1}) : l exploration bayesienne"");
 Console.WriteLine($""   ciblee par le posterior exploite l incertitude la ou l information manque (Prong-B)."");",,,,,,,,04a1631e53c5a64e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-di10-interp-d,markdown,fr,bc6eb6bfb49eb27c,"### Lecture du résultat : Thompson domine les deux baselines
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-di10-interp-d,markdown,fr,bc6eb6bfb49eb27c,"### Lecture du résultat : Thompson domine les deux baselines
 
 Sur 15 runs de T=200 pas, le regret cumulé moyen s'établit à **6,1 pour Thompson**, contre **17,5 pour epsilon-greedy** et **19,3 pour UCB1** — Thompson fait environ trois fois mieux que les deux baselines sur ce terrain.
 
@@ -10377,7 +10377,7 @@ Le *pourquoi* se lit dans la mécanique de chaque politique :
 
 Réserve honnête : 15 runs, c'est une moyenne courte (l'écart-type n'est pas affiché) — cette cellule est une *illustration pédagogique* du mécanisme, pas un benchmark statistique ; la section théorique ci-dessous donne le cadre du regret logarithmique.
 ",,,,,,,,bc6eb6bfb49eb27c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-ts-regret-bound-8081,markdown,fr,c8f50183dc7e934d,"### 6.1 Cadre théorique - pourquoi le regret de Thompson est-il logarithmique ?
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-ts-regret-bound-8081,markdown,fr,c8f50183dc7e934d,"### 6.1 Cadre théorique - pourquoi le regret de Thompson est-il logarithmique ?
 
 La cellule précédente montre **empiriquement** que Thompson cumule moins de regret qu'epsilon-greedy, et se compare a UCB1. Ce n'est pas un effet du hasard : la théorie garantit que Thompson Sampling atteint le **meilleur regret asymptotique possible** pour un bandit stochastique.
 
@@ -10408,10 +10408,10 @@ ou `KL` est la divergence de Kullback-Leibler entre les lois des bras (Kaufmann,
 - Agrawal, S. & Goyal, N. (2012). *Analysis of Thompson Sampling for the multi-armed bandit problem*. COLT 2012.
 - Kaufmann, E., Korda, N. & Munos, R. (2012). *Thompson Sampling: an asymptotically optimal finite-time analysis*. ALT 2012.
 - Agrawal, S. & Goyal, N. (2013). *Further optimal regret bounds for Thompson Sampling*. AISTATS 2013.",,,,,,,,c8f50183dc7e934d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-5da4782f,markdown,fr,4b9b2af29af88cb0,"## 7. Extension — best-arm identification
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-5da4782f,markdown,fr,4b9b2af29af88cb0,"## 7. Extension — best-arm identification
 
 Le regret mesure la **performance** (cumul de récompenses). Une autre question : **identifier** le meilleur bras avec une garantie probabiliste. Thompson fournit naturellement `P(bras i est le meilleur)` : on echantillonne plusieurs fois les posteriors simultanément et on compte la frequence a laquelle chaque bras gagne. Quand cette probabilité depasse un seuil (ex. 0,95), on peut declarer le gagnant.",,,,,,,,4b9b2af29af88cb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-211f6ecf,code,fr,aed1545be16dcd8f,"// Best-arm identification : estimer P(bras i est le meilleur) par echantillonnage posterior.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-211f6ecf,code,fr,aed1545be16dcd8f,"// Best-arm identification : estimer P(bras i est le meilleur) par echantillonnage posterior.
 // On reutilise les posteriors des 3 bras apres un echantillonnage Thompson court.
 int KB = 3; int TB = 60; int MAXNB = 70;
 double[] vraiB = { 0.2, 0.5, 0.8 };
@@ -10442,7 +10442,7 @@ for (int k=0;k<KB;k++) {
 int best = Array.IndexOf(gagnants, gagnants.Max());
 Console.WriteLine($""=> Bras declare meilleur : bras {best+1} (theta*={vraiB[best]})."");
 Console.WriteLine($""   Si P > 0.95, on peut arreter : identification du meilleur bras avec confiance."");",,,,,,,,aed1545be16dcd8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-di10-interp-e,markdown,fr,1d6c4ad4446c568e,"### Lecture du résultat : une autre question, le même moteur
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-di10-interp-e,markdown,fr,1d6c4ad4446c568e,"### Lecture du résultat : une autre question, le même moteur
 
 Après seulement 60 tirages Thompson, l'échantillonnage des posteriors donne **P(bras 3 meilleur) = 0,986**, contre 0,011 pour le bras 1 et 0,003 pour le bras 2 — la règle d'arrêt « P > 0,95 » est déjà franchie. Les posteriors racontent la même histoire en creux : Beta(42,0, 10,0) pour le bras 3 — 50 tirages, un posterior concentré, riche en données — contre Beta(1,0, 3,0) pour le bras 1, visité deux fois seulement, où le prior uniforme Beta(1,1) se devine encore dans les petits compteurs.
 
@@ -10450,12 +10450,12 @@ Un détail mérite l'attention : le bras 1, de moyenne posterior 0,25, reçoit u
 
 La nuance conceptuelle mérite d'être soulignée : **minimiser le regret** (jouer bien maintenant) et **identifier le meilleur bras** (savoir avec confiance) sont deux objectifs distincts. Le premier tolère de continuer à jouer un bras presque optimal ; le second exige d'accumuler assez de preuves pour pouvoir arrêter. Thompson Sampling sert les deux avec la même machinerie bayésienne — seule change la question posée aux échantillons : « quel bras jouer ce pas ? » ou « quel bras est le meilleur, et à quel niveau de confiance ? ».
 ",,,,,,,,1d6c4ad4446c568e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-71669703,markdown,fr,11f35503c1c40d27,"## 8. Limites honnetes
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-71669703,markdown,fr,11f35503c1c40d27,"## 8. Limites honnetes
 
 - **Cas conjugue favorable** : pour un bandit Bernoulli, le posterior Beta est analytique. L'apport d'Infer.NET n'est pas la (le moteur recouvre la formule fermee) mais dans la **generalisation** a des modèles non conjugues (ex. bras Gaussiennes de variance inconnue, effets contextuels) ou seule l'inference approchee (EP/VMP) sait calculer le posterior.
 - **Coût d'inference** : chaque pas de Thompson requiert `K` inferences posteriors. Grace au modèle masque reutilise (sub-milliseconde/call, cf. mesure §4.1), cela reste negligeable pour `K` petit et `T` modere. Pour un grand `K` (centaines de bras) ou un modèle lourd, l'overhead devient un facteur — c'est la ou un posterior conjugue code a la main (cf DecInfer-07 section 8) garde sa place.
 - **Non-stationnarite** : si les vraies `theta*` changent au cours du temps, le posterior Beta s'accumule indefiniment et devient trop confident. Il faut alors introduire un **facteur d'oubli** (sliding window, discount) — voir exercice 2.",,,,,,,,11f35503c1c40d27,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-c1d6e31d,markdown,fr,48edc774bfe8ba68,"## 9. Exercices
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-c1d6e31d,markdown,fr,48edc774bfe8ba68,"## 9. Exercices
 
 Trois exercices pour aller plus loin. Chaque stub s'execute sans erreur ; completez le code entre les `// TODO`.
 
@@ -10464,7 +10464,7 @@ Trois exercices pour aller plus loin. Chaque stub s'execute sans erreur ; comple
 | 1 | Ajouter un 4e bras et observer la convergence | Thompson sur K=4 |
 | 2 | Bandit non-stationnaire (facteur d'oubli) | Adaptation au changement |
 | 3 | Prior informatif Beta(50, 50) | Impact du prior sur l'exploration |",,,,,,,,48edc774bfe8ba68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-84e0024e,markdown,fr,4cc2fe611a70a182,"### Exercice 1 — Ajouter un 4e bras et observer la convergence
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-84e0024e,markdown,fr,4cc2fe611a70a182,"### Exercice 1 — Ajouter un 4e bras et observer la convergence
 
 Thompson Sampling se generalise de 3 a **K** bras. Ajoutez un 4e bras de vraie
 moyenne 0,65 et relancez la boucle de sélection. Observez comment le choix bascule
@@ -10476,14 +10476,14 @@ de bras en bras puis se stabilise sur le meilleur des 4.
 - Etendez `vraiTheta` a 4 valeurs (par ex. `[0.3, 0.5, 0.7, 0.65]`).
 - Mettez `K = 4` et construisez 4 `BayesArm`, comme en section 5.
 - Reportez les tirages par bras et la récompense totale cumulee.",,,,,,,,4cc2fe611a70a182,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-eb45673d,code,fr,024d6b3a00d3e756,"// Exercice 1 : Ajouter un 4e bras de vraie moyenne 0.65 et relancer Thompson.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-eb45673d,code,fr,024d6b3a00d3e756,"// Exercice 1 : Ajouter un 4e bras de vraie moyenne 0.65 et relancer Thompson.
 // Observez comment la selection bascule puis se stabilise sur le meilleur des 4.
 // Indice : etendez vraiTheta a 4 valeurs, K=4, bouclez comme en section 5.
 // Etape 1 : definir les 4 vraies moyennes
 // Etape 2 : construire 4 BayesArm et boucler T pas
 // Etape 3 : reporter les tirages par bras et la recompense totale
 Console.WriteLine(""Exercice 1 a completer : Thompson sur 4 bras (K=4)."");",,,,,,,,024d6b3a00d3e756,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-b2a05fe7,markdown,fr,c2e4e042bc770211,"### Exercice 2 — Bandit non-stationnaire (facteur d'oubli)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-b2a05fe7,markdown,fr,c2e4e042bc770211,"### Exercice 2 — Bandit non-stationnaire (facteur d'oubli)
 
 Jusqu'ici les vraies moyennes sont fixes. En pratique elles peuvent **changer** : ici
 la meilleure bascule a `t = 100`. Implantez un **facteur d'oubli** : a chaque pas, ne
@@ -10497,14 +10497,14 @@ changement de regime.
   méthode `Forget(double gamma)`.
 - Definissez `theta*(t)` qui change a mi-parcours (ex. le bras 1 devient meilleur après `t=100`).
 - Comparez le regret avec et sans oubli sur la sequence non-stationnaire.",,,,,,,,c2e4e042bc770211,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-1a9f9028,code,fr,c06923b2926047f8,"// Exercice 2 : Bandit non-stationnaire — la meilleure bascule a t=100.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-1a9f9028,code,fr,c06923b2926047f8,"// Exercice 2 : Bandit non-stationnaire — la meilleure bascule a t=100.
 // Implantez un facteur d oubli : a chaque pas, ne gardez qu une fraction des observations passees.
 // Indice : modifiez BayesArm.Observe pour decaler/oublier, ou ajoutez une methode Forget(double gamma).
 // Etape 1 : definir theta*(t) qui change a mi-parcours (ex. bras 1 devient meilleur apres t=100)
 // Etape 2 : ajouter l oubli au posterior (reset partiel ou discount)
 // Etape 3 : comparer le regret avec et sans oubli sur la sequence non-stationnaire
 Console.WriteLine(""Exercice 2 a completer : bandit non-stationnaire avec facteur d oubli."");",,,,,,,,c06923b2926047f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-02023ecc,markdown,fr,c77a3d636f5b7e42,"### Exercice 3 — Prior informatif Beta(50, 50) vs uniforme
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-02023ecc,markdown,fr,c77a3d636f5b7e42,"### Exercice 3 — Prior informatif Beta(50, 50) vs uniforme
 
 Un prior `Beta(50, 50)` exprime une forte conviction que theta vaut environ 0,5 ; un
 prior `Beta(1, 1)` est uniforme (sans information a priori). Comparez le regret des
@@ -10517,14 +10517,14 @@ deux : un prior informatif réduit-il l'exploration prematuree ?
 - Créez deux jeux de bras — l'un avec `Beta(1,1)`, l'autre avec `Beta(50,50)` — et
   mesurez le regret de chacun.
 - Interpretez : dans quels cas un prior informatif aide-t-il, et quand nuit-il ?",,,,,,,,c77a3d636f5b7e42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-c31e1ca9,code,fr,144e3540b0c2bff3,"// Exercice 3 : Prior informatif Beta(50, 50) (confiant que theta~0.5) vs Beta(1,1) (uniforme).
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-c31e1ca9,code,fr,144e3540b0c2bff3,"// Exercice 3 : Prior informatif Beta(50, 50) (confiant que theta~0.5) vs Beta(1,1) (uniforme).
 // Comparez le regret : un prior informatif reduit-il l exploration prematuree ?
 // Indice : BayesArm accepte priorA/priorB ; creez deux jeux de bras et mesurez le regret de chacun.
 // Etape 1 : lancer Thompson avec prior Beta(1,1) (uniforme)
 // Etape 2 : lancer Thompson avec prior Beta(50,50) (informatif)
 // Etape 3 : comparer les regrets et interpreter (quand un prior informatif aide/nuit)
 Console.WriteLine(""Exercice 3 a completer : impact du prior informatif Beta(50,50) sur Thompson."");",,,,,,,,144e3540b0c2bff3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-4b9a1107,markdown,fr,20977e11ea80ca77,"## 10. Synthese
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,cell-4b9a1107,markdown,fr,a550ad3adb85e0ea,"## 10. Synthese
 
 | Politique | Exploration | Calcul du posterior | Origine |
 |-----------|-------------|---------------------|---------|
@@ -10546,7 +10546,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 
 ***
 
-[<- DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Infer-05-Causal-Inference ->](../../Infer/Infer-05-Causal-Inference.ipynb) | [Retour a la série](README.md)",,,,,,,,20977e11ea80ca77,,,,,,,,,,,,,,,
+[<- DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) | [Infer-05-Causal-Inference ->](../../Infer/Infer-05-Causal-Inference.ipynb) | [Retour a la série](README.md)",,,,,,,,a550ad3adb85e0ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb,cf3316a3,markdown,fr,100b085201120caf,"## À retenir
 
 | Leçon | Mesure dans ce carnet |
@@ -10583,7 +10583,7 @@ Chaque critère encode une philosophie de risque différente. Max EU (→ Action
 Hurwicz ne regarde que le min et le max de chaque action, pondérés par γ : Immobilier (min −10 k, max 80 k) est dominé aux deux extrêmes — par les Actions (min −20 k, max 120 k) quand γ est élevé, par les Obligations (min 30 k, max 50 k) quand γ est bas. Il est donc jamais optimal. Minimax Regret, lui, voit les états intermédiaires et les opportunités manquées (le regret), que Hurwicz ignore. C'est la leçon : chaque critère capture une dimension différente de la décision — le point de bascule de Hurwicz est à γ* ≈ 0,42.
 </details>
 ",,,,,,,,52e864c15dda47aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,35551f6a,markdown,fr,390e0fd896aad4b5,"## À retenir
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,35551f6a,markdown,fr,390e0fd896aad4b5,"## À retenir
 
 | Leçon | Mesure dans ce carnet |
 |-------|----------------------|
@@ -10595,7 +10595,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.i
 | Identifier le meilleur bras ≠ minimiser le regret | après 60 tirages : P(bras 3 meilleur) = 0,986, bras 1 = 0,011, bras 2 = 0,003 |
 | Être le meilleur dépend de toute la distribution, pas de la moyenne | bras 1 (moy. 0,25, écart-type 0,19) > bras 2 (moy. 0,40, écart-type 0,15) |
 ",,,,,,,,390e0fd896aad4b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,753a1cab,markdown,fr,096de2c4bd05f0c6,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,753a1cab,markdown,fr,096de2c4bd05f0c6,"## Vérifiez votre compréhension
 
 **1. Pourquoi le posterior de N=5 (moyenne 0,857) s'écarte-t-il autant de la vraie moyenne 0,70, alors que celui de N=200 la contient ?**
 
@@ -10618,14 +10618,14 @@ Sur 15 runs de T=200 pas, le regret moyen est 6,1 pour Thompson contre 17,5 (ε-
 Le bras 1, visité seulement deux fois, garde un posterior large (écart-type 0,19) dont la queue atteint encore la zone du bras 3 ; le bras 2, observé huit fois, est plus resserré (écart-type 0,15). Être le meilleur dépend de toute la distribution, pas seulement de sa moyenne. D'où P(bras 1 meilleur) = 0,011 > P(bras 2 meilleur) = 0,003, bien que la moyenne du bras 2 soit plus haute. Le bras 3, lui, est net : P = 0,986 après 60 tirages.
 </details>
 ",,,,,,,,096de2c4bd05f0c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,834a434c,markdown,fr,0e361ae29ac76321,"## Pour aller plus loin
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb,834a434c,markdown,fr,f5b69392397681d2,"## Pour aller plus loin
 
-- **Bandits non-stationnaires** : la section 7 et l'exercice 2 esquissent un facteur d'oubli quand la meilleure bascule au temps. C'est la porte d'entrée vers les bandits à drift (sliding-window / discount Thompson Sampling) — les sections `DecInfer-07-Sequential` de la série traitent la décision séquentielle sous un angle dual.
+- **Bandits non-stationnaires** : la section 7 et l'exercice 2 esquissent un facteur d'oubli quand la meilleure bascule au temps. C'est la porte d'entrée vers les bandits à drift (sliding-window / discount Thompson Sampling) — les sections `DecInfer-07-Sequential-CSharp` de la série traitent la décision séquentielle sous un angle dual.
 - **Bandits contextuels** : remplacer les bras fixes par des bras conditionnés à des covariables (linéaires, puis neuronaux). Infer.NET s'y prête parce que le posterior n'est plus en forme fermée : l'inférence approchée (EP/VMP) prend le relais, au prix d'une variance d'estimation ajoutée.
 - **Au-delà du conjugué** : le gain du moteur se lit précisément sur les bras **non conjugués** (Gaussiennes de variance inconnue, mélanges). Relire la section 8 « Limites honnêtes » pour savoir ce que la conjugaison Beta-Bernoulli masque.
 - **Littérature** : Lai & Robbins 1985 (borne inférieure) ; Agrawal & Goyal 2012 (analyse finie de Thompson) ; Kaufmann, Korda & Munos 2012 (optimalité asymptotique) ; Agrawal & Goyal 2013 (borne gap-free).
 - **Dans la série** : `DecInfer-04-Decision-Networks-CSharp` (réseaux de décision) et `DecInfer-05-Value-Information-CSharp` (valeur de l'information) prolongent la même question — combien coûte l'incertitude, et que vaut la prochaine observation ?
-",,,,,,,,0e361ae29ac76321,,,,,,,,,,,,,,,
+",,,,,,,,f5b69392397681d2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb,ff8c6dc9,markdown,fr,314eb57869af52c6,"# DecInfer-01b-Théorème de représentation de von Neumann–Morgenstern (companion formel natif)
 Ce notebook est le **companion formel** du lake [`decision_theory_lean`](../decision_theory_lean/)
 (lib `Utility`), qui prouve la **direction sound** du théorème de représentation d'utilité
@@ -11215,14 +11215,14 @@ Non : le tableau de sensibilité du carnet montre un EVPI **croissant** puis **d
 
 </details>
 ",,,,,,,,7e8c7f464826f604,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,b297c277,markdown,fr,813e78a25f8901f5,"### Bandit non stationnaire : quand le meilleur bras change en cours de route
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,b297c277,markdown,fr,813e78a25f8901f5,"### Bandit non stationnaire : quand le meilleur bras change en cours de route
 
 La course ci-dessus oppose les deux strategies sur un substrat **statique** : les moyennes vraies ne bougent jamais, et le bras 3 reste optimal de la premiere a la milleeme tirage. C'est ce substrat qui laisse ε-greedy devant — l'interpretation precedente le scope honnetement (« dans ce cas simple »).
 
 Les environnements reels derivent : un bras rentable cesse de l'etre, une mode change, un concurrent ajuste son prix. On rejoue donc la meme course sur une variante **non stationnaire** : les memes 4 bras, mais a **mi-course (t=500)** les moyennes des bras 1 et 3 **s'echangent** — le meilleur bras devient le pire, et le pire devient le meilleur. Le regret est desormais mesure contre **l'optimal de l'instant** (regret dynamique) : chaque tirage sur un bras devenu mediocre coute, meme s'il etait optimal avant la bascule.
 
 Les deux strategies de la course statique sont reutilisees telles quelles (aucune adaptation, estimates cumulatifs non remis a zero) — la question est justement de savoir si leurs classements tiennent hors du substrat statique. La mesure est jouee sur **5 seeds** (0, 1, 7, 42, 99) ; a seed fixe, les deux strategies affrontent la **meme sequence de bruit** (comparaison appariee), ce qui isole la difference de strategie de la variance du tirage.",,,,,,,,813e78a25f8901f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,fe255fb8,code,fr,346137e7aca2ae68,"// Bandit NON stationnaire : a mi-course, le meilleur bras devient le pire
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,fe255fb8,code,fr,346137e7aca2ae68,"// Bandit NON stationnaire : a mi-course, le meilleur bras devient le pire
 
 public class NonStationaryBandit
 {
@@ -11323,7 +11323,7 @@ foreach (var kv in regrets)
     Console.WriteLine($""{kv.Key} : regret dynamique moyen {moyenne:F1} sur 5 seeds ""
         + $""({gagne}/5 gagnes, tirages moyens du nouveau bras 1 post-bascule : {tirPost:F0}/500)"");
 }",,,,,,,,346137e7aca2ae68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,c7178b25,markdown,fr,dd8532f771c5d935,"### Interpretation du bandit non stationnaire
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,c7178b25,markdown,fr,dd8532f771c5d935,"### Interpretation du bandit non stationnaire
 
 **Resultat mesure (5 seeds, comparaison appariee) :**
 
@@ -11350,10 +11350,10 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,c7
 - La conclusion de la course statique — « le regret cumule est plus faible pour ε-greedy **dans ce cas simple** » — est maintenant **demontree** au lieu d'assertee : le meme duel, rejoue sur un substrat qui bascule, inverse le classement
 
 **Reproductibilite :** seeds 0, 1, 7, 42, 99 ; a seed fixe, les deux strategies affrontent la meme sequence de bruit (bandit re-cree par strategie avec le meme generateur) — les differences mesurees viennent des politiques, pas du hasard du tirage.",,,,,,,,dd8532f771c5d935,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,fdb57963,markdown,fr,bbd71dc6f4d15c99,"# DecInfer-07b-Preuves formelles — Indice de Gittins
-**Companion notebook** — [DecInfer-07 : Decision séquentielle](DecInfer-07-Sequential.ipynb)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,fdb57963,markdown,fr,f0666c49b49dae78,"# DecInfer-07b-Preuves formelles — Indice de Gittins
+**Companion notebook** — [DecInfer-07 : Decision séquentielle](DecInfer-07-Sequential-CSharp.ipynb)
 
-**Navigation** : [<< DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Index](README.md)
+**Navigation** : [<< DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) | [Index](README.md)
 
 **Kernel** : Lean 4 (`lean4-wsl` ; sous Windows, il tourne dans WSL)
 
@@ -11406,7 +11406,7 @@ Ce notebook formalise les concepts clés en Lean 4 :
 | [**DecPyMC-07b (Python)**](../DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) | Implementation : bandits, Gittins, UCB, Thompson Sampling |
 | **DecInfer-07b (Lean)** (ce notebook) | Formalisation : types, lemmes, théorème d'optimalité |
 
-### Durée estimee : 60 minutes",,,,,,,,bbd71dc6f4d15c99,,,,,,,,,,,,,,,
+### Durée estimee : 60 minutes",,,,,,,,f0666c49b49dae78,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,4dc004ad,markdown,fr,2aca656e6a8b36f5,"***
 
 ## 1. Types de base — Bandits manchots
@@ -11958,7 +11958,7 @@ def gamma_val : Real := 0.95
 #eval s!""gamma=0.9, Beta(4,8) : {gittinsIndexBernoulliApprox 4 8 0.9}""
 #eval s!""gamma=0.99, Beta(4,8) : {gittinsIndexBernoulliApprox 4 8 0.99}""
 -- Plus gamma est eleve, plus l'indice du bras incertain augmente",,,,,,,,6934e2325d999090,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,a9c7510e,markdown,fr,773dee910307c8a7,"***
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,a9c7510e,markdown,fr,c4ad2644400b9c9e,"***
 
 ## 7. Resume et reference enseignant
 
@@ -12052,8 +12052,8 @@ WART `Float` (il n'a pas Mathlib), le lake le resout sur `ℝ`. Les deux états 
 legitimes ; ils ne sont pas interchangeables, et un `sorry` de l'un n'en dit rien
 de l'autre.
 
-**Navigation** : [<< DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Index](README.md)
-",,,,,,,,773dee910307c8a7,,,,,,,,,,,,,,,
+**Navigation** : [<< DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) | [Index](README.md)
+",,,,,,,,c4ad2644400b9c9e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb,a-retenir-07b,markdown,fr,6169000430b34fd6,"## À retenir
 
 | Leçon | Mesure dans ce carnet |
@@ -12104,9 +12104,9 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb
 - [Index de la série Probas](../../README.md) — le fil complet de la série (Probas, Decision Theory, Applications).
 - Le carnet `DecInfer-07` (décision séquentielle) porte la version Python du même matériel ; ce carnet-ci est le companion formel Lean.
 - Le projet Lake voisin `decision_theory_lean` (fichier `Gittins/GittinsTheorem.lean`) rejoue ces définitions avec Mathlib, sur `ℝ` plutôt que sur `Float`.",,,,,,,,d4cfd3e134ffe2e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-intro,markdown,fr,5cad271f299cb9e5,"# ReglesDeDecision-01b — Théories de la décision face à un prédicteur : Newcomb, EDT, CDT, UDT et inattention rationnelle
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-intro,markdown,fr,76fb863e626de33c,"# ReglesDeDecision-01b — Théories de la décision face à un prédicteur : Newcomb, EDT, CDT, UDT et inattention rationnelle
 
-**Navigation** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Index](README.md) | [GT-04e Oracles réflexifs (inter-séries)](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb)
+**Navigation** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) | [Index](README.md) | [GT-04e Oracles réflexifs (inter-séries)](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb)
 
 > **Sources primaires** (archives privées, PDF hors Git) :
 > - Wei Dai (2023). *UDT shows that decision theory is more puzzling than ever*. AI Alignment Forum, 13 septembre 2023. `G:\Mon Drive\MyIA\IA\Bibliographie IA\Probabilistic\2023 - Dai - UDT shows that decision theory is more puzzling than ever.pdf`
@@ -12135,7 +12135,7 @@ Le notebook [GT-04e](../../GameTheory/GameTheory-04e-Reflective-Oracles-Python.i
 
 **Durée estimée** : 75 min.
 
-**Ce que ce notebook ne prétend pas faire** : trancher entre ces théories. Wei Dai, qui a proposé UDT, écrit en 2023 qu'aucun des problèmes ouverts de sa liste n'a de solution définitive et que la plupart restent « grands ouverts ». Chaque section calcule ce que chaque théorie recommande et ce que cette recommandation rapporte ; la section 7 dresse la liste de ce qui reste hors de portée.",,,,,,,,5cad271f299cb9e5,,,,,,,,,,,,,,,
+**Ce que ce notebook ne prétend pas faire** : trancher entre ces théories. Wei Dai, qui a proposé UDT, écrit en 2023 qu'aucun des problèmes ouverts de sa liste n'a de solution définitive et que la plupart restent « grands ouverts ». Chaque section calcule ce que chaque théorie recommande et ce que cette recommandation rapporte ; la section 7 dresse la liste de ce qui reste hors de portée.",,,,,,,,76fb863e626de33c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-s0,markdown,fr,4a7c41fa37d1c70c,"## 0. Imports et constantes
 
 Les calculs exacts utilisent `fractions.Fraction` : un seuil comme $1001/2000$ se vérifie alors par égalité, pas à une tolérance près. `dowhy.gcm` sert à ajuster un modèle causal sur des données simulées (section 2), `scipy.optimize` à contre-vérifier l'algorithme de Blahut-Arimoto (section 6). Toutes les graines sont fixées.",,,,,,,,4a7c41fa37d1c70c,,,,,,,,,,,,,,,
@@ -13307,7 +13307,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-P
 - La sous-série [`DecInfer`](DecInfer/README.md), dont ce carnet prolonge les questions — en particulier `DecInfer-08` (Thompson sampling) qui précède ce carnet dans la navigation.
 - Les carnets `DecInfer-04` (réseaux de décision) et `DecInfer-05` (valeur de l'information) donnent deux cadres à mettre en regard des paradoxes de ce carnet — le réseau de décision d'un côté, l'arbitrage sous incertitude de l'autre. Ni l'un ni l'autre ne repose les six problèmes ci-dessus : ce sont deux mises en regard, pas des références directes.
 - Le paquet `dowhy` (module `dowhy.gcm`) utilisé pour le recoupement causal est celui qui a produit les chiffres cités en section 2.",,,,,,,,0d58c3c4f9f12baa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-references,markdown,fr,9f228a567ecbc005,"## Références
+MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb,dt-references,markdown,fr,98f040360bee1f32,"## Références
 
 **Théories de la décision**
 
@@ -13338,7 +13338,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-P
 
 Les trois sources primaires citées en tête du notebook sont archivées dans la bibliographie partagée (chemins indiqués dans l'introduction) ; les PDF ne sont pas versionnés.
 
-**Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Index DecInfer](DecInfer/README.md)",,,,,,,,9f228a567ecbc005,,,,,,,,,,,,,,,
+**Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) | [Index DecInfer](DecInfer/README.md)",,,,,,,,98f040360bee1f32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb,3b27f40e,markdown,fr,92e6c76026d6f34d,"### Exemple guidé — Vérification de l'axiome d'indépendance (contribution de `julianapgir`, PR #28124)
 
 L'exercice demandait de construire les loteries composées 0.6 A + 0.4 C et 0.6 B + 0.4 C et de vérifier que leur classement suit celui de A et B, avec deux fonctions d'utilité. Le rendu factorise le test dans une fonction locale `Tester` appelée avec `sqrt` puis `x^2` : chaque utilité inverse le classement de A et B, et les loteries composées suivent.
@@ -13474,18 +13474,18 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CShar
 - Bernoulli (1738) : Specimen Theoriae Novae de Mensura Sortis
 - Allais (1953) : Le comportement de l'homme rationnel devant le risque
 - Merton (1969) : Lifetime Portfolio Sélection under Uncertainty (allocation CRRA constante)",,,,,,,,c54a259b10783d02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb,c4c1d4f4,markdown,fr,8d50cb8a149c40d3,"## Pour aller plus loin
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb,c4c1d4f4,markdown,fr,2102b551c94b9cdf,"## Pour aller plus loin
 
 | Si vous voulez... | Consultez... |
 |-------------------|-------------|
 | Decisions robustes | [DecInfer-06-Expert-Systems-CSharp](DecInfer-06-Expert-Systems-CSharp.ipynb) |
-| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+| Decisions séquentielles | [DecInfer-07-Sequential-CSharp](DecInfer-07-Sequential-CSharp.ipynb) |
 
 ## References
 
 - Raiffa & Schlaifer (1961) : Applied Statistical Decision Theory
 - Russell & Norvig : AI, Chapter 16.6
-- Howard (1966) : Information Value Theory",,,,,,,,8d50cb8a149c40d3,,,,,,,,,,,,,,,
+- Howard (1966) : Information Value Theory",,,,,,,,2102b551c94b9cdf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb,applications-05,markdown,fr,68de287775e19372,"### Les quatre applications côte à côte
 
 Le carnet a déroulé quatre applications concrètes. Le tableau ci-dessous les met côte à côte, avec les valeurs que la cellule récapitulative imprime (`=== Tableau Recapitulatif : Valeur de l'Information ===`).
@@ -13499,7 +13499,7 @@ Le carnet a déroulé quatre applications concrètes. Le tableau ci-dessous les 
 
 Deux lectures se dégagent de cette vue d'ensemble. L'**efficacité** (`EVSI / EVPI`) classe les tests par qualité d'information, mais elle ne tranche pas seule. Pour la médecine à 3 états, le récapitulatif imprime un second test que ce tableau ne retient pas : l'IRM, plus informative (EVSI de 273 EUR, 77 % d'efficacité) mais **non rentable**, son coût de 500 EUR dépassant sa valeur. Le test rapide, à 44 %, offre au contraire le meilleur rapport coût-efficacité — c'est le **dépistage rapide** qui est optimal. Et un test peut être informatif sans aucune valeur : sur la maladie rare, même gratuit, l'EVSI reste à 0 parce que le signal ne change jamais la décision.
 ",,,,,,,,68de287775e19372,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,55561a55,markdown,fr,c053ba5607a332c9,"## Correspondance avec la série Python (`DecPyMC`)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb,55561a55,markdown,fr,4f1a4d8f602b7679,"## Correspondance avec la série Python (`DecPyMC`)
 
 Ce carnet C# est **un carnet unique**, sous le seuil de ventilation de la règle #29160. La série Python, elle, a été **ventilée en trois carnets** pour rester lisible. L'asymétrie est **volontaire et documentée** : la doctrine #12933 exige la parité des identifiants, pas l'identité des découpages.
 
@@ -13512,9 +13512,9 @@ Pour lire les deux côtés côte à côte, voici la correspondance :
 | POMDPs & belief states | §10–§10bis | [DecPyMC-07c-POMDP-Python](../DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
 | Lien avec la série RL et résumé | §11–§12 | [DecPyMC-07-Sequential-Python](../DecPyMC/DecPyMC-07-Sequential-Python.ipynb) §§8–9 |
 
-Le Thompson Sampling est présenté parmi les méthodes de bandits côté Python dans `DecPyMC-07b` ; côté C#, le carnet dédié est [DecInfer-08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb). Le carnet C# présente également Thompson Sampling dans la comparaison et l'exercice de bandits.
+Le Thompson Sampling est présenté parmi les méthodes de bandits côté Python dans `DecPyMC-07b` ; côté C#, le carnet dédié est [DecInfer-08-Thompson-Sampling-CSharp](DecInfer-08-Thompson-Sampling-CSharp.ipynb). Le carnet C# présente également Thompson Sampling dans la comparaison et l'exercice de bandits.
 
-Le registre des jumeaux atteste une seule paire : `DecInfer-07-Sequential` et `DecPyMC-07-Sequential-Python` (`scripts/notebook_tools/twin_pairs.d/dt-7-sequential.yaml`). Les carnets Python `DecPyMC-07b-Bandits-Python` et `DecPyMC-07c-POMDP-Python` restent sans paire attestée dans ce registre tant qu'une ventilation du côté C# n'est pas décidée au niveau de la série.",,,,,,,,c053ba5607a332c9,,,,,,,,,,,,,,,
+Le registre des jumeaux atteste une seule paire : `DecInfer-07-Sequential-CSharp` et `DecPyMC-07-Sequential-Python` (`scripts/notebook_tools/twin_pairs.d/dt-7-sequential.yaml`). Les carnets Python `DecPyMC-07b-Bandits-Python` et `DecPyMC-07c-POMDP-Python` restent sans paire attestée dans ce registre tant qu'une ventilation du côté C# n'est pas décidée au niveau de la série.",,,,,,,,4f1a4d8f602b7679,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb,06444e1f309a,markdown,fr,a1b66d732a48684b,"# Actuariat-01 — Du risque à la prime en C#
 
 **Navigation** · [Sommaire de l’actuariat](README.md) · [Version Python](Actuariat-01-Prime-Pure-Chargement-Python.ipynb) · [Mutualisation partielle](Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb)
@@ -31529,7 +31529,7 @@ Le calcul exact de l'indice de Gittins est NP-difficile dans le cas général. H
 | Applicabilite | Récompenses escomptees | Récompenses cumulees |
 
 **Règle pratique** : UCB1 est l'approximation standard de l'indice de Gittins pour les bandits stochastiques a horizon fini. La demonstration ci-dessous compare empiriquement les deux approches.",,,,,,,,c7a570c8bbb95cce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb,71744fb3,markdown,fr,b4598c28914e6d00,"### Trois formulations du problème de bandits
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb,71744fb3,markdown,fr,1a1b743f3e7101dd,"### Trois formulations du problème de bandits
 
 La théorie des bandits distingue trois natures de sequences de récompenses, chacune correspondant a une famille d'algorithmes optimale :
 
@@ -31539,7 +31539,7 @@ La théorie des bandits distingue trois natures de sequences de récompenses, ch
 | **Adversariale** | Choisis par un adversaire | **Hedge / Exp3** | Distribution de probabilités sur les bras |
 | **Markovienne** | Transitions d'état connues | **Indice de Gittins** | Index indépendant par bras, optimal sous discount |
 
-> **Cette section** se concentre sur la formulation Markovienne et l'indice de Gittins. Pour une discussion approfondie du cadre SFABP (Famille Simple de Processus Bandits Alternatifs) et de la preuve constructive d'optimalité (argument des ""prevailing charges""), voir le notebook compagnon [Infer-8](../DecInfer/DecInfer-07-Sequential.ipynb) qui detaille ces aspects théoriques.",,,,,,,,b4598c28914e6d00,,,,,,,,,,,,,,,
+> **Cette section** se concentre sur la formulation Markovienne et l'indice de Gittins. Pour une discussion approfondie du cadre SFABP (Famille Simple de Processus Bandits Alternatifs) et de la preuve constructive d'optimalité (argument des ""prevailing charges""), voir le notebook compagnon [Infer-8](../DecInfer/DecInfer-07-Sequential-CSharp.ipynb) qui detaille ces aspects théoriques.",,,,,,,,1a1b743f3e7101dd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb,c212dea9,code,fr,a2e0564ca391c9dd,"# UCB1 : une politique d'indice fondee sur l'optimisme, comparee a l'indice de Gittins
 # On simule un bandit 4-bras et on compare les indices UCB1 aux moyennes estimees
 
