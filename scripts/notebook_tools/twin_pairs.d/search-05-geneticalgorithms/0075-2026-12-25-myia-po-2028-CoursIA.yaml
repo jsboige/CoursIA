@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: 9eaeb105ab8e425aa6e0709be2c30085fabae3b4
+csharp_sha: da7041b94a82b9401a406a994bc581610fc83224
+content_python_sha: 3d47023f3c28e6f9190287d6eb712665aaecd54a3b0136130b65af9737ff1b84
+content_csharp_sha: 289c6f25b8119d4cafdf498e3689089514469ea1599ab8c794ae097fa56f7631
+rust_sha: 6001285f955ff00be2e4cc9249fbe1c9af71b86f
+content_rust_sha: ef03743f5a8be2c4b714da150afbbc255dfef661a374220933e7410194912508
+reason: 'Jumeau Rust ajoute (#32245) : lecture des deux cotes modifies. Python : seul
+  le lien jumeau Rust de la navigation (markdown). Rust : 58 cellules, 21 de code,
+  executees sans erreur, memes sections et exercices ; valeurs texte egales au Python
+  (registre rust_conformance.d, 62 mesures, 0 divergence). C# inchange.'
+audit_kind: manual

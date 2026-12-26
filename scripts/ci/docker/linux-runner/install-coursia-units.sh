@@ -133,10 +133,28 @@ icc_PERSIST_DIR="$icc_REPO_DIR/scripts/ci/docker/linux-runner/persist"
 collect_units() {
   case "$icc_MACHINE" in
     ai-01)
+      # ORDRE : le WRAPPER d'abord, puis l'unite, puis les drop-ins.
+      #
+      # Le nombre de slots ne vit plus dans un ExecStart (2026-12-25) : il
+      # est lu par le wrapper dans COURSIA_RUNNER_SLOTS, avec un defaut
+      # d'un slot et un plafond de 2. Les deux drop-ins de la famille
+      # (40-scale-14.conf, 50-cap-10.conf) sont DANS l'inventaire : sur la
+      # machine ils portaient encore un ExecStart numerique, et une pose qui
+      # les omet laisse ce nombre en place -- c'est-a-dire un pool que la
+      # machine a refuse de porter.
+      #
+      # Deux etats partiels sont dangereux, par lecture : wrapper neuf avec
+      # un drop-in ancien (ExecStart=... 10) donne une unite failed et 0
+      # slot ; unite neuve avec wrapper ancien (ARG="${1:-8}") donne 8 slots
+      # sans plafond. L'ordre wrapper-d'abord et l'inventaire complet sont
+      # la parade ; le controle final (ExecStart numerique residuel) est
+      # plus bas.
       cat <<'LIST'
-/etc/systemd/system/coursia-runner.service|persist/ai-01/coursia-runner.service|leg d'execution (label coursia-linux)
 /usr/local/bin/coursia-runner-start.sh|persist/ai-01/coursia-runner-start.sh|wrapper de la leg d'execution
+/etc/systemd/system/coursia-runner.service|persist/ai-01/coursia-runner.service|leg d'execution (label coursia-linux)
 /etc/systemd/system/coursia-runner.service.d/10-sizing.conf|persist/ai-01/coursia-runner.service.d/10-sizing.conf|drop-in cgroup (CPU+memoire) de la leg d'execution
+/etc/systemd/system/coursia-runner.service.d/40-scale-14.conf|persist/ai-01/coursia-runner.service.d/40-scale-14.conf|drop-in des budgets inter-familles de la leg d'execution
+/etc/systemd/system/coursia-runner.service.d/50-cap-10.conf|persist/ai-01/coursia-runner.service.d/50-cap-10.conf|drop-in du plafond de jobs concurrents de la leg d'execution
 /etc/systemd/system/coursia-waiters.service|persist/ai-01/coursia-waiters.service|pool d'attente PR-gate (label coursia-waiter)
 /usr/local/bin/coursia-waiters-start.sh|persist/coursia-waiters-start.sh|wrapper du pool d'attente
 /etc/systemd/system/coursia-ci.slice|persist/coursia-ci.slice|budget agrege des conteneurs
@@ -257,6 +275,53 @@ fi
 log ""
 log "systemctl daemon-reload"
 [ "$icc_DRY_RUN" -eq 1 ] || systemctl daemon-reload
+
+# --- controle final : aucun ExecStart numerique -----------------------------
+# Le nombre de slots vit dans COURSIA_RUNNER_SLOTS (defaut 1, plafond 2). Un
+# ExecStart numerique le ressusciterait : soit l'unite demarre avec un
+# effectif que le wrapper refuse (unite failed, 0 slot), soit le wrapper
+# est ancien et repart a 8 slots SANS plafond. Les deux etats sont dangers,
+# et le second est celui que la machine a refuse de porter.
+#
+# En mode REEL, le controle porte sur l'ETAT EFFECTIF, apres daemon-reload :
+# c'est la seule lecture qui dit ce qui s'applique vraiment.
+#
+# En DRY-RUN, rien n'a ete ecrit ni recharge : l'etat effectif est celui
+# d'AVANT le geste, et un verdict dessus serait un faux rouge. Le controle
+# porte alors sur les SOURCES que le geste installerait, et le dit.
+if [ "$icc_DRY_RUN" -eq 1 ]; then
+  icc_numeric=""
+  while IFS='|' read -r icc_target icc_src_rel _unused; do
+    [ -n "$icc_target" ] || continue
+    case "$icc_target" in
+      */coursia-runner.service|*/coursia-runner.service.d/*.conf) : ;;
+      *) continue ;;
+    esac
+    icc_src="$icc_PERSIST_DIR/${icc_src_rel#persist/}"
+    [ -r "$icc_src" ] || continue
+    if grep -qE '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+' "$icc_src"; then
+      icc_numeric="$icc_numeric $icc_src_rel"
+    fi
+  done < <(collect_units)
+  if [ -n "$icc_numeric" ]; then
+    die "les SOURCES posees portent un ExecStart numerique :$icc_numeric
+Le nombre de slots doit passer par COURSIA_RUNNER_SLOTS (defaut 1, plafond 2).
+Le geste est refuse : l'unite demarrerait avec un effectif que le wrapper
+refuse, ou -- avec un wrapper ancien -- sans aucun plafond."
+  fi
+  log "controle final (DRY-RUN) : aucune source posee ne porte d'ExecStart numerique"
+else
+  icc_effective="$(systemctl cat coursia-runner.service 2>/dev/null || true)"
+  if printf '%s\n' "$icc_effective" \
+     | grep -qE '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+'; then
+    die "l'unite EFFECTIVE porte encore un ExecStart numerique :
+$(printf '%s\n' "$icc_effective" | grep -E '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+')
+Le nombre de slots doit passer par COURSIA_RUNNER_SLOTS (defaut 1, plafond 2).
+La pose est incomplete : un drop-in ancien a survecu, ou le daemon n'a pas
+recharge. Refus -- un demarrage a 8 slots sans plafond n'est pas une pose."
+  fi
+  log "controle final : aucune ExecStart numerique dans l'unite effective"
+fi
 
 # --- restart docker.service (gated) ----------------------------------------
 # L'unite coursia-ci.slice est referencee en cgroup-parent par daemon.json ;
