@@ -23,11 +23,11 @@ Les cinq autres notebooks research de la série n'étaient **pas couverts** par 
 
 | Notebook | Version | Cells | Manque |
 |----------|---------|-------|--------|
-| `examples/Crypto-MultiCanal/research.ipynb` | v4.2 | 51 | 51 cell_id |
+| `examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb` | v4.2 | 51 | 51 cell_id |
 | `examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | v4.2 | 68 | 68 cell_id |
-| `kit-transitoire/01-ML-RandomForest/research.ipynb` | v4.4 | 18 | 18 cell_id |
-| `kit-transitoire/02-ML-XGBoost/research.ipynb` | v4.4 | 18 | 18 cell_id |
-| `kit-transitoire/03-Framework-Composite/research.ipynb` | v4.4 | 18 | 18 cell_id |
+| `kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb` | v4.4 | 18 | 18 cell_id |
+| `kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb` | v4.4 | 18 | 18 cell_id |
+| `kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb` | v4.4 | 18 | 18 cell_id |
 
 **Total dette migration** : cells à l'époque du seed **173**, sur cinq notebooks (subset de la dette globale QC mesurée à l'époque de l'investigation c.524 : notebooks en `< v4.5` **89**, sur 204 inventoriés, dont la vague canonique #6257/#6303/#6392/#6498 avait déjà traité ~50+ — mesures historiques, non reprises depuis). La méthode canonique est documentée dans le body de la PR #6498 (c.457 : « add deterministic nbformat v4.5 cell ids, pattern `id = "cell-" + md5(... )[:8]`, ratio exact 2N/N add/del, no re-exec, validation `nbformat.validate()` strict PASS + `validate_pr_notebooks.py` 0 H.3/C.2 »).
 

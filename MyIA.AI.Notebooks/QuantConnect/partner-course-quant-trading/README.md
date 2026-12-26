@@ -168,7 +168,7 @@ Les instructions de backtest des variantes optimisées (URLs des projets Cloud, 
 
 ## Kit de Transition — Stratégies ML & Framework
 
-Le répertoire [`kit-transitoire/`](kit-transitoire/README.md) regroupe **trois stratégies progressives de rotation sectorielle** (univers de 9 ETFs `XLK`..`XLRE`), chacune livrée avec un `main.py` déployable sur QC Cloud et un notebook de recherche QuantBook (`research.ipynb`) documentant les itérations et le calibrage. Backtests validés sur 2015-2024.
+Le répertoire [`kit-transitoire/`](kit-transitoire/README.md) regroupe **trois stratégies progressives de rotation sectorielle** (univers de 9 ETFs `XLK`..`XLRE`), chacune livrée avec un `main.py` déployable sur QC Cloud et un notebook de recherche QuantBook (`QCPartner-01-Research-*.ipynb`) documentant les itérations et le calibrage. Backtests validés sur 2015-2024.
 
 | # | Stratégie | Type | Sharpe | CAGR | Max DD |
 |---|-----------|------|--------|------|--------|
