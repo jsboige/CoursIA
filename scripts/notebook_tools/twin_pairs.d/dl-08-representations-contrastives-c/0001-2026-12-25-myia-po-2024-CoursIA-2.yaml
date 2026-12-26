@@ -1,9 +1,0 @@
-date: '2026-12-25'
-by: myia-po-2024:CoursIA-2
-python_sha: a53aa217f94fd0bc08b9c49c0fb0711b0cb62fcf
-csharp_sha: 0c68aa7d947f4d3d5770fb35a76a7372206f3a14
-content_python_sha: 8dd6c2a17e618053e42bc8ed5a0eae7f795f2e81107866e2a74fb0a23a58f42e
-content_csharp_sha: d650b4962ae00f20ef08a551364f7617c52c36df788bf50467570cf22f80aee4
-reason: 'Creation du jumeau C# #30874 : execution reelle 40/40 sur .net-csharp, invariants
-  declares dans le carnet, parity semantique.'
-audit_kind: manual
