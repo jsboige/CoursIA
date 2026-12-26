@@ -54,13 +54,13 @@ les patterns identifiés** côté CoursIA, en s'appuyant sur l'exploration du
 # chemin_fr_canonique	chemin_en_propose
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis/solution/Medical-Diagnosis-Python.ipynb
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis/student/Medical-Diagnosis-Python.ipynb
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis/student/Medical-Diagnosis-Python.ipynb
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/solution/Oncology-Planning-Python.ipynb
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/student/Oncology-Planning-Python.ipynb
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/student/Oncology-Planning-Python.ipynb
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent	MyIA.AI.Notebooks/CaseStudies/Smart-Grid
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Smart-Grid/solution/Smart-Grid-Python.ipynb
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Smart-Grid/student/Smart-Grid-Python.ipynb
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Smart-Grid/student/Smart-Grid-Python.ipynb
 ```
 
 L'en-tête est commenté : le lecteur existant `scripts/notebook_tools/rename_notebooks.py` ignore les lignes commençant par `#` et lit les deux colonnes séparées par une tabulation. Les chemins complets distinguent les six carnets, alors que leurs seuls noms de fichier ne donnent que trois noms distincts : `student` et `solution` partagent chaque basename. Les suffixes de noyau `-Python` sont conservés et les neuf destinations proposées sont distinctes.

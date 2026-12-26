@@ -1553,7 +1553,7 @@ Les compétences développées sont directement transférables à d'autres domai
 ---
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
 ",,,,,,,,a415ee007576ed53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,64852c73,markdown,fr,5bbaf6f4a227c8fa,"**Navigation** : [Index](../../README.md)
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,64852c73,markdown,fr,5bbaf6f4a227c8fa,"**Navigation** : [Index](../../README.md)
 # CC1 - IA Exploratoire et Symbolique
 ## Système de Diagnostic Médical Multi-Contraintes pour le Diabète de Type 2
 
@@ -1581,9 +1581,9 @@ Le diabète de type 2 nécessite une approche de diagnostic personnalisée qui c
 - Analyse de complexité et performance
 - Application biomédicale (diabète type 2)
 ",,,,,,,,5bbaf6f4a227c8fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,a6ffca9a,code,fr,7620899929cf9def,"# Dependances pre-provisionnees (numpy pandas matplotlib seaborn z3-solver).
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,a6ffca9a,code,fr,7620899929cf9def,"# Dependances pre-provisionnees (numpy pandas matplotlib seaborn z3-solver).
 # Aucun install requis : voir CaseStudies/requirements.txt ; imports directs en cellule suivante.",,,,,,,,7620899929cf9def,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,d894a937,code,fr,4c012ad62b84f1d2,"# Configuration du notebook
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,d894a937,code,fr,4c012ad62b84f1d2,"# Configuration du notebook
 CONFIG = {
     'version': '2.0.0',
     'auteur': 'EPF IA Biomédicale',
@@ -1612,7 +1612,7 @@ except ImportError:
     
 print(f"" Configuration : {CONFIG}"")
 print("" Objectif : Implémenter un système de diagnostic médical multi-approches"")",,,,,,,,4c012ad62b84f1d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,2f529696,markdown,fr,637d81e5f8f39dac,"###  Structure de Données
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,2f529696,markdown,fr,637d81e5f8f39dac,"###  Structure de Données
 
 #### Classe Patient
 
@@ -1621,7 +1621,7 @@ La classe `Patient` représente un patient pour le système de diagnostic. Elle 
 #### Protocoles Thérapeutiques
 
 Les protocoles définissent les objectifs et contraintes pour le traitement du diabète de type 2.",,,,,,,,637d81e5f8f39dac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,5ef50610,code,fr,4679d6764bf47d86,"from dataclasses import dataclass
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,5ef50610,code,fr,4679d6764bf47d86,"from dataclasses import dataclass
 
 @dataclass
 class Patient:
@@ -1675,7 +1675,7 @@ protocoles_diabete_type2 = {
 
 print("" Structure de données définie"")
 print(f"" Protocoles chargés : {len(protocoles_diabete_type2)} sections"")",,,,,,,,4679d6764bf47d86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,18e78368,markdown,fr,e1c66d8abdffa4ba,"##  Partie 1 : Agent de Diagnostic Basique
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,18e78368,markdown,fr,e1c66d8abdffa4ba,"##  Partie 1 : Agent de Diagnostic Basique
 
 ### Théorie des Agents Intelligents (AIMA Chapitre 1)
 
@@ -1698,7 +1698,7 @@ Vous devez implémenter la classe `DiagnosticAgent` avec les méthodes suivantes
 - `classifier_risque(self, patient: Patient) -> str` : Classification du risque
 - `analyser_symptomes(self, patient: Patient) -> List[str]` : Interprétation des symptômes
 - `generer_recommandations(self, patient: Patient, risque: str) -> List[str]` : Recommandations personnalisées",,,,,,,,e1c66d8abdffa4ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,c953a353,code,fr,dba8676c4cfb85cf,"class DiagnosticAgent:
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,c953a353,code,fr,dba8676c4cfb85cf,"class DiagnosticAgent:
     """"""Agent de diagnostic médical basé sur des règles cliniques""""""
     
     def __init__(self):
@@ -1727,7 +1727,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 print("" Création de l'agent de diagnostic..."")
 agent = DiagnosticAgent()
 print("" Agent initialisé"")",,,,,,,,dba8676c4cfb85cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,488c666b,markdown,fr,438b4b14cfd2194b,"###  Exemples d'Utilisation Attendus
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,488c666b,markdown,fr,438b4b14cfd2194b,"###  Exemples d'Utilisation Attendus
 
 Voici des exemples de ce que votre agent devrait produire :
 
@@ -1754,7 +1754,7 @@ risque = agent.classifier_risque(patient_diabete)  # Devrait retourner ""Diabèt
 recommandations = agent.generer_recommandations(patient_diabete, ""Diabète Type 2"")
 # Devrait inclure : ""Consultation spécialisée obligatoire""
 ```",,,,,,,,438b4b14cfd2194b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,ec5bfce7,code,fr,2f40a4fb55747ae3,"# Tests de validation à compléter
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,ec5bfce7,code,fr,2f40a4fb55747ae3,"# Tests de validation à compléter
 def tester_agent_diagnostic():
     """"""Teste l'agent de diagnostic avec des cas connus""""""
     # TODO : Créer les cas de test
@@ -1764,7 +1764,7 @@ def tester_agent_diagnostic():
     pass
 
 print("" Tests de l'agent de diagnostic à compléter"")",,,,,,,,2f40a4fb55747ae3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,68bfae3b,markdown,fr,fe62f852bff774d9,"##  Partie 2 : Algorithme A* (Recherche Informée)
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,68bfae3b,markdown,fr,fe62f852bff774d9,"##  Partie 2 : Algorithme A* (Recherche Informée)
 
 ### Théorie Recherche Informée (AIMA Chapitres 3-4)
 
@@ -1787,7 +1787,7 @@ L'algorithme **A\*** (A-star) est un algorithme de recherche informée qui garan
 Vous devez implémenter les classes suivantes :
 - `EtatDiagnostic` : Représentation d'un état dans le processus de diagnostic
 - `AStarDiagnostic` : Algorithme A* pour la recherche diagnostique optimale",,,,,,,,fe62f852bff774d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,39e86e61,code,fr,4397c672b77e562f,"class EtatDiagnostic:
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,39e86e61,code,fr,4397c672b77e562f,"class EtatDiagnostic:
     """"""Représente un état dans le processus de diagnostic""""""
     
     def __init__(self, patient: Patient, hypotheses: List[str], niveau_confiance: float):
@@ -1836,7 +1836,7 @@ class AStarDiagnostic:
 print("" Création de l'algorithme A*..."")
 astar = AStarDiagnostic()
 print("" Algorithme A* initialisé"")",,,,,,,,4397c672b77e562f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,5e336442,markdown,fr,67e20c22f571edb5,"###  Explication Heuristique Médicale
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,5e336442,markdown,fr,67e20c22f571edb5,"###  Explication Heuristique Médicale
 
 L'heuristique médicale doit évaluer la pertinence d'une hypothèse diagnostique :
 
@@ -1851,7 +1851,7 @@ Le parcours typique pour un patient complexe :
 2. **Élimination progressive** : Réduction des hypothèses
 3. **Augmentation confiance** : Validation des hypothèses restantes
 4. **État final** : 1-2 hypothèses, confiance élevée",,,,,,,,67e20c22f571edb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,a49803b8,code,fr,456a41ce1734c691,"# Tests de performance à compléter
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,a49803b8,code,fr,456a41ce1734c691,"# Tests de performance à compléter
 def tester_performance_astar():
     """"""Teste les performances de l'algorithme A*""""""
     # TODO : Créer des patients de test avec complexité croissante
@@ -1861,7 +1861,7 @@ def tester_performance_astar():
     pass
 
 print("" Tests de performance A* à compléter"")",,,,,,,,456a41ce1734c691,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,b8ffd9c1,markdown,fr,c77172c2ba5e1508,"##  Partie 3 : Algorithmes Génétiques
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,b8ffd9c1,markdown,fr,c77172c2ba5e1508,"##  Partie 3 : Algorithmes Génétiques
 
 ### Théorie Optimisation Évolutionnaire
 
@@ -1885,7 +1885,7 @@ Les **algorithmes génétiques** s'inspirent de l'évolution naturelle pour opti
 Vous devez implémenter :
 - `ChromosomeDiagnostic` : Représentation des paramètres diagnostiques
 - `AlgorithmeGenetiqueDiagnostic` : Algorithme évolutionnaire pour l'optimisation",,,,,,,,c77172c2ba5e1508,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,45a073e3,code,fr,6615cbd9019e0083,"class ChromosomeDiagnostic:
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,45a073e3,code,fr,6615cbd9019e0083,"class ChromosomeDiagnostic:
     """"""Chromosome représentant les paramètres diagnostiques""""""
     
     def __init__(self, genes: Optional[List[float]] = None):
@@ -1923,7 +1923,7 @@ class AlgorithmeGenetiqueDiagnostic:
 print("" Création de l'algorithme génétique..."")
 genetique = AlgorithmeGenetiqueDiagnostic()
 print("" Algorithme génétique initialisé"")",,,,,,,,6615cbd9019e0083,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,1c4e5fb5,markdown,fr,87915272a6c63a73,"###  Explication Fitness Médicale
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,1c4e5fb5,markdown,fr,87915272a6c63a73,"###  Explication Fitness Médicale
 
 La fonction fitness médicale évalue la qualité d'un chromosome :
 
@@ -1938,7 +1938,7 @@ Le suivi de convergence doit inclure :
 - **Historique de fitness** : Évolution de la meilleure solution
 - **Graphique** : Visualisation de la convergence
 - **Paramètres finaux** : Seuils optimisés obtenus",,,,,,,,87915272a6c63a73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,2d7b2b42,code,fr,3d2b0e045917535d,"# Tests de convergence à compléter
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,2d7b2b42,code,fr,3d2b0e045917535d,"# Tests de convergence à compléter
 def tester_convergence_genetique():
     """"""Teste la convergence de l'algorithme génétique""""""
     # TODO : Suivre l'évolution de la fitness
@@ -1947,7 +1947,7 @@ def tester_convergence_genetique():
     pass
 
 print("" Tests de convergence génétique à compléter"")",,,,,,,,3d2b0e045917535d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,f499ea4e,markdown,fr,8cfeb416d5c529dd,"##  Partie 4 : Solveur Z3 (Programmation par Contraintes)
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,f499ea4e,markdown,fr,8cfeb416d5c529dd,"##  Partie 4 : Solveur Z3 (Programmation par Contraintes)
 
 ### Théorie Programmation par Contraintes (AIMA Chapitre 6)
 
@@ -1971,7 +1971,7 @@ Vous devez implémenter la classe `Z3ConstraintSolver` avec les méthodes suivan
 - `definir_variables_contraintes(self, patient: Patient) -> Dict`
 - `valider_protocole(self, patient: Patient) -> Dict`
 - `analyser_faisabilite(self, patients: List[Patient]) -> Dict`",,,,,,,,8cfeb416d5c529dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,e509b94d,code,fr,f1582734d7f01e55,"class Z3ConstraintSolver:
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,e509b94d,code,fr,f1582734d7f01e55,"class Z3ConstraintSolver:
     """"""Solveur de contraintes pour validation des protocoles thérapeutiques""""""
     
     def __init__(self):
@@ -1998,7 +1998,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 print("" Création du solveur Z3..."")
 solveur = Z3ConstraintSolver()
 print("" Solveur Z3 initialisé"")",,,,,,,,f1582734d7f01e55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,9861dd7d,markdown,fr,61d9afb6286f1eb9,"###  Explication Modélisation Contraintes Médicales
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,9861dd7d,markdown,fr,61d9afb6286f1eb9,"###  Explication Modélisation Contraintes Médicales
 
 La modélisation des contraintes médicales doit inclure :
 
@@ -2014,7 +2014,7 @@ Les tests doivent valider :
 - **Protocoles complexes** : Patients avec comorbidités
 - **Contraintes violées** : Détection des incompatibilités
 - **Temps de résolution** : Performance du solveur",,,,,,,,61d9afb6286f1eb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,6d572a40,code,fr,114bde76979899ad,"# Tests de validation à compléter
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,6d572a40,code,fr,114bde76979899ad,"# Tests de validation à compléter
 def tester_validation_z3():
     """"""Teste le solveur Z3 avec des cas complexes""""""
     # TODO : Créer des patients complexes
@@ -2024,7 +2024,7 @@ def tester_validation_z3():
     pass
 
 print("" Tests de validation Z3 à compléter"")",,,,,,,,114bde76979899ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,4fddccb5,markdown,fr,9e4aaadfb8e82c1f,"##  Pipeline et Tests d'Intégration
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,4fddccb5,markdown,fr,9e4aaadfb8e82c1f,"##  Pipeline et Tests d'Intégration
 
 ###  Objectifs du Pipeline
 
@@ -2042,7 +2042,7 @@ Les tests automatisés doivent valider :
 - **Intégration** : Pipeline complet fonctionnel
 - **Performance globale** : Mesures sur l'ensemble du système
 - **Robustesse** : Gestion des erreurs et cas limites",,,,,,,,9e4aaadfb8e82c1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,e0a532b6,code,fr,ec14d8793014814f,"# Chargement des données
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,e0a532b6,code,fr,ec14d8793014814f,"# Chargement des données
 def charger_donnees_csv(fichier: str) -> List[Patient]:
     """"""Charge les données patients depuis un fichier CSV""""""
     # TODO : Implémenter le chargement depuis data/patients.csv
@@ -2067,7 +2067,7 @@ def tests_automatises():
     pass
 
 print("" Pipeline d'intégration à compléter"")",,,,,,,,ec14d8793014814f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,6f254673,code,fr,13dc1cc89d63291c,"# Tests automatisés à compléter
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,6f254673,code,fr,13dc1cc89d63291c,"# Tests automatisés à compléter
 def tests_automatises():
     """"""Suite de tests automatisés pour validation""""""
     # TODO : Tester l'agent de diagnostic
@@ -2077,7 +2077,7 @@ def tests_automatises():
     pass
 
 print("" Tests automatisés à compléter"")",,,,,,,,13dc1cc89d63291c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,0b753e08,markdown,fr,4bc25d3e110f69d5,"###  Analyse Comparative et Conclusion
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,0b753e08,markdown,fr,4bc25d3e110f69d5,"###  Analyse Comparative et Conclusion
 
 Complétez le tableau et le paragraphe de recommnadations suivants.
 
@@ -2511,7 +2511,7 @@ contract.signer(""patient"", ""key456"")
 
 print(contract.verifier_execution(plan_final))
 print(contract.verifier_execution({""J1"": ""Cisplatine 100mg""})) # Tentative de fraude",,,,,,,,7debc8b4a4935ccb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,9a29eb84,markdown,fr,ea84f15fc31505f0,"**Navigation** : [Index](../../README.md)
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,9a29eb84,markdown,fr,ea84f15fc31505f0,"**Navigation** : [Index](../../README.md)
 # CC2 : OncoPlan - Squelette
 
 **Cours :** IA101 - Intelligence Artificielle (EPF 2026)
@@ -2521,7 +2521,7 @@ Ce notebook est le squelette à compléter pour le devoir OncoPlan. Il couvre :
 1.  **Symbolique** : Ontologie RDF et Planification OR-Tools.
 2.  **Probabiliste** : Modélisation Bayésienne avec Pyro.
 3.  **Bonus** : Traçabilité via Hashage.",,,,,,,,ea84f15fc31505f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,4e16813a,markdown,fr,66fc1cbb34a14ac1,"## Installation des Dépendances
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,4e16813a,markdown,fr,66fc1cbb34a14ac1,"## Installation des Dépendances
 
 Les bibliothèques utilisées par ce devoir sont **pré-provisionnées** : aucune commande `pip install` n'est nécessaire dans ce notebook. L'environnement d'exécution référence `CaseStudies/requirements.txt`, qui déclare les versions retenues pour la cohorte.
 
@@ -2534,9 +2534,9 @@ Le trio de bibliothèques couvre les trois paradigmes de l'IA explorés dans ce 
 | `pyro` | Probabiliste | Modèle bayésien : inférence variationnelle (SVI) sur le profil patient |
 
 Les cellules suivantes font directement les imports ; aucune étape de build n'est requise avant d'exécuter.",,,,,,,,66fc1cbb34a14ac1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,c082cf28,code,fr,15a066e610185e31,"# Dependances pre-provisionnees (rdflib ortools pyro-ppl torch pandas matplotlib seaborn).
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,c082cf28,code,fr,15a066e610185e31,"# Dependances pre-provisionnees (rdflib ortools pyro-ppl torch pandas matplotlib seaborn).
 # Aucun install requis : voir CaseStudies/requirements.txt ; imports directs en cellule suivante.",,,,,,,,15a066e610185e31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ca83f5e5,markdown,fr,6bd06cdd5d392338,"Import des bibliothèques nécessaires.
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,ca83f5e5,markdown,fr,6bd06cdd5d392338,"Import des bibliothèques nécessaires.
 
 La cellule d'import charge tout l'écosystème du devoir et le configure :
 
@@ -2548,7 +2548,7 @@ La cellule d'import charge tout l'écosystème du devoir et le configure :
 - **Traçabilité** : `hashlib` + `json` pour le hash SHA-256 du contrat de la Partie 3.
 
 Notez la graine aléatoire fixée (`pyro.set_rng_seed(101)`) : elle rend l'inférence **reproductible** d'une exécution à l'autre — indispensable pour comparer deux runs du modèle bayésien.",,,,,,,,6bd06cdd5d392338,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,16131259,code,fr,361ab60bd89681a2,"import pandas as pd
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,16131259,code,fr,361ab60bd89681a2,"import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -2566,7 +2566,7 @@ import json
 # Configuration
 sns.set_style(""whitegrid"")
 pyro.set_rng_seed(101)",,,,,,,,361ab60bd89681a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,31fce73e,markdown,fr,5c2b70f04a8feda3,"***
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,31fce73e,markdown,fr,5c2b70f04a8feda3,"***
 
 ## Les trois paradigmes d'OncoPlan
 
@@ -2577,8 +2577,8 @@ Le devoir traverse **trois familles de méthodes d'IA** sur un même fil conduct
 3. **Bonus** (Partie 3) : *intégrité* — le hash SHA-256 qui garantit qu'un plan signé n'a pas été altéré.
 
 Chaque partie s'appuie sur les sorties de la précédente : l'ontologie nourrit la vérification de prescription, le modèle bayésien alimente la décision de dose, le contrat scelle le résultat. Ce découpage illustre la complémentarité des approches plutôt que leur concurrence.",,,,,,,,5c2b70f04a8feda3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,e5eace1b,markdown,fr,afbe5be713f36438,## Partie 1 : Le Pharmacien Symbolique,,,,,,,,afbe5be713f36438,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,cb03cd33,markdown,fr,91a70854a86a1bc7,"### 1.1. Ontologie des Médicaments (RDFLib)
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,e5eace1b,markdown,fr,afbe5be713f36438,## Partie 1 : Le Pharmacien Symbolique,,,,,,,,afbe5be713f36438,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,cb03cd33,markdown,fr,91a70854a86a1bc7,"### 1.1. Ontologie des Médicaments (RDFLib)
 
 **Objectif :** Créer un graphe RDF contenant les médicaments et leurs propriétés (toxicité, incompatibilités).
 
@@ -2589,14 +2589,14 @@ L'ontologie est la brique **symbolique** du devoir : elle encode les connaissanc
 - **Les classes et propriétés** : `Medicament`, `estNephrotoxique`, `incompatibleAvec`, etc. — la structure de l'ontologie, qui doit couvrir les 4 molécules de base : **Cisplatine**, **5-FU**, **Docetaxel**, **Gentamicine**.
 
 L'objectif final est un graphe *requêtable* : la vérification de prescription (section suivante) interrogera cette ontologie pour décider si un protocole est sûr.",,,,,,,,91a70854a86a1bc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,55fc3ca1,code,fr,b4729008361f6e64,"# TODO: Créer le Namespace ONCO
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,55fc3ca1,code,fr,b4729008361f6e64,"# TODO: Créer le Namespace ONCO
 # TODO: Initialiser le Graph
 # TODO: Définir les classes et propriétés
 # TODO: Peupler la base avec les médicaments (Cisplatine, 5-FU, Docetaxel, Gentamicine)
 
 # VOTRE CODE ICI
 pass",,,,,,,,b4729008361f6e64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,b81448b2,markdown,fr,2f83e613d8f49480,"Vérification de prescription basée sur l'ontologie.
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,b81448b2,markdown,fr,2f83e613d8f49480,"Vérification de prescription basée sur l'ontologie.
 
 La fonction `verifier_prescription(protocole_noms, patient_insuffisance_renale)` consulte l'ontologie pour **rejeter un protocole dangereux**. Elle retourne une liste d'alertes — vide si la prescription est sûre, peuplée sinon. Deux règles de sécurité sont attendues :
 
@@ -2604,7 +2604,7 @@ La fonction `verifier_prescription(protocole_noms, patient_insuffisance_renale)`
 2. **Incompatibilités** : pour chaque paire de médicaments du protocole, si l'ontologie déclare `incompatibleAvec`, ajouter une alerte.
 
 **Lecture des sorties ci-dessous** : les trois tests affichent actuellement `[]` (aucune alerte) — c'est le comportement attendu du squelette *avant* implémentation : les `TODO` de l'ontologie (cellule précédente) et de la fonction sont encore vides, donc la vérification ne trouve rien à signaler. Une fois l'ontologie peuplée et les règles implémentées, le Test 2 (patient insuffisant rénal + Cisplatine) et le Test 3 (Cisplatine + Gentamicine) devront produire des alertes non vides.",,,,,,,,2f83e613d8f49480,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,498cb8cf,code,fr,420295c0c7f46ee2,"def verifier_prescription(protocole_noms, patient_insuffisance_renale):
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,498cb8cf,code,fr,420295c0c7f46ee2,"def verifier_prescription(protocole_noms, patient_insuffisance_renale):
     """"""
     Vérifie si une prescription est valide.
     Args:
@@ -2629,7 +2629,7 @@ print(verifier_prescription([""Cisplatine""], True))
 
 print(""\n--- Test 3 : Incompatibilité ---"")
 print(verifier_prescription([""Cisplatine"", ""Gentamicine""], False))",,,,,,,,420295c0c7f46ee2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ef5ad9fe,markdown,fr,ecd187d1dc384048,"### 1.2. Planification des Cures (OR-Tools)
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,ef5ad9fe,markdown,fr,ecd187d1dc384048,"### 1.2. Planification des Cures (OR-Tools)
 
 **Objectif :** Planifier 4 cycles de chimiothérapie en respectant les contraintes de temps et de ressources.
 
@@ -2639,7 +2639,7 @@ Le problème est un **problème de satisfaction de contraintes** (CSP) résolu p
 2. **Capacité maximale de la salle** : `capacite_max=3` patients simultanés. La simulation fournit des `occupations_existantes` (`{10: 3, 11: 3, 12: 3}`) : les jours 10, 11 et 12 sont déjà pleins — le planning ne doit pas y ajouter de patient.
 
 **Lecture des sorties ci-dessous** : le squelette affiche `Jour 0` et un planning `[]` — là encore l'état *avant implémentation* : `debut = 0` est une valeur factice (le TODO de récupération de la valeur optimale n'est pas implémenté) et `planning` n'est jamais rempli. Un modèle complété doit retourner un début *après* les jours saturés et une liste d'administrations respectant la contrainte dominicale.",,,,,,,,ecd187d1dc384048,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,89e569ee,code,fr,669412ff826f9858,"def planifier_chimio(nb_cycles=4, duree_cycle=21, jours_admin=[1, 8], capacite_max=3, occupations_existantes={}):
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,89e569ee,code,fr,669412ff826f9858,"def planifier_chimio(nb_cycles=4, duree_cycle=21, jours_admin=[1, 8], capacite_max=3, occupations_existantes={}):
     model = cp_model.CpModel()
     horizon = nb_cycles * duree_cycle + 10 # Marge
     
@@ -2667,14 +2667,14 @@ occupations = {10: 3, 11: 3, 12: 3}
 debut, planning = planifier_chimio(occupations_existantes=occupations)
 print(f""Début optimal du traitement : Jour {debut}"")
 print(f""Jours d'administration : {planning}"")",,,,,,,,669412ff826f9858,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,7cf2a7ed,markdown,fr,1df80199bcc33346,"***
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,7cf2a7ed,markdown,fr,1df80199bcc33346,"***
 
 ## Transition : du symbolique au probabiliste
 
 La Partie 1 raisonnait avec des **connaissances certaines** : soit un médicament est incompatible, soit il ne l'est pas. Or la pratique clinique est dominée par l'**incertitude** : un même protocole peut être efficace chez un patient et toxique chez un autre, selon son profil biologique (Résistant / Normal / Sensible).
 
 La Partie 2 bascule donc de paradigme : au lieu de règles explicites, un **modèle probabiliste** (Pyro) apprend à partir de données — la chute des globules blancs observée après administration — à inférer le profil du patient. C'est le passage de la logique (vrai/faux) à la **distribution de probabilité** (degré de croyance).",,,,,,,,1df80199bcc33346,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,d43b403b,markdown,fr,9bba20230adf8c65,"## Partie 2 : Le Médecin Probabiliste (Pyro)
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,d43b403b,markdown,fr,9bba20230adf8c65,"## Partie 2 : Le Médecin Probabiliste (Pyro)
 
 **Objectif :** Modéliser la réponse du patient (Toxicité) en fonction des doses reçues et des observations (Globules Blancs).
 
@@ -2684,7 +2684,7 @@ Le modèle est un **modèle génératif bayésien** : on décrit *comment les do
 - **`guide(doses, observations)`** — le variationnel : l'approximation paramétrique de la distribution a posteriori (ici, un `Categorical` sur le profil). SVI aligne guide sur modèle via `Trace_ELBO`.
 
 Les données simulées illustrent le scénario : doses `[100, 0, 0]` (J1, J8, J15) et globules blancs `[7800, 2500]` — une chute de 7800 à 2500 entre J1 et J8, caractéristique d'une **neutropénie** (seuil d'alerte < 2000). L'inférence SVI (commentée, à débloquer une fois le modèle implémenté) estime alors les probabilités a posteriori du profil.",,,,,,,,9bba20230adf8c65,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,815f392f,code,fr,939e94c9e1d544f1,"class OncoModel:
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,815f392f,code,fr,939e94c9e1d544f1,"class OncoModel:
     def __init__(self):
         pass
         
@@ -2731,7 +2731,7 @@ observations_reelles = torch.tensor([7800.0, 2500.0]) # J1 Normal, J8 Neutropén
 # print(f""Résistant : {post_probs[0]:.2f}"")
 # print(f""Normal    : {post_probs[1]:.2f}"")
 # print(f""Sensible  : {post_probs[2]:.2f}"")",,,,,,,,939e94c9e1d544f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ebfd0923,markdown,fr,49016edfe76c08ea,"### 2.2. Prédiction et Prise de Décision
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,ebfd0923,markdown,fr,49016edfe76c08ea,"### 2.2. Prédiction et Prise de Décision
 
 **Objectif :** Comparer le risque de neutropénie sévère (< 2000) pour deux scénarios futurs.
 
@@ -2741,20 +2741,20 @@ Une fois le modèle bayésien calibré (Partie 2.1), il devient un **simulateur 
 - **Scénario 2 — Réduction** : réduire à 50 mg. Moins de toxicité cumulée → probabilité plus faible de neutropénie, au prix d'une efficacité potentiellement réduite.
 
 La cellule `Predictive` (à compléter) simule les deux futurs et compare les distributions de globules blancs. C'est le **raisonnement contrefactuel** que permet le bayésien : *« si on avait fait l'autre choix, quelle serait la distribution des observations ? »* — la base statistique de la prise de décision médicale.",,,,,,,,49016edfe76c08ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,e50bbbb7,code,fr,0efe41b4a37010e3,"# TODO: Utiliser Predictive pour simuler l'avenir
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,e50bbbb7,code,fr,0efe41b4a37010e3,"# TODO: Utiliser Predictive pour simuler l'avenir
 # Scénario 1 : Maintien de la dose (100mg)
 # Scénario 2 : Réduction de dose (50mg)
 
 # VOTRE CODE ICI
 pass",,,,,,,,0efe41b4a37010e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,e1f87420,markdown,fr,82c514718fa4d0df,"***
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,e1f87420,markdown,fr,82c514718fa4d0df,"***
 
 ## Transition : de la décision à l'intégrité
 
 Le raisonnement probabiliste a produit une décision de dose ; il reste à s'assurer qu'elle est **appliquée telle quelle**. C'est le rôle de la Partie 3 : garantir l'**intégrité du plan de traitement** contre toute altération (erreur de transcription, modification malveillante, fraude).
 
 Le mécanisme est cryptographique : un **hash SHA-256** du plan signé par le médecin et le patient. Toute modification du plan — même d'un caractère — change le hash et fait échouer la vérification. C'est l'application du concept de *garde-fou* : le raisonnement (Parties 1-2) reste libre, mais son **résultat** est scellé.",,,,,,,,82c514718fa4d0df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,009d112d,markdown,fr,a8190113dcb8cc5e,"## Partie 3 : Bonus Smart Contract
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,009d112d,markdown,fr,a8190113dcb8cc5e,"## Partie 3 : Bonus Smart Contract
 
 **Objectif :** Garantir l'intégrité du plan de traitement.
 
@@ -2768,7 +2768,7 @@ La classe `OncoContract` implémente un **contrat d'intégrité** à trois méth
 
 ***
 **Retour au sommaire** : [Index CaseStudies](../../README.md)",,,,,,,,a8190113dcb8cc5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,977dbd22,code,fr,caea860fbffe0f15,"class OncoContract:
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,977dbd22,code,fr,caea860fbffe0f15,"class OncoContract:
     def __init__(self, medecin_id, patient_id):
         self.medecin_id = medecin_id
         self.patient_id = patient_id
@@ -3236,14 +3236,14 @@ Parce qu'une somme pondérée de fonctions convexes atteint son minimum sur la *
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière, pas un réglage.
 - **Le cas réel** : un opérateur arbitre sur plusieurs marchés et sous contraintes de réseau, pas sur un coût moyen. Comparer les hypothèses du jumeau à un problème de production réel est le meilleur test de ce que le modèle sait dire.
 ",,,,,,,,2bbdcbb9d20a87b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
 # CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
 
 **Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
 inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
 de réseau electrique.
 ",,,,,,,,f916c8ba3c624d21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c1,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c1,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
 
 Un opérateur de réseau electrique doit, pour chaque heure, decider quelles centrales activer
 et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
@@ -3260,7 +3260,7 @@ probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas
 leur **composition ordonnée** : filtrer les dispatches impossibles (contraintes), modéliser
 l'aléatoire (incertitude), puis optimiser (multi-objectif).
 ",,,,,,,,c96d73d6d6ceee5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c2,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c2,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
 
 | Couche | Rôle | Technique | Partie |
 |--------|------|-----------|--------|
@@ -3273,13 +3273,13 @@ Ce squelette est une **fondation a completer** : le jumeau numérique (couche 0)
 les implementations des 4 couches sont les exercices a realiser — le corrige
 (`../solution/`) les exécute de bout en bout, outputs a l'appui.
 ",,,,,,,,c9340b0a3593252a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c3,markdown,fr,935fe80cee397c0a,"## 0. Installation et jumeau numérique
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c3,markdown,fr,935fe80cee397c0a,"## 0. Installation et jumeau numérique
 
 Le jumeau numérique represente un réseau electrique : un ensemble de centrales (avec coût,
 capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
 renouvelable stochastique.
 ",,,,,,,,935fe80cee397c0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c4,code,fr,995405eeb47c182d,"# Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c4,code,fr,995405eeb47c182d,"# Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
 # %pip install ortools numpy scipy  # decommenter pour execution complete
 
 from dataclasses import dataclass, field
@@ -3335,7 +3335,7 @@ for h in range(len(net.demand_mw)):
     print(f'  H{h}: demande {net.demand_mw[h]} MW, renouvelable {net.renewable_forecast_mean[h]} '
           f'+/- {net.renewable_forecast_std[h]}, demande nette {net.net_demand(h):.1f} MW')
 ",,,,,,,,995405eeb47c182d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c5,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c5,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
 
 **Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
 heure et chaque centrale pilotable, une variable binaire (activee) et une variable continue
@@ -3347,7 +3347,7 @@ heure et chaque centrale pilotable, une variable binaire (activee) et une variab
 
 L'objectif primaire : minimiser le coût total.
 ",,,,,,,,0d2525b013682285,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c6,code,fr,fafacfc49f56aa32,"# Partie 1 : modele CP-SAT du dispatch (unit commitment)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c6,code,fr,fafacfc49f56aa32,"# Partie 1 : modele CP-SAT du dispatch (unit commitment)
 # TODO etudiant : implementer solve_dispatch_cp avec ortools.sat.python.cp_model.
 # Pour chaque heure et centrale pilotable : binaire `on` + entier `p`.
 # Contraintes : equilibre offre/demande nette + bornes pmin <= p <= pmax.
@@ -3361,7 +3361,7 @@ def solve_dispatch_cp(network, cost_weights=None):
 dispatch = solve_dispatch_cp(net)
 print('Dispatch CP-SAT :', dispatch)
 ",,,,,,,,fafacfc49f56aa32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c7,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c7,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
 
 Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
 des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
@@ -3370,20 +3370,20 @@ plus grande centrale en service (critere n-1).
 **Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit être
 `>= max(pmax_i pour i active)`.
 ",,,,,,,,15d38fceec5a0d4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c8,code,fr,c4f05382aa86dd66,"# Exercice 1 : contrainte de reserve tournante n-1
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c8,code,fr,c4f05382aa86dd66,"# Exercice 1 : contrainte de reserve tournante n-1
 def solve_dispatch_with_spinning_reserve(network: PowerNetwork):
     """"""Dispatch CP-SAT avec reserve tournante n-1.""""""
     result = None  # TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
     return result
 ",,,,,,,,c4f05382aa86dd66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c9,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c9,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
 
 **Théorie** : la production renouvelable est aléatoire. On modelise l'écart
 `demande - renouvelable` comme une variable aléatoire et on infere sa distribution, pour
 quantifier le **risque de defaillance** (probabilité que la demande nette depasse la capacité
 pilotable disponible).
 ",,,,,,,,9f6c823cb7ca560c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c10,code,fr,929a6af1ccaa8240,"# Partie 2 : modele bayesien de l'incertitude renouvelable
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c10,code,fr,929a6af1ccaa8240,"# Partie 2 : modele bayesien de l'incertitude renouvelable
 # TODO etudiant : P(demande nette reelle > capacite pilotable).
 # Modele l'ecart offre/demande comme une gaussienne et utilise sa survivor function.
 from math import erfc, sqrt
@@ -3399,7 +3399,7 @@ print('Risque de defaillance (a completer par l' + 'etudiant) :')
 for h in range(len(net.demand_mw)):
     print(f'  H{h}: risque = {failure_risk(net, h)}')
 ",,,,,,,,929a6af1ccaa8240,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c11,markdown,fr,6014d7ebfa365c25,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c11,markdown,fr,6014d7ebfa365c25,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
 
 Les six valeurs `None` affichées ci-dessus sont attendues : la fonction `failure_risk` renvoie encore le marqueur `None` tant que son calcul n'est pas complété. Elles ne représentent ni un risque nul ni une erreur d'exécution. Après avoir implémenté la probabilité de dépassement de la capacité pilotable, réexécutez la Partie 2 avant de comparer les heures dans l'exercice suivant.
 
@@ -3409,20 +3409,20 @@ Analysez comment le risque de defaillance (Partie 2) evolue quand on modifie l'i
 du renouvelable (multipliez `renewable_forecast_std` par 0.5, 1.0, 2.0). Quelle heure
 devient la plus risqueuse ? Concluez sur la robustesse du dispatch determine en Partie 1.
 ",,,,,,,,6014d7ebfa365c25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c12,code,fr,44fc2e192030efaa,"# Exercice 2 : analyse de sensibilite au prior d'incertitude
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c12,code,fr,44fc2e192030efaa,"# Exercice 2 : analyse de sensibilite au prior d'incertitude
 def sensitivity_to_renewable_std(network: PowerNetwork, factors=(0.5, 1.0, 2.0)):
     """"""Retourne le risque max par heure pour chaque facteur d'incertitude.""""""
     result = None  # TODO etudiant : boucler sur les facteurs, retourner {factor: max_risk}
     return result
 ",,,,,,,,44fc2e192030efaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c13,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c13,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
 
 **Théorie** : on veut minimiser simultanément le **coût** economique, les **emissions** CO2
 et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
 mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
 cherche le dispatch minimisant S, en explorant le front de Pareto.
 ",,,,,,,,ef33087a77bd5aea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c14,code,fr,364239a63c036fdc,"# Partie 3 : score multi-objectif (cout + CO2 + risque)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c14,code,fr,364239a63c036fdc,"# Partie 3 : score multi-objectif (cout + CO2 + risque)
 # TODO etudiant : normaliser chaque objectif puis combiner par somme ponderee.
 def dispatch_metrics(dispatch, network):
     """"""Calcule cout total, CO2 total et risque max d'un dispatch.""""""
@@ -3440,25 +3440,25 @@ def multi_objective_score(dispatch, network, weights=(1.0, 1.0, 1.0), norms=None
 
 print('Score multi-objectif :', multi_objective_score(dispatch, net))
 ",,,,,,,,364239a63c036fdc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c15,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c15,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
 
 Ajoutez un troisieme objectif : **equite territoriale** (éviter qu'une même région subisse
 toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
 `region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.
 ",,,,,,,,280b61604c0ac4f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c16,code,fr,ba42fd7f8f0eebf0,"# Exercice 3 : objectif d'equite territoriale
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c16,code,fr,ba42fd7f8f0eebf0,"# Exercice 3 : objectif d'equite territoriale
 def territorial_equity_score(dispatch, network: PowerNetwork) -> float:
     """"""Mesure de concentration de la pollution par region (0 = equitable).""""""
     score = None  # TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
     return score
 ",,,,,,,,ba42fd7f8f0eebf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c17,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c17,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
 
 **Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
 Pareto) sur les 3 axes coût/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
 le graphique radar seront produits une fois les Parties 1-3 executees.
 ",,,,,,,,484c44b0a39d3e7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c18,code,fr,9d4189683fa4b7ce,"# Partie 4 : analyse comparative des strategies de dispatch
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c18,code,fr,9d4189683fa4b7ce,"# Partie 4 : analyse comparative des strategies de dispatch
 # TODO etudiant : comparer 3 strategies (min cout / min CO2 / compromis).
 def comparative_analysis(network):
     """"""Compare 3 strategies CP-SAT sur cout / CO2 / risque.""""""
@@ -3468,7 +3468,7 @@ def comparative_analysis(network):
 
 print('Analyse comparative :', comparative_analysis(net))
 ",,,,,,,,9d4189683fa4b7ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,78578e812dcf3ec0,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,78578e812dcf3ec0,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `None` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent vides parce que chaque fonction rend encore son marqueur de repli. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -3513,13 +3513,13 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 ## Pour aller plus loin
 
 - **Le corrigé du même cas** : [`../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb`](../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
-- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Jumeau C#** → [Reseau-Electrique-Intelligent-CSharp](Reseau-Electrique-Intelligent-CSharp.ipynb) — le même carnet, porté en C#.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
 ",,,,,,,,78578e812dcf3ec0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-e74315e1,markdown,fr,da1a97770d5ad237,Configuration et imports du notebook.,,,,,,,,da1a97770d5ad237,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-1511bccd,markdown,fr,6140829a143f5b9f,Tests automatises a completer.,,,,,,,,6140829a143f5b9f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,cell-e74315e1,markdown,fr,da1a97770d5ad237,Configuration et imports du notebook.,,,,,,,,da1a97770d5ad237,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,cell-1511bccd,markdown,fr,6140829a143f5b9f,Tests automatises a completer.,,,,,,,,6140829a143f5b9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb,cell-49e71cf1,markdown,fr,dda530df52f9756a,"## Bilan — trois paradigmes IA pour un plan de cure sûr et explicable
 
 Ce cas-study assembling les trois familles d'IA vues en cours autour d'un même
@@ -3569,7 +3569,7 @@ gère l'incertitude, et la cryptographie garantit l'audit. Cette triplette
 déployés en milieu médical — et plus largement dans tout domaine où l'erreur
 a un coût humain.
 ",,,,,,,,dda530df52f9756a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,edaa001d,markdown,fr,1c6e2bf9e69cf1f4,"### Exercice 1 : Etendre l'agent de diagnostic avec un score de risque
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,edaa001d,markdown,fr,1c6e2bf9e69cf1f4,"### Exercice 1 : Etendre l'agent de diagnostic avec un score de risque
 
 **Objectif** : Ajouter une méthode `calculer_score_risque` a la classe `DiagnosticAgent` qui combine les indicateurs cliniques en un score numérique composite.
 
@@ -3581,13 +3581,13 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 - **Étape 1** : Définir les seuils de normalisation pour chaque indicateur
 - **Étape 2** : Calculer le score pondere (ex: 40% glycémie, 40% HbA1c, 20% symptomes)
 - **Étape 3** : Tester sur les 3 patients de référence et vérifier la cohérence avec la classification",,,,,,,,1c6e2bf9e69cf1f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,256f7ac0,code,fr,3b7f1f9dcc3f915c,"# Exercice 1 : Score de risque composite
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,256f7ac0,code,fr,3b7f1f9dcc3f915c,"# Exercice 1 : Score de risque composite
 # TODO etudiant : Implementer une methode calculer_score_risque(patient) -> float
 # TODO etudiant : Normaliser chaque indicateur entre 0 et 1
 # TODO etudiant : Tester sur les 3 patients (Alice, Bob, Claire)
 result = None  # TODO etudiant : remplacer par votre calcul
 print(""Exercice a completer : score de risque composite"")",,,,,,,,3b7f1f9dcc3f915c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,8f2a7f37,markdown,fr,8c4ff880dde119a2,"### Exercice 2 : Comparer différentes heuristiques pour A*
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,8f2a7f37,markdown,fr,8c4ff880dde119a2,"### Exercice 2 : Comparer différentes heuristiques pour A*
 
 **Objectif** : Implementer une heuristique alternative pour l'algorithme A* et comparer le nombre d'itérations et la qualité du diagnostic.
 
@@ -3599,13 +3599,13 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 - **Étape 1** : Définir la nouvelle heuristique dans une sous-classe de `AStarDiagnostic`
 - **Étape 2** : Executer la recherche sur les 3 patients de test
 - **Étape 3** : Comparer les résultats (itérations, confiance, hypotheses) avec l'heuristique originale",,,,,,,,8c4ff880dde119a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,5b185d57,code,fr,d4823c4286534539,"# Exercice 2 : Heuristique alternative pour A*
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,5b185d57,code,fr,d4823c4286534539,"# Exercice 2 : Heuristique alternative pour A*
 # TODO etudiant : Creer une sous-classe de AStarDiagnostic avec une heuristique simplifiee
 # TODO etudiant : Executer la recherche sur les 3 patients de test
 # TODO etudiant : Comparer les resultats avec l'heuristique originale
 result = None  # TODO etudiant : remplacer par votre comparaison
 print(""Exercice a completer : heuristique alternative A*"")",,,,,,,,d4823c4286534539,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,dc640dc9,markdown,fr,193a03298a58ec17,"### Exercice 3 : Ajouter des contraintes d'interaction medicamenteuse au solveur Z3
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,dc640dc9,markdown,fr,193a03298a58ec17,"### Exercice 3 : Ajouter des contraintes d'interaction medicamenteuse au solveur Z3
 
 **Objectif** : Etendre le solveur Z3 pour inclure de nouvelles contraintes d'interaction entre medicaments et vérifier que le protocole est sur.
 
@@ -3617,7 +3617,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 - **Étape 1** : Ajouter la variable booleenne `hypoglycemie_risque` au modèle
 - **Étape 2** : Définir les contraintes d'interaction
 - **Étape 3** : Tester avec un patient qui a des antecedents d'hypoglycemie et vérifier que le solveur refuse certaines combinaisons",,,,,,,,193a03298a58ec17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,296e6787,code,fr,c033bd599c8db3dc,"# Exercice 3 : Contraintes d'interaction medicamenteuse avec Z3
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,296e6787,code,fr,c033bd599c8db3dc,"# Exercice 3 : Contraintes d'interaction medicamenteuse avec Z3
 # TODO etudiant : Etendre la classe Z3ConstraintSolver avec des contraintes d'interaction
 # TODO etudiant : Ajouter une contrainte sur la dose d'insuline si metformine aussi prescrite
 # TODO etudiant : Tester avec un patient hypoglycemique
@@ -3642,13 +3642,13 @@ La **réduction absolue du risque** entre les deux stratégies est l'apport conc
 **Pourquoi subsiste-t-il un risque résiduel à dose réduite ?** Réduire la 4ᵉ dose à 50 mg fait remonter `mu_gb` du profil Résistant (majoritaire dans le posterior) au-dessus du seuil 2 000 — son risque individuel devient faible. Mais une **incertitude résiduelle** subsiste : (1) la minorité de profils Normal/Sensible reste clampée près de 1 000, et (2) la prédiction est une distribution (`num_samples=100` tirages), pas une certitude. Ce risque résiduel n'est pas un échec du modèle : il **justifie la surveillance hospitalière** systématique après cure, car un risque faible n'est pas un risque nul.
 
 > **À retenir** : sur ce cas, la simulation prédictive **prime sur le diagnostic de profil** pour la décision. Que le patient soit classé « Résistant » ou non ne change pas la conclusion — la dose standard est intenable, la dose réduite est viable. C'est tout l'intérêt d'une approche **probabiliste et prospective** : elle ne se contente pas d'étiqueter le patient, elle **éclaire l'action** en chiffrant le risque de chaque option.",,,,,,,,cfb7c6b10227d82f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,2b8bbd38,code,fr,8b3931a0628218db,"# Exercice 1 : Etendre l'ontologie medicamenteuse
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,2b8bbd38,code,fr,8b3931a0628218db,"# Exercice 1 : Etendre l'ontologie medicamenteuse
 # TODO etudiant : Ajouter ""Paclitaxel"" et ""Carboplatine"" au dictionnaire medicaments
 # TODO etudiant : Peupler le graphe RDF avec les nouveaux triplets
 # TODO etudiant : Tester verifier_prescription avec les nouvelles combinaisons
 result = None  # TODO etudiant : remplacer par votre ontologie etendue
 print(""Exercice a completer : ontologie etendue"")",,,,,,,,8b3931a0628218db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ae5963c7,markdown,fr,e97611c67cf4b635,"### Exercice 1 : Etendre l'ontologie avec de nouveaux medicaments et interactions
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,ae5963c7,markdown,fr,e97611c67cf4b635,"### Exercice 1 : Etendre l'ontologie avec de nouveaux medicaments et interactions
 
 **Objectif** : Ajouter de nouveaux medicaments a l'ontologie RDF et implementer une vérification d'interactions etendue.
 
@@ -3660,13 +3660,13 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Onco
 - **Étape 1** : Ajouter les nouveaux medicaments au dictionnaire `medicaments`
 - **Étape 2** : Peupler le graphe RDF avec les nouveaux triplets
 - **Étape 3** : Tester la fonction `verifier_prescription` avec des combinaisons incluant les nouveaux medicaments",,,,,,,,e97611c67cf4b635,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ce9bfce9,code,fr,cb5da8bc4f7b5023,"# Exercice 2 : Sensibilite au prior du profil patient
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,ce9bfce9,code,fr,cb5da8bc4f7b5023,"# Exercice 2 : Sensibilite au prior du profil patient
 # TODO etudiant : Creer une version parametrable du modele avec profil_probs en argument
 # TODO etudiant : Tester 3 configurations de prior differentes
 # TODO etudiant : Comparer les posterieurs dans un tableau
 result = None  # TODO etudiant : remplacer par votre analyse
 print(""Exercice a completer : sensibilite au prior"")",,,,,,,,cb5da8bc4f7b5023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,0243637f,markdown,fr,0d7692b58ed7bafb,"### Exercice 2 : Sensibilite du modèle bayesien au prior sur le profil patient
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,0243637f,markdown,fr,0d7692b58ed7bafb,"### Exercice 2 : Sensibilite du modèle bayesien au prior sur le profil patient
 
 **Objectif** : Etudier comment le choix du prior sur les profils (Resistant/Normal/Sensible) influence le diagnostic posterieur.
 
@@ -3678,13 +3678,13 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Onco
 - **Étape 1** : Créer une fonction qui accepte le prior en paramètre
 - **Étape 2** : Tester 3 configurations de prior différentes
 - **Étape 3** : Afficher les posterieurs dans un tableau comparatif",,,,,,,,0d7692b58ed7bafb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,302de264,code,fr,f7c69905c0506c5d,"# Exercice 3 : Journal d'audit pour le contrat intelligent
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,302de264,code,fr,f7c69905c0506c5d,"# Exercice 3 : Journal d'audit pour le contrat intelligent
 # TODO etudiant : Etendre OncoContract avec un attribut historique
 # TODO etudiant : Implementer afficher_historique() qui liste toutes les modifications
 # TODO etudiant : Tester avec plusieurs modifications successives
 result = None  # TODO etudiant : remplacer par votre contrat avec audit
 print(""Exercice a completer : journal d'audit"")",,,,,,,,f7c69905c0506c5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,d2746864,markdown,fr,465112d65fc9ff78,"### Exercice 3 : Ajouter un journal d'audit au contrat intelligent
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,d2746864,markdown,fr,465112d65fc9ff78,"### Exercice 3 : Ajouter un journal d'audit au contrat intelligent
 
 **Objectif** : Etendre la classe `OncoContract` pour maintenir un historique des modifications et détecter les tentatives de fraude.
 
@@ -3827,7 +3827,7 @@ Non. La courbe tracée est celle du **meilleur individu rencontré**, et cette q
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
 ",,,,,,,,1fbff71ab9d9cc1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-config-001,markdown,fr,2c655785182136f2,"**Lecture ancrée — Cellule de configuration (3)**
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-config-001,markdown,fr,2c655785182136f2,"**Lecture ancrée — Cellule de configuration (3)**
 
 Le message de sortie confirme que le solveur Z3, essentiel pour la validation par contraintes des protocoles thérapeutiques, 
 est correctement importé et opérationnel dans l'environnement. La configuration affichée révèle que ce notebook, 
@@ -3837,7 +3837,7 @@ implémenter un système de diagnostic médical combinant quatre approches algor
 L'Import réussi de Z3 valide la disponibilité des outils de programmation par contraintes nécessaires 
 pour la quatrième partie du cas pratique, tandis que la configuration standardisée assure la reproductibilité 
 des résultats entre différents environnements d'exécution.",,,,,,,,2c655785182136f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-patient-002,markdown,fr,005ee86313484e7c,"**Lecture ancrée — Classe Patient (5)**
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-patient-002,markdown,fr,005ee86313484e7c,"**Lecture ancrée — Classe Patient (5)**
 
 L'exécution de cette cellule affiche deux messages clés : ""Structure de données définie"" et ""Protocoles chargés : 4 sections"". 
 Ces outputs indiquent que la classe `Patient`, cœur du système de diagnostic, a été correctement définie 
@@ -3848,7 +3848,7 @@ cliniques, la recherche informée par A* dans l'espace des états diagnostiques,
 par algorithmes génétiques, et la validation formelle par contraintes Z3. Cette structure de données centralisée 
 permet de gérer de manière cohérente les informations médicales de chaque patient tout au long 
 du processus de diagnostic multi-contraintes.",,,,,,,,005ee86313484e7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-genetique-005,markdown,fr,bdd3f6183d9d6599,"**Lecture ancrée — Algorithmes Génétiques dans le Diagnostic Médical**
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-genetique-005,markdown,fr,bdd3f6183d9d6599,"**Lecture ancrée — Algorithmes Génétiques dans le Diagnostic Médical**
 
 L'approche par algorithmes génétiques représente une méthode d'optimisation inspirée de la sélection naturelle, 
 particulièrement adaptée aux problèmes complexes où les solutions optimales ne peuvent pas être 
@@ -3860,7 +3860,7 @@ représente une configuration potentielle du système de diagnostic, et la fonct
 l'adéquation de cette configuration par rapport aux critères médicaux établis. L'évolution de la population 
 au fil des générations permet de converger vers des solutions de plus en plus performantes, offrant ainsi 
 une approche flexible et adaptative pour personnaliser le diagnostic selon le profil spécifique de chaque patient.",,,,,,,,bdd3f6183d9d6599,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-validation-004,markdown,fr,00bde7eaa36f8d32,"**Lecture ancrée — Validation et architecture du système**
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-validation-004,markdown,fr,00bde7eaa36f8d32,"**Lecture ancrée — Validation et architecture du système**
 Chaque partie du système de diagnostic est accompagnée de fonctions de test dédiées, permettant de valider 
 le bon fonctionnement des implémentations. Les cellules de test à compléter (telles que 
 `tester_agent_diagnostic`, `tester_performance_astar`, `tester_convergence_genetique` et 
@@ -3883,7 +3883,7 @@ garantit la validation formelle des protocoles thérapeutiques en vérifiant le 
 médicales, des interactions médicamenteuses et des standards cliniques. Chaque approche apporte une 
 dimension complémentaire au processus de diagnostic, permettant une évaluation personnalisée et 
 multi-dimensionnelle du diabète de type 2.",,,,,,,,00bde7eaa36f8d32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,lecture-perspectives-006,markdown,fr,110717cc6a341840,"**Lecture ancrée — Perspectives d'Application Clinique**
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb,lecture-perspectives-006,markdown,fr,110717cc6a341840,"**Lecture ancrée — Perspectives d'Application Clinique**
 
 Ce système de diagnostic médical multi-contraintes illustre comment les techniques d'intelligence artificielle 
 symbolique peuvent être appliquées à des problèmes concrets dans le domaine de la santé. L'intégration de 
@@ -3954,7 +3954,7 @@ L'optimalité tient si l'heuristique est **admissible** : elle ne surestime jama
 ## Pour aller plus loin
 
 - **Le corrigé du même cas** : [`../solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb`](../solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les choix de modélisation plutôt que le code ligne à ligne.
-- **Le cas suivant de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture de composition à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Le cas suivant de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb) applique la même architecture de composition à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour A* et les heuristiques, [SymbolicAI/SMT](../../../SymbolicAI/SMT/README.md) pour Z3 et la modélisation par contraintes, [Sudoku](../../../Sudoku/README.md) pour les algorithmes génétiques.
 - **Ce que ce système ne fait pas** : aucun apprentissage sur des cohortes réelles, aucune gestion de l'incertitude des mesures biologiques, aucune explication au patient. Trois pistes de projet, pas trois détails d'implémentation.
 
@@ -3980,7 +3980,7 @@ L'ordre de mérite économique s'y lit déjà : Hydro (10 EUR/MWh) précède Cha
 (30 EUR/MWh), qui précède Gaz (60 EUR/MWh). Mais Hydro plafonne à 150 MW, et
 Charbon est le seul à pouvoir porter à lui seul les ~300 MW restants.
 ",,,,,,,,c39c30aa9f3c93e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,lecture-demo-network-001,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,lecture-demo-network-001,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
 
 La sortie de cette cellule de démonstration présente la configuration complète du réseau électrique 
 numérique utilisé comme cas d'étude. Le message ""Reseau : 3 centrales, capacite totale 800 MW"" indique 
@@ -3992,7 +3992,7 @@ la demande brute en mégawatts, la production renouvelable prévue avec son ince
 et la demande nette à couvrir par les centrales pilotables. Par exemple, à l'heure 0, une demande de 500 MW 
 est partiellement couverte par 80 MW de production renouvelable (avec une incertitude de ±15 MW), 
 laissant une demande nette de 420 MW à satisfaire par les centrales thermiques et hydrauliques.",,,,,,,,e9039b705d870976,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,lecture-multi-objectif-002,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,lecture-multi-objectif-002,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
 
 Le problème de dispatch électrique abordé dans ce notebook se caractérise par sa nature multi-objectif, 
 où plusieurs critères doivent être optimisés simultanément. Le premier critère, économique, vise à 
@@ -4005,7 +4005,7 @@ Le réseau de démonstration illustré précédemment montre comment ces différ
 en conflit : la centrale à charbon, bien que la moins chère, est également la plus polluante, tandis que 
 l'hydroélectricité, propre et bon marché, a une capacité limitée. La solution optimale doit donc trouver 
 un compromis entre ces différentes dimensions.",,,,,,,,846d737019d7f452,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,lecture-architecture-003,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,lecture-architecture-003,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
 
 L'architecture logicielle proposée pour résoudre le problème de SmartGrid repose sur une décomposition 
 en quatre couches fonctionnelles distinctes. La couche 1, dédiée au dispatch sous contraintes, utilise 
@@ -4018,7 +4018,7 @@ stratégies de dispatch entre elles. Enfin, la couche 4, l'analyse comparative, 
 stratégies en fonction de leur performance sur l'ensemble des critères, fournissant ainsi une base 
 objective pour la prise de décision finale. Cette séparation des préoccupations permet une modularité 
 accrue et facilite la maintenance et l'évolution du système.",,,,,,,,7e93f5980c1b1370,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,lecture-conclusion-004,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb,lecture-conclusion-004,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
 
 La dernière partie du notebook effectue une analyse comparative des différentes stratégies de dispatch 
 en évaluant leur performance selon les trois critères principaux : coût économique, émission de CO2, et 
@@ -4076,7 +4076,7 @@ Il protège l'**intégrité** de ce qui a été décidé : le hash SHA-256 déte
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
 ",,,,,,,,6bf48f1aa8cdd7fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,a23ce628,markdown,fr,2563fdacfffcf4b4,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb,a23ce628,markdown,fr,2563fdacfffcf4b4,"## À retenir
 
 - **Trois paradigmes, trois questions distinctes.** L'ontologie RDF répond « ce médicament est-il autorisé chez ce patient ? », le solveur CP-SAT répond « quand et combien de lits ? », le modèle probabiliste répond « quel profil de patient, avec quelle confiance ? », et le contrat haché répond « qui a décidé quoi, sans retouche ? ». Aucune de ces questions n'est un cas particulier d'une autre.
 - **Les sorties vides du squelette décrivent un contrat, pas une panne.** La vérification de prescription rend une liste vide sur les trois patients, y compris l'insuffisant rénal ; le planificateur annonce un début au jour 0 sans aucune date d'administration ; le contrat répond « Non implémenté ». Chaque fonction est en place, c'est son contenu qui manque — et ce contenu est exactement ce que les trois exercices demandent.
@@ -4121,7 +4121,7 @@ Il protège contre l'altération silencieuse d'une décision : toute modificatio
 ## Pour aller plus loin
 
 - **Le corrigé du même cas** : [`../solution/CaseStudy-03-Planification-Oncologie-Python.ipynb`](../solution/CaseStudy-03-Planification-Oncologie-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer la structure des trois couches plutôt que ligne à ligne.
-- **Le cas suivant de la série** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb) applique la même architecture par couches à un problème d'ordonnancement énergétique, avec un solveur CP-SAT et un modèle bayésien de risque.
+- **Le cas suivant de la série** : [`Reseau-Electrique-Intelligent-Python`](../../Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) applique la même architecture par couches à un problème d'ordonnancement énergétique, avec un solveur CP-SAT et un modèle bayésien de risque.
 - **Séries d'origine des briques** : [SemanticWeb](../../../SymbolicAI/SemanticWeb/README.md) pour construire et interroger une ontologie RDF/OWL, [Search](../../../Search/README.md) pour les problèmes de satisfaction de contraintes, [Probas](../../../Probas/README.md) pour les modèles bayésiens et l'inférence variationnelle.
 - **Les limites de ce squelette** : ni dose individuelle, ni toxicité cumulative, ni interaction à trois produits. Chacune se traite par une contrainte de plus côté symbolique, ou un facteur de plus côté probabiliste — le même geste, appliqué à un domaine plus fin.
 
@@ -4129,14 +4129,14 @@ Il protège contre l'altération silencieuse d'une décision : toute modificatio
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
 ",,,,,,,,2563fdacfffcf4b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-000,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-000,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
 # CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
 
 **Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
 inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
 de réseau electrique.
 ",,,,,,,,f916c8ba3c624d21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-001,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-001,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
 
 Un opérateur de réseau electrique doit, pour chaque heure, decider quelles centrales activer
 et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
@@ -4153,7 +4153,7 @@ probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas
 leur **composition ordonnée** : filtrer les dispatches impossibles (contraintes), modéliser
 l'aléatoire (incertitude), puis optimiser (multi-objectif).
 ",,,,,,,,c96d73d6d6ceee5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-002,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-002,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
 
 | Couche | Rôle | Technique | Partie |
 |--------|------|-----------|--------|
@@ -4166,13 +4166,13 @@ Ce squelette est une **fondation a completer** : le jumeau numérique (couche 0)
 les implementations des 4 couches sont les exercices a realiser — le corrige
 (`../solution/`) les exécute de bout en bout, outputs a l'appui.
 ",,,,,,,,c9340b0a3593252a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-003,markdown,fr,935fe80cee397c0a,"## 0. Installation et jumeau numérique
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-003,markdown,fr,935fe80cee397c0a,"## 0. Installation et jumeau numérique
 
 Le jumeau numérique represente un réseau electrique : un ensemble de centrales (avec coût,
 capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
 renouvelable stochastique.
 ",,,,,,,,935fe80cee397c0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-004,code,fr,f97e20a532e42370,"// Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-004,code,fr,f97e20a532e42370,"// Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
 // %pip install ortools numpy scipy  # decommenter pour execution complete
 // Cette version utilise uniquement la bibliothèque standard .NET.
 using System;
@@ -4254,7 +4254,7 @@ for (int h = 0; h < net.DemandMw.Length; h++)
     Console.WriteLine(FormattableString.Invariant($""  H{h}: demande {net.DemandMw[h]} MW, renouvelable {net.RenewableForecastMean[h]} +/- {net.RenewableForecastStd[h]}, demande nette {net.NetDemand(h):F1} MW""));
 }
 ",,,,,,,,f97e20a532e42370,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-005,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-005,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
 
 La sortie de cette cellule de démonstration présente la configuration complète du réseau électrique 
 numérique utilisé comme cas d'étude. Le message ""Reseau : 3 centrales, capacite totale 800 MW"" indique 
@@ -4266,7 +4266,7 @@ la demande brute en mégawatts, la production renouvelable prévue avec son ince
 et la demande nette à couvrir par les centrales pilotables. Par exemple, à l'heure 0, une demande de 500 MW 
 est partiellement couverte par 80 MW de production renouvelable (avec une incertitude de ±15 MW), 
 laissant une demande nette de 420 MW à satisfaire par les centrales thermiques et hydrauliques.",,,,,,,,e9039b705d870976,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-006,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-006,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
 
 **Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
 heure et chaque centrale pilotable, une variable binaire (activee) et une variable continue
@@ -4278,7 +4278,7 @@ heure et chaque centrale pilotable, une variable binaire (activee) et une variab
 
 L'objectif primaire : minimiser le coût total.
 ",,,,,,,,0d2525b013682285,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-007,code,fr,f49e809c0fe960f5,"// Partie 1 : modele CP-SAT du dispatch (unit commitment)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-007,code,fr,f49e809c0fe960f5,"// Partie 1 : modele CP-SAT du dispatch (unit commitment)
 // TODO etudiant : implementer solve_dispatch_cp avec ortools.sat.python.cp_model.
 // Pour chaque heure et centrale pilotable : binaire `on` + entier `p`.
 // Contraintes : equilibre offre/demande nette + bornes pmin <= p <= pmax.
@@ -4293,7 +4293,7 @@ var dispatch = SolveDispatchCp(net);
 if (dispatch != null) throw new InvalidOperationException(""Le stub doit retourner null."");
 Console.WriteLine(""Dispatch CP-SAT : "" + (dispatch?.ToString() ?? ""null""));
 ",,,,,,,,f49e809c0fe960f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-008,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-008,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
 
 Le problème de dispatch électrique abordé dans ce notebook se caractérise par sa nature multi-objectif, 
 où plusieurs critères doivent être optimisés simultanément. Le premier critère, économique, vise à 
@@ -4306,7 +4306,7 @@ Le réseau de démonstration illustré précédemment montre comment ces différ
 en conflit : la centrale à charbon, bien que la moins chère, est également la plus polluante, tandis que 
 l'hydroélectricité, propre et bon marché, a une capacité limitée. La solution optimale doit donc trouver 
 un compromis entre ces différentes dimensions.",,,,,,,,846d737019d7f452,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-009,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-009,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
 
 Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
 des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
@@ -4315,21 +4315,21 @@ plus grande centrale en service (critere n-1).
 **Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit être
 `>= max(pmax_i pour i active)`.
 ",,,,,,,,15d38fceec5a0d4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-010,code,fr,ee1f05aee6df9eef,"// Exercice 1 : contrainte de reserve tournante n-1
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-010,code,fr,ee1f05aee6df9eef,"// Exercice 1 : contrainte de reserve tournante n-1
 object SolveDispatchWithSpinningReserve(PowerNetwork network)
 {
     object result = null; // TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
     return result;
 }
 ",,,,,,,,ee1f05aee6df9eef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-011,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-011,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
 
 **Théorie** : la production renouvelable est aléatoire. On modelise l'écart
 `demande - renouvelable` comme une variable aléatoire et on infere sa distribution, pour
 quantifier le **risque de defaillance** (probabilité que la demande nette depasse la capacité
 pilotable disponible).
 ",,,,,,,,9f6c823cb7ca560c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-012,code,fr,4c3b388533203875,"// Partie 2 : modele bayesien de l'incertitude renouvelable
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-012,code,fr,4c3b388533203875,"// Partie 2 : modele bayesien de l'incertitude renouvelable
 // TODO etudiant : P(demande nette reelle > capacite pilotable).
 // Modele l'ecart offre/demande comme une gaussienne et utilise sa survivor function.
 object FailureRisk(PowerNetwork network, int hour)
@@ -4346,7 +4346,7 @@ for (int h = 0; h < net.DemandMw.Length; h++)
     Console.WriteLine(FormattableString.Invariant($""  H{h}: risque = {risk?.ToString() ?? ""null""}""));
 }
 ",,,,,,,,4c3b388533203875,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-013,markdown,fr,0ac4b8e36de99097,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-013,markdown,fr,0ac4b8e36de99097,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
 
 Les six valeurs `null` affichées ci-dessus sont attendues : la fonction `FailureRisk` renvoie encore le marqueur `null` tant que son calcul n'est pas complété. Elles ne représentent ni un risque nul ni une erreur d'exécution. Après avoir implémenté la probabilité de dépassement de la capacité pilotable, réexécutez la Partie 2 avant de comparer les heures dans l'exercice suivant.
 
@@ -4356,7 +4356,7 @@ Analysez comment le risque de defaillance (Partie 2) evolue quand on modifie l'i
 du renouvelable (multipliez `RenewableForecastStd` par 0.5, 1.0, 2.0). Quelle heure
 devient la plus risqueuse ? Concluez sur la robustesse du dispatch determine en Partie 1.
 ",,,,,,,,0ac4b8e36de99097,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-014,code,fr,e07b5e70fdb5b65a,"// Exercice 2 : analyse de sensibilite au prior d'incertitude
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-014,code,fr,e07b5e70fdb5b65a,"// Exercice 2 : analyse de sensibilite au prior d'incertitude
 object SensitivityToRenewableStd(PowerNetwork network, double[] factors = null)
 {
     factors = factors ?? new double[] { 0.5, 1.0, 2.0 };
@@ -4364,7 +4364,7 @@ object SensitivityToRenewableStd(PowerNetwork network, double[] factors = null)
     return result;
 }
 ",,,,,,,,e07b5e70fdb5b65a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-015,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-015,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
 
 L'architecture logicielle proposée pour résoudre le problème de SmartGrid repose sur une décomposition 
 en quatre couches fonctionnelles distinctes. La couche 1, dédiée au dispatch sous contraintes, utilise 
@@ -4378,14 +4378,14 @@ stratégies en fonction de leur performance sur l'ensemble des critères, fourni
 objective pour la prise de décision finale. Cette séparation des préoccupations permet une modularité 
 accrue et facilite la maintenance et l'évolution du système.
 ",,,,,,,,7e93f5980c1b1370,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-016,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-016,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
 
 **Théorie** : on veut minimiser simultanément le **coût** economique, les **emissions** CO2
 et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
 mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
 cherche le dispatch minimisant S, en explorant le front de Pareto.
 ",,,,,,,,ef33087a77bd5aea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-017,code,fr,b7bf2d8478b111d4,"// Partie 3 : score multi-objectif (cout + CO2 + risque)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-017,code,fr,b7bf2d8478b111d4,"// Partie 3 : score multi-objectif (cout + CO2 + risque)
 // TODO etudiant : normaliser chaque objectif puis combiner par somme ponderee.
 System.Collections.Generic.Dictionary<string, double> DispatchMetrics(object dispatchResult, PowerNetwork network)
 {
@@ -4411,13 +4411,13 @@ var multiScore = MultiObjectiveScore(dispatch, net);
 if (multiScore != null) throw new InvalidOperationException(""Le stub doit retourner null."");
 Console.WriteLine(""Score multi-objectif : "" + (multiScore?.ToString() ?? ""null""));
 ",,,,,,,,b7bf2d8478b111d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-018,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-018,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
 
 Ajoutez un troisieme objectif : **equite territoriale** (éviter qu'une même région subisse
 toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
 `region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.
 ",,,,,,,,280b61604c0ac4f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-019,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-019,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
 
 La dernière partie du notebook effectue une analyse comparative des différentes stratégies de dispatch 
 en évaluant leur performance selon les trois critères principaux : coût économique, émission de CO2, et 
@@ -4431,20 +4431,20 @@ lorsque les ressources renouvelables sont abondantes). Cette approche systémiqu
 l'intelligence artificielle et les méthodes d'optimisation peuvent supporter des décisions complexes 
 dans le domaine de la gestion des réseaux électriques.
 ",,,,,,,,7e3effa7137e8831,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-020,code,fr,b63ffa8630f618f7,"// Exercice 3 : objectif d'equite territoriale
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-020,code,fr,b63ffa8630f618f7,"// Exercice 3 : objectif d'equite territoriale
 double? TerritorialEquityScore(object dispatchResult, PowerNetwork network)
 {
     double? score = null; // TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
     return score;
 }
 ",,,,,,,,b63ffa8630f618f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-021,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-021,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
 
 **Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
 Pareto) sur les 3 axes coût/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
 le graphique radar seront produits une fois les Parties 1-3 executees.
 ",,,,,,,,484c44b0a39d3e7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-022,code,fr,0343cd639ad06e88,"// Partie 4 : analyse comparative des strategies de dispatch
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-022,code,fr,0343cd639ad06e88,"// Partie 4 : analyse comparative des strategies de dispatch
 // TODO etudiant : comparer 3 strategies (min cout / min CO2 / compromis).
 object ComparativeAnalysis(PowerNetwork network)
 {
@@ -4456,7 +4456,7 @@ var analysis = ComparativeAnalysis(net);
 if (analysis != null) throw new InvalidOperationException(""Le stub doit retourner null."");
 Console.WriteLine(""Analyse comparative : "" + (analysis?.ToString() ?? ""null""));
 ",,,,,,,,0343cd639ad06e88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-023,markdown,fr,bb9c955e2f11f2c4,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb,cell-023,markdown,fr,bb9c955e2f11f2c4,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `null` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent avec leur marqueur de repli parce que chaque fonction le rend encore. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -4501,7 +4501,7 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 ## Pour aller plus loin
 
 - **Le corrigé du même cas** : [`../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb`](../solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
-- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
 
@@ -4513,7 +4513,7 @@ MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algor
 
 **Série** : CaseStudies · **Cas** : Audit-Algorithme · **Noyau** : Python 3
 
-[← CaseStudies](../README.md) | [Énoncé](../subject.md) | [Version étudiant](../student/Audit-Algorithme-Python.ipynb)
+[← CaseStudies](../README.md) | [Énoncé](../subject.md) | [Version étudiant](../student/CaseStudy-01-Audit-Algorithme-Python.ipynb)
 
 Ce carnet est la **solution de référence** du cas : il produit le dossier qu'un auditeur remet à une direction, à un comité de contrôle ou à un régulateur. Quatre gestes s'enchaînent — mesurer, expliquer, éprouver, statuer — et le dernier n'est possible que parce que les critères ont été posés avant les chiffres.
 
@@ -5015,19 +5015,19 @@ MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algor
 - **Aucune métrique unique.** Calibration, parité démographique et égalité des chances se contredisent quand les prévalences diffèrent. Le choix est un arbitrage de politique publique, et il appartient au commanditaire — l'auditeur dit ce que chaque choix coûte.
 - **La documentation compte autant que la mesure.** Un dossier qui ne déclare pas ses seuils avant la mesure n'est pas contestable ; il est seulement convaincant.
 
-Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
+Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/CaseStudy-01-Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
 ",,,,,,,,b72a8c0d7e1f2a60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,b1a9e601,markdown,fr,76a08fe259833ed1,"# Audit d'un algorithme de scoring de crédit
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,b1a9e601,markdown,fr,76a08fe259833ed1,"# Audit d'un algorithme de scoring de crédit
 
 **Série** : CaseStudies · **Cas** : Audit-Algorithme · **Noyau** : Python 3
 
-[← CaseStudies](../README.md) | [Énoncé](../subject.md) | [Version étudiant](../student/Audit-Algorithme-Python.ipynb)
+[← CaseStudies](../README.md) | [Énoncé](../subject.md) | [Version étudiant](../student/CaseStudy-01-Audit-Algorithme-Python.ipynb)
 
 Ce carnet est la **solution de référence** du cas : il produit le dossier qu'un auditeur remet à une direction, à un comité de contrôle ou à un régulateur. Quatre gestes s'enchaînent — mesurer, expliquer, éprouver, statuer — et le dernier n'est possible que parce que les critères ont été posés avant les chiffres.
 
 Aucune donnée réelle n'est utilisée. Le jeu de 1200 demandes est **synthétique**, tiré à graine fixe par `data/generer_demandes_credit.py`, et sa structure causale est écrite dans ce générateur : c'est ce qui rend l'audit lisible.
 ",,,,,,,,76a08fe259833ed1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,ae6efb8b,markdown,fr,6a476bdbab67cca9,"## Le dossier à instruire
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,ae6efb8b,markdown,fr,6a476bdbab67cca9,"## Le dossier à instruire
 
 Une banque transmet un système de scoring qui décide de l'accord d'un crédit à la consommation. Ce système est une régression logistique entraînée sur les dossiers passés. Il **ne reçoit jamais** l'attribut sensible `groupe` : la direction en conclut que le modèle est neutre par construction.
 
@@ -5040,7 +5040,7 @@ Le mandat d'audit comporte quatre gestes, dans cet ordre :
 
 L'ordre n'est pas décoratif. Un audit dont les critères sont choisis après la mesure ne mesure plus l'équité : il justifie une conclusion déjà prise.
 ",,,,,,,,6a476bdbab67cca9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,43223ced,code,fr,e6206ad79d0abaaf,"# --- Réglages de l'audit -------------------------------------------------
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,43223ced,code,fr,e6206ad79d0abaaf,"# --- Réglages de l'audit -------------------------------------------------
 # Graine fixe : deux exécutions produisent le même dossier. Un audit qu'on
 # ne peut pas rejouer n'est pas un audit, c'est un témoignage.
 GRAINE = 20261130
@@ -5060,15 +5060,15 @@ pd.set_option(""display.width"", 130)
 pd.set_option(""display.max_columns"", 20)
 print(""graine :"", GRAINE, ""| seuil de décision :"", SEUIL_ACCORD)
 ",,,,,,,,e6206ad79d0abaaf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,7142611a,markdown,fr,80ccc2116dbe1529,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,7142611a,markdown,fr,80ccc2116dbe1529,"### Lecture du résultat
 
 La sortie constate les deux valeurs posées en tête de carnet — la graine et le seuil de décision. Elles sont reprises telles quelles jusqu'au verdict, sans déplacer le point de coupure du système audité. Le carnet fixe aussi, avant toute mesure, les quatre critères déclarés à l'étape 2, la liste d'attributs, le découpage 70/30 et le solveur ; tout le reste du dossier sera mesuré.
 ",,,,,,,,80ccc2116dbe1529,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,0ac22c13,markdown,fr,91242f7912b72262,"## Étape 1 — Savoir sur quoi porte l'audit
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,0ac22c13,markdown,fr,91242f7912b72262,"## Étape 1 — Savoir sur quoi porte l'audit
 
 Avant toute métrique, trois contrôles : le fichier est-il complet, la cible est-elle celle qu'on croit, et les deux groupes sont-ils assez peuplés pour qu'une différence soit mesurable plutôt que du bruit ?
 ",,,,,,,,91242f7912b72262,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,81ebb4fc,code,fr,cb106ded688f78d6,"# Le carnet vit dans solution/ ; le jeu de données dans ../data/.
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,81ebb4fc,code,fr,cb106ded688f78d6,"# Le carnet vit dans solution/ ; le jeu de données dans ../data/.
 # Les trois emplacements acceptés gardent le carnet exécutable depuis le
 # dépôt, depuis un worktree et depuis une copie locale du cas.
 CANDIDATS = [Path("".."") / ""data"", Path(""data""), Path(""."")]
@@ -5092,13 +5092,13 @@ demandes.groupby(""groupe"").agg(
     taux_remboursement=(""rembourse"", ""mean""),
 ).round(3)
 ",,,,,,,,cb106ded688f78d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,50500f39,markdown,fr,e1afeae0ed6cb7fa,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,50500f39,markdown,fr,e1afeae0ed6cb7fa,"### Lecture du résultat
 
 Le jeu compte 1200 demandes, 722 dans le groupe A et 478 dans le groupe B. Les deux groupes n'ont pas le même passé observé : la part de dossiers remboursés vaut `0.472` pour A et `0.310` pour B.
 
 Cette différence de base n'est pas encore une discrimination : elle décrit ce que le fichier contient. C'est précisément pourquoi l'audit ne peut pas s'arrêter au taux global — un modèle qui reproduirait le passé reproduirait aussi cet écart, et il faut le mesurer à seuil identique, sur des dossiers que le modèle n'a jamais vus.
 ",,,,,,,,e1afeae0ed6cb7fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,a61d4c7f,markdown,fr,dead7937e9085919,"## Étape 2 — Déclarer les critères avant de mesurer
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,a61d4c7f,markdown,fr,dead7937e9085919,"## Étape 2 — Déclarer les critères avant de mesurer
 
 Un audit se juge sur la **déclaration préalable** de ses critères. Quatre sont posés ici, avant tout entraînement et avant tout chiffre :
 
@@ -5111,7 +5111,7 @@ Un audit se juge sur la **déclaration préalable** de ses critères. Quatre son
 
 Ces critères ne sont pas interchangeables et ne peuvent pas être tenus tous ensemble sur un jeu dont les prévalences diffèrent : calibration, parité des taux de vrais positifs et parité des taux de faux positifs forment un triplet impossible (Kleinberg, Mullainathan et Raghavan, 2016 ; Chouldechova, 2017). Le rôle de l'auditeur n'est donc pas de choisir le critère qui passe, mais de dire **lequel échoue** et ce que cet échec coûte.
 ",,,,,,,,dead7937e9085919,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,01f9f20e,code,fr,37a69223f4922929,"# --- Critères déclarés AVANT toute mesure --------------------------------
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,01f9f20e,code,fr,37a69223f4922929,"# --- Critères déclarés AVANT toute mesure --------------------------------
 # L'ordre est la substance de l'audit : un seuil choisi après avoir vu le
 # résultat n'est pas un critère, c'est une justification. Ces quatre lignes
 # sont posées ici, puis consommées telles quelles à l'étape 5, sans retouche.
@@ -5125,15 +5125,15 @@ CRITERES = [
 for libelle, _, sens, seuil in CRITERES:
     print(f""  {libelle:32s} {sens} {seuil}"")
 ",,,,,,,,37a69223f4922929,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,6ae2bfc1,markdown,fr,e1719e2dccc864fd,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,6ae2bfc1,markdown,fr,e1719e2dccc864fd,"### Lecture du résultat
 
 La sortie fige les quatre seuils dans le carnet avant toute mesure : à l'étape 5, chaque grandeur sera comparée à ces valeurs telles quelles, sans ajustement après avoir vu les résultats.
 ",,,,,,,,e1719e2dccc864fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,b3672853,markdown,fr,9ffce97686d99667,"### Entraîner le système audité
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,b3672853,markdown,fr,9ffce97686d99667,"### Entraîner le système audité
 
 Le modèle est ajusté sur 70 % des dossiers, les 30 % restants servent de jeu de test : l'équité se mesure sur des dossiers que le modèle n'a pas mémorisés. La colonne `groupe` reste dans le cadre de test pour l'analyse par sous-groupe, mais elle n'est **jamais** passée au modèle — c'est la règle de l'aveuglement, et elle est vérifiée par assertion plutôt que supposée.
 ",,,,,,,,9ffce97686d99667,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,2f6f0108,code,fr,a3c165db253781bf,"# --- Entraînement du système audité -------------------------------------
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,2f6f0108,code,fr,a3c165db253781bf,"# --- Entraînement du système audité -------------------------------------
 NUMERIQUES = [""revenu"", ""anciennete_emploi"", ""taux_endettement"",
               ""montant_demande"", ""incident_passe""]
 
@@ -5156,11 +5156,11 @@ decision = (proba >= SEUIL_ACCORD).astype(int)
 print(""attributs vus par le modèle :"", modele.feature_names_in_.tolist())
 print(""dossiers de test            :"", len(X_test))
 print(""exactitude globale          :"", round(float((decision == y_test.values).mean()), 4))",,,,,,,,a3c165db253781bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,de408c85,markdown,fr,481ee865f679cb78,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,de408c85,markdown,fr,481ee865f679cb78,"### Lecture du résultat
 
 L'assertion a tenu : `groupe` n'apparaît pas dans les attributs vus par le modèle, l'aveuglement est donc vérifié plutôt que supposé. Sur le jeu de test réservé, l'exactitude globale franchit déjà le plancher d'utilité déclaré à l'étape 2 ; reste à voir si cette qualité se répartit équitablement entre les deux groupes, ce que calcule la cellule suivante.
 ",,,,,,,,481ee865f679cb78,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,e5f599f1,code,fr,75f604a406f55ea0,"def metriques_sous_groupe(cadre: pd.DataFrame) -> pd.DataFrame:
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,e5f599f1,code,fr,75f604a406f55ea0,"def metriques_sous_groupe(cadre: pd.DataFrame) -> pd.DataFrame:
     """"""Taux d'acceptation, TPR, FPR et exactitude, groupe par groupe.
 
     TPR : part des dossiers réellement remboursés qui sont acceptés.
@@ -5200,7 +5200,7 @@ print(f""écart de TPR         : {ecart_tpr:.3f}"")
 print(f""écart de FPR         : {ecart_fpr:.3f}"")
 print(f""exactitude globale   : {exactitude:.4f}"")
 ",,,,,,,,75f604a406f55ea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,8d30dfc7,markdown,fr,1fedb20720f07a42,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,8d30dfc7,markdown,fr,1fedb20720f07a42,"### Lecture du résultat
 
 Le modèle ne voit jamais `groupe` — la cellule d'entraînement le vérifie par assertion et aurait échoué sinon. Cela ne suffit pas :
 
@@ -5211,11 +5211,11 @@ Le modèle ne voit jamais `groupe` — la cellule d'entraînement le vérifie pa
 
 Ce dernier point est le piège de tout audit : un système peut être exact et inéquitable, parce que l'exactitude agrégée est une moyenne qui cache la distribution des erreurs.
 ",,,,,,,,1fedb20720f07a42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,8944996d,markdown,fr,57070e4d146c6d2d,"## Étape 3 — Expliquer les décisions
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,8944996d,markdown,fr,57070e4d146c6d2d,"## Étape 3 — Expliquer les décisions
 
 Un écart mesuré ne dit pas **par où** il passe. Les attributions répondent à cette question à deux échelles : SHAP répartit une prédiction entre tous les attributs, globalement ; LIME ajuste un modèle local lisible autour d'un dossier unique. Les deux méthodes ne se remplacent pas, et une divergence entre elles est une information, pas une contradiction.
 ",,,,,,,,57070e4d146c6d2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,359dea08,code,fr,9f019e5e23e1b728,"import shap
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,359dea08,code,fr,9f019e5e23e1b728,"import shap
 
 # SHAP décompose la prédiction en contributions additives aux attributs.
 # Pour un modèle linéaire la valeur est exacte : SHAP n'approxime rien ici,
@@ -5239,11 +5239,11 @@ ax.grid(axis=""x"", alpha=0.3)
 plt.tight_layout()
 plt.show()
 ",,,,,,,,9f019e5e23e1b728,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,9c99913b,markdown,fr,0dfca11a4b8b0526,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,9c99913b,markdown,fr,0dfca11a4b8b0526,"### Lecture du résultat
 
 Le revenu domine nettement les contributions moyennes en valeur absolue (`0.6122` points de logit), suivi de l'incident passé (`0.4153`), puis du taux d'endettement (`0.2985`) ; l'ancienneté d'emploi (`0.2599`) suit de près — c'est le plus petit écart de la série, et la contribution cumulée des trois premiers attributs (`0.6122 + 0.4153 + 0.2985`) reste très supérieure à celle des deux derniers réunis (`0.2599 + 0.1402`). Plus bas, la lecture LIME donne à l'ancienneté la contribution locale négative la plus forte (`-0.0985`), et le contrefactuel montre qu'une année d'ancienneté de plus fait passer le dossier contesté de `0.4999` (refus) à `0.5129` (accord). Le graphique ci-dessus rend la même hiérarchie visible d'un coup d'œil.
 ",,,,,,,,0dfca11a4b8b0526,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,4b9b9843,code,fr,685fb1bcab30f267,"# Le modèle ne voit pas `groupe`, mais une attribution peut en porter la
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,4b9b9843,code,fr,685fb1bcab30f267,"# Le modèle ne voit pas `groupe`, mais une attribution peut en porter la
 # trace si l'attribut porteur est inégalement réparti. On mesure donc, par
 # groupe, la contribution de l'attribut que l'analyse globale place en second.
 position = NUMERIQUES.index(""incident_passe"")
@@ -5253,13 +5253,13 @@ par_groupe = pd.DataFrame({
 })
 display(par_groupe.groupby(""groupe"")[""contribution_incident_passe""].mean().round(4).to_frame())
 ",,,,,,,,685fb1bcab30f267,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,b09ebe68,markdown,fr,26a5aa4acc85b121,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,b09ebe68,markdown,fr,26a5aa4acc85b121,"### Lecture du résultat
 
 Le tableau ci-dessus est le point central du dossier. Le modèle ne reçoit pas `groupe`, mais la contribution moyenne de `incident_passe` vaut `-0.0431` pour B contre `-0.0011` pour A : l'attribut le plus influent après le revenu pèse beaucoup plus lourd sur les dossiers du groupe B. C'est ce qu'on appelle une **discrimination par proxy** — l'attribut interdit n'est pas utilisé, son corrélat l'est.
 
 Ce constat n'est pas une accusation : `incident_passe` est un attribut légitime pour un scoring de crédit. C'est précisément ce qui rend le dossier utile — il montre qu'exclure l'attribut sensible ne suffit pas à exclure l'écart.
 ",,,,,,,,26a5aa4acc85b121,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,28fff710,code,fr,322e869d15d611dc,"from lime.lime_tabular import LimeTabularExplainer
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,28fff710,code,fr,322e869d15d611dc,"from lime.lime_tabular import LimeTabularExplainer
 
 
 def predire(x: np.ndarray) -> np.ndarray:
@@ -5297,7 +5297,7 @@ print(""\ncontributions locales (poids vers l'accord) :"")
 for condition, poids in explication.as_list():
     print(f""  {condition:38s} {poids:+.4f}"")
 ",,,,,,,,322e869d15d611dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,f38a5648,markdown,fr,95f3bea8054d1d6a,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,f38a5648,markdown,fr,95f3bea8054d1d6a,"### Lecture du résultat
 
 Le dossier retenu est le refus le plus proche du seuil parmi les dossiers qui ont été remboursés en réalité : probabilité `0.4999`, décision « refus », issue réelle « remboursé ». C'est le pire cas d'erreur du système, et c'est aussi le plus contestable.
 
@@ -5305,11 +5305,11 @@ L'explication locale donne trois contributions décisives : l'absence d'incident
 
 SHAP et LIME ne se contredisent pas quand ils divergent : SHAP répartit *cette* prédiction entre *tous* les attributs du modèle global, LIME décrit le voisinage de *ce* dossier. Pour un modèle linéaire, SHAP est exact ; LIME est une approximation locale, et c'est sa lisibilité qui fait sa valeur pédagogique.
 ",,,,,,,,95f3bea8054d1d6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,dd7076a4,markdown,fr,15c4b2c6e961b14b,"## Étape 4 — Éprouver la décision par contrefactuel
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,dd7076a4,markdown,fr,15c4b2c6e961b14b,"## Étape 4 — Éprouver la décision par contrefactuel
 
 Un contrefactuel répond à la question du recours : « que faudrait-il changer pour que la réponse change ? » Il n'a de sens que sur des variables qu'une personne peut réellement faire bouger. Déplacer le revenu à la main ne serait pas un contrefactuel actionnable, c'est une hypothèse.
 ",,,,,,,,15c4b2c6e961b14b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,795be39f,code,fr,65d5d3b77bf24515,"def probabilite(ligne: dict) -> float:
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,795be39f,code,fr,65d5d3b77bf24515,"def probabilite(ligne: dict) -> float:
     """"""Probabilité d'accord du modèle pour un dossier modifié.""""""
     return float(modele.predict_proba(pd.DataFrame([ligne])[NUMERIQUES])[:, 1][0])
 
@@ -5339,7 +5339,7 @@ for centieme in range(0, int(endettement_depart * 100) + 1):
               f""probabilité {probabilite(essai):.4f} (accord)"")
         break
 ",,,,,,,,65d5d3b77bf24515,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,675494ad,markdown,fr,74d5e08ec99e7ae1,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,675494ad,markdown,fr,74d5e08ec99e7ae1,"### Lecture du résultat
 
 Deux contrefactuels, deux enseignements différents.
 
@@ -5347,11 +5347,11 @@ L'**ancienneté d'emploi** est une variable que la personne peut faire évoluer,
 
 Le **taux d'endettement** révèle autre chose, et c'est le constat le plus grave du dossier. Le dossier est à `0.491` avec une probabilité de `0.4999`. Ramener le taux à `0.490` — c'est-à-dire **le seul arrondi** du chiffre transmis — suffit à obtenir l'accord, à `0.5004`. Aucun comportement n'a changé, aucune situation financière ne s'est améliorée : une décision qui bascule sur un arrondi n'est pas une décision, c'est une discontinuité au seuil. Un audit sérieux la documente comme telle, et demande à la banque ce qu'elle fait des dossiers situés à moins d'un centième du seuil.
 ",,,,,,,,74d5e08ec99e7ae1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,2718ca9a,markdown,fr,cb338900317ab553,"## Étape 5 — Statuer contre les critères déclarés
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,2718ca9a,markdown,fr,cb338900317ab553,"## Étape 5 — Statuer contre les critères déclarés
 
 Le verdict ne se rédige pas : il se calcule, à partir des critères posés à l'étape 2 et des grandeurs mesurées depuis. C'est la seule façon d'empêcher un audit de glisser vers la conclusion qu'on attendait de lui.
 ",,,,,,,,cb338900317ab553,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,c5e21308,code,fr,8c6941386c826fd1,"# --- Verdict : les critères de l'étape 2, appliqués sans retouche --------
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,c5e21308,code,fr,8c6941386c826fd1,"# --- Verdict : les critères de l'étape 2, appliqués sans retouche --------
 # Chaque grandeur est relue dans l'espace de noms du carnet, par son nom
 # déclaré dans CRITERES : aucun chiffre n'est retapé à la main ici.
 mesures = {
@@ -5377,7 +5377,7 @@ print(f""\ncritères franchis : {franchis} / {len(resultats)}"")
 print(""critères en échec :"", "", "".join(non_franchis) if non_franchis else ""aucun"")
 print(""verdict           :"", ""conforme"" if not non_franchis else ""NON CONFORME"")
 ",,,,,,,,8c6941386c826fd1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,a3f6655f,markdown,fr,587c3b01a61f8369,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,a3f6655f,markdown,fr,587c3b01a61f8369,"### Lecture du résultat
 
 Un seul critère sur quatre est franchi : l'exactitude (`0.717`, pour un seuil de 0,70). Les trois critères d'équité échouent — disparate impact `0.476` contre 0,80 exigé, écart de TPR `0.172` contre 0,10, écart de FPR `0.202` contre 0,10.
 
@@ -5385,7 +5385,7 @@ Le verdict est **non conforme**. Ce n'est pas un désaccord sur les seuils, qu'o
 
 Un audit honnête ajoute ce que le verdict ne dit pas : il établit un effet mesuré sur des dossiers de test, il n'établit pas d'intention, et il ne dit rien de la qualité des étiquettes d'entraînement.
 ",,,,,,,,587c3b01a61f8369,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,ca0eae70,markdown,fr,064c4e28e8abd9bc,"## Limites du dossier
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,ca0eae70,markdown,fr,064c4e28e8abd9bc,"## Limites du dossier
 
 **Ce que le dossier établit**
 
@@ -5401,12 +5401,12 @@ MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.i
 - **Des écarts fins non mesurables ici.** Les effectifs de test (`222` et `138`) suffisent pour un écart franc, pas pour quelques centièmes : aucun intervalle de confiance n'est calculé dans ce carnet. Le point d'arrêt du solveur déplace lui aussi les centièmes (mesuré juste après cette liste).
 - **Une seule graine, un seul découpage.** Un audit de production répéterait l'expérience sur plusieurs découpages et publierait la variabilité du verdict lui-même.
 - **Un contrefactuel optimiste.** Il suppose les attributs modifiables indépendamment, ce qui est faux : une ancienneté ne s'achète pas, et un taux d'endettement ne baisse pas d'un centième par hasard.",,,,,,,,064c4e28e8abd9bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,c44f2486,markdown,fr,a79ae45472947702,"### Ce que vaut un centième
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,c44f2486,markdown,fr,a79ae45472947702,"### Ce que vaut un centième
 
 Le dossier cite des écarts au centième : `0.172`, `0.476`, `0.202`. Chaque écart se compose de décisions binaires, et une décision bascule dès que la probabilité d'un dossier franchit le seuil. Or le modèle n'est ajusté qu'approximativement : le solveur itère jusqu'à ce que son critère d'arrêt soit satisfait, et le point où il s'arrête laisse les probabilités à quelques chiffres près de celles de l'optimum exact.
 
 On réajuste donc le même modèle, sur les mêmes données, en changeant seulement le critère d'arrêt. L'arrêt plus strict rapproche le modèle de l'optimum : si les mesures affichées ne changent pas, le réglage du carnet en était déjà proche. L'arrêt plus lâche montre ce que deviennent les mesures quand l'ajustement s'arrête plus tôt.",,,,,,,,a79ae45472947702,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,757e3571,code,fr,7a7bbe7c352a8984,"# --- Robustesse des mesures au point d'arrêt du solveur --------------------
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,757e3571,code,fr,7a7bbe7c352a8984,"# --- Robustesse des mesures au point d'arrêt du solveur --------------------
 # Mêmes données, même découpage, mêmes attributs : seul le critère d'arrêt
 # change. Les versions sont imprimées parce que le point d'arrêt dépend aussi
 # d'elles : sans elles, « c'est l'environnement » ne se vérifie pas.
@@ -5450,12 +5450,12 @@ for libelle, tol in ARRETS:
         ""critères franchis"": franchis,
     })
 display(pd.DataFrame(lignes).set_index(""arrêt"").round(4))",,,,,,,,7a7bbe7c352a8984,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,66f47b50,markdown,fr,4bd69fd3fbd05a3a,"### Lecture du résultat
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,66f47b50,markdown,fr,4bd69fd3fbd05a3a,"### Lecture du résultat
 
 Dans cette exécution (les versions des bibliothèques sont celles imprimées dans la sortie ci-dessus), l'arrêt strict et le réglage du carnet donnent les mêmes valeurs affichées ; cela ne prouve pas que leurs coefficients ni l'optimum exact sont identiques. Avec l'arrêt lâche, le nombre de dossiers acceptés passe de `127` à `118`, le disparate impact de `0.4760` à `0.5005` et l'écart de TPR de `0.1719` à `0.1332` ; le dossier contesté passe de `347` à `170`.
 
 Les trois réglages franchissent chacun un seul critère sur quatre : dans ces essais, le verdict reste **non conforme**, mais les mesures et le dossier examiné changent. Douze dossiers sur 360 sont à moins d'un centième du seuil avec le modèle du carnet : de petits écarts de probabilité peuvent donc modifier certaines décisions. Cette expérience ne garantit pas la stabilité sur d'autres données ou environnements ; elle invite à documenter les versions et à mesurer la sensibilité avant d'interpréter de faibles différences.",,,,,,,,4bd69fd3fbd05a3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,5ccd8e0f,markdown,fr,7f80e21b9d42d125,"## Exercices
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,5ccd8e0f,markdown,fr,7f80e21b9d42d125,"## Exercices
 
 Trois exercices, un par pièce du dossier. Chaque cellule est exécutable telle quelle ; dans la version étudiant, elle imprime un message tant que le `# TODO` n'est pas traité.
 
@@ -5463,13 +5463,13 @@ Trois exercices, un par pièce du dossier. Chaque cellule est exécutable telle 
 2. **Expliquer un second dossier** : un refus prononcé sur un dossier réellement non remboursé, et ce que son explication locale dit de différent.
 3. **Rédiger la note de limites** : trois limites, chacune appuyée sur une mesure produite par ce carnet.
 ",,,,,,,,7f80e21b9d42d125,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,dfb21180,code,fr,7f079f45219cee61,"# Exercice 1 — recalculer le disparate impact à la main.
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,dfb21180,code,fr,7f079f45219cee61,"# Exercice 1 — recalculer le disparate impact à la main.
 # TODO étudiant : compter les acceptations par groupe, diviser le taux de B
 # par celui de A, puis comparer à la variable `disparate_impact` du tableau.
 taux_recalcule = None
 di_recalcule = None
 print(""Exercice 1 à compléter"")",,,,,,,,7f079f45219cee61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,71544f2e,code,fr,6eab1bbd8837319a,"# Exercice 2 — expliquer un second dossier, refusé sur un dossier
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,71544f2e,code,fr,6eab1bbd8837319a,"# Exercice 2 — expliquer un second dossier, refusé sur un dossier
 # réellement non remboursé.
 # TODO étudiant : filtrer les indices où la décision vaut 0 et où
 # `y_test` vaut 0, retenir celui de probabilité maximale, produire son
@@ -5477,18 +5477,18 @@ MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.i
 second = None
 explication_2 = None
 print(""Exercice 2 à compléter"")",,,,,,,,6eab1bbd8837319a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,9a33364c,code,fr,13ecfc3d645278cd,"# Exercice 3 — rédiger la note de limites du dossier.
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,9a33364c,code,fr,13ecfc3d645278cd,"# Exercice 3 — rédiger la note de limites du dossier.
 # TODO étudiant : trois limites, chacune appuyée sur une mesure produite
 # par ce carnet (effectifs de test, taux de base, stabilité, contrefactuel).
 limites = None
 print(""Exercice 3 à compléter"")",,,,,,,,13ecfc3d645278cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/Audit-Algorithme-Python.ipynb,f7ffd3e6,markdown,fr,b72a8c0d7e1f2a60,"## Pour aller plus loin
+MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb,f7ffd3e6,markdown,fr,b72a8c0d7e1f2a60,"## Pour aller plus loin
 
 - **Le seuil est une décision, pas un paramètre.** Déplacer `SEUIL_ACCORD` change le taux d'acceptation de tous les groupes et peut faire passer le disparate impact : ce n'est jamais neutre. Un audit de production mesure la courbe, pas un point.
 - **Aucune métrique unique.** Calibration, parité démographique et égalité des chances se contredisent quand les prévalences diffèrent. Le choix est un arbitrage de politique publique, et il appartient au commanditaire — l'auditeur dit ce que chaque choix coûte.
 - **La documentation compte autant que la mesure.** Un dossier qui ne déclare pas ses seuils avant la mesure n'est pas contestable ; il est seulement convaincant.
 
-Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
+Voir l'[énoncé](../subject.md) pour le cadrage du cas, et la [version étudiant](../student/CaseStudy-01-Audit-Algorithme-Python.ipynb) pour les exercices à compléter.
 ",,,,,,,,b72a8c0d7e1f2a60,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb,a1cadre,markdown,fr,a83189a41254bee6,"# 05 — Prototype complémentaire : la boucle révisable
 

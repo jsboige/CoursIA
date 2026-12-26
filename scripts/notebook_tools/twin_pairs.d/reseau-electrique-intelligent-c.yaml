@@ -1,7 +1,7 @@
 - name: "Reseau-Electrique-Intelligent C#"
   family: CaseStudies/Reseau-Electrique-Intelligent/student
-  python: MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb
-  csharp: MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb
+  python: MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb
+  csharp: MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-16 (myia-po-2028:CoursIA-2) : lien croise vers le corrige mis a jour vers le canon CaseStudy-04 (renommage #31815, commit edb6c80a61) -- une ligne markdown par carnet, symetrique sur les deux cotes, 0 cellule de code, 0 re-execution due."
