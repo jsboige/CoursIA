@@ -174,7 +174,7 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 01 | [FinBERT — sentiment](QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb) | Sentiment financier par FinBERT |
 | 02 | [Classification ML](QC-Py-Cloud-02-ML-Classification-Python.ipynb) | Classification de texte et sentiment |
 | 03 | [Parité de risque](QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | Risk parity |
-| 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-03b-RiskParity-Composite-Rust.ipynb) | Risk parity composite |
+| 03b | [Parité de risque composite](QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-03b-RiskParity-Composite-Rust.ipynb) · [jumeau C#](QC-Py-Cloud-03b-RiskParity-Composite-CSharp.ipynb) | Risk parity composite |
 | 04 | [Retour à la moyenne](QC-Py-Cloud-04-MeanReversion-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-04-MeanReversion-Rust.ipynb) | Mean reversion |
 | 05 | [Prévision par MLP](QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb) | Réseau de neurones simple |
 | 06 | [PCA — arbitrage statistique](QC-Py-Cloud-06-PCA-StatArb-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-06-PCA-StatArb-Rust.ipynb) | Statistical arbitrage par composantes principales |
