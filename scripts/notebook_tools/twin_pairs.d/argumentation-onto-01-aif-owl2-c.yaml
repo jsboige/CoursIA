@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "parseur regex tolerant ecrit dans le carnet (re, pathlib) ; rdflib n'est importe que pour mesurer son echec au parse ; figures matplotlib"}
+    csharp: {engine: "code du carnet + dotNetRDF 3.5.2", entry: "front-end regex ecrit dans le carnet (System.Text.RegularExpressions), puis VDS.RDF Graph / LeviathanQueryProcessor (dotNetRDF 3.5.2) pour les controles croises SPARQL"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Front-end regex des deux cotes : le Python ne peut pas parser ce dialecte OWL2/XML avec rdflib (echec au parse) ni exposer les classes via l'API owlready2 (0 classe), et le parseur `RdfXmlParser` de dotNetRDF echoue aussi au parse de ce fichier (mesure : `The Namespace URI for the given Prefix '' is not known`), comme rdflib. Le jumeau C# conserve donc l'extraction regex tolerante sur `ontologies/argumentum_fallacies.owl` (5 993 701 octets, 96 070 lignes), puis branche la bibliotheque qualifiee dotNetRDF 3.5.2 (`#r \"nuget: dotNetRDF, 3.5.2\"`, fiche de qualification #34786) : `Graph` + `LeviathanQueryProcessor` fournissent la couche de verification structurelle par SPARQL, en controles croises sur les comptes uniques (le graphe est un ensemble : 6 372 triplets resource uniques contre 6 632 occurrences listees, 16 465 triplets uniques au total). Les valeurs attestees restent identiques des deux cotes : 1 536 owl:Class (1 532 Argumentum + 4 AIF), 10 ObjectProperty, 17 222 AnnotationAssertion, 2 816 skos:prefLabel, 123 classes de forme Walton, 735 crossLink, 145 aifAttackedNode (RA 87 / I 53 / CA 5)."
   known_differences:
