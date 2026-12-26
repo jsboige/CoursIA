@@ -2,6 +2,8 @@
 
 **Statut :** pré-enregistrement écrit avant le code de mesure, le téléchargement des poids et la première inférence. Toute annotation des faits est fixée dans un commit ultérieur, avant cette première inférence. Aucun seuil ni verdict ne sera déplacé après mesure.
 
+**Amendement pré-exécution v1.1 — 2026-12-26, avant code et inférence :** le contrôle inter-paires est une permutation déterministe unique des continuations humoristiques : trier les paires par longueur tokenisée de continuation (puis par identifiant), puis effectuer une rotation circulaire d’un rang. Les 10 000 inversions restent réservées au test apparié primaire de §4 ; elles ne déclenchent pas 10 000 rescoring de modèle. Ce bornage rend le témoin exécutable sans modifier les hypothèses, les seuils ni les verdicts autorisés. La valeur de cette permutation est descriptive, sans test de significativité.
+
 **Date de scellement :** 2026-12-26 (UTC). **Issue :** [#30657](https://github.com/jsboige/CoursIA/issues/30657), volet « humour = plaisir de compression ». **Cadre préalable :** [`humour-cadre-conceptuel.md`](humour-cadre-conceptuel.md).
 
 **Série :** ICT-35, accrétion `h` après `ICT-35e`. Le `g` est déjà pris par une PR ouverte ; `35h` est le prochain suffixe libre vérifié avant édition.
@@ -80,7 +82,7 @@ Le rapport donne les valeurs observées, les intervalles, les deux valeurs de `p
 | Identité | `Gᵢ(C) − Gᵢ(C) = 0` bit exactement | Détecte un défaut de bookkeeping ou de comparaison. |
 | Contrôle positif transparent | Une annotation factuelle explicitement contenue dans un contexte doit coûter moins sous ce contexte que sous le setup seul. | Vérifie que le score conditionnel réagit à une information réellement présente. Ce n’est pas une preuve de compétence humoristique. |
 | Cible de longueur appariée | Une annotation identique par paire dans les trois bras ; longueurs de cible donc égales par construction. | Écarte un effet de longueur de la cible. Les longueurs des contextes restent rapportées et testées en sensibilité. |
-| Chutes permutées entre paires | Réassigner les continuations à d’autres setups par permutation déterministe et par 10 000 permutations (`seed=42`). | Null de spécificité ; les valeurs de longueur tokenisée sont rapportées pour chaque permutation. |
+| Chutes permutées entre paires | Trier les 30 continuations humoristiques par longueur tokenisée (puis par identifiant), puis les décaler d’un rang circulaire. | Témoin descriptif de spécificité, à longueurs voisines ; rapporter les écarts de longueur et la médiane de `G`, sans test de significativité. |
 | Dispersion | Scores finis, non constants entre paires ; variations conservées dans le tableau complet. | Détecte une sortie constante ou un calcul dégénéré. |
 
 Le contrôle d’édition du corpus n’est pas supposé contrôler exactement la longueur : cela a été mesuré comme confondant dans ICT-35e. L’analyse primaire contrôle la longueur de sa **cible** par identité stricte ; une analyse de sensibilité rapporte le lien entre `D` et les différences de longueur des contextes. Les scores bruts ne seront jamais interprétés seuls comme une compression sémantique.
