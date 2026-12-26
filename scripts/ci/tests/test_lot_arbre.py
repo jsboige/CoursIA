@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lot_arbre  # noqa: E402
+import lot_reel  # noqa: E402
 
 WORKFLOW = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "scripts-tests.yml"
 TEST_VALEUR = (
@@ -157,13 +158,18 @@ def test_une_pr_empilee_ne_masque_pas_le_coupable_du_groupe() -> None:
         return verifs if 11 in prs else set()
 
     rapport = lot_arbre.attribuer(list(range(1, 13)), {"t"}, jouer)
-    assert rapport["verdict"] == "attribue", rapport
+    assert rapport["verdict"] == "non-attribue", rapport
     assert rapport["coupables"] == {"11": ["t"]}
     assert rapport["dependantes"] == [8]
+    decision = lot_reel.decider(
+        {"prs": [{"pr": n} for n in range(1, 13)]},
+        {"conclusion": "failure", "run_attempt": 2}, rapport,
+    )
+    assert decision["verts"] == [], decision
     assert len(appels) < 15, appels
 
 
-def test_une_pr_empilee_sur_le_coupable_ne_casse_pas_la_validation_finale() -> None:
+def test_une_pr_empilee_sur_le_coupable_n_est_pas_declaree_verte() -> None:
     appels: list[list[int]] = []
 
     def jouer(prs: list[int], verifs: set[str]) -> set[str] | None:
@@ -175,7 +181,7 @@ def test_une_pr_empilee_sur_le_coupable_ne_casse_pas_la_validation_finale() -> N
 
     rapport = lot_arbre.attribuer(list(range(1, 13)), {"t"}, jouer)
 
-    assert rapport["verdict"] == "attribue", rapport
+    assert rapport["verdict"] == "non-attribue", rapport
     assert rapport["coupables"] == {"11": ["t"]}
     assert rapport["dependantes"] == [8]
     assert len(appels) < 15, appels
@@ -229,6 +235,46 @@ def test_un_checkpoint_reprend_sans_rejouer_une_mesure_deja_acquise() -> None:
                                    mesures_initiales=mesures)
     assert rapport["verdict"] == "attribue"
     assert [1, 2] not in appels
+
+
+def test_une_reprise_interrompue_preserve_les_mesures_deja_acquises(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    lot = {"base": "base", "prs": [{"pr": 1, "tete": "t1"},
+                                      {"pr": 2, "tete": "t2"}]}
+    checkpoint = {
+        "schema": lot_arbre.SCHEMA_ATTRIBUTION,
+        "status": "partial",
+        "run_id": "run-1",
+        "lot": {"base": lot["base"], "tetes": lot["prs"]},
+        "prs": [1, 2],
+        "verifications": ["t"],
+        "mesures": [{"prs": [1, 2], "verifications": ["t"],
+                     "constructible": True, "rouges": ["t"]}],
+        "coupables": {},
+        "inexpliques": [],
+        "dependantes": [],
+    }
+    sortie = tmp_path / "attribution.json"
+    sortie.write_text(json.dumps(checkpoint), encoding="utf-8")
+    monkeypatch.setattr(lot_arbre, "exiger_git", lambda _depot: None)
+    monkeypatch.setattr(lot_arbre, "lire_lot", lambda _depot: lot)
+    monkeypatch.setattr(lot_arbre, "lire_echecs", lambda *_args: {"t"})
+
+    def interrompre(*_args):
+        raise RuntimeError("interruption avant nouvelle mesure")
+
+    monkeypatch.setattr(lot_arbre, "composer", interrompre)
+    assert lot_arbre.main([
+        "attribuer", "--echecs", str(tmp_path / "echecs"), "--jambes", "1",
+        "--sortie", str(sortie), "--reprendre",
+    ]) == 0
+
+    rapport = json.loads(sortie.read_text(encoding="utf-8"))
+    assert rapport["status"] == "incomplete"
+    assert rapport["mesures"] == checkpoint["mesures"]
+    assert rapport["run_id"] == "run-1"
+    assert rapport["motif"] == "interruption avant nouvelle mesure"
 
 
 # --- les jambes --------------------------------------------------------------------

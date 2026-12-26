@@ -373,7 +373,11 @@ def attribuer(
         else:
             inexpliques.update(residu)
 
-    verdict = "non-attribue" if inexpliques else "attribue"
+    # Une PR non constructible n'a pas reçu de verdict, même si les autres
+    # tests rouges ont une cause connue. Le consommateur n'accorde des verts
+    # qu'au rapport `attribue`; garder ce rapport non attribué évite de blanchir
+    # les dépendantes sans rejeu valide.
+    verdict = "non-attribue" if inexpliques or dependantes else "attribue"
     rapport = {
         "schema": SCHEMA_ATTRIBUTION,
         "status": "complete",
@@ -513,7 +517,9 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
             with Path(resume).open("a", encoding="utf-8") as flux:
                 flux.write(ligne + "\n")
 
-    if not (args.reprendre and sortie.exists()):
+    checkpoint_existant = args.reprendre and sortie.exists()
+    checkpoint_compatible = False
+    if not checkpoint_existant:
         publier(rapport)
     try:
         exiger_git(depot)
@@ -527,14 +533,19 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
         run_id = os.environ.get("GITHUB_RUN_ID")
         identite = {"base": lot["base"], "tetes": lot["prs"]}
         mesures_initiales: list[dict] = []
-        if args.reprendre and sortie.exists():
+        if checkpoint_existant:
             precedent = json.loads(sortie.read_text(encoding="utf-8"))
+            if not isinstance(precedent, dict):
+                raise Illisible("checkpoint incompatible : objet JSON attendu")
+            rapport = precedent
             if (precedent.get("schema") != SCHEMA_ATTRIBUTION
                     or precedent.get("lot") != identite
                     or precedent.get("prs") != numeros
-                    or precedent.get("verifications") != sorted(verifs)):
+                    or precedent.get("verifications") != sorted(verifs)
+                    or not isinstance(precedent.get("mesures"), list)):
                 raise Illisible("checkpoint incompatible avec les tetes ou verifications du lot")
-            mesures_initiales = precedent.get("mesures", [])
+            mesures_initiales = precedent["mesures"]
+            checkpoint_compatible = True
 
         def jouer(numeros_probe: list[int], a_rejouer: set[str]) -> set[str] | None:
             commit = composer(depot, lot, numeros_probe)
@@ -556,7 +567,18 @@ def cmd_attribuer(args: argparse.Namespace) -> int:
             "verdict": "non-attribue", "motif": str(exc)[:300],
             "etape": "interrompu",
         }
-        publier(rapport)
+        if checkpoint_existant and not checkpoint_compatible:
+            # Un fichier illisible ou hors lot n'est pas remplace par un rapport
+            # vide : garder la preuve d'origine pour inspection manuelle.
+            rapport["checkpoint_preserved"] = True
+            rapport["checkpoint_path"] = str(sortie)
+            print(f"checkpoint existant conserve : {sortie}", file=sys.stderr, flush=True)
+            resume = os.environ.get("GITHUB_STEP_SUMMARY")
+            if resume:
+                with Path(resume).open("a", encoding="utf-8") as flux:
+                    flux.write(f"- Reprise interrompue; checkpoint conserve: `{sortie}`\n")
+        else:
+            publier(rapport)
     texte = json.dumps(rapport, ensure_ascii=False, indent=1)
     print(texte)
     return 0
