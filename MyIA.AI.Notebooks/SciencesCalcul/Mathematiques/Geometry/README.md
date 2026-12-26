@@ -33,7 +33,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 
 ### Autour de 03
 
-[Geometry-03b-Ritt-Decomposition-Python.ipynb](Geometry-03b-Ritt-Decomposition-Python.ipynb) prolonge la méthode par le théorème du papillon : la conclusion est un quotient, scission de Ritt, bord dégénéré où l'énoncé est **muet** et non faux, contrôle sur 400 figures. Accrétion de 03, public Licence, livrée (#17511). Jumeau C# BCL-only : [Geometry-03b-Ritt-Decomposition-CSharp.ipynb](Geometry-03b-Ritt-Decomposition-CSharp.ipynb).
+[Geometry-03b-Ritt-Decomposition-Python.ipynb](Geometry-03b-Ritt-Decomposition-Python.ipynb) prolonge la méthode par le théorème du papillon : la conclusion est un quotient, scission de Ritt, bord dégénéré où l'énoncé est **muet** et non faux, contrôle sur 400 figures. Accrétion de 03, public Licence, livrée (#17511). Accrétion C# « from scratch », réécrite sans bibliothèque : [Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb](Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb).
 
 ### Autour de 04
 
