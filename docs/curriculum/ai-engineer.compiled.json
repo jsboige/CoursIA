@@ -750,7 +750,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
           "title": "Aspire : orchestrer notre pile GenAI en C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -763,7 +763,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Aspire/03-Aspire-Observabilite.ipynb",
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
           "title": "Aspire 3 : Observabilite .NET moderne — Serilog, OpenTelemetry, ActivitySource",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -776,7 +776,7 @@
           }
         },
         {
-          "path": "GenAI/Integrations-DotNet/Orleans/01-Orleans-Grains-Agents.ipynb",
+          "path": "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb",
           "title": "Orleans : des acteurs stateful pour les workloads IA",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",

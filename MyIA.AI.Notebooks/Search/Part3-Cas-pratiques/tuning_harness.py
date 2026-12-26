@@ -4,8 +4,11 @@ Serie Search/Part3-Cas-pratiques — consomme par App-18c (Regime D).
 Absorbe les divergences d'API mesurees dans App-18c (rustuna 0.1.0) :
 
 - ``rustuna`` n'a pas de ``study.best_value`` ;
-- ``rustuna.study.best_trial`` ne rend PAS l'argmax (bug de reporting mesure
-  dans la cellule de sonde d'App-18c) — seul ``study.trials`` est fiable ;
+- ``rustuna.study.best_trial`` a été erroné dans rustuna 0.1.0, mais la sonde
+  d'App-18c confirme que le défaut est corrigé en 0.3.1 ; le harnais continue
+  à dériver les meilleures valeurs depuis ``study.trials`` pour rester portable ;
+- le best-so-far par trial est dérivé de ``study.trials`` pour tracer une
+  convergence sans dépendre de ``best_trial`` ni de ``best_value`` ;
 - les deux moteurs exposent ``create_study(direction=..., sampler=...)`` et
   ``study.optimize(objective, n_trials=...)`` a l'identique.
 
@@ -24,7 +27,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable, Mapping, Sequence
 
-__all__ = ["BenchResult", "best_value_of", "bench", "compare", "render_table"]
+__all__ = ["BenchResult", "best_trace_of", "best_value_of", "bench", "compare", "render_table"]
 
 
 @dataclass(frozen=True)
@@ -36,6 +39,7 @@ class BenchResult:
     n_trials: int
     elapsed_s: float
     best_value: float | None
+    best_trace: tuple[float, ...] = ()
 
     @property
     def trials_per_s(self) -> float | None:
@@ -44,24 +48,29 @@ class BenchResult:
         return self.n_trials / self.elapsed_s
 
 
-def best_value_of(study) -> float | None:
-    """Argmax sur TOUS les trials — jamais via ``best_trial``/``best_value``.
+def best_trace_of(study) -> tuple[float, ...]:
+    """Best-so-far par trial, sans consulter ``best_trial``/``best_value``.
 
-    ``rustuna 0.1.0`` : ``best_value`` n'existe pas et ``best_trial`` ne rend
-    pas l'argmax (bug de reporting mesure dans App-18c). ``optuna`` rend les
-    deux correctement, mais reprendre ``study.trials`` pour les deux moteurs
-    est le seul chemin commun — et il est exact pour les deux.
-
-    Tolere les representations de valeur des deux moteurs (scalaire ou liste),
-    et saute les trials sans valeur (echecs) plutot que de crasher.
+    Tolere les representations de valeur des deux moteurs (scalaire ou liste)
+    et saute les trials sans valeur (echecs). Chaque element est le maximum
+    observe jusque-la, dans l'ordre des trials.
     """
-    values = []
+    best = None
+    trace = []
     for trial in study.trials:
-        v = trial.values
-        if v is None:
+        value = trial.values
+        if value is None:
             continue
-        values.append(v[0] if isinstance(v, (list, tuple)) else float(v))
-    return max(values) if values else None
+        score = float(value[0] if isinstance(value, (list, tuple)) else value)
+        best = score if best is None else max(best, score)
+        trace.append(best)
+    return tuple(trace)
+
+
+def best_value_of(study) -> float | None:
+    """Argmax sur tous les trials, jamais via ``best_trial``/``best_value``."""
+    trace = best_trace_of(study)
+    return trace[-1] if trace else None
 
 
 def bench(
@@ -81,12 +90,14 @@ def bench(
     study = make_study(seed)
     study.optimize(objective, n_trials=n_trials)
     elapsed_s = time.perf_counter() - t0
+    best_trace = best_trace_of(study)
     return BenchResult(
         engine=engine,
         seed=seed,
         n_trials=n_trials,
         elapsed_s=elapsed_s,
-        best_value=best_value_of(study),
+        best_value=best_trace[-1] if best_trace else None,
+        best_trace=best_trace,
     )
 
 
