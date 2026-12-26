@@ -3,8 +3,8 @@
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-CSharp.ipynb
   parity_level: semantic
-  bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Port pedagogique solver-free par conception : la source Python trace lean4-example avec LeanDojo 2.2.0 et interroge un REPL Lean (lean_interact), tandis que le jumeau C# declare explicitement citer leurs sorties et ne recalcule que les filtres, le formatage de prompt et les verdicts de tactiques rejoues. Le C# ne pretend pas tracer ni executer Lean ; aucune capacite reelle n'est remplacee par un faux resultat."
+  bridge_verdict: RECOVERABLE-LOCAL
+  bridge_verdict_reason: "RECOVERABLE-LOCAL : le pont lean_dojo / lean_interact pilote par pythonnet 3.1.0 n'est pas implemente dans le jumeau C#, qui cite explicitement les sorties du jumeau Python (tracing LeanDojo 2.2.0 et REPL lean_interact) et ne recalcule que les filtres, le formatage de prompt et les verdicts de tactiques rejoues. Le C# ne pretend pas tracer ni executer Lean ; l'issue #30968 reste ouverte pour le pont. La paire n'est pas declaree SOTA-OK."
   engines:
     python:
       engine: "code du carnet (WSL)"
