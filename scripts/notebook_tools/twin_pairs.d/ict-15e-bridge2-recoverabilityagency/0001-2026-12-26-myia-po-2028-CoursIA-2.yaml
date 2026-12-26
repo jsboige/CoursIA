@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2028:CoursIA-2
+python_sha: b361fb4e682d3e182b32353b51c168d1240560e9
+csharp_sha: 44e9b6e8ae08fa4143d221d284433bbcf89e662e
+content_python_sha: fd81873b304ce384776ae059a6ba98bb3f29ee5a13d31919b068a6eaec1b28a5
+content_csharp_sha: 5cbf6a3b8c268e2bc28414e5be06513bc375d18b726628d38681456e4f931022
+reason: 'Premiere attestation de la paire ICT-15e : jumeau C# execute de bout en bout
+  (kernel .net-csharp, execution_count 1-10), verdict 1.0 sur les trois substrats
+  reels et agregat CONFIRMED=3 ; ecarts numeriques bornes par la tolerance de Monte-Carlo
+  (RNG xorshift64* vs PCG64), consignes dans known_differences.'
+audit_kind: measured
