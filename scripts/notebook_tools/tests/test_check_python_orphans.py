@@ -671,6 +671,41 @@ def test_un_generateur_sous_data_est_du_support(tmp_path):
 
 
 
+def _oversight(tmp_path: Path, cellule: str, dossier_carnet: str) -> dict:
+    """Un generateur declare, son lecteur de cles, et un carnet."""
+    racine = _arbre(tmp_path)
+    securite = "MyIA.AI.Notebooks/GenAI/Security"
+    _carnet(racine, f"{securite}/{dossier_carnet}/Carnet.ipynb", [cellule])
+    _ecrire(racine, f"{securite}/Oversight/oversight_llm_cachegen.py",
+            "from cles import charge")
+    _ecrire(racine, f"{securite}/Oversight/cles.py", "def charge(): pass")
+    return cpo.analyser(racine)
+
+
+def test_un_generateur_declare_dont_la_sortie_est_lue_est_du_support(tmp_path):
+    rapport = _oversight(
+        tmp_path, 'open("oversight-nim-llm-cache.json")', "Oversight")
+    assert rapport["orphelins_total"] == 0
+    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt.
+    dossier = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+    assert rapport["supports_declares"] == [
+        f"{dossier}/cles.py",
+        f"{dossier}/oversight_llm_cachegen.py",
+    ]
+
+
+@pytest.mark.parametrize("cellule, dossier", [
+    ('open("autre-cache.json")', "Oversight"),
+    ('open("oversight-nim-llm-cache.json")', "Ailleurs"),
+])
+def test_une_declaration_non_verifiee_ne_masque_rien(tmp_path, cellule, dossier):
+    """La sortie n'est plus lue, ou lue hors du dossier : le signalement
+    revient, declaration ou pas."""
+    rapport = _oversight(tmp_path, cellule, dossier)
+    assert rapport["orphelins_total"] == 2
+    assert rapport["supports_declares"] == []
+
+
 def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
     racine = _arbre(tmp_path)
     projet = "MyIA.AI.Notebooks/cross-series/matching-cv"
