@@ -412,3 +412,113 @@ def test_e2e_pr_refraichit_la_ref_apres_un_second_push(tmp_path):
     assert "PERDU [titre_exercice]" not in second.stdout
     # Le SHA mesure est affiche : on sait quel commit a ete lu.
     assert nouveau[:12] in second.stdout
+
+
+# ---------------------------------------------------------------------------
+# Perimetre de recherche (#34824) : la forme non bornee ne rendait rien
+# en 15 min sur une branche de six README.
+# ---------------------------------------------------------------------------
+
+def test_perimetre_borne_par_defaut_au_dossier_du_readme(tmp_path):
+    """Le defaut est borne au dossier ; la forme complete est en option.
+
+    Avant le correctif, la recherche portait sur tout l'arbre : ce test
+    echouait (l'element hors dossier etait retrouve, donc DEPLACE).
+    """
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"series/README.md": "# Serie\n\n## Exercice 1 — Premier pas\n\nTexte.\n"},
+             "base")
+    head = _commit(repo, {
+        "series/README.md": "# Serie\n\nVersion courte.\n",
+        "docs/Autre.md": "# Autre\n\n## Exercice 1 — Premier pas\n\nTexte.\n",
+    }, "deplace hors dossier")
+    borne = _run_organ(repo, "--commit", head)
+    assert "PERDU [titre_exercice] Exercice 1" in borne.stdout
+    complet = _run_organ(repo, "--commit", head, "--scope", "depot")
+    assert "DEPLACE [titre_exercice] Exercice 1" in complet.stdout
+
+
+def test_sortie_identique_entre_perimetres_sur_un_cas_temoin(tmp_path):
+    """Quand le contenu reste dans le dossier, les deux perimetres concordent."""
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"series/README.md": "# Serie\n\n## Exercice 1 — Premier pas\n\nTexte.\n"},
+             "base")
+    head = _commit(repo, {
+        "series/README.md": "# Serie\n\nVersion courte.\n",
+        "series/Serie.md": "# Serie\n\n## Exercice 1 — Premier pas\n\nTexte.\n",
+    }, "deplace dans le dossier")
+    borne = json.loads(_run_organ(repo, "--commit", head, "--json").stdout)
+    complet = json.loads(_run_organ(repo, "--commit", head, "--scope", "depot",
+                                   "--json").stdout)
+    assert borne["perimetre"]["mode"] == "dossier"
+    assert complet["perimetre"]["mode"] == "depot"
+    borne.pop("perimetre")
+    complet.pop("perimetre")
+    assert borne == complet
+    assert borne["readmes"][0]["perdus_bloquants"] == 0
+    assert (borne["readmes"][0]["elements_retires"][0]["deplace_vers"]
+            == "series/Serie.md")
+
+
+def test_recherche_groupee_par_dossier(tmp_path, monkeypatch):
+    """Six README d'un meme dossier : une seule recherche, pas six."""
+    repo = _init_repo(tmp_path)
+    base_files = {f"series/README-{i}.md": f"# S{i}\n\n## Exercice {i} — Pas {i}\n\nTexte.\n"
+                  for i in range(1, 7)}
+    _commit(repo, base_files, "base")
+    head_files = {path: "# Version courte.\n" for path in base_files}
+    head = _commit(repo, head_files, "reecriture")
+    calls: list[str] = []
+    original = mod._grep
+
+    def spy(repo_path, head_ref, patterns, pathspec):
+        calls.append(pathspec)
+        return original(repo_path, head_ref, patterns, pathspec)
+
+    monkeypatch.setattr(mod, "_grep", spy)
+    result = mod.analyze(repo, mod._first_parent(repo, head), head)
+    assert calls == ["series"]
+    assert len(result["readmes"]) == 6
+    assert result["perdus_bloquants"] == 6
+
+
+def test_sortie_annonce_le_perimetre_et_son_caractere_majorant(tmp_path):
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"series/README.md": "# Serie\n\n## Exercice 1 — Premier pas\n\nTexte.\n"},
+             "base")
+    head = _commit(repo, {"series/README.md": "# Serie\n\nVersion courte.\n"}, "court")
+    result = _run_organ(repo, "--commit", head)
+    assert "[PERIMETRE]" in result.stdout
+    assert "series" in result.stdout
+    assert "majorant" in result.stdout
+    complet = _run_organ(repo, "--commit", head, "--scope", "depot")
+    assert "[PERIMETRE] tout le depot" in complet.stdout
+
+
+def test_lecture_par_lot_rend_le_meme_contenu_que_git_show(tmp_path):
+    """La lecture en un seul processus remplace `git show` fichier par fichier.
+
+    Elle doit rendre le meme contenu, octet pour octet, et None pour un
+    chemin absent de la revision (comme le retour None de `git show` en
+    echec).
+    """
+    repo = _init_repo(tmp_path)
+    head = _commit(repo, {"series/README.md": "# Serie\n\nTexte accentue.\n",
+                          "series/Autre.md": "# Autre\n"}, "base")
+    lus = mod._read_many_at_ref(repo, head,
+                                ["series/README.md", "series/Autre.md",
+                                 "series/Absent.md"])
+    for path in ("series/README.md", "series/Autre.md"):
+        attendu = subprocess.run(
+            ["git", "-C", str(repo), "show", f"{head}:{path}"],
+            capture_output=True, check=True).stdout.decode("utf-8")
+        assert lus[path] == attendu
+    assert lus["series/Absent.md"] is None
+
+
+def test_ref_inconnue_non_resolue(tmp_path):
+    """`_ref_resolves` se leve de `rev-parse` : le nom se suffit."""
+    repo = _init_repo(tmp_path)
+    _commit(repo, {"README.md": "# Doc\n"}, "base")
+    assert mod._ref_resolves(repo, "HEAD")
+    assert not mod._ref_resolves(repo, "refs/inconnue/head")

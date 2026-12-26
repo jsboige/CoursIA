@@ -1,5 +1,5 @@
 {
-  "ref": "HEAD",
+  "ref": "79a1e5f540c509857411f7e52d16c8c30f3de000",
   "blind_spots": [
     {
       "test": "scripts/audit/tests/test_build_editorial_review_card.py",
@@ -98,7 +98,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_interp_positioning.py",
-      "path": "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+      "path": "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -123,12 +123,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_knots_extracts.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_knots_extracts.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Lidman.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Lidman.lean",
       "resolution": "racine"
     },
     {
@@ -978,12 +978,12 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -998,7 +998,7 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb",
       "resolution": "racine"
     },
     {

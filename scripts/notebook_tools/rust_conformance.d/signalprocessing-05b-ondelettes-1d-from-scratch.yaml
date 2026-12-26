@@ -1,0 +1,207 @@
+# Conformité différentielle de SignalProcessing-05b-Ondelettes-1D-From-Scratch (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: bannière d'environnement (versions) côté Python, non mesurée
+#   - c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34588 comment 8055276466, Tolerances, cellule 12) : invariants, pas le committé
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c4_text : valeur non comparée, déclarée par la spec (#34588 comment 8055276466, Tolerances, cellule 4) : écart déclaré : `PyWavelets (cite)` au lieu de `pywt.data`, 2 lignes concernées ; les valeurs restent égales -- 5 morceaux mesurés
+#   - c20_text : lignes déclarées par la spec (#34588 comment 8055276466, Tolerances, cellule 20) : réconciliation de séquences -- absent côté Rust : aucun (0 ligne(s) retirée(s) côté Python) ; propres à Rust : « ecarts (dB) », « details gardes », « gardes par echelle », « SNR local autour du burst », « burst, ecart au pic propre » (5 ligne(s) retirée(s) côté Rust) ; 6 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 3 côté Rust -- tolérance : propres au jumeau Rust : ajoutées pour que la prose ne cite que des nombres imprimés -- 1 mesure de séquence
+- name: "SignalProcessing-05b-Ondelettes-1D-From-Scratch"
+  family: "SciencesCalcul/Informatique/SignalProcessing"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05b-Ondelettes-1D-From-Scratch-Rust.ipynb
+  measures:
+    - id: c4_text_l1p1
+      description: "Sortie de la cellule 4, ligne 1, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `PyWavelets (cite)` au lieu de `pywt.data`, 2 lignes concernées ; les valeurs restent égales » (#34588 comment 8055276466, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(provenance\\ HeaviSine\\ vs)[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:\\ maxdiff\\ =\\ 0\\.00e\\+00\\ \\ \\(bit\\-exact\\)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(provenance\\ HeaviSine\\ vs)[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:\\ maxdiff\\ =\\ 0\\.00e\\+00\\ \\ \\(bit\\-exact\\)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l1p2
+      description: "Sortie de la cellule 4, ligne 1, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `PyWavelets (cite)` au lieu de `pywt.data`, 2 lignes concernées ; les valeurs restent égales » (#34588 comment 8055276466, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^provenance\\ HeaviSine\\ vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+(:\\ maxdiff\\ =\\ 0\\.00e\\+00\\ \\ \\(bit\\-exact\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^provenance\\ HeaviSine\\ vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+(:\\ maxdiff\\ =\\ 0\\.00e\\+00\\ \\ \\(bit\\-exact\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l2p1
+      description: "Sortie de la cellule 4, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `PyWavelets (cite)` au lieu de `pywt.data`, 2 lignes concernées ; les valeurs restent égales » (#34588 comment 8055276466, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(provenance\\ Doppler\\ \\ \\ \\ vs)[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:\\ similarite\\ cosinus\\ =\\ 0\\.9747[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(provenance\\ Doppler\\ \\ \\ \\ vs)[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:\\ similarite\\ cosinus\\ =\\ 0\\.9747[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l2p2
+      description: "Sortie de la cellule 4, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `PyWavelets (cite)` au lieu de `pywt.data`, 2 lignes concernées ; les valeurs restent égales » (#34588 comment 8055276466, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^provenance\\ Doppler\\ \\ \\ \\ vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+(:\\ similarite\\ cosinus\\ =\\ 0\\.9747)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^provenance\\ Doppler\\ \\ \\ \\ vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+(:\\ similarite\\ cosinus\\ =\\ 0\\.9747)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_structure
+      description: "Sortie de la cellule 4 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : `PyWavelets (cite)` au lieu de `pywt.data`, 2 lignes concernées ; les valeurs restent égales » (#34588 comment 8055276466, Tolerances, cellule 4) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*\\s*(provenance)[ \\t\\f\\v]+HeaviSine[ \\t\\f\\v]+vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:[ \\t\\f\\v]+maxdiff[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.00e\\+00[ \\t\\f\\v]+\\(bit\\-exact\\)[ \\t]*\\r?\\n[ \\t]*provenance[ \\t\\f\\v]+Doppler[ \\t\\f\\v]+vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:[ \\t\\f\\v]+similarite[ \\t\\f\\v]+cosinus[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.9747\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*\\s*(provenance)[ \\t\\f\\v]+HeaviSine[ \\t\\f\\v]+vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:[ \\t\\f\\v]+maxdiff[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.00e\\+00[ \\t\\f\\v]+\\(bit\\-exact\\)[ \\t]*\\r?\\n[ \\t]*provenance[ \\t\\f\\v]+Doppler[ \\t\\f\\v]+vs[ \\t\\f\\v]+(?:(?:PyWavelets\\ \\(cite\\)|pywt\\.data))[ \\t\\f\\v]+:[ \\t\\f\\v]+similarite[ \\t\\f\\v]+cosinus[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.9747\\s*\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34588 comment 8055276466, Tolerances, cellule 12) : invariants, pas le committé"
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20 : séquence identique au jumeau Python après réconciliation des lignes déclarées (6 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34588 comment 8055276466, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A(banc\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ bruite\\ \\ db4\\ dur\\ \\ db4\\ doux\\ \\ F/tout\\ F/etroit\\ \\ F/libre\\ \\ amput%)[ \\t]*(?:\\r\\n|\\r|\\n)Doppler\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.97\\ \\ \\ \\ 17\\.83\\ \\ \\ \\ \\ 12\\.28\\ \\ \\ 12\\.68\\ \\ \\ \\ 11\\.95\\ \\ \\ \\ 13\\.36\\ \\ \\ \\ 1\\.70[ \\t]*(?:\\r\\n|\\r|\\n)HeaviSine\\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.03\\ \\ \\ \\ 22\\.43\\ \\ \\ \\ \\ 19\\.07\\ \\ \\ 21\\.64\\ \\ \\ \\ 18\\.94\\ \\ \\ \\ 23\\.28\\ \\ \\ \\ 0\\.19[ \\t]*(?:\\r\\n|\\r|\\n)Stationnaire\\ \\ \\ \\ \\ \\ 9\\.38\\ \\ \\ \\ 16\\.37\\ \\ \\ \\ \\ 11\\.73\\ \\ \\ 17\\.84\\ \\ \\ \\ 19\\.92\\ \\ \\ \\ 21\\.19\\ \\ \\ \\ 0\\.37[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)burst\\ \\(Stationnaire\\)\\ :\\ pic\\ propre\\ 1\\.362\\ \\|\\ dur\\ 1\\.485\\ \\|\\ doux\\ 0\\.996\\ \\|\\ Fourier\\ etroit\\ 1\\.496\\ \\|\\ garde\\-tout\\ 1\\.564[ \\t]*(?:\\r\\n|\\r|\\n)gains\\ vs\\ bruite\\ \\(dB\\)\\ :\\ Doppler:\\ dur\\ \\+8\\.86\\ \\|\\ HeaviSine:\\ dur\\ \\+13\\.40\\ \\|\\ Stationnaire:\\ dur\\ \\+6\\.99[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A(banc\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ bruite\\ \\ db4\\ dur\\ \\ db4\\ doux\\ \\ F/tout\\ F/etroit\\ \\ F/libre\\ \\ amput%)[ \\t]*(?:\\r\\n|\\r|\\n)Doppler\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.97\\ \\ \\ \\ 17\\.83\\ \\ \\ \\ \\ 12\\.28\\ \\ \\ 12\\.68\\ \\ \\ \\ 11\\.95\\ \\ \\ \\ 13\\.36\\ \\ \\ \\ 1\\.70[ \\t]*(?:\\r\\n|\\r|\\n)HeaviSine\\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.03\\ \\ \\ \\ 22\\.43\\ \\ \\ \\ \\ 19\\.07\\ \\ \\ 21\\.64\\ \\ \\ \\ 18\\.94\\ \\ \\ \\ 23\\.28\\ \\ \\ \\ 0\\.19[ \\t]*(?:\\r\\n|\\r|\\n)Stationnaire\\ \\ \\ \\ \\ \\ 9\\.38\\ \\ \\ \\ 16\\.37\\ \\ \\ \\ \\ 11\\.73\\ \\ \\ 17\\.84\\ \\ \\ \\ 19\\.92\\ \\ \\ \\ 21\\.19\\ \\ \\ \\ 0\\.37[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)burst\\ \\(Stationnaire\\)\\ :\\ pic\\ propre\\ 1\\.362\\ \\|\\ dur\\ 1\\.485\\ \\|\\ doux\\ 0\\.996\\ \\|\\ Fourier\\ etroit\\ 1\\.496\\ \\|\\ garde\\-tout\\ 1\\.564[ \\t]*(?:\\r\\n|\\r|\\n)gains\\ vs\\ bruite\\ \\(dB\\)\\ :\\ Doppler:\\ dur\\ \\+8\\.86\\ \\|\\ HeaviSine:\\ dur\\ \\+13\\.40\\ \\|\\ Stationnaire:\\ dur\\ \\+6\\.99[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)ecarts\\ \\(dB\\)\\ :\\ Doppler:\\ dur\\-libre\\ \\+4\\.47,\\ dur\\-doux\\ \\+5\\.55\\ \\|\\ HeaviSine:\\ dur\\-libre\\ \\-0\\.85,\\ dur\\-doux\\ \\+3\\.36\\ \\|\\ Stationnaire:\\ dur\\-libre\\ \\-4\\.82,\\ dur\\-doux\\ \\+4\\.64[ \\t]*(?:\\r\\n|\\r|\\n)details\\ gardes\\ :\\ Doppler\\ 51/2040\\ \\(2\\.5%\\)\\ \\|\\ HeaviSine\\ 8/2040\\ \\(0\\.4%\\)\\ \\|\\ Stationnaire\\ 57/2040\\ \\(2\\.8%\\)[ \\t]*(?:\\r\\n|\\r|\\n)gardes\\ par\\ echelle\\ \\(d8\\ a\\ d1\\)\\ :\\ Doppler\\ \\[7,\\ 6,\\ 6,\\ 8,\\ 8,\\ 8,\\ 8,\\ 0\\]\\ \\|\\ HeaviSine\\ \\[7,\\ 0,\\ 1,\\ 0,\\ 0,\\ 0,\\ 0,\\ 0\\]\\ \\|\\ Stationnaire\\ \\[8,\\ 16,\\ 26,\\ 6,\\ 1,\\ 0,\\ 0,\\ 0\\][ \\t]*(?:\\r\\n|\\r|\\n)SNR\\ local\\ autour\\ du\\ burst\\ \\(dB\\)\\ :\\ bruite\\ 8\\.81\\ \\|\\ dur\\ 11\\.44\\ \\|\\ doux\\ 9\\.69\\ \\|\\ Fourier\\ etroit\\ 14\\.51\\ \\|\\ garde\\-tout\\ 13\\.11[ \\t]*(?:\\r\\n|\\r|\\n)burst,\\ ecart\\ au\\ pic\\ propre\\ :\\ dur\\ \\+0\\.12\\ \\|\\ doux\\ \\-0\\.37\\ \\(\\-27%\\)\\ \\|\\ Fourier\\ etroit\\ \\+0\\.13\\ \\|\\ garde\\-tout\\ \\+0\\.20[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

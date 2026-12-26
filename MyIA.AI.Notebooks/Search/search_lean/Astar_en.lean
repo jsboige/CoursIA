@@ -1,7 +1,9 @@
 import Astar.Graph
 import Astar.Heuristic
 import Astar.Optimality
+import Astar.OptimalCost
 import Astar.Consistency
+import Astar.Examples
 
 /-!
 # Astar — root of the `search_lean` sub-lake (A* optimality)
@@ -13,27 +15,44 @@ files in the same lake, both compile; namespace `Astar_en` (anti-collision
 with FR `Astar`); non-docstring content byte-identical (CI drift-detectable);
 EN docstrings manually translated.
 
-Aggregates the four bricks of the Lean 4 / Mathlib 4 formalization of
+Aggregates the six bricks of the Lean 4 / Mathlib 4 formalization of
 **A\* optimality under admissible heuristic** (Hart, Nilsson & Raphael,
 1968).
 
 ## Sub-lake contents
 
 - `Astar.Graph` — abstract model: weighted directed graph with non-negative
-  edges (`NNReal`), paths seen as lists of vertices, cost of a path as the
-  sum of the weights of its consecutive arcs.
+  edges (`NNReal`), **existing arcs distinct from zero weight**
+  (`edge : V → V → Option NNReal`, `HasArc`, `cost`), paths seen as lists
+  of vertices, cost of a path as the sum of the weights of its consecutive
+  arcs; `PathFrom` bears on **valid** paths only.
 - `Astar.Heuristic` — central definitions: heuristic `h : V → NNReal`,
   "true optimal remaining cost" `hStar`, conditions of **admissibility**
-  (`h ≤ hStar`) and **consistency** (Bellman relaxation,
-  `h n ≤ edge n n' + h n'`).
+  (`h ≤ hStar`) and **consistency** (Bellman relaxation restricted to
+  existing arcs, `h n ≤ cost n n' + h n'`).
 - `Astar.Optimality` — flagship theorem (register **#3801** prong B
   "non-trivial problem", see also **#4048** and roadmap **#4038**): under
   an admissible heuristic, the bound on `f = g + h` stays under the optimal
   cost at every point of an optimal path. Formalized as an **abstract
   optimality lemma**, without modelling the full priority queue.
+- `Astar.OptimalCost` — the **optimal cost** (`optimalCost`) as the infimum
+  of the costs of valid paths: existence, **attainment** by a path when the
+  vertex type is finite (`exists_optimal_pathFrom`), and lower bound for a
+  suffix (`optimal_suffix_le`).
 - `Astar.Consistency` — bridge from locality to globality: **consistency**
   (local per-arc condition) **implies admissibility** (global per-path
-  condition), by **telescoping** along the arcs.
+  condition), by **telescoping** along the arcs; also carries the `g + h`
+  bound without `hStar` (`consistent_prefix_bound`).
+- `Astar.Examples` — controlled witnesses on a three-vertex graph: absent
+  arc rejected, zero-weight arc accepted, unreachable goal, and consistency
+  restricted to existing arcs.
+
+## Scope
+
+These statements bear on **paths** and the **optimal cost**, not on the
+**algorithm** of A*: neither priority queue, nor closed vertices, nor
+stopping condition are modelled, and tree search is not distinguished from
+graph search (with or without reopening).
 
 ## i18n convention #4980 (sibling pair)
 

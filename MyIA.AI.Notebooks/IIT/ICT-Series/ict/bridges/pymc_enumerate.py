@@ -1,7 +1,7 @@
 """Adaptateur PyMC-05 -- enumeration SCM discrete vers backdoor_adjustment.
 
 Greffe 5 tranche 2/3 (issue #13903). Inventaire first-hand c.293 :
-``Probas/PyMC/PyMC-05-Causal-Inference.ipynb`` expose :
+``Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb`` expose :
 
 - ``enumerate_scm(nodes, query, evidence=None, do_vars=None)`` : inference
   exacte par enumeration sur un SCM booleen. Retourne ``P(query=True |
@@ -29,7 +29,7 @@ Ce module a longtemps porte des reproductions byte-identiques de
 que ces fonctions etaient **internes au notebook** (cell-scoped) donc
 inaccessibles a un ``import``. Le diagnostic etait juste ; il a cesse de
 l'etre quand la PR #14133 a extrait ``Probas/PyMC/pymc_causal_organs.py``,
-le module qui vit a cote de ``PyMC-05-Causal-Inference.ipynb`` et que le
+le module qui vit a cote de ``PyMC-05-Causal-Inference-Python.ipynb`` et que le
 notebook lui-meme consomme.
 
 Le defaut que la copie entretenait n'etait pas le rangement mais le
@@ -61,7 +61,7 @@ import numpy as np
 from ict import causal_attribution as ca
 
 # ---------------------------------------------------------------------------
-# Organe natif canonique : le module qui vit a cote de PyMC-05-Causal-Inference
+# Organe natif canonique : le module qui vit a cote de PyMC-05-Causal-Inference-Python
 # ---------------------------------------------------------------------------
 # `pymc_causal_organs` n'est pas un package installable -- c'est un module pose
 # a cote de son notebook, pour que le notebook ET les tiers consomment le meme

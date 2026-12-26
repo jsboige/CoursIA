@@ -194,7 +194,7 @@ sur `origin/main` @ `63a8207db`, 2026-10-19) :
 
 | Porteur | Chemin exact | Rôle sur l'axe 1 | Rejouable sur une machine stock ? |
 |---|---|---|---|
-| Cas de grep CA2027 | `MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb` | **seul** `Task.WhenAny` des carnets du dépôt (1 hit : `await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromSeconds(180)))` ; hors sous-module `semantic-fleet`, qui en porte un second en cellule 34 de `02-oobabooga-chat-capabilities.ipynb`) ; **23 `await`** — quatrième carnet le plus asynchrone du dépôt (trois carnets Aspire et Semantic-Kernel-MCP le précèdent) | **non** — exige `CopilotAgent.App` construit (`copilot.exe`) **et** un abonnement GitHub Copilot ; sans le binaire, la cellule **dégrade en silence** (« Copilot CLI introuvable », 0 erreur, aucune mesure) |
+| Cas de grep CA2027 | `MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb` | **seul** `Task.WhenAny` des carnets du dépôt (1 hit : `await Task.WhenAny(tcs.Task, Task.Delay(TimeSpan.FromSeconds(180)))` ; hors sous-module `semantic-fleet`, qui en porte un second en cellule 34 de `02-oobabooga-chat-capabilities.ipynb`) ; **23 `await`** — quatrième carnet le plus asynchrone du dépôt (trois carnets Aspire et Semantic-Kernel-MCP le précèdent) | **non** — exige `CopilotAgent.App` construit (`copilot.exe`) **et** un abonnement GitHub Copilot ; sans le binaire, la cellule **dégrade en silence** (« Copilot CLI introuvable », 0 erreur, aucune mesure) |
 | Porteur hors ligne | `MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb` | async **aux frontières natives** (P/Invoke, `UnmanagedCallersOnly`, `TaskCompletionSource`, `GCHandle`) ; sa §4 est l'instrument de la famine du pool étranger — le temps de blocage du thread natif dans `SetResult` (instrumentée par #21479) | **oui** — entièrement hors ligne, **0 erreur** |
 
 **Mesure du porteur hors ligne** — noyau `.net-csharp` canon 1.0.712001, .NET 10 machine-wide,
@@ -206,7 +206,7 @@ carnet est celle décrite plus haut (kernel + Roslyn dominent).
 | Carnet (axe 1) | net10 (canon) | net11 (RC) | Delta | État |
 |---|---:|---:|---:|---|
 | `08-Aspire-AsyncFFI-Dotnet.ipynb` | 11,0 s (mur) ; **80,04 ms [71,82 – 103,48]** (n=25, instrument §4) | **81,45 ms [70,59 – 116,79]** (n=25, instrument §4) | **+1,76 %** — **INCONCLUSIF** (intervalles chevauchants) | rejouable hors ligne ; compat .NET 11 **établie** (RC 11.0.0-rc.3.26522.148, instrument canon de la §4) ; voir `net11-async-ffi-deltas.md` |
-| `01-GitHub-Copilot-SDK-Binding.ipynb` | 39,7 s (po-2023, 14/10) | — | **non mesuré** | **non rejouable hors machine équilibrée** ; quand le CLI manque, l'exécution « passe » (0 erreur) sans produire la moindre mesure — un vert qui ne prouve rien |
+| `CopilotSDK-01-GitHub-Binding-CSharp.ipynb` | 39,7 s (po-2023, 14/10) | — | **non mesuré** | **non rejouable hors machine équilibrée** ; quand le CLI manque, l'exécution « passe » (0 erreur) sans produire la moindre mesure — un vert qui ne prouve rien |
 
 **Commande de rejeu** (depuis la racine d'un checkout à jour ; le `--cwd` par défaut est le
 dossier du carnet, ce qui résout les chemins de données relatifs) :

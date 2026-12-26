@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: ec7507a9464c36af54018fb89ebfbdf133bd0ed5
+csharp_sha: fb915990e10da5f758986e08f38b4f2f075d56d5
+content_python_sha: 9203aa6b41f09d5d9d313c2398d0787583c1dc5dceb20ad58f2e1187c7ba1f8c
+content_csharp_sha: 3c4983fa522f1893bf2b796e8d50c3adc2ef7a7a122eae327e77c1acacaf6fe0
+reason: 'Tranche Noeuds (#29533) : deplacement du sous-arbre Noeuds. Ecart mesure
+  (twin_delta, origin/main 58109e3560 -> tete) : uniquement les liens markdown recalcules
+  vers SciencesCalcul/Mathematiques/Noeuds/ dans les cellules 0, 8, 13 du jumeau Python
+  et la cellule 14 du jumeau C# ; sorties et metadonnees de code inchangees. Aucune
+  divergence de fond : le portail Conway->KNOTS reste identique des deux cotes, le
+  pont SnapPy du jumeau C# n''est pas touche.'
+audit_kind: manual

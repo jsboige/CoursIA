@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: 7d5eee26fba5dad5d88e66d4c28dd7b4b0a19745
+csharp_sha: 5df44fa783335f3d9e8e5ee3904237e8882bb342
+content_python_sha: b3429d03c0635ee9fe4a681352a9341af2f1120c56aff0918e2acaa20718ae51
+content_csharp_sha: 84746dd457602b2a7a72423abb642928a984c1e7960a8c89fcd27f332152db4d
+rust_sha: aed20e28c2bdf24f5853e0d1e77d8e7a7a9e36f5
+content_rust_sha: ba534a1d9891c8404d50656dc1c70f6acb70049541399dc4e2afd1fc62853686
+reason: 'Lecture du diff Rust seul (cellules markdown 0 et 1) : lien crates.io de
+  petgraph ajoute aux references ; la ligne NetworkX de la table des dependances renvoie
+  a la section 4 du jumeau Python. Ni code ni sortie. Python et C# inchanges.'
+audit_kind: manual
