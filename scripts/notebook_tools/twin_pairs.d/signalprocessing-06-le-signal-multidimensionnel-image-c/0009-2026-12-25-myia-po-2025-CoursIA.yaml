@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 9fed6168ab4f21d37aadfc59ecb85f026905ecf8
+csharp_sha: ad6509f1204dacc4688583ec7538f8499e4036cc
+content_python_sha: e6a81640d660cc85351056903f2738109ba22c325d02a850f8efc0b600381d6d
+content_csharp_sha: 84ce94e73729c92745ceab2b8fa35fe48cc9e08654c25795357671dd9f4f8027
+rust_sha: 56e1e51b4e373a8fffc845fd88451e04b7e077cb
+content_rust_sha: f09b8b5192565cf0739dd939d67cb54f09d8ec514100f9974c66458bf7b6f825
+reason: Retouches de relecture côté Rust seul (prose, commentaires de code, figure
+  SVG de la cellule 14 ; carnet ré-exécuté sous evcxr, textes imprimés identiques).
+  Carnets Python et C# inchangés par ces retouches ; parité Python / C# non relue
+  à cette occasion. Relecture par la lane (agent), pas par un humain.
+audit_kind: manual

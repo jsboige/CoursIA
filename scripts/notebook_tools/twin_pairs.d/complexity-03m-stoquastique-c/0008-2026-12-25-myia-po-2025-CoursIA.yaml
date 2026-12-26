@@ -1,0 +1,18 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 8b0f40b3ceab1df3cebf9d77e4a3daf20d17848f
+csharp_sha: f7c092ae3f8d89e7df6c2a2785d4d0e0cce01fc8
+content_python_sha: 987ab03c3cacd94452e6f32a066e9ef4f32313ce959ae866722635c774a44fcb
+content_csharp_sha: 6e4c96c748bf22c99489264cb8fb3d88abbc17b7ad8a40484a88b32ddc7e33f1
+rust_sha: d390b7c73350e9989ccb91660821e14694956f9f
+content_rust_sha: 178db77bea0bbce9ce55d8b3529394970847a46da240845b27b8b73380e602af
+reason: 'Côté Rust ajouté (#33774) : les 19 cellules de l''édition Rust relues contre
+  l''édition Python, cellule par cellule. Les six sorties de code comparées ligne
+  à ligne à celles de l''édition Python : identiques, sauf deux lignes déclarées dans
+  rust_conformance.d/complexity-03m-stoquastique.yaml (signe d''un zéro en cellule
+  4a, deux écarts d''arrondi en cellule 4b), et les sorties du noyau evcxr comparées
+  au même programme compilé par rustc : identiques. Édition Python : seule la ligne
+  de navigation de la cellule 0 change (lien vers le jumeau Rust), markdown seulement,
+  aucun code ni sortie modifié. Édition C# inchangée et hors périmètre : elle garde
+  son générateur et ses formats. Parité sémantique maintenue.'
+audit_kind: manual
