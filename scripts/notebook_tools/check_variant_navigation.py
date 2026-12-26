@@ -115,7 +115,7 @@ DEFAULT_SURFACES = (
 SIDE_KEYS = ("python", "csharp", "rust")
 
 # En-tete canonique d'une variante, dans une cellule markdown de carnet :
-#   **Variante jumelle** : [Infer-01-Setup](../Infer/Infer-01-Setup.ipynb)
+#   **Variante jumelle** : [Infer-01-Setup](../Infer/Infer-01-Setup-CSharp.ipynb)
 #   — correspondance : équivalence verifiee · noyau : `python3` (PyMC)
 HEADER_RE = re.compile(
     r"^\*\*Variante jumelle\*\*\s*:\s*\[(?P<label>[^\]]+)\]\((?P<path>[^)]+)\)"
