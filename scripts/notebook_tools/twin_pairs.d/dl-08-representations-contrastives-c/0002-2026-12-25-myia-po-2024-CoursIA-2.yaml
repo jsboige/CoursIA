@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-2
+python_sha: a53aa217f94fd0bc08b9c49c0fb0711b0cb62fcf
+csharp_sha: bf2f4575799e189fcb64b72c335d118efe592531
+content_python_sha: 8dd6c2a17e618053e42bc8ed5a0eae7f795f2e81107866e2a74fb0a23a58f42e
+content_csharp_sha: ff5af3eea78d2febc49b1858faa720bc5e7c6ffbccd68ddb90c220083d5ab985
+reason: 'Recellule apres la pose de la culture d affichage (invariant executable au
+  point d usage) et la relecture des baselines : re-execution reelle du jumeau C#
+  sur .net-csharp (13/13 cellules, 56 s), valeurs inchangees au chiffre pres (separateur
+  decimal seul), banniere probeAddresses retiree ; invariants declares toujours satisfaits
+  (sonde > 0,20 ; contraste > aleatoire + 0,10 et > skip-gram + 0,10 ; collapse NON
+  ; tau=0,1 > tau=0,5)'
+audit_kind: manual
