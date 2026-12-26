@@ -1,0 +1,14 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 1b084f6463f66746bff26223c0a7b2fd276d4fce
+csharp_sha: 12cb07c83a83ab6174191d20587fb4625954fa48
+content_python_sha: a0e5971c3b442cd4fa20731375acbe42435271319e65cc83366b0b0eac4e6c88
+content_csharp_sha: a67928819067f8b99ae974b538ce32d035fd3b06e58f18b098115063093ba338
+reason: 'Relecture des deux carnets (diff base 0dc145483e1 -> HEAD) : cote Python,
+  seule la cellule ''A retenir'' a change -- un lien ''Pour poursuivre la classification
+  de texte'' vers le carnet renomme corrige (11-Classement-Texte-RegressionLogistique-FromScratch
+  -> NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python, tranche 3 #16231)
+  ; le cote C# ne contient aucun lien vers ce carnet (0 occurrence de 11-Classement,
+  NLP-11, RegressionLogistique), donc rien a corriger de son cote. Aucune cellule
+  de code ni sortie modifiee.'
+audit_kind: manual
