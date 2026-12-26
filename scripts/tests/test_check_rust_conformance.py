@@ -395,6 +395,40 @@ def test_text_lf_neutralise_les_fins_de_ligne_et_rien_d_autre(tmp_path):
     assert rc == 1, "`text_lf` ne doit pas masquer un contenu different"
 
 
+def test_le_decorateur_figure_en_fin_de_sortie_est_ignore(tmp_path):
+    """Le backend inline ajoute `<Figure size ... with ... Axes>` apres
+    l'image : la mesure textuelle tolere ce suffixe decoratif seul, sans
+    masquer un ecart de contenu (temoin negatif)."""
+    root = tmp_path / "repo"
+    _mini_notebook(root / "python.ipynb",
+                   "resultat final : 3 coups\n<Figure size 1200x450 with 2 Axes>\n")
+    _mini_notebook(root / "rust.ipynb", "resultat final : 3 coups\n")
+    _mini_notebook(root / "altere.ipynb",
+                   "resultat final : 4 coups\n<Figure size 1200x450 with 2 Axes>\n")
+    pattern = "\\A\\s*(.*?)\\s*(?:<Figure size \\d+x\\d+ with \\d+ Axes>)?\\s*\\Z"
+
+    def _entry(rust_notebook: str) -> list[dict]:
+        return [{
+            "name": "decorateur figure", "python": "python.ipynb",
+            "rust": rust_notebook,
+            "measures": [{
+                "id": "texte", "reference": "python", "tolerance": 0,
+                "sides": {
+                    "python": {"cell": 0, "pattern": pattern, "transform": "text"},
+                    "rust": {"cell": 0, "pattern": pattern, "transform": "text"},
+                }}]}]
+
+    registry = _write_registry(tmp_path / "r_fig", _entry("rust.ipynb"))
+    rc, report = crc.run(registry, root)
+    assert rc == 0, report["entries"][0]["findings"]
+    assert report["entries"][0]["measures"][0]["status"] == "OK"
+
+    registry = _write_registry(tmp_path / "r_alt", _entry("altere.ipynb"))
+    rc, report = crc.run(registry, root)
+    assert rc == 1, "le suffixe Figure ne doit pas masquer un contenu different"
+    assert report["entries"][0]["measures"][0]["status"] == "DIVERGENCE"
+
+
 def test_les_etiquettes_se_comparent_independantement_de_leur_ordre(tmp_path):
     """Transformation `labels` : deux cores qui portent les MEMES etiquettes
     dans un ordre different sont conformes.

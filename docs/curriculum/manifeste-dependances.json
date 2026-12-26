@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "31b0de02bb5eda0f063b19b78153f95f0c719058",
+  "generated_from": "ac5c1d8e4fa3e5458fd65708c59e881115cc61f8",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 27019,
-    "notebooks": 3049,
+    "tracked_files": 27068,
+    "notebooks": 3051,
     "dependency_files": 68,
     "curriculum_dependency_files": 60,
     "infra_dependency_files": 8,
@@ -8815,13 +8815,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 33,
+        ".net-csharp": 34,
         "coursia-ml-training": 1,
         "pyphi-iit": 4,
         "python3": 59,
         "rust": 2
       },
-      "notebook_count": 99,
+      "notebook_count": 100,
       "dependency_files": [
         "MyIA.AI.Notebooks/IIT/ICT-Series/requirements-torchlens.txt"
       ],
@@ -22481,13 +22481,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 13,
+        ".net-csharp": 14,
         "coursia-argumentanalysis": 28,
         "python3": 2,
         "python3-wsl": 1,
         "rust": 13
       },
-      "notebook_count": 57,
+      "notebook_count": 58,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt"
       ],
