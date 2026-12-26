@@ -2648,7 +2648,7 @@ MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Py
 | Mel Spectrogram | Entree Whisper, classification | (128, T) |
 | MFCC | Classification traditionnelle | (13-20, T) |
 | Raw waveform | WaveNet, modèles end-to-end | (N,) |",,,,,,,,058640f2f0eb9bb9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,9f19ebaaeda82595,"# Statistiques de session et prochaines etapes
+MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,cell-stats,code,fr,8d47521b5780094c,"# Statistiques de session et prochaines etapes
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -2671,11 +2671,11 @@ print(f""  5. Extraction de caracteristiques (tempo, centroid, etc.)"")
 print(f""\nPROCHAINES ETAPES"")
 print(f""1. Tester Whisper en local avec GPU (Audio-01-4-STT-Local-GPU-Python)"")
 print(f""2. Essayer le TTS local avec Kokoro (Audio-01-5-TTS-Local-ONNX-Python)"")
-print(f""3. Explorer le voice cloning (Audio-02-02-XTTS-Voice-Cloning-Python)"")
-print(f""4. Decouvrir la separation de sources (02-4-Demucs)"")
+print(f""3. Explorer le voice cloning (Audio-02-02-Clonage-Vocal-Zero-Shot-Python)"")
+print(f""4. Decouvrir la separation de sources (Audio-02-04-Separation-Sources-Audio-Python)"")
 
 print(f""\nNotebook Operations Audio termine - {datetime.now().strftime('%H:%M:%S')}"")
-",,,,,,,,9f19ebaaeda82595,,,,,,,,,,,,,,,
+",,,,,,,,8d47521b5780094c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-3-Basic-Audio-Operations-Python.ipynb,1128bb37,markdown,fr,881aff4beb15be53,"### Exemple guidé 3 : Pipeline de prétraitement audio pour le ML
 
 *Contribution étudiante (PR #31552, github.com/cliph94), intégrée comme exemple guidé.*
@@ -29611,7 +29611,7 @@ def auto_voice_cast(text: str) -> dict:
 # print(f""Personnages : {result['characters']}"")
 # print(f""Mapping voix : {result['voice_mapping']}"")
 print(""Exercice a completer"")",,,,,,,,fb86f75f7cb124f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,637028edb20610fa,"# Statistiques de session et recapitulatif
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,c6312855a8e301e1,"# Statistiques de session et recapitulatif
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -29640,11 +29640,12 @@ if save_audio_files:
     print(f""Fichiers sauvegardes : {len(saved_files)} dans {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")
 
 print(f""\nPROCHAINES ETAPES"")
-print(f""1. Explorer le clonage vocal (Audio-02-02-XTTS-Voice-Cloning-Python)"")
+print(f""1. Explorer le clonage vocal (Audio-02-02-Clonage-Vocal-Zero-Shot-Python)"")
 print(f""2. Ajouter des annotations prosodiques (Audio-02-08-Expressive-TTS-Python)"")
 print(f""3. Tester avec un texte personnalise (exercice ci-dessous)"")
 
-print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,637028edb20610fa,,,,,,,,,,,,,,,
+print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")
+",,,,,,,,c6312855a8e301e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0f8b59eb,markdown,fr,724573a3cd6687ad,"***
 
 ## Synthese des apprentissages
