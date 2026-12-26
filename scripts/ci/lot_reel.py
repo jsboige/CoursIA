@@ -63,7 +63,6 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,6 +70,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lot_arbre  # noqa: E402
+import lot_reel_selection  # noqa: E402
 import lot_statut  # noqa: E402
 import matrix_legs  # noqa: E402
 import pr_gate  # noqa: E402 -- un seul vocabulaire pour une jambe non conclue (#33864)
@@ -86,7 +86,7 @@ JOB_LOURD = "Scripts Tests (CPU)"
 CONTEXTE = matrix_legs.CONTEXTE_DU_LOT
 ARTEFACT = "lot-attribution"
 #: Etats de la suite lourde (`suite_lourde`) dont le verdict revient au lot.
-A_JUGER = ("sautee", "interrompue")
+A_JUGER = lot_reel_selection.A_JUGER
 
 #: Taille max du lot : garde le coût de la recherche du coupable à 25 rejeux
 #: individuels au plus après le test commun. La suite complète, elle, est fixe.
@@ -368,77 +368,13 @@ def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
 
 
 def eligibles(prs: list[dict]) -> list[dict]:
-    """Les PRs du depot, vers `main`, sans verdict de lot ; les approuvees d'abord."""
-    retenues = []
-    for pr in prs:
-        commits = pr["commits"]["nodes"]
-        statut = (commits[0]["commit"].get("status") or {}) if commits else {}
-        auteur = ((statut.get("context") or {}).get("creator") or {}).get("login")
-        if (
-            pr["isDraft"]
-            or pr["baseRefName"] != "main"
-            or pr["mergeable"] == "CONFLICTING"
-            or (pr["headRepository"] or {}).get("nameWithOwner") != DEPOT
-            or auteur == COORDINATEUR
-        ):
-            continue
-        approuvee = any(r["commit"]["oid"] == pr["headRefOid"]
-                        for r in pr["reviews"]["nodes"] if r.get("commit"))
-        retenues.append({"pr": pr["number"], "tete": pr["headRefOid"], "approuvee": approuvee})
-    return sorted(retenues, key=lambda p: (not p["approuvee"], p["pr"]))
+    return lot_reel_selection.eligibles(prs, DEPOT, COORDINATEUR)
 
 
 def choisir(forge: Forge, etat: dict, seules: list[int]) -> tuple[list[dict], int]:
     """Rend le prochain lot et le nombre d'approuvees a juger laisse hors lot."""
-    candidates = eligibles(forge.prs_ouvertes())
-    if seules:
-        return [p for p in candidates if p["pr"] in seules], 0
-    # Deux pannes de suite a cette tete : une troisieme n'apprendrait rien. Un push,
-    # ou `--pr`, la remet en jeu.
-    deja = etat.get("sans_verdict", {})
-    etat["sans_verdict"] = {str(p["pr"]): p["tete"] for p in candidates
-                            if deja.get(str(p["pr"])) == p["tete"]}
-    candidates = [p for p in candidates if str(p["pr"]) not in etat["sans_verdict"]]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        etats = pool.map(lambda pr: suite_lourde(forge.jambes(pr["tete"])), candidates)
-        a_juger = [pr for pr, etat_pr in zip(candidates, etats) if etat_pr in A_JUGER]
-
-    # Une entree issue de `liberer_sans_execution` n'a rien mesure et peut etre
-    # completee. Une entree issue de `decider` est une vraie moitie de dichotomie :
-    # la completer reintroduirait les PRs exclues et empecherait toute convergence.
-    moitie_a_juger: list[dict] = []
-    origine = "dichotomie"  # anciens etats : origine inconnue, rester conservateur
-    while etat["a_scinder"] and not moitie_a_juger:
-        entree = etat["a_scinder"].pop(0)
-        if isinstance(entree, dict):
-            numeros = entree.get("prs", [])
-            origine = entree.get("origine", "dichotomie")
-        else:
-            # Compatibilite avec les listes deja presentes dans etat.json.
-            numeros = entree
-            origine = "dichotomie"
-        moitie = set(numeros)
-        moitie_a_juger = [pr for pr in a_juger if pr["pr"] in moitie]
-
-    if moitie_a_juger and origine == "sans_execution":
-        ids_moitie = {pr["pr"] for pr in moitie_a_juger}
-        remplissage = [pr for pr in a_juger if pr["pr"] not in ids_moitie]
-        selection = (moitie_a_juger + remplissage)[:TAILLE_MAX]
-    elif moitie_a_juger:
-        selection = moitie_a_juger[:TAILLE_MAX]
-        if len(moitie_a_juger) > TAILLE_MAX:
-            etat["a_scinder"].insert(0, {
-                "prs": [pr["pr"] for pr in moitie_a_juger[TAILLE_MAX:]],
-                "origine": origine,
-            })
-    else:
-        selection = a_juger[:TAILLE_MAX]
-
-    ids_selection = {pr["pr"] for pr in selection}
-    approuvees_hors_lot = sum(
-        pr["approuvee"] for pr in a_juger if pr["pr"] not in ids_selection
-    )
-    return selection, approuvees_hors_lot
+    return lot_reel_selection.choisir(
+        forge, etat, seules, suite_lourde, TAILLE_MAX, DEPOT, COORDINATEUR)
 
 
 # --- le tour ---------------------------------------------------------------------------
