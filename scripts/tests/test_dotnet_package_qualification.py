@@ -286,6 +286,11 @@ class TestMetadonneesDeBuild:
     def test_le_build_metadata_ne_domine_pas_le_coeur(self):
         assert dpq.version_la_plus_recente_stable(["1.0.0+build", "2.0.0"]) == "2.0.0"
 
+    def test_un_tiret_dans_le_build_metadata_ne_fait_pas_une_prerelease(self):
+        assert dpq.est_prerelease("1.0.0+build-x") is False
+        # Seule version de la liste, elle est stable : elle est retenue.
+        assert dpq.version_la_plus_recente_stable(["1.0.0+build-x"]) == "1.0.0+build-x"
+
 
 class TestCoeurNonNumerique:
     """Un segment non numerique ne leve plus TypeError au tri."""
@@ -324,6 +329,13 @@ class TestPointEntree:
         )
         assert dpq.main(["--paquets", "Inconnu", "--sans-demande"]) == 0
         assert "introuvable" in capsys.readouterr().out
+
+    def test_une_demande_vide_rend_le_code_2(self, capsys):
+        """Le code 2 (demande vide) est verrouille : il distingue une demande
+        vide d'une mesure faite (0) et d'un registre injoignable (3)."""
+        assert dpq.main(["--paquets", " , "]) == 2
+        erreur = capsys.readouterr().err
+        assert "aucun paquet demande" in erreur
 
 
 if __name__ == "__main__":

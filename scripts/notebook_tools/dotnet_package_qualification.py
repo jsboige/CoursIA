@@ -126,8 +126,13 @@ def http_texte(url: str) -> str:
 
 
 def est_prerelease(version: str) -> bool:
-    """Une version est une prerelease si son coeur porte un suffixe `-...`."""
-    return "-" in version
+    """Une version est une prerelease si son coeur porte un suffixe `-...`.
+
+    Les metadonnees de build (`+...`) sont ecartees avant le test : un tiret
+    qu'elles portent ne fait pas d'une version stable une prerelease.
+    """
+    coeur, _, _ = version.partition("+")
+    return "-" in coeur
 
 
 def _cle_version(version: str) -> tuple[Any, ...]:
