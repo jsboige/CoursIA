@@ -52,6 +52,19 @@ def test_V_W_proprietes():
     assert W(3.0) < W(1.0)
 
 
+@pytest.mark.parametrize("t", [-3.0, -5.0, -6.0, -7.0, -8.0, -8.5, -9.0, -10.0, -40.0])
+def test_v_w_queue_negative_contre_mpmath(t):
+    """Reference haute precision, independante du calcul du coeur."""
+    mp = pytest.importorskip("mpmath")
+    with mp.workdps(400):
+        x = mp.mpf(t)
+        v_ref = mp.exp(-x * x / 2) / (mp.sqrt(2 * mp.pi) * mp.erfc(-x / mp.sqrt(2)) / 2)
+        w_ref = v_ref * (v_ref + x)
+        assert V(t) == pytest.approx(float(v_ref), rel=1e-12)
+        assert W(t) == pytest.approx(float(w_ref), rel=1e-11)
+        assert 0.0 < W(t) <= 1.0
+
+
 def test_match_update_1v1_priors_egaux():
     """Match 1v1 a priors egaux : gagnant monte, perdant descend, sigma baisse.
 
