@@ -10,9 +10,10 @@ réponse obtenue, pas un niveau de progression.
 
 - La table ci-dessous présente chaque carnet avec ce qu'il établit et ce qu'il
   ne prétend pas établir.
-- Les deux carnets sont exécutés sur l'**infrastructure GenAI auto-hébergée**
-  (GPU, services vLLM/ComfyUI) ; ils ne tournent pas en CI ni sur une machine
-  CPU seule.
+- Les carnets n'ont pas les mêmes prérequis d'infrastructure : le carnet 01
+  compare des tokenizers en C# et par Python.NET, sans GPU ni service ; seul
+  le carnet 02 a besoin de la **pile GenAI auto-hébergée** (GPU, services
+  vLLM/ComfyUI) et ne tourne donc pas en CI ni sur une machine CPU seule.
 - `qwen_sae_inventory.md` est un livrable documentaire (inventaire mesuré),
   pas un carnet : il sert de gate de faisabilité pour l'EPIC #10355.
 
