@@ -80,6 +80,25 @@ Dans l’atelier 17, la trace sur 200 observations synthétiques donne enfin la 
 
 Avant de diffuser le rapport, reprenez chaque affirmation chiffrée, retrouvez les lignes qui la fondent et refaites l’agrégation. Si la limite d’itérations arrive avant cette vérification, indiquez ce qui reste à établir. La limite garantit que la boucle s’arrête. La décision de publier dépend de ce qui a été vérifié.
 
+### Contrats d’orchestration et provenance
+
+Le registre EPITA #14058 distingue les contrats illustrés autour de l’atelier 12 :
+
+| Carnet | Contrat | Ce qui est observable |
+|---|---|---|
+| 12b | C4 | L’orchestrateur désigne la séquence des rôles avant exécution. |
+| 12c | C5 | Un transfert `transfer_to_agent` est visible pendant le tour ; il se compare à la désignation C4. |
+| 12e | C1b et C1 | L’historique suit les tours d’une conversation, tandis que deux conversations restent isolées. Les tests `test_c1b_history_reaches_next_turn` et `test_c1b_conversations_still_isolate` contrôlent ces propriétés. |
+| 12d | C6 | La consommation LLM est comptabilisée par appel et cumulée ; le budget peut interrompre la suite du tour. Ce travail est également référencé par #14687. |
+
+Le service de session de `run_agent_turn` est créé à chaque appel ; le maintien de l’historique sur plusieurs tours relève de `ConversationRunner`. Le premier comportement ne suffit donc pas à lui seul à établir C1b.
+
+### Parcours et sources des méthodes
+
+Le guide précédent estimait le parcours complet à environ quatre jours : environ deux jours pour 08–12 et leurs approfondissements, deux jours pour 13–17, ou une demi-journée pour le parcours rapide 08, 11 et 15. Ce sont des estimations pédagogiques dépendantes de l’expérience et du service utilisé. Le [catalogue du dépôt](../../../COURSE_CATALOG.generated.md) fait foi pour les décomptes de carnets.
+
+Les publications DS-STAR et MLE-STAR consultées associent leurs auteurs à Google Cloud et KAIST. La première étudie les tâches de science des données sur des formats hétérogènes ; la seconde traite de recherche et de raffinement ciblé en ingénierie ML. Copies consultées dans `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2025 - Nam et al - DS-STAR - Data Science Agent for Solving Diverse Tasks across Heterogeneous Formats and Open-Ended Queries (arXiv 2509.21825).pdf` et `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2025 - Jaehyun Nam et al - MLE-STAR - Machine Learning Engineering Agent via Search and Targeted Refinement (arXiv 2506.15692).pdf`.
+
 ## Installation et exécution — Pratique
 
 **Les ateliers 11, 12, 15 et 17 utilisent `exec`.** Dans le 15, le programme exécuté est un modèle prédéfini rempli avec les noms de colonnes, y compris hors du mode déterministe. Dans les autres ateliers, le programme peut être écrit par un modèle. Inspectez le programme avant exécution. Utilisez un environnement isolé et jetable, avec des données d’essai, sans secrets ni accès aux fichiers personnels et avec des permissions limitées. Séparez l’appel au modèle de l’exécution du code proposé. Un environnement virtuel Python isole les bibliothèques. La capture de la sortie standard et la restriction du dictionnaire de variables laissent au programme des possibilités d’action sur la machine.
@@ -98,12 +117,36 @@ Depuis la racine du dépôt, la commande équivalente pour les dépendances est 
 
 Pour solliciter un modèle, copiez le [modèle de configuration](.env.example) dans un fichier local `.env` à côté du dossier `config/` si vous n’en avez pas encore. Le [module de configuration](config/providers.py) le cherche à la racine de cette série. Choisissez `ACTIVE_PROVIDER`, puis réglez le modèle et l’adresse du service correspondant. Le choix initial `vllm` suppose un serveur déjà accessible. Pour un service distant, renseignez uniquement les variables nécessaires et gardez les clés hors des sorties et du dépôt.
 
+### Windows, noyau et configuration des fournisseurs
+
+Sous Windows, depuis ce dossier, l’équivalent de l’activation du venv est `.venv\Scripts\Activate.ps1` dans PowerShell ou `.venv\Scripts\activate.bat` dans l’invite de commandes. Dans le venv Python 3.13 choisi, `python -m ipykernel install --user --name python3` réenregistre le nom local `python3` vers cet interpréteur ; il peut remplacer un kernelspec utilisateur existant portant ce nom. Vérifiez d’abord `jupyter kernelspec list`, puis vérifiez `sys.executable` et `sys.version` dans le noyau redémarré. Le nom committé reste `python3` ; sa correspondance avec un interpréteur dépend du poste. L’[inventaire des noyaux](../../../docs/reference/kernels-runtime.md) donne les références d’environnement.
+
+Le guide précédent signalait un échec `Failed to detach context` / `GeneratorExit` dans la cellule de budget de 12d sous Python 3.11. Cette observation historique n’établit pas à elle seule la cause ; le contrat du projet exige Python 3.13 ou supérieur.
+
+| Valeur `ACTIVE_PROVIDER` | Configuration à examiner |
+|---|---|
+| `gemini` | `GEMINI_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+| `openrouter` | `OPENROUTER_API_KEY` |
+| `qwen` | `QWEN_API_KEY`, `QWEN_OPENAI_BASE_URL` |
+| `vllm` | `VLLM_BASE_URL` |
+| `lmstudio` | `LMSTUDIO_BASE_URL` |
+
+Le [client LLM partagé](utils/llm_client.py) complète la configuration des fournisseurs. Ces noms de variables ne sont pas des valeurs de secrets. Pour vérifier l’import de LiteLLM et l’interpréteur sans afficher de clé :
+
+```bash
+python -c "import sys, litellm; print(sys.executable); print(sys.version); print('LiteLLM OK')"
+```
+
 ### Diagnostiquer une exécution
 
 - **Import impossible ou erreur de contexte dans 12d.** Vérifiez `sys.executable` et `sys.version` dans le noyau. Les [dépendances](requirements.txt) fixent ensemble `google-adk==2.17.1`, `litellm==1.109.0`, `openai==2.54.0` et `pydantic==2.12.5`. L’atelier 09 utilise aussi `nest-asyncio`.
 - **Service indisponible ou réponse 429.** Vérifiez l’adresse, le modèle et les quotas du service choisi sans afficher les clés. Respectez le délai indiqué avant une nouvelle tentative.
 - **Verdict absent.** Quand [le moteur de tour](utils/adk_runtime.py) détecte un préambule de raisonnement dans la réponse finale, `run_agent_turn` écarte la réponse et peut rejouer le tour deux fois par défaut. Si le défaut persiste, il lève `AdkReasoningLeak`. Vérifiez les appels déjà effectués avant de relancer une action qui modifie des données.
 - **Scores vides dans 15.** Vérifiez que le noyau importe `xgboost` et consultez les erreurs de l’évaluateur avant de comparer les scores.
+- **`No module named 'google.adk'`.** Vérifiez l’interpréteur du noyau et installez les dépendances épinglées de la série dans cet environnement avec `python -m pip install -r requirements.txt`, depuis le dossier de la série. Installer seulement `google-generativeai` et `litellm` ne remplace pas l’installation de `google-adk`.
+- **Réponse OpenRouter contaminée par un préambule de raisonnement.** Le runtime demande notamment `reasoning.enabled=false` et `include_reasoning=false` ; cette prévention n’est pas une garantie. Les rejeux et l’échec explicite décrits ci-dessus évitent d’accepter silencieusement une réponse détectée comme contaminée.
+- **Boucle planificateur–programmeur.** Examinez le critère d’arrêt du vérificateur, la limite d’itérations et les résultats effectivement transmis au planificateur. Une limite borne la boucle sans garantir la justesse du rapport.
 
 ## Ressources — Recherche
 

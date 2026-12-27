@@ -148,7 +148,60 @@ Le TP revient à la vente, cette fois avec quinze exemples embarqués. Sur treiz
 
 Le [module de cache Infer.NET](Infer.NETCacheHelper.cs) prépare l’emplacement du code et du modèle compilé. La régression bayésienne reste à construire dans les exercices. Pour la comparer à la prédiction ponctuelle, définissez la quantité dont vous voulez exprimer l’incertitude, puis demandez quelle part des ventes futures devrait tomber dans vos intervalles.
 
+### Comparer les jumeaux 04b, 05b et 07b
+
+En 04b, les mêmes observations Diabetes et les mêmes indices de découpage sont utilisés des deux côtés. Le C# calcule les moindres carrés avec MathNet et entraîne les arbres ML.NET FastForest et FastTree ; leurs algorithmes et hyperparamètres ne reproduisent pas exactement ceux de scikit-learn. Le bootstrap apparié, le test corrigé de Nadeau–Bengio et la correction de Bonferroni répondent à des questions distinctes : incertitude sur un test fixe, dépendance des plis et comparaisons multiples.
+
+En 05b, le C# orchestre les données, diagnostics ADF/ACF/PACF, modèles ARIMA/SARIMA, lissages et fenêtres expansives, en appelant les routines statsmodels par Python.NET. L’expérience compare seize configurations SARIMA par AIC et douze fenêtres expansives de sept jours pour le naïf, Holt-Winters et SARIMA ; le diagnostic des résidus inclut le test de Ljung–Box. SSA en 05 est un autre modèle. L’égalité de deux scores après arrondi ne démontre pas leur équivalence statistique.
+
+En 07b, le C# construit le corpus, les scores PMI, les classements et le bootstrap ; il appelle les routines SVD et KMeans de scikit-learn et confronte le test de McNemar MathNet à SciPy. Les générateurs aléatoires C# et NumPy diffèrent : les scores des jumeaux ne sont donc pas censés être identiques. Les 15 bits comptent les codes idéaux, sans dictionnaires ni coût de stockage réel.
+
+Pour situer ces exemples, les sorties enregistrées du 05b C# indiquent notamment CPython 3.13.18, statsmodels 0.14.6 et Python.NET 3.1.0.0 ; celles du 07b C# indiquent CPython 3.13.18, NumPy 2.5.2, scikit-learn 1.6.1, SciPy 1.18.1 et Python.NET 3.1.0.0. Ce sont des environnements observés, pas des versions imposées à tous les postes.
+
+### Situer Sona et les profils matriciels
+
+Le *Sona Technical Report* de la Sona Team présente un recommandeur génératif pour Yandex Music : un encodeur traite l’historique chronologique, puis un décodeur autorégressif et un module de classement utilisent sa représentation partagée. Les deux carnets 07c illustrent cette organisation sans entraîner le modèle de production. La copie consultée est archivée sous `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Agents and ML Engineering\2026 - Sona Team et al - Sona Technical Report - arXiv 2608.11015.pdf`.
+
+Dans 09c, `stumpy.stump` mesure la distance à un voisin sans phase d’entraînement paramétrique ; `stumpy.mstump` étudie plusieurs dimensions. Le carnet compare aussi les condensations par minimum et maximum, l’ACP et une carte de contrôle. Une fenêtre peut chevaucher un événement en commençant avant lui : sa date de début n’est pas nécessairement celle de l’accident.
+
 ## Installation — tous niveaux
+
+### Prérequis et durées indicatives
+
+Les exemples C# utilisent notamment les classes, les génériques, LINQ et parfois `async/await`. Une connaissance élémentaire de Jupyter suffit pour commencer ; les carnets peuvent aussi être ouverts dans VS Code avec l’extension Polyglot Notebooks. Les durées suivantes sont des estimations pédagogiques, pas des mesures d’exécution :
+
+| Étape | Estimation |
+|---|---|
+| 01 | 30–40 min |
+| 02 | 40–50 min en C# ; 35–45 min en Python |
+| 03 | 45–60 min |
+| 04 | 40–50 min |
+| 04b | environ 90 min |
+| 05 | 45–60 min |
+| 05b | environ 90 min |
+| 06 et 07 | 45–60 min chacun |
+| 07b | environ 90 min |
+| 07c, 08 et 09 | 45–60 min chacun, estimations du guide précédent |
+| 09b et 09c | environ 90 min chacun |
+| 10 | 45–60 min |
+
+Le guide précédent indiquait 60–75 min pour 05b et 45–60 min pour 04b, 07b et 09c ; les estimations de 90 min ci-dessus suivent les indications des carnets. À titre d’orientation, un débutant C# peut suivre 01 → 02 → 03 → 04 → 10 (environ 3 h 20 à 4 h 20), un développeur expérimenté 01 → 04 → 05 → 06 → 07 (3 h 25 à 4 h 30), et un data scientist .NET 03 → 04 → 06 → 07 (2 h 55 à 3 h 50). Ces totaux additionnent les estimations des étapes et ne comprennent pas les approfondissements.
+
+### Vocabulaire et correspondances
+
+`MLContext` est le point d’entrée ML.NET ; un *trainer* ajuste un modèle et un *transformer* applique une transformation. En 02, `TextLoader` charge un CSV selon un schéma. En 03, SDCA (*Stochastic Dual Coordinate Ascent*) et LightGBM sont deux entraîneurs comparés. En classification, une matrice de confusion permet de distinguer les types d’erreurs. `ClusteringCatalog` regroupe les opérations de clustering ; `AnomalyDetectionCatalog` propose notamment la détection par ACP aléatoire. Le carnet 09 utilise les noms de métriques `AreaUnderRocCurve` et `DetectionRateAtFalsePositiveCount`.
+
+| Concept scikit-learn | Correspondance ML.NET à examiner |
+|---|---|
+| `fit()` | `Fit()` sur le pipeline |
+| `predict()` | `CreatePredictionEngine().Predict()` |
+| `train_test_split()` | `mlContext.Data.TrainTestSplit()` |
+| `cross_val_score()` | `mlContext.Regression.CrossValidate()` |
+| Pipeline | `EstimatorChain` |
+| `OneHotEncoder` | `OneHotEncodingEstimator` |
+| `StandardScaler` | Normalisation ML.NET, notamment `NormalizeMeanVariance` ou `NormalizeMinMax` selon le choix |
+
+Ces opérations jouent des rôles voisins : la normalisation min–max n’est pas équivalente à une standardisation par moyenne et variance, et les estimateurs des deux bibliothèques ne sont pas nécessairement identiques.
 
 ### Choisir le noyau
 
@@ -167,6 +220,18 @@ dotnet interactive jupyter install
 ```
 
 En C#, exécutez les cellules `#r` dans l’ordre pour restaurer les paquets NuGet. Le début du parcours utilise `Microsoft.ML` 5.0.0. Les carnets chargent ensuite leurs extensions, notamment AutoML et LightGbm en 03, TimeSeries en 05, OnnxRuntime en 06, Recommender en 07 et les paquets Probabilistic en 10. Si un entraîneur manque en 03, vérifiez la restauration de `Microsoft.ML.LightGbm` avant de relancer la recherche.
+
+### Paquets et dépannage .NET
+
+Les cellules de référence des carnets indiquent les paquets nécessaires à chaque expérience. Par exemple, si la cellule correspondante de 03 n’a pas été exécutée, le paquet LightGBM se référence ainsi dans le noyau C# :
+
+```csharp
+#r "nuget: Microsoft.ML.LightGbm"
+```
+
+Le parcours utilise aussi `Microsoft.Data.Analysis` pour les tableaux, `Microsoft.ML.OnnxTransformer` pour ONNX, et `Microsoft.ML.Probabilistic.Compiler` pour le dernier carnet. Les versions observées dans les cellules des carnets respectifs sont 0.23.0, 5.0.0 et 0.4.2504.701. Si une référence ne se restaure pas, vérifiez l’accès au registre NuGet et exécutez à nouveau les cellules `#r` dans l’ordre ; pour un fichier introuvable, contrôlez d’abord le répertoire courant du noyau. Si le noyau n’apparaît toujours pas, vérifiez aussi que `dotnet` est dans le `PATH` et redémarrez le terminal.
+
+Le carnet 03 indique pour LightGBM une dépendance OpenMP : `sudo apt install libgomp1` sous Linux ou `brew install libomp` sur Mac Intel. Il signale aussi que le paquet NuGet utilisé ne fournit pas de version ARM64. Pour interpréter une évaluation, un R² négatif signifie que le modèle fait moins bien que la prédiction par la moyenne constante ; vérifiez le découpage et l’adéquation des transformations sans mélanger les données futures dans l’entraînement.
 
 Pour Python, installez le socle dans l’environnement du noyau, puis les compléments des expériences choisies.
 
@@ -193,6 +258,8 @@ Les carnets C# 04b, 05b, 07b, 09b et 09c utilisent aussi CPython via Python.NET.
 - **02 et 04 en C#.** Le CSV des taxis est externe. Depuis le répertoire indiqué par `Directory.GetCurrentDirectory()`, le code cherche d’abord `data/taxi-fare.csv`, puis `taxi-fare.csv`. À défaut, il télécharge ce dernier depuis la branche [main du jeu d’exemples](https://github.com/dotnet/csharp-notebooks/blob/main/machine-learning/data/taxi-fare.csv). Cette solution suppose un accès réseau et un répertoire accessible en écriture.
 - **05 à 07.** Les [ventes quotidiennes](daily-sales.csv), le [modèle Iris](iris_model.onnx) et les [notes de produits](product-ratings.csv) sont fournis. En cas d’erreur de lecture, comparez le répertoire courant du noyau à l’emplacement de ces fichiers.
 - **09b.** Le [lecteur UCR](ucr_anomaly_fetch.py) récupère par plages HTTP les cinq séries du [manifeste](ucr_anomaly_manifest.json) et vérifie leur taille et leur empreinte, y compris lors de la relecture du cache local `data/tsad`. Prévoyez un accès réseau au premier passage. Les [tests du lecteur](tests/test_ucr_anomaly_fetch.py) précisent les cas de refus. Les séries elles-mêmes restent hors du dépôt.
+
+### Accéder à `taxi-fare.csv` (ML-02 et ML-04 C#)
 
 Pour reproduire la lecture des taxis hors ligne, préparez à l’avance cet exemplaire de 25 143 609 octets dans le répertoire de travail du noyau. Vérifiez d’abord qu’un autre exemplaire sous `data/` ne prendra pas la priorité et que vous pouvez écrire le fichier de destination.
 
