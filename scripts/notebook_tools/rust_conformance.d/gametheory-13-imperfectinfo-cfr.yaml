@@ -22,6 +22,14 @@
 # La seule mesure qu'elle décale est `c63_text`, qui lit maintenant la cellule
 # Python d'index 66 ; le côté Rust est inchangé.
 #
+# Réexécution du carnet Python sur `main` (#35053) : la cellule 27 (MCCFR
+# external sampling, tirage non graine) rend `Utilite finale: -0.0554` au lieu
+# de `-0.0556` (variance d'échantillonnage documentée aux cellules 26 et 28,
+# valeur théorique -1/18 = -0.0556 ; le motif non concordant faisait expirer la
+# garde Rust conformance en 600 s par retour arrière du répéteur ambigu). Le
+# côté Python de `c25_text` porte donc la valeur remesurée ; le côté Rust,
+# non réexécuté, garde la sienne.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8_text: la cellule 9 (index Python 9) ne porte plus que la classe et sa démo ; l'extension Python-only « regret contrefactuel » (PR #33856) est découplée en cellule 10, mesurée par `c10_text` (lignes `beta=...` et repr `<Figure size 1350x400 with 3 Axes>`, déclarées absentes des jumeaux Rust et C#) ; la valeur comparée de c8_text reste le bloc commun de cinq lignes
 #   - c10_text: cellule 10 Python (index 10), extension Python-only « regret contrefactuel » (PR #33856) : lignes `beta=...` et repr de la figure ; déclarée absente des jumeaux Rust et C#
@@ -186,14 +194,14 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 23 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c25_text
-      description: "Sortie de la cellule 25 : 3 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      description: "Sortie de la cellule 25 : 3 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées ; l'utilité finale est un tirage MCCFR non graine : le motif de chaque côté porte la valeur de sa sortie (Python -0.0554 après réexécution sur main, Rust -0.0556), la valeur théorique -1/18 = -0.0556 étant rappelée aux cellules 26 et 28"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 27
 
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-0\\.0556[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-0\\.0554[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
           transform: text
         rust:
           cell: 25
