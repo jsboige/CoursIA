@@ -45,7 +45,7 @@ from __future__ import annotations
 import json
 import re
 
-from scripts.notebook_tools.naming_canon import (
+from scripts.notebook_tools.nommage.naming_canon import (
     LANG_SUFFIXES,
     SERIES_NUM_RE,
     index_key,
@@ -100,7 +100,7 @@ WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 # Historique des ajouts, tous apres MESURE : la liste d'origine ignorait
 # `.net-csharp` (245 carnets), `coursia-ml-training` (49) et `pyphi` (10,
 # serie IIT) -- lus depuis les kernelspecs mais classes « kernel inconnu »
-# (2026-10-29, #23175), alors que `naming_canon.py` les documentait deja
+# (2026-10-29, #23175), alors que `nommage/naming_canon.py` les documentait deja
 # comme kernels mesures du depot ; `coursia-py313` (prefixe, couvre le
 # `-argu` publie dans kernels-runtime.md ; 2026-11-13, #5081) ; `rust`
 # (2026-11-22, #23175 : 26 kernelspec `rust` poses par la vague de portage
@@ -407,7 +407,7 @@ def classify_ex(path: str, stem: str, idx: str | None, kernel: str | None,
     # est reconnu. L'ancien garde `not suffix` (suffixe ABSENT seulement)
     # classait 475 noms canoniques a prefixe de serie en ambigu (mesure
     # 2026-10-29, #23175 : `Complexity-02b-...-Python.ipynb`, kernel python3
-    # connu, suffixe `-python` reconnu -- forme couverte par `naming_canon.py`).
+    # connu, suffixe `-python` reconnu -- forme couverte par `nommage/naming_canon.py`).
     if idx is None:
         if kernel is not None and famille is not None:
             return (CLASSIF_CONFORME,

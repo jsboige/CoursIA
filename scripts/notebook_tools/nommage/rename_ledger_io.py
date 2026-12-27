@@ -31,9 +31,9 @@ ajoutees au fichier gele, et restaure ce dernier octet pour octet.
 
 Usage :
 
-    python scripts/notebook_tools/rename_ledger_io.py dump
-    python scripts/notebook_tools/rename_ledger_io.py measure
-    python scripts/notebook_tools/rename_ledger_io.py absorb --slug <slug>
+    python scripts/notebook_tools/nommage/rename_ledger_io.py dump
+    python scripts/notebook_tools/nommage/rename_ledger_io.py measure
+    python scripts/notebook_tools/nommage/rename_ledger_io.py absorb --slug <slug>
 
 Codes retour : 0 = succes ; 1 = constat (ligne malformee, fichier gele
 incoherent) ; 2 = erreur d'invocation ou de lecture.
@@ -67,7 +67,7 @@ FROZEN_ROW_COUNT = 985
 #: Empreinte du fichier gele au moment du gel (meme tete que ci-dessus).
 FROZEN_SHA256 = "a7c41657a8f3d200f29c09e0e7b58f7d25d7ece39e5324dfb0bbc858c5f6919e"
 
-_DEFAULT_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass(frozen=True)
