@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: acaaa1faa48d8cd155a68195594647a514ebb9fc
+csharp_sha: ec3b378b87d32f915eae372747212aa50f909523
+content_python_sha: 54a074f49d40a40f0a8a7413105d8931c96ecd74955edfdd9460fd74a4b6a8c4
+content_csharp_sha: 0a7c4eb490c7b1e4df69319ca7523cb64e9122d78aac32c7b5ddfd5631db2ceb
+reason: Audit firsthand apres alignement des liens ICT-15c et du jumeau Python sur
+  le dossier ICT-11-Capstone-PhiFK; re-execution Papermill reussie, logique numerique
+  inchangee.
+audit_kind: manual
