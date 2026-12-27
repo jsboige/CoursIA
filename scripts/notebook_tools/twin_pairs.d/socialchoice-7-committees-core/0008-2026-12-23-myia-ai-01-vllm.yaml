@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 7d9ca1ef19ea5b7b4bcfc1a0c7ca488e5f5c34af
+csharp_sha: b607f4ff988b16bc59c41f54b5fb3e93e2497a02
+content_python_sha: ec75d81713e61b3a5f3fedbbca7615f798f0293325fd6fe1ecb0e92b6ee9588f
+content_csharp_sha: a4ce3716cf2ab98b1596ec5d9eb1e163a57a22014ae12d3e99958176339ef53e
+rust_sha: 42363c025def33fbe9eb872050c16fa616ea14db
+content_rust_sha: 429acc887e8efb535f918154abb12300e78a170318900aa7eeb26db3ca04dffd
+reason: 'Texte seul : references de la conclusion (Rust), chemin de la copie archivee
+  (Rust), taux de dominance non affiche (Rust et Python) ; aucune cellule de code
+  ni sortie changee'
+audit_kind: manual

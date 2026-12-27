@@ -164,61 +164,59 @@ def walk_forward_split(df: pd.DataFrame,
                       train_size: float = 0.7,
                       n_splits: int = 1) -> List[Tuple[pd.DataFrame, pd.DataFrame]]:
     """
-    Split time series avec walk-forward validation
+    Split time series avec walk-forward validation (fenêtre d'entraînement croissante)
+
+    La part `train_size` du début des données forme l'entraînement initial.
+    Le reste est découpé en `n_splits` fenêtres de test successives, de taille
+    égale à une ligne près : chaque fenêtre est jugée par un modèle entraîné sur
+    tout ce qui la précède. Avec `n_splits=1`, on retrouve le découpage simple.
+
+    Aucune ligne n'est retirée entre l'entraînement et le test. Si le label
+    regarde h périodes en avant, retirer les h dernières lignes de chaque train :
+    leur label se calcule avec des prix de la fenêtre de test.
 
     Args:
         df: DataFrame avec index datetime
-        train_size: Ratio train (default: 0.7 = 70% train, 30% test)
-        n_splits: Nombre de splits (default: 1)
+        train_size: Part de l'entraînement initial, entre 0 et 1 exclus (default: 0.7)
+        n_splits: Nombre de fenêtres de test (default: 1)
 
     Returns:
-        Liste de tuples (train_df, test_df)
+        Liste de `n_splits` tuples (train_df, test_df)
+
+    Raises:
+        ValueError: index non daté, `train_size` ou `n_splits` hors bornes, ou pas
+            assez de lignes pour rendre `n_splits` fenêtres non vides
 
     Example:
         >>> df = pd.DataFrame({'price': range(100)},
         ...                   index=pd.date_range('2020-01-01', periods=100))
-        >>> splits = walk_forward_split(df, train_size=0.7, n_splits=1)
-        >>> len(splits[0][0]), len(splits[0][1])
-        (70, 30)
+        >>> [(len(tr), len(te)) for tr, te in walk_forward_split(df, 0.7, n_splits=1)]
+        [(70, 30)]
+        >>> [(len(tr), len(te)) for tr, te in walk_forward_split(df, 0.7, n_splits=3)]
+        [(70, 10), (80, 10), (90, 10)]
     """
     if not isinstance(df.index, pd.DatetimeIndex):
         raise ValueError("DataFrame must have DatetimeIndex")
+    if not 0 < train_size < 1:
+        raise ValueError(f"train_size must be in (0, 1), got {train_size}")
+    if n_splits < 1:
+        raise ValueError(f"n_splits must be >= 1, got {n_splits}")
 
-    splits = []
+    total_size = len(df)
+    first_test = int(total_size * train_size)
+    if first_test < 1 or total_size - first_test < n_splits:
+        raise ValueError(
+            f"{total_size} rows are not enough for {n_splits} test window(s) "
+            f"after an initial train of {first_test} row(s)"
+        )
 
-    if n_splits == 1:
-        # Single split
-        split_idx = int(len(df) * train_size)
-        train = df.iloc[:split_idx]
-        test = df.iloc[split_idx:]
-        splits.append((train, test))
-
-    else:
-        # Multiple rolling splits
-        total_size = len(df)
-        test_size = int(total_size * (1 - train_size))
-        train_initial_size = int(total_size * train_size)
-
-        for i in range(n_splits):
-            if i == 0:
-                train_start = 0
-                train_end = train_initial_size
-            else:
-                # Expand training window
-                train_start = 0
-                train_end = train_initial_size + (i * test_size)
-
-            test_start = train_end
-            test_end = test_start + test_size
-
-            if test_end > total_size:
-                break
-
-            train = df.iloc[train_start:train_end]
-            test = df.iloc[test_start:test_end]
-            splits.append((train, test))
-
-    return splits
+    # Bornes entières : la fenêtre k va de bornes[k] à bornes[k + 1].
+    n_test = total_size - first_test
+    bornes = [first_test + (k * n_test) // n_splits for k in range(n_splits + 1)]
+    return [
+        (df.iloc[:debut], df.iloc[debut:fin])
+        for debut, fin in zip(bornes[:-1], bornes[1:])
+    ]
 
 
 def add_lagged_features(df: pd.DataFrame,

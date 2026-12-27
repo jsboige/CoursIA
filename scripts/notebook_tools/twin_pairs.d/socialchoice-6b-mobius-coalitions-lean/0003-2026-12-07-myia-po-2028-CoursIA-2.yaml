@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2028:CoursIA-2
+python_sha: d2770145ab254596fef9ccbff006df8b27ec6a5d
+csharp_sha: 68856ba173862febf80ab85ac194b09cd1d000b7
+content_python_sha: c0f9d75a72a550df458fda2a6993c9a8e7d1925e763041827dcb806b3a22d809
+content_csharp_sha: c1e69501da50c83d6646e6411baedbb64395ace9833fb778cd7688e4412ce4d1
+reason: 're-read both twins post re-exec: 30 cells (9 code/21 md) each, identical
+  13-section arc; C# delta since 2026-12-06 audit = census refresh (54/48/4 to 56/46/4/2,
+  lake evolved) + prose cells 10/25 structural (no pinned census), arc-preserving,
+  no cell added/removed; Python twin unchanged; parity intact (accent idiom asymmetry
+  documented in YAML)'
+audit_kind: manual

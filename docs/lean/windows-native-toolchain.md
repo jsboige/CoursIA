@@ -1,5 +1,7 @@
 # Lean 4 Windows-native toolchain — UNBLOCK Lake build depuis MSYS
 
+> REFERENCE — vivante — dernière révision 2026-12-17
+
 > **Statut (2026-08-07)** : procédure validée firsthand sur la machine
 > `po-2023` (Windows 11 Pro 10.0.26200, elan toolchain
 > `c:\Users\jsboi\.elan\toolchains\leanprover--lean4---v4.31.0-rc1\`).
@@ -119,7 +121,8 @@ Get-Process | Sort-Object WS -Descending | Select-Object -First 10  # PowerShell
 3. **Machines 16 GB ou moins** : envisager `LAKE_JOBS=1` **ET** laisser
    le build **rouler la nuit** ; ne pas saturer la RAM avec d'autres
    processus pendant le build.
-4. **CI Linux** (`lean-conway.yml` sur PR-land) : c'est le **gate canonique**.
+4. **CI Linux** (job `conway_lean` de la matrice `lean-ci-matrix.yml`, sur
+   PR-land) : c'est le **gate canonique**.
    Le build local Windows-native sert de pré-flight worker — s'il
    échoue par OOM, ne pas **régénérer une PR de fix**, juste laisser
    la CI Linux trancher (les runners CI ont 64 GB+).

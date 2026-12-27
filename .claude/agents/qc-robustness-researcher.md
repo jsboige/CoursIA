@@ -140,13 +140,13 @@ Export JSON des modifications a appliquer au code de la strategie.
 ## Workflow d'execution
 
 ```
-1. Write: Creer research_robustness.ipynb
+1. Write: Creer QCResearch-<NN>-Robustness-<Strategie>-Python.ipynb dans MyIA.AI.Notebooks/QuantConnect/research/ (NN = suite de la table research/README.md ; format canon prefixe-padding-suffixe)
 2. ToolSearch("jupyter") → charger les outils MCP
 3. manage_kernel(action="start", kernel_name="python3")
 4. Pour chaque cellule code:
    execute_on_kernel(kernel_id, mode="notebook_cell", path=..., cell_index=N)
    → Analyser l'output
-   → Si erreur: corriger la cellule (NotebookEdit), re-executer
+   → Si erreur: corriger la cellule (MCP jupyter-papermill, update_cell), re-executer
 5. Rediger les cellules markdown avec les findings
 6. manage_kernel(action="stop", kernel_id=...)
 ```
@@ -172,3 +172,5 @@ Maintenir ces fichiers dans `.claude/agent-memory/qc-robustness-researcher/`:
 - `robustness-patterns.md` - Patterns decouverts cross-strategies
 - `regime-calendar.md` - Periodes de marche de reference
 - `failed-approaches.md` - Ce qui n'a pas marche (eviter de repeter)
+
+Pièges mesurés (lecture d'un backtest, ordres, données, framework, outils) : [docs/qc/qc-pieges-mesures.md](../../docs/qc/qc-pieges-mesures.md).

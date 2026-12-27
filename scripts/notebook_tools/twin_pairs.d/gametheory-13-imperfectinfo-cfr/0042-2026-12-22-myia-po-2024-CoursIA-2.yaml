@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: 091823ebde64cf0feadd0ddea1ee8caffcd383a5
+csharp_sha: 2483478d9d916eeb2ece9efa29285df030c0b0f8
+content_python_sha: f661d014a82f5434b59c0f60de79a5d875adc935e716e88e6513b4a791553ca7
+content_csharp_sha: 8158009c0cac0837b453209024acc5169a1c28ae041181b7f5cdd51a8ccbf65b
+reason: Vignette GameTheory ajoutee au cote Python (cellule raw de front matter image
+  + asset PNG) par-dessus l'edition de main (liens jumeau Rust, nav filter) ; le jumeau
+  C# ne porte pas de vignette ; combinaison des deux editions apres fusion, asymetrie
+  assumee, aucun recalcul.
+audit_kind: manual

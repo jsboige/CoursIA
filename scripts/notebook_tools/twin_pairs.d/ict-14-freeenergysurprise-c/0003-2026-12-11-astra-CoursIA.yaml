@@ -1,0 +1,17 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 8ea7e675430b528fa012bf4b52943b3aed1b78fe
+csharp_sha: 8630872a5686facdd449ea28b715417a020fd96c
+content_python_sha: 521a2ad83233153cbc3ab935b20aadfeb0101334f93d067d9631b16391ae8b2f
+content_csharp_sha: cce616028e8bdc14b275b2f810a4cc2d2de9a2e53c7d0177ef7b2524a111114b
+reason: Relecture des deux carnets après exécution des neuf cellules sur chaque noyau.
+  Python 3.13.16 et C# 13.0 situent le pli statique au pas 3209 et le premier franchissement
+  de la demi-biomasse maximale après le pli aux pas 3640 et 3662. Les figures distinguent
+  ces deux repères. Sur les 41 pas centrés sur le franchissement, les médianes de
+  surprise valent −1,977 et −1,983 et les maxima locaux 1,539 et 0,617. Les deux rampes
+  présentent des fluctuations extérieures dépassant ce maximum (45 et 91 pas). Chaque
+  carnet explique les résultats de son tirage. Les commentaires C# décrivent le bruit
+  ajouté à la dynamique de la biomasse et le suivi de vitesse par moyenne exponentielle
+  causale. Le rejeu de la dernière cellule corrigée conserve les sorties et le SVG.
+  Ces écarts numériques respectent la parité sémantique déclarée.
+audit_kind: manual

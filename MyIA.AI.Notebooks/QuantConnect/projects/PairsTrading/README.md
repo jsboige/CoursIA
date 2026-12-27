@@ -2,71 +2,111 @@
 
 **Statut** : BROKEN — contre-exemple à visée pédagogique
 
-## Performance
+## Performance mesurée (version livrée)
 
 | Métrique | Valeur |
 |----------|--------|
-| Sharpe Ratio | **-0.361** |
-| CAGR | 0.9 % |
-| Max Drawdown | 15.1 % |
-| Période | 2010-2026 |
+| Sharpe Ratio | **-0.323** |
+| CAGR | 1.234 % |
+| Max Drawdown | 11.300 % |
+| Gain net | +13.058 % (+15 019,88 $) |
+| PSR | 0.000 % |
+| Ordres | 496 |
+| Jours tradables | 2 516 |
+| Période | 2015-01-01 → 2024-12-31 |
+
+Provenance : backtest QC Cloud, projet `41588496`, run
+`774046a861d016e219fff9211c4e5b7c`, exécuté sur une copie exacte du
+`main.py` de ce dépôt. La fenêtre fait partie de la mesure : un chiffre
+sans son code ni sa fenêtre ne vaut rien.
+
+## Le code livré, sans embellissement
+
+`main.py` ne calibre **aucun ratio de couverture** : le spread est le
+ratio logarithmique des prix (coefficient fixe à 1). Fenêtre roulante de
+60 jours, entrée à |z| > 2, sortie quand z recroise 0, stop-loss à
+|z| > 4, positions dollar-neutres à 15 % par jambe. Toute mention d'un
+hedge ratio OLS dans les versions antérieures de cette documentation
+décrivait une v2 qui n'a jamais été livrée dans le dépôt.
+
+## Mesures supersédées (ne pas citer comme résultat de ce code)
+
+| Chiffre | Fenêtre | Code | Statut |
+|---------|---------|------|--------|
+| -0.361 | 2010 → 2026-03-05 | v2 non livrée | abandonné |
+| -0.280 | 2015 → 2024 | v2 non livrée | abandonné |
+
+La v2 (hedge ratio OLS + filtre de cointégration d'Engle-Granger,
+paires GLD/SLV et TLT/IEF, lookbacks 120/252) n'existe pas dans le
+dépôt : ses chiffres ne sont pas reproductibles depuis ce qui est
+versionné. Seule la mesure de la version livrée, ci-dessus, fait foi.
 
 ## Pourquoi cette stratégie a échoué
 
-### Cause racine : rupture structurelle de cointégration
+### Cause racine : spread non stationnaire
 
-L'hypothèse fondamentale du pairs trading est que les deux titres sont **cointégrés** — c'est-à-dire que leur spread de prix est stationnaire et mean-reverting. Cette stratégie suppose :
+L'hypothèse fondamentale du pairs trading est que le spread entre les
+deux titres est **stationnaire et mean-reverting**. Cette stratégie
+suppose :
 
-1. Que le ratio de couverture (hedge ratio) est stable dans le temps
-2. Que le spread reviendra à sa moyenne
-3. Qu'il existe des opportunités d'arbitrage statistique
+1. Que le spread revient à sa moyenne
+2. Que des opportunités d'arbitrage statistique existent durablement
 
-**En réalité (2010-2026)** :
+**Mesuré sur 2015-2024** :
 
-- Les paires d'actions US n'ont montré **aucune relation de cointégration stable**
-- Le ratio de couverture (estimé par OLS) était instable
-- Le spread a divergé de façon permanente au lieu de revenir
-- Résultat : pertes constantes sans aucun avantage (edge)
-
-### Ce qui a été testé
-
-| Itération | Modification | Résultat |
-|-----------|--------------|----------|
-| v1.0 | Hedge ratio OLS basique + z-score | Sharpe -0.361 |
-| v2.0 | Paires multiples (5 paires) + test de cointégration | Sharpe -0.420 |
-| v3.0 | Combinaisons de paires différentes | Toutes négatives |
+- Les paires d'ETF US n'ont montré **aucune relation de cointégration
+  stable** sur la fenêtre
+- Le spread a divergé durablement au lieu de revenir à sa moyenne
+- Résultat : un Sharpe négatif sur dix ans, sans avantage (edge)
 
 ### Leçons retenues
 
-1. **La cointégration est rare dans les actions US** : la plupart des actions qui paraissent corrélées ne sont PAS cointégrées
-2. **Instabilité du hedge ratio** : même si des paires testent positif à la cointégration in-sample, la relation se dégrade souvent out-of-sample
-3. **Coûts de transaction** : le spread trading nécessite des rééquilibrages fréquents, ce qui érode tout avantage théorique
-4. **Changements de régime** : les mutations de structure de marché (2010-2026 inclut bull, bear, COVID, inflation) brisent la cointégration
+1. **La cointégration est rare dans les actions US** : la plupart des
+   actifs qui paraissent corrélés ne sont PAS cointégrés
+2. **Changements de régime** : la fenêtre 2015-2024 inclut bull, bear,
+   COVID et choc inflationniste — des ruptures qui brisent la
+   stationnarité du spread
+3. **Coûts de transaction** : le spread trading nécessite des
+   rééquilibrages fréquents, ce qui érode tout avantage théorique
+4. **Une mesure sans provenance n'est pas une mesure** : deux chiffres
+   publiés ici pendant des mois venaient d'un code absent du dépôt.
+   La correction est la mesure de la version livrée, pas un nouveau
+   chiffre de remplacement
 
 ## Quand le pairs trading PEUT fonctionner
 
 Cette classe de stratégies peut fonctionner dans :
 
-- **Des classes d'actifs différentes** : matières premières, futures, FX où la cointégration est plus fréquente
-- **Des régimes de marché spécifiques** : certains environnements de volatilité
-- **Des fenêtres temporelles plus courtes** : une cointégration in-sample peut exister sur des périodes limitées
+- **Des classes d'actifs différentes** : matières premières, futures, FX
+  où la cointégration est plus fréquente
+- **Des régimes de marché spécifiques** : certains environnements de
+  volatilité
+- **Des fenêtres temporelles plus courtes** : une cointégration
+  in-sample peut exister sur des périodes limitées
 
-**Pour les actions US (2010-2026)** : cette approche a échoué de façon constante.
+**Pour les actions US (2015-2024)** : cette approche a échoué de façon
+constante sur la version livrée.
 
 ## Valeur pédagogique
 
 Cette stratégie est conservée comme **contre-exemple** pour illustrer :
 
 - Le danger de supposer que corrélation = cointégration
-- Pourquoi le backtesting doit couvrir la période complète (2010-2026, pas seulement 2015-2020)
-- L'importance de la conscience du régime dans la conception de stratégies
+- Pourquoi le backtesting doit couvrir la période complète
+  (2015-2024, pas seulement 2015-2020)
+- L'importance de la conscience du régime dans la conception de
+  stratégies
 - Quand abandonner une idée de stratégie (après 2-3 itérations ratées)
+- La discipline de provenance : run id + code + fenêtre, toujours
 
 ## Références
 
-- **QuantBook** : `quantbook.ipynb` — notebook de recherche avec tests de cointégration
+- **QuantBook** : `quantbook.ipynb` — notebook de recherche avec tests
+  de cointégration
 - **Research** : `research.ipynb` — analyse exploratoire
 
 ---
 
-**Note** : cette stratégie n'est PAS recommandée pour le trading en live. Elle sert d'avertissement sur l'importance de valider les hypothèses fondamentales (cointégration) avant de déployer du capital.
+**Note** : cette stratégie n'est PAS recommandée pour le trading en
+live. Elle sert d'avertissement sur l'importance de valider les
+hypothèses fondamentales (cointégration) avant de déployer du capital.

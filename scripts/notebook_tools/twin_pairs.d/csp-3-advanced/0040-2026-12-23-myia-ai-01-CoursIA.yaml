@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: fe126d7cf49d37697e3593a95e34da43563bcc65
+csharp_sha: 37bd7322577d890a276d540160fb772db8c72248
+content_python_sha: 1a1805db484c16a969187f399b68e97c536d99513b6b8bade093de6dcc5c41e5
+content_csharp_sha: 0c0784fa1070160254f0ca08469761cc6b205a7b62b6d96fcc0b6533487caccf
+rust_sha: ed7eb79521dcf74de530f6d2f0ed5a0731ecc344
+content_rust_sha: 1a114b14ae047a8e5b7d66b5264a26ee2d06d75752726ba524fbc6bcc43b0eca
+reason: 'Relu sur main apres #33905 : cotes Python et Rust, quatre cellules de texte
+  vides retirees (96 vers 92), exercices renumerotes, accents ; carnets reexecutes,
+  memes resultats, la parite tient.'
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: a31941b26a731973b01e3cd00285e9afebfc66cc
+csharp_sha: c7d5298c246d7b63e49da9911d92a8f8ab4dc414
+content_python_sha: 64cc35a1d4ec4d4621d46ca94191dd12b2e462320e57dd61d442cb334ac47a4b
+content_csharp_sha: 2795d02b9ca8e783be2262a1f9e753c84cf331b16d701c94e87a6b540791e76e
+reason: Meme consigne corrigee a l exercice 3 des deux cotes (c* dans 600, 1000 et
+  1400 h, mesurer le biais naif restant a 1400 h avant de le juger negligeable). Fractions
+  censurees et estimations differentes selon les tirages de chaque langage.
+audit_kind: manual

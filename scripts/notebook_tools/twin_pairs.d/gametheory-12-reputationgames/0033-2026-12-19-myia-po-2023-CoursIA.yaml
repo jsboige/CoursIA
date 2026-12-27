@@ -1,0 +1,10 @@
+date: '2026-12-19'
+by: myia-po-2023:CoursIA
+python_sha: 7cd19c77e5b265011cfb9d73895a9f8985c4ff10
+csharp_sha: fcda18627de444f2772f3ec73ae9c6842ee650ad
+content_python_sha: 834de803cb1f3c3f57d1ecb1edfcafe3a2aa4826b0f6fd3131c25ff52246e7bf
+content_csharp_sha: 3557841276df48e057556b12438c9937265086c60f018cf438832e6393fc2ee7
+reason: 'Relecture de la cellule 15 Python et Rust : explicitation du gain, du seuil
+  et des deux chemins ; C# inchange et conserve sa simulation heuristique distincte.
+  Le temoin ne calcule pas un equilibre. Conformite Rust verifiee.'
+audit_kind: manual

@@ -31,10 +31,12 @@ def workflow(
     runs_on: str = SELF_HOSTED,
     on_lines: tuple[str, ...] = ("  pull_request:",),
     header_lines: tuple[str, ...] = (),
+    job_lines: tuple[str, ...] = (),
     step_lines: tuple[str, ...] = ("      - run: python scripts/ci/x.py",),
 ) -> str:
     lines = [f"name: {title}", *header_lines, "on:", *on_lines, "jobs:", "  job:"]
     lines.append(f"    runs-on: {runs_on}")
+    lines.extend(job_lines)
     lines.append("    steps:")
     lines.extend(step_lines)
     return "\n".join(lines) + "\n"
@@ -247,6 +249,144 @@ def test_legacy_source_labels_an_automatic_secret_accusation(tmp_path: Path) -> 
 def test_legacy_source_labels_a_title_or_trigger_accusation(tmp_path: Path) -> None:
     path = write(tmp_path, "t.yml", workflow(title="Conda notebooks"))
     assert audit.audit_workflow(path).legacy_source == "name-or-trigger"
+
+
+# --- Axes implicites de l'etape 4 de #17397 ---------------------------------
+#
+# Les trois besoins que le grep textuel ne peut pas voir : « cache chaud, acces
+# reseau interne, duree ». Chaque test epingle un ETAT -- mesure present,
+# mesure absent, non mesurable -- et non une forme inventee.
+
+
+def test_timeout_above_the_hosted_ceiling_is_a_local_need(tmp_path: Path) -> None:
+    """Un job de 400 min ne peut pas tourner sur un runner GitHub-hosted.
+
+    C'est un besoin STRUCTUREL : aucun mot du workflow ne le dit.
+    """
+    body = workflow(
+        job_lines=("    timeout-minutes: 400",),
+        step_lines=("      - run: python scripts/ci/long_job.py",),
+    )
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.has_local_need is True
+    assert "duree" in verdict.families
+    report = audit.build_report([verdict], [], tmp_path)
+    axe = report["implicit_axes"]["duree"]
+    assert axe["plafond_minutes"] == 360
+    assert axe["jobs_au_dessus_du_plafond"] == ["wf.yml::job"]
+
+
+def test_timeout_below_the_hosted_ceiling_leaves_the_axis_at_zero(
+    tmp_path: Path,
+) -> None:
+    body = workflow(job_lines=("    timeout-minutes: 225",))
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.has_local_need is False
+    report = audit.build_report([verdict], [], tmp_path)
+    axe = report["implicit_axes"]["duree"]
+    assert axe["jobs_au_dessus_du_plafond"] == []
+    assert axe["timeout_max"] == 225
+
+
+def test_a_job_without_a_declared_timeout_is_not_a_measured_zero(
+    tmp_path: Path,
+) -> None:
+    """Sans `timeout-minutes`, l'organe ne conclut pas : ce n'est pas un zero.
+
+    L'etat « non mesurable » est distinct de l'etat « mesure absent » : le
+    confondre reviendrait a republier le defaut que l'organe corrige.
+    """
+    body = workflow()
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.self_hosted_jobs[0].timeout_minutes is None
+    report = audit.build_report([verdict], [], tmp_path)
+    axe = report["implicit_axes"]["duree"]
+    assert axe["jobs_sans_timeout_measurable"] == ["wf.yml::job"]
+    assert axe["jobs_au_dessus_du_plafond"] == []
+
+
+def test_a_pinned_warm_cache_pool_is_a_signal_not_a_need(tmp_path: Path) -> None:
+    """Epingler un pool CHAUD est un choix de routage, pas un besoin prouve.
+
+    L'axe est mesure et rendu ; il ne fait pas basculer le workflow dans
+    « a un besoin », parce que le workflow ne prouve pas que le job a besoin
+    de CE pool-la.
+    """
+    body = workflow(
+        runs_on="[self-hosted, coursia-persistent, coursia-linux]",
+        step_lines=("      - run: python scripts/ci/x.py",),
+    )
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.has_local_need is False
+    assert verdict.warm_cache_labels == ["coursia-persistent"]
+    report = audit.build_report([verdict], [], tmp_path)
+    assert report["implicit_axes"]["cache-chaud"]["jobs"] == ["wf.yml::job"]
+
+
+def test_a_retired_warm_cache_pool_is_still_measured(tmp_path: Path) -> None:
+    """`coursia-lean` est extinct : l'axe le mesure malgre tout, a zero.
+
+    Un pool eteint ne doit pas faire disparaitre l'axe : c'est precisement
+    quand le pool revient que la mesure doit encore le voir.
+    """
+    body = workflow(runs_on="[self-hosted, coursia-ephemeral, coursia-lean]")
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.warm_cache_labels == ["coursia-lean"]
+
+
+def test_a_need_behind_a_repository_variable_is_not_measurable(
+    tmp_path: Path,
+) -> None:
+    """Un besoin passe par `vars.` : ni present ni absent, NON MESURABLE."""
+    body = workflow(
+        step_lines=("      - run: 'curl -sf ${{ vars.INTERNAL_URL }}/health'",),
+    )
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.unresolved_vars == ["INTERNAL_URL"]
+    report = audit.build_report([verdict], [], tmp_path)
+    axe = report["implicit_axes"]["reseau-interne"]
+    assert axe["non_mesurables"] == ["wf.yml::job"]
+    assert axe["jobs"] == []
+
+
+def test_a_hosted_fallback_is_measured_per_job(tmp_path: Path) -> None:
+    body = workflow(
+        runs_on=(
+            "${{ (github.event.pull_request.head.repo.full_name == github.repository)"
+            " && fromJSON('[\"self-hosted\",\"coursia-ephemeral\",\"coursia-linux\"]')"
+            " || 'ubuntu-latest' }}"
+        ),
+    )
+    verdict = verdict_for(tmp_path, body)
+    assert verdict.self_hosted_jobs[0].hosted_fallback is True
+    report = audit.build_report([verdict], [], tmp_path)
+    assert report["repli_hosted"] == {"avec": 1, "sans": 0, "jobs_total": 1}
+
+
+def test_a_pinned_local_pool_has_no_hosted_fallback(tmp_path: Path) -> None:
+    verdict = verdict_for(tmp_path, workflow())
+    assert verdict.self_hosted_jobs[0].hosted_fallback is False
+
+
+def test_a_declared_family_at_zero_is_still_counted_and_rendered(
+    tmp_path: Path,
+) -> None:
+    """Une famille declaree qui ne se declenche jamais doit apparaitre a zero.
+
+    Un zero mesure est un resultat ; une absence n'en est pas un. C'est la
+    regle que l'organe applique a ses motifs retires, appliquee ici a ses
+    familles declarees.
+    """
+    write(tmp_path, "plain.yml", workflow(title="Plain"))
+    verdicts, broken = audit.audit(tmp_path)
+    report = audit.build_report(verdicts, broken, tmp_path)
+    assert report["family_counts"]["internal-network"] == 0
+    assert report["family_counts"]["conda"] == 0
+    assert report["family_counts"]["duree"] == 0
+    text = audit.render_text(report, verbose=False)
+    assert "internal-network" in text
+    markdown = audit.render_markdown(report)
+    assert "internal-network" in markdown
 
 
 # --- Rapport et CLI ---------------------------------------------------------

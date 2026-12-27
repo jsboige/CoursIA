@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: d14eed751236728086ea9d1d172d4e6c490f4e1c
+csharp_sha: 062c054e74977697d28be470ceb52f1c084a9fef
+content_python_sha: 4c3102678070c08928905ecac617309c651e7afb58d54b16a6a31a1029f19572
+content_csharp_sha: 278b361de9300127b903098a8cbf6158c2847ebb23c9228c2d378ebf09b6262e
+reason: Clause et lemme de Payor distingues dans les trois carnets ; deux sources
+  archivees citees (Critch 2023-02-05, post 2026-03-09) ; section 2 et a retenir reecrites
+  ; aucune cellule de code touchee.
+audit_kind: manual

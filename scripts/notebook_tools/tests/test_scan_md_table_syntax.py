@@ -432,7 +432,7 @@ class TestDetectCodeSpanPipe:
     en paragraphe. Echapper en ``\\|`` est sur sur tous les renderers."""
 
     def test_bare_pipe_in_code_span_flagged(self):
-        # Cas 2.8c-Borne-Temoin-Concentration cell[12] (#12220) : P[|emp-true|>eps]
+        # Cas MLC-08c-Borne-Temoin-Concentration-Python cell[12] (#12220) : P[|emp-true|>eps]
         # dans des backticks casse la mise en page de la table cote notebook.
         lines = [
             "| Triptyque | Borne | Concentration |",
@@ -524,7 +524,7 @@ class TestDetectMathSpanPipe:
         no operator for a conditional. Both grains that met this pathology
         followed it literally and emitted a control word glued to the next
         letter (absorbed, command undefined) where a ``\\mid`` was meant:
-        ``Planners-12-LOOP.ipynb`` (#15958), ``Search-01-StateSpace.ipynb``
+        ``Planners-12-LOOP-Python.ipynb`` (#15958), ``Search-01-StateSpace-Python.ipynb``
         (#15965). Those two defects are what this guards -- not the detector,
         which has never read LaTeX.
         """
@@ -1018,7 +1018,7 @@ class TestOutOfScopeExclusion:
         assert "transcript" in reason
 
     def test_argumentum_generated_report_excluded(self):
-        p = "MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/Argumentum/Documentation/Git_Archeology_Report.md"
+        p = "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum/Documentation/Git_Archeology_Report.md"
         excluded, reason = _is_out_of_scope(p)
         assert excluded is True
         assert "generated report" in reason

@@ -1,0 +1,9 @@
+date: '2026-12-20'
+by: myia-po-2026:CoursIA
+python_sha: 545a1b569ccb33516c75daee1c652b6a05a5e003
+csharp_sha: 24de30eea293f64431b7986cd45fd1dbfea9ee32
+content_python_sha: e535b5bf534310eec18ee2b7dc356c68ac848a4e47de2fce9a4e8dd05c5cd36e
+content_csharp_sha: 2879455292211e17c45bb392537c1f45ea551a5038b7f5149a21347e0da1e1e4
+reason: 'Campagne #16231 : renvoi Lean-14-Finiteness-Derivatives-Lean-Python reecrit
+  dans une cellule markdown des deux cotes, meme texte, aucun code ni sortie touche'
+audit_kind: measured

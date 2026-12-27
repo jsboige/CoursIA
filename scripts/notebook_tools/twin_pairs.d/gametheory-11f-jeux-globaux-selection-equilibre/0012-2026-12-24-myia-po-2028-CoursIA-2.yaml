@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 809211d0d2f5c7926599cf5526bd79e260b1a093
+csharp_sha: 137456649c46a6ae5504a87922bba5b079ffeee8
+content_python_sha: c187260954d2a369f910482de725f042186f4f2995a7397593de5ea3ad3746e9
+content_csharp_sha: 92d7fe3c38b0755b6fb0d9a7f309e0eb5a776ddf390d7474f8e494106d7b16b5
+rust_sha: d7bb23f3ef9b04682d97f1b6176b959ec62f80b2
+content_rust_sha: b39f749a1e8aa96e058638ff8f0609c739546b944b9fbda46df56c7898d67f16
+reason: 'rejeu C# corrige : legende cellule 18 raccourcie, ligne controle cellule
+  6 restauree, re-execution 1..15'
+audit_kind: manual

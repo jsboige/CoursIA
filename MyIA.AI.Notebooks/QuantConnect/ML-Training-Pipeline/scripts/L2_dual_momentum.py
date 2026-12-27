@@ -10,8 +10,10 @@ Two strategies on 25-symbol anti-bias panier (7 asset classes):
    momentum filter. Long top quantile only if absolute momentum > 0,
    otherwise go to cash/bonds.
 
-Walk-forward expanding 5-fold x 4 seeds, transaction costs, comparison vs
-L1 TSMOM and equal-weight B&H.
+Nothing is trained, so every date after a 252-day warm-up is judged, in 5
+contiguous windows (``contiguous_test_folds``). VIX cannot be bought and is
+left out. 4 seeds (nothing is drawn: they give identical runs), transaction
+costs, comparison vs L1 TSMOM and equal-weight B&H.
 
 Usage:
     python L2_dual_momentum.py
@@ -35,14 +37,16 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from panier_loader import (
     PANIER_GROUPS,
+    WARMUP_DAYS,
+    contiguous_test_folds,
+    get_tradable_symbols,
     load_panier_closes,
-    get_panier_symbols,
+    require_gapless_window,
 )
-from walk_forward import WalkForwardSplitter
 from transaction_costs import TransactionCostModel
 from baselines import sharpe_from_returns
 
-ALL_SYMBOLS = get_panier_symbols()
+ALL_SYMBOLS = get_tradable_symbols()
 CRYPTO_SYMBOLS = set(PANIER_GROUPS["crypto"])
 
 EQUITY_COST = TransactionCostModel(
@@ -60,6 +64,23 @@ LOOKBACKS = [63, 126, 252]  # 3/6/12 month momentum lookbacks
 TOP_N = 5  # long top-5 assets
 
 
+def rebalance_cost_rate(changed: np.ndarray, is_crypto: np.ndarray,
+                        cash_changed: bool = False) -> float:
+    """Cost rate of one rebalance: mean unit cost of the modified lines.
+
+    A held crypto whose weight does not move is not a modified line, so the
+    rate always lies between the equity and the crypto unit costs. A change of
+    the cash weight is one more line, priced as an ETF (SHY).
+    """
+    n_crypto = int(np.sum(changed & is_crypto))
+    n_equity = int(np.sum(changed)) - n_crypto + int(cash_changed)
+    n_lines = n_equity + n_crypto
+    if n_lines == 0:
+        return 0.0
+    return (n_equity * EQUITY_COST.cost_per_trade(100)
+            + n_crypto * CRYPTO_COST.cost_per_trade(100)) / n_lines
+
+
 def run_cross_sectional(
     closes: pd.DataFrame,
     lookback: int,
@@ -70,13 +91,15 @@ def run_cross_sectional(
 ) -> dict:
     """Cross-sectional momentum: rank by past return, long top-N."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
-    returns = closes[symbols].pct_change().shift(-1)
-    mom = closes[symbols].pct_change(lookback)
+    require_gapless_window(closes[symbols], lookback)
+    # the last row has no next-day return: dropped, as in the baseline
+    returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
+    mom = closes[symbols].pct_change(lookback).iloc[:-1]
+    is_crypto = np.array([s in CRYPTO_SYMBOLS for s in symbols])
 
     all_seed_results = []
 
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         mom_arr = mom.values
 
@@ -86,10 +109,7 @@ def run_cross_sectional(
         current_positions = np.zeros(len(symbols))
         last_rebal = -REBALANCE_FREQ  # force first rebalance
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             for t in range(len(test_idx)):
                 idx = test_idx[t]
                 abs_pos_in_fold = t
@@ -110,7 +130,9 @@ def run_cross_sectional(
                         if valid[ti]:
                             new_positions[ti] = 1.0 / top_n
 
-                    trades = np.sum(new_positions != current_positions)
+                    changed = new_positions != current_positions
+                    trades = np.sum(changed)
+                    cost_rate = rebalance_cost_rate(changed, is_crypto)
                     current_positions = new_positions
                 else:
                     trades = 0
@@ -119,17 +141,8 @@ def run_cross_sectional(
                 day_ret = ret_arr[idx]
                 port_gross = np.nansum(current_positions * day_ret)
 
-                # Transaction cost
-                if trades > 0:
-                    n_crypto = sum(1 for i, s in enumerate(symbols)
-                                   if s in CRYPTO_SYMBOLS and current_positions[i] > 0)
-                    n_equity = trades - n_crypto
-                    cost = (n_equity * EQUITY_COST.cost_per_trade(100) +
-                            n_crypto * CRYPTO_COST.cost_per_trade(100))
-                    avg_cost = cost / max(trades, 1)
-                    port_net = port_gross - avg_cost
-                else:
-                    port_net = port_gross
+                # Transaction cost, taken once on the whole portfolio
+                port_net = port_gross - cost_rate if trades > 0 else port_gross
 
                 if not np.isnan(port_gross):
                     fold_gross.append(port_gross)
@@ -178,8 +191,11 @@ def run_dual_momentum(
     momentum (past return) is positive. Otherwise allocate to cash proxy.
     """
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
-    returns = closes[symbols].pct_change().shift(-1)
-    mom = closes[symbols].pct_change(lookback)
+    require_gapless_window(closes[symbols], lookback)
+    # the last row has no next-day return: dropped, as in the baseline
+    returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
+    mom = closes[symbols].pct_change(lookback).iloc[:-1]
+    is_crypto = np.array([s in CRYPTO_SYMBOLS for s in symbols])
 
     # Cash proxy returns
     if cash_proxy in closes.columns:
@@ -190,7 +206,6 @@ def run_dual_momentum(
     all_seed_results = []
 
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         mom_arr = mom.values
 
@@ -201,10 +216,7 @@ def run_dual_momentum(
         cash_weight = 0.0
         last_rebal = -REBALANCE_FREQ
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             for t in range(len(test_idx)):
                 idx = test_idx[t]
                 abs_pos = t
@@ -228,9 +240,10 @@ def run_dual_momentum(
                             else:
                                 cash_alloc += 1.0 / top_n
 
-                    trades = np.sum(new_positions != current_positions)
-                    if cash_alloc != cash_weight:
-                        trades += 1
+                    changed = new_positions != current_positions
+                    cash_changed = cash_alloc != cash_weight
+                    trades = np.sum(changed) + int(cash_changed)
+                    cost_rate = rebalance_cost_rate(changed, is_crypto, cash_changed)
                     current_positions = new_positions
                     cash_weight = cash_alloc
                 else:
@@ -244,16 +257,7 @@ def run_dual_momentum(
                 if idx < len(cash_ret):
                     port_gross += cash_weight * cash_ret[idx]
 
-                if trades > 0:
-                    n_crypto = sum(1 for i, s in enumerate(symbols)
-                                   if s in CRYPTO_SYMBOLS and current_positions[i] > 0)
-                    n_equity = max(trades - n_crypto, 0)
-                    cost = (n_equity * EQUITY_COST.cost_per_trade(100) +
-                            n_crypto * CRYPTO_COST.cost_per_trade(100))
-                    avg_cost = cost / max(trades, 1)
-                    port_net = port_gross - avg_cost
-                else:
-                    port_net = port_gross
+                port_net = port_gross - cost_rate if trades > 0 else port_gross
 
                 if not np.isnan(port_gross):
                     fold_gross.append(port_gross)
@@ -307,8 +311,11 @@ def run_outlier_selection(
     canon L1/L2 de ce pipeline, pas quotidien).
     """
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
-    returns = closes[symbols].pct_change().shift(-1)
-    mom = closes[symbols].pct_change(lookback)
+    require_gapless_window(closes[symbols], lookback)
+    # the last row has no next-day return: dropped, as in the baseline
+    returns = closes[symbols].pct_change().shift(-1).iloc[:-1]
+    mom = closes[symbols].pct_change(lookback).iloc[:-1]
+    is_crypto = np.array([s in CRYPTO_SYMBOLS for s in symbols])
 
     if seeds is None:
         seeds = DEFAULT_SEEDS
@@ -317,7 +324,6 @@ def run_outlier_selection(
     fold_sizes = []
 
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         mom_arr = mom.values
 
@@ -327,10 +333,7 @@ def run_outlier_selection(
         current_positions = np.zeros(len(symbols))
         last_rebal = -REBALANCE_FREQ  # force first rebalance
 
-        for train_idx, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
-
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             for t in range(len(test_idx)):
                 idx = test_idx[t]
                 abs_pos_in_fold = t
@@ -356,7 +359,9 @@ def run_outlier_selection(
                             for oi in outliers:
                                 new_positions[oi] = 1.0 / len(outliers)
 
-                    trades = np.sum(new_positions != current_positions)
+                    changed = new_positions != current_positions
+                    trades = np.sum(changed)
+                    cost_rate = rebalance_cost_rate(changed, is_crypto)
                     current_positions = new_positions
                 else:
                     trades = 0
@@ -364,16 +369,7 @@ def run_outlier_selection(
                 day_ret = ret_arr[idx]
                 port_gross = np.nansum(current_positions * day_ret)
 
-                if trades > 0:
-                    n_crypto = sum(1 for i, s in enumerate(symbols)
-                                   if s in CRYPTO_SYMBOLS and current_positions[i] > 0)
-                    n_equity = trades - n_crypto
-                    cost = (n_equity * EQUITY_COST.cost_per_trade(100) +
-                            n_crypto * CRYPTO_COST.cost_per_trade(100))
-                    avg_cost = cost / max(trades, 1)
-                    port_net = port_gross - avg_cost
-                else:
-                    port_net = port_gross
+                port_net = port_gross - cost_rate if trades > 0 else port_gross
 
                 if not np.isnan(port_gross):
                     fold_gross.append(port_gross)
@@ -444,16 +440,14 @@ def run_buyhold_baseline(closes: pd.DataFrame, seeds: list[int],
                          n_splits: int = 5, gap: int = 21) -> dict:
     """Equal-weight B&H baseline (same as L1)."""
     symbols = [c for c in closes.columns if c in ALL_SYMBOLS]
+    require_gapless_window(closes[symbols], min(LOOKBACKS))
     returns = closes[symbols].pct_change().shift(-1).dropna(how="all")
 
     all_results = []
     for seed in seeds:
-        splitter = WalkForwardSplitter(n_splits=n_splits, gap=gap)
         ret_arr = returns.values
         fold_ret = []
-        for _, test_idx in splitter.split(ret_arr):
-            if len(test_idx) == 0:
-                continue
+        for test_idx in contiguous_test_folds(len(ret_arr), WARMUP_DAYS, n_splits, gap):
             port = np.nanmean(ret_arr[test_idx], axis=1)
             valid = ~np.isnan(port)
             fold_ret.extend(port[valid].tolist())
@@ -538,7 +532,8 @@ def main():
             index=dates, columns=["SPY", "TLT", "GLD", "BTC-USD", "EFA", "SHY", "XLF", "EEM"],
         )
     else:
-        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch).dropna(how="all")
+        closes = load_panier_closes(auto_fetch=not args.no_auto_fetch,
+                                    calendar="trading").dropna(how="all")
         forbidden = set(closes.columns) & {"AAPL", "MSFT", "GOOG", "AMZN", "NVDA", "TSLA", "META"}
         if forbidden:
             closes = closes.drop(columns=list(forbidden))

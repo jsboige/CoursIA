@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-po-2026:CoursIA-3
+python_sha: 6051ab082cc2abe10a6b7e5ee73908c0b9d01d66
+csharp_sha: 626df868a231fd00b82592393c1a2c0cdbef863f
+content_python_sha: 5ba862643d4c26c120f2316b37b33ceded49400c9be9d65e5f47117fed947d58
+content_csharp_sha: af490c3af5e66711549d2ab7299ef3000381c8cb8bfa98cccc7f5893cd2f349f
+reason: 'Relecture cellule a cellule des deux cotes de la paire (base origin/main
+  ad9ef1d6cc67 -> tete e75a4832d4057). Cellule 51 des DEUX cotes (52 cellules de
+  chaque cote) : reecriture du referent Percolation-03b, qui passe de Percolation-03b-Critique-L128-L256.ipynb
+  a Percolation-03b-Critique-L128-L256-Python.ipynb (nom canonique de la serie).
+  0 cellule de code, 0 sortie et 0 execution_count modifies ; aucun ajout ni retrait
+  de cellule. Le delta porte sur le seul referent de navigation, la parite semantique
+  est preservee.'
+audit_kind: manual

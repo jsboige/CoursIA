@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: c73fa4ec5dbcc5ab35a1b56414fb6b28d42924dc
+content_python_sha: 509ed1f604b32f6ea20940e5c023c72cbc31a270ae4bbf2aabc7059390fcb876
+rust_sha: 802525999bf789e85cf6210a63b4f11748abcd27
+content_rust_sha: 2345ec33845e82794fbad9d603594a34f10a138e14c3f5fa18124f7093fbf817
+reason: 'Lecture des deux cotes apres la revue de #34423 : cellules 8, 14, 15 et 21,
+  les resultats publies sont desormais ceux de decembre 2026 et la section sur l envoi
+  des ordres titre par titre est revenue, identiques a ceux du jumeau Python ; exercices
+  1 et 3 (cellules 7 et 20), une serie simulee suit le commentaire, identique au bit
+  a numpy (300 valeurs puis 3 x 252). Cote Rust re-execute sur le noyau evcxr : 6
+  cellules de code, 0 erreur, sorties identiques, compteurs 1 a 6. Les 6 mesures de
+  rust_conformance.d sont conformes. Premiere attestation de la paire Python/Rust
+  ; pas de jumeau C#.'
+audit_kind: manual

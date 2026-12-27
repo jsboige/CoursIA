@@ -9,6 +9,7 @@ FishAudio server and reduce generation time from ~19h (sequential) to
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import json
@@ -17,9 +18,12 @@ import os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import re
+import contextlib
+import tempfile
 
 logger = logging.getLogger(__name__)
 
+import requests
 from dotenv import load_dotenv
 
 from .schemas import AnnotatedSegment, AnnotatedBatch, TTSResult
@@ -45,15 +49,20 @@ _MAX_PREFIX_TAGS = 4  # Max prosody tags prepended before segment text.
 # F6 — Narrator routing to Qwen3-TTS VoiceDesign (Issue #15002, EPIC #1028)
 # ---------------------------------------------------------------------------
 # The FishAudio S2-Pro narrator clone (v4_narrator_male_neutral) renders as a
-# monotone bourdon ("DRONE" verdict) on Boule de Suif. A measured alternative
-# is the Qwen3-TTS VoiceDesign task on the self-hosted gateway :8196, which
-# delivers `EXPRESSIVE` prosody on the same passage (~110 Hz, expressive
-# intonation, motion >= 2.0 st/syll). The acceptance of #15002 is to ROUTE
-# narrator segments to Qwen while leaving every other speaker unchanged on
-# FishAudio clone.
+# monotone bourdon ("DRONE" verdict) on Boule de Suif, which motivated routing
+# narrator segments to the Qwen3-TTS VoiceDesign task on the self-hosted
+# gateway :8196 (issue #15002: EXPRESSIVE prosody, ~110 Hz, motion >= 2.0
+# st/syll). The full run however exposed the flip side, measured in #19454:
+# the Qwen narrator catastrophically degrades literary French (WER ~0.52,
+# "Quelksons avion de Gros, Intererts"), and no gateway voice fixes it
+# (kokoro 0.44-0.73 same distortions), while the FishAudio narrator clone
+# transcribes near-perfectly on the same witness segments (WER 0.000-0.067,
+# better than the 0.097 historical baseline). A monotone but intelligible
+# narrator dominates an expressive but unintelligible one.
 #
-# Activation: env flag NARRATOR_QWEN_ROUTING (default "1"). Set "0" to fall
-# back to the FishAudio narrator clone (legacy path).
+# Activation: env flag NARRATOR_QWEN_ROUTING (default "0" since #19454 =
+# FishAudio narrator clone). Set "1" to route narrator segments to Qwen
+# VoiceDesign (EXPRESSIVE prosody, degraded French WER).
 #
 # Failure contract: if the gateway is unreachable / 4xx, the narrator branch
 # raises NarratorQwenUnavailable, and `_synthesize_batch` re-raises it instead
@@ -62,16 +71,17 @@ _MAX_PREFIX_TAGS = 4  # Max prosody tags prepended before segment text.
 # NOT silently fall back to FishAudio (that would defeat the measurement in
 # #1028), and we do not emit an audiobook whose narrator segments are simply
 # missing. Acceptance #6 of #15002.
-_NARRATOR_QWEN_ROUTING: bool = os.getenv("NARRATOR_QWEN_ROUTING", "1") == "1"
+_NARRATOR_QWEN_ROUTING: bool = os.getenv("NARRATOR_QWEN_ROUTING", "0") == "1"
 _QWEN_NARRATOR_REFERENCE_ID: str = "qwen-voicedesign-narrator-fr-literary"
 
 # Phase 1 of the narrator pivot (#19692): a second candidate engine,
 # CosyVoice3 (Fun-CosyVoice3-0.5B-2512, Apache-2.0), synthesizes the narrator
-# chunked-by-sentence behind its own flag. The DEFAULT IS UNCHANGED — flag
-# "0": Qwen VoiceDesign stays the narrator engine until the association's
-# listening picks the final engine (#17586). Engines are exclusive: both
-# flags ON raises a configuration error, never a silent precedence (same
-# no-silent-swap contract as #15002 acceptance 6).
+# chunked-by-sentence behind its own flag. Flag "0": the narrator default is
+# the FishAudio clone since the #19454 WER measurement (Qwen VoiceDesign had
+# been the default engine of #15002); CosyVoice3 goes through the
+# association's listening to pick the final engine (#17586). Engines are
+# exclusive: both flags ON raises a configuration error, never a silent
+# precedence (same no-silent-swap contract as #15002 acceptance 6).
 _NARRATOR_COSYVOICE3_ROUTING: bool = os.getenv("NARRATOR_COSYVOICE3_ROUTING", "0") == "1"
 # The "-v2" suffix is not decoration: this sentinel is bumped whenever a
 # change can alter the AUDIO of an already-rendered segment, so the batch
@@ -85,15 +95,66 @@ _NARRATOR_COSYVOICE3_ROUTING: bool = os.getenv("NARRATOR_COSYVOICE3_ROUTING", "0
 # text (tags included) is unchanged, so its hash -- the other cache key --
 # cannot see the fix; only this sentinel re-renders the glued narrators
 # (measured: 16/20 sampled segments carried omissions traced to glue
-# points like "route,[short pause] quand" -> "route,quand").
-_CV3_NARRATOR_REFERENCE_ID: str = "cosyvoice3-zeroshot-narrator-fr-v3"
+# points like "route,[short pause] quand" -> "route,quand"). v4 = the
+# attack guard (#19739): a chunk that passes the duration floor can still
+# start mid-text (onset-drop), and the guard re-rolls it -- segments the
+# pre-guard run shipped with a dropped attack must not stay cached as
+# "generated".
+_CV3_NARRATOR_REFERENCE_ID: str = "cosyvoice3-zeroshot-narrator-fr-v4"
 
 # Engine -> reference_id sentinel. The narrator cache is keyed on it
 # (#19692): an MP3 rendered by one engine is never served for another.
 _NARRATOR_ENGINE_REFERENCE_IDS: dict[str, str] = {
     "qwen_voicedesign": _QWEN_NARRATOR_REFERENCE_ID,
     "cosyvoice3": _CV3_NARRATOR_REFERENCE_ID,
+    # v2: the ZONOS3 request changed (served French speaker id, `fr_fr`,
+    # non-streaming, doses centred on the served calibration, text sent
+    # without any bracket prefix), so an MP3 cached under v1 is not what
+    # this code renders.
+    "zonos3": "zonos3-zeroshot-narrator-fr-v2",
 }
+
+# ---------------------------------------------------------------------------
+# Phase A0 (#25835) — Narrator routing to ZONOS3 Mini (Zyphra)
+# ---------------------------------------------------------------------------
+# ZONOS3 Mini is the fifth engine on the narrator seam. What it adds over
+# the four others is **continuous prosodic control**: the runtime serves
+# measured *direction vectors* (the `mood` bundle folds them into
+# valence / arousal / dominance / loudness / tempo / clarity /
+# articulation) applied through the `controls` map of `POST /v2/generate`,
+# optionally scoped to a span of the text via `control_spans`. The four
+# existing engines are driven by discrete instructions (bracket tags for
+# FishAudio, a prompt for Qwen VoiceDesign) — a continuity the narrator
+# annotation layer cannot express.
+#
+# The steering vocabulary is *bundle dependent*: what can be steered is
+# read at runtime from `GET /v2/controls`, and an axis the served
+# checkpoint does not expose degrades to its FishAudio tag rather than
+# being silently dropped (`v4/zonos3_steering.py`).
+#
+# This branch stays OFF by default (NARRATOR_ZONOS3_ROUTING=0) until the
+# bench run has produced the measured numbers the issue asks for (WER /
+# RTF / VRAM on `extract_C`). The no-silent-swap contract of #15002
+# acceptance 6 carries over: any wake failure, 4xx/5xx, an empty render,
+# a degenerate short render or a render cut at the request ceiling raises
+# NarratorZonos3Unavailable.
+_NARRATOR_ZONOS3_ROUTING: bool = os.getenv("NARRATOR_ZONOS3_ROUTING", "0") == "1"
+# Speaker embedding id the delivered service serves for French ("Gaspard
+# fr M 1", the French default voice of `GET /v2/speakers`).  The id is not
+# a free label: one the server does not list is answered 400.
+_ZONOS3_DEFAULT_SPEAKER_ID: str = "default_517319c805b927e9"
+# Zero-shot cloning from a raw reference clip: the path to the reference
+# clip, or an empty string to use the speaker embedding id instead.  A
+# raw clip needs the service's `raw-reference` weights, outside the
+# minimal set it fetches by default (its README, section « Poids : jeu
+# minimal »), so cloning is an explicit opt-in, not the default path.
+_ZONOS3_NARRATOR_REFERENCE_CLIP: str = os.getenv(
+    "NARRATOR_ZONOS3_REFERENCE_CLIP", ""
+)
+# Served speaker embedding id, used when no raw clip is configured.
+_ZONOS3_NARRATOR_REFERENCE_ID: str = os.getenv(
+    "NARRATOR_ZONOS3_REFERENCE_ID", _ZONOS3_DEFAULT_SPEAKER_ID
+)
 
 # ---------------------------------------------------------------------------
 # Phase 2 (#17586 acceptance) — Narrator routing to Qwen3-TTS CustomVoice
@@ -103,30 +164,29 @@ _NARRATOR_ENGINE_REFERENCE_IDS: dict[str, str] = {
 # (8 GB card on po-2027). The render runs on the bakeoff_large side
 # (po-2023, RTX 3090 24 GB) and is exposed via the self-hosted TTS gateway.
 #
-# Status as of c.1672 (2026-10-15): the public endpoint `tts-api.myia.io/v1`
-# is live (HTTP 200 on `/v1/models` verified from po-2027 c.1671) and the
-# TTS API key is integrated locally in `.secrets/master.env` (po-2027 c.1671).
-# What remains for the live integration:
-#   (1) ops to publish the exact TTS synthesis path (the /v1/models probe
-#       shows the gateway is up, but the custom-voice /audio/speech route
-#       shape is still TBD by ops on the bakeoff_large side);
-#   (2) once ops publishes the path, point NARRATOR_CUSTOMVOICE_GATEWAY_URL
-#       at the published URL and replace the second `raise` in
-#       `_synthesize_narrator_customvoice` with the actual HTTP call
-#       (chunked, WAV->MP3, gap-injection -- parallel to the VoiceDesign
-#       call shipped on the same socket).
+# Status as of #21145 (2026-10-19): the public endpoint `tts-api.myia.io/v1`
+# is live and auth-gated (`/health` healthy, `/v1/*` 401 without bearer,
+# probed from po-2025). The CustomVoice HTTP call is IMPLEMENTED in
+# `_synthesize_narrator_customvoice`: chunked render via
+# `prosody_lab.qwen_tts_client.qwen_tts_customvoice_chunked` (sentence
+# chunks, silence gap, single WAV), WAV->MP3 at 192 kbps — the transport
+# parallel of the VoiceDesign narrator call on the same socket. Point
+# NARRATOR_CUSTOMVOICE_GATEWAY_URL at the published URL to activate the
+# call; TTS_GATEWAY_API_KEY carries the bearer (client env).
 #
-# This branch is OFF by default (NARRATOR_CUSTOMVOICE_ROUTING=0) and ships
-# in this PR only as a typed wiring: the flag, the reference_id, the
-# exception, and a skeleton that raises until ops publishes the endpoint.
-# The no-silent-swap contract of #15002 acceptance 6 carries over: any
-# future HTTP call that returns 4xx/5xx, short audio, or an undefined
-# endpoint raises NarratorCustomVoiceUnavailable, and _synthesize_batch
-# re-raises it instead of absorbing it into a survivable status="failed"
-# record.
+# This branch stays OFF by default (NARRATOR_CUSTOMVOICE_ROUTING=0) until
+# the user (or ai-01) validates a sample chapter end-to-end. The
+# no-silent-swap contract of #15002 acceptance 6 carries over: any HTTP
+# call that returns 4xx/5xx, short audio, or an undefined endpoint raises
+# NarratorCustomVoiceUnavailable, and _synthesize_batch re-raises instead
+# of absorbing it into a survivable status="failed" record.
 _NARRATOR_CUSTOMVOICE_ROUTING: bool = os.getenv("NARRATOR_CUSTOMVOICE_ROUTING", "0") == "1"
-_CUSTOMVOICE_NARRATOR_REFERENCE_ID: str = "qwen3tts-customvoice-narrator-fr-B-v1"
 _CUSTOMVOICE_NARRATOR_SPEAKER: str = os.getenv("NARRATOR_CUSTOMVOICE_SPEAKER", "serena")
+# Served model id on the published gateway (GET /v1/models with the bearer
+# returns exactly ["kokoro", "tada", "qwen3"], measured 19/10 #21145) — NOT
+# the VoiceDesign checkpoint name the client defaults to. Override via env
+# if ops renames the served id.
+_CUSTOMVOICE_SERVED_MODEL: str = os.getenv("NARRATOR_CUSTOMVOICE_MODEL", "qwen3")
 # Consigne de voix par defaut : AUCUNE. Le rendu valide par l'Association
 # Bibliotheques Sonores est CustomVoice NEUTRE (mesure dans
 # `A0C-qwen3tts-customvoice-neutral-metrics.json` sur GDrive) -- `speaker=serena`,
@@ -137,6 +197,23 @@ _CUSTOMVOICE_NARRATOR_SPEAKER: str = os.getenv("NARRATOR_CUSTOMVOICE_SPEAKER", "
 # Voir la revue ai-01 sur la tete 2f42b21721 (c.2180, DM ai01-c2180-20925-reserve-20261016).
 _CUSTOMVOICE_NARRATOR_INSTRUCTIONS: str | None = (
     os.getenv("NARRATOR_CUSTOMVOICE_INSTRUCTIONS") or None
+)
+
+
+def _customvoice_narrator_reference_id(speaker: str) -> str:
+    """Sentinelle de cache de la route CustomVoice : elle encode le speaker,
+    pour que re-pointer NARRATOR_CUSTOMVOICE_SPEAKER invalide le cache sans
+    bump manuel (un MP3 rendu par une autre voix ne doit jamais etre resservi).
+
+    La sentinelle statique d'origine ("qwen3tts-customvoice-narrator-fr-B-v1")
+    annonçait un locuteur "B" alors que le rendu par défaut est "serena" :
+    la cle de cache n'identifiait donc pas la voix rendue.
+    """
+    return f"qwen3tts-customvoice-{speaker}-narrateur-fr-v1"
+
+
+_CUSTOMVOICE_NARRATOR_REFERENCE_ID: str = _customvoice_narrator_reference_id(
+    _CUSTOMVOICE_NARRATOR_SPEAKER
 )
 
 _NARRATOR_ENGINE_REFERENCE_IDS["customvoice"] = _CUSTOMVOICE_NARRATOR_REFERENCE_ID
@@ -150,6 +227,21 @@ class NarratorCustomVoiceUnavailable(RuntimeError):
     """
 
 
+# Short-audio floor for CustomVoice (#21145): same gross-backstop reasoning
+# as the CV3 degenerate-render guard (#19692) — legitimate French speech tops
+# out well under 40 chars/s, so a whole-segment WAV under this floor is a
+# degenerate render, not fast speech.
+_CUSTOMVOICE_MIN_CHARS_PER_SEC = 40.0
+_CUSTOMVOICE_MIN_ABS_S = 0.20
+
+
+def _customvoice_min_expected_s(text: str) -> float:
+    """Shortest audio that could plausibly hold `text` (CustomVoice)."""
+    return max(
+        _CUSTOMVOICE_MIN_ABS_S, len(text) / _CUSTOMVOICE_MIN_CHARS_PER_SEC
+    )
+
+
 def _synthesize_narrator_customvoice(
     seg: AnnotatedSegment,
     fishaudio_text: str,
@@ -159,16 +251,17 @@ def _synthesize_narrator_customvoice(
 ) -> TTSResult:
     """Synthesize a narrator segment via Qwen3-TTS CustomVoice 1.7B (voice B).
 
-    Status as of c.1672 (2026-10-15): the TTS gateway is up at
-    `tts-api.myia.io/v1` (HTTP 200 on /v1/models verified from po-2027,
-    API key integrated in `.secrets/master.env`). The custom-voice route
-    shape and the exact synthesis path are still TBD by ops on the
-    bakeoff_large side. The branch therefore STILL raises until ops
-    publishes the route; the no-silent-swap contract of #15002
-    acceptance 6 carries over: a 4xx/5xx, an undefined endpoint, or a
-    short audio response all surface as NarratorCustomVoiceUnavailable
-    here, and `_synthesize_batch` re-raises instead of absorbing into a
-    survivable status="failed" record.
+    Live HTTP call against the published gateway route (#21145, successor
+    of the wiring skeleton #20925): chunked CustomVoice render via the
+    prosody_lab client (sentence chunks, silence gap, single WAV), then
+    WAV->MP3 at 192 kbps -- the exact transport parallel of the
+    VoiceDesign narrator path on the same socket. The no-silent-swap
+    contract of #15002 acceptance 6 carries over: an undefined endpoint,
+    a 4xx/5xx (the client returns None), a failed chunk, or a short-audio
+    render below the char-derived floor all surface as
+    NarratorCustomVoiceUnavailable here, and `_synthesize_batch`
+    re-raises instead of absorbing it into a survivable status="failed"
+    record.
     """
     endpoint = os.getenv("NARRATOR_CUSTOMVOICE_GATEWAY_URL", "")
     if not endpoint:
@@ -179,10 +272,104 @@ def _synthesize_narrator_customvoice(
             f"gateway (tts-api.myia.io/v1, HTTP 200 on /v1/models as of "
             f"c.1672 2026-10-15)."
         )
-    raise NarratorCustomVoiceUnavailable(
-        f"seg {seg.seg_index}: CustomVoice branch is wired but the HTTP "
-        f"call is not yet implemented; awaiting ops to publish the "
-        f"custom-voice route shape."
+
+    plain_text = _strip_brackets_for_qwen(fishaudio_text)
+    if not plain_text:
+        raise NarratorCustomVoiceUnavailable(
+            f"seg {seg.seg_index}: empty text after stripping brackets"
+        )
+
+    # Imported here (not at module top) so hermetic tests need neither the
+    # gateway nor pydub — the guards above run network-free.
+    from .prosody_lab.qwen_tts_client import qwen_tts_customvoice_chunked
+
+    # The client appends "/v1/audio/speech" itself; accept the documented
+    # ".../v1" endpoint form too instead of producing a /v1/v1 URL.
+    base_url = endpoint.rstrip("/")
+    if base_url.endswith("/v1"):
+        base_url = base_url[: -len("/v1")]
+
+    # Attack guard (#19739): the chunked render concatenates sentence chunks,
+    # and a chunk can start mid-text (onset-drop) without any duration check
+    # seeing it -- only the ASR can. Same organ and same hard-failure
+    # contract as the CV3 narrator path: a chunk whose attack could not be
+    # obtained is re-rendered, and the passage is refused if the attack is
+    # still missing. The lever here is the re-render (the gateway takes no
+    # seed and samples at temperature 0.9), not the CV3 seeded re-roll.
+    attack_report: dict = {}
+
+    wav_bytes = qwen_tts_customvoice_chunked(
+        plain_text,
+        voice=_CUSTOMVOICE_NARRATOR_SPEAKER,
+        instructions=_CUSTOMVOICE_NARRATOR_INSTRUCTIONS or "",
+        language="French",
+        speed=1.0,
+        max_chars=_MAX_CHUNK_CHARS,
+        per_chunk_timeout=290,
+        gap_ms=120,
+        base_url=base_url,
+        model=_CUSTOMVOICE_SERVED_MODEL,
+        attack_guard=True,
+        attack_report=attack_report,
+    )
+    if not wav_bytes:
+        raise NarratorCustomVoiceUnavailable(
+            f"seg {seg.seg_index}: CustomVoice gateway returned no audio "
+            f"(unreachable, 4xx/5xx, a failed chunk, or an attack the guard "
+            f"could not obtain after {attack_report.get('attempts', 0)} "
+            f"render(s) on chunk {attack_report.get('aborted_chunk')}) "
+            f"at {endpoint}"
+        )
+
+    try:
+        from pydub import AudioSegment
+
+        audio = AudioSegment.from_file(io.BytesIO(wav_bytes), format="wav")
+    except Exception as exc:  # pragma: no cover — pydub/ffmpeg missing
+        raise NarratorCustomVoiceUnavailable(
+            f"seg {seg.seg_index}: CustomVoice WAV decode failed: {exc}"
+        ) from exc
+
+    # Short-audio guard (same gross-backstop logic as the CV3 degenerate
+    # render guard, #19692): a WAV under the char-derived floor is a
+    # degenerate render, not fast speech, and must not become a silent
+    # short MP3.
+    duration_s = len(audio) / 1000.0
+    floor_s = _customvoice_min_expected_s(plain_text)
+    if duration_s < floor_s:
+        raise NarratorCustomVoiceUnavailable(
+            f"seg {seg.seg_index}: CustomVoice short audio {duration_s:.2f}s "
+            f"< floor {floor_s:.2f}s for {len(plain_text)} chars"
+        )
+
+    try:
+        buf = io.BytesIO()
+        audio.export(buf, format="mp3", bitrate="192k")
+        mp3_bytes = buf.getvalue()
+    except Exception as exc:  # pragma: no cover — pydub/ffmpeg missing
+        raise NarratorCustomVoiceUnavailable(
+            f"seg {seg.seg_index}: WAV->MP3 conversion failed: {exc}"
+        ) from exc
+
+    mp3_path.write_bytes(mp3_bytes)
+    duration = audio_duration_mp3(mp3_bytes)
+
+    logger.info(
+        "[CustomVoice] seg %s: %d chars, %.1fs audio at %s",
+        seg.seg_index, len(plain_text), duration, endpoint,
+    )
+
+    return TTSResult(
+        seg_index=seg.seg_index,
+        speaker=seg.speaker,
+        reference_id=_CUSTOMVOICE_NARRATOR_REFERENCE_ID,
+        mp3_path=str(mp3_path),
+        duration_s=duration,
+        seed=seed,
+        engine="customvoice",
+        status="generated",
+        attempts=1,
+        text_hash=text_hash,
     )
 
 # VoiceDesign `instructions` prompt — describes the desired voice and delivery
@@ -226,7 +413,7 @@ def _text_hash(text: str) -> str:
 # Global cache: seg_index → English instruction string
 _dramatic_translations: dict[int, str] = {}
 
-# LLM batch size for translation (gpt-4o-mini, cheap)
+# LLM batch size for translation (chat mini du mapping, #14755)
 _TRANSLATION_BATCH_SIZE = 40
 
 _DRAMATIC_KEYWORD_MAP: list[tuple[list[str], str]] = [
@@ -342,7 +529,7 @@ def _get_vocal_reinforcement(instruction: str) -> str | None:
 def _translate_prompts_batch(
     segments: list[AnnotatedSegment],
 ) -> dict[int, str]:
-    """Translate all dramatic prompts via LLM (gpt-4o-mini) in batches.
+    """Translate all dramatic prompts via LLM (chat mini du mapping, #14755) in batches.
 
     Returns {seg_index: english_instruction} mapping.  Results are cached
     to ``outputs/dramatic_translations.json`` — subsequent runs skip the LLM.
@@ -369,8 +556,9 @@ def _translate_prompts_batch(
         from openai import OpenAI
         import os
 
-        client = OpenAI()  # Uses OPENAI_API_KEY from env
-        model = os.getenv("TRANSLATION_MODEL", "gpt-4o-mini")
+        client = OpenAI()  # OPENAI_API_KEY / OPENAI_BASE_URL depuis l'environnement
+        # #14755 : gpt-4o-mini (OBS 2024) -> gpt-5.6-luna (mini du mapping)
+        model = os.getenv("TRANSLATION_MODEL", "gpt-5.6-luna")
 
         system_msg = (
             "You are a voice direction translator. Convert French dramatic "
@@ -411,7 +599,6 @@ def _translate_prompts_batch(
                         {"role": "system", "content": system_msg},
                         {"role": "user", "content": user_msg},
                     ],
-                    temperature=0.3,
                     response_format={"type": "json_object"},
                 )
                 batch_result = json.loads(resp.choices[0].message.content)
@@ -815,6 +1002,300 @@ def _concat_audio_parts(audio_parts: list[bytes]) -> bytes:
         return b"".join(audio_parts)
 
 
+# ---------------------------------------------------------------------------
+# #19694 criterion 4 — Hybrid Fish route: batch narration through audio.cpp
+# ---------------------------------------------------------------------------
+# Decision ai-01 (2026-11-24): the same S2-Pro model is served two ways.
+# Batch narration goes through the local audio.cpp server (GGUF weights,
+# OpenAI-compatible /v1/audio/speech, no external API); the expressive path
+# -- the theatrical turns -- stays on the FishAudio service (:8197). The two
+# routes differ by the segment's `type`: on Boule de Suif, 265 narration
+# segments against 114 dialogue + 6 thought. `dramatic_ref` and `tags_used`
+# cannot be the discriminator: all 385 segments carry both.
+#
+# Text: the audio.cpp server receives the same tagged text as the service,
+# so the route strips no tag. Measured on Boule de Suif seg 19 (2026-11-28):
+# neither engine vocalizes the tags -- whisper large-v3-turbo WER 0.0 on 32
+# words against the untagged text, with and without tags on audio.cpp.
+#
+# Activation: env flag AUDIOCPP_FISH_ROUTING (default "0" -- the FishAudio
+# service stays the only route until a run opts in), with
+# AUDIOCPP_FISH_BASE_URL and AUDIOCPP_FISH_MODEL (the server-side entry id).
+#
+# Failure contract: an audio.cpp render that fails (server down, non-2xx,
+# unusable reference, empty body) sends the WHOLE segment back to the
+# FishAudio service. A segment is never assembled from two engines (a change
+# of timbre mid-segment is audible), and the fallback is logged and counted
+# -- never silent.
+_AUDIOCPP_FISH_ROUTING: bool = os.getenv("AUDIOCPP_FISH_ROUTING", "0") == "1"
+_AUDIOCPP_FISH_BASE_URL: str = os.getenv(
+    "AUDIOCPP_FISH_BASE_URL", "http://127.0.0.1:8198"
+).rstrip("/")
+_AUDIOCPP_FISH_MODEL: str = os.getenv("AUDIOCPP_FISH_MODEL", "fish-s2-pro")
+# P1's voice references: reference_id -> sample audio + transcript. The P1
+# manifest records absolute paths, which break on any other checkout, so the
+# sample is also looked up beside the manifest.
+_AUDIOCPP_REFERENCE_MANIFEST = (
+    BASE_DIR / "outputs" / "fishaudio_references" / "manifest.json"
+)
+# Server limit on an inline reference (``voice_ref`` of type base64): 5 MiB
+# of decoded audio.
+_AUDIOCPP_MAX_INLINE_REFERENCE_BYTES = 5 * 1024 * 1024
+
+_ROUTE_FISHAUDIO = "fishaudio"
+_ROUTE_AUDIOCPP = "audiocpp"
+# Cache key prefix of an audio.cpp render. Like the narrator engines'
+# reference_id sentinel (#19692), it stops the batch cache from serving an
+# MP3 rendered by one engine for the other when the flag is flipped.
+_AUDIOCPP_CACHE_PREFIX = "audiocpp-fish:"
+
+# seg_index -> number of audio.cpp renders spent before the fallback.
+_AUDIOCPP_FALLBACKS: dict[int, int] = {}
+# (sample path, mtime_ns, size) -> base64 WAV of a P1 reference.
+_AUDIOCPP_WAV_CACHE: dict[tuple[str, int, int], str] = {}
+
+
+def audiocpp_fallbacks() -> dict[int, int]:
+    """Segments of this process that fell back to the FishAudio service.
+
+    Maps ``seg_index`` to the number of audio.cpp renders that failed for it.
+    ``TTSResult.engine`` names the engine each delivered segment was rendered
+    by; this counter is what tells a fallback apart from a segment that went
+    to the service from the start. A test clears it through
+    ``_AUDIOCPP_FALLBACKS``.
+    """
+    return dict(_AUDIOCPP_FALLBACKS)
+
+
+def _fishaudio_route(seg: AnnotatedSegment) -> str:
+    """Engine that renders a Fish-path segment (#19694 criterion 4).
+
+    Narration goes to audio.cpp when the flag is on; dialogue and thought
+    (the theatrical turns) stay on the FishAudio service. A narrator engine
+    flag (Qwen, CosyVoice3, ...) owns narrator segments before this seam, so
+    the hybrid never claims a segment those engines render.
+    """
+    if not _AUDIOCPP_FISH_ROUTING or seg.type != "narration":
+        return _ROUTE_FISHAUDIO
+    if _selected_narrator_engine() is not None:
+        return _ROUTE_FISHAUDIO
+    return _ROUTE_AUDIOCPP
+
+
+def _segment_engine(seg: AnnotatedSegment) -> str:
+    """Engine the dispatch selects for ``seg`` (#19694): the ``engine`` stamp.
+
+    Mirrors :func:`_synthesize_segment` -- the selected narrator engine owns a
+    narrator segment, every other segment takes the Fish path and its route.
+    Raises the same ``ValueError`` as the dispatch when two narrator flags
+    are active.
+    """
+    if seg.speaker == "narrateur":
+        engine = _selected_narrator_engine()
+        if engine is not None:
+            return engine
+    return _fishaudio_route(seg)
+
+
+def _fishaudio_cache_hash(route: str, text: str) -> str:
+    """Cache key of a Fish-path segment, made engine-aware.
+
+    With the flag flipped, a stored hash from the other engine never matches:
+    the segment is re-rendered instead of being served as the wrong engine.
+    """
+    if route == _ROUTE_AUDIOCPP:
+        return _text_hash(f"{_AUDIOCPP_CACHE_PREFIX}{text}")
+    return _text_hash(text)
+
+
+def _mp3_to_wav_base64(path: Path) -> str | None:
+    """A P1 reference sample as base64 WAV, or ``None`` when unusable."""
+    try:
+        from pydub import AudioSegment
+
+        buf = io.BytesIO()
+        AudioSegment.from_file(str(path)).export(buf, format="wav")
+        wav = buf.getvalue()
+    except Exception as exc:  # pydub/ffmpeg missing, unreadable sample
+        logger.warning(
+            "audio.cpp: reference '%s' could not be converted to WAV: %s",
+            path.name, exc,
+        )
+        return None
+    if len(wav) > _AUDIOCPP_MAX_INLINE_REFERENCE_BYTES:
+        logger.warning(
+            "audio.cpp: reference '%s' is %d bytes as WAV, over the %d the "
+            "server accepts inline",
+            path.name, len(wav), _AUDIOCPP_MAX_INLINE_REFERENCE_BYTES,
+        )
+        return None
+    return base64.b64encode(wav).decode("ascii")
+
+
+def _audiocpp_reference(reference_id: str) -> tuple[str, str] | None:
+    """Cloning reference of ``reference_id``: ``(base64 WAV, transcript)``.
+
+    ``None`` when the reference cannot be inlined (no manifest, unknown id,
+    unreadable sample, over the server's limit). The caller then fails the
+    render and the segment falls back to the FishAudio service.
+    """
+    manifest = _AUDIOCPP_REFERENCE_MANIFEST
+    if not manifest.exists():
+        logger.warning("audio.cpp: reference manifest not found at %s", manifest)
+        return None
+    try:
+        entries = json.loads(manifest.read_text(encoding="utf-8"))
+        entry = next(
+            (
+                e for e in entries
+                if isinstance(e, dict) and e.get("reference_id") == reference_id
+            ),
+            None,
+        )
+    except (json.JSONDecodeError, OSError, AttributeError, TypeError) as exc:
+        logger.warning("audio.cpp: reference manifest unreadable: %s", exc)
+        return None
+    if entry is None:
+        logger.warning(
+            "audio.cpp: reference '%s' is absent from the P1 manifest", reference_id
+        )
+        return None
+
+    recorded = Path(str(entry.get("sample_mp3_path", "")))
+    sample = recorded if recorded.is_file() else (
+        manifest.parent / "samples" / f"{reference_id}.mp3"
+    )
+    if not sample.is_file():
+        logger.warning(
+            "audio.cpp: sample audio of reference '%s' not found (tried %s)",
+            reference_id, sample,
+        )
+        return None
+
+    try:
+        stat = sample.stat()
+    except OSError as exc:
+        logger.warning("audio.cpp: sample '%s' unreadable: %s", sample, exc)
+        return None
+    key = (str(sample), stat.st_mtime_ns, stat.st_size)
+    wav_b64 = _AUDIOCPP_WAV_CACHE.get(key)
+    if wav_b64 is None:
+        wav_b64 = _mp3_to_wav_base64(sample)
+        if wav_b64 is None:
+            return None
+        _AUDIOCPP_WAV_CACHE[key] = wav_b64
+    return wav_b64, str(entry.get("sample_text", ""))
+
+
+def _wav_to_mp3(wav_bytes: bytes) -> bytes | None:
+    """MP3 at 192 kbps from WAV bytes, or ``None`` when they are not audio.
+
+    The pipeline's file contract and its duration estimate both assume that
+    bitrate, as on the other narrator paths.
+    """
+    if not wav_bytes:
+        return None
+    try:
+        from pydub import AudioSegment
+
+        buf = io.BytesIO()
+        AudioSegment.from_file(io.BytesIO(wav_bytes), format="wav").export(
+            buf, format="mp3", bitrate="192k"
+        )
+        return buf.getvalue()
+    except Exception as exc:  # pragma: no cover — pydub/ffmpeg missing
+        logger.error("audio.cpp: WAV->MP3 conversion failed: %s", exc)
+        return None
+
+
+def audiocpp_fish_audio(
+    text: str,
+    reference_id: str = "",
+    seed: int = 42,
+    temperature: float = 0.7,
+    top_p: float = 0.9,
+    format: str = "mp3",
+    timeout: int = 600,
+) -> bytes | None:
+    """Synthesize speech through the local audio.cpp server (S2-Pro GGUF).
+
+    Same contract as :func:`fishaudio_tts` -- MP3 bytes on success, ``None``
+    on failure -- so the Fish path renders a chunk with either engine. The
+    request is the OpenAI-compatible ``POST /v1/audio/speech``; the voice is
+    the P1 reference of ``reference_id``, inlined as WAV because the server
+    holds no reference library of ours. The server answers WAV.
+    """
+    if format != "mp3":
+        raise ValueError(f"audiocpp_fish_audio renders MP3 only, not {format!r}")
+    reference = _audiocpp_reference(reference_id)
+    if reference is None:
+        return None
+    wav_b64, reference_text = reference
+    payload: dict = {
+        "model": _AUDIOCPP_FISH_MODEL,
+        "input": text,
+        "response_format": "wav",
+        "seed": seed,
+        "voice_ref": {"type": "base64", "data": wav_b64},
+        "reference_text": reference_text,
+        "options": {"temperature": temperature, "top_p": top_p},
+    }
+    try:
+        resp = requests.post(
+            f"{_AUDIOCPP_FISH_BASE_URL}/v1/audio/speech",
+            json=payload,
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        wav_bytes = resp.content
+    except requests.HTTPError as exc:
+        body = exc.response.text[:300] if exc.response is not None else "<no response>"
+        logger.error("audio.cpp speech error: %s body=%s", exc, body)
+        return None
+    except requests.RequestException as exc:
+        logger.error("audio.cpp speech error: %s", exc)
+        return None
+    return _wav_to_mp3(wav_bytes)
+
+
+def _fishaudio_fallback_to_service(
+    seg: AnnotatedSegment,
+    fishaudio_text: str,
+    reference_id: str,
+    seed: int,
+    mp3_path: Path,
+    *,
+    failed_chunks: int,
+    attempts: int,
+) -> TTSResult:
+    """Re-render a whole segment on the FishAudio service after audio.cpp failed.
+
+    The fallback is recorded -- log, console, :func:`audiocpp_fallbacks` --
+    and the segment is cached under the service's key, so the next audio.cpp
+    run tries it again instead of serving the service's audio as an
+    audio.cpp render.
+    """
+    _AUDIOCPP_FALLBACKS[seg.seg_index] = attempts
+    logger.warning(
+        "[P5] seg %s: audio.cpp route failed (%d chunk(s), %d render(s)) - "
+        "the whole segment goes back to the FishAudio service",
+        seg.seg_index, failed_chunks, attempts,
+    )
+    print(
+        f"  [P5] seg {seg.seg_index} audio.cpp FAILED: {failed_chunks} "
+        f"chunk(s) - falling back to FishAudio for the whole segment"
+    )
+    return _synthesize_fishaudio_path(
+        seg=seg,
+        fishaudio_text=fishaudio_text,
+        reference_id=reference_id,
+        seed=seed,
+        mp3_path=mp3_path,
+        current_hash=_text_hash(fishaudio_text),
+        _route=_ROUTE_FISHAUDIO,
+    )
+
+
 def _synthesize_fishaudio_path(
     seg: AnnotatedSegment,
     fishaudio_text: str,
@@ -822,13 +1303,23 @@ def _synthesize_fishaudio_path(
     seed: int,
     mp3_path: Path,
     current_hash: str,
+    _route: str | None = None,
 ) -> TTSResult:
     """Legacy FishAudio S2-Pro synthesis path (Issue #1600 / F4 mapping).
 
     Extracted from _synthesize_segment on 2026-09-07 (Issue #15002) so the
     narrator-routing branch can delegate to it from tests without touching
     the Qwen gateway. Non-narrator speakers always go through this path.
+
+    #19694: the same model is rendered by one of two engines, chosen per
+    segment by :func:`_fishaudio_route` -- ``audiocpp_fish_audio`` (local
+    audio.cpp server) or ``fishaudio_tts`` (FishAudio service). ``_route``
+    is given only by the fallback re-entry.
     """
+    route = _fishaudio_route(seg) if _route is None else _route
+    if route == _ROUTE_AUDIOCPP:
+        current_hash = _fishaudio_cache_hash(route, fishaudio_text)
+
     if mp3_path.exists():
         # Check if TTS text changed since last generation
         cached_hash = ""
@@ -853,6 +1344,7 @@ def _synthesize_fishaudio_path(
                 mp3_path=str(mp3_path),
                 duration_s=duration,
                 seed=seed,
+                engine=route,
                 status="cached",
                 attempts=0,
                 text_hash=current_hash,
@@ -911,31 +1403,86 @@ def _synthesize_fishaudio_path(
     # target 72C = light 3s pause, up to 30s pause at 80C+, full cooldown above.
     thermal_backoff(target_temp=72, max_temp=80, base_sleep=3.0, max_sleep=30.0)
 
+    # #19694: every chunk of the segment goes through ONE engine.
+    render = audiocpp_fish_audio if route == _ROUTE_AUDIOCPP else fishaudio_tts
+
     # If single chunk, use direct call
     if len(tts_requests) == 1:
-        audio = fishaudio_tts(**tts_requests[0])
+        audio = render(**tts_requests[0])
         attempts = 1
         if audio is None:
             thermal_wait()
-            audio = fishaudio_tts(**tts_requests[0])
+            audio = render(**tts_requests[0])
             attempts = 2
         audio_parts = [audio] if audio else []
     else:
         # Multi-chunk: synthesize SEQUENTIALLY (FishAudio is single-threaded)
         audio_results: list[bytes | None] = []
         attempts = 0
-        for req in tts_requests:
-            audio = fishaudio_tts(**req)
+        failed_chunks: list[int] = []
+        for i, req in enumerate(tts_requests, start=1):
+            audio = render(**req)
             attempts += 1
             if audio is None:
                 thermal_wait()
-                audio = fishaudio_tts(**req)
+                audio = render(**req)
                 attempts += 1
+            if not audio:
+                # A falsy render is a failed render: the single-chunk branch
+                # below already treats an empty body as a failure ("[audio] if
+                # audio else []"), so b"" must not count as a delivered chunk.
+                failed_chunks.append(i)
             audio_results.append(audio)
+
+        if failed_chunks:
+            if route == _ROUTE_AUDIOCPP:
+                # #19694: the audio.cpp route is the one with a substitute.
+                # The service re-renders the whole segment; mixing the two
+                # engines inside one segment would change timbre mid-passage.
+                return _fishaudio_fallback_to_service(
+                    seg, fishaudio_text, reference_id, seed, mp3_path,
+                    failed_chunks=len(failed_chunks), attempts=attempts,
+                )
+            # A failed chunk used to be silently DROPPED: the remaining chunks
+            # were concatenated, the segment was written and reported
+            # "generated", and the audiobook simply lost up to ~220 characters
+            # of dialogue with nothing anywhere saying so. That is the exact
+            # opposite of the contract the other render paths hold -- the Qwen
+            # client returns None "so a partial passage is never silently
+            # measured", and the single-chunk branch here fails the segment.
+            # A missing segment is visible in the report; a hole is not, so
+            # the segment fails as a whole when any of its chunks failed.
+            logger.error(
+                "[P5] seg %s: %d chunk(s) failed (%s) - segment failed, "
+                "no partial passage is shipped",
+                seg.seg_index, len(failed_chunks), failed_chunks,
+            )
+            print(
+                f"  [P5] seg {seg.seg_index} FAILED: {len(failed_chunks)} "
+                f"chunk(s) failed {failed_chunks} of {len(tts_requests)} - "
+                f"no partial passage is shipped"
+            )
+            return TTSResult(
+                seg_index=seg.seg_index,
+                speaker=seg.speaker,
+                reference_id=reference_id,
+                mp3_path="",
+                duration_s=0.0,
+                seed=seed,
+                engine=route,
+                status="failed",
+                attempts=attempts,
+                text_hash=current_hash,
+            )
 
         audio_parts = [a for a in audio_results if a is not None]
 
     if not audio_parts:
+        if route == _ROUTE_AUDIOCPP:
+            return _fishaudio_fallback_to_service(
+                seg, fishaudio_text, reference_id, seed, mp3_path,
+                failed_chunks=1, attempts=attempts,
+            )
         return TTSResult(
             seg_index=seg.seg_index,
             speaker=seg.speaker,
@@ -943,6 +1490,7 @@ def _synthesize_fishaudio_path(
             mp3_path="",
             duration_s=0.0,
             seed=seed,
+            engine=route,
             status="failed",
             attempts=attempts,
             text_hash=current_hash,
@@ -959,6 +1507,7 @@ def _synthesize_fishaudio_path(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine=route,
         status="generated",
         attempts=attempts,
         text_hash=current_hash,
@@ -969,10 +1518,12 @@ def _synthesize_segment(seg: AnnotatedSegment, fishaudio_text: str) -> TTSResult
     """Synthesize a single segment, dispatching narrateur -> Qwen VoiceDesign.
 
     F6 (Issue #15002): narrator segments are routed to Qwen3-TTS VoiceDesign
-    when NARRATOR_QWEN_ROUTING is ON (default). Every other speaker stays on
-    the legacy FishAudio S2-Pro path. On Qwen gateway failure the narrator
-    branch raises NarratorQwenUnavailable — there is no silent fallback to
-    FishAudio (acceptance #6 of #15002).
+    when NARRATOR_QWEN_ROUTING is ON (default "0" since the #19454 WER
+    measurement — the Qwen narrator degrades literary French to ~0.52 WER
+    while the FishAudio clone stays at 0.000-0.067). Every other speaker
+    stays on the legacy FishAudio S2-Pro path. On Qwen gateway failure the
+    narrator branch raises NarratorQwenUnavailable — there is no silent
+    fallback to FishAudio (acceptance #6 of #15002).
     """
     reference_id = _resolve_voice(seg)
     seed = 42 + seg.seg_index
@@ -1001,6 +1552,14 @@ def _synthesize_segment(seg: AnnotatedSegment, fishaudio_text: str) -> TTSResult
         )
     if _should_route_narrator_to("customvoice", seg):
         return _synthesize_narrator_customvoice(
+            seg=seg,
+            fishaudio_text=fishaudio_text,
+            mp3_path=mp3_path,
+            seed=seed,
+            text_hash=current_hash,
+        )
+    if _should_route_narrator_to("zonos3", seg):
+        return _synthesize_narrator_zonos3(
             seg=seg,
             fishaudio_text=fishaudio_text,
             mp3_path=mp3_path,
@@ -1075,6 +1634,12 @@ def _synthesize_narrator_qwen(
             f"seg {seg.seg_index}: empty text after stripping brackets"
         )
 
+    # Attack guard (#19739): same organ and same hard-failure contract as the
+    # CV3 narrator path -- a chunk that starts mid-text loses its attack and
+    # only the ASR sees it. The lever is the re-render (no seed on this
+    # transport), and the passage is refused if the attack is still missing.
+    attack_report: dict = {}
+
     wav_bytes = qwen_tts_voicedesign_chunked(
         plain_text,
         instructions=_QWEN_NARRATOR_INSTRUCTIONS,
@@ -1083,11 +1648,15 @@ def _synthesize_narrator_qwen(
         max_chars=_MAX_CHUNK_CHARS,
         per_chunk_timeout=290,
         gap_ms=120,
+        attack_guard=True,
+        attack_report=attack_report,
     )
     if not wav_bytes:
         raise NarratorQwenUnavailable(
-            f"seg {seg.seg_index}: Qwen returned None (gateway unreachable "
-            f"or render failed)"
+            f"seg {seg.seg_index}: Qwen returned None (gateway unreachable, "
+            f"render failed, or an attack the guard could not obtain after "
+            f"{attack_report.get('attempts', 0)} render(s) on chunk "
+            f"{attack_report.get('aborted_chunk')})"
         )
 
     # VoiceDesign returns WAV; downstream pipeline writes MP3 (same naming
@@ -1113,10 +1682,234 @@ def _synthesize_narrator_qwen(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine="qwen_voicedesign",
         status="generated",
         attempts=1,
         text_hash=text_hash,
     )
+
+
+# ---------------------------------------------------------------------------
+# Phase A0 (#25835) — Narrator routing to ZONOS3 Mini
+# ---------------------------------------------------------------------------
+
+class NarratorZonos3Unavailable(RuntimeError):
+    """Raised when ZONOS3 Mini cannot synthesize a narrator segment
+    (service not woken, unreachable, 4xx/5xx, an empty render, a
+    degenerate short render, or a render cut at the one-request
+    ceiling). Same contract as the three other narrator engines
+    (#15002 acceptance 6): hard failure, never a silent fall back to
+    FishAudio.
+    """
+
+
+# Short-audio floor for ZONOS3 (same gross-backstop logic as the CV3 and
+# CustomVoice degenerate-render guards): legitimate French speech tops out
+# well under 40 chars/s, so a whole-segment render under this floor is a
+# degenerate render, not fast speech.
+_ZONOS3_MIN_CHARS_PER_SEC = 40.0
+_ZONOS3_MIN_ABS_S = 0.20
+
+
+def _zonos3_min_expected_s(text: str) -> float:
+    """Shortest audio that could plausibly hold `text` (ZONOS3)."""
+    return max(_ZONOS3_MIN_ABS_S, len(text) / _ZONOS3_MIN_CHARS_PER_SEC)
+
+
+def _synthesize_narrator_zonos3(
+    seg: AnnotatedSegment,
+    fishaudio_text: str,
+    mp3_path: Path,
+    seed: int,
+    text_hash: str,
+) -> TTSResult:
+    """Synthesize a narrator segment via ZONOS3 Mini (`POST /v2/generate`).
+
+    The segment's FishAudio bracket tags are stripped: ZONOS3 reads the
+    request text literally and has no tag grammar.  The continuous
+    steering comes from the annotation sidecar, resolved by
+    `v4.zonos3_steering` against the directions the served bundle
+    actually exposes, with the doses centred on the served calibration;
+    `control_spans` offsets are code points of the stripped text.  An axis
+    the bundle cannot steer is reported as degraded — its FishAudio tag is
+    named in the log, never re-injected into the text.
+
+    The container does not stay resident, so the service is woken first.
+    Any wake failure, transport failure, empty render, degenerate short
+    render, or render cut at the one-request ceiling raises
+    NarratorZonos3Unavailable.
+    """
+    plain_text = _strip_brackets_for_qwen(fishaudio_text)
+    if not plain_text:
+        raise NarratorZonos3Unavailable(
+            f"seg {seg.seg_index}: empty text after stripping brackets"
+        )
+
+    # Imported here (not at module top) so hermetic tests need neither the
+    # ZONOS3 service nor pydub — the guards above run network-free.
+    from .zonos3_client import (
+        FRAME_SECONDS,
+        MAX_RENDER_SECONDS,
+        audio_duration_wav,
+        zonos3_controls,
+        zonos3_ensure_up,
+        zonos3_tts,
+    )
+    from .zonos3_steering import fallback_text, resolve_steering
+
+    # Wake before reading the bundle or rendering: a stopped container
+    # answers nothing, and a silent fall back to another engine would be
+    # the failure #15002 acceptance 6 forbids.
+    if not zonos3_ensure_up():
+        raise NarratorZonos3Unavailable(
+            f"seg {seg.seg_index}: ZONOS3 service could not be woken "
+            f"(container tts-zonos3 not healthy)"
+        )
+
+    # Resolve the segment's steering against what the server serves. The
+    # controls index is read live so the request only steers directions
+    # the loaded bundle exposes, at doses centred on its own calibration.
+    controls_index = zonos3_controls()
+    if not controls_index:
+        logger.warning(
+            "seg %s: ZONOS3 /v2/controls unreadable — no axis steered on "
+            "this render",
+            seg.seg_index,
+        )
+    annotations = _zonos3_annotations_for_segment(seg)
+    resolution = resolve_steering(annotations, controls_index)
+
+    # An axis the bundle cannot steer is reported, with the tag its intent
+    # is left to.  The tag is NOT put into the text: ZONOS3 renders what it
+    # is given (measured: a bracketed prefix lengthened the render by 0.87 s
+    # at the same seed).
+    if resolution.is_degraded:
+        logger.warning(
+            "seg %s: ZONOS3 axes not steered: %s (FishAudio tags left out "
+            "of the text: %s)",
+            seg.seg_index,
+            resolution.degraded_axes,
+            fallback_text(resolution.fallback_tags) or "none",
+        )
+    text = plain_text
+
+    audio, seed_used = zonos3_tts(
+        text,
+        reference_id=_ZONOS3_NARRATOR_REFERENCE_ID,
+        reference_audio_path=_ZONOS3_NARRATOR_REFERENCE_CLIP,
+        seed=seed,
+        controls=resolution.controls or None,
+        control_spans=resolution.control_spans or None,
+    )
+    if not audio:
+        raise NarratorZonos3Unavailable(
+            f"seg {seg.seg_index}: ZONOS3 returned no audio (service "
+            f"unreachable, 4xx/5xx, or a render failure)"
+        )
+
+    # Duration is read from the WAV header (the M4B chaptering step
+    # consumes it); a render under the char-derived floor is degenerate.
+    duration_s = audio_duration_wav(audio)
+    floor_s = _zonos3_min_expected_s(plain_text)
+    # A 0s render is degenerate too: it must fail, not pass as "generated".
+    if duration_s < floor_s:
+        raise NarratorZonos3Unavailable(
+            f"seg {seg.seg_index}: ZONOS3 render {duration_s:.2f}s is under "
+            f"the plausibility floor {floor_s:.2f}s for {len(plain_text)} "
+            f"chars — degenerate render, not fast speech"
+        )
+
+    # The server cuts a render at its frame budget without any signal
+    # (measured 2026-11-27: 1 991 audio frames = 132.733 s, and a longer
+    # text lands exactly there).  A render at the ceiling was cut, so the
+    # segment cannot ship as rendered.
+    ceiling_s = MAX_RENDER_SECONDS - 2 * FRAME_SECONDS
+    if duration_s >= ceiling_s:
+        raise NarratorZonos3Unavailable(
+            f"seg {seg.seg_index}: ZONOS3 render reached the one-request "
+            f"ceiling ({duration_s:.3f}s >= {ceiling_s:.3f}s) for "
+            f"{len(text)} chars — the text was cut, split the segment"
+        )
+
+    # Write the rendered audio: the narrator engine contract is an MP3 at
+    # 192 kbps (matching the other narrator paths). Convert when pydub is
+    # available, otherwise keep the WAV. `written_path` tracks the file that
+    # is actually on disk so the result never points at a .mp3 that was
+    # never written (a missing pydub writes a .wav, not the .mp3).
+    written_path = mp3_path
+    try:
+        from pydub import AudioSegment
+
+        audio_segment = AudioSegment.from_file(io.BytesIO(audio), format="wav")
+        buffer = io.BytesIO()
+        audio_segment.export(buffer, format="mp3", bitrate="192k")
+        written_path.write_bytes(buffer.getvalue())
+    except Exception:  # pragma: no cover — pydub/ffmpeg missing
+        written_path = mp3_path.with_suffix(".wav")
+        written_path.write_bytes(audio)
+
+    return TTSResult(
+        seg_index=seg.seg_index,
+        speaker=seg.speaker,
+        reference_id=_NARRATOR_ENGINE_REFERENCE_IDS["zonos3"],
+        mp3_path=str(written_path),
+        duration_s=duration_s,
+        # The seed the runtime reports in X-Seed is the one recorded in
+        # the manifest (acceptance #6: captured, never invented). When the
+        # header is absent the field stays None — substituting the requested
+        # seed here would record a value the runtime never reported.
+        seed=seed_used,
+        engine="zonos3",
+        status="generated",
+        attempts=1,
+        text_hash=text_hash,
+    )
+
+
+def _zonos3_annotations_for_segment(seg: AnnotatedSegment) -> list:
+    """Derive ZONOS3 steering annotations for a segment.
+
+    The rich source is the annotation sidecar written by P4
+    (`p4_annotation.py`), which this reads when present. In the absence
+    of a sidecar entry, the segment's FishAudio tags seed a conservative,
+    rule-derived annotation so the engine is never left un-steered: the
+    mapping is the one declared in `zonos3_steering.AXIS_MAPPINGS`, and
+    the source is recorded as "rule" so a disputed render can be traced
+    back to a rule, not to a silent LLM call.
+    """
+    sidecar = _load_zonos3_sidecar()
+    # A sidecar hit means the LLM/human decided; use it verbatim.
+    sidecar_entries = sidecar.for_segment(seg.seg_index)
+    if sidecar_entries:
+        return sidecar_entries
+
+    # Rule fallback: map the segment's FishAudio tags to the nearest axis
+    # (the deterministic bridge shared with P4's sidecar writer).
+    from .zonos3_steering import annotations_from_tags
+
+    return annotations_from_tags(seg.seg_index, seg.tags_used)
+
+
+def _load_zonos3_sidecar():
+    """Load the P4 annotation sidecar, or an empty batch if absent.
+
+    The sidecar is written beside the FishAudio tag output by
+    `p4_annotation.py`; reading it here (rather than threading it
+    through the call stack) keeps the narrator branch self-contained.
+    A missing sidecar is not an error: the rule fallback then applies.
+    """
+    from .schemas import Zonos3AnnotationBatch
+
+    path = BASE_DIR / "outputs" / "zonos3_annotations_v4.json"
+    if not path.exists():
+        return Zonos3AnnotationBatch()
+    try:
+        import json as _json
+
+        return Zonos3AnnotationBatch.model_validate(_json.loads(path.read_text()))
+    except Exception as exc:
+        logger.warning("Could not read ZONOS3 sidecar at %s: %s", path, exc)
+        return Zonos3AnnotationBatch()
 
 
 def _narrator_engine_flags() -> dict[str, bool]:
@@ -1125,6 +1918,7 @@ def _narrator_engine_flags() -> dict[str, bool]:
         "qwen_voicedesign": _NARRATOR_QWEN_ROUTING,
         "cosyvoice3": _NARRATOR_COSYVOICE3_ROUTING,
         "customvoice": _NARRATOR_CUSTOMVOICE_ROUTING,
+        "zonos3": _NARRATOR_ZONOS3_ROUTING,
     }
 
 
@@ -1227,6 +2021,78 @@ _CV3_RENDER_ATTEMPTS = 5
 # attempt 0 reproduces the pre-guard seed exactly, so a healthy chunk renders
 # bit-identically and only a degenerate one is perturbed.
 _CV3_RETRY_SEED_STRIDE = 104_729  # prime, unrelated to seed + seg_index
+
+# Attack guard (#19739, phase 2): a chunk that passes the duration floor can
+# still start mid-text -- the onset-drop measured in phase 1 (PR #19699) is
+# seed-dependent and invisible to any duration check (the chars/s bands of
+# clean and omitting renders overlap fully), so only the ASR can see it. The
+# verdict organ is v4.attack_guard (delivered by #21459); this loop is where
+# it plugs in: a floor-passing render is accepted only if the ASR hears the
+# chunk's first words, otherwise the same spaced-seed re-roll that answers a
+# degenerate render answers the dropped attack. V4_ATTACK_GUARD=off restores
+# the pre-guard acceptance (one ASR call less) -- that is the A/B arm the
+# measured comparison needs, not a production mode: a run with the guard off
+# ships the onset-drop the issue exists to close.
+_ATTACK_GUARD_ENV = "V4_ATTACK_GUARD"
+_ATTACK_GUARD_ASR_BASE_URL_ENV = "V4_ASR_BASE_URL"
+# Same endpoint and model as the omission organ p7 (localhost:8190,
+# large-v3-turbo): the guard must measure exactly what p7 measures, so an
+# "attack dropped" verdict and a p7 omission span cannot diverge.
+_ATTACK_GUARD_ASR_BASE_URL = "http://localhost:8190"
+
+
+def _attack_guard_enabled() -> bool:
+    """V4_ATTACK_GUARD reads on, off, 0/1 -- default ON (the correction is the
+    phase-2 deliverable, not an opt-in)."""
+    return os.getenv(_ATTACK_GUARD_ENV, "on").strip().lower() not in {
+        "0", "off", "no", "false",
+    }
+
+
+def _resolve_attack_asr():
+    """wav path -> transcript, on the organ's http client (asr_http).
+
+    The callable is resolved per segment, not at import: tests inject their
+    own, and the run can point V4_ASR_BASE_URL at the Whisper server of the
+    machine that carries the services.
+    """
+    from .attack_guard import asr_http
+
+    base_url = os.getenv(
+        _ATTACK_GUARD_ASR_BASE_URL_ENV, _ATTACK_GUARD_ASR_BASE_URL
+    )
+
+    def _transcribe(wav_path) -> str:
+        return asr_http({"audio": str(wav_path)}, base_url=base_url)
+
+    return _transcribe
+
+
+def _cv3_attack_verdict(candidate, sr, chunk, chunk_index, chunk_seed, asr_fn, tmp_dir):
+    """Floor passed -- does the ASR hear the chunk's first words? (#19739)
+
+    Writes the candidate to a scratch wav (the organ's clients read a file),
+    transcribes it with the injected asr_fn and delegates the verdict to
+    attack_guard.evaluate_chunk. Returns the organ's verdict dict; the caller
+    decides what a dropped attack costs.
+    """
+    import torchaudio
+
+    from .attack_guard import evaluate_chunk
+
+    wav_path = Path(tmp_dir) / f"chunk_{chunk_index}_attack.wav"
+    torchaudio.save(str(wav_path), candidate, sr, format="wav")
+    transcript = asr_fn(wav_path)
+    return evaluate_chunk(
+        {
+            "chunk_index": chunk_index,
+            "text": chunk,
+            "seed": chunk_seed,
+            "engine": "cosyvoice3",
+            "audio": str(wav_path),
+        },
+        transcript,
+    )
 
 # CosyVoice3 AutoModel: ~3.4 GB VRAM, tens of seconds to load — one instance
 # per process, not per segment.
@@ -1488,54 +2354,106 @@ def _synthesize_narrator_cosyvoice3(
     prompt_text = cv3_client.PROMPT_TEXT_ZH + cv3_client.ENDOFPROMPT
     sr = int(model.sample_rate)
 
+    # Attack guard (#19739): on by default -- see _attack_guard_enabled. The
+    # ASR callable is resolved once per segment; the scratch dir holds the
+    # candidate wavs the organ's clients transcribe (system temp, never the
+    # repo, and it goes away with the segment).
+    attack_asr = _resolve_attack_asr() if _attack_guard_enabled() else None
+    tmp_ctx = (
+        tempfile.TemporaryDirectory(prefix="v4_attack_guard_")
+        if attack_asr is not None
+        else contextlib.nullcontext(None)
+    )
+
     t0 = time.time()
     wavs = []
     attempts = 0
-    for i, chunk in enumerate(chunks):
-        floor_s = _cv3_min_expected_s(chunk)
-        wav = None
-        last_dur = 0.0
-        last_exc: Exception | None = None
-        for attempt in range(_CV3_RENDER_ATTEMPTS):
-            attempts += 1
-            # attempt 0 keeps the pre-guard seed, so a healthy chunk is
-            # unchanged and only a degenerate one is perturbed.
-            torch.manual_seed(seed + i + attempt * _CV3_RETRY_SEED_STRIDE)
-            try:
-                gen = model.inference_zero_shot(
-                    chunk, prompt_text, str(asset_wav), stream=False
+    attack_checks = 0
+    attack_rerolls = 0
+    with tmp_ctx as attack_tmp:
+        for i, chunk in enumerate(chunks):
+            floor_s = _cv3_min_expected_s(chunk)
+            wav = None
+            last_dur = 0.0
+            last_exc: Exception | None = None
+            last_attack: dict | None = None
+            for attempt in range(_CV3_RENDER_ATTEMPTS):
+                attempts += 1
+                # attempt 0 keeps the pre-guard seed, so a healthy chunk is
+                # unchanged and only a degenerate one is perturbed. The same
+                # formula answers a dropped attack (attack_guard.spaced_seed).
+                chunk_seed = seed + i + attempt * _CV3_RETRY_SEED_STRIDE
+                torch.manual_seed(chunk_seed)
+                try:
+                    gen = model.inference_zero_shot(
+                        chunk, prompt_text, str(asset_wav), stream=False
+                    )
+                    parts = [j["tts_speech"] for j in gen]
+                    candidate = (
+                        torch.cat(parts, dim=-1) if len(parts) > 1 else parts[0]
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    # The crash and the silent 0.04 s are the same event: too few
+                    # speech tokens. Here the mel was short enough to break the f0
+                    # predictor's conv1d before anything was yielded, so it is the
+                    # same re-roll that answers it.
+                    last_exc, last_dur = exc, 0.0
+                else:
+                    last_dur = candidate.shape[-1] / sr
+                    if last_dur >= floor_s:
+                        if attack_asr is None:
+                            wav = candidate
+                            break
+                        attack_checks += 1
+                        verdict = _cv3_attack_verdict(
+                            candidate, sr, chunk, i, chunk_seed,
+                            attack_asr, attack_tmp,
+                        )
+                        if verdict["attack_dropped"]:
+                            attack_rerolls += 1
+                            last_attack = verdict
+                            logger.warning(
+                                "[CV3] seg %s chunk %d/%d attempt %d/%d: attack "
+                                "dropped (%s, %d leading word(s) lost) - re-"
+                                "rolling seed (#19739)",
+                                seg.seg_index, i + 1, len(chunks), attempt + 1,
+                                _CV3_RENDER_ATTEMPTS, verdict["reason"],
+                                verdict["n_missing_leading"],
+                            )
+                            continue
+                        wav = candidate
+                        break
+                logger.warning(
+                    "[CV3] seg %s chunk %d/%d attempt %d/%d: degenerate render "
+                    "(%.2fs for %d chars, floor %.2fs%s) - re-rolling seed",
+                    seg.seg_index, i + 1, len(chunks), attempt + 1,
+                    _CV3_RENDER_ATTEMPTS, last_dur, len(chunk), floor_s,
+                    f", {type(last_exc).__name__}" if last_exc else "",
                 )
-                parts = [j["tts_speech"] for j in gen]
-                candidate = torch.cat(parts, dim=-1) if len(parts) > 1 else parts[0]
-            except Exception as exc:  # noqa: BLE001
-                # The crash and the silent 0.04 s are the same event: too few
-                # speech tokens. Here the mel was short enough to break the f0
-                # predictor's conv1d before anything was yielded, so it is the
-                # same re-roll that answers it.
-                last_exc, last_dur = exc, 0.0
-            else:
-                last_dur = candidate.shape[-1] / sr
-                if last_dur >= floor_s:
-                    wav = candidate
-                    break
-            logger.warning(
-                "[CV3] seg %s chunk %d/%d attempt %d/%d: degenerate render "
-                "(%.2fs for %d chars, floor %.2fs%s) - re-rolling seed",
-                seg.seg_index, i + 1, len(chunks), attempt + 1,
-                _CV3_RENDER_ATTEMPTS, last_dur, len(chunk), floor_s,
-                f", {type(last_exc).__name__}" if last_exc else "",
-            )
-        if wav is None:
-            # Hard failure, never a silent short MP3: the run counts it in
-            # Failed, which is honest, where a 0.10 s file is not.
-            raise NarratorCosyVoice3Unavailable(
-                f"seg {seg.seg_index}: chunk {i + 1}/{len(chunks)} still "
-                f"degenerate after {_CV3_RENDER_ATTEMPTS} attempts (last "
-                f"{last_dur:.2f}s for {len(chunk)} chars, floor "
-                f"{floor_s:.2f}s): {chunk[:60]!r}"
-            ) from last_exc
-        wavs.append(wav)
+            if wav is None:
+                # Hard failure, never a silent short MP3: the run counts it in
+                # Failed, which is honest, where a 0.10 s file is not.
+                if last_attack is not None and last_dur >= floor_s:
+                    raise NarratorCosyVoice3Unavailable(
+                        f"seg {seg.seg_index}: chunk {i + 1}/{len(chunks)} "
+                        f"attack still dropped after {_CV3_RENDER_ATTEMPTS} "
+                        f"attempts (last verdict: {last_attack['reason']}, "
+                        f"{last_attack['n_missing_leading']} leading word(s) "
+                        f"lost): {chunk[:60]!r} (#19739)"
+                    )
+                raise NarratorCosyVoice3Unavailable(
+                    f"seg {seg.seg_index}: chunk {i + 1}/{len(chunks)} still "
+                    f"degenerate after {_CV3_RENDER_ATTEMPTS} attempts (last "
+                    f"{last_dur:.2f}s for {len(chunk)} chars, floor "
+                    f"{floor_s:.2f}s): {chunk[:60]!r}"
+                ) from last_exc
+            wavs.append(wav)
     elapsed = time.time() - t0
+    if attack_asr is not None:
+        logger.info(
+            "[CV3] seg %s: attack guard checked %d render(s), re-rolled %d (#19739)",
+            seg.seg_index, attack_checks, attack_rerolls,
+        )
 
     pause = torch.zeros(1, int(_CV3_PAUSE_S * sr))
     parts_audio: list[torch.Tensor] = []
@@ -1577,6 +2495,7 @@ def _synthesize_narrator_cosyvoice3(
         mp3_path=str(mp3_path),
         duration_s=duration,
         seed=seed,
+        engine="cosyvoice3",
         status="generated",
         attempts=attempts,
         text_hash=text_hash,
@@ -1635,7 +2554,9 @@ def _synthesize_batch(
         reference_id = _resolve_voice(seg)
         seed = 42 + seg.seg_index
         mp3_path = TTS_DIR / f"seg_{seg.seg_index:04d}_{seg.speaker}.mp3"
-        current_hash = _text_hash(text)
+        # #19694: the expected hash carries the Fish-path engine, so the quick
+        # pass cannot serve an MP3 rendered by the other engine as cached.
+        current_hash = _fishaudio_cache_hash(_fishaudio_route(seg), text)
 
         cache_ok = (
             mp3_path.exists() and cached_hashes.get(seg.seg_index) == current_hash
@@ -1664,6 +2585,7 @@ def _synthesize_batch(
                 mp3_path=str(mp3_path),
                 duration_s=duration,
                 seed=seed,
+                engine=_segment_engine(seg),
                 status="cached",
                 attempts=0,
                 text_hash=current_hash,
@@ -1690,7 +2612,11 @@ def _synthesize_batch(
             seg_idx = futures[future]
             try:
                 results[seg_idx] = future.result()
-            except NarratorQwenUnavailable:
+            except (
+                NarratorQwenUnavailable,
+                NarratorCustomVoiceUnavailable,
+                NarratorZonos3Unavailable,
+            ):
                 # Hard failure by contract (acceptance #6 of #15002, cf the
                 # class docstring): the narrator routing exists to SURFACE the
                 # Qwen regression #1028. Recording a missing narrator segment
@@ -1700,6 +2626,13 @@ def _synthesize_batch(
                 # that guard only fires when NOTHING at all was generated.
                 # Propagate: the pass aborts instead of shipping an audiobook
                 # with narrator segments missing.
+                # NarratorCustomVoiceUnavailable joins the list: the
+                # CustomVoice route raises its own typed error, and the
+                # generic handler below would otherwise absorb it.
+                # NarratorZonos3Unavailable joins the list for the same
+                # reason (#25835): the ZONOS3 route raises its own typed
+                # error, and the generic handler below would otherwise
+                # absorb it and ship a segment as a survivable failure.
                 raise
             except Exception as exc:
                 # Surface the cause FIRST: a failure record that itself
@@ -1712,6 +2645,12 @@ def _synthesize_batch(
                     "seg %s synthesis failed: %s", seg_idx, exc, exc_info=True
                 )
                 print(f"  [P5] seg {seg_idx} FAILED: {type(exc).__name__}: {exc}")
+                try:
+                    failed_engine = _segment_engine(seg_by_idx[seg_idx])
+                except ValueError:
+                    # Two narrator flags: the dispatch raised that same error,
+                    # the one logged above. No engine was selected.
+                    failed_engine = ""
                 results[seg_idx] = TTSResult(
                     seg_index=seg_idx,
                     speaker=seg_by_idx[seg_idx].speaker,
@@ -1719,6 +2658,7 @@ def _synthesize_batch(
                     mp3_path="",
                     duration_s=0.0,
                     seed=0,
+                    engine=failed_engine,
                     status="failed",
                     attempts=0,
                     text_hash="",
@@ -1811,6 +2751,15 @@ def run(force: bool = False) -> Path:
     print(f"[P5] Done: {results_path}")
     print(f"  Generated: {generated}, Cached: {cached}, Failed: {failed}")
     print(f"  Total duration: {total_duration:.1f}s ({total_duration/60:.1f}min)")
+    # #19694: which engine rendered how many segments. A pre-field manifest
+    # (relaunch on an older tts_results.json through the cache) reads "".
+    engines: dict[str, int] = {}
+    for r in results:
+        engines[r.engine] = engines.get(r.engine, 0) + 1
+    print(
+        "  Engines: "
+        + ", ".join(f"{engine}={count}" for engine, count in sorted(engines.items()))
+    )
 
     if generated == 0 and cached == 0 and failed > 0:
         raise RuntimeError(

@@ -159,7 +159,7 @@ Chaque entry = 1 audit de famille/source, avec :
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/` (20 .ipynb : 9 .NET C# jumeaux + 8 Python + 2 Python-WSL + 1 difflogic kernel custom) |
 | Owner-lane | **SymbolicAI owner-floue** (Argumentum c.371-372 doctrine, owner-floue sur substance SymbolicAI) |
 | Date audit | 2026-07-09 (c.390) |
 | Auditeur | `myia-po-2025:CoursIA-2` |
@@ -383,22 +383,22 @@ Post-c.390 PR #5840 (entry #003 SymbolicLearning audit axe-2), pivot vers substa
 | Nb | Cells | Code | EXEC | Err | Stubs C.1 | Kernel | Outils SOTA | Verdict |
 |----|-------|------|------|-----|-----------|--------|-------------|---------|
 | DecInfer-01-Utility-Foundations | 30 | 16 | 16/16 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (Variable<double>, expectations) | **SOTA-OK** |
-| **DecInfer-02-Lean-ExpectedUtility** | 14 | 5 | 5/5 | 0 | 0 | **lean4-wsl** | **Lean 4 formel** (von Neumann–Morgenstern 0-sorry) | **SOTA-OK** |
-| DecInfer-03-Utility-Money | 50 | 22 | 22/22 | 0 | 0 | .net-csharp | Microsoft.Infer.NET + Bernoulli mixtures (Saint-Petersbourg / Friedman-Savage / Arrow-Pratt) | **SOTA-OK** |
-| DecInfer-04-Multi-Attribute | 50 | 23 | 23/23 | 0 | 0 | .net-csharp | Microsoft.Infer.NET + CPLEX/GLPK (LP additives pondérés) | **SOTA-OK** |
-| DecInfer-05-Decision-Networks | 35 | 17 | 17/17 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (influence diagrams Variable<int>) | **SOTA-OK** |
-| DecInfer-06-Value-Information | 38 | 19 | 19/19 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (EVPI/Expected Value of Perfect Information) | **SOTA-OK** |
-| DecInfer-07-Expert-Systems | 32 | 14 | 14/14 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (decision rules + uncertainty propagation) | **SOTA-OK** |
-| DecInfer-08-Sequential | 32 | 14 | 14/14 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (dynamic decision processes backward induction) | **SOTA-OK** |
-| **DecInfer-09-Lean-Gittins** | 25 | 10 | 10/10 | 0 | 0 | **lean4-wsl** | **Lean 4 formel** (Gittins index preuves partielles) | **SOTA-OK** |
-| DecInfer-10-Thompson-Sampling | 28 | 12 | 12/12 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (Beta-Bernoulli Thompson sampling bayésien) | **SOTA-OK** |
-| DecPyMC-1-Utility-Foundations | 28 | 12 | 12/12 | 0 | 0 | python3 | PyMC + ArviZ (utility curves posteriors) | **SOTA-OK** |
-| DecPyMC-2-Utility-Money | 60 | 28 | 28/28 | 0 | 0 | python3 | PyMC + ArviZ (CARA/CRRA Savage/Friedman) | **SOTA-OK** |
-| DecPyMC-3-Multi-Attribute | 50 | 25 | 25/25 | 0 | 0 | python3 | PyMC + ArviZ (multi-attribute utility theory posteriors) | **SOTA-OK** |
-| DecPyMC-4-Decision-Networks | 32 | 14 | 14/14 | 0 | 0 | python3 | PyMC + ArviZ (influence diagrams) | **SOTA-OK** |
-| DecPyMC-5-Value-Information | 65 | 29 | 29/29 | 0 | 0 | python3 | PyMC + ArviZ (EVPI/EVSI computation) | **SOTA-OK** |
-| DecPyMC-6-Expert-Systems | 48 | 22 | 22/22 | 0 | 0 | python3 | PyMC + ArviZ (expert fusion pondération bayésienne) | **SOTA-OK** |
-| DecPyMC-7-Sequential | 50 | 23 | 23/23 | 0 | 0 | python3 | PyMC + ArviZ (sequential decision, Bellman-style) | **SOTA-OK** |
+| **DecInfer-01b-Lean-ExpectedUtility** | 14 | 5 | 5/5 | 0 | 0 | **lean4-wsl** | **Lean 4 formel** (von Neumann–Morgenstern 0-sorry) | **SOTA-OK** |
+| DecInfer-02-Utility-Money | 50 | 22 | 22/22 | 0 | 0 | .net-csharp | Microsoft.Infer.NET + Bernoulli mixtures (Saint-Petersbourg / Friedman-Savage / Arrow-Pratt) | **SOTA-OK** |
+| DecInfer-03-Multi-Attribute | 50 | 23 | 23/23 | 0 | 0 | .net-csharp | Microsoft.Infer.NET + CPLEX/GLPK (LP additives pondérés) | **SOTA-OK** |
+| DecInfer-04-Decision-Networks | 35 | 17 | 17/17 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (influence diagrams Variable<int>) | **SOTA-OK** |
+| DecInfer-05-Value-Information | 38 | 19 | 19/19 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (EVPI/Expected Value of Perfect Information) | **SOTA-OK** |
+| DecInfer-06-Expert-Systems | 32 | 14 | 14/14 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (decision rules + uncertainty propagation) | **SOTA-OK** |
+| DecInfer-07-Sequential | 32 | 14 | 14/14 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (dynamic decision processes backward induction) | **SOTA-OK** |
+| **DecInfer-07b-Lean-Gittins** | 25 | 10 | 10/10 | 0 | 0 | **lean4-wsl** | **Lean 4 formel** (Gittins index preuves partielles) | **SOTA-OK** |
+| DecInfer-08-Thompson-Sampling | 28 | 12 | 12/12 | 0 | 0 | .net-csharp | Microsoft.Infer.NET (Beta-Bernoulli Thompson sampling bayésien) | **SOTA-OK** |
+| DecPyMC-01-Utility-Foundations | 28 | 12 | 12/12 | 0 | 0 | python3 | PyMC + ArviZ (utility curves posteriors) | **SOTA-OK** |
+| DecPyMC-02-Utility-Money | 60 | 28 | 28/28 | 0 | 0 | python3 | PyMC + ArviZ (CARA/CRRA Savage/Friedman) | **SOTA-OK** |
+| DecPyMC-03-Multi-Attribute | 50 | 25 | 25/25 | 0 | 0 | python3 | PyMC + ArviZ (multi-attribute utility theory posteriors) | **SOTA-OK** |
+| DecPyMC-04-Decision-Networks | 32 | 14 | 14/14 | 0 | 0 | python3 | PyMC + ArviZ (influence diagrams) | **SOTA-OK** |
+| DecPyMC-05-Value-Information | 65 | 29 | 29/29 | 0 | 0 | python3 | PyMC + ArviZ (EVPI/EVSI computation) | **SOTA-OK** |
+| DecPyMC-06-Expert-Systems | 48 | 22 | 22/22 | 0 | 0 | python3 | PyMC + ArviZ (expert fusion pondération bayésienne) | **SOTA-OK** |
+| DecPyMC-07-Sequential | 50 | 23 | 23/23 | 0 | 0 | python3 | PyMC + ArviZ (sequential decision, Bellman-style) | **SOTA-OK** |
 | Do-Calculus-Bridge | 22 | 10 | 10/10 | 0 | 0 | coursia-ml-training | **dowhy** (Microsoft) + **Do-Calculus** Pearl (backdoor/front-door) | **SOTA-OK** |
 
 **Total** : 18/18 EXEC_PROVED · 315 cellules code remplies · 0 erreur runtime · 0 violation C.1 réelle.
@@ -413,8 +413,8 @@ Post-c.390 PR #5840 (entry #003 SymbolicLearning audit axe-2), pivot vers substa
 
 ### Disclosures honnêtes vérifiées
 
-- (a) `DecInfer-02-Lean-ExpectedUtility.ipynb` = Lean 4 formel companion **0-sorry** pour la direction sound du théorème de représentation d'utilité espérée de von Neumann–Morgenstern (cf cellule [18] Conclusion : "0-sorry pour la direction sound"). La direction completeness (rationalité ⟹ représentation) reste **gated** sur Mathlib4 stabilisation des `ConvexCone` / `BoundedConvexSet`, honest disclosure dans la cellule [4].
-- (b) `DecInfer-09-Lean-Gittins.ipynb` = Lean 4 formel pour Gittins index (cellule [22] Résumé enseignant) : définitions formalisées (BanditArm, BanditProcess), preuves partielles honnêtement disclosées, **état actuel = scaffolding + certitudes BornesSup** (gated sur `lake build` 100%).
+- (a) `DecInfer-01b-Lean-ExpectedUtility.ipynb` = Lean 4 formel companion **0-sorry** pour la direction sound du théorème de représentation d'utilité espérée de von Neumann–Morgenstern (cf cellule [18] Conclusion : "0-sorry pour la direction sound"). La direction completeness (rationalité ⟹ représentation) reste **gated** sur Mathlib4 stabilisation des `ConvexCone` / `BoundedConvexSet`, honest disclosure dans la cellule [4].
+- (b) `DecInfer-07b-Lean-Gittins.ipynb` = Lean 4 formel pour Gittins index (cellule [22] Résumé enseignant) : définitions formalisées (BanditArm, BanditProcess), preuves partielles honnêtement disclosées, **état actuel = scaffolding + certitudes BornesSup** (gated sur `lake build` 100%).
 - (c) `Do-Calculus-Bridge.ipynb` cellule 5 = commentaire explicite sur advisory dowhy (chemin absolu fuit) — disclosed honnêtement comme **info utile d'identification causale**, pas scrubbé (Stop & Repair respecté, cf [secrets-hygiene.md](../../.claude/rules/secrets-hygiene.md) règle 6 + [[feedback-no-cell-output-scrubbing]]).
 
 **Workaround dégradé** : 0/18 (3 occurrences du mot « workaround » vérifiées = toutes disclosures honnêtes ci-dessus, pas de workaround réel).
@@ -423,15 +423,15 @@ Post-c.390 PR #5840 (entry #003 SymbolicLearning audit axe-2), pivot vers substa
 
 Chaque notebook pose un problème de **théorie de la décision** avancé qui exerce la capacité distinctive du moteur :
 
-- **DecInfer-01/DecPyMC-1** : Utility foundations (axiomes von Neumann–Morgenstern) — courbes d'utilité, concavité/convexité, certainty equivalent
-- **DecInfer-02/DecInfer-09** : Lean 4 formel (preuve sound représentation vNM + Gittins index) — fondation mathématique
-- **DecInfer-03/DecPyMC-2** : Utility of money — Saint-Petersbourg paradoxe, Friedman-Savage, Arrow-Pratt RRA, CARA/CRRA
-- **DecInfer-04/DecPyMC-3** : Multi-attribute utility (MAUT) — pondérations additives, dominance stochastique
-- **DecInfer-05/DecPyMC-4** : Decision networks (influence diagrams) — backward induction sur DAG décision/chance/valeur
-- **DecInfer-06/DecPyMC-5** : Value of information (EVPI) — Expected Value of Perfect Information, EVSI
-- **DecInfer-07/DecPyMC-6** : Expert systems — fusion de jugements experts par pondération bayésienne de précision
-- **DecInfer-08/DecPyMC-7** : Sequential decisions — dynamic programming, Bellman-style backward induction
-- **DecInfer-10** : Thompson Sampling — bandits manchots bayésiens (Beta-Bernoulli conjugué, posterior updating)
+- **DecInfer-01/DecPyMC-01** : Utility foundations (axiomes von Neumann–Morgenstern) — courbes d'utilité, concavité/convexité, certainty equivalent
+- **DecInfer-01b/DecInfer-07b** : Lean 4 formel (preuve sound représentation vNM + Gittins index) — fondation mathématique
+- **DecInfer-02/DecPyMC-02** : Utility of money — Saint-Petersbourg paradoxe, Friedman-Savage, Arrow-Pratt RRA, CARA/CRRA
+- **DecInfer-03/DecPyMC-03** : Multi-attribute utility (MAUT) — pondérations additives, dominance stochastique
+- **DecInfer-04/DecPyMC-04** : Decision networks (influence diagrams) — backward induction sur DAG décision/chance/valeur
+- **DecInfer-05/DecPyMC-05** : Value of information (EVPI) — Expected Value of Perfect Information, EVSI
+- **DecInfer-06/DecPyMC-06** : Expert systems — fusion de jugements experts par pondération bayésienne de précision
+- **DecInfer-07/DecPyMC-07** : Sequential decisions — dynamic programming, Bellman-style backward induction
+- **DecInfer-08** : Thompson Sampling — bandits manchots bayésiens (Beta-Bernoulli conjugué, posterior updating)
 - **Do-Calculus-Bridge** : dowhy (Microsoft) + backdoor adjustment — causal inference Pearl
 
 **Capacité distinctive exercée** : aucun notebook ne dégrade à une baseline triviale. Chaque notebook pose un problème où **seule la mécanique bayésienne ou l'inférence probabiliste** apporte la bonne réponse (vs heuristique déterministe naïve).
@@ -465,7 +465,7 @@ Couvre 5ᵉ famille du ledger (ML/ML.Net → Tweety → SymbolicLearning → Sem
 | **L289** (anti-doublon temporel) | OK | Entry #005 ≠ entry #001/#002/#003/#004 = substance distincte (DecisionTheory vs ML/ML.Net vs Tweety vs SymbolicLearning vs SemanticWeb) |
 | **L327** (`+N/-0` purement additif) | OK | Modifs = cumul table update (4 lignes remplacées) + entry #005 appendu, 0 ligne supprimée |
 | **L335** (anti-monoculture) | OK | pivot post-c.396 PR #5859 vers substance NEUVE audit axe-2 owner po-2025 strict, pas 11ᵉ+ PR i18n monotone gated, ≠ re-sweep monotone #5780, ≠ clôture admin #5661, ≠ Argumentum PR-A #5721 close c.371+c.393 |
-| **L378 durcie** (G.1 2× audit+commit) | OK | Audit direct G.1 lecture exhaustive 18 nb, 3 disclosures honnêtes vérifiées (Lean DecInfer-02 vNM sound 0-sorry, DecInfer-09 Gittins scaffolding, Do-Calculus-Bridge dowhy advisory), 0 violation C.1, 0 workaround dégradé |
+| **L378 durcie** (G.1 2× audit+commit) | OK | Audit direct G.1 lecture exhaustive 18 nb, 3 disclosures honnêtes vérifiées (Lean DecInfer-01b vNM sound 0-sorry, DecInfer-07b Gittins scaffolding, Do-Calculus-Bridge dowhy advisory), 0 violation C.1, 0 workaround dégradé |
 | **Stop & Repair** (no scrub) | OK | 0 modification de cellule, audit purement consultatif |
 | **SOTA 5 verdicts** | OK | 18/18 SOTA-OK (8 DecInfer Microsoft.Infer.NET, 2 Lean 4 WSL, 7 DecPyMC PyMC+ArviZ, 1 Causal-Bridges dowhy) |
 | **0 parasite CJK** | OK | 4 ranges Unicode scannés (CJK Unified U+4E00-U+9FFF, CJK Ext A U+3400-U+4DBF, Hangul U+AC00-U+D7AF, Fullwidth U+FF00-U+FFEF) = 0/18 .ipynb (notebook audit script python3 = 0/18) |
@@ -516,7 +516,7 @@ Famille `MyIA.AI.Notebooks/Probas/Infer/` = 19 notebooks `Infer-{1..19}-*.ipynb`
 | Mentions SOTA API (`Variable`/`VariableArray`/`Range`/`InferenceEngine`/`Bernoulli`/`Gaussian`/`Gamma`/`Beta`/`Dirichlet`) | **3 031 occurrences cumulées** | Regex scan des 20 notebooks — preuve d'usage massif, pas import décoratif |
 | Violations C.1 (`raise NotImplementedError` / `assert False` / `1/0`) | **0** | `grep -nE "raise NotImplementedError\|assert False\|1/0"` sur les 20 nb = 0 résultat |
 | CJK parasites | **0** | 4 ranges Unicode scannés = 0 parasite |
-| Fallback Python/PyMC/Julia | **1 disclosure honnête** | Infer-5 cellules markdown 0/13/36/37 = cross-check pédagogique "cross-validation avec PyMC-4" pointant `../PyMC/PyMC-04-Bayesian-Networks.ipynb` + cell 14 = cellule mixte (Python + Infer.NET côte à côte) — **validation croisée cross-family**, pas un fallback |
+| Fallback Python/PyMC/Julia | **1 disclosure honnête** | Infer-5 cellules markdown 0/13/36/37 = cross-check pédagogique "cross-validation avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb` + cell 14 = cellule mixte (Python + Infer.NET côte à côte) — **validation croisée cross-family**, pas un fallback |
 | Helper `FactorGraphHelper.cs` | **existe, 274 lignes** | `wc -l FactorGraphHelper.cs` = 274 — wrapper Graphviz légitime (résolution PATH + fallback conda/Program Files, issue #3473) |
 
 ### Findings détaillés
@@ -542,7 +542,7 @@ Famille `MyIA.AI.Notebooks/Probas/Infer/` = 19 notebooks `Infer-{1..19}-*.ipynb`
 
 ### Disclosures honnêtes vérifiées
 
-- (a) `Infer-05-Causal-Inference.ipynb` cellules 0/13/36/37 (markdown) = commentaires pédagogiques "cross-check avec PyMC-4" pointant `../PyMC/PyMC-04-Bayesian-Networks.ipynb`. Cellule 14 (code) contient côte à côte une comparaison `pm.sample()` PyMC et `Variable<bool> cloudySpr = Variable.Bernoulli(0.5)` Infer.NET sur le même réseau bayésien `Cloudy → Sprinkler → WetGrass`. **Le moteur primaire reste Infer.NET** (9 appels `.Infer<>()` avec outputs réels dans ce notebook). Ce n'est **pas** un fallback, c'est une **validation croisée cross-family** — force pédagogique, à discloser honnêtement dans le ledger mais **SOTA-OK (Infer.NET autonome)**.
+- (a) `Infer-05-Causal-Inference.ipynb` cellules 0/13/36/37 (markdown) = commentaires pédagogiques "cross-check avec PyMC-4" pointant `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb`. Cellule 14 (code) contient côte à côte une comparaison `pm.sample()` PyMC et `Variable<bool> cloudySpr = Variable.Bernoulli(0.5)` Infer.NET sur le même réseau bayésien `Cloudy → Sprinkler → WetGrass`. **Le moteur primaire reste Infer.NET** (9 appels `.Infer<>()` avec outputs réels dans ce notebook). Ce n'est **pas** un fallback, c'est une **validation croisée cross-family** — force pédagogique, à discloser honnêtement dans le ledger mais **SOTA-OK (Infer.NET autonome)**.
 
 **Cross-check double-vérifié** : (1) audit sub-agent a identifié la présence de `PyMC` dans 4 markdown cells + 1 code cell mixt ; (2) vérification firsthand worker via `python -c` confirme ces 5 cellules — claim confirmée.
 
@@ -879,7 +879,7 @@ Total .ipynb: 36
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/RL/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
+| Famille | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/` (17 .ipynb canoniques, 5 `_output.ipynb` Papermill exclus) |
 | Owner-lane | **po-2025 strict** (RL = lane Python du turf po-2025 ; reward-shaping bug #3360 closed 2026-07-02) |
 | Date audit | 2026-07-10 (c.403) |
 | Auditeur | `myia-po-2025:CoursIA` |
@@ -1209,11 +1209,11 @@ La série Search est **anti-dégénérée** : Applications/CSP = **NP-difficiles
 - **L378 durcie** : G.1 firsthand (script python3 structural 1651 cells + regex imports SOTA + nuance MetaGeneticSharp submodule documentée honnêtement).
 - **Cumulatif** : **13 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, **Search**). Entry #013 Search ajoute **2 moteurs SOTA nouveaux** au registre (**GeneticSharp** .NET GA framework, **MetaGeneticSharp** métaheuristique avancée ; OR-Tools déjà compté #005/#010, Z3 #010, python-constraint #002, AIMA #002, networkx #007) = **32 moteurs SOTA distincts cumulés**.
 
-## Entry #015 — Argument_Analysis (SymbolicAI, owner po-2023, c.108)
+## Entry #015 — ArgumentAnalysis (SymbolicAI, owner po-2023, c.108)
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/` (17 .ipynb pédagogiques racine) |
+| Famille | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/` (17 .ipynb pédagogiques racine) |
 | Owner-lane | **po-2023** (lead série 5-NB, #3028 Rung 2-formal livré ; [CLAIMED] dashboard 23:09Z, post-pivot po-2025 → SAE↔J-space) |
 | Date audit | 2026-07-11 (c.108) |
 | Auditeur | `myia-po-2023:CoursIA` |
@@ -1256,7 +1256,7 @@ La série Search est **anti-dégénérée** : Applications/CSP = **NP-difficiles
 
 ### Prong B — problème non-trivial (sota-not-workaround §B)
 
-La série Argument_Analysis est **anti-dégénérée** : le problème posé (analyser un texte argumentatif → carte logique formelle validée par solveur, + détection systématique de sophismes) **exerce la capacité distinctive de chaque moteur** :
+La série ArgumentAnalysis est **anti-dégénérée** : le problème posé (analyser un texte argumentatif → carte logique formelle validée par solveur, + détection systématique de sophismes) **exerce la capacité distinctive de chaque moteur** :
 - TweetyProject ASPIC+/Dung = sémantiques d'acceptabilité (grounded/complete/preferred/stable) — non résolvable par un `if`, exige la théorie de l'argumentation abstraite.
 - AGM belief dynamics = révision de croyances (contraction/expansion) — opérateurs non-triviaux.
 - Semantic Kernel AgentGroupChat = orchestration multi-agents (informel→formel→verdict) — pattern hybride LLM + solveur, ≠ appel LLM unique.
@@ -1272,14 +1272,14 @@ La série Argument_Analysis est **anti-dégénérée** : le problème posé (ana
 
 ### Volet owner-lane
 
-**Argument_Analysis = po-2023** (lead série, [CLAIMED] 23:09Z post-pivot po-2025 → SAE↔J-space 22:59Z ; diligence anti-collision #5869 : `gh pr list --state all --search Argument_Analysis` = 0 PR SOTA en vol, 0 collision). Audit consultatif additif, 0 PR de substance. **15ᵉ famille distincte du ledger** (variété R6 : SymbolicAI ≠ GenAI/accents des 3 cycles précédents po-2023).
+**ArgumentAnalysis = po-2023** (lead série, [CLAIMED] 23:09Z post-pivot po-2025 → SAE↔J-space 22:59Z ; diligence anti-collision #5869 : `gh pr list --state all --search ArgumentAnalysis` = 0 PR SOTA en vol, 0 collision). Audit consultatif additif, 0 PR de substance. **15ᵉ famille distincte du ledger** (variété R6 : SymbolicAI ≠ GenAI/accents des 3 cycles précédents po-2023).
 
 ### Conclusions audit
 
-- **Substance Argument_Analysis = SOTA-OK 17/17**, conforme SOTA-not-workaround (5 verdicts) + C.1/C.2 + Stop & Repair. TweetyProject (ASPIC+/DeLP/Dung/AGM) + Microsoft Semantic Kernel (orchestration agentique) + OpenAI + networkx = moteurs SOTA réels sur banc argumentation formelle discriminant.
+- **Substance ArgumentAnalysis = SOTA-OK 17/17**, conforme SOTA-not-workaround (5 verdicts) + C.1/C.2 + Stop & Repair. TweetyProject (ASPIC+/DeLP/Dung/AGM) + Microsoft Semantic Kernel (orchestration agentique) + OpenAI + networkx = moteurs SOTA réels sur banc argumentation formelle discriminant.
 - **Pas de fix nécessaire** : audit = SOTA-OK, aucun PR de substance.
 - **L378 durcie** : G.1 firsthand (script python3 structural 165 cells + grep ground truth imports SOTA + discrepancy CATALOG documentée honnêtement).
-- **Cumulatif** : **15 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, **Argument_Analysis**). Entry #015 ajoute **1 moteur SOTA nouveau** au registre (**Microsoft Semantic Kernel** ; TweetyProject déjà compté #002, OpenAI #009, networkx #007) = **34 moteurs SOTA distincts cumulés**.
+- **Cumulatif** : **15 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, **ArgumentAnalysis**). Entry #015 ajoute **1 moteur SOTA nouveau** au registre (**Microsoft Semantic Kernel** ; TweetyProject déjà compté #002, OpenAI #009, networkx #007) = **34 moteurs SOTA distincts cumulés**.
 
 Part of #3801
 
@@ -1415,7 +1415,7 @@ Pas de cas dégénéré où un SOTA équivaut à une baseline triviale.
 
 ### Volet owner-lane strict
 
-**ML/DataScienceWithAgents = po-2025 strict** (lane Python native, partition ML/Probas/Argument_Analysis). Audit consultatif additif, 0 PR de substance. Pivot L335 anti-monoculture post-c.420 (#015 Argument_Analysis sweep §H.4 cross-team) : **16ᵉ famille distincte du ledger**. Différence avec #015 Argument_Analysis (17 nb SymbolicAI owner po-2023 = TweetyProject + SemanticKernel) : **#017 ML/DataScienceWithAgents = 27 nb ML/Python owner po-2025 strict** (scikit-learn + LangChain + LiteLLM multi-provider stack), paradigme distinct (data science + agents LLM vs argumentation formelle).
+**ML/DataScienceWithAgents = po-2025 strict** (lane Python native, partition ML/Probas/ArgumentAnalysis). Audit consultatif additif, 0 PR de substance. Pivot L335 anti-monoculture post-c.420 (#015 ArgumentAnalysis sweep §H.4 cross-team) : **16ᵉ famille distincte du ledger**. Différence avec #015 ArgumentAnalysis (17 nb SymbolicAI owner po-2023 = TweetyProject + SemanticKernel) : **#017 ML/DataScienceWithAgents = 27 nb ML/Python owner po-2025 strict** (scikit-learn + LangChain + LiteLLM multi-provider stack), paradigme distinct (data science + agents LLM vs argumentation formelle).
 
 Pivot L335 anti-monoculture double-axe sustained **16ᵉ cycle** : c.421 = **registre axe-2 SOTA OUTIL** (substance owner partition native ML pivot distinct du sweep §H.4 c.419-c.420). Famille revisitée (ML/DataScienceWithAgents vs Planners c.408 vs Search c.407 vs GameTheory c.406 = registre axe-2 SOTA tenu 4ᵉ cycle avec 4 familles distinctes). Sustained 16ᵉ cycle anti-monoculture.
 
@@ -1429,7 +1429,7 @@ Pivot L335 anti-monoculture double-axe sustained **16ᵉ cycle** : c.421 = **reg
 
 - **L378 durcie** : G.1 firsthand (script python3 structural 708 cells + 294 code + 0 err + 0 C.1 + multi-patterns regex imports SOTA + secrets-hygiene grep dédié).
 
-- **Cumulatif** : **16 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, Argument_Analysis, **ML/DataScienceWithAgents**). Entry #017 ajoute **5 moteurs SOTA nouveaux** au registre (**LiteLLM** multi-provider canon d'agents, **LangChain** agentique LLM, **LangChain-OpenAI** connecteur OpenAI, **LangChain-Experimental** agentique avancée, **DuckDuckGo-Search** moteur de recherche web agentique ; scikit-learn/pandas/numpy/matplotlib/seaborn déjà comptés dans entries précédentes, LiteLLM/LangChain/DuckDuckGo-Search + Optuna + Kaggle + Tavily-Python + Google-ADK nouveaux moteurs cumulés une fois entry #016 SmartContracts mergée cf cumul 34→47) = **47+ moteurs SOTA distincts cumulés** (selon PR #5994 SmartContracts entry #016, cumul = 47 moteurs ; entry #017 ajoute au-delà si PR #5994 pas encore mergée lors de l'audit, **10+ nouveaux moteurs cumulés** : LiteLLM, LangChain, LangChain-OpenAI, LangChain-Experimental, Optuna, Kaggle, Tavily-Python, DuckDuckGo-Search, Google-ADK, MLflow).
+- **Cumulatif** : **16 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, ArgumentAnalysis, **ML/DataScienceWithAgents**). Entry #017 ajoute **5 moteurs SOTA nouveaux** au registre (**LiteLLM** multi-provider canon d'agents, **LangChain** agentique LLM, **LangChain-OpenAI** connecteur OpenAI, **LangChain-Experimental** agentique avancée, **DuckDuckGo-Search** moteur de recherche web agentique ; scikit-learn/pandas/numpy/matplotlib/seaborn déjà comptés dans entries précédentes, LiteLLM/LangChain/DuckDuckGo-Search + Optuna + Kaggle + Tavily-Python + Google-ADK nouveaux moteurs cumulés une fois entry #016 SmartContracts mergée cf cumul 34→47) = **47+ moteurs SOTA distincts cumulés** (selon PR #5994 SmartContracts entry #016, cumul = 47 moteurs ; entry #017 ajoute au-delà si PR #5994 pas encore mergée lors de l'audit, **10+ nouveaux moteurs cumulés** : LiteLLM, LangChain, LangChain-OpenAI, LangChain-Experimental, Optuna, Kaggle, Tavily-Python, DuckDuckGo-Search, Google-ADK, MLflow).
 
 Part of #3801
 
@@ -1527,7 +1527,7 @@ La série SmartContracts est **anti-dégénérée** : chaque sous-série pose un
 - **Substance SmartContracts = SOTA-OK 27/27**, conforme SOTA-not-workaround (5 verdicts) + C.1/C.2 + Stop & Repair. Toolchain EVM complète (Foundry + Solidity + web3.py + solcx + OpenZeppelin + Vyper + eth-account) + couche crypto/privacy SOTA (Concrete FHE + TenSEAL + python-paillier + ElectionGuard + xrpl + PyCryptodome).
 - **Pas de fix nécessaire** : audit = SOTA-OK, aucun PR de substance.
 - **L378 durcie** : G.1 firsthand (script python3 structural 320 cells + grep ground truth imports SOTA + deep-check des 4 notebooks no engine).
-- **Cumulatif** : **16 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, Argument_Analysis, **SmartContracts**). Entry #016 SmartContracts ajoute **13 moteurs SOTA nouveaux** au registre (Foundry, Solidity, web3.py, py-solc-x, OpenZeppelin, Vyper, eth-account, Zama Concrete, TenSEAL, python-paillier, ElectionGuard, xrpl, PyCryptodome) = **47 moteurs SOTA distincts cumulés**.
+- **Cumulatif** : **16 familles distinctes** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, ArgumentAnalysis, **SmartContracts**). Entry #016 SmartContracts ajoute **13 moteurs SOTA nouveaux** au registre (Foundry, Solidity, web3.py, py-solc-x, OpenZeppelin, Vyper, eth-account, Zama Concrete, TenSEAL, python-paillier, ElectionGuard, xrpl, PyCryptodome) = **47 moteurs SOTA distincts cumulés**.
 
 Part of #3801
 
@@ -1638,7 +1638,7 @@ Post-c.422 PR #6040 (entry #017 §H.4 sweep self-cross-team owner po-2025 strict
 
 **Cumul Probas/Infer-extension owner po-2025 strict** : 5ᵉ famille du registre axe-2 SOTA revisitée substance owner partition native cumulative (DecisionTheory #005 + Probas/Infer #006 + Do-Calculus-Bridge inclus + Sudoku #008 partim + **Probas/Infer-extension #018 THIS** = 9 notebooks Advanced).
 
-**Variante C421-L1 axe-2 SOTA OUTIL revisitée** : entry #018 = 5ᵉ cycle registre axe-2 SOTA (c.388 ML/ML.Net + c.389 Tweety + c.390 SymbolicLearning + c.391 SemanticWeb + c.397 DecisionTheory + c.400 Probas/Infer + c.402 IIT/PyPhi + c.401 Sudoku + c.403 RL + c.404 CaseStudies + c.405 ICT-Series + c.406 GameTheory + c.407 Search + c.408 Planners + c.108 Argument_Analysis + **c.423 Probas/Infer-extension THIS**) avec **5 familles distinctes** cumulées (ML → Tweety/SymbolicLearning/SemanticWeb SymbolicAI → DecisionTheory → Probas/Infer → Argument_Analysis). Anti-monoculture double-axe sustained = registre (axe-2 SOTA OUTIL) ET famille (Probas/Infer-extension ≠ 5 familles précédentes).
+**Variante C421-L1 axe-2 SOTA OUTIL revisitée** : entry #018 = 5ᵉ cycle registre axe-2 SOTA (c.388 ML/ML.Net + c.389 Tweety + c.390 SymbolicLearning + c.391 SemanticWeb + c.397 DecisionTheory + c.400 Probas/Infer + c.402 IIT/PyPhi + c.401 Sudoku + c.403 RL + c.404 CaseStudies + c.405 ICT-Series + c.406 GameTheory + c.407 Search + c.408 Planners + c.108 ArgumentAnalysis + **c.423 Probas/Infer-extension THIS**) avec **5 familles distinctes** cumulées (ML → Tweety/SymbolicLearning/SemanticWeb SymbolicAI → DecisionTheory → Probas/Infer → ArgumentAnalysis). Anti-monoculture double-axe sustained = registre (axe-2 SOTA OUTIL) ET famille (Probas/Infer-extension ≠ 5 familles précédentes).
 
 **Différence avec entry #006 Probas/Infer (c.400)** : #006 = **20 notebooks TOUS Infer.NET natif** (.net-csharp kernel unique), audit exhaustif de la famille Probas/Infer dans son ensemble ; #018 = **9 notebooks Advanced / extension** hétérogènes (4 Infer + 4 PyMC + 1 Do-Calculus-Bridge), registre distinct focalisé sur les modèles probabilistes avancés (SGP / Kalman / Change-Point / Survival + do-calculus) qui étendent la famille #006 avec paradigmes d'inférence supplémentaires (MCMC NUTS + causal inference Pearl).
 
@@ -1667,7 +1667,7 @@ Post-c.422 PR #6040 (entry #017 §H.4 sweep self-cross-team owner po-2025 strict
 | **Stop & Repair** (no scrub) | OK | 0 modification de cellule, audit purement consultatif |
 | **SOTA 5 verdicts** | OK | 9/9 SOTA-OK (4 Infer.NET Microsoft.ML.Probabilistic + 4 PyMC + ArviZ + 1 DoWhy Do-Calculus-Bridge) |
 | **0 parasite CJK** | OK | 4 ranges Unicode scannés (CJK Unified U+4E00-U+9FFF, CJK Ext A U+3400-U+4DBF, Hangul U+AC00-U+D7AF, Fullwidth U+FF00-U+FFEF) = 0/9 .ipynb (script python3 worker = 0/9) |
-| **Anti-monoculture R6** | OK | Entry #018 = **5ᵉ famille revisitée du registre axe-2 SOTA** dans le scope owner po-2025 strict (ML/ML.Net #001 + DecisionTheory #005 + Probas/Infer #006 + Sudoku #008 + **Probas/Infer-extension #018**) ; substance owner po-2025 strict ≠ owner-floue SymbolicAI #002/#003/#004 ≠ owner po-2023 Argument_Analysis #015 |
+| **Anti-monoculture R6** | OK | Entry #018 = **5ᵉ famille revisitée du registre axe-2 SOTA** dans le scope owner po-2025 strict (ML/ML.Net #001 + DecisionTheory #005 + Probas/Infer #006 + Sudoku #008 + **Probas/Infer-extension #018**) ; substance owner po-2025 strict ≠ owner-floue SymbolicAI #002/#003/#004 ≠ owner po-2023 ArgumentAnalysis #015 |
 | **model-delegation** (LMD) | OK | Sub-agent `ac1947a11387e372e` invoqué avec `model: "haiku"` explicite (tâche simple comptage + extraction format-imposé + grep + scan), ops git locales seulement ; worker a re-vérifié 5 angles-morts firsthand (chiffres pivots + SOTA counts + CJK + C.1 + anomalies §H.5) avant commit |
 
 ### CJK filter note
@@ -1691,7 +1691,7 @@ Total .ipynb: 9
 
 - **Registre varié** : kernels utilisés = `.net-csharp` (4), `python3` (4), `coursia-ml-training` (1) = **3 kernels distincts**. Vrais outils SOTA : **Microsoft.ML.Probabilistic (Infer.NET natif)** + **PyMC** + **ArviZ** + **DoWhy** (Microsoft pywhy.org) + **NetworkX** + **pandas + scipy + numpy**. **Zéro stub** `raise NotImplementedError` / `assert False` / `1/0` (vérification regex pre-commit clean sur 83 cellules code).
 
-- **Cumulatif** : entry #018 = **16ᵉ famille distincte** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, Argument_Analysis, **Probas/Infer-extension**). Entry #018 ajoute **2 moteurs SOTA nouveaux** au registre (**ArviZ** + **DoWhy**) = **36 moteurs SOTA distincts cumulés** (Microsoft.SemanticKernel déjà compté #015 ; PyMC + Microsoft.ML.Probabilistic déjà comptés #005/#006 ; NetworkX + pandas + scipy + numpy déjà comptés #005/#008/#015). Inférence : prochaine entry revisitera soit une autre substance owner po-2025 strict non-couverte, soit pivote registre (axe-3 GenAI backlog ou axe-2 Lean hashlife N3/N4 po-2024/po-2026 ou QC strategy library).
+- **Cumulatif** : entry #018 = **16ᵉ famille distincte** dans le registre axe-2 SOTA (ML/ML.Net, Tweety, SymbolicLearning, SemanticWeb, DecisionTheory/Probas, Probas/Infer, IIT/PyPhi, Sudoku, RL, CaseStudies, ICT-Series, GameTheory, Search, Planners, ArgumentAnalysis, **Probas/Infer-extension**). Entry #018 ajoute **2 moteurs SOTA nouveaux** au registre (**ArviZ** + **DoWhy**) = **36 moteurs SOTA distincts cumulés** (Microsoft.SemanticKernel déjà compté #015 ; PyMC + Microsoft.ML.Probabilistic déjà comptés #005/#006 ; NetworkX + pandas + scipy + numpy déjà comptés #005/#008/#015). Inférence : prochaine entry revisitera soit une autre substance owner po-2025 strict non-couverte, soit pivote registre (axe-3 GenAI backlog ou axe-2 Lean hashlife N3/N4 po-2024/po-2026 ou QC strategy library).
 
 Part of #3801
 
@@ -1843,7 +1843,7 @@ La famille ML-Training-Pipeline présente une **architecture deux-tier formation
    - **multiscale_gnn_model.py**, **moe_experts.py** : GNN + MoE architectures
    Ces scripts tournent sur GPU et dumpent **results JSON** (`scripts/results/*/results.json` + `outputs/tft_m9_*/results.json`) — **preuve l'entraînement a tourné**.
 
-2. **Tier analyse research (SOTA-OK, 14 notebooks)** : les notebooks chargent les results JSON pré-calculés et font l'**analyse statistique rigoureuse** — numpy/pandas/matplotlib/scipy + tests formels. **Disclosure honnête** dans la cellule même : « Les résultats (84 combinaisons) sont pré-calculés par `scripts/m15_lstm_rv.py` » (m15 c1). **Ce n'est PAS un workaround** — c'est la séparation formation-GPU/analyse-notebook, architecture plus rigoureuse que « train-in-notebook » car reproductible et GPU-externalisée.
+2. **Tier analyse research (SOTA-OK, 14 notebooks)** : les notebooks chargent les results JSON pré-calculés et font l'**analyse statistique rigoureuse** — numpy/pandas/matplotlib/scipy + tests formels. **Disclosure honnête** dans la cellule même : « Les résultats (84 combinaisons) sont pré-calculés par `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/m15_lstm_rv.py` » (m15 c1). **Ce n'est PAS un workaround** — c'est la séparation formation-GPU/analyse-notebook, architecture plus rigoureuse que « train-in-notebook » car reproductible et GPU-externalisée.
 
 ### Prong B (non-trivialité) — **EXCELLENT, cas d'école anti-trivial**
 
@@ -2050,6 +2050,8 @@ Part of #3801
 
 **Total** : 24 lakefiles · 282 fichiers · 59 710 lignes · 21 sorry tactiques (61 % dans knot_lean SCAFFOLDING) · 17 mentions docstring de "sorry-free" · 1 seul vrai `axiom` (`lean_game_defs/SocialChoice.lean:135 axiom arrow_impossibility`) · 23/24 toolchains v4.31.0-rc1 (1 seule divergence = `social_choice_lean_peters` v4.27.0-rc1) · 22/24 avec mathlib4 dep (4 self-contained).
 
+> **Péremption mesurée le 2026-10-28 (#23022)** — les deux mentions du « 1 seul vrai `axiom` » ci-dessus (ce total et la ligne 23) sont un **état daté**, plus l'état courant : `arrow_impossibility` est désormais un `theorem` prouvé dans `lean_game_defs`, sur les deux siblings FR/EN. Le recensement n'est pas refait ici ; l'état courant et ses mesures vivent dans [`lean-axiom-coverage.md` §4.1.1](../reference/lean-axiom-coverage.md) — dont la clôture axiomatique mesurée (`propext`, `Quot.sound`, `Classical.choice` hérité de `decisive_split`), qui n'est pas nulle et doit être lue avant tout câblage de gate sur ce lac.
+
 ### Métrique résumée (worker firsthand python3, vérifiée c.424)
 
 | Métrique | Valeur | Evidence |
@@ -2127,7 +2129,7 @@ Tous discriminants ≠ cas dégénéré (BFS vs A* uniforme / Z3 sur 1-clause / 
 
 ### Pivot L335 anti-monoculture — Sustained 20ᵉ cycle
 
-**Pivot registre axe-2 SOTA tenu MAIS family revisitée Lean 4** (≠ Probas/Infer-extension c.423, ≠ ML/DSWA c.421, ≠ SmartContracts c.11, ≠ Argument_Analysis c.108, ≠ Sudoku c.418, ≠ RL c.403). **Substance owner partition native cumulative Lean 4 axis** (15 lakes po-2025 strict partition native) couverte par audit READ-ONLY.
+**Pivot registre axe-2 SOTA tenu MAIS family revisitée Lean 4** (≠ Probas/Infer-extension c.423, ≠ ML/DSWA c.421, ≠ SmartContracts c.11, ≠ ArgumentAnalysis c.108, ≠ Sudoku c.418, ≠ RL c.403). **Substance owner partition native cumulative Lean 4 axis** (15 lakes po-2025 strict partition native) couverte par audit READ-ONLY.
 
 **Cross-granularité sustained** : c.420 top-level Probas/Infer sweep + c.422 leaf Probas/Infer sweep + c.423 Advanced Probas/Infer-extension audit + **c.424 Lean 4 axis** = registre axe-2 SOTA tenu MAIS family revisitée **multi-language** (Lean 4 axiomatic prover ≠ Infer.NET Bayesian ≠ PyMC twins ≠ SmartContracts). **17ᵉ famille revisitée** du registre.
 
@@ -2228,14 +2230,14 @@ La famille GenAI/Image présente une **architecture bimodale cloud/self-hosted**
 
 | Notebook | Engine dominant | Verdict |
 |----------|-----------------|---------|
-| 01-1-OpenAI-DALL-E-3 | OpenAI image API | **RECOVERABLE-USER-HAND** (cloud key) |
+| 01-1-Generation-Image-Texte-API | OpenAI image API | **RECOVERABLE-USER-HAND** (cloud key) |
 | 01-2-GPT-5-Image-Generation | OpenAI gpt-image | **RECOVERABLE-USER-HAND** |
 | 01-3-Basic-Image-Operations | OpenAI + diffusers | **SOTA-OK / RECOVERABLE-USER-HAND** |
-| 01-4-Forge-SD-XL-Turbo | Forge (SD WebUI) | **RECOVERABLE-MACHINE** (self-hosted) |
+| 01-4-Generation-Image-Locale-Forge | Forge (SD WebUI) | **RECOVERABLE-MACHINE** (self-hosted) |
 | 01-5-Qwen-Image-Edit | ComfyUI + Qwen-Image | **RECOVERABLE-MACHINE** |
 | 01-5b-Qwen-Image-Edit-2509 | ComfyUI + Qwen | **RECOVERABLE-MACHINE** |
-| 02-2-FLUX-1-Advanced-Generation | diffusers FLUX.1 | **RECOVERABLE-MACHINE** (GPU) |
-| 02-3-Stable-Diffusion-3-5 | diffusers SD3.5 | **RECOVERABLE-MACHINE** |
+| 02-2-Generation-Image-Haute-Qualite | diffusers FLUX.1 | **RECOVERABLE-MACHINE** (GPU) |
+| 02-3-Generation-Image-MMDiT | diffusers SD3.5 | **RECOVERABLE-MACHINE** |
 | 02-4-Z-Image-Lumina2 | diffusers Lumina2 | **RECOVERABLE-MACHINE** |
 | 02-5-Bonsai-Image-Ternary | ComfyUI + diffusers | **RECOVERABLE-MACHINE** |
 | 03-1-Multi-Model-Comparison | ComfyUI + multi | **RECOVERABLE-MACHINE** |
@@ -2297,7 +2299,7 @@ La série démontre la **chaîne de post-training moderne à la DeepSeek-R1/Qwen
 |----------|-------------|-----------------------------------------------|
 | **PT_02_sft_baseline** | HuggingFace `SFTTrainer` + `peft` LoRA | trainer=True, lora=True, outputs entraînés |
 | **PT_03_dpo_direct_preference** | `DPOTrainer` (DPO, Rafailov 2023) | trainer=True, lora=True |
-| **PT_04_grpo_deepseek_r1** | **`GRPOTrainer`** (GRPO, DeepSeek-R1) + `peft` LoRA r=8 | `LoraConfig(target_modules=[q,k,v,o,gate,up,down]...)`, `print("CUDA disponible : RTX 3070 Laptop (8.0 Go)")`, reward shaping length/keyword/coherence multi-composant |
+| **PT_04_grpo** | **`GRPOTrainer`** (GRPO, DeepSeek-R1) + `peft` LoRA r=8 | `LoraConfig(target_modules=[q,k,v,o,gate,up,down]...)`, `print("CUDA disponible : RTX 3070 Laptop (8.0 Go)")`, reward shaping length/keyword/coherence multi-composant |
 | **PT_05_rlvr_verifiable_rewards** | RLVR (math verifier sympy-style) | `extract_answer('The answer is 42') = 42.0`, `extract_answer('#### 19') = 19.0`, `extract_answer('\boxed{3.1...}')` — parser de réponse + verifier mathématique testé avec outputs réels |
 | **PT_07_rewardspy_reward_hacking** | **`rewardspy 0.1.0`** (AvAdiii, 7 détecteurs) | `rewardspy 0.1.0` + `Python API: ['watch','show','read_jsonl']` + `CLI: rewardspy.EXE` + `Simulation GRPO dégénérée 60 steps` + `[ALERT] step=30 detecteur=component` — **récompense-hacking détecté en sortie réelle** |
 
@@ -2722,7 +2724,7 @@ Part of #3801, #1385
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb` (1 .ipynb — causalité bayésienne + do-calculus, parité Infer-05-Causal-Inference entry #006) |
+| Famille | `MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb` (1 .ipynb — causalité bayésienne + do-calculus, parité Infer-05-Causal-Inference entry #006) |
 | Kernel | `python3` |
 | Owner-lane | **po-2025 strict** (lane Python bayésienne native ; entry #028 PyMC 1-15 c.411 + Infer-extension #018 PyMC-16..19) |
 | Date audit | 2026-07-16 (c.538) |
@@ -2755,7 +2757,7 @@ Part of #3801, #1385
 - **Backdoor adjustment** cell 16 : `P(tempete|do(barometre))=0.310` via formule de Somme vs `pm.do` direct → « Les deux méthodes coïncident (0.310 ~ 0.310) : vérification de cohérence. »
 - **Front-door adjustment** cell 18 : smoke→tar→cancer + U genotype non observé, formule front-door restitue `do(X=1)=0.689` = mutilation directe → « la formule front-door restitue l'effet causal. »
 - **Paradoxe de Simpson** cell 20 : `P(Rec|do(Drug))=0.700` vs `P(Rec|do(NoDrug))=0.500` → « le médicament AIDE causalement » (renversement agrégé vs conditionnel démontré).
-- **Cross-check PyMC-4** cell 14 : réseau Sprinkler sous-graphe `Cloudy→Rain`, pointe `../PyMC/PyMC-04-Bayesian-Networks.ipynb` (cross-family validation, pas fallback).
+- **Cross-check PyMC-4** cell 14 : réseau Sprinkler sous-graphe `Cloudy→Rain`, pointe `MyIA.AI.Notebooks/Probas/PyMC/PyMC-04-Bayesian-Networks-Python.ipynb` (cross-family validation, pas fallback).
 
 ### Prong B — problème non-trivial (DISCRIMINATING)
 
@@ -2837,7 +2839,7 @@ La discrimination est attestée par le **témoin négatif interne** : exploitabi
 
 | Métrique | Valeur |
 |----------|--------|
-| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb` (1 .ipynb — invocation de l'organe natif `AtaraxosAI/doudizhu` à budget réduit, satellite Recherche tier 13g, suite de 13f) |
+| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb` (1 .ipynb — invocation de l'organe natif `AtaraxosAI/doudizhu` à budget réduit, satellite Recherche tier 13g, suite de 13f) |
 | Kernel | `python3` |
 | Owner-lane | **po-2027** (`myia-po-2027:CoursIA`) |
 | Date | 2026-10-12 (numérotation allouée à la livraison ; l'entrée #031 vit sur #20435, mergée) |
@@ -2881,6 +2883,70 @@ La brique `evaluations` (matches complets) exige le bootstrap externe PerfectDou
 | SOTA Prong A | **SOTA-OK** | organ-first : la sémantique update-equiv du patron 13f est remplacée par l'organe officiel ici (questions 1-3 répondues par construction) |
 | SOTA Prong B | **CONFORME** | échelle de budgets + témoin négatif non-monotonie mesuré, hétérogénéité par donne affichée |
 
+## Entry #033 — GameTheory/13h-Ataraxos-DynamicDamping (owner po-2027, grain C #20408)
+
+| Métrique | Valeur |
+|----------|--------|
+| Famille | `MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb` (1 .ipynb — ablation de la coordination temporelle d'Ataraxos, mesurée sur Kuhn par exploitabilité exacte ; satellite Recherche tier 13h, précédents 13d/13f/13g) |
+| Kernel | `python3` |
+| Owner-lane | **po-2027** (`myia-po-2027:CoursIA` ; création du notebook) |
+| Date | 2026-10-21 |
+| PR | #21824 — branche `feature/20408-13h-dynamic-damping` (grain C de #20408) |
+| Verdict agrégé | **SOTA-OK (périmètre jouet déclaré)** — instrument exact, témoin négatif mesuré, résultat négatif documenté |
+
+### Synthèse
+
+| Nb | Cells | Code | EXEC | Err | Stubs C.1 | Kernel | Outils SOTA | Verdict |
+|-----|-------|------|------|-----|-----------|--------|-------------|---------|
+| GameTheory-13h-Ataraxos-DynamicDamping-Python | 20 | 9 | 9/9 | 0 | 0 (3 ex.) | python3 | CFR (regret matching, regrets contrefactuels) + exploitabilité exacte par énumération des 64 stratégies pures + témoin analytique `-1/18` | **SOTA-OK (déclaré)** |
+
+- **EXEC_PROVED** : 9/9 (100%) — `execution_count` 1–9 contigus, 0 erreur, papermill 41,85 s, `exception: None`.
+- **Violations C.1** : 0 (3 stubs `print("Exercice N a completer")` + `None  # TODO etudiant` conformes, le carnet s'exécute de bout en bout).
+
+### Ce que le carnet mesure
+
+Ablation à **budget égal** de quatre régimes de mise à jour (gap de Nash exact de la politique moyenne, six jalons) : `plain` (témoin négatif), `cfrplus`, `linavg`, `sched` (coordination planifiée des deux leviers). **Trois convergent** vers `-1/18` à `4e-4` près (`plain` et `linavg` à `6e-6`, `cfrplus` à `3,6e-4`) ; `sched` **n'y converge pas dans ce budget** — valeur finale `-0.05331`, écart `2,2e-3`, meilleur jalon à 400 : c'est une valeur de **budget fini**, pas un point fixe atteint. Mesures committées : à 200 itérations `linavg` 0,00900 contre `plain` 0,01225 (−26,5 %) ; à 2000 itérations `linavg` 0,00303 (−29,7 %), `sched` 0,03899 (+804 %). Reproductibilité : tous les chiffres se rejouent à l'identique, sauf le dernier jalon de `sched`, sensible aux ulp de plateforme au 4ᵉ décimale (0,03899 committé / 0,03895 en rejeu indépendant) — aucun verdict n'en dépend.
+
+### Témoin négatif (Prong B — honnêteté mesurée)
+
+Le régime « coordination planifiée » mène **très tôt** (25 itérations : 0,01755 contre 0,04494 pour `plain`), puis **perd** en fin de budget : son gap descend jusqu'à 0,00647 à 400 itérations, puis **remonte** à 0,03899 à 2000 — l'actualisation des regrets détruit l'accumulation qui fait converger le CFR. Le carnet enseigne ce résultat négatif au lieu du récit « coordination = mieux » ; `cfrplus` (agressivité constante) est le plus lent à 2000 itérations (+12,3 %).
+
+### Organe natif nommé (organ-first)
+
+Organe de référence pour Kuhn : `pyspiel` / OpenSpiel (CFR). Non invoqué ici : les quatre régimes mesurés sont des **variantes d'actualisation** que la librairie n'expose pas, et la validation de l'instrument passe par le **témoin analytique** `-1/18` (Kuhn 1950), indépendant de l'algorithme — plus fort qu'un second passage du même solveur. La sémantique Ataraxos elle-même reste portée par 13f (patron) et 13g (organe natif `AtaraxosAI/doudizhu`).
+
+### Conformité aux règles
+
+| Règle | Statut | Preuve |
+|-------|--------|--------|
+| C.1 | **CONFORME** | 3 stubs `print` + `None` + `# TODO etudiant` ; 0 erreur d'exécution |
+| C.2 | **CONFORME** | 9/9 exec_count réels, sorties mesurées committées |
+| Stop & Repair | **CONFORME** | 0 hand-edit de sortie ; l'arbre faux (`cbb`) a été corrigé à la source puis ré-exécuté |
+| SOTA Prong A | **SOTA-OK** | instrument exact, organe natif nommé, copie déclarée justifiée |
+| SOTA Prong B | **CONFORME** | problème non dégénéré (information imparfaite, 64 stratégies pures), témoin négatif et résultat négatif mesurés |
+
+## Entry #034 — Sudoku-11 Pumpkin Rust (owner myia-po-2026:CoursIA-2, #32244)
+
+| Métrique | Valeur |
+|----------|--------|
+| Famille | `MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Rust.ipynb` — troisième backend CSP natif, en plus des jumeaux Choco Python/JPype et C#/IKVM |
+| Kernel | `evcxr` |
+| Owner-lane | `myia-po-2026:CoursIA-2` |
+| Date | 2026-12-22 |
+| PR | #33736 — issue #32244 |
+| Verdict agrégé | **SOTA-OK** — Pumpkin `pumpkin-solver` 0.5.0 exécuté réellement, sans backend de substitution |
+
+### Synthèse
+
+| Nb | Kernel | Outil SOTA | Verdict |
+|----|--------|------------|---------|
+| Sudoku-11-Choco-Rust | evcxr | Pumpkin `pumpkin-solver` 0.5.0, CSP Sudoku avec 81 variables et 27 contraintes `all_different` | **SOTA-OK** |
+
+- **EXEC_PROVED** : exécution complète Papermill, toutes les cellules de code avec sorties et `execution_count`, aucune erreur ; validation notebook au vert.
+- **Parité sémantique** : la grille de référence à 45 indices est identique dans les notebooks Python, C# et Rust ; contrôle automatisé `check_rust_conformance.py` : 1 entrée conforme, 0 divergence.
+- **Prong B** : la grille commune à 45 indices est explicitement un témoin facile, pas un benchmark de performance. La résolution est aussi exercée sur le corpus `Sudoku_Easy51.txt` (3/3) et `Sudoku_hardest.txt` (2/2), avec les durées mesurées affichées plutôt que comparées entre moteurs.
+- **Vérification indépendante** : domaine `[1, 9]`, lignes, colonnes, blocs 3×3 et conservation des indices validés sur la solution retournée.
+
 ## Cumul entries (registre axe-2 SOTA)
 
 Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Toute nouvelle entry doit etre ajoutee ici dans la meme PR (regle #14562).
@@ -2901,7 +2967,7 @@ Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Tout
 | 012 | GameTheory (55 nb) | po-2025 strict | 2026-07-10 | SOTA-OK 55/55 | #5944 MERGED |
 | 013 | Search (112 nb) | po-2025 strict | 2026-07-10 | SOTA-OK 112/112 | #5949 MERGED |
 | 014 | Planners (23 nb) | po-2025 strict | 2026-07-10 | SOTA-OK 23/23 | #5954 MERGED |
-| 015 | Argument_Analysis (17 nb) | SymbolicAI owner po-2023 | 2026-07-11 | SOTA-OK 17/17 | #5963 MERGED |
+| 015 | ArgumentAnalysis (17 nb) | SymbolicAI owner po-2023 | 2026-07-11 | SOTA-OK 17/17 | #5963 MERGED |
 | 016 | SmartContracts (27 nb, non cumul local) | po-2025 strict | 2026-07-11 | SOTA-OK 27/27 | #5994 MERGED |
 | 017 | ML/DataScienceWithAgents (27 nb, non cumul local) | po-2025 strict | 2026-07-11 | SOTA-OK 27/27 | #6034 MERGED |
 | 018 | Probas/Infer-extension (9 nb) | po-2025 strict | 2026-07-11 | SOTA-OK 9/9 | #6046 MERGED |
@@ -2919,5 +2985,7 @@ Tableau cumulatif unique du registre : une ligne par entry `## Entry #NNN`. Tout
 | 030 | Probas/PyMC-05-Causal-Inference (1 nb) | po-2025 strict | 2026-07-16 | SOTA-OK 1/1 | #6808 MERGED |
 | 031 | GameTheory/13f-Ataraxos-Patron-Python (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (copie pédagogique déclarée) | #20435 |
 | 032 | GameTheory/13g-Ataraxos-Organe-Natif (1 nb) | po-2027 | 2026-10-12 | SOTA-OK 1/1 (organe natif invoqué, limite PerfectDou documentée) | #20446 |
+| 033 | GameTheory/13h-Ataraxos-DynamicDamping (1 nb) | po-2027 | 2026-10-21 | SOTA-OK 1/1 (instrument exact, résultat négatif mesuré) | #21824 — branche `feature/20408-13h-dynamic-damping` |
+| 034 | Sudoku-11 Pumpkin Rust (1 nb) | po-2026 | 2026-12-22 | SOTA-OK 1/1 (Pumpkin réel, corpus résolu) | #33736 — #32244 |
 
-**Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **32** (verifie le 2026-10-13 ; l'entree #032 arrive avec #20446). Ce tableau unique remplace les deux tableaux dupliques (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimes par #14562.
+**Mesure** : `grep -c '^## Entry #' docs/ledgers/3801-sota-axe2.md` = **34** (vérifié le 2026-12-22 ; l'entrée #034 documente le nouveau jumeau Sudoku-11 Rust). Ce tableau unique remplace les deux tableaux dupliqués (huit lignes, entry #005 ; vingt-deux lignes, entry #008) supprimés par #14562.

@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: 42a93d1c4a9e79adb1cbf5149d5cb5589b2a8d6f
+csharp_sha: f709acece0239084339da4249d39a1e7b3209ba2
+content_python_sha: 516cf5b7e1764597b167e2bf1699a0467b43368c8bac9cfa0d0799a61839a0a7
+content_csharp_sha: f82db963d37d246208881629c8df574fc3b7dd04e0244558e9e67d4bebe68d53
+reason: 'Exemple guide 4 et exercice 2 de remplacement portes dans le jumeau C# (#31683)
+  ; re-execution integrale du carnet C# (15 cellules, 0 erreur) ; ecart #31553 retire
+  de known_differences'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: afc3c48a130aac148c8a1a3017aea7562e70aa2b
+csharp_sha: 940a179ec312664b564cedc8e2afb14cb9fb71fa
+content_python_sha: 0ce72c67090d775505d3673230603612472dd2ba51a9adfa1ab7361098326482
+content_csharp_sha: bf66a8a2f1cda6624f1c321351888704b8dff16e999b21f5dca7c0563ef0f60c
+reason: Lecture de la sortie 6 au §3 dans le bilan et la conclusion. Une machine par
+  stade, quatre machines au total, confirmation de L_O par le témoin exhaustif aux
+  quatre stades. Deux cellules Markdown du C# modifiées. Les 11 cellules de code,
+  leurs compteurs et leurs sorties sont identiques. Jumeaux Python et Rust inchangés.
+audit_kind: manual

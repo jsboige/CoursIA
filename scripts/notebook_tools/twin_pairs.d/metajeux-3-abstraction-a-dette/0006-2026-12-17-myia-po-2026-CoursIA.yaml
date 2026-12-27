@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: a074d0d6be4aedcb44ada9f653fa1f7357eec291
+csharp_sha: ec7617ab6ddc7bb8129822a7ca87f3228295c9ab
+content_python_sha: 2dfe506946760dd166f0dded55f937d51cb1233156416edd1e548a358efe4fba
+content_csharp_sha: dc8ddc57aa59e87dc8e29fc747d48a2bf39f704d20662c090402f4c1ca578c63
+rust_sha: bcc2e4a9fca2152fcbf0b3114ea1a7b154a71adb
+content_rust_sha: 069e38d2a7ad7ab09b6b69ed262d7e5099d75cb8fd585668c0907abf9a3bb971
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : Metajeux-03-Abstraction-a-Dette-Rust.ipynb,
+  kernel evcxr, 24 cellules, 9 de code, execute de bout en bout (0 erreur). Référence
+  : sorties commitées du Python ; les duels aléatoires sont cités tels quels en Rust.
+  Le témoin Lean est élaboré dans les deux carnets ; les mesures comparent les textes
+  concaténés. Cote Python : seul le lien jumeau Rust de la navigation est ajoute (markdown
+  seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

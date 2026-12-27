@@ -1,0 +1,9 @@
+bibliotheque: open_spiel
+cote: python
+cibles:
+  - type: réécriture
+    description: Jeu et solveur (CFR, MCCFR) écrits dans la cellule ; aucune crate ne rend le catalogue
+      de jeux d'OpenSpiel.
+    amorce: 'fn cfr(&mut self, history: &str, cards: &[i32; 2], reach_probs: [f64; 2]) -> [f64; 2] {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

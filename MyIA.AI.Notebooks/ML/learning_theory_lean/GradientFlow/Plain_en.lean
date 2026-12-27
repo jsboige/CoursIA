@@ -10,7 +10,7 @@ non-docstring proof code unchanged.
 
 Submodule of `GradientFlow` (digestion #13106, formalization form — cf CHSH
 pilot #14858): a stack of `n` blocks **without shortcut** (the plain
-architecture of the notebook `4.2-ConvNet-Profonde-Residuelles`) is the
+architecture of the notebook `CV-02-ConvNet-Profonde-Residuelles-Python`) is the
 composition `f_{n-1} ∘ … ∘ f_0`. If every block contracts the derivative
 (`|f'_k| ≤ c`), the chain rule and an induction on depth give
 
@@ -81,7 +81,7 @@ theorem plainStack_gradient_vanishes (hc : 0 ≤ c) (h1 : c < 1) :
   tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by rwa [abs_of_nonneg hc])
 
 /-- **Numeric anchor of the course** (notebook
-`4.2-ConvNet-Profonde-Residuelles`, §3): at a factor of `0.4` per block, 20
+`CV-02-ConvNet-Profonde-Residuelles-Python`, §3): at a factor of `0.4` per block, 20
 blocks let through less than one ten-millionth of the gradient —
 `0.4 ^ 20 ≈ 1.1e-8 < 1e-7`. -/
 theorem two_fifths_pow_twenty_lt : (2 / 5 : ℝ) ^ 20 < 1 / 10 ^ 7 := by norm_num

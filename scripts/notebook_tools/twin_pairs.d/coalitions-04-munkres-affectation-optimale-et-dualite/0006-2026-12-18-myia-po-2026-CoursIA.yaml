@@ -1,0 +1,21 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 938cd88173f0e1412998c57a2a5d67d3639454b7
+csharp_sha: cf83d9f1c89e63e0e027f4233760ab6f9f3f6028
+content_python_sha: a654a43eca59d813de02fae32c40ac54d3d880d01ff440e7f4be958f762c5b4f
+content_csharp_sha: 22c43fe71d152799aea932c398fdb3455e1d5019e2f4649137399d276fed6708
+rust_sha: 072ebe4472a4ecce72ef943948732ff5aede24bd
+content_rust_sha: 3703318ac4b6006734204e8a0c3cbfd0be45eb53da3bee22a8791142f8825ba7
+reason: 'Fusion de origin/main bd7dbfef73 dans feature/31803-canon (PR #32019) : sur
+  l''arbre fusionne le cote Python porte a la fois la ligne de main (entree 0005,
+  lien jumeau Rust de la cellule 0) et celle de la branche (entree 0004, renvoi canonique
+  de la cellule 27 vers GOL-08-Loi-II-Translateur-Life-Python.ipynb), donc le blob
+  938cd881 n''est ni celui de 0004 ni celui de 0005. Variation mesuree asymetrique
+  (le cote Python seul a bouge depuis 0005). Audit firsthand des trois cotes sur l''arbre
+  fusionne : Python 28 cellules (10 code, 18 markdown), une seule ligne differe de
+  main (cellule 27) et une seule de la tete de la PR (cellule 0) ; sources des cellules
+  code et sorties byte-identiques entre base 760f0e7aa5, tete de la PR, main et arbre
+  fusionne ; 0 erreur, 0 execution_count nul. C# inchange (blob cf83d9f1, celui des
+  entrees 0004 et 0005) ; Rust inchange (blob 072ebe44, celui de 0005). Aucune cellule
+  de code ne change depuis les attestations 0004 et 0005.'
+audit_kind: manual

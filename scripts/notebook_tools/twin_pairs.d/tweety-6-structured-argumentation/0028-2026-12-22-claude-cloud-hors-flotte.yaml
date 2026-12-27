@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 8437d6d5da04ce13c0611ebc78eb4f5479069c91
+csharp_sha: d1772f23be9bd45992bc6e20929cc818ae8ed2a0
+content_python_sha: c2e4246d4a2cc045eb82a27c6611b33ac45803ae1bc29b05f2b197f9f14552b8
+content_csharp_sha: 10bef9e2d9344bb5f009d39b62dbb1a4d65607623c6cca0a9feb5a48cc8c4d29
+reason: Le carnet Python appelle désormais tweety_init et s'arrête avec la commande
+  d'installation quand les JAR manquent ; carnet C# inchangé, même moteur TweetyProject.
+  Le catégoriseur déductif choisit l'énumérateur MUS que Tweety prenait par défaut
+  ; mêmes arguments et mêmes attaques ASPIC+.
+audit_kind: manual

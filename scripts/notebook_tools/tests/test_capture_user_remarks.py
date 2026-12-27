@@ -70,7 +70,7 @@ class Normalize(unittest.TestCase):
     def test_single_generic_token_not_significant(self):
         # « model » seul (1 token) : la fonction le mesure, mais le filtre
         # de significativité (k >= 2) dans resolve_notebooks doit rendre NONE
-        idx = ["SymbolicAI/Argument_Analysis/Argumentation-01-Toulmin-Model-Python.ipynb"]
+        idx = ["SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-Python.ipynb"]
         status, hits = cur.resolve_notebooks("le model est cassé", idx)
         self.assertEqual(status, "NONE")
         self.assertEqual(hits, [])
@@ -79,9 +79,9 @@ class Normalize(unittest.TestCase):
 class ResolveNotebooks(unittest.TestCase):
     def setUp(self):
         self.index = [
-            "QuantConnect/Python/QC-Py-02-Platform-Fundamentals.ipynb",
+            "QuantConnect/Python/QC-Py-02-Platform-Fundamentals-Python.ipynb",
             "QuantConnect/Python/QC-Py-20-Bitcoin-Strategy.ipynb",
-            "GenAI/Image/01-Foundation/01-1-OpenAI-DALL-E-3.ipynb",
+            "GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
         ]
 
     def test_unique_prefix_match(self):

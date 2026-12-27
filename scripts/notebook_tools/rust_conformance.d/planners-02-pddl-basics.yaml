@@ -1,0 +1,113 @@
+# Conformité différentielle de Planners-02-PDDL-Basics (jumeau Rust, lot 8 Origami).
+#
+# Les trois carnets n'ont pas la même structure de cellules (Python 59 cellules,
+# C# 37, Rust 57) : la correspondance est ÉCRITE, grandeur par grandeur, depuis
+# les sorties commitées. Les moteurs diffèrent par conception (cf.
+# twin_pairs.d/planners-2-pddl-basics.yaml) : Python = unified-planning 1.3.0 +
+# pyperplan, C# = BFS from-scratch + Fast Downward, Rust = crates `pddl` 0.5.0
+# (analyse syntaxique typée) + `miniplan` 0.5.0 (grounding + recherche).
+#
+# Ne sont PAS des grandeurs comparables, et donc pas déclarées : les nombres de
+# noeuds développés/générés et le tableau de stratégies (propres à miniplan), le
+# format du plan Fast Downward (sans numérotation ni virgules), les listes de
+# types (unified-planning capitalise `Location`, le texte PDDL écrit `location`).
+- name: "Planners-02-PDDL-Basics"
+  family: "SymbolicAI/Planners/01-Foundation"
+  python: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb
+  measures:
+    - id: logistics_plan_steps
+      description: "Plan Logistics, les 7 étapes numérotées (même texte, mêmes arguments) : pyperplan côté Python, largeur d'abord de miniplan côté Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: '(  1\. load\(box1, truck1, depot\).*?7\. unload\(box2, truck1, warehouse\))'
+          transform: text
+        rust:
+          cell: 28
+          pattern: '(  1\. load\(box1, truck1, depot\).*?7\. unload\(box2, truck1, warehouse\))'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# publie le plan Logistics au format Fast Downward (une
+            action par ligne, arguments séparés par des espaces, sans
+            numérotation ni virgules) : la ligne numérotée n'y existe pas sous
+            cette forme. L'égalité du plan y est portée par la grandeur
+            `logistics_plan_cost` (même coût, mêmes sept actions).
+    - id: logistics_plan_cost
+      description: "Coût du plan Logistics (actions de coût unitaire : la longueur du plan est son coût)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: 'Longueur du plan: (\d+)'
+          transform: int
+        rust:
+          cell: 28
+          pattern: 'Longueur du plan: (\d+)'
+          transform: int
+        csharp:
+          cell: 19
+          pattern: 'Logistics \(astar\(lmcut\(\)\)\).*?Coût du plan : (\d+)'
+          transform: int
+    - id: gripper_plan_cost
+      description: "Coût du plan Gripper (deux balles, deux pinces) : largeur d'abord de miniplan côté Rust, Fast Downward astar(lmcut()) côté C#"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 42
+          pattern: 'Longueur du plan: (\d+)'
+          transform: int
+        csharp:
+          cell: 19
+          pattern: 'Gripper \(astar\(lmcut\(\)\)\).*?Coût du plan : (\d+)'
+          transform: int
+        python:
+          cell: 48
+          pattern: 'Longueur du plan: (\d+)'
+          absent: >-
+            Le jumeau Python ne lance aucun planificateur sur le domaine
+            Gripper : sa seule cellule de résolution Gripper (cellule 48) est un
+            exercice non résolu, et la stratégie à cinq actions y est énoncée en
+            prose. Côté déclaré ABSENT, pas mesuré.
+    - id: problem_objects
+      description: "Ensemble des six objets du problème logistics-simple-1, lus par deux analyseurs différents du même texte PDDL (unified-planning côté Python, crate pddl côté Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'Objets: \[(.*?)\]'
+          transform: labels
+        rust:
+          cell: 18
+          pattern: 'Objets : ([a-z0-9, ]+)'
+          transform: labels
+        csharp:
+          absent: >-
+            Le jumeau C# transmet le fichier problème à Fast Downward, qui ne
+            rend que le code de retour, le coût et le plan ; il ne liste jamais
+            les objets du problème.
+    - id: robot_cuisine_action_count
+      description: "Nombre et noms des actions du domaine Robot-Cuisine de l'exercice 9.2 (deux : saisir, deposer), comptés sur le texte côté Python et sur l'arbre syntaxique typé côté Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 51
+          pattern: '(Actions definies : \d+ \([a-z, ]+\))'
+          transform: text
+        rust:
+          cell: 49
+          pattern: '(Actions definies : \d+ \([a-z, ]+\))'
+          transform: text
+        csharp:
+          absent: >-
+            Le jumeau C# ne porte pas l'exercice Robot-Cuisine sous une forme
+            résolue : aucune sortie n'y liste les actions d'un domaine
+            d'exercice.

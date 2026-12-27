@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: d2a906e82936b6de58d18c8ed695c20320c5fe19
+csharp_sha: b00d3fc48fa6da623f3319731740d163e8248068
+content_python_sha: 72c799bcaf13de55c015984b16c108e1a44e4888bc76689bcb30acfc2602c4a2
+content_csharp_sha: 01821070f33596bd5392a9fa2bc2f0103e613e002d406bad1fcfcdfe497776b4
+rust_sha: 4a0592b0ca55772ded865511469b00eae67d69a4
+content_rust_sha: 97e1b8717718a62257e72af1135bea6dcce9e4b7f2e6653b019cae2dc2eada5c
+reason: 'Jumeau Rust re-aligne sur l''ordre des sections et les titres du jumeau Python
+  (Annexe B apres les exercices, amorces reprises, Core -> noyau) : markdown seul,
+  aucune cellule de code ni sortie modifiee. Python et C# : seul ajout depuis l''attestation
+  0092, le lien de navigation vers le jumeau Rust.'
+audit_kind: manual

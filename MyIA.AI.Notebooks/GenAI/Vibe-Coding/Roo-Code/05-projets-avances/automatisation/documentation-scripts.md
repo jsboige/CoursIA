@@ -92,9 +92,9 @@ Chaque module est implémenté comme un ensemble de fonctions connexes, ce qui f
 
 ### Prérequis
 
-- Bash 4.0 ou supérieur
+- Bash 3.2 ou supérieur (le Bash livré avec macOS convient)
 - Utilitaires standard Unix: `find`, `grep`, `awk`, `sed`
-- Dépendances: `jq` (pour le traitement JSON), `bc` (pour les calculs), `curl` (pour les appels API)
+- Dépendances: `jq` 1.6 ou supérieur (pour le traitement JSON), `bc` (pour les calculs), `xmllint` (pour les fichiers XML ; paquet `libxml2-utils` sous Debian/Ubuntu, déjà présent sous macOS), `curl` (pour les appels API)
 - Optionnel: `GNU Parallel` (pour le traitement parallèle optimisé)
 
 ### Paramètres
@@ -129,7 +129,7 @@ Chaque module est implémenté comme un ensemble de fonctions connexes, ce qui f
 - Utilisation de GNU Parallel pour le traitement parallèle efficace
 - Traitement basé sur les flux (pipes) pour une meilleure efficacité
 - Compatibilité avec les environnements macOS et Linux
-- Verrouillage de fichiers pour les opérations concurrentes
+- Un fichier de résultat par fichier traité, sans verrou (`flock` n'existe pas sous macOS)
 
 ## Fonctionnalités communes
 

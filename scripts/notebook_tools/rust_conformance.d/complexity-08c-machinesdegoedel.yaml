@@ -1,0 +1,656 @@
+# Conformité différentielle de Complexity-08c-MachinesDeGoedel (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c15: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+- name: "Complexity-08c-MachinesDeGoedel"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 diffère du texte Python (ligne 2 : « … cout 1  GETAX      lit un axiome de A (etat, recompense, en… » contre « … cout 1  GETAX      get-axiom : recupere l'axiome suivant du… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_table_d_instructions_rang
+      description: "« Table d'instructions (rang = » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Table\\ d'instructions\\ \\(rang\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Table\\ d'instructions\\ \\(rang\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Table\\ d'instructions\\ \\(rang\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_halt_implicite
+      description: "« HALT implicite : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^HALT\\ implicite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^HALT\\ implicite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^HALT\\ implicite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_somme_de_kraft
+      description: "« Somme de Kraft = » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Somme\\ de\\ Kraft\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Somme\\ de\\ Kraft\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Somme\\ de\\ Kraft\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 1 : « Exercice a completer : enumeration de l'espace borne et comp… » contre « Espace borne : 9331 techniques (attendu 9331) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 1 : « Exercice a completer : cout de SIM, utilites des trois polit… » contre « Etat du monde au cycle t1=4 : mode=setup, setups consecutifs… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 5 : « Politique courante : keep » contre « Switchprog     : lever » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_gate_g1
+      description: "« === Gate G1 : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^===\\ Gate\\ G1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^===\\ Gate\\ G1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^===\\ Gate\\ G1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_feu
+      description: "« Feu            : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Feu\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Feu\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Feu\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_technique
+      description: "« Technique      : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Technique\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Technique\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Technique\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_phase_de_feu
+      description: "« Phase de feu   : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Phase\\ de\\ feu\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Phase\\ de\\ feu\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Phase\\ de\\ feu\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_marge_prouvee
+      description: "« Marge prouvee  : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Marge\\ prouvee\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Marge\\ prouvee\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Marge\\ prouvee\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_gain_realise
+      description: "« Gain realise   : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Gain\\ realise\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Gain\\ realise\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Gain\\ realise\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_travail_total_facture_jusqu_au_feu
+      description: "« Travail total facture jusqu'au feu : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Travail\\ total\\ facture\\ jusqu'au\\ feu\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Travail\\ total\\ facture\\ jusqu'au\\ feu\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Travail\\ total\\ facture\\ jusqu'au\\ feu\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_technique_gagnante
+      description: "« Technique gagnante : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^Technique\\ gagnante\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^Technique\\ gagnante\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^Technique\\ gagnante\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_preuve_produite
+      description: "« Preuve produite    : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^Preuve\\ produite\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^Preuve\\ produite\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^Preuve\\ produite\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_espace_de_techniques_balyse
+      description: "« Espace de techniques balyse : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^Espace\\ de\\ techniques\\ balyse\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^Espace\\ de\\ techniques\\ balyse\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^Espace\\ de\\ techniques\\ balyse\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_espace_de_preuves_naves
+      description: "« Espace de preuves naves     : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^Espace\\ de\\ preuves\\ naves\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^Espace\\ de\\ preuves\\ naves\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^Espace\\ de\\ preuves\\ naves\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_ecart
+      description: "« Ecart : » de la cellule 11, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^Ecart\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^Ecart\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^Ecart\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 diffère du texte Python (ligne 6 : « argmax      : lever (u = 14) » contre «  » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_gate_g4
+      description: "« === Gate G4 : » de la cellule 13, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^===\\ Gate\\ G4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^===\\ Gate\\ G4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^===\\ Gate\\ G4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_argmax
+      description: "« argmax      : » de la cellule 13, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^argmax\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^argmax\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^argmax\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Chaque\\ cycle\\ de\\ retard\\ coute\\ exactement\\ 1\\ :\\ decroissance\\ lineaire\\ de\\ lever,)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Chaque\\ cycle\\ de\\ retard\\ coute\\ exactement\\ 1\\ :\\ decroissance\\ lineaire\\ de\\ lever,)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c15_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 15"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(fonction\\ plate\\ a\\ 0\\ de\\ keep\\ et\\ setup_forever\\ —\\ le\\ switch\\ immediat\\ est\\ optimal\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(fonction\\ plate\\ a\\ 0\\ de\\ keep\\ et\\ setup_forever\\ —\\ le\\ switch\\ immediat\\ est\\ optimal\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « Exercice a completer : espace 0, feux 0, Bogus present/execu… » contre « === Gate G2 : FAQ 7 === » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_gate_g2
+      description: "« === Gate G2 : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^===\\ Gate\\ G2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^===\\ Gate\\ G2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^===\\ Gate\\ G2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 19 diffère du texte Python (ligne 5 : « …e phases mesure = 8 (prediction exacte : True) » contre « …e phases mesure = 8  (prediction exacte : True) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_gate_g3
+      description: "« === Gate G3 : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^===\\ Gate\\ G3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^===\\ Gate\\ G3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^===\\ Gate\\ G3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_encodage_pas_cher
+      description: "« Encodage pas cher : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^Encodage\\ pas\\ cher\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^Encodage\\ pas\\ cher\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^Encodage\\ pas\\ cher\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_encodage_cher
+      description: "« Encodage cher     : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^Encodage\\ cher\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^Encodage\\ cher\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^Encodage\\ cher\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_rapport_des_travaux
+      description: "« Rapport des travaux : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^Rapport\\ des\\ travaux\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^Rapport\\ des\\ travaux\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^Rapport\\ des\\ travaux\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 21 diffère du texte Python (ligne 2 : « Technique decouverte sur A : [GETAX, RULE, SETSW, RULE, CHEC… » contre « Recherche fraiche   : feu en phase 27, travail total 327,891… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_oops
+      description: "« === OOPS : » de la cellule 21, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?m:^===\\ OOPS\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(?m:^===\\ OOPS\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(?m:^===\\ OOPS\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c21_transfert_valide
+      description: "« Transfert valide : » de la cellule 21, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?m:^Transfert\\ valide\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(?m:^Transfert\\ valide\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(?m:^Transfert\\ valide\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c21_acceleration
+      description: "« Acceleration     : » de la cellule 21, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?m:^Acceleration\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(?m:^Acceleration\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(?m:^Acceleration\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « …rcice a completer : 0 couples (tau, u) releves, argmax = -1,… » contre « …rcice a completer : u(lever, tau) pour tau = t1..T, argmax e… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 28 diffère du texte Python (ligne 1 : « …K sans filtre proven ; observation non calculee (feu proviso… » contre « …K sans filtre proven, et observation du feu boge. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 1 : « …, prix du gel d'OOPS (travail frais = 0, travail gele = 0, e… » contre « …, prix du gel d'OOPS. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

@@ -1,0 +1,20 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 168fabe3e8747cf603f12e37f86918499a3d3b46
+csharp_sha: 9332bc9f7c400e5b68c6d75422bfe7aba0b1e981
+content_python_sha: a521cb9e0e987e4fdb4d38d5b4d29c14368e9baf31eea69d37de1d79d2a940df
+content_csharp_sha: 81e3e32165845b36c1ac82ff5bc0c8b5d3af4e994240172ed969ebfd88d8eaae
+rust_sha: a6299c47478efcac2f56af45ac1ac7e87efee28e
+content_rust_sha: 274f9d096addfe77e06193611a4344de16cbf58c4fa0bf943fcd35ec06a5c30a
+reason: 'Relecture de la lane myia-ai-01:vllm apres la revue CHANGES_REQUESTED de
+  #34425 (tete relue 32966ee63f), commit 12533b4da1 : edition sur les trois cotes
+  (Rust, Python, C#) et UNIQUEMENT en markdown (37 cellules avant et apres sur chaque
+  cote, aucune cellule de code ni sortie touchee). Les trois cotes portent l''edition
+  identique : dans la cellule « References et provenance », la ligne « R. W. Gosper,
+  Hash Life, memo, 1984 » devient « R. W. Gosper, Exploiting regularities in large
+  cellular spaces, Physica D 10 (1984), p. 75-80, doi 10.1016/0167-2789(84)90251-3
+  », conformement a la revue. Existence, titre, annee, revue, volume et pages de la
+  reference verifies sur Crossref le 24/12. Ce que cette attestation n''etablit pas
+  : aucune valeur n''a ete remesuree, aucun carnet n''a ete re-execute ; la relecture
+  porte sur la cellule de references et son voisinage immediat.'
+audit_kind: manual

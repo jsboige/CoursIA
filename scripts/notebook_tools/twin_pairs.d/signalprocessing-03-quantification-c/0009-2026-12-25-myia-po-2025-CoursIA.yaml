@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 58ef175910d4188769088b3184958257b221a558
+csharp_sha: 452d3ea700a50b65e0c87b5b90c3c1ebad0f8e68
+content_python_sha: 1ac70a6f5492cc393a04a84fc1193fbadc41008f76d3d3387caefdb21b878323
+content_csharp_sha: cb5792602d7e7a0d41fe4ef39a56f32ab8a027d9bba75761f849bf4a9d367ff8
+rust_sha: 36faba2e8dcf62ce4465ef3909d0727abec43a66
+content_rust_sha: c50e8fc5d3a38604d857e586d27823b8b1e6003780ffbff0d2d375813f964e46
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SignalProcessing-03-Quantification-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 66d143f3d0a9
+  / contenu d3e126ff4171 (attestation scripts/notebook_tools/twin_pairs.d/signalprocessing-03-quantification-c/0008-2026-12-14-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

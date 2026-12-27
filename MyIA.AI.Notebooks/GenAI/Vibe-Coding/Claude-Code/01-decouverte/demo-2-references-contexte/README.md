@@ -52,14 +52,14 @@ Le projet contient :
 mon-projet/
 ├── src/
 │   ├── main.py
-│   ├── utils.py
-│   └── models/
-│       └── user.py
+│   └── utils.py
 ├── tests/
 │   └── test_utils.py
 ├── requirements.txt
 └── README.md
 ```
+
+Les tests appellent les utilitaires, mais ne démarrent pas le programme. Comparez leurs imports avec ceux de `src/main.py` : ce dernier attend un module `models.user` absent des fichiers fournis. Le but de la démo est de repérer cet écart à partir du contexte, sans inventer ni créer le fichier manquant.
 
 ### Étape 2 : Utiliser les @-mentions (15 min)
 
@@ -91,7 +91,7 @@ claude
 #### Exercice 2.4 : Pattern matching
 
 ```
-@src/**/*.py Quelles classes sont définies dans ce projet ?
+@src/**/*.py Quelles classes sont définies dans les fichiers fournis, et quelles classes le code importe-t-il ? Cite les chemins et distingue les deux cas.
 ```
 
 ### Étape 3 : Générer CLAUDE.md (10 min)
@@ -117,11 +117,11 @@ Ouvrez le fichier `CLAUDE.md` généré et observez :
 
 Modifiez le fichier `CLAUDE.md` pour l'enrichir :
 
-```markdown
-# Mon Projet API
+````markdown
+# Mon Projet — Gestion d’utilisateurs
 
 ## Description
-API de gestion d'utilisateurs pour une application web.
+Projet Python de démonstration. Les tests vérifient les utilitaires ; le point d’entrée ne peut pas démarrer tant que le module `models.user` manque.
 
 ## Stack technique
 - Python 3.11
@@ -133,9 +133,7 @@ API de gestion d'utilisateurs pour une application web.
 ```
 src/
 ├── main.py      # Point d'entrée
-├── utils.py     # Fonctions utilitaires
-└── models/      # Modèles de données
-    └── user.py  # Classe User
+└── utils.py     # Fonctions utilitaires
 ```
 
 ## Conventions de code
@@ -173,7 +171,7 @@ Quand tu génères du code pour ce projet :
 2. Ajoute des docstrings Google-style
 3. Crée les tests correspondants
 4. Respecte la structure existante
-```
+````
 
 ### Étape 5 : Tester le contexte (5 min)
 

@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: fcd6260bec65c03893d39d95ca8ef49130a95ef9
+csharp_sha: 9de008b0540ed7d67dbc77915bacc419662a14cf
+content_python_sha: a6580c65cdcf0369470b740c5146f3b26fd6cf3749721235bbdc336bb3c93d6f
+content_csharp_sha: e459bd36033caddccffcbabef072b55890e8f0dcddb9ff4034e87f7b67750027
+rust_sha: 04cefb4b25ca120b214c71bd748e59c628f20310
+content_rust_sha: e5d3e9e881a70739b161a03abd59286059902d7257d80a6a435adc37a7839c5d
+reason: '#32246 : ajout du côté Rust, porté depuis le jumeau Python (moteur écrit
+  à la main) ; côté Python, seule la ligne de navigation gagne le lien vers le jumeau
+  Rust ; côté C# inchangé. Sorties des carnets lues et mesures de conformité rust_conformance.d
+  ; corrections côté Rust déclarées dans known_differences.'
+audit_kind: manual

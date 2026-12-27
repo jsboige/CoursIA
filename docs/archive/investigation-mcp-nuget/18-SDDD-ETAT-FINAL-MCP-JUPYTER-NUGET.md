@@ -264,7 +264,7 @@ MyIA.AI.Notebooks/
 
 ### **Notebooks de Référence**
 ```
-✅ Python : MyIA.AI.Notebooks/RL/stable_baseline_*.ipynb
+✅ Python : MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/stable_baseline_*.ipynb
 ✅ C# base : MyIA.AI.Notebooks/Sudoku/Sudoku-0-Environment.ipynb  
 ❌ C# NuGet : MyIA.AI.Notebooks/ML/ML-1-Introduction.ipynb
 ✅ C# NuGet (direct) : MyIA.AI.Notebooks/ML/ML-1-Introduction-REPAIRED.ipynb

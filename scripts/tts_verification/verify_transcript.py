@@ -6,12 +6,21 @@ Compares TTS-generated audio against original text using:
 - Character Error Rate (CER) via Levenshtein distance
 - Semantic flagging for segments above threshold
 
+Batch mode reports two WER aggregates, because they answer different questions
+(#17586): ``avg_wer`` is the mean of the per-segment WERs (a three-word segment
+weighs as much as a sixty-word one), ``corpus_wer`` is the sum of the word edits
+divided by the sum of the reference words (every word weighs the same).
+
 Usage:
     python verify_transcript.py --audio-dir outputs/tts_v4 \
         --metadata outputs/annotated_v4.json \
         --threshold 0.15
     python verify_transcript.py --single outputs/tts_v4/seg_0012_narrateur.mp3 \
         --text "Le devoir commençait..."
+    # Whole-text mode, offline (no Whisper call): a full reference text against a
+    # stored transcription, e.g. the ``transcription`` field of a run's mesures.json.
+    python verify_transcript.py --reference-file texte-lu.txt \
+        --hypothesis-file mesures.json --hypothesis-field transcription
 """
 
 import argparse
@@ -65,30 +74,44 @@ def _levenshtein_distance(s1: str, s2: str) -> int:
     return prev_row[-1]
 
 
-def compute_wer(reference: str, hypothesis: str) -> float:
-    """Compute Word Error Rate: (S + D + I) / N."""
+def word_edit_counts(reference: str, hypothesis: str) -> tuple[int, int]:
+    """Return ``(edits, n_ref)``: word edit distance S + D + I, and reference word count.
+
+    Both texts go through ``_normalize_text`` first. The pair is what a corpus-level
+    WER sums over segments (#17586: on the same ASR output, the mean of per-segment
+    WERs read 0.1549 where the WER of the whole chapter read 0.1077). The dynamic
+    programme keeps two rows only, so a whole chapter (a few thousand words on each
+    side) fits in memory.
+    """
     ref_words = _normalize_text(reference).split()
     hyp_words = _normalize_text(hypothesis).split()
+    n, m = len(ref_words), len(hyp_words)
+    if n == 0:
+        return m, 0
 
-    if not ref_words:
-        return 0.0 if not hyp_words else 1.0
-
-    n = len(ref_words)
-    d = [[0] * (len(hyp_words) + 1) for _ in range(n + 1)]
-
-    for i in range(n + 1):
-        d[i][0] = i
-    for j in range(len(hyp_words) + 1):
-        d[0][j] = j
-
+    prev = list(range(m + 1))
     for i in range(1, n + 1):
-        for j in range(1, len(hyp_words) + 1):
-            if ref_words[i - 1] == hyp_words[j - 1]:
-                d[i][j] = d[i - 1][j - 1]
+        curr = [i] + [0] * m
+        ref_word = ref_words[i - 1]
+        for j in range(1, m + 1):
+            if ref_word == hyp_words[j - 1]:
+                curr[j] = prev[j - 1]
             else:
-                d[i][j] = 1 + min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1])
+                curr[j] = 1 + min(prev[j], curr[j - 1], prev[j - 1])
+        prev = curr
+    return prev[m], n
 
-    return d[n][len(hyp_words)] / n
+
+def _wer_from_counts(edits: int, n_ref: int) -> float:
+    """WER from edit counts; an empty reference gives 0.0 if nothing was heard, else 1.0."""
+    if n_ref == 0:
+        return 0.0 if edits == 0 else 1.0
+    return edits / n_ref
+
+
+def compute_wer(reference: str, hypothesis: str) -> float:
+    """Compute Word Error Rate: (S + D + I) / N."""
+    return _wer_from_counts(*word_edit_counts(reference, hypothesis))
 
 
 def compute_cer(reference: str, hypothesis: str) -> float:
@@ -170,7 +193,8 @@ def verify_single(audio_path: str, reference_text: str) -> dict:
     transcript = result.get("text", "")
     duration = result.get("duration", 0.0)
 
-    wer = compute_wer(reference_text, transcript)
+    edits, n_ref = word_edit_counts(reference_text, transcript)
+    wer = _wer_from_counts(edits, n_ref)
     cer = compute_cer(reference_text, transcript)
     sim = compute_similarity(reference_text, transcript)
 
@@ -178,6 +202,8 @@ def verify_single(audio_path: str, reference_text: str) -> dict:
         "audio_path": audio_path,
         "transcription": transcript[:500],
         "reference": reference_text[:500],
+        "word_edits": edits,
+        "ref_words": n_ref,
         "wer": round(wer, 4),
         "cer": round(cer, 4),
         "similarity": round(sim, 4),
@@ -195,7 +221,10 @@ def verify_batch(
 ) -> dict:
     """Verify batch of TTS segments against annotated metadata.
 
-    Returns summary with per-segment results and aggregate stats.
+    Returns summary with per-segment results and aggregate stats. ``avg_wer`` and
+    ``avg_cer`` are means over the verified segments; ``corpus_wer`` is the sum of the
+    word edits over the sum of the reference words of the same segments. Segments
+    whose transcription failed (``errors``) enter none of the aggregates.
     """
     with open(metadata_path, encoding="utf-8") as f:
         metadata = json.load(f)
@@ -210,6 +239,8 @@ def verify_batch(
     errors = 0
     total_wer = 0.0
     total_cer = 0.0
+    total_edits = 0
+    total_ref_words = 0
 
     for i, seg in enumerate(segments):
         seg_idx = seg.get("seg_index", i)
@@ -248,13 +279,16 @@ def verify_batch(
         if "error" in r and r.get("wer", 1.0) == 1.0 and not r.get("transcription"):
             status = "ERR"
             errors += 1
-        elif r["conform"]:
-            passed += 1
         else:
-            failed += 1
-
-        total_wer += r.get("wer", 0.0)
-        total_cer += r.get("cer", 0.0)
+            if r["conform"]:
+                passed += 1
+            else:
+                failed += 1
+            # Only verified segments feed the aggregates: their count is the divisor.
+            total_wer += r.get("wer", 0.0)
+            total_cer += r.get("cer", 0.0)
+            total_edits += r.get("word_edits", 0)
+            total_ref_words += r.get("ref_words", 0)
 
         print(f"WER={r.get('wer', 0):.2%} CER={r.get('cer', 0):.2%} [{status}] ({elapsed:.1f}s)")
 
@@ -268,6 +302,8 @@ def verify_batch(
         "threshold": threshold,
         "avg_wer": round(total_wer / n_verified, 4) if n_verified > 0 else 0.0,
         "avg_cer": round(total_cer / n_verified, 4) if n_verified > 0 else 0.0,
+        "corpus_wer": round(total_edits / total_ref_words, 4) if total_ref_words > 0 else 0.0,
+        "ref_words": total_ref_words,
         "pass_rate": round(passed / n_verified * 100, 1) if n_verified > 0 else 0.0,
         "results": results,
     }
@@ -280,6 +316,43 @@ def verify_batch(
     return summary
 
 
+def verify_text_files(
+    reference_path: str,
+    hypothesis_path: str,
+    hypothesis_field: str | None = None,
+) -> dict:
+    """Whole-text WER of a reference file against a stored transcription, offline.
+
+    ``hypothesis_field`` reads the hypothesis from that key of a JSON file (for
+    instance the ``transcription`` field of a run's ``mesures.json``) instead of
+    taking the file as plain text. No Whisper call is made. CER is not computed
+    here: character-level Levenshtein is quadratic, and a whole chapter runs to
+    tens of thousands of characters.
+    """
+    reference = Path(reference_path).read_text(encoding="utf-8")
+    if hypothesis_field:
+        with open(hypothesis_path, encoding="utf-8") as f:
+            payload = json.load(f)
+        if not isinstance(payload, dict) or hypothesis_field not in payload:
+            raise KeyError(f"field {hypothesis_field!r} not found in {hypothesis_path}")
+        hypothesis = payload[hypothesis_field]
+        if not isinstance(hypothesis, str):
+            raise TypeError(f"field {hypothesis_field!r} of {hypothesis_path} is not a string")
+    else:
+        hypothesis = Path(hypothesis_path).read_text(encoding="utf-8")
+
+    edits, n_ref = word_edit_counts(reference, hypothesis)
+    return {
+        "reference_file": str(reference_path),
+        "hypothesis_file": str(hypothesis_path),
+        "hypothesis_field": hypothesis_field,
+        "ref_words": n_ref,
+        "hyp_words": len(_normalize_text(hypothesis).split()),
+        "word_edits": edits,
+        "wer": round(_wer_from_counts(edits, n_ref), 4),
+    }
+
+
 def print_report(summary: dict):
     """Print human-readable verification report."""
     print(f"\n{'=' * 60}")
@@ -290,6 +363,11 @@ def print_report(summary: dict):
     print(f"Pass rate: {summary['pass_rate']:.1f}%")
     print(f"Avg WER: {summary['avg_wer']:.2%}")
     print(f"Avg CER: {summary['avg_cer']:.2%}")
+    if "corpus_wer" in summary:
+        print(
+            f"Corpus WER (sum of edits / sum of reference words): {summary['corpus_wer']:.2%}"
+            f" over {summary.get('ref_words', 0)} reference words"
+        )
     print(f"Passed: {summary['passed']} | Failed: {summary['failed']} | Errors: {summary['errors']}")
 
     flagged = [r for r in summary["results"] if not r.get("conform", True)]
@@ -308,7 +386,7 @@ def print_report(summary: dict):
 
 def main():
     parser = argparse.ArgumentParser(description="Stage 1: Transcript conformity verification")
-    parser.add_argument("--audio-dir", required=True, help="Directory with TTS audio files")
+    parser.add_argument("--audio-dir", help="Directory with TTS audio files (batch mode)")
     parser.add_argument("--metadata", help="Annotated segments JSON (for batch mode)")
     parser.add_argument("--single", help="Single audio file to verify")
     parser.add_argument("--text", help="Reference text (for --single mode)")
@@ -317,7 +395,26 @@ def main():
     parser.add_argument("--output", help="Save results JSON to this path")
     parser.add_argument("--whisper-url", default="", help="Override Whisper API URL")
     parser.add_argument("--whisper-key", default="", help="Override Whisper API key")
+    parser.add_argument(
+        "--reference-file",
+        help="Whole-text mode (offline, no Whisper call): full reference text file",
+    )
+    parser.add_argument(
+        "--hypothesis-file",
+        help="Whole-text mode: stored transcription (plain text, or JSON with --hypothesis-field)",
+    )
+    parser.add_argument(
+        "--hypothesis-field",
+        help="Whole-text mode: read the hypothesis from this key of a JSON file",
+    )
     args = parser.parse_args()
+
+    if args.reference_file or args.hypothesis_file:
+        if not (args.reference_file and args.hypothesis_file):
+            parser.error("--reference-file and --hypothesis-file go together")
+        result = verify_text_files(args.reference_file, args.hypothesis_file, args.hypothesis_field)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
 
     if args.whisper_url:
         global WHISPER_URL
@@ -341,6 +438,8 @@ def main():
     if not args.metadata:
         print("Error: --metadata required for batch mode (or use --single)")
         sys.exit(1)
+    if not args.audio_dir:
+        parser.error("--audio-dir is required in batch mode")
 
     summary = verify_batch(
         audio_dir=args.audio_dir,

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: c7dfe5edb3cef4656c113ea65d90b2afd28b036b
+csharp_sha: 9258be546b9d89626573f4d9fb261cd758afa157
+content_python_sha: fbd9974d5a499ca115cf9be507982fbef68735ec9ae15a43fbbb9ae3fd898984
+content_csharp_sha: 04130f7c3a02794cb30ae4396fa2df44cf72a32280b36e7751d458dee760a348
+reason: 'Prose du carnet Python seul : densité de la grille, tableau AC-3, temps et
+  compteurs relus sur ses propres sorties. Code et sorties inchangés des deux côtés
+  ; le jumeau C# cite ses propres mesures.'
+audit_kind: manual

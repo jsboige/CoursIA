@@ -1,0 +1,292 @@
+# Conformité différentielle de Complexity-06b-AaronsonGottesman-Dequantification (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+# Corrigé à la main le 25/12 (cellules 17, 20, 21, 22) : les motifs écrits par
+# l'outil s'ancraient sur les durées murales du carnet Python. Écarts côté
+# Rust : stim n'est pas installé dans le noyau (le carnet l'imprime) et les
+# durées sont en µs. Ne sont comparés que les textes et verdicts stables.
+- name: "Complexity-06b-AaronsonGottesman-Dequantification"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Rust.ipynb
+  measures:
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « Phases (I, X, Z, Y), dérivées des matrices : » contre « Table de phase e(P1, P2) derivee des matrices (P1 lignes, P2… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « CNOT : 16 règles, dont 2 signes négatifs. » contre « Conjugaison CNOT (controle, cible) derivee des matrices : » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 diffère du texte Python (ligne 1 : « Les 16 règles CNOT dérivées coïncident avec le tableau. » contre « Bell |00>+|11> : stabilisateurs = ['+XX', '+ZZ'] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_sans_stim
+      description: "Cellule 17 : 84 valeurs propres exactes, quatre distances TV et verdict de seuil. La dernière ligne (stim) n'est pas comparée : stim n'est pas installé dans le noyau Rust, et le carnet l'imprime."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*(?m:^stim\\ )"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*(?m:^stim\\ )"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 imprime ses propres tirages TV et Stim 1.15.0, dans sa propre mise en page (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c20_entete
+      description: "Cellule 20 : intitulé du tableau de mesure (profondeur, seeds, intervalle). Les durées sont murales et ne sont jamais comparées."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(Temps\\ median\\ par\\ taille\\ \\(profondeur\\ 3n,\\ 3\\ seeds\\),\\ intervalle\\ \\[min,\\ max\\]\\ sur\\ les\\ seeds\\ :)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(Temps\\ median\\ par\\ taille\\ \\(profondeur\\ 3n,\\ 3\\ seeds\\),\\ intervalle\\ \\[min,\\ max\\]\\ sur\\ les\\ seeds\\ :)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 imprime des médianes en secondes dans sa propre mise en page (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c20_colonnes
+      description: "Cellule 20 : mêmes colonnes (port CHP, état complet, stim) ; la largeur des colonnes diffère (µs côté Rust)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^([ ]+n[ ]\\|[^\\n]*))"
+          transform: labels
+        rust:
+          cell: 20
+          pattern: "(?m:^([ ]+n[ ]\\|[^\\n]*))"
+          transform: labels
+        csharp:
+          absent: "La cellule C# 20 imprime des médianes en secondes dans sa propre mise en page (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c20_ratio
+      description: "Cellule 20 : présence du ratio état complet / port CHP à n=20. Sa valeur dépend du chronométrage et n'est pas comparée."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(Ratio\\ etat\\-complet\\ /\\ port\\ CHP\\ a\\ n=20)\\ :\\ \\d+x"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(Ratio\\ etat\\-complet\\ /\\ port\\ CHP\\ a\\ n=20)\\ :\\ \\d+x"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 imprime des médianes en secondes dans sa propre mise en page (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c21_reserve
+      description: "Cellule 21 : réserve sur la lecture des temps. Pente, R², échelons et extrapolations dépendent du chronométrage et ne sont pas comparés."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(\\(le\\ vecteur\\ double\\ en\\ taille\\ par\\ qubit.*?sans\\ plancher\\ garanti\\))"
+          transform: text_lf
+        rust:
+          cell: 21
+          pattern: "(\\(le\\ vecteur\\ double\\ en\\ taille\\ par\\ qubit.*?sans\\ plancher\\ garanti\\))"
+          transform: text_lf
+        csharp:
+          absent: "La cellule C# 21 n'imprime qu'une phrase sur les projections (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c21_bascule
+      description: "Cellule 21 : taille à laquelle l'état complet commence à coûter plus que le port CHP (dépend de la machine ; le rapport et l'enveloppe ne sont pas comparés)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(Bascule\\ MESUREE\\ :\\ des\\ n\\ =\\ \\d+\\ qubits,\\ l'etat\\ complet\\ paie\\ plus\\ que\\ l'arbitre)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(Bascule\\ MESUREE\\ :\\ des\\ n\\ =\\ \\d+\\ qubits,\\ l'etat\\ complet\\ paie\\ plus\\ que\\ l'arbitre)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 21 n'imprime qu'une phrase sur les projections (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c22_annonce
+      description: "Cellule 22 : annonce de l'expérience à une porte T."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(Une\\ SEULE\\ porte\\ T\\ dans\\ le\\ circuit,\\ et\\ la\\ classe\\ casse\\ :)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(Une\\ SEULE\\ porte\\ T\\ dans\\ le\\ circuit,\\ et\\ la\\ classe\\ casse\\ :)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 imprime ses propres comptes de portes T et libellés Stim (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c22_clifford_pur
+      description: "Cellule 22 : verdict du port CHP sur le circuit Clifford pur."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "Clifford\\ pur\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "Clifford\\ pur\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 imprime ses propres comptes de portes T et libellés Stim (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c22_une_porte
+      description: "Cellule 22 : refus du port CHP pour une porte T, qubit compris. Le libellé stim (non installé côté Rust) et la durée ne sont pas comparés."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "1\\ porte\\ T\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "1\\ porte\\ T\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 imprime ses propres comptes de portes T et libellés Stim (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c22_cinq_pourcent
+      description: "Cellule 22 : refus du port CHP à 5 % de portes T, qubit compris."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "5%\\ de\\ T\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "5%\\ de\\ T\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 imprime ses propres comptes de portes T et libellés Stim (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c22_dix_pourcent
+      description: "Cellule 22 : refus du port CHP à 10 % de portes T, qubit compris."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "10%\\ de\\ T\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "10%\\ de\\ T\\ :\\ (port\\ CHP\\ [^|]+?)\\ \\|"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 imprime ses propres comptes de portes T et libellés Stim (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c22_message
+      description: "Cellule 22 : conclusion du banc."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(Message\\ du\\ banc\\ :.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 22
+          pattern: "(Message\\ du\\ banc\\ :.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          absent: "La cellule C# 22 imprime ses propres comptes de portes T et libellés Stim (mesuré à la génération) : côté déclaré absent, la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « Exercice 1 à compléter » contre « Comparaison case par case avec E_TABLE : 10/16 concordent » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 28 diffère du texte Python (ligne 1 : « Exercice 2 à compléter » contre « Clifford n=64 -> None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 1 : « Exercice 3 à compléter » contre « Exercice a completer : mur projete par ses echelons » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

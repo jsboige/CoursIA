@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: claude-cloud:hors-flotte
+python_sha: 2f615614a282dbb6fad85ea262b32dd81c96c335
+csharp_sha: d338d0f808b6f7d1591bcc98cd64eac1435899c6
+content_python_sha: e58006a9539cd7f8d3ac2eb7e86ceef72a18c06bda4d9a3e7dfe95a65720d549
+content_csharp_sha: 2ffa11e671a0ce108e2a1ee337e71474c30d45811854b31c69153f7277d7d9a9
+reason: 'Seul le côté C# bouge : l''amorce manuelle de Python.NET est remplacée par
+  le chargeur partagé Config/PythonNetLoader.cs et le prérequis est réécrit en conséquence
+  ; carnet ré-exécuté sous Linux, sorties identiques aux lignes de version près. Algorithmes,
+  exercices et témoins inchangés des deux côtés.'
+audit_kind: manual

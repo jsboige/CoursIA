@@ -236,9 +236,12 @@ dashboard à l'endroit exact où le post manquant aurait dû apparaître.
 chaque boot (avant restore). Stocké dans `/opt/data/backups/auto-YYYYMMDD-HHmmss.tar.gz`
 (max 3 rotatés, ~20 MB chacun).
 
+Les scripts `hermes-backup.ps1` et `hermes-verify.ps1` ne sont pas dans CoursIA. Ils vivent dans le fork [jsboige/hermes-agent](https://github.com/jsboige/hermes-agent), sous `roosync-cluster/scripts/`.
+
 **Manuel pré-rebuild :**
 
 ```powershell
+# depuis la racine d'un clone du fork jsboige/hermes-agent
 .\roosync-cluster\scripts\hermes-backup.ps1 -Reason "description"
 ```
 
@@ -248,6 +251,7 @@ redémarre. Garde les 5 derniers.
 **Vérification post-op :**
 
 ```powershell
+# depuis la racine d'un clone du fork jsboige/hermes-agent
 .\roosync-cluster\scripts\hermes-verify.ps1
 ```
 

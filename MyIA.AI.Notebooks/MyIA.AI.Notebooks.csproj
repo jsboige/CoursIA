@@ -37,10 +37,10 @@
     <None Update="GenAI\SemanticKernel\Resources\StepPrompt.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="GenAI\SemanticKernel\Workbook-Template-Python.ipynb">
+    <None Update="GenAI\SemanticKernel\SemanticKernel-91-Workbook-Template-Python.ipynb">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="GenAI\SemanticKernel\Workbook-Template.ipynb">
+    <None Update="GenAI\SemanticKernel\SemanticKernel-91-Workbook-Template-CSharp.ipynb">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -52,7 +52,7 @@
          parent glob so they do not break MyIA.AI.Notebooks.dll (precedent:
          QuantConnect exclusion above). OwlAdapter/GSheetSync/DatasetUpdater
          were added in #5167 without this guard. -->
-    <Compile Remove="SymbolicAI\Argument_Analysis\CoursIA-*\**\*.cs" />
+    <Compile Remove="SymbolicAI\ArgumentAnalysis\CoursIA-*\**\*.cs" />
     <!-- Same class, never extended since #5167: each directory below holds its
          own .csproj, so its sources belong to that build unit, not to
          MyIA.AI.Notebooks.dll. Swept in by the implicit glob they fail the

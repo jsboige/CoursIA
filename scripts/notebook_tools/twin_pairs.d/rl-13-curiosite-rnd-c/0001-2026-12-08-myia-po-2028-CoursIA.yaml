@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA
+python_sha: 90c4b1893470a489edd2aa7053ad92234af576d8
+csharp_sha: 3e4e7236695dfca16b5df7e2e349cea4c016e0a8
+content_python_sha: b46915bfcf828d35f64fec9e6fa316f4e25413677fb4a3e60fe39dfcd6accd50
+content_csharp_sha: debe23f0b8b4e6461f24bb7502cf69bd96210d474f365b68ece5c26aa50eeb50
+reason: 'Premiere attestation de la paire : jumeau C# execute de bout en bout (11/11
+  cellules, 0 erreur). Valeurs de la partie B affichees par la source (0,100 / 0,964
+  / 96 %) retrouvees avec la graine de reference 3, chacune portee par une assertion
+  executable. Partie A jugee sur invariants declares, la source ne fixant aucune graine.
+  Deux figures SVG en image/svg+xml seulement, grandeurs tracees imprimees et assertees.
+  Deux sections propres au jumeau declarees a l''organe d''alignement.'
+audit_kind: manual

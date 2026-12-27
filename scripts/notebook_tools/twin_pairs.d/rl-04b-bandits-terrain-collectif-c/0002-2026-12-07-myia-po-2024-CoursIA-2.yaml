@@ -1,0 +1,20 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA-2
+python_sha: cbd38efb346043e564a4f67c5a2cb8927db6b363
+csharp_sha: bc7856ca6d045bc924ddfba4ccc50b0b99496721
+content_python_sha: 9e32f5cac873788f5ff79dd5288f1f4e3ef18ed9f0bf2d06ac9a9dfc8d1679da
+content_csharp_sha: 972270d46a5f310a2f8af8013c4da99df6e610f4b1c5fabfc3b7118059e2ca01
+reason: 'Relu les deux carnets apres la correction de prose de la conclusion (commit
+  c5ab91ea) et la frappe de metadata.coursia.id sur le seul cote C#. Delta mesure
+  C# contre le blob atteste 871940c6 : quatre cellules markdown retouchees (deux ''Ancienne
+  mesure'' qui precisent que les chiffres proviennent d''un run historique non committe
+  et non rejouable ; les deux lignes du tableau methodologique UCB et Thompson Sampling
+  ; les deux puces de conclusion et les deux questions, qui s''adosse au tableau stationnaire
+  a metrique unifie - glouton 15,6 de regret moyen pour un ecart-type de 44,8, UCB
+  c=2 a 349,6 - au lieu des chiffres 74.7/662.6/278.8 du carnet parent, plus la mention
+  de l''Exercice 4 decoupee en lignes a la re-sauvegarde du carnet), et l''ajout de
+  identifiant coursia (metadonnee de niveau carnet, hors empreinte). Aucune cellule
+  de code touchee, aucune valeur de sortie changee, aucun execution_count modifie.
+  Cote Python, blob atteste cbd38efb et empreinte de contenu 9e32f5ca inchanges :
+  rien a relire la-bas.'
+audit_kind: manual

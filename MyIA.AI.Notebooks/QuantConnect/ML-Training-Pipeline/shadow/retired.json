@@ -1,0 +1,40 @@
+{
+  "retired": [
+    {
+      "id": "halloween",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "halloween-v2",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "drk-kernel",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "drk-kernel-v2",
+      "reason": "projet QC dans l'espace sponsorisé : le backtest s'arrête à J-90, aucun passage ne peut être accepté",
+      "issue": "#28997",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "btc-voltarget-base",
+      "reason": "lit start/end avec une valeur par défaut, contre la règle 1 du contrat ; remplacée par btc-voltarget-v2",
+      "issue": "#31996",
+      "date": "2026-12-15"
+    },
+    {
+      "id": "etf-rotation",
+      "reason": "deux des six fonds de l'univers (EQUA.PA, EGRO.PA) ne cotent plus depuis le 2026-11-24 : l'historique exigé par la règle n'est plus servi, aucun passage ne peut aboutir",
+      "issue": "#34206",
+      "date": "2026-12-23"
+    }
+  ]
+}

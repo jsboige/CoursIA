@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: 169f86df4c9b97ee9b4723c3abb66caf0e9a4cc7
+csharp_sha: ec6c460561900f1a5acbba5797fb1176cd075801
+content_python_sha: 0ce7d159f4b692f47705b08ee191982c4fba4bffd17f76400764fd7ba4d40d39
+content_csharp_sha: da16bb5df018f454b0204465aca94b7c80512a9309dc62affe146a9d44535f4f
+reason: 'Critere 3 de #28729 (forme retenue le 20/12) : une cellule de comparaison
+  croisee des deux valeurs publiees (g(106/45) = 257/302, f(257/302) = 106/45, coquille
+  sur une seule des deux) ajoutee a l''identique dans les editions Python et C#, avec
+  la lecture ; execution reelle python3 5/5 et .net-csharp 5/5, 0 erreur, texte identique
+  ; sorties des quatre cellules livrees par #29275 inchangees ; parite semantique
+  Python-C# preservee.'
+audit_kind: manual

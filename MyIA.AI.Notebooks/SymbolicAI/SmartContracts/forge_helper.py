@@ -25,14 +25,40 @@ from pathlib import Path
 # Path to the Foundry project with OZ and AA dependencies
 FOUNDRY_DIR = Path(__file__).parent / "foundry-lib"
 
+# Fragment d'un chemin d'import Solidity -> dossier attendu sous foundry-lib/lib/
+_LIB_MARKERS = {
+    "@openzeppelin/": "openzeppelin-contracts",
+    "account-abstraction/": "account-abstraction",
+    "forge-std/": "forge-std",
+}
+
 
 def _is_forge_available() -> bool:
     """Check if forge is directly available on PATH (Linux/Mac/WSL)."""
     return shutil.which("forge") is not None
 
 
+def _check_libs(source_code: str) -> None:
+    """Stop before forge build when an imported library is not installed."""
+    imports = [line for line in source_code.splitlines() if line.lstrip().startswith("import ")]
+    missing = [
+        name
+        for marker, name in _LIB_MARKERS.items()
+        if any(marker in line for line in imports)
+        and not any((FOUNDRY_DIR / "lib" / name).glob("*"))
+    ]
+    if missing:
+        raise RuntimeError(
+            f"Bibliotheques Foundry absentes de {FOUNDRY_DIR / 'lib'} : {', '.join(missing)}. "
+            "Installez-les depuis le dossier SmartContracts : bash scripts/setup.sh "
+            "(sous Windows, dans WSL)."
+        )
+
+
 def _run_forge(source_code: str, contract_name: str) -> dict:
     """Write source to foundry-lib/src, run forge build, return artifact JSON."""
+    _check_libs(source_code)
+
     src_file = FOUNDRY_DIR / "src" / f"{contract_name}.sol"
     src_file.parent.mkdir(parents=True, exist_ok=True)
     src_file.write_text(source_code, encoding="utf-8")
@@ -127,8 +153,11 @@ def forge_compile_and_deploy(w3, source_code: str, contract_name: str,
     """
     abi, bytecode = forge_compile(source_code, contract_name)
     Contract = w3.eth.contract(abi=abi, bytecode=bytecode)
-    tx_hash = Contract.constructor(*constructor_args).transact({"from": deployer})
-    receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
+    # L'organe de la serie (web3_tx.py, sibling) : attend le minage ET controle
+    # receipt["status"], ce que le .transact() + wait manuel ne faisait pas.
+    from web3_tx import transact_and_wait
+
+    receipt = transact_and_wait(w3, Contract.constructor(*constructor_args), deployer)
     instance = w3.eth.contract(address=receipt.contractAddress, abi=abi)
     print(f"Deploye: {contract_name} a {receipt.contractAddress}")
     return instance, receipt

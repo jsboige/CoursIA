@@ -17,7 +17,9 @@ $wrapperCheck = wsl -d Ubuntu -- test -f "/home/$wslUser/.smartcontracts-kernel-
 if ($wrapperCheck.Trim() -ne "ok") {
     Write-Host "ERROR: Wrapper script not found in WSL." -ForegroundColor Red
     Write-Host "Run setup_wsl_smartcontracts.sh in WSL first:"
-    Write-Host "  wsl -d Ubuntu -- bash $(wsl -d Ubuntu -- wslpath -a '$PSScriptRoot/setup_wsl_smartcontracts.sh')"
+    $setupScriptWin = ($PSScriptRoot -replace '\\', '/') + "/setup_wsl_smartcontracts.sh"
+    $setupScriptWsl = wsl -d Ubuntu -- wslpath -a $setupScriptWin
+    Write-Host "  wsl -d Ubuntu -- bash $setupScriptWsl"
     exit 1
 }
 Write-Host "Wrapper script found." -ForegroundColor Green

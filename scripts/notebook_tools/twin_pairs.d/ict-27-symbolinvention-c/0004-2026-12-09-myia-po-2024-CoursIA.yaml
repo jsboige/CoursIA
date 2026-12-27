@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA
+python_sha: 3760c15a2cbdcb24edb6605ba4eb3873f9609de9
+csharp_sha: eb3122cfc4bece422723063912b213a5860e1e2c
+content_python_sha: 46af16b6f79aa3a0b66fc72861d7f75f7af920608085777395c810a198d4b56f
+content_csharp_sha: e4af23309ce9b4e02cff9e97fa79afd0ed5f54dc70c252bed22233ae5dabaa1d
+reason: 'Attestation finale de la reprise: sorties re-executees (8/8, 0 erreur, banniere
+  retiree) puis correction de prose (moyenne de cout lue comme desaccord entre graines,
+  la sortie imprimant [5, 3, 6, 6]). Markdown seul apres la re-execution.'
+audit_kind: manual

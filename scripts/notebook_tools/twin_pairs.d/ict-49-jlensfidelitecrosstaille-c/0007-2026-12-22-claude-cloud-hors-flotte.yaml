@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 65c62391b9c5238b4c620247a907770dcdff25dc
+csharp_sha: 8422801e24e25b554ae1ec4d92416ecb3ffe45e0
+content_python_sha: 4fbd549402e546ec63438ea6920922de4dc703ad76724cae6b42c4a9f2a68071
+content_csharp_sha: d40cd1ef1ba00d2dd55397fc35f09997083429db15a9a66682b08d45db0fb9fa
+reason: 'Relecture des deux carnets et de leurs sorties. Seule la cellule d''import
+  du cote Python change de code : elle remonte jusqu''au paquet ict au lieu de supposer
+  le dossier de lancement, et affiche la racine trouvee. Le jumeau C# remontait deja
+  jusqu''au dossier traces : les deux cotes se lancent maintenant depuis n''importe
+  quel dossier de la serie. Tables, stabilites (+0.730, +0.720, +0.750) et signes
+  de l''ecart de profondeur identiques.'
+audit_kind: manual

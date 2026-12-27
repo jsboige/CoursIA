@@ -1,0 +1,38 @@
+# Dependances des carnets Python de la sous-serie Riemann200.
+# Herite de SymbolicAI/Lean/requirements.txt avant le deplacement (#34561).
+# Install : pip install -r requirements.txt
+
+# Configuration d'environnement
+python-dotenv>=1.0.0
+
+# Fournisseurs LLM
+openai>=1.0.0
+anthropic>=0.20.0
+
+# Calcul et donnees
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+networkx>=3.0
+mpmath>=1.3.0
+sympy>=1.12
+SetReplace>=0.2.0
+snappy>=3.2
+flipper>=0.15
+jpype1>=1.4
+
+# Interaction avec Lean depuis Python
+lean-interact>=0.11
+
+# LeanDojo v2 : pile lourde, a installer separement.
+# pip install lean-dojo-v2==1.0.9
+
+# Visualisation
+matplotlib>=3.7.0
+
+# Orchestration multi-agents
+semantic-kernel>=1.39.0
+nest-asyncio>=1.6.0
+
+# PyTorch reste hors de l'image CPU : installation separee si necessaire.
+# pip install "torch>=2.0"

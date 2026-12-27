@@ -1,0 +1,10 @@
+bibliotheque: Plotly.NET
+cote: csharp
+cibles:
+  - type: crate
+    description: Mêmes figures en SVG, sans l'interactivité de Plotly.
+    crate: plotters
+    version: 0.3.7
+    amorce: :dep plotters = { version = "0.3.7", default-features = false, features = ["evcxr"] }
+    preuve: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

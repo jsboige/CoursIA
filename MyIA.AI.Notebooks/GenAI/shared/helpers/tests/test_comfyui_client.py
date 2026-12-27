@@ -14,6 +14,8 @@ Valide le contrat :
 - Workflow builders : structure (class_type, inputs, edges references)
   pour generate_text2image / generate_text2image_lightning /
   generate_text2video_wan / generate_text2video_hunyuan / generate_bonsai.
+- upload_image / edit_image : depot multipart, graphe d'edition 2511, masque et
+  images d'appui.
 
 Quirks pinnes AS-OBSERVED (PAS fixes -- one-subject-per-PR) :
 - _make_request construit une Request differente pour GET (sans data kwarg)
@@ -517,6 +519,119 @@ class TestGenerateText2Image:
             client.generate_text2image("x")
         wf = captured[0]
         assert wf["9"]["inputs"]["steps"] == 20
+
+
+class TestUploadImage:
+    """Depot d'une image dans le dossier d'entree du serveur."""
+
+    @staticmethod
+    def _upload(image, answer=None, token=None, **kwargs):
+        with mock.patch.object(comfyui_client.request, "urlopen") as urlopen:
+            urlopen.return_value = _fake_response(answer or {"name": "recu.png", "subfolder": ""})
+            name = comfyui_client.ComfyUIClient("http://x", token).upload_image(image, **kwargs)
+        return name, urlopen.call_args[0][0]
+
+    def test_sends_multipart_with_content_and_token(self):
+        """Le corps porte le contenu binaire intact, l'en-tete le jeton."""
+        content = b"\x89PNG\r\n\x1a\n--pas une frontiere--"
+        name, req = self._upload(content, token="jeton")
+        assert name == "recu.png"
+        assert req.full_url == "http://x/upload/image"
+        assert req.get_header("Authorization") == "Bearer jeton"
+        boundary = req.get_header("Content-type").split("boundary=")[1].encode()
+        parts = req.data.split(b"--" + boundary)
+        assert len(parts) == 4 and parts[-1] == b"--\r\n"
+        assert b'name="overwrite"' in parts[1]
+        assert parts[2].split(b"\r\n\r\n", 1)[1] == content + b"\r\n"
+
+    def test_default_name_depends_on_content(self):
+        """Deux images differentes ne s'ecrasent pas ; la meme garde son nom."""
+        def sent(content):
+            return self._upload(content)[1].data.split(b'filename="')[1].split(b'"')[0]
+        assert sent(b"a") == sent(b"a") != sent(b"b")
+        assert sent(b"a").endswith(b".png")
+        assert sent(b"\xff\xd8\xffa").endswith(b".jpg")
+
+    def test_reads_a_path_and_returns_the_subfolder(self, tmp_path):
+        source = tmp_path / "photo.webp"
+        source.write_bytes(b"contenu")
+        name, req = self._upload(source, {"name": "a.webp", "subfolder": "sous"})
+        assert name == "sous/a.webp"
+        assert b"contenu" in req.data and b".webp" in req.data
+
+    def test_rejects_a_name_that_would_break_the_header(self):
+        with pytest.raises(ValueError):
+            comfyui_client.ComfyUIClient("http://x").upload_image(b"a", name='a"\r\nX: y')
+
+    def test_http_error_keeps_the_status(self):
+        failure = comfyui_client.error.HTTPError("http://x", 401, "Unauthorized", {}, None)
+        with mock.patch.object(comfyui_client.request, "urlopen", side_effect=failure), \
+             pytest.raises(comfyui_client.HTTPStatusError) as caught:
+            comfyui_client.ComfyUIClient("http://x").upload_image(b"a")
+        assert caught.value.code == 401
+
+
+class TestEditImage:
+    """Edition d'image Qwen-Image-Edit 2511."""
+
+    @staticmethod
+    def _edit(*args, **kwargs):
+        captured = {}
+
+        def fake_wait(self, prompt_id, timeout=None):
+            captured["timeout"] = timeout
+            return {"outputs": {}}
+
+        with _patch_queue(lambda self, wf: (captured.update(wf=wf) or "id")), \
+             _patch_wait(fake_wait), \
+             mock.patch.object(comfyui_client.ComfyUIClient, "upload_image",
+                               lambda self, image, name=None: f"depot_{image.decode()}"):
+            comfyui_client.ComfyUIClient("http://x").edit_image(*args, **kwargs)
+        return captured["wf"], captured["timeout"]
+
+    def test_matches_the_versioned_workflow(self):
+        """Le graphe construit est celui du fichier `workflow_qwen_edit_2511.json`."""
+        root = next(p for p in Path(__file__).resolve().parents if (p / "scripts" / "genai-stack").is_dir())
+        path = root / "scripts" / "genai-stack" / "workflows" / "workflow_qwen_edit_2511.json"
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        expected = {
+            key: {"class_type": node["class_type"], "inputs": node["inputs"]}
+            for key, node in raw.items() if "class_type" in node
+        }
+        expected["7"]["inputs"]["image"] = "depot_source"
+        wf, _ = self._edit(b"source", expected["9"]["inputs"]["prompt"], seed=42,
+                           save_prefix="qwen_edit_2511")
+        assert wf == expected
+
+    def test_without_mask_no_mask_node(self):
+        wf, timeout = self._edit(b"source", "x")
+        assert "SetLatentNoiseMask" not in {n["class_type"] for n in wf.values()}
+        assert wf["13"]["inputs"]["latent_image"] == ["12", 0]
+        assert timeout == 600
+
+    def test_mask_is_inserted_before_the_sampler(self):
+        wf, _ = self._edit(b"source", "x", mask=b"masque")
+        assert wf["16"]["inputs"] == {"image": "depot_masque", "channel": "red"}
+        assert wf["17"]["class_type"] == "SetLatentNoiseMask"
+        assert wf["17"]["inputs"] == {"samples": ["12", 0], "mask": ["16", 0]}
+        assert wf["13"]["inputs"]["latent_image"] == ["17", 0]
+
+    def test_references_become_image2_and_image3(self):
+        wf, _ = self._edit(b"source", "x", references=[b"r2", b"r3"])
+        encode = wf["9"]["inputs"]
+        assert encode["image1"] == ["8", 0]
+        assert wf[encode["image2"][0]]["inputs"]["image"] == "depot_r2"
+        assert wf[encode["image3"][0]]["inputs"]["image"] == "depot_r3"
+
+    def test_too_many_references_is_refused(self):
+        with pytest.raises(ValueError):
+            self._edit(b"source", "x", references=[b"a", b"b", b"c"])
+
+    def test_without_lightning_the_lora_disappears(self):
+        wf, _ = self._edit(b"source", "x", lightning=False, steps=40, cfg=4.0)
+        assert "LoraLoaderModelOnly" not in {n["class_type"] for n in wf.values()}
+        assert wf["3"]["inputs"]["model"] == ["1", 0]
+        assert (wf["13"]["inputs"]["steps"], wf["13"]["inputs"]["cfg"]) == (40, 4.0)
 
 
 class TestGenerateText2ImageLightning:

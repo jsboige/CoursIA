@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 3bc6b784de047e157cf640524053ace8cda0c21c
+csharp_sha: 1fe9f45c922609fd044c8cc4a9ab0243798c3200
+content_python_sha: 395e6dfbbb194162efdbc7a01990bc4bc5f09e114d91593f81f37adcdeaeb8da
+content_csharp_sha: 5031ea7a11a4144692ed4646cf6be3744a4dbfb9d0723ca69e2985539a83f2ca
+reason: 'Complément de revue #34537 : remplacement de « le jeu de portes » par le
+  théorème d''ordre aux cellules 41 et 43 des trois éditions'
+audit_kind: measured

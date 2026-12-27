@@ -1,0 +1,17 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA
+python_sha: 4fb73d10be07c154c8664248e4dd8733ffe85f69
+csharp_sha: 1644ee044ba28c81c33a26793f1af19e1ce806be
+content_python_sha: eab7ece24d79c8fc717aec180bc3921137ef1746716ccda76c7ce5c571cd5c8f
+content_csharp_sha: 681970939e56310d64e74d80ff6ddc46b03672c17dfee5055a441f01e954b73c
+reason: 'Relecture des deux cotes le 14/12 : Python a la tete PR 368be15e0b -- 443
+  lignes de code non-commentaires BYTE-IDENTIQUES a origin/main (comparaison ligne
+  a ligne, commentaires et lignes vides exclus), 41 cellules markdown en nombre inchange,
+  outputs presents avec execution_count 1-18 consecutifs = enrichissement de commentaires
+  pur, logique de calcul inalteree. Le jumeau C# n''est pas touche par la PR (diff
+  = 1 fichier Python seul) : il resout le meme WDP/VCG avec les memes contraintes
+  ; les commentaires ajoutes en Python documentent la logique existante, la parite
+  de calcul est preservee (asymetrie de documentation deja couverte par known_differences
+  sur la presentation). Verif : scripts/notebook_tools/check_twin_parity_changed.py
+  DRIFT_INTRODUCUCED leve par cette attestation.'
+audit_kind: manual

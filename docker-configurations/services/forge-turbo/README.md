@@ -7,7 +7,7 @@ Service Docker pour Stable Diffusion WebUI Forge optimise pour SDXL Turbo.
 | Parametre | Valeur |
 |-----------|--------|
 | GPU Cible | RTX 3080 Ti Laptop (16 GB) |
-| GPU Device ID | 1 (nvidia-smi) |
+| GPU Device ID | `0` dans la configuration Compose de ce dépôt ; vérifier l’index avec `nvidia-smi` sur l’hôte |
 | Port | 17861 (externe) -> 17860 (interne) |
 | Image Base | ghcr.io/ai-dock/stable-diffusion-webui-forge:latest-cuda |
 
@@ -38,44 +38,43 @@ FORGE_PASSWORD=  # a renseigner avant demarrage : compose refuse une valeur vide
 
 ### Arguments CLI
 
-Les arguments sont passes via `CLI_ARGS` dans docker-compose.yml:
-
-```yaml
-CLI_ARGS=--ui-settings-file config-turbo.json \
-         --api \
-         --api-log \
-         --listen \
-         --gradio-auth ${FORGE_USER}:${FORGE_PASSWORD} \
-         --gpu-device-id 1 \
-         --cuda-malloc \
-         --xformers
-```
+[Docker Compose](docker-compose.yml) définit `FORGE_ARGS`, que le
+[superviseur](scripts/supervisor-forge.sh) transmet à Forge. Il n’y a pas de
+fichier de réglages d’interface à créer pour ce lancement.
 
 | Argument | Description |
 |----------|-------------|
-| `--api` | Active l'API REST |
-| `--api-log` | Log des appels API |
-| `--listen` | Ecoute sur 0.0.0.0 |
-| `--gradio-auth` | Authentification Basic |
-| `--gpu-device-id 1` | Utilise la RTX 3080 Ti |
-| `--cuda-malloc` | Optimisation memoire CUDA |
-| `--xformers` | Acceleration attention |
+| `--api` | Active l’API REST |
+| `--api-log` | Journalise les appels API |
+| `--listen` | Écoute sur toutes les interfaces du conteneur ; Compose publie le port sur `127.0.0.1` côté hôte |
+| `--gradio-auth` | Protège l’interface Gradio, pas l’API REST |
+| `--gpu-device-id 0` | Sélectionne le GPU visible dans le conteneur |
+| `--xformers` | Accélère les calculs d’attention |
+| `--skip-install` | Ne réinstalle pas les dépendances au démarrage |
 
 ## Demarrage
 
-```powershell
-# Depuis la racine du projet
+Avant le premier démarrage, si le fichier `.env` n'existe pas encore, créez-le à partir du modèle et renseignez `FORGE_PASSWORD` dedans : Compose refuse de démarrer sans lui.
+
+```bash
+# depuis la racine du dépôt
+cp docker-configurations/services/forge-turbo/.env.example docker-configurations/services/forge-turbo/.env
+```
+
+```bash
+# depuis la racine du dépôt
 docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml up -d
 
-# Ou via le script de gestion
-.\scripts\genai-stack\manage-genai-stack.ps1 -Action start
+# Ou avec l'outil de la pile GenAI
+pip install -r scripts/genai-stack/requirements.txt
+python scripts/genai-stack/genai.py docker start forge-turbo
 ```
 
 ## Acces
 
 - **URL**: http://localhost:17861
-- **Auth**: admin / (mot de passe a definir dans .env — aucune valeur par defaut commitee)
-- **API**: http://localhost:17861/sdapi/v1/
+- **Interface Gradio** : utilisateur défini par `FORGE_USER` et mot de passe à renseigner dans `.env`.
+- **API REST** : http://localhost:17861/sdapi/v1/. L’authentification de l’API n’est pas encore configurée (suivi : [#31690](https://github.com/jsboige/CoursIA/issues/31690)). Conserver la publication sur `127.0.0.1` ; ne pas exposer cette API sur le réseau.
 
 ## Dockerfile Custom
 
@@ -93,8 +92,10 @@ RUN pip uninstall -y numpy opencv-python opencv-python-headless scikit-image Pil
 
 | Volume Host | Volume Container | Description |
 |-------------|------------------|-------------|
-| `../../shared/models` | `/opt/storage/stable_diffusion/models` | Modeles partages |
-| `../../shared/outputs` | `/opt/storage/stable_diffusion/outputs` | Images generees |
+| `../../shared/models/checkpoints` | `/opt/stable-diffusion-webui-forge/models/Stable-diffusion` | Modeles |
+| `../../shared/models/loras` | `/opt/stable-diffusion-webui-forge/models/Lora` | Adaptateurs LoRA |
+| `../../shared/models/vae` | `/opt/stable-diffusion-webui-forge/models/VAE` | VAE |
+| `../../shared/outputs` | `/opt/stable-diffusion-webui-forge/outputs` | Images generees |
 
 ## Monitoring
 
@@ -122,7 +123,6 @@ nvidia-smi
 ### Exemple API
 
 ```python
-import os
 import requests
 
 url = "http://localhost:17861/sdapi/v1/txt2img"
@@ -134,7 +134,8 @@ payload = {
     "cfg_scale": 1.0  # Turbo = cfg 1
 }
 
-response = requests.post(url, json=payload, auth=("admin", os.environ["FORGE_PASSWORD"]))
+response = requests.post(url, json=payload, timeout=60)
+response.raise_for_status()
 ```
 
 ## Troubleshooting
@@ -164,6 +165,7 @@ docker compose -f docker-configurations/services/forge-turbo/docker-compose.yml 
 ```powershell
 # Verifier qui utilise le port
 netstat -ano | findstr "17861"
+# Linux : ss -ltnp | grep 17861 (macOS : lsof -i :17861)
 
 # Modifier le port dans .env
 FORGE_PORT=17862
@@ -173,9 +175,8 @@ FORGE_PORT=17862
 
 Verifier le mapping GPU:
 ```powershell
-# nvidia-smi GPU 0 = RTX 3080 Ti (device_id 1 pour Forge)
-# nvidia-smi GPU 1 = RTX 3090 (device_id 0 pour ComfyUI)
-nvidia-smi
+# Comparer les index de l’hôte à la réservation GPU dans docker-compose.yml.
+nvidia-smi --query-gpu=index,name,uuid --format=csv
 ```
 
 ## Performance
@@ -195,10 +196,22 @@ RTX 3080 Ti (GPU 0) -> Forge (port 17861)
 RTX 3090 (GPU 1)    -> ComfyUI (port 8188)
 ```
 
-Utiliser le script de gestion pour orchestrer les deux:
-```powershell
-.\scripts\genai-stack\manage-genai-stack.ps1 -Action start
+Avec la configuration du dépôt, les deux services utilisent déjà deux GPU différents. Forge est fixé sur le GPU 0 dans son fichier Compose (`device_ids: ['0']`). `comfyui-qwen` lit la variable `GPU_PCI_INDEX`, qui vaut 1 par défaut. Sur une machine à deux cartes, conservez ces valeurs. Pour placer `comfyui-qwen` sur une autre carte, indiquez son index dans `GPU_PCI_INDEX` dans `docker-configurations/services/comfyui-qwen/.env` avant de démarrer les deux services. Pour mettre les deux services sur le GPU 0, écrivez `GPU_PCI_INDEX=0`, en tenant compte de la mémoire disponible. Avec une seule carte, démarrez-les l'un après l'autre.
+
+Utiliser l'outil de la pile GenAI pour demarrer les deux :
+```bash
+# depuis la racine du dépôt
+python scripts/genai-stack/genai.py docker start comfyui-qwen
+python scripts/genai-stack/genai.py docker start forge-turbo
 ```
+
+## Co-résidence GPU
+
+**Règle : Forge (turbo) et le service de classe ne tournent PAS en même temps sur la même 3090.** Le pic Qwen du service de classe atteint ~23,6 Go sur 24,6 Go ; ajouter Forge (SDXL Turbo) sur le même GPU provoque un OOM. Image de 27,2 Go, reconstruction ~15 min.
+
+- **Séquentiel, pas concurrent** : arrêter le service de classe avant de monter Forge (et inversement) sur le même GPU.
+- **Ou des GPUs distincts** : un service par GPU quand deux GPUs sont disponibles (cf. *Integration avec ComfyUI* ci-dessus).
+- Vérifier l'usage avant montage : `nvidia-smi --query-gpu=memory.used,memory.total --format=csv`.
 
 ---
 

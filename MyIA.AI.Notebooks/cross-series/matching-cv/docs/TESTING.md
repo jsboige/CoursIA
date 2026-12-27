@@ -61,11 +61,12 @@ La manière la plus simple et la plus fiable de lancer les tests est d'utiliser 
 
 ### 3.2. Méthode Avancée : Commandes `pytest` directes
 
-Pour des besoins de débogage plus spécifiques, vous pouvez toujours utiliser `pytest` directement. Assurez-vous que votre environnement virtuel est activé.
+Pour des besoins de débogage plus spécifiques, vous pouvez toujours utiliser `pytest` directement. Assurez-vous que votre environnement virtuel est activé et placez-vous à la racine du projet.
 
--   **Lancer tous les tests :**
+-   **Lancer tous les tests :** en deux commandes. Un `pytest` seul mélange dans un même processus les tests End-to-End et les tests asynchrones, qui échouent alors avec `Runner.run() cannot be called from a running event loop`.
     ```bash
-    pytest
+    pytest tests/unit
+    pytest tests/e2e
     ```
 
 -   **Lancer un fichier de test spécifique :**
@@ -76,4 +77,5 @@ Pour des besoins de débogage plus spécifiques, vous pouvez toujours utiliser `
 -   **Voir les logs en direct (`print`) :**
     Par défaut, `pytest` capture les sorties. Pour les afficher, utilisez l'option `-s`.
     ```bash
-    pytest -s
+    pytest -s tests/unit
+    ```

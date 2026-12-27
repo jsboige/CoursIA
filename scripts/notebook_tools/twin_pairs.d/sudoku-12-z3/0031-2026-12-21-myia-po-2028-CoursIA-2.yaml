@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: 02b1ec0ed2ded3649c185964342fe5a46beb90a6
+csharp_sha: 94b5541d4aae6f2380eea42abaa186c9abe17624
+content_python_sha: 343291214c15667a6f5fb7545b13a9fba0ce097e5d2ce399f0d48e0d796fd9fb
+content_csharp_sha: 3350b975fe44eb7f44a639f56d151d5c3c0781dfd00e4cb8ac1f80bb03d5e0f9
+reason: 'Cote C# seul : commit 845782ae23 (prose markdown alignee sur les sorties
+  re-executees) + 25722d9cdc (strip sanctionne de la sortie discovery du kernel, output-only)
+  ; aucune cellule de code modifiee, jumeaux Python/Rust inchanges.'
+audit_kind: manual

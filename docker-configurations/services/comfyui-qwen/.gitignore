@@ -9,3 +9,6 @@ logs/
 *.tmp
 *.swp
 *~
+
+# Workspace de génération (descendu de .gitignore racine, #34244)
+workspace/

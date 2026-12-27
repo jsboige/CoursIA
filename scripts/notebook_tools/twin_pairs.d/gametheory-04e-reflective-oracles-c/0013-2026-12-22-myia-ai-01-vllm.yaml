@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 9cfbfd02ce2653e16c30a74eb5ca5383075a3a8b
+csharp_sha: 4f4a3f082db5fa208263b8241e62f790ff0523c2
+content_python_sha: baed96a657fcefc682f4080784a3c9b1207fbdb6ad08b69be0c8bcb63de1ee8f
+content_csharp_sha: 8ee4c38d9b08820bbbd69824b13913f7adffc9767a66e7e9efd1957296a2b52e
+rust_sha: be592989ad5dcfcffa92e1265b04df3d0271a078
+content_rust_sha: 01fa6aafea89c1538ce625279ff4416fdca55575a49c868eaf8c2f5285da68dd
+reason: 'Fusion de main dans la PR du portage Rust : le carnet Rust et le carnet C#
+  ne changent pas ; index Python du registre de conformite inchanges, conformite rejouee
+  sur l''arbre fusionne.'
+audit_kind: manual

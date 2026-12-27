@@ -16,8 +16,8 @@ d'une séquence d'actions contient toujours l'état réel correspondant. Donc to
 réel atteignant le but `g` est aussi un plan relaxé atteignant `g`. Par minimalité du
 coût optimal, le coût relaxé `h⁺` est inférieur au coût réel `h*`.
 
-Ce résultat justifie formellement l'usage des heuristiques de relaxation (h_max, h_add,
-FF) comme **minorants admissibles** du coût réel — la base de la planification moderne.
+Ce résultat établit que `h⁺` est un **minorant admissible** du coût réel, et avec lui `h_max`,
+qui minore `h⁺`. `h_add` et FF, tirées de la même relaxation, peuvent au contraire surestimer.
 Voir l'issue #4053 (roadmap Lean #4038, Tier 2).
 
 ## Jalon ouvert (non sorry-backed)
@@ -25,8 +25,8 @@ Voir l'issue #4053 (roadmap Lean #4038, Tier 2).
 La **machinerie complète des heuristiques h_max / h_add** (fixpoint de l'atteignabilité
 relaxée, et l'inégalité `h_max ≤ h⁺ ≤ h_add`) n'est pas formalisée ici : elle nécessite
 une définition récursive du point fixe relaxed-reachability et la preuve de convergence,
-substantielle. L'admissibilité fondamentale `h⁺ ≤ h*` (le résultat qui légitime toute la
-famille d'heuristiques de relaxation) est prouvée 0 sorry ci-dessous.
+substantielle. L'admissibilité fondamentale `h⁺ ≤ h*` (le résultat sur lequel repose celle
+de `h_max`) est prouvée 0 sorry ci-dessous.
 -/
 
 namespace PlanningLean

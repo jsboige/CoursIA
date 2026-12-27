@@ -44,7 +44,7 @@ Input → SeriesDecomposition → [Trend, Seasonal] → DLinear → Prediction
 
 - **Paper**: "Are Transformers Effective for Time Series Forecasting?" (AAAI 2023)
 - **Book**: Hands-On AI Trading (Chapter on Deep Learning)
-- **Related Notebook**: QC-Py-22-Deep-Learning-LSTM.ipynb
+- **Related Notebook**: QC-Py-22-Deep-Learning-LSTM-Python.ipynb
 
 ## Status
 

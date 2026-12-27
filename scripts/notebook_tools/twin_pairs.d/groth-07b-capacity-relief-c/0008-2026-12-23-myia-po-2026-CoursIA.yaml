@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: 1c2bec6f624cdb0423046838859c37af01042bb6
+csharp_sha: ceb80ee3bf032be05ff700b6bd1d61a644191992
+content_python_sha: cdca9f621382be6408791ddc52d819ca78fb5016d9a4210ee8aeb3c74bafec11
+content_csharp_sha: 169bcdff2eca2569e232fe61cbe21f826f1ef2000c8ca136197878dff440c2d3
+reason: 'PR #34091 : finitions des blocs de fin (markdown seul ; aucune cellule de
+  code, sortie ou execution_count modifiee ; jumeaux edites ensemble). Rebaseline
+  des SHA apres relecture ai-01.'
+audit_kind: manual

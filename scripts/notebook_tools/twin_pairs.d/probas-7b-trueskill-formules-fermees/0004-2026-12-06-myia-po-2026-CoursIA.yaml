@@ -1,0 +1,11 @@
+date: '2026-12-06'
+by: myia-po-2026:CoursIA
+python_sha: 7397d19cac0d2bf5656ec08d154e039be4ef3ad8
+csharp_sha: 7f5ea48670f3df490612580c26606b489e16d6d5
+content_python_sha: 6e4933a985aae5dfea3b1f9a8a2a88aeef52418d1b5d6815b716b70673bf2e1f
+content_csharp_sha: 0d912cfd8439de1c10b385bf6b560f49a018abd997be1024c4716face3cbc37a
+reason: 'Tranche accents #16638 : restitution canonique des accents dans les cellules
+  markdown des deux cotes de la paire (Infer-07b C# et Python). Mesure avant attestation
+  : empreinte NON-STRUCTUREL ; 0 cellule de code, 0 sortie, 0 execution_count, 0 metadonnee
+  modifiee.'
+audit_kind: manual

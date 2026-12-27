@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA-2
+python_sha: e80ba287d6265547b196c04942e80689d48baa11
+csharp_sha: b6e174fe9f072643fc989c2530c9d20e20b0f10a
+content_python_sha: 7cf01a9a022184a14fe0c3566974a7f1013e2e7953f8996c62671496c24244bd
+content_csharp_sha: 4148ba600aafc31c8d7fbc4332a797515aea85ec74e8b86a5e7e99bd3f24b316
+reason: 'PR #31311 : edition markdown-only cote C# (Infer-07-TrueSkill) -- la lettre
+  ''Pour aller plus loin'' cite aussi le jumeau Python Infer-07b (du calcul au service
+  web). 0 cellule code, 0 sortie modifiee. Structure nav propre a chaque serie, pas
+  une asymetrie de contenu (precedent : entree 2026-10-07 de la paire 16). Jumeau
+  Python (PyMC-07) byte-identique a main. Rebaseline csharp_sha.'
+audit_kind: manual

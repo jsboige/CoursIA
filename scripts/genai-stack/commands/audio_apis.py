@@ -11,7 +11,7 @@ Sous-commandes:
     genai.py audio-apis build <service>  # Construire l'image Docker
     genai.py audio-apis logs <service>   # Voir les logs
 
-Services disponibles: whisper-api, tts-api, musicgen-api, demucs-api
+Services disponibles: whisper-api, tts-api, musicgen-api, demucs-api, funasr-api
 """
 
 import subprocess
@@ -33,18 +33,34 @@ logger = logging.getLogger("AudioAPIs")
 AUDIO_API_SERVICES = ["whisper-api", "tts-api", "musicgen-api", "demucs-api", "funasr-api"]
 
 # GPU allocation map
+#
+# Convention #28423 : `gpu_id` = index nvidia-smi de la carte reellement visee
+# par le compose du service (0 = RTX 3080 Ti 16 Go, 1 = RTX 3090 24 Go ; l'ordre
+# CUDA est fixe par CUDA_DEVICE_ORDER=PCI_BUS_ID, donc les deux cartes ne sont
+# pas interverties). Les deux cartouches sont DERIVEES de
+# `config.SERVICES[...]["gpu_id"]`, elle-meme alignee sur les composes de
+# docker-configurations/services (controle de coherence :
+# scripts/tests/test_comfyui_qwen_gpu_pin.py).
+#
+# Avant #28423, ces cartouches etaient ecrites a la main sur l'ancienne
+# convention inverse : whisper-api et demucs-api y etaient declares sur la
+# 3080 Ti alors que leur compose epingle la 3090, et tts-api sur la 3090 alors
+# que son compose epingle la 3080 Ti. `audio switch` arretait donc les mauvais
+# services. La derivation rend la derive impossible.
 GPU_ALLOCATION = {
-    "whisper-api": 0,   # RTX 3080 Ti (16GB)
-    "demucs-api": 0,    # RTX 3080 Ti (16GB)
-    "tts-api": 1,       # RTX 3090 (24GB)
-    "musicgen-api": 1,  # RTX 3090 (24GB)
+    svc: SERVICES[svc]["gpu_id"]
+    for svc in AUDIO_API_SERVICES
+    if svc in SERVICES and "gpu_id" in SERVICES[svc]
 }
 
-# Conflits GPU (services sur le meme GPU)
-GPU_CONFLICTS = {
-    0: ["comfyui-qwen", "comfyui-video", "whisper-webui", "vllm-zimage", "whisper-api", "demucs-api"],
-    1: ["forge-turbo", "tts-api", "musicgen-api"],
-}
+# Conflits GPU (services sur le meme GPU) : meme source, donc meme convention.
+# Un service y figure des lors qu'il partage la carte du service demande ;
+# `audio switch` arrete ceux qui tournent.
+GPU_CONFLICTS: Dict[int, List[str]] = {}
+for _svc, _cfg in SERVICES.items():
+    _gpu = _cfg.get("gpu_id")
+    if _gpu is not None:
+        GPU_CONFLICTS.setdefault(_gpu, []).append(_svc)
 
 
 def get_container_status(container_name: str) -> str:

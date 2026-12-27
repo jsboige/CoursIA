@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 53977665a22fe8df000b56176f61874e8557fc10
+csharp_sha: a788aecf7f34c40fad4e56624dcaf122c4e4cfa3
+content_python_sha: fa44f74da5bddd1e874a380ae9d11c4342cb96462411cd8ef278ad85f0958a0e
+content_csharp_sha: e26b538e860e732aee9ba02e81e756d2eca877e57c7f1f68329ef2c84eccc02c
+reason: 'Regroupement #33951 : titre Exemple guide repositionne avant la cellule de
+  demonstration (markdown seul, organe G7 vert) Point 3 de la relecture ai-01 sur
+  #33951 : le filet et le titre de meme niveau qui suivait le titre Exemple guide
+  sont retires (le paragraphe qui introduit la cellule de demonstration devient le
+  corps du titre de l''exemple) ; markdown seul, aucune cellule de code ni sortie
+  touchee. Attestation refaite apres fusion de main, sur les deux carnets fusionnes.'
+audit_kind: manual

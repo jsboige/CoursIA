@@ -112,6 +112,7 @@ LABEL_UNMEASURED = "pedagogy-density-unmeasured"
 #: a set of hashes. Population derives from `git ls-files` (amendment
 #: 19:40Z), never an rglob -- untracked files would silently skew it.
 BASELINE_FILE = _TOOLS_DIR / "pedagogy_density_baseline.json"
+BASELINE_FRAGMENTS_DIR = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
 
 #: A UNKEYED_FILE is reported for every judged notebook the baseline does not
 #: key, because that is the population the ratchet silently exempts (#16122).
@@ -380,7 +381,243 @@ def _baseline_population() -> list[Path]:
     return out
 
 
-def _update_baseline() -> int:
+_BASELINE_COMMENT = (
+    "Pedagogy-density baseline (#10479). Burn down, do not grow. "
+    "One float per TRACKED pedagogical notebook: chars of markdown "
+    "prose per code cell (continuous metric). Population: "
+    "`git ls-files 'MyIA.AI.Notebooks/**/*.ipynb'` minus EXCLUDE_DIRS "
+    "minus setup/out-of-corpus kinds. Regenerate with: "
+    "python scripts/notebook_tools/pedagogy_density.py --update-baseline"
+)
+
+
+class BaselineUnreadable(RuntimeError):
+    """A baseline artifact EXISTS but cannot be read.
+
+    An unreadable baseline is NOT an empty baseline. Reading it as ``{}``
+    made the write path rewrite an amputated baseline (the frozen keys lost,
+    the fragments' keys lost), silently -- the defect the coordinateur's
+    review of #30895 names ("un fragment mal forme vide la baseline au lieu
+    de refuser"). Every caller must REFUSE on this exception.
+    """
+
+
+def _read_frozen_payload() -> dict:
+    """The frozen baseline file ALONE -- no fragment union.
+
+    This is the artifact the organ WRITES: the frozen file holds the set of
+    record and its values, the fragments hold fresher overrides for some of
+    those keys. Mixing them here is what made the frozen file absorb the
+    fragments' entries (#30895, revue du coordinateur).
+    """
+    if not BASELINE_FILE.exists():
+        return {}
+    try:
+        data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise BaselineUnreadable(
+            f"baseline gelé illisible : {BASELINE_FILE} ({exc})"
+        ) from exc
+    if not isinstance(data, dict) or not isinstance(data.get("notebooks"), dict):
+        raise BaselineUnreadable(f"baseline gelé mal formé : {BASELINE_FILE}")
+    return data
+
+
+def _read_fragment_payloads() -> dict[Path, dict]:
+    """Every fragment of the union, in deterministic (sorted) order.
+
+    The fragment directory is derived from ``BASELINE_FILE`` at call time, not
+    from the import-time :data:`BASELINE_FRAGMENTS_DIR`: a caller that repoints
+    ``BASELINE_FILE`` (each unit-test fixture does) then repoints the fragment
+    directory with it, so a real fragment in the repo can no longer leak into a
+    fixture's baseline union and surface its keys as ``ORPHAN_KEY``.
+    """
+    fragments_dir = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
+    payloads: dict[Path, dict] = {}
+    if not fragments_dir.is_dir():
+        return payloads
+    for fragment in sorted(fragments_dir.glob("*.json")):
+        try:
+            payload = json.loads(fragment.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise BaselineUnreadable(
+                f"fragment de densite illisible : {fragment} ({exc})"
+            ) from exc
+        if not isinstance(payload, dict) or not isinstance(payload.get("notebooks"), dict):
+            raise BaselineUnreadable(f"fragment de densite mal forme : {fragment}")
+        payloads[fragment] = payload
+    return payloads
+
+
+def _read_baseline_payload() -> dict:
+    """The baseline as the organ READS it: the frozen file + the fragment union.
+
+    The fragments WIN over the frozen file (they hold the fresher values).
+
+    Raises :class:`BaselineUnreadable` when an artifact exists but cannot be
+    read. The ABSENT baseline is still ``{}`` -- absence is not corruption --
+    but an unreadable one is a REFUSAL for every caller, not an empty
+    baseline (#30895, revue du coordinateur).
+    """
+    frozen = _read_frozen_payload()
+    fragments = _read_fragment_payloads()
+    if not frozen and not fragments:
+        return {}
+    merged = dict(frozen)
+    notebooks = dict(frozen.get("notebooks") or {})
+    for payload in fragments.values():
+        notebooks.update(payload.get("notebooks") or {})
+    merged["notebooks"] = notebooks
+    return merged
+
+
+def _repo_relative_key(path: str) -> str:
+    """Normalise a caller-supplied path to a repo-relative POSIX key.
+
+    The baseline keys are repo-relative POSIX paths (that is what
+    ``git ls-files`` yields); a caller may hand an absolute path or a
+    Windows-style relative one, and the two must resolve to the same key.
+    """
+    p = Path(path)
+    if p.is_absolute():
+        repo_root = _TOOLS_DIR.parents[1]
+        try:
+            p = p.resolve().relative_to(repo_root.resolve())
+        except ValueError:
+            return path.replace("\\", "/")
+    return p.as_posix()
+
+
+def _write_json_preserving_eol(path: Path, payload: dict) -> None:
+    """Write *payload* as canonical JSON, keeping the file's existing line endings.
+
+    ``Path.write_text`` translates ``\\n`` to the platform line separator
+    (``\\r\\n`` on Windows), which silently rewrites a LF baseline in CRLF on a
+    Windows seat (#32047). The newline style of an existing file is preserved;
+    a new file is written LF.
+    """
+    text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    try:
+        existing = path.read_bytes()
+    except OSError:
+        existing = b""
+    eol = "\r\n" if b"\r\n" in existing else "\n"
+    if eol != "\n":
+        text = text.replace("\n", eol)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+def _move_baseline_keys(moves: list[tuple[str, str]]) -> int:
+    """Move baseline keys in place for a notebook rename (#32047).
+
+    A rename does not change a notebook's content, so its density value must
+    NOT be re-measured (``--only`` would change the value and re-arm the
+    ratchet). This mode moves ``OLD -> NEW`` in the artifact that OWNS the key
+    (the frozen file or its fragment), preserves the value verbatim, keeps the
+    canonical sorted order and the file's existing line endings.
+
+    Refusals (exit 2, nothing written): missing source key, destination key
+    already present, duplicate or overlapping moves.
+    """
+    if not moves:
+        print("REFUS : aucune paire OLD NEW a deplacer", file=sys.stderr)
+        return 2
+    try:
+        frozen_payload = _read_frozen_payload()
+        fragment_payloads = _read_fragment_payloads()
+    except BaselineUnreadable as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+
+    normalized: list[tuple[str, str]] = []
+    seen_old: set[str] = set()
+    seen_new: set[str] = set()
+    for raw_old, raw_new in moves:
+        old = _repo_relative_key(raw_old)
+        new = _repo_relative_key(raw_new)
+        if old == new:
+            print(f"REFUS : deplacement vers la meme cle : {old}", file=sys.stderr)
+            return 2
+        if old in seen_old or new in seen_new:
+            print(f"REFUS : paire de deplacement en double : {old} -> {new}", file=sys.stderr)
+            return 2
+        seen_old.add(old)
+        seen_new.add(new)
+        normalized.append((old, new))
+    overlap = seen_old & seen_new
+    if overlap:
+        print("REFUS : cle a la fois source et destination : "
+              + ", ".join(sorted(overlap)), file=sys.stderr)
+        return 2
+
+    frozen_values = dict(frozen_payload.get("notebooks") or {})
+    fragment_values = {
+        fragment: dict(payload.get("notebooks") or {})
+        for fragment, payload in fragment_payloads.items()
+    }
+    # Owner resolution mirrors _update_baseline: the last fragment in sorted
+    # order holding the key wins; otherwise the frozen file owns it.
+    owner: dict[str, Path] = {}
+    for fragment in sorted(fragment_payloads):
+        for key in fragment_values[fragment]:
+            owner[key] = fragment
+    existing = set(frozen_values)
+    for values in fragment_values.values():
+        existing.update(values)
+
+    for old, new in normalized:
+        if old not in existing:
+            print(f"REFUS : cle absente de la baseline : {old}", file=sys.stderr)
+            return 2
+        if new in existing:
+            print(f"REFUS : cle deja presente dans la baseline : {new}", file=sys.stderr)
+            return 2
+
+    # Apply the moves per artifact (owner only); no measurement, no value change.
+    for old, new in normalized:
+        fragment = owner.get(old)
+        if fragment is None:
+            frozen_values[new] = frozen_values.pop(old)
+            for entry in frozen_payload.get("unmeasured") or []:
+                if entry.get("path") == old:
+                    entry["path"] = new
+        else:
+            values = fragment_values[fragment]
+            values[new] = values.pop(old)
+            for entry in fragment_payloads[fragment].get("unmeasured") or []:
+                if entry.get("path") == old:
+                    entry["path"] = new
+
+    written: list[Path] = []
+    new_frozen = dict(frozen_payload)
+    if frozen_values != (frozen_payload.get("notebooks") or {}):
+        new_frozen["notebooks"] = dict(sorted(frozen_values.items()))
+        if "count" in frozen_payload:
+            new_frozen["count"] = len(frozen_values)
+        if new_frozen != frozen_payload:
+            _write_json_preserving_eol(BASELINE_FILE, new_frozen)
+            written.append(BASELINE_FILE)
+    for fragment, values in fragment_values.items():
+        old_payload = fragment_payloads[fragment]
+        new_payload = dict(old_payload)
+        new_payload["notebooks"] = dict(sorted(values.items()))
+        if "count" in old_payload:
+            new_payload["count"] = len(values)
+        if new_payload != old_payload:
+            _write_json_preserving_eol(fragment, new_payload)
+            written.append(fragment)
+
+    for path in written:
+        print(f"Baseline written: {path}")
+    print(f"Moved keys : {len(normalized)}")
+    return 0
+
+
+def _update_baseline(
+    only: list[str] | None = None,
+    admit_unkeyed: bool = False,
+) -> int:
     """Write :data:`BASELINE_FILE` with one float per tracked notebook.
 
     The float is the CONTINUOUS metric (prose_chars / code_cells), not the
@@ -388,44 +625,197 @@ def _update_baseline() -> int:
     compares continuous densities. Notebooks that cannot be measured (parse
     failure, zero code cells) have no float and are recorded separately: a
     continuous metric with a hole is not continuous.
+
+    Two modes (#26762):
+
+    * **complete** (default) -- the values of the notebooks the baseline
+      ALREADY keys are re-measured. A notebook the baseline never keyed is
+      NOT admitted: admitting 155 notebooks is a DECISION, not a side effect
+      of a rename, so it needs an explicit ``--admit-unkeyed``.
+    * **incremental** (``--only <paths>``) -- only the named keys are
+      rewritten; every other key is carried over verbatim.
+
+    Both write the keys in the canonical (sorted) order, so a run that
+    changes no value produces a byte-identical file -- an empty diff, not a
+    churn of re-ordered lines.
+
+    The write follows the OWNER of each key (#30895, revue du coordinateur):
+    a key the fragments hold is rewritten in ITS fragment, a key the frozen
+    file holds is rewritten in the frozen file. The frozen file therefore
+    never absorbs a fragment's entries -- it stays the frozen baseline of
+    record -- and an artifact whose content does not change is not rewritten
+    at all (its bytes stay untouched).
     """
+    try:
+        frozen_payload = _read_frozen_payload()
+        fragment_payloads = _read_fragment_payloads()
+    except BaselineUnreadable as exc:
+        # An unreadable artifact is a REFUSAL, never an empty baseline (#30895).
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+
+    frozen_values_old = dict(frozen_payload.get("notebooks") or {})
+    fragment_values_old = {
+        fragment: dict(payload.get("notebooks") or {})
+        for fragment, payload in fragment_payloads.items()
+    }
+    # The OWNER of a key: the last fragment that holds it (the union lets the
+    # fragments win, in sorted order). A key no fragment holds belongs to the
+    # frozen file. The write follows the owner -- the frozen file never
+    # absorbs a fragment's entries.
+    owner: dict[str, Path] = {}
+    for fragment in sorted(fragment_payloads):
+        for key in fragment_values_old[fragment]:
+            owner[key] = fragment
+    existing: dict[str, float] = dict(frozen_values_old)
+    for fragment in sorted(fragment_payloads):
+        existing.update(fragment_values_old[fragment])
     population = _baseline_population()
-    values: dict[str, float] = {}
-    unmeasured: list[dict[str, str]] = []
-    for path in population:
+    population_keys = {str(p).replace("\\", "/"): p for p in population}
+
+    # -- which notebooks are measured in this run --
+    if only:
+        targets: list[str] = []
+        outside: list[str] = []
+        for raw in only:
+            key = _repo_relative_key(raw)
+            if key not in population_keys:
+                outside.append(key)
+            elif key not in targets:
+                targets.append(key)
+        if outside:
+            print(
+                "REFUS : chemin(s) hors population de densite "
+                "(non suivi, hors corpus ou de kind exclu) : "
+                + ", ".join(outside),
+                file=sys.stderr,
+            )
+            return 2
+    else:
+        targets = list(population_keys)
+
+    measured: dict[str, float] = {}
+    fresh_unmeasured: list[dict[str, str]] = []
+    for key in targets:
+        path = population_keys[key]
         try:
             prose_chars, _code_chars, n_code, _n_md = _measure(path)
         except ValueError as exc:
-            unmeasured.append({"path": str(path), "detail": str(exc)})
+            fresh_unmeasured.append({"path": key, "detail": str(exc)})
             continue
         if n_code == 0:
-            unmeasured.append(
-                {"path": str(path), "detail": "no code cell to divide by"}
+            fresh_unmeasured.append(
+                {"path": key, "detail": "no code cell to divide by"}
             )
             continue
-        values[str(path).replace("\\", "/")] = round(prose_chars / n_code, 3)
-    payload = {
-        "_comment": (
-            "Pedagogy-density baseline (#10479). Burn down, do not grow. "
-            "One float per TRACKED pedagogical notebook: chars of markdown "
-            "prose per code cell (continuous metric). Population: "
-            "`git ls-files 'MyIA.AI.Notebooks/**/*.ipynb'` minus EXCLUDE_DIRS "
-            "minus setup/out-of-corpus kinds. Regenerate with: "
-            "python scripts/notebook_tools/pedagogy_density.py --update-baseline"
-        ),
-        "metric": "prose_chars / code_cells",
-        "count": len(values),
-        "notebooks": dict(sorted(values.items())),
+        measured[key] = round(prose_chars / n_code, 3)
+
+    if only:
+        # Incremental: the untouched keys are carried over verbatim, orphans
+        # included (dropping them here would destroy the ORPHAN_KEY evidence
+        # the orphan organ reads).
+        unkeyed = [k for k in targets if k not in existing]
+        if unkeyed and not admit_unkeyed:
+            print(
+                "REFUS : carnet(s) jamais keye(s) dans la baseline ; "
+                "admettre un carnet est une decision (--admit-unkeyed) : "
+                + ", ".join(unkeyed),
+                file=sys.stderr,
+            )
+            return 2
+    else:
+        unkeyed = []
+
+    # -- the values, per artifact --
+    # Incremental: every key is carried over; only the measured ones move, and
+    # a named notebook that became unmeasurable keeps its previous value (the
+    # ratchet stays on the last known float). Complete: the keys the baseline
+    # already keyed are re-measured, and a key that leaves the population or
+    # cannot be measured leaves the set (it is reported under `unmeasured`).
+    def _values_for(keys: dict[str, float]) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for key, value in keys.items():
+            if only:
+                out[key] = measured.get(key, value)
+                continue
+            if key not in population_keys:
+                continue
+            if key in measured:
+                out[key] = measured[key]
+        return out
+
+    frozen_values = _values_for(frozen_values_old)
+    fragment_values = {
+        fragment: _values_for(values)
+        for fragment, values in fragment_values_old.items()
     }
-    if unmeasured:
-        payload["unmeasured"] = unmeasured
-    BASELINE_FILE.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Baseline written: {BASELINE_FILE}")
-    print(f"Notebooks recorded : {len(values)}")
-    print(f"Unmeasured (no float): {len(unmeasured)}")
+
+    # The admissions: a key no artifact holds. It enters the frozen file --
+    # the set of record -- and never a fragment (a fragment is an override of
+    # keys the baseline already holds).
+    if admit_unkeyed:
+        for key in targets:
+            if key in existing:
+                continue
+            if key in measured:
+                frozen_values[key] = measured[key]
+
+    # -- the unmeasured entries, per artifact --
+    touched = set(targets)
+    if only:
+        frozen_unmeasured = [
+            entry
+            for entry in (frozen_payload.get("unmeasured") or [])
+            if entry.get("path") not in touched
+        ]
+        fragment_unmeasured = {
+            fragment: [
+                entry
+                for entry in (payload.get("unmeasured") or [])
+                if entry.get("path") not in touched
+            ]
+            for fragment, payload in fragment_payloads.items()
+        }
+    else:
+        frozen_unmeasured = []
+        fragment_unmeasured = {fragment: [] for fragment in fragment_payloads}
+    for entry in fresh_unmeasured:
+        fragment = owner.get(entry.get("path"))
+        if fragment is None:
+            frozen_unmeasured.append(entry)
+        else:
+            fragment_unmeasured[fragment].append(entry)
+
+    # -- the write: one artifact, one owner --
+    written: list[Path] = []
+    payload = {
+        "_comment": _BASELINE_COMMENT,
+        "metric": "prose_chars / code_cells",
+        "count": len(frozen_values),
+        "notebooks": dict(sorted(frozen_values.items())),
+    }
+    if frozen_unmeasured:
+        payload["unmeasured"] = frozen_unmeasured
+    if payload != frozen_payload or not BASELINE_FILE.exists():
+        _write_json_preserving_eol(BASELINE_FILE, payload)
+        written.append(BASELINE_FILE)
+    for fragment, values in fragment_values.items():
+        old = fragment_payloads[fragment]
+        new = dict(old)
+        new["notebooks"] = dict(sorted(values.items()))
+        entries = fragment_unmeasured[fragment]
+        if entries:
+            new["unmeasured"] = entries
+        else:
+            new.pop("unmeasured", None)
+        if new != old:
+            _write_json_preserving_eol(fragment, new)
+            written.append(fragment)
+
+    for path in written:
+        print(f"Baseline written: {path}")
+    print(f"Notebooks recorded : {len(frozen_values)}")
+    print(f"Unmeasured (no float): {len(frozen_unmeasured)}")
     return 0
 
 
@@ -479,11 +869,12 @@ def _baseline_unkeyed_files(
 def _baseline_at(ref: str) -> dict | None:
     """Parse :data:`BASELINE_FILE` as it stood at ``ref``; ``None`` if unreadable.
 
-    LOST_KEY is defined against the change's BASE, so the organ must read the
-    key set the ratchet held before the change. ``None`` means "could not read"
-    (shallow clone, absent object) and is propagated as "not evaluated" -- never
-    silently treated as an empty baseline, which would report every key as
-    newly added and every rename as clean.
+    LOST_KEY is defined against the state the change FORKS FROM -- the
+    merge-base, not the tip of the base (residu de #10403, cf :func:`_merge_base`), so
+    the caller passes the merge-base commit. ``None`` means "could not read"
+    (shallow clone, absent object) and is propagated as "not evaluated" --
+    never silently treated as an empty baseline, which would report every key
+    as newly added and every rename as clean.
     """
     import subprocess
 
@@ -501,20 +892,100 @@ def _baseline_at(ref: str) -> dict | None:
         return None
 
 
-def _renamed_notebook_pairs(base_ref: str) -> list[tuple[str, str]] | None:
-    """``(old, new)`` pairs git reports as renames between ``base_ref`` and HEAD.
+def _merge_base(ref: str, head: str = "HEAD") -> str | None:
+    """Point de fork entre ``ref`` et ``head`` (``git merge-base ref head``).
+
+    LOST_KEY et l'apport de la PR se definissent contre l'etat d'AVANT la PR,
+    c'est-a-dire au merge-base, pas a la pointe de la base (residu de #10403). Sur une
+    PR empilee dont la base a gagne des commits depuis le fork, la pointe de
+    la base porte deja des cles que `main` a ajoutees (une regeneration du
+    baseline en ajoute a chaque fois) : les lire attribue a la PR un
+    franchissement qu'elle n'a pas cause -- un carnet renomme par la PR, dont
+    la cle n'existait pas au fork, ressort en LOST_KEY.
+
+    ``None`` = merge-base indeterminable (clone superficiel, objet absent) :
+    l'appelant dit "non evalue", il ne retombe jamais sur la pointe de la
+    base.
+    """
+    import subprocess
+
+    repo_root = _TOOLS_DIR.parents[1]
+    proc = subprocess.run(
+        ["git", "-C", str(repo_root), "merge-base", ref, head],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return None
+    merge_base = proc.stdout.strip()
+    return merge_base or None
+
+
+def _head_parents() -> list[str]:
+    """Les parents de HEAD (``git rev-list --parents -n 1 HEAD``).
+
+    Un parent pour un commit ordinaire, deux pour un commit de fusion. C'est
+    le NOMBRE qui distingue les deux : le parent unique d'un commit ordinaire
+    n'est pas une ref de fusion, c'est l'etat d'avant.
+    """
+    import subprocess
+
+    repo_root = _TOOLS_DIR.parents[1]
+    proc = subprocess.run(
+        ["git", "-C", str(repo_root), "rev-list", "--parents", "-n", "1", "HEAD"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return []
+    fields = proc.stdout.split()
+    return fields[1:]
+
+
+def _pr_head_ref() -> str:
+    """La TETE de la PR, et non la ref de fusion que la CI checkout (#28910).
+
+    ``actions/checkout`` pose ``refs/pull/N/merge`` par defaut : c'est un
+    commit de fusion dont le premier parent est la tete de la branche de la PR
+    et le second la pointe de la base. Comparer CETTE ref a la base attribue
+    a la PR tout ce que la base a recu depuis le ``base.sha`` de l'evenement
+    -- renommages de `main` compris. Mesure (#28910) : sur une PR qui ne
+    touche pas la serie, l'organe imputait a la PR 55 renommages recus par
+    `main`, dont un seul suffisait a faire sortir un LOST_KEY sur un carnet
+    que la PR n'avait pas touche.
+
+    Le premier parent d'une ref de fusion EST la tete de la PR : c'est donc
+    lui qu'il faut comparer. Quand HEAD n'est pas une fusion (run local sur
+    une branche), HEAD EST la tete de la PR -- et son parent unique n'est
+    PAS la tete : c'est l'etat d'avant.
+    """
+    parents = _head_parents()
+    return parents[0] if len(parents) >= 2 else "HEAD"
+
+
+def _renamed_notebook_pairs(
+    base_ref: str,
+    head_ref: str = "HEAD",
+) -> list[tuple[str, str]] | None:
+    """``(old, new)`` pairs git reports as renames between ``base_ref`` and ``head_ref``.
 
     ``-M`` enables rename detection; ``--name-status`` gives ``R<score> old new``.
     Returns ``None`` when the base ref cannot be resolved (shallow clone, absent
     object), so the caller can say "not evaluated" instead of claiming a
     conformity it never measured -- the #8819 lesson transposed.
+
+    La forme est en TROIS points (``base_ref...head_ref``), donc deja resolue au
+    merge-base : passer la pointe de la base ou le merge-base rend le meme
+    jeu de paires -- sur une branche lineaire. L'hypothese NE TIENT PLUS
+    d'une ref de fusion dont le parent cote base est en avance sur la base
+    comparee : la, la forme en trois points couvre tout ce que la base a
+    recu (55 renommages mesures, #28910). L'appelant compare donc la TETE de
+    la PR (cf :func:`_pr_head_ref`), pas la ref de fusion.
     """
     import subprocess
 
     repo_root = _TOOLS_DIR.parents[1]
     proc = subprocess.run(
         ["git", "-C", str(repo_root), "-c", "core.quotepath=false", "diff",
-         "-M", "--name-status", f"{base_ref}...HEAD", "--", "*.ipynb"],
+         "-M", "--name-status", f"{base_ref}...{head_ref}", "--", "*.ipynb"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -535,7 +1006,7 @@ def _keys_lost_by_rename(
     """Renames that DROPPED a baseline key instead of moving it (#16122).
 
     The regression the #15917 incident produced: ``02-7-Song-Generation.ipynb``
-    was renamed to ``02-7-YuE2-Song-Generation.ipynb`` and its key was deleted
+    was renamed to ``Audio-02-7-YuE2-Song-Generation-Python.ipynb`` and its key was deleted
     rather than moved -- the check-run stayed green and the ratchet silently
     lost its reference (count 811 -> 810). A rename that MOVES its key (what the
     renumber waves do) is not a finding.
@@ -546,8 +1017,62 @@ def _keys_lost_by_rename(
         (old, new)
         for old, new in renamed
         if old in base_baseline and new not in head_baseline
+        and not _key_prolonged(old, base_baseline, head_baseline)
     ]
     return sorted(lost)
+
+
+#: Marqueurs de "genre" d'un carnet : meme famille, chemin different.
+#: Ordonnes du plus long au plus court -- le premier qui matche est retire.
+_KIND_MARKERS = (
+    "-output-Python", "-output-Rust", "-output-CSharp", "-output-Dotnet",
+    "-output-Lean", "-output-Julia", "-output",
+    "-Python", "-Rust", "-CSharp", "-Dotnet", "-Lean", "-Julia",
+)
+
+
+def _radical(path: str) -> str:
+    """Le radical d'un chemin de carnet : sa famille, sans son marqueur de genre.
+
+    ``SL-12c-PavlovDLS-Reproduction.ipynb``,
+    ``SL-12c-PavlovDLS-Reproduction-Python.ipynb`` et
+    ``SL-12c-PavlovDLS-Reproduction-output-Python.ipynb`` partagent le meme
+    radical : ce sont des declinaisons d'un meme carnet, pas trois carnets
+    distincts. Le radical permet de reconnaitre une cle DEPLACEE vers une
+    declinaison voisine -- ce que ``git diff -M`` ne sait pas faire quand il
+    apparie le mauvais jumeau (#28910).
+    """
+    stem = path[: -len(".ipynb")] if path.endswith(".ipynb") else path
+    for marker in _KIND_MARKERS:
+        if stem.endswith(marker):
+            return stem[: -len(marker)]
+    return stem
+
+
+def _key_prolonged(
+    old: str,
+    base_baseline: dict[str, float],
+    head_baseline: dict[str, float],
+) -> bool:
+    """Vrai si une cle de meme radical, NOUVELLE a HEAD, prolonge l'ancienne.
+
+    Le cas mesure (#28910) : ``git diff -M`` apparie l'ancien chemin a son
+    jumeau ``-output-...`` plutot qu'a la declinaison qui porte vraiment la
+    cle. La cle n'est pas perdue -- elle a change de declinaison -- mais le
+    test la lisait comme une perte.
+
+    Seule une cle ABSENTE du baseline de base compte : une cle deja presente
+    appartient a un autre carnet, et sa presence ne dit rien de ce
+    renommage. La regle ne peut donc pas masquer une vraie perte : elle
+    exige une cle neuve de meme radical.
+    """
+    radical = _radical(old)
+    for key in head_baseline:
+        if key in base_baseline:
+            continue
+        if _radical(key) == radical:
+            return True
+    return False
 
 
 def _check_orphans(base_ref: str | None = None) -> int:
@@ -576,7 +1101,14 @@ def _check_orphans(base_ref: str | None = None) -> int:
     the message names which question failed instead of collapsing distinct
     failures into one count.
     """
-    data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    try:
+        data = _read_baseline_payload()
+    except BaselineUnreadable as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+    if not data:
+        print(f"REFUS : baseline illisible : {BASELINE_FILE}", file=sys.stderr)
+        return 2
     baseline = data.get("notebooks", {})
     tracked = _tracked_notebook_paths()
     orphans = _baseline_orphan_keys(baseline, tracked)
@@ -590,19 +1122,45 @@ def _check_orphans(base_ref: str | None = None) -> int:
             "LOST_KEY non evalue (pas de --base : la perte se definit contre la base)"
         )
     else:
-        base_data = _baseline_at(base_ref)
-        renamed = _renamed_notebook_pairs(base_ref)
-        if base_data is None or renamed is None:
+        # La comparaison se fait au MERGE-BASE, pas a la pointe de `--base`
+        # (residu de #10403) : une base en retard a gagne des commits depuis le fork, et
+        # lire son etat attribue a la PR les cles que `main` a ajoutees.
+        #
+        # Et elle se fait sur la TETE DE LA PR, pas sur la ref de fusion que la
+        # CI checkout (#28910) : comparer la ref de fusion attribue a la PR les
+        # renommages recus par `main` entre le `base.sha` de l'evenement et la
+        # pointe de la base.
+        pr_head = _pr_head_ref()
+        merge_base = _merge_base(base_ref, pr_head)
+        if merge_base is None:
             lost_note = (
-                f"LOST_KEY non evalue (base {base_ref} illisible dans ce clone) "
+                f"LOST_KEY non evalue (merge-base entre {base_ref} et la tete de "
+                f"la PR {pr_head} "
+                f"indeterminable dans ce clone -- clone superficiel ?) "
                 f"-- conformite ni affirmee ni niee"
             )
         else:
-            lost = _keys_lost_by_rename(base_data.get("notebooks", {}), baseline, renamed)
-            lost_note = (
-                f"LOST_KEY evalue contre {base_ref} "
-                f"({len(renamed)} renommage(s) de notebook detecte(s))"
-            )
+            base_data = _baseline_at(merge_base)
+            renamed = _renamed_notebook_pairs(merge_base, pr_head)
+            if base_data is None or renamed is None:
+                lost_note = (
+                    f"LOST_KEY non evalue (merge-base {merge_base} illisible dans "
+                    f"ce clone) -- conformite ni affirmee ni niee"
+                )
+            else:
+                lost = _keys_lost_by_rename(
+                    base_data.get("notebooks", {}), baseline, renamed)
+                head_note = ""
+                if pr_head != "HEAD":
+                    head_note = (
+                        f" (ref de fusion : compare a la tete de la PR {pr_head})"
+                    )
+                lost_note = (
+                    f"LOST_KEY evalue contre {base_ref}, au merge-base "
+                    f"{merge_base} "
+                    f"({len(renamed)} renommage(s) de notebook detecte(s))"
+                    f"{head_note}"
+                )
 
     failed = False
     if orphans:
@@ -718,6 +1276,34 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--only", nargs="*", default=None, metavar="PATHS",
+        help=(
+            "Incremental mode (#26762): rewrite ONLY the named keys of the "
+            "baseline, every other key being carried over verbatim. A named "
+            "notebook the baseline never keys requires an explicit "
+            "--admit-unkeyed. The write keeps the canonical (sorted) order, "
+            "so a run that changes no value produces an empty diff."
+        ),
+    )
+    parser.add_argument(
+        "--move-key", action="append", nargs=2, default=[],
+        metavar=("OLD", "NEW"),
+        help=(
+            "Rename mode (#32047): move OLD -> NEW in the baseline keeping the "
+            "value verbatim, without re-measuring (a rename does not change a "
+            "notebook's density). Repeatable. Exclusive of --only and "
+            "--admit-unkeyed; requires --update-baseline."
+        ),
+    )
+    parser.add_argument(
+        "--admit-unkeyed", action="store_true",
+        help=(
+            "Allow the update to key notebooks the baseline never keyed (155 "
+            "as of 2026-11-15). Admitting them is a DECISION, not a side "
+            "effect of a rename, so it is never implicit."
+        ),
+    )
+    parser.add_argument(
         "--check-orphans", action="store_true",
         help=(
             "Report every direction of the baseline <-> tree correspondence "
@@ -746,7 +1332,21 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.update_baseline:
-        return _update_baseline()
+        if args.move_key:
+            if args.only is not None or args.admit_unkeyed:
+                parser.error("--move-key is exclusive of --only and --admit-unkeyed")
+            return _move_baseline_keys([tuple(pair) for pair in args.move_key])
+        if args.only is not None and not args.only:
+            parser.error("--only requires at least one path")
+        return _update_baseline(
+            only=args.only,
+            admit_unkeyed=args.admit_unkeyed,
+        )
+
+    if args.move_key:
+        parser.error("--move-key requires --update-baseline")
+    if args.only is not None or args.admit_unkeyed:
+        parser.error("--only and --admit-unkeyed require --update-baseline")
 
     if args.check_orphans:
         return _check_orphans(args.base)

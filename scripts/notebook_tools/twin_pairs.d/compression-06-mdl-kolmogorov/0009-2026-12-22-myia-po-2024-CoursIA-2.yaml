@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: 182dce4624a0227dda85afc26ec343c393440774
+csharp_sha: f1b3aaa8e5bbbbcd832c147b505166475a2dbac2
+content_python_sha: be80bf6a64ab28d0d8cad3967b9b8160e95eda08aac5b24091809d42b0eb5963
+content_csharp_sha: 6f12338bf9a352558ddcd38bb08413f7fe040686eeab9d65e3de924e2878017a
+reason: 'cellule c06_04 du carnet Python : accents ajoutes aux douze commentaires
+  francais du commit 09a2ff6 ; sorties inchangees (re-execution papermill : b* = 11
+  bits, total 75865.1 bits)'
+audit_kind: manual

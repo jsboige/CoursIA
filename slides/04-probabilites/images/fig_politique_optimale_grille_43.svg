@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="504" viewBox="0 0 280 252" role="img" aria-labelledby="titre desc">
+<title id="titre">Politique optimale sur la grille 4 par 3 pour -0,0221 &lt; R(s) &lt; 0</title>
+<desc id="desc">Grille de 4 colonnes et 3 lignes, politique optimale. ligne du haut : vers la droite, vers la droite, vers la droite, +1. ligne du milieu : vers le haut, mur, vers la gauche, -1. ligne du bas : vers le haut, vers la gauche, vers la gauche, vers le bas. Legende : -0,0221 &lt; R(s) &lt; 0.</desc>
+<rect x="20" y="12" width="240" height="180" fill="#ffffff" stroke="#2C3E50" stroke-width="4"/>
+<line x1="80" y1="12" x2="80" y2="192" stroke="#2C3E50" stroke-width="3"/>
+<line x1="140" y1="12" x2="140" y2="192" stroke="#2C3E50" stroke-width="3"/>
+<line x1="200" y1="12" x2="200" y2="192" stroke="#2C3E50" stroke-width="3"/>
+<line x1="20" y1="72" x2="260" y2="72" stroke="#2C3E50" stroke-width="3"/>
+<line x1="20" y1="132" x2="260" y2="132" stroke="#2C3E50" stroke-width="3"/>
+<rect x="80" y="72" width="60" height="60" fill="#7F8C8D"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(50,42) rotate(0)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(110,42) rotate(0)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(170,42) rotate(0)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(50,102) rotate(270)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(170,102) rotate(180)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(50,162) rotate(270)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(110,162) rotate(180)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(170,162) rotate(180)"/>
+<path d="M-15,-2.6 L5,-2.6 L5,-9 L17,0 L5,9 L5,2.6 L-15,2.6 Z" fill="#2C3E50" transform="translate(230,162) rotate(90)"/>
+<rect x="209" y="28" width="42" height="28" rx="2" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="230" y="49" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#2C3E50" text-anchor="middle">+1</text>
+<rect x="209" y="88" width="42" height="28" rx="2" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="230" y="109" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#2C3E50" text-anchor="middle">−1</text>
+<text x="140" y="228" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#2C3E50" text-anchor="middle"><tspan>−0,0221 &lt; </tspan><tspan font-style="italic">R</tspan><tspan>(s) &lt; 0</tspan></text>
+</svg>

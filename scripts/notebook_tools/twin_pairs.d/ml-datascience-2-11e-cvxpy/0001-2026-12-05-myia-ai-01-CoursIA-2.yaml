@@ -1,0 +1,11 @@
+date: '2026-12-05'
+by: myia-ai-01:CoursIA-2
+python_sha: faad455d20ad1cacb66368ec6e8b4449aa90a296
+csharp_sha: 0f7e089f3e072bd5c3e79c7c2dcf28938785e59d
+content_python_sha: 00a7f2aabebbc6392e4b18715db5afc099a82115c07232e2351aaa2bb99bb427
+content_csharp_sha: a63eb7686cb5664be89a32f8614a13a4ef1c0abda48a429ffdca5b0f6a64b7a7
+reason: 'Lecture des deux cotes : le carnet Python execute cvxpy 1.9.2, le jumeau
+  C# appelle cvxpy 1.9.4 par Python.NET et recalcule CD, ISTA et ADMM en MathNet ;
+  les mesures (lambda_max, objectif, |x|_0, forme canonique, chemin de regularisation,
+  seuil, ADMM) coincident, les ecarts de moteur sont documents dans known_differences.'
+audit_kind: manual

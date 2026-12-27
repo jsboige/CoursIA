@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 8f224ea3dc69cc71a5285c02c4108ee9a67c5309
+csharp_sha: e62dae8201ac9e9aa671338efca8c53b9d20f8a9
+content_python_sha: a9d979a503dcfff3325a1b6c086ba64dd7962ffafd25d1f385785364e500607a
+content_csharp_sha: e2428eadba802c596a3d91ad5c75a972181644ce96739cdc52165f6854fa8252
+reason: Les deux variantes énumèrent les sept allocations et comparent les réponses
+  aux faux négatifs, avec des listes en Python et des masques de bits en C#. Le lien
+  de lecture sur l’engagement de Stackelberg conduit maintenant au cours frère C#.
+  Les liens qui désignent explicitement une version Python restent sur Python. Les
+  cellules de calcul et leurs sorties versionnées sont identiques à la relecture précédente.
+audit_kind: manual

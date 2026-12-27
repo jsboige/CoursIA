@@ -555,12 +555,24 @@ class TestGetAllAudioStatus:
                 assert status[svc]["status"] == "not_configured"
 
     def test_gpu_allocation_keys(self):
-        """GPU_ALLOCATION has expected service mappings."""
+        """GPU_ALLOCATION has expected service mappings (convention #28423)."""
         from commands.audio_apis import GPU_ALLOCATION
         assert "whisper-api" in GPU_ALLOCATION
         assert "tts-api" in GPU_ALLOCATION
-        assert GPU_ALLOCATION["whisper-api"] == 0
-        assert GPU_ALLOCATION["tts-api"] == 1
+        # Convention #28423 : gpu_0 = RTX 3080 Ti, gpu_1 = RTX 3090, ordre
+        # CUDA_VISIBLE_DEVICES=PCI_BUS_ID. Les valeurs sont celles des composes.
+        assert GPU_ALLOCATION["whisper-api"] == 1
+        assert GPU_ALLOCATION["demucs-api"] == 1
+        assert GPU_ALLOCATION["musicgen-api"] == 1
+        assert GPU_ALLOCATION["funasr-api"] == 1
+        assert GPU_ALLOCATION["tts-api"] == 0
+
+    def test_gpu_allocation_matches_config_services(self):
+        """Chaque cartouche audio suit le gpu_id du compose (source unique)."""
+        from commands import audio_apis
+        import config
+        for svc in audio_apis.AUDIO_API_SERVICES:
+            assert audio_apis.GPU_ALLOCATION[svc] == config.SERVICES[svc]["gpu_id"], svc
 
     def test_gpu_conflicts_structure(self):
         """GPU_CONFLICTS has both GPU indices."""
@@ -569,6 +581,22 @@ class TestGetAllAudioStatus:
         assert 1 in GPU_CONFLICTS
         assert isinstance(GPU_CONFLICTS[0], list)
         assert isinstance(GPU_CONFLICTS[1], list)
+
+    def test_gpu_conflicts_match_config_services(self):
+        """Les conflits sont exactement les services d'une meme carte."""
+        from commands.audio_apis import GPU_CONFLICTS
+        import config
+        for gpu_id, services in GPU_CONFLICTS.items():
+            expected = {s for s, c in config.SERVICES.items() if c.get("gpu_id") == gpu_id}
+            assert set(services) == expected, gpu_id
+
+    def test_gpu_conflicts_cover_exclusive_pair(self):
+        """comfyui-qwen et comfyui-video sont exclusifs : meme carte 3090."""
+        from commands.audio_apis import GPU_CONFLICTS
+        assert "comfyui-qwen" in GPU_CONFLICTS[1]
+        assert "comfyui-video" in GPU_CONFLICTS[1]
+        assert "forge-turbo" in GPU_CONFLICTS[0]
+        assert "tts-api" in GPU_CONFLICTS[0]
 
 
 # =============================================================================

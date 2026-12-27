@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 76fc2c21da49fba2e0e73e5e088c48a360fefa47
+csharp_sha: 859ea65e698ec38c0754254cc153cb4f397b39ae
+content_python_sha: 0b7e2d467ea0f21079ac1c3adcb68ee1a71251768098c47af3ffdbbd8f076bad
+content_csharp_sha: b96b33f38bcd622a46e3706acdf873a9331daf9868b9c136bd2ee15d852bb1c9
+rust_sha: 770ded8b78c02296f073469251c48f294561b114
+content_rust_sha: e438fa8b9379f36469c49b73009c725926e8c92c63f8ae3aa2456678ab452425
+reason: 'relu apres fusion de main : le jumeau Python recoit la seule cellule brute
+  de vignette (#33150) en tete, aucune autre cellule ni sortie ne change ; le registre
+  de conformite Rust suit le decalage d''un index, la parite tient'
+audit_kind: manual

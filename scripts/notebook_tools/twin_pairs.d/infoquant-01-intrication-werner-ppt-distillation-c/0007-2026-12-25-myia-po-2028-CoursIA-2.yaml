@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 7c3c824f93ffc97eaa3b9c0cd408d95b55917fde
+csharp_sha: 39e5e480dd57dc9d4602d97c163c8ee796e910c3
+content_python_sha: 60121db04f80570988c4b99322b8b29e44d649aeb8abe88dc5e9443fd4612ef1
+content_csharp_sha: afb480be7f7b4b2f09f86123df5fe7472d77de8eb71df7f24b6cf539d7d0246b
+rust_sha: 4ca1cbd8834c726381e2dda1ed98f6d5620d915b
+content_rust_sha: 57e3b9e51affa97ca1c04f37d176e00f6e40a7fd9b8bef72d7e6d00a39888b80
+reason: 'Manual post-merge inspection: Python now matches current main, Rust is present
+  in the current triplet, and the C# side is the PR edition. I read all three current
+  notebooks; recording their current fingerprints without changing notebook sources
+  or outputs.'
+audit_kind: manual

@@ -20,7 +20,8 @@ Pour chaque jeu de prompts et pour le corpus aggrege :
   :mod:`ict.sae_calibration` (numpy-only, teste unitairement) -- aucun calcul
   duplique dans ce script.
 
-Sortie ``traces/calib_fidelity_<slug>_layer{L}of{N}.npz`` (``N`` = nombre total
+Sortie ``traces/calib_fidelity_<slug>_layer{L}of{N}.npz``, ou le meme nom sous
+``traces/nf4/`` avec ``--quant nf4`` (``N`` = nombre total
 de couches, convention des artefacts ICT-21, sans pickle) :
 
 * ``counts_total`` [d_sae] int64 et ``counts_<set>`` -- activites par feature ;
@@ -50,6 +51,11 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ict.nf4_calibration import (  # noqa: E402
+    QUANTIZATIONS,
+    check_readout_quantization,
+    trace_directory,
+)
 from ict.sae_calibration import (  # noqa: E402
     dead_features,
     fidelity_report,
@@ -58,7 +64,6 @@ from ict.sae_calibration import (  # noqa: E402
     reconstruction_mse,
 )
 from ict.sae_traces import (  # noqa: E402
-    assert_bf16_readout,
     assert_sae_topk_compatible,
     check_sae_model_match,
     resolve_capture_layer,
@@ -88,6 +93,9 @@ def parse_args() -> argparse.Namespace:
                         "intact -- aucune quantification). Pour mesurer sur une "
                         "carte plus petite que le modele (ex. 8B/9B sur 16 Gio) ; "
                         "la metrique est inchangee, seul le placement bouge.")
+    p.add_argument("--quant", choices=QUANTIZATIONS, default="bf16",
+                   help="precision de lecture ; nf4 = quatre bits, trace rangee "
+                        "dans nf4/ (controle de quantification, #8236)")
     return p.parse_args()
 
 
@@ -99,6 +107,8 @@ def main() -> None:
     args = parse_args()
     if args.layer is None and args.layer_frac is None:
         args.layer_frac = 0.5
+    if args.quant == "nf4" and args.max_gpu_gib is not None:
+        sys.exit("ERREUR: --quant nf4 tient sur une seule carte, sans --max-gpu-gib.")
     t0 = time.time()
     torch.manual_seed(42)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -115,9 +125,10 @@ def main() -> None:
     layer = depth["layer"]
     print(f"[depth] couche {layer}/{n_layers - 1} (frac {depth['layer_frac']:.3f})")
 
-    # Garde quantization : la fidelite doit etre mesuree sur le vrai bf16, pas
-    # sur un readout quantize qui degraderait le residual AVANT le SAE.
-    assert_bf16_readout(getattr(cfg, "quantization_config", None), args.model)
+    # Garde quantization : les SAE sont entraines sur le residual pleine
+    # precision. Un checkpoint deja quantifie est refuse dans les deux modes ;
+    # la lecture NF4 se demande par --quant et part dans son propre dossier.
+    check_readout_quantization(getattr(cfg, "quantization_config", None), args.quant)
 
     sae = load_sae(args.sae_repo, layer, device)
     check_sae_model_match(sae["W_enc"].shape[1], d_model, args.sae_repo, args.model)
@@ -142,11 +153,16 @@ def main() -> None:
     assert_sae_topk_compatible(k_release, k)
     print(f"[sae] k={k} (release {args.sae_repo.rsplit('-', 1)[-1]})")
 
-    print(f"[load] modele {args.model} (bf16) ...")
-    if args.max_gpu_gib is not None:
+    print(f"[load] modele {args.model} ({args.quant}) ...")
+    if args.quant == "nf4":
+        from scripts.nf4_loading import load_nf4_by_shard, quantized_linear_counts
+
+        model = load_nf4_by_shard(args.model)
+        print(f"[quant] couches lineaires {quantized_linear_counts(model)}")
+    elif args.max_gpu_gib is not None:
         # Placement mixte GPU/CPU : les couches qui ne tiennent pas dans le
         # budget residient en RAM CPU. Le bf16 est preserve colonne par
-        # colonne (aucune quantification -> assert_bf16_readout reste vrai),
+        # colonne (aucune quantification -> la garde bf16 reste vraie),
         # le hook ramene le residual ou qu'il soit calcule.
         model = AutoModelForCausalLM.from_pretrained(
             args.model, torch_dtype=torch.bfloat16, device_map="auto",
@@ -234,7 +250,9 @@ def main() -> None:
     report["model"] = args.model
     report["layer_frac"] = depth["layer_frac"]
 
-    out = Path(args.out_dir) / (
+    out_dir = trace_directory(args.out_dir, args.quant)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / (
         f"calib_fidelity_{model_slug(args.model)}_layer{layer}of{n_layers}.npz"
     )
     np.savez_compressed(
@@ -244,6 +262,7 @@ def main() -> None:
         meta=np.array(json.dumps({
             "model": args.model, "sae_repo": args.sae_repo, "layer": layer,
             "n_layers": n_layers, "d_model": d_model, "d_sae": d_sae, "k": k,
+            "quantization": args.quant,
         }, ensure_ascii=False)),
         **arrays,
     )

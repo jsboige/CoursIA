@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: c7b070b192825d551f1005caa189deb960b51c2f
+csharp_sha: 34474b2df5b27490372471ee6362c259fad1a667
+content_python_sha: a5fb8723eaa7fc55a03c282f4face9c7340fb1bb9b0c362dd73960c53add27a0
+content_csharp_sha: 55c3335e367be90e86e662352c89b279c6533b32e7fbeed415089ad0da5a8db4
+rust_sha: 78371196931a2bee38f2986d6c243b75bd15995c
+content_rust_sha: 0f0203e671bec7e83ef52b1bc8fc1d46f785321e508eb9f6ce1f0af2de07a9eb
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-03i-ExposantLogarithmique-Fourier-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb
+  (libellé « Version Rust », cellules 1) ; comparée exactement au blob attesté 9c3558d2875c
+  / contenu 7a384125b597 (attestation scripts/notebook_tools/twin_pairs.d/complexity-03i-exposant-logarithmique-fourier/0004-2026-12-22-claude-cloud-hors-flotte.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

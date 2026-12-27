@@ -1,0 +1,134 @@
+# Releve hebdomadaire de la CROISSANCE de l'historique (#33009)
+#
+# Ce que mesure cet organe : les octets de BLOBS AJOUTES a l'historique
+# pendant la semaine (fenetre `since..head`), regroupes par chemin et par
+# repertoire. C'est la mesure qui nomme ce qui fait grossir le depot --
+# l'historique heberge depassait 5 Go au 21/12 (champ `size` de l'API
+# GitHub : 5 507 657 Ko) alors que l'arbre courant de `main` fait
+# 1 779 Mio (1,74 Gio, somme des tailles de blobs).
+#
+# Pourquoi un clone `blob:none` : la mesure porte sur la TAILLE des blobs,
+# pas sur leur contenu. Sur un clone promisor, `git rev-list --objects` puis
+# `git cat-file --batch-check` demandent chaque blob a la demande -- UN fetch
+# paresseux par blob absent. L'option `--preload-missing` demande d'abord, en
+# UNE seule requete, les blobs de la fenetre qui manquent (`git rev-list
+# --objects --missing=print`, puis un `git fetch --stdin` des seuls oids
+# absents, avec les options que git passe lui-meme a son fetch paresseux) :
+# aucune ref n'est modifiee et aucun objet hors fenetre n'est rapatrie.
+#
+# Le releve est mesure UNE fois (growth.json) ; growth.txt en derive, pour que
+# les deux artefacts portent le meme etat du depot. Le champ `size` de l'API
+# GitHub est releve separement dans growth-hosted-size.json : l'API exprime
+# cette estimation de la taille hebergee en Kio, tandis que les tailles de
+# blobs de growth.json sont decompressees.
+#
+# Cadence : hebdomadaire, le lundi. Le releve est un ETAT, pas une garde :
+# la decision sur une garde eventuelle est prise sur la serie des releves
+# (point 3 de #33009), pas sur un run isole.
+name: Repo Growth Weekly
+
+on:
+  schedule:
+    # Lundi 05:23 UTC -- hors des fenetres de CIObservee a 02:00-04:00 UTC.
+    - cron: '23 05 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-growth-weekly
+  cancel-in-progress: true
+
+jobs:
+  growth:
+    name: Croissance hebdomadaire de l'historique
+    # Meme runner que repo-size-advisory.yml : le clone complet de l'historique
+    # (fetch-depth 0) est trop lourd pour un runner public.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (historique complet, blobs a la demande)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Mesurer la croissance de la semaine
+        id: growth
+        run: |
+          set -uo pipefail
+          SINCE=$(git rev-list -1 --before="7 days ago" HEAD)
+          if [ -z "$SINCE" ]; then
+            echo "Historique trop court pour une fenetre de 7 jours."
+            exit 0
+          fi
+          echo "Fenetre : ${SINCE:0:12}..HEAD"
+          python scripts/notebook_tools/notebook_size_census.py \
+            --growth-since "$SINCE" --ref HEAD \
+            --preload-missing --preload-remote origin --json > growth.json
+          if [ ! -s growth.json ]; then
+            echo "::error:: le releve de croissance a echoue (detail dans le journal, lignes ERROR:)"
+            exit 1
+          fi
+          python scripts/notebook_tools/notebook_size_census.py \
+            --growth-from-json growth.json > growth.txt
+          {
+            echo "## Croissance hebdomadaire de l'historique"
+            echo
+            echo '```'
+            cat growth.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            # Une ligne de sortie = `cle=valeur` sur UNE seule ligne. Un
+            # `echo 'since='` suivi d'un `echo "$SINCE"` produirait une ligne
+            # sans `=` ni delimiteur `<<`, que le runner refuse ("Invalid
+            # format") : l'etape echouerait a chaque lundi, apres avoir
+            # produit le releve.
+            echo "since=$SINCE"
+            echo "window=7d"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Mesurer la taille hebergee
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          HOSTED_SIZE=$(gh api repos/${{ github.repository }} --jq .size)
+          python - "$HOSTED_SIZE" <<'PY'
+          import json
+          import sys
+
+          size = int(sys.argv[1])
+          with open("growth.txt", "a", encoding="utf-8") as report:
+              report.write(f"Taille hebergee estimee par GitHub : {size:,} Kio\n".replace(",", " "))
+          with open("growth.json", encoding="utf-8") as source:
+              report = json.load(source)
+          report["hosted_size_kib"] = size
+          with open("growth.json", "w", encoding="utf-8") as artifact:
+              json.dump(report, artifact, ensure_ascii=False, indent=2)
+              artifact.write("\n")
+          with open("growth-hosted-size.json", "w", encoding="utf-8") as artifact:
+              json.dump({"hosted_size_kib": size}, artifact, indent=2)
+              artifact.write("\n")
+          PY
+          {
+            echo
+            python -c 'import sys; print(f"Taille hebergee estimee par GitHub : {int(sys.argv[1]):,} Kio".replace(",", " "))' "$HOSTED_SIZE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier le releve
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-growth-weekly
+          path: |
+            growth.json
+            growth.txt
+            growth-hosted-size.json
+          retention-days: 90

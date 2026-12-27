@@ -274,10 +274,15 @@ STANDARD_PAYOFFS = {
 def play_round(
     strategy1: Strategy,
     strategy2: Strategy,
-    payoffs: dict = None
+    payoffs: dict = None,
+    noise: float = 0.0,
+    rng=None,
 ) -> tuple:
     """
     Play one round of the Prisoner's Dilemma.
+
+    ``noise`` independently flips each intended action before payoffs and
+    histories are recorded. An optional random generator makes flips repeatable.
 
     Returns:
         Tuple of (action1, action2, payoff1, payoff2)
@@ -285,8 +290,16 @@ def play_round(
     if payoffs is None:
         payoffs = STANDARD_PAYOFFS
 
+    if not 0 <= noise <= 1:
+        raise ValueError(f"noise must be between 0 and 1, got {noise}")
+    rng = random if rng is None else rng
     action1 = strategy1.choose()
     action2 = strategy2.choose()
+    if noise:
+        if rng.random() < noise:
+            action1 = "D" if action1 == "C" else "C"
+        if rng.random() < noise:
+            action2 = "D" if action2 == "C" else "C"
 
     p1, p2 = payoffs[(action1, action2)]
 
@@ -300,7 +313,9 @@ def play_match(
     strategy1: Strategy,
     strategy2: Strategy,
     rounds: int = 200,
-    payoffs: dict = None
+    payoffs: dict = None,
+    noise: float = 0.0,
+    rng=None,
 ) -> dict:
     """
     Play a full match of iterated Prisoner's Dilemma.
@@ -324,7 +339,7 @@ def play_match(
     total1, total2 = 0, 0
 
     for _ in range(rounds):
-        a1, a2, p1, p2 = play_round(strategy1, strategy2, payoffs)
+        a1, a2, p1, p2 = play_round(strategy1, strategy2, payoffs, noise, rng)
         history.append((a1, a2, p1, p2))
         total1 += p1
         total2 += p2

@@ -1,7 +1,13 @@
 # Scripts Tests (CPU) — point de triage unique
 
+> REFERENCE — vivante — dernière révision 2026-12-26
+
 **Issue d'origine** : [#17299](https://github.com/jsboige/CoursIA/issues/17299)
 **Check** : `Scripts Tests (CPU)` (workflow `.github/workflows/scripts-tests.yml`)
+**Depuis le 2026-12-03 (#29389)** : le job court en **matrice de 2 jambes** ; les
+check-runs s'appellent `Scripts Tests (CPU) (1)` et `Scripts Tests (CPU) (2)`.
+Le check **REQUIS** reste `PR gate` (c'est lui qui agrège les jambes) ; un
+diagnostic porte sur **chaque jambe séparément**.
 **Statut du document** : règle acceptée par la lane `myia-po-2026:CoursIA-2`, voir commentaire de claim [#17299 (comment)](https://github.com/jsboige/CoursIA/issues/17299#issuecomment-5768041331). Étendue aux modes 5-6 par `myia-po-2026:CoursIA` le 2026-10-03.
 
 ## Pourquoi ce document
@@ -44,11 +50,59 @@ par son **tell**, puis appliquer le remède qui lui correspond.
    `gh api repos/jsboige/CoursIA/actions/jobs/<job_id> --jq '.steps[] | "\(.conclusion) :: \(.name)"'`.
    `Run tests` **vert** = aucun test n'a échoué, quoi que dise la conclusion du job ;
    steps `Post …` nulles + log `BlobNotFound` → **mode 5**.
+   Depuis la matrice (#29389), un run porte **deux jobs** : il faut lire les
+   deux (`Scripts Tests (CPU) (1)` et `(2)`) avant de conclure — un mode 5 sur
+   une jambe laisse l'autre verte.
 6. Un échec de **fetch en < 1 min** sur `cannot lock ref … File exists` → **mode 6** :
    diagnostiquer le slot (`find` des `.lock` récents + `pgrep -a git`) ; si aucun
    process git ne détient le lock, `rm` ciblé + rejeu des enfants.
 7. Tout **nouveau mode** identifié s'ajoute à cette table (commentaire), pas en
    knowledge dispersée.
+
+## Les trois voies pour obtenir un verdict (ordre de préférence)
+
+| # | Voie | Quand s'y appliquer | Statut |
+|---|------|----------------------|--------|
+| 1 | **CI par PR** — le check `Scripts Tests (CPU)` de la PR elle-même | la tête n'a pas encore été jugée par un lot | **voie de base** |
+| 2 | **Lot natif** — `scripts/ci/lot_reel.py` sur le runner réservé, statut `Lot (tests mutualisés)` | plusieurs PRs s'accumulent : un seul passage de la suite lourde pour toutes | **VOIE PRINCIPALE** |
+| 3 | **Lot local** — exécution hors du runner réservé (conteneur `lotlocal-*`) | qualification avant réservation du runner, runner réservé indisponible ou saturé, ou diagnostic d'un lot natif rouge | **REPLI — jamais en première intention** |
+
+**Règle (mandat du coordinateur, 26/12).** Le lot natif reste la voie
+principale. Le lot local est un **repli d'exécution** ; son admission et son
+résultat sont deux contrôles distincts :
+
+- **Admission mémoire avant lancement** : mesurer la mémoire disponible de la
+  machine qui exécutera le lot. Le lancement local n'est permis que si ce
+  contrôle est **VERT**, avec l'engagement de lancement écrit avant le geste.
+  Un statut GitHub vert ne mesure pas cette capacité.
+- **Résultat des tests** : le statut `Lot (tests mutualisés)` décrit un lot natif
+  réellement exécuté par `scripts/ci/lot_reel.py` sur une tête et une composition
+  précises (cf § « Le statut `Lot (tests mutualisés)` »). Il n'est ni une mesure
+  mémoire ni une autorisation préalable à un diagnostic local.
+
+Un lot local peut donc **qualifier** un lot avant réservation du runner, ou
+**déboguer** un lot natif rouge sans attendre un statut de lot vert. Dans ce
+second cas, le contrôle mémoire et l'engagement écrit restent requis avant le
+lancement local ; son résultat reste un diagnostic, jamais le statut du lot ni
+la CI de la PR.
+
+Le lot local n'est jamais la voie principale pour obtenir le verdict final :
+la voie native reste prioritaire. Le local sert à qualifier avant réservation,
+à déboguer un lot natif rouge, ou de repli quand le runner réservé est
+indisponible ou saturé. Dans tous les cas, son contrôle d'admission mémoire et
+l'engagement écrit sont requis avant le lancement.
+
+## Le statut `Lot (tests mutualisés)` (#25510)
+
+Quand la variable de dépôt `CI_HEAVY_IN_LOT` vaut `true`, la suite lourde ne
+tourne plus sur chaque PR mais **une fois par lot** de PRs posées sur `main`
+(`scripts/ci/lot_reel.py`). Le statut de commit `Lot (tests mutualisés)` que le
+lot pose sur chaque tête qu'il a jugée prouve que cette tête a passé la suite
+lourde sur l'arbre du lot, c'est-à-dire sur `main` **au moment du lot**, pas sur
+`main` au moment de la fusion : `main` a pu bouger depuis. Sa description nomme
+la base du lot et l'empreinte de ses têtes, et la porte de fusion
+(`merge_ready`) refuse un statut que l'organe peut contredire (tête hors du lot,
+empreinte inconnue).
 
 ## Ce qui n'est PAS ce document
 

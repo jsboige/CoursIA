@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2023:CoursIA-2
+python_sha: 7a42e257636e4e0bfa1ea023cf9f9691e9c43eb1
+csharp_sha: e55ade59c383a766a5b23ad9de160635aac06e6b
+content_python_sha: d9aa503c36088636a8077d5730894166f7722581de2afb1c87d2ce4ffebef10f
+content_csharp_sha: 9f60345a6332df9ebc89f4421faffbf11c953fcdec2f045c0870ebb769cd037b
+reason: 'PR #32692 (#32399) : alignement BoS C# sur les gains du twin Python (3,2)/(2,3).
+  Seul le cote C# bouge (Python inchange) ; audit firsthand des deux carnets (gains
+  BoS presents cote C#). Rebaseline des SHAs csharp enregistres.'
+audit_kind: manual

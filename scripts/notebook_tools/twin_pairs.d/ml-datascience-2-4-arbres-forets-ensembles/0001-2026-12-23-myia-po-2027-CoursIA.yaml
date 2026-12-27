@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA
+python_sha: 6baff0b27318639ccc2299fe34e9383e17637537
+content_python_sha: 2199063382ce54a4070aed8ae4bb80192dce715357247912e2f3fe96047d766f
+rust_sha: 359821b823eb526a7c45ec9a9a50507860113484
+content_rust_sha: bbf6124cd16d87a9acd0179ec5ff991ad3a1b8e4b9664869401df06c1e7e081c
+reason: 'Jumeau Rust cree (#27134, 2026-12-23) : 45 cellules, 12 de code aux memes
+  indices ; 13 mesures de conformite conformes (rust_conformance.d/ml-datascience-2-4-arbres-forets-ensembles.yaml)
+  ; cote Python : ligne Navigation seulement (cellule 0), aucune cellule de code ni
+  sortie touchee.'
+audit_kind: manual

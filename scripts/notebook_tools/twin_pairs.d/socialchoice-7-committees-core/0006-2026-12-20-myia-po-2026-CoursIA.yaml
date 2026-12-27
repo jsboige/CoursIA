@@ -1,0 +1,21 @@
+date: '2026-12-20'
+by: myia-po-2026:CoursIA
+python_sha: ba5adff784dbef1a4c924e1cae6f79356a18c990
+csharp_sha: b607f4ff988b16bc59c41f54b5fb3e93e2497a02
+content_python_sha: f371643030d7700b9f36a9bd273d74136a704b13c31c68d5b20abf4f08acf76f
+content_csharp_sha: a4ce3716cf2ab98b1596ec5d9eb1e163a57a22014ae12d3e99958176339ef53e
+rust_sha: 2190d9035726e1e2933ca54f6f8d84d710096048
+content_rust_sha: 13187ee90e150d1ee2c177460adc8fe78aa0c664f51aa84e3ec09a844f62519d
+reason: 'Re-attestation après rafraîchissement de la branche sur main (PR 32758) :
+  le jumeau C# a bougé sur main au commit bd7dbfef73 (blob 0b979114af55 vers b607f4ff988b)
+  après l''attestation 0005. Relecture cellule à cellule des deux blobs : deux cellules
+  changent, la cellule 23 (énoncé de l''exercice 1 : Droop-core implique Hare-core,
+  chercher Hare-core mais pas Droop-core) et le commentaire du stub de la cellule
+  24 ; sorties et execution_count identiques sur les 31 cellules. Côté Rust : énoncé
+  de la cellule 23 déjà corrigé le 18/12 (attestation 0005), commentaire du stub de
+  la cellule 24 sans direction ; carnet inchangé depuis 0005. Organes sur l''arbre
+  fusionné 7fa4ca296f : check_rust_conformance --entry choixsocial-07-committees-core.yaml,
+  56 mesures OK, 0 divergence ; check_rust_notebook_contract, 0 finding ; classification
+  de l''organe : asymétrique, côté C# non structurel, côtés Python et Rust inchangés.
+  Non établi : le carnet Rust n''a pas été ré-exécuté pour cette attestation.'
+audit_kind: manual

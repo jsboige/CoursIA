@@ -77,7 +77,7 @@ NOTEBOOK_FAMILIES = {
     "Sudoku": {
         "path": "MyIA.AI.Notebooks/Sudoku",
         "kernel": "dotnet",
-        "notes": "Uses #!import, requires cell-by-cell execution",
+        "notes": "Uses #!import ; Papermill (.net-csharp) executes those cells (measured 2026-12-22)",
         "expected_notebooks": ["Sudoku-{}-*.ipynb".format(i) for i in range(10)]
     },
     "Search": {
@@ -89,7 +89,7 @@ NOTEBOOK_FAMILIES = {
     "SymbolicAI": {
         "path": "MyIA.AI.Notebooks/SymbolicAI",
         "kernel": "mixed",
-        "exclude_subdirs": ["Argument_Analysis", "Lean", "Tweety"]
+        "exclude_subdirs": ["ArgumentAnalysis", "Lean", "Tweety"]
     },
     "Tweety": {
         "path": "MyIA.AI.Notebooks/SymbolicAI/Tweety",
@@ -103,8 +103,8 @@ NOTEBOOK_FAMILIES = {
         "notes": "Requires lean4_jupyter kernel and elan",
         "expected_notebooks": [f"Lean-{i}-*.ipynb" for i in range(1, 10)]
     },
-    "Argument_Analysis": {
-        "path": "MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis",
+    "ArgumentAnalysis": {
+        "path": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
         "kernel": "python",
         "requires_env": True,
         "batch_mode": True
@@ -164,7 +164,7 @@ NOTEBOOK_FAMILIES = {
         "notes": "Cloud-first design (QuantConnect.com). Local Docker optional. Python + C# dual notebooks.",
         "expected_notebooks": [f"QC-Py-{i:02d}-*.ipynb" for i in range(1, 28)] + [f"QC-CS-{i:02d}-*.ipynb" for i in range(1, 28)],
         "dependencies": {
-            "python": ["quantconnect-lean>=2.5.14000", "xgboost", "tensorflow", "stable-baselines3"],
+            "python": ["quantconnect-stubs>=14.0.0", "xgboost", "tensorflow", "stable-baselines3"],
             "csharp": [".NET 9.0", "QuantConnect.Lean", "Accord.NET"]
         },
         "validation_script": "scripts/validate_qc_notebooks.py",
@@ -995,7 +995,7 @@ class EnvironmentChecker:
             if nashpy_ok:
                 env.versions['nashpy'] = nashpy_ver
 
-        elif self.family in ['GenAI', 'Argument_Analysis']:
+        elif self.family in ['GenAI', 'ArgumentAnalysis']:
             openai_ok, _ = self.check_python_package("openai")
             env.components['openai'] = openai_ok
 
@@ -1070,6 +1070,8 @@ class NotebookExecutor:
             return '.net-fsharp'
         elif 'lean' in kernel:
             return 'lean4'
+        elif 'rust' in kernel:
+            return 'rust'
         return 'python3'
 
     # Keys scrubbed by --scrub-keys to prevent live API calls during validation
@@ -1740,6 +1742,9 @@ def cmd_execute(args):
                 kernel_override=kernel_override,
             )
         else:
+            # -v doit aussi faire parler l'executeur (parametres non injectes)
+            if args.verbose and executor._base_executor:
+                executor._base_executor.verbose = True
             result = executor.execute_with_papermill(
                 timeout=args.timeout,
                 batch_mode=args.batch_mode,
@@ -2203,7 +2208,7 @@ def cmd_figures_extract(args):
     """Extrait une figure PNG d'une cellule vers assets/readme/ + MANIFEST.md.
 
     Le path ``notebook`` et l'option ``--serie-root`` acceptent un path absolu,
-    un repo-relatif complet (``MyIA.AI.Notebooks/RL/x.ipynb``) ou un serie-relatif
+    un repo-relatif complet (``MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/notebook.ipynb``) ou un serie-relatif
     (``RL/x.ipynb``), via :func:`resolve_repo_path` (robuste quel que soit le cwd).
     """
     from extract_readme_figures import extract_figure, resolve_repo_path

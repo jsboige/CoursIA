@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 0ae6d4fdf045cede45ff3be0824353ec8d2c1a86
+csharp_sha: 89cc190bf3293a3a52a877ecb08b8b78cfc7ef02
+content_python_sha: fbe83d684c6d560e24a6ea02c2c2daf6543b712e6aa15cf38494ba738ec135a3
+content_csharp_sha: 4fdc17e23ed7ef5e40b8abbde41108242fdbe4b531312094df6fcf5a63ddbd21
+rust_sha: 9f8e613e5722e26b6980c1fe7a0d10b710fdff07
+content_rust_sha: 04e8fa88ae27a15731fe17e2be40b3fd174b6559711d88ef1ced9447a97d4048
+reason: 'Relecture firsthand des trois variantes : seuls des liens et descriptions
+  de navigation jumelle en markdown ont changé ; cellules de code, sorties et execution_count
+  restent inchangés. Parité pédagogique et implémentations conservées.'
+audit_kind: manual

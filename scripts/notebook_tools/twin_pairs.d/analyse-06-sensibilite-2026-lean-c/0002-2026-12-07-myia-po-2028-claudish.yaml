@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2028:claudish
+python_sha: 6da06fec237c84948f053432a57afbb0b506e3e8
+csharp_sha: e47ee7dbb2621d485fd1b33164d599977a5d38a1
+content_python_sha: c7bd10d5adaa6347d40eb1106879c4fa50a2b54b5e8b6977081a5c5a47f3f6ac
+content_csharp_sha: 466de043e5a00a9cf35a5157e28be3095f7822ccedbe79dc6d574eb740ff376c
+reason: 'PR #31019 (#30803) : identifiant stable metadata.coursia.id frappe par l''organe
+  notebook_ids.py de main (insertion AU TEXTE : 3 lignes ajoutees dans metadata, 0
+  supprimee), garde CI ''Every PR-added notebook carries a stable id'' -- cote C#
+  seul. Mesure par la lane myia-po-2028:claudish (agent, diff mesure -- pas une lecture
+  humaine integrale) : cellules, sorties et jumeau Python inchanges.'
+audit_kind: manual

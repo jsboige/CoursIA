@@ -1,0 +1,88 @@
+# Python orphans advisory -- modules Python qu'aucun carnet ne rend visible
+#
+# Organe : scripts/notebook_tools/check_python_orphans.py (#29031).
+# Reference Lean : scripts/lean/check_lean_orphans.py (#19015).
+#
+# POLITIQUE -- ADVISORY D'ABORD, strict apres une phase de remission
+# mesuree (le meme decalage que check_lean_orphans.py) :
+#   - ce job sort TOUJOURS en exit 0 ; il signale, il ne bloque jamais ;
+#   - `--strict` n'est pas passe ici : l'alerte doit d'abord etre mesuree
+#     sur la dette existente, puis la remise a zero doit etre constatee
+#     avant qu'un mode strict ne soit branche par job ;
+#   - le census est NOCTURNE (schedule) : il porte sur `main`, une fois
+#     par jour, pas a chaque PR.
+#
+# Pourquoi un workflow dedie et non la voie rapide : l'entree de registre
+# (`scripts/ci/fast_lane_registry.py`) et son temoin
+# (`scripts/tests/fixtures/fast_lane_registry_snapshot.json`) sont portes
+# par des PRs ouvertes d'autres lanes (#28769, #28974) ; un cablage par
+# fichier NEUF evite la collision sans repousser l'advisory.
+#
+# Expression-safety : aucune apostrophe dans une expression `${{ }}`
+# (GitHub Actions ne connait pas l'echappement par backslash).
+name: Python orphans advisory (visibility)
+
+on:
+  schedule:
+    # Nocturne -- post-merge main verification, une fois par jour.
+    - cron: '23 04 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+
+concurrency:
+  group: python-orphans-advisory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-orphans-advisory:
+    name: "Python orphans advisory (#29031, non bloquant)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # L'organe lit l'univers des series par `git ls-files` : la
+          # profondeur n'a pas d'importance pour l'inventaire, mais le
+          # filtre `blob:none` evite de telecharger les sorties des
+          # carnets (l'arbre pese ~22 Go).
+          fetch-depth: 1
+          filter: blob:none
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run the organ tests
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest scripts/notebook_tools/tests/test_check_python_orphans.py -q
+
+      - name: Census (advisory, do not gate)
+        run: |
+          set +e
+          python scripts/notebook_tools/check_python_orphans.py \
+            --root . --json > /tmp/python-orphans.json 2> /tmp/python-orphans.err
+          rc=$?
+          if [ "$rc" != "0" ]; then
+            echo "::warning::python-orphans: census indisponible (rc=$rc) -- aucun verdict emis. Voir le log du job."
+            cat /tmp/python-orphans.err >&2
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          d = json.load(open('/tmp/python-orphans.json'))
+          print(f"carnets lus          : {d['carnets_lus']}")
+          print(f"modules de l'univers : {d['modules_univers']}")
+          print(f"modules exposes      : {d['modules_exposes']}")
+          print(f"modules de support   : {d['modules_support_exclus']} (exclus)")
+          print(f"ORPHELINS            : {d['orphelins_total']}")
+          print(f"  code de fond       : {len(d['orphelins_fond'])}")
+          print(f"  code non couvert  : {len(d['orphelins_non_couverts'])}")
+          for c in d['orphelins_fond'][:20]:
+              print(f"::warning file={c}::module de fond -- atteint par un test, vu par aucun carnet.")
+          for c in d['orphelins_non_couverts'][:20]:
+              print(f"::warning file={c}::module non couvert -- ni vu par un carnet, ni atteint par un test.")
+          PY
+          echo "::warning::python-orphans: census termine -- rapport complet dans /tmp/python-orphans.json (job non bloquant, exit 0 par construction)."
+          exit 0

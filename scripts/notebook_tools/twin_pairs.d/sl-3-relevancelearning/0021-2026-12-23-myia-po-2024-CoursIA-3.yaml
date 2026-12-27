@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-3
+python_sha: ae224ceedf3989c42d3fc106108e98ef2f4f2369
+csharp_sha: 4ae99862192472fa4c975e6e185014b6789cf117
+content_python_sha: 7bbbd14d4ac3c9d4301bc405f40ca6fdadd9daa183a756b17076d9562931c13b
+content_csharp_sha: 39f7174e1462f88eca52f498f8968dcdc8f8d188ecf0e833830cb5404e80bfd8
+reason: 'Relu le 2026-12-23 (#29868) : cote Python, le treillis des determinations
+  est dessine (cellule 7) et lu (cellule 8), et LOKY_MAX_CPU_COUNT est fixe dans la
+  source (cellule 21). Re-execution complete : 17/17 cellules, 0 erreur, le texte
+  des 15 autres sorties inchange, cellule 21 aux memes valeurs a l''ordre d''affichage
+  d''un ensemble pres. Jumeau C# inchange.'
+audit_kind: measured

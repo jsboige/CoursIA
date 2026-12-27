@@ -1,0 +1,242 @@
+# Conformité différentielle de Z3-15-Nested-Arrays-2D (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c1_text: côté Rust déclaré absent -- ecart declare par la spec (#34324, Tolerances, cellule 1), seule difference entre les deux textes : `Imports OK : z3 (théorie des tableaux, Optimize), pprint.` ; `Imports OK : crate z3, libz3 (theorie des tableaux), affichage de grilles.` ; écart déclaré, une seule ligne concernée
+#   - c3_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34324, Tolerances, cellule 3) : invariants, témoin non comparé au commit
+#   - c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34324, Tolerances, cellule 6) : invariants, première grille non comparée au commit
+#   - c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34324, Tolerances, cellule 9) : invariants, témoin non comparé au commit
+- name: "Z3-15-Nested-Arrays-2D"
+  family: "SymbolicAI/SMT/Z3-API"
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "ecart declare par la spec (#34324, Tolerances, cellule 1), seule difference entre les deux textes : `Imports OK : z3 (théorie des tableaux, Optimize), pprint.` ; `Imports OK : crate z3, libz3 (theorie des tableaux), affichage de grilles.` ; écart déclaré, une seule ligne concernée"
+        csharp:
+          absent: "La cellule C# 1 diffère du texte Python (ligne 1 : « Imports OK : Microsoft.Z3 version Z3 4.12.2.0, affichage des… » contre « Imports OK : z3 (théorie des tableaux, Optimize), pprint. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34324, Tolerances, cellule 3) : invariants, témoin non comparé au commit"
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 2 : « [[3, 1, 2], [2, 3, 1], [1, 2, 3]] » contre « [[1, 3, 2], [3, 2, 1], [2, 1, 3]] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34324, Tolerances, cellule 6) : invariants, première grille non comparée au commit"
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 2 : « [[4, 2, 1, 3], [3, 1, 4, 2], [1, 3, 2, 4], [2, 4, 3, 1]] » contre « [[4, 2, 3, 1], [3, 1, 2, 4], [1, 3, 4, 2], [2, 4, 1, 3]] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_sudoku_4x4_avec_givens_0_0
+      description: "« Sudoku 4x4 avec givens {(0, 0): » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^Sudoku\\ 4x4\\ avec\\ givens\\ \\{\\(0,\\ 0\\):[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^Sudoku\\ 4x4\\ avec\\ givens\\ \\{\\(0,\\ 0\\):[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^Sudoku\\ 4x4\\ avec\\ givens\\ \\{\\(0,\\ 0\\):[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34324, Tolerances, cellule 9) : invariants, témoin non comparé au commit"
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 2 : « [[4, 3, 8], [9, 5, 1], [2, 7, 6]] » contre « [[2, 9, 4], [7, 5, 3], [6, 1, 8]] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_carre_magique_3x3_constante
+      description: "« Carré magique 3x3 (constante = » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Carré\\ magique\\ 3x3\\ \\(constante\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Carré\\ magique\\ 3x3\\ \\(constante\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Carré\\ magique\\ 3x3\\ \\(constante\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_sommes_lignes
+      description: "« Sommes lignes   : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Sommes\\ lignes\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Sommes\\ lignes\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Sommes\\ lignes\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_sommes_colonnes
+      description: "« Sommes colonnes : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^Sommes\\ colonnes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^Sommes\\ colonnes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^Sommes\\ colonnes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_exercice_1_a_completer
+      description: "« Exercice 1 à compléter : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^Exercice\\ 1\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^Exercice\\ 1\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^Exercice\\ 1\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c18_exercice_2_a_completer
+      description: "« Exercice 2 à compléter : » de la cellule 18, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^Exercice\\ 2\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^Exercice\\ 2\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^Exercice\\ 2\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 2 : « Verdict Exercice 3 : à compléter » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

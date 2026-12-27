@@ -1,4 +1,4 @@
-"""Anti-faux-vert tests for scripts/post_bake_slides.py.
+"""Anti-faux-vert tests for scripts/slides/post_bake_slides.py.
 
 Three generations of pins live in this file:
 
@@ -43,7 +43,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-SCRIPT = REPO_ROOT / "scripts" / "post_bake_slides.py"
+SCRIPT = REPO_ROOT / "scripts" / "slides" / "post_bake_slides.py"
 
 DECK_ROOT = "D:/deck/dist"
 
@@ -67,7 +67,7 @@ def test_rewrite_replaces_build_root_prefix_byte_exact() -> None:
     `.`, rest of the path byte-intact. Supersedes the c.1051 whole-path
     collapse (`C:/... -> ./`), which destroyed the meaningful part of
     in-root references."""
-    from scripts.post_bake_slides import _rewrite
+    from scripts.slides.post_bake_slides import _rewrite
 
     cases = [
         # (input, expected_output) -- byte-exact equality
@@ -96,7 +96,7 @@ def test_rewrite_passes_through_content_without_absolute_path() -> None:
     """Files that don't carry an absolute Windows path must be left
     untouched (no spurious `./` insertion that would break legitimate
     content such as markdown body text)."""
-    from scripts.post_bake_slides import _rewrite
+    from scripts.slides.post_bake_slides import _rewrite
 
     content = b"<p>plain markdown body</p>\nplain text"
     assert _rewrite(content, DECK_ROOT) == content
@@ -109,7 +109,7 @@ def test_rewrite_out_of_root_raises_named_path() -> None:
     root raises OutOfRootPathError naming it. A prose path with spaces is
     named in its bounded form (up to the first whitespace); a fully
     quoted path is named in full."""
-    from scripts.post_bake_slides import OutOfRootPathError, _rewrite
+    from scripts.slides.post_bake_slides import OutOfRootPathError, _rewrite
 
     with pytest.raises(OutOfRootPathError, match="C:/Program"):
         _rewrite(b'import x from "C:/Program Files/nodejs/lib/app.js";', DECK_ROOT)
@@ -152,7 +152,7 @@ def test_rewrite_does_not_eat_markup() -> None:
     markup stays byte-intact; an OUT-OF-ROOT prose path raises, and the
     error names the bounded token only -- proof the matcher never
     reached the markup."""
-    from scripts.post_bake_slides import OutOfRootPathError, _rewrite
+    from scripts.slides.post_bake_slides import OutOfRootPathError, _rewrite
 
     frag_in_root = (
         b'<p>chemin D:/deck/dist/data et autres</p>\n'
@@ -184,7 +184,7 @@ def test_15747_pct20_decodes_as_space_and_emission_preserves_encoding() -> None:
     `%20`, so the reference still resolves to the on-disk spaced
     filename. The pre-#15747 code rewrote `mon%20image.png` to
     `mon/image.png`: a silent 404."""
-    from scripts.post_bake_slides import _rewrite
+    from scripts.slides.post_bake_slides import _rewrite
 
     assert (
         _rewrite(b'<img src="D:/deck/dist/images/mon%20image.png">', DECK_ROOT)
@@ -227,7 +227,7 @@ def test_prose_percent20_survives() -> None:
     drive-letter context) survives the rewrite byte-identically. The
     c.1037 global `%20 -> /` substitution turned it into
     `Program/Files` in every prose paragraph."""
-    from scripts.post_bake_slides import _rewrite
+    from scripts.slides.post_bake_slides import _rewrite
 
     content = b"<p>see Program%20Files in the docs</p>\nplain text"
     assert _rewrite(content, DECK_ROOT) == content

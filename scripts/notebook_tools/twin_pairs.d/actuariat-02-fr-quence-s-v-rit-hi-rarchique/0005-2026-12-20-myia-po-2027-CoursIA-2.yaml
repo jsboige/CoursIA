@@ -1,0 +1,16 @@
+date: '2026-12-20'
+by: myia-po-2027:CoursIA-2
+python_sha: 1617cf07da341ece384c1056588fc2820af4769e
+csharp_sha: e7e421111ac7fba8a44adb945d4dd26db101a704
+content_python_sha: 1020af0c01f59be4f992a1fb2bf19add59f9c522300be314204dbe0ff8c56fa1
+content_csharp_sha: 7552a3107519ee5345977a5b9c306c66ae38f406778e731c37c2a907754e913e
+reason: 'Markdown seul cote C# : le lien de navigation bar pointe desormais vers le
+  jumeau C# 03 (Actuariat-03-Actuarial-Credibility-CSharp.ipynb) au lieu du jumeau
+  Python 03 -- miroir du lien Python 02 -> Python 03, et corrige l''entree orpheline
+  de la chaine de nav C# (le jumeau C# 03 etait inatteignable depuis la nav C#). PORTEE
+  MESUREE (git diff origin/main) : 1 ligne markdown, 0 cellule de code, 0 sortie,
+  0 execution_count ; le hash contenu C# a bouge (f566b9ba -> 7552a310) du seul fait
+  du changement de cible. Precedent : attestation 2026-11-25 du meme pair (drift unilateral
+  C# markdown seul, attestation pas reparation). --update en DERNIERE operation (cf
+  #8957).'
+audit_kind: manual

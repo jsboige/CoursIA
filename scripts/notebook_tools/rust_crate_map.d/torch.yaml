@@ -1,0 +1,10 @@
+bibliotheque: torch
+cote: python
+cibles:
+  - type: réécriture
+    description: 'Petit réseau : couches, rétropropagation et Adam écrits dans la cellule.'
+    amorce: 'fn backward(&mut self, x: &[f64], amont: &[f64]) -> Vec<f64> {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: '`burn` 0.22.1, non retenu pour un réseau de cette taille, reste la cible proposée pour les carnets
+  `torch` des autres séries, avec lecture des poids PyTorch (https://github.com/jsboige/CoursIA/issues/32250#issuecomment-7867663751).'

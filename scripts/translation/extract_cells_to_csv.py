@@ -20,7 +20,7 @@ autres langues sont vides (remplies par le moteur Argumentum lors de la resync, 
 
 Usage :
     python scripts/translation/extract_cells_to_csv.py <notebook.ipynb | dir/> [-o CSV]
-    python scripts/translation/extract_cells_to_csv.py MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/
+    python scripts/translation/extract_cells_to_csv.py MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/
 
     # Mode --update : met à jour un CSV EXISTANT pour les notebooks donnés, sans
     # écraser les autres entrées ni perdre les colonnes remplies par T3 (moteur
@@ -38,7 +38,9 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 # Langues vivantes côté Argumentum (8 langues, #4957 §1).
@@ -51,6 +53,17 @@ from check_perimeter import PIVOT_LANG, TARGET_LANGS  # noqa: E402
 COLUMNS = ["notebook", "cell_id", "cell_type", "src_lang", "src_hash"]
 COLUMNS += [f"text_{lang}" for lang in [PIVOT_LANG] + TARGET_LANGS]
 COLUMNS += [f"hash_{lang}" for lang in [PIVOT_LANG] + TARGET_LANGS]
+# src_hash_<lang> (#20836) : trace par langue cible du ``src_hash`` sur lequel
+# la traduction a été faite. Posée par T3 (translate_csv.py) au moment de la
+# traduction. Lue par T2 (check_translation_sync.py) pour distinguer
+# ``IN_SYNC`` (traduction à jour) de ``STALE_TRAD`` (traduction cohérente avec
+# son notebook mais datant d'un ancien source — voir verdict STALE_TRAD
+# ajouté dans le module T2).
+# Quand T1 --update change ``src_hash`` (le pivot), ces colonnes sont préservées
+# verbatim — comme ``text_<lang>`` et ``hash_<lang>`` — pour qu'une retraduction
+# future sache qu'elle doit traiter la cible. Pour les lignes nouvelles et les
+# langues cibles non encore traduites, la valeur est vide.
+COLUMNS += [f"src_hash_{lang}" for lang in TARGET_LANGS]
 # translate_policy (#10326): per-row translation policy declared on the source
 # notebook cell (metadata) and carried through the pipeline. Empty = default
 # (translate if target empty or drifted); ``verbatim`` = never translate (the
@@ -81,6 +94,27 @@ def cell_hash(text: str) -> str:
     (birthday bound à ~4e9 cellules).
     """
     return hashlib.sha256(normalize(text).encode("utf-8")).hexdigest()[:16]
+
+
+def _scrub_machine_paths(text: str) -> str:
+    """Neutralise un chemin machine absolu ``/home/<user>`` dans le texte.
+
+    Un carnet de ``main`` peut porter, dans une cellule **prose**, un chemin
+    d'accueil local concret (ex. ``/home/jesse/...``) recopie lors d'une
+    re-execution ; le déposé verbatim du pivot ``text_fr`` propagerait
+    l'identité machine dans le CSV committé. On masque l'identifiant
+    (``/home/<user>`` -> ``<USER_HOME>``) en préservant le reste du chemin.
+
+    Scope borné : ne réécrit QUE les segments littéraux ``[\\w.-]+`` — un
+    placeholder déjà en place (``/home/<user>``, ``/home/{var}``) n'est PAS
+    touché (``<`` et ``{`` sont hors classe), et l'appelant n'applique ce
+    scrub qu'aux cellules **markdown** : une cellule **code** qui construit un
+    chemin (f-string ``f"/home/{user}"/...``) est du code légitime, pas une
+    fuite. Doit rester byte-identique au scrub de ``check_translation_sync.py``
+    (T2) pour que le hash pivot et le hash courant coïncident (SRC_DRIFT /
+    PIVOT_HASH_MISMATCH).
+    """
+    return re.sub(r"/home/[\w.-]+", "<USER_HOME>", text)
 
 
 def _read_translate_policy(cell: dict) -> str:
@@ -135,6 +169,12 @@ def extract_notebook(nb_path: Path, repo_root: Path, src_lang: str) -> list[dict
         if cell_type not in ("markdown", "code"):
             continue
         text = "".join(cell.get("source", []))
+        if cell_type == "markdown":
+            # Un chemin machine absolu (/home/<user>) peut s'être glisse dans une
+            # cellule prose lors d'une re-exec locale ; on le masque avant de
+            # déposer le pivot (hash ET texte) pour ne pas propager l'identité
+            # machine dans le CSV committé. Cellules code : jamais scrubbé.
+            text = _scrub_machine_paths(text)
         row = {col: "" for col in COLUMNS}
         row["notebook"] = rel
         row["cell_id"] = cell_id
@@ -217,6 +257,70 @@ def load_existing_csv(csv_path: Path) -> list[dict]:
     return rows
 
 
+# Part des lignes du CSV qu'un dossier doit porter pour définir la série
+# (#21490). Les lignes étrangères absorbées par un run antérieur à #21514
+# ne doivent pas faire lire les séries entières de ces quelques lignes.
+SERIES_MAJORITY_SHARE = 0.90
+
+
+def _common_prefix(dirs: list[str]) -> str:
+    """Plus long préfixe commun (en segments de chemin POSIX) d'une liste."""
+    if not dirs:
+        return ""
+    common = dirs[0].split("/")
+    for d in dirs[1:]:
+        parts = d.split("/")
+        i = 0
+        while i < len(common) and i < len(parts) and common[i] == parts[i]:
+            i += 1
+        common = common[:i]
+        if not common:
+            break
+    return "/".join(common)
+
+
+def derive_series_root(
+    notebook_paths: list[str],
+    majority_share: float = SERIES_MAJORITY_SHARE,
+) -> tuple[str, list[tuple[str, int]], list[tuple[str, int]]]:
+    """Dérive la racine de série d'un CSV à partir des ``notebook`` de ses lignes.
+
+    Un CSV peut porter des lignes ÉTRANGÈRES — absorbées par un run antérieur
+    au bornage de #21514. Les prendre toutes comme bornes de scan faisait lire
+    par ``--full`` les séries entières de quelques lignes isolées (#21490 :
+    iit.csv portait 87 lignes de ``GenAI/PostTraining``, 35 de
+    ``ML/DataScienceWithAgents`` et 33 de ``InformationCalcul/Complexity``,
+    dont le scan aurait absorbé les trois séries complètes).
+
+    On ne retient donc que les dossiers portant ``majority_share`` des lignes,
+    et la borne est leur plus long préfixe commun. Un dossier écarté qui tombe
+    SOUS la racine reste scanné : seule la définition de la racine l'ignore.
+
+    Retourne ``(racine, dossiers retenus, dossiers écartés)`` ; les deux
+    listes sont triées par compte décroissant. ``racine`` est vide quand les
+    dossiers majoritaires n'ont aucun préfixe commun (CSV réellement à cheval
+    sur plusieurs séries) : l'appelant retombe alors sur ces dossiers.
+    """
+    counts: Counter[str] = Counter()
+    for nb in notebook_paths:
+        parts = nb.split("/")
+        if len(parts) >= 2:
+            counts["/".join(parts[:-1])] += 1
+    if not counts:
+        return "", [], []
+    total = sum(counts.values())
+    kept: list[tuple[str, int]] = []
+    running = 0
+    for directory, n in counts.most_common():
+        if running >= majority_share * total:
+            break
+        kept.append((directory, n))
+        running += n
+    kept_names = {d for d, _ in kept}
+    dropped = [(d, n) for d, n in counts.most_common() if d not in kept_names]
+    return _common_prefix([d for d, _ in kept]), kept, dropped
+
+
 def update_existing_csv(
     existing_rows: list[dict],
     fresh_rows: list[dict],
@@ -229,9 +333,12 @@ def update_existing_csv(
     - Indexation par (notebook, cell_id) -> ligne existante.
     - Pour chaque ligne fraîche du/des notebooks cibles, on update les champs
       pivot (`src_hash`, `text_fr`, `hash_fr`, `cell_type` au cas où il aurait
-      changé). Les autres colonnes (text_en, hash_en, ...) sont **préservées**
-      si la ligne existait déjà — c'est crucial : T3 (moteur Argumentum) aura
-      pu déposer des traductions qu'on ne veut PAS écraser.
+      changé). Les autres colonnes (text_en, hash_en, ..., src_hash_en,
+      src_hash_es, ...) sont **préservées** si la ligne existait déjà — c'est
+      crucial : T3 (moteur Argumentum) aura pu déposer des traductions qu'on
+      ne veut PAS écraser. La trace `src_hash_<lang>` (#20836) doit aussi
+      être préservée pour que `STALE_TRAD` puisse signaler les traductions
+      qui datent d'un source antérieur.
     - Si une cellule fraîche n'a pas de ligne correspondante, on **append** en
       fin (cas légitime : nouvelle cellule ajoutée au notebook depuis la
       dernière extraction).
@@ -429,10 +536,16 @@ def main() -> int:
         "--full",
         action="store_true",
         help="Mode plein périmètre (étape 2 #10329). Quand combiné avec --update, "
-        "rafraîchit TOUS les notebooks référencés dans le CSV (et tout nouveau "
-        "notebook FR trouvé sous args.input), même ceux dont la dernière modif "
-        "git est antérieure au dernier run. Sans --full, seuls les notebooks "
-        "passés en input sont rafraîchis.",
+        "rafraîchit TOUS les notebooks référencés dans le CSV, même ceux dont la "
+        "dernière modif git est antérieure au dernier run. Le scan est BORNÉ aux "
+        "répertoires de série dérivés du CSV (#21514) : tout nouveau notebook FR "
+        "trouvé là est appendé, mais aucun notebook d'une autre série ne l'est. "
+        "La borne est la RACINE de la série, dérivée des dossiers qui portent la "
+        "majorité (90 %%) des lignes ; une ligne étrangère déjà présente ne déplace "
+        "donc plus la borne vers sa propre série (#21490). "
+        "Les chemins passés en input ne servent que de repli, quand aucune borne "
+        "n'est dérivable du CSV. Sans --full, seuls les notebooks passés en input "
+        "sont rafraîchis.",
     )
     args = parser.parse_args()
 
@@ -465,30 +578,89 @@ def main() -> int:
         # #10329 : comble la dette de 78 lignes désynchronisées détectée
         # par c.199 / PR #10347).
         existing_csv_rows = load_existing_csv(args.update)
-        ref_dirs = set()
-        for row in existing_csv_rows:
-            # "notebook" est un chemin POSIX relatif au repo. On prend le
-            # dossier parent (jusqu'à 3 niveaux) pour borner le scan sans
-            # exploser sur tout le dépôt.
-            nb_path = row["notebook"]
-            # On prend juste le répertoire parent immédiat (le dossier de
-            # série). Pour les chemins type "translations/foo/bar.csv",
-            # c'est bar.csv ; ici c'est "MyIA.AI.Notebooks/..." qu'on
-            # cherche — pas un CSV. Donc on prend le dossier parent du
-            # notebook.
-            # Heuristique : on prend le dossier qui contient 2+ notebooks
-            # existants dans le CSV = dossier de série.
-            parts = nb_path.split("/")
-            if len(parts) >= 2:
-                ref_dirs.add("/".join(parts[:-1]))
-        # On ajoute les chemins input existants (compatibilité historique).
-        # Les ref_dirs serviront de bornes de scan.
-        existing_inputs = list(existing_inputs)  # freeze
-        # On étend existing_inputs par les ref_dirs absolus (résolus vs repo_root).
-        for rd in ref_dirs:
+        # Les bornes du scan sont la RACINE DE SÉRIE du CSV (#21490), et non
+        # plus l'union des dossiers parents de toutes ses lignes : un CSV qui
+        # porte quelques lignes étrangères absorbées avant #21514 faisait lire
+        # par --full les séries entières de ces lignes (mesuré sur iit.csv :
+        # 87 lignes de GenAI/PostTraining, 35 de ML/DataScienceWithAgents,
+        # 33 de InformationCalcul/Complexity). Les lignes étrangères restent
+        # PRÉSERVÉES dans le CSV (contrat --update) : seule leur série cesse
+        # d'être scannée, donc de s'y absorber davantage.
+        #
+        # Rappel du bornage #21514, qui reste la raison pour laquelle l'input
+        # CLI n'est qu'un repli : `--update <csv> --full` avec
+        # "MyIA.AI.Notebooks" faisait passer compression.csv de 31 lignes à
+        # 49 978 (mesuré le 2026-10-20), parce que update_existing_csv appende
+        # toute ligne fraîche absente de l'index.
+        series_root, kept_dirs, dropped_dirs = derive_series_root(
+            [row["notebook"] for row in existing_csv_rows]
+        )
+        if series_root:
+            ref_bounds: list[str] = [series_root]
+        else:
+            # Aucun préfixe commun (CSV réellement à cheval sur plusieurs
+            # séries) : on retombe sur les dossiers majoritaires, jamais sur
+            # la totalité des dossiers du CSV.
+            ref_bounds = [d for d, _ in kept_dirs]
+        excluded = [
+            (d, n)
+            for d, n in dropped_dirs
+            if not any(d == b or d.startswith(b + "/") for b in ref_bounds)
+        ]
+        if excluded:
+            print(
+                "NOTE : scan --full borné à la racine de série "
+                f"`{series_root or 'dossiers majoritaires'}` ; dossier(s) "
+                f"étranger(s) au CSV non scanné(s) : "
+                + ", ".join(f"{d} ({n} ligne(s))" for d, n in excluded)
+                + " -- leurs lignes restent préservées dans le CSV (#21490)",
+                file=sys.stderr,
+            )
+        bounded_inputs: list[Path] = []
+        missing_bounds: list[str] = []
+        for rd in sorted(ref_bounds):
             abs_rd = (repo_root / rd).resolve() if not Path(rd).is_absolute() else Path(rd)
-            if abs_rd.exists() and abs_rd.is_dir() and abs_rd not in existing_inputs:
-                existing_inputs.append(abs_rd)
+            if abs_rd.exists() and abs_rd.is_dir() and abs_rd not in bounded_inputs:
+                bounded_inputs.append(abs_rd)
+            else:
+                missing_bounds.append(rd)
+        if ref_bounds and not bounded_inputs:
+            # #22212 : des bornes SONT dérivables du CSV, mais AUCUNE n'existe
+            # sur disque -- la série a été déplacée ou renommée. Replier ici sur
+            # l'input CLI ferait absorber tout le corpus par un CSV de série
+            # périmé : c'est le défaut de #21514 (31 -> 49 978 lignes) par un
+            # autre chemin que celui fermé en #21518. Échec fermé : on ne scanne
+            # rien, et l'erreur nomme les répertoires à faire correspondre.
+            print(
+                "ERROR : les répertoires de série dérivés du CSV n'existent pas "
+                "sur disque : "
+                + ", ".join(missing_bounds)
+                + f" (racine : {repo_root}). Rien n'a été scanné : replier sur "
+                "l'input CLI ferait absorber tout le corpus par ce CSV (#21514). "
+                "Mettre à jour les chemins 'notebook' du CSV (série déplacée ou "
+                "renommée), puis relancer.",
+                file=sys.stderr,
+            )
+            return 2
+        if bounded_inputs:
+            def _covered_by_bound(p: Path) -> bool:
+                # Un input égal à une borne, ou situé DESSOUS, voit ses carnets
+                # scannés via cette borne : l'annoncer « ignoré » serait faux
+                # (#21518). Seul un input hors de toute borne est réellement
+                # écarté comme racine de scan.
+                rp = p.resolve()
+                return any(rp == b or b in rp.parents for b in bounded_inputs)
+
+            unused_roots = [str(p) for p in existing_inputs if not _covered_by_bound(p)]
+            if unused_roots:
+                print(
+                    "NOTE : scan --full borné aux répertoires de série du CSV ; "
+                    "input(s) CLI non utilisé(s) comme racine de scan : "
+                    + ", ".join(unused_roots)
+                    + " (leurs carnets ne sont lus que s'ils tombent dans une borne)",
+                    file=sys.stderr,
+                )
+            existing_inputs = bounded_inputs
 
     notebooks = iter_notebooks(existing_inputs)
     if not notebooks:

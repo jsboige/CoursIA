@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 42a93d1c4a9e79adb1cbf5149d5cb5589b2a8d6f
+csharp_sha: 783db803a6a736f5e25041c6cfebc83da4fe301f
+content_python_sha: 516cf5b7e1764597b167e2bf1699a0467b43368c8bac9cfa0d0799a61839a0a7
+content_csharp_sha: 14517f02d0784433bb25c238fae090838e19ddd917a6cf8f9ad7cb8b038b349c
+reason: 'Revue manuelle des passages correspondants : corrections de prose C# seulement,
+  ordre des exemples explique et attribution corrigee ; le Python conserve son texte
+  et ses sorties.'
+audit_kind: manual

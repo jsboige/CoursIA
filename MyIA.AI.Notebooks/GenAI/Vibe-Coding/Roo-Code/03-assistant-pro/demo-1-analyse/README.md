@@ -21,9 +21,9 @@ Vous êtes analyste de données. Votre mission est d'analyser le fichier `ressou
 2.  **Demandez à Roo de vous aider à écrire le code** pour :
     *   Charger le fichier `ressources/exemple-donnees-ventes.csv`.
     *   Calculer des statistiques descriptives de base (moyenne, médiane, total des ventes).
-    *   Identifier le produit le plus vendu.
-    *   Identifier le mois avec le chiffre d'affaires le plus élevé.
-    *   *Optionnel :* Générer un graphique simple (ex: ventes par mois) et le sauvegarder en tant qu'image.
+    *   Identifier le produit le plus vendu en unités, puis le produit au chiffre d'affaires le plus élevé.
+    *   Identifier le trimestre avec le chiffre d'affaires le plus élevé : le CSV fournit `Trimestre`, pas de date ni de mois.
+    *   *Optionnel :* Générer un graphique des ventes par trimestre et le sauvegarder en tant qu'image. Pour reprendre l'exercice par mois, utilisez un autre fichier qui donne au moins le mois de chaque vente.
 3.  Assurez-vous que votre script **affiche clairement les résultats** dans la console ou les sauvegarde dans un fichier texte.
 
 ### Étape 2 : Rédaction du Rapport d'Analyse
@@ -32,6 +32,12 @@ Vous êtes analyste de données. Votre mission est d'analyser le fichier `ressou
 2.  **Créez un fichier `rapport_analyse.md`**.
 3.  Dans ce rapport, **présentez les résultats obtenus** à l'étape précédente.
 4.  **Demandez à Roo de vous aider à interpréter ces résultats** et à rédiger des conclusions claires et concises. Le rapport doit expliquer ce que signifient les chiffres (par exemple, "Le produit X est le plus performant, ce qui suggère une forte demande client pour cette catégorie.").
+
+## Cas guidé : vérifier un classement
+
+Avant d'interpréter le CSV, testez le regroupement par produit avec trois lignes fictives : deux pour Atlas (80 € et 70 €, 2 et 3 unités), une pour Brise (120 €, 8 unités). Atlas arrive en tête en chiffre d'affaires (150 € contre 120 €) et Brise en unités (8 contre 5). Ce petit cas permet de repérer un script qui trie la mauvaise colonne ou ne regroupe pas les lignes d'un même produit.
+
+Dans `rapport_analyse.md`, nommez la mesure et la période de chaque classement. Une première place en chiffre d'affaires ne suffit pas à conclure à une demande plus forte : comparez les unités et, si nécessaire, les prix.
 
 ## Livrables Attendus
 

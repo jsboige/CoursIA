@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: f1028b5e0a65ec573a0b4941b88846aed71a259d
+csharp_sha: 1ac294e7b9d23a48dbb50c87f222078abd4d0bf9
+content_python_sha: 867b7c63c0a3286059ca56cc1f9bb896a28abd139bd39d9ff75c65bea3b88802
+content_csharp_sha: 90c3c2db13e5bb2c8350e3084c5caeed7aa6b16b68722238e3ffbdc44a82b746
+rust_sha: 5885115c631ecbe65e479499ed3606ca187258cf
+content_rust_sha: 0758b9dd483f7a457d04dc627555da0f6324cf4f9b4d2b394d55c94a6649f2fa
+reason: 'Issue #34647, fiche #34126 : la strategie naive n''est plus appelee un plancher,
+  la proximite de K = 50 et de naive est une observation sur huit graines ; aucun
+  code ni sortie change.'
+audit_kind: manual

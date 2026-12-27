@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA
+python_sha: 9842d21231a33833887c4dfb30a8cbe4a291c369
+csharp_sha: af34717505b8e959133dd18024c97edada5b2c97
+content_python_sha: 66d8c6ee50ed6217699a9810769a9d25eeef36f19daf5410d06483cde9a89028
+content_csharp_sha: c5c83dd9c86395dbdb65f66b3da2cef8de5f6d7e163274cc5df57ca577889e7f
+reason: 'referents VERIF reecrits par le renommage #16231 (tranche VERIF) : audit
+  au diff contre origin/main, une ligne changee par jumeau, deux substitutions de
+  noms identiques des deux cotes, aucune autre modification'
+audit_kind: manual

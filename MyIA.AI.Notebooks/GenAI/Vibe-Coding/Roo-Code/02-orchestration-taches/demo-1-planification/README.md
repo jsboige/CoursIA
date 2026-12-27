@@ -34,3 +34,11 @@ Apprendre à utiliser Roo pour créer un plan complet d'organisation d'événeme
 - **Coordination des ressources**: Attribution des responsabilités et suivi des tâches
 
 Consultez le dossier `ressources` pour des modèles et exemples de plans d'événements.
+
+## Cas guidé : décider quels engagements prendre
+
+Demandez à Roo de séparer, pour chaque poste du budget, le montant prévu du montant confirmé. Dans le [corrigé de la conférence](../../Corrections/02-orchestration-taches/demo-1-planification/plan.md), les recettes prévues totalisent 102 000 € : 30 000 € d'inscriptions, 45 000 € de sponsoring Gold, 25 000 € de sponsoring Silver et 2 000 € de recettes annexes. Avec 75 000 € de dépenses, l'excédent prévu est de 27 000 €, soit 36 % des dépenses ou environ 26,5 % des recettes. Précisez le dénominateur avant de comparer deux scénarios.
+
+Si l'on ne retient que les sponsors confirmés (deux Gold à 15 000 € et un Silver à 5 000 €), et que l'on conserve les prévisions d'inscriptions et de recettes annexes, les recettes tombent à 67 000 €. Il manque alors 8 000 € pour couvrir les dépenses. Les 67 000 € ne sont pas un montant garanti : seuls 35 000 € correspondent aux sponsors confirmés.
+
+Faites présenter les deux scénarios par Roo, puis choisissez une dépense à reporter jusqu'à la confirmation d'un financement. Inscrivez la personne responsable, la date de décision et la condition qui permet de débloquer cette dépense dans votre plan.

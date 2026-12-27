@@ -12,6 +12,7 @@ Run from `agent_tests/`:
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,63 @@ from prover.state import ProofState, SorryContext  # noqa: E402
 from prover.tools import TacticTools  # noqa: E402
 
 
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
+
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
+
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
+
+
+def _charger_verifier():
+    """Charge ``prover.verifier`` sans trainer la stack LLM (#29123).
+
+    ``prover/verifier.py`` tire ``LEAN_PROJECT_DIR`` de ``prover.config``, qui
+    importe ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner
+    nu, l'import du module de test meurt a la COLLECTE -- le garde-fou de
+    ``tests/conftest.py`` ne reclasse que les ``ModuleNotFoundError`` nommant
+    un paquet de la pile, et ``dotenv`` n'en est pas un.
+
+    On installe donc un ``prover.config`` minimal -- la seule constante
+    consommee par ``verifier.py``, avec la meme valeur que le vrai module --
+    le temps de l'import, puis on le retire : la session reste dans l'etat
+    d'un runner nu.
+
+    Reserve aux tests qui exercent le module REEL lui-meme (le cache de
+    ``get_verifier``, le loader spec de ``lean_server``) : les suites qui
+    patchent le module sans le tester poseront, elles, un module factice
+    dans ``sys.modules`` (voir ``_patch_verifier``).
+    """
+    try:
+        from prover import verifier
+        return verifier
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("agent_framework", "agent_framework_openai",
+                            "dotenv"):
+            raise
+    import os
+
+    config = types.ModuleType("prover.config")
+    config.LEAN_PROJECT_DIR = os.getenv("LEAN_PROJECT_DIR")
+    sys.modules["prover.config"] = config
+    try:
+        from prover import verifier
+        return verifier
+    finally:
+        del sys.modules["prover.config"]
+
+
 # ──────────────────────────────────────────────────────────────────────────
 # CRITICAL #1 — lean_server import is path-independent
 # ──────────────────────────────────────────────────────────────────────────
@@ -32,17 +90,17 @@ from prover.tools import TacticTools  # noqa: E402
 
 def test_lean_server_class_loads_via_spec_import():
     """The verifier's spec-based loader finds lean_server.py one level up."""
-    from prover.verifier import _load_lean_verifier_class
+    vmod = _charger_verifier()
 
-    cls = _load_lean_verifier_class()
+    cls = vmod._load_lean_verifier_class()
     assert cls.__name__ == "LeanVerifier"
     # Idempotent — second call returns the cached class.
-    assert _load_lean_verifier_class() is cls
+    assert vmod._load_lean_verifier_class() is cls
 
 
 def test_get_verifier_instantiates_without_lean_project():
     """get_verifier() must not crash when project_dir is set explicitly."""
-    from prover import verifier as vmod
+    vmod = _charger_verifier()
 
     # Reset per-project cache so each test starts clean. (Previously this
     # was a single `_verifier = None`; the cache is now a dict keyed by
@@ -61,7 +119,7 @@ def test_get_verifier_cross_project_no_lockin():
     that same instance (locked to pd_a), silently building pd_a's files in
     pd_b's name. The per-project_dir dict cache closes this gap (See #1453).
     """
-    from prover import verifier as vmod
+    vmod = _charger_verifier()
 
     vmod._verifiers.clear()
     v_a = vmod.get_verifier(project_dir="/tmp/dummy-proj-a")
@@ -797,7 +855,6 @@ def _patch_verifier_and_reverify(monkeypatch, build_success=True, raw_output="")
     sorry" warning so the build-aware latch guard (#1500) can be exercised
     without a real lake build.
     """
-    import prover.verifier as vmod
     import prover.lean_utils as lu
 
     class _FakeVerifier:
@@ -805,7 +862,7 @@ def _patch_verifier_and_reverify(monkeypatch, build_success=True, raw_output="")
             return {"success": build_success, "errors": "",
                     "raw_output": raw_output}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
     reverify_calls = []
     monkeypatch.setattr(
@@ -1628,13 +1685,12 @@ def test_autonomous_gate_structural_flag_feeds_result():
 
 def _patch_verifier_success(monkeypatch, raw_output):
     """Mock verify_project_file to return a successful build with given log."""
-    import prover.verifier as vmod
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
             return {"success": True, "errors": "", "raw_output": raw_output}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
 
 def test_build_check_or_revert_counts_implicit_sorry(tmp_path, monkeypatch):
@@ -1713,7 +1769,6 @@ def test_compile_implicit_sorry_clamped_on_build_failure(tmp_path, monkeypatch):
     field is trace/report-only).
     """
     import json
-    import prover.verifier as vmod
     import prover.tools as tmod
 
     # File with 8 explicit sorries -> text_sorry_count = 8.
@@ -1727,7 +1782,7 @@ def test_compile_implicit_sorry_clamped_on_build_failure(tmp_path, monkeypatch):
         def verify_project_file(self, rel, force=False):
             return {"success": False, "errors": "", "raw_output": ""}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FailVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FailVerifier())
     # compile() calls resolve_lake_module(self._filepath) -- mock it so the
     # fake path resolves without a real lake project.
     monkeypatch.setattr(
@@ -1767,7 +1822,6 @@ def test_build_check_or_revert_forces_independent_build(tmp_path, monkeypatch):
     passes to verify_project_file: before the fix it was False (cache trusted),
     after the fix it must be True (independent fresh build).
     """
-    import prover.verifier as vmod
 
     proved = (
         "import Mathlib.Tactic\n"
@@ -1784,8 +1838,7 @@ def test_build_check_or_revert_forces_independent_build(tmp_path, monkeypatch):
             force_seen.append(force)
             return {"success": True, "errors": "", "raw_output": "ok"}
 
-    monkeypatch.setattr(
-        vmod, "get_verifier", lambda *a, **k: _RecordingFakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _RecordingFakeVerifier())
 
     state = ProofState(theorem_statement="t")
     sctx = SorryContext(
@@ -2557,12 +2610,11 @@ def test_file_replace_sorry_allows_theorem_target(tactic_tools):
 
 def _mock_probe_verifier(monkeypatch, raw_output):
     """Point get_verifier at a fake whose compile returns `raw_output`."""
-    import prover.verifier as vmod
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
             return {"success": not raw_output, "errors": "", "raw_output": raw_output}
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
 
 _TRUE_GOAL_FILE = (
@@ -2617,7 +2669,6 @@ def test_is_true_placeholder_goal_false_on_probe_timeout(tmp_path, monkeypatch):
     genuine Fudenberg–Maskin stretch goal refused after the 600s probe build
     timed out under host memory pressure). Ambiguity must never refuse."""
     from prover.lean_utils import is_true_placeholder_goal
-    import prover.verifier as vmod
 
     class _TimeoutVerifier:
         def verify_project_file(self, rel, force=False):
@@ -2625,7 +2676,7 @@ def test_is_true_placeholder_goal_false_on_probe_timeout(tmp_path, monkeypatch):
             return {"success": False, "errors": "lake build timed out (300s)",
                     "raw_output": ""}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _TimeoutVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _TimeoutVerifier())
     f = tmp_path / "Slow.lean"
     f.write_text(_TRUE_GOAL_FILE, encoding="utf-8")
     is_true, reason = is_true_placeholder_goal(str(f), 3)
@@ -2635,12 +2686,11 @@ def test_is_true_placeholder_goal_false_on_probe_timeout(tmp_path, monkeypatch):
 
 def _mock_probe_result(monkeypatch, result):
     """Point get_verifier at a fake whose compile returns `result` verbatim."""
-    import prover.verifier as vmod
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
             return dict(result)
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
 
 def test_is_true_placeholder_goal_false_on_timeout_with_partial_warnings(tmp_path, monkeypatch):
@@ -3333,13 +3383,15 @@ def test_path_constants_resolve_to_active_workspace():
         "CONWAY_NIM_FILE": CONWAY_NIM_FILE,
     }
     # config.py was reconciled with the #4365 anti-proliferation absorption:
-    # SOCIAL_CHOICE_DIR / STABLE_MARRIAGE_DIR candidate lists now resolve to
-    # game_theory_lean FIRST (config.py:140, 167), so VOTING_FILE and
-    # GALESHAPLEY_FILE resolve to the canonical game_theory_lean/{SocialChoice,
-    # StableMarriage}/ paths that exist on disk. The previous STALE_POST_ABSORPTION
-    # exemption (tracking "config.py still derives from the gutted legacy dirs")
-    # is therefore obsolete and removed — existence is asserted for these two
-    # constants like every other, which is the correct post-reconciliation state.
+    # STABLE_MARRIAGE_DIR resolves to game_theory_lean FIRST, and since the T3
+    # descent of #24183 SOCIAL_CHOICE_DIR resolves to the autonomous lake
+    # GameTheory/SocialChoice/social_choice_core_lean FIRST (game_theory_lean
+    # stays as runner-up for checkouts predating the descent), so VOTING_FILE
+    # and GALESHAPLEY_FILE resolve to paths that exist on disk. The previous
+    # STALE_POST_ABSORPTION exemption (tracking "config.py still derives from
+    # the gutted legacy dirs") is therefore obsolete and removed — existence is
+    # asserted for these two constants like every other, which is the correct
+    # post-reconciliation state.
     STALE_POST_ABSORPTION: set[str] = set()
     for name, p in paths.items():
         assert p is not None, f"{name} is None — candidate list resolved to nothing"
@@ -3477,7 +3529,6 @@ def _build_search_tools(monkeypatch, tactic_results, calls):
     """Build a SearchTools whose verifier.search_lean records calls and
     returns per-tactic results. ``tactic_results`` maps tactic -> suggestions
     list (or Exception instance to raise)."""
-    import prover.verifier as vmod
     import prover.lean_utils as lu
     from prover.state import ProofState
     from prover.tools import SearchTools
@@ -3491,7 +3542,7 @@ def _build_search_tools(monkeypatch, tactic_results, calls):
             return {"success": len(res) > 0, "suggestions": res,
                     "tactic_used": tactic, "goal": goal[:200], "raw_output": ""}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
     monkeypatch.setattr(lu, "resolve_lake_module",
                         lambda fp: ("/fake/lake_root", "Fake.Module"))
     return SearchTools(ProofState(theorem_statement="t"), filepath="/fake/Fake/Module.lean")
@@ -3543,7 +3594,6 @@ def test_search_via_lsp_resilient_to_one_tactic_failing(monkeypatch):
 
 def test_search_via_lsp_empty_when_verifier_unavailable(monkeypatch):
     """A dead verifier channel returns [] (logged), never propagates."""
-    import prover.verifier as vmod
     import prover.lean_utils as lu
     from prover.state import ProofState
     from prover.tools import SearchTools
@@ -3551,7 +3601,7 @@ def test_search_via_lsp_empty_when_verifier_unavailable(monkeypatch):
     def _boom(*a, **k):
         raise FileNotFoundError("lean not on PATH")
 
-    monkeypatch.setattr(vmod, "get_verifier", _boom)
+    _patch_verifier(monkeypatch, _boom)
     monkeypatch.setattr(lu, "resolve_lake_module",
                         lambda fp: ("/fake/lake_root", "Fake.Module"))
     tools = SearchTools(ProofState(theorem_statement="t"),
@@ -3875,7 +3925,6 @@ def test_reverify_compiles_clean_false_on_fresh_build_failure(monkeypatch):
     MISLEADING (the snapshot is truly broken). Preserving on this signal would
     leave a broken file committed; the gate's False forces a revert instead."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean
 
     class _BrokenVerifier:
@@ -3883,10 +3932,10 @@ def test_reverify_compiles_clean_false_on_fresh_build_failure(monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _BrokenVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _BrokenVerifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Fresh build FAILS: level_1_build False + a real parseable error.
             return json.dumps({
                 "level_1_build": False,
@@ -3906,7 +3955,6 @@ def test_reverify_compiles_clean_true_on_fresh_build_success(monkeypatch):
     zero parseable errors). This confirms the false-negative verify and permits
     preservation of the build-passing snapshot (DEMO 62 decomposition case)."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean
 
     class _CleanVerifier:
@@ -3914,10 +3962,10 @@ def test_reverify_compiles_clean_true_on_fresh_build_success(monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _CleanVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _CleanVerifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Fresh build PASSES: success True, no error lines in raw_output.
             return json.dumps({
                 "level_1_build": True,
@@ -3936,7 +3984,6 @@ def test_reverify_compiles_clean_false_on_crash(monkeypatch):
     conservatively return False (do NOT preserve on unknown state) — the prior
     safe behavior is revert."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean
 
     class _CrashVerifier:
@@ -3944,10 +3991,10 @@ def test_reverify_compiles_clean_false_on_crash(monkeypatch):
         def invalidate(cls, filepath):
             raise RuntimeError("invalidate exploded")
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: None)
+    _patch_verifier(monkeypatch, lambda *a, **k: None)
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             raise RuntimeError("compile exploded")
 
     # compile() raises -> the helper's except branch returns False.
@@ -3964,7 +4011,6 @@ def test_reverify_compiles_clean_requires_zero_errors_even_on_success(monkeypatc
     logs an error in raw_output). Belt-and-suspenders with the parser fix
     #6831."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean
 
     class _Verifier:
@@ -3972,10 +4018,10 @@ def test_reverify_compiles_clean_requires_zero_errors_even_on_success(monkeypatc
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # level_1_build True BUT raw_output has an error line -> not clean.
             return json.dumps({
                 "level_1_build": True,
@@ -4026,7 +4072,6 @@ def test_reverify_survives_errors_list_fallback(monkeypatch):
     (the exact run-4 shape) and return False (errors present -> revert), not
     die with AttributeError past its try/except."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean
 
     class _Verifier:
@@ -4034,10 +4079,10 @@ def test_reverify_survives_errors_list_fallback(monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Run-4 shape: empty raw_output -> the `or` picks the errors LIST.
             return json.dumps({
                 "level_1_build": False,
@@ -4069,7 +4114,6 @@ def test_reverify_unknown_on_wall_clock_timeout(monkeypatch):
     "false + zero errors" as 'truly broken' and REVERTED real work on a
     verdict that never existed."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean, _ReverifyUnknown
 
     class _Verifier:
@@ -4077,10 +4121,10 @@ def test_reverify_unknown_on_wall_clock_timeout(monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Timeout shape: marker set by the verifier + propagated by
             # tools.compile(). level_1_build False, raw_output empty,
             # parsed errors [] -- exactly the pre-fix revert trigger.
@@ -4126,7 +4170,6 @@ def test_reverify_real_errors_without_marker_still_false(monkeypatch):
     #6790 real-errors semantics — False (revert). The tri-state must not turn
     a genuine build failure into an UNKNOWN."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _reverify_compiles_clean
 
     class _Verifier:
@@ -4134,10 +4177,10 @@ def test_reverify_real_errors_without_marker_still_false(monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             # Real failure shape: no marker, a parseable error.
             return json.dumps({
                 "level_1_build": False,
@@ -4157,8 +4200,9 @@ def test_lean_server_timeout_returns_structured_marker(tmp_path, monkeypatch):
     """#18432 server side: a wall-clock exhaustion must return the STRUCTURED
     marker (wall_clock_timeout=True + timeout_s) — the legacy synthetic string
     said '(300s)' while the actual budget was 600s, and its empty raw_output
-    was indistinguishable from a zero-error outcome at every consumer."""
-    import subprocess as _sp
+    was indistinguishable from a zero-error outcome at every consumer.
+    Migration #15666: the build runs through the confined organ — a timeout is
+    the organ contract's rc == -1 with an empty partial capture."""
     import lean_server
     from lean_server import LeanVerifier
 
@@ -4166,10 +4210,12 @@ def test_lean_server_timeout_returns_structured_marker(tmp_path, monkeypatch):
     lake_root.mkdir()
     (lake_root / "lakefile.toml").write_text("", encoding="utf-8")
 
-    def _raise_timeout(*a, **k):
-        raise _sp.TimeoutExpired(cmd=["lake"], timeout=600)
+    def _organ_timeout(*a, **k):
+        # Organ contract: (-1, out, err) = wall-clock exhaustion, the
+        # pre-kill partial capture in out/err — empty here (no diagnostic).
+        return (-1, "", "")
 
-    monkeypatch.setattr(lean_server.subprocess, "run", _raise_timeout)
+    monkeypatch.setattr(lean_server, "_organ_run", _organ_timeout)
 
     v = LeanVerifier(project_dir=str(lake_root))
     result = v._run_lake_build(lake_root, "Foo/Bar.lean")
@@ -4187,9 +4233,8 @@ def test_lean_server_timeout_budget_env_knob(tmp_path, monkeypatch):
     """#18432: the wall-clock budget is parameterizable per lake / per run via
     $LEAN_LAKE_BUILD_TIMEOUT_S (same env-knob idiom as LEAN_LAKE_BIN); an
     unparsable value fails closed to the 600s default. The knob must drive
-    the ACTUAL subprocess timeout (the real final compile), not merely be
-    echoed in the timeout message."""
-    import subprocess as _sp
+    the ACTUAL compile timeout (the organ contract's budget argument, the
+    real final compile), not merely be echoed in the timeout message."""
     import lean_server
     from lean_server import LeanVerifier, _lake_build_timeout_s
 
@@ -4203,16 +4248,18 @@ def test_lean_server_timeout_budget_env_knob(tmp_path, monkeypatch):
 
     seen_kwargs = {}
 
-    def _raise_timeout(*a, **k):
-        seen_kwargs.update(k)
-        raise _sp.TimeoutExpired(cmd=["lake"], timeout=k.get("timeout"))
+    def _organ_timeout(*a, **k):
+        # Organ contract: (project, cmd_args, timeout) — the budget is the
+        # third positional argument.
+        seen_kwargs["timeout"] = a[2]
+        return (-1, "", "")
 
-    monkeypatch.setattr(lean_server.subprocess, "run", _raise_timeout)
+    monkeypatch.setattr(lean_server, "_organ_run", _organ_timeout)
     v = LeanVerifier(project_dir=str(lake_root))
     result = v._run_lake_build(lake_root, "Foo/Bar.lean")
-    # The knob reached the REAL subprocess timeout argument.
+    # The knob reached the ACTUAL compile timeout argument.
     assert seen_kwargs.get("timeout") == 123.0, (
-        "LEAN_LAKE_BUILD_TIMEOUT_S must drive the actual subprocess timeout"
+        "LEAN_LAKE_BUILD_TIMEOUT_S must drive the actual compile timeout"
     )
     assert result["timeout_s"] == 123
     assert "123" in result["errors"]
@@ -4233,12 +4280,11 @@ def test_lean_server_timeout_budget_env_knob(tmp_path, monkeypatch):
 
 
 def test_lean_server_timeout_with_real_error_is_confirmed_failure(tmp_path, monkeypatch):
-    """#18432 priority contract: TimeoutExpired carries the PARTIAL output
-    captured before the kill — if a real Lean diagnostic is already in
+    """#18432 priority contract: a wall-clock exhaustion carries the PARTIAL
+    output captured before the kill — if a real Lean diagnostic is already in
     there, the failure is CONFIRMED (errors outrank UNKNOWN): no
     wall_clock_timeout marker, the error is surfaced, and only the forensic
     wall_clock_exhausted flag records the cut."""
-    import subprocess as _sp
     import lean_server
     from lean_server import LeanVerifier
 
@@ -4248,13 +4294,12 @@ def test_lean_server_timeout_with_real_error_is_confirmed_failure(tmp_path, monk
 
     real_error = "Foo.lean:12:3: error: type mismatch\n"
 
-    def _raise_timeout(*a, **k):
-        # str payload (text-mode subprocess) carrying a REAL diagnostic.
-        # NB: TimeoutExpired's signature is (cmd, timeout, output, stderr) —
-        # the pre-kill stdout lands in `output`, there is no `stdout` kwarg.
-        raise _sp.TimeoutExpired(cmd=["lake"], timeout=600, output=real_error)
+    def _organ_timeout(*a, **k):
+        # Organ contract: rc == -1 with the pre-kill partial capture in out,
+        # here already carrying a REAL diagnostic.
+        return (-1, real_error, "")
 
-    monkeypatch.setattr(lean_server.subprocess, "run", _raise_timeout)
+    monkeypatch.setattr(lean_server, "_organ_run", _organ_timeout)
     v = LeanVerifier(project_dir=str(lake_root))
     result = v._run_lake_build(lake_root, "Foo/Bar.lean")
 
@@ -4266,15 +4311,10 @@ def test_lean_server_timeout_with_real_error_is_confirmed_failure(tmp_path, monk
     assert "type mismatch" in result["errors"]
     assert "type mismatch" in result["raw_output"], "partial output preserved"
 
-    # bytes payload (subprocess may hand back undecoded bytes) — same verdict.
-    def _raise_timeout_bytes(*a, **k):
-        raise _sp.TimeoutExpired(cmd=["lake"], timeout=600,
-                                 output=real_error.encode("utf-8"))
-
-    monkeypatch.setattr(lean_server.subprocess, "run", _raise_timeout_bytes)
-    result_b = v._run_lake_build(lake_root, "Foo/Bar.lean")
-    assert result_b.get("wall_clock_timeout") is not True
-    assert "type mismatch" in result_b["errors"]
+    # The undecoded-bytes leg no longer lives at this seam: the organ
+    # contract is (rc, out: str, err: str) — decoding (errors='replace')
+    # happens inside lean_notebook_utils._organ_run, covered by
+    # test_lean_exec_stdin.py.
 
 
 def test_compile_confirmed_errors_beat_timeout_unknown(tmp_path, monkeypatch):
@@ -4283,7 +4323,6 @@ def test_compile_confirmed_errors_beat_timeout_unknown(tmp_path, monkeypatch):
     TacticTools.compile() must surface error_count > 0 and wall_clock_timeout
     False — the reverify/consume chain then takes the plain ERRORS leg."""
     import json
-    import prover.verifier as vmod
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -4295,7 +4334,7 @@ def test_compile_confirmed_errors_beat_timeout_unknown(tmp_path, monkeypatch):
                 "timeout_s": 600,
             }
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
     state = ProofState(theorem_statement="t")
     fake = tmp_path / "Target.lean"
@@ -4313,7 +4352,6 @@ def test_compile_propagates_wall_clock_timeout_marker(tmp_path, monkeypatch):
     here (compile() rebuilds errors from an empty raw_output), so the
     downstream JSON looked exactly like a zero-error outcome."""
     import json
-    import prover.verifier as vmod
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -4326,7 +4364,7 @@ def test_compile_propagates_wall_clock_timeout_marker(tmp_path, monkeypatch):
                 "timeout_s": 600,
             }
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _FakeVerifier())
 
     state = ProofState(theorem_statement="t")
     fake = tmp_path / "Target.lean"
@@ -4431,7 +4469,6 @@ def test_consume_reverify_tri_state_unknown_restores_and_never_success(tmp_path,
     BEFORE restoring the original, (b) restore the original on disk, (c)
     return final_build_ok=False so the caller's success gate (``... and
     final_build_ok``) can NEVER fire on UNKNOWN, (d) cite the patch path."""
-    import prover.verifier as vmod
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4439,7 +4476,7 @@ def test_consume_reverify_tri_state_unknown_restores_and_never_success(tmp_path,
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     original = "theorem t : True := by\n  sorry\n"
     candidate = "theorem t : True := by\n  trivial\n"
@@ -4460,7 +4497,7 @@ def test_consume_reverify_tri_state_unknown_restores_and_never_success(tmp_path,
             self._best_content = "stale"
             self._best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             import json
             return json.dumps({
                 "level_1_build": False,
@@ -4502,7 +4539,6 @@ def test_consume_reverify_tri_state_real_errors_revert(tmp_path, monkeypatch):
     #6790 revert semantics — restore original, final_build_ok False, patch
     None (nothing to archive: the snapshot is proven broken)."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4510,7 +4546,7 @@ def test_consume_reverify_tri_state_real_errors_revert(tmp_path, monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     original = "theorem t : True := by\n  sorry\n"
     target = tmp_path / "Target.lean"
@@ -4526,7 +4562,7 @@ def test_consume_reverify_tri_state_real_errors_revert(tmp_path, monkeypatch):
         _best_content = "stale"
         _best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": False,
                 "raw_output": "Target.lean:2:3: error: unsolved goals\n",
@@ -4551,7 +4587,6 @@ def test_consume_reverify_tri_state_clean_preserves(tmp_path, monkeypatch):
     -> preserve. final_sorry / structural_progress pass through UNCHANGED
     (#6790 behavior intact)."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4559,7 +4594,7 @@ def test_consume_reverify_tri_state_clean_preserves(tmp_path, monkeypatch):
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     candidate = "theorem t : True := by\n  trivial\n"
     target = tmp_path / "Target.lean"
@@ -4572,7 +4607,7 @@ def test_consume_reverify_tri_state_clean_preserves(tmp_path, monkeypatch):
             pass
 
     class _TacticTools:
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": True,
                 "raw_output": "info: invocation took 5.2s\n",
@@ -4601,7 +4636,6 @@ def test_consume_reverify_tri_state_archive_impossible_keeps_candidate(tmp_path,
     the consumer must KEEP the candidate on disk, skip the restore, and
     still return final_build_ok=False (explicit UNKNOWN, never a success)."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4609,7 +4643,7 @@ def test_consume_reverify_tri_state_archive_impossible_keeps_candidate(tmp_path,
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     original = "theorem t : True := by\n  sorry\n"
     candidate = "theorem t : True := by\n  trivial\n"
@@ -4633,7 +4667,7 @@ def test_consume_reverify_tri_state_archive_impossible_keeps_candidate(tmp_path,
         _best_content = "stale"
         _best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": False, "raw_output": "", "errors": [],
                 "error_count": 0, "wall_clock_timeout": True, "timeout_s": 600,
@@ -4658,7 +4692,6 @@ def test_consume_reverify_tri_state_trace_log_failure_loses_nothing(tmp_path,
     """#18432: a broken trace backend (trace.log raises) must lose NOTHING —
     the archive is still written and the original still restored."""
     import json
-    import prover.verifier as vmod
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4666,7 +4699,7 @@ def test_consume_reverify_tri_state_trace_log_failure_loses_nothing(tmp_path,
         def invalidate(cls, filepath):
             pass
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _Verifier())
+    _patch_verifier(monkeypatch, lambda *a, **k: _Verifier())
 
     original = "theorem t : True := by\n  sorry\n"
     candidate = "theorem t : True := by\n  trivial\n"
@@ -4685,7 +4718,7 @@ def test_consume_reverify_tri_state_trace_log_failure_loses_nothing(tmp_path,
         _best_content = "stale"
         _best_sorry_count = 1
 
-        def compile(self, check_axioms=False):
+        def compile(self, check_axioms=False, *, force=False):
             return json.dumps({
                 "level_1_build": False, "raw_output": "", "errors": [],
                 "error_count": 0, "wall_clock_timeout": True, "timeout_s": 600,
@@ -5306,11 +5339,6 @@ def _success_verifier_factory():
     return lambda *a, **k: _OkVerifier()
 
 
-def _patch_verifier(monkeypatch, factory):
-    import prover.verifier as vmod
-    monkeypatch.setattr(vmod, "get_verifier", factory)
-
-
 def _pad(body, sorry_line_target):
     """Pad a body with comments so the file-size guard (>50% delta) never fires.
 
@@ -5532,8 +5560,7 @@ class _GuardFakeVerifier:
 
 
 def _patch_guard_verifier(monkeypatch, fake):
-    import prover.verifier as vmod
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: fake)
+    _patch_verifier(monkeypatch, lambda *a, **k: fake)
     return fake
 
 
@@ -5749,18 +5776,13 @@ class TestCheckAxiomsPinnedDeclarations:
             lean_server, "_enumerate_module_declarations",
             lambda project, module: called.append(module) or ["t"],
         )
+        # Migration #15666: the `lake env lean --stdin` snippet runs through
+        # the confined organ — patch its (rc, out, err) contract directly
+        # (the old _resolve_lake_command + subprocess.run seam is gone).
         monkeypatch.setattr(
-            lean_server, "_resolve_lake_command",
-            lambda cmd, cwd=None: (["true"], None),
+            lean_server, "_organ_run",
+            lambda *a, **k: (0, "'t' does not depend on any axioms", ""),
         )
-
-        class _Proc:
-            returncode = 0
-            stdout = "'t' does not depend on any axioms"
-            stderr = ""
-
-        import subprocess as _sp
-        monkeypatch.setattr(_sp, "run", lambda *a, **k: _Proc())
         res = ver.check_axioms("Whatever.Mod")
         assert called == ["Whatever.Mod"], (
             "declarations=None must keep the historical enumerate-everything "

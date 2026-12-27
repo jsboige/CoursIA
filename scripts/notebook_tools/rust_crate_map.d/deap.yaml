@@ -1,0 +1,8 @@
+bibliotheque: deap
+cote: python
+cibles:
+  - type: réécriture
+    description: Programmation génétique sur un `enum` d'expressions.
+    amorce: enum Expr { X, Cst(f64), Add(Box<Expr>, Box<Expr>), Mul(Box<Expr>, Box<Expr>) }
+    preuve: docs/reference/rust-ecosystem-amorces.md#programmation-genetique
+    source: docs/reference/rust-ecosystem-map.md

@@ -30,6 +30,26 @@ Mesure du 2026-09-04 (`MyIA.AI.Notebooks/**/*.ipynb`, hors `_archive`/checkpoint
 | … **sans accretion = le speed-run canonique** | **411** |
 | … accretees | 83 |
 
+## 1bis. Le nom de fichier porte la technique, jamais un nom de modele (sign-off user 2026-11-17)
+
+> « Nommer un notebook par un nom de modele, c'est la garantie de presenter du materiel obsolete au bout d'un an, et clairement pas la bonne facon de faire. En revanche, s'il y a une gradation pedagogique a ne pas ecraser, on peut garder les notebooks, il faut juste les repenser en termes de techniques plutot que de noms de modeles. »
+
+**La forme exacte** est celle du canon en vigueur sur `main` (#16231, #31804) : `Prefixe-Serie-NN-Technique[-qualificatif]-Langue`. Le champ `Technique` **prend la place** du nom de modele. Il n'existe ni forme parallele ni « exception d'etude » : une seule regle.
+
+**Le nom du modele reste dans le corps du carnet** — titre et introduction disent quel modele tourne ; c'est le **nom de fichier** qui cesse de le porter. C'est la distinction qui evite de perdre l'information : on renomme l'etiquette, pas le contenu.
+
+**Trois cas deja tranches** (arbitrage du coordinateur du 2026-12-20, dans le fil de #27125) :
+
+| Cas | Regle appliquee |
+|---|---|
+| `Image/05-History/05-2-DiscoDiffusion-CLIP-Guided-Diffusion` | le nom de fichier porte la **technique** (diffusion guidee par CLIP) ; le nom du modele reste dans le titre et l'introduction, ou il situe le carnet historiquement |
+| `Texte/01_OpenAI_Intro` | **hors du perimetre** de la regle : la serie `GenAI/Texte` passe au canon par #32085, sans double livraison |
+| `Vibe-01` a `Vibe-05-Claude-CLI` | l'**outil est le sujet** enseigne par la serie, pas un modele qui vieillit : le nom est conserve |
+
+**Un jumeau porte le meme nom technique que son jumeau** (§7) : le nom du modele ne reapparait ni d'un cote ni de l'autre, et les deux fichiers portent le meme identifiant.
+
+**Renommer n'est pas renumeroter.** Un carnet dont le nom porte un modele garde son numero (§3-§4) : changer le nom de fichier ne touche ni au parcours canonique, ni a la profondeur de branche, ni au tell « numero d'opportunite ». Le sweep des referents du §6 s'applique comme pour toute renum.
+
 ## 2. La convention se constate, elle ne se decrete pas : la base compte comme `a`
 
 Sur les 83 branches accretees, **80 commencent a `b`**. La base sans lettre occupe donc la place de `a`, et la premiere accretion est `b`. Trois branches s'en ecartent — ce sont des **defauts**, pas des variantes :
@@ -80,6 +100,32 @@ Toute PR qui **ajoute** un notebook numerote porte dans son body une ligne qui d
 
 Le numero libre le plus haut pris par disponibilite est le tell « numero d'opportunite » du §3 (instance mesuree du 2026-10-04 : ICT-45, ramene en ICT-42b par #19153 ; ICT-43 et ICT-47 examines le meme jour sont restes en place sur argument de contenu). La ligne force la decision avant l'ecriture ; l'organe #19144 verifie apres coup profondeur, base de lettre et max+1 sur les noms ajoutes.
 
+## 4ter. Descendre en sous-serie : le palier garde son numero (sign-off user 2026-11-15, Q191)
+
+Quand une branche est trop epaisse pour se lire, l'autre sortie que la fusion du §4 est la **descente en sous-serie**. Elle obeit a trois conventions :
+
+1. **La descente prend la forme des sous-series de sa serie** (mandat du mainteneur du 2026-12-14). Le dossier et ses membres se nomment comme les autres sous-series de la serie : la forme se **mesure** dans la serie, elle ne se prescrit pas — `GameTheory/Coalitions/` avec des `Coalitions-01-…` a cote d'un `Search/Part1-Foundations/` avec des `Search-01-…` coexistent sur `main`. Ce qui ne se discute pas : un **capstone** occupe a la racine le numero nu du palier ; il presente la sous-serie et en reprend les resultats. Une descente ne laisse donc **aucun trou** a la racine : une PR de descente livre le capstone, ou nomme avant le merge l'issue qui le portera (decision user du 2026-09-25). L'absence de numero dans le nom du repertoire ne dispense en rien de l'escalier.
+2. **Dans le dossier, les membres portent la forme de la sous-serie** : ils gardent leur nom (`Search/Part1-Foundations/Search-01-…`) ou ils prennent le prefixe propre de la sous-serie et sa numerotation propre (`GameTheory/Coalitions/Coalitions-01-…`, `GameTheory/SocialChoice/ChoixSocial-01-…`). Dans les deux cas l'ancien numero devient un identifiant d'etape, declare dans le README du dossier par une table `etape -> carnet`. Le README de la serie mere et celui du dossier pointent l'un vers l'autre.
+3. **Les carnets d'un meme objet forment un seul dossier**, en escaliers nommes derriere un capstone, plutot que plusieurs dossiers freres.
+
+**Deux formes de sous-serie, deux places pour l'escalier** (mandat du mainteneur du 2026-12-02, precise le 2026-12-04, #29933) :
+
+| | **Forme A : sous-domaine** | **Forme B : banc de recherche** |
+|---|---|---|
+| Ce qu'elle rassemble | un sous-domaine qui forme sa propre unite, aussi accessible et aussi important que la serie mere | une partie plus speculative, qui peut supposer davantage et n'est pas necessaire au parcours principal |
+| Place de l'escalier dans la serie mere | **tot dans la numerotation principale**, au palier ou son sujet entre | un capstone en extension, **en fin** de numerotation, est acceptable |
+
+La forme A est le cas general. Un capstone de fin de numerotation n'est donc un defaut que pour elle ; pour la forme B, il doit etre presente comme une extension du parcours principal, jamais comme une de ses etapes.
+
+**Une sous-serie nee d'une descente garde le palier de la descente**, quelle que soit sa forme : son capstone reste au numero d'ou les carnets sont descendus (convention 1 ci-dessus), il n'est pas reenvoye a la fin. Les deux formes ne decident de la place de l'escalier que pour une sous-serie nee ex nihilo. La forme d'une sous-serie se lit dans ses carnets (public annonce, prerequis reels, besoin du parcours principal), pas dans une declaration de principe.
+
+La numerotation est **la lecture d'un cheminement**. Deux consequences sur une serie dont la seconde moitie s'est remplie au fil des ajouts :
+
+- un numero eleve pose « a la fin par defaut » est le tell « numero d'opportunite » du §3 : il redescend dans l'accretion du numero qui introduit son substrat, sa mesure ou son objet ;
+- un carnet sans numero recoit une place : un numero du parcours, une accretion, ou une sous-serie derriere un capstone numerote.
+
+Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15). Les deux formes de sous-serie et la place de leur escalier : [notebook-renumbering-detail.md §8](../../docs/reference/notebook-renumbering-detail.md#8-deux-formes-de-sous-serie-et-deux-places-pour-un-escalier-2026-12-02). La forme du dossier et de ses membres, mesuree par serie : [notebook-renumbering-detail.md §9](../../docs/reference/notebook-renumbering-detail.md#9-la-forme-de-la-descente-se-lit-dans-la-serie-2026-12-14).
+
 ## 5. Protocole (HARD, l'ordre compte)
 
 1. **Lire le contenu**, pas les titres. Un mapping derive de titres et de volumes est une hypothese : l'annoncer comme telle.
@@ -93,7 +139,7 @@ Le numero libre le plus haut pris par disponibilite est le tell « numero d'oppo
 
 ## 6. Ce qu'une renum casse — et l'organe qui le rattrape
 
-Le sweep n'est pas « chercher l'ancien nom ». Six surfaces cassent, et cinq ont leur organe :
+Le sweep n'est pas « chercher l'ancien nom ». Six surfaces cassent, chacune a son organe, et le sixieme se lance contre un clone du depot consommateur :
 
 | Surface | Organe |
 |---|---|
@@ -102,11 +148,11 @@ Le sweep n'est pas « chercher l'ancien nom ». Six surfaces cassent, et cinq on
 | Accents perdus dans les cibles | `scripts/notebook_tools/detect_link_target_regression.py` |
 | Rendu des liens de README de serie | `scripts/notebook_tools/check_notebook_link_render.py` |
 | **Libelle qui ment sur sa cible** | `scripts/notebook_tools/check_link_label_agreement.py` — **sur `main` depuis la PR #14625** (#14624) |
-| **Referents hors depot** | **aucun organe possible** — le catalogue du depot projets etudiant `jsboigeEPF/2026-MSMIN5IN52-GenAI` (`docs/CATALOGUE.md`), consommateur connu des chemins `MyIA.AI.Notebooks/GenAI/**` (#15289) |
+| **Referents hors depot** | `scripts/notebook_tools/check_external_consumer_links.py --consumer <clone>` — hors CI, a lancer contre un clone du consommateur ; consommateur connu : le catalogue du depot projets etudiant `jsboigeEPF/2026-MSMIN5IN52-GenAI` (`docs/CATALOGUE.md`), qui cite les chemins `MyIA.AI.Notebooks/GenAI/**` (#15289) |
 
 **La cinquieme est celle que le sweep rate**, et c'est la sequelle propre a la renumerotation : les quatre premiers organes verifient que la cible **existe**, aucun ne verifie que le **libelle dit la verite**. Un `[Search-12](.../Search-03b-....ipynb)` passe les quatre. Mesure du 2026-09-04 : **32 desaccords sur 2194 fichiers**, dont la sequelle directe de #13770.
 
-**La sixieme sort du depot — et c'est la seule sans organe.** Le catalogue etudiant reference les notebooks par des liens absolus `github.com/jsboige/CoursIA/blob/main/...` ; aucun balayage du depot ne traverse la frontiere de depot, le vert d'un rollup ne dit donc rien de ces referents. Instance fondatrice : **#15289** — la renumerotation #15085 (zero-pad `GenAI/Texte` 1..9 -> 01..09) y casse **9 liens sur 7 chemins**, invisible au rollup vert. Aide-memoire : avant toute renum sous `GenAI/**`, grep ce catalogue dans la meme tranche (mise a jour embarquee ou report coordonne, jamais un renommage muet des deux cotes).
+**La sixieme sort du depot — son organe ne tourne donc pas en CI.** Le catalogue etudiant reference les notebooks par des liens absolus `github.com/jsboige/CoursIA/blob/main/...` ; aucun balayage du depot ne traverse la frontiere de depot, le vert d'un rollup ne dit donc rien de ces referents. Instance fondatrice : **#15289** — la renumerotation #15085 (zero-pad `GenAI/Texte` 1..9 -> 01..09) y casse **9 liens sur 7 chemins**, invisible au rollup vert. Seconde mesure, 2026-11-13 : 3 liens casses sur les 121 du meme catalogue, deux par la descente vers `GenAI/Audio/04-Applications/04-Voix/` (cible retrouvee par l'organe), un par la fusion de `10f` dans `10d` (#22525, cible disparue). Geste : avant toute renum sous `GenAI/**`, lancer `check_external_consumer_links.py --consumer <clone du depot consommateur> --ref <tete de la PR>` dans la meme tranche ; les cibles deplacees se reecrivent avec `--apply` dans le clone, les cibles disparues se tranchent a la main (mise a jour embarquee ou report coordonne, jamais un renommage muet des deux cotes).
 
 Deux residus supplementaires se traitent dans la meme tranche : les cles orphelines de `pedagogy_density_baseline.json` (#13815) et la liste de rendu Quarto (#13931).
 
@@ -130,4 +176,4 @@ Le volet **inter-series** (meme concept dans deux series *differentes* partagean
 - [catalog-pr-hygiene.md](catalog-pr-hygiene.md) — le catalogue appartient a l'automatisation
 - [proactive-coordination.md](proactive-coordination.md) — L898 (garde de collision), L1356 (`--state all`)
 - [verify-before-claiming.md](verify-before-claiming.md) — lire l'artefact et l'historique, pas le body date
-- **#5081** — EPIC fondateur de l'analyse par famille · **#12375** — doctrine d'application · **#13769**, **#13755**, **#14545** — chantiers ouverts
+- **#5081** — EPIC fondateur de l'analyse par famille · **#12375** — doctrine d'application · **#27125** — nommage par technique (§1bis) · **#13769**, **#13755**, **#14545** — chantiers ouverts

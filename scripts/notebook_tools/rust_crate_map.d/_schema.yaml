@@ -1,0 +1,31 @@
+# Correspondance des bibliothèques du corpus vers Rust (#32251, tranche 2).
+# Un fichier YAML par bibliothèque, au nom que lui donne le recensement
+# (rust_ecosystem_census.py). Lecteur et contrôles : rust_crate_map.py.
+# Ce fichier est ignoré par le lecteur.
+#
+# Une bibliothèque sans fichier est « à qualifier », jamais une cible déduite.
+# Les modules du dépôt (corpus, symmetry, ict…) n'ont pas de fichier : leur cible
+# se lit page par page dans docs/reference/rust-ecosystem-map.md.
+#
+# bibliotheque : nom exact du recensement, sensible à la casse.
+# cote         : python (import) ou csharp (paquet NuGet).
+# cibles       : liste non vide ; plusieurs lignes quand la cible dépend de l'usage.
+#   type        : crate           une crate rend le service ;
+#                 pont            la bibliothèque d'origine est appelée depuis Rust ;
+#                 réécriture      le calcul s'écrit dans la cellule ;
+#                 sans objet      plomberie de Python ou de C#, rien à remplacer ;
+#                 hors périmètre  aucune cible retenue.
+#   description : l'usage couvert et ses limites, en français.
+#   crate       : nom de la crate (type crate seulement).
+#   version     : version à épingler, x.y.z (type crate seulement).
+#   amorce      : lignes copiées telles quelles de la preuve : ligne « :dep » pour
+#                 une crate ou un pont, ligne centrale pour une réécriture. Pour les
+#                 deux derniers types, la raison de l'absence d'amorce.
+#   preuve      : où l'amorce est exécutée : carnet -Rust.ipynb fusionné, ou section
+#                 de docs/reference/rust-ecosystem-amorces.md (types crate, pont et
+#                 réécriture seulement).
+#   source      : page docs/reference/ ou commentaire de #32250 qui qualifie la cible.
+# note          : réserves, variantes écartées, usages non couverts (facultatif).
+#
+# L'amorce garde l'écriture du carnet cité, parfois moins précise (« 0.28 ») que
+# la version à épingler.

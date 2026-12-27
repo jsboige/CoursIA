@@ -1,0 +1,9 @@
+date: '2026-12-15'
+by: myia-po-2025:CoursIA
+python_sha: 2d35b052c0a56d62e5a1cf51ec4caec444a21c99
+csharp_sha: 7fec3c632c353e39869c14ce9560345af7abbb9c
+content_python_sha: 0770f29bc08848a0d70781731e81e6454c61d4624c7fd83d12a9fb5cf49c6c7f
+content_csharp_sha: c2245822ae844ecb37a74fbdd9f358020568a96e32b8c8b9f1495159f98e97d2
+reason: '#17692 : table de synthese 2.11e C# realignee sur les iterations mesurees
+  (sklearn 116 des deux cotes, SCS 150 contre 450)'
+audit_kind: manual

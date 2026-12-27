@@ -1,0 +1,34 @@
+# KNOTS-07 — feuilletages : la classe de Godbillon-Vey — dependances Python
+# Install: pip install -r KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt
+#
+# Le calcul exterieur (formes differentielles, produit wedge, crochets de Lie,
+# evaluation des formes sur des champs de vecteurs) passe par sympy.diffgeom ;
+# l'aire du polygone fondamental est integree par la quadrature adaptative de
+# scipy ; la figure en deux panneaux est tracee par matplotlib.
+#
+# Versions de l'execution enregistree dans le carnet : sympy 1.14.0,
+# numpy 2.5.2, scipy 1.18.1, matplotlib 3.10.3 (environnement canon,
+# Python 3.13.16). Le carnet passe de sympy 1.15.0rc3 a sympy 1.14.0 : la
+# borne sympy>=1.14 est respectee, et les fonctions de sympy.diffgeom
+# employees (CoordSystem, Differential, WedgeProduct, evaluation sur des
+# champs de vecteurs) existent en 1.14.0 -- re-execution mesuree, 0 erreur.
+# L'ecart de rendu tient a l'imprimeur de sympy (ordre des termes, lignes
+# vides entre expressions) ; les valeurs calculees sont inchangees.
+#
+# Borne de numpy : numpy>=1.24. La borne haute <2.0, alignee sur l'image
+# d'apprentissage (#29054), est levee comme pour KNOTS-05 (#31961) : le carnet
+# n'emploie de numpy que des API presentes en 1.x et inchangees en 2.x
+# (angles, tableaux, concatenations), et la re-execution donne zero ecart de
+# sortie de calcul entre numpy 1.26.4 et numpy 2.5.2. L'image
+# d'apprentissage reste conforme (numpy 1.26.4 satisfait la borne).
+
+# sympy — CoordSystem, Differential, WedgeProduct, evaluation sur des champs
+sympy>=1.14
+
+# numpy — angles et tableaux de la figure ; scipy — quad, quadrature adaptative
+# de la densite d'aire du disque de Poincare
+numpy>=1.24
+scipy>=1.13
+
+# matplotlib — figure en deux panneaux
+matplotlib>=3.8

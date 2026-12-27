@@ -221,3 +221,48 @@ class TestModuleConstants:
         # SymbolicAI/Lean scripts directory must live under the repo root.
         assert sla.LEAN_SCRIPTS.is_relative_to(sla.REPO_ROOT)
         assert "SymbolicAI" in sla.LEAN_SCRIPTS.parts
+
+
+# ---------------------------------------------------------------------------
+# main() hors Windows -- renvoi vers le parcours natif
+# ---------------------------------------------------------------------------
+
+class TestNativePlatforms:
+
+    def _main(self, monkeypatch, platform, *argv):
+        calls = []
+        monkeypatch.setattr(sla.sys, "platform", platform)
+        monkeypatch.setattr(sla.sys, "argv", ["setup_lean4_all.py", *argv])
+        monkeypatch.setattr(
+            sla.subprocess, "run",
+            lambda cmd, **kw: calls.append(list(cmd))
+            or subprocess.CompletedProcess(cmd, 0, b"", b""),
+        )
+        with pytest.raises(SystemExit) as exit_info:
+            sla.main()
+        return exit_info.value.code, calls
+
+    @pytest.mark.parametrize("platform", ["linux", "darwin"])
+    @pytest.mark.parametrize("argv", [[], ["--wsl-only"], ["--register"]])
+    def test_install_modes_only_name_the_native_script(
+        self, monkeypatch, capsys, platform, argv
+    ):
+        code, calls = self._main(monkeypatch, platform, *argv)
+        assert code == sla.EXIT_USE_NATIVE
+        assert calls == []
+        assert "setup_lean4_native.sh" in capsys.readouterr().out
+
+    def test_validate_runs_the_read_only_check(self, monkeypatch):
+        code, calls = self._main(monkeypatch, "linux", "--validate")
+        script = str(sla.GT_SCRIPTS / "setup_lean4_native.sh")
+        assert code == 0
+        assert calls == [["bash", script, "--check"]]
+
+    def test_windows_still_goes_through_wsl(self, monkeypatch):
+        code, calls = self._main(monkeypatch, "win32", "--wsl-only",
+                                 "--distro", "Ubuntu")
+        assert code == 0
+        assert [c[:5] for c in calls] == [
+            ["wsl", "-d", "Ubuntu", "--", "bash"]
+        ] * len(calls)
+        assert calls

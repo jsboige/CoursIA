@@ -1,5 +1,7 @@
 # Guide d'enrichissement des notebooks — méthodologie & vocabulaire par domaine
 
+> REFERENCE — vivante — dernière révision 2026-12-16
+
 
 
 > **Provenance** : consolidé depuis `.claude/agent-memory/notebook-enricher/MEMORY.md` (relocalisé ici le 2026-08-10, item-7 de #9535). Ce fichier regroupe les leçons trans-machine de l'agent `notebook-enricher` : règles de positionnement des cellules, vocabulaire pédagogique par famille, patrons de contenu et checklist qualité. Il complète [.claude/rules/notebook-conventions.md](../../.claude/rules/notebook-conventions.md) (règles C.1/C.2/C.3) et [docs/reference/procedures-recurrentes.md](procedures-recurrentes.md) (workflow d'enrichissement).
@@ -32,7 +34,7 @@
 
 
 
-- **2026-02-15**: QC-Py-24-Autoencoders-Anomaly (11 cells added, 7.5/10 → 9.0/10)
+- **2026-02-15**: QC-Py-24-Autoencoders-Anomaly-Python (11 cells added, 7.5/10 → 9.0/10)
   - VAE + HMM for anomaly detection and regime switching
   - BOTTOM-to-TOP insertion strategy flawless (11 cells, no errors)
   - Fixed code/markdown ratio from 62/38 to 43/57
@@ -95,11 +97,11 @@
   - All stubs use `None` / `pass` pattern with `# Etape N` and `# Indice` comments
   - Each exercise preceded by markdown cell with objective + indices
   - No `raise NotImplementedError` / `assert False` / `1/0` used
-  - Path correction: NumPy/Pandas notebooks are under `01-Python-For-Data-Science/` not `Track1-LangChain/`
+  - Path correction: NumPy/Pandas notebooks are under `01-Python-For-Data-Science/` not `06-Agents-de-Donnees/`
 
 
 
-- **2026-03-03**: Lean-11-TorchLean Pedagogical Enhancement (4 cells added, SQUELETTE → COMPLET)
+- **2026-03-03**: Lean-11-TorchLean-Lean Pedagogical Enhancement (4 cells added, SQUELETTE → COMPLET)
   - TorchLean: réseaux de neurones formellement vérifiés avec Lean 4
   - BOTTOM-to-TOP insertion strategy flawless (4 cells, no errors)
   - Added sections: 3.0 (API philosophy), 4.5 (numerical errors), 5.4 (IBP visualization), 8.6 (visual synthesis)

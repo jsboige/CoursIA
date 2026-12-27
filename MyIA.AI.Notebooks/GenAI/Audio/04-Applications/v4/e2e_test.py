@@ -41,7 +41,12 @@ from .p4_annotation import (
     NARRATOR_SYSTEM_PROMPT,
     DIALOGUE_SYSTEM_PROMPT,
 )
-from .p5_tts import _compose_tts_text, _resolve_voice, _synthesize_segment
+from .p5_tts import (
+    _compose_tts_text,
+    _resolve_voice,
+    _segment_engine,
+    _synthesize_segment,
+)
 from .fishaudio_client import audio_duration_mp3
 from .diarization_client import login_session, diarize_segment
 
@@ -166,13 +171,17 @@ def step_p5_tts(annotated: list[AnnotatedSegment]) -> list[dict]:
 
         try:
             result = _synthesize_segment(seg, tts_text)
-            print(f"    status: {result.status} | duration: {result.duration_s:.1f}s | "
+            print(f"    status: {result.status} | engine: {result.engine or '?'} | "
+                  f"duration: {result.duration_s:.1f}s | "
                   f"attempts: {result.attempts}")
             results.append({
                 "seg_index": result.seg_index,
                 "speaker": result.speaker,
                 "voice": voice,
                 "status": result.status,
+                # #19694: which of the two Fish-path engines (or which
+                # narrator engine) rendered the segment.
+                "engine": result.engine,
                 "mp3_path": result.mp3_path,
                 "duration_s": result.duration_s,
                 "attempts": result.attempts,
@@ -180,11 +189,18 @@ def step_p5_tts(annotated: list[AnnotatedSegment]) -> list[dict]:
             })
         except Exception as e:
             print(f"    FAILED: {e}")
+            try:
+                failed_engine = _segment_engine(seg)
+            except ValueError:
+                # Two narrator flags: the dispatch raised that same error, the
+                # one caught above. No engine was selected.
+                failed_engine = ""
             results.append({
                 "seg_index": seg.seg_index,
                 "speaker": seg.speaker,
                 "voice": voice,
                 "status": "error",
+                "engine": failed_engine,
                 "mp3_path": "",
                 "duration_s": 0,
                 "attempts": 0,

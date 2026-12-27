@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA-2
+python_sha: fde52ab521169e7c2f4d71d08e1e4307b158de94
+csharp_sha: 5dee495e74c791e50b97a8bcd1df1ca7ba7c030c
+content_python_sha: 5ff10df775d5d6fbf0f3b668dacab2c369a7bcf0114f0d3d96c3bc09bec48965
+content_csharp_sha: c046b3fb9f26d51db5c11f9db754da0e3dc18b208046f8668fb69b14e728b844
+reason: 'Relu apres le merge de origin/main (rephrase #30180 presente des deux cotes)
+  : l''ecart python vs main est EXACTEMENT la ligne de navigation >> ICT-37 -> >>
+  ICT-36i (seule known-difference declaree de la paire, markdown seul) ; le cote C#
+  est byte-identique a origin/main (5dee495e, inchange par cette PR) ; la re-scellee
+  remplace 0023 (po-2023, pre-merge) comme attestation courante de la paire a la tete
+  de la branche'
+audit_kind: manual

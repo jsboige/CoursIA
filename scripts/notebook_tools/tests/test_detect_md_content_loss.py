@@ -530,29 +530,29 @@ class TestNavLinkDistinctLiveTargets:
         # (VIVANT aussi : existe depuis 7e69518092, 2026-07-21 -- verifie
         # `git cat-file -e` origin/main et merge-base #17392 ; re-audite par
         # l'adjoint 2026-09-23, corrige ici).
-        lab6 = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Labs" / "Lab6-First-Agent"
+        lab6 = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Labs" / "Lab6-First-Agent"
         lab6.mkdir(parents=True)
-        (tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "README.md").write_text(
+        (tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "README.md").write_text(
             "day3", encoding="utf-8")
         (tmp_path / "README.md").write_text("serie", encoding="utf-8")
-        nb = lab6 / "Lab6-First-Agent.ipynb"
+        nb = lab6 / "AgD-06-First-Agent-Python.ipynb"
         nb.write_text(json.dumps(_nb(_md("# Lab6"))), encoding="utf-8")
         return nb
 
     _LAB6_BASE = _nb(
         _md("[Index](../../../../README.md)\n"
-            "[<< Lab5](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
-            "[Lab7 >>](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
-        _md("[Lab 5 <<](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
+            "[<< Lab5](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
+            "[Lab7 >>](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
+        _md("[Lab 5 <<](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
             "[Index](../../README.md)\n"
-            "[>> Lab 7](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
+            "[>> Lab 7](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
         _md("Corps pedagogique substantiel du lab. " * 8),
         _md("[Index ML](../../../../README.md)"),
     )
     _LAB6_HEAD = _nb(
-        _md("[Lab 5 <<](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)\n"
+        _md("[Lab 5 <<](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)\n"
             "[Index](../../README.md)\n"
-            "[>> Lab 7](../Lab7-Data-Analysis-Agent/Lab7-Data-Analysis-Agent.ipynb)"),
+            "[>> Lab 7](../Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb)"),
         _md("Corps pedagogique substantiel du lab. " * 8),
         _md("[Journee 3](../../README.md)"),
     )
@@ -600,7 +600,7 @@ class TestNavLinkDistinctLiveTargets:
         # garde un lien (perte PARTIELLE : le regime LOST_NAV_LINKS, pas le
         # LOST_MOTIF de la disparition totale).
         nb = self._lab6_fixture(tmp_path)
-        extras = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Extras"
+        extras = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Extras"
         extras.mkdir()
         (extras / "Extras.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Extras](../../Extras/Extras.ipynb) [Index](../../README.md)"))
@@ -618,7 +618,7 @@ class TestNavLinkDistinctLiveTargets:
         # cible vivante -> seule la vivante compte, la morte est listee comme
         # reparee (audit) dans le finding.
         nb = self._lab6_fixture(tmp_path)
-        extras = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Extras"
+        extras = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Extras"
         extras.mkdir()
         (extras / "Extras.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Mort](../../Old/README.md) [Vivant](../../Extras/Extras.ipynb) [Index](../../README.md)"))
@@ -638,7 +638,7 @@ class TestNavLinkDistinctLiveTargets:
         # etiquette, ce n'est pas une perte (cf. note NAV_LINK_RE : re-cible
         # notebook -> README de serie, convention majoritaire).
         nb = self._lab6_fixture(tmp_path)
-        extras = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Extras"
+        extras = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Extras"
         extras.mkdir()
         (extras / "Extras.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Index](../../README.md) [Notes](../../Extras/Extras.ipynb)"))
@@ -655,7 +655,7 @@ class TestNavLinkDistinctLiveTargets:
         # cible n'a pas change, ce n'est pas un deplacement. La perte de la
         # cible vivante reste signalee (frontiere option a, ai-01 2026-09-24).
         nb = self._lab6_fixture(tmp_path)
-        extras = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Extras"
+        extras = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Extras"
         extras.mkdir()
         (extras / "Extras.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Index](../../Extras/Extras.ipynb) [Index](../../README.md)"))
@@ -673,7 +673,7 @@ class TestNavLinkDistinctLiveTargets:
         # tete une cible NOUVELLE pour lui (appariement change) -> deplacement
         # REEL, excuse e2.
         nb = self._lab6_fixture(tmp_path)
-        extras = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Extras"
+        extras = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Extras"
         extras.mkdir()
         (extras / "Extras.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Index](../../Extras/Extras.ipynb)"))
@@ -701,16 +701,16 @@ class TestNavLinkDistinctLiveTargets:
         # 1 gagnee -> ROUGE. L'ancien `if gained: continue` non borne
         # laissait ce cas propre (moins detecteur que le garde d'origine).
         nb = self._lab6_fixture(tmp_path)
-        day3 = tmp_path / "Track1-LangChain" / "Day3-Data-Agents"
+        day3 = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents"
         extras = day3 / "Extras"
         extras.mkdir()
         (extras / "E.ipynb").write_text("{}", encoding="utf-8")
-        lab5 = tmp_path / "Track1-LangChain" / "Day3-Data-Agents" / "Labs" / "Lab5-Viz-ML"
+        lab5 = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents" / "Labs" / "Lab5-Viz-ML"
         lab5.mkdir()
-        (lab5 / "Lab5-Viz-ML.ipynb").write_text("{}", encoding="utf-8")
+        (lab5 / "AgD-05-Viz-ML-Python.ipynb").write_text("{}", encoding="utf-8")
         base = _nb(_md("[Prev](../../README.md) [Next](../../Extras/E.ipynb) "
                        "[Sommaire](../../../../README.md)"))
-        head = _nb(_md("[Voir aussi](../Lab5-Viz-ML/Lab5-Viz-ML.ipynb)"))
+        head = _nb(_md("[Voir aussi](../Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb)"))
         findings = dml._compare_motifs(
             dml._collect_motifs(base), dml._collect_motifs(head),
             nav_base_path=nb, nav_base_ref=None,
@@ -725,7 +725,7 @@ class TestNavLinkDistinctLiveTargets:
         # (e3) au pair : 1 cible vivante perdue, 1 cible nouvelle gagnee ->
         # la barre est reconstruite a l'identique -> vert.
         nb = self._lab6_fixture(tmp_path)
-        day3 = tmp_path / "Track1-LangChain" / "Day3-Data-Agents"
+        day3 = tmp_path / "06-Agents-de-Donnees" / "Day3-Data-Agents"
         extras = day3 / "Extras"
         extras.mkdir()
         (extras / "E.ipynb").write_text("{}", encoding="utf-8")
@@ -852,12 +852,12 @@ class TestGeneratedArtifact:
         """Tete dont la cellule markdown s'est effondree (ratio << 0.75)."""
         head = _nb(_md(body))
         head["metadata"]["papermill"] = {
-            "input_path": "Notebook-Generated.ipynb",
-            "output_path": "Notebook-Generated.ipynb",
+            "input_path": "SemanticKernel-99-Notebook-Generated-Python.ipynb",
+            "output_path": "SemanticKernel-99-Notebook-Generated-Python.ipynb",
         }
         return head
 
-    def _scan_gen(self, tmp_path, head_nb, nb_name="Notebook-Generated.ipynb"):
+    def _scan_gen(self, tmp_path, head_nb, nb_name="SemanticKernel-99-Notebook-Generated-Python.ipynb"):
         p = tmp_path / nb_name
         p.write_text(json.dumps(head_nb), encoding="utf-8")
         with mock.patch.object(dml, "read_notebook_at_ref",
@@ -875,7 +875,7 @@ class TestGeneratedArtifact:
 
     def test_generated_artifact_main_exits_0(self, tmp_path):
         # main() --check renvoie 0 pour l'artefact (le garde ne le rougit pas).
-        p = tmp_path / "Notebook-Generated.ipynb"
+        p = tmp_path / "SemanticKernel-99-Notebook-Generated-Python.ipynb"
         p.write_text(json.dumps(self._head_with_papermill()), encoding="utf-8")
         with mock.patch.object(dml, "read_notebook_at_ref",
                                return_value=_nb(_md(EXERCISE_BODY))), \
@@ -902,9 +902,9 @@ class TestGeneratedArtifact:
         # Predicat pur : nom canonique + papermill -> True ; sans papermill
         # -> False ; nom hors liste -> False (avant meme de lire la metadata).
         assert dml._is_generated_artifact(
-            Path("Notebook-Generated.ipynb"), self._head_with_papermill()) is True
+            Path("SemanticKernel-99-Notebook-Generated-Python.ipynb"), self._head_with_papermill()) is True
         assert dml._is_generated_artifact(
-            Path("Notebook-Generated.ipynb"), _nb(_md("x"))) is False
+            Path("SemanticKernel-99-Notebook-Generated-Python.ipynb"), _nb(_md("x"))) is False
         assert dml._is_generated_artifact(
             Path("ordinary.ipynb"), self._head_with_papermill()) is False
 
@@ -1066,7 +1066,7 @@ SK1_HEAD_COST = {
     "api_usd_est": 0.1, "api_provider": "openai", "cpu_min": 1,
     "gpu_required": False, "network": True, "external_account": "openai",
     "reproducibility": "HIGH", "validator": "openai_key",
-    "free_alternative": "MyIA.AI.Notebooks/GenAI/Texte/10_LocalLlama.ipynb",
+    "free_alternative": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
     "metadata_written": "2026-07-28",
     "notes": "Raisonnement sur le cout migre (c.945).",
 }
@@ -1418,7 +1418,7 @@ class TestAnchoredMotifs:
         assert any(f["kind"] == "LOST_MOTIF" and f["motif"] == "Prerequis" for f in findings)
 
     def test_prose_cell_removed_is_not_a_lost_motif(self):
-        # Faux positif mesure sur #17460 (10a-SemanticKernel-NotebookMaker-batch) :
+        # Faux positif mesure sur #17460 (SemanticKernel-10a-NotebookMaker-Batch-Python) :
         # la seule occurrence etait un nom commun dans une lecture retiree.
         base = _nb(_md("Titre."), _md("L'installation sert alors de prérequis aux réutilisations."))
         head = _nb(_md("Titre."))
@@ -1446,3 +1446,224 @@ class TestAnchoredMotifs:
     def test_structural_forms_are_counted(self, src):
         counts = dml._collect_motifs(_nb(_md(src)))
         assert sum(counts[k] for k in ("Navigation", "Objectif(s)", "Prerequis")) == 1
+
+
+# ---------------------------------------------------------------------------
+# 6c. Deplacement de frontiere (#22307)
+# ---------------------------------------------------------------------------
+# Forme mesuree sur #22187 (GenAI/Video/Video-01-1-Video-Operations-Basics-Python.ipynb) :
+# la cellule d'interpretation et l'en-tete de section cohabitaient dans UNE
+# cellule markdown ; la PR #17040 remonte l'interpretation dans la cellule de
+# lecture voisine et ne laisse que l'en-tete. Compte de cellules inchange,
+# contenu intact, mais l'appariement par index voit une cellule qui tombe de
+# 887c a 184c.
+READING_15 = (
+    "### Lecture de l'exemple guide 1\n\n"
+    "L'appel a `VideoFileClip` ouvre le fichier sans le decoder entierement : "
+    "seules les metadonnees sont lues, ce qui rend l'operation quasi "
+    "instantannee sur un fichier de quelques dizaines de megaoctets.\n\n"
+    "Le decoupage `subclip(2, 4)` materialise une seconde entite video qui "
+    "reference le meme fichier source : il n'y a pas de copie sur disque, et "
+    "fermer le sous-clip ne ferme pas le lecteur parent.\n\n"
+    "**Points cles**\n\n"
+    "- l'ouverture est paresseuse (lazy) ;\n"
+    "- le sous-clip partage le lecteur du parent ;\n"
+    "- `.close()` libere le descripteur de fichier.\n"
+)
+
+INTERP_16 = (
+    "### Interpretation : Manipulations moviepy\n\n"
+    "| Operation | Effet observe |\n"
+    "|---|---|\n"
+    "| `subclip` | nouvelle entite, aucune copie disque |\n"
+    "| `concatenate_videoclips` | recollage en memoire, ordre conserve |\n"
+    "| `CompositeVideoClip` | superposition, logo en incrustation |\n"
+    "| `write_videofile` | seul point d'ecriture reel |\n\n"
+    "**Points cles**\n\n"
+    "- la paresse (lazy) explique le cout quasi nul des trois premieres "
+    "operations de montage ;\n"
+    "- le fichier de police TTF doit exister pour le texte incruste ;\n"
+    "- `.close()` est obligatoire, sinon le descripteur reste ouvert.\n"
+)
+
+SECTION_3 = "## Section 3 : Analyse des metadonnees avec ffmpeg-python"
+
+
+class TestRelocatedCell:
+    """Un bloc qui change de cellule n'est pas un bloc perdu (#22307)."""
+
+    def test_block_moved_to_neighbour_is_relocated_not_lost(self):
+        # Base : lecture seule / interpretation + en-tete de section.
+        # Tete : lecture + interpretation fusionnees / en-tete de section seul.
+        base = _nb(_md(READING_15, cell_id="read"),
+                   _md(INTERP_16 + "\n\n" + SECTION_3, cell_id="interp"))
+        head = _nb(_md(READING_15 + "\n\n" + INTERP_16, cell_id="read"),
+                   _md(SECTION_3, cell_id="interp"))
+        findings = dml._compare_cells(dml.extract_md_cells(base),
+                                      dml.extract_md_cells(head))
+        assert len(findings) == 1, findings
+        f = findings[0]
+        assert f["kind"] == "RELOCATED_CELL"
+        assert f["cell_idx"] == 1               # la cellule qui parait tronquee
+        assert f["relocated_to"] == [0]         # le texte est alle en cellule 0
+        assert f["relocated_chars"] > 0
+        assert f["relocated_chars"] <= f["removed_chars"]
+        # Informatif : le verdict --check ne doit PAS mordre dessus.
+        assert dml._is_blocking_finding(f) is False
+
+    def test_real_truncation_absent_everywhere_still_blocks(self):
+        # Controle negatif 1 (acceptance #22307) : le texte retire n'existe
+        # nulle part dans la tete -> TRUNCATED_CELL bloquant.
+        base = _nb(_md(READING_15, cell_id="read"),
+                   _md(INTERP_16 + "\n\n" + SECTION_3, cell_id="interp"))
+        head = _nb(_md(READING_15, cell_id="read"),
+                   _md(SECTION_3, cell_id="interp"))
+        findings = dml._compare_cells(dml.extract_md_cells(base),
+                                      dml.extract_md_cells(head))
+        assert len(findings) == 1, findings
+        assert findings[0]["kind"] == "TRUNCATED_CELL"
+        assert dml._is_blocking_finding(findings[0]) is True
+
+    def test_text_still_present_in_own_cell_still_blocks(self):
+        # Controle negatif 2 : le texte survit DANS sa propre cellule
+        # (duplication interne). Se deplacer dans soi-meme n'est pas un
+        # deplacement -- une copie perdue reste une perte.
+        base = _nb(_md(READING_15, cell_id="read"),
+                   _md(READING_15 + "\n\n" + READING_15, cell_id="dup"))
+        head = _nb(_md(READING_15, cell_id="read"),
+                   _md(READING_15, cell_id="dup"))
+        findings = dml._compare_cells(dml.extract_md_cells(base),
+                                      dml.extract_md_cells(head))
+        assert findings, "une copie doublee qui disparait est une perte"
+        assert all(f["kind"] == "TRUNCATED_CELL" for f in findings)
+
+    def test_verbatim_copy_in_a_cell_that_did_not_grow_still_blocks(self):
+        # Controle negatif 3 (le piege du blanc-seing) : deux cellules de meme
+        # corps en base, l'une tronquee a la tete. Le texte existe bien
+        # ailleurs -- mais la cellule voisine n'a pas grossi : elle le portait
+        # deja. Sans le budget de croissance, cette perte serait absoute.
+        long_body = "## Section\n\n" + ("Phrase substantielle. " * 30)
+        base = _nb(_md(long_body, cell_id="alpha"),
+                   _md(long_body, cell_id="bravo"))
+        head = _nb(_md(long_body, cell_id="alpha"),
+                   _md("> **Titre :**", cell_id="bravo"))
+        findings = dml._compare_cells(dml.extract_md_cells(base),
+                                      dml.extract_md_cells(head))
+        assert len(findings) == 1, findings
+        assert findings[0]["kind"] == "TRUNCATED_CELL"
+        assert dml._is_blocking_finding(findings[0]) is True
+
+    def test_short_segments_never_buy_the_excuse(self):
+        # Une cellule qui perd un long paragraphe ET une foule de fragments
+        # courts ne doit pas voir la perte absorbee par le paragraphe retrouve :
+        # les fragments pesent au denominateur. Ici la cellule cible n'a
+        # absorbe QUE le paragraphe long ; le reste n'existe nulle part.
+        kept = "## Section A\n\n" + ("Paragraphe de section A. " * 12)
+        moved = "## Bloc deplace\n\n" + ("Paragraphe deplace integralement. " * 8)
+        vanished = "## Bloc disparu\n\n" + ("Contenu disparu sans trace. " * 20)
+        base = _nb(_md(kept, cell_id="a"),
+                   _md(moved + "\n\n" + vanished, cell_id="b"))
+        head = _nb(_md(kept + "\n\n" + moved, cell_id="a"),
+                   _md("## Rien", cell_id="b"))
+        findings = dml._compare_cells(dml.extract_md_cells(base),
+                                      dml.extract_md_cells(head))
+        assert len(findings) == 1, findings
+        assert findings[0]["kind"] == "TRUNCATED_CELL"
+
+    def test_host_growth_measures_migrated_frontmatter_base(self):
+        # Review NanoClaw #22308, reserve 1 : la cellule d'ACCUEIL portait un
+        # frontmatter cost migre vers metadata (#8919) dans sa propre base. La
+        # croissance doit se mesurer sur le texte SANS frontmatter -- sinon le
+        # volume du frontmatter absorbe masque l'arrivee du texte deplace et
+        # la garde comptable refuse le deplacement (TRUNCATED_CELL a tort).
+        kept = "## Section A\n\n" + ("Paragraphe de section A. " * 12)
+        moved = "## Bloc deplace\n\n" + ("Paragraphe deplace integralement. " * 4)
+        base_md = dml.extract_md_cells(_nb(
+            _md(FRONTMATTER_COST_BLOCK + kept, cell_id="host"),
+            _md(moved, cell_id="src")))
+        head_nb = _nb(_md(kept + "\n\n" + moved, cell_id="host"),
+                      _md("## Section B", cell_id="src"))
+        head_nb["metadata"]["cost"] = FAITHFUL_COST
+        head_md = dml.extract_md_cells(head_nb)
+        findings = dml._compare_cells(base_md, head_md, FAITHFUL_COST)
+        assert len(findings) == 1, findings
+        f = findings[0]
+        assert f["kind"] == "RELOCATED_CELL", f
+        assert f["relocated_to"] == [0]
+        assert dml._is_blocking_finding(f) is False
+
+    def test_no_head_cells_keeps_legacy_behaviour(self):
+        # Sans la vue des cellules de tete, l'emission reste historique : les
+        # appelants qui ne la fournissent pas ne changent pas de verdict.
+        findings: list[dict] = []
+        dml._emit_cell_finding(0, INTERP_16, 0, SECTION_3, None, findings)
+        assert [f["kind"] for f in findings] == ["TRUNCATED_CELL"]
+
+    def test_body_marker_does_not_downgrade_relocated(self):
+        # La voie declarative (#13491) n'est pas retiree par #22307 : un marker
+        # de body sur la meme cellule convertit toujours un TRUNCATED_CELL.
+        # Mais il ne degrade PAS un RELOCATED_CELL -- le deplacement est une
+        # mesure mecanique, plus informative que « reecriture assumee », et le
+        # finding est deja hors du verdict. La conversion ne s'applique donc
+        # qu'a la forme bloquante.
+        relocated = {"kind": "RELOCATED_CELL", "cell_idx": 16}
+        truncated = {"kind": "TRUNCATED_CELL", "cell_idx": 17}
+        out = dml._apply_body_justifications([relocated, truncated], {16, 17}, set())
+        assert out[0]["kind"] == "RELOCATED_CELL"
+        assert out[1]["kind"] == "TRUNCATED_CELL_JUSTIFIED_BY_BODY"
+
+
+# ---------------------------------------------------------------------------
+# 12. Motif « Énoncé » : l'accent de tete ne doit pas lire comme une perte
+#     (#31203)
+# ---------------------------------------------------------------------------
+class TestAccentedEnonceMotif:
+    """`re.I` replie la casse, PAS la lettre accentuee : `E` ne matche pas `É`.
+
+    Le motif `Enonc[eé]` ne reconnaissait donc pas « ### Énoncé » (E accentue en
+    tete) : la base « ### Enonce » comptait 1 motif et la tete « ### Énoncé »
+    comptait 0 -- une perte de motif FABRIQUEE, qui poussait la lane a
+    desaccentuer sa prose pour faire taire le garde (regle
+    `readme-french-first` : la prose francaise garde ses accents).
+    """
+
+    def test_accented_heading_in_head_is_not_a_lost_motif(self):
+        # Sens 1 : base « Enonce », tete « Énoncé » -> aucun LOST_MOTIF.
+        base = _nb(_md("### Enonce\n\nEnonce de l'exercice."))
+        head = _nb(_md("### Énoncé\n\nÉnoncé de l'exercice."))
+        findings = dml._compare_motifs(dml._collect_motifs(base),
+                                       dml._collect_motifs(head))
+        assert all(f["kind"] != "LOST_MOTIF" for f in findings), findings
+
+    def test_accented_heading_in_base_is_not_a_lost_motif(self):
+        # Sens 2 (symetrique) : base « Énoncé », tete « Enonce » -> rien non plus.
+        base = _nb(_md("### Énoncé\n\nÉnoncé de l'exercice."))
+        head = _nb(_md("### Enonce\n\nEnonce de l'exercice."))
+        findings = dml._compare_motifs(dml._collect_motifs(base),
+                                       dml._collect_motifs(head))
+        assert all(f["kind"] != "LOST_MOTIF" for f in findings), findings
+
+    def test_real_loss_of_the_motif_still_signals(self):
+        # Contre-epreuve : elargir le motif ne doit pas masquer une VRAIE perte.
+        # La base porte « ### Énoncé », la tete ne porte plus aucun titre de
+        # section : le motif disparait, il doit etre signale.
+        base = _nb(_md("### Énoncé\n\nÉnoncé de l'exercice."))
+        head = _nb(_md("Un simple paragraphe sans titre de section."))
+        findings = dml._compare_motifs(dml._collect_motifs(base),
+                                       dml._collect_motifs(head))
+        assert ("Enonce" in [f["motif"] for f in findings
+                             if f["kind"] == "LOST_MOTIF"]), findings
+
+    def test_other_structuring_motifs_have_no_accent_blind_spot(self):
+        # Temoin de l'inventaire demande par #31203 : les AUTRES motifs
+        # structurants sont insensibles a l'accent de tete. `Pr[eé]requis`
+        # matchait deja « PRÉREQUIS » (re.I replie `é` sur `É`, et le `Pr`
+        # initial se replie sur `PR`) : l'angle mort etait UNIQUE, sur le `E`
+        # initial de « Énoncé ».
+        assert dml._collect_motifs(_nb(_md("### PRÉREQUIS")))["Prerequis"] == 1
+        assert dml._collect_motifs(_nb(_md("### Prérequis")))["Prerequis"] == 1
+        assert dml._collect_motifs(_nb(_md("### Prerequis")))["Prerequis"] == 1
+        assert dml._collect_motifs(_nb(_md("### Objectifs")))["Objectif(s)"] == 1
+        assert dml._collect_motifs(_nb(_md("**Navigation** : x")))["Navigation"] == 1
+        # Et la forme accentuee du motif corrige est bien comptee.
+        assert dml._collect_motifs(_nb(_md("### Énoncé")))["Enonce"] == 1

@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: 7dc25e9dc62b23930768c071581f15f558331716
+csharp_sha: c228f5c1e03ee4bf1df29863c2e667fc538c493b
+content_python_sha: d7684b614c13cb5bfc9a002d1e6912cbe758b9f7edb31f68e6832041ddeef14c
+content_csharp_sha: 36f0ea223df0770c661150d73dbbedefd6063a2f7aca003c939a0fb4b15376e7
+reason: reseal apres correction prose cellules 29/34/41/50/52 sur sorties re-executees
+  (revue 6452145148)
+audit_kind: manual

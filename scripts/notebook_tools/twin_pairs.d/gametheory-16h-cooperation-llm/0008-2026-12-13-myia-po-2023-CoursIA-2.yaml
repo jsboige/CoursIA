@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: 345d7b2942d8216e0e9e579ead82c5ee20dab8a5
+csharp_sha: 047f5784026d5c4f510901c2d806db2da9767eee
+content_python_sha: 6bde2183da8d9b427a92d2c7b352667cab2625b39429bbf995873a98c0a90118
+content_csharp_sha: 9395d26f0c0d314e254b9fd2e2169100a8c22974bb0276005b4073f57a7902ac
+reason: 'Deplacement 16i -> SocialChoice/ChoixSocial-14 (#30571) : la ligne Navigation
+  et le bloc ''Carnets voisins'' du carnet 16h pointent desormais vers ChoixSocial-14
+  ; edition markdown seule des deux cotes de la paire, 0 cellule de code, 0 sortie,
+  0 execution_count touche, aucune re-execution due (C.3)'
+audit_kind: manual

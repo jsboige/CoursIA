@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: dfe9306528af28d28596c08d04e4898f6ed2ffac
+content_python_sha: 75244ffafacbe9f1594705567d559da353a2ab43ad3825b6aa91993be98387a8
+csharp_sha: 00b444e7daae70a0f25760be8393da3d1db5a45f
+content_csharp_sha: ba362ed1b9188d34f35f503dbf23a4a23093efa8ff6c9e62c341818ae705c0ad
+reason: Les éditions Python et Rust introduisent le passage des populations au jeu répété.
+  Le protocole de coopération, les contrôles scriptés et les sorties restent identiques
+  à leur état antérieur. Le bloc de prérequis C# existe déjà. Le registre de conformité
+  Rust est vérifié séparément.
+audit_kind: manual

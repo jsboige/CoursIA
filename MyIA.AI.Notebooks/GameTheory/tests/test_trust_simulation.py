@@ -23,7 +23,7 @@ l'absence de crash :
     enregistrement symetrique des historiques.
   - Tournament round-robin : compte de matchs (self-play exclu dans
     match_results mais compte dans scores), classement trie, payoff
-    matrix (n,n) a diagonale nulle, DETERMINISME (meme suite de
+    matrix (n,n) avec self-play en diagonale, DETERMINISME (meme suite de
     strategies deterministes => scores identiques run-a-run).
   - ecological_simulation : history[generation+1], conservation de
     la population, non-negativite, determinisme.
@@ -70,6 +70,35 @@ from trust_simulation.tournament import (  # noqa: E402
     ecological_simulation,
     replicator_dynamics,
 )
+
+
+def test_tournament_noise_changes_executed_actions():
+    propre = Tournament([AlwaysCooperate], rounds_per_match=5, noise=0).run()
+    inverse = Tournament([AlwaysCooperate], rounds_per_match=5, noise=1).run()
+    assert propre.scores["AlwaysCooperate"] == 15
+    assert inverse.scores["AlwaysCooperate"] == 5
+
+
+def test_noise_is_recorded_before_memory_strategy_reacts():
+    tft, cooperator = TitForTat(), AlwaysCooperate()
+    resultat = play_match(tft, cooperator, rounds=2, noise=1)
+    assert [(row[0], row[1]) for row in resultat["history"]] == [("D", "D"), ("C", "D")]
+    assert tft.opponent_history == ["D", "D"]
+
+
+@pytest.mark.parametrize("noise", [-0.1, 1.1, float("nan")])
+def test_noise_rejects_invalid_probability(noise):
+    with pytest.raises(ValueError):
+        Tournament([AlwaysCooperate], noise=noise)
+    with pytest.raises(ValueError):
+        play_round(AlwaysCooperate(), AlwaysCooperate(), noise=noise)
+
+
+def test_noise_accepts_reproducible_generator():
+    def run():
+        return play_match(AlwaysCooperate(), TitForTat(), rounds=20,
+                          noise=0.3, rng=random.Random(42))["history"]
+    assert run() == run()
 
 
 # Strategies purement deterministes (exclut Random) pour les tests de reproductibilite.
@@ -416,12 +445,18 @@ class TestTournament:
             assert m.rounds == 50
 
     def test_payoff_matrix_shape_and_diagonal(self, det_tournament):
-        """Payoff matrix (n,n), diagonale nulle (self-play non dans match_results)."""
+        """La diagonale contient les scores de self-play, pas des zéros fictifs."""
         mat = det_tournament.get_payoff_matrix()
-        n = len(DETERMINISTIC)
-        assert mat.shape == (n, n)
-        for i in range(n):
-            assert mat[i, i] == 0.0
+        names = det_tournament.results.strategies
+        assert mat.shape == (len(names), len(names))
+        assert mat[names.index("AlwaysCooperate"), names.index("AlwaysCooperate")] == 150
+        assert mat[names.index("AlwaysDefect"), names.index("AlwaysDefect")] == 50
+
+    def test_payoff_matrix_self_play_uses_recorded_noisy_match(self):
+        t = Tournament([AlwaysCooperate], rounds_per_match=5, repetitions=2, noise=1)
+        t.run()
+        assert t.get_payoff_matrix()[0, 0] == 5
+        assert t.results.match_results == []
 
     def test_payoff_matrix_consistency(self, det_tournament):
         """matrix[i,j] = score1 du match (i vs j)."""
@@ -545,6 +580,14 @@ class TestEcologicalSimulation:
         for pop in history:
             for name, n in pop.items():
                 assert n >= 0
+
+    def test_population_conserved_without_resurrecting_extinct_strategies(self):
+        init = {"AlwaysCooperate": 1, "AlwaysDefect": 1, "TitForTat": 0}
+        history = ecological_simulation(
+            strategies=[AlwaysCooperate, AlwaysDefect, TitForTat],
+            initial_population=init, generations=8, rounds_per_match=5)
+        assert all(sum(pop.values()) == 2 for pop in history)
+        assert all(pop["TitForTat"] == 0 for pop in history)
 
     def test_keys_preserved_across_generations(self):
         history = ecological_simulation(

@@ -26,9 +26,12 @@
 #   - Detects python3 first, falls back to python (macOS often only has python3).
 #   - No APPDATA: the Jupyter kernels dir is resolved via `jupyter --data-dir`.
 #   - No Windows admin check; on Unix root is *discouraged* for pip (warning).
+#   - Un Python géré par le système (PEP 668 : Debian, Ubuntu, Homebrew) refuse
+#     pip : le script s'arrête aussitôt et donne la recette venv.
 #   - Checkpoints stored as a plain text file (one name per line), no JSON dep.
 #
-# Exit codes: 0 = clean, 1 = warnings (<=2 required failures), 2 = failed.
+# Exit codes: 0 = clean, 1 = warnings (<=2 required failures) or no usable
+# Python, 2 = failed.
 # See: scripts/environment/setup_environment.ps1 (canonical Windows version).
 # =============================================================================
 
@@ -50,7 +53,7 @@ for arg in "$@"; do
     --resume|-r)        RESUME=1 ;;
     --check|-c)         CHECK_ONLY=1 ;;
     --help|-h)
-      sed -n '2,26p' "$0"
+      awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0"   # l'en-tête, quelle que soit sa longueur
       exit 0 ;;
     *) echo "[WARN] Unknown argument: $arg" ;;
   esac
@@ -62,6 +65,8 @@ if [[ $CHECK_ONLY -eq 1 ]]; then
     echo "[INFO] --check implies no --auto-fix: installers stay off."
   fi
   AUTO_FIX=0
+  # --force demande une réinstallation, sans objet pour une sonde à sec.
+  FORCE=0
 fi
 
 # ---------------------------------------------------------------------------
@@ -79,6 +84,7 @@ ADVANCED=(z3-solver ortools)
 TEST_PKGS=(numpy pandas matplotlib sklearn scipy z3 ortools)
 
 FAILED_REQUIRED=()
+FAILED_AUTO_FIX=()
 SUCCESS_COUNT=0
 OPTIONAL_SUCCESS=0
 
@@ -117,6 +123,58 @@ else
 fi
 PIP=( "$PYTHON" -m pip )
 
+if ! "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+  action "$("$PYTHON" --version 2>&1) trop ancien — les notebooks demandent Python 3.10 ou plus." "ERROR"
+  exit 1
+fi
+
+# PEP 668 : le Python de Debian, d'Ubuntu ou de Homebrew porte un marqueur
+# EXTERNALLY-MANAGED. Hors d'un venv, pip y refuse toute installation, --user
+# compris, sauf si l'utilisateur a réglé break-system-packages.
+externally_managed() {
+  "$PYTHON" -c '
+import os, sys, sysconfig
+marqueur = os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")
+hors_venv = sys.prefix == sys.base_prefix
+print("oui" if hors_venv and os.path.exists(marqueur) else "non")
+' 2>/dev/null
+}
+venv_recipe() {
+  printf '    %s -m venv venv      # Debian/Ubuntu : sudo apt install python3-venv\n' "$PYTHON"
+  printf '    source venv/bin/activate\n'
+}
+EXTERNALLY_MANAGED=0
+if [[ "$(externally_managed)" == oui ]] \
+   && ! "${PIP[@]}" config list 2>/dev/null | grep -qiE "break-system-packages='?(true|1|yes|on)"; then
+  EXTERNALLY_MANAGED=1
+fi
+
+# Dernière ligne utile d'une sortie d'erreur : la cause, sans le journal entier.
+last_error() {
+  local line
+  line="$(printf '%s\n' "$1" | grep -iE '^(error|erreur)|: error' | tail -1)"
+  [[ -n "$line" ]] || line="$(printf '%s\n' "$1" | grep -v '^[[:space:]]*$' | tail -1)"
+  printf '%s' "$line"
+}
+report_cause() {  # report_cause OUTPUT -> affiche la cause si la commande en a donné une
+  local cause; cause="$(last_error "$1")"
+  [[ -z "$cause" ]] || printf '    cause : %s\n' "$cause"
+}
+
+# Rend un répertoire de commandes visible pour la suite du script. Un outil
+# installé à l'instant reste introuvable tant que son répertoire n'est pas
+# dans le PATH.
+use_bin_dir() {
+  [[ -d "$1" ]] || return 0
+  case ":$PATH:" in
+    *":$1:"*) return 0 ;;
+  esac
+  export PATH="$PATH:$1"
+  action "$1 absent du PATH : ajouté pour cette exécution" "WARNING"
+  printf '    À rendre permanent dans ~/.bashrc ou ~/.zshrc : export PATH="$PATH:%s"\n' "$1"
+}
+DOTNET_TOOLS_DIR="${DOTNET_CLI_HOME:-$HOME}/.dotnet/tools"
+
 # ---------------------------------------------------------------------------
 # Checkpoints (plain text, one name per line)
 # ---------------------------------------------------------------------------
@@ -152,7 +210,8 @@ install_pip_package() {  # install_pip_package PKG [OPTIONAL]
     return 1
   fi
   action "Installation de $pkg via $PYTHON -m pip..." "INFO"
-  if "${PIP[@]}" install "$pkg" >/dev/null 2>&1; then
+  local output
+  if output="$("${PIP[@]}" install "$pkg" 2>&1)"; then
     action "$pkg installé avec succès" "SUCCESS"
     return 0
   fi
@@ -161,6 +220,7 @@ install_pip_package() {  # install_pip_package PKG [OPTIONAL]
   else
     action "Échec de l'installation de $pkg" "ERROR"
   fi
+  report_cause "$output"
   return 1
 }
 
@@ -178,16 +238,19 @@ setup_dotnet_nuget() {
     save_checkpoint "dotnet_nuget_config"
     return 0
   fi
-  if dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org >/dev/null 2>&1; then
+  local output
+  if output="$(dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org 2>&1)"; then
     action "Source NuGet ajoutée avec succès" "SUCCESS"
     save_checkpoint "dotnet_nuget_config"
     return 0
   fi
   action "Échec de la configuration NuGet" "ERROR"
+  report_cause "$output"
   return 1
 }
 
 install_dotnet_interactive() {
+  use_bin_dir "$DOTNET_TOOLS_DIR"
   if skip_if_done "dotnet_interactive_install" ".NET Interactive"; then return 0; fi
   if ! command -v dotnet >/dev/null 2>&1; then
     action ".NET SDK non disponible — installez-le (https://dotnet.microsoft.com/download)" "WARNING"
@@ -200,17 +263,19 @@ install_dotnet_interactive() {
     return 0
   fi
   action "Installation de .NET Interactive..." "INFO"
-  if dotnet tool install -g Microsoft.dotnet-interactive --version 1.0.617701 >/dev/null 2>&1; then
+  local output
+  if output="$(dotnet tool install -g Microsoft.dotnet-interactive --version 1.0.712001 2>&1)"; then
     action ".NET Interactive installé avec succès" "SUCCESS"
     save_checkpoint "dotnet_interactive_install"
-    # `dotnet tool install -g` places binaries in ~/.dotnet/tools; surface it if missing.
-    case ":$PATH:" in
-      *":$HOME/.dotnet/tools:"*) ;;
-      *) action "Ajoutez ~/.dotnet/tools à votre PATH pour utiliser dotnet-interactive" "WARNING" ;;
-    esac
+    use_bin_dir "$DOTNET_TOOLS_DIR"
     return 0
   fi
   action "Échec de l'installation .NET Interactive" "ERROR"
+  report_cause "$output"
+  if ! dotnet --list-sdks 2>/dev/null | grep -qE '^[1-9][0-9]\.'; then
+    printf '    cette version demande le SDK .NET 10 ; installés : %s\n' \
+      "$(dotnet --list-sdks 2>/dev/null | awk '{print $1}' | paste -sd ' ' -)"
+  fi
   return 1
 }
 
@@ -219,9 +284,14 @@ setup_jupyter_directory() {
   if ! command -v jupyter >/dev/null 2>&1; then
     action "Jupyter non disponible — répertoire kernels ignoré" "WARNING"; return 1
   fi
-  local kernels_path
-  kernels_path="$(jupyter --data-dir 2>/dev/null)/kernels"
-  mkdir -p "$kernels_path"
+  local data_path kernels_path
+  if ! data_path="$(jupyter --data-dir 2>/dev/null)" || [[ -z "$data_path" ]]; then
+    action "Impossible de déterminer le répertoire de données Jupyter" "ERROR"; return 1
+  fi
+  kernels_path="$data_path/kernels"
+  if ! mkdir -p "$kernels_path"; then
+    action "Impossible de créer le répertoire kernels : $kernels_path" "ERROR"; return 1
+  fi
   action "Répertoire kernels Jupyter: $kernels_path" "SUCCESS"
   save_checkpoint "jupyter_directory_setup"
 }
@@ -229,11 +299,14 @@ setup_jupyter_directory() {
 install_python_kernel() {
   if skip_if_done "python_kernel_install" "Kernel Python"; then return 0; fi
   action "Installation du kernel Python..." "INFO"
-  if "$PYTHON" -m ipykernel install --user >/dev/null 2>&1; then
+  local output
+  if output="$("$PYTHON" -m ipykernel install --user 2>&1)"; then
     action "Kernel Python installé avec succès" "SUCCESS"
     save_checkpoint "python_kernel_install"
   else
     action "Échec de l'installation du kernel Python" "ERROR"
+    report_cause "$output"
+    return 1
   fi
 }
 
@@ -243,11 +316,14 @@ install_dotnet_kernels() {
     action "dotnet-interactive non disponible — installation des kernels .NET ignorée" "WARNING"; return 1
   fi
   action "Installation des kernels .NET Interactive..." "INFO"
-  if dotnet interactive jupyter install >/dev/null 2>&1; then
+  local output
+  if output="$(dotnet interactive jupyter install 2>&1)"; then
     action "Kernels .NET installés avec succès" "SUCCESS"
     save_checkpoint "dotnet_kernel_install"
   else
     action "Échec de l'installation des kernels .NET" "ERROR"
+    report_cause "$output"
+    return 1
   fi
 }
 
@@ -257,7 +333,7 @@ install_dotnet_kernels() {
 section "INITIALISATION"
 if [[ $CHECK_ONLY -eq 1 ]]; then
   action "Mode --check : sonde sans installation, aucun fichier écrit." "INFO"
-elif [[ $RESUME -eq 1 ]]; then
+elif [[ $RESUME -eq 1 && $FORCE -eq 0 ]]; then
   if [[ -f "$CHECKPOINT_FILE" ]]; then
     action "Mode reprise activé — checkpoints chargés depuis $CHECKPOINT_FILE" "INFO"
   else
@@ -272,17 +348,39 @@ fi
 # =============================================================================
 section "VÉRIFICATIONS PRÉLIMINAIRES"
 
+# Avant le point de reprise : une reprise lancée hors du venv doit être arrêtée elle aussi.
+if [[ $EXTERNALLY_MANAGED -eq 1 ]]; then
+  action "Ce Python est géré par le système (PEP 668) : pip y refuse toute installation" \
+    "$( [[ $CHECK_ONLY -eq 1 ]] && echo WARNING || echo ERROR )"
+  if [[ $CHECK_ONLY -eq 0 ]]; then
+    printf '  Créez un environnement virtuel, activez-le, puis relancez ce script :\n'
+    venv_recipe
+    printf '\n%s[FAIL] SETUP ARRÊTÉ : rien installé, environnement virtuel requis%s\n' "$C_RED" "$C_RESET"
+    exit 2
+  fi
+fi
+
 if skip_if_done "preliminaries" "Vérifications préliminaires"; then
   : # already done in a previous resumed run
 else
   # Root check — on Unix, running pip as root is discouraged (unlike Windows admin).
   if [[ "$(id -u)" -eq 0 ]]; then
-    action "Script exécuté en tant que root — pip préfère un env utilisateur (venv ou --user)" "WARNING"
+    action "Script exécuté en tant que root — préférez un utilisateur ordinaire et un venv" "WARNING"
   fi
   if py_ver="$("$PYTHON" --version 2>&1)"; then
     action "Python détecté : $py_ver" "SUCCESS"
   else
     action "Python non disponible" "ERROR"; exit 1
+  fi
+  if [[ $EXTERNALLY_MANAGED -eq 1 ]]; then
+    action "Ce Python est géré par le système (PEP 668) : pip y refuse toute installation" \
+      "$( [[ $CHECK_ONLY -eq 1 ]] && echo WARNING || echo ERROR )"
+    if [[ $CHECK_ONLY -eq 0 ]]; then
+      printf '  Créez un environnement virtuel, activez-le, puis relancez ce script :\n'
+      venv_recipe
+      printf '\n%s[FAIL] SETUP ARRÊTÉ : rien installé, environnement virtuel requis%s\n' "$C_RED" "$C_RESET"
+      exit 2
+    fi
   fi
   save_checkpoint "preliminaries"
 fi
@@ -345,29 +443,49 @@ fi
 # CONFIGURATION .NET ET NUGET
 # =============================================================================
 section "CONFIGURATION .NET ET NUGET"
-[[ $AUTO_FIX -eq 1 ]] && setup_dotnet_nuget || action " (--auto-fix requis pour configurer NuGet)" "INFO"
+if [[ $AUTO_FIX -eq 1 ]]; then
+  setup_dotnet_nuget || FAILED_AUTO_FIX+=("Configuration NuGet")
+else
+  action " (--auto-fix requis pour configurer NuGet)" "INFO"
+fi
 
 # =============================================================================
 # CONFIGURATION .NET INTERACTIVE
 # =============================================================================
 section "CONFIGURATION .NET INTERACTIVE"
-[[ $AUTO_FIX -eq 1 ]] && install_dotnet_interactive || action " (--auto-fix requis pour installer .NET Interactive)" "INFO"
+if [[ $AUTO_FIX -eq 1 ]]; then
+  install_dotnet_interactive || FAILED_AUTO_FIX+=("Installation .NET Interactive")
+else
+  action " (--auto-fix requis pour installer .NET Interactive)" "INFO"
+fi
 
 # =============================================================================
 # CONFIGURATION JUPYTER ET KERNELS
 # =============================================================================
 section "CONFIGURATION JUPYTER ET KERNELS"
+if ! command -v jupyter >/dev/null 2>&1; then
+  # Installé par la phase 2, mais dans un répertoire que le PATH ignore
+  # (installation utilisateur, ou venv appelé sans être activé).
+  while IFS= read -r scripts_dir; do
+    [[ -x "$scripts_dir/jupyter" ]] && use_bin_dir "$scripts_dir"
+  done < <("$PYTHON" -c '
+import sysconfig
+print(sysconfig.get_path("scripts"))
+print(sysconfig.get_path("scripts", sysconfig.get_preferred_scheme("user")))
+' 2>/dev/null)
+fi
 if command -v jupyter >/dev/null 2>&1; then
-  action "Jupyter détecté : $(jupyter --version 2>&1 | head -1)" "SUCCESS"
+  action "Jupyter détecté : jupyter_core $(jupyter --version 2>/dev/null | awk '/jupyter_core/ {print $NF}')" "SUCCESS"
   if [[ $AUTO_FIX -eq 1 ]]; then
-    setup_jupyter_directory
-    install_python_kernel
-    install_dotnet_kernels
+    setup_jupyter_directory || FAILED_AUTO_FIX+=("Répertoire Jupyter")
+    install_python_kernel || FAILED_AUTO_FIX+=("Kernel Python")
+    install_dotnet_kernels || FAILED_AUTO_FIX+=("Kernels .NET")
     action "Kernels Jupyter disponibles :" "INFO"
     jupyter kernelspec list 2>/dev/null | sed 's/^/    /'
   fi
 else
-  action "Jupyter non disponible (sera installé par la phase Packages ML)" "ERROR"
+  action "Jupyter non disponible dans le PATH" "ERROR"
+  [[ $AUTO_FIX -eq 1 ]] && FAILED_AUTO_FIX+=("Jupyter non disponible")
 fi
 
 # =============================================================================
@@ -425,7 +543,13 @@ if [[ ${#FAILED_REQUIRED[@]} -gt 0 ]]; then
   printf '\n%sPACKAGES REQUIS ÉCHOUÉS:%s\n' "$C_RED" "$C_RESET"
   for pkg in "${FAILED_REQUIRED[@]}"; do printf '%s  - %s%s\n' "$C_RED" "$pkg" "$C_RESET"; done
   printf '\n%sCOMMANDE DE RÉCUPÉRATION:%s\n' "$C_YELLOW" "$C_RESET"
-  printf '  %s -m pip install %s\n' "$PYTHON" "${FAILED_REQUIRED[*]}"
+  if [[ $EXTERNALLY_MANAGED -eq 1 ]]; then venv_recipe; fi
+  printf '    %s -m pip install %s\n' "$PYTHON" "${FAILED_REQUIRED[*]}"
+fi
+
+if [[ ${#FAILED_AUTO_FIX[@]} -gt 0 ]]; then
+  printf '\n%sCONFIGURATIONS ÉCHOUÉES:%s\n' "$C_RED" "$C_RESET"
+  for step in "${FAILED_AUTO_FIX[@]}"; do printf '%s  - %s%s\n' "$C_RED" "$step" "$C_RESET"; done
 fi
 
 printf '\n%sRECOMMANDATIONS:%s\n' "$C_CYAN" "$C_RESET"
@@ -443,13 +567,17 @@ else
     echo "================================"
     echo "Packages requis installés: $INSTALLED_REQUIRED/$TOTAL_REQUIRED ($SUCCESS_RATE%)"
     echo "Packages échoués: ${FAILED_REQUIRED[*]}"
+    echo "Configurations échouées: ${FAILED_AUTO_FIX[*]}"
     echo "Tests d'import réussis: $PASSED_TESTS/${#TEST_PKGS[@]}"
   } > "$LOG_FILE"
   printf '\nLog sauvegardé: %s\n' "$LOG_FILE"
 fi
 
 # Exit code (same semantics as the .ps1)
-if [[ ${#FAILED_REQUIRED[@]} -eq 0 && $PASSED_TESTS -eq ${#TEST_PKGS[@]} ]]; then
+if [[ ${#FAILED_AUTO_FIX[@]} -gt 0 ]]; then
+  printf '\n%s[FAIL] SETUP ÉCHOUÉ : configuration automatique incomplète%s\n' "$C_RED" "$C_RESET"
+  exit 2
+elif [[ ${#FAILED_REQUIRED[@]} -eq 0 && $PASSED_TESTS -eq ${#TEST_PKGS[@]} ]]; then
   printf '\n%s[OK] SETUP TERMINÉ AVEC SUCCÈS%s\n' "$C_GREEN" "$C_RESET"
   exit 0
 elif [[ ${#FAILED_REQUIRED[@]} -le 2 ]]; then

@@ -15,10 +15,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from check_density_anchor import (  # noqa: E402
     MIN_OUTPUT_BYTES,
+    REPO_ROOT,
     BodyNotServed,
     audit,
     decode_payload,
+    load_cells_local,
+    main,
     output_size,
+    repo_relative,
+    self_test,
 )
 
 
@@ -141,3 +146,55 @@ def test_decode_payload_sans_sha_rend_une_chaine_vide():
     with pytest.raises(BodyNotServed) as exc:
         decode_payload({"content": ""})
     assert str(exc.value) == ""
+
+
+# --- mode --base : le cliquet de la voie rapide (#32037) ------------------------
+
+def test_repo_relative_ramene_un_chemin_absolu_sous_la_racine():
+    sous = REPO_ROOT / "scripts" / "notebook_tools" / "carnet_test.ipynb"
+    assert repo_relative(str(sous)) == "scripts/notebook_tools/carnet_test.ipynb"
+
+
+def test_repo_relative_laisse_un_chemin_hors_racine_tel_quel():
+    assert repo_relative("/quelque/part/ailleurs/x.ipynb") == \
+        "/quelque/part/ailleurs/x.ipynb"
+
+
+def test_load_cells_local_rend_none_sur_un_fichier_qui_n_est_pas_un_carnet():
+    # HEAD est un ref valide ; le fichier existe mais n'est pas du JSON de carnet.
+    assert load_cells_local(
+        "HEAD", "scripts/notebook_tools/check_density_anchor.py") is None
+
+
+def test_load_cells_local_rend_none_sur_un_ref_inexistant():
+    assert load_cells_local("refs/heads/ref-inexistante-32037", "x.ipynb") is None
+
+
+def test_cli_base_mode_juge_tout_un_carnet_neuf(tmp_path, capsys):
+    """Un carnet absent de la base -> base vide -> toutes ses cellules sont des
+    ajouts : une lecture non ancree est jugee (rc 1)."""
+    nb = tmp_path / "neuf.ipynb"
+    nb.write_text(json.dumps({"cells": [
+        {"cell_type": "code", "source": ["# TODO\npass"], "outputs": [],
+         "execution_count": 1},
+        {"cell_type": "markdown",
+         "source": ["### Lecture du resultat\nOn observe une convergence."]},
+    ]}), encoding="utf-8")
+    rc = main(["--base", "HEAD", "--json", str(nb)])
+    assert rc == 1
+    sortie = json.loads(capsys.readouterr().out)
+    assert sortie["results"][0]["findings"]
+
+
+def test_cli_base_mode_vert_sur_un_carnet_sans_lecture(tmp_path, capsys):
+    nb = tmp_path / "propre.ipynb"
+    nb.write_text(json.dumps({"cells": [
+        {"cell_type": "code", "source": ["print(1)"],
+         "outputs": [{"output_type": "stream", "text": ["1"]}],
+         "execution_count": 1},
+    ]}), encoding="utf-8")
+    assert main(["--base", "HEAD", "--json", str(nb)]) == 0
+
+
+def test_self_test_du_cliquet_passe():
+    assert self_test() == 0

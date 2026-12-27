@@ -34,15 +34,20 @@ name: Paragraph Length Advisory
 # paragraphs. The 2000 threshold itself is unchanged.
 
 on:
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-    branches: [main]
-    paths:
-      - '**/*.md'
-      # Self-cover (#8822): a paths-filtered label-poser must list its own file,
-      # else it cannot re-run (so cannot remove its own label) once the matching
-      # paths leave the PR diff.
-      - '.github/workflows/paragraph-length-advisory.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 64) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche64.yaml`.
+  # DELTA DECLARE : le LABEL `paragraph-length` n'est plus pose ni retire par
+  # la voie rapide (elle ne pose pas de label) ; le signal est le CORPS DU
+  # CHECK-RUN, qui porte le payload JSON de l'organe (meme precedent que la
+  # tranche 27 pour les advisories de label).
+  # Reste ici : le declencheur `workflow_dispatch`. La condition `if:` du job
+  # exige un contexte `pull_request`, donc cette leg etait deja inerte avant
+  # l'absorption (meme etat que les advisories de label des tranches 27 et
+  # 61) -- l'absorption ne retire aucune capacite.
   workflow_dispatch:
 
 permissions:
@@ -50,20 +55,49 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: paragraph-length-advisory-${{ github.ref }}
+  group: paragraph-length-advisory-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
   paragraph-length-advisory:
     name: "Paragraph length > 2000 chars advisory (label, non-blocking)"
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # 2026-10-27 (mesure ai-01) : migration vers `ubuntu-latest` par Q35 etape 2
+    # (#17397) -- `scripts/ci/audit_self_hosted_needs.py` certifie ce workflow
+    # comme n'ayant besoin de RIEN qui n'existe que sur le parc local, et le parc
+    # local etait sature PAR SES CHECKOUTS (mesure 00:45Z : 11 des 12 slots
+    # occupes dans `actions/checkout`, 614 runs en file). La garde anti-fork
+    # ci-dessous est CONSERVEE : aucun code de fork ne change de surface.
+    # 2026-10-27 (#22461, phase A) : forme hybride de debordement -- PR
+    # meme-depot ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ;
+    # tout le reste (variable absente ou fausse, forks, push/schedule/
+    # dispatch) retombe sur ubuntu-latest (l'etat du 27/10). Bascule :
+    # `gh variable set CI_OVERFLOW_LOCAL --body true|false --repo jsboige/CoursIA`.
+    # Retour arriere = variable a `false` ou supprimee : routage 100 %
+    # heberge, sans toucher ce fichier. Limite : runs-on se resout a la
+    # creation du job, les runs deja en file ne bougent pas.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    # #22954 : borne explicite. Mesure du 2026-10-29 sur les 4 derniers
+    # runs verts de ce job : max 1.1 min. Marge large (le defaut
+    # d'Actions est 6 h, et un job fige tient son slot tout ce temps).
+    # 2026-12-10 (lane myia-ai-01:CoursIA-2, #31373-#31376) : plafond porte de
+    # 10 a 25 min. Mesure firsthand sur le log glissant de la garde de variance
+    # (branche `data/runner-variance-guard`, jet du 2026-12-09T13:35:39Z) : sur
+    # 27 lignes `slow`, 8 annulations ont eu lieu AU PLAFOND EXACT de leur
+    # `timeout-minutes` (10,12 / 10,1 min contre un plafond de 10 ; 5,1 / 5,08
+    # min contre un plafond de 5). Une annulation au plafond ne dit rien de
+    # la duree REELLE du job : le ratio reporte (jusqu'a x15,37) est donc un
+    # PLANCHER, pas un exces mesure. Plafond releve : la garde mesurera
+    # l'exces reel au lieu du plafond. CECI EST UNE MESURE, PAS LA CORRECTION :
+    # la correction est sur les hotes (demande aux proprietaires).
+    timeout-minutes: 25
+    if: (github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
 
     steps:
       - name: Checkout PR
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Python
         uses: actions/setup-python@v5

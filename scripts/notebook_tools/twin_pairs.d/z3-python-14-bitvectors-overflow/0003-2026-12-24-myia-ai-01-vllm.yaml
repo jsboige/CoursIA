@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 20234ae6ce7fea6e4a476cbfba933bbf4c41c407
+csharp_sha: 98b3df65ddfd4b246ca86cb45553f57fb0ef148c
+content_python_sha: 9c87344b8bb2ec8833d4f35be760fdfabc2bdd0bb269bf4aa7e6876a39637b60
+content_csharp_sha: d70896623fd2614bb6c91f2d3b93c89e7913dd428e5551cb05877e71b401707e
+rust_sha: 2b88a0af9778ae322331edfa4a33d2973b1572b8
+content_rust_sha: 630d4cca30d50735091534a02297a9be333976cc6d046781d821cfb908823bb8
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-14-BitVectors-Overflow-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté a70ec8d01743
+  / contenu de03596fa900 (attestation scripts/notebook_tools/twin_pairs.d/z3-python-14-bitvectors-overflow/0002-2026-12-20-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

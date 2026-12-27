@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA
+python_sha: 4fd27be39bea5f6d2c4be116e390cf215e75eceb
+csharp_sha: 610e738a90906ab6a023710b20e68a75fab2d4b8
+content_python_sha: b2528d590af9cd710f624b9310dcbe9cb4cd4f59a952298467aedbd5f7315575
+content_csharp_sha: e12c9d63851550f7454e3ee0065f0b51a8c162769a3c95177f2d33f108926475
+reason: lien vers le jumeau Rust insere dans la ligne Navigation de la cellule markdown
+  d'ouverture du carnet Python (une ligne, barre de Navigation, insertion pure) ;
+  aucune cellule de code, sortie ni metadata modifiee ; jumeau C# inchange (portage
+  Rust, hors paire C#) ; parite semantique inchangee par cette ligne
+audit_kind: manual

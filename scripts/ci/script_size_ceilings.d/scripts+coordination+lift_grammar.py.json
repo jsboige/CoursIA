@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/lift_grammar.py",
+  "lines": 106,
+  "note": "Grammaire de la LEVEE B.0 : predicat de discrimination entre une levee de reserve (B.0) et un arbitrage de claim, tous deux portes par le marqueur [OVERRIDE] (#30136). Module NEUF : l'organe de claims lisait les deux comme un arbitrage epic-wide, et une levee bloquait alors toute la surface aux autres lanes (5 PRs ouvertes au 03/12). Regle mesuree sur 235 marqueurs releves depuis le 01/10 : surface PR + absence de clause paths: + forme de levee dans les 3 premieres lignes -> levee (170 cas, sans effet de claim) ; sinon arbitrage conserve (65 cas, dont 9 sur PR, lus un par un). Le predicat est fail-CLOSED : sans preuve, rien ne change. Ce module NE REMPLACE PAS la grammaire de l'organe B.0 (LIFT_MARKERS, module reseau) : la question n'est pas la meme (ce commentaire dissipe-t-il un nit ? vs ce marqueur est-il un acte de claim ?) et l'ecart est mesure (2 faux positifs et 2 faux negatifs sur PR, 3 faux positifs sur issue). Il porte son propre plafond pour que la grammaire puisse grossir sans faire grossir les deux jumeaux (modele nit_markers #27882)."
+}

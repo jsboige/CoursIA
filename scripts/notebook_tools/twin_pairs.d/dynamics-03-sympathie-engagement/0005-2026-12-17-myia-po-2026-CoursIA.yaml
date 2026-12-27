@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: d2d21f55abdc0cb258a3de608c989230459f6f68
+csharp_sha: 2fbe88e95cd5b97cca84d81a419ee9bf19f3faeb
+content_python_sha: 45a6115c8f7a308dc78aad6667bbb8f51790935130bf3dd146a97d0a3e554a6c
+content_csharp_sha: 8a0d20ec1262fd0e7ee319f984e307d5ffbc98d4d3bfb0947117a47c419113fd
+rust_sha: 75fff475e4e6aaf6b682fc3c1e1e25a5c4c3ef94
+content_rust_sha: 53bf80871948dba2afbcd7c91bf69b1d06b5d151278d6e0fb313b502f8fd1672
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb,
+  kernel evcxr, 40 cellules, 14 de code, execute de bout en bout (0 erreur). Référence
+  Python exécutée ; les générateurs diffèrent et seules les propriétés communes des
+  simulations sont comparées. Les formats de figure et les méthodes numériques sont
+  déclarés. Cote Python : seul le lien jumeau Rust de la navigation est ajoute (markdown
+  seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

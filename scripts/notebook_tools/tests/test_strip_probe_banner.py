@@ -22,9 +22,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from strip_probe_banner import (
     BANNER_SIGNATURES,
+    PROBE_SIGNATURES,
     count_banner_lines,
+    count_empty_envelopes,
     find_banner_outputs,
     has_banner,
+    is_empty_envelope,
     strip_banner_in_place,
 )
 
@@ -97,8 +100,8 @@ def _banner_html_string() -> str:
     Mirrors the newer .NET Interactive kernel format: the whole HTML+JS is a
     single inline string in ``data["text/html"]`` rather than a list. Anchors
     on the same signatures (``probeAddresses`` / ``probingAddresses`` /
-    ``loadDotnetInteractiveApi``) — the strip just replaces the whole string
-    with ``""``.
+    ``loadDotnetInteractiveApi``) — the strip drops the whole output, so no
+    empty ``display_data`` envelope is left behind (#20190).
     """
     return (
         "<div>\r\n"
@@ -175,8 +178,10 @@ class TestFindBannerOutputs:
         # The synthetic banner HTML embeds 3 distinct banner signatures across
         # the script lines (probingAddresses x2 — function decl + invocation,
         # loadDotnetInteractiveApi x1 — helper call). count_banner_lines
-        # counts each list element with ANY signature.
-        assert count_banner_lines(str(nb)) == 3
+        # counts each list element with ANY signature. The PROBE set is
+        # measured here: the fixture also embeds the discovery div line,
+        # which the full guard set counts as a 4th (see #23530).
+        assert count_banner_lines(str(nb), PROBE_SIGNATURES) == 3
 
     def test_no_banner_in_clean_notebook(self, tmp_path):
         cells = [_code(["x = 1\r\n"], outputs=[
@@ -213,19 +218,20 @@ class TestStripBannerSafety:
         nb = _write_nb(tmp_path / "x.ipynb", cells)
 
         # Pre-strip banner count (banner-bearing list elements across all
-        # outputs of the notebook). The synthetic banner has 3 banner lines.
-        pre = count_banner_lines(str(nb))
+        # outputs of the notebook). The synthetic banner has 3 probe lines
+        # (the fixture's discovery div line is left to the discovery step).
+        pre = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert pre == 3
 
         # The strip returns (n_outputs_with_banner_pre_strip, n_lines_fixed).
         # We use count_banner_lines AFTER to assert the strip was complete
-        # (no banner-bearing list element survives in the file).
+        # (no probe banner-bearing list element survives in the file).
         outputs_with_banner, fixed = strip_banner_in_place(str(nb))
         assert outputs_with_banner == 1, "exactly one output carried the banner"
         assert fixed == pre, (
             f"Strip fixed {fixed} of {pre} banner lines — partial strip."
         )
-        residual = count_banner_lines(str(nb))
+        residual = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert residual == 0, (
             f"Strip left {residual} banner line(s) behind — see regex bug."
         )
@@ -244,7 +250,7 @@ class TestStripBannerSafety:
         banner_out = cell["outputs"][0]
         assert banner_out["output_type"] == "display_data"
         for line in banner_out["data"]["text/html"]:
-            assert not any(sig in line for sig in BANNER_SIGNATURES), (
+            assert not any(sig in line for sig in PROBE_SIGNATURES), (
                 f"Banner signature leaked: {line!r}"
             )
 
@@ -254,11 +260,11 @@ class TestStripBannerSafety:
         cells = [_code(["x = 1\r\n"], outputs=[_banner_html()])]
         nb = _write_nb(tmp_path / "x.ipynb", cells)
 
-        pre = count_banner_lines(str(nb))
+        pre = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert pre == 3
         outputs1, fixed1 = strip_banner_in_place(str(nb))
         assert outputs1 == 1 and fixed1 == pre
-        assert count_banner_lines(str(nb)) == 0
+        assert count_banner_lines(str(nb), PROBE_SIGNATURES) == 0
 
         # Read bytes after first strip, run strip again, compare bytes.
         with open(nb, "rb") as f:
@@ -299,14 +305,15 @@ class TestStripBannerSafety:
         assert "image/png" in out["data"]   # preserved
         assert out["data"]["image/png"] == "iVBORw0KGgoAAAANSUhEUgAA..."
         for line in out["data"]["text/html"]:
-            assert not any(sig in line for sig in BANNER_SIGNATURES)
+            assert not any(sig in line for sig in PROBE_SIGNATURES)
 
     def test_strip_string_form_banner(self, tmp_path):
         # The newer .NET Interactive kernel emits the banner as a single inline
-        # ``text/html`` STRING (not a list). The strip must handle this case:
-        # replace the whole string with ``""`` (empty string = no display)
-        # while preserving the surrounding ``data: {...}`` dict and the
-        # ``outputs: [...]`` shape.
+        # ``text/html`` STRING (not a list). The strip must handle this case by
+        # dropping the banner output entirely. Blanking the string instead (the
+        # pre-#20190 behaviour) left an empty ``display_data`` envelope that no
+        # later run could see again — with no banner left, the tool skips the
+        # notebook, so the residue was permanent.
         banner = {
             "output_type": "display_data",
             "data": {"text/html": _banner_html_string()},
@@ -335,13 +342,11 @@ class TestStripBannerSafety:
             new_nb = json.load(f)
         cell = new_nb["cells"][0]
         assert cell["execution_count"] == 7
-        assert len(cell["outputs"]) == 2
-        assert cell["outputs"][1] == other_output  # byte-identical
-        sanitized = cell["outputs"][0]["data"]["text/html"]
-        assert sanitized == ""  # banner replaced with empty string
-        # And the data key is still there (just empty).
-        assert "text/html" in cell["outputs"][0]["data"]
-        assert cell["outputs"][0]["output_type"] == "display_data"
+        # The banner output is gone; the neighbour is byte-identical.
+        assert len(cell["outputs"]) == 1
+        assert cell["outputs"][0] == other_output
+        # And no empty envelope was left in its place (#20190).
+        assert count_empty_envelopes(str(nb)) == 0
 
     def test_string_form_idempotent(self, tmp_path):
         # String-form strip must also be byte-stable on second invocation.
@@ -379,7 +384,7 @@ class TestStripBannerSafety:
         ]
         nb = _write_nb(tmp_path / "x.ipynb", cells)
 
-        pre = count_banner_lines(str(nb))
+        pre = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert pre == 4  # 3 from list + 1 from string
 
         outputs_with_banner, fixed = strip_banner_in_place(str(nb))
@@ -387,7 +392,7 @@ class TestStripBannerSafety:
         # fixed: 3 list elements + 1 string replacement = 4
         assert fixed == 4
 
-        residual = count_banner_lines(str(nb))
+        residual = count_banner_lines(str(nb), PROBE_SIGNATURES)
         assert residual == 0
 
     def test_list_banner_with_inner_brackets_in_string(self, tmp_path):
@@ -447,3 +452,122 @@ class TestStripBannerSafety:
         # No banner signature may survive.
         for line in cell["outputs"][0]["data"]["text/html"]:
             assert not any(sig in line for sig in BANNER_SIGNATURES)
+
+
+# ---------------------------------------------------------------------------
+# Empty display_data envelope (#20190)
+# ---------------------------------------------------------------------------
+
+def _empty_envelope() -> dict:
+    """The residue an older strip left on disk: banner removed, wrapper kept."""
+    return {"output_type": "display_data", "data": {"text/html": ""}, "metadata": {}}
+
+
+def _stream(text: str) -> dict:
+    return {"output_type": "stream", "name": "stdout", "text": [text]}
+
+
+class TestEmptyEnvelope:
+    def test_is_empty_envelope_matches_the_strip_residue(self):
+        assert is_empty_envelope(_empty_envelope())
+
+    @pytest.mark.parametrize("obj", [
+        {"output_type": "display_data", "data": {"text/html": "<b>x</b>"}, "metadata": {}},
+        # A second data key means the output carries something else too.
+        {"output_type": "display_data",
+         "data": {"text/html": "", "text/plain": "kept"}, "metadata": {}},
+        {"output_type": "stream", "name": "stdout", "text": [""]},
+        {"output_type": "display_data", "data": {"image/png": ""}, "metadata": {}},
+        {"output_type": "display_data", "data": {}, "metadata": {}},
+        "not-a-dict",
+        None,
+    ])
+    def test_is_empty_envelope_rejects_everything_else(self, obj):
+        assert not is_empty_envelope(obj)
+
+    def test_count_empty_envelopes(self, tmp_path):
+        cells = [
+            _code(["a"], outputs=[_empty_envelope(), _stream("ok")], execution_count=1),
+            _code(["b"], outputs=[_stream("ok")], execution_count=2),
+        ]
+        nb = _write_nb(tmp_path / "x.ipynb", cells)
+        assert count_empty_envelopes(str(nb)) == 1
+        # No banner is involved: the residue is invisible to the banner count,
+        # which is why it used to survive every later run of the tool.
+        assert count_banner_lines(str(nb)) == 0
+
+    def test_removes_inherited_envelope_without_banner(self, tmp_path):
+        cells = [_code(["a"], outputs=[_empty_envelope(), _stream("ok")],
+                       execution_count=4)]
+        nb = _write_nb(tmp_path / "x.ipynb", cells)
+
+        outputs_with_banner, fixed = strip_banner_in_place(str(nb))
+        assert outputs_with_banner == 0
+        assert fixed == 0  # nothing banner-related was rewritten
+
+        with open(nb, encoding="utf-8") as f:
+            new_nb = json.load(f)
+        cell = new_nb["cells"][0]
+        assert cell["execution_count"] == 4
+        assert len(cell["outputs"]) == 1
+        assert cell["outputs"][0] == _stream("ok")
+        assert count_empty_envelopes(str(nb)) == 0
+
+    def test_removes_envelope_between_real_outputs(self, tmp_path):
+        a, b = _stream("first"), _stream("last")
+        cells = [_code(["a"], outputs=[a, _empty_envelope(), b],
+                       execution_count=9)]
+        nb = _write_nb(tmp_path / "x.ipynb", cells)
+
+        strip_banner_in_place(str(nb))
+
+        with open(nb, encoding="utf-8") as f:
+            new_nb = json.load(f)
+        outs = new_nb["cells"][0]["outputs"]
+        assert len(outs) == 2
+        assert outs[0] == a
+        assert outs[1] == b
+        assert new_nb["cells"][0]["execution_count"] == 9
+
+    def test_removes_envelope_after_last_real_output(self, tmp_path):
+        # Cover the "head comma" branch: the envelope is the LAST element, so
+        # the comma before it has to go with it.
+        a = _stream("only")
+        cells = [_code(["a"], outputs=[a, _empty_envelope()], execution_count=9)]
+        nb = _write_nb(tmp_path / "x.ipynb", cells)
+
+        strip_banner_in_place(str(nb))
+
+        with open(nb, encoding="utf-8") as f:
+            new_nb = json.load(f)
+        outs = new_nb["cells"][0]["outputs"]
+        assert outs == [a]
+
+    def test_envelope_removal_idempotent(self, tmp_path):
+        cells = [_code(["a"], outputs=[_empty_envelope()], execution_count=1)]
+        nb = _write_nb(tmp_path / "x.ipynb", cells)
+
+        strip_banner_in_place(str(nb))
+        first = nb.read_text(encoding="utf-8")
+        strip_banner_in_place(str(nb))
+        assert nb.read_text(encoding="utf-8") == first
+        with open(nb, encoding="utf-8") as f:
+            new_nb = json.load(f)
+        assert new_nb["cells"][0]["outputs"] == []
+
+    def test_legitimate_outputs_are_untouched(self, tmp_path):
+        # Guard against over-reach: a notebook with real outputs must come out
+        # byte-identical (the removal is text-surgical, no re-serialization).
+        cells = [
+            _code(["a"], outputs=[_stream("ok\r\n")], execution_count=3),
+            _code(["b"], outputs=[{"output_type": "execute_result",
+                                   "data": {"text/plain": ["42"]},
+                                   "metadata": {}, "execution_count": 3}],
+                  execution_count=3),
+        ]
+        nb = _write_nb(tmp_path / "x.ipynb", cells)
+        before = nb.read_text(encoding="utf-8")
+
+        strip_banner_in_place(str(nb))
+
+        assert nb.read_text(encoding="utf-8") == before

@@ -45,7 +45,7 @@
     "fix_id": "bb-signature-resolution-positional",
     "description": "LEAN self.bb() signature is bb(symbol, period, k, moving_average_type=SIMPLE, resolution=None). The notebook code (and the first Phase C extraction) passed Resolution.MINUTE as the 4th positional arg, which LEAN interpreted as moving_average_type. Fixed by passing MovingAverageType.SIMPLE explicitly as arg 4 and Resolution.MINUTE as arg 5.",
     "evidence": "Runtime Error v1: 'Argument mismatch: argument 4 (moving_average_type) expected MovingAverageType, got Resolution' at main.py:36",
-    "applied_to": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance.ipynb cell 7 (LEAN_ALGORITHM triple-quoted string)"
+    "applied_to": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance-Python.ipynb cell 7 (LEAN_ALGORITHM triple-quoted string)"
   },
   "backtest_results_v2": {
     "tradeable_dates": 1461,

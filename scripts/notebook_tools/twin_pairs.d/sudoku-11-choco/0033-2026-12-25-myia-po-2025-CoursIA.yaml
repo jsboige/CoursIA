@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 871fa20e45bae6fd1eec5a252b6fafb3748eb847
+csharp_sha: ff9337c1d2f1afefb633036222e4a26ecb312f98
+content_python_sha: b13224b6d2d53cbfdd3785990585c4543d40249925e06c04d22f5c764457428f
+content_csharp_sha: 93f0c59f1faea15948cd79c810a2e66394ad091802a7fb81999816e84df94b0c
+rust_sha: 782b174bc196a81cc362e6bb71e8b0762dea9856
+content_rust_sha: eeb12a1089e6f6228a245fadb9f8a081e8e40d608a14318ddbd21fc38edac70d
+reason: 'Seule la prose du carnet Python change (mesure d''artefact retiree, affirmation
+  de chemin absolu corrigee selon le code, See #17636) ; ni code ni sortie. Jumeaux
+  C# et Rust : aucune affirmation equivalente.'
+audit_kind: manual

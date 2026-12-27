@@ -22,5 +22,5 @@ Archives lors du nettoyage Epic #1925 (juin 2026). Pour la documentation vivante
 |-------|---------|-------|
 | [phase-12a-production](genai-image/phase-12a-production/) | Production ComfyUI | 3 |
 | [phase-29-corrections-qwen-20251031-111200](genai-image/phase-29-corrections-qwen-20251031-111200/) | Corrections Qwen (2025-10-31) | 5 |
-| [phase-30-validation-sanctuarisation-docker-qwen](genai-image/phase-30-validation-sanctuarisation-docker-qwen/) | Validation sanctuarisation Docker Qwen | 9 |
+| [phase-30-qwen-docker](genai-image/phase-30-qwen-docker/) | Validation sanctuarisation Docker Qwen | 9 |
 | [phase-31-comfyui-auth](genai-image/phase-31-comfyui-auth/) | Authentification ComfyUI | 12 |

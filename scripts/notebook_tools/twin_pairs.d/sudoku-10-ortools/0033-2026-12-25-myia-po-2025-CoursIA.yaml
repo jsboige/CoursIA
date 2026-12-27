@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: a5cd0297996a13261a6bd0c9fbbd474e4b61b66c
+csharp_sha: 2f12f38fd7735e77e2b6b4f759c7a9dab803c619
+content_python_sha: a47500bafb7a28fff0b1c8fa5c10c630f5f49c5696fdb2a0cf63dd42f54560bc
+content_csharp_sha: ed3a71a8dbc5690c5db3a4bac8c56ab31388dd21fbbfeaa1acf33c23fad8c244
+reason: 'Seule la prose du carnet Python change (mesure d''artefact retiree et duree
+  contredite par la sortie corrigee, See #17636) ; ni code ni sortie. Passages correspondants
+  du jumeau C# relus : rien d''equivalent.'
+audit_kind: manual

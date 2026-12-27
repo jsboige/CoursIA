@@ -1,0 +1,15 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA
+python_sha: ee0156e294eeef58e8d728c8bfc922b06aca3e35
+csharp_sha: 471e3f80c3d6439d7240ee0d19f69dd7cfee995d
+content_python_sha: 41c320c9b944ff398a60b78f284238e4457c807c32d21f2dd5f5f0b0979eae0f
+content_csharp_sha: a95aeb6ffc2fbb1f1f37f8eae2d97a9e400aae4f28df787bd13fb6d063ccd0f4
+reason: '2026-12-10 : gh pr update-branch a ramene main (69 commits, merge abb772b5d94).
+  Cote Python le blob du carnet reste ee0156e2, inchange par la fusion, 14/14 cellules
+  de code executees et sorties de la PR conservees ; il differe de main (859d0c2c)
+  par la correction HDI, objet de cette PR. Cote C# le blob suit main a 471e3f80 (cellule
+  markdown de credit TP3, deja attestee en 0038) apres que l''attestation 0038 d''ai-01
+  a ramene la reference de la paire sur l''etat de main. Rebaseline des quatre SHAs
+  sur l''arbre fusionne, sans re-execution : aucune cellule de code touchee par la
+  fusion.'
+audit_kind: manual

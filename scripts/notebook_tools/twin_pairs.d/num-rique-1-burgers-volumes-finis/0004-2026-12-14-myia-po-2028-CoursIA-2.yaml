@@ -1,0 +1,9 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 1c9456d7b2786e84e9eeac0ad3bca28c0e14a010
+csharp_sha: e016a16f9fa4795cc3315100db03ae021c28dacf
+content_python_sha: b1944da6c1bca471999ee6438297bf99dae2cf6a4dee195bb58257fdd8384b1c
+content_csharp_sha: 49a4255018b6dc3867ef34f9e1386ddbd96dd0d73c5d98c82943188ffa641656
+reason: 'merge origin/main 9cf842451d : drift content par PRs main (re-exec/enrichissement),
+  attestation perimee'
+audit_kind: manual

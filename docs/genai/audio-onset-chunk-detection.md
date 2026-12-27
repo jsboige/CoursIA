@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-13
+
 # Onset-drop detection — classifier onset/mid/end des spans d'omission
 
 > Cadrage : issue [#19739](https://github.com/jsboige/CoursIA/issues/19739) — `feat(audio,#19692): phase 2 -- garde d'attaque ASR par chunk (onset-drop CV3 mesure, porte #17586 non conforme)`. Lane `myia-po-2027:CoursIA-2`, scope **CPU** (re-roll GPU hors périmètre ; l'extension GPU est la suite logique, à livrer par lane po-2023 ou po-2024 RTX 3090).
@@ -64,7 +66,7 @@ Le stdout ajoute un résumé compact : counts + 5 premiers onset_segments (lectu
 
 ## Tests
 
-`tests/test_onset_chunk.py` — **16 tests unitaires, tous verts** (c.1468).
+`MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/tests/test_onset_chunk.py` — **16 tests unitaires, tous verts** (c.1468).
 
 | Test | Vérifie |
 |---|---|

@@ -1,0 +1,11 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: 578c71f8406f11a5ed440a92507993b853839a9e
+csharp_sha: fef1464c1b32344a1dd4acef7673bcb25171f08f
+content_python_sha: de2a7e722f55d32d94f6c11658fd9bca7b28746ff86ac75527384aaf41e51aee
+content_csharp_sha: fa5f9836c50638e18522749f3409bf10b2bb27f98dbd5baaeabf7a416594b6a2
+reason: 'Audit manuel des deux carnets apres correction CSharp: les quantiles lineaires
+  et la valeur affichee pour la mediane bill_length_mm (44.4) correspondent a Pandas;
+  la figure SVG et les implementations restent des differences connues, et les exercices
+  restent des stubs executables.'
+audit_kind: manual

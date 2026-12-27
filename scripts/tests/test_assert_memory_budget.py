@@ -12,9 +12,13 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "tests"))
 
 from assert_memory_budget import (  # type: ignore  # noqa: E402
+    DEFAULT_RUNNER_SLOTS,
     PO2024_VM_RAM_GIB,
+    SLOTS_ENV_BY_LEG,
     BudgetSnapshot,
     CompositionFamily,
+    _deployed_unit_text,
+    _execstart_instances,
     assert_memory_budget,
     lookup_slice,
     lookup_vm_ram_gib,
@@ -383,6 +387,125 @@ def test_from_deployed_units_reads_cap_from_environment(tmp_path):
     assert snap.composition["waiters"].total_gib == 1.0
 
 
+# -- Tests pour la base RSS des waiters (#22532, symetrie memoire #15574) --
+
+
+def test_from_deployed_units_counts_waiters_at_declared_rss(tmp_path):
+    """#22532 : RSS declare -> la famille waiters est comptee au RSS, pas au cap.
+
+    Le cap docker reste le cap (regle #15202 : on ne touche pas aux bornes des
+    jobs) ; seule la BASE DE COMPTAGE budgetaire change. Un organe qui
+    compterait encore 6 x 512 Mo annoncerait 3 Go la ou la machine reserve
+    6 x 192 Mo = 1,125 Go -- exactement la reservation fantome que la PR ferme.
+    """
+    (tmp_path / "coursia-runner.service").write_text(
+        "[Service]\nExecStart=/usr/local/bin/coursia-runner-start.sh start 2\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "coursia-waiters.service").write_text(
+        "[Service]\nEnvironment=COURSIA_RUNNER_WAITER_MEMORY=512m\n"
+        "ExecStart=/usr/local/bin/coursia-waiters-start.sh 6\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "coursia-lean.service").write_text(
+        "[Service]\nExecStart=/usr/local/bin/coursia-lean-start.sh 2\n",
+        encoding="utf-8",
+    )
+    dropin_dir = tmp_path / "po-2024" / "coursia-waiters.service.d"
+    dropin_dir.mkdir(parents=True)
+    (dropin_dir / "10-sizing.conf").write_text(
+        "[Service]\nEnvironment=COURSIA_RUNNER_WAITER_RSS_MB=192\n",
+        encoding="utf-8",
+    )
+
+    snap = BudgetSnapshot.from_deployed_units("po-2024", tmp_path)
+    fam = snap.composition["waiters"]
+    assert fam.instances == 6
+    assert fam.cap_gib == 0.5  # le cap reste le cap
+    assert fam.counted_gib == pytest.approx(192 / 1024)
+    assert fam.total_gib == pytest.approx(6 * 192 / 1024)  # 1.125, pas 3.0
+    # Les autres familles restent comptees au cap.
+    assert snap.composition["start"].counted_gib is None
+    assert snap.composition["lean"].counted_gib is None
+    assert "RSS declare" in snap.notes
+    # La somme suit la base comptee : 2x1.5 + 1.125 + 2x6 = 16.125 GiB.
+    assert snap.composition_total_gib == pytest.approx(16.125, abs=0.01)
+
+
+def test_from_deployed_units_without_rss_declaration_counts_cap(tmp_path):
+    """Sans declaration RSS : repli conservateur au cap, et rien d'autre ne bouge."""
+    (tmp_path / "coursia-runner.service").write_text(
+        "[Service]\nExecStart=/usr/local/bin/coursia-runner-start.sh start 2\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "coursia-waiters.service").write_text(
+        "[Service]\nEnvironment=COURSIA_RUNNER_WAITER_MEMORY=512m\n"
+        "ExecStart=/usr/local/bin/coursia-waiters-start.sh 6\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "coursia-lean.service").write_text(
+        "[Service]\nExecStart=/usr/local/bin/coursia-lean-start.sh 2\n",
+        encoding="utf-8",
+    )
+    snap = BudgetSnapshot.from_deployed_units("po-2024", tmp_path)
+    fam = snap.composition["waiters"]
+    assert fam.counted_gib is None
+    assert fam.total_gib == pytest.approx(6 * 0.5)  # 3.0 au cap
+    assert "RSS declare" not in snap.notes
+    # 2x1.5 + 6x0.5 + 2x6 = 3 + 3 + 12 = 18.0 GiB, tout au cap.
+    assert snap.composition_total_gib == pytest.approx(18.0, abs=0.01)
+
+
+def test_from_deployed_units_real_po2024_rss_basis_matches_dropin():
+    """Sur le depot reel : le drop-in po-2024 declare le RSS (#22532).
+
+    Si la declaration disparaissait du drop-in sans que l'organe ne bouge, la
+    composition budgetaire remonterait silencieusement de ~1,9 Go et l'ecart
+    redeviendrait invisible a l'organe offline. Le test re-parse le drop-in :
+    l'organe n'est pas cru sur parole.
+    """
+    import re as _re
+
+    persist = REPO_ROOT / "scripts" / "ci" / "docker" / "linux-runner" / "persist"
+    dropin = persist / "po-2024" / "coursia-waiters.service.d" / "10-sizing.conf"
+    assert dropin.is_file()
+    m = _re.search(
+        r"^Environment=COURSIA_RUNNER_WAITER_RSS_MB=(\d+)",
+        dropin.read_text(encoding="utf-8"),
+        _re.MULTILINE,
+    )
+    assert m, "declaration RSS attendue dans le drop-in po-2024 (#22532)"
+    rss_mib = int(m.group(1))
+
+    snap = BudgetSnapshot.from_deployed_units("po-2024")
+    fam = snap.composition["waiters"]
+    assert fam.counted_gib == pytest.approx(rss_mib / 1024)
+    assert fam.total_gib == pytest.approx(fam.instances * rss_mib / 1024)
+    assert fam.cap_gib == 0.5
+
+
+def test_assert_details_show_both_rss_and_cap():
+    """La ligne de detail dit les DEUX : base comptee ET cap non compte.
+
+    Un total affiche sans le cap ecarte rend l'ecart inintelligible -- le
+    lecteur ne peut plus reconcilier l'organe offline avec le garde supervise.
+    """
+    snap = BudgetSnapshot(
+        machine="test",
+        composition={
+            "waiters": CompositionFamily(
+                instances=6, cap_gib=0.5, total_gib=1.125, counted_gib=192 / 1024
+            )
+        },
+        composition_total_gib=1.125,
+    )
+    result = assert_memory_budget(snap, vm_total_gib=23.47, slice_memory_max_gib=22.0)
+    joined = "\n".join(result.details)
+    assert "RSS declare" in joined
+    assert "cap 0.50 GiB/slot non compte" in joined
+    assert result.verdict == "OK"
+
+
 def test_from_deployed_units_missing_unit_raises(tmp_path):
     """Une jambe absente leve : l'organe ne devine pas un effectif."""
     (tmp_path / "coursia-runner.service").write_text(
@@ -394,11 +517,90 @@ def test_from_deployed_units_missing_unit_raises(tmp_path):
 
 
 def test_from_deployed_units_missing_execstart_raises(tmp_path):
-    """Unite presente mais ExecStart illisible : refus, pas d'effectif invente."""
+    """Unite presente mais ExecStart illisible : refus, pas d'effectif invente.
+
+    Seules les jambes SANS source de repli (waiters, lean) sont dans ce cas :
+    la jambe `start` a un repli declare -- le defaut du wrapper (1) -- et
+    l'absence de nombre n'y est plus une illisibilite.
+    """
     for unit in ("coursia-runner.service", "coursia-waiters.service", "coursia-lean.service"):
         (tmp_path / unit).write_text("[Service]\nDescription=vide\n", encoding="utf-8")
     with pytest.raises(FileNotFoundError):
         BudgetSnapshot.from_deployed_units("po-2024", tmp_path)
+
+
+# --- Effectif de la jambe `start` : la source du wrapper, pas l'ExecStart ------
+# L'unite d'ai-01 ne porte plus de nombre dans son ExecStart depuis le
+# 2026-12-25 : le wrapper resout N par argument, sinon COURSIA_RUNNER_SLOTS,
+# sinon 1. L'organe doit lire LA MEME source, sinon la jambe `start` d'ai-01
+# sort en 2 (unite « illisible ») au lieu de rendre un verdict.
+
+
+def test_execstart_slots_reads_environment_when_no_number():
+    """Sans nombre dans l'ExecStart, l'effectif vient de COURSIA_RUNNER_SLOTS."""
+    text = (
+        "[Service]\n"
+        "ExecStart=/usr/local/bin/coursia-runner-start.sh\n"
+        "Environment=COURSIA_RUNNER_SLOTS=2\n"
+    )
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") == 2
+
+
+def test_execstart_slots_default_is_one_without_environment():
+    """Ni nombre ni variable : le defaut du wrapper (1), pas un refus."""
+    text = "[Service]\nExecStart=/usr/local/bin/coursia-runner-start.sh\n"
+    assert (
+        _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS")
+        == DEFAULT_RUNNER_SLOTS
+    )
+
+
+def test_execstart_slots_argument_wins_over_environment():
+    """L'argument de l'ExecStart reste prioritaire -- ordre du wrapper."""
+    text = (
+        "[Service]\n"
+        "ExecStart=/usr/local/bin/coursia-runner-start.sh 1\n"
+        "Environment=COURSIA_RUNNER_SLOTS=2\n"
+    )
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") == 1
+
+
+def test_execstart_slots_illisible_environment_is_refused():
+    """Une variable declaree mais illisible rend None : pas d'effectif invente."""
+    text = (
+        "[Service]\n"
+        "ExecStart=/usr/local/bin/coursia-runner-start.sh\n"
+        "Environment=COURSIA_RUNNER_SLOTS=beaucoup\n"
+    )
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") is None
+
+
+def test_execstart_legacy_number_still_read():
+    """Le nombre historique de l'ExecStart reste lu (autres sieges)."""
+    text = "[Service]\nExecStart=/usr/local/bin/coursia-runner-start.sh start 8\n"
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") == 8
+
+
+def test_execstart_leg_without_repli_stays_illisible():
+    """Une jambe sans variable de repli garde l'ancien comportement : refus."""
+    text = "[Service]\nExecStart=/usr/local/bin/coursia-waiters-start.sh\n"
+    assert _execstart_instances(text, "coursia-waiters-start.sh", None) is None
+
+
+def test_ai01_deployed_start_leg_reads_one_slot():
+    """Sur les fichiers REELS d'ai-01, la jambe `start` vaut 1 slot.
+
+    Le controle est sur le depot lui-meme, pas sur une fixture : c'est la
+    configuration reellement deposee que l'organe doit lire.
+    """
+    from assert_memory_budget import PERSIST_DIR
+
+    text, files = _deployed_unit_text("ai-01", "coursia-runner.service", PERSIST_DIR)
+    assert files, "l'unite deposee d'ai-01 est introuvable"
+    assert (
+        _execstart_instances(text, "coursia-runner-start.sh", SLOTS_ENV_BY_LEG["start"])
+        == DEFAULT_RUNNER_SLOTS
+    )
 
 
 def test_cli_default_reads_deployed_units_not_snapshot():

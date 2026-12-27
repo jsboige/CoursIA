@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: e11e7ca98938192e4544caac2b52e4e1adf5d5e6
+csharp_sha: 8d68479616843de1ed5efdb0145dd20f14c5434d
+content_python_sha: ca6f51119ddcd0059ae962b8e6722ce616a99e81a6300c2b983f4007590a996a
+content_csharp_sha: 72c5844f87c7869b76d482fc5d5f46addf59b9eccc3c6748d3f5fac9c42e9906
+reason: 'Markdown seul, cellule 23 des deux cotes : la phrase CSharp sur les 11 occurrences
+  sorry est alignee sur la sortie de la cellule 16 (9 RepeatedGames, 2 ProgramGames,
+  2 sorry en preuve dans RepeatedGames), la date de la lecture courante Python passe
+  de 17/12 a 24/12. Aucune cellule de code ni aucune sortie modifiee ; la parite semantique
+  est conservee.'
+audit_kind: manual

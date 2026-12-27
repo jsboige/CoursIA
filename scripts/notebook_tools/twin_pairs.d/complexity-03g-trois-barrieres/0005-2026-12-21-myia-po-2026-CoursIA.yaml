@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: 81cdf2291ca556d6345b4e281005a641a0dbaeda
+csharp_sha: a17e0a0564e1652a9cc79b2ded6ebdaa135df650
+content_python_sha: a15a03fead9d742b14e71540a339d747028f2b01c34938a3cefe9533b9741645
+content_csharp_sha: af02f954fbd622e59cbfb2d50e07fd9902cd533e5b9b6830c2ee4dc396a52f19
+reason: 'jalon 4 volet C de #28430 : le jumeau Rust de Coalitions-04 rejoint le lien
+  sortant de la cellule 31, edition symetrique cote Python et cote C#. Markdown seul,
+  0 cellule code, 0 sortie, 0 execution_count. Les deux carnets lus par la lane.'
+audit_kind: manual

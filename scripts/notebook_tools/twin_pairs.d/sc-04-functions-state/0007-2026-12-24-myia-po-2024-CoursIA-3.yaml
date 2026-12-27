@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 501a1df963d8ecb7e9fd01aa38b354415b0dac7e
+csharp_sha: 8c3676c7aecaeaf1a86f34526fb09e513d1812ec
+content_python_sha: b1cc53546e35372ae12179c1254eb05bba7b08bb7e1420dca9524ef4df51d3fa
+content_csharp_sha: 9487e908c55d799d7ef3dcd65a422b9b7886226ae268fca8546a059f40ebf26a
+reason: 'Relecture des deux carnets et de leurs sorties apres reexecution sur une
+  chaine anvil neuve. SpecialFunctions porte la meme fallback() des deux cotes, et
+  les trois essais rendent les memes valeurs : appel inconnu accepte avec fallbackCalls
+  = 1, transfert de 0.05 ETH avec donnees qui porte le solde a 0.15 ETH sans toucher
+  receivedTotal (0.1 ETH), et refus par le contrat sans fallback. Le refus se lit
+  par ContractLogicError en Python et par un recu de statut 0 en C#. Les exercices
+  vont de 1 a 3 dans les deux carnets, dans un ordre different : le coffre-fort est
+  l''exercice 1 en Python et l''exercice 2 en C#.'
+audit_kind: manual

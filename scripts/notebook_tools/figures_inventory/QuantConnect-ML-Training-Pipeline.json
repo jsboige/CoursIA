@@ -6,7 +6,7 @@
   "total_bytes": 1380779,
   "figures": [
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/ML-Research-Template.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-01-ML-Research-Template-Python.ipynb",
       "cell_index": 4,
       "output_index": 0,
       "width": 1388,
@@ -15,7 +15,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/ML-Research-Template.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-01-ML-Research-Template-Python.ipynb",
       "cell_index": 7,
       "output_index": 0,
       "width": 989,
@@ -24,7 +24,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb",
       "cell_index": 15,
       "output_index": 0,
       "width": 1389,
@@ -33,7 +33,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb",
       "cell_index": 21,
       "output_index": 0,
       "width": 1389,
@@ -42,7 +42,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb",
       "cell_index": 31,
       "output_index": 0,
       "width": 1390,
@@ -51,7 +51,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb",
       "cell_index": 35,
       "output_index": 1,
       "width": 1390,
@@ -60,7 +60,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb",
       "cell_index": 39,
       "output_index": 1,
       "width": 1390,
@@ -69,7 +69,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/hmm_alpha_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-09-HMM-Alpha-Research-Python.ipynb",
       "cell_index": 44,
       "output_index": 1,
       "width": 989,
@@ -78,7 +78,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m11e_ensemble_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-14-M11e-Ensemble-Research-Python.ipynb",
       "cell_index": 6,
       "output_index": 1,
       "width": 832,
@@ -87,7 +87,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m11e_ensemble_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-14-M11e-Ensemble-Research-Python.ipynb",
       "cell_index": 8,
       "output_index": 1,
       "width": 765,
@@ -96,7 +96,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m11e_ensemble_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-14-M11e-Ensemble-Research-Python.ipynb",
       "cell_index": 10,
       "output_index": 0,
       "width": 839,
@@ -105,7 +105,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m12_har_rv_j_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb",
       "cell_index": 6,
       "output_index": 0,
       "width": 715,
@@ -114,7 +114,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m12_har_rv_j_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb",
       "cell_index": 8,
       "output_index": 2,
       "width": 540,
@@ -123,7 +123,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m12_har_rv_j_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb",
       "cell_index": 10,
       "output_index": 1,
       "width": 711,
@@ -132,7 +132,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "cell_index": 6,
       "output_index": 0,
       "width": 719,
@@ -141,7 +141,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "cell_index": 8,
       "output_index": 2,
       "width": 540,
@@ -150,7 +150,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m15_lstm_rv_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-16-M15-LSTM-RV-Research-Python.ipynb",
       "cell_index": 10,
       "output_index": 1,
       "width": 702,
@@ -159,7 +159,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m4_dlinear_vol_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
       "cell_index": 6,
       "output_index": 1,
       "width": 706,
@@ -168,7 +168,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m4_dlinear_vol_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
       "cell_index": 8,
       "output_index": 2,
       "width": 540,
@@ -177,7 +177,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m5_hmm_regime_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb",
       "cell_index": 6,
       "output_index": 1,
       "width": 779,
@@ -186,7 +186,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m5_hmm_regime_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb",
       "cell_index": 8,
       "output_index": 1,
       "width": 809,
@@ -195,7 +195,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m5_hmm_regime_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb",
       "cell_index": 10,
       "output_index": 0,
       "width": 816,
@@ -204,7 +204,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m9_tft_vol_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb",
       "cell_index": 6,
       "output_index": 1,
       "width": 790,
@@ -213,7 +213,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m9_tft_vol_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb",
       "cell_index": 8,
       "output_index": 1,
       "width": 690,
@@ -222,7 +222,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/m9_tft_vol_research.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-13-M9-TFT-Vol-Research-Python.ipynb",
       "cell_index": 10,
       "output_index": 0,
       "width": 781,
@@ -231,7 +231,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/research_l3_trend.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-06-L3-Trend-Python.ipynb",
       "cell_index": 6,
       "output_index": 1,
       "width": 688,
@@ -240,7 +240,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/research_l3_trend.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-06-L3-Trend-Python.ipynb",
       "cell_index": 8,
       "output_index": 1,
       "width": 690,
@@ -249,7 +249,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/research_l4_decision_transformer.ipynb",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
       "cell_index": 7,
       "output_index": 0,
       "width": 1486,

@@ -1,0 +1,10 @@
+- name: "Dynamics-04 Open-Source-Game-Theory"
+  family: GameTheory/Dynamics
+  python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand des deux carnets (Python 40 cellules dont 11 de code, C# 37 dont 11 ; 0 cellule non executee, 0 erreur des deux cotes ; exercices 1 a 4 de part et d'autre). Les deux cotes implementent le tournoi de dilemme itere a la main (Python : itertools seul ; C# : BCL .NET), aucune bibliotheque de jeu n'est invoquee d'un cote ni de l'autre."
+    - "Ecart de comptage corrige a l'audit, pas une divergence de contenu : le carnet C# portait trois cellules de titre nues, immediatement suivies d'une cellule dont le corps repetait le meme titre (`## 2.`, `## 6.`, `## 8.`). Les trois cellules nues sont retirees dans cette tranche (markdown seul, aucune cellule de code touchee, aucune re-execution due) : les deux carnets portent desormais la meme sequence de titres, et le C# passe de 40 a 37 cellules."
+    - "Deux titres different par le vocabulaire du noyau, pas par le plan : §5 « Verificateur independant : reproduire la matrice » cote Python contre « Verificateurs natifs : reproduire la matrice » cote C# ; §7 differe par l'accentuation seule (« repetition » / « repetition » accentue selon le cote)."
+    - "Le troisieme organe de verification n'est pas le meme des deux cotes : le carnet Python lance un verificateur externe (`scripts/notebook_tools/verify_program_games_table.py`) par `subprocess`, quand le carnet C# porte ses verificateurs dans le noyau. Les deux rendent 25/25 confrontations d'accord ; l'independance des organes est donc structurelle et non identique."

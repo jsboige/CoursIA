@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 2a6cd2ccb92aa19c48f715663ebe4c838163a609
+csharp_sha: 32e7f194dd4d7b4289cdc146d5e3131c4342bf38
+content_python_sha: 4fa6ff3118467c1fdb4f66b58dfc7ff15fc954f3a5f9ca718b87190cd84a8895
+content_csharp_sha: 684fe5962a3ade0bef79b8eb8214182f2bd38703d1bae70bf43d379b118b89f3
+reason: '#32354, edition markdown seule de 05e-CSharp (cellule 31, s05e-cs-final)
+  : clause et les pieces d''origine dans Search-05 en C# retiree (fausse depuis la
+  coupe #31826 ; ces pieces, le pont et le bras, vivent dans le present carnet). Aucun
+  code ni sortie modifie ; le lien navigation vers Search-05-CSharp (socle GeneticAlgorithm)
+  reste exact. Le blob Python de la paire (2a6cd2cc) differe du dernier audit enregistre
+  (c0458fa6) : deplacement sur main depuis la base de cette branche, hors perimetre
+  de cette PR ; audit manuel de forme, re-attestation en derniere operation'
+audit_kind: manual

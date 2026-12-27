@@ -34,8 +34,8 @@ mesurees sur ml-datascience + planners), l'outil tranche au lieu de refuser :
   idempotent (0 ligne modifiee) ;
 - notebook absent du disque (archive) : garde la derniere occurrence telle
   quelle (pas de source a laquelle se referer) ;
-- fusionne les colonnes cibles non vides des occurrences ecartees -- une
-  traduction deposee n'est JAMAIS ecrasee par une chaine vide.
+- fusionne une traduction avec son hash et sa provenance comme un bloc issu
+  d'une meme occurrence ; refuse les divergences impossibles a conserver.
 Le mode byte-identique historique reste le comportement par défaut.
 """
 
@@ -52,7 +52,7 @@ KEY_COLUMNS = 2  # notebook, cell_id
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from extract_cells_to_csv import PIVOT_LANG, TARGET_LANGS, extract_notebook  # noqa: E402
+from extract_cells_to_csv import PIVOT_LANG, TARGET_LANGS, extract_notebook, cell_hash  # noqa: E402
 
 
 def serialize(rows: list[list[str]]) -> str:
@@ -88,24 +88,50 @@ def dedup(rows: list[list[str]]) -> tuple[list[list[str]], int, list[str]]:
     return [header, *kept], removed, errors
 
 
+class AmbiguousTargetError(ValueError):
+    """La resolution ne peut pas conserver une cible sans inventer de lien."""
+
+
+def _target_bundle(occurrences, col, lang, notebook, cell_id):
+    """Retourne indices et donneur unique compatible, ou refuse l'ambiguite."""
+    names = [f"{kind}_{lang}" for kind in ("text", "hash", "src_hash")
+             if f"{kind}_{lang}" in col]
+    indices = [col[name] for name in names]
+    present = [row for row in occurrences if any(row[i] for i in indices)]
+    if not present:
+        return indices, None
+
+    values = [{row[i] for row in present if row[i]} for i in indices]
+    donor = None
+    if all(len(v) <= 1 for v in values):
+        donor = next((row for row in present
+                      if all(not vals or row[i] in vals
+                             for i, vals in zip(indices, values))), None)
+    if donor is not None:
+        text_idx, hash_idx = col.get(f"text_{lang}"), col.get(f"hash_{lang}")
+        if (text_idx is not None and hash_idx is not None
+                and donor[text_idx] and donor[hash_idx]
+                and cell_hash(donor[text_idx]) != donor[hash_idx]):
+            donor = None
+    if donor is None:
+        raise AmbiguousTargetError(
+            f"fusion cible ambigue : {notebook} cell_id={cell_id} lang={lang} ; aucune ecriture")
+    return indices, donor
+
+
 def resolve(
     rows: list[list[str]], repo_root: Path, src_lang: str = PIVOT_LANG
 ) -> tuple[list[list[str]], dict, list[str]]:
     """Deduplique en tranchant les divergences au notebook courant (#21489).
 
-    Retourne (lignes resolues, stats, erreurs). Les occurrences ecartees sont
+    Retourne (lignes resolues, stats, avertissements). Une cible ambigue leve
+    AmbiguousTargetError sans exposer de resultat partiel. Les occurrences ecartees sont
     supprimees ; l'occurrence gardee reste a SA position (ordre relatif des
-    lignes conserves inchange). Colonnes cibles = text_<lang>/hash_<lang> pour
-    lang != src_lang : fusion non-vide-sur-vide uniquement.
+    lignes conserves inchange). Les champs text/hash/src_hash d'une langue
+    sont repris ensemble, sans choisir independamment leurs occurrences.
     """
-    header, body = rows[0], rows[1:]
+    header, body = rows[0], [row.copy() for row in rows[1:]]
     col = {name: idx for idx, name in enumerate(header)}
-    target_cols = [
-        f"{kind}_{lang}"
-        for lang in TARGET_LANGS
-        for kind in ("text", "hash")
-        if lang != src_lang
-    ]
     pivot_text_col = f"text_{src_lang}"
     pivot_hash_col = f"hash_{src_lang}"
 
@@ -166,7 +192,8 @@ def resolve(
             keep[col["src_hash"]] = fresh["src_hash"]
             keep[col[pivot_text_col]] = fresh[pivot_text_col]
             keep[col[pivot_hash_col]] = fresh[pivot_hash_col]
-            keep[col["translate_policy"]] = fresh["translate_policy"]
+            if "translate_policy" in col:
+                keep[col["translate_policy"]] = fresh["translate_policy"]
             if match is not None:
                 stats["kept_pivot_match"] += 1
             else:
@@ -184,12 +211,16 @@ def resolve(
                 f"WARNING cle orpheline dupliquee, derniere occurrence conservee : "
                 f"{nb_rel} cell_id={cell_id}"
             )
-        for occ in occs:
-            if occ is keep:
+        # Un bloc de langue vient d'une seule occurrence compatible.
+        for lang in TARGET_LANGS:
+            if lang == src_lang:
                 continue
-            for name in target_cols:
-                if not keep[col[name]] and occ[col[name]]:
-                    keep[col[name]] = occ[col[name]]
+            indices, donor = _target_bundle(occs, col, lang, nb_rel, cell_id)
+            if donor is None:
+                continue
+            for i in indices:
+                if keep[i] != donor[i]:
+                    keep[i] = donor[i]
                     stats["target_values_merged"] += 1
         drop.update(i for i, o in zip(idxs, occs) if o is not keep)
         stats["keys_resolved"] += 1
@@ -247,7 +278,11 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        resolved, stats, warnings = resolve(rows, args.repo_root, args.src_lang)
+        try:
+            resolved, stats, warnings = resolve(rows, args.repo_root, args.src_lang)
+        except AmbiguousTargetError as exc:
+            print(f"ERREUR: {exc}", file=sys.stderr)
+            return 1
         order_before = notebook_order(rows)
         order_after = notebook_order(resolved)
         if order_before != order_after:

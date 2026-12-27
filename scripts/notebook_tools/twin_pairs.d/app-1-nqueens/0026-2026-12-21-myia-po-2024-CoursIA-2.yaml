@@ -1,0 +1,9 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA-2
+python_sha: d17fabc5fe3eea9bc9152668b663f6e6ad6544ce
+csharp_sha: 8c3be915d47fdb03e49b3f684eb13447e1edce49
+content_python_sha: 340338343530fb6c5dabc49a2bc895114bba6b130fb9d9126287b7338d4a4413
+content_csharp_sha: cbfed13c4a4ac839f71313e3f43d83054a8af337253bc13ad9084e2e3cce5ea1
+reason: markdown-only attribution fix Python-side (historique Minton 1992 / Sosic
+  & Gu 1990), CSharp twin has no Historique table
+audit_kind: manual

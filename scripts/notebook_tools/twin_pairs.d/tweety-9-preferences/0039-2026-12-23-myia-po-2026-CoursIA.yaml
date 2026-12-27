@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: 7ef7cc067f475ea9da62d17743498e597c12cb90
+csharp_sha: 2fe77d064ffb92b4c85cabdc1979612acc3d06f2
+content_python_sha: 368d37f253dfed689fdf0458e3b2498149d70df4845969e3bf63f5fc48af0eaf
+content_csharp_sha: d02cb95bee9a31a6da9d196ddf1dd7a3077a84fd51811f246b3081d82504a789
+reason: 'Markdown seul : (a) note d''initialisation (cellule 2), cas ''sinon un JDK
+  installe sur le systeme, que JPype trouve sans JAVA_HOME'' ajoute apres JAVA_HOME
+  ; (b) retrait d''un element de texte vide inerte dans une cellule markdown. Aucune
+  cellule de code touchee, aucune re-execution due (C.2/C.3). Jumeau C# intact ; l''axe
+  de parite semantique (IKVM vs JPype sur le meme moteur Java) est inchange.'
+audit_kind: manual

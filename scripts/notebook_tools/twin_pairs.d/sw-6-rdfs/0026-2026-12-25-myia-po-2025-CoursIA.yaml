@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 5cf47c2942d80c2fd4f3742169e5d74735847ad4
+csharp_sha: 70a2e701e920abeeb4f30c9b0b2d4c91cea640a6
+content_python_sha: 4fb78dc96f0d426245d4b286c015538c09af3f799c3a5f96940ba193362582a0
+content_csharp_sha: 63ad884086ed114276745ffd5932fa9d9824345f3f6b68992ebffd7a6e7120c1
+rust_sha: 0ccc60b51519ec118ef598f5d9bfe77761162a57
+content_rust_sha: 49addd6dd5a12388ee51457fa605de15109ff6bd28bfe4843077883960062e8b
+reason: 'Lot 9 de #33768 : corrections de prose du cote Python seul (7 cellules :
+  18, 24, 26, 29, 30, 34, 38) -- rdfs7 = heritage par sous-propriete, rdfs5 = transitivite
+  des sous-proprietes, rdfs3 type les objets, rdfs:Resource vient de rdfs4a/4b. Relu
+  contre le cote Rust deja corrige et contre le code d''owlrl (RDFSClosure.py). Re-execute
+  sous owlrl 7.1.4 : les 13 cellules de code rendent le meme texte qu''avant. Le cote
+  C# n''est pas touche : ses cellules 17 et 36 portent encore l''erreur rdfs5, signalee
+  sur #33768.'
+audit_kind: manual

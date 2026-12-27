@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA
+python_sha: 63cb9e3e39fc41c1f3279048d0293064e6fd5a85
+csharp_sha: 774d8682520736e72b95e06805c515bc53410689
+content_python_sha: edc8aac61efe690788d53ec2e6deefc62c515437b821a8d7523d728fe37a19c6
+content_csharp_sha: fa410bc91de934c5ff97176e223ca77aa2b56838a1fa2e911f7b6b90c9962137
+reason: 'PR 31408 retire la ligne de credit de prose du cote Python (7cea4ad7). Verifie
+  : le cote C# n''a jamais porte cette ligne (grep ''Resolution redigee'' absent a
+  la base) — retrait unilaterale legitime, pas desynchronisation. Sujet de la PR (issue
+  31362).'
+audit_kind: manual

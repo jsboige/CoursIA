@@ -127,7 +127,7 @@ Ce cours est organise en 3 decks thematiques :
 
 </div>
 
-> Notebook: QC-Py-01-Setup.ipynb
+> Notebook: QC-Py-01-Setup-Python.ipynb
 
 ---
 
@@ -419,7 +419,7 @@ imageClass: top-right visible
 
 </div>
 
-> Notebook: QC-Py-11-Technical-Indicators.ipynb
+> Notebook: QC-Py-11-Technical-Indicators-Python.ipynb
 
 ---
 layout: image-overlay
@@ -550,7 +550,7 @@ imageClass: mid-right visible
 
 </div>
 
-> Notebook: QC-Py-09-Order-Types.ipynb
+> Notebook: QC-Py-09-Order-Types-Python.ipynb
 
 ---
 
@@ -692,9 +692,15 @@ imageClass: mid-right visible
 
 </div>
 
-> Notebook: QC-Py-12-Backtesting-Analysis.ipynb
+> Notebook: QC-Py-12-Backtesting-Analysis-Python.ipynb
 
 ---
+
+<style scoped>
+/* La 4e section (« Evolution du Marche ») sortait du canvas : bas a 562 px
+   pour 552 au scanner DOM, encre en bas d'export (EPIC #11508, L2). */
+.slidev-layout { font-size: 0.88em; }
+</style>
 
 # Stratégies Plausibles et leurs Pieges (1/2)
 

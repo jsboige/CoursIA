@@ -21,7 +21,7 @@ A pedagogical Lean 4 project (with Mathlib) proving the **admissibility of the d
 
     h⁺ ≤ h*
 
-where `h⁺` (resp. `h*`) is the cost of the optimal relaxed plan (resp. optimal real plan): **every real plan is a relaxed plan**, hence the minimum over relaxed plans is below the minimum over real plans. This admissibility formally justifies the FF / h_add / h_max relaxation heuristics at the heart of classical planning.
+where `h⁺` (resp. `h*`) is the cost of the optimal relaxed plan (resp. optimal real plan): **every real plan is a relaxed plan**, hence the minimum over relaxed plans is below the minimum over real plans. This formally establishes that `h⁺` is admissible, and therefore `h_max`, which never exceeds `h⁺`. The `h_add` and FF heuristics, drawn from the same relaxation, may on the contrary overestimate.
 
 See issue #4053 (Lean roadmap #4038, Tier 2).
 
@@ -137,11 +137,11 @@ Monotonicity of real execution: `s ⊆ s'` implies `run π s ⊆ run π s'`.
 
 The proof relies on the inclusion `run π s ⊆ runR π s` (every real plan is a relaxed plan): since the relaxation ignores the `del` effects, the relaxed state after applying an action sequence always contains the corresponding real state. Hence every real plan reaching the goal `g` is also a relaxed plan reaching `g`. By minimality of the optimal cost, the relaxed cost `h⁺` is below the real cost `h*`.
 
-This result formally justifies the use of relaxation heuristics (h_max, h_add, FF) as **admissible lower bounds** of the real cost — the foundation of modern planning. See issue #4053 (Lean roadmap #4038, Tier 2).
+This result formally establishes that `h⁺` is an **admissible lower bound** of the real cost, and so is `h_max`, which never exceeds `h⁺`. The `h_add` and FF heuristics, drawn from the same relaxation, may on the contrary overestimate. See issue #4053 (Lean roadmap #4038, Tier 2).
 
 ### Open milestone (not sorry-backed)
 
-The **complete machinery of the h_max / h_add heuristics** (fixed point of relaxed reachability, and the inequality `h_max ≤ h⁺ ≤ h_add`) is not formalized here: it requires a recursive definition of the relaxed-reachability fixed point and the proof of convergence, which is substantial. The fundamental admissibility `h⁺ ≤ h*` (the result that legitimizes the whole family of relaxation heuristics) is proved at 0 sorry below.
+The **complete machinery of the h_max / h_add heuristics** (fixed point of relaxed reachability, and the inequality `h_max ≤ h⁺ ≤ h_add`) is not formalized here: it requires a recursive definition of the relaxed-reachability fixed point and the proof of convergence, which is substantial. The fundamental admissibility `h⁺ ≤ h*` (the result on which the admissibility of `h_max` rests) is proved at 0 sorry below.
 
 ### `relaxed_plan_admissible` — theorem
 

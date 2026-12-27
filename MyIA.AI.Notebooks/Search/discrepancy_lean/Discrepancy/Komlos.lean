@@ -12,13 +12,15 @@ Spectral-Independence: Beck-Fiala and Komlós Bounds Beyond Banaszczyk ») :
 - régime grand degré : la conjecture de Beck–Fiala vaut dès `k ≥ (log n)²` ;
 - Komlós en `Õ(log^(1/4) n)`, au-delà du `O(√(log n))` de Banaszczyk.
 
-Honnêteté documentée : ces théorèmes exigent un étage absent de Mathlib
-(SDP + dualité, indépendance spectrale affine, mouvement brownien discret
-guidé, concentration matricielle). Les énoncés vivent donc en `Prop` nommées
-**dès maintenant** ; les preuves attendront l'étage amont (P3 = aspiration
-documentée, jamais promesse). Pour la forme Komlós du papier, on énonce une
-**version affaiblie concrète** (`C * (log n)²`), vraie dès que le théorème
-du papier l'est — les exposants polylog exacts du `Õ` ne sont pas pretended.
+État des preuves : les énoncés vivent en `Prop` nommées dans ce module, leurs
+preuves dans `Discrepancy.Komlos.Main`. `KomlosConjecture` et
+`BansalJiangLargeDegree` y sont démontrés (témoins `36` et `72`) par la voie
+élémentaire de Karingula–Lovett (arXiv:2609.20979), sans l'étage analytique
+du papier de Bansal–Jiang (SDP, indépendance spectrale affine, marche
+aléatoire guidée), qui reste absent de Mathlib. La borne `Õ(log^(1/4) n)`
+n'est pas formalisée. Pour la forme Komlós de ce papier, on énonce une
+**version affaiblie concrète** (`C * (log n)²`) : elle est fausse au seul cas
+`n = 1` (`log₂ 1 = 0`) et démontrée pour tout `n ≠ 1`.
 
 Les sommes sont écrites à la main (`∑ i, A i j * c j`) plutôt qu'avec
 `Matrix.mulVec` : la colonne-ligne reste lisible comme une somme de produits,
@@ -37,11 +39,10 @@ Le théorème de Banaszczyk (1998) donne `O(√(log n))` ; la conjecture exige
 annonce la résolution : la somme signée est de norme `ℓ∞` **inférieure à**
 `3√(2π) ≈ 7,52`, indépendamment de la dimension et du nombre de colonnes.
 
-Ce preprint n'est **pas encore revu par les pairs**. L'énoncé ci-dessus reste
-un `Prop` nommé — aucune preuve formelle n'est engagée. Noter qu'il est posé
-sur `ℚ` avec `C : ℚ` alors que la borne du papier est **réelle** : tout
-alignement futur devra choisir explicitement un témoin rationnel (`8`
-convient). -/
+**Démontrée** dans ce lake : `Discrepancy.Komlos.komlosConjecture_holds`
+(témoin `C = 36`), dans `Discrepancy/Komlos/Main.lean`, par la voie de
+Karingula–Lovett (arXiv:2609.20979). La constante `3√(2π)` du preprint
+arXiv:2609.11189, encore non revu par les pairs, n'est pas formalisée. -/
 def KomlosConjecture : Prop :=
   ∃ C : ℚ, ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℚ),
     (∀ j : Fin n, ∑ i, A i j * A i j = 1) →
@@ -51,7 +52,11 @@ def KomlosConjecture : Prop :=
 /-- **Bansal–Jiang 2025, régime grand degré** (arXiv:2508.03961,
 théorème 1) : la conjecture de Beck–Fiala vaut dès que le degré domine le
 carré du logarithme, `k ≥ (log₂ n)²` — avec la même conclusion `O(√k)` à
-constante universelle. Résout la conjecture de Beck–Fiala pour `k ≥ log² n`. -/
+constante universelle. Résout la conjecture de Beck–Fiala pour `k ≥ log² n`.
+
+**Démontré** : `Discrepancy.Komlos.bansalJiangLargeDegree_holds` (témoin `72`),
+comme conséquence de Beck–Fiala sans restriction de degré, et non par la
+méthode de ce papier. -/
 def BansalJiangLargeDegree : Prop :=
   ∃ C : ℕ,
     ∀ (n k : ℕ) (F : Finset (Finset (Fin n))) (_hk : maxDegree F ≤ k)
@@ -62,11 +67,13 @@ def BansalJiangLargeDegree : Prop :=
 les matrices à colonnes unitaires, une coloration `±1` borne chaque somme de
 ligne par `C * (log₂ n)²`.
 
-Le papier prouve `Õ(log^(1/4) n)` — plus fort. Un exposant polylog
-conservateur (ici `2`) donne un énoncé **impliqué** par le théorème du
-papier, donc vrai dès que le papier l'est, tout en restant au-delà de
-l'objectif Banaszczyk en petites puissances. C'est la frontière SOTA telle
-que le dépôt peut l'énoncer honnêtement sans l'étage SDP. -/
+Le papier annonce `Õ(log^(1/4) n)`, plus fort ; l'exposant `2` retenu ici
+est conservateur. Tel qu'écrit, avec la borne `C * (log₂ n)²`, l'énoncé est
+**faux** : à `n = 1` la borne vaut `0` alors qu'une colonne unitaire donne
+une somme non nulle (`Discrepancy.Komlos.not_komlosBansalJiangWeak`). La borne
+du papier est asymptotique. Pour tout `n ≠ 1`, la conclusion vaut avec
+`C = 36` (`Discrepancy.Komlos.komlosBansalJiangWeak_of_ne_one`). La définition
+est conservée telle qu'elle a été posée. -/
 def KomlosBansalJiangWeak : Prop :=
   ∃ C : ℚ,
     ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℚ),
@@ -94,11 +101,13 @@ coloration de l'oracle donne alors `|∑_{j ∈ S} c j| ≤ C * √k` partie par
 partie ; la conversion vers la forme entière (`Nat.sqrt`, constante
 naturelle) coûte le facteur `2` via `√k ≤ Nat.sqrt k + 1`.
 
-Deux limites, mesurées et documentées dans `FORMAL_STATUS.md` : le cas
-général (degrés hétérogènes) ne se factorise pas — la réduction connue
-exige la coloration partielle itérée ; et l'énoncé `ℚ` de
-`KomlosConjecture` ci-dessus ne suffit pas comme oracle, le scaling
-`1 / √k` étant irrationnel — la forme réelle est le bon pont. -/
+Deux limites de cette réduction : son oracle exige des colonnes
+**exactement** unitaires, ce qui impose la régularité (avec des colonnes de
+norme au plus `1`, le cas général suit directement :
+`Discrepancy.Komlos.beckFialaConjecture_holds`) ; et l'énoncé `ℚ` de
+`KomlosConjecture` ci-dessus ne suffit pas comme oracle, le scaling `1 / √k`
+étant irrationnel — la forme réelle est le bon pont. L'instance de la
+réduction est `Discrepancy.Komlos.beck_fiala_regular_seventyTwo`. -/
 theorem komlos_oracle_imp_beck_fiala_regular
     (C : ℝ) (hC : 0 ≤ C)
     (oracle : ∀ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ),

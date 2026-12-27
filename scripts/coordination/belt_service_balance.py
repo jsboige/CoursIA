@@ -37,7 +37,7 @@ tenu. Il faut un organe.
 
     python scripts/coordination/belt_service_balance.py [--days 7] [--json] [--dashboard-line]
         [--owner jsboige] [--repo CoursIA]
-        [--max-pages 30]   # GraphQL pagination bound
+        [--max-pages 120]   # GraphQL pagination bound
 
 ## Sortie
 
@@ -61,147 +61,41 @@ import json
 import os
 import subprocess
 import sys
-from collections import Counter as CounterType
-from dataclasses import dataclass, field, asdict
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Iterable
 
 # Make the shared tag extractor importable when the script is invoked from
 # anywhere in the repo.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import belt_service_balance_analyse as bsa  # noqa: E402
 import grain_tag as gt  # noqa: E402
 import pick_idle_grain as pig  # noqa: E402
+from belt_service_balance_analyse import (  # noqa: E402
+    ANCIEN_MIN_DAYS,
+    COURANT_CEILING_FRAC,
+    COURANT_MAX_DAYS,
+    MANUEL_RESIDUAL_MOTIVE,
+    LaneStats,
+    Service,
+    _parse_iso,
+    aggregate_by_lane,
+    attribute_service,
+    classify_service,
+    deduplicate_services,
+    manuel_residual_section,
+    render_dashboard_line,
+    render_json,
+    render_text,
+    stock_open_by_month,
+)
 
 
 # ---------------------------------------------------------------------------
-# Constants
+# Attribution des fermetures sans PR (garde dans l'organe : fallback reseau)
 # ---------------------------------------------------------------------------
-
-COURANT_MAX_DAYS = 7       # age < 7j -> "courant" (mandat user 07/10)
-ANCIEN_MIN_DAYS = 30       # age > 30j -> "ancien"
-COURANT_CEILING_FRAC = 1 / 3   # plafond de 1/3 du service hebdo par lane
-
-
-# ---------------------------------------------------------------------------
-# Data classes
-# ---------------------------------------------------------------------------
-
-
-@dataclass
-class Service:
-    """Une issue servie dans la fenetre."""
-    issue_number: int
-    issue_created_at: str          # ISO8601
-    service_date: str              # ISO8601 (close date ou PR merge date)
-    service_kind: str              # "issue_close" | "pr_merge"
-    pr_number: int | None = None
-    pr_body: str | None = None
-    lane: str | None = None        # attribution via Grain tag
-    attribution_kind: str = "unknown"  # "grain" | "manuel" | "sans-lane" | "unknown"
-
-    @property
-    def age_days(self) -> float:
-        """Age au service = service_date - createdAt, en jours."""
-        try:
-            d_serv = _parse_iso(self.service_date)
-            d_crea = _parse_iso(self.issue_created_at)
-            return (d_serv - d_crea).total_seconds() / 86400.0
-        except Exception:
-            return float("nan")
-
-    @property
-    def is_courant(self) -> bool:
-        """age < 7 j."""
-        a = self.age_days
-        return a >= 0 and a < COURANT_MAX_DAYS
-
-    @property
-    def is_tapis(self) -> bool:
-        """age >= 7 j (inclut ancien)."""
-        return self.age_days >= COURANT_MAX_DAYS
-
-    @property
-    def is_ancien(self) -> bool:
-        """age > 30 j (sous-classe de tapis)."""
-        return self.age_days > ANCIEN_MIN_DAYS
-
-
-@dataclass
-class LaneStats:
-    """Statistiques agregees par lane."""
-    lane: str
-    services: int = 0
-    courant: int = 0
-    tapis: int = 0
-    ancien: int = 0
-    sans_lane: int = 0
-    warn: bool = False
-
-    @property
-    def courant_pct(self) -> float:
-        if self.services == 0:
-            return 0.0
-        return self.courant / self.services
-
-    @property
-    def ancien_pct(self) -> float:
-        if self.services == 0:
-            return 0.0
-        return self.ancien / self.services
-
-    def finalize(self, threshold: float = COURANT_CEILING_FRAC) -> None:
-        self.warn = self.courant_pct > threshold
-
-
-# ---------------------------------------------------------------------------
-# Pure helpers (testables without network)
-# ---------------------------------------------------------------------------
-
-
-def _parse_iso(s: str) -> datetime:
-    """Parse ISO 8601 (avec ou sans Z)."""
-    if s.endswith("Z"):
-        s = s[:-1] + "+00:00"
-    return datetime.fromisoformat(s)
-
-
-def classify_service(s: Service) -> str:
-    """Classifie un service en 'courant', 'tapis' ou 'ancien' (mutuellement exclusif).
-
-    Spec : courant (<7j) / tapis (>=7j) / ancien (>30j, sous-classe de tapis).
-    On retourne l'age_class de plus haute specificite, pour les sorties
-    individuelles (un service est toujours l'un des trois ; ancien est un
-    cas particulier de tapis).
-    """
-    if s.is_courant:
-        return "courant"
-    if s.is_ancien:
-        return "ancien"
-    return "tapis"
-
-
-def attribute_service(s: Service) -> None:
-    """Remplit `s.lane` et `s.attribution_kind` a partir du body PR.
-
-    Utilise le parseur canonique de `grain_tag.py`. Si pas de PR, classe
-    `manuel`. Si PR sans tag lisible, `sans-lane` (a lister).
-    """
-    if not s.pr_body:  # None or empty string -> closure without PR body
-        s.attribution_kind = "manuel"
-        s.lane = None
-        return
-
-    tag = gt.parse_grain_tag(s.pr_body)
-    if tag and tag.get("lane"):
-        s.attribution_kind = "grain"
-        s.lane = tag["lane"]
-        return
-
-    # Body present but tag absent or lane absent
-    s.attribution_kind = "sans-lane"
-    s.lane = None
 
 
 def attribute_closure(s: Service, comments: list[dict] | None = None) -> None:
@@ -245,104 +139,21 @@ def attribute_closure(s: Service, comments: list[dict] | None = None) -> None:
         s.lane = None
 
 
-def aggregate_by_lane(services: Iterable[Service]) -> dict[str, LaneStats]:
-    """Agrege les services par lane attribution.
-
-    Spec : un service est `courant` (<7j) ou `tapis` (>=7j). `ancien` est
-    une sous-classe de `tapis` (>30j). Donc un service avec age=60 est
-    tapis ET ancien, un service avec age=15 est tapis seulement.
-
-    L'aggregation par lane incremente :
-    - `courant` (mutuellement exclusif) OU `tapis` (mutuellement exclusif)
-    - `ancien` (en supplement, sous-classe de tapis)
-
-    Les services `sans-lane` sont agreges sous `_sans-lane`, les `manuel`
-    sous `_manuel`, etc.
-    """
-    by_lane: dict[str, LaneStats] = {}
-    for s in services:
-        # Ensure attribution is computed before bucketing
-        if s.attribution_kind == "unknown":
-            attribute_service(s)
-        if s.lane:
-            key = s.lane
-        else:
-            key = f"_{s.attribution_kind or 'unknown'}"
-        if key not in by_lane:
-            by_lane[key] = LaneStats(lane=key)
-        st = by_lane[key]
-        st.services += 1
-        if s.is_courant:
-            st.courant += 1
-            # Pas de tapis, pas de ancien
-        elif s.is_tapis:
-            st.tapis += 1
-            if s.is_ancien:
-                st.ancien += 1
-        if s.attribution_kind == "sans-lane":
-            st.sans_lane += 1
-    for st in by_lane.values():
-        st.finalize()
-    return by_lane
-
-
-def stock_open_by_month(open_issues: Iterable[dict]) -> dict[str, int]:
-    """Stock d'issues ouvertes groupees par mois de creation (YYYY-MM)."""
-    out: CounterType[str] = CounterType()
-    for issue in open_issues:
-        created = issue.get("createdAt", "")
-        if not created:
-            continue
-        try:
-            d = _parse_iso(created)
-            out[d.strftime("%Y-%m")] += 1
-        except Exception:
-            continue
-    return dict(sorted(out.items()))
-
-
 def count_famine_progression(
     open_issues: Iterable[dict],
     threshold_weeks: int = 4,
 ) -> dict[str, int | list[int]]:
     """Compte les issues en famine de progression (#21067 item 4).
 
-    Une issue en famine = ouverte + creee il y a plus de N semaines.
-    C'est un proxy : la fetcheuse ne ramene pas `updatedAt`, donc on
-    mesure l'age de creation comme signal de stagnation. Une issue
-    mergee (PR qui la ferme) sort de `open_issues` par construction.
-
-    Args:
-        open_issues: liste d'issues ouvertes (sortie de `fetch_open_issues`).
-        threshold_weeks: seuil en semaines (defaut 4).
-
-    Returns:
-        dict avec `count` (int) et `examples` (list[int] -- numeros des
-        5 plus vieilles issues en famine, pour le diagnostic).
+    L'horloge est lue ICI (l'organe mesure) ; la decision pure vit dans
+    `belt_service_balance_analyse.count_famine_progression_at`, qui recoit
+    l'instant courant en parametre. Le comportement observable ne change pas.
     """
-    if not open_issues:
-        return {"count": 0, "examples": []}
-    threshold_days = threshold_weeks * 7
-    now = datetime.now(timezone.utc)
-    in_famine: list[tuple[int, float]] = []
-    for issue in open_issues:
-        created_str = issue.get("createdAt", "")
-        if not created_str:
-            continue
-        try:
-            d = _parse_iso(created_str)
-        except Exception:
-            continue
-        if d.tzinfo is None:
-            d = d.replace(tzinfo=timezone.utc)
-        age_days = (now - d).total_seconds() / 86400.0
-        if age_days > threshold_days:
-            in_famine.append((int(issue.get("number", 0)), age_days))
-    in_famine.sort(key=lambda x: -x[1])  # oldest first
-    return {
-        "count": len(in_famine),
-        "examples": [n for n, _ in in_famine[:5]],
-    }
+    return bsa.count_famine_progression_at(
+        open_issues,
+        datetime.now(timezone.utc),
+        threshold_weeks=threshold_weeks,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -409,7 +220,7 @@ def fetch_services(
     owner: str,
     repo: str,
     window_start: datetime,
-    max_pages: int = 30,
+    max_pages: int = 120,
 ) -> list[Service]:
     """Recupere tous les services dans la fenetre.
 
@@ -422,7 +233,8 @@ def fetch_services(
 
     Pagination via `gh api graphql --input <JSON>` avec variables JSON
     (null pour la premiere page, string pour les suivantes). Plafonnee a
-    `max_pages` (defaut 30 = 1500 PRs explorees).
+    `max_pages` (defaut 120 = 6000 PRs explorees). Si ce plafond est atteint
+    avant la fin de la fenetre, une erreur signale la mesure incomplete.
     """
     services: list[Service] = []
     end_cursor: str | None = None
@@ -437,6 +249,7 @@ def fetch_services(
         "      nodes {\n"
         "        number\n"
         "        mergedAt\n"
+        "        updatedAt\n"
         "        closingIssuesReferences(first: 10) { nodes { number createdAt } }\n"
         "        body\n"
         "      }\n"
@@ -478,8 +291,8 @@ def fetch_services(
             data.get("data", {}).get("repository", {})
             .get("pullRequests", {})
         )
-        page_earliest: datetime | None = None
-        for pr in prs.get("nodes", []):
+        nodes = prs.get("nodes", [])
+        for pr in nodes:
             merged_at = pr.get("mergedAt")
             if not merged_at:
                 continue
@@ -487,8 +300,6 @@ def fetch_services(
                 d_merge = _parse_iso(merged_at)
             except Exception:
                 continue
-            if page_earliest is None or d_merge < page_earliest:
-                page_earliest = d_merge
             if d_merge < window_start:
                 continue
             body = pr.get("body") or ""
@@ -506,12 +317,19 @@ def fetch_services(
                 )
                 attribute_service(svc)
                 services.append(svc)
-        # Stop paginating if this page's earliest merge is well before window
-        if page_earliest is not None and page_earliest < window_start - timedelta(days=14):
-            break
+        # Le tri porte sur updatedAt, jamais sur mergedAt : une vieille PR
+        # reactualisee peut preceder une fusion recente sur la page suivante.
+        if nodes:
+            try:
+                if _parse_iso(nodes[-1]["updatedAt"]) < window_start:
+                    return services
+            except (KeyError, TypeError, ValueError):
+                pass  # Sans borne fiable, poursuivre jusqu'a la fin ou au plafond.
         pi = prs.get("pageInfo", {})
         has_next = bool(pi.get("hasNextPage"))
         end_cursor = pi.get("endCursor")
+    if has_next:
+        raise RuntimeError(f"fetch_services: pagination incomplete apres {max_pages} pages")
     return services
 
 
@@ -581,6 +399,8 @@ def fetch_closed_issues(
     repo: str,
     window_start: datetime,
     max_pages: int = 30,
+    *,
+    _end_date: date | None = None,
 ) -> tuple[list[Service], int]:
     """Issues CLOSED dans la fenetre, attribuees a `manuel` (sans PR).
 
@@ -613,7 +433,11 @@ def fetch_closed_issues(
     `issueCount` (qui lui reste sur la requete serveur pour eviter le piege
     de l'arret anticipe -- une vieille issue commentee recemment).
 
-    Retourne : (services, issueCount).
+    Au-dela de 1000 resultats, decoupe les dates en intervalles disjoints ;
+    chaque intervalle garde son controle issueCount. Une journee depassant
+    elle-meme la limite echoue explicitement.
+
+    Retourne : (services, somme des issueCount des intervalles lus).
     """
     out: list[Service] = []
     end_cursor: str | None = None
@@ -637,7 +461,10 @@ def fetch_closed_issues(
         "  }\n"
         "}\n"
     )
-    search_q = f"repo:{owner}/{repo} is:issue is:closed closed:>={window_start.strftime('%Y-%m-%d')}"
+    start_date_str = window_start.strftime("%Y-%m-%d")
+    date_filter = (f"{start_date_str}..{_end_date.isoformat()}" if _end_date is not None
+                   else f">={start_date_str}")
+    search_q = f"repo:{owner}/{repo} is:issue is:closed closed:{date_filter}"
     token = os.environ.get("GH_TOKEN") or _run_capture(["gh", "auth", "token"])
     if not token:
         raise RuntimeError("GH_TOKEN absent et gh auth muet (token requis)")
@@ -669,6 +496,29 @@ def fetch_closed_issues(
         search = data.get("data", {}).get("search", {})
         if pages == 1:
             expected_total = search.get("issueCount", 0)
+            if expected_total > 1000:
+                start_date = window_start.date()
+                end_date = _end_date or datetime.now(timezone.utc).date()
+                if start_date >= end_date:
+                    raise RuntimeError(
+                        f"closed-issues search exceeds 1000 for one day: {start_date}"
+                    )
+                midpoint = start_date + (end_date - start_date) // 2
+                left, left_count = fetch_closed_issues(
+                    owner, repo, window_start, max_pages, _end_date=midpoint
+                )
+                next_day = midpoint + timedelta(days=1)
+                right_start = datetime.combine(next_day, datetime.min.time(), tzinfo=timezone.utc)
+                right, right_count = fetch_closed_issues(
+                    owner, repo, right_start, max_pages, _end_date=end_date
+                )
+                split_count = left_count + right_count
+                if split_count != expected_total:
+                    raise RuntimeError(
+                        f"closed-issues split count mismatch: "
+                        f"parent={expected_total} children={split_count}"
+                    )
+                return left + right, split_count
         for issue in search.get("nodes", []):
             read_total += 1
             closed_at = issue.get("closedAt")
@@ -707,146 +557,57 @@ def fetch_closed_issues(
     return out, expected_total
 
 
-def deduplicate_services(services: list[Service]) -> list[Service]:
-    """Dedoublonne les services sur `issue_number` seul.
-
-    Une issue fermee par PR est dans `pr_merge` (via closingIssuesReferences,
-    service_date = mergedAt) ET dans `manuel` (via closedAt, service_date =
-    closedAt). GitHub ferme l'issue quelques secondes apres le merge, donc
-    `mergedAt != closedAt` -- la cle (issue_number, service_date) ne marche
-    pas et chaque fermeture via PR etait comptee deux fois. Le dedup sur
-    `issue_number` seul resout le probleme.
-
-    On garde le `pr_merge` (attribution par tag `Grain:` de la PR, plus
-    precise) et on retire le `manuel`.
-
-    En cas d'egalite (deux services pour le meme issue_number mais ni
-    pr_merge ni manuels -- defensif), on garde le premier.
-    """
-    seen: dict[int, Service] = {}
-    for s in services:
-        key = s.issue_number
-        if key in seen:
-            # Preferer pr_merge (attribution par tag)
-            if seen[key].service_kind == "pr_merge":
-                continue
-            if s.service_kind == "pr_merge":
-                seen[key] = s
-        else:
-            seen[key] = s
-    return list(seen.values())
-
-
-# ---------------------------------------------------------------------------
-# Rendering
-# ---------------------------------------------------------------------------
-
-
-def render_text(
-    by_lane: dict[str, LaneStats],
-    fleet_total: int,
-    fleet_courant: int,
-    fleet_ancien: int,
-    stock: dict[str, int],
-    famine: dict[str, int | list[int]] | None = None,
-) -> str:
-    """Tableau texte par lane + ligne flotte + ligne stock."""
-    lines = []
-    lines.append("Belt service balance (7 j)")
-    lines.append("-" * 72)
-    lines.append(f"{'lane':<32} {'svc':>4} {'courant':>8} {'tapis':>6} {'ancien':>7} {'warn':>5}")
-    for lane in sorted(by_lane.keys()):
-        st = by_lane[lane]
-        warn = "[WARN]" if st.warn else ""
-        lines.append(
-            f"{lane:<32} {st.services:>4} {st.courant_pct:>7.0%} "
-            f"{st.tapis:>6} {st.ancien_pct:>6.0%} {warn:>5}"
-        )
-    fleet_courant_pct = fleet_courant / fleet_total if fleet_total else 0
-    fleet_ancien_pct = fleet_ancien / fleet_total if fleet_total else 0
-    fleet_warn = "[WARN]" if fleet_courant_pct > COURANT_CEILING_FRAC else ""
-    lines.append("-" * 72)
-    lines.append(
-        f"{'FLEET':<32} {fleet_total:>4} {fleet_courant_pct:>7.0%} "
-        f"{'':>6} {fleet_ancien_pct:>6.0%} {fleet_warn:>5}"
-    )
-    lines.append("")
-    lines.append("Stock (issues ouvertes par mois de creation) :")
-    if stock:
-        for k in sorted(stock):
-            lines.append(f"  {k} : {stock[k]}")
-    else:
-        lines.append("  (vide)")
-    if famine:
-        lines.append("")
-        lines.append(
-            f"Issues ouvertes creees > {famine['threshold_weeks']} sem. (proxy famine) : {famine['count']}"
-        )
-        if famine.get("examples"):
-            lines.append(f"  plus vieilles : {', '.join(f'#{n}' for n in famine['examples'])}")
-    return "\n".join(lines)
-
-
-def render_json(
-    services: list[Service],
-    by_lane: dict[str, LaneStats],
-    fleet_total: int,
-    fleet_courant: int,
-    fleet_ancien: int,
-    stock: dict[str, int],
-    famine: dict[str, int | list[int]] | None = None,
-) -> str:
-    out = {
-        "services": [
-            asdict(s) | {
-                "age_days": s.age_days,
-                "is_courant": s.is_courant,
-                "is_tapis": s.is_tapis,
-                "is_ancien": s.is_ancien,
-            }
-            for s in services
-        ],
-        "by_lane": {k: asdict(v) | {"courant_pct": v.courant_pct, "ancien_pct": v.ancien_pct} for k, v in by_lane.items()},
-        "fleet": {
-            "total": fleet_total,
-            "courant": fleet_courant,
-            "ancien": fleet_ancien,
-            "courant_pct": fleet_courant / fleet_total if fleet_total else 0,
-            "ancien_pct": fleet_ancien / fleet_total if fleet_total else 0,
-            "warn": (fleet_courant / fleet_total if fleet_total else 0) > COURANT_CEILING_FRAC,
-        },
-        "stock": {"open_by_month": stock},
-    }
-    if famine:
-        out["famine"] = famine
-    return json.dumps(out, indent=2, ensure_ascii=False)
-
-
-def render_dashboard_line(
-    by_lane: dict[str, LaneStats],
-    fleet_total: int,
-    fleet_courant: int,
-    famine: dict[str, int | list[int]] | None = None,
-) -> str:
-    """Une ligne compacte d'environ 200 chars pour le [DONE] du coordinateur."""
-    fleet_pct = (fleet_courant / fleet_total * 100) if fleet_total else 0
-    parts = []
-    for lane in sorted(by_lane.keys()):
-        st = by_lane[lane]
-        if st.services > 0:
-            tag = "[WARN] " if st.warn else ""
-            parts.append(f"{lane}:{st.courant_pct:.0%}")
-    summary = " ".join(parts)
-    famine_str = ""
-    if famine and famine.get("count", 0) > 0:
-        famine_str = f" famine={famine['count']}>{famine['threshold_weeks']}w"
-    line = f"belt-balance[7j]: fleet={fleet_total}s {fleet_pct:.0f}%courant{famine_str} -- {summary}"
-    return line[:240]
-
-
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+
+
+def explain_attribution(issue_number: int, owner: str, repo: str) -> int:
+    """Rejoue a la main l'attribution d'une fermeture (#19804 acceptance 3).
+
+    Lit les commentaires de l'issue et applique le MEME lecteur que l'organe
+    (`pick_idle_grain.latest_claim_lane_from_payload`, organ-first : pas de
+    second parseur), puis imprime la lane retenue AVEC le marqueur qui la
+    porte. Une issue fermee apres un `[DELIVERED] lane <m:w> -- PR #N` est
+    donc attribuee a la lane qui a livre ; une issue dont le fil ne porte
+    aucun marqueur de la famille claim reste `_manuel`, et le temoin le dit
+    explicitement plutot que de rendre un silence.
+    """
+    try:
+        out = subprocess.run(
+            ["gh", "issue", "view", str(issue_number), "--repo", f"{owner}/{repo}",
+             "--json", "comments"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True, timeout=30,
+        ).stdout
+        comments = [
+            c for c in (json.loads(out) or {}).get("comments") or []
+            if isinstance(c, dict)
+        ]
+    except Exception as e:  # noqa: BLE001 - sonde CLI best-effort
+        print(
+            f"UNKNOWN: lecture des commentaires de #{issue_number} impossible: {e}",
+            file=sys.stderr,
+        )
+        return 2
+    lane = pig.latest_claim_lane_from_payload(comments)
+    if lane is None:
+        print(
+            f"explain #{issue_number} : aucune visite lisible "
+            f"-- aucun marqueur de la famille claim portant une lane "
+            f"({len(comments)} commentaire(s) lus) -> _manuel"
+        )
+        return 0
+    from check_lane_claim import _sort_events
+
+    events = [ev for ev in _sort_events({"comments": comments}) if ev.lane and ev.created_at]
+    last = events[-1]
+    print(
+        f"explain #{issue_number} : lane={lane} | marqueur={last.get('marker')} "
+        f"@ {last.get('created_at')} par {last.get('author')} "
+        f"({len(comments)} commentaire(s) lus)"
+    )
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -859,15 +620,21 @@ def main(argv: list[str] | None = None) -> int:
                         help="Proprietaire du repo (defaut jsboige)")
     parser.add_argument("--repo", default="CoursIA",
                         help="Nom du repo (defaut CoursIA)")
-    parser.add_argument("--max-pages", type=int, default=30,
-                        help="Plafond pagination GraphQL (defaut 30)")
+    parser.add_argument("--max-pages", type=int, default=120,
+                        help="Plafond pagination GraphQL (defaut 120)")
     parser.add_argument("--json", action="store_true",
                         help="Sortie JSON structuree")
     parser.add_argument("--dashboard-line", action="store_true",
                         help="Une ligne ~200 chars pour dashboard [DONE]")
     parser.add_argument("--no-fetch", action="store_true",
                         help="Skip la lecture reseau (utile pour debug fixtures)")
+    parser.add_argument("--explain", type=int, metavar="ISSUE",
+                        help="#19804 acc.3 : rejoue l'attribution d'une issue "
+                             "(lecteur de l'organe + marqueur qui porte la lane)")
     args = parser.parse_args(argv)
+
+    if args.explain is not None:
+        return explain_attribution(args.explain, args.owner, args.repo)
 
     window_start = datetime.now(timezone.utc) - timedelta(days=args.days)
 
@@ -893,12 +660,17 @@ def main(argv: list[str] | None = None) -> int:
     famine = count_famine_progression(open_issues, threshold_weeks=args.famine_weeks)
     famine["threshold_weeks"] = args.famine_weeks
 
+    # #19804 acc.1 : le residuel `_manuel` sort avec son compte ET son motif.
+    manuel_residual = [s for s in services if s.attribution_kind == "manuel"]
+
     if args.json:
-        print(render_json(services, by_lane, fleet_total, fleet_courant, fleet_ancien, stock, famine))
+        print(render_json(services, by_lane, fleet_total, fleet_courant, fleet_ancien, stock, famine,
+                          manuel_services=manuel_residual))
     elif args.dashboard_line:
         print(render_dashboard_line(by_lane, fleet_total, fleet_courant, famine))
     else:
-        print(render_text(by_lane, fleet_total, fleet_courant, fleet_ancien, stock, famine))
+        print(render_text(by_lane, fleet_total, fleet_courant, fleet_ancien, stock, famine,
+                          manuel_services=manuel_residual))
     return 0
 
 

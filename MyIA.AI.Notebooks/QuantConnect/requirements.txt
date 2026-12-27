@@ -6,7 +6,9 @@
 # ===============================
 # Core QuantConnect
 # ===============================
-quantconnect-lean>=2.5.14000
+# Le moteur LEAN ne s'installe pas par pip : sur PyPI, le nom quantconnect-lean
+# est un paquet reserve et vide. En local, il s'utilise par la CLI lean et Docker
+# (voir la section Notes en fin de fichier).
 quantconnect-stubs>=14.0.0  # Type hints for IDE support
 
 # ===============================
@@ -65,7 +67,7 @@ langchain-openai>=0.0.5
 # Alternative Data & APIs
 # ===============================
 newsapi-python>=0.2.7  # NewsAPI for sentiment analysis (free tier)
-yfinance>=0.2.36  # Yahoo Finance data (fallback)
+yfinance>=1.8.0  # Yahoo Finance data (fallback) — 1.8.0 retire sort_index(inplace=...) (PDEP-8)
 requests>=2.31.0
 
 # ===============================
@@ -74,13 +76,14 @@ requests>=2.31.0
 transformers>=4.37.0
 textblob>=0.17.0
 vaderSentiment>=3.3.2
-spacy>=3.7.0
+spacy>=3.7.0,<4  # <4 : aucun modele de langue publie pour la 4.0.0.dev
 
 # ===============================
 # Technical Analysis
 # ===============================
 ta-lib>=0.4.28  # Requires manual installation on Windows
-pandas-ta>=0.3.14b0
+# pandas-ta : aucune version publiee sur PyPI pour Python 3.11, ou il est donc saute.
+pandas-ta>=0.4.67b0; python_version >= "3.12"
 
 # ===============================
 # Portfolio Optimization

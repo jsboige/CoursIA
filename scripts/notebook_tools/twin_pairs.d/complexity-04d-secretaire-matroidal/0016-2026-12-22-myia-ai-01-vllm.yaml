@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 4781cb892697f7e8202fe048d73ea79c0c633d33
+csharp_sha: 16ee8ab4a3ea4ddb59aed33dd821f2f258081192
+content_python_sha: 9a5aa7d9548961fe10ff7cc0af88e038e6b6e6428ee431647e80014340ae986d
+content_csharp_sha: 76e1529d0031846aa9f93873f119adf99afbb9fcbaec753cf30b184307714d70
+rust_sha: 69e0f34ffe28524b23a4f0409b92bfbbca333bd8
+content_rust_sha: 924cde743034b7bfef983e869c5c2da25cfbbafc2d2dbdf5373e43e60c81cade
+reason: 'Revision apres revue du portage Rust (cellules operateur rejouees, verificateur
+  approuve), puis fusion de main : cote Rust declare dans la paire avec ses differences
+  connues ; carnets Python et C# inchanges hors le lien vers la version Rust ; conformite
+  rejouee sur l''arbre fusionne.'
+audit_kind: manual

@@ -43,14 +43,12 @@ permissions:
   contents: read
 
 concurrency:
-  # #13363/cascade : `github.ref` vaut `refs/heads/main` pour TOUS les commits
-  # de main, donc `cancel-in-progress: true` faisait tuer le controle du commit
-  # precedent par le merge suivant. Mesure du 2026-08-28 sur 30 runs main :
-  # 26-27 annules, 2-3 verdicts rendus. Le backstop cense attraper une mauvaise
-  # cascade etait tue par la cascade -- il defaillait exactement quand il servait.
-  # Sur une branche de PR, superseder est CORRECT (seule la tete compte) ; sur
-  # main, chaque commit est un sujet distinct qu'aucun autre ne peut remplacer.
-  group: markdown-rendering-guard-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # Sur main, un seul controle en cours et un seul en attente : la garde relit
+  # tout le corpus a la tete, le passage le plus recent couvre donc les commits
+  # precedents. `cancel-in-progress` reste faux hors PR : un controle commence va
+  # a son terme (la cascade de #13363 ne revient pas). Avec un groupe par commit,
+  # la file du 2026-12-22 portait 103 passages perimes (quatre gardes).
+  group: markdown-rendering-guard-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -62,7 +60,23 @@ jobs:
     # fork n'atteint le runner. Retour arriere = revert de la PR.
     runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
-    timeout-minutes: 10
+    # Plafond 10 -> 20 min (#25181). Mesure du 2026-11-14 par l'organe du
+    # depot (`scripts/ci/measure_declared_ceiling.py --workflow
+    # markdown-rendering-guard.yml --hours 96 --annotate`), meme grandeur que
+    # le mur du job (started_at -> completed_at du job nomme) :
+    #     plafond 10 min -- 36 coupe(s) sur 330 jobs (10,91 %),
+    #     annules hors mur 5, succ max 9,55 min (marge 0,45 min),
+    #     CONFIRMEES par annotation (organe natif TIMEOUT) : 5
+    #     classes : {'REAL_STEP_FAILURE': 32, 'CANCELLED_OTHER': 4, 'TIMEOUT': 5}
+    # La marge du succes le plus long (0,45 min) est le signal : le plafond
+    # est deja atteint par un run reussi. Ce qui separe les 32
+    # REAL_STEP_FAILURE (des veritables verdicts de la garde) des 5 TIMEOUT
+    # (des jobs tues, sans verdict) est le mur, pas le travail.
+    # Cout en runners : relever le plafond n'ajoute aucun run (sur push, un
+    # run en cours et un en attente) ; le surcout est le temps
+    # de slot d'un job lent, deja tenu jusqu'a la coupe. Rejouer la mesure :
+    #     python scripts/ci/measure_declared_ceiling.py --workflow markdown-rendering-guard.yml --hours 96 --annotate
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4

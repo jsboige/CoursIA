@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: e47a6a77d05a7f64032819820ae06c911164c603
+csharp_sha: eab46034c402443d9a933a32798c755259a97936
+content_python_sha: fbcd3baa7ca9472080abb37f47a4f2298c383830fc07b07297e75948d46a7f85
+content_csharp_sha: 0bbc0111583ac9227d93c0ac243772f675f99be9e7cae4763a7824c2a916e54d
+rust_sha: 5d9d9fcb6bcea14c36d91bf8744bf1b8daed6ab0
+content_rust_sha: e86722a8f354c8f552b682c816f6d19094e7243161175d955fb486bc4018970f
+reason: 'PR #33959 : re-execution des cellules 6/7/8 du jumeau Python (figure + prose
+  du mecanisme direct) ; la figure reste sans jumeau Rust ni C#, asymetrie declaree,
+  mesures de conformite inchangees (1 conforme, 0 divergence)'
+audit_kind: manual

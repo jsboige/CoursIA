@@ -1,0 +1,15 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: a177878f02fbf75d4ab7cce459d575463ccf7c73
+csharp_sha: a481c0665080b4e077c45f9784cf715094bd6f69
+content_python_sha: 74789372318452167aa70b8389151dc634778c6afe7ddbab04c9d14f7c1ea5a3
+content_csharp_sha: b8f973c71d98799a19e39f8de74d32e6c130ff90fb2319beaf5d2f43eb0fc12e
+rust_sha: bdbfe451ff553a2e8f06c377a8eb534725885a99
+content_rust_sha: f425f5e9aa97ae3e07bb768fc7f958d922bbd9b241f7995e532c99ba3a782a9d
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : Dynamics-07-Equilibres-par-Simulation-Rust.ipynb,
+  kernel evcxr, 28 cellules, 8 de code, execute de bout en bout (0 erreur). Le Python
+  fournit la référence ; les générateurs aléatoires diffèrent. Les sorties déterministes
+  sont comparées et les tirages propres au Rust sont déclarés séparément. Cote Python
+  : seul le lien jumeau Rust de la navigation est ajoute (markdown seul, 0 cellule
+  de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

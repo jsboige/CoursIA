@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-ai-01:vllm
+python_sha: dafa7a10a9c597b41247c1e194fcf48d279c4a0e
+csharp_sha: 2a2139fd1c1a850d5c90ce24469805e746d10af3
+content_python_sha: 8c8f63a84a254158bdb41dd3414be1d15695800189a9213e7c75cbe77d1cb7f6
+content_csharp_sha: dc8e862616d62cb1d9d728e95503a0cc53fccaa3d90a808ccf1d56fb6bba5754
+reason: '2026-12-07 (myia-ai-01:vllm, PR #30069) : re-scellage apres fusion de main
+  (108 commits) et retrait du compteur de prose de la cellule 14 cote C#. Le cote
+  Python porte un blob different de celui atteste le 06/12 (main a avance) ; le cote
+  C# perd deux lignes de prose. Aucune cellule de code touchee : re-execution non
+  requise (C.3, markdown seul).'
+audit_kind: manual

@@ -1,0 +1,438 @@
+# Conformite differentielle de GameTheory-15-CooperativeGames (portage Rust, See #32246).
+#
+# Ecrite a la main depuis les sorties COMMITEES des trois carnets. `cell:` est
+# l'index brut (0-based, markdown compris) : les cotes Python et Rust n'ont pas
+# le meme decoupage (le Rust ajoute des cellules de structures, un simplexe et
+# un nucleole ecrits a la main), la correspondance est donc ecrite cellule par
+# cellule dans chaque grandeur.
+#
+# Toutes les grandeurs comparees sont deterministes (arithmetique exacte,
+# generateurs NumPy reproduits bit a bit par le carnet Rust) : tolerance 0 au
+# nombre de decimales imprime. Ne sont PAS comparees : les durees murales
+# (cellules de chronometrage), les figures (matplotlib cote Python, SVG ecrit a
+# la main cote Rust) et les sorties des cellules d'exercices.
+#
+# Cote C# : declare seulement pour les grandeurs que le jumeau C# imprime
+# lui-meme (virgule decimale, geree par la transformation `float`). Ses tirages
+# Monte-Carlo viennent de System.Random et ne se comparent pas a NumPy ; le
+# glove game et l'airport game n'existent que cote C#.
+- name: "GameTheory-15 CooperativeGames"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Rust.ipynb
+  measures:
+    - id: majorite_caracteristique
+      description: "jeu de majorite a 3 joueurs : fonction caracteristique, superadditivite, convexite (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 6
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: conseil_coalitions
+      description: "conseil d'administration : coalitions gagnantes et gagnantes minimales (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 9
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: shapley_majorite_alice
+      description: "valeur de Shapley d'Alice dans le jeu de majorite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Alice\s+(0\.\d{4})'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'Alice\s+(0\.\d{4})'
+          transform: float
+    - id: shapley_fractions_exactes
+      description: "pivots et valeur de Shapley en fractions exactes (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 17
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: conseil_shapley_pdg
+      description: "valeur de Shapley du PDG au conseil"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'PDG\s+3\s+(0\.\d+)'
+          transform: float
+        rust:
+          cell: 19
+          pattern: 'PDG\s+3\s+(0\.\d+)'
+          transform: float
+    - id: conseil_banzhaf_pdg
+      description: "indice de Banzhaf du PDG au conseil"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'PDG\s+3\s+0\.\d+\s+(0\.\d+)'
+          transform: float
+        rust:
+          cell: 19
+          pattern: 'PDG\s+3\s+0\.\d+\s+(0\.\d+)'
+          transform: float
+    - id: conseil_shapley_dg
+      description: "valeur de Shapley du DG au conseil"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '\bDG\s+2\s+(0\.\d+)'
+          transform: float
+        rust:
+          cell: 19
+          pattern: '\bDG\s+2\s+(0\.\d+)'
+          transform: float
+    - id: actionnaires_exact_1
+      description: "Shapley exact du premier actionnaire (25 %)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: 'Actionnaire 1\s+25\s+(0\.\d{4})'
+          transform: float
+        csharp:
+          cell: 35
+          pattern: 'Act1\s+\|\s+25%\s+\|\s+(0,\d{4})'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'Actionnaire 1\s+25\s+(0\.\d{4})'
+          transform: float
+    - id: actionnaires_exact_8
+      description: "Shapley exact du dernier actionnaire (4 %)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: 'Actionnaire 8\s+4\s+(0\.\d{4})'
+          transform: float
+        csharp:
+          cell: 35
+          pattern: 'Act8\s+\|\s+4%\s+\|\s+(0,\d{4})'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'Actionnaire 8\s+4\s+(0\.\d{4})'
+          transform: float
+    - id: actionnaires_monte_carlo_1
+      description: "estimation Monte-Carlo (graine 42) du premier actionnaire : generateur NumPy reproduit cote Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: 'Actionnaire 1\s+25\s+0\.\d{4}\s+(0\.\d{4})'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'Actionnaire 1\s+25\s+0\.\d{4}\s+(0\.\d{4})'
+          transform: float
+    - id: actionnaires_erreur_max
+      description: "erreur maximale Monte-Carlo contre exact (graine 42)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: 'erreur max : (\d\.\d{4})'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'erreur max : (\d\.\d{4})'
+          transform: float
+    - id: core_majorite
+      description: "le Core du jeu de majorite est-il non vide ?"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'Core non-vide : (\w+)'
+          transform: text
+        rust:
+          cell: 33
+          pattern: 'Core non-vide : (\w+)'
+          transform: text
+    - id: bondareva_certificats
+      description: "certificats de Bondareva-Shapley : majorite non equilibree, jeu additif equilibre (le Rust ajoute ensuite la famille optimale)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '\A\s*(Poids lambda_N.*?point=\[1\. 1\. 1\.\])'
+          transform: text_lf
+        rust:
+          cell: 36
+          pattern: '\A\s*(Poids lambda_N.*?point=\[1\. 1\. 1\.\])'
+          transform: text_lf
+    - id: economies_echelle
+      description: "jeu v(S) = |S|^2 : convexite, centre du Core, Shapley (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 38
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: paperclip_theta_080
+      description: "analyse complete du jeu du trombone a theta = 0.8 (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 47
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: paperclip_payoff_080
+      description: "paiement commun a theta = 0.8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: 'Final payoff: \$(\d+\.\d)'
+          transform: float
+        csharp:
+          cell: 22
+          pattern: 'jeu d.assistance\) : \$(\d+,\d)'
+          transform: float
+        rust:
+          cell: 47
+          pattern: 'Final payoff: \$(\d+\.\d)'
+          transform: float
+    - id: paperclip_theta_050
+      description: "analyse du jeu du trombone a theta = 0.5, jusqu'a la ligne de perte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: '\A\s*(=+.*?Loss: [^\r\n]*)'
+          transform: text_lf
+        rust:
+          cell: 49
+          pattern: '\A\s*(=+.*?Loss: [^\r\n]*)'
+          transform: text_lf
+    - id: paperclip_perte_moyenne
+      description: "perte moyenne sur theta (perimetre du module : Robbie seul)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: 'Perte moyenne: \$(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 24
+          pattern: 'Perte moyenne sur theta in \[0,1\] \(1001 pts\) : \$(\d+,\d+)'
+          transform: float
+        rust:
+          cell: 53
+          pattern: 'Perte moyenne: \$(\d+\.\d+)'
+          transform: float
+    - id: paperclip_perte_max
+      description: "perte maximale et thetas ou elle est atteinte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: 'Perte max: \$([\d.]+ en theta = [\d., ]+\d)'
+          transform: text
+        rust:
+          cell: 53
+          pattern: 'Perte max: \$([\d.]+ en theta = [\d., ]+\d)'
+          transform: text
+    - id: off_switch_analyses
+      description: "les deux analyses de l'Off-Switch Game, confiance 95 % et 60 % (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 56
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: off_switch_esperance_attendre
+      description: "esperance d'attendre a p = 0.95"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: 'If WAIT: E\[U\] = p = (\d\.\d{3})'
+          transform: float
+        csharp:
+          cell: 27
+          pattern: 'E\[U \| ATTENDRE\] = p\s+= (\d,\d{3})'
+          transform: float
+        rust:
+          cell: 56
+          pattern: 'If WAIT: E\[U\] = p = (\d\.\d{3})'
+          transform: float
+    - id: humain_faillible_seuil
+      description: "seuil critique de confiance lu sur la grille (humain exact a 90 %)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 46
+          pattern: 'Seuil critique: (\d+\.\d)%'
+          transform: float
+        rust:
+          cell: 60
+          pattern: 'Seuil critique: (\d+\.\d)%'
+          transform: float
+    - id: meta_seuil_sigma_05
+      description: "seuil effectif de resistance a sigma = 0.5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+          pattern: '\s0\.5\s+(0\.\d\d)\s+0\.05'
+          transform: float
+        csharp:
+          cell: 30
+          pattern: '0,50\s+(0,\d{3})'
+          transform: float
+        rust:
+          cell: 63
+          pattern: '\s0\.5\s+(0\.\d\d)\s+0\.05'
+          transform: float
+    - id: meta_etat_sigma_10
+      description: "etat du robot a sigma = 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+          pattern: '1\.0\s+1\.00\s+0\.00\s+(D\S+RE)'
+          transform: text
+        rust:
+          cell: 63
+          pattern: '1\.0\s+1\.00\s+0\.00\s+(D\S+RE)'
+          transform: text
+    - id: pola_partie_graine_42
+      description: "recompense, optimum et regret des trois politiques sur une partie (sortie entiere)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+        rust:
+          cell: 68
+          pattern: '\A\s*(.*?)\s*\Z'
+          transform: text_lf
+    - id: mann_whitney_pola_greedy
+      description: "p de Mann-Whitney sur les regrets, POLA contre Greedy"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: 'POLA vs Greedy : p = (\d\.\d+)'
+          transform: float
+        rust:
+          cell: 70
+          pattern: 'POLA vs Greedy : p = (\d\.\d+)'
+          transform: float
+    - id: mann_whitney_pola_random
+      description: "p de Mann-Whitney sur les regrets, POLA contre Random"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: 'POLA vs Random : p = (\d\.\d+)'
+          transform: float
+        rust:
+          cell: 70
+          pattern: 'POLA vs Random : p = (\d\.\d+)'
+          transform: float
+    - id: pola_ligne
+      description: "ligne POLA du tableau multi-graines : regret moyen, ecart-type, recompense cumulee, probabilite de signal"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: '0\s+POLA\s+([\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+)'
+          transform: digits
+        rust:
+          cell: 70
+          pattern: '0\s+POLA\s+([\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+)'
+          transform: digits
+    - id: greedy_ligne
+      description: "ligne Greedy du tableau multi-graines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: '1\s+Greedy\s+([\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+)'
+          transform: digits
+        rust:
+          cell: 70
+          pattern: '1\s+Greedy\s+([\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+)'
+          transform: digits
+    - id: random_ligne
+      description: "ligne Random du tableau multi-graines"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: '2\s+Random\s+([\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+)'
+          transform: digits
+        rust:
+          cell: 70
+          pattern: '2\s+Random\s+([\d.]+\s+[\d.]+\s+[\d.]+\s+[\d.]+)'
+          transform: digits

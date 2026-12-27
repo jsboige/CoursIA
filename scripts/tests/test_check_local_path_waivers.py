@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
 import check_local_path_waivers as lpw
 from check_local_path_waivers import LONE_PATH_RE, PROFILE_PATH_RE, classify_body
@@ -87,10 +87,16 @@ def test_regexes_directly():
 
 
 # --- workflow concurrency lock ----------------------------------------------
-# The guard's workflow fires on `issue_comment` AND `pull_request`. A comment
+# The guard's workflow fired on `issue_comment` AND `pull_request`. A comment
 # run executes against `main`, so it must never share a concurrency group with
 # the PR-head run: with `cancel-in-progress`, it would cancel that run and leave
 # a `cancelled` check on the head, which `PR gate` fails as "never concluded".
+# The `issue_comment` leg was removed in #22937 (vague 2) -- its verdict
+# attached to `main` and was invisible on every PR, and it was 71 of the 100
+# most recent runs of this workflow. The `pull_request` leg moved to the fast
+# lane (#25510, tranche 61): same check-run name, no `paths` (the surface is the
+# comments, not the diff). Only the manual replay is left here, and the event key
+# stays so a future leg cannot share a group with it.
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "local-path-waiver-guard.yml"
 
@@ -110,12 +116,21 @@ def test_negative_control_defective_group_is_caught():
     assert not _group_isolates_events(DEFECTIVE_GROUP)
 
 
-def test_workflow_group_isolates_comment_runs_from_pr_runs():
+def test_workflow_has_no_comment_leg_and_keeps_the_event_key():
+    """La jambe `issue_comment` est retiree (#22937 vague 2) -- le defaut qu'elle
+    rendait possible (un run sur `main` qui annule le run de tete de PR) ne peut
+    plus se produire. Sur les PR, la garde tourne dans la voie rapide (tranche 61
+    de #25510) et doit y rester sans filtre de chemins : un commentaire peut
+    deposer un chemin local sur une PR qui ne touche aucun fichier particulier."""
     import yaml
 
     wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     triggers = wf.get("on", wf.get(True))  # PyYAML reads a bare `on:` as True
-    assert "issue_comment" in triggers and "pull_request" in triggers
+    assert set(triggers) == {"workflow_dispatch"}
+    tranche = WORKFLOW.parents[2] / "scripts" / "ci" / "fast_lane_registry.d" / "tranche61.yaml"
+    guards = yaml.safe_load(tranche.read_text(encoding="utf-8"))["guards"]
+    (guard,) = [g for g in guards if g["source"] == WORKFLOW.name]
+    assert guard["blocking"] and guard["paths"] == []
     concurrency = wf["concurrency"]
     if concurrency.get("cancel-in-progress"):
         assert _group_isolates_events(concurrency["group"]), concurrency["group"]

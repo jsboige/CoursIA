@@ -1,0 +1,681 @@
+- name: "GameTheory-9 BackwardInduction"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Rust.ipynb
+  measures:
+    - id: classes
+      description: "Cellule des classes de jeu : sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 4
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: fonction_induction
+      description: "Definition de backward_induction : sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 6
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: entree_bloc
+      description: "Jeu d'entree : solution par induction arriere, sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 8
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: entree_gain_j1
+      description: "Jeu d'entree : gain d'equilibre de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'Gains a l''equilibre: \((-?\d+),'
+          transform: int
+        rust:
+          cell: 8
+          pattern: 'Gains a l''equilibre: \((-?\d+),'
+          transform: int
+    - id: entree_gain_j2
+      description: "Jeu d'entree : gain d'equilibre de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
+          transform: int
+        rust:
+          cell: 8
+          pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
+          transform: int
+    - id: mille_pattes_bloc
+      description: "Mille-pattes a 6 tours : strategies d'equilibre, sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: mille_pattes_gain_j1
+      description: "Mille-pattes : gain d'equilibre de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Gains a l''equilibre: \((-?\d+),'
+          transform: int
+        rust:
+          cell: 11
+          pattern: 'Gains a l''equilibre: \((-?\d+),'
+          transform: int
+    - id: mille_pattes_gain_j2
+      description: "Mille-pattes : gain d'equilibre de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
+          transform: int
+        rust:
+          cell: 11
+          pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
+          transform: int
+    - id: simulation_p01_j1
+      description: "Simulation p=0.1 : gain moyen de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.1: J1=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.1: J1=([\d.]+),'
+          transform: float
+    - id: simulation_p01_j2
+      description: "Simulation p=0.1 : gain moyen de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.1: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.1: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+    - id: simulation_p01_tour
+      description: "Simulation p=0.1 : tour moyen d'arret"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.1: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.1: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+    - id: simulation_p02_j1
+      description: "Simulation p=0.2 : gain moyen de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.2: J1=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.2: J1=([\d.]+),'
+          transform: float
+    - id: simulation_p02_j2
+      description: "Simulation p=0.2 : gain moyen de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.2: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.2: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+    - id: simulation_p02_tour
+      description: "Simulation p=0.2 : tour moyen d'arret"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.2: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.2: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+    - id: simulation_p03_j1
+      description: "Simulation p=0.3 : gain moyen de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.3: J1=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.3: J1=([\d.]+),'
+          transform: float
+    - id: simulation_p03_j2
+      description: "Simulation p=0.3 : gain moyen de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.3: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.3: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+    - id: simulation_p03_tour
+      description: "Simulation p=0.3 : tour moyen d'arret"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.3: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.3: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+    - id: simulation_p05_j1
+      description: "Simulation p=0.5 : gain moyen de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.5: J1=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.5: J1=([\d.]+),'
+          transform: float
+    - id: simulation_p05_j2
+      description: "Simulation p=0.5 : gain moyen de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.5: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.5: J1=[\d.]+, J2=([\d.]+),'
+          transform: float
+    - id: simulation_p05_tour
+      description: "Simulation p=0.5 : tour moyen d'arret"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'p=0\.5: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'p=0\.5: [^\n]*tour moyen d''arret=([\d.]+)'
+          transform: float
+    - id: escalade_bloc
+      description: "Guerre d'usure V=10 c=2 : strategies d'equilibre, sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 20
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: escalade_gain_j1
+      description: "Guerre d'usure V=10 c=2 : gain de J1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'Gains a l''equilibre: \((-?\d+),'
+          transform: int
+        rust:
+          cell: 20
+          pattern: 'Gains a l''equilibre: \((-?\d+),'
+          transform: int
+    - id: escalade_gain_j2
+      description: "Guerre d'usure V=10 c=2 : gain de J2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
+          transform: int
+        rust:
+          cell: 20
+          pattern: 'Gains a l''equilibre: \(-?\d+, (-?\d+)\)'
+          transform: int
+    - id: table_guerre_usure
+      description: "Table (V, c) des 16 guerres d'usure : sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 22
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: usure_v10_c2_total
+      description: "Table : total des gains a V=10, c=2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\n\s+10\s+2\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 22
+          pattern: '\n\s+10\s+2\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: usure_v20_c4_j1
+      description: "Table : gain de J1 a V=20, c=4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\n\s+20\s+4\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 22
+          pattern: '\n\s+20\s+4\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: chaine_de_magasins
+      description: "Chaine de magasins : expose commun aux deux cotes (le Rust ajoute la verification sur l'arbre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: '(?s)^(.*?\(voir jeux de reputation\))'
+          transform: text
+        rust:
+          cell: 25
+          pattern: '(?s)^(.*?\(voir jeux de reputation\))'
+          transform: text
+    - id: irrationalite_table
+      description: "Table p_rational -> (J1, J2, total) : en-tete et huit lignes identiques"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: '(?s)^(.*?\n\s*0\.00[^\n]*)'
+          transform: text
+        rust:
+          cell: 28
+          pattern: '(?s)^(.*?\n\s*0\.00[^\n]*)'
+          transform: text
+    - id: irrationalite_total_095
+      description: "Table d'irrationalite : total a p_rational=0.95"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: '\n\s*0\.95\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 28
+          pattern: '\n\s*0\.95\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: irrationalite_total_050
+      description: "Table d'irrationalite : total a p_rational=0.50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: '\n\s*0\.50\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 28
+          pattern: '\n\s*0\.50\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: irrationalite_total_000
+      description: "Table d'irrationalite : total a p_rational=0.00"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: '\n\s*0\.00\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 28
+          pattern: '\n\s*0\.00\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: carse_bloc
+      description: "Horizon annonce / non annonce / indefini : echelles et table level-k, sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(?s)^(.*?\n8\s+\|[^\n]*)'
+          transform: text
+        rust:
+          cell: 31
+          pattern: '(?s)^(.*?\n8\s+\|[^\n]*)'
+          transform: text
+    - id: carse_coop_annonce_k0
+      description: "Level-k k=0, horizon annonce : taux de cooperation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '\n0\s+\| ([\d.]+) \+/-'
+          transform: float
+        rust:
+          cell: 31
+          pattern: '\n0\s+\| ([\d.]+) \+/-'
+          transform: float
+    - id: carse_coop_annonce_k8
+      description: "Level-k k=8, horizon annonce : taux de cooperation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '\n8\s+\| ([\d.]+) \+/-'
+          transform: float
+        rust:
+          cell: 31
+          pattern: '\n8\s+\| ([\d.]+) \+/-'
+          transform: float
+    - id: carse_coop_non_annonce_k8
+      description: "Level-k k=8, horizon non annonce : taux de cooperation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '\n8\s+\|[^|]*\| ([\d.]+) \+/-'
+          transform: float
+        rust:
+          cell: 31
+          pattern: '\n8\s+\|[^|]*\| ([\d.]+) \+/-'
+          transform: float
+    - id: carse_coop_indefini_k8
+      description: "Level-k k=8, horizon indefini : taux de cooperation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '\n8\s+\|[^|]*\|[^|]*\| ([\d.]+) \+/-'
+          transform: float
+        rust:
+          cell: 31
+          pattern: '\n8\s+\|[^|]*\|[^|]*\| ([\d.]+) \+/-'
+          transform: float
+    - id: seuil_local
+      description: "Seuil d'Axelrod : derivation locale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Seuil analytique local\s+: w\* = ([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'Seuil analytique local\s+: w\* = ([\d.]+)'
+          transform: float
+    - id: seuil_grim_threshold
+      description: "Seuil d'Axelrod : grim_threshold (organe ICT cote Python, port cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Organe ICT-09 grim_threshold\s+: w\* = ([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'Port Rust de grim_threshold\s+: w\* = ([\d.]+)'
+          transform: float
+    - id: seuil_croisement
+      description: "Recuperation numerique : w du croisement grim >= AllD"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'croisement grim >= AllD\s+: w = ([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'croisement grim >= AllD\s+: w = ([\d.]+)'
+          transform: float
+    - id: seuil_grim_w030
+      description: "Recuperation numerique : gain de grim a w=0.30"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.30 : G_grim =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.30 : G_grim =\s+([\d.]+)'
+          transform: float
+    - id: seuil_alld_w030
+      description: "Recuperation numerique : gain d'AllD a w=0.30"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.30 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.30 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+    - id: seuil_grim_w050
+      description: "Recuperation numerique : gain de grim a w=0.50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.50 : G_grim =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.50 : G_grim =\s+([\d.]+)'
+          transform: float
+    - id: seuil_alld_w050
+      description: "Recuperation numerique : gain d'AllD a w=0.50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.50 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.50 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+    - id: seuil_grim_w070
+      description: "Recuperation numerique : gain de grim a w=0.70"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.70 : G_grim =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.70 : G_grim =\s+([\d.]+)'
+          transform: float
+    - id: seuil_alld_w070
+      description: "Recuperation numerique : gain d'AllD a w=0.70"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.70 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.70 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+    - id: seuil_grim_w085
+      description: "Recuperation numerique : gain de grim a w=0.85"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.85 : G_grim =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.85 : G_grim =\s+([\d.]+)'
+          transform: float
+    - id: seuil_alld_w085
+      description: "Recuperation numerique : gain d'AllD a w=0.85"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'w = 0\.85 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+        rust:
+          cell: 34
+          pattern: 'w = 0\.85 : G_grim =\s+[\d.]+, G_alld =\s+([\d.]+)'
+          transform: float
+    - id: seuil_verdicts
+      description: "Recuperation numerique : lignes de verdict"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: '(?s)(w = 0\.30.*?soutient la cooperation)'
+          transform: text
+        rust:
+          cell: 34
+          pattern: '(?s)(w = 0\.30.*?soutient la cooperation)'
+          transform: text
+    - id: seuil_exact
+      description: "Seuil exact en fraction : sortie entiere identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 37
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: exercices_1_a_3
+      description: "Squelettes des exercices 1 a 3 : message identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 43
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: exercice_4
+      description: "Squelette de l'exercice 4 : message identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 45
+          pattern: '(?s)^(.*)'
+          transform: text
+    - id: exercice_5
+      description: "Squelette de l'exercice 5 : sortie du gabarit identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: '(?s)^(.*)'
+          transform: text
+        rust:
+          cell: 47
+          pattern: '(?s)^(.*)'
+          transform: text

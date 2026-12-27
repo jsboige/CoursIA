@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: f0d639a24c2d91a07ffeb735c508e8032990006a
+csharp_sha: 89c6fd59b65008beae1550b099e7230446622f6a
+content_python_sha: b6d2e9723cfe1e640391f3f8db2214b4ce74d69145ca79357d9f33150b30fb73
+content_csharp_sha: ee5c575303af897c7b51f3924fdc2e762e5f2ee0d710a03d5be970b9287414cd
+rust_sha: a11adba21482e5909830f9eca24b151e85854510
+content_rust_sha: 4d18aa7e764f8b7da9ffe54330e302ffb1e0bc2da28b8d5373ae1898af7f3a7e
+reason: 'Premiere attestation. Mesure : les 165 lignes de la sortie commitee du carnet
+  Python se retrouvent toutes, dans l''ordre, dans la sortie commitee du carnet C#
+  ; un controle negatif (graine decalee d''une unite) fait echouer l''execution C#.
+  Jumeau Rust : conformite au Python rejouee par check_rust_conformance, sans divergence
+  ; son texte n''a pas ete relu.'
+audit_kind: measured

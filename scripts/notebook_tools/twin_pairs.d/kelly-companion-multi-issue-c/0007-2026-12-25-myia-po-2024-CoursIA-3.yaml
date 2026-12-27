@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: b534f40d0537bae435661e3a300143b0b1449cbd
+csharp_sha: c7ffdf3f402dc7c7124e2dc853202fb9f21aa083
+content_python_sha: 4a9caa3cfd46c1e6ac9f30050e23109a4b054bbcb77fa5eb383701f42b4cdfa2
+content_csharp_sha: 1af9745a7d346b647a869630755a1f0eb789ea0e575cf5d93b0ef4d800fed0d8
+rust_sha: b7998d31a7c9c6290b2b0d26d51095aaf42d121d
+content_rust_sha: 447029a4c6d5c265df5a9a40e9de5b1c503a0e226615a62ae161d36e8463817f
+reason: 'Issue #34647, correction demandee en revue : la puce de lecture de la figure
+  dit dans les trois langages que la barre de Kelly jointe fluctue autour de la ligne
+  sans lui etre egale (110,55 % en Python et en Rust, 109,67 % en C#) ; aucun code
+  ni sortie change.'
+audit_kind: manual

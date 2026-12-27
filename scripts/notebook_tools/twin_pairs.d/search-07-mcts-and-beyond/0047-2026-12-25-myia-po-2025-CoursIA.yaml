@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: fdcd6e6c8cd8bf39f74ffb80df3be69bf33dbab8
+csharp_sha: 2a4a5768606195962a61ebfc7df9bdbfbcacc635
+content_python_sha: 169bc4893938d735b13788e54053680f89a128535160ab71d97918151d00a846
+content_csharp_sha: a0286f2aaa5ee1f5b53bdbf8e43b6cf569f412c72882edf3cf06d7ce2f4a2dc6
+reason: 'Seul le carnet C# change (numeros de cellules et compte de cellules retires
+  de la prose, See #17636) ; ni code ni sortie. La prose du jumeau Python ne porte
+  pas ces mentions.'
+audit_kind: manual

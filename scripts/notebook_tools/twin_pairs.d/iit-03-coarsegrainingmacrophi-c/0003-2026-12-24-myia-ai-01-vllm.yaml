@@ -1,0 +1,20 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 82e3b8b40dc5677552cf7b03433d0dbef8d5760b
+csharp_sha: a87d02b24ed20b5707e1bc6d7df678ebe3275850
+content_python_sha: 8f0aae5a5b95747ae878d2f163a23da3a4cc2c4c6cf9082ba8a58fcc40d119c7
+content_csharp_sha: 10ee70924fd7f75c16f444ca68c7c51e7af6504c61eb9978a61b491e1d06cb76
+reason: 'Relecture de la lane myia-ai-01:vllm apres la revue CHANGES_REQUESTED de
+  #34425 (tete relue 32966ee63f), commit 12533b4da1 : edition sur les deux cotes (Python,
+  C#) et UNIQUEMENT en markdown (23 cellules avant et apres sur chaque cote, aucune
+  cellule de code ni sortie touchee). Les deux cotes portent l''edition identique
+  : dans la cellule « Pour aller plus loin », la ligne « Hoel, E. P. (2017). Agentive
+  behavior and the causal powers of information » devient « Hoel, E. P. (2017). When
+  the Map Is Better Than the Territory, Entropy 19(5), 188, doi 10.3390/e19050188
+  », conformement a la revue et a la consigne du coordinateur ; l''annotation « (Causal
+  emergence, effective information) » est conservee telle quelle. Existence, titre,
+  annee, revue, volume et numero de la reference verifies sur Crossref le 24/12. Ce
+  que cette attestation n''etablit pas : aucune valeur n''a ete remesuree, aucun carnet
+  n''a ete re-execute ; la relecture porte sur la cellule de references et son voisinage
+  immediat.'
+audit_kind: manual

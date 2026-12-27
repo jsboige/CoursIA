@@ -1,0 +1,12 @@
+date: '2026-12-10'
+by: myia-po-2024:CoursIA-2
+python_sha: e80ba287d6265547b196c04942e80689d48baa11
+csharp_sha: 88daf1b51debe9a1e0690b0e461e60b419104dd9
+content_python_sha: 7cf01a9a022184a14fe0c3566974a7f1013e2e7953f8996c62671496c24244bd
+content_csharp_sha: fde0c8539cbd4d068c7b0fa667054b003e493f7f3d0b9d0325cae9c9463b2a46
+reason: Rescelle apres strip probeAddresses du capstone Infer-16b (controle 148942834176)
+  ; l'attestation 0036 reference un blob C# (Infer-07-TrueSkill) absent de la base
+  et different de l'arbre de fusion (controle 148943093483) -- csharp_sha re-atteste
+  sur le carnet a cette tete, python_sha (PyMC-07) inchangé. Parite native-both non
+  affectee.
+audit_kind: manual

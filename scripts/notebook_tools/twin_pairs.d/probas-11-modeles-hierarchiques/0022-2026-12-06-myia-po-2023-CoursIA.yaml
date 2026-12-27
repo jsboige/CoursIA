@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: a2fe0d778f9fc3a4e467ec8ffa5a8fe5f9119748
+csharp_sha: 185fd022b96e8db83b66848c0425a31ced061cb0
+content_python_sha: df207085843fb919decf2577d214f780e998fa3ac644ed166735dccaf3557974
+content_csharp_sha: aa5b4d89bbe9cd2119375e2f4bc7f3285d112361b132a0a7ec04beab75b9af00
+reason: 'Titres internes 12. -> 11. des deux cotes (PyMC-11 par f8e32e0f19b, Infer-11
+  par 33f020a81b0), cellule 0 markdown seule ; relecture des deux jumeaux : aucun
+  contenu de parité touché'
+audit_kind: manual

@@ -114,6 +114,9 @@ class TestFinders:
 
     def test_find_libs_dir_none(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
+        # Isoler aussi le repli ancré sur le module : sur un poste installé,
+        # Tweety/libs existe.
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         assert t._find_libs_dir() is None
 
 
@@ -155,6 +158,60 @@ class TestDetectTools:
         assert t.EXTERNAL_TOOLS["EPROVER"] != ""
         assert "eprover" in t.EXTERNAL_TOOLS["EPROVER"]
 
+    def test_detect_spass_linux_top_level_from_ext_tools(self, tmp_path, monkeypatch, tools_snapshot):
+        # Linux : le provisionneur extrait spass35pclinux*.tgz dans ext_tools/spass/
+        # -> le binaire 3.5 vit au premier niveau (spass/SPASS), PAS dans SPASS-3.0/.
+        monkeypatch.chdir(tmp_path)
+        # Ignorer le SPASS installé à côté du module sur un poste déjà équipé.
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
+        exe = tmp_path / "ext_tools" / "spass" / ("SPASS" + (".exe" if sys.platform == "win32" else ""))
+        exe.parent.mkdir(parents=True, exist_ok=True)
+        exe.write_text("# fake SPASS 3.5")
+        t.EXTERNAL_TOOLS["SPASS"] = ""
+        t._detect_tools()
+        assert t.EXTERNAL_TOOLS["SPASS"] != ""
+        assert "spass" in t.EXTERNAL_TOOLS["SPASS"]
+
+    def test_detect_spass_windows_versioned_from_ext_tools(self, tmp_path, monkeypatch, tools_snapshot):
+        # Windows : installation manuelle dans le dossier versionne spass/SPASS-3.0/.
+        # La branch Windows 3.0 reste probee (non supprimee par l'ajout Linux).
+        monkeypatch.chdir(tmp_path)
+        # Ignorer le SPASS installé à côté du module sur un poste déjà équipé.
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
+        exe = (tmp_path / "ext_tools" / "spass" / "SPASS-3.0"
+               / ("SPASS" + (".exe" if sys.platform == "win32" else "")))
+        exe.parent.mkdir(parents=True, exist_ok=True)
+        exe.write_text("# fake SPASS 3.0")
+        t.EXTERNAL_TOOLS["SPASS"] = ""
+        t._detect_tools()
+        assert t.EXTERNAL_TOOLS["SPASS"] != ""
+        assert "SPASS-3.0" in t.EXTERNAL_TOOLS["SPASS"]
+
+    @pytest.mark.parametrize("relative_base", ["ext_tools", "../ext_tools"])
+    def test_spass_keeps_cwd_fallbacks(self, tmp_path, monkeypatch, relative_base):
+        cwd = tmp_path / "cwd"
+        cwd.mkdir()
+        monkeypatch.chdir(cwd)
+        monkeypatch.setenv("PATH", "")
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "module" / "tweety_init.py"))
+        binary = cwd / relative_base / "spass" / ("SPASS.exe" if sys.platform == "win32" else "SPASS")
+        binary.parent.mkdir(parents=True)
+        binary.write_text("fixture", encoding="utf-8")
+        assert t.find_spass() == str(binary.resolve())
+
+    def test_spass_path_precedes_module_and_cwd(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(t.shutil, "which", lambda name: "/path/SPASS" if name == "SPASS" else None)
+        assert t.find_spass() == "/path/SPASS"
+
+    def test_spass_candidate_paths_lists_both_locations(self):
+        # La source unique ordonne : racine (Linux 3.5) puis dossier versionne
+        # (Windows 3.0), pour chaque base probee.
+        paths = t.spass_candidate_paths([Path("ext_tools")], ".exe")
+        assert paths == [
+            Path("ext_tools/spass/SPASS.exe"),
+            Path("ext_tools/spass/SPASS-3.0/SPASS.exe"),
+        ]
+
     def test_detect_tools_empty_env_leaves_unfound_empty(self, tmp_path, monkeypatch, tools_snapshot):
         # Aucun ext_tools, aucun outil sur PATH (cwd isole) -> les outils non
         # trouves restent vides (pas d'exception).
@@ -193,6 +250,7 @@ class TestInitTweety:
 
         fake.isJVMStarted = _is_started
         fake.startJVM = _start
+        fake.getDefaultJVMPath = lambda: "/usr/lib/jvm/fake/lib/server/libjvm.so"
         monkeypatch.setitem(sys.modules, "jpype", fake)
         monkeypatch.setitem(sys.modules, "jpype.imports", fake.imports)
         return fake, state
@@ -203,15 +261,38 @@ class TestInitTweety:
         monkeypatch.chdir(tmp_path)
         assert t.init_tweety(verbose=False) is True
 
-    def test_no_java_home_returns_false(self, fake_jpype, tmp_path, monkeypatch):
-        # Pas de JDK portable, pas de JAVA_HOME -> False (verbose=False).
+    def test_no_jdk_returns_false_with_message(self, fake_jpype, tmp_path,
+                                               monkeypatch, capsys):
+        # Ni JDK portable, ni JAVA_HOME, ni JDK système -> False, et la commande
+        # d'installation s'affiche même avec verbose=False.
+        fake, state = fake_jpype
+
+        def _no_jvm():
+            raise RuntimeError("No JVM shared library file found")
+
+        fake.getDefaultJVMPath = _no_jvm
         monkeypatch.chdir(tmp_path)
         monkeypatch.delenv("JAVA_HOME", raising=False)
         assert t.init_tweety(verbose=False) is False
+        assert "download_tweety_tools.py" in capsys.readouterr().err
+        assert state["started"] is False
+
+    def test_system_jdk_without_java_home_starts_jvm(self, fake_jpype, tmp_path,
+                                                     monkeypatch):
+        # JDK système trouvé par JPype, JAVA_HOME absent -> la JVM démarre.
+        _fake, state = fake_jpype
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
+        monkeypatch.delenv("JAVA_HOME", raising=False)
+        (tmp_path / "libs").mkdir()
+        (tmp_path / "libs" / "tweety.jar").write_bytes(b"PK\x03\x04")
+        assert t.init_tweety(verbose=False) is True
+        assert state["started"] is True
 
     def test_no_libs_dir_returns_false(self, fake_jpype, tmp_path, monkeypatch):
         # JAVA_HOME set (via env) mais aucun dossier libs -> False.
         monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(t, "__file__", str(tmp_path / "tweety_init.py"))
         monkeypatch.setenv("JAVA_HOME", str(tmp_path))
         assert t.init_tweety(verbose=False) is False
 

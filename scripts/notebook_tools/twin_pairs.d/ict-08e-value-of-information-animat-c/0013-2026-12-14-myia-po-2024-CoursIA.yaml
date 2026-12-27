@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA
+python_sha: be9bdb95970c76a3bbe3419342d0dd0ac68d6d7b
+csharp_sha: b0d95bad7a62836112cb3b29607d4315b7dc31de
+content_python_sha: f8b194922a71832146b09aaa8bf6d8ce9ca2b4cec51f5171a65ae88752f9b50e
+content_csharp_sha: 2d84e83294d4c9f19338808a442e89ec104b38e0a0abb302cbafabadf41a1e92
+reason: 'relecture firsthand des deux carnets a la tete de la branche reconstruite
+  (521b8702152, rebasee sur main b1e691d9e27) : drift vs main = renommage de la tranche
+  1b, markdown seul. Cellule 0 des deux cotes (28 cellules, 9 code chacun) : un lien
+  Actuariat-05-Valeur-Info-Souscription.ipynb -> Actuariat-05-Valeur-Info-Souscription-Python.ipynb
+  ; 0 cellule de code, de sortie ou d''execution_count touchee ; structure et ids
+  inchanges ; aucune re-execution due.'
+audit_kind: manual

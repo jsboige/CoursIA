@@ -301,7 +301,7 @@ def test_titled_piste_not_hint():
     """`### Piste N : Titre (niveau)` is a real numbered exercise section.
 
     Regression guard for #16472 (2026-10-11): the four `### Piste 1..4 : ...`
-    headings of GenAI/Texte/11_Quantization.ipynb cell 46 open real exercise
+    headings of GenAI/Texte/Texte-11-Quantization-Python.ipynb cell 46 open real exercise
     sections (numbered instructions, GPU-scope preamble) and were re-confirmed
     false positives 22 consecutive feeder wakes. Corpus-bounded: they are the
     only `Piste` headings in MyIA.AI.Notebooks/.

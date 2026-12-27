@@ -1,0 +1,5 @@
+{
+  "path": "scripts/tests/test_gpu_register.py",
+  "lines": 825,
+  "note": "Test de l'organe du registre GPU (`scripts/ci/gpu_register.py`) : epingle au passage du plafond des scripts neufs (800). Les temoins DDA ajoutes par #34178 (separer le job de calcul du client d'affichage par le TYPE) portent le fichier de 651 a 825 lignes. Scinder le fichier dupliquerait le jeu de fixtures partage (`_load_module`, `CLIENTS_DDA`, `simuler_nvidia`, `mesure_fictive`) ; la taille mesuree est epinglee, le plafond ne fait que retrecir."
+}

@@ -11,16 +11,22 @@ first-grain exemption (`prev: none (premier grain)`) must never be flagged.
 Run:
     python -m pytest scripts/tests/test_variation_adjacency_guard.py
 """
+import ast
 import json
+import re
 import sys
 from pathlib import Path
+
+import yaml
 
 # Insert `scripts/` (for grain_tag + variation_light_cap) and `scripts/ci/`
 # (for the script under test).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
+import check_variation_exemptions as exemptions  # noqa: E402
 import variation_adjacency_guard as vag  # noqa: E402
+import variation_adjacency_decision as decision  # noqa: E402
 
 # The two night-of-2026-08-15/16 cases, verbatim tags from issue #11170.
 CASE_11136 = "Grain: LIGHT/docs -- lane myia-po-2023:CoursIA -- prev: LIGHT/docs 11134"
@@ -961,3 +967,244 @@ def test_15739_argv_sans_body_ni_pr_nombre():
         assert e.code == 2
     else:
         raise AssertionError("main([]) doit sortir en argparse error")
+
+
+# ---------------------------------------------------------------------------
+# #26988 : exemption de G-VAR-3 pour la lane designee (decision user Q194 a)
+# ---------------------------------------------------------------------------
+#
+# Le 16/11/2026, les PRs #26715 et #26899 de la lane `myia-ai-01:CoursIA-2`
+# (les reparations de l'organe de merge) etaient rouges pour la seule raison
+# que G-VAR-3 banit deux grains LIGHT de meme genre d'affilee : ce sont deux
+# `MED/guard`. Les Grain tags ci-dessous sont **verbatim**, releves sur
+# GitHub le 16/11/2026 -- la fixture est la sequence reelle, pas un cas
+# invente.
+
+GRAIN_26715 = ("Grain: MED/guard — lane myia-ai-01:CoursIA-2 — "
+               "prev: MED/tooling #26704")
+GRAIN_26899 = ("Grain: MED/guard — lane myia-ai-01:CoursIA-2 — "
+               "prev: MED/guard #26891")
+
+MERGED_26715 = {
+    "number": 26715,
+    "body": GRAIN_26715,
+    "mergedAt": "2026-11-16T17:03:43Z",
+    "baseRefName": "main",
+}
+
+
+def test_26988_controle_positif_la_lane_designee_passe():
+    """Controle POSITIF : la sequence reelle de #26715, sur la lane inscrite.
+
+    Le predecesseur mesure (sequence mergee) est `guard`, le grain est
+    `guard` : sans exemption, l'organe rend HOLD. Avec l'exemption, il
+    passe -- et le verdict dit pourquoi.
+    """
+    v = vag.check(GRAIN_26899, merged_prev=("guard", 26715))
+    assert v["guard_pass"] is True
+    assert v["blocking"] is False
+    assert v.get("lane_exempt") is True
+    assert v["genre"] == "guard"
+    assert v["prev_genre"] == "guard"
+    assert v["prev_source"] == "merged-sequence"
+    assert "26988" in v["reason"]
+
+
+def test_26988_controle_negatif_une_lane_non_inscrite_reste_bloquee():
+    """Controle NEGATIF : la MEME sequence, sur une lane non inscrite.
+
+    L'exemption est une liste de lanes, pas une fin de regle : une lane non
+    inscrite sur la meme sequence de genres est toujours HOLD.
+    """
+    corps = GRAIN_26899.replace("myia-ai-01:CoursIA-2", "myia-po-2024:CoursIA-2")
+    v = vag.check(corps, merged_prev=("guard", 26715))
+    assert v["guard_pass"] is False
+    assert v["blocking"] is True
+    assert "lane_exempt" not in v
+
+
+def test_26988_la_lane_du_coordinateur_n_est_pas_inscrite():
+    """`myia-ai-01:CoursIA` (le coordinateur) n'est pas dans la liste.
+
+    L'exemption vaut pour la lane DESIGNEE pour les organes de CI et de
+    merge, pas pour le coordinateur : la liste ne s'elargit pas par
+    proximite de nom.
+    """
+    corps = GRAIN_26899.replace("myia-ai-01:CoursIA-2", "myia-ai-01:CoursIA")
+    v = vag.check(corps, merged_prev=("guard", 26715))
+    assert v["blocking"] is True
+    assert "myia-ai-01:CoursIA" not in vag.G_VAR3_EXEMPT_LANES
+    assert "myia-ai-01:CoursIA-2" in vag.G_VAR3_EXEMPT_LANES
+
+
+_NOMS_EXEMPTION = {"EXEMPT_LANES", "G_VAR3_EXEMPT_LANES"}
+_MODULE_DECISION = "scripts/ci/variation_adjacency_decision.py"
+
+
+def _peut_declarer_exemption(texte):
+    return "EXEMPT_LANES" in texte or any(lane in texte for lane in decision.EXEMPT_LANES)
+
+
+def _declarations_exemption_python(texte, chemin=""):
+    """Repérer les listes déclarées, y compris une copie sous un autre nom."""
+    if not _peut_declarer_exemption(texte):
+        return []
+    declarations = []
+    for noeud in ast.walk(ast.parse(texte, filename=chemin)):
+        if isinstance(noeud, ast.Assign):
+            cibles, valeur = noeud.targets, noeud.value
+        elif isinstance(noeud, ast.AnnAssign) and noeud.value is not None:
+            cibles, valeur = [noeud.target], noeud.value
+        else:
+            continue
+        noms = {c.id for c in cibles if isinstance(c, ast.Name)}
+        # #19308 définit un dictionnaire homonyme pour l'identité des auteurs.
+        if (chemin == "scripts/ci/check_lane_pr_identity.py"
+                and noms == {"EXEMPT_LANES"} and isinstance(valeur, ast.Dict)):
+            continue
+        if isinstance(valeur, ast.Name) and valeur.id == "EXEMPT_LANES":
+            continue  # Réexportation de la même liste.
+        if isinstance(valeur, ast.Attribute) and valeur.attr == "EXEMPT_LANES":
+            continue
+        if (isinstance(valeur, ast.Call) and isinstance(valeur.func, ast.Name)
+                and valeur.func.id in {"frozenset", "set", "tuple", "list"}
+                and len(valeur.args) == 1):
+            valeur = valeur.args[0]
+        copie = (isinstance(valeur, (ast.Set, ast.List, ast.Tuple))
+                 and valeur.elts
+                 and all(isinstance(e, ast.Constant) for e in valeur.elts)
+                 and {e.value for e in valeur.elts} == decision.EXEMPT_LANES)
+        if noms & _NOMS_EXEMPTION or copie:
+            declarations.append(noeud.lineno)
+    return declarations
+
+
+def _exemption_workflow(texte):
+    """Inspecter les clés YAML et les affectations dans les étapes de commande."""
+    import shlex
+
+    if not _peut_declarer_exemption(texte):
+        return False
+
+    def copie(valeur):
+        if isinstance(valeur, str) and valeur.lstrip().startswith("["):
+            try:
+                valeur = json.loads(valeur)
+            except json.JSONDecodeError:
+                return False
+        return (isinstance(valeur, list)
+                and all(isinstance(lane, str) for lane in valeur)
+                and set(valeur) == decision.EXEMPT_LANES)
+
+    def parcourir(objet):
+        if isinstance(objet, list):
+            return any(parcourir(element) for element in objet)
+        if not isinstance(objet, dict):
+            return False
+        for cle, valeur in objet.items():
+            if cle in _NOMS_EXEMPTION:
+                return True
+            if cle == "env" and isinstance(valeur, dict):
+                if any(copie(v) for v in valeur.values()):
+                    return True
+            if cle == "run" and isinstance(valeur, str):
+                for ligne in valeur.splitlines():
+                    affectation = re.match(r"\s*(?:export\s+)?(\w+)\s*=\s*(.*)", ligne)
+                    if not affectation:
+                        continue
+                    nom, contenu = affectation.groups()
+                    if nom in _NOMS_EXEMPTION:
+                        return True
+                    try:
+                        arguments = shlex.split(contenu, comments=True)
+                    except ValueError:
+                        continue
+                    if len(arguments) == 1 and copie(arguments[0]):
+                        return True
+            if parcourir(valeur):
+                return True
+        return False
+
+    return parcourir(yaml.safe_load(texte))
+
+
+def test_26988_la_liste_est_declaree_en_un_seul_endroit():
+    """La garde réexporte l'objet de décision. Toute seconde liste échoue."""
+    racine = Path(__file__).resolve().parents[2]
+    assert vag.G_VAR3_EXEMPT_LANES is decision.EXEMPT_LANES
+    occurrences = []
+    for chemin in racine.glob("scripts/**/*.py"):
+        rel = chemin.relative_to(racine).as_posix()
+        if rel.startswith("scripts/tests/"):
+            continue
+        texte = chemin.read_text(encoding="utf-8-sig")
+        occurrences.extend((rel, n) for n in _declarations_exemption_python(texte, rel))
+    assert [rel for rel, _ in occurrences] == [_MODULE_DECISION], occurrences
+    for motif in ("*.yml", "*.yaml"):
+        for chemin in (racine / ".github/workflows").glob(motif):
+            assert not _exemption_workflow(chemin.read_text(encoding="utf-8")), chemin
+
+
+def test_33039_detection_declarations_et_non_mentions():
+    lane = next(iter(decision.EXEMPT_LANES))
+    copie = f"AUTRE = frozenset({sorted(decision.EXEMPT_LANES)!r})"
+    liste_json = json.dumps(sorted(decision.EXEMPT_LANES))
+    assert _declarations_exemption_python(f"EXEMPT_LANES = set()\n{copie}") == [1, 2]
+    assert _declarations_exemption_python("G_VAR3_EXEMPT_LANES: set = set()")
+    for texte in ("from x import EXEMPT_LANES", "G_VAR3_EXEMPT_LANES = EXEMPT_LANES",
+                  f"print({lane!r})", f"# {copie}", 'message = "G_VAR3_EXEMPT_LANES"'):
+        assert not _declarations_exemption_python(texte)
+    for texte in (f"env:\n  AUTRE: {liste_json}", f"env:\n  AUTRE: '{liste_json}'",
+                  f"run: |\n  export AUTRE='{liste_json}' # copie",
+                  "env: {EXEMPT_LANES: vide}", "run: G_VAR3_EXEMPT_LANES=vide"):
+        assert _exemption_workflow(texte)
+    for texte in (f"# AUTRE: {lane}", f"run: echo '{lane}'",
+                  f"env:\n  TARGET_LANE: {lane}", f"run: export TARGET_LANE='{lane}'",
+                  f"env:\n  MESSAGE: 'Lane désignée {lane}'",
+                  f"run: MESSAGE='Lane désignée {lane}'", f"run: echo '{liste_json}'",
+                  "name: G_VAR3_EXEMPT_LANES", "run: message='G_VAR3_EXEMPT_LANES'"):
+        assert not _exemption_workflow(texte)
+
+
+def test_33039_diagnostic_conserve_le_nom_public():
+    source = Path(decision.__file__).read_text(encoding="utf-8")
+    assert "G_VAR3_EXEMPT_LANES" in source
+    verdict = vag.check(GRAIN_26899, merged_prev=("guard", 26715))
+    assert "G_VAR3_EXEMPT_LANES (#26988, decision user Q194 a du 16/11/2026)" in verdict["reason"]
+
+
+def test_26988_l_exemption_ne_touche_pas_gvar2():
+    """G-VAR-2 (budget LIGHT) reste applique : son organe ignore la liste.
+
+    L'exemption leve le ban d'adjacence, pas le budget ni le plancher.
+    """
+    racine = Path(__file__).resolve().parents[2]
+    source = (racine / "scripts" / "variation_light_cap.py").read_text(
+        encoding="utf-8", errors="replace")
+    assert "G_VAR3_EXEMPT_LANES" not in source
+    assert "myia-ai-01:CoursIA-2" not in source
+
+
+def test_26988_la_regle_nomme_la_liste_et_issue():
+    """La règle, le skill et les deux passages de référence citent la définition."""
+    assert list(exemptions.erreurs()) == []
+
+
+def test_26988_cli_avec_la_fenetre_mergee_reelle(tmp_path, capsys):
+    """Au niveau du CLI : la fixture de la fenetre mergee (#26715 reelle).
+
+    La fenetre est ecrite dans un fichier comme le fait le workflow, avec
+    le vrai `mergedAt` de #26715 ; le verdict doit etre vert et nommer
+    l'exemption.
+    """
+    corps = tmp_path / "body.txt"
+    corps.write_text(GRAIN_26899, encoding="utf-8")
+    fenetre = tmp_path / "merged.json"
+    fenetre.write_text(json.dumps([MERGED_26715]), encoding="utf-8")
+    rc = vag.main(["--body-file", str(corps), "--merged-prs-file", str(fenetre)])
+    verdict = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    assert verdict["guard_pass"] is True
+    assert verdict.get("lane_exempt") is True
+    assert verdict["prev_pr"] == 26715
+    assert verdict["prev_source"] == "merged-sequence"

@@ -41,6 +41,7 @@ services:
 
     environment:
       - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-1}
+      - CUDA_DEVICE_ORDER=PCI_BUS_ID
       - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-1}
       - PYTHONUNBUFFERED=1
       - MUSICGEN_MODEL=${MUSICGEN_MODEL:-facebook/musicgen-medium}

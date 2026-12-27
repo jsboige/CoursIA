@@ -1,0 +1,535 @@
+# Conformité différentielle de App-07-Wordle (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c11: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c20: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c29: figure côté Python, aucune ligne chiffrée à comparer
+#   - c35: figure côté Python, 12 ligne(s) de son texte mesurée(s)
+#   - c44: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c47_seg4: côté Rust déclaré absent -- durees en presence seule (spec #33660, Tolerances, cellule 47) : durées : présence seule (6 valeurs) — seuls les nombres décimaux sont masqués, les entiers (pire cas, % de victoires) restent comparés
+#   - c49: figure côté Python, aucune ligne chiffrée à comparer
+- name: "App-07-Wordle"
+  family: "Search/Part3-Cas-pratiques"
+  python: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 1 : « Liste de mots : 297 mots de 5 lettres » contre « Imports OK » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 5 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 8 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Partie\\ resolue\\ en\\ 3\\ tentatives\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Partie\\ resolue\\ en\\ 3\\ tentatives\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 14 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 17 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Partie\\ resolue\\ en\\ 4\\ tentatives\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Partie\\ resolue\\ en\\ 4\\ tentatives\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c20_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Reduction\\ totale\\ :\\ 297\\ \\->\\ 1\\ mot)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Reduction\\ totale\\ :\\ 297\\ \\->\\ 1\\ mot)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Entropie de quelques mots (sur la liste complete) » contre « CSPWordleSolver defini. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 26 diffère du texte Python (ligne 1 : « Top 10 des meilleurs premiers mots » contre « Test du solveur CSP avec reduction des domaines » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 32 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ \\ \\ \\ \\ LAINE\\ \\ \\ \\ \\ \\ 5\\.5115)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(1\\ \\ \\ \\ \\ \\ LAINE\\ \\ \\ \\ \\ \\ 5\\.5115)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ \\ \\ \\ \\ PAIRE\\ \\ \\ \\ \\ \\ 5\\.4658)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(2\\ \\ \\ \\ \\ \\ PAIRE\\ \\ \\ \\ \\ \\ 5\\.4658)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(3\\ \\ \\ \\ \\ \\ CLAIR\\ \\ \\ \\ \\ \\ 5\\.4650)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(3\\ \\ \\ \\ \\ \\ CLAIR\\ \\ \\ \\ \\ \\ 5\\.4650)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ CARTE\\ \\ \\ \\ \\ \\ 5\\.4638)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ CARTE\\ \\ \\ \\ \\ \\ 5\\.4638)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\ \\ \\ \\ \\ CRANE\\ \\ \\ \\ \\ \\ 5\\.4451)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\ \\ \\ \\ \\ CRANE\\ \\ \\ \\ \\ \\ 5\\.4451)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\ \\ \\ \\ \\ TRACE\\ \\ \\ \\ \\ \\ 5\\.4044)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\ \\ \\ \\ \\ TRACE\\ \\ \\ \\ \\ \\ 5\\.4044)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(7\\ \\ \\ \\ \\ \\ TRAIN\\ \\ \\ \\ \\ \\ 5\\.3747)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(7\\ \\ \\ \\ \\ \\ TRAIN\\ \\ \\ \\ \\ \\ 5\\.3747)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ LANCE\\ \\ \\ \\ \\ \\ 5\\.3664)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ LANCE\\ \\ \\ \\ \\ \\ 5\\.3664)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(9\\ \\ \\ \\ \\ \\ PARIE\\ \\ \\ \\ \\ \\ 5\\.3537)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(9\\ \\ \\ \\ \\ \\ PARIE\\ \\ \\ \\ \\ \\ 5\\.3537)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig10
+      description: "Ligne 10 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\ \\ \\ \\ ANCRE\\ \\ \\ \\ \\ \\ 5\\.2983)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\ \\ \\ \\ ANCRE\\ \\ \\ \\ \\ \\ 5\\.2983)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig11
+      description: "Ligne 11 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Meilleur\\ premier\\ mot\\ :\\ LAINE\\ \\(H\\ =\\ 5\\.5115\\ bits\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Meilleur\\ premier\\ mot\\ :\\ LAINE\\ \\(H\\ =\\ 5\\.5115\\ bits\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c35_fig12
+      description: "Ligne 12 du texte imprimé avec la figure de la cellule 35"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Reduction\\ attendue\\ :\\ 297\\ \\->\\ \\~7\\ candidats\\ en\\ moyenne)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Reduction\\ attendue\\ :\\ 297\\ \\->\\ \\~7\\ candidats\\ en\\ moyenne)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c41_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 41 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 44"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Meilleur\\ \\(LAINE\\)\\ :\\ 76\\ patterns,\\ plus\\ grand\\ groupe\\ =\\ 33\\ mots)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Meilleur\\ \\(LAINE\\)\\ :\\ 76\\ patterns,\\ plus\\ grand\\ groupe\\ =\\ 33\\ mots)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c44_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 44"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pire\\ \\(APPEL\\)\\ :\\ 37\\ patterns,\\ plus\\ grand\\ groupe\\ =\\ 67\\ mots)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Pire\\ \\(APPEL\\)\\ :\\ 37\\ patterns,\\ plus\\ grand\\ groupe\\ =\\ 67\\ mots)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c47_seg1
+      description: "Sortie de la cellule 47, texte identique au jumeau Python (segment 1/4 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 47 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c47_seg2
+      description: "Sortie de la cellule 47, texte identique au jumeau Python (segment 2/4 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 47 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c47_seg3
+      description: "Sortie de la cellule 47, texte identique au jumeau Python (segment 3/4 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 47 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c47_seg4
+      description: "Sortie de la cellule 47, texte identique au jumeau Python (segment 4/4 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)(?:.*?)(?m:^\\ \\ Termine\\ en\\ \\d+(?:[.,]\\d+)?s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "durees en presence seule (spec #33660, Tolerances, cellule 47) : durées : présence seule (6 valeurs) — seuls les nombres décimaux sont masqués, les entiers (pire cas, % de victoires) restent comparés"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 47 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c52_text
+      description: "Sortie de la cellule 52, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 52
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 52
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 52 diffère du texte Python (ligne 1 : « Exercice 3 : methode BestOpeningPair definie (stub). A imple… » contre « The implementation has not respected hard mode » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c55_text
+      description: "Sortie de la cellule 55, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 55
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 55 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c58_text
+      description: "Sortie de la cellule 58, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 58
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 58
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 58 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

@@ -48,7 +48,16 @@ import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 CONFIG = REPO_ROOT / ".pre-commit-config.yaml"
-SEARCH_DIRS = (REPO_ROOT / "scripts" / "notebook_tools", REPO_ROOT / "scripts")
+# ``scripts/audit`` joins the searched folders since #29283: the notebook
+# validation gate imports the shared rename probe from there, and a module
+# that is NOT in the searched folders is not in the closure -- the guard
+# would then cover the importer and silently ignore the imported, which is
+# exactly the hole this file exists to close.
+SEARCH_DIRS = (
+    REPO_ROOT / "scripts" / "notebook_tools",
+    REPO_ROOT / "scripts",
+    REPO_ROOT / "scripts" / "audit",
+)
 
 
 def _entry_scripts() -> list[pathlib.Path]:

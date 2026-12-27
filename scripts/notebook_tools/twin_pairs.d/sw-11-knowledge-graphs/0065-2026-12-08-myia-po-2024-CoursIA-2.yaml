@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2024:CoursIA-2
+python_sha: 16a824dc4b46e3c4a5e7f86c828cd2d7c1e4b043
+csharp_sha: ce22cea218262b8ade408c828511940040545279
+content_python_sha: 8fa60abee9df4e56c915a0017ef13d17dd29c4c7e1b6073684f3ec157501ac8b
+content_csharp_sha: 24e1d798b46e48a419c44e3131c3f712eb4668ec8ce3461aaad180e0b5ed1dea
+rust_sha: 95e5e3ac636ab25b7cc59d7ffec3d39d676cd318
+content_rust_sha: ec60efd560bce02735c88d45cdfcabb0c36b283fc919f0c9e838e8d5c9dc922c
+reason: 'Relu 2026-12-08 : jumeau Rust nouveau (42 cellules, 14 de code, execution
+  de bout en bout 0 erreur sur kernel evcxr, mesures relees dans les sorties), jumeau
+  Python 1 cellule markdown de navigation (markdown seul), jumeau C# non touche par
+  cette PR (blob identique a HEAD)'
+audit_kind: manual

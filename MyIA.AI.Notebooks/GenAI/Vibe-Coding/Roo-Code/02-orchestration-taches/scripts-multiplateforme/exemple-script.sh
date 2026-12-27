@@ -70,7 +70,8 @@ write_log() {
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
     log_entry="[$timestamp] [$level] $message"
     
-    # Afficher dans la console avec couleur
+    # Afficher dans la console avec couleur, sur la sortie d'erreur : la sortie standard
+    # des fonctions porte leur résultat, que l'appelant récupère par $(...)
     case "$level" in
         "INFO")
             echo -e "${COLOR_INFO}${log_entry}${COLOR_RESET}"
@@ -87,7 +88,7 @@ write_log() {
         *)
             echo "$log_entry"
             ;;
-    esac
+    esac >&2
     
     # Écrire dans le fichier journal
     echo "$log_entry" >> "$LOG_FILE"
@@ -108,7 +109,7 @@ get_folder_from_user() {
     elif command -v dialog &> /dev/null; then
         # Interface semi-graphique avec dialog
         tempfile=$(mktemp)
-        dialog --title "$message" --dselect "$default_path" 20 70 2>"$tempfile"
+        dialog --title "$message" --dselect "$default_path" 20 70 2>"$tempfile" >/dev/tty
         if [ $? -ne 0 ]; then
             rm -f "$tempfile"
             return 1
@@ -117,11 +118,13 @@ get_folder_from_user() {
         rm -f "$tempfile"
     else
         # Interface en ligne de commande
-        echo "$message"
+        echo "$message" >&2
         if [ -n "$default_path" ]; then
-            echo "Appuyez sur Entrée pour utiliser: $default_path"
+            echo "Appuyez sur Entrée pour utiliser: $default_path" >&2
         fi
-        read -e -p "Chemin: " -i "$default_path" selected_path
+        # (pas de « read -i » : le bash 3.2 de macOS ne le connaît pas)
+        read -e -p "Chemin: " selected_path
+        selected_path="${selected_path:-$default_path}"
         if [ -z "$selected_path" ]; then
             return 1
         fi
@@ -225,7 +228,7 @@ organize_files() {
     
     # Récupérer tous les fichiers du dossier source (y compris les sous-dossiers)
     local all_files=$(find "$source_path" -type f | sort)
-    local total_files=$(echo "$all_files" | wc -l)
+    local total_files=$(printf '%s' "$all_files" | grep -c '')
     
     if [ "$total_files" -eq 0 ]; then
         write_log "Aucun fichier trouvé dans le dossier source." "WARNING"
@@ -238,11 +241,9 @@ organize_files() {
     local processed_files=0
     local skipped_files=0
     
-    # Tableaux associatifs pour les statistiques
-    declare -A stats_by_type
-    declare -A stats_by_date_year
-    declare -A stats_by_date_month
-    declare -A stats_by_name
+    # Fichier temporaire pour les statistiques : une ligne « rubrique<TAB>valeur » par
+    # fichier, comptées par le rapport (le bash 3.2 de macOS n'a pas de tableaux associatifs)
+    local stats_file=$(mktemp)
     
     # Traiter chaque fichier
     while IFS= read -r file; do
@@ -262,34 +263,19 @@ organize_files() {
                 destination_subfolder="$destination_path/$year/$month"
                 
                 # Mettre à jour les statistiques
-                if [ -z "${stats_by_date_year[$year]}" ]; then
-                    stats_by_date_year[$year]=0
-                fi
-                stats_by_date_year[$year]=$((stats_by_date_year[$year] + 1))
-                
-                local year_month="$year-$month"
-                if [ -z "${stats_by_date_month[$year_month]}" ]; then
-                    stats_by_date_month[$year_month]=0
-                fi
-                stats_by_date_month[$year_month]=$((stats_by_date_month[$year_month] + 1))
+                printf 'YEAR\t%s\nMONTH_%s\t%s\n' "$year" "$year" "$month" >> "$stats_file"
                 ;;
             "type")
                 destination_subfolder="$destination_path/$file_type"
                 
                 # Mettre à jour les statistiques
-                if [ -z "${stats_by_type[$file_type]}" ]; then
-                    stats_by_type[$file_type]=0
-                fi
-                stats_by_type[$file_type]=$((stats_by_type[$file_type] + 1))
+                printf 'TYPE\t%s\n' "$file_type" >> "$stats_file"
                 ;;
             "nom")
                 destination_subfolder="$destination_path/$first_letter"
                 
                 # Mettre à jour les statistiques
-                if [ -z "${stats_by_name[$first_letter]}" ]; then
-                    stats_by_name[$first_letter]=0
-                fi
-                stats_by_name[$first_letter]=$((stats_by_name[$first_letter] + 1))
+                printf 'NAME\t%s\n' "$first_letter" >> "$stats_file"
                 ;;
         esac
         
@@ -324,36 +310,28 @@ organize_files() {
     
     write_log "Organisation terminée. $processed_files fichiers traités, $skipped_files fichiers ignorés." "SUCCESS"
     
-    # Créer un fichier temporaire pour stocker les statistiques
-    local stats_file=$(mktemp)
-    
-    # Écrire les statistiques dans le fichier temporaire
-    echo "TOTAL_FILES=$total_files" > "$stats_file"
-    echo "PROCESSED_FILES=$processed_files" >> "$stats_file"
-    echo "SKIPPED_FILES=$skipped_files" >> "$stats_file"
-    
-    # Écrire les statistiques par type
-    for type in "${!stats_by_type[@]}"; do
-        echo "TYPE_${type}=${stats_by_type[$type]}" >> "$stats_file"
-    done
-    
-    # Écrire les statistiques par année
-    for year in "${!stats_by_date_year[@]}"; do
-        echo "YEAR_${year}=${stats_by_date_year[$year]}" >> "$stats_file"
-    done
-    
-    # Écrire les statistiques par mois
-    for year_month in "${!stats_by_date_month[@]}"; do
-        echo "MONTH_${year_month}=${stats_by_date_month[$year_month]}" >> "$stats_file"
-    done
-    
-    # Écrire les statistiques par nom
-    for letter in "${!stats_by_name[@]}"; do
-        echo "NAME_${letter}=${stats_by_name[$letter]}" >> "$stats_file"
-    done
+    # Ajouter les totaux
+    printf 'TOTAL_FILES\t%s\nPROCESSED_FILES\t%s\nSKIPPED_FILES\t%s\n' \
+        "$total_files" "$processed_files" "$skipped_files" >> "$stats_file"
     
     echo "$stats_file"
     return 0
+}
+
+# Fonction pour lire les valeurs d'une rubrique du fichier de statistiques
+stats_values() {
+    awk -F'\t' -v rubrique="$2" '$1 == rubrique { print $2 }' "$1"
+}
+
+# Fonction pour compter les valeurs d'une rubrique : une ligne « nombre<TAB>valeur » par valeur
+stats_counts() {
+    stats_values "$1" "$2" | sort | uniq -c | sed -E $'s/^ *([0-9]+) /\\1\t/'
+}
+
+# Fonction pour calculer un pourcentage avec une décimale
+percentage_of() {
+    local tenths=$(( ($1 * 1000 + $2 / 2) / $2 ))
+    echo "$((tenths / 10)).$((tenths % 10))"
 }
 
 # Fonction pour générer un rapport HTML
@@ -365,8 +343,11 @@ generate_report() {
     
     local report_date=$(date "+%d/%m/%Y %H:%M:%S")
     
-    # Lire les statistiques
-    source "$stats_file"
+    # Lire les totaux
+    local TOTAL_FILES=$(stats_values "$stats_file" "TOTAL_FILES")
+    local PROCESSED_FILES=$(stats_values "$stats_file" "PROCESSED_FILES")
+    local SKIPPED_FILES=$(stats_values "$stats_file" "SKIPPED_FILES")
+    local count type year month letter percentage
     
     # Créer le contenu HTML
     cat > "$RAPPORT_FILE" << EOF
@@ -469,13 +450,9 @@ EOF
             </tr>
 EOF
             
-            # Récupérer tous les types
-            types=$(grep "^TYPE_" "$stats_file" | cut -d'=' -f1 | sed 's/^TYPE_//')
-            
-            for type in $types; do
-                count=$(grep "^TYPE_$type=" "$stats_file" | cut -d'=' -f2)
-                percentage=$(echo "scale=1; ($count / $TOTAL_FILES) * 100" | bc)
-                bar_width=$(echo "scale=0; ($count / $TOTAL_FILES) * 100" | bc)
+            # Parcourir tous les types
+            while IFS=$'\t' read -r count type; do
+                percentage=$(percentage_of "$count" "$TOTAL_FILES")
                 
                 cat >> "$RAPPORT_FILE" << EOF
             <tr>
@@ -483,7 +460,7 @@ EOF
                 <td>$count ($percentage%)</td>
             </tr>
 EOF
-            done
+            done < <(stats_counts "$stats_file" "TYPE")
             
             cat >> "$RAPPORT_FILE" << EOF
         </table>
@@ -492,19 +469,17 @@ EOF
             <h3>Répartition graphique</h3>
 EOF
             
-            for type in $types; do
-                count=$(grep "^TYPE_$type=" "$stats_file" | cut -d'=' -f2)
-                percentage=$(echo "scale=1; ($count / $TOTAL_FILES) * 100" | bc)
-                bar_width=$(echo "scale=0; ($count / $TOTAL_FILES) * 100" | bc)
+            while IFS=$'\t' read -r count type; do
+                percentage=$(percentage_of "$count" "$TOTAL_FILES")
                 
                 cat >> "$RAPPORT_FILE" << EOF
             <div class="bar-label">
                 <span>$type</span>
                 <span>$count ($percentage%)</span>
             </div>
-            <div class="bar" style="width: ${bar_width}%;"></div>
+            <div class="bar" style="width: ${percentage}%;"></div>
 EOF
-            done
+            done < <(stats_counts "$stats_file" "TYPE")
             
             cat >> "$RAPPORT_FILE" << EOF
         </div>
@@ -516,10 +491,8 @@ EOF
         <h2>Organisation par Date</h2>
 EOF
             
-            # Récupérer toutes les années
-            years=$(grep "^YEAR_" "$stats_file" | cut -d'=' -f1 | sed 's/^YEAR_//' | sort)
-            
-            for year in $years; do
+            # Parcourir toutes les années
+            while IFS=$'\t' read -r count year; do
                 cat >> "$RAPPORT_FILE" << EOF
         <h3>$year</h3>
         <table>
@@ -529,25 +502,20 @@ EOF
             </tr>
 EOF
                 
-                # Récupérer tous les mois pour cette année
-                months=$(grep "^MONTH_${year}-" "$stats_file" | cut -d'=' -f1 | sed "s/^MONTH_${year}-//" | sort)
-                
-                for month_key in $months; do
-                    month=$(echo "$month_key" | sed 's/_/ /g')
-                    count=$(grep "^MONTH_${year}-${month_key}=" "$stats_file" | cut -d'=' -f2)
-                    
+                # Parcourir tous les mois de cette année
+                while IFS=$'\t' read -r count month; do
                     cat >> "$RAPPORT_FILE" << EOF
             <tr>
                 <td>$month</td>
                 <td>$count</td>
             </tr>
 EOF
-                done
+                done < <(stats_counts "$stats_file" "MONTH_$year")
                 
                 cat >> "$RAPPORT_FILE" << EOF
         </table>
 EOF
-            done
+            done < <(stats_counts "$stats_file" "YEAR")
             ;;
             
         "nom")
@@ -560,19 +528,15 @@ EOF
             </tr>
 EOF
             
-            # Récupérer toutes les lettres
-            letters=$(grep "^NAME_" "$stats_file" | cut -d'=' -f1 | sed 's/^NAME_//' | sort)
-            
-            for letter in $letters; do
-                count=$(grep "^NAME_$letter=" "$stats_file" | cut -d'=' -f2)
-                
+            # Parcourir toutes les lettres
+            while IFS=$'\t' read -r count letter; do
                 cat >> "$RAPPORT_FILE" << EOF
             <tr>
                 <td>$letter</td>
                 <td>$count</td>
             </tr>
 EOF
-            done
+            done < <(stats_counts "$stats_file" "NAME")
             
             cat >> "$RAPPORT_FILE" << EOF
         </table>
@@ -635,7 +599,7 @@ main() {
     # Si les dossiers ne sont pas spécifiés, demander à l'utilisateur
     if [ -z "$SOURCE_FOLDER" ] || [ ! -d "$SOURCE_FOLDER" ]; then
         write_log "Dossier source non spécifié ou invalide, demande à l'utilisateur"
-        SOURCE_FOLDER=$(get_folder_from_user "Sélectionnez le dossier contenant les fichiers à organiser")
+        SOURCE_FOLDER=$(get_folder_from_user "Sélectionnez le dossier contenant les fichiers à organiser") || true
         
         if [ -z "$SOURCE_FOLDER" ]; then
             write_log "Aucun dossier source sélectionné, arrêt du script" "ERROR"
@@ -645,7 +609,7 @@ main() {
     
     if [ -z "$DESTINATION_FOLDER" ]; then
         write_log "Dossier destination non spécifié, demande à l'utilisateur"
-        DESTINATION_FOLDER=$(get_folder_from_user "Sélectionnez le dossier où organiser les fichiers" "$SOURCE_FOLDER")
+        DESTINATION_FOLDER=$(get_folder_from_user "Sélectionnez le dossier où organiser les fichiers" "$SOURCE_FOLDER") || true
         
         if [ -z "$DESTINATION_FOLDER" ]; then
             write_log "Aucun dossier destination sélectionné, arrêt du script" "ERROR"
@@ -665,11 +629,8 @@ main() {
         write_log "Mode simulation activé - Aucun fichier ne sera réellement déplacé" "WARNING"
     fi
     
-    # Organiser les fichiers
-    stats_file=$(organize_files "$SOURCE_FOLDER" "$DESTINATION_FOLDER" "$ORGANISATION_CRITERE")
-    
-    # Vérifier si l'organisation a réussi
-    if [ $? -ne 0 ]; then
+    # Organiser les fichiers et vérifier si l'organisation a réussi
+    if ! stats_file=$(organize_files "$SOURCE_FOLDER" "$DESTINATION_FOLDER" "$ORGANISATION_CRITERE"); then
         write_log "Échec de l'organisation des fichiers" "ERROR"
         return 1
     fi
@@ -681,7 +642,7 @@ main() {
         # Ouvrir le rapport dans le navigateur par défaut
         if [ "$MODE_SIMULATION" = false ] && [ -f "$report_path" ]; then
             write_log "Ouverture du rapport dans le navigateur"
-            open_file "$report_path"
+            open_file "$report_path" || true
         fi
     fi
     

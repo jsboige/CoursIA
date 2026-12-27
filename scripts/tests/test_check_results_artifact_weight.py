@@ -12,9 +12,12 @@ Run:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 HELPER = (
     Path(__file__).resolve().parents[1]
@@ -110,6 +113,54 @@ def test_grandfathered_over_bar_modified_is_advisory_only(tmp_path):
     assert len(verdict["advisories"]) == 1
     assert verdict["advisories"][0]["path"] == "scripts/results/m16_legacy.json"
     assert "grandfathered" in verdict["advisories"][0]["reason"]
+
+
+@pytest.mark.parametrize("quote_paths", ["true", "false"])
+def test_accented_addition_and_modification(tmp_path, quote_paths):
+    new = "scripts/results/mesure agrégée.json"
+    existing = "scripts/results/référence.json"
+    boundary = "scripts/results/à la limite.json"
+    repo = _repo_with_base(tmp_path, {existing: 2})
+    _git(repo, "config", "core.quotePath", quote_paths)
+    (repo / new).write_bytes(b"x" * 15)
+    (repo / existing).write_bytes(b"x" * 12)
+    (repo / boundary).write_bytes(b"x" * 10)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "mesures")
+
+    rc, verdict = _run(repo, "--bar-bytes", "10")
+
+    assert rc == 1
+    assert verdict["verdict"] == "over_bar"
+    assert [(a["path"], a["size_bytes"]) for a in verdict["blocked"]] == [(new, 15)]
+    assert [(a["path"], a["size_bytes"]) for a in verdict["advisories"]] == [(existing, 12)]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Noms avec caractères de contrôle réservés sous Windows")
+def test_rename_with_literal_separators_is_a_new_artifact(tmp_path):
+    old = "scripts/results/original.json"
+    new = 'scripts/results/résumé\t"mesures"\r\nfinal.json'
+    repo = _repo_with_base(tmp_path, {old: 15})
+    _git(repo, "mv", old, new)
+    _git(repo, "commit", "-m", "rename")
+
+    rc, verdict = _run(repo, "--bar-bytes", "10")
+
+    assert rc == 1
+    assert [a["path"] for a in verdict["blocked"]] == [new]
+    assert verdict["advisories"] == []
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Les chemins Git peuvent contenir des octets arbitraires sur POSIX")
+def test_file_with_non_utf8_byte_is_reported_in_json(tmp_path):
+    repo = _repo_with_base(tmp_path, {"README.md": 1})
+    path = os.fsdecode(b"scripts/results/mesure-\xff.json")
+    _add(repo, path, 15)
+
+    rc, verdict = _run(repo, "--bar-bytes", "10")
+
+    assert rc == 1
+    assert [entry["path"] for entry in verdict["blocked"]] == [path]
 
 
 def test_outside_results_dir_is_ignored(tmp_path):

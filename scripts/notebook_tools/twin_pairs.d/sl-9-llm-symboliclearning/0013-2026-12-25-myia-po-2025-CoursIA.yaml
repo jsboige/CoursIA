@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 1f4a1e1060032049f298348dd7fb6c7b3c832b3e
+csharp_sha: 75d4d2b2402f594b3065b2b24b62868ae54f1d92
+content_python_sha: 16e3a4263bd831eb46609b29de3e8cb689bccf15f5d75b28687cb29a16f3dc20
+content_csharp_sha: ca94d9dbbc001de927a2781b6ef87f377c217648b1d36b90242f983b0280ef33
+reason: 'Python edition only (#18874): fixed-text prints moved to markdown, rule parser
+  now keeps escaped-dollar values, closing challenge no longer names a model that
+  was never run; re-executed on qwen3.6-35b-a3b. C# edition unchanged, difference
+  recorded in known_differences.'
+audit_kind: manual

@@ -33,191 +33,23 @@ from typing import Any
 import yaml
 
 
-# Workflows dont le declenchement non-filtre est DELIBERE (gates requis par
-# construction ou advisories bon marche qui doivent voir chaque PR).
-# Cette liste est OPT-IN : ajouter un nom ici uniquement apres audit
-# (cf. issue #10600 et discussion lane-claim-protocol).
-REQUIRED_UNFILTERED_WORKFLOWS: set[str] = {
-    # Gates PR (protection de branche)
-    "pr-gate.yml",
-    # #13384 : fusion des cinq gardes always-on (variation-tag-guard,
-    # perimeter-review-guard, fast-lane-shadow, variation-light-genre,
-    # lane-claim-guard -- tous dormant) en un seul workflow non filtre qui
-    # porte leurs organes metadata + le moteur fast-lane.
-    "always-on-guards.yml",
-    "translation-guard.yml",
-    # #14057 (Vague 2 tranche 1) : fusion des trois gardes metadata always-on
-    # (base-not-main-advisory, stale-base-warning, concurrency-conj-guard --
-    # tous dormant) en une seule umbrella non filtree qui porte leurs organes.
-    "always-on-metadata-guards.yml",
-    # Les workflows fusionnes ci-dessus sont DORMANTS (#13384, #14057 :
-    # declencheurs pull_request retires, jobs conserves en reference) :
-    # retires de cette liste, ils ne declenchent plus sur les PR.
-    # catalog-pr-guard.yml retire par #11012 : le workflow n'a jamais tourne sur
-    # une PR (0 run pull_request), c'est catalog-drift.yml qui tient la ligne.
-    # Secret scan (doit voir chaque PR)
-    "secret-scan.yml",
-    # Regression guard (doit voir chaque PR)
-    "regression-guard.yml",
-    # Advisories bon marche
-    "repo-size-advisory.yml",
-}
-
-
-# Workflows sans ``paths:`` par DECISION ECRITE, hors du perimetre required.
-# Chaque entree porte la reference de sa decision (jamais un oubli).
-# Consolide #15962 depuis scripts/audit_workflow_paths_filters.py L57-76
-# (instrument jumeau supprime par la meme PR -- les entrees couvertes par
-# REQUIRED_UNFILTERED_WORKFLOWS ci-dessus n'ont pas ete dupliquees).
-EXEMPT_DOCUMENTED: dict[str, str] = {
-    # discipline d'auto-couverture paths, ecrite dans le workflow : un seul
-    # evenement manquant = la garde ne protege rien.
-    "notebook-plan-loss-gate.yml": "#14391/#14429",
-    # garde de surface de commentaires (#16780) : le declencheur principal
-    # est issue_comment, qui n'a PAS de semantique de paths -- un commentaire
-    # peut deposer un chemin local sur une PR qui ne touche aucun fichier
-    # particulier. Un filtre paths rendrait la garde aveugle sur exactement
-    # les PRs ou le defect arrive ; l'exemption est la decision ecrite.
-    "local-path-waiver-guard.yml": "#16780",
-}
-
-
-# Workflows dont le clone complet (fetch-depth: 0 SANS filter: blob:none) est
-# DELIBERE. Un clone partiel (filter: blob:none) ne checkout pas les blobs ;
-# tout workflow qui consomme le contenu des blobs de l'historique complet a
-# donc besoin du clone complet par construction, et n'est pas une regression.
-# Liste OPT-IN : ajouter un nom ici uniquement apres justification ecrite
-# (cf. issue #12385, hygiène de checkout de la série clone partiel #11843).
-CHECKOUT_HYGIENE_FULL_HISTORY_WORKFLOWS: set[str] = {
-    # gitleaks scanne les BLOBS de l'historique git complet. `filter: blob:none`
-    # (clone partiel) ne checkout pas les blobs, donc gitleaks ne verrait rien.
-    # Un clone complet est requis par construction.
-    "secret-scan.yml",
-}
-
-
-def _parse_on_key(data: dict[str, Any]) -> dict[str, Any] | None:
-    """Recupere le bloc `on:` d'un workflow YAML.
-
-    PyYAML normalise la cle `on` en `True` (cle booleenne). On essaie
-    les deux conventions.
-    """
-    on = data.get(True)
-    if isinstance(on, dict):
-        return on
-    on = data.get("on")
-    if isinstance(on, dict):
-        return on
-    return None
-
-
-def _classify_unfiltered(name: str) -> str:
-    """Classifie un workflow unfiltered en 'required', 'exempt_documented'
-    ou 'optional' (= eligible : devrait porter un filtre)."""
-    if name in REQUIRED_UNFILTERED_WORKFLOWS:
-        return "required"
-    if name in EXEMPT_DOCUMENTED:
-        return "exempt_documented"
-    return "optional"  # eligible : sans filtre et sans decision ecrite
-
-
-def _pr_target_filter_excludes_main(pr_config: Any) -> bool:
-    """True ssi le trigger ``pull_request`` porte un filtre de branche cible
-    qui exclut ``main`` -- le workflow ne se declenche pas sur les PR vers
-    main, meme sans ``paths:`` (filtre effectif equivalent).
-
-    Formes reconnues (semantique GitHub Actions) :
-      - ``branches-ignore: [main]``
-      - ``branches: [...]`` sans ``main`` dans la liste
-
-    Porte depuis scripts/audit_workflow_paths_filters.py L100-124 (#15165)
-    lors de la consolidation #15962.
-    """
-    if not isinstance(pr_config, dict):
-        return False
-    branches_ignore = pr_config.get("branches-ignore")
-    if isinstance(branches_ignore, list) and "main" in branches_ignore:
-        return True
-    branches = pr_config.get("branches")
-    if isinstance(branches, list) and branches and "main" not in branches:
-        return True
-    return False
-
-
-def _scan_checkout_steps(jobs: dict[str, Any]) -> tuple[bool, bool, bool]:
-    """Scanner les etapes `actions/checkout` de chaque job.
-
-    Retourne (saw_checkout, fetch_depth_0, blob_none) :
-      - saw_checkout : au moins une etape `actions/checkout` est presente ;
-      - fetch_depth_0 : cette etape porte `fetch-depth: 0` (clone complet) ;
-      - blob_none     : cette etape porte `filter: blob:none` (clone partiel).
-
-    Le parametre `filter` et `fetch-depth` vivent tous deux sous le bloc
-    `with:` de l'etape checkout (verifie firsthand sur orphaned-delivery-scan.yml
-    et slides-composition-advisory.yml).
-    """
-    saw_checkout = False
-    fetch_depth_0 = False
-    blob_none = False
-    for job in jobs.values():
-        if not isinstance(job, dict):
-            continue
-        steps = job.get("steps") or []
-        for step in steps:
-            if not isinstance(step, dict):
-                continue
-            uses = step.get("uses") or ""
-            if not uses.startswith("actions/checkout"):
-                continue
-            saw_checkout = True
-            w = step.get("with") or {}
-            fd = w.get("fetch-depth")
-            if fd is not None and str(fd) == "0":
-                fetch_depth_0 = True
-            if str(w.get("filter")) == "blob:none":
-                blob_none = True
-    return saw_checkout, fetch_depth_0, blob_none
-
-
-def _checkout_hygiene_fields(
-    name: str,
-    has_pr_trigger_any: bool,
-    fetch_depth_0: bool,
-    blob_none: bool,
-) -> dict[str, Any]:
-    """Determine le verdict hygiene-checkout pour un workflow.
-
-    Criteres cumulatifs (issue #12385) : un workflow est NON CONFORME s'il
-      1. se declenche sur `pull_request` / `pull_request_target`, ET
-      2. porte `fetch-depth: 0`, ET
-      3. ne porte PAS `filter: blob:none`, ET
-      4. n'est pas dans CHECKOUT_HYGIENE_FULL_HISTORY_WORKFLOWS.
-
-    Eligible = PR-trigger ET fetch-depth:0 (les machines a clone). Parmi elles :
-    blob:none -> conforme ; dans la liste d'exclusion -> exclue ; sinon -> non-conforme.
-    """
-    eligible = has_pr_trigger_any and fetch_depth_0
-    if not eligible:
-        reason = "no_pr_trigger" if not has_pr_trigger_any else "no_fetch_depth_zero"
-        return {"checkout_hygiene_nonconforming": False, "checkout_hygiene_reason": reason}
-    if blob_none:
-        return {"checkout_hygiene_nonconforming": False, "checkout_hygiene_reason": "conforming_blob_none"}
-    if name in CHECKOUT_HYGIENE_FULL_HISTORY_WORKFLOWS:
-        return {"checkout_hygiene_nonconforming": False, "checkout_hygiene_reason": "excluded_full_history"}
-    return {"checkout_hygiene_nonconforming": True, "checkout_hygiene_reason": "nonconforming_full_clone"}
-
-
-def _parse_paths(pr_config: dict[str, Any] | list[Any] | None) -> list[str]:
-    """Extrait la liste paths/paths-ignore depuis la config pull_request."""
-    if pr_config is None or not isinstance(pr_config, dict):
-        return []
-    paths = pr_config.get("paths") or []
-    paths_ignore = pr_config.get("paths-ignore") or []
-    if isinstance(paths, str):
-        paths = [paths]
-    if isinstance(paths_ignore, str):
-        paths_ignore = [paths_ignore]
-    return list(paths) + [f"!{p}" for p in paths_ignore]
+# La couche d'ANALYSE des filtres vit dans le module PUR
+# workflow_path_filters_analyse.py. L'organe l'importe et re-expose ses noms :
+# comportement observable inchange (tables comprises).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from workflow_path_filters_analyse import (  # noqa: E402,F401
+    CHECKOUT_HYGIENE_FULL_HISTORY_WORKFLOWS,
+    EXEMPT_DOCUMENTED,
+    REQUIRED_UNFILTERED_WORKFLOWS,
+    _checkout_hygiene_fields,
+    _checkout_hygiene_positive_control_verdict,
+    _classify_unfiltered,
+    _parse_on_key,
+    _parse_paths,
+    _pr_target_filter_excludes_main,
+    _scan_checkout_steps,
+    check_regression,
+)
 
 
 def audit_workflows(workflows_dir: Path) -> dict[str, Any]:
@@ -280,7 +112,11 @@ def audit_workflows(workflows_dir: Path) -> dict[str, Any]:
         jobs = data.get("jobs") or {}
         saw_checkout, fetch_depth_0, blob_none = _scan_checkout_steps(jobs)
         co = _checkout_hygiene_fields(
-            fname.name, has_pr_trigger_any, fetch_depth_0, blob_none
+            fname.name,
+            has_pr_trigger_any,
+            fetch_depth_0,
+            blob_none,
+            CHECKOUT_HYGIENE_FULL_HISTORY_WORKFLOWS,
         )
         base = {
             "name": fname.name,
@@ -342,7 +178,11 @@ def audit_workflows(workflows_dir: Path) -> dict[str, Any]:
                     else (
                         "target_filtered"
                         if target_excl
-                        else _classify_unfiltered(fname.name)
+                        else _classify_unfiltered(
+                            fname.name,
+                            REQUIRED_UNFILTERED_WORKFLOWS,
+                            EXEMPT_DOCUMENTED,
+                        )
                     )
                 ),
             }
@@ -430,73 +270,6 @@ def audit_workflows(workflows_dir: Path) -> dict[str, Any]:
     }
 
 
-def check_regression(
-    current: dict[str, Any], previous: dict[str, Any]
-) -> list[dict[str, Any]]:
-    """Detecte les regressions de couverture vs un audit anterieur.
-
-    Une regression = soit un workflow ELIGIBLE (sans paths, sans
-    filtre-par-la-base, ni required ni exemption documentee) apparu depuis
-    l'audit precedent, soit un workflow qui avait un paths filter et l'a
-    perdu sans acquerir de filtre-par-la-base ni d'exemption (#15962).
-
-    Fail-closed sur schema illisible : un audit anterieur sans cle
-    ``workflows`` (schema du recensement #15417, pre-consolidation) leve
-    une ValueError plutot qu'un KeyError anonyme -- un ratchet qui compare
-    n'importe quoi ne ratchet rien.
-
-    Returns:
-        liste de {name, reason, explanation} pour chaque regression.
-    """
-    if not isinstance(previous.get("workflows"), list):
-        raise ValueError(
-            "audit anterieur illisible (cle 'workflows' absente : schema du "
-            "recensement #15417 pre-consolidation #15962, ou JSON corrompu). "
-            "Regenerer docs/audit/workflow-path-filters/latest.json avec "
-            "l'instrument consolide avant de rejouer --check-regression."
-        )
-
-    previous_pr_triggered = {
-        w["name"] for w in previous["workflows"] if w["has_pr_trigger"]
-    }
-    previous_by_name = {w["name"]: w for w in previous["workflows"]}
-
-    regressions: list[dict[str, Any]] = []
-    for w in current["workflows"]:
-        if not w["has_pr_trigger"]:
-            continue
-        # Seule la classe "optional" est eligible (les required, exemptions
-        # documentees et filtres-par-la-base ne sont jamais des regressions).
-        if w["classification"] != "optional":
-            continue
-        name = w["name"]
-        if name not in previous_pr_triggered:
-            regressions.append(
-                {
-                    "name": name,
-                    "reason": "newly_added_unfiltered_eligible",
-                    "explanation": (
-                        f"{name} apparu depuis l'audit precedent sans paths, "
-                        f"sans filtre-par-la-base, ni required, ni exemption "
-                        f"documentee"
-                    ),
-                }
-            )
-        elif previous_by_name[name].get("has_filter"):
-            regressions.append(
-                {
-                    "name": name,
-                    "reason": "filter_removed",
-                    "explanation": (
-                        f"{name} avait un paths filter a l'audit precedent et "
-                        f"ne porte plus ni paths, ni filtre-par-la-base, ni "
-                        f"exemption documentee"
-                    ),
-                }
-            )
-    return regressions
-
-
 # ---------------------------------------------------------------------------
 # Controle positif hygiene-checkout (issue #12385)
 # ---------------------------------------------------------------------------
@@ -514,9 +287,15 @@ def _synthetic_checkout_workflows_dir(tmp: Path) -> Path:
     Cinq cas couvrent les criteres cumulatifs :
       1. bad-clone.yml    : pull_request + fetch-depth:0 sans blob:none -> NON CONFORME
       2. good-clone.yml   : pull_request + fetch-depth:0 + blob:none      -> conforme
-      3. secret-scan.yml  : pull_request + fetch-depth:0, dans l'exclusion -> exclu
+      3. depth-1.yml      : pull_request + fetch-depth:1 -> hors scope (pas de depth 0 ;
+                           le motif reel de secret-scan.yml depuis qu'il scanne en --no-git)
       4. push-only.yml    : push + fetch-depth:0, pas de trigger PR        -> hors scope
       5. bad-target.yml   : pull_request_target + fetch-depth:0 sans blob:none -> NON CONFORME
+
+    L'exclusion (liste OPT-IN, vide depuis le retrait de secret-scan.yml le
+    2026-10-26) n'a plus de cas ici : son mecanisme reste couvert par
+    test_checkout_hygiene_excluded (monkeypatch), qui n'herisse pas de la
+    liste reelle.
     """
     wf = tmp / "workflows"
     wf.mkdir(parents=True, exist_ok=True)
@@ -552,8 +331,8 @@ jobs:
 """,
         encoding="utf-8",
     )
-    (wf / "secret-scan.yml").write_text(
-        """name: Secret Scan
+    (wf / "depth-1.yml").write_text(
+        """name: Depth One
 on:
   pull_request:
     branches: [main]
@@ -563,7 +342,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 """,
         encoding="utf-8",
     )
@@ -614,18 +393,9 @@ def _checkout_hygiene_positive_control() -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         wf = _synthetic_checkout_workflows_dir(Path(tmp))
         audit = audit_workflows(wf)
-        detected = {
-            w["name"]
-            for w in audit["workflows"]
-            if w.get("checkout_hygiene_nonconforming")
-        }
-        expected = _CHECKOUT_HYGIENE_POSITIVE_CONTROL_EXPECTED
-        return {
-            "ran": True,
-            "expected": sorted(expected),
-            "detected": sorted(detected),
-            "ok": detected == expected,
-        }
+        return _checkout_hygiene_positive_control_verdict(
+            audit["workflows"], _CHECKOUT_HYGIENE_POSITIVE_CONTROL_EXPECTED
+        )
 
 
 def write_markdown(audit: dict[str, Any], path: Path) -> None:

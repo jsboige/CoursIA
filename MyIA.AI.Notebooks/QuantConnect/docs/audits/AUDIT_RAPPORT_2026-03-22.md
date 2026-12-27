@@ -30,13 +30,13 @@
 
 ```markdown
 # Avant
-| QC-Py-01-Setup.ipynb | [QC-CS-01-Setup.ipynb](CSharp/QC-CS-01-Setup.ipynb) |
+| QC-Py-01-Setup-Python.ipynb | [QC-CS-01-Setup.ipynb](CSharp/QC-CS-01-Setup.ipynb) |
 
 # Après (entries 01-04)
-| QC-Py-01-Setup.ipynb | QC-CS-01-Setup *(a venir)* |
+| QC-Py-01-Setup-Python.ipynb | QC-CS-01-Setup *(a venir)* |
 
 # Après (entries 05-27, dernier fix)
-| QC-Py-05-Universe-Selection.ipynb | QC-CS-05-Universe-Selection *(a venir)* |
+| QC-Py-05-Universe-Selection-Python.ipynb | QC-CS-05-Universe-Selection *(a venir)* |
 ```
 
 **Fichiers modifiés** :
@@ -68,29 +68,29 @@
 
 ## Résultats par Catégorie
 
-### MAIN (1 fichier) [OK]
-- `README.md` : 726 lignes, 19 sections, 0 liens brisés
+### MAIN [OK]
+- `README.md` : 19 sections, 0 liens brisés
 
-### ESGF_MAIN (2 fichiers) [OK]
-- `ESGF-2026/README.md` : 331 lignes, 10 sections
-- `ESGF-2026/archive-2025/README.md` : 46 lignes, 4 sections
+### ESGF_MAIN [OK]
+- `ESGF-2026/README.md` : 10 sections
+- `ESGF-2026/archive-2025/README.md` : 4 sections
 
-### ESGF_EXAMPLE (8 fichiers) [!]
+### ESGF_EXAMPLE [!]
 
 Les exemples ESGF ont leur propre structure :
 
 - BTC-MachineLearning, Crypto-MultiCanal, ETF-Pairs-Trading, Multi-Layer-EMA, Option-Wheel-Strategy, Options-VGT, Sector-Momentum, Trend-Following
 - Sections manquantes : Objectif, Stratégie, Résultats, Installation, Utilisation (optionnelles pour exemples)
 
-### ESGF_TEMPLATE (3 fichiers) [OK]
+### ESGF_TEMPLATE [OK]
 
 Tous les templates ESGF sont OK :
 
-- `starter/README.md` : 62 lignes, 4 sections
-- `intermediate/README.md` : 112 lignes, 6 sections
-- `advanced/README.md` : 70 lignes, 6 sections
+- `starter/README.md` : 4 sections
+- `intermediate/README.md` : 6 sections
+- `advanced/README.md` : 6 sections
 
-### PROJECT (12 fichiers) [!]
+### PROJECT [!]
 
 Les projets ont leur propre structure adaptée :
 
@@ -119,7 +119,7 @@ Les projets ont leur propre structure adaptée :
    - Créer un template de README pour les exemples
 
 3. **Créer les notebooks C#** marques comme "a venir"
-   - 27 notebooks C# a créer pour parite Python/C#
+   - notebooks C# a créer pour parite Python/C#
 
 ### Long terme
 

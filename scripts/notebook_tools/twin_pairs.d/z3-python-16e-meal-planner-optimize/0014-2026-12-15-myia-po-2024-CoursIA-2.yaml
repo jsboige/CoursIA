@@ -1,0 +1,11 @@
+date: '2026-12-15'
+by: myia-po-2024:CoursIA-2
+python_sha: 74f2efe8d8425680c893f3aa1558155e374cf8bd
+csharp_sha: 66f784e3fd126c7236e73f704899e44e455d0d90
+content_python_sha: 2265963c14d68e66f66ef0e986fed7b5591fffe57c730d9af3cb2a03b8d10a4e
+content_csharp_sha: 0b3ed63d7dd90500b1de4345cdfafab3d3f345f5fe4c33a0ba4e9c66c92be1e3
+reason: 'Rescellage apres la correction markdown seule du jumeau C# (commit 70997d5bda5ad,
+  phrase du facteur 690, #31926) : jumeau Python inchange (74f2efe8), jumeau C# scelle
+  a 66f784e3 ; aucune cellule de code ni sortie modifiee, pas de re-execution (exception
+  C.2). 0013 passe en attestation intermediaire.'
+audit_kind: manual

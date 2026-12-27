@@ -1,5 +1,7 @@
 # Méthodologie d'A/B pour le harnais prover Lean
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Comparer deux (ou plusieurs) LLM providers du harnais prover (`agent_tests/prover/`) sur les mêmes cibles Lean — par ex. évaluer un modèle Lean-spécialisé (Leanstral) contre le workhorse courant (GLM-5.1, GPT-5.5). Référence : A/B Leanstral #5475, EPIC #3801 (axe-2 SOTA).
 
 ## 1. Piège fondateur : contamination write-back (HARD)

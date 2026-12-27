@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 7834be7e67cfc77294f51c6b53d9b9c9463f3034
+csharp_sha: f8e5e633f20653c443e31bc29dba8579b6c0e50b
+content_python_sha: 557191cef1c0d96f3bc5fbb15eefcec5bc1011bb76a56eb29429490b8ab8bede
+content_csharp_sha: 4a0c0411a4292d75e6d81ddc39466d179fc4f13754b33346b3923710d6f097ce
+reason: Depuis l’audit 0030, seul le lien de navigation vers le cours 04 change dans
+  l’introduction C#. Les deux carnets illustrent le point fixe de Brouwer sur le simplexe
+  et la dynamique de Matching Pennies. Les cellules 12 et 13 du Python comparent le
+  profil biaisé à 80 %, déplacé par la meilleure réponse perturbée du joueur 1, au
+  profil uniforme, fixe. En C#, la cellule 8 vérifie le profil uniforme et la cellule
+  11 suit trois départs dans la dynamique moyennée des deux joueurs. Python trace
+  les trois trajectoires avec Matplotlib. Le SVG de la cellule 14 du C# en trace deux
+  et marque l’équilibre.
+audit_kind: manual

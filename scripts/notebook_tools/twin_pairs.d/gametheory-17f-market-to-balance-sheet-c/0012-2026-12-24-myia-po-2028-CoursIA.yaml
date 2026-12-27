@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: 78387502669ca3d88f32c74a09dfc0e62a95b8e4
+csharp_sha: c3a3c3490417e079f18f18dbab001b2c037df676
+content_python_sha: 69135fb8f839ef92711c3f29bfef423118a9a6bcd310224850cb50a68f20f46d
+content_csharp_sha: 612ba95ab690b3128445be8d39f976b4f4a0704481dbae37be9c99c84537cd88
+rust_sha: bdaceaea85a34696d834478cff3fa9bc0584a9ad
+content_rust_sha: 4a644d052874b8c9f7ff09b01f9c83c90e316bb31b0d2bc00d0f5c26e5ff2eec
+reason: '#30244 : cote C# seul edite, markdown seul (liens de fratrie vers le jumeau
+  C# et libelles) ; cellules code et sorties inchangees ; cotes Python et Rust non
+  modifies. Relu : texte integral des cellules modifiees cote C#, et radicaux des
+  cibles repointees retrouves cote Python.'
+audit_kind: manual

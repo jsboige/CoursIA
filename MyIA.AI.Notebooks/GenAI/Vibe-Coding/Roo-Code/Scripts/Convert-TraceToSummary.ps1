@@ -3,7 +3,7 @@
 
 param(
     [Parameter(Position=0)]
-    [string]$TracePath = "corriges/demo-roo-code/04-creation-contenu/demo-1-web-orchestration-optimisee/roo_task_sep-8-2025_11-11-29-pm.md",
+    [string]$TracePath = "Corrections/04-creation-contenu/demo-1-web-orchestration-optimisee/roo_task_sep-8-2025_1111pm.md",
     [Parameter(Position=1)]
     [string]$OutputPath = "",
     [switch]$ShowDetails,
@@ -927,7 +927,8 @@ function Apply-ContentTruncation {
     
     # Si aucune troncature appliquée, ne pas réécrire le fichier
     if ($truncationsApplied -gt 0) {
-        [System.IO.File]::WriteAllText($OutputPath, $content, [System.Text.Encoding]::UTF8)
+        # UTF8Encoding($false) : [System.Text.Encoding]::UTF8 emet le BOM par defaut (#21896)
+        [System.IO.File]::WriteAllText($OutputPath, $content, (New-Object System.Text.UTF8Encoding($false)))
         $newSize = $content.Length
         $gain = [math]::Round((($originalSize - $newSize) / $originalSize * 100), 2)
         Write-Host "-> Troncatures appliquees: $truncationsApplied" -ForegroundColor Green

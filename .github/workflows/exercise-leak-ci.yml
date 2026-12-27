@@ -50,6 +50,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # base ref must be reachable for the BASE scan
+          filter: blob:none
 
       - uses: actions/setup-python@v5
         with:
@@ -74,4 +75,4 @@ jobs:
 
       - name: "Fail if HIGH delta > 0 (new solution leaks introduced)"
         if: github.event_name == 'pull_request'
-        run: python scripts/notebook_tools/exercise_leak_delta.py /tmp/base_leak.txt /tmp/head_leak.txt
+        run: python scripts/notebook_tools/curriculum/exercise_leak_delta.py /tmp/base_leak.txt /tmp/head_leak.txt

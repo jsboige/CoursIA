@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2027:CoursIA-2
+python_sha: e0dcd13c5222a9a6634636b7ef03455813e673b8
+csharp_sha: d1e47818646cbdcc92988bfc83d72350f13d6ad6
+content_python_sha: c8a2384e8114e5f57c8b70bbefe58a4c7be26280f932332be6cd4e35031268c2
+content_csharp_sha: f0f151489f65612ed29cd6c8c58cdf541798a6adbae15f5d0ee2cbd83942b102
+reason: 'Re-scelle attestation en DERNIERE operation (cf #8957) : les emissions de
+  graphe de facteurs passent sur l''organe dual-mime (image/svg+xml + text/html),
+  re-execution reelle kernel .net-csharp, source inchangee, cote Python inchange,
+  parite intacte. Atteste le blob final du carnet (strip outille fait en avant).'
+audit_kind: manual

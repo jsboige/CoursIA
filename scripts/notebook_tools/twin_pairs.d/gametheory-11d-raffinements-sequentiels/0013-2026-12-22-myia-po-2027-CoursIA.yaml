@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 528139593663c4b32243a85efcb82ff348192e04
+csharp_sha: 5ed4305164bfdeed630bda1b49b701f632803447
+content_python_sha: 3191c01e0793758e914b3bae638268b2727b20e9b95b056c1656702e8c935f35
+content_csharp_sha: 278b7c93e72e6b55f231178402cf62843f7e3ac102172dcb5818dd88a64300f6
+rust_sha: 5aca05bb896b8b25bb573ea2721d7e663e418ef8
+content_rust_sha: f4f1ffedcbe0ee407f5e125734ccd85f5287b08cf1514a4db2c0df36b7451e48
+reason: 'revue #32835 du 22/12 11:30:20Z : indice 1 de l''exercice 3 Rust (cellule
+  36) -- rattacher ad/ae a la classe de b -> separer ad/ae de a ; markdown seul (1
+  ligne), code et sorties inchanges ; attestation refaite apres le commit b19169b26e25'
+audit_kind: manual

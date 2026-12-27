@@ -1,0 +1,1663 @@
+{
+  "artifact": "checkout_22469_routing_2026-12-01",
+  "produit_par": "scripts/ci/measure_checkout_p90.py --hours 24 --sample 80 --seed 20261201",
+  "issue": "#22469",
+  "lane": "myia-ai-01:CoursIA-2",
+  "fenetre": {
+    "heures": 24,
+    "depuis": "2026-11-30T07:32:13Z",
+    "jusqu_a": "2026-12-01T07:32:13Z",
+    "couverte": {
+      "from": "2026-11-30T07:42:11Z",
+      "to": "2026-12-01T05:54:31Z"
+    },
+    "complete": true,
+    "note": "Toutes les pages filtrees ont ete lues ; les changements concurrents cote API restent possibles.",
+    "runs_dans_la_fenetre": 9789,
+    "runs_inspectes": 80,
+    "selection": {
+      "methode": "tirage_aleatoire_sans_remise",
+      "runs_dans_la_fenetre": 9789,
+      "runs_inspectes": 80,
+      "taux_inspection": 0.0082,
+      "graine": 20261201,
+      "facteur_extrapolation": 122.362,
+      "note": "Les runs inspectes sont un echantillon aleatoire de toute la fenetre. Les sommes par workflow se lisent a l'echelle de l'echantillon ; leur extrapolation globale est indicative. Les parts ne s'extrapolent pas."
+    },
+    "evenement": "pull_request"
+  },
+  "seuil_checkout_lent_min": 3.0,
+  "checkouts_lents_total": 2,
+  "checkouts_lents": [
+    {
+      "workflow": "Secret Scan",
+      "run_id": 46456107223,
+      "job_id": 141979424282,
+      "checkout_min": 29.95,
+      "heal_min": null,
+      "entree_min": 29.95,
+      "job_min": 30.1
+    },
+    {
+      "workflow": "notebook-link-render-check",
+      "run_id": 46415070585,
+      "job_id": 141835564015,
+      "checkout_min": 9.95,
+      "heal_min": null,
+      "entree_min": 9.95,
+      "job_min": 10.12
+    }
+  ],
+  "part_du_checkout": {
+    "definition": "duree de l'etape de checkout / duree du job (completed_at - started_at du job ; attente du runner exclue)",
+    "tous_les_jobs": {
+      "jobs": 85,
+      "mediane": 0.156,
+      "p90": 0.837,
+      "checkout_min_somme": 68.18,
+      "job_min_somme": 215.78,
+      "part_du_temps_total": 0.316,
+      "ic95_mediane": [
+        0.043,
+        0.233
+      ]
+    },
+    "jobs_avec_etape_checkout": {
+      "jobs": 57,
+      "mediane": 0.242,
+      "p90": 0.884,
+      "checkout_min_somme": 68.18,
+      "job_min_somme": 158.0,
+      "part_du_temps_total": 0.432,
+      "ic95_mediane": [
+        0.226,
+        0.449
+      ]
+    },
+    "jobs_avec_checkout_sans_duree_de_job": 0,
+    "jobs_sans_duree_valide": 204,
+    "jobs_sans_duree_par_etat": {
+      "completed:failure": 1,
+      "completed:neutral": 10,
+      "completed:skipped": 19,
+      "completed:success": 174
+    },
+    "jobs_mesures_par_conclusion": {
+      "cancelled": 8,
+      "failure": 5,
+      "success": 72
+    },
+    "jobs_checkout_sans_duree_valide": 0,
+    "parts_superieures_a_1": 0,
+    "par_pool": {
+      "definition": "repartition par pool de runners demande par le job (labels de l'API) ; la population des parts est celle des jobs AVEC une etape de checkout",
+      "jobs_par_pool": {
+        "hebergement": 63,
+        "inconnu": 185,
+        "self-hosted": 41
+      },
+      "self-hosted": {
+        "jobs": 26,
+        "mediane": 0.174,
+        "p90": 0.318,
+        "checkout_min_somme": 44.73,
+        "job_min_somme": 112.33,
+        "part_du_temps_total": 0.398,
+        "ic95_mediane": [
+          0.078,
+          0.235
+        ]
+      },
+      "hebergement": {
+        "jobs": 31,
+        "mediane": 0.66,
+        "p90": 0.891,
+        "checkout_min_somme": 23.45,
+        "job_min_somme": 45.67,
+        "part_du_temps_total": 0.514,
+        "ic95_mediane": [
+          0.263,
+          0.798
+        ]
+      },
+      "inconnu": {
+        "jobs": 0,
+        "mediane": null,
+        "p90": null,
+        "checkout_min_somme": 0.0,
+        "job_min_somme": 0.0,
+        "part_du_temps_total": null,
+        "ic95_mediane": null
+      }
+    },
+    "par_workflow_pool": {
+      "definition": "ventilation workflow x pool : meme population et meme compteur que `par_pool` (jobs AVEC une etape de checkout), re-agreeges par workflow ; aucun appel API supplementaire, les donnees sont celles du meme passage",
+      "colonnes": [
+        "workflow",
+        "pool",
+        "jobs_vus",
+        "jobs",
+        "mediane",
+        "p90",
+        "checkout_min_somme",
+        "job_min_somme",
+        "part_du_temps_total",
+        "ic95_mediane"
+      ],
+      "lignes": [
+        {
+          "workflow": "Always-on commenters",
+          "pool": "self-hosted",
+          "jobs_vus": 3,
+          "jobs": 3,
+          "mediane": 0.318,
+          "p90": 0.318,
+          "checkout_min_somme": 1.13,
+          "job_min_somme": 4.08,
+          "part_du_temps_total": 0.278,
+          "ic95_mediane": [
+            0.043,
+            0.449
+          ]
+        },
+        {
+          "workflow": "Always-on guards",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.284,
+          "p90": 0.284,
+          "checkout_min_somme": 1.05,
+          "job_min_somme": 3.7,
+          "part_du_temps_total": 0.284,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Always-on guards",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.004,
+          "p90": 0.004,
+          "checkout_min_somme": 0.07,
+          "job_min_somme": 15.0,
+          "part_du_temps_total": 0.004,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Always-on guards -- edited",
+          "pool": "hebergement",
+          "jobs_vus": 2,
+          "jobs": 2,
+          "mediane": 0.144,
+          "p90": 0.143,
+          "checkout_min_somme": 0.25,
+          "job_min_somme": 1.73,
+          "part_du_temps_total": 0.144,
+          "ic95_mediane": [
+            0.143,
+            0.146
+          ]
+        },
+        {
+          "workflow": "Catalog Drift Check",
+          "pool": "hebergement",
+          "jobs_vus": 3,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Creation provenance advisory",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Creation provenance advisory",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Lean derived pages gate",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Local path waiver guard",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.167,
+          "p90": 0.167,
+          "checkout_min_somme": 0.02,
+          "job_min_somme": 0.1,
+          "part_du_temps_total": 0.167,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Local path waiver guard",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.235,
+          "p90": 0.235,
+          "checkout_min_somme": 0.07,
+          "job_min_somme": 0.28,
+          "part_du_temps_total": 0.235,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Mirror state advisory (PR)",
+          "pool": "self-hosted",
+          "jobs_vus": 4,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Notebook Exec Sequence Ratchet",
+          "pool": "hebergement",
+          "jobs_vus": 3,
+          "jobs": 2,
+          "mediane": 0.841,
+          "p90": 0.798,
+          "checkout_min_somme": 2.2,
+          "job_min_somme": 2.63,
+          "part_du_temps_total": 0.835,
+          "ic95_mediane": [
+            0.798,
+            0.884
+          ]
+        },
+        {
+          "workflow": "Notebook Exec Sequence Ratchet",
+          "pool": "inconnu",
+          "jobs_vus": 87,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Notebook Exec Sequence Ratchet",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.118,
+          "p90": 0.118,
+          "checkout_min_somme": 0.03,
+          "job_min_somme": 0.28,
+          "part_du_temps_total": 0.118,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Notebook Execution Required",
+          "pool": "hebergement",
+          "jobs_vus": 8,
+          "jobs": 5,
+          "mediane": 0.299,
+          "p90": 0.882,
+          "checkout_min_somme": 5.02,
+          "job_min_somme": 15.85,
+          "part_du_temps_total": 0.317,
+          "ic95_mediane": [
+            0.191,
+            0.882
+          ]
+        },
+        {
+          "workflow": "Notebook Execution Required",
+          "pool": "self-hosted",
+          "jobs_vus": 4,
+          "jobs": 4,
+          "mediane": 0.239,
+          "p90": 0.25,
+          "checkout_min_somme": 0.35,
+          "job_min_somme": 1.47,
+          "part_du_temps_total": 0.239,
+          "ic95_mediane": [
+            0.207,
+            0.268
+          ]
+        },
+        {
+          "workflow": "Notebook Kernel Drift Guard",
+          "pool": "hebergement",
+          "jobs_vus": 3,
+          "jobs": 3,
+          "mediane": 0.891,
+          "p90": 0.891,
+          "checkout_min_somme": 3.15,
+          "job_min_somme": 3.55,
+          "part_du_temps_total": 0.887,
+          "ic95_mediane": [
+            0.87,
+            0.903
+          ]
+        },
+        {
+          "workflow": "Notebook Kernel Drift Guard",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.304,
+          "p90": 0.304,
+          "checkout_min_somme": 0.12,
+          "job_min_somme": 0.38,
+          "part_du_temps_total": 0.304,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Notebook Math Render",
+          "pool": "self-hosted",
+          "jobs_vus": 2,
+          "jobs": 2,
+          "mediane": 0.235,
+          "p90": 0.235,
+          "checkout_min_somme": 0.13,
+          "job_min_somme": 0.57,
+          "part_du_temps_total": 0.235,
+          "ic95_mediane": [
+            0.235,
+            0.235
+          ]
+        },
+        {
+          "workflow": "Notebook Validation",
+          "pool": "hebergement",
+          "jobs_vus": 2,
+          "jobs": 2,
+          "mediane": 0.804,
+          "p90": 0.786,
+          "checkout_min_somme": 2.1,
+          "job_min_somme": 2.62,
+          "part_du_temps_total": 0.803,
+          "ic95_mediane": [
+            0.786,
+            0.822
+          ]
+        },
+        {
+          "workflow": "Notebook Validation",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.15,
+          "p90": 0.15,
+          "checkout_min_somme": 0.05,
+          "job_min_somme": 0.33,
+          "part_du_temps_total": 0.15,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "PR gate",
+          "pool": "self-hosted",
+          "jobs_vus": 5,
+          "jobs": 5,
+          "mediane": 0.1,
+          "p90": 0.156,
+          "checkout_min_somme": 2.58,
+          "job_min_somme": 43.8,
+          "part_du_temps_total": 0.059,
+          "ic95_mediane": [
+            0.005,
+            0.171
+          ]
+        },
+        {
+          "workflow": "Paragraph Length Advisory",
+          "pool": "hebergement",
+          "jobs_vus": 2,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Pedagogy Density Advisory",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Pedagogy Density Advisory",
+          "pool": "inconnu",
+          "jobs_vus": 85,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Pedagogy Density Advisory",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Scripts & Notebook-Tools Tests",
+          "pool": "self-hosted",
+          "jobs_vus": 3,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Search-Automata-Tests",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Secret Scan",
+          "pool": "hebergement",
+          "jobs_vus": 13,
+          "jobs": 4,
+          "mediane": 0.669,
+          "p90": 0.678,
+          "checkout_min_somme": 4.13,
+          "job_min_somme": 6.15,
+          "part_du_temps_total": 0.672,
+          "ic95_mediane": [
+            0.659,
+            0.691
+          ]
+        },
+        {
+          "workflow": "Secret Scan",
+          "pool": "self-hosted",
+          "jobs_vus": 5,
+          "jobs": 5,
+          "mediane": 0.048,
+          "p90": 0.054,
+          "checkout_min_somme": 30.2,
+          "job_min_somme": 35.73,
+          "part_du_temps_total": 0.845,
+          "ic95_mediane": [
+            0.034,
+            0.995
+          ]
+        },
+        {
+          "workflow": "Secret Scan (controls)",
+          "pool": "hebergement",
+          "jobs_vus": 2,
+          "jobs": 2,
+          "mediane": 0.763,
+          "p90": 0.713,
+          "checkout_min_somme": 2.27,
+          "job_min_somme": 2.97,
+          "part_du_temps_total": 0.764,
+          "ic95_mediane": [
+            0.763,
+            0.763
+          ]
+        },
+        {
+          "workflow": "Source-Output Ratchet",
+          "pool": "self-hosted",
+          "jobs_vus": 3,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Twin Parity Check",
+          "pool": "hebergement",
+          "jobs_vus": 6,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Twin attestation name guard",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Twin index collision gate",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Validation Matrix",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "Workflow Label-Paths Coverage Guard",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "cycle-time-guard",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.176,
+          "p90": 0.176,
+          "checkout_min_somme": 0.05,
+          "job_min_somme": 0.28,
+          "part_du_temps_total": 0.176,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "docs-transients-guard",
+          "pool": "hebergement",
+          "jobs_vus": 2,
+          "jobs": 1,
+          "mediane": 0.837,
+          "p90": 0.837,
+          "checkout_min_somme": 1.2,
+          "job_min_somme": 1.43,
+          "part_du_temps_total": 0.837,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "notebook-link-render-check",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.91,
+          "p90": 0.91,
+          "checkout_min_somme": 1.18,
+          "job_min_somme": 1.3,
+          "part_du_temps_total": 0.91,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "notebook-link-render-check",
+          "pool": "self-hosted",
+          "jobs_vus": 1,
+          "jobs": 1,
+          "mediane": 0.984,
+          "p90": 0.984,
+          "checkout_min_somme": 9.95,
+          "job_min_somme": 10.12,
+          "part_du_temps_total": 0.984,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "perimeter-review-guard",
+          "pool": "hebergement",
+          "jobs_vus": 8,
+          "jobs": 7,
+          "mediane": 0.233,
+          "p90": 0.28,
+          "checkout_min_somme": 0.88,
+          "job_min_somme": 3.63,
+          "part_du_temps_total": 0.243,
+          "ic95_mediane": [
+            0.226,
+            0.28
+          ]
+        },
+        {
+          "workflow": "perimeter-review-guard",
+          "pool": "inconnu",
+          "jobs_vus": 13,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        },
+        {
+          "workflow": "quarto-render-list-freshness",
+          "pool": "hebergement",
+          "jobs_vus": 1,
+          "jobs": 0,
+          "mediane": null,
+          "p90": null,
+          "checkout_min_somme": 0.0,
+          "job_min_somme": 0.0,
+          "part_du_temps_total": null,
+          "ic95_mediane": null
+        }
+      ]
+    },
+    "critere": {
+      "source": "#22469",
+      "seuil": 0.1,
+      "population_de_reference": "jobs_avec_etape_checkout",
+      "verdict": "NON ATTEINT",
+      "statut": "ETABLI",
+      "populations": {
+        "tous_les_jobs": {
+          "mediane": 0.156,
+          "ic95_mediane": [
+            0.043,
+            0.233
+          ],
+          "taille_population": 85,
+          "population_exhaustive": false,
+          "verdict": "NON ATTEINT",
+          "statut_conclusion": "NON ETABLI",
+          "robustesse": "l'IC95 contient le seuil : le verdict ne tient pas",
+          "lecture_mediane_seule": "NON ATTEINT"
+        },
+        "jobs_avec_etape_checkout": {
+          "mediane": 0.242,
+          "ic95_mediane": [
+            0.226,
+            0.449
+          ],
+          "taille_population": 57,
+          "population_exhaustive": false,
+          "verdict": "NON ATTEINT",
+          "statut_conclusion": "ETABLI",
+          "robustesse": "l'IC95 exclut le seuil par le haut : le verdict tient"
+        }
+      },
+      "regle": "verdict sur la mediane ponctuelle ; l'IC95 (bootstrap par run) dit si la conclusion tient ; une population non exhaustive et trop petite ne donne aucun verdict etabli"
+    }
+  },
+  "par_workflow": {
+    "colonnes": [
+      "workflow",
+      "jobs",
+      "checkout_med_min",
+      "checkout_p90_min",
+      "checkout_max_min",
+      "checkout_min_somme",
+      "job_min_somme",
+      "checkout_share_du_temps"
+    ],
+    "note": "Les runs inspectes sont un echantillon aleatoire de toute la fenetre. Les sommes par workflow se lisent a l'echelle de l'echantillon ; leur extrapolation globale est indicative. Les parts ne s'extrapolent pas.",
+    "lignes": [
+      [
+        "docs-transients-guard",
+        2,
+        1.2,
+        1.2,
+        1.2,
+        1.2,
+        9.6,
+        0.125
+      ],
+      [
+        "notebook-link-render-check",
+        2,
+        5.57,
+        1.18,
+        9.95,
+        11.13,
+        11.42,
+        0.975
+      ],
+      [
+        "Notebook Kernel Drift Guard",
+        4,
+        1.02,
+        1.08,
+        1.12,
+        3.27,
+        3.93,
+        0.831
+      ],
+      [
+        "Secret Scan",
+        18,
+        1.0,
+        1.08,
+        29.95,
+        34.33,
+        41.88,
+        0.82
+      ],
+      [
+        "Secret Scan (controls)",
+        2,
+        1.13,
+        1.03,
+        1.23,
+        2.27,
+        2.97,
+        0.764
+      ],
+      [
+        "Notebook Exec Sequence Ratchet",
+        91,
+        1.02,
+        1.02,
+        1.18,
+        2.23,
+        2.92,
+        0.766
+      ],
+      [
+        "Notebook Validation",
+        3,
+        1.0,
+        1.0,
+        1.1,
+        2.15,
+        2.95,
+        0.729
+      ],
+      [
+        "Notebook Execution Required",
+        12,
+        0.95,
+        1.0,
+        1.1,
+        5.37,
+        17.32,
+        0.31
+      ],
+      [
+        "PR gate",
+        5,
+        0.13,
+        0.63,
+        1.67,
+        2.58,
+        43.8,
+        0.059
+      ],
+      [
+        "Always-on commenters",
+        3,
+        0.52,
+        0.52,
+        0.57,
+        1.13,
+        4.08,
+        0.278
+      ],
+      [
+        "perimeter-review-guard",
+        21,
+        0.12,
+        0.13,
+        0.18,
+        0.88,
+        4.97,
+        0.178
+      ],
+      [
+        "Always-on guards -- edited",
+        2,
+        0.12,
+        0.12,
+        0.13,
+        0.25,
+        1.73,
+        0.144
+      ],
+      [
+        "Always-on guards",
+        2,
+        0.56,
+        0.07,
+        1.05,
+        1.12,
+        18.7,
+        0.06
+      ],
+      [
+        "Notebook Math Render",
+        2,
+        0.07,
+        0.07,
+        0.07,
+        0.13,
+        0.57,
+        0.235
+      ],
+      [
+        "cycle-time-guard",
+        1,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.28,
+        0.176
+      ],
+      [
+        "Local path waiver guard",
+        2,
+        0.04,
+        0.02,
+        0.07,
+        0.08,
+        0.38,
+        0.217
+      ],
+      [
+        "Source-Output Ratchet",
+        3,
+        null,
+        null,
+        null,
+        0.0,
+        0.92,
+        0.0
+      ],
+      [
+        "Twin attestation name guard",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        0.12,
+        0.0
+      ],
+      [
+        "Creation provenance advisory",
+        2,
+        null,
+        null,
+        null,
+        0.0,
+        14.4,
+        0.0
+      ],
+      [
+        "Twin Parity Check",
+        6,
+        null,
+        null,
+        null,
+        0.0,
+        9.25,
+        0.0
+      ],
+      [
+        "Paragraph Length Advisory",
+        2,
+        null,
+        null,
+        null,
+        0.0,
+        1.2,
+        0.0
+      ],
+      [
+        "Workflow Label-Paths Coverage Guard",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        1.12,
+        0.0
+      ],
+      [
+        "Pedagogy Density Advisory",
+        87,
+        null,
+        null,
+        null,
+        0.0,
+        1.07,
+        0.0
+      ],
+      [
+        "Scripts & Notebook-Tools Tests",
+        3,
+        null,
+        null,
+        null,
+        0.0,
+        0.0,
+        null
+      ],
+      [
+        "Validation Matrix",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        0.0,
+        null
+      ],
+      [
+        "Catalog Drift Check",
+        3,
+        null,
+        null,
+        null,
+        0.0,
+        11.8,
+        0.0
+      ],
+      [
+        "Search-Automata-Tests",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        0.13,
+        0.0
+      ],
+      [
+        "Twin index collision gate",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        1.95,
+        0.0
+      ],
+      [
+        "Lean derived pages gate",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        1.02,
+        0.0
+      ],
+      [
+        "quarto-render-list-freshness",
+        1,
+        null,
+        null,
+        null,
+        0.0,
+        1.33,
+        0.0
+      ],
+      [
+        "Mirror state advisory (PR)",
+        4,
+        null,
+        null,
+        null,
+        0.0,
+        3.98,
+        0.0
+      ]
+    ]
+  },
+  "par_workflow_pool": {
+    "definition": "ventilation workflow x pool : meme population et meme compteur que `par_pool` (jobs AVEC une etape de checkout), re-agreeges par workflow ; aucun appel API supplementaire, les donnees sont celles du meme passage",
+    "colonnes": [
+      "workflow",
+      "pool",
+      "jobs_vus",
+      "jobs",
+      "mediane",
+      "p90",
+      "checkout_min_somme",
+      "job_min_somme",
+      "part_du_temps_total",
+      "ic95_mediane"
+    ],
+    "note": "Les runs inspectes sont un echantillon aleatoire de toute la fenetre. Les sommes par workflow se lisent a l'echelle de l'echantillon ; leur extrapolation globale est indicative. Les parts ne s'extrapolent pas.",
+    "lignes": [
+      [
+        "Secret Scan",
+        "self-hosted",
+        5,
+        5,
+        0.048,
+        0.054,
+        30.2,
+        35.73,
+        0.845,
+        [
+          0.034,
+          0.995
+        ]
+      ],
+      [
+        "notebook-link-render-check",
+        "self-hosted",
+        1,
+        1,
+        0.984,
+        0.984,
+        9.95,
+        10.12,
+        0.984,
+        null
+      ],
+      [
+        "Notebook Execution Required",
+        "hebergement",
+        8,
+        5,
+        0.299,
+        0.882,
+        5.02,
+        15.85,
+        0.317,
+        [
+          0.191,
+          0.882
+        ]
+      ],
+      [
+        "Secret Scan",
+        "hebergement",
+        13,
+        4,
+        0.669,
+        0.678,
+        4.13,
+        6.15,
+        0.672,
+        [
+          0.659,
+          0.691
+        ]
+      ],
+      [
+        "Notebook Kernel Drift Guard",
+        "hebergement",
+        3,
+        3,
+        0.891,
+        0.891,
+        3.15,
+        3.55,
+        0.887,
+        [
+          0.87,
+          0.903
+        ]
+      ],
+      [
+        "PR gate",
+        "self-hosted",
+        5,
+        5,
+        0.1,
+        0.156,
+        2.58,
+        43.8,
+        0.059,
+        [
+          0.005,
+          0.171
+        ]
+      ],
+      [
+        "Secret Scan (controls)",
+        "hebergement",
+        2,
+        2,
+        0.763,
+        0.713,
+        2.27,
+        2.97,
+        0.764,
+        [
+          0.763,
+          0.763
+        ]
+      ],
+      [
+        "Notebook Exec Sequence Ratchet",
+        "hebergement",
+        3,
+        2,
+        0.841,
+        0.798,
+        2.2,
+        2.63,
+        0.835,
+        [
+          0.798,
+          0.884
+        ]
+      ],
+      [
+        "Notebook Validation",
+        "hebergement",
+        2,
+        2,
+        0.804,
+        0.786,
+        2.1,
+        2.62,
+        0.803,
+        [
+          0.786,
+          0.822
+        ]
+      ],
+      [
+        "docs-transients-guard",
+        "hebergement",
+        2,
+        1,
+        0.837,
+        0.837,
+        1.2,
+        1.43,
+        0.837,
+        null
+      ],
+      [
+        "notebook-link-render-check",
+        "hebergement",
+        1,
+        1,
+        0.91,
+        0.91,
+        1.18,
+        1.3,
+        0.91,
+        null
+      ],
+      [
+        "Always-on commenters",
+        "self-hosted",
+        3,
+        3,
+        0.318,
+        0.318,
+        1.13,
+        4.08,
+        0.278,
+        [
+          0.043,
+          0.449
+        ]
+      ],
+      [
+        "Always-on guards",
+        "hebergement",
+        1,
+        1,
+        0.284,
+        0.284,
+        1.05,
+        3.7,
+        0.284,
+        null
+      ],
+      [
+        "perimeter-review-guard",
+        "hebergement",
+        8,
+        7,
+        0.233,
+        0.28,
+        0.88,
+        3.63,
+        0.243,
+        [
+          0.226,
+          0.28
+        ]
+      ],
+      [
+        "Notebook Execution Required",
+        "self-hosted",
+        4,
+        4,
+        0.239,
+        0.25,
+        0.35,
+        1.47,
+        0.239,
+        [
+          0.207,
+          0.268
+        ]
+      ],
+      [
+        "Always-on guards -- edited",
+        "hebergement",
+        2,
+        2,
+        0.144,
+        0.143,
+        0.25,
+        1.73,
+        0.144,
+        [
+          0.143,
+          0.146
+        ]
+      ],
+      [
+        "Notebook Math Render",
+        "self-hosted",
+        2,
+        2,
+        0.235,
+        0.235,
+        0.13,
+        0.57,
+        0.235,
+        [
+          0.235,
+          0.235
+        ]
+      ],
+      [
+        "Notebook Kernel Drift Guard",
+        "self-hosted",
+        1,
+        1,
+        0.304,
+        0.304,
+        0.12,
+        0.38,
+        0.304,
+        null
+      ],
+      [
+        "Always-on guards",
+        "self-hosted",
+        1,
+        1,
+        0.004,
+        0.004,
+        0.07,
+        15.0,
+        0.004,
+        null
+      ],
+      [
+        "Local path waiver guard",
+        "self-hosted",
+        1,
+        1,
+        0.235,
+        0.235,
+        0.07,
+        0.28,
+        0.235,
+        null
+      ],
+      [
+        "Notebook Validation",
+        "self-hosted",
+        1,
+        1,
+        0.15,
+        0.15,
+        0.05,
+        0.33,
+        0.15,
+        null
+      ],
+      [
+        "cycle-time-guard",
+        "self-hosted",
+        1,
+        1,
+        0.176,
+        0.176,
+        0.05,
+        0.28,
+        0.176,
+        null
+      ],
+      [
+        "Notebook Exec Sequence Ratchet",
+        "self-hosted",
+        1,
+        1,
+        0.118,
+        0.118,
+        0.03,
+        0.28,
+        0.118,
+        null
+      ],
+      [
+        "Local path waiver guard",
+        "hebergement",
+        1,
+        1,
+        0.167,
+        0.167,
+        0.02,
+        0.1,
+        0.167,
+        null
+      ],
+      [
+        "Catalog Drift Check",
+        "hebergement",
+        3,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Creation provenance advisory",
+        "hebergement",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Creation provenance advisory",
+        "self-hosted",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Lean derived pages gate",
+        "self-hosted",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Mirror state advisory (PR)",
+        "self-hosted",
+        4,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Notebook Exec Sequence Ratchet",
+        "inconnu",
+        87,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Paragraph Length Advisory",
+        "hebergement",
+        2,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Pedagogy Density Advisory",
+        "hebergement",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Pedagogy Density Advisory",
+        "inconnu",
+        85,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Pedagogy Density Advisory",
+        "self-hosted",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Scripts & Notebook-Tools Tests",
+        "self-hosted",
+        3,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Search-Automata-Tests",
+        "self-hosted",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Source-Output Ratchet",
+        "self-hosted",
+        3,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Twin Parity Check",
+        "hebergement",
+        6,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Twin attestation name guard",
+        "hebergement",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Twin index collision gate",
+        "hebergement",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Validation Matrix",
+        "self-hosted",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "Workflow Label-Paths Coverage Guard",
+        "hebergement",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "perimeter-review-guard",
+        "inconnu",
+        13,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ],
+      [
+        "quarto-render-list-freshness",
+        "hebergement",
+        1,
+        0,
+        null,
+        null,
+        0.0,
+        0.0,
+        null,
+        null
+      ]
+    ]
+  }
+}

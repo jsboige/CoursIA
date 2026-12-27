@@ -4,6 +4,8 @@ Merci de votre intérêt pour contribuer au projet CoursIA ! Ce document fournit
 
 ## Deux façons de contribuer
 
+En dehors des deux modes ci-dessous, le dépôt dispose d'un troisième lieu d'échange : [GitHub Discussions](https://github.com/jsboige/CoursIA/discussions) — questions d'usage et d'installation sans défaut identifié, réalisations dérivées d'un TP, défis courts et annonces. La proposition de l'espace (catégories, articulation avec les issues et les Pull Requests, règles de modération) est détaillée dans [l'issue #27559](https://github.com/jsboige/CoursIA/issues/27559).
+
 ### 1. Signaler une erreur ou proposer une amélioration
 
 Vous pouvez [ouvrir une issue](https://github.com/jsboige/CoursIA/issues/new?template=content-feedback.yml) pour :
@@ -27,6 +29,22 @@ Après validation :
 3. un nouvel exercice non résolu, portant sur le même objectif et d'une difficulté comparable, est ajouté afin de préserver la progression pédagogique.
 
 Les mainteneurs et leurs agents peuvent effectuer cette transformation lors de l'intégration. Vous n'avez donc pas à fabriquer vous-même l'exercice de remplacement ni à maîtriser toutes les conventions internes du dépôt.
+
+### 3. Choisir un défi court
+
+Les exercices ouverts à la contribution sont étiquetés [`good first issue`](https://github.com/jsboige/CoursIA/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Chacun tient en une seule Pull Request et se lit en trois parties, les mêmes que le [gabarit de défi court](.github/ISSUE_TEMPLATE/defi-court.yml) :
+
+| Partie | Ce qu'elle contient |
+|---|---|
+| **Énoncé** | le résultat attendu, en un paragraphe — pas la méthode |
+| **Carnet de départ** | le chemin du carnet et la cellule où commencer |
+| **Critère de réussite vérifiable** | la commande ou la valeur qui tranche, sans jugement de goût |
+
+Un défi qui ne porte pas ces trois parties n'est pas encore prêt : signalez-le en commentaire plutôt que de deviner ce qui est attendu. Si vous voulez proposer un défi vous-même, utilisez le gabarit : il garantit qu'un autre contributeur pourra le reprendre sans vous.
+
+### 4. Aider votre agent à contribuer
+
+Vous pouvez aussi faire contribuer **votre propre agent** (Claude Code, Codex, Cursor, …) : lisez [AGENTS.md](AGENTS.md), qui dit à votre agent ce que ce dépôt est, **quels types de PR** il est en mesure de livrer (jumeaux, re-exécutions, preuves Lean, figures, liens, traductions), et **quelle preuve** chaque PR doit citer. Le détail, type par type, est dans le [catalogue des PR d'agents visiteurs](docs/reference/catalogue-pr-types-agents-visiteurs.md). Votre agent y a droit comme n'importe quel contributeur : une issue d'abord, une branche, une PR de un seul sujet, une revue par la flotte du dépôt.
 
 ## Comment vos contributions sont traitées
 
@@ -141,6 +159,8 @@ python scripts/notebook_tools/notebook_tools.py execute <path>
 # Analyse structure (stats cellules, outputs, index NIE)
 python scripts/notebook_tools/notebook_tools.py analyze <path>
 ```
+
+Pour une PR de documentation (liens, coquilles, prose) : `python scripts/check_docs_links.py --check --base origin/main`.
 
 ### Hooks pre-commit (securite + H.3)
 

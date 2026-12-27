@@ -551,13 +551,13 @@ def test_baseline_failed_when_check_exits_nonzero_on_clean_target(tmp_path: Path
 
 # Validator REEL préexistant : chemin ABSOLU obligatoire.
 # Le runner execute le check avec `cwd=str(sandbox_dir)`, donc un chemin
-# relatif "scripts/check_subprocess_encoding.py" résoudrait contre le
+# relatif "scripts/ci/check_subprocess_encoding.py" résoudrait contre le
 # sandbox (où le script n'existe pas) et Python sortirait non-zéro pour
 # une raison qui n'a rien a voir avec le validator -- faux positif HELD /
 # BASELINE_FAILED. La commande du smoke (guard_gauntlet_smoke.py) utilise
 # deja le chemin absolu ; on l'aligne dans les tests pour eviter la
 # derive (REPAIR proof-assertions po-2025 addendum 5573579453 item 1).
-REAL_VALIDATOR = REPO_ROOT / "scripts" / "check_subprocess_encoding.py"
+REAL_VALIDATOR = REPO_ROOT / "scripts" / "ci" / "check_subprocess_encoding.py"
 # Signature stdout du validator : "f.py:line: text=True without encoding= :: ..."
 # Si la sortie du runner contient cette signature, on sait que le validator
 # REEL a effectivement examine la cible et detecte la violation -- pas
@@ -570,7 +570,7 @@ def test_real_validator_check_subprocess_encoding(tmp_path: Path) -> None:
 
     #15067 demande une preuve HELD sur un validator préexistant, pas sur
     un fichier cree pour l'occasion. On utilise
-    ``scripts/check_subprocess_encoding.py`` (gate #12811, mitigation
+    ``scripts/ci/check_subprocess_encoding.py`` (gate #12811, mitigation
     cp1252 / UnicodeDecodeError).
 
     Cas : cible SAINE qui contient deja une violation ``subprocess.run(...,

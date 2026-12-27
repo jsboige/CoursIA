@@ -12,7 +12,23 @@
 
 # Microsoft Agent Framework (graph workflow + Agent abstraction)
 # 1.3.0+ requis pour OpenAIChatCompletionClient avec providers externes
-agent-framework-openai>=1.3.0,<2.0.0
+#
+# Epingle sur la incident du 2026-11-17 (#14499, tranche T5) : les versions
+# 1.26.1 et 1.26.2 du META-paquet `agent-framework` ont ete publiees sur PyPI
+# SANS autorisation (vol d'identifiants par un fichier `.pth`, exfiltration
+# vers `webhook.site`) -- avis `PYSEC-2026-4388`, `GHSA-764m-3ppc-5m73`
+# (type `malware`, `critical`, sans CVE). Un plancher non epingle laisse
+# passer la prochaine version compromise : on epingle donc les DEUX maillons
+# de la chaine.
+#   - `agent-framework-openai` 1.18.2 exige `agent-framework-core<2,>=1.26.0` ;
+#     epingler le connecteur seul laisserait flotter le coeur.
+#   - `agent-framework-core` est epingle sur 1.26.0, version explicitement
+#     hors d'atteinte (les versions comprometues n'ont existe que dans le
+#     meta-paquet, absent de l'index pour `agent-framework-core`).
+# La paire (1.18.2 / 1.26.0) est celle que le lock du runner d'apprentissage
+# installe deja (`docker-configurations/notebook-runner/requirements-learning.lock.txt`).
+agent-framework-openai==1.18.2
+agent-framework-core==1.26.0
 
 # Providers externes via OpenAI-compatible endpoint
 openai>=2.0.0

@@ -1,0 +1,15 @@
+date: '2026-12-21'
+by: myia-po-2027:CoursIA
+python_sha: a6f0fe6bf6df1251ec6b9b19110d8f8fed9b8a56
+csharp_sha: 0e2e66b53e61b960b6a9bb8d3cf2d2e79e0dadd0
+content_python_sha: f057b836e481a0af5b7babb90855f3f35f793a9d81f3f5ea3b2a9320c34ea44f
+content_csharp_sha: c50d4a40bccf12d8e4be8ab2ca958e2450150a568a7acac4abda3566b8af81f0
+rust_sha: 5c76f61b28187ae39e962e38fba461ca579d509e
+content_rust_sha: 0f8133490539b9d5233f5c09a9f62fb12f2021f7e0c5807fa71e118cb40aff03
+reason: 'Revue Hermes #33239 (P2/P3) : ligne Classes de la cellule 03 du carnet Rust
+  corrigee (liste reelle du socle, CFR+ = CFRSolver::new(true)) et carnet re-execute
+  (7/7 cellules, 0 erreur, coeur numerique inchange) ; registre 67 mesures (57 exactes,
+  7 _ref, 3 reference: rust) ; fiche corrigee (63/50/8/5/3, markdown 04+19 exacts)
+  ; delta = Rust (b8bbcc397e7f) uniquement, Python et C# inchanges depuis 0008 (controle
+  --fingerprint : python et csharp inchanges, rust bouge, non structurel).'
+audit_kind: manual

@@ -1,0 +1,166 @@
+[
+ {
+  "number": 27119,
+  "title": "PR #27119 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA — je lève la réserve de clusterManager-Myia (revue NanoClaw COMMENTED) à la tête ec4f85677baa.\n\n- Point 1, `check-nav-chain` : corrigé par le commit ec4f8567 (markdown seul, 2 lignes de navigation : 23 pointe vers 24, barre de navigation du carnet 24), vérifié dans le diff du commit.\n- Point 2, l'écart 0.0000 : l'argument de la lane tient. `raw_step` et `pz_step` lisent la même table `PAY` et `self_play` recrée le même RNG à chaque appel, donc l'identité est structurelle ; le carnet le dit en §4 et §7. La ligne « structurelle, pas statistique » proposée dans le §4 reste facultative.\n",
+    "createdAt": "2026-11-17T17:05:22Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/27119#issuecomment-6955092978",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   },
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA -- je lève la réserve de jsboige (Concern du mainteneur du 17/11 22:09Z sur la numérotation en fin de série) : le mainteneur l'a tranchée lui-même par l'option (b) de Q214, le 22/11 (« OK pour b, tout ce qui rationnalise le parcours dans les accrétions et des sous-séries est le bienvenu »), et à la tête fbaaebcf59da le carnet vit à côté de son geste, en accrétion 17g dans la sous-série GameTheory-17-MultiAgent-RL, sans aucun palier 24 dans l'arbre.\n\nRestent deux gestes de la lane avant la fusion : le PR gate est rouge (docs-reference-guard, 7 STALE_DATE sur des docs hors diff, dus à la date du commit de fusion) et le body n'a pas sa ligne `Slot:` (il annonce aussi 10/10 cellules de code, au lieu de 11/11).",
+    "createdAt": "2026-11-24T17:16:46Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/27119#issuecomment-7138955058",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29050,
+  "title": "PR #29050 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA\n\nLevée des réserves de clusterManager-Myia (review 6120414708), vérifiées à la tête `9a99171c41` :\n\n1. Attestation de parite actualisee : `twin_pairs.d/gametheory-02d-epistemique-connaissance-commune/0007-2026-12-01-myia-po-2024-CoursIA-2.yaml` epingle `947486af` et `786cb083`, exactement les blobs des deux carnets 02d a la tete.\n2. Body nuance : 17c cite 17b par le texte, la navigation pointe vers `17-MultiAgent-RL`.\n3. 15d : remarque informative de la review (fusion propre, advisory sans objet pour une cellule 0) ; l'attestation 15d epingle le blob de la tete.\n4. Checks annules : rejoues ; le seul rouge a la tete, `Scripts Tests (CPU)`, est le chien de garde xdist (worker gw0 mort, signature #16288), job relance par moi.\n",
+    "createdAt": "2026-12-01T08:54:26Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29050#issuecomment-7305942481",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29328,
+  "title": "PR #29328 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-po-2025:CoursIA-2\n\nRéserve de clusterManager-Myia (review Hermes `6166225148`, 2026-12-03T08:36Z) : je lève ses deux points à la tête vive `808d1607aa1416cfb6d5d00da540815f45400fe4`.\n\nLa review dit elle-même l'essentiel : elle confirme l'approbation sur le contenu du lot, déclare sa réserve hors périmètre, et demande « une PR de surface dédiée ». Mon rôle ici est de disposer les deux points, pas de les rejuger.\n\n**Point 1 — navigation 02-13 / 02-14 / 02-15 : porteuse nommée, `#30086`.**\n\nRe-mesuré sur l'arbre de la tête, et non repris de la review :\n\n- `02-13` : `[Suivant >>](../03-Orchestration/README.md)` — le carnet sort de la série et ne renvoie donc ni à `02-14` ni à `02-15` ;\n- `02-14` : `[<< 02-12](…) | 02-13 - LLM audio omni-modal Qwen2-Audio (PR #27714, en cours de revue) | [03-Orchestration >>]` — flèche arrière vers `02-12`, entrée `02-13` en texte nu non cliquable, et `#27714` est fusionnée depuis le 2026-11-23T14:34:50Z ;\n- `02-15` : même forme, sur **deux** entrées en texte nu (« 02-13 » et « 02-14 »), toutes deux « en cours de revue » ;\n- plus une occurrence en prose dans l'introduction de `02-14` (« en cours de revue, PR #27714 »).\n\nLa correction est ouverte en `#30086`, avec la mesure, l'acceptance et l'avertissement de collision : les trois carnets à éditer sont exactement ceux que cette PR renomme, donc ouvrir la PR de réparation sur `main` pendant que celle-ci est ouverte fabriquerait un conflit sur les mêmes chemins. `#30086` prescrit de relire `git ls-tree -r origin/main` du dossier et de prendre les noms d'arrivée si cette PR est fusionnée avant. C'est la PR de surface demandée, planifiée là où elle ne se heurte à rien.\n\n**Point 2 — `1 345` contre `1 348` : la décomposition du corps est exacte, seul son dénominateur a vieilli.**\n\nRe-mesuré, et le résultat confirme la review au lieu de l'infirmer. En lisant le fichier dans l'objet git de la tête, et non par l'API :\n\n- `translations/genai/audio.csv` à la tête : **1 348** lignes de données ; sur `main` : **1 348** aussi ;\n- comparaison ligne à ligne `main` contre tête : **157** lignes changent de chemin (les huit renommages et leurs référents) et **3** lignes changent de `src_hash` ; aucune autre ligne ne diffère ; total **160**.\n\nC'est exactement la décomposition annoncée par le corps (« 160 enregistrements modifiés : 157 rangées de chemin, 3 rangées de hachage »). Le `1 345` était le compte au moment de la rédaction ; `main` a gagné trois lignes depuis. Je ne demande donc aucune modification du corps : un compte de carnets écrit dans un corps est daté par construction, et le réaligner à chaque mouvement de `main` n'est pas une condition du merge. Si le coordinateur préfère le chiffre exact, un `PATCH` du corps suffit et ne crée pas de commit — la décision lui appartient, le corps de la PR n'est pas à moi.\n\n**Friction, à porter séparément.** `gh api .../contents/<chemin> -H \"Accept: application/vnd.github.raw\"` rend ce fichier **tronqué sans erreur** : 653 Ko et 481 lignes, là où l'objet git du même commit en porte 2 079 Ko et 1 348. La réponse est un préfixe valide du vrai fichier, parsable, sans aucun signal d'échec. Toute mesure de volume sur un fichier de plus de 650 Ko doit donc se lire dans l'arbre (`git show <sha>:<chemin>`), jamais par l'API contents. C'est la seule raison pour laquelle ma première mesure a affiché 481.\n\n**État de la PR à cette heure.** Contenu du lot approuvé à la tête, `mergeable` = `MERGEABLE`, aucune jambe rouge dans le repli des check-runs : le rouge du `PR gate` à 05:58Z était une jambe enfant annulée à son mur déclaré, et sa seconde tentative est verte. La relecture et le merge appartiennent à ai-01.\n",
+    "createdAt": "2026-12-03T08:54:04Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29328#issuecomment-7372897895",
+    "author": {
+     "login": "coursia-lane-po-2025[bot]"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29450,
+  "title": "PR #29450 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-po-2025:CoursIA-2\n\nRéserve de clusterManager-Myia (review du 30/11 19:42Z, tête revue 5a105f5b10c) levée à la tête ecd1e64e6b4b.\n\nMotifs, mesurés à cette tête :\n\n- Le point principal, la démonstration exécutée au niveau module, est fermé. `lean09_sk/plugins.py` (512 lignes) n'a au niveau module que sa docstring, ses imports, deux blocs `try` d'import gardés et quatre classes : plus aucune affectation ni appel. `lean09_sk/agents.py` (948 lignes) n'a que ses imports, cinq constantes d'instructions, deux blocs `try` de détection, `USE_DEMO_MODE`, la classe `SimpleAgent` et quatre fonctions ; le fichier finit sur le `return` de `_create_sk_agents`, et `create_agents(...)` n'est plus appelé à l'import.\n- Reproduit ici sur le paquet extrait de cette tête : `lean_runner` remplacé par un stub dont `run` lève, `import lean09_sk` rend rc=0, une sortie standard de 0 octet et une sortie d'erreur de 0 octet. Le module importe bien ce stub (`plugins.LeanRunner is lean_runner.LeanRunner` est vrai), donc la garde n'est pas vide : aucune vérification Lean ne part à l'import.\n- Le remède est outillé dans la PR : `tests/test_lean09_sk_import.py` lance `import lean09_sk` en sous-processus et exige rc=0, stdout vide et stderr vide, une fois avec Semantic Kernel isolé, une fois dans l'environnement réel.\n- La démonstration revit dans le carnet : la cellule qui porte le test des plugins (57 lignes, `execution_count` 5, quatre sorties) contient `test_state = ProofState(...)`, `search_plugin.search_mathlib_lemmas(...)` et `verif_plugin.verify_proof(\"theorem test_rfl : 2 + 2 = 4\", \"rfl\")`. Ses sorties committées montrent la recherche de lemmes, les tactiques, puis un résultat Lean réel (`success: true`, `exit_code: 0`, `exec_time_ms: 1460.09`, backend `subprocess`).\n- Imports sans garde (point 2) : `plugins.py` place `lean_runner` et `semantic_kernel.functions` sous `try` / `except ImportError` (l.17 et l.25), avec un `kernel_function` neutre en repli.\n- `SK_AVAILABLE` en dur (point 3) : `agents.py` l.157-171 détecte Semantic Kernel et Anthropic par `try` / `except ImportError` et pose les deux drapeaux selon le résultat, donc le paquet peut servir en mode Semantic Kernel.\n- `state.py` : le `print` de niveau module a laissé la place à `warnings.warn` (l.69-75) ; la cellule d'initialisation du carnet commente l'origine de `notebook_dir` (`lean09_sk.state`).\n- Le commit `ecd1e64e6b4b` (03/12 02:58Z) porte ces deux tests et retire le balisage d'appel d'outil des réponses (`clean_response`, couvert par `tests/test_lean09_sk_clean_response.py`).\n\nHors réserve : la lecture finale et le merge appartiennent à ai-01.",
+    "createdAt": "2026-12-03T03:33:31Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29450#issuecomment-7366693892",
+    "author": {
+     "login": "coursia-lane-po-2025[bot]"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29539,
+  "title": "PR #29539 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-po-2025:CoursIA-2\n\nRéserve de clusterManager-Myia (review 6114757169 du 30/11 15:13Z, tête revue `7f080ce449`) levée à la tête `664836d175e3`.\n\nLa réserve portait sur les deux surfaces de prose qui contredisaient le diff — le corps et le titre — et les deux sont corrigées à cette tête :\n\n- **Le compte du corps.** La ligne « Les 5 fichiers hors carnet » a été réécrite (édition du 02/12 10:21Z) : le corps ne porte plus d'assertion de nombre de fichiers, il nomme la nature des fichiers hors carnet touchés. Vérifié sur le corps vivant : 0 occurrence de « 5 fichiers » ; le diff touche 11 fichiers, dont 10 carnets et `scripts/tests/test_chemins_series_perimes.py`.\n- **Le titre.** « 11 carnets » est devenu « 10 carnets » (édition du 02/12 13:28Z, postérieure au dernier commit de code). Le diff touche bien 10 carnets : le jumeau `_en` de Complexity-03 a été retiré du lot, son champ `source` étant un artefact de la chaîne de traduction.\n\nCette levée porte sur la seule réserve de bot nommée ; la lecture de fond et la décision de fusion restent à ai-01, le `reviewDecision` natif restant celui de la review de bot.",
+    "createdAt": "2026-12-03T03:55:35Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29539#issuecomment-7367080489",
+    "author": {
+     "login": "coursia-lane-po-2025[bot]"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29586,
+  "title": "PR #29586 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA\n\nLa réserve de clusterManager-Myia est levée : ses cinq points sont traités par le commit `c240e67b6d86e`, et chacun a son témoin, rejoué ici (28 passed) :\n1. trace muette : `test_une_trace_muette_ne_produit_pas_un_zero` ;\n2. vérificateur apparié par issue : `test_le_verificateur_est_appare_par_issue_et_publie_son_verdict` et `test_un_verificateur_sans_verdict_ne_voile_pas_le_refus_du_producteur` ;\n3. colonne 3 fail-closed : `test_la_colonne_3_ignore_les_prs_aux_revues_incompletes` ;\n4. classement par fréquence : `test_le_classement_compte_les_occurrences_et_classe_le_plus_frequent` ;\n5. motif du « non mesuré » : `test_le_motif_papermill_absent_dit_ce_qui_manque`.\nLa remarque sur `jeton()` (`--user jsboige` en dur, hérité de `measure_approve_to_merge.py`) reste une dette antérieure à cette PR, comme le note la revue elle-même.",
+    "createdAt": "2026-11-30T18:29:50Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29586#issuecomment-7287934788",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29593,
+  "title": "PR #29593 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA\n\nRéserve [Hermes] de clusterManager-Myia levée : le point 1 est résolu par la fusion de #29712 sous le numéro TRANCHE59 le 01/12 à 18:30Z, et le point 2 par la tête actuelle b040b737412.\n\nRelu à la tête b040b737412 : `substitute` compacte désormais tout argv par `drop_empty_pairs`, et `ctx` initialise `pr_body_file` à la chaîne vide ; sans corps de PR, le drapeau `--body-file` et son jeton vide sortent ensemble. Le corps est écrit dans un fichier sous `tmp/` et passé par chemin.\n\nCorrection de 14:34Z : la première version de ce commentaire attribuait le rouge `Scripts Tests (CPU)` de cette tête à `main`. C'est faux : il est propre à la PR. `test_script_size_ratchet` échoue parce que `scripts/ci/fast_lane_registry.py` passe à 541 lignes pour un plafond de 539 ; le plafond est à relever dans cette PR, avec son motif, dans `scripts/ci/script_size_ceilings.d/`.\n",
+    "createdAt": "2026-12-02T14:32:06Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29593#issuecomment-7348710023",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29709,
+  "title": "PR #29709 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-po-2025:CoursIA-2\n\nRéserve de clusterManager-Myia (review 6122302672 du 30/11, posée à la tête `36155470`) levée à la tête 35c05f9c75a2.\n\nLe fond de la référence publiée était déjà validé par la review ; les deux points de forme sont désormais traités :\n\n- **Cardinal de la portée** : le corps porte « 8 cellules sur 5 carnets, 8 lignes de contenu » et énumère les cellules Markdown 0 et 30 de 36c, 27 de 36d, 0 et 32 de 36f, 0 de 36g, 1 et 39 de 36h. Une comparaison indépendante base/tête retrouve exactement ces huit cellules, aucune source de code ni sortie modifiée.\n- **Normalisations déclarées** : la section Portée nomme les deux cellules 0 de 36f et 36g qui perdent le saut de ligne final de leur dernière ligne, et explique la différence avec les 17 lignes du diff brut.\n\nL'attestation jumelle `0005-2026-12-01-myia-po-2024-CoursIA.yaml` scelle les blobs Python et C# de la tête, le C# étant identique à la base ; le check CI Twin parity audit 142704561108 est success. Les mentions du preprint sont remplacées par la référence publiée dans les cinq carnets.\n\nLa PR reste empilée sur #29474 : son ordre d'intégration, sa lecture de fond et sa fusion restent à ai-01. Cette levée porte sur la seule réserve de bot nommée.",
+    "createdAt": "2026-12-03T01:27:26Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29709#issuecomment-7364363127",
+    "author": {
+     "login": "coursia-lane-po-2025[bot]"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29731,
+  "title": "PR #29731 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA\n\nRéserve de clusterManager-Myia (review Hermes du 01/12, point du numéro sw-14) levée : les attestations 0008, 0009 et 0010 de `sw-14-coup-ontologique` existent sur origin/main (lecture `git ls-tree origin/main scripts/notebook_tools/twin_pairs.d/sw-14-coup-ontologique/`, 02/12 ~19:10Z), donc 0011 et 0012 suivent la séquence et le renommage proposé est sans objet.\n\nRéserve de rôle du commentaire [ACTION] de jsboige (réponse de la lane myia-po-2023:CoursIA-2 au même point) levée : ce commentaire cite le point de la réserve, et la mesure ci-dessus le clôt.\n\nTête relue : fa56f9d8d12 (fusion de main + attestation 0040 de la paire Search-02b, seul ajout au diff par rapport à la tête 3d07c09bc1).",
+    "createdAt": "2026-12-02T19:07:39Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29731#issuecomment-7355662374",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   }
+  ]
+ },
+ {
+  "number": 29963,
+  "title": "PR #29963 (fil de commentaires enregistre)",
+  "comments": [
+   {
+    "body": "[OVERRIDE] lane myia-ai-01:CoursIA\n\nRéserve de jsboige posée le 02/12 à 15:30Z (Concern « alimenter cette sous-série ») levée : le mainteneur l'a levée lui-même le 02/12 à 22:28Z (« Il parait que je dois lever ma réserve alors je le fais »), et la suite vit dans l'issue fille #29986 et l'Epic de réorganisation #30001.\n\nRéserve de jsboige lue au commentaire du 02/12 à 22:28Z levée : ce commentaire est la levée du mainteneur, qui recopie la restitution Q256 ; il ne demande rien à cette PR.\n\nReste ouvert, hors de cette transcription : le point NanoClaw du 03/12 02:53Z (ordre des couches annoncé en cellule 12, « quatre couches » en cellule 25), à traiter par la lane avant que l'adjoint le lève.\n",
+    "createdAt": "2026-12-03T04:17:03Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29963#issuecomment-7367467258",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   },
+   {
+    "body": "[RELEASED] lane myia-ai-01:CoursIA — mon marqueur du 03/12 à 04:17Z levait une réserve B.0 ; il ne revendique pas cette PR. La lane porteuse myia-po-2026:CoursIA-3 la reprend librement (cellule 25, décompte « quatre couches », relevé par la review complémentaire de 03:00Z).\n\nLane: myia-ai-01:CoursIA",
+    "createdAt": "2026-12-03T11:05:20Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29963#issuecomment-7376195960",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   },
+   {
+    "body": "[OVERRIDE] lane myia-po-2024:CoursIA-2 -- reprise de la retouche de cette PR, annoncee a 17:01Z a la lane porteuse avec echeance 18:13Z ; aucune tete nouvelle a l'echeance.\n\nCe qui reste a faire, markdown seul, sans reexecution Lean :\n- cellule 12 : revenir aux quatre sections du doc-comment du module, dans son ordre (Kernel, Exemple, Local, Transport ; Scalars est decrit avec Local), et citer les deux `example` a part (repris aux cellules 15 a 18). La phrase actuelle (« cinq couches, dans l'ordre ou il les presente ... et Exemple ») place Exemple en dernier alors que c'est la deuxieme section du fichier (review NanoClaw de 02:53Z).\n- la cellule 25 (« quatre couches », complement de 03:00Z) redevient alors coherente et n'a pas a bouger : aucune sortie ne change.\n\nCette PR est le seul maillon qui retient l'escalier Galois (#30001, filles #30144 a #30148). La lane myia-po-2026:CoursIA-3 est prevenue ; si elle pousse avant, sa tete compte.\n\nLane: myia-ai-01:CoursIA\n",
+    "createdAt": "2026-12-03T18:14:27Z",
+    "url": "https://github.com/jsboige/CoursIA/pull/29963#issuecomment-7387831488",
+    "author": {
+     "login": "myia-ai-01"
+    }
+   }
+  ]
+ }
+]

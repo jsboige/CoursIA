@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: d90ca1b5c50e5e55dce831dbf0f1f451add5003e
+csharp_sha: fdd1ce76017b447526fb0bf03731aa7c2a1eb0e8
+content_python_sha: 3b27594ed00976285bd40422e255262eeb47b548e570bacdd85a919237710894
+content_csharp_sha: 35991fb9d8789f4d1273cc0faf1c46ba3c56b8bd9d3ddb5008a37d16e55ea608
+rust_sha: ccaec15ece043bb27bdc7b1e00682a8b82112053
+content_rust_sha: 5840510066b7e42769359055b079c84f4aac2a4c5e93d2e41b14a27d5e4c6cf4
+reason: 'Discovery bootstrap strip (#23530): output-only removal of the dotnet-interactive-this-cell
+  display_data output by strip_probe_banner.py --variant discovery; sources and execution_count
+  unchanged, parity semantic unchanged.'
+audit_kind: manual

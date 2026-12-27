@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 226a6f1c8ad2e34650bec6eb2bf5ceea338b44a5
+csharp_sha: 1328d19cc722d00910d6d88b45a7fa6daddaeee0
+content_python_sha: dd52c74797882f05e9d8f8c9d153fb7b34590ebb3b06c0dd5c84021becbd286b
+content_csharp_sha: 7363503b3937c59641947b263480f6d255789a2e38fd56172ec64635fe58b778
+rust_sha: 486315115a6b631c05cf50634820a6d1c0b480b3
+content_rust_sha: f81a93494cee52547c7a8f89b4027adc3a3ced047a572e70ea3f48bc94460bff
+reason: 'relu les deux carnets : cellule 15 re-executee (sorties reecrites, verdict
+  CONFIRME) et prose 16/18/29/30 alignee des deux cotes ; jumeau Rust inchange (#34647)'
+audit_kind: manual

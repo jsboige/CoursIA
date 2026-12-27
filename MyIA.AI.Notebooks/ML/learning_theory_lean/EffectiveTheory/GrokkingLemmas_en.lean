@@ -1,15 +1,15 @@
 import Mathlib
-import EffectiveTheory.Grokking
+import EffectiveTheory.Grokking_en
 
 /-!
 # GrokkingLemmas — own contribution of the R02 grain (rescoping #16752)
 
 English mirror of `GrokkingLemmas.lean` (FR-first canonical), EPIC #4980
 (i18n Lean). Convention ratified 2026-07-04 (issue #4980): namespace
-`LearningTheory.EffectiveTheory_en`. `EffectiveTheory.Grokking` has no
-`_en` twin on `main` (deferred to #17481), so this mirror imports the FR
-module and opens its namespace — statements and proofs below are
-byte-identical to the FR canonical file.
+`LearningTheory.EffectiveTheory_en`. Imports its own `_en` base
+`EffectiveTheory.Grokking_en` (delivered on `main` via #17481;
+FR-import remediation, fournée 6 of #24019) — statements and proofs
+below are byte-identical to the FR canonical file.
 
 Sibling module of `EffectiveTheory.Grokking` (ai-01 arbitration
 c.5790650195, 2026-09-23): `Grokking.lean` on `main` already carries the
@@ -41,6 +41,12 @@ Contents:
    (translation invariance ⟹ killed direction), `eq_of_hasDerivAt_zero`
    (zero derivative ⟹ constant) and `Z0_conserved` (norm conservation
    along the `−∇f` flow of a 0-homogeneous function).
+4. **`linearODE_closed_form`** — the closed form of the first-order linear
+   ODE: `y'(t) = κ(t) · y(t)` (`κ` continuous) ⟹
+   `y(t) = y(0) · exp(∫₀ᵗ κ)`. This is the integrating-factor formula
+   `exp(−∫κ)` used in the proof of `meanZero_invariant`, stated
+   explicitly; it certifies the closed form computed numerically by
+   SymPy-05 (formal research question of the SymPy README).
 
 Sources: *Liu, Michaud, Tegmark — Towards Understanding Grokking: An
 Effective Theory of Representation Learning* (arXiv:2205.10343, 2022;
@@ -52,8 +58,6 @@ namespace LearningTheory.EffectiveTheory_en
 open Finset
 
 open scoped InnerProductSpace Topology
-
-open LearningTheory.EffectiveTheory
 
 /-! ### Generic differential-calculus lemmas -/
 
@@ -265,5 +269,45 @@ theorem meanZero_invariant (P : Finset ((Fin p × Fin p) × (Fin p × Fin p)))
   · exact absurd h (Real.exp_ne_zero _)
 
 end MeanZero
+
+/-! ### Closed form of the first-order linear ODE -/
+
+section LinearODE
+
+/-- **Closed form of the first-order linear ODE.** If `y` is differentiable
+and satisfies `y'(t) = κ(t) · y(t)` for a continuous `κ`, then
+`y(t) = y(0) · exp(∫₀ᵗ κ)`. This is the integrating-factor formula
+`exp(−∫κ)` used implicitly in the proof of `meanZero_invariant`, stated here
+explicitly: the closed form computed numerically in SymPy-05 (`dsolve` then
+`simplify`) is certified in the proof assistant. Answers the formal research
+question of the SymPy README ("write this derivation — or show it adds
+nothing") via the "write" branch. -/
+theorem linearODE_closed_form {y κ : ℝ → ℝ} (hκ : Continuous κ)
+    (hy : ∀ t, HasDerivAt y (κ t * y t) t) (t : ℝ) :
+    y t = y 0 * Real.exp (∫ r in 0..t, κ r) := by
+  obtain ⟨K, hKdef⟩ : ∃ K : ℝ → ℝ, ∀ u, K u = ∫ r in 0..u, κ r := ⟨_, fun _ => rfl⟩
+  have hKd : ∀ u, HasDerivAt K (κ u) u := by
+    intro u
+    rw [show K = fun u => ∫ r in 0..u, κ r from funext hKdef]
+    exact intervalIntegral.integral_hasDerivAt_right (hκ.intervalIntegrable (0 : ℝ) u)
+      (hκ.stronglyMeasurableAtFilter MeasureTheory.volume (𝓝 u)) hκ.continuousAt
+  have hFd : ∀ u, HasDerivAt (fun u => y u * Real.exp (-(K u))) 0 u := by
+    intro u
+    have h := (hy u).mul ((hKd u).neg.exp)
+    have hz : κ u * y u * Real.exp ((-K) u) + y u * (Real.exp ((-K) u) * -κ u) = (0 : ℝ) := by ring
+    rw [hz] at h
+    exact h
+  have hK0 : K 0 = 0 := by rw [hKdef 0, intervalIntegral.integral_same]
+  have hF : y t * Real.exp (-(K t)) = y 0 * Real.exp (-(K 0)) :=
+    eq_of_hasDerivAt_zero hFd t 0
+  calc y t = y t * 1 := (mul_one _).symm
+    _ = y t * (Real.exp (-(K t)) * Real.exp (K t)) := by
+        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+    _ = (y t * Real.exp (-(K t))) * Real.exp (K t) := (mul_assoc _ _ _).symm
+    _ = (y 0 * Real.exp (-(K 0))) * Real.exp (K t) := by rw [hF]
+    _ = y 0 * Real.exp (K t) := by rw [hK0, neg_zero, Real.exp_zero, mul_one]
+    _ = y 0 * Real.exp (∫ r in 0..t, κ r) := by rw [hKdef t]
+
+end LinearODE
 
 end LearningTheory.EffectiveTheory_en

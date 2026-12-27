@@ -1,0 +1,10 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: 26165b786972a9ced94665423e9b6e780fbb032c
+csharp_sha: bdaefe6edcb82a69a47b916925daad121a105a9f
+content_python_sha: 1959766809948f205815b22873c5238cd1fbfe7bb016853baa804c3b1b68361c
+content_csharp_sha: 033f819d5e659a6a38d3996e5d0c8e7db97128f7f9006bebb804f76d03c25ee8
+reason: 'Rebaseline cote C# (tranche 2 #30139): toutes les variables des modeles nommees
+  via .Named(), fin des libelles fabriques vdoubleNN/vboolNN/vintNN dans les SVG (46
+  -> 0). Re-execution complete 18/18 cellules 0 erreur. Cote Python inchange.'
+audit_kind: manual

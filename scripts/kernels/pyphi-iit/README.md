@@ -14,10 +14,10 @@ L'env conda `pyphi` (Python 3.9) est l'env canonique pour les 4 carnets de la st
 
 | Carnet | Outputs venus de |
 |---|---|
-| `ICT-01-PhiTrajectories-Python` | Python 3.9.25 (PyPhi) |
-| `ICT-05-CausalEmergence-Python` | Python 3.9.25 (PyPhi) |
+| `ICT-02-PhiTrajectories-Python` | Python 3.9.25 (PyPhi) |
+| `ICT-04-CausalEmergence-Python` | Python 3.9.25 (PyPhi) |
 | `ICT-18-ArrowOfTimeReversibilization-Python` | Python 3.9.25 (PyPhi) |
-| `ICT-Synthese-CrossSubstrat` | Python 3.9.25 (PyPhi) |
+| `ICT-21-Synthese-CrossSubstrat-Python` | Python 3.9.25 (PyPhi) |
 
 (Source : `scripts/notebook_tools/notebook_env_census.py` sur `MyIA.AI.Notebooks/IIT/ICT-Series/`, 2026-10-06, mesure 77 carnets.)
 
@@ -37,7 +37,7 @@ jupyter kernelspec install scripts/kernels/pyphi-iit --name=pyphi-iit --user
 
 ```bash
 jupyter kernelspec list         # doit inclure 'pyphi-iit'
-jupyter kernelspec list --json   # verifie que argv[0] == "python" (herite du PATH conda)
+jupyter kernelspec list --json   # argv[0] == "python" : Jupyter y met son propre interpréteur
 ```
 
 ## Utilisation
@@ -45,14 +45,16 @@ jupyter kernelspec list --json   # verifie que argv[0] == "python" (herite du PA
 ```bash
 jupyter nbconvert --execute --inplace \
   --ExecutePreprocessor.kernel_name=pyphi-iit \
-  MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-PhiTrajectories-Python.ipynb
+  MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb
 ```
 
 Note (cf kernels-runtime.md § "MCP jupyter-papermill HANG") : Papermill/MCP async ignore `kernel_name` et lit le `kernelspec.name` stocke dans le notebook -- c'est le kernelspec stocke qui determine l'env d'execution. Les 4 carnets strate Φ portent deja `kernelspec.name = "pyphi-iit"` (commit a venir), donc le MCP async executera bien sous Python 3.9.
 
 ## Pourquoi pas de chemin absolu dans `argv`
 
-Le kernel.json de cette serie est **delibement portable** : `argv = ["python"]` (pas de chemin absolu). L'env conda `pyphi` place `python` en tete de PATH, donc `python` resout vers l'interpreteur conda quel que soit le chemin d'installation (`~/.conda/envs/pyphi`, `~/miniconda3/envs/pyphi`, `/opt/conda/envs/pyphi`, etc.).
+Le `kernel.json` de cette série est **délibérément portable** : `argv = ["python", "-m", "ipykernel_launcher", "-f", "{connection_file}"]`. `argv[0]` vaut `"python"`, pas un chemin absolu. Jupyter remplace ce `python` par l'interpréteur qui le lance, quel que soit l'environnement conda activé : la commande `jupyter` doit donc être celle de l'environnement `pyphi`, où qu'il soit installé (`~/.conda/envs/pyphi`, `~/miniconda3/envs/pyphi`, `/opt/conda/envs/pyphi`, etc.).
+
+Pour utiliser le noyau depuis un autre Jupyter, l'enregistrer avec `MyIA.AI.Notebooks/IIT/scripts/setup_pyphi_env.sh` (ou `.ps1`) : ces scripts écrivent le chemin de l'interpréteur de l'environnement.
 
 C'est le pattern de portabilite qui manque a la version precedente du kernel spec (`pyphi` local a `/Users/jsboi/.conda/envs/pyphi/python.exe`, chemin machine-dependant) -- mesure 2026-09-21, #17185.
 

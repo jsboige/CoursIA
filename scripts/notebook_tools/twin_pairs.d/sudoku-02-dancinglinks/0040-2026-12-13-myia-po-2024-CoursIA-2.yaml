@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: fa1981269d0eea7bfcc95c9a4d4818836a7a76a5
+csharp_sha: c89eb70d32e90a7933ab11c04b9b51bde96ed533
+content_python_sha: 3181bfda59d9387821512b096eda666887680c0253541be0317ddaf640406eb0
+content_csharp_sha: 98b0d69741764c94e2ec0865cc7822a130fd107c592579bdfb9dca699de255f7
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Tranche 2 #26452 (reprise) : l''inventaire passe de 26 a 33 entrees au niveau
+  des fichiers dans la seule cellule markdown 6.1 du carnet C#, puis les deux compteurs
+  de prose (''180 fichiers'', ''173 fichiers'') ont ete revokes car ils n''etaient
+  adosses a aucune sortie du carnet. Les jumeaux Python et Rust sont inchanges ; markdown
+  pur, 0 cellule de code, 0 sortie, 0 execution_count touche.'
+audit_kind: manual

@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-25
+
 # Portage Infer.NET → Python — `MyIA.AI.Notebooks/Probas/`
 
 > Référence pérenne. Ce document porte le **périmètre intentionnel** et la **recommandation de bibliothèques** d'un portage de la série Infer.NET (.NET Interactive, C#) vers des notebooks Python (PyMC, NumPyro, pgmpy, hmmlearn, Pyro). Il ne porte **PAS** le mapping d'API détaillé (daté PyMC v5, 2026-05-11) — voir section *« Mapping d'API = à re-dériver »*.
@@ -37,26 +39,26 @@ L'objectif du portage (intent original, 2024) : **rendre la série accessible au
 
 | # | Notebook | Concept dominant | Bibliothèque recommandée | Statut sur main (2026-08-07) |
 |---|---|---|---|---|
-| 1 | Setup | Environnement + sanity checks | PyMC | **Absorbé** (`PyMC-01-Setup.ipynb`) |
-| 2 | Gaussian Mixtures | Modèles de mélange | PyMC | **Absorbé** (`PyMC-02-Gaussian-Mixtures.ipynb`) |
-| 3 | Factor Graphs | Message passing, inférence exacte | PyMC | **Absorbé** (`PyMC-03-Factor-Graphs.ipynb`) |
-| 4 | Bayesian Networks | DAG, conditional probability | pgmpy | **Absorbé** (`PyMC-04-Bayesian-Networks.ipynb`, `pgmpy` corespondance) |
-| 5 | Causal Inference | do-calculus, contrefactuels | PyMC + DoWhy | **Absorbé** (`PyMC-05-Causal-Inference.ipynb`) |
+| 1 | Setup | Environnement + sanity checks | PyMC | **Absorbé** (`PyMC-01-Setup-Python.ipynb`) |
+| 2 | Gaussian Mixtures | Modèles de mélange | PyMC | **Absorbé** (`PyMC-02-Gaussian-Mixtures-Python.ipynb`) |
+| 3 | Factor Graphs | Message passing, inférence exacte | PyMC | **Absorbé** (`PyMC-03-Factor-Graphs-Python.ipynb`) |
+| 4 | Bayesian Networks | DAG, conditional probability | pgmpy | **Absorbé** (`PyMC-04-Bayesian-Networks-Python.ipynb`, `pgmpy` corespondance) |
+| 5 | Causal Inference | do-calculus, contrefactuels | PyMC + DoWhy | **Absorbé** (`PyMC-05-Causal-Inference-Python.ipynb`) |
 | 6 | Debugging | Diagnostic des chaînes MCMC | PyMC | **Absorbé** (`PyMC-02b-Debugging-Python.ipynb`, ex-06) |
-| 7 | Skills / IRT | Item Response Theory | PyMC | **Absorbé** (`PyMC-07-Skills-IRT.ipynb`) |
-| 8 | TrueSkill | Matchmaking, ratings | PyMC | **Absorbé** (`PyMC-08-TrueSkill.ipynb`) |
-| 9 | Classification | Modèles discriminatifs | PyMC | **Absorbé** (`PyMC-09-Classification.ipynb`) |
-| 10 | Model Selection | WAIC, LOO, comparaison | PyMC (ArviZ) | **Absorbé** (`PyMC-10-Model-Selection.ipynb`) |
-| 11 | Topic Models (LDA) | Latent Dirichlet Allocation | **NumPyro** | **Absorbé** (`PyMC-11-Topic-Models.ipynb`) |
-| 12 | Modèles Hiérarchiques | Partial pooling | PyMC | **Absorbé** (`PyMC-12-Modeles-Hierarchiques.ipynb`) |
-| 13 | Crowdsourcing | Worker reliability, Dawid-Skene | PyMC | **Absorbé** (`PyMC-13-Crowdsourcing.ipynb`) |
-| 14 | Sequences (HMM) | Hidden Markov Models | **NumPyro ou hmmlearn** | **Absorbé** (`PyMC-14-Sequences.ipynb`) |
-| 15 | Recommenders | Collaborative filtering | PyMC | **Absorbé** (`PyMC-15-Recommenders.ipynb`) |
-| 16 | Sparse Gaussian Process | Kernel sparse, inducing points | PyMC | **Absorbé** (`PyMC-16-Sparse-Gaussian-Process.ipynb`) |
-| 17 | Kalman Filter | Filtre de Kalman, état-espace | PyMC | **Absorbé** (`PyMC-17-Kalman-Filter.ipynb`) |
-| 18 | Change Point Detection | Détection de ruptures | PyMC | **Absorbé** (`PyMC-18-Change-Point.ipynb`) |
-| 19 | Survival Analysis | Modèles de survie, censures | PyMC (lifelines) | **Absorbé** (`PyMC-19-Survival-Analysis.ipynb`) |
-| 20 | Decision Theory (track séparé) | Utility, value of information | PyMC | **Absorbé** (`DecisionTheory/DecPyMC/DecPyMC-1..7.ipynb`) |
+| 7 | Skills / IRT | Item Response Theory | PyMC | **Absorbé** (`PyMC-06-Skills-IRT-Python.ipynb`) |
+| 8 | TrueSkill | Matchmaking, ratings | PyMC | **Absorbé** (`PyMC-07-TrueSkill-Python.ipynb`) |
+| 9 | Classification | Modèles discriminatifs | PyMC | **Absorbé** (`PyMC-08-Classification-Python.ipynb`) |
+| 10 | Model Selection | WAIC, LOO, comparaison | PyMC (ArviZ) | **Absorbé** (`PyMC-09-Model-Selection-Python.ipynb`) |
+| 11 | Topic Models (LDA) | Latent Dirichlet Allocation | **NumPyro** | **Absorbé** (`PyMC-10-Topic-Models-Python.ipynb`) |
+| 12 | Modèles Hiérarchiques | Partial pooling | PyMC | **Absorbé** (`PyMC-11-Modeles-Hierarchiques-Python.ipynb`) |
+| 13 | Crowdsourcing | Worker reliability, Dawid-Skene | PyMC | **Absorbé** (`PyMC-12-Crowdsourcing-Python.ipynb`) |
+| 14 | Sequences (HMM) | Hidden Markov Models | **NumPyro ou hmmlearn** | **Absorbé** (`PyMC-13-Sequences.ipynb`) |
+| 15 | Recommenders | Collaborative filtering | PyMC | **Absorbé** (`PyMC-14-Recommenders.ipynb`) |
+| 16 | Sparse Gaussian Process | Kernel sparse, inducing points | PyMC | **Absorbé** (`PyMC-15-Sparse-Gaussian-Process.ipynb`) |
+| 17 | Kalman Filter | Filtre de Kalman, état-espace | PyMC | **Absorbé** (`PyMC-16-Kalman-Filter-Python.ipynb`) |
+| 18 | Change Point Detection | Détection de ruptures | PyMC | **Absorbé** (`PyMC-17-Change-Point-Python.ipynb`) |
+| 19 | Survival Analysis | Modèles de survie, censures | PyMC (lifelines) | **Absorbé** (`PyMC-18-Survival-Analysis-Python.ipynb`) |
+| 20 | Decision Theory (track séparé) | Utility, value of information | PyMC | **Absorbé** (`DecisionTheory/DecPyMC/DecPyMC-01..07.ipynb`) |
 
 **Total : 20 notebooks PyMC + 7 notebooks DecPyMC + 1 notebook Pyro_RSA = 28 notebooks Python trackés**, soit **largement plus que les 20 initialement planifiés** — le périmètre a été étendu (track Decision Theory) et plusieurs notebooks ont été dédoublés.
 
@@ -70,11 +72,11 @@ Si un nouveau portage équivalent était à planifier aujourd'hui, l'estimer à 
 
 | Cible | Pattern | Exemple |
 |---|---|---|
-| Portage direct d'un notebook Infer | `PyMC-{N}-{Title}.ipynb` | `PyMC-02-Gaussian-Mixtures.ipynb` |
-| Track Decision Theory | `DecPyMC-{N}-{Title}.ipynb` | `DecPyMC-1-Utility-Foundations.ipynb` |
+| Portage direct d'un notebook Infer | `PyMC-{N}-{Title}.ipynb` | `PyMC-02-Gaussian-Mixtures-Python.ipynb` |
+| Track Decision Theory | `DecPyMC-{N}-{Title}.ipynb` | `DecPyMC-01-Utility-Foundations-Python.ipynb` |
 | Numéro non-Infer | Préfixe thématique | `Pyro_RSA_Hyperbole.ipynb` |
 
-**Nommage par concept, pas par source** : un `PyMC-12-Modeles-Hierarchiques.ipynb` est rangé par le concept qu'il couvre (modèles hiérarchiques), pas par le numéro du notebook Infer correspondant.
+**Nommage par concept, pas par source** : un `PyMC-11-Modeles-Hierarchiques-Python.ipynb` est rangé par le concept qu'il couvre (modèles hiérarchiques), pas par le numéro du notebook Infer correspondant.
 
 ## Dépendances (borne haute indicative)
 
@@ -108,10 +110,11 @@ Ces dépendances **ne sont pas figées** : les notebooks trackés utilisent prob
 - **#297** — issue cible exemple, CLOSED 2026-05-02 (work absorbé)
 - **#9914** — PR d'archive c.1284 (`feature/c1284-9535-port-py-plan-archive`) qui a supprimé `PORT_PYTHON_PLAN.md` + `PORT_PYTHON_PLAN.en.md`
 - **#1650** — EPIC traduction multilingue (interdit de traduire des fichiers transitoires)
-- `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-1..7.ipynb` — track Decision Theory en PyMC
-- `MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb` — précédent Pyro
+- `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01..07.ipynb` — track Decision Theory en PyMC
+- `MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb` — précédent Pyro
 - `docs/reference/mbml-source-attribution.md` — modèle de référence suivi pour ce document (note *« ce qui est pérenne et ce qui ne l'est pas »*)
 
 ## Historique
 
 - **2026-08-07** — Création (c.1285), portée depuis `PORT_PYTHON_PLAN.md` (sha `48428c7e3d2fd20c682a2f4e49cec4b9894f4f30`) suite à la note de préservation user 2026-08-07T18:56:55Z sur #9911 (comment #5220921176) : *« la suppression sans que la substance ait été portée ailleurs d'abord »* est l'interdit, pas la suppression elle-même.
+- **2026-11-08** — Trancher du cas laissé *borderline* par le tri de la vague 4 (#14623, `docs/transients/2026-11-02-tri-perennel-stale-56.md`) : le document **reste dans la lane pérenne** et n'est pas déplacé en transiente. Motif, à la lecture : il porte des décisions de conception durables (périmètre intentionnel, recommandation de bibliothèque par concept, convention de nommage) et il **exclut explicitement** de son périmètre ce qui se périme (mapping d'API à re-dériver, estimation d'effort datée, statut au 2026-08-07) — ces parties sont déjà balisées comme datées dans le corps, ce qui est précisément la séparation que la lane cherche à rendre visible. Son en-tête reçoit le marqueur de référence vivante pour qu'il participe au contrat de la lane perenne et non plus seulement par son emplacement.

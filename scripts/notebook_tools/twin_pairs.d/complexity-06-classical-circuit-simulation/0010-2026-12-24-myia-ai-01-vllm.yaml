@@ -1,0 +1,17 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: f4f4d1230b72131b53186e6398a2266188662251
+csharp_sha: 515e6b4c8a6d58d2a8e57fc20a57f79670a4a1ac
+content_python_sha: f74cc359c47ef4dbb30af779664e8e296b6d0cc743a564260cd70f5fbf45cc8a
+content_csharp_sha: e05fd475daed565dab6eafb226272157283073b659e0b73f522b52722d56fb6a
+rust_sha: 3731b2a3ad191c5d50ef9ae59e0eeee323f90e32
+content_rust_sha: 91ecdbfe8c3eab07facf15466eb9f19e6123ab50e72b50657f641503987a3fd9
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-06-Simuler-Circuit-Quantique-Classiquement-Rust.ipynb] dans le jumeau
+  Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,14) ; comparée exactement au
+  blob attesté 133716d1fc30 / contenu 839ca152891d (attestation scripts/notebook_tools/twin_pairs.d/complexity-06-classical-circuit-simulation/0008-2026-12-09-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

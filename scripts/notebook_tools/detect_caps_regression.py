@@ -66,7 +66,7 @@ Two invocation modes :
     python detect_caps_regression.py ... --quiet       # or --check (#7197 alias)
 
 See #2876, #3801. Companion to detect_accent_stripping.py, check_identifier_regression.py (#7157),
-restore_accents_canonical.py (#7186).
+prose/restore_accents_canonical.py (#7186).
 """
 import argparse
 import json

@@ -28,6 +28,12 @@ fix is the rule .claude/rules/cell-interpretation-ordering.md + human review of
 enrichment PRs. The opt-in --check-interp-anchor flag runs the noisy triage
 helper for auditors who want candidate leads to eyeball (NOT a verdict).
 
+The opt-in --check-class-distance flag (#29923) triages a markdown cell that
+names, in backticks, a class defined in a code cell of the same notebook when
+neither neighbouring code cell defines it and the definition comes LATER: the
+description has drifted ahead of its class (the QC-Py-10 pattern). Advisory
+only, never part of the default pipeline, never affects the exit code.
+
 The #2639 scanner flagged EVERY "## N." header (~100% false positives). The
 fix here: legitimate numbering is never flagged -- only a genuine DECREASE at a
 given numbering depth under the same parent prefix is reported as HIGH. A normal
@@ -38,7 +44,7 @@ Every finding cites the offending text so it is spot-checkable.
 
 Usage:
     python scan_cell_ordering.py <notebook.ipynb>
-    python scan_cell_ordering.py --family SymbolicAI/SymbolicLearning
+    python scan_cell_ordering.py --family ML/ApprentissageSymbolique
     python scan_cell_ordering.py --all
     python scan_cell_ordering.py --all --json
     python scan_cell_ordering.py --all --severity HIGH   # filter
@@ -77,6 +83,12 @@ _HEADER_RE = re.compile(r"^(#{1,6})\s+(\d+(?:\.\d+)*)\b[.\)\-:]?\s*(.*)$")
 # for a section label.
 _EXO_RE = re.compile(
     r"^(?:#{1,6}\s+|\*\*\s*)(exerc\w*|exemple|example)\s*(?:n[o°]?\s*)?(\d+)\b", re.I)
+
+# "Partie 7" / "Partie 1" section header. These carry no dotted number, so
+# _HEADER_RE never matches them; scan_section_order is blind to a notebook
+# whose Parties run in reverse (7, 6, 5, ...). Anchored to the header start so
+# a prose "partie 3" mid-sentence is not taken for a section label.
+_PARTIE_RE = re.compile(r"^(#{1,6})\s+Partie\s+(\d+)\b", re.I)
 
 # Announce-imminent-code detection, precision-first (two tiers):
 #  - a code-NOUN phrase ("le code suivant", "la cellule ci-dessous", "voici le
@@ -502,6 +514,41 @@ def scan_exercise_order(cells: list[dict]) -> list[dict]:
     return findings
 
 
+def scan_partie_order(cells: list[dict]) -> list[dict]:
+    """Flag 'Partie N' headers whose number runs backwards (global reversal).
+
+    A notebook whose 'Partie N' sections appear in reverse order (7, 6, 5, ...)
+    is a global reordering that scan_section_order cannot see: those headers
+    carry no dotted number, so _HEADER_RE never matches them. This detection
+    tracks the running maximum of 'Partie N' and flags each header that falls
+    below it. A reset to 1 starts a fresh group (legitimate), as in
+    scan_section_order. Anchored to headers, so prose 'partie 3' is ignored.
+    """
+    findings = []
+    last = 0
+    for i, cell in enumerate(cells):
+        if cell.get("cell_type") != "markdown":
+            continue
+        for ln in _lines(cell.get("source", [])):
+            m = _PARTIE_RE.match(ln.strip())
+            if not m:
+                continue
+            n = int(m.group(2))
+            if last and n < last and n == 1:
+                last = 1  # legitimate new numbering group
+            elif last and n < last:
+                findings.append({
+                    "cell_index": i, "category": "PARTIE_ORDER", "severity": "HIGH",
+                    "evidence": ln.strip()[:120],
+                    "message": f"Partie {n} appears after Partie {last} "
+                               f"(Partie numbering goes backwards)",
+                })
+                last = max(last, n)
+            else:
+                last = max(last, n)
+    return findings
+
+
 def scan_enchainement(cells: list[dict]) -> list[dict]:
     """Read begin/end of cells: dangling intros and misplaced interpretations."""
     findings = []
@@ -578,6 +625,7 @@ def scan_notebook(path: Path) -> dict:
     findings = (
         scan_section_order(cells)
         + scan_exercise_order(cells)
+        + scan_partie_order(cells)
         + scan_enchainement(cells)
         + scan_consecutive_code(cells)
     )
@@ -602,7 +650,7 @@ def _rel(path: str) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Scan notebooks for cell-ordering / enchainement problems.")
     ap.add_argument("notebook", nargs="?", help="single notebook path")
-    ap.add_argument("--family", help="scan a family dir under MyIA.AI.Notebooks/ (e.g. SymbolicAI/SymbolicLearning)")
+    ap.add_argument("--family", help="scan a family dir under MyIA.AI.Notebooks/ (e.g. ML/ApprentissageSymbolique)")
     ap.add_argument("--all", action="store_true", help="scan all pedagogical notebooks")
     ap.add_argument("--json", action="store_true", help="JSON output")
     ap.add_argument("--severity", choices=["LOW", "MED", "HIGH"], help="only show findings at/above this severity")
@@ -620,6 +668,12 @@ def main(argv=None) -> int:
                          "on main): a legit interp often shares <2 tokens with the code "
                          "above it. Outputs candidates to eyeball, never a verdict, never "
                          "affects --fail-on / exit code.")
+    ap.add_argument("--check-class-distance", action="store_true",
+                    help="ALSO run the CLASS_DESC_DISTANT triage helper (#29923): a "
+                         "markdown cell names a class defined LATER, away from both "
+                         "neighbouring code cells. ADVISORY ONLY (exercise statements "
+                         "and section overviews remain legitimate). Outputs candidates "
+                         "to eyeball, never a verdict, never affects --fail-on / exit code.")
     args = ap.parse_args(argv)
 
     if args.notebook:
@@ -663,6 +717,15 @@ def main(argv=None) -> int:
                     triage.append((path, f))
             except (json.JSONDecodeError, UnicodeDecodeError, OSError):
                 pass
+        if args.check_class_distance:
+            from scan_class_distance import scan_class_description_distance
+            try:
+                cells = json.loads(Path(path).read_text(encoding="utf-8")).get("cells", [])
+                for f in scan_class_description_distance(cells):
+                    f["_triage"] = True
+                    triage.append((path, f))
+            except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+                pass
         reports.append(rep)
 
     if args.json:
@@ -689,13 +752,17 @@ def main(argv=None) -> int:
         print(f"\n{'='*70}")
         n_anchor = sum(1 for _, f in triage if f["category"] == "INTERP_OUTPUT_MISMATCH")
         n_sem = sum(1 for _, f in triage if f["category"] == "INTERP_SEMANTIC_ORPHAN")
-        print(f"Interp triage (ADVISORY only -- eyeball, never a verdict):")
+        n_cls = sum(1 for _, f in triage if f["category"] == "CLASS_DESC_DISTANT")
+        print("Triage (ADVISORY only -- eyeball, never a verdict):")
         if n_anchor:
             print(f"  INTERP_OUTPUT_MISMATCH: {n_anchor} candidate(s) "
                   f"(~99% FP -- cited decimal usually in a plot/neighbour cell).")
         if n_sem:
             print(f"  INTERP_SEMANTIC_ORPHAN: {n_sem} candidate(s) "
                   f"(high FP -- legit interp often shares <2 tokens with code above).")
+        if n_cls:
+            print(f"  CLASS_DESC_DISTANT: {n_cls} candidate(s) "
+                  f"(exercise statements and section overviews stay legitimate).")
         for path, f in triage:
             print(f"  {_rel(str(path))} cell#{f['cell_index']} [{f['category']}] {f['evidence'][:60]}")
 

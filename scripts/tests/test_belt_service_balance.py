@@ -500,6 +500,170 @@ def test_dedup_keeps_separate_issues_separate():
     assert {s.issue_number for s in deduped} == {42, 43}
 
 
+def test_closed_search_decoupe_une_fenetre_saturee(monkeypatch):
+    """Deux intervalles disjoints conservent leur controle et la borne horaire."""
+    from datetime import date
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    queries = []
+    rows = [
+        (1001, []),
+        (501, [{"number": n, "createdAt": "2026-01-01T00:00:00Z",
+                "closedAt": "2026-12-01T09:00:00Z" if n == 1 else
+                            "2026-12-07T12:00:00Z"} for n in range(1, 502)]),
+        (500, [{"number": n, "createdAt": "2026-01-01T00:00:00Z",
+                "closedAt": "2026-12-08T00:00:00Z"} for n in range(502, 1002)]),
+    ]
+
+    def run(*args, **kwargs):
+        queries.append(json.loads(kwargs["input"])["variables"]["q"])
+        count, nodes = rows.pop(0)
+        search = {"issueCount": count, "nodes": nodes,
+                  "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"data": {"search": search}}), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    services, count = bsb.fetch_closed_issues(
+        "owner", "repo", datetime(2026, 12, 1, 10, tzinfo=timezone.utc),
+        _end_date=date(2026, 12, 14),
+    )
+    assert count == 1001
+    assert [s.issue_number for s in services] == list(range(2, 1002))
+    assert "closed:2026-12-01..2026-12-07" in queries[1]
+    assert "closed:2026-12-08..2026-12-14" in queries[2]
+
+
+def test_closed_search_refuse_total_decoupe_incoherent(monkeypatch):
+    """Une variation du total pendant le decoupage ne passe pas silencieusement."""
+    from datetime import date
+    from types import SimpleNamespace
+    import pytest
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    counts = iter([1001, 0, 0])
+
+    def run(*args, **kwargs):
+        search = {"issueCount": next(counts), "nodes": [],
+                  "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"data": {"search": search}}), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="split count mismatch: parent=1001 children=0"):
+        bsb.fetch_closed_issues("owner", "repo", datetime(2026, 12, 1, tzinfo=timezone.utc),
+                                _end_date=date(2026, 12, 14))
+
+
+def test_closed_search_refuse_journee_saturee(monkeypatch):
+    """Une seule journee au-dela de la limite ne devient pas un faux compte."""
+    from datetime import date
+    from types import SimpleNamespace
+    import pytest
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    payload = {"data": {"search": {"issueCount": 1001, "nodes": []}}}
+    monkeypatch.setattr(bsb.subprocess, "run", lambda *a, **k: SimpleNamespace(
+        returncode=0, stdout=json.dumps(payload), stderr=""))
+    with pytest.raises(RuntimeError, match="exceeds 1000 for one day"):
+        bsb.fetch_closed_issues("owner", "repo", datetime(2026, 12, 1, tzinfo=timezone.utc),
+                                _end_date=date(2026, 12, 1))
+
+
+def test_fetch_services_pagine_selon_updated_at(monkeypatch):
+    """Une ancienne fusion reactivee ne masque pas une fusion recente."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    pages = [
+        {"nodes": [{"number": 1, "mergedAt": "2026-01-01T00:00:00Z",
+                    "updatedAt": "2026-12-24T00:00:00Z"}],
+         "pageInfo": {"hasNextPage": True, "endCursor": "next"}},
+        {"nodes": [{"number": 2, "mergedAt": "2026-12-20T00:00:00Z",
+                    "updatedAt": "2026-12-20T00:00:00Z", "body": "",
+                    "closingIssuesReferences": {"nodes": [
+                        {"number": 42, "createdAt": "2026-01-01T00:00:00Z"}]}}],
+         "pageInfo": {"hasNextPage": False, "endCursor": None}},
+    ]
+    calls = []
+
+    def run(*args, **kwargs):
+        calls.append(json.loads(kwargs["input"]))
+        payload = {"data": {"repository": {"pullRequests": pages.pop(0)}}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps(payload), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    services = bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc))
+    assert [s.issue_number for s in services] == [42]
+    assert calls[1]["variables"]["endCursor"] == "next"
+
+
+def test_fetch_services_arrete_sur_mise_a_jour_ancienne(monkeypatch):
+    """La borne de tri permet un arret meme si une autre page existe."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    page = {"nodes": [{"number": 1, "mergedAt": "2026-01-01T00:00:00Z",
+                       "updatedAt": "2026-12-14T00:00:00Z"}],
+            "pageInfo": {"hasNextPage": True, "endCursor": "next"}}
+    payload = {"data": {"repository": {"pullRequests": page}}}
+    monkeypatch.setattr(bsb.subprocess, "run", lambda *a, **k: SimpleNamespace(
+        returncode=0, stdout=json.dumps(payload), stderr=""))
+    assert bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc), max_pages=1) == []
+
+
+def test_fetch_services_defaut_depasse_ancien_plafond(monkeypatch):
+    """La pagination par defaut depasse les 30 pages auparavant autorisees."""
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    calls = []
+
+    def run(*args, **kwargs):
+        calls.append(json.loads(kwargs["input"]))
+        page = {"nodes": [{"number": len(calls),
+                           "mergedAt": "2026-01-01T00:00:00Z",
+                           "updatedAt": "2026-12-24T00:00:00Z"}],
+                "pageInfo": {"hasNextPage": len(calls) < 45,
+                             "endCursor": str(len(calls))}}
+        payload = {"data": {"repository": {"pullRequests": page}}}
+        return SimpleNamespace(returncode=0, stdout=json.dumps(payload), stderr="")
+
+    monkeypatch.setattr(bsb.subprocess, "run", run)
+    assert bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc)) == []
+    assert len(calls) == 45
+
+
+def test_fetch_services_refuse_plafond_incomplet(monkeypatch):
+    """Une pagination interrompue au plafond ne produit pas un faux compte."""
+    from types import SimpleNamespace
+    import pytest
+
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+    page = {"nodes": [{"number": 1, "mergedAt": "2026-01-01T00:00:00Z",
+                       "updatedAt": "2026-12-24T00:00:00Z"}],
+            "pageInfo": {"hasNextPage": True, "endCursor": "next"}}
+    payload = {"data": {"repository": {"pullRequests": page}}}
+    monkeypatch.setattr(bsb.subprocess, "run", lambda *a, **k: SimpleNamespace(
+        returncode=0, stdout=json.dumps(payload), stderr=""))
+    with pytest.raises(RuntimeError, match="pagination incomplete"):
+        bsb.fetch_services("owner", "repo", datetime(2026, 12, 15, tzinfo=timezone.utc), max_pages=1)
+
+
+def test_main_transmet_le_plafond_releve(monkeypatch):
+    """Le plafond du CLI est bien transmis au collecteur de PR."""
+    seen = []
+
+    def fetch(owner, repo, window_start, max_pages):
+        seen.append(max_pages)
+        return []
+
+    monkeypatch.setattr(bsb, "fetch_services", fetch)
+    monkeypatch.setattr(bsb, "fetch_closed_issues", lambda *a, **k: ([], 0))
+    monkeypatch.setattr(bsb, "fetch_open_issues", lambda *a, **k: [])
+    assert bsb.main(["--days", "14"]) == 0
+    assert seen == [120]
+
+
 def test_main_raises_on_gh_failure_exit_2_unknown():
     """Si fetch_services leve (panne gh), main retourne 2 + UNKNOWN sur stderr.
 
@@ -862,3 +1026,128 @@ def test_render_json_famine_key():
     parsed = json.loads(out)
     assert "famine" in parsed
     assert parsed["famine"] == famine
+
+
+# ---------------------------------------------------------------------------
+# #19804 acceptance 1 (complement) : residuel `_manuel` avec compte ET motif
+# ---------------------------------------------------------------------------
+
+
+def _manuel_service(num: int) -> bsb.Service:
+    return bsb.Service(
+        issue_number=num,
+        issue_created_at=_iso(datetime(2026, 10, 1, tzinfo=timezone.utc)),
+        service_date=_iso(datetime(2026, 10, 5, tzinfo=timezone.utc)),
+        service_kind="manuel",
+        pr_number=None,
+        pr_body=None,
+        attribution_kind="manuel",
+    )
+
+
+def test_manuel_residual_section_count_motive_and_issues():
+    """Le residuel sort avec son compte, son motif et ses numeros."""
+    lines = bsb.manuel_residual_section([_manuel_service(7), _manuel_service(3)])
+    text = "\n".join(lines)
+    assert "restant en _manuel : 2" in text
+    assert bsb.MANUEL_RESIDUAL_MOTIVE in text
+    assert "#3" in text and "#7" in text
+
+
+def test_manuel_residual_section_empty_says_sans_objet():
+    text = "\n".join(bsb.manuel_residual_section([]))
+    assert "restant en _manuel : 0" in text
+    assert "sans objet" in text
+    assert bsb.MANUEL_RESIDUAL_MOTIVE not in text
+
+
+def test_render_text_includes_manuel_residual_only_when_passed():
+    """Absent sans le parametre (compat), present avec (#19804 acc.1)."""
+    base = bsb.render_text({}, 0, 0, 0, {})
+    assert "restant en _manuel" not in base
+    with_res = bsb.render_text({}, 0, 0, 0, {}, manuel_services=[_manuel_service(11)])
+    assert "restant en _manuel : 1" in with_res
+    assert "#11" in with_res
+
+
+def test_render_json_includes_manuel_closure_block():
+    out = json.loads(bsb.render_json(
+        [], {}, fleet_total=0, fleet_courant=0, fleet_ancien=0, stock={},
+        manuel_services=[_manuel_service(5), _manuel_service(9)],
+    ))
+    assert out["manuel_closure"]["count"] == 2
+    assert out["manuel_closure"]["issues"] == [5, 9]
+    assert out["manuel_closure"]["motive"] == bsb.MANUEL_RESIDUAL_MOTIVE
+
+
+def test_render_json_manuel_closure_empty_has_null_motive():
+    out = json.loads(bsb.render_json(
+        [], {}, fleet_total=0, fleet_courant=0, fleet_ancien=0, stock={},
+        manuel_services=[],
+    ))
+    assert out["manuel_closure"] == {"count": 0, "motive": None, "issues": []}
+
+
+# ---------------------------------------------------------------------------
+# #19804 acceptance 3 : temoin positif rejouable (--explain)
+# ---------------------------------------------------------------------------
+
+
+class _FakeProc:
+    def __init__(self, stdout: str) -> None:
+        self.stdout = stdout
+
+
+def _patch_gh(monkeypatch, comments: list[dict]) -> None:
+    class _SP:
+        @staticmethod
+        def run(*_a, **_k):
+            return _FakeProc(json.dumps({"comments": comments}))
+    monkeypatch.setattr(bsb, "subprocess", _SP())
+
+
+def test_explain_attribution_delivered_marker_credits_delivering_lane(
+    monkeypatch, capsys,
+):
+    """Temoin acc.3 : issue fermee apres `[DELIVERED]` -> attribuee a la lane
+    qui a livre, avec le marqueur retenu en preuve.
+
+    Le marqueur lu est celui de la famille claim (`_MARKER_RE`) : un
+    `[INFO] candidate-delivered` seul ne renseigne pas la lane pour cet
+    organe -- c'est precisement le residuel `_manuel`, et le temoin doit
+    montrer le cas ou l'attribution ABOUTIT."""
+    comments = [
+        {"createdAt": "2026-10-04T12:00:00Z",
+         "body": "[CLAIMED] lane myia-po-2024:CoursIA -- tranche X",
+         "author": {"login": "jsboige"}},
+        {"createdAt": "2026-10-05T08:00:00Z",
+         "body": "[DELIVERED] lane myia-po-2024:CoursIA -- PR #22147",
+         "author": {"login": "jsboige"}},
+    ]
+    _patch_gh(monkeypatch, comments)
+    rc = bsb.explain_attribution(42, "jsboige", "CoursIA")
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "lane=myia-po-2024:CoursIA" in out
+    assert "marqueur=DELIVERED" in out
+
+
+def test_explain_attribution_info_delivered_alone_stays_manuel(monkeypatch, capsys):
+    """Un `[INFO] candidate-delivered` sans marqueur de claim ne suffit pas :
+    le temoin doit nommer ce cas plutot que de le passer sous silence."""
+    _patch_gh(monkeypatch, [
+        {"createdAt": "2026-10-05T08:00:00Z",
+         "body": "[INFO] candidate-delivered -- lane myia-po-2024:CoursIA -- PR #22147",
+         "author": {"login": "jsboige"}},
+    ])
+    bsb.explain_attribution(43, "jsboige", "CoursIA")
+    out = capsys.readouterr().out
+    assert "aucune visite lisible" in out and "_manuel" in out
+
+
+def test_explain_attribution_no_visit_says_manuel(monkeypatch, capsys):
+    _patch_gh(monkeypatch, [{"createdAt": "2026-10-05T08:00:00Z", "body": "merci"}])
+    rc = bsb.explain_attribution(77, "jsboige", "CoursIA")
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "aucune visite lisible" in out and "_manuel" in out

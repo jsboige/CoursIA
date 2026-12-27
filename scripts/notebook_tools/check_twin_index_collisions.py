@@ -67,6 +67,12 @@ Usage:
     # plusieurs PRs entre elles, plus le doublon intra-revision
     python scripts/notebook_tools/check_twin_index_collisions.py \
         --head refs/remotes/pr/17648 --head refs/remotes/pr/17754 --in-tree
+
+    # mode PORTE (utilise par la porte CI bloquante, #23208) : cette revision
+    # INTRODUIT-elle une collision ? sort 1 si oui, 0 sinon. Les doublons
+    # herites de la base ne bloquent pas -- la PR qui les repare doit passer.
+    python scripts/notebook_tools/check_twin_index_collisions.py \
+        --base "$BASE_SHA" --head "$HEAD_SHA" --gate
 """
 
 from __future__ import annotations
@@ -80,6 +86,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_twin_parity import audit_index  # noqa: E402
+from jumeaux.twin_index_collision_verdict import (  # noqa: E402,F401
+    ATTEST_NAME_RE,
+    attestation_date,
+    classify_ordinal_collisions,
+    exit_code,
+    find_conflicts,
+    gate_verdict,
+    merged_gate_reasons,
+    open_pr_reasons,
+    ordinal_correction_gist,
+    ordinal_date_inversion_reasons,
+    ordinal_order_inversions,
+    top_ordinal_inversions,
+)
 
 REGISTRY_REL = "scripts/notebook_tools/twin_pairs.d"
 WORKTREE_REF = "worktree"
@@ -91,7 +111,7 @@ class GitError(RuntimeError):
 
 def _git(repo: Path, *args: str) -> str:
     proc = subprocess.run(
-        ["git", "-C", str(repo), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
         capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
@@ -135,111 +155,38 @@ def registry_of_worktree(repo: Path, registry_rel: str = REGISTRY_REL) -> dict:
     return {p: {k: sorted(v) for k, v in d.items()} for p, d in reg.items()}
 
 
-def find_conflicts(refs: dict) -> dict:
-    """Applique la regle de collision a `{ref: {paire: {index: [noms]}}}`.
+def merge_tree_sha(base: str, head: str, repo: Path) -> str:
+    """SHA de l'arbre resultat du MERGE de `base` et `head`.
 
-    Rend `{"cross_ref": [...], "intra_ref": [...]}`. Fonction pure : c'est elle
-    que les tests exercent, sans git.
+    `git merge-tree --write-tree` calcule le merge sans toucher l'index ni
+    l'arbre de travail. Quand le merge CONFLITE, git rend rc=1 mais ecrit
+    quand meme l'arbre fusionne en premiere ligne (les fichiers non
+    conflits, dont les attestations twin ajoutees des deux cotes, y
+    figurent) : cet arbre est jugeable, et le rejeter comme « illisible »
+    rendait l'inversion ordinal/date invisible exactement sur les PRs dont
+    la base avait avance (#34050 : #32015 portait 0031-2026-12-13 pendant
+    que `main` portait deja 0030-2026-12-17). Seul un rc hors de {0, 1}
+    (erreur d'outil, ref inconnue) ou une premiere ligne qui n'est pas un
+    SHA leve GitError : l'appelant en fait un skip (« je n'ai pas pu lire »
+    n'est pas « c'est propre »).
+
+    Necessite git >= 2.38. En dessous, `merge-tree` ne connait pas
+    `--write-tree` : l'appelant recoit alors une GitError et applique la
+    meme politique de skip.
     """
-    cross: list = []
-    intra: list = []
-    if not refs:
-        return {"cross_ref": cross, "intra_ref": intra}
-    pairs = sorted({p for reg in refs.values() for p in reg})
-    for pair in pairs:
-        idxs = sorted({i for reg in refs.values() for i in reg.get(pair, {})})
-        for idx in idxs:
-            by_ref = {r: set(refs[r].get(pair, {}).get(idx, ())) for r in refs}
-            union: set = set()
-            for names in by_ref.values():
-                union |= names
-            if len(union) < 2:
-                continue
-            covering = sorted(r for r, names in by_ref.items() if names >= union)
-            if covering:
-                intra.append({"pair": pair, "index": idx,
-                              "refs": covering, "names": sorted(union)})
-            else:
-                cross.append({
-                    "pair": pair, "index": idx,
-                    "by_ref": {r: sorted(n)
-                               for r, n in sorted(by_ref.items()) if n}})
-    return {"cross_ref": cross, "intra_ref": intra}
-
-
-def exit_code(cross: list, intra: list, *, in_tree: bool) -> int:
-    """Contrat de sortie, isole de l'affichage pour etre testable sans git.
-
-    Une collision inter-revisions bloque TOUJOURS : c'est le merge qui la
-    creerait, et aucun autre organe ne la voit. Un doublon intra-revision n'est
-    bloquant que sur demande explicite (`--in-tree`) : il est deja le predicat
-    du garde CI, et le compter deux fois ferait rougir deux organes pour un
-    defaut.
-    """
-    if cross:
-        return 1
-    if intra and in_tree:
-        return 1
-    return 0
-
-
-# --- #18683 : classification semantique des collisions inter-revisions -------
-# Le verdict de l'organe est binaire (`cross_ref` = collisions inter-revisions,
-# peu importe combien de PRs sont impliquees). L'issue #18683 demande une
-# **classification semantique** directement utilisable par un humain au merge
-# gate :
-#
-#   ON-MAIN   la base porte deja l'index et une tete le RE-porte -> main
-#                 passera au rouge des le premier merge. C'est un refus : le
-#                 merge rendrait le garde CI definitif
-#                 `test_audit_index_unique_and_no_identical_duplicates_per_pair`
-#                 DRIFT-INTRO sur une autre PR qui n'a rien demande.
-#                 Renumeroter la tete AVANT merge.
-#   MULTI-PR  la base NE porte PAS l'index, mais deux ou plusieurs tetes
-#                 differentes le portent. La premiere mergee gagne, la
-#                 seconde renumerote. Avertissement, pas refus : c'est de
-#                 la concurrence de lanes, pas une dette heritee.
-#
-# La classification regarde quelles refs apparaissent dans `by_ref` :
-# si args.base est dans by_ref, c'est ON-MAIN ; sinon c'est MULTI-PR.
-# Ce contrat est isole du subprocess git -- la fonction prend la liste
-# `cross_ref` deja classee et la base_ref, et rend la meme liste avec un
-# champ `verdict` supplementaire. Pure, testable, independante de git.
-def classify_ordinal_collisions(cross_ref, *, base_ref):
-    """Re-classe chaque `cross_ref` en `ON-MAIN` (refus) ou `MULTI-PR`
-    (avertissement), selon que `base_ref` apparait dans `by_ref`.
-
-    Predicat distinct du `--in-tree` intra-revision : la `intra_ref`
-    (doublon dans la meme revision) releve du garde CI, pas de ce script
-    (cf. docstring lignes 35-38).
-    """
-    out = []
-    for c in cross_ref:
-        verdict = "ON-MAIN" if base_ref in c.get("by_ref", {}) else "MULTI-PR"
-        out.append({**c, "verdict": verdict})
-    return out
-
-
-def ordinal_correction_gist(pair, index, *, by_ref, base_ref):
-    """Geste de correction nomme dans l'issue #18683, isole pour les tests.
-
-    ON-MAIN : la tete doit renumeroter SON fichier vers le premier index
-              libre (max(main)+1), par `git mv` PUR (aucune re-execution,
-              aucun contenu a toucher -- la contiguite n'est pas testee,
-              cf check_twin_index_collisions.py docstring l. 49-51).
-    MULTI-PR : la derniere tete mergee doit renumeroter ; la premiere
-              mergee passe.
-    """
-    if base_ref in by_ref:
-        return (f"renumeroter la tete vers le premier index libre de '{pair}' "
-                f"(max sur base + 1) par `git mv` PUR : "
-                f"`git mv scripts/notebook_tools/twin_pairs.d/{pair}/"
-                f"{index}-*.yaml scripts/notebook_tools/twin_pairs.d/{pair}/"
-                f"<next>-2026-10-01-myia-ai-01-CoursIA-2.yaml` "
-                "puis committer.")
-    return (f"la premiere tete mergee de '{pair}' index {index} gagne ; "
-            f"la seconde renumerote apres merge. Le geste est le meme qu'ON-MAIN "
-            f"(git mv PUR) une fois l'ordre de merge connu.")
+    proc = subprocess.run(
+        ["git", "merge-tree", "--write-tree", base, head],
+        cwd=str(repo), capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    if proc.returncode not in (0, 1):
+        raise GitError("git merge-tree --write-tree %s %s: %s"
+                       % (base, head, proc.stderr.strip() or "rc!=0,1"))
+    lines = proc.stdout.strip().splitlines()
+    if not lines or not all(c in "0123456789abcdef" for c in lines[0]) \
+            or len(lines[0]) != 40:
+        raise GitError("merge-tree --write-tree : aucune sortie d'arbre")
+    return lines[0].strip()
 
 
 def main(argv: list | None = None) -> int:
@@ -255,10 +202,46 @@ def main(argv: list | None = None) -> int:
                     help="signale AUSSI le doublon intra-revision, et en fait "
                          "un verdict bloquant (predicat du garde CI)")
     ap.add_argument("--json", action="store_true", help="verdict machine")
+    ap.add_argument("--gate", action="store_true",
+                    help="mode PORTE : sort 1 si cette PR INTRODUIT une "
+                         "collision d'index (les collisions heritees de la "
+                         "base ne bloquent pas : la PR qui les repare doit "
+                         "passer). Impose --head.")
+    ap.add_argument("--merged", action="store_true",
+                    help="juge l'ARBRE DE FUSION (base x tete) au lieu de la "
+                         "seule union base+tete : c'est la seule revision qui "
+                         "dit si `main` sera rouge apres le merge. Ne bloque "
+                         "que les doublons que le MERGE INTRODUIT. Impose "
+                         "--head.")
+    ap.add_argument("--open-claims", default=None,
+                    help="fichier JSON des revendications d'ordinal des PRs "
+                         "ouvertes (produit par jumeaux/twin_open_claims.py). Ajoute "
+                         "les verdicts OPEN-PR : un ordinal revendique par une "
+                         "AUTRE PR ouverte est refuse ici, avant le merge.")
+    ap.add_argument("--head-pr", type=int, default=None,
+                    help="numero de la PR interrogee (verdicts OPEN-PR)")
+    ap.add_argument("--census", action="store_true",
+                    help="RECENSEMENT des inversions ordinal/date de TOUT-HAUT "
+                         "d'une paire sur la revision --base seule (aucune "
+                         "comparaison, aucun --head requis) : c'est "
+                         "l'inventaire que l'issue #26795 demande de faire "
+                         "avec l'organe lui-meme.")
     ap.add_argument("--repo", default=None, help="racine du depot (defaut: auto)")
     ap.add_argument("--registry", default=REGISTRY_REL,
                     help="chemin du registre, relatif a la racine")
     args = ap.parse_args(argv)
+
+    if args.gate and not args.head:
+        print("ERREUR: --gate exige --head (la porte compare la base a la "
+              "tete de la PR ; sans tete, il n'y a rien a confronter).")
+        print("VERDICT: INDETERMINE (0 comparaison effectuee)")
+        return 2
+    if args.merged and not args.head:
+        print("ERREUR: --merged exige --head (l'arbre de fusion se calcule "
+              "entre la base et la tete ; sans tete, il n'y a rien a "
+              "fusionner).")
+        print("VERDICT: INDETERMINE (0 comparaison effectuee)")
+        return 2
 
     repo = Path(args.repo).resolve() if args.repo else Path(
         _git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
@@ -274,7 +257,7 @@ def main(argv: list | None = None) -> int:
     if args.worktree:
         refs[WORKTREE_REF] = registry_of_worktree(repo, args.registry)
 
-    if len(refs) < 2:
+    if len(refs) < 2 and not args.census:
         # Jamais un OK silencieux : sans deux revisions DISTINCTES et lisibles,
         # il n'y a rien a comparer, et « je n'ai pas pu lire » n'est pas « c'est
         # propre ». Le cas « une seule revision, demandee deux fois » merite son
@@ -297,6 +280,99 @@ def main(argv: list | None = None) -> int:
     for c in intra:
         c["on_base"] = args.base in c["refs"]
 
+    # Mode PORTE : le verdict porte sur ce que CETTE revision AGGRAVE, pas sur
+    # l'etat absolu du registre. C'est la seule question qui peut etre posee a
+    # une PR sans condamner la flotte (#23208).
+    gate = gate_verdict(cross, intra, base_ref=args.base) if args.gate else None
+
+    # #26795 : inversions ordinal/date de TOUT-HAUT. Le census est mesure
+    # sur CHAQUE revision lue -- c'est l'inventaire que l'issue demande
+    # ("le recensement des inversions deja presentes sur `main` se fait avec
+    # l'organe lui-meme") et le controle negatif du gate (main : 0).
+    inversions_par_ref = {
+        ref: top_ordinal_inversions(reg) for ref, reg in refs.items()
+    }
+    # Inventaire large (informatif) : l'invariant « tout ordinal suit
+    # l'ordre des dates » est viole 410 fois dans 158 paires sur `origin/main`.
+    # Il est rendu pour etre RECONSTITUIBLE avec l'organe, jamais pour
+    # bloquer : l'audit de parite ne lit que le sommet de la paire.
+    ordre_par_ref = {
+        ref: ordinal_order_inversions(reg) for ref, reg in refs.items()
+    }
+
+    # En mode PORTE : une inversion INTRODUITE par la tete est refusee ; une
+    # inversion heritee de la base ne bloque pas (la PR qui la repare doit
+    # passer).
+    if gate is not None and args.head:
+        head_reg = refs.get(args.head[0], {})
+        for r in ordinal_date_inversion_reasons(refs.get(args.base, {}),
+                                                 head_reg):
+            gate["reasons"].append(r)
+        gate["fail"] = bool(gate["reasons"])
+
+    # Verdicts OPEN-PR : les ordinals revendiques par les PRs OUVERTES. Ni la
+    # base x tete ni l'arbre de fusion ne les voient : les deux ne portent que
+    # des revisions MERGEES (cf. `open_pr_reasons`).
+    open_reasons: list = []
+    open_note = ""
+    if args.open_claims:
+        try:
+            payload = json.loads(
+                Path(args.open_claims).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            # « je n'ai pas pu lire » n'est pas « c'est propre » : le motif est
+            # AFFICHE, et les verdicts OPEN-PR ne sont pas rendus. La porte de
+            # base (base x tete) et l'arbre de fusion restent, eux, appliques.
+            open_note = ("revendications OPEN-PR illisibles (%s) -- non "
+                         "utilisees" % exc)
+        else:
+            claims_by_pr: dict = {}
+            for row in (payload.get("claims") or []):
+                claims_by_pr.setdefault(str(row.get("pr")), []).append(row)
+            open_reasons = open_pr_reasons(claims_by_pr, head_pr=args.head_pr)
+            if gate is not None and open_reasons:
+                deja_vus = {(r["pair"], r["index"]) for r in gate["reasons"]}
+                for r in open_reasons:
+                    if (r["pair"], r["index"]) in deja_vus:
+                        continue
+                    gate["reasons"].append(r)
+                gate["fail"] = bool(gate["reasons"])
+
+    # Arbre de FUSION : la seule revision qui repond a « `main` sera-t-il
+    # rouge apres ce merge ? ». L'union base+tete ne repond pas a la
+    # question : elle voit l'etat de la base AU PUSH, et une collision
+    # introduite sur `main` ENTRETEMPS par une autre PR lui est invisible.
+    # L'arbre de fusion, lui, porte les DEUX et revele ce que le merge
+    # rend visible (mesure du 2026-11-03 : #23832 et #24010 ont alloue les
+    # memes ordinals 0024-0026 et sont passees tous les deux).
+    merged_ref = None
+    merged_reasons: list = []
+    merged_unreadable = None
+    if args.merged:
+        try:
+            merged_ref = merge_tree_sha(args.base, args.head[0], repo)
+            merged_reg = registry_of_ref(merged_ref, repo, args.registry)
+            merged_reasons = merged_gate_reasons(refs.get(args.base, {}),
+                                                 merged_reg)
+            # #26795 : l'arbre de fusion est la revision qui dit ce que
+            # `main` portera apres le merge -- c'est la qu'une inversion
+            # introduite par la PR devient visible.
+            merged_reasons = merged_reasons + ordinal_date_inversion_reasons(
+                refs.get(args.base, {}), merged_reg)
+        except GitError as exc:
+            # Merge en conflit : l'arbre de fusion n'est pas definissable.
+            # « je n'ai pas pu lire » n'est pas « c'est propre » -- le motif
+            # est expose dans le rapport, et l'appelant decide (la porte de
+            # merge applique le skip ; le gate CI se contente de le dire).
+            merged_unreadable = str(exc)
+    if gate is not None and merged_reasons:
+        deja_vus = {(r["pair"], r["index"]) for r in gate["reasons"]}
+        for r in merged_reasons:
+            if (r["pair"], r["index"]) in deja_vus:
+                continue  # deja signale par le jugement base+tete
+            gate["reasons"].append(r)
+        gate["fail"] = bool(gate["reasons"])
+
     unreadable_note = (", ".join("%s illisible" % r for r in sorted(unreadable))
                        or "aucune")
     if args.json:
@@ -315,6 +391,20 @@ def main(argv: list | None = None) -> int:
             "intra_ref": intra,
             "base_ref": args.base,
             "in_tree_checked": bool(args.in_tree),
+            "gate": bool(args.gate),
+            "gate_fail": bool(gate and gate["fail"]),
+            "gate_reasons": (gate or {}).get("reasons", []),
+            "open_pr_reasons": open_reasons,
+            "open_pr_note": open_note,
+            "merged_checked": bool(args.merged),
+            "merged_ref": merged_ref,
+            "merged_unreadable": merged_unreadable,
+            "merged_reasons": merged_reasons,
+            # #26795 : inventaire des inversions ordinal/date de TOUT-HAUT,
+            # par revision lue (census de la base = l'etat herite).
+            "census": bool(args.census),
+            "ordinal_date_inversions": inversions_par_ref,
+            "ordinal_order_inversions": ordre_par_ref,
         }, indent=2, sort_keys=True))
     else:
         print("revisions comparees : %d   (%s ; %s)"
@@ -362,13 +452,124 @@ def main(argv: list | None = None) -> int:
                 print("   C'est le predicat du garde CI sur CETTE revision (pas un")
                 print("   effet du merge) : relancer avec --in-tree pour en faire un")
                 print("   verdict bloquant, ou laisser le garde CI le porter.")
+        if open_note:
+            print("")
+            print("REVENDICATIONS OPEN-PR : %s" % open_note)
+        if open_reasons:
+            print("")
+            print("COLLISIONS AVEC UNE PR OUVERTE (%d)" % len(open_reasons))
+            for r in open_reasons:
+                print("   %s / index %s   (PR #%s)"
+                      % (r["pair"], r["index"], ", #".join(
+                          str(p) for p in r["prs"])))
+                for name in r["names"]:
+                    print("      %s" % name)
+                print("      geste: %s" % r["gist"])
+
+        if args.merged:
+            print("")
+            if merged_unreadable:
+                print("ARBRE DE FUSION : ILLISIBLE")
+                print("   %s" % merged_unreadable)
+                print("   (le merge est en conflit : la revision fusionnee n'est")
+                print("    pas definissable. « je n'ai pas pu lire » n'est pas")
+                print("    « c'est propre » -- la porte de merge applique un skip.)")
+            else:
+                print("ARBRE DE FUSION : %s" % merged_ref[:12])
+                if merged_reasons:
+                    print("   %d collision(s) INTRODUITE(S) par le merge :"
+                          % len(merged_reasons))
+                    for r in merged_reasons:
+                        print("   %s / index %s   (%s)"
+                              % (r["pair"], r["index"], r["kind"]))
+                        print("      noms en jeu : %s" % ", ".join(r["names"]))
+                        print("      geste : %s" % r["gist"])
+                else:
+                    print("   aucune collision introduite par le merge")
 
     # UNE seule ligne de verdict : un « OK » qui suivrait un « DOUBLON » se
     # lirait comme un acquittement du doublon.
     rc = exit_code(cross, intra, in_tree=args.in_tree)
+    if args.gate:
+        # La PORTE a son propre verdict : elle ne juge que l'aggravation.
+        rc = 1 if gate["fail"] else 0
+        if not args.json:
+            print("")
+            if gate["fail"]:
+                n_inv = sum(1 for r in gate["reasons"]
+                            if r.get("kind") == "ordinal_date_inversion")
+                n_idx = len(gate["reasons"]) - n_inv
+                print("PORTE : REFUSEE -- cette revision INTRODUIT %d collision(s) "
+                      "d'index" % n_idx
+                      + (" + %d inversion(s) ordinal/date" % n_inv if n_inv else "")
+                      + ".")
+                for r in gate["reasons"]:
+                    print("   %s / index %s   (%s)"
+                          % (r["pair"], r["index"], r["kind"]))
+                    print("      noms en jeu : %s" % ", ".join(r["names"]))
+                    print("      geste : %s" % r["gist"])
+                if n_inv:
+                    print("   Pour une INVERSION ordinal/date : renumeroter")
+                    print("   l'attestation la plus RECENTE de la paire au-dessus de")
+                    print("   l'ordinal le plus haut (un `git mv` PUR : aucun contenu")
+                    print("   a toucher, aucune re-execution).")
+                else:
+                    print("   Un `git mv` PUR suffit (aucun contenu a toucher, aucune")
+                    print("   re-execution) : renumeroter le fichier de la tete vers le")
+                    print("   premier index libre de la paire.")
+            else:
+                print("PORTE : VERTE -- cette revision n'introduit aucune collision")
+                print("d'index (les doublons herites de %s ne sont pas de son fait)."
+                      % args.base)
     if not args.json:
         print("")
-        if cross:
+        # #26795 : l'inventaire des inversions ordinal/date de TOUT-HAUT,
+        # par revision lue. Le census de la base EST l'etat herite -- c'est
+        # lui qui dit ce que la PR n'a pas introduit.
+        for ref in sorted(inversions_par_ref):
+            inv = inversions_par_ref[ref]
+            print("INVERSIONS ORDINAL/DATE (%s) : %d" % (ref, len(inv)))
+            for v in inv:
+                print("   %s / index %s   (haut : %s, date %s -- plus ancien "
+                      "que %s, date %s)"
+                      % (v["pair"], v["index"], ", ".join(v["top_names"]),
+                         v["top_date"], ", ".join(v["recent_names"]),
+                         v["recent_date"]))
+        if args.census:
+            total = sum(len(v) for v in inversions_par_ref.values())
+            ordre_total = sum(len(v) for v in ordre_par_ref.values())
+            paires_ordre = len({v["pair"] for vs in ordre_par_ref.values()
+                                for v in vs})
+            print("")
+            print("RECENSEMENT: %d paire(s) dont l'ordinal le plus haut n'est "
+                  "pas le plus recent." % total)
+            print("(l'invariant garde par la porte : l'attestation la plus "
+                  "recente de la paire doit porter l'ordinal le plus haut.)")
+            print("")
+            print("INVENTAIRE LARGE (informatif, jamais bloquant) : %d "
+                  "inversion(s) d'ordre date/ordinal dans %d paire(s)."
+                  % (ordre_total, paires_ordre))
+            print("(l'invariant « tout ordinal suit l'ordre des dates » est "
+                  "viole par la dette historique du registre ; l'audit de "
+                  "parite ne lit que le sommet de la paire, donc cette dette "
+                  "ne le rend pas faux.)")
+        if args.gate:
+            # En mode PORTE, la seule ligne de verdict qui compte est celle de
+            # la porte : un « OK » absolu suivi d'un refus de porte se lirait
+            # comme un acquittement.
+            if gate["fail"]:
+                n_inv = sum(1 for r in gate["reasons"]
+                            if r.get("kind") == "ordinal_date_inversion")
+                n_idx = len(gate["reasons"]) - n_inv
+                detail = "%d collision(s) d'index" % n_idx
+                if n_inv:
+                    detail += " + %d inversion(s) ordinal/date" % n_inv
+                print("VERDICT: PORTE REFUSEE -- %s introduite(s) par cette "
+                      "revision." % detail)
+            else:
+                print("VERDICT: PORTE VERTE -- aucune collision d'index "
+                      "introduite par cette revision.")
+        elif cross:
             n_on_main = sum(1 for c in cross if args.base in c.get("by_ref", {}))
             n_multi = len(cross) - n_on_main
             verdict_suffix = ""

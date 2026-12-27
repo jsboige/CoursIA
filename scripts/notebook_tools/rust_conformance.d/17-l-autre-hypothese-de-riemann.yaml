@@ -1,0 +1,247 @@
+# Conformité différentielle de 17-l-autre-hypothese-de-riemann (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3: bannière d'environnement (versions) côté Python, non mesurée
+#   - c9: figure côté Python, 5 ligne(s) de son texte mesurée(s)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c26_text : lignes déclarées par la spec (#34482, Tolerances, cellule 26) : réconciliation de séquences -- absent côté Rust : « clone de Mathlib trouve : True », « statut : Mesure », « declaration 'structure WeierstrassCurve' ligne 77 », « sha256 471c1e8ec85a9905 », « classes des occurrences de Hasse », « Mathlib/Algebra/Polynomial/HasseDeriv.lean », « Mathlib/Algebra/Polynomial/Taylor.lean », « Mathlib/Algebra/Vertex/VertexOperator.lean », « Mathlib/RingTheory/LaurentSeries.lean », « Mathlib/Combinatorics/SimpleGraph/Coloring/Constructions.lean », « Mathlib/Combinatorics/SimpleGraph/CompleteMultipartite.lean », « Mathlib/Combinatorics/SimpleGraph/CycleGraph.lean », « Mathlib/Combinatorics/SimpleGraph/Hasse.lean », « Mathlib/Order/Grade.lean », « dossier EllipticCurve : 19 fichiers, dont 0 mentionnant Hasse », « commit du clone : 0df444a360e » (16 ligne(s) retirée(s) côté Python) ; propres à Rust : « clone de Mathlib trouve : False », « statut : Reporte », « commit_court = 0df444a360e », « date_clone = 2026-08-21 », « declaration_WeierstrassCurve = Mathlib/AlgebraicGeometry/EllipticCurve/Weierstrass.lean:77 », « loi_de_groupe = ['Affine/Point.lean:782', 'Jacobian/Point.lean:588', 'Projective/Point.lean:572'] », « classes_Hasse = {'derivee': 4, 'diagramme': 5, 'a_classer': 0} », « fichiers_Hasse_dans_EllipticCurve = 0 » (8 ligne(s) retirée(s) côté Rust) ; 5 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres à Rust -- 1 mesure de séquence
+- name: "17-l-autre-hypothese-de-riemann"
+  family: "SciencesCalcul/Mathematiques/Riemann200"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann-Rust.ipynb
+  measures:
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H1\\ \\-\\-\\ couples\\ en\\ violation\\ de\\ \\|a_p\\|\\ <=\\ 2\\*sqrt\\(p\\)\\ :\\ 0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H1\\ \\-\\-\\ couples\\ en\\ violation\\ de\\ \\|a_p\\|\\ <=\\ 2\\*sqrt\\(p\\)\\ :\\ 0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c9_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H2\\ \\-\\-\\ ecart\\ maximal\\ \\ \\|\\ \\|alpha\\|\\ \\-\\ sqrt\\(p\\)\\ \\|\\ :\\ 8\\.882e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H2\\ \\-\\-\\ ecart\\ maximal\\ \\ \\|\\ \\|alpha\\|\\ \\-\\ sqrt\\(p\\)\\ \\|\\ :\\ 8\\.882e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c9_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H1\\ :\\ TENUE)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H1\\ :\\ TENUE)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c9_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H2\\ :\\ TENUE)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(H2\\ :\\ TENUE)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c9_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 9"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(premiers\\ balayes\\ :\\ 44\\ \\|\\ couples\\ traces\\ :\\ 87)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(premiers\\ balayes\\ :\\ 44\\ \\|\\ couples\\ traces\\ :\\ 87)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c18_seg1
+      description: "Sortie de la cellule 18, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*(?m:^duree\\ des\\ comptages\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*(?m:^duree\\ des\\ comptages\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+    - id: c18_seg2
+      description: "Sortie de la cellule 18, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A(?:.*?)(?m:^duree\\ des\\ comptages\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A(?:.*?)(?m:^duree\\ des\\ comptages\\ :\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26 : séquence identique au jumeau Python après réconciliation des lignes déclarées (5 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34482, Tolerances, cellule 26))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\Aclone\\ de\\ Mathlib\\ trouve\\ :\\ True[ \\t]*(?:\\r\\n|\\r|\\n)statut\\ :\\ Mesure[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Weierstrass\\.lean\\ :\\ declaration\\ 'structure\\ WeierstrassCurve'\\ ligne\\ 77[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Weierstrass\\.lean\\ :\\ sha256\\ 471c1e8ec85a9905[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ fichiers_lean\\ =\\ 8311)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve\\ =\\ 20[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_Hasse\\ =\\ 9[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeilConjecture\\ =\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve_LFunction\\ =\\ 1[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ classes\\ des\\ occurrences\\ de\\ Hasse\\ :\\ \\{'derivee':\\ 4,\\ 'diagramme':\\ 5,\\ 'a_classer':\\ 0\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/Algebra/Polynomial/HasseDeriv\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/Algebra/Polynomial/Taylor\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/Algebra/Vertex/VertexOperator\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ derivee\\ \\ \\ \\ Mathlib/RingTheory/LaurentSeries\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/Coloring/Constructions\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/CompleteMultipartite\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/CycleGraph\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Combinatorics/SimpleGraph/Hasse\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ diagramme\\ \\ Mathlib/Order/Grade\\.lean[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ dossier\\ EllipticCurve\\ :\\ 19\\ fichiers,\\ dont\\ 0\\ mentionnant\\ Hasse[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ commit\\ du\\ clone\\ :\\ 0df444a360e[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\Aclone\\ de\\ Mathlib\\ trouve\\ :\\ False[ \\t]*(?:\\r\\n|\\r|\\n)statut\\ :\\ Reporte\\ \\-\\-\\ mesure\\ non\\ rejouee\\ sur\\ cette\\ machine[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ commit_court\\ =\\ 0df444a360e[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ date_clone\\ =\\ 2026\\-08\\-21[ \\t]*(?:\\r\\n|\\r|\\n)(\\ \\ fichiers_lean\\ =\\ 8311)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ declaration_WeierstrassCurve\\ =\\ Mathlib/AlgebraicGeometry/EllipticCurve/Weierstrass\\.lean:77[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ loi_de_groupe\\ =\\ \\['Affine/Point\\.lean:782',\\ 'Jacobian/Point\\.lean:588',\\ 'Projective/Point\\.lean:572'\\][ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve\\ =\\ 20[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_Hasse\\ =\\ 9[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ classes_Hasse\\ =\\ \\{'derivee':\\ 4,\\ 'diagramme':\\ 5,\\ 'a_classer':\\ 0\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_Hasse_dans_EllipticCurve\\ =\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeilConjecture\\ =\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ fichiers_WeierstrassCurve_LFunction\\ =\\ 1[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

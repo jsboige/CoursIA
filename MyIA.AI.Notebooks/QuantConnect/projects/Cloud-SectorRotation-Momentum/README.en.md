@@ -128,7 +128,7 @@ On the current code, the dual filter (SMA200 + positive 126-day momentum) and th
 
 - **Concentration.** When a single ticker passes the dual filter, it receives 100% of the portfolio. In 2022 the position is entirely in SPY in February, entirely in GLD in March, then in May and June. From February to December 2022, the portfolio never holds more than two lines.
 - **Late defense.** The retreat to SHY happens only when **no** asset passes the dual filter. In 2022 it arrives only on 07/05, after SPY's first-half decline. The exit, on 12/01 into SPY and IWM, comes just before the December decline.
-- **PSR ≈ 0.** With a PSR of 0.496%, the observed Sharpe is not statistically significant: this result cannot be distinguished from a random draw. Any edge claim would be misleading (rule C, PR-review-discipline §C).
+- **PSR ≈ 0.** With a PSR of 0.496%, a true Sharpe above 1 is very unlikely ([how to read it, in French](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)). This figure tests neither a zero Sharpe nor the gap to SPY. Nothing here establishes an edge: any edge claim would be misleading (rule C, PR-review-discipline §C).
 
 **No re-tuning.** Re-optimizing the parameters (momentum lookback, rebalance period, universe) to recover a Sharpe on this single window would be overfitting until proven otherwise — exactly the bias flagged in EPIC #9768 (D2 "unfixed window"). The #20264 and #20286 fixes are not tuning: they make the code do what its description states (rebalance every 21 sessions, on 126 days of momentum), without touching the parameters.
 

@@ -24,6 +24,7 @@ from lean_kernel_check import (  # noqa: E402
     candidate_kernel_json_paths,
     inspect_kernel_wrapper,
     inspect_wrapper_content_drift,
+    windows_kernel_json_candidates,
     wsl_to_unc,
 )
 
@@ -81,10 +82,54 @@ def test_candidate_paths_include_appdata(monkeypatch):
     assert len([path for path in paths if "fake" in str(path)]) == 1
 
 
-def test_candidate_paths_without_appdata(monkeypatch):
+def _data_dir_candidates(monkeypatch, tmp_path, system, **env):
+    """Candidats hors profils Windows, pour un systeme et des variables simules."""
+    monkeypatch.setattr("platform.system", lambda: system)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    for name in ("APPDATA", "JUPYTER_DATA_DIR", "XDG_DATA_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, str(value))
+    monkeypatch.setattr(
+        "lean_kernel_check.windows_kernel_json_candidates", lambda kernel_name: [])
+    return [p.parents[2] for p in candidate_kernel_json_paths("lean4-wsl")]
+
+
+def test_candidate_paths_default_unchanged(monkeypatch, tmp_path):
+    for system in ("Linux", "Windows"):
+        dirs = _data_dir_candidates(monkeypatch, tmp_path, system)
+        assert dirs == [tmp_path / ".local" / "share" / "jupyter"], system
+
+
+def test_candidate_paths_macos_library(monkeypatch, tmp_path):
+    dirs = _data_dir_candidates(
+        monkeypatch, tmp_path, "Darwin", XDG_DATA_HOME=tmp_path / "xdg")
+    assert dirs == [tmp_path / "Library" / "Jupyter",
+                    tmp_path / ".local" / "share" / "jupyter"]
+
+
+def test_candidate_paths_linux_xdg(monkeypatch, tmp_path):
+    dirs = _data_dir_candidates(
+        monkeypatch, tmp_path, "Linux", XDG_DATA_HOME=tmp_path / "xdg")
+    assert dirs == [tmp_path / "xdg" / "jupyter",
+                    tmp_path / ".local" / "share" / "jupyter"]
+
+
+def test_candidate_paths_jupyter_data_dir_first(monkeypatch, tmp_path):
+    for system in ("Linux", "Darwin", "Windows"):
+        dirs = _data_dir_candidates(
+            monkeypatch, tmp_path, system, JUPYTER_DATA_DIR=tmp_path / "data")
+        assert dirs[0] == tmp_path / "data", system
+        assert dirs[-1] == tmp_path / ".local" / "share" / "jupyter", system
+
+
+def test_candidate_paths_without_appdata(monkeypatch, tmp_path):
+    # La partie Windows de la liste a deux sources : %APPDATA%, et l'enumeration de
+    # /mnt/c/Users/<profil>/AppData/Roaming quand cette racine existe (#21614) -- le cas
+    # dans tout WSL. Sans APPDATA le test ne porte que sur la premiere : racine interop
+    # vide, sinon le verdict suit le runner (#28639).
     monkeypatch.delenv("APPDATA", raising=False)
-    paths = candidate_kernel_json_paths("lean4-wsl")
-    assert all("appdata" not in str(path).lower() for path in paths)
+    assert windows_kernel_json_candidates("lean4-wsl", windows_users_root=str(tmp_path)) == []
 
 
 def test_python_wrapper_fqdn_is_ok():
@@ -129,6 +174,8 @@ def test_cli_missing_kernel():
          "nonexistent-test"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         cwd=str(Path(__file__).resolve().parent.parent),
     )
     assert result.returncode == 1

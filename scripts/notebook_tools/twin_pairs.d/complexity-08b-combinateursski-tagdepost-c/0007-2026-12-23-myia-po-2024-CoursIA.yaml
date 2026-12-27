@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 1217b38c7b5c36be601912c4778dbec46dde6b5e
+csharp_sha: e3ecae96883eddf14ef391f682bec25e40c9e7c4
+content_python_sha: e917ac4fa98e81eb908401da432f08afa6d5b0506ab64152f8a6a3ba2cd42026
+content_csharp_sha: 2c6c30013afdb60def369625d24d01c48c9e9f8fa8aff9b9304e1805577df01d
+reason: Reponses repliees (<details>) ajoutees a la cellule 29 « Verifiez votre comprehension
+  » ; texte identique sur les deux cotes de la paire (Python, C#), cellules de code
+  et sorties inchangees ; le jumeau Rust suit le meme texte (conformite Rust OK).
+audit_kind: manual

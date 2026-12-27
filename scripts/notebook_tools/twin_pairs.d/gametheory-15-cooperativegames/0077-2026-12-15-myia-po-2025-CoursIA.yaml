@@ -1,0 +1,16 @@
+date: '2026-12-15'
+by: myia-po-2025:CoursIA
+python_sha: 565caa9f650b9117ef0dc0a7541bd45bea0b2da6
+csharp_sha: 1727dff7e8de95100c5c1ae3a11de20e3092ef65
+content_python_sha: 05c9ff5856e4107a5ebdfa14169f2329b85ef85d55150b8c828c6383cc4e8173
+content_csharp_sha: bd8c3041348c714ddb5ba5e9771e9784b92f8eb492546ce7e1119dbfb96c6ad2
+reason: 'Relecture des deux jumeaux apres #31984. Python : cellules 6, 25, 27, 28
+  reecrites (Bondareva-Shapley au quantificateur universel, superadditivite ni suffisante
+  ni, sous forme stricte, necessaire, nucleolus dans le Core des qu''il est non vide),
+  cellule temoin 29 et sa lecture 30 ajoutees, re-execution papermill 27/27 cellules
+  code sans erreur, sortie du temoin relue (majorite : equilibre=False, ecart -0.50,
+  Core vide ; additif : equilibre=True, ecart +0.00, Core (1,1,1)). C# : cellules
+  16 et 54 relues, enonce equilibre et compatibilite Shapley/core alignes sur le Python
+  ; aucune cellule code C# touchee. Asymetrie declaree dans known_differences : temoin
+  calcule cote Python seul (organe LP sans equivalent BCL 0-NuGet).'
+audit_kind: manual

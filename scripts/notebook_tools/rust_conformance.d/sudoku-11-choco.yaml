@@ -1,0 +1,30 @@
+# Conformité du portage Sudoku-11 : les trois carnets résolvent le même puzzle
+# et publient la même grille. Les moteurs diffèrent : Python est un solveur
+# pédagogique maison, C# appelle Choco via IKVM, Rust utilise Pumpkin 0.5.0.
+# Les temps ne sont pas comparés : les coûts d'amorçage et les moteurs diffèrent.
+- name: "Sudoku-11 Choco"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Rust.ipynb
+  measures:
+    - id: solution_grid
+      description: >-
+        Grille du puzzle de référence, encodée par ses 81 chiffres en ordre de
+        lecture. Les trois moteurs produisent ici la même solution ; la mesure
+        ne compare ni temps ni stratégie interne.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Solution trouvee:\\s*(.*?)\\s*Temps de resolution"
+          transform: digits
+        csharp:
+          cell: 26
+          pattern: "Solution trouvee en \\d+ ms:\\s*(.*?)\\s*-{10,}\\s*$"
+          transform: digits
+        rust:
+          cell: 9
+          pattern: "Solution :\\s*(.*?)\\s*\\(\\)"
+          transform: digits

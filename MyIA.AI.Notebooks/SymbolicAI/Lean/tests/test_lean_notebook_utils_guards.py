@@ -11,7 +11,7 @@ than crash deeper in the pipeline with an opaque ``AttributeError``
 that points at an implementation line instead of the caller's bad argument.
 
 The module is consumed by 5 Lean notebooks (Lean-7b, Lean-13 Kochen-Specker,
-Lean-16a/16b/16f Conway) which call these functions with values derived from
+Lean-16/16b/13e Conway) which call these functions with values derived from
 notebook parameters; a bad parameter deserves an actionable error, not an
 opaque traceback.
 """
@@ -85,6 +85,14 @@ def test_win_to_wsl_accepts_path_and_str():
     # made win_to_wsl MORE permissive by normalizing str -> Path, not less).
     assert isinstance(u.win_to_wsl(Path("C:/tmp/x")), str)
     assert isinstance(u.win_to_wsl("D:/proj"), str)
+
+
+def test_win_to_wsl_native_returns_posix_path_as_is(monkeypatch, tmp_path):
+    """Sous Linux/macOS, le chemin est rendu tel quel : aucun lecteur n'est invente."""
+    monkeypatch.setattr(u, "is_native_platform", lambda: True)
+    target = tmp_path.resolve() / "lake"
+    assert u.win_to_wsl(target) == target.as_posix()
+    assert u.win_to_wsl(str(target)) == target.as_posix()
 
 
 # --- run_lake ---------------------------------------------------------------

@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 6c694cc15a9d1d2fa1c2a5d021fdeaf46c185dc2
+csharp_sha: 573d3a3f5195d0a90a6725953f52f9c0d273a3e7
+content_python_sha: 2e118086c2e4e50da4e297f486f7f603e927d08258c2fe8bc70f04e1b518029a
+content_csharp_sha: 96ee8c092791259172cd4d6f3048f1d97d417e46b87b538a0ac3aa4243d99f71
+reason: 'Attestation apres la fusion de main dans la PR #33904 : les deux cotes (cellule
+  markdown 1, Python comme C#) recoivent le meme paragraphe ajoute en fin d introduction
+  : la numerotation des exercices se poursuit depuis le capstone (exercices 1 et 2
+  chez lui, exercice 3 ici). Relu : 1 seule cellule markdown editee par carnet, texte
+  identique des deux cotes, 0 cellule de code, 0 sortie, 0 execution_count touches.
+  La parite semantic tient.'
+audit_kind: manual

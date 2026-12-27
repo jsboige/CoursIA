@@ -53,7 +53,7 @@ python scripts/quantconnect/provision_vix_csv.py --out-folder lean-workspace/dat
 | Net Profit | 314.370 % | 18.897 % | 399.967 % |
 | PSR | 26.5 % | 0.5 % | 2.0 % |
 
-**Lecture honnête.** Le claim de l'article (Sharpe 0.729 pleine période 2016-01..2026-07 vs SPY 0.582, grille 25 paramètres 0.713-0.773) **ne se réplique pas sur notre harnais** : pleine période mesurée **0.526** (sous le claim ET sous le benchmark annoncé), fenêtre dev (2016-2021) 0.886, OOS (2022-2026) **−0.007** avec drawdown 38.5 % — l'edge est concentré sur 2016-2021 (Volmageddon 2018, COVID 2020 : les états long-vol et le harvest de contango y payent). PSR < 50 % sur les trois fenêtres : **aucun Sharpe n'est statistiquement significatif**. Verdict consolidation : mécanisme dual-signal documenté et mesuré, amélioration nette vs v5.1 (−0.125), mais pas d'edge démontré — « mesuré, pas prouvé ».
+**Lecture honnête.** Le claim de l'article (Sharpe 0.729 pleine période 2016-01..2026-07 vs SPY 0.582, grille 25 paramètres 0.713-0.773) **ne se réplique pas sur notre harnais** : pleine période mesurée **0.526** (sous le claim ET sous le benchmark annoncé), fenêtre dev (2016-2021) 0.886, OOS (2022-2026) **−0.007** avec drawdown 38.5 % — l'edge est concentré sur 2016-2021 (Volmageddon 2018, COVID 2020 : les états long-vol et le harvest de contango y payent). PSR < 50 % sur les trois fenêtres : **aucune n'a un Sharpe quotidien estimé supérieur à 1** ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)), et aucun test de l'écart à SPY n'a été calculé. Verdict consolidation : mécanisme dual-signal documenté et mesuré, amélioration nette vs v5.1 (−0.125), mais pas d'edge démontré — « mesuré, pas prouvé ».
 
 Historique : v2.0 −0.97 · v3.1 −0.27 · v4.0 −0.65 · v4.1 +0.05 · v4.2 −0.23 · v4.3 +0.03 · v5.0 −0.10 · v5.1 −0.13 (détail complet dans ARCHIVE.md).
 
@@ -61,6 +61,7 @@ Historique : v2.0 −0.97 · v3.1 −0.27 · v4.0 −0.65 · v4.1 +0.05 · v4.2 
 
 - main.py - Stratégie (v6.0, dual-signal eVRP + term structure)
 - research.ipynb - Analyse du spread VIX et test de régimes (analyse **pré-v6.0** : SVXY, signal de terme seul — la v6.0 dual-signal est mesurée dans le tableau ci-dessus)
+- quantbook.ipynb - Reprise de cette analyse sur les données natives QuantConnect (taille de position, seuils VIX et contango, trailing stop), elle aussi **pré-v6.0** ; les séries VIX viennent des CSV décrits plus haut
 - ARCHIVE.md - Historique complet des itérations et analyse du plafond structurel v2-v5.1
 
 ## Références

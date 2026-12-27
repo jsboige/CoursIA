@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA-2
+python_sha: 7dcdca6dc0db624ebc82952d4fc2028100528cdf
+csharp_sha: 7c3e452972c7578fbc6aaed95d15989e57ba123a
+content_python_sha: 381b33941de2bddee88007e4867be0c77f7875efdb065a832b0ce7da8140d4c7
+content_csharp_sha: 6998b4512753d3ae2a878348e6eeae0603b4246b3cc4c3846af2a6adfeb5b2ba
+reason: 'Relecture firsthand du 17/12 : diff Python limite aux commentaires (densite
+  #26782, 32/887 vers 72/887) + metadata de re-execution papermill (15/15, 0 erreur)
+  ; jumeau C# inchanger par la PR ; les commentaires ne changent pas le comportement,
+  equivalence semantique preservee.'
+audit_kind: manual

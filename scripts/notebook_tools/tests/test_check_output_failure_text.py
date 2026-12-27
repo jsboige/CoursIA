@@ -237,9 +237,9 @@ def test_19638_six_image_carnets_no_longer_rougied():
     from pathlib import Path as _Path
     REPO = _Path(__file__).resolve().parent.parent.parent.parent
     listed = (
-        "GenAI/Image/01-Foundation/01-2-GPT-5-Image-Generation.ipynb",
-        "GenAI/Image/01-Foundation/01-5b-Qwen-Image-Edit-2509.ipynb",
-        "GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb",
+        "GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
+        "GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
+        "GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb",
         "GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb",
     )
     for rel in listed:
@@ -458,7 +458,7 @@ def test_metadata_path_clean_silent():
     assert scan({"cells": [], "metadata": {}})["MACHINE_PATH"] == []
     rel = {"cells": [], "metadata": {"path": (
         "MyIA.AI.Notebooks/GenAI/PostTraining/"
-        "PT_11c_grpo_qwen17_rlvr.ipynb")}}
+        "PT-11c-rlvr_model_scale-Python.ipynb")}}
     assert scan(rel)["MACHINE_PATH"] == []
 
 
@@ -466,8 +466,8 @@ def test_metadata_papermill_paths_silent():
     # Precaution 1 of #14513: input_path/output_path normalized to a
     # repo-relative path or basename must never fire retroactively.
     pm = {"input_path": ("MyIA.AI.Notebooks/GenAI/PostTraining/"
-                         "PT_11c_grpo_qwen17_rlvr.ipynb"),
-          "output_path": "PT_11c_grpo_qwen17_rlvr.ipynb"}
+                         "PT-11c-rlvr_model_scale-Python.ipynb"),
+          "output_path": "PT-11c-rlvr_model_scale-Python.ipynb"}
     assert scan({"cells": [], "metadata": {"papermill": pm}})["MACHINE_PATH"] == []
 
 
@@ -923,16 +923,21 @@ def test_20120_corpus_calibration_lines_at_fixed_cells():
     # `cell` de l'organe -- qui est 0-based (#19984 ; la plupart des autres
     # organes notebooks du depot sont 1-based, d'ou l'epinglage explicite,
     # sinon on compare la cellule voisine). Aspire : 01 cell 3, 02 cell 2
-    # (PROGRAM_LITERAL) ; Orleans : 02 cells 12, 16, 19, 21, 23 (MACHINE_PATH).
+    # (PROGRAM_LITERAL). Orleans 02 : les cinq cellules 12, 16, 19, 21, 23
+    # fuyaient leur content-root absolu jusqu'a #21658 (`f2c91b1022`), qui
+    # l'a rendu relatif (`Content root path: OrleansAspireLab`) ; le pin des
+    # cinq indices devient un pin de silence (#22315) -- le controle positif
+    # du corpus reste porte par les deux carnets Aspire ci-dessus, et ce pin
+    # veille a ce qu'aucune fuite de chemin machine ne revienne dans ce carnet.
     root = Path(__file__).resolve().parents[3]
     base = "MyIA.AI.Notebooks/GenAI/Integrations-DotNet"
     cases = (
-        (f"{base}/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
+        (f"{base}/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
          "PROGRAM_LITERAL", [3]),
-        (f"{base}/Aspire/02-Aspire-GenAiStack-Reel.ipynb",
+        (f"{base}/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb",
          "PROGRAM_LITERAL", [2]),
-        (f"{base}/Orleans/02-Orleans-Aspire-CoHost.ipynb",
-         "MACHINE_PATH", [12, 16, 19, 21, 23]),
+        (f"{base}/Orleans/Orleans-02-Aspire-CoHost-CSharp.ipynb",
+         "MACHINE_PATH", []),
     )
     for rel, cls, cells in cases:
         with open(root / rel, encoding="utf-8") as fh:
@@ -962,3 +967,102 @@ def test_20120_compare_gate_still_fires_on_runtime_path_only():
             assert rows[0]["regressed"] is expected, head_line
     finally:
         m.read_notebook_at = orig
+
+
+# --- #21816: echec de workflow ComfyUI ------------------------------------
+# Le service repond une erreur et le carnet commite son repli a la place de
+# l'illustration (C.2). Les trois formes sont les lignes REELLES du blob
+# degrade de Barbie-Schreck, avant #21815.
+
+COMFY_LOG = ("ERROR:BarbieVsAne:Erreur generation image: Workflow execution "
+             "failed (server reported error): [")
+COMFY_SKIP = "WARNING:BarbieVsAne:Illustration indisponible pour cette replique"
+
+
+def test_21816_comfyui_fallback_fires():
+    for line in (COMFY_LOG, COMFY_SKIP):
+        got = scan(nb(cell("print(x)", line)))["TOOL_FAILURE"]
+        assert len(got) == 1, line
+
+
+def test_21816_comfyui_fallback_is_hard_even_when_source_declares_it():
+    # Le carnet degrade porte le message en LITTERAL dans le source de sa
+    # cellule de repli (c'est ainsi qu'il l'ecrit). L'exemption des modes
+    # demo (#18916 / #19697) ne doit pas l'absoudre : la banniere a remplace
+    # un rendu, c'est la degradation elle-meme.
+    src = ("try:\n"
+           "    generate()\n"
+           "except Exception as exc:\n"
+           "    logger.warning('Illustration indisponible pour cette replique')\n")
+    got = scan(nb(cell(src, COMFY_SKIP)))
+    assert got["TOOL_FAILURE"] and not got["DECLARED_FALLBACK"]
+
+
+def test_21816_declared_interactive_fallback_stays_out():
+    # Controle negatif : les deux cellules de mode interactif declarees du
+    # depot (DALL-E 1-1 cellule 23, Whisper 1-2 cellule 45) sont des branches
+    # de repli PREVUES. Elles restent des replis declares, jamais des echecs.
+    cases = (
+        ("print('[skip] Mode interactif non disponible (execution "
+         "automatisee)')",
+         "[skip] Mode interactif non disponible (execution automatisee)"),
+        ("print('Mode interactif non disponible (execution automatisee)')",
+         "Mode interactif non disponible (execution automatisee)"),
+    )
+    for src, out in cases:
+        got = scan(nb(cell(src, out)))
+        assert got["TOOL_FAILURE"] == [], out
+        assert len(got["DECLARED_FALLBACK"]) == 1, out
+
+
+def test_24490_comfyui_replacement_banner_is_tool_failure():
+    """#24490 : le bandeau de repli LTX-2 (02-5) doit etre classe TOOL_FAILURE.
+
+    Mesure de la revue Hermes du 05/11 sur #24645 : le bandeau ne matchait
+    AUCUN motif de l'organe. Le mutant (sorties reelles remplacees par le
+    bandeau) rendait `TOOL_FAILURE 0 -> 0`, `DECLARED_FALLBACK 0 -> 0`,
+    `regressed: false` -- une re-execution sur un poste sans le conteneur
+    `comfyui-video` aurait commute son repli en silence, la CI serait
+    restee verte. Le motif porte sur le MARQUEUR en majuscules, pas sur le
+    type d'exception (les cinq variantes reelles etaient silencieuses).
+    """
+    src = ("print(f\"GENERATION NON EXECUTEE - stack ComfyUI indisponible "
+           "({e})\")\n")
+    out = ("GENERATION NON EXECUTEE - stack ComfyUI indisponible "
+           "(URLError : <urlopen error [Errno 11001]>)\n")
+    got = scan(nb(cell(src, out)))
+    assert got["TOOL_FAILURE"], got
+    assert any("GENERATION NON EXECUTEE" in hit for _, hit in got["TOOL_FAILURE"])
+    assert not got["DECLARED_FALLBACK"], got
+
+
+def test_24490_french_sentence_stays_silent():
+    # Controle negatif : la forme francaise d'un carnet n'est pas un bandeau
+    # machine -- le motif est epingle sur le marqueur en majuscules.
+    out = "La generation n'a pas ete executee sur ce poste.\n"
+    got = scan(nb(cell("print('ok')\n", out)))
+    assert got["TOOL_FAILURE"] == [], out
+
+
+def test_24051_prose_citation_of_filenotfound_is_silent():
+    # Citation mesuree sur 01-Claude-CLI-Bases (grain #24049, delta 0 -> 1) :
+    # la reponse du LLM cite la classe dans sa prose pedagogique. Une citation
+    # est une donnee, pas une levee -- meme regime que #20701 sur ImportError.
+    for out in ("Attraper des exceptions precises (except FileNotFoundError:) "
+                "plutot qu'un except Exception nu...\n",
+                "Utiliser `except FileNotFoundError: pass` plutot qu'un "
+                "`except Exception` nu.\n",
+                "`FileNotFoundError: [Errno 2] ...` est la forme complete.\n"):
+        assert scan(nb(cell("print(prose)\n", out)))["TOOL_FAILURE"] == [], out
+
+
+def test_24051_real_raise_still_fires_after_a_citation():
+    # Controle positif dans le meme flux : la citation est sautee, la levee qui
+    # la suit continue de tirer. Le message de la levee ne porte aucun motif
+    # voisin, sinon ce serait le voisin qui tirerait a sa place.
+    out = ("Conseil: (except FileNotFoundError:) plutot qu'un except nu\n"
+           "FileNotFoundError: [WinError 3] Le chemin d'acces specifie est "
+           "introuvable: 'D:\\dev\\CoursIA'\n")
+    got = scan(nb(cell("run()\n", out)))
+    assert got["TOOL_FAILURE"], got
+    assert any("FileNotFoundError" in hit for _, hit in got["TOOL_FAILURE"])

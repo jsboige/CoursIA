@@ -1,0 +1,14 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 9b0dbd902016274a34622eac014f13993c5ae0e8
+csharp_sha: 718caeb68197064e01c7d0278239aa3ab5908c0b
+content_python_sha: c61a590fae0a8222f915d2cf92809f7fb86b0f2d72f20c588468336cd410102f
+content_csharp_sha: 0ef8d3769733606ee5213346b802940d22622de015bc3cc2735b207ef8904660
+reason: 'Rebaseline apres edition de PROSE uniquement des deux cotes (garde prose-counts,
+  issue #9377) : le compteur quantitatif fige dans la phrase d''interpretation des
+  strates de population est reecrit en predicat (« 0 a 9 cellules » devient « une
+  strate par nombre de cellules vivantes, de 0 a 9 »), de facon identique sur les
+  deux cotes. Cellules de code, sorties, assertions et valeurs mesurees : inchanges.
+  La parite de resultats de la premiere attestation reste donc etablie ; seules les
+  empreintes de blob et de contenu sont rebaselinees.'
+audit_kind: manual

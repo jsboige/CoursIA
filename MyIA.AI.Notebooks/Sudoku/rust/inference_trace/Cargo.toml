@@ -1,0 +1,9 @@
+[package]
+name = "inference_trace"
+version = "0.1.0"
+edition = "2021"
+description = "Règles d'inférence et traces pour Sudoku"
+license = "MIT"
+
+[dependencies]
+dlx = "0.8"

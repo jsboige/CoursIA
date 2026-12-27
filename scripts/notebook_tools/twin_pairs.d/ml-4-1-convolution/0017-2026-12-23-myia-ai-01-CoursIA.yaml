@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 3d3e2177ed56906856750b9dc94e2a83a61b5c95
+csharp_sha: 8acacb913dbc0957da048cfd178b9b1ff14e80e4
+content_python_sha: a675168f86d1bd8a15a360643cd2a51b372bc45b7c98488170aa1f5ec3894a1b
+content_csharp_sha: 659388c0126c51a91339b3698ca96e4ba1bb19c86e926cdc2f0c034c8fd795de
+rust_sha: c4d7c1200154637421985603a1189d69fae53935
+content_rust_sha: c0cb8143fa17ee8866e787ce94922f4a3938d83efaf89e0a93fc3a1a9672029f
+reason: 'Reparation #33917 : cote Python, lien de navigation Version Rust ajoute dans
+  la cellule 0 (markdown) ; cote Rust, commentaires francais ajoutes dans la cellule
+  12 (code inchange, sorties inchangees) et identifiant re-issue nb-e018a9d16e (format
+  nb-<10 hex>). Jumeau C# inchange.'
+audit_kind: manual

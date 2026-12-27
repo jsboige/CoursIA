@@ -22,9 +22,12 @@ edite (meme markdown-only) deplace son blob et doit etre re-audite via
 
 from __future__ import annotations
 
+import functools
+import json
 import re
 import sys
-from pathlib import Path
+import tempfile
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -36,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_twin_parity import (
     load_registry, _slug, _latest_audit, _content_sha, verify_recorded_sha,
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
-    _audit_filename, _AUDIT_LANE_SLUG_MAX,
+    _audit_filename, _AUDIT_LANE_SLUG_MAX, REBASELINE_TEMPLATE,
 )  # noqa: E402
 
 REGISTRY_DIR = Path(__file__).resolve().parents[1] / "twin_pairs.d"
@@ -46,7 +49,11 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # d'audit n'est pas liste ici : depuis #9399 volet (a) il peut prendre deux formes
 # -- le singleton legacy `last_audit:` ou la liste append-only `audits:` -- et une
 # entree valide possede l'UN des deux (cf `_has_audit_record` / `test_has_audit_record`).
-REQUIRED_KEYS = {"name", "family", "python", "csharp", "parity_level"}
+# `csharp` n'y figure plus (#27098) : le second cote est `csharp` OU `rust`, et
+# l'invariant « python + au moins un second cote » se verifie par `_has_second_side`
+# -- la meme regle fail-closed que l'organe applique (`cotes_declarees`).
+REQUIRED_KEYS = {"name", "family", "python", "parity_level"}
+SECOND_SIDES = ("csharp", "rust")
 ALLOWED_KEYS = {
     "name", "family", "python", "csharp", "parity_level",
     "last_audit", "audits", "known_differences",
@@ -56,6 +63,14 @@ ALLOWED_KEYS = {
     # Optionnel (#12933) : justification d'une divergence de numerotation python/csharp
     # documentee (lue par check_twin_parity.py au verdict NUMBERING-DRIFT).
     "numbering_exception",
+    # Optionnel (#27098 organe 1) : troisieme jumeau Rust d'un triplet. Lu par
+    # check_twin_parity.py (empreintes blob+contenu, DRIFT sur le cote Rust,
+    # numbering aligne sur le python). Les paires binaires ne la portent pas.
+    "rust",
+    # Optionnel (#34219) : moteur appele par chaque cote, et independance des
+    # implementations. Valides par check_twin_parity.py (bridge_verdict) et exiges
+    # par son mode --per-pair sur les entrees nouvelles.
+    "engines", "implementation_independence",
 }
 # Plancher d'entrees (post-migration #8542 : 116 paires sur origin/main). En
 # mode file-per-entry, une entree perdue = un fichier supprime ; ce plancher le
@@ -64,8 +79,19 @@ ALLOWED_KEYS = {
 MIN_ENTRIES = 116
 
 
+@functools.lru_cache(maxsize=1)
+def _entries_lues() -> tuple:
+    return tuple(load_registry(REGISTRY_DIR))
+
+
 def _entries() -> list:
-    return load_registry(REGISTRY_DIR)
+    """Les entrees du registre, lues une fois par processus de test.
+
+    Une quinzaine de tests les parcourent, sans les modifier : relire a chaque
+    fois des milliers de fichiers ne mesurait rien de plus, et portait la suite
+    au-dela du delai de l'arbre combine sur une machine chargee.
+    """
+    return list(_entries_lues())
 
 
 def _has_audit_record(entry: dict) -> bool:
@@ -92,6 +118,21 @@ def _all_audit_records(entry: dict) -> list:
         if isinstance(a, dict):
             records.append(a)
     return records
+
+
+def _has_second_side(entry: dict) -> bool:
+    """Le second cote d'une paire de jumeaux (#27098) : `csharp` ou `rust`.
+
+    Un carnet seul n'est pas une paire : l'organe refuse une telle entree en
+    fail-closed (`cotes_declarees`), le registre ne doit pas en porter.
+    """
+    return any(entry.get(side) for side in SECOND_SIDES)
+
+
+def _sha_valide(rec: dict, key: str) -> bool:
+    """Vrai si `rec[key]` est un SHA blob bien forme (absent ou nul -> faux)."""
+    sha = rec.get(key)
+    return isinstance(sha, str) and bool(SHA_RE.match(sha))
 
 
 def _pair_files() -> list[Path]:
@@ -149,8 +190,12 @@ def test_no_duplicate_notebook_paths():
     seen: dict[str, str] = {}
     collisions = []
     for entry in _entries():
-        for side in ("python", "csharp"):
+        # rust (#27098 organe 1) : conditionnel -- les paires binaires n'ont pas la cle,
+        # et un path absent ne compte pas comme doublon (garder None hors de ``seen``).
+        for side in ("python", "csharp", "rust"):
             path = entry.get(side)
+            if not path:
+                continue
             if path in seen:
                 collisions.append(f"{path} : {seen[path]} et {entry.get('name')}")
             else:
@@ -165,6 +210,17 @@ def test_required_keys_present():
         if not REQUIRED_KEYS.issubset(e)
     ]
     assert not missing, f"entrees incompletes : {missing}"
+
+
+def test_every_entry_has_a_second_side():
+    """`python` + AU MOINS UN second cote : `csharp` ou `rust` (#27098).
+
+    Fail-closed au meme titre que l'organe : une entree qui ne declare qu'un
+    carnet python n'est pas une paire de jumeaux.
+    """
+    orphans = [e.get("name", "?") for e in _entries()
+               if not e.get("python") or not _has_second_side(e)]
+    assert not orphans, f"entrees sans second cote declare : {orphans}"
 
 
 def test_has_audit_record():
@@ -190,8 +246,12 @@ def test_audit_shas_are_git_blob_shas():
     bad = []
     for entry in _entries():
         for audit in _all_audit_records(entry):
-            for key in ("python_sha", "csharp_sha"):
+            # rust_sha (#27098) : valide SEULEMENT si present (les audits des
+            # paires binaires n'en portent jamais -- absence != invalide).
+            for key in ("python_sha", "csharp_sha", "rust_sha"):
                 sha = audit.get(key)
+                if sha is None:
+                    continue
                 if not isinstance(sha, str) or not SHA_RE.match(sha):
                     bad.append(f"{entry.get('name', '?')}.{key} = {sha!r}")
     assert not bad, f"shas invalides : {bad}"
@@ -202,7 +262,7 @@ def test_registered_notebooks_exist_on_disk():
     missing = [
         f"{e.get('name', '?')} -> {p}"
         for e in _entries()
-        for p in (e.get("python"), e.get("csharp"))
+        for p in (e.get("python"), e.get("csharp"), e.get("rust"))
         if p and not (repo_root / p).exists()
     ]
     assert not missing, f"notebooks introuvables : {missing}"
@@ -215,12 +275,14 @@ def test_entries_have_exact_key_set():
         keys = set(entry.keys())
         extra = keys - ALLOWED_KEYS
         missing = REQUIRED_KEYS - keys
-        if extra or missing:
+        if extra or missing or not _has_second_side(entry):
             name = entry.get("name", "?")
             if extra:
                 bad.append(f"{name} -> cles inattendues: {sorted(extra)}")
             if missing:
                 bad.append(f"{name} -> cles manquantes: {sorted(missing)}")
+            if not _has_second_side(entry):
+                bad.append(f"{name} -> aucun second cote (ni `csharp`, ni `rust`)")
     assert not bad, "entrees au schema corrompu : " + "; ".join(bad)
 
 
@@ -262,31 +324,54 @@ def test_latest_audit_resolves_for_every_entry():
     unresolved = []
     for entry in _entries():
         latest = _latest_audit(entry)
-        if not isinstance(latest, dict) or not latest.get("python_sha") or not latest.get("csharp_sha"):
+        if not isinstance(latest, dict) or not latest.get("python_sha"):
             unresolved.append(entry.get("name", "?"))
+            continue
+        # Second cote DECLARE (#27098) : son empreinte doit etre resolue. Une
+        # paire Python+Rust n'a pas de csharp_sha -- exiger la cle la
+        # declarerait non resolue a tort. Pour un triplet, c'est `csharp`.
+        side = "csharp" if entry.get("csharp") else "rust"
+        if not latest.get(f"{side}_sha"):
+            unresolved.append(f"{entry.get('name', '?')} ({side}_sha)")
     assert not unresolved, f"entrees sans dernier audit resolu : {unresolved}"
 
 
 def test_append_only_entries_well_formed():
     """Toute entree `audits:` est une liste non vide de dicts a SHAs valides.
 
-    Un enregistrement d'audit (ancien ou nouveau) sans python_sha/csharp_sha est
-    inutilisable par le gate (le reader renverrait None -> DRIFT bruyant, mais
-    silencieux si la paire n'est pas checkee). On valide a l'inscription.
+    Un enregistrement d'audit (ancien ou nouveau) sans python_sha, ou sans le
+    sha d'AU MOINS UN second cote declare, est inutilisable par le gate (le
+    reader renverrait None -> DRIFT bruyant, mais silencieux si la paire n'est
+    pas checkee). On valide a l'inscription.
     """
     bad = []
     for entry in _entries():
         audits = entry.get("audits")
         if not isinstance(audits, list):
             continue
+        # Seconds cotes DECLARES (#27098) : les audits d'une paire Python+Rust
+        # ne portent jamais csharp_sha, ceux d'une paire Python+C# jamais
+        # rust_sha. Un cote s'AJOUTE a une paire deja attestee (Rust apres C#
+        # en #27098 ; C# apres Rust depuis le degel C# du 2026-12-25, lot 28
+        # #34978) : un audit anterieur a l'ajout reste valide sans le sha de
+        # ce cote. Chaque enregistrement doit donc porter le sha d'AU MOINS UN
+        # second cote declare ; que le DERNIER porte le cote declare est
+        # verifie par `test_latest_audit_resolves_for_every_entry`.
+        sides = tuple(s for s in SECOND_SIDES if entry.get(s))
         for idx, rec in enumerate(audits):
             if not isinstance(rec, dict):
                 bad.append(f"{entry.get('name', '?')}[{idx}] n'est pas un dict")
                 continue
-            for key in ("python_sha", "csharp_sha"):
-                sha = rec.get(key)
-                if not isinstance(sha, str) or not SHA_RE.match(sha):
-                    bad.append(f"{entry.get('name', '?')}[{idx}].{key} = {sha!r}")
+            if not _sha_valide(rec, "python_sha"):
+                bad.append(
+                    f"{entry.get('name', '?')}[{idx}].python_sha = {rec.get('python_sha')!r}"
+                )
+            if not any(_sha_valide(rec, f"{side}_sha") for side in sides):
+                for side in sides:
+                    bad.append(
+                        f"{entry.get('name', '?')}[{idx}].{side}_sha = "
+                        f"{rec.get(f'{side}_sha')!r}"
+                    )
     assert not bad, f"entrees audits: mal formees : {bad}"
 
 
@@ -410,19 +495,70 @@ _GRAPH_INCOMPLETE_SIGNATURES = (
 )
 
 
-def _build_blob_history(repo_root: Path) -> tuple[dict, dict]:
-    """Map ``(path_blobs, blob_paths)`` pour tous les fichiers, ancetres de HEAD.
+# Refs candidates pour la base de comparaison (#21828). La base est la
+# branche sur laquelle la PR est posee : ``merge-base(base, HEAD)``.
+_BASE_REF_CANDIDATES = ("origin/main", "origin/master", "main", "master")
 
-    Un seul appel ``git log HEAD --raw --abbrev=40`` (perf CI : ~1 appel pour
+
+def _resolve_base_commit(repo_root: Path) -> str | None:
+    """Commit de base contre lequel HEAD est compare (#21828).
+
+    Le ``merge-base`` de la branche de base et de HEAD : tout ce qui n'est pas
+    atteignable depuis ce commit est un commit **de branche**, dont les blobs
+    intermediaires disparaitront au squash-merge. Un sha atteste qui n'existe
+    que sur la branche est donc condamne par construction (#21828) -- c'est
+    exactement ce que le test doit voir **en PR**, et non apres le squash.
+
+    ``None`` = base introuvable (checkout sans ref de base) -> l'appelant
+    retombe sur le walk de HEAD entier (comportement historique) plutot que de
+    rouiller sur une base inventee.
+    """
+    import subprocess
+
+    for ref in _BASE_REF_CANDIDATES:
+        rev = subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+            cwd=repo_root, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+        if rev.returncode != 0 or not rev.stdout.strip():
+            continue
+        mb = subprocess.run(
+            ["git", "merge-base", ref, "HEAD"],
+            cwd=repo_root, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+        if mb.returncode == 0 and mb.stdout.strip():
+            return mb.stdout.strip()
+    return None
+
+
+def _build_blob_history(repo_root: Path) -> tuple[dict, dict]:
+    """Map ``(path_blobs, blob_paths)`` : base + arbre de HEAD (#21828).
+
+    Un seul appel ``git log <base> --raw --abbrev=40`` (perf CI : ~1 appel pour
     tout le repo, lookup O(1) ensuite). #9399 volet (b) : un sha atteste qui
     n'est JAMAIS apparu comme blob du fichier = fabrication/typo/cross-file ->
     doit rougir, or ``test_audit_shas_are_git_blob_shas`` ne valide que le format.
 
-    On parcourt l'historique des ancetres de HEAD (pas ``--all``) : ``--all`` est
+    **La base, pas tout l'historique de HEAD (#21828).** Parcourir les ancetres
+    de HEAD rend le verdict *different* en PR et sur ``main`` : en PR l'historique
+    contient les commits de branche, et le squash les fait disparaitre -- le
+    meme test est vert en PR puis rouge sur ``main`` (mesure : #20262, attestation
+    ``search-02-uninformed/0014`` portant un ``csharp_sha`` qui n'existait que
+    sur la branche). L'historique est donc construit depuis la **base**
+    (``merge-base(base, HEAD)``) **plus l'arbre de HEAD** : un blob intermediaire
+    de branche n'y est pas, le blob de la tete y est (il survivra au squash).
+
+    Sur ``main``, la base est ``main`` lui-meme -> le comportement historique
+    est conserve ; une attestation faite sur une branche mergee en methode
+    ``merge`` voit ses commits, qui restent ancetres de ``main`` (#21828
+    criteres 3).
+
+    On parcourt l'historique de la base (pas ``--all``) : ``--all`` est
     non-deterministe entre un clone local (qui voit les branches distantes) et un
     checkout CI (qui ne fetch que la branche de la PR), ce qui ferait varier le
-    verdit du test. Les audits se font sur la ligne principale, donc un sha
-    d'audit valide doit etre un blob apparu dans les ancetres de HEAD.
+    verdict du test.
 
     Deux index derives du MEME flux ``--raw`` (determinisme preserve, pas de
     detection heuristique de renommage) :
@@ -435,15 +571,21 @@ def _build_blob_history(repo_root: Path) -> tuple[dict, dict]:
     """
     import subprocess
 
+    # Base de comparaison (#21828) : sans base resolue, on retombe sur le walk
+    # historique (HEAD entier) -- le comportement d'avant, permissif, plutot
+    # qu'un verdict sur une base inventee.
+    base = _resolve_base_commit(repo_root)
+    walk_ref = base or "HEAD"
+
     def _walk() -> subprocess.CompletedProcess:
         # ``-m`` : montre le diff des merge commits contre chaque parent. Sans
         # cette option, ``git log --raw`` supprime les diffs de merge -> un blob
         # nee d'une resolution de merge (header-hoist + fix runtime combines)
         # est invisible au walker alors que c'est un vrai blob git. ``-m``
-        # reste dans les ancetres de HEAD (determinisme CI/local, cf note sur
+        # reste dans les ancetres de la base (determinisme CI/local, cf note sur
         # le rejet de ``--all``) ; le parser deduplique via ``set()``.
         return subprocess.run(
-            ["git", "log", "HEAD", "-m", "--raw", "--no-renames", "--abbrev=40", "--format="],
+            ["git", "log", walk_ref, "-m", "--raw", "--no-renames", "--abbrev=40", "--format="],
             cwd=repo_root, capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
 
@@ -498,17 +640,53 @@ def _build_blob_history(repo_root: Path) -> tuple[dict, dict]:
             if len(sha) == 40 and not sha.startswith("0" * 7):
                 path_blobs.setdefault(path, set()).add(sha)
                 blob_paths.setdefault(sha, set()).add(path)
+    _add_head_tree_blobs(repo_root, path_blobs, blob_paths)
     return path_blobs, blob_paths
 
 
+def _add_head_tree_blobs(repo_root: Path, path_blobs: dict, blob_paths: dict) -> None:
+    """Ajoute les blobs de l'arbre de HEAD a l'historique (#21828).
+
+    L'arbre de HEAD est ce qui **survit** au squash : le blob du carnet a la
+    tete de la branche se retrouve dans le commit de squash. Les blobs
+    intermediaires de branche, eux, n'y sont pas -- c'est exactement ce que le
+    test doit refuser.
+
+    ``git ls-tree -r -z HEAD`` : un appel, l'arbre complet. En cas d'echec, on
+    ne leve rien : l'historique reste celui de la base (verdict plus strict,
+    jamais un faux « fabricated » sur un etat de fichier absent).
+    """
+    import subprocess
+
+    proc = subprocess.run(
+        ["git", "ls-tree", "-r", "-z", "HEAD"],
+        cwd=repo_root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return
+    for record in proc.stdout.split("\0"):
+        if not record:
+            continue
+        meta, _, path = record.partition("\t")
+        parts = meta.split()
+        if len(parts) < 3 or parts[1] != "blob":
+            continue
+        sha = parts[2]
+        if len(sha) != 40:
+            continue
+        path_blobs.setdefault(path, set()).add(sha)
+        blob_paths.setdefault(sha, set()).add(path)
+
+
 def _declared_paths() -> set[str]:
-    """Ensemble des paths de carnets declares dans le registre (python + csharp),
-    normalises en ``/``. Sert a distinguer un cross-file (sha d'un AUTRE carnet
-    enregistre) d'un renommage (sha d'un ancien path non declare -- ex. carnet
-    renomme avant d'etre enregistre sous son nom courant)."""
+    """Ensemble des paths de carnets declares dans le registre (python + csharp
+    + rust optionnel, #27098), normalises en ``/``. Sert a distinguer un
+    cross-file (sha d'un AUTRE carnet enregistre) d'un renommage (sha d'un
+    ancien path non declare -- ex. carnet renomme avant d'etre enregistre sous
+    son nom courant)."""
     out: set[str] = set()
     for entry in _entries():
-        for side in ("python", "csharp"):
+        for side in ("python", "csharp", "rust"):
             rel = entry.get(side)
             if rel:
                 out.add(str(rel).replace("\\", "/"))
@@ -572,6 +750,116 @@ def _content_matches_head(repo_root, latest: dict, sha_key: str, rel: str) -> bo
         return False
 
 
+# --- Attestation depassee par une fusion concurrente (#33360) -----------------
+#
+# Une PR atteste le blob de SA branche, exact. Une autre PR modifie le meme
+# carnet et passe avant elle. Le squash fusionne les deux changements : il pose
+# sur `main` un troisieme blob, et celui que l'attestation cite n'entre dans
+# aucun historique. Le sha n'est pas fabrique, mais il en a la forme, et le
+# contenu a bouge : `_content_matches_head` ne le reconcilie pas non plus.
+# Mesure du 21/12 : #32713 puis #33287 fusionnees a cinq minutes d'intervalle
+# ont rougi ce test sur `main` et sur toutes les PR pendant trois heures vingt.
+
+#: Racine du registre dans l'arbre git (toujours en `/`).
+_REGISTRE_GIT = "scripts/notebook_tools/twin_pairs.d"
+_NOM_D_AUDIT = re.compile(r"^\d{4}-\d{4}-\d{2}-\d{2}-.*\.yaml$")
+#: Blobs anterieurs essayes comme ancetre commun. Mesure sur les 26
+#: attestations depassees du 25/10 au 21/12 : 24 fois le premier, 2 fois le deuxieme.
+_ANCETRES_ESSAYES = 10
+
+
+def _git_octets(repo_root: Path, *args: str, entree: bytes | None = None) -> bytes | None:
+    """Sortie brute d'une lecture git ; ``None`` si git n'a pas repondu."""
+    import subprocess
+
+    proc = subprocess.run(
+        ["git", "-c", "core.quotePath=false", *args],
+        cwd=repo_root, input=entree, capture_output=True,
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _blob_avant_fusion(repo_root: Path, squash: str, rel: str, sha: str) -> bool:
+    """Vrai si ``sha`` est le blob que la branche portait avant ``squash``.
+
+    La branche a disparu, mais son carnet se recalcule : c'est celui que le
+    squash a pose, moins ce que `main` avait gagne entre l'ancetre commun et le
+    commit parent. La fusion a trois voies ``(pose, parent, ancetre)`` rend ces
+    octets, et l'empreinte git du resultat est comparee au sha atteste. L'egalite
+    est une preuve : un sha invente, emprunte, ou celui d'un commit
+    intermediaire de la branche n'est l'empreinte d'aucun de ces calculs.
+    """
+    pose = _git_octets(repo_root, "cat-file", "blob", f"{squash}:{rel}")
+    parent = _git_octets(repo_root, "cat-file", "blob", f"{squash}^:{rel}")
+    passe = _git_octets(repo_root, "log", "--format=", "--raw", "--no-renames",
+                        "--abbrev=40", f"{squash}^", "--", rel)
+    if pose is None or parent is None or passe is None or pose == parent:
+        return False
+    # Le premier blob est celui du parent : l'ancetre cherche est plus ancien.
+    anciens = list(dict.fromkeys(
+        ligne.split()[3] for ligne in passe.decode("utf-8", "replace").splitlines()
+        if ligne.startswith(":")
+    ))[1:1 + _ANCETRES_ESSAYES]
+    for ancien in anciens:
+        ancetre = _git_octets(repo_root, "cat-file", "blob", ancien)
+        if ancetre is None:
+            continue
+        with tempfile.TemporaryDirectory(prefix="attestation-") as dossier:
+            trois_voies = []
+            for nom, octets in (("pose", pose), ("parent", parent), ("ancetre", ancetre)):
+                fichier = Path(dossier) / nom
+                fichier.write_bytes(octets)
+                trois_voies.append(str(fichier))
+            branche = _git_octets(repo_root, "merge-file", "-p", *trois_voies)
+        if branche is None:  # conflit : rien de recalcule, rien de prouve
+            continue
+        empreinte = _git_octets(repo_root, "hash-object", "--stdin", entree=branche)
+        if empreinte is not None and empreinte.decode().strip() == sha:
+            return True
+    return False
+
+
+def _squash_qui_a_depasse(
+    repo_root: Path, nom: str, latest: dict, sha_key: str, rel: str
+) -> str | None:
+    """Commit de la BASE dont la fusion a depasse l'attestation, ou ``None``.
+
+    Quatre conditions, toutes constatees ; une lecture impossible rend ``None``
+    et le sha reste compte comme fabrique :
+
+    - l'attestation porte son empreinte de contenu : la forme legacy n'est
+      jamais reconciliee, ici comme dans ``_content_matches_head`` ;
+    - l'attestation est deja dans la base. Celle qu'une PR apporte elle-meme
+      reste rouge dans cette PR, ou sa lane peut encore re-attester ;
+    - le commit qui l'a introduite dans la base cite bien ``sha`` ;
+    - ``sha`` est, au bit pres, le carnet de la branche avant ce commit
+      (``_blob_avant_fusion``).
+    """
+    sha, contenu = latest[sha_key], latest.get("content_" + sha_key)
+    if not isinstance(contenu, str) or len(contenu) != 64:
+        return None
+    base = _resolve_base_commit(repo_root)
+    arbre = _git_octets(repo_root, "ls-tree", "-r", "--name-only", "HEAD",
+                        "--", _REGISTRE_GIT)
+    if base is None or arbre is None:
+        return None
+    slug = _slug(nom)
+    chemins = [PurePosixPath(c) for c in arbre.decode("utf-8", "replace").splitlines()]
+    audits = [c.name for c in chemins
+              if c.parent.name == slug and _NOM_D_AUDIT.match(c.name)]
+    if not audits:
+        return None
+    # `**` : le dossier de la paire est retrouve quelle que soit sa profondeur.
+    dernier = f":(glob){_REGISTRE_GIT}/**/{slug}/{max(audits)}"
+    introductions = _git_octets(repo_root, "log", "--diff-filter=A", "--format=%H",
+                                base, "--", dernier)
+    for commit in (introductions or b"").decode().split():
+        cite = _git_octets(repo_root, "grep", "-l", "-F", sha, commit, "--", dernier)
+        if cite and _blob_avant_fusion(repo_root, commit, rel, sha):
+            return commit
+    return None
+
+
 def test_audit_shas_exist_in_file_history():
     """Ferme la faille #9399 (4e manifestation) : le sha du DERNIER audit d'une
     paire doit etre un blob que le carnet a REELLEMENT eu dans son historique git
@@ -599,6 +887,12 @@ def test_audit_shas_exist_in_file_history():
     les sha qui ne correspondent JAMAIS au carnet (fabrication), qui ne
     rougiraient nulle part autrement. La reserve de drifts legittimes
     (Sudoku-08/14-BDD/9, ai-01) reste donc verte ici.
+
+    Une attestation exacte pour sa branche, puis depassee par une autre fusion
+    du meme carnet (``_squash_qui_a_depasse``), est un drift de cette famille :
+    la paire est a re-attester, et ``twin-parity-cron`` la nomme en rouge. Ici
+    elle rend un avertissement -- a condition d'etre deja sur la base et d'etre
+    recalculee au bit pres. Dans la PR qui l'apporte, elle reste un echec.
     """
     import subprocess
 
@@ -614,12 +908,13 @@ def test_audit_shas_exist_in_file_history():
 
     path_blobs, blob_paths = _build_blob_history(repo_root)
     declared = _declared_paths()
-    fabricated, crossfile, renamed, orphaned = [], [], [], []
+    fabricated, crossfile, renamed, orphaned, depassees = [], [], [], [], []
     for entry in _entries():
         latest = _latest_audit(entry)
         if not isinstance(latest, dict):
             continue
-        for sha_key, path_key in (("python_sha", "python"), ("csharp_sha", "csharp")):
+        for sha_key, path_key in (("python_sha", "python"), ("csharp_sha", "csharp"),
+                                  ("rust_sha", "rust")):
             rel = entry.get(path_key)
             sha = latest.get(sha_key)
             if not rel or not isinstance(sha, str) or not SHA_RE.match(sha):
@@ -643,6 +938,12 @@ def test_audit_shas_exist_in_file_history():
                 # AUCUN content_sha concordant -> rougit toujours.
                 if _content_matches_head(repo_root, latest, sha_key, relf):
                     orphaned.append(label)
+                    continue
+                nom = str(entry.get("name", "?"))
+                squash = _squash_qui_a_depasse(repo_root, nom, latest, sha_key, relf)
+                if squash:
+                    depassees.append(f"{nom}.{sha_key} = {sha[:12]} (depasse par "
+                                     f"{squash[:12]}) : " + REBASELINE_TEMPLATE % nom)
                 else:
                     fabricated.append(label)
             elif verdict == "crossfile":
@@ -673,6 +974,304 @@ def test_audit_shas_exist_in_file_history():
             "blob(s) orphelins par squash mais contenu atteste identique a HEAD "
             "(un --update re-baseline le git blob SHA) : " + "; ".join(orphaned)
         )
+    if depassees:
+        import warnings
+        warnings.warn(
+            "attestation(s) depassee(s) par une fusion concurrente, parite a "
+            "relire puis re-attester : " + "; ".join(depassees)
+        )
+
+
+# --- #31988 : apres une frappe d'identifiants, `main` reste vert -----------------
+#
+# La frappe (`metadata.coursia.id`, #31836) re-hashe les jumeaux sur `main` sans
+# toucher une cellule. Une PR qui attestait le blob d'avant est fusionnee en
+# squash : son attestation cite un blob que l'historique de `main` ne contient
+# plus. Ce qui suit rejoue cet etat sur un depot synthetique et appelle le VRAI
+# test -- pas une copie de sa logique : il doit reconciler (avertissement), et
+# rester rouge sur la forme legacy, que rien ne reconcilie.
+
+#: Chemins du depot synthetique : une paire, deux jumeaux.
+_SQ_REGISTRY = "scripts/notebook_tools/twin_pairs.d"
+_SQ_PY = "MyIA.AI.Notebooks/X/Pair-X-Python.ipynb"
+_SQ_CS = "MyIA.AI.Notebooks/X/Pair-X-CSharp.ipynb"
+
+
+def _carnet_json(cellules: list[str], identifiant: str | None = None) -> str:
+    """Un carnet JSON : ses cellules, puis sa `metadata` de niveau carnet."""
+    metadata: dict = {"coursia": {"id": identifiant}} if identifiant else {}
+    return json.dumps(
+        {"cells": [{"cell_type": "markdown", "source": [texte]}
+                   for texte in cellules],
+         "nbformat": 4, "nbformat_minor": 5, "metadata": metadata},
+        indent=1, ensure_ascii=False,
+    ) + "\n"
+
+
+def _depot_apres_squash_meta_only(tmp_path: Path, avec_contenu: bool = True) -> tuple[Path, Path]:
+    """Depot qui modele `main` APRES le squash d'une PR frappee par #31988.
+
+    Trois commits sur `main`, AUCUN commit de branche (un squash n'en garde
+    pas) : la base ; la frappe d'identifiants ; le squash de la PR, qui porte
+    le jumeau C# enrichi par la branche et l'attestation de la branche. Cette
+    attestation cite le blob que la branche avait sous la main, d'AVANT la
+    frappe : objet ecrit dans le depot, joignable d'aucun commit -- c'est
+    l'orphelin. Son contenu est pourtant celui de HEAD. `avec_contenu=False`
+    omet les empreintes de contenu : la forme legacy, que rien ne reconcilie.
+    Rend (racine du depot, repertoire du registre).
+    """
+    import subprocess
+
+    repo = tmp_path / "apres-squash"
+    repo.mkdir()
+
+    def _git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(repo), *args], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", check=True,
+        ).stdout.strip()
+
+    def _ecrire(path: str, texte: str) -> None:
+        cible = repo / path
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        # `newline` force les LF : le sha d'un blob ne depend pas de la machine.
+        with open(cible, "w", encoding="utf-8", newline="\n") as flux:
+            flux.write(texte)
+
+    def _commit(message: str) -> None:
+        _git("add", "-A")
+        _git("commit", "-q", "-m", message)
+
+    _git("init", "-q", "-b", "main")
+    _git("config", "user.name", "Test")
+    _git("config", "user.email", "test@example.invalid")
+    _git("config", "core.autocrlf", "false")
+    _ecrire(_SQ_PY, _carnet_json(["# Titre", "Cellule python"]))
+    _ecrire(_SQ_CS, _carnet_json(["# Titre", "Cellule csharp"]))
+    _ecrire(f"{_SQ_REGISTRY}/_schema.yaml", "# schema du registre\n")
+    _ecrire(f"{_SQ_REGISTRY}/pair-x.yaml",
+            "name: \"Pair X\"\nfamily: Test\n"
+            f"python: {_SQ_PY}\ncsharp: {_SQ_CS}\nparity_level: native-both\n")
+    _commit("base")
+
+    # Ce que la branche avait sous la main quand elle a atteste : son jumeau C#
+    # y porte une cellule de plus. Les empreintes viennent du canon de
+    # l'organe de parite (`_content_sha`), pas d'une imitation.
+    _git("checkout", "-q", "-b", "branche")
+    _ecrire(_SQ_CS, _carnet_json(["# Titre", "Cellule csharp", "Cellule ajoutee"]))
+    _commit("la branche enrichit son jumeau C#")
+    shas_branche = {cote: _git("rev-parse", f"branche:{path}")
+                    for cote, path in (("python", _SQ_PY), ("csharp", _SQ_CS))}
+    empreintes_branche = {cote: _content_sha(repo, path, "branche")
+                          for cote, path in (("python", _SQ_PY), ("csharp", _SQ_CS))}
+    _git("checkout", "-q", "main")
+
+    # `main` frappe les identifiants, puis squashe la PR.
+    _ecrire(_SQ_PY, _carnet_json(["# Titre", "Cellule python"], "nb-pair-x-python"))
+    _ecrire(_SQ_CS, _carnet_json(["# Titre", "Cellule csharp"], "nb-pair-x-csharp"))
+    _commit("frappe d'identifiants sur main")
+    _ecrire(_SQ_CS, _carnet_json(
+        ["# Titre", "Cellule csharp", "Cellule ajoutee"], "nb-pair-x-csharp"))
+    attestation = ["date: '2026-12-12'", "by: lane",
+                   f"python_sha: {shas_branche['python']}",
+                   f"csharp_sha: {shas_branche['csharp']}"]
+    if avec_contenu:
+        attestation += [
+            f"content_python_sha: {empreintes_branche['python']}",
+            f"content_csharp_sha: {empreintes_branche['csharp']}",
+        ]
+    _ecrire(f"{_SQ_REGISTRY}/pair-x/0001-2026-12-12-lane.yaml",
+            "\n".join(attestation) + "\n")
+    _commit("squash de la PR")
+    # Un squash ne garde AUCUN commit de branche : les blobs attestes restent
+    # des objets du depot, joignables d'aucun commit -- c'est l'orphelin.
+    _git("branch", "-q", "-D", "branche")
+    return repo, repo / _SQ_REGISTRY
+
+
+def test_apres_un_squash_meta_only_l_attestation_est_orpheline_pas_fabriquee(
+    tmp_path, monkeypatch
+):
+    """Critere de sortie de #31988 : apres une frappe d'identifiants, `main`
+    reste vert. Le sha atteste n'est dans l'historique d'aucun commit, mais
+    l'empreinte de contenu attestee est celle de HEAD : le VRAI test previent,
+    il ne tombe pas en echec."""
+    repo, registre = _depot_apres_squash_meta_only(tmp_path)
+    # La forme du cas, mesuree et non supposee : le blob C# atteste existe,
+    # mais l'historique de `main` ne l'a jamais porte.
+    dernier = _latest_audit(load_registry(registre)[0])
+    orphelin = dernier["csharp_sha"]
+    path_blobs, _ = _build_blob_history(repo)
+    assert orphelin not in path_blobs.get(_SQ_CS, set())
+    assert _content_sha(repo, _SQ_CS) == dernier["content_csharp_sha"]
+
+    monkeypatch.setattr(sys.modules[__name__], "_repo_root", lambda: repo)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_entries", lambda: load_registry(registre)
+    )
+    with pytest.warns(UserWarning, match="orphelins par squash") as releve:
+        test_audit_shas_exist_in_file_history()
+    (message,) = [str(w.message) for w in releve if "orphelins" in str(w.message)]
+    assert "csharp_sha" in message, message
+    assert "python_sha" not in message, message
+
+
+def test_apres_un_squash_sans_empreinte_l_attestation_reste_fabriquee(
+    tmp_path, monkeypatch
+):
+    """Temoin negatif du critere : sans empreinte de contenu, rien ne prouve
+    que l'attestation decrit ce que `main` porte. Le test reste rouge, exactement
+    comme avant #31988."""
+    repo, registre = _depot_apres_squash_meta_only(tmp_path, avec_contenu=False)
+    monkeypatch.setattr(sys.modules[__name__], "_repo_root", lambda: repo)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_entries", lambda: load_registry(registre)
+    )
+    with pytest.raises(AssertionError, match="jamais apparu.*csharp_sha"):
+        test_audit_shas_exist_in_file_history()
+
+
+# --- #33360 : une fusion concurrente depasse l'attestation, `main` reste vert ----
+#
+# Meme principe que ci-dessus : un depot synthetique, le VRAI test. Un cas doit
+# prevenir ; cinq cas voisins, qui ont la meme forme (un sha que l'historique de
+# la base ne contient pas), doivent rester rouges.
+
+def _depot_fusion_concurrente(tmp_path: Path, atteste: str = "branche",
+                              etat: str = "fusionnee", autres: int = 1,
+                              reecrit: str | None = None) -> tuple[Path, Path]:
+    """Depot ou deux PR modifient le jumeau Python, la seconde l'attestant.
+
+    ``atteste`` choisit le sha cite : le blob de la tete de la branche, celui de
+    son commit ``intermediaire``, ou un sha ``fabrique``. ``etat`` dit ou en est
+    la PR : ``fusionnee`` dans `main` ; ``ouverte``, HEAD etant son commit de
+    fusion comme ``refs/pull/N/merge`` en CI ; ``essai``, HEAD etant son squash
+    joue d'avance sur `main`, qui ne le porte pas encore. ``autres`` compte les PR
+    passees entre-temps sur le meme carnet : l'ancetre commun recule d'autant.
+    ``reecrit`` nomme le sha qu'un commit pose apres coup dans l'attestation.
+    Rend (racine du depot, repertoire du registre).
+    """
+    import subprocess
+
+    repo = tmp_path / "fusion-concurrente"
+    repo.mkdir()
+
+    def _git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(repo), *args], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", check=True,
+        ).stdout.strip()
+
+    def _commit(message: str, fichiers: dict[str, str]) -> None:
+        for path, texte in fichiers.items():
+            cible = repo / path
+            cible.parent.mkdir(parents=True, exist_ok=True)
+            cible.write_bytes(texte.encode("utf-8"))
+        _git("add", "-A")
+        _git("commit", "-q", "-m", message)
+
+    cellules = ["# Titre", "Lien", "Corps", "Interpretation", "Conclusion"]
+    _git("init", "-q", "-b", "main")
+    for cle, valeur in (("user.name", "Test"), ("user.email", "test@example.invalid"),
+                        ("core.autocrlf", "false")):
+        _git("config", cle, valeur)
+    _commit("base", {
+        _SQ_PY: _carnet_json(cellules),
+        _SQ_CS: _carnet_json(["# Titre", "Cellule csharp"]),
+        f"{_SQ_REGISTRY}/_schema.yaml": "# schema du registre\n",
+        f"{_SQ_REGISTRY}/pair-x.yaml":
+            "name: \"Pair X\"\nfamily: Test\n"
+            f"python: {_SQ_PY}\ncsharp: {_SQ_CS}\nparity_level: native-both\n",
+    })
+
+    # La branche touche la fin du carnet en deux commits, puis atteste.
+    _git("checkout", "-q", "-b", "branche")
+    _commit("premier jet", {_SQ_PY: _carnet_json(cellules[:4] + ["Premier jet"])})
+    shas = {"fabrique": "a1" * 20,
+            "intermediaire": _git("rev-parse", f"HEAD:{_SQ_PY}")}
+    _commit("version finale", {_SQ_PY: _carnet_json(cellules[:4] + ["Version finale"])})
+    shas["branche"] = _git("rev-parse", f"HEAD:{_SQ_PY}")
+    audit = f"{_SQ_REGISTRY}/pair-x/0001-2026-12-21-lane.yaml"
+    attestation = (
+        "date: '2026-12-21'\nby: lane\n"
+        f"python_sha: {shas[atteste]}\n"
+        f"csharp_sha: {_git('rev-parse', 'HEAD:' + _SQ_CS)}\n"
+        f"content_python_sha: {_content_sha(repo, _SQ_PY, 'HEAD')}\n"
+        f"content_csharp_sha: {_content_sha(repo, _SQ_CS, 'HEAD')}\n"
+    )
+    _commit("attestation", {audit: attestation})
+
+    # Entre-temps `main` a recu l'autre PR, qui touche le debut du meme carnet.
+    _git("checkout", "-q", "main")
+    for n in range(autres):
+        _commit(f"autre PR {n}", {
+            _SQ_PY: _carnet_json(["# Titre", f"Lien Rust {n}"] + cellules[2:])})
+    if etat != "fusionnee":
+        _git("checkout", "-q", "-b", "a-part")
+    if etat == "ouverte":
+        _git("merge", "-q", "--no-ff", "-m", "commit de fusion de la PR", "branche")
+    else:
+        _git("merge", "-q", "--squash", "branche")
+        _git("commit", "-q", "-m", "squash de la PR")
+    if reecrit:
+        _commit("attestation reecrite sur place",
+                {audit: attestation.replace(shas[atteste], shas[reecrit])})
+    _git("branch", "-q", "-D", "branche")
+    return repo, repo / _SQ_REGISTRY
+
+
+def _brancher_sur(monkeypatch, repo: Path, registre: Path) -> None:
+    """Le vrai test lit le depot synthetique au lieu du depot reel."""
+    monkeypatch.setattr(sys.modules[__name__], "_repo_root", lambda: repo)
+    monkeypatch.setattr(
+        sys.modules[__name__], "_entries", lambda: load_registry(registre)
+    )
+
+
+@pytest.mark.parametrize("autres", [1, 2], ids=["une-autre-pr", "deux-autres-pr"])
+def test_une_attestation_depassee_par_une_fusion_concurrente_previent(
+    tmp_path, monkeypatch, autres
+):
+    """`main` porte un blob que personne n'a atteste, et l'attestation cite le
+    blob exact de sa branche : avertissement qui nomme la paire, le commit et le
+    geste, pas un rouge sur toutes les PR. Avec deux autres PR passees entre-temps,
+    l'ancetre commun est le DEUXIEME blob anterieur, pas le premier."""
+    repo, registre = _depot_fusion_concurrente(tmp_path, autres=autres)
+    # Le cas est bien celui-la : sha absent de l'historique, contenu different.
+    dernier = _latest_audit(load_registry(registre)[0])
+    path_blobs, blob_paths = _build_blob_history(repo)
+    assert dernier["python_sha"] not in blob_paths
+    assert dernier["csharp_sha"] in path_blobs[_SQ_CS]
+    assert not _content_matches_head(repo, dernier, "python_sha", _SQ_PY)
+
+    _brancher_sur(monkeypatch, repo, registre)
+    with pytest.warns(UserWarning, match="fusion concurrente") as releve:
+        test_audit_shas_exist_in_file_history()
+    (message,) = [str(w.message) for w in releve if "concurrente" in str(w.message)]
+    assert f"Pair X.python_sha = {dernier['python_sha'][:12]}" in message, message
+    assert REBASELINE_TEMPLATE % "Pair X" in message, message
+    assert "csharp_sha" not in message, message
+
+
+@pytest.mark.parametrize("cas", [
+    {"atteste": "fabrique"},
+    {"atteste": "intermediaire"},
+    {"etat": "ouverte"},
+    {"etat": "essai"},
+    {"atteste": "intermediaire", "reecrit": "branche"},
+], ids=["sha-fabrique", "commit-intermediaire-de-branche", "pr-ouverte",
+        "squash-d-essai", "sha-pose-apres-coup"])
+def test_les_voisins_de_l_attestation_depassee_restent_rouges(
+    tmp_path, monkeypatch, cas
+):
+    """Temoins negatifs : un sha invente, un sha de commit intermediaire (perdu
+    au squash), une attestation deja depassee dans la PR qui l'apporte, vue par
+    la CI ou par un squash d'essai avant la fusion, et un sha de branche ecrit
+    apres coup : sur `main`, on n'atteste plus que le carnet de `main`."""
+    repo, registre = _depot_fusion_concurrente(tmp_path, **cas)
+    _brancher_sur(monkeypatch, repo, registre)
+    with pytest.raises(AssertionError, match="jamais apparu.*python_sha"):
+        test_audit_shas_exist_in_file_history()
 
 
 def test_classify_attested_sha_ok_fabricated_crossfile_renamed():
@@ -742,7 +1341,8 @@ def test_walk_en_echec_avorte_avec_verdict_infrastructure(monkeypatch):
     monkeypatch.setattr(subprocess, "run", fake_run)
     with pytest.raises(RuntimeError, match="HISTORY_WALK_INCOMPLETE"):
         _build_blob_history(Path("."))
-    assert len(calls) == 2, "1 essai + 1 retry avant l'abort"
+    log_calls = [c for c in calls if c[:2] == ["git", "log"]]
+    assert len(log_calls) == 2, "1 essai + 1 retry avant l'abort"
 
 
 @pytest.mark.parametrize(
@@ -775,7 +1375,9 @@ def test_graphe_incomplet_rend_un_skip_pas_un_echec_de_fond(monkeypatch, stderr_
     monkeypatch.setattr(subprocess, "run", fake_run)
     with pytest.raises(pytest.skip.Exception, match="HISTORY_WALK_INCOMPLETE"):
         _build_blob_history(Path("."))
-    assert len(calls) == 2, "1 essai + 1 retry avant le verdict d'infrastructure"
+    assert len([c for c in calls if c[:2] == ["git", "log"]]) == 2, (
+        "1 essai + 1 retry avant le verdict d'infrastructure"
+    )
 
 
 def test_signature_inconnue_leve_toujours(monkeypatch):
@@ -806,13 +1408,19 @@ def test_walk_transitoire_retraye_puis_parse(monkeypatch):
     state = {"n": 0}
 
     def fake_run(cmd, **kw):
-        state["n"] += 1
-        if state["n"] == 1:
-            return subprocess.CompletedProcess(
-                cmd, 1, stdout=_fake_raw_line("c" * 40, "d" * 40, "A/X.ipynb"),
-                stderr="fatal: transient",
-            )
-        return subprocess.CompletedProcess(cmd, 0, stdout=real_line + "\n", stderr="")
+        if cmd[:2] == ["git", "log"]:
+            state["n"] += 1
+            if state["n"] == 1:
+                return subprocess.CompletedProcess(
+                    cmd, 1, stdout=_fake_raw_line("c" * 40, "d" * 40, "A/X.ipynb"),
+                    stderr="fatal: transient",
+                )
+            return subprocess.CompletedProcess(cmd, 0, stdout=real_line + "\n", stderr="")
+        if cmd[:2] == ["git", "rev-parse"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="deadbeef\n", stderr="")
+        if cmd[:2] == ["git", "merge-base"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="deadbeef\n", stderr="")
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     path_blobs, blob_paths = _build_blob_history(Path("."))
@@ -821,6 +1429,55 @@ def test_walk_transitoire_retraye_puis_parse(monkeypatch):
     assert "A/X.ipynb" not in path_blobs, (
         "la portion parcourue du walk echoue ne doit pas etre indexee"
     )
+
+
+def test_le_walk_part_de_la_base_et_l_arbre_de_head_s_y_ajoute(monkeypatch):
+    """#21828 : le walk vise la BASE, et l'arbre de HEAD complete l'historique.
+
+    Trois garanties dans un seul test unitarise (pas de git reel) :
+
+    - le ``git log`` est parametré sur la **base** resolue, pas sur ``HEAD``
+      (un blob intermediaire de branche ne doit pas entrer dans l'historique) ;
+    - le ``git ls-tree`` de HEAD **ajoute** les blobs de la tete (ceux qui
+      survivront au squash) ;
+    - une base introuvable retombe sur ``HEAD`` (comportement historique),
+      jamais sur une base inventee.
+    """
+    import subprocess
+
+    seen = {"log": [], "ls_tree": 0}
+
+    def fake_run(cmd, **kw):
+        if cmd[:2] == ["git", "rev-parse"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="deadbeef\n", stderr="")
+        if cmd[:2] == ["git", "merge-base"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="base123\n", stderr="")
+        if cmd[:2] == ["git", "log"]:
+            seen["log"].append(cmd)
+            return subprocess.CompletedProcess(
+                cmd, 0,
+                stdout=_fake_raw_line("a" * 40, "b" * 40, "P/Y.ipynb") + "\n",
+                stderr="",
+            )
+        if cmd[:1] == ["git"] and "ls-tree" in cmd:
+            seen["ls_tree"] += 1
+            return subprocess.CompletedProcess(
+                cmd, 0,
+                stdout="100644 blob " + "c" * 40 + "\tP/Y.ipynb\0",
+                stderr="",
+            )
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    path_blobs, blob_paths = _build_blob_history(Path("."))
+    assert seen["log"], "le walk doit avoir ete execute"
+    assert seen["log"][0][2] == "base123", (
+        "le walk doit partir de la base, pas de HEAD : "
+        f"{seen['log'][0][2]!r}"
+    )
+    assert seen["ls_tree"] == 1, "l'arbre de HEAD doit etre lu une fois"
+    assert ("c" * 40) in blob_paths, "le blob de HEAD doit etre indexe"
+    assert ("c" * 40) in path_blobs["P/Y.ipynb"]
 
 
 # --- tests verify_recorded_sha (#9399 volet b) ------------------------------
@@ -892,6 +1549,58 @@ def test_verify_recorded_sha_mismatch_on_python_sha(tmp_path, monkeypatch):
     assert "python_sha" in r["mismatches"][0]
     assert ("0" * 12) in r["mismatches"][0]
     assert ("a" * 12) in r["mismatches"][0]
+
+
+@pytest.mark.parametrize("cote", ["python", "csharp"])
+@pytest.mark.parametrize("etat", ["retire", "illisible"])
+def test_verify_recorded_sha_empreinte_courante_indisponible(tmp_path, monkeypatch, cote, etat):
+    """Carnet retire de git, ou present mais illisible -> MISMATCH qui dit sa raison.
+
+    Occurrences soeurs du defaut releve par la review ai-01 du 2026-11-25 sur la
+    PR #28276 (cote rust) : les quatre diagnostics py/cs de `verify_recorded_sha`
+    formataient l'empreinte courante sans accepter None. Un carnet retire
+    levait TypeError -- et le mode entier, qui evalue toutes les paires d'une
+    liste en comprehension, tombait au lieu de rendre le mismatch.
+    """
+    chemin = "X.ipynb" if cote == "python" else "Y.ipynb"
+    fake_pair = {
+        "name": "Test-Indisponible",
+        "family": "Test",
+        "python": "X.ipynb",
+        "csharp": "Y.ipynb",
+        "parity_level": "surface",
+        "last_audit": {
+            "date": "2026-11-25",
+            "by": "test",
+            "python_sha": "a" * 40,
+            "csharp_sha": "b" * 40,
+            "content_python_sha": "c" * 64,
+            "content_csharp_sha": "d" * 64,
+        },
+    }
+    import check_twin_parity as ct
+    blob = {"X.ipynb": "a" * 40, "Y.ipynb": "b" * 40}
+    contenu = {"X.ipynb": "c" * 64, "Y.ipynb": "d" * 64}
+    if etat == "retire":
+        blob[chemin] = None
+    contenu[chemin] = None
+    monkeypatch.setattr(ct, "_git_blob_sha", lambda rr, p, git_ref="HEAD": blob[p])
+    monkeypatch.setattr(ct, "_content_sha", lambda rr, p, git_ref="HEAD": contenu[p])
+
+    r = verify_recorded_sha(tmp_path, fake_pair)
+    assert r["status"] == "MISMATCH", r["mismatches"]
+    lignes = {m.split(":", 1)[0]: m for m in r["mismatches"]}
+    # Seul le cote touche est mis en cause. Un carnet retire laisse DEUX
+    # empreintes indisponibles (blob et contenu) ; un carnet illisible une
+    # seule (le blob est present et inchange, seul le contenu manque).
+    attendus = ({f"{cote}_sha", f"content_{cote}_sha"} if etat == "retire"
+                else {f"content_{cote}_sha"})
+    assert set(lignes) == attendus, r["mismatches"]
+    if etat == "retire":
+        assert "absent de git" in lignes[f"{cote}_sha"], lignes
+    attendu = "absent de git" if etat == "retire" else "illisible"
+    assert attendu in lignes[f"content_{cote}_sha"], lignes
+    assert "indisponible" in lignes[f"content_{cote}_sha"], lignes
 
 
 def test_verify_recorded_sha_mismatch_on_both_sides(tmp_path, monkeypatch):
@@ -1026,7 +1735,7 @@ def test_update_pair_no_op_when_content_sha_matches(tmp_path, monkeypatch):
     monkeypatch.setattr(ct, "_content_sha", lambda rr, p, git_ref="HEAD": cpy if p == "X.ipynb" else ccs)
     # Discrimination reachability (#11919) : recorded == courant (meme SHA),
     # donc trivialement accessible depuis HEAD. Pas un orphelin.
-    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD": True)
+    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD", rel_path=None: True)
 
     audit, cur_py, is_noop = update_pair(tmp_path, fake_pair)
     assert cur_py == sha_py, "cur_py should match the recorded git blob SHA"
@@ -1104,7 +1813,7 @@ def test_update_pair_metadata_only_drift_is_noop(tmp_path, monkeypatch):
     # commit qui le porte est ancetre de HEAD). C'est ce qui distingue
     # metadata-only drift d'un orphelin par squash (#11919) -- les deux cas
     # ont la meme signature `rec_X != cur_X`, differencies par reachability.
-    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD": True)
+    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD", rel_path=None: True)
 
     audit, cur_py, is_noop = update_pair(tmp_path, fake_pair)
     assert cur_py == "1" * 40, "git blob SHA moved (metadata-only change)"
@@ -1174,7 +1883,7 @@ def test_update_pair_no_op_via_git_blob_sha_fallback(tmp_path, monkeypatch):
     monkeypatch.setattr(ct, "_content_sha", lambda rr, p, git_ref="HEAD": None)
     # Discrimination reachability (#11919) : recorded == courant (meme SHA),
     # donc trivialement accessible depuis HEAD.
-    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD": True)
+    monkeypatch.setattr(ct, "_blob_ancestor_in", lambda rr, blob_sha, ref="HEAD", rel_path=None: True)
 
     audit, cur_py, is_noop = update_pair(tmp_path, fake_pair)
     assert cur_py == "a" * 40

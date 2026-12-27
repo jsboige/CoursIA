@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: 37cef13059553f96e0ede0e08060f99527ad7ce7
+csharp_sha: b1b1595cf9d6ede6ed32dedb1d01390a40b795d5
+content_python_sha: 37dc5bf237781e866560336087284f0d1837d4c16a099304529179083c65f478
+content_csharp_sha: df4f891680d837e325db34f65f13e5a7568802d6da01516e20c5b3e6d74e2ae6
+rust_sha: 31cdf3e08202a832571b8574dfcbf8290a3764d8
+content_rust_sha: 12a524e1e4c3c23196ff288836ad21dac612e0202b134c4ed5f29d930ee3bbb5
+reason: 'Issue #34647, fiche #34123 : panneaux 2 et 3 de la figure et prose alignes
+  dans les trois langages (ecart-type par racine de T, rapport moyenne sur ecart-type
+  maximal en c = 0,10) ; tableaux numeriques inchanges.'
+audit_kind: manual

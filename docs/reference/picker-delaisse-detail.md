@@ -1,5 +1,7 @@
 # Picker delaisse — verification FIRSTHAND (detail)
 
+> REFERENCE — vivante — dernière révision 2026-12-23 (deport des 3 organes de la regle 5, slimming #20428)
+
 > **Source :** [verify-before-claiming.md](../../.claude/rules/verify-before-claiming.md) regle 5. Cette page est le detail ; la regle auto-chargee pose le geste obligatoire.
 
 ## Origine : issue #11900
@@ -13,12 +15,20 @@ Mesure du 2026-08-20 par ai-01 sur la lane `myia-ai-01:CoursIA` : deux EPICs rem
 
 Mecanisme identique : une lane tire l'EPIC, lit une demande adressée a **quelqu'un d'autre**, conclut « bloquée sur autrui », la repose. **Le paragraphe bloquant a survécu a sa propre resolution.**
 
+## Les 3 organes de verification
+
+Au moins un doit montrer que la situation a change pour que le grain soit « pas ce que son body dit » :
+
+1. **L'artefact** sur `main` courant — `git log -- <fichier>` + lecture du fichier (`Read` direct, pas un resume).
+2. **Le plateau** — `gh api "repos/jsboige/CoursIA/pulls?state=all&head=jsboige:<branch>"` + `gh pr list --state open --json files` sur le chemin vise.
+3. **Le commentaire de fermeture / decision** — `gh issue view N --comments` pour les commentaires apres le dernier commit de reference du body.
+
 ## Verdict pour un grain delaisse remonte
 
-Apres verification FIRSTHAND (3 etapes de la regle 5), le grain tombe dans exactement **une** de ces 4 cases :
+Apres verification FIRSTHAND (les 3 organes ci-dessus, regle 5), le grain tombe dans exactement **une** de ces 4 cases :
 
 1. **Situation inchangee** → grain **vivant** : claimer, livrer (ou sous-grainer si EPIC).
-2. **Situation resolue** mais issue non fermee → grain **delivered** : **reservee au coordinateur et a l'adjoint** (#15069, mandat user 2026-09-07 -- fermer remonte au coordinateur) ; le coordinateur ou l'adjoint verifie firsthand puis ferme avec preuve ou **retire le label** en disant pourquoi. Une lane worker qui rencontre la situation poste `[INFO] candidate-delivered` avec sa preuve et rend la main.
+2. **Situation resolue** mais issue non fermee → grain **delivered** : **reservee au coordinateur et a l'adjoint** (#15069, mandat user 2026-09-07 ; la fermeture se fait sur un dossier `[CLOSURE PREFLIGHT]` `verdict: CLOSE` -- le sien ou celui du secretariat -- apres une lecture G.9, decision coordinateur du 2026-10-26 ; restent a ai-01 les fermetures **sans** dossier et celles des EPICs fermes sur PR) ; le coordinateur ou l'adjoint verifie firsthand puis ferme avec preuve ou **retire le label** en disant pourquoi. Une lane worker qui rencontre la situation poste `[INFO] candidate-delivered` avec sa preuve et rend la main.
 3. **Situation resolue et acceptee par toutes les parties** mais issue oubliee → grain **clos-substantive** : poster un rapport de cloture avec preuves (cf pattern po-2027 c.504-L1 delivered) + recommander `option 1 : cloture par ai-01`.
 4. **Situation resolue MAIS corps devenu perime** (le 1er paragraphe dit « attente X » mais X est passé) → grain **misleading** : corriger le body avec un edit honest (`gh issue edit N` ou commentaire en tete), **puis** appliquer la case 1/2/3 appropriee.
 

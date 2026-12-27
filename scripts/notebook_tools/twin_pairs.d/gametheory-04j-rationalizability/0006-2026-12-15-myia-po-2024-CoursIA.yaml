@@ -1,0 +1,8 @@
+date: '2026-12-15'
+by: myia-po-2024:CoursIA
+python_sha: 1d23395ac4c5eee0b88268759780098b76b16759
+csharp_sha: dd33a6b8e9ffb348b34b281bcde577b473778344
+content_python_sha: 4e7838c5e270096f8510840cdaa9ac3fe82008f3f15df512e0f59987cb328a6c
+content_csharp_sha: d5d387e474bf711eca0928f2d28a24143527e62167d2f12a5a8cbed444153491
+reason: renvoi inter-series renomme, symetrie C#/Python verifiee cellule par cellule
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 4d641dcf15283e87a10a5c93122751609fe66197
+csharp_sha: e3bed3d501d6e3f5613b303690e982495566d429
+content_python_sha: 3f46a24f867d8958dd59108ecae266ee8abf4be118c40c8acdb70d1aaba29488
+content_csharp_sha: 289623e50881264f3f18b66841fbc2025036f65529adfb6e4670c0da6e49a841
+rust_sha: 771f3ba54c3beef12852b3c9e077307764ce806b
+content_rust_sha: 1717b4964b0f1fc42b4d34e2b6ce55c3c8cf10a6a0ccb667efa3d4abbef9c4d8
+reason: 'Rebaseline #31808 (tranche 1) : le chemin du jumeau Python du registre suit
+  le nouveau suffixe canonique -Python ; la paire est attestée sur les blobs actuels,
+  sans changement de parité.'
+audit_kind: measured

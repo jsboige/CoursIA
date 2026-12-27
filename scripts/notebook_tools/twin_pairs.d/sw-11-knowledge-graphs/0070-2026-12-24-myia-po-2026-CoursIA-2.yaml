@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: 1fa006f4736d7065d249e3d22968750f46a81124
+csharp_sha: d248b5c643f3e4f350df402aaaf0dc779b2d7bb4
+content_python_sha: 7ae7d12fce529be8c6e4d6776935f56ccb879da2b82baeecfa6f22210bb38d7c
+content_csharp_sha: b3332ce4ff48ca115f902c9646016d0b8e2d8d19a8616ed27284b9f962a66435
+rust_sha: e83da60cf79fb807f640114f9a9ec375588a25da
+content_rust_sha: 9a2fa084894a9b557164c55ea53570e8239587375f0db464f4f6c4c29e950ab3
+reason: 'Lecture des trois côtés avant attestation : le Rust couvre construction,
+  sérialisation, SPARQL, parcours et analyses de qualité/centralité ; Python et C#
+  ont des annexes et contenus spécifiques, avec des bibliothèques RDF distinctes.
+  La prose Rust décrit le périmètre et la particularité mesurée de GROUP_CONCAT sans
+  prétendre à une parité de résultats ; aucune cellule exécutable, sortie ou compteur
+  n''a changé.'
+audit_kind: manual

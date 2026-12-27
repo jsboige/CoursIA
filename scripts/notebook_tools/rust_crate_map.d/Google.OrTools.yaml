@@ -1,0 +1,18 @@
+bibliotheque: Google.OrTools
+cote: csharp
+cibles:
+  - type: crate
+    description: 'CP-SAT : contraintes entières. Demande la bibliothèque OR-Tools sur la machine : `ORTOOLS_PREFIX=/opt/ortools`
+      et `RUSTFLAGS=''-Clink-arg=-lprotobuf''` sous WSL.'
+    crate: cp_sat
+    version: 0.4.1
+    amorce: :dep cp_sat = "0.4.1"
+    preuve: MyIA.AI.Notebooks/Sudoku/Sudoku-10-CP-SAT-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Programmes linéaires et entiers.
+    crate: highs
+    version: 2.4.0
+    amorce: :dep highs = "2.4.0"
+    preuve: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

@@ -1,0 +1,16 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA
+python_sha: 90425360c4e05e44d012ba20312d16419074fdf8
+csharp_sha: 0110e8a6d53ed7b8dd8662f138775ea28972fea0
+content_python_sha: 6b1b55e0224e130ff7b2dbb86c180f878553b9047a5f60b55ed8d0c2218c3226
+content_csharp_sha: 5a0e30b8a696b035328cf92d66574baa16883f95bcef0e09ec7a10611ad0f471
+reason: 'relecture firsthand des deux carnets a la tete de la branche reconstruite
+  (521b8702152, rebasee sur main b1e691d9e27) : drift vs main = renommage de la tranche
+  1b, markdown seul. Cote Python (DecPyMC-07-Sequential-Python.ipynb, 43 cellules,
+  13 code) : 6 cellules markdown (0, 34, 37, 38, 39, 41) dont les liens passent au
+  suffixe -Python, 0 cellule de code, de sortie ou d''execution_count touchee, metadata
+  papermill.input_path au basename du nouveau nom. Cote C# (DecInfer-07-Sequential.ipynb,
+  59 cellules, 15 code) : cellule 1 seule (table de correspondance + ligne du registre)
+  pointant vers les noms -Python. Structure, ids et contenu calcule inchanges ; aucune
+  re-execution due (markdown seul).'
+audit_kind: manual

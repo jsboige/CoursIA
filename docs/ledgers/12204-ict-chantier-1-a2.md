@@ -1,7 +1,7 @@
 # Chantier 1 — tranche A2 : l'opération 1 (*Recoordonner*) passe de `RAPPORTE` à `FIRSTHAND`
 
 **EPIC** : [#12204](https://github.com/jsboige/CoursIA/issues/12204) · **lane** `myia-ai-01:CoursIA` · **date de mesure** 2026-09-01
-**Tranches sœurs** : [A3](12204-ict-chantier-1-a3.md) (opérations 3, 9) · [audit froid](../transients/2026-08-24-12204-ict-chantier-1-audit-froid.md) (les 14 opérations, trois axes)
+**Tranches sœurs** : [A3](12204-ict-chantier-1-a3.md) (opérations 3, 9) · [audit froid](12204-ict-chantier-1-audit-froid.md) (les 14 opérations, trois axes)
 
 ## Ce que cette tranche fait, et ce qu'elle ne fait pas
 
@@ -18,7 +18,7 @@ Elle ne touche à aucune autre opération. Elle ne promeut ni ne dégrade le nom
 
 ## Attestation 1 — MGS-21, *Représentation contre algorithme* (empirique)
 
-`MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb`
+`MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme-CSharp.ipynb`
 État mécanique mesuré : **9 cellules code / 9 exécutées / 9 avec sorties / 0 erreur**, kernel `.net-csharp`.
 
 Plan factoriel **2 × 2** pré-enregistré — deux algorithmes (PSO à vélocité, GA) × deux représentations (R1 continue + arrondi, R2 permutation + échange) — à **problème, budget et graines identiques** (population 40 × 200 générations, graines {0, 1, 7, 42}, évaluations instrumentées). Le critère de dominance est fixé **avant** l'exécution.
@@ -36,9 +36,9 @@ Plan factoriel **2 × 2** pré-enregistré — deux algorithmes (PSO à vélocit
 
 ## Attestation 2 — Sudoku-13, *le Sudoku comme regex symbolique* (empirique)
 
-`MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Csharp.ipynb` (**20/20 exécutées, 0 erreur**)
+`MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb` (**20/20 exécutées, 0 erreur**)
 `MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb` (**11/11 exécutées, 0 erreur**)
-Companion : `Sudoku-12-Z3-Csharp.ipynb` (**19/19 exécutées, 0 erreur**)
+Companion : `Sudoku-12-Z3-CSharp.ipynb` (**19/19 exécutées, 0 erreur**)
 
 C'est l'attestation la plus littérale de l'énoncé : **une même contrainte** — le Sudoku comme intersection de contraintes régulières — **trois formes d'émission**, **trois destins**, que le notebook tabule lui-même :
 
@@ -54,7 +54,7 @@ Le notebook distingue par ailleurs **reconnaître** de **résoudre**, et note qu
 
 ## Attestation 3 — `conway_lean/Conway/Life.lean` (Lean-formel)
 
-`MyIA.AI.Notebooks/SymbolicAI/Lean/conway_lean/Conway/Life.lean`
+`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life.lean`
 
 Le module porte **deux recoordinations emboîtées**, chacune justifiée par une mesure et non par un goût :
 

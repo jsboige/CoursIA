@@ -20,6 +20,8 @@ Ces tests couvrent :
     4. `--update --pair X --family Y` -> argparse.error (mutuellement exclusifs)
     5. Le registre de reference reste byte-identique apres chaque test
        (chaque test restore via backup).
+    6. `--update --pair X` sans `--by` non vide -> argparse.error, rien
+       n'est ecrit (#32391)
 
 Depuis #8542 (Option C) le registre est le **repertoire** `twin_pairs.d/`
 (un fichier par paire + `_schema.yaml` documentaire). La fixture sauvegarde
@@ -65,6 +67,40 @@ def _load_module():
 ctp = _load_module()
 
 
+# Borne la copie du registre (sentinelle main-red #27163, 3 rouges consecutifs
+# meme signature #16288). La fixture d'origine copiarait le registre COMPLET --
+# 264 paires + 4224 audits file-per-audit (4489 fichiers) -- et `load_registry`
+# les charge tous en memoire. `test_..._succeeds_on_existing_pair` fait deux
+# `load_registry` + un sous-processus qui en fait un troisierme : sous xdist
+# `-n 4` sur un cgroup 4 Gio, ce pic (~0.57 Gio mesure) OOM le worker a 99 % et
+# bloque TOUS les merges de la flotte. La croissance du registre (17 fichiers
+# entre le dernier vert cdf792ad et le 1er rouge 7280568f/#26896) a franchi le
+# seuil. Le test n'a besoin que de la cible + quelques soeurs pour son invariant
+# "seule la cible changee, les autres byte-identiques" : une borne fixe rend le
+# pic constant, independant de la croissance du registre.
+_BOUNDED_PAIRS = 8
+
+
+def _bounded_registry_copy(src: Path, dst: Path, max_pairs: int) -> None:
+    """Copie `_schema.yaml` + jusqu'a `max_pairs` paires (fichier d'intention
+    `<slug>.yaml` + sous-repertoire `<slug>/` de audits file-per-audit).
+
+    Deterministe : premieres paires par tri alphabetique. La cible du test est
+    `all_pairs[0]` (le nom "Search-1 StateSpace" n'est plus dans le registre)
+    = premiere paire = toujours presente dans la borne.
+    """
+    dst.mkdir(parents=True)
+    schema = src / "_schema.yaml"
+    if schema.is_file():
+        shutil.copy2(schema, dst / "_schema.yaml")
+    pair_files = sorted(f for f in src.glob("*.yaml") if not f.name.startswith("_"))
+    for pf in pair_files[:max_pairs]:
+        shutil.copy2(pf, dst / pf.name)
+        audit_dir = src / pf.stem
+        if audit_dir.is_dir():
+            shutil.copytree(audit_dir, dst / pf.stem)
+
+
 @pytest.fixture
 def registry_copy(tmp_path):
     """Copie PRIVEE du registre, passee au script via `--registry`.
@@ -93,7 +129,7 @@ def registry_copy(tmp_path):
             "rendrait la suite verte sans rien garder (regression #8586)."
         )
     copy = tmp_path / REGISTRY_DIR.name
-    shutil.copytree(REGISTRY_DIR, copy)
+    _bounded_registry_copy(REGISTRY_DIR, copy, _BOUNDED_PAIRS)
     return copy
 
 
@@ -168,7 +204,7 @@ def test_update_with_pair_selector_succeeds_on_existing_pair(registry_copy):
     # SHAs courants pour comparaison (HEAD working tree).
     def _cur_sha(rel_path: str) -> str | None:
         r = _sp.run(
-            ["git", "ls-tree", "HEAD", "--", rel_path],
+            ["git", "-c", "core.quotePath=false", "ls-tree", "HEAD", "--", rel_path],
             capture_output=True, text=True, cwd=str(REPO_ROOT),
         )
         if r.returncode != 0 or not r.stdout.strip():
@@ -211,7 +247,7 @@ def test_update_with_pair_selector_succeeds_on_existing_pair(registry_copy):
         _audit_d[_k] = _BOGUS_SHA
     last_audit_file.write_text(ctp._dump_audit_yaml(_audit_d), encoding="utf-8")
 
-    result = _run_update(registry_copy, "--pair", target_name)
+    result = _run_update(registry_copy, "--pair", target_name, "--by", "test")
     assert result.returncode == 0, (
         f"--update --pair {target_name!r} aurait du reussir. "
         f"stdout={result.stdout!r} stderr={result.stderr!r}"
@@ -268,7 +304,8 @@ def test_update_with_pair_selector_refuses_on_unknown_pair(registry_copy):
     Important : on doit obtenir un message qui liste des noms connus
     pour que l'agent puisse corriger son selecteur.
     """
-    result = _run_update(registry_copy, "--pair", "ThisPairDoesNotExist-9999")
+    result = _run_update(registry_copy, "--pair", "ThisPairDoesNotExist-9999",
+                         "--by", "test")
     assert result.returncode != 0, (
         f"--pair <unknown> aurait du echouer. "
         f"stdout={result.stdout!r} stderr={result.stderr!r}"
@@ -296,4 +333,52 @@ def test_update_with_pair_and_family_is_mutually_exclusive(registry_copy):
     assert "mutuellement exclusifs" in combined or "incompatible" in combined, (
         f"Message d'incompatibilite attendu. "
         f"stdout={result.stdout!r} stderr={result.stderr!r}"
+    )
+
+
+def _registry_snapshot(registry: Path) -> dict[str, bytes]:
+    """Octets de chaque fichier de la copie, indexes par chemin relatif."""
+    return {
+        f.relative_to(registry).as_posix(): f.read_bytes()
+        for f in sorted(registry.rglob("*")) if f.is_file()
+    }
+
+
+@pytest.mark.parametrize("by_args", [(), ("--by", ""), ("--by", "   ")],
+                         ids=["sans-by", "by-vide", "by-blanc"])
+def test_update_without_by_refuses_and_writes_nothing(registry_copy, by_args):
+    """`--update --pair <existing>` sans `--by` non vide est refuse (#32391).
+
+    Avant le garde : `update_pair` heritait `by` du dernier audit, et
+    l'attestation neuve (SHAs et date du jour) sortait signee de la lane
+    precedente -- exit 0, rien ne le signalait. La cible est rendue stale
+    comme dans le test de succes ci-dessus : sans le garde, `--update`
+    ECRIRAIT un fichier d'audit, donc ce controle echoue sur le code d'avant.
+    """
+    import yaml as _yaml
+
+    pairs = ctp.load_registry(registry_copy)
+    assert pairs, "registre vide"
+    target_name = pairs[0]["name"]
+    audit_dir = ctp._audit_dir(registry_copy, ctp._slug(target_name))
+    audit_files = sorted(audit_dir.glob("*.yaml"))
+    assert audit_files, f"aucun audit file-per-audit pour {target_name!r} : {audit_dir}"
+    last = audit_files[-1]
+    data = _yaml.safe_load(last.read_text(encoding="utf-8"))
+    for key in ("python_sha", "csharp_sha", "content_python_sha", "content_csharp_sha"):
+        data[key] = "0" * 40
+    last.write_text(ctp._dump_audit_yaml(data), encoding="utf-8")
+
+    before = _registry_snapshot(registry_copy)
+    result = _run_update(registry_copy, "--pair", target_name, *by_args)
+
+    assert result.returncode == 2, (
+        f"--update sans --by non vide aurait du etre refuse (rc 2). "
+        f"rc={result.returncode} stdout={result.stdout!r} stderr={result.stderr!r}"
+    )
+    assert "--by" in result.stderr and "#32391" in result.stderr, (
+        f"Le refus doit nommer --by et #32391. stderr={result.stderr!r}"
+    )
+    assert _registry_snapshot(registry_copy) == before, (
+        "Le registre a change alors que --update a ete refuse."
     )

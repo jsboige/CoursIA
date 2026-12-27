@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: af76d28d6f50fcc62b4af19aade9ca68f789f366
+csharp_sha: e2796dad46662529622debef312bcce5cbe45022
+content_python_sha: a116b2cc3cfcf6131158527d08c457a682c0fcd4dd1c6b175d68e7695cc435db
+content_csharp_sha: 60597661a4d7bba839bae35ad2fad4f0d23460c21465bee02b052112d60e27ec
+rust_sha: e758507fe9e1a91260ed97f36868042c360ad864
+content_rust_sha: 551124f84059ce0d0d4ea3dd3cf4304fe9c623c770690ebea6beb228be58b114
+reason: 'relu les deux carnets : consigne du travail 5, paragraphe BQP duplique retire,
+  commentaire de la cellule 11 Python re-execute isolement ; jumeau Rust inchange'
+audit_kind: manual

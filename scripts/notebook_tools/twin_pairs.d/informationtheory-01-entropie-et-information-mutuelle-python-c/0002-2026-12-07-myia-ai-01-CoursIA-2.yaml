@@ -1,0 +1,9 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: ab3c9e01994f4c5bd36c86fd5d36e59a9032f85c
+csharp_sha: 58e7a7efb72f95d830703b91d279206ce84c8cc3
+content_python_sha: 9a0bb94dea1849863370a60e702b000d89c73f555993be4d6855e88c7727ff9f
+content_csharp_sha: b510d4717c70e0cdde94bc78d1a45834787f0c6cfbfeca6453ec4133f013a567
+reason: 'Edition markdown seule : ligne de navigation ajoutee au jumeau C# du carnet
+  01 (miroir de celle du carnet Python), dans la PR #30681'
+audit_kind: manual

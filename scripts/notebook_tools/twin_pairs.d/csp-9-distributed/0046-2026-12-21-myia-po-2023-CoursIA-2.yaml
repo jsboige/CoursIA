@@ -1,0 +1,14 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: e6e93c0682417fd14d53244dc877bc22d6fa3a8a
+csharp_sha: 3efb63c06b72a43cb62986d914710feb31ebef6c
+content_python_sha: b370c24333d75d350e895711651d06b46b029d8aa052bd3ed96f2083a1bacab9
+content_csharp_sha: c0d2832ade695f9da8d0266915fd6b13a5e4c48bc58541d6fa7455c86fadb886
+rust_sha: 7ed0cafd99c3633d029b34f1bb7985f9f4c7ec56
+content_rust_sha: af4a8316ca141d4ea1270107fc5c488f5c66f3a271090107b5b83985d997ee4d
+reason: 'Lecture firsthand des 3 carnets : conversion markdown-only des credits (nom
+  reel Tristan Dhersin -> login GitHub mesure TristanBrouille) cote Python (PR fournee
+  4, commit cc804826a4) et cote Rust (4 cellules, commit e45a7c402a) ; le jumeau C#
+  ne porte aucune ligne de credit (0 occurrence du nom reel verifiee). Aucun code
+  ni aucune sortie touche, empreintes de contenu inchangees.'
+audit_kind: manual

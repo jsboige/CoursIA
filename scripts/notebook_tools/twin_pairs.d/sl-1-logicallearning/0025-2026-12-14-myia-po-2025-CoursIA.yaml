@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2025:CoursIA
+python_sha: a994e247682c5b5ef494e7c499834cc1880140c1
+csharp_sha: d7839e5eb501673ca5aba2e98ed6cb69c4362fdf
+content_python_sha: d25319f63e7821d0e33bdf259b384c15019d391d150ee91aa2ea5c1db086ddcb
+content_csharp_sha: 8b018ea89b7e9c731d96fb89c9b5c336f8e3bb8a2740f3ff7d1c071376e65e68
+reason: 'Python ajoute un contre-exemple synthétique exécuté : une hypothèse conjonctive
+  cohérente se trompe hors échantillon ; C# conserve sa comparaison sur le restaurant
+  et son vote approché sur les frontières, sans ce témoin. Les mécanismes CBH et Candidate
+  Elimination préexistants restent en place des deux côtés ; cette différence pédagogique
+  est explicite et ne revendique pas de parité du témoin.'
+audit_kind: manual

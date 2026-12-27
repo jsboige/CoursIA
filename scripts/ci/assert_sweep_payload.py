@@ -20,11 +20,12 @@ point: the organ's own breakage becomes visible instead of reading green.
 
 ## Run
 
-    python scripts/review_coverage.py --dry-run | tee sweep.json
+    python scripts/coordination/review_coverage.py --dry-run | tee sweep.json
     python scripts/ci/assert_sweep_payload.py sweep.json
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 
@@ -62,11 +63,30 @@ def check(raw: str) -> tuple[bool, str]:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
-        print("usage: assert_sweep_payload.py <fichier-stdout>", file=sys.stderr)
-        return 2
+    parser = argparse.ArgumentParser(
+        prog="assert_sweep_payload.py",
+        description=(
+            "Controle positif du balayage review_coverage : verifie que la "
+            "capture stdout est un PAYLOAD de balayage effectif (et non une "
+            "sortie vide ou non-JSON)."
+        ),
+    )
+    parser.add_argument(
+        "capture",
+        metavar="FICHIER-STDOUT",
+        help="capture stdout de `review_coverage.py --dry-run`",
+    )
     try:
-        with open(argv[0], encoding="utf-8") as handle:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        # argparse a deja affiche son message. Le code 0 est la sortie propre
+        # de `--help` : ce n'est pas une invocation mal formee, c'est une
+        # demande d'aide. On le laisse passer tel quel, sinon `--help` rend 2
+        # et l'outil parait casse a tout agent qui veut lire son contrat
+        # (#28964).
+        return int(exc.code or 0)
+    try:
+        with open(args.capture, encoding="utf-8") as handle:
             raw = handle.read()
     except OSError as exc:
         # NEVER fail open: an unreadable capture is indistinguishable from a

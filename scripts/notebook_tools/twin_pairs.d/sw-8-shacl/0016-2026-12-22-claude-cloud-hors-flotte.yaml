@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 32e9090dc11e372228fef500c93e4111e45634a9
+csharp_sha: eefec648d74b851b8ca6c23eeb84cba99e0a6422
+content_python_sha: df4c78414b5014d88fb9c0465f49a4d9b1f553afe18101f853c90a83915b9c9c
+content_csharp_sha: fe325263ebcdedb9047630b4fcbd8728ceb7dd638b3a6d9a1f067910c141f046
+rust_sha: e0366954a6af8c4128b9c9aa9da1e10e874d919b
+content_rust_sha: 795d4a6a87aa15c8e29c154d0731b8b8488eb64e209b844bf246a0c854ce6d7e
+reason: Les trois langages disent que tout resultat, quelle que soit sa severite,
+  rend le graphe non conforme et que la severite sert au tri par l application. Differe
+  la facon de filtrer (allow_warnings en Python, lecture de report.Results en C#,
+  sans_violation en Rust).
+audit_kind: manual

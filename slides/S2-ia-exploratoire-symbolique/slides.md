@@ -78,6 +78,10 @@ layout: cover
 - Définition mouvante:
   - Automates  Calculateur  Algorithmes  Bases de connaissances  Systèmes experts  Systèmes probabilistes  Apprentissage profond  ?
 - 4 types d'approches:
+  - Penser comme l'homme
+  - Penser de façon rationnelle
+  - Agir comme l'homme
+  - Agir de façon rationnelle
   - Notre angle principal: « Agir de façon rationnelle »
   - Conception d'agents
 
@@ -122,6 +126,39 @@ layout: cover
 - **2010s** : Big data, deep learning, chatbots, smart contracts, cloud, architectures hybrides
 
 <img src="./images/img_003.png" alt="Chronologie de l'IA des années 1990 aux années 2010 : agents, data mining, deep learning" style="display:block; margin:10px auto; max-width:100%;">
+
+<style scoped>
+/* Quatorze puces puis une figure pleine largeur : la derniere puce « 2010s »
+   s'ecrivait sur le pied de page et la ligne suivante sortait du canvas.
+   Mesure `scan_slidev_overflow --threshold 0.0005 --rows 10` : ink 0.0090. */
+:deep(ul) { font-size: 0.72em !important; }
+:deep(li) { margin: 0 !important; line-height: 1.12 !important; }
+img { max-height: 110px !important; }
+</style>
+
+
+---
+
+
+# 1950 : ce que le texte de Turing propose
+
+Turing ne définit pas la pensée : il **remplace la question**.
+
+<div style="border-left:3px solid rgba(128,128,128,0.45); padding-left:0.6em; margin:0.35em 0; font-style:italic;">
+« I propose to consider the question, "Can machines think?" » … « Instead of attempting such a definition I shall replace the question by another. »
+</div>
+
+Deux programmes cohabitent dans le même article :
+
+- **simuler l'adulte** — la voie suivie jusqu'aux grands modèles de langue ;
+- **simuler l'enfant** (§7, <em>Learning Machines</em>) : « Instead of trying to produce a programme to simulate the adult mind, why not rather try to produce one which simulates the child's? »
+
+Il formule lui-même l'objection décisive — <em>Lady Lovelace's Objection</em> : « The Analytical Engine has no pretensions to originate anything. » Sa réponse n'est pas une preuve : c'est le programme de l'enfant.
+
+<div style="font-size:0.72em; opacity:0.85; margin-top:0.6em; border-top:1px solid rgba(128,128,128,0.4); padding-top:0.35em;">
+Regard contemporain — M. Gromov, entretien Jaimungal (<a href="https://www.youtube.com/watch?v=010zB6EpJYQ">010zB6EpJYQ</a>, 00:08:18–00:08:30) : « Mathematic of Turing, it's almost common sense, except that it's brought to fruition mathematically. »<br>
+Source : A. M. Turing, <em>Computing machinery and intelligence</em>, <em>Mind</em> 59 (1950), 433–460.
+</div>
 
 
 ---
@@ -204,12 +241,24 @@ layout: cover
 - **Procédurale**
   - Automates
   - Algorithmes
+- **Exploratoire** : Recherche de chemin, Escalades, Arbres de jeux, Satisfaction de contraintes
+- **Symbolique** : Raisonnement, Bases de connaissances, Solveurs, Planificateurs, Smart-contracts
+- **Probabiliste** : Modèles graphiques, Réseaux de décision, Politiques Markoviennes, Théorie des jeux
 
 <div class="image-row">
 <img src="./images/img_007.jpg" height="150" alt="Intelligence procedurale">
 <img src="./images/img_008.png" height="150" alt="Automates">
 <img src="./images/img_009.jpg" height="150" alt="Algorithmes">
 </div>
+
+<style scoped>
+/* La classe `image-row` n'a aucun style dans ce deck : les trois figures
+   s'empilaient, chacune en pleine largeur, et des la deuxieme le bas du canvas
+   etait franchi. L'attribut HTML `height="150"` est ecrase par le CSS de l'image
+   qui impose la largeur. Mesure : ink 0.1020. */
+:deep(.image-row) { display: flex !important; gap: 10px !important; align-items: flex-start !important; justify-content: center !important; }
+:deep(.image-row img) { height: 150px !important; width: auto !important; max-width: 32% !important; object-fit: contain !important; }
+</style>
 
 
 ---
@@ -229,7 +278,15 @@ layout: cover
 
 # Intelligence de la recherche
 
-- Intelligences
+**Type :** Exploratoire
+
+| Inférence | Modèles | Apprentissage | Agents |
+|---|---|---|---|
+| Recherche de chemin | Cartes heuristiques | Apprentissage de carte | Fondés sur des buts |
+| | | Meta-learning | |
+| Exploration locale | Modèles paramétriques | Descente de gradient | Fondés sur un modèle |
+| | | Algorithmes génétiques | Agents Evolutifs |
+| Satisfaction de contraintes | Modèles de contraintes | Meta-heuristiques | |
 
 
 ---
@@ -237,7 +294,15 @@ layout: cover
 
 # Intelligence de la pensée logique
 
-- Intelligences
+**Type :** Symbolique
+
+| Inférence | Modèles | Apprentissage | Agents |
+|---|---|---|---|
+| Raisonnement | Bases de connaissances | Apprentissage inductif | Fondés sur des connaissance |
+| | | Apprentissage déductif | Fondés sur des hypothèses |
+| | | Solveurs SMTs | Agents optimiseurs |
+| | Plans | Planificateur | Fondés sur des buts |
+| | Smart-contracts | Maintenance de la vérité | Agents certifiants |
 
 
 ---
@@ -245,7 +310,14 @@ layout: cover
 
 # Intelligence de l'incertitude
 
-- Intelligences
+**Type :** Probabiliste
+
+| Inférences | Modèles | Apprentissage | Agents |
+|---|---|---|---|
+| Inférence Bayésienne | Modèles graphiques | Apprentissage Bayésien | Agents diagnostic |
+| | Réseaux de décision | Système expert | Fondés sur l'utilité |
+| Recherche de politique | Processus de Markov | Apprentissage par renforcement | Agents politiques |
+| Analyse stratégique | Modèles stratégiques | Minimisation de regret | Agents stratégiques |
 
 
 ---
@@ -497,7 +569,21 @@ layout: two-cols
 - Si + de cannibales que de missionnaires d'un côté ou l'autre
   - ils se font manger
 
-![w:500 center](./images/img_024.png)
+![Illustration du probleme des missionnaires et des cannibales](./images/img_024.png)
+
+<style scoped>
+/* Le theme plafonne toute image de paragraphe a 65vh (702 px sur un canvas de
+   1080) : le titre, quatre lignes de puces et cette figure ne tiennent pas
+   ensemble, et le
+   bas de l'illustration sortait du canvas. Mesure : ink 0.6790.
+   L'image n'est atteignable par AUCUN selecteur de ce bloc (ni `img`, ni
+   `:deep(img)`, ni une classe porteuse, ni l'attribut `width`, ni un style
+   inline : cinq iterations, encre inchangee). Le levier qui reste est donc le
+   bloc de puces, qui lui repond : on lui rend la hauteur dont la figure a
+   besoin. */
+:deep(li) { font-size: 0.8em !important; margin: 0 !important; line-height: 1.2 !important; }
+:deep(ul) { margin-bottom: 0 !important; }
+</style>
 
 
 ---
@@ -674,6 +760,13 @@ layout: two-cols
 <img src="./images/img_034.png" width="380">
 <img src="./images/img_035.png" width="380">
 
+<style scoped>
+/* Quatre figures empilees a 380 px dans la colonne de droite : la troisieme
+   rangee de la sequence sortait sous le canvas. Mesure : ink 0.0070.
+   `max-height` par figure, la largeur suit le rapport d'aspect. */
+img { max-height: 125px !important; width: auto !important; }
+</style>
+
 
 
 ---
@@ -755,6 +848,18 @@ layout: two-cols
 
 - **Ontologie:** étude de ce qui existe
 - **Epistémologie:** étude de ce qui peut être connu
+- **Logique propositionnelle**, **logique du premier ordre**, **d'ordre supérieur**
+- **Logiques modales** (dont la **logique temporelle**)
+- **Logiques polyvalentes**, **logiques probabilistes**, **logique floue**, **théorie des probabilités**
+- **Logiques non-monotones**
+
+| Langage | Position ontologique | Position épistémologique |
+|---------|----------------------|--------------------------|
+| Logique propositionnelle | faits | vrai/faux/inconnu |
+| Logique du premier ordre | faits, objets, relations | vrai/faux/inconnu |
+| Logique temporelle | faits, objets, relations, temps | vrai/faux/inconnu |
+| Théorie des probabilités | faits | degré de croyance ∈ [0,1] |
+| Logique floue | faits + degré de vérité ∈ [0,1] | intervalle de valeur connu |
 
 
 ---
@@ -780,6 +885,12 @@ layout: two-cols
 <img src="./images/img_041.png" width="380">
 <img src="./images/img_042.png" width="380">
 <img src="./images/img_043.png" width="380">
+
+<style scoped>
+/* Trois figures empilees a 380 px : les diagrammes de Venn de la derniere
+   rangee sortaient du canvas. Mesure : ink 0.1870. */
+img { max-height: 170px !important; width: auto !important; }
+</style>
 
 
 
@@ -886,6 +997,12 @@ layout: two-cols
 <img src="./images/img_044.png" width="380">
 <img src="./images/img_045.png" width="380">
 <img src="./images/img_046.png" width="380">
+
+<style scoped>
+/* Trois figures empilees a 380 px sous douze puces : la seconde table
+   (coordonnees de la grille Wumpus) sortait sous le canvas. Mesure : ink 0.0330. */
+img { max-height: 170px !important; width: auto !important; }
+</style>
 
 
 
@@ -1071,6 +1188,13 @@ layout: two-cols
   - Non-divulgation
 
 <img src="./images/img_054.png" width="200" alt="Smart contracts">
+
+<style scoped>
+/* La colonne de gauche enchaine deux sections de puces et deux figures
+   intercalees : la pile de couches « Trust / Proof / Logic / … » sortait sous le
+   canvas, sa derniere ligne etant deja sur le pied de page. Mesure : ink 0.2110. */
+img { max-height: 150px !important; width: auto !important; }
+</style>
 
 
 

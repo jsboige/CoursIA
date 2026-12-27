@@ -1,0 +1,8 @@
+date: '2026-12-11'
+by: myia-po-2027:CoursIA-2
+python_sha: 58192f1c29849f7f04ee6366a3507ac475a2007f
+csharp_sha: c8e4f2691e866d76b46c33a2a0200621ae622a46
+content_python_sha: 03801a1223db042b27b9115b0b8b1238732121c7c68af66e969c5e4e3351c1bf
+content_csharp_sha: 6510544bf4f01739e3abc518e1c7c9d1b55b12af0a8c8f10471b6e0846f6fce0
+reason: 'Re-scellée sur place sur le blob final 58192f1c après re-execution papermill avec vrai LLM (qwen3.6-35b-a3b, 56 cellules 0 erreur, banner VRAI LLM) et normalisation papermill au basename. Le Python affiche désormais les sorties réelles du run (lecture dynamique cellule 42 : 4/4/0/100% direct, 9/5/4/56%/50% CoT) ; le jumeau C# reste en repli déterministe (inchangé, csharp_sha conservée). Parité par design : lecture qualitative identique, nombres propres à chaque carnet.'
+audit_kind: manual

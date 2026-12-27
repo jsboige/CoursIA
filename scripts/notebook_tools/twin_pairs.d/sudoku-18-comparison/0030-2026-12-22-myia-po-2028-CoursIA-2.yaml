@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: a614631f0b6fbaba2a94a5c32704881a47b9dea5
+csharp_sha: df0353f272c25d0f37e265f776c6f4ade39dee78
+content_python_sha: a9da1a6b937813eeb0f7296cb6af80cc60e6c454b26410ecfdf41abc585f4b9f
+content_csharp_sha: 4fb313578481f7a332370c44ff54fabaa145801ad9d3d7649e1b8994393f9db6
+reason: 'Manual review of both Sudoku-18 C# and Python notebooks: matched the final
+  synthesis cells (65/66); only the C# language label was corrected from Python to
+  C# and French accents were normalized, with code, outputs, and benchmark claims
+  unchanged.'
+audit_kind: manual

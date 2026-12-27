@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/md_table_sweep_comment.py -- distribution of
+"""Tests for scripts/notebook_tools/prose/md_table_sweep_comment.py -- distribution of
 the nocturnal markdown-table-guard verdict on a rendezvous issue (#13660, See
 #13663 implementation).
 
@@ -33,7 +33,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from md_table_sweep_comment import (  # noqa: E402
+from prose.md_table_sweep_comment import (  # noqa: E402
     MARKER_END,
     MARKER_START,
     _code_wrap,

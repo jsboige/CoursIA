@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA
+python_sha: 642ff712cead701690cd0e55127178dc764ea280
+csharp_sha: 74b18ac739bd6b73ab44ecf01613fd76f036f6ac
+content_python_sha: 96f7237a314b8afcf21d6683f8a8e151ddaaa6d076381cb0a80889ff6df375a3
+content_csharp_sha: 914b2451a202c1255d99217339e1a72ebfbf873c18556ec1091c44fb08a5f456
+reason: 'Attestation reseellee sur la tete courante, en derniere operation : l''entree
+  precedente pointait un blob python jamais publie (etat transitoire de l''arbre,
+  refuse par le garde d''orphelines). Le carnet Python porte les commentaires des
+  cellules 6 et 13 demandes par la garde check_uncommented_code et a ete re-execute
+  de bout en bout ; le jumeau C# n''est pas modifie.'
+audit_kind: manual

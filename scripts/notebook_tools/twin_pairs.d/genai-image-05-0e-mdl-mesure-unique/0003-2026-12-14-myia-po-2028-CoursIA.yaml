@@ -1,0 +1,18 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: be3fee18b998caa22a355f1ebfc2ed54fb9a381e
+csharp_sha: 16704965f56ef47a51eba4130d2adbb4a627e3d1
+content_python_sha: 4a681178b7f4f3b12ddfa2b3e8864cd937a8efb3acd005ac4954d7fcf40ab2a5
+content_csharp_sha: 74186a4b9aae3f10160bc9f9728d36eb227221ffb4273e0f93d16b0d05721381
+reason: 'Les deux carnets ont ete relus cellule par cellule (20 cellules, 6 code de
+  part et d''autre) apres le refus asymetrique. Delta Python depuis l''attestation
+  0002 (blob 849eac07) : quatre lignes de commentaire ajoutees dans la cellule 9 (id
+  3e017edf) pour l''organe du code non commente (#26690) -- 262 jetons identiques
+  hors commentaires et blancs sur les 6 cellules de code, sorties identiques au texte
+  (concatenation des chunks stream), execution 6/6 rejouee, 0 erreur. Les sept programmes
+  listes sont strictement identiques aux sept programmes du C# (memes carnets, memes
+  fonctions) et chacune des sept lignes mesurees du Python rejoue egale, nombre pour
+  nombre, la table ''attendus'' du C# (cellule 9, id c05-0e-cs-cd09), qui les asserte
+  toutes a l''execution. Aucune ligne de code ni de sortie n''a bouge : le C# n''a
+  rien a reprendre, la parite semantique est conservee.'
+audit_kind: manual

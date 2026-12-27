@@ -31,7 +31,19 @@ Additional exclusions:
     a wrapped line) is legitimate;
   - the character AFTER the queue must not continue a word -- TeX command
     names are maximal alpha runs, so `$	o$` matches (`\\to`) but a TAB
-    before "optionnel" does not (`op` is not `\\top` there).
+    before "optionnel" does not (`op` is not `\\top` there);
+  - in a display block written in layout (`$$` alone on its first line AND
+    on its last one -- "alone" meaning blanks only, so an opener carrying
+    trailing spaces or tabs still counts), the FIRST line break is layout,
+    not an eaten `\\n`: a formula starting with the utility `u_1(x, y)` was
+    read as `\\nu` (#30299, four false positives). The line breaks that
+    follow the first formula line are still examined: an eaten `\\n` on the
+    second line of such a block is indistinguishable from a formula line
+    that merely starts with a queue letter (`u_2(a, b)`, `e^{i\\pi}`), and
+    closing the hole would blind the organ to the measured defect form
+    (#20145: `VT + LF + arepsilon`). The residual is declared, not hidden:
+    measured 2026-12-04 over the corpus, 87 display blocks have the layout
+    shape and ZERO of them has a later line starting with a queue letter.
 
 Exit codes:
     0 -- no occurrence found
@@ -42,6 +54,7 @@ Exit codes:
 Usage:
     python check_latex_control_chars.py                       # whole repo
     python check_latex_control_chars.py --path <file.ipynb>   # single notebook
+    python check_latex_control_chars.py <file.ipynb>          # single notebook (positionnel)
     python check_latex_control_chars.py --pr-diff BASE HEAD   # PR diff scope
     python check_latex_control_chars.py --json                # JSON output
 """
@@ -69,16 +82,33 @@ CTRL = {
 # two measured `\approx` went undetected -- the coverage test compares
 # against the seven escapes, never against this table.
 QUEUES = {
-    "t": {"heta", "imes", "ext", "op", "au", "ilde", "o"},
+    # #30299 -- census of the corpus (75 355 command occurrences in 2 379
+    # notebooks): the t-commands with at least 10 occurrences whose queue
+    # was missing. `frac` alone weighs 506 (`\tfrac`), and six eaten ones in
+    # a single cell (GameTheory-11e, 30d92c4f) stayed invisible to the organ
+    # while it reported four false positives on the same sweep. Below that
+    # count (`\textstyle`, `\triangleright`, `\triangle`) the queue is not
+    # added: each one is a new surface for a false positive.
+    "t": {"heta", "imes", "ext", "op", "au", "ilde", "o",
+          "frac", "anh", "exttt", "ag", "an"},
     "n": {"eg", "abla", "otin", "ewline", "eq", "e", "u"},
-    "r": {"ightarrow", "angle", "ho", "floor", "ight"},
+    # #30308, corpus census 2026-12-04: \rceil 73, \rvert 67,
+    # \rVert 63 occurrences.
+    "r": {"ightarrow", "angle", "ho", "floor", "ight",
+          "ceil", "vert", "Vert"},
     "f": {"orall", "rac", "rown", "lat"},
     "v": {"ee", "dash", "arphi", "ec", "ert", "arnothing", "arepsilon"},
-    "b": {"eta", "egin", "igcup", "ot", "ar", "inom"},
+    # #30308, corpus census 2026-12-04: \big 441, \bmod 106,
+    # \bigr 62, \bigl 61,
+    # \boxed 41, \bigcap 31 occurrences.
+    "b": {"eta", "egin", "igcup", "ot", "ar", "inom",
+          "ig", "mod", "igr", "igl", "oxed", "igcap"},
+    # #30308, corpus census 2026-12-04: \arg 47 occurrences.
     "a": {"pprox", "lpha", "ngle", "leph", "st", "top",
-          "rccos", "rcsin", "rctan", "rray", "malg"},
+          "rccos", "rcsin", "rctan", "rray", "malg", "rg"},
 }
-MAXQ = 10
+# Derive the bound so every declared queue remains reachable.
+MAXQ = max(len(queue) for queues in QUEUES.values() for queue in queues)
 EXCLUDED_DIRS = ("/_archive/", "/.ipynb_checkpoints/", "/.lake/")
 EXCLUDED_SUFFIX = "_output.ipynb"
 
@@ -155,6 +185,28 @@ def find_defects(source) -> list[dict]:
     hits = []
     for start, end in math_scopes(text):
         seg = text[start:end]
+        # #30299 -- display block in layout: the opener `$$` and the closer
+        # `$$` each sit alone on their line. Its first line break is layout,
+        # not an eaten `\n`. Measured on 87 blocks of the corpus: the 4 false
+        # positives (GameTheory-02c and 11f, Python and C# twins) all have
+        # this shape, with a formula starting with `u_1(x, y)` / `u_i(I, I)`
+        # that the queue `u` of `\nu` matched. BOTH sides are required: when
+        # the closer is glued to the formula, the leading line break is still
+        # examined, so a glued eaten `\nu` / `\nabla` stays a hit; and in a
+        # block whose first formula line starts with an eaten `\n`, the
+        # escape is caught one position later (the second LF).
+        # Both sides are tested on the SAME footing: the opener line must be
+        # blank up to its first LF, whatever trailing blanks it carries
+        # (`$$  ` then a newline is still an opener alone on its line), and
+        # the closer line must be blank after its last LF. Testing the raw
+        # `seg.startswith("\n")` made the two sides asymmetric and re-opened
+        # the false positive on `$$  \\n u_1(x, y) = ...` (measured: the
+        # trailing blanks of an opener are invisible in rendered markdown,
+        # so editors keep them).
+        first_lf = seg.find("\n")
+        block_layout = (first_lf != -1
+                        and seg[:first_lf].strip(" \t") == ""
+                        and seg.rstrip(" \t").endswith("\n"))
         k = 0
         while k < len(seg):
             ch = seg[k]
@@ -171,13 +223,20 @@ def find_defects(source) -> list[dict]:
                 if prev == "\\":
                     k += 1
                     continue
+                # `k == first_lf`, not `k == 0`: an opener carrying trailing
+                # blanks (`$$  ` then a newline) puts the layout break a few
+                # characters in, and testing position 0 alone let the same
+                # false positive back in through that door.
+                if k == first_lf and block_layout:
+                    k += 1
+                    continue
             # The measured form is `<controle> + LF + queue`: the newline
             # sits BETWEEN the control character and its queue, so it is
             # skipped before matching (12 of the 16 sites on ANALYSE-05
-            # carry `VT + LF + arepsilon`, i.e. `\varepsilon`). One extra
-            # character is taken so that skipping the LF does not eat the
+            # carry `VT + LF + arepsilon`, i.e. `\varepsilon`). The slice
+            # reserves one character for the optional LF and one for the
             # word-boundary lookahead -- `arepsilonXYZ` must stay unmatched.
-            after = seg[k + 1 : k + 2 + MAXQ]
+            after = seg[k + 1 : k + 3 + MAXQ]
             if after[:1] == "\n":
                 after = after[1:]
             queue = _match_queue(after, first)
@@ -214,8 +273,20 @@ def iter_repo_notebooks():
 
 
 def pr_diff_files(base: str, head: str) -> list[Path]:
+    """Notebooks dont le CONTENU change dans `base...head` (trois points).
+
+    Trois points et non deux (residu de #10403) : `base head` compare deux arbres, donc
+    sur une PR empilee dont la base a gagne des commits depuis le fork, il
+    liste aussi les notebooks que `main` a modifies, et leurs defauts sont
+    imputes a la PR (mesure : 287 carnets "audites" pour une PR d'un seul).
+    `base...head` ne rend que l'apport de la PR (merge-base..head).
+    """
     proc = subprocess.run(
-        ["git", "diff", "--name-only", base, head],
+        # `-c core.quotePath=false` : git cite les chemins non ASCII, et le
+        # chemin cite n'existe pas sur le disque -- le carnet etait ecarte en
+        # silence (faux vert). Precedent : `check_notebook_navlinks.py`.
+        ["git", "-c", "core.quotePath=false",
+         "diff", "--name-only", f"{base}...{head}"],
         cwd=REPO_ROOT, capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace",
     )
@@ -232,9 +303,18 @@ def main(argv=None) -> int:
     scope = p.add_mutually_exclusive_group()
     scope.add_argument("--path", metavar="FILE", help="single notebook")
     scope.add_argument("--pr-diff", nargs=2, metavar=("BASE", "HEAD"),
-                       help="notebooks changed in BASE..HEAD")
+                       help="notebooks changed in BASE...HEAD")
+    p.add_argument("notebook", nargs="?", metavar="FILE", default=None,
+                   help="single notebook (forme positionnelle, equivalent a --path)")
     p.add_argument("--json", action="store_true", help="JSON output")
     args = p.parse_args(argv)
+
+    # Contrat CLI commun (#31733) : le carnet se donne en positionnel OU par
+    # --path, jamais avec --pr-diff en meme temps.
+    if args.notebook:
+        if args.path or args.pr_diff:
+            p.error("le carnet positionnel s'utilise seul (ni --path ni --pr-diff)")
+        args.path = args.notebook
 
     if args.path:
         targets = [Path(args.path)]

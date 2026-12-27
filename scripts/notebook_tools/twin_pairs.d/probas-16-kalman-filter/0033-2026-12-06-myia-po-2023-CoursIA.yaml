@@ -1,0 +1,16 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 4d1c8d0d75263e90cbfc18e258d84f92d98ce33a
+csharp_sha: 9edcb97b372bf07a98672d16ea1a1fe62d2063df
+content_python_sha: 31af3014ec0bae43869232135967077b670f50666dfed088b60ac6ffe8a9c9ca
+content_csharp_sha: 8e3d6571e338588159c3009892a02eea2312bfcfe27f91505ce96f10d5e728f6
+reason: 'Titre interne du carnet Python : cellule 0 markdown, # 17. -> # 16. (numero
+  du fichier, PR #30642) ; 23 cellules de part et d autre, 0 cellule de code et 0
+  sortie touchees (mesure cellule a cellule origin/main -> HEAD) ; jumeau C# Infer-16-Kalman-Filter.ipynb
+  byte-identique a origin/main (blob 9edcb97b, contenu 8e3d6571), l asymetrie de contenu
+  (exercice 5 cote C#, #30694) etant deja declaree dans known_differences et dans
+  l audit 0031 de myia-po-2024. L audit 0032 de ma lane decrit un etat anterieur du
+  jumeau C# (blob dec9a894, etat jusqu au commit 217dc14e540 du 06/12, #30694) : un
+  etat qui n est plus celui de l arbre. Les valeurs portees ici sont celles mesurees
+  a HEAD. Parite inchangee : attestation, pas reparation.'
+audit_kind: manual

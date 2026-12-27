@@ -71,21 +71,38 @@ class TestGpuAllocation:
         for svc, gpu_id in GPU_ALLOCATION.items():
             assert isinstance(gpu_id, int), f"{svc} has non-int GPU ID: {gpu_id}"
 
-    def test_covers_all_except_funasr(self):
-        """All AUDIO_API_SERVICES except funasr-api have GPU allocation."""
+    def test_covers_all_audio_api_services(self):
+        """Every AUDIO_API_SERVICES entry has a GPU allocation (#28423).
+
+        funasr-api used to be the single exception, absent from the
+        hand-written table; the allocation is now derived from
+        config.SERVICES[...]["gpu_id"], so no service is left out.
+        """
         for svc in AUDIO_API_SERVICES:
-            if svc == "funasr-api":
-                assert svc not in GPU_ALLOCATION
-            else:
-                assert svc in GPU_ALLOCATION, f"{svc} missing from GPU_ALLOCATION"
+            assert svc in GPU_ALLOCATION, f"{svc} missing from GPU_ALLOCATION"
+
+    def test_allocation_is_derived_from_services_config(self):
+        """GPU_ALLOCATION agrees with config.SERVICES[...]["gpu_id"] (#28423)."""
+        from config import SERVICES
+
+        for svc in AUDIO_API_SERVICES:
+            assert GPU_ALLOCATION[svc] == SERVICES[svc]["gpu_id"], (
+                f"{svc} allocated on GPU {GPU_ALLOCATION[svc]} but its compose "
+                f"pins GPU {SERVICES[svc]['gpu_id']}"
+            )
 
     def test_whisper_and_demucs_on_same_gpu(self):
-        """whisper-api and demucs-api share GPU 0."""
+        """whisper-api and demucs-api share the RTX 3090."""
         assert GPU_ALLOCATION["whisper-api"] == GPU_ALLOCATION["demucs-api"]
 
-    def test_tts_and_musicgen_on_same_gpu(self):
-        """tts-api and musicgen-api share GPU 1."""
-        assert GPU_ALLOCATION["tts-api"] == GPU_ALLOCATION["musicgen-api"]
+    def test_tts_on_3080ti_and_musicgen_on_3090(self):
+        """tts-api and musicgen-api are on distinct GPUs (#28423).
+
+        tts-api's compose pins the RTX 3080 Ti (GPU 0), musicgen-api's pins
+        the RTX 3090 (GPU 1): they no longer share a card.
+        """
+        assert GPU_ALLOCATION["tts-api"] == 0
+        assert GPU_ALLOCATION["musicgen-api"] == 1
 
     def test_two_distinct_gpus(self):
         """Services span exactly 2 distinct GPU IDs."""
@@ -345,12 +362,16 @@ class TestCrossInvariants:
         gpus = set(GPU_ALLOCATION.values())
         assert gpus == {0, 1}
 
-    def test_gpu_0_has_whisper_demucs(self):
-        """GPU 0 has whisper-api and demucs-api."""
-        gpu_0_services = GPU_ALLOCATION.get("whisper-api"), GPU_ALLOCATION.get("demucs-api")
-        assert gpu_0_services == (0, 0)
+    def test_gpu_1_has_whisper_demucs_musicgen_funasr(self):
+        """GPU 1 (RTX 3090) has whisper-api, demucs-api, musicgen-api, funasr-api."""
+        gpu_1_services = (
+            GPU_ALLOCATION.get("whisper-api"),
+            GPU_ALLOCATION.get("demucs-api"),
+            GPU_ALLOCATION.get("musicgen-api"),
+            GPU_ALLOCATION.get("funasr-api"),
+        )
+        assert gpu_1_services == (1, 1, 1, 1)
 
-    def test_gpu_1_has_tts_musicgen(self):
-        """GPU 1 has tts-api and musicgen-api."""
-        gpu_1_services = GPU_ALLOCATION.get("tts-api"), GPU_ALLOCATION.get("musicgen-api")
-        assert gpu_1_services == (1, 1)
+    def test_gpu_0_has_tts(self):
+        """GPU 0 (RTX 3080 Ti) has tts-api."""
+        assert GPU_ALLOCATION.get("tts-api") == 0

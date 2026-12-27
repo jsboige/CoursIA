@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2024:CoursIA
+python_sha: 0e70c2c67e9844f7e8728742637b9e33790aa37f
+csharp_sha: 03ec185d279a856037d31eb4be0ca051aa0cc662
+content_python_sha: fa993b72dec0387ec343274a5862d4fb16eef0d394caaf03b71d8ea9f240fcc3
+content_csharp_sha: ce47eee7ada0a6ad2de4dde348b7412c6ff483afbbf688c8442783abd539e92b
+reason: 'Cellule de references ajoutee en tete (ancrage BOOK_MAPPING #19274), identique
+  octet par octet entre jumeaux (id dc00f9ba / 680888b6) : Python 52->53 cellules,
+  C# 30->31, 0 re-serialisation de sortie, 0 cellule retiree, ids de base conserves,
+  sources de code et sorties strictement inchangees sur les deux cotes.'
+audit_kind: manual

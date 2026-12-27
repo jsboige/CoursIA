@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: e1a274313836454e2a181d7f637d45a564c5b14b
+csharp_sha: 8c69435bc38f4495276de63ddbd036caba316984
+content_python_sha: 0686b6c25d68e6da1e9c6dcd190b1d77f0163e670a4afb5e27e8f49468523031
+content_csharp_sha: d2354e4858fa941b44f07eed68ab3d7d9e34e852946986bbd797912737fc9bf6
+reason: 'Revue #34523 : correction de la segmentation des expressions \vec r dans
+  les sources Markdown Python (cellules 18 et 19) et Rust, sans changement du texte
+  rendu. Audit manuel du pair Python/C# : les pièces mesurées et assertions C# demeurent
+  inchangées; attestation mise à jour après validation du détecteur sur les deux éditions
+  Python/Rust et C#.'
+audit_kind: manual

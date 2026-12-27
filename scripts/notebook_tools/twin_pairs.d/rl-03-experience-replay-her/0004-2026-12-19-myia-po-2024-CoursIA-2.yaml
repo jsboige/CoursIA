@@ -1,0 +1,9 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA-2
+python_sha: 903268638fb53521e831fed269ed7caa2b8e1074
+csharp_sha: 85dc6c2ee7e9e4ae5ed34c66edc0efcc89530a7b
+content_python_sha: 9c75437fe582414d573e211e4570a973f8323d1e472e652625466c5f6a420f5e
+content_csharp_sha: edde9ae2811617cbfe2375aeb66c8bc0bfdc6e02ca4398f68ea96ecc2abd97c2
+reason: 'C# twin : ajout assertions cellules 13/19/29 (#30785) + retrait bloc papermill
+  perime — Python inchange par design (PR bornee au jumeau C#)'
+audit_kind: manual

@@ -16,9 +16,11 @@ Agent orchestrateur pour iterer sur les 110 notebooks GenAI (`MyIA.AI.Notebooks/
 
 | Service | GPU | VRAM idle (cf. `docs/genai/genai-services.md`) | Sous-domaine | Auth |
 |---------|-----|------|--------------|------|
-| comfyui-qwen | GPU0 | cf. table canonique | qwen-image-edit.myia.io | Bearer (bcrypt) |
-| forge-turbo | GPU1 | cf. table canonique | turbo...myia.io | Basic |
-| vllm-zimage | GPU1 | cf. table canonique | z-image.myia.io | aucune |
+| comfyui-qwen | GPU1 (RTX 3090) | cf. table canonique | qwen-image-edit.myia.io | Bearer (bcrypt) |
+| forge-turbo | GPU0 (RTX 3080 Ti) | cf. table canonique | turbo...myia.io | Basic |
+| vllm-zimage | GPU1 (RTX 3090) | cf. table canonique | z-image.myia.io | aucune |
+
+Convention #28423 : `GPU 0` = RTX 3080 Ti (16 Go), `GPU 1` = RTX 3090 (24 Go), l'ordre CUDA etant fige par `CUDA_DEVICE_ORDER=PCI_BUS_ID`. `comfyui-qwen` et `comfyui-video` partagent la 3090 : ils sont exclusifs et ne peuvent pas tourner ensemble.
 
 ## Config & secrets (HARD)
 
@@ -52,10 +54,12 @@ Commandes :
 
 **Choix quant = arbitrage VRAM** : sur un GPU 8GB, Nunchaku INT4 (~4GB) est obligatoire ; FP8 (~29GB) demande un GPU haut de gamme. Documenter le choix par service.
 
+**Plus petit quant, communautaire compris, et sleep quand le service ne sert pas** — recettes de recherche HF, piège du fork loader NF4, précautions vLLM (modes/niveaux, RAM hôte) : [docs/genai/genai-services.md](../../docs/genai/genai-services.md#quantification--mesures-du-2026-10-29) ; table de quantification **déclarée** par service via `python genai.py quant summary` (la confrontation à l'état réellement chargé est l'organe de #23252).
+
 ## GPU / VRAM ventilation
 
 - `python genai.py gpu` — etat GPU (occupation VRAM, temperature, processus).
-- Avant de lancer un service lourd : verifier la VRAM libre du GPU cible (comfyui-qwen sur GPU0 ~20GB ; forge + vllm partagent GPU1).
+- Avant de lancer un service lourd : verifier la VRAM libre du GPU cible (comfyui-qwen et comfyui-video sur GPU1, la 3090, ~20GB chacun et exclusifs entre eux ; forge-turbo sur GPU0, la 3080 Ti, 6-10 Go, et vllm-zimage sur GPU1).
 - Ne pas empiler deux gros modeles sur le meme GPU au-dela de sa VRAM (OOM). Le quant (INT4/FP8) est le levier de ventilation memoire ; le partage GPU0/GPU1 est le levier topologique.
 
 ## CLI genai-stack (commandes verifiees)
@@ -80,7 +84,7 @@ Commandes :
 
 ## FLAGS inventaire (a corriger — verifie 2026-05-23)
 
-1. `02-5-Multi-Model-TTS-Gateway` : 401 (auth a corriger).
+1. `Audio-02-05-Multi-Model-TTS-Gateway-Python` : 401 (auth a corriger).
 
 (Le drapeau « Leak `LOCAL_MODE` » de l'inventaire 2026-05-23 est retire : les deux carnets cites ne portent plus `LOCAL_MODE` nulle part, source compris — mesure `git grep -c LOCAL_MODE` sur `main`, 0/0.)
 

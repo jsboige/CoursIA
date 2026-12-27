@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: bda7e477a366d62735d91bdc6166dcf88726987a
+csharp_sha: 37bd7322577d890a276d540160fb772db8c72248
+content_python_sha: aa0496b0782dc87490e9837414b620c25d0e1784cf95cef88bfd4a453bc894f2
+content_csharp_sha: 0c0784fa1070160254f0ca08469761cc6b205a7b62b6d96fcc0b6533487caccf
+rust_sha: 92ba4644420f11c52acf7d33990866535319f0a9
+content_rust_sha: 46aaa34012074a2da03efee353b09d2ed9db19c161f5ad748b752fa989b0e3af
+reason: 'Rebaseline apres merge origin/main : identifiants internes retires des cellules
+  2 et 4 (CSP-03, markdown/code comments), carnet re-execute, attestation rafraichie
+  sur l etat merge.'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: c26dccdd0809f4fa53ba339fae9cfec91a0ee814
+csharp_sha: f4e395d855d2b1f074431ee48c94c5e81ef7c64c
+content_python_sha: c13e8f7b0d907cd1ad61cf09b3a4ddd9375b0ec722879a9ac75a460124525795
+content_csharp_sha: 0674157f98b1c39d59158579a1bb8dbcd67b9ee6681405437ea3062128d94414
+reason: 'Drift Python voulu (#31298) : ligne 5 du sommaire de SK08 reecrite en routage
+  deterministe et cellules 8/11/23 enrichies de la cause mesuree de l''echec stdio.
+  Le compagnon C# (26 cellules) a ete relu : sa cellule 19 comme sa cellule 25 declarent
+  deja le routage deterministe et precisent explicitement ne pas executer FunctionChoiceBehavior.Auto()
+  ; aucune reformulation equivalente n''y est due, d''ou absence de drift C#.'
+audit_kind: manual

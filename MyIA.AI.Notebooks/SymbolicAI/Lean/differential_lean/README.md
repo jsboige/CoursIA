@@ -1,7 +1,7 @@
 # `differential_lean` — enveloppe de visite de `qinz1yang/differential-geometry`
 
 Lake d'enveloppe de l'EPIC **#18205** (« origami » : géométrie différentielle en Lean —
-conjecture de Poincaré et flot de Ricci). Pli 1, sub-grain 1.
+conjecture de Poincaré et flot de Ricci). Pli 1.
 
 ## Ce que ce lake est — et ce qu'il n'est pas
 
@@ -44,22 +44,32 @@ La sortie de `#print axioms` est le **témoin** : l'amont annonce n'utiliser que
 `Classical.choice` et `Quot.sound`. Ce lake **mesure** cette annonce sur trois points
 d'entrée ; il ne la reprend pas sur parole, et il ne réécrit aucune preuve.
 
+## Le second témoin — conjecture de Poincaré (Pli 1), dans le lac voisin
+
+Les deux témoins, le module `Poincare` et son jumeau `Poincare_en`, vivent dans le lac voisin
+[`differential_poincare_lean/`](../differential_poincare_lean/), depuis l'option D de #29362
+(déplacement à l'octet identique, aucun contenu réécrit). Le compagnon de chaîne du Pli 2,
+`PoincareChain` et son jumeau `PoincareChain_en`, les y a rejoints le 2026-12-17, déplacés à
+l'octet identique : ses trois imports sont des modules de l'amont, sa clôture contient celle
+de `Poincare`. Ce lac-ci n'importe plus le module
+amont qui énonce la conjecture : sa clôture d'imports passe ainsi de presque tout l'amont à
+une fraction minuscule (mesure du 30/11 sur #29362), et sa jambe CI peut conclure. Le témoin et sa lecture sont décrits dans le README de ce
+lac voisin ; les mesures prises ci-dessous le 2026-10-21 l'ont été dans ce répertoire, à une
+époque où les deux témoins partageaient le même `lake build`.
+
 ## Construire
 
 ```bash
 cd MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean
 lake update                 # récupère l'amont épinglé et Mathlib v4.33.1
 lake exe cache get          # oleans Mathlib précompilés
-lake build                  # élabore DifferentialTour + DifferentialTour_en
+lake build                  # élabore DifferentialTour et DifferentialTour_en
 ```
 
-`lake build` n'est **pas** branché sur la CI du dépôt : inscrire ce lake dans la matrice
-partagée toucherait des surfaces CI hors du périmètre de cette visite, et la fermeture de
-Bonnet–Myers en fait la plus lourde enveloppe du dépôt — c'est un arbitrage de budget CI,
-qui revient au coordinateur et non à la PR qui livre la visite. Les coûts mesurés sont dans
-la table **Mesures relevées** ci-dessous, qui fait foi ; ce paragraphe n'en recopie aucun.
-L'amont est compilé depuis ses sources par sa propre CI. Le build est donc un **geste de
-visite reproductible**, exécuté hors CI et journalisé dans la PR.
+Le lac est déclaré au manifeste de la matrice Lean CI (`scripts/lean/ci_lakes.json`, entrée
+`differential`) : sa jambe construit la clôture des trois imports ci-dessus (une fraction de
+l'amont, Mathlib exclu). L'amont est compilé depuis ses sources, ici comme dans la CI. Les
+coûts mesurés hors CI sont dans la table **Mesures relevées** ci-dessous, qui fait foi.
 
 ## Mesures relevées
 
@@ -81,6 +91,27 @@ téléchargement.
 **Total ≈ 2 953 s (49 min)** pour la visite complète ; le build des trois fermetures à
 lui seul ≈ 2 359 s (39 min), **dominé par Bonnet–Myers** (détail des fermetures dans
 la table ci-dessous).
+
+### Second témoin — Poincaré (2026-10-21)
+
+Exécuté le **2026-10-21** sur `myia-po-2025`, **hors CI**, sur cette branche, avec
+`LEAN_NUM_THREADS=4` (le parallélisme par défaut de lake sur cette machine, 20 cœurs,
+provoquait des échecs de lecture de fichiers à travers le filtre antivirus temps réel —
+mesuré sur quatre builds ; à 4 fils, zéro échec de lecture sur les 22 909 jobs). Le
+store physique du paquet `DifferentialGeometry` vit sur `D:\dgpkg` (jonction — le
+relogement des artefacts > 260 caractères, `LongPathsEnabled` étant inopérant pour
+`lean.exe`) ; les avertissements git « local changes » sur `mathlib`/`batteries` sont
+la signature de cette jonction, pas des modifications réelles des paquets.
+
+| Étape | rc | Temps | Jobs |
+|---|---:|---:|---:|
+| `lake build` (défaut : `DifferentialTour` + `_en`, `Poincare` + `_en`) | 0 | **11 253 s (3 h 07 min 33 s)** | 22 909 / 22 909 |
+| `lake env lean` sur le module `Poincare` (`#print axioms`), alors dans ce répertoire | 0 | 31 s | — |
+
+Le défaut `lake build` incluait pour la première fois la fermeture
+`RicciFlow/Surgery` (jusqu'à `Skeleton/PoincareEndgame`), absente du cache au moment
+de la visite du 2026-10-07 — d'où l'écart avec les 70 s d'alors. Horodatages UTC du
+run : 18:55:10Z → 22:02:43Z.
 
 ### Fermetures d'imports (modules `DifferentialGeometry.*`, Mathlib exclu)
 
@@ -114,6 +145,6 @@ L'annonce de l'amont est donc **mesurée sur trois points d'entrée**, pas repri
 
 - [#18205](https://github.com/jsboige/CoursIA/issues/18205) — EPIC origami géométrie différentielle
 - [`docs/lean/origami-reconnaissance.md`](../../../../docs/lean/origami-reconnaissance.md) —
-  Pli 1, sub-grains 3 (sources tierces) et 4 (emplacement), livrés par #18978
+  reconnaissance du pli 1 (sources tierces, emplacement), livrée par #18978
 - [`social_choice_lean_peters/`](../../../GameTheory/SocialChoice/social_choice_lean_peters/) — précédent
   de la forme « enveloppe par dépendance, jamais par copie »

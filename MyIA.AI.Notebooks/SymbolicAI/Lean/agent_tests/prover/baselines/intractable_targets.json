@@ -90,6 +90,42 @@
       "underlying_theory": "convex geometry, separating hyperplane (Bondareva-Shapley core)",
       "effort_estimate_lines": "100-150 (hyperplane separation + core characterization)",
       "source": "docs/archive/lean-intractable-diagnosis/stable-marriage.md#blocker-5-hcore-nonemptiness-basiclean-l308"
+    },
+    {
+      "file": "Slice.lean",
+      "line": 85,
+      "identifier": "conway_not_smoothly_slice :: not IsSmoothlySlice conwayKnot",
+      "reason": "The predicate IsSmoothlySlice is itself defined by sorry, so the goal reduces to the negation of an opaque axiom: no honest proof can close it before the definition exists. One recorded run (demo 64, 7761 s) hit exactly this wall.",
+      "underlying_theory": "smooth embeddings D2 -> B4, 0-traces of knots, Khovanov homology and the Rasmussen s-invariant (Piccirillo 2020)",
+      "effort_estimate_lines": "unknown (years of missing Mathlib prerequisites, see the comment block under the theorem)",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Slice.lean (comment blocks) ; run trace kept on branch bg/1453-knot64 (issue #1453)"
+    },
+    {
+      "file": "Slice.lean",
+      "line": 121,
+      "identifier": "conway_topologically_slice :: IsTopologicallySlice conwayKnot",
+      "reason": "The predicate IsTopologicallySlice is itself defined by sorry; same structural wall as conway_not_smoothly_slice.",
+      "underlying_theory": "topological surgery and the disk embedding theorem in dimension 4 (Freedman 1982)",
+      "effort_estimate_lines": "unknown (years of missing Mathlib prerequisites, see the comment block under the theorem)",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Slice.lean (comment blocks) ; run trace kept on branch bg/1453-knot64 (issue #1453)"
+    },
+    {
+      "file": "Slice_en.lean",
+      "line": 95,
+      "identifier": "conway_not_smoothly_slice :: not IsSmoothlySlice conwayKnot",
+      "reason": "The predicate IsSmoothlySlice is itself defined by sorry, so the goal reduces to the negation of an opaque axiom: no honest proof can close it before the definition exists. One recorded run (demo 64, 7761 s) hit exactly this wall.",
+      "underlying_theory": "smooth embeddings D2 -> B4, 0-traces of knots, Khovanov homology and the Rasmussen s-invariant (Piccirillo 2020)",
+      "effort_estimate_lines": "unknown (years of missing Mathlib prerequisites, see the comment block under the theorem)",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Slice.lean (comment blocks) ; run trace kept on branch bg/1453-knot64 (issue #1453)"
+    },
+    {
+      "file": "Slice_en.lean",
+      "line": 131,
+      "identifier": "conway_topologically_slice :: IsTopologicallySlice conwayKnot",
+      "reason": "The predicate IsTopologicallySlice is itself defined by sorry; same structural wall as conway_not_smoothly_slice.",
+      "underlying_theory": "topological surgery and the disk embedding theorem in dimension 4 (Freedman 1982)",
+      "effort_estimate_lines": "unknown (years of missing Mathlib prerequisites, see the comment block under the theorem)",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Slice.lean (comment blocks) ; run trace kept on branch bg/1453-knot64 (issue #1453)"
     }
   ]
 }

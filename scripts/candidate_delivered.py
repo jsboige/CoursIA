@@ -3,9 +3,14 @@
 
 #10466 diagnosed why the pool ``gh issue list --state open`` is saturated with
 work that is already delivered but not closed: delivery PRs write ``See #N``
-(semantics "partial contribution") even when they fully resolve the issue, so
-GitHub does not close it. The issue stays in the pool, the next worker reads it
-as available, and re-picks it in duplicate. The cost is paid -- measured
+-- the marker of a PARTIAL tranche per git-workflow.md -- even when the tranche
+in fact fully resolves the issue, so GitHub does not close it. Since #23762 the
+marker family is split (see ``closing_marker``): only the CLOSING forms
+(``Closes``/``Fixes``/``Resolves``) are evidence of a complete delivery; the
+partial forms (``See``, ``Part of``, ``Refs``) classify as ``partial`` and never
+earn the label -- a tranche is not a delivery. The issue stays in the pool, the
+next worker reads it as available, and re-picks it in duplicate. The cost is
+paid -- measured
 firsthand on #9568 (delivered 2026-08-06 by #9589, then TWO post-delivery
 ``[CLAIMED]`` landed on it, one +4 days after the merge, dispatching a sister
 lane to redo work that no longer existed).
@@ -44,7 +49,7 @@ ADVISORY, never auto-close (#10466 "Ce que l'organe ne doit pas faire"):
     most, so "merged + silent" is the NORMAL state of a container, never
     close-ready evidence (measured 2026-09-26 crible: 7 of 29 READY verdicts
     were partition audits, 7 of 7 wrong). The predicate lives in
-    ``issue_containers.py`` and is shared with ``verifier_cleanup.py`` so the
+    ``scripts/coordination/issue_containers.py`` and is shared with ``verifier_cleanup.py`` so the
     labeler and the closure pass cannot drift (#17956 constraint 1).
   - An OPEN PR referencing the issue means work in flight -- excluded as
     ``in_flight`` (#11100): the correct `See #N` syntax for a partial delivery
@@ -101,8 +106,10 @@ ADVISORY, never auto-close (#10466 "Ce que l'organe ne doit pas faire"):
     ai-01 -- it would re-open #15060's contextual-mention false positives,
     e.g. #17713 <- #17715, a partial delivery).
 
-The classification core (``classify``) is a PURE function -- no network -- so it
-is unit-tested with fixtures in ``scripts/tests/test_candidate_delivered.py``.
+The classification core (``classify`` and its predicates) lives in the PURE
+module ``scripts/candidate_delivered_classify.py`` -- no network, no disk, no
+clock -- and is re-exposed here unchanged; it is unit-tested with fixtures in
+``scripts/tests/test_candidate_delivered.py``.
 The ``main`` driver wires it to ``gh`` (timeline + issue view) and applies or
 removes the label idempotently.
 
@@ -119,239 +126,90 @@ issues, NEVER the green conclusion.
 from __future__ import annotations
 
 import argparse
-import json
-import re
 import subprocess
 import sys
 import time
-from typing import Iterable
+from pathlib import Path
 
-import issue_containers
+#13737 tranche 4 : le cluster coordination est reloge dans scripts/coordination/.
+# Ce module tourne en CI depuis un checkout REDUIT : le repertoire
+# voisin doit etre sur le chemin par le module lui-meme, jamais par
+# l'appelant (test de replica : test_candidate_delivered_sparse_import).
+_SCRIPTS_COORD_DIR = Path(__file__).resolve().parent / "coordination"
+if str(_SCRIPTS_COORD_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_COORD_DIR))
+
+# #26364 tranche T7 : la couche de classification (verdict, predicats,
+# lectures de payload) vit dans un module PUR, re-expose ici sans changement.
+from candidate_delivered_classify import (  # noqa: E402
+    CONSOLIDATION_TAG,
+    _CLOSING_MARKER_RE,
+    _EPIC_RE,
+    _RELEASED_HEADER_RE,
+    _is_bot,
+    _is_protocol_attestation,
+    _parse_cross_ref_events,
+    _parse_label_events,
+    _rotate_window,
+    classify,
+    closing_marker,
+    delivery_marker,
+    has_label,
+    human_retraction,
+    is_consolidation,
+    is_epic,
+    parse_pages,
+    title_only_refs,
+)
+# #26364 tranche T7 : les dependances de decision ci-dessous sont aussi
+# importees par le module de classification. Elles restent chargees ici pour
+# deux raisons : l'espace de noms de l'organe garde les symboles qu'il
+# exposait avant l'extraction, et le contrat de chargement du checkout
+# reduit (#23762) -- importer l'organe charge ces modules depuis la copie
+# sparse, meme si une copie du module de classification est deja en cache.
+import issue_containers  # noqa: E402,F401
+from grain_tag import find_close_keyword_pr_refs, find_non_closing_refs  # noqa: E402,F401
+# The coverage predicate is imported, not re-implemented: `[RELEASED]` means
+# two different things and the picker is the organ that already tells them
+# apart. It lives in `released_covers`, a dependency-free module, because this
+# file runs in CI from a sparse-checkout that cannot host `pick_idle_grain`
+# (#23762).
+from released_covers import _released_covers_acceptance  # noqa: E402,F401
+# #24461 -- la grammaire de l'etat de livraison est source UNIQUE, dans
+# `delivery_grammar`, lue par le tapis (`pick_idle_grain.py`) comme par ce
+# poseur de label. Sans ce partage, l'attestation d'une lane armait l'etat
+# du tapis et JAMAIS le label -- et le tapis, qui paie sa lecture issue par
+# issue, laissait passer l'issue quand son budget de sondes etait epuise.
+from delivery_grammar import (  # noqa: E402,F401
+    ATTESTED,
+    REVOKED,
+    attestation_state,
+    delivery_state,
+)
+# #28114 -- le signal « le chemin cible est sur main » : il SOUPCONNE une
+# livraison, il ne la conclut pas. Le calcul (les chemins nommes, ce que
+# `main` en dit) vit dans un module a part, qui ne decide de rien : ici
+# seul le verdict est lu.
+import candidate_delivered_chemins  # noqa: E402,F401
+
 
 LABEL_DEFAULT = "candidate-delivered"
+
 LABEL_COLOR = "5319e7"  # purple -- "delivered, awaiting close triage"
 LABEL_DESC = "Referenced by a merged PR with no post-merge activity -- candidate for close triage (#10466)"
-
-# EPIC detection: title OR any label contains "epic" as a word (case-insensitive).
-# Measured firsthand: #1454 "[EPIC] ...", #3801 "EPIC: ...", #10355/#4362 label EPIC.
-# Word boundaries avoid false positives like "Epictetus" / "epicycle".
-_EPIC_RE = re.compile(r"\bepic\b", re.IGNORECASE)
-
-
-def is_epic(title: str, labels: Iterable[str]) -> bool:
-    """True if the issue is an EPIC by title or label (case-insensitive 'epic')."""
-    if _EPIC_RE.search(title or ""):
-        return True
-    return any(_EPIC_RE.search(lab or "") for lab in labels)
-
-
-# Delivery markers the repo's link discipline (git-workflow.md) requires for an
-# intentional PR->issue link: `See #N`/`Part of #N` for a partial contribution,
-# `Closes #N`/`Fixes #N` for a full one. A bare `(#N)` in a grain title, "the
-# dispatch #N", or a `feature/N-...` branch name is context, not a claim.
-def _delivery_marker_re(number: int) -> "re.Pattern[str]":
-    return re.compile(
-        r"\b(?:see|part\s+of|closes|fixes|refs|references?)\b\s*:?\s*#%d\b" % number,
-        re.IGNORECASE,
-    )
-
-
-def delivery_marker(body: str, number: int) -> bool:
-    """True iff ``body`` declares delivery of issue ``number``.
-
-    The marker must sit directly before the number (only whitespace or a
-    colon in between) and the ``#`` is required: "See the #N protocol" and
-    "see 42 results" do not match, and a mention of a DIFFERENT issue
-    does not. Conservative by design -- this gate decides
-    whether a merged PR counts as evidence of delivery, and an unreadable
-    reference must fail safe (#15060), not produce a candidate.
-    """
-    return bool(_delivery_marker_re(number).search(body or ""))
-
-
-def _is_bot(actor: str) -> bool:
-    """True if ``actor`` is a GitHub App/bot login (``...[bot]``).
-
-    An empty or unknown actor is treated as HUMAN. The asymmetry is
-    deliberate: the fault this guards against is *discarding a human
-    verdict*, so an unreadable actor errs towards preserving the verdict
-    rather than towards re-posing the label.
-    """
-    return (actor or "").endswith("[bot]")
-
-
-# Attestation marker of the lane protocol (proactive-coordination.md R5),
-# same string as pick_idle_grain.DELIVERED_COMMENT_MARKER. A comment whose
-# body STARTS with it is the remedy the protocol prescribes, not activity:
-# counting it in ``last_activity`` destroyed the silence precondition
-# (#17759 mecanisme B -- the loop closed on #15689, two attestations, still
-# unlabeled). STARTS-WITH only: a quote or a discussion of the marker is an
-# ordinary comment and still reads as active; a comment without a body key
-# (old fixtures, unreadable payloads) also reads as active -- fail-safe,
-# never label on unreadable data.
-_INFO_MARKER_RE = re.compile(r"^\s*\[INFO\] candidate-delivered\b")
-
-
-def _is_protocol_attestation(comment: dict) -> bool:
-    return bool(_INFO_MARKER_RE.search(comment.get("body") or ""))
-
-
-def human_retraction(label_events: list[dict] | None) -> dict | None:
-    """The latest label event by a non-bot actor, iff it is a removal.
-
-    Returns the event dict, or ``None`` when the label has never been touched
-    by a human, or when a human's latest action was to *pose* the label --
-    which hands control back to the sweep (the documented escape hatch).
-
-    Bot events are ignored entirely: the sweep's own ``active`` /
-    ``in_flight`` retractions are hysteresis, not verdicts, and must stay
-    revisable on the next run.
-    """
-    human = [e for e in (label_events or []) if not _is_bot(e.get("actor", ""))]
-    if not human:
-        return None
-    latest = max(human, key=lambda e: e.get("created_at") or "")
-    return latest if latest.get("event") == "unlabeled" else None
-
-
-def classify(
-    issue: dict,
-    cross_refs: list[dict],
-    label_events: list[dict] | None = None,
-) -> tuple[str, str]:
-    """Classify one open issue against its cross-referenced PRs.
-
-    Args:
-        issue: ``{"number", "title", "labels": [str], "created_at": ISO,
-               "comments": [{"created_at": ISO}, ...]}``
-        cross_refs: ``[{"pr_number": int, "merged_at": ISO|None}, ...]`` --
-                    GitHub cross-referenced timeline events.
-        label_events: ``[{"event": "labeled"|"unlabeled", "actor": str,
-                      "created_at": ISO}, ...]`` for THIS label. ``None``
-                      (the default) means "not consulted" and preserves the
-                      pre-#14307 behaviour, so existing callers are unaffected.
-
-    Returns:
-        ``(verdict, detail)`` where verdict is one of:
-        ``"epic"``         -- excluded (EPIC by title/label)
-        ``"container"``    -- excluded (audit partition / sub-issue task list,
-                              #17956 -- one merged PR delivers one tranche at
-                              most, silence proves nothing)
-        ``"retracted"``    -- a human removed the label: verdict stands (#14307)
-        ``"no_delivery"``  -- no merged PR references it, or every merged PR
-                              references it only contextually (no delivery
-                              marker in its body, #15060)
-        ``"in_flight"``    -- an OPEN PR references it: work in progress (#11100)
-        ``"active"``       -- a comment landed after the latest merge
-        ``"candidate"``    -- delivered + silent: pose the label
-    """
-    title = issue.get("title", "")
-    labels = issue.get("labels", []) or []
-    if is_epic(title, labels):
-        return ("epic", f"EPIC by title/label: {title!r}")
-
-    # #17956: same shape-exclusion class as EPIC -- a container (audit
-    # partition, sub-issue task list) is excluded BEFORE any reference
-    # heuristic, because "merged + silent" is its normal mid-rollout state.
-    # Shares the predicate with verifier_cleanup.py (issue_containers.py) so
-    # the label decision and the closure verdict cannot diverge.
-    if issue_containers.looks_container(title, labels, issue.get("body")):
-        return ("container",
-                f"container (partition/task list): {title!r}")
-
-    # #14307: a human retraction pre-empts the reference heuristic entirely.
-    # It sits before in_flight/active/candidate because it is not evidence
-    # about delivery -- it is a decision about this label on this issue, and
-    # a heuristic over references has no standing to overturn it.
-    retraction = human_retraction(label_events)
-    if retraction is not None:
-        who = retraction.get("actor") or "unknown"
-        when = retraction.get("created_at") or "?"
-        return ("retracted", f"label removed by {who} on {when}; verdict stands")
-
-    # #11100: an OPEN PR referencing the issue is work in flight -- the
-    # multi-phase rollout shape (e.g. #10984, referenced by open #10986 plus
-    # six merged PRs). Partial deliveries write `See #N` correctly, so the
-    # "merged + silent" heuristic alone mislabels the rollout as delivered.
-    # #18102: the REASON now separates the two ways a cross-referenced event
-    # comes to exist on an open PR. A PR whose body/title mentions the issue
-    # plausibly carries its next phase; a PR whose body/title never mention it
-    # was cross-referenced by a COMMENT alone (e.g. a census comment listing
-    # issues from other families -- permanent while the PR stays open) and the
-    # mention is contextual. The verdict stays in_flight in both cases (change
-    # of reason first, verdict unchanged); an unreadable body defaults to
-    # "undeclared", fail-safe like #15060. Reading the PR title here informs
-    # the reason of an already-decided verdict -- it is NOT the #17759 title
-    # channel, which stays closed for every labelling decision.
-    open_prs = [r for r in cross_refs if r.get("is_pr") and r.get("state") == "open"]
-    if open_prs:
-        target_n = issue.get("number")
-        anchor = re.compile(rf"#{target_n}\b") if target_n else None
-
-        def _declared_open(r: dict) -> bool:
-            if anchor is None:
-                return False
-            return bool(anchor.search(r.get("body") or "")
-                        or anchor.search(r.get("title") or ""))
-
-        declared_open, comment_only = [], []
-        for r in open_prs:
-            (declared_open if _declared_open(r) else comment_only).append(r)
-        parts = []
-        if declared_open:
-            prs = ", ".join(f"#{r['pr_number']}" for r in declared_open)
-            parts.append(f"open PR(s) {prs} declare this issue in body/title "
-                         f"(plausible next phase)")
-        if comment_only:
-            prs = ", ".join(f"#{r['pr_number']}" for r in comment_only)
-            parts.append(f"open PR(s) {prs} reference it via comments only "
-                         f"(cross-referenced contextual mention, undeclared)")
-        return ("in_flight", "; ".join(parts))
-
-    merged = [r for r in cross_refs if r.get("merged_at")]
-    if not merged:
-        return ("no_delivery", "no merged PR references the issue")
-
-    # #15060: a merged PR counts as evidence of delivery only if its CURRENT
-    # body declares THIS issue (See/Part of/Closes/Fixes/Refs marker for the
-    # issue number -- a PR body links `See #<issue>`, its own number is never
-    # the target). The cross-referenced timeline event is posed on first
-    # mention and never retracted when the mention is later amended away; a
-    # contextual mention (grain title "(#N)", "verified by dispatch #N") is
-    # research context, not a delivery claim.
-    target = issue.get("number")
-    if not target:
-        return ("no_delivery", "issue number unavailable -- delivery marker unverifiable")
-    declared = [r for r in merged if delivery_marker(r.get("body") or "", target)]
-    if not declared:
-        prs = ", ".join(f"#{r['pr_number']}" for r in merged)
-        return ("no_delivery",
-                f"merged PR(s) {prs} mention the issue only contextually "
-                f"(no See/Part of/Closes/Fixes marker in their body) -- not a delivery")
-
-    # ISO 8601 timestamps sort lexicographically; string max is correct.
-    # #17759 mecanisme B: the protocol's `[INFO] candidate-delivered`
-    # attestations are the REMEDY the protocol prescribes, not activity --
-    # they do not break the silence precondition. Anything else still does.
-    latest_merge = max(r["merged_at"] for r in declared)
-
-    comment_dates = [
-        c["created_at"] for c in (issue.get("comments") or [])
-        if c.get("created_at") and not _is_protocol_attestation(c)
-    ]
-    last_activity = max(comment_dates + [issue.get("created_at", "")])
-
-    if last_activity and last_activity > latest_merge:
-        return ("active", f"issue active after merge ({last_activity} > {latest_merge})")
-    return ("candidate", f"delivered {latest_merge}, no post-merge activity")
 
 
 # ---------------------------------------------------------------------------
 # gh wiring
 # ---------------------------------------------------------------------------
 
+
 def _gh_json(args: list[str]) -> object:
-    """Run a gh command, return parsed JSON (or None if empty). Raise on failure."""
+    """Run a gh command, return parsed JSON (or None if empty). Raise on failure.
+
+    The payload may hold SEVERAL JSON documents (``gh api --paginate`` prints
+    one per page): they are flattened by :func:`parse_pages`.
+    """
     proc = subprocess.run(
         ["gh", *args],
         capture_output=True, text=True, check=False, encoding="utf-8",
@@ -360,15 +218,47 @@ def _gh_json(args: list[str]) -> object:
         raise RuntimeError(f"gh failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
     if not proc.stdout.strip():
         return None
-    return json.loads(proc.stdout)
+    parsed = parse_pages(proc.stdout)
+    if parsed is None and proc.stdout.strip() != "null":
+        # Un JSON illisible reste une ERREUR ici : cet organe tourne en CI et
+        # doit echouer bruyamment plutot que de lire « rien » dans une reponse
+        # illisible. Le cas « null » est une reponse legitime, pas une panne.
+        raise RuntimeError(f"gh returned an unreadable payload: {proc.stdout.strip()[:200]}")
+    return parsed
 
 
-def list_open_issues(repo: str) -> list[dict]:
-    """Open issues (excludes PRs) with the fields classify() needs."""
-    return list(_gh_json([  # type: ignore[return-value]
-        "issue", "list", "--repo", repo, "--state", "open", "--limit", "200",
+# Plafond de lecture de la liste ouverte. Ce n'est pas un reglage de confort :
+# le depot portait **588** issues ouvertes (hors PRs) le 2026-10-27, et un
+# plafond a 200 ne voyait que les plus recentes (#21858..#22881). Tout ce qui
+# tombait sous cette fenetre n'etait jamais classifie -- donc jamais etiquete --
+# donc jamais retire de l'assiette du tapis. C'est la cause racine mesuree de
+# #20078 / #19241 / #22715, servis comme neufs alors que leur livraison etait
+# deja mergee (#20079 / #22454 / #22719).
+LIST_LIMIT = 1000
+
+
+def list_open_issues(repo: str, limit: int = LIST_LIMIT) -> list[dict]:
+    """Open issues (excludes PRs) with the fields classify() needs.
+
+    A truncated read that looks complete est le defaut, pas la troncature :
+    quand la lecture ATTEINT la limite (``len(issues) >= limit``), la fonction
+    le DIT au lieu de rendre une liste partielle indiscernable d'une liste
+    entiere (fail-visible). Le seuil est ``>=`` et non ``>`` : a 590 issues
+    lues pour ``limit=590`` la lecture est probablement complete, mais on ne
+    peut pas la distinguer d'une page coupee, donc on avertit -- un
+    avertissement superflu coute une ligne de log, une troncature tue coute
+    une issue jamais etiquetee.
+    """
+    issues = list(_gh_json([  # type: ignore[return-value]
+        "issue", "list", "--repo", repo, "--state", "open",
+        "--limit", str(limit),
         "--json", "number,title,labels",
     ]))
+    if len(issues) >= limit:
+        print(f"[candidate-delivered] WARN: page pleine ({limit} issues) -- "
+              f"elargir LIST_LIMIT : des issues ouvertes ne sont pas vues, "
+              f"et une issue non vue ne peut jamais etre etiquetee")
+    return issues
 
 
 def issue_detail(repo: str, number: int) -> dict:
@@ -394,78 +284,10 @@ def issue_detail(repo: str, number: int) -> dict:
     }
 
 
-def title_only_refs(merged_refs: list[dict], number: int) -> list[int]:
-    """Merged PRs whose TITLE carries ``#number`` anchored -- report only.
-
-    The A-mechanism blind class (#17759): the repo's canonical
-    ``type(scope,#N):`` title form is invisible to the body-only
-    ``delivery_marker``, so those issues classify ``no_delivery`` in
-    silence. This names the population for the coordinator's log; it NEVER
-    feeds a labelling decision (arbitrage ai-01 2026-09-25: the title
-    channel stays closed -- #15060's contextual-mention false positives).
-    """
-    anchor = re.compile(rf"#{number}\b")
-    return [r["pr_number"] for r in merged_refs
-            if r.get("merged_at") and anchor.search(r.get("title") or "")]
-
-
-def _parse_cross_ref_events(events: list[dict]) -> list[dict]:
-    """Extract ``(pr_number, merged_at)`` refs from raw cross-referenced events.
-
-    Pure (network-free) -- factored out of :func:`cross_refs_via_timeline` so the
-    GitHub payload-shape handling is unit-tested independently of the network.
-    Each event's ``source.issue`` carries a ``pull_request`` sub-object iff the
-    referrer is a PR; ``merged_at`` on that sub-object is set iff the PR merged.
-    ``state`` ("open"/"closed") distinguishes an unmerged-but-OPEN PR (work in
-    flight, #11100) from a closed-unmerged one (abandoned lane) -- both carry
-    ``merged_at: None``. Non-PR refs (an *issue* citing this one) yield
-    ``merged_at: None`` and are ignored downstream by :func:`classify`, which
-    counts only refs with a merge. Events missing a source issue number are
-    dropped.
-
-    Each ref carries ``"body": None``: the timeline payload does NOT embed the
-    PR body (nor its edit history), and the network-free contract ends here.
-    The driver (:func:`_with_pr_bodies`) replaces the value on the
-    merged and open refs, and :func:`classify` treats a missing body as NOT declared
-    (fail-safe, #15060).
-    """
-    refs = []
-    for ev in events or []:
-        src = (ev.get("source") or {}).get("issue") or {}
-        if src.get("number") is None:
-            continue
-        is_pr = "pull_request" in src  # presence, not truthiness: {} is a PR
-        pr = src.get("pull_request") or {}
-        refs.append({
-            "pr_number": src["number"],
-            "merged_at": pr.get("merged_at"),
-            "is_pr": is_pr,
-            "state": src.get("state"),
-            "body": None,
-        })
-    return refs
-
-
-def _parse_label_events(events: list[dict], label: str) -> list[dict]:
-    """Extract this label's ``labeled``/``unlabeled`` events from a timeline.
-
-    Pure (network-free), same contract as :func:`_parse_cross_ref_events`:
-    the events come from the timeline fetch :func:`classify` already needs,
-    so the #14307 retraction memory costs **no extra API call**. Events for
-    other labels, and events with no ``label.name``, are dropped.
-    """
-    out = []
-    for ev in events or []:
-        if ev.get("event") not in ("labeled", "unlabeled"):
-            continue
-        if ((ev.get("label") or {}).get("name")) != label:
-            continue
-        out.append({
-            "event": ev["event"],
-            "actor": ((ev.get("actor") or {}).get("login")) or "",
-            "created_at": ev.get("created_at") or "",
-        })
-    return out
+#: Alias public du parseur d'evenements du label : le balayage de suspicion
+#: (`scripts/coordination/tapis_livraison.py`) consomme les memes evenements
+#: pour appliquer le veto humain sur la voie d'ecriture (#28454).
+parse_label_events = _parse_label_events
 
 
 def _with_pr_bodies(
@@ -548,12 +370,14 @@ def cross_refs_via_timeline(repo: str, number: int) -> list[dict]:
     dry-run with a full-scope token found 64). The timeline endpoint does not
     have that failure mode: it is the same auth path as ``issue view``.
 
-    ``gh api --paginate`` walks the Link headers and merges the raw timeline
-    into ONE clean JSON array. A ``-q`` filter is deliberately NOT used here:
-    with ``--paginate``, gh applies the query **per page** and prints each
-    page's result separately (e.g. ``[page1 events][page2 events]``), which is
-    invalid JSON and made ``json.loads`` raise ``Extra data`` on the largest
-    timelines (#10488, 102 events) -- silently SKIPping them as no_delivery.
+    ``gh api --paginate`` walks the Link headers and prints **one JSON
+    document per page** (e.g. ``[page1 events][page2 events]``) -- that
+    concatenation is NOT valid JSON, and a single ``json.loads`` raised
+    ``Extra data`` on the largest timelines (#10488, 102 events), silently
+    SKIPping them as no_delivery. The pages are now flattened by
+    :func:`parse_pages`. A ``-q`` filter is deliberately NOT used here:
+    with ``--paginate``, gh applies the query **per page** too, so the filter
+    would be applied page by page rather than over the whole timeline.
     The event-type filter is applied in Python instead. :func:`_parse_cross_ref_events`
     then extracts the PR number and merge timestamp from each event's
     ``source.issue`` payload.
@@ -589,18 +413,33 @@ def remove_label(repo: str, number: int, name: str, dry_run: bool) -> None:
     )
 
 
-def has_label(issue: dict, name: str) -> bool:
-    return any((lab.get("name") == name) for lab in (issue.get("labels") or []))
-
-
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows console default is cp1252: a non-ASCII char in a verdict line (e.g.
+    # the "→" a container verdict prints) raises UnicodeEncodeError and kills the
+    # sweep mid-run. Reconfigure stdout/stderr to UTF-8, substituting a
+    # replacement char for any residual unencodable byte, so the sweep survives
+    # arbitrary verdict text. Pure robustness: no classification/labeling change.
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass  # stream without reconfigure (e.g. captured) — nothing to do
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="log classifications, apply no labels")
     ap.add_argument("--repo", default=None, help="repo (default: gh default / GITHUB_REPOSITORY)")
     ap.add_argument("--label", default=LABEL_DEFAULT, help=f"label name (default: {LABEL_DEFAULT})")
     ap.add_argument("--limit", type=int, default=0, help="cap issues processed (0 = all)")
+    ap.add_argument("--offset", type=int, default=0,
+                    help="rotate the starting point of the window (modulo the open "
+                         "count); the sweep costs ~2 API calls per issue against "
+                         "GITHUB_TOKEN's 1000/hour, so a full pass does not fit one "
+                         "run. Rotation SAMPLES, it does not cover: the start "
+                         "advances by `limit` each run, so the sequence repeats "
+                         "every N/gcd(limit,N) runs (59 days at N=590, limit=400, "
+                         "daily cron) and consecutive windows overlap. The tail is "
+                         "reached; it is not exhaustively swept.")
     ap.add_argument("--sleep", type=float, default=1.5,
                     help="seconds between issues (timeline API is REST-rate-limited)")
     args = ap.parse_args(argv)
@@ -612,12 +451,11 @@ def main(argv: list[str] | None = None) -> int:
 
     ensure_label(repo, args.label, args.dry_run)
 
-    issues = list_open_issues(repo)
-    if args.limit:
-        issues = issues[: args.limit]
+    issues = _rotate_window(list_open_issues(repo), args.offset, args.limit)
 
     counts = {"candidate": 0, "active": 0, "in_flight": 0, "no_delivery": 0,
-              "epic": 0, "retracted": 0}
+              "epic": 0, "retracted": 0, "attested": 0, "attestation_revoked": 0,
+              "container": 0}
     title_only_issues = 0
     print(f"[candidate-delivered] repo={repo} mode={'dry-run' if args.dry_run else 'apply'} "
           f"open_issues={len(issues)} label={args.label}")
@@ -654,6 +492,23 @@ def main(argv: list[str] | None = None) -> int:
             if not labeled:
                 apply_label(repo, number, args.label, args.dry_run)
             print(f"  #{number:<6} CANDIDATE  {why}")
+        elif verdict == "attested":
+            # #24461 -- une attestation VIVANTE arme le label. Le label est
+            # ce que le tapis lit sans payer une sonde par issue.
+            if not labeled:
+                apply_label(repo, number, args.label, args.dry_run)
+                print(f"  #{number:<6} ATTESTED  {why}  (label pose)")
+            else:
+                print(f"  #{number:<6} ATTESTED  {why}")
+        elif verdict == "attestation_revoked":
+            # Une attestation RETIRACEE : le label s'en va, et l'heuristique
+            # de references ne peut pas le rearmer (la branche a ete prise
+            # avant elle).
+            if labeled:
+                remove_label(repo, number, args.label, args.dry_run)
+                print(f"  #{number:<6} revoked   {why}  (label retracted)")
+            else:
+                print(f"  #{number:<6} revoked   {why}")
         elif verdict == "active":
             if labeled:  # became active again -- retract the label (idempotent)
                 remove_label(repo, number, args.label, args.dry_run)
@@ -666,6 +521,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  #{number:<6} in_flight  {why}  (label retracted)")
             else:
                 print(f"  #{number:<6} in_flight  {why}")
+        elif verdict == "partial":
+            # #23762: a tranche-only delivery no longer earns the label. A
+            # label posed under the old merged+silent predicate is retracted
+            # by the sweep itself -- hysteresis, not a verdict (#14307).
+            if labeled:
+                remove_label(repo, number, args.label, args.dry_run)
+                print(f"  #{number:<6} partial    {why}  (label retracted)")
+            else:
+                print(f"  #{number:<6} partial    {why}")
         elif verdict == "retracted":
             if labeled:  # re-posed over a human verdict -- restore the verdict
                 remove_label(repo, number, args.label, args.dry_run)

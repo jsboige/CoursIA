@@ -9,7 +9,7 @@ public abstract class NotebookUpdaterBase
 	protected ILogger Logger;
 	protected SKernel SemanticKernel;
 	protected string NotebookPath;
-	public string NotebookTemplatePath { get; set; } = "./Semantic-Kernel/Workbook-Template.ipynb";
+	public string NotebookTemplatePath { get; set; } = "./Semantic-Kernel/SemanticKernel-91-Workbook-Template-CSharp.ipynb";
 
 	protected int MaxRetries = 3;
 

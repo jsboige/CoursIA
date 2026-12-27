@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 8ffdfdba08c17434df674404c28546a832d3d4d5
+csharp_sha: 523990b228e7f07f22be30b17eb977589cd88aa4
+content_python_sha: bbba6bb8dac1c73d456891e8a9db42ba2523af8a56658a9b04fd766211ea4fcf
+content_csharp_sha: e878c2e43e008e72868b790e9b82389292a0f6e67e881d11ff6933b7feb371e8
+rust_sha: 0fd0ad8d54a7b3a682f0eaa61ae483d212e70ec0
+content_rust_sha: 4e6354a46cbdf7e2e5cbc57ae576ae79c154e08472723b19b3a51c5291ca55ae
+reason: 'Revue de contenu des trois jumeaux Rust : 18 constats corriges (24 corrections
+  de texte, 2 de code), InformationTheory-08 reexecute (sortie identique)'
+audit_kind: manual

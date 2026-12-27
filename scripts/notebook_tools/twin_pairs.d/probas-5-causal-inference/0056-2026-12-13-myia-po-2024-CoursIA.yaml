@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 4803bfc5e9df3706a6d2588aaf355ca98c2901c5
+csharp_sha: 9beccc68d6befe424b2dd74f83a1efc9795433a1
+content_python_sha: 5d109197c11e075c6164395cdf6a24a1bd19db36a2a7c731714133314250a457
+content_csharp_sha: 8e88784fd2d124a05bbd67ac42f91337ce693d968f22b4b0b7189120626bec45
+reason: 'asymetrie relue : un seul cote a bouge, le cote csharp (1 cellule markdown
+  : la mention de chargement du moteur cite le carnet renomme DecInfer-03-Multi-Attribute,
+  devenu DecInfer-03-Multi-Attribute-CSharp) ; le cote python est strictement inchange
+  (aucune cellule modifiee). Aucun compteur structurel ne bouge d aucun cote ; aucune
+  cellule ajoutee ni retiree. Reecriture de chemin en markdown seul : aucune cellule
+  de code, aucune sortie, aucun execution_count touche, donc aucune re-execution due.'
+audit_kind: manual

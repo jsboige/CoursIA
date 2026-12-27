@@ -241,7 +241,7 @@ de l'instance vivent dans un `.env` **non commité** ; seuls les
 
 - Pour piloter la même plateforme **par l'API** plutôt qu'à la souris,
   suivre la série **AI Engine par son API**, à partir de
-  [`presenter-ai-engine-par-son-api.ipynb`](../03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb).
+  [`AIEngine-01-Presenter-AI-Engine-Python.ipynb`](../03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb).
 - Pour monter l'instance jetable chez soi et rejouer ce tour :
   [`../instance-jetable/README.md`](../instance-jetable/README.md).
 - Pour la même visite côté Open WebUI, voir le
@@ -249,6 +249,6 @@ de l'instance vivent dans un `.env` **non commité** ; seuls les
 
 ---
 
-*Tour de la plateforme AI Engine — parcours découverte (issue #12127,
-tranche 1). FR-first. Captures rejouables via `capturer-le-tour.py` contre
-l'instance jetable « Maison Valmont » (AI Engine 3.7.0, licence Free).*
+*Tour de la plateforme AI Engine — parcours découverte. Captures rejouables
+via `capturer-le-tour.py` contre l'instance jetable « Maison Valmont »
+(AI Engine 3.7.0, licence Free).*

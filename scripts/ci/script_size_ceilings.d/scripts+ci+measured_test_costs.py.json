@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/measured_test_costs.py",
+  "lines": 947,
+  "note": "Module NEUF de #25510 (table des durees mesurees) : au-dela du plafond des scripts neufs (800 lignes). Motif : le module porte, dans UN SEUL point d'entree public, la lecture du rapport de durees, la table et son ecriture, la calibration, les heuristiques AST des fichiers ambiants, les poids de repartition et la CLI ; `shard_pytest_paths.py` et les tests l'importent par CHEMIN (spec_from_file_location), donc scinder le module deplacerait l'API publique dans un autre fichier et casserait ce chargement par chemin. La taille est epinglee : le plafond ne fait que retrecir, et toute hausse ulterieure devra etre relevee ici avec son motif. Scission annoncee a la tranche suivante de #25510 : l'heuristique AST des fichiers ambiants passe dans `scripts/ci/ambient_files.py` (fonctions pures, aucun etat partage) ; le module reste sous le plafond des scripts neufs."
+}

@@ -1,0 +1,16 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 294e7a370e740e2d98844dde2cae57dfe138482e
+csharp_sha: 82313a51c841931e3b8903eee82952efe359288c
+content_python_sha: 2b6728682f4001eb93b7fbe7ea5b6b27069358b51bd10de07759a689a7ce1e91
+content_csharp_sha: e49c971427d1d063370083bfc8040bf1f7446f03b85324b0744411eaaf332316
+rust_sha: 62bd0aeac44fab3f8a3a48c4f9cf48ef3533530c
+content_rust_sha: 0d9423de840495700e1a26da336d7cdc4ff2c3c2fdec0715374030061707ee22
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-17b-Asymmetric-Information-Rust.ipynb,
+  kernel evcxr, 26 cellules, 11 de code, execute de bout en bout (0 erreur). Le carnet
+  Python est la référence ; il est entièrement déterministe, sans tirage aléatoire,
+  donc aucune tolérance n''est déclarée. Les sorties sont comparées à égalité stricte
+  et les tableaux propres au Rust (remplaçant les figures) sont déclarés côté Python
+  absent. Cote Python : seul le lien `jumeau Rust` de la navigation est ajoute (markdown
+  seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

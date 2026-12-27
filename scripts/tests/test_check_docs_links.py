@@ -8,7 +8,9 @@ Validates all acceptance criteria from issue #2453:
 - Regression detection vs baseline
 """
 
+import errno
 import json
+import os
 import subprocess
 import textwrap
 from pathlib import Path
@@ -22,20 +24,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_docs_links
 from check_docs_links import (
     BASELINE_PATH,
+    CODE_BASELINE_PATH,
+    REPO_BASELINE_PATH,
+    DOC_CITATION_PATTERN,
     LinkRef,
     ScanResult,
     check_link,
     check_regression,
+    find_code_files,
     find_deck_files,
+    find_repo_scan_files,
     find_orphan_docs,
+    find_readme_files,
     find_scan_files,
     format_report,
     load_baseline,
     preexisting_broken,
     run_scan,
+    scan_code_content,
+    scan_code_file,
     scan_content,
     scan_file,
     write_baseline,
+    _citation_exists,
+    _citation_exists_in_tree,
+    _comment_spans,
+    _is_output_position,
+    _is_scoped_doc_citation,
     _is_valid_target,
     _link_exists_in_tree,
     _should_skip,
@@ -106,6 +121,107 @@ class TestShouldSkip:
         assert _should_skip(p) is True
 
 
+class TestSiteArtifactSkip:
+    """`_site/` (Quarto build artifact) is not repository source.
+
+    `_site/` is gitignored and GENERATED from our own docs. A broken link
+    inside it is a re-render of a link the source already declares, so the
+    organ must not report it as a repository defect.
+
+    Before this entry, the organ's verdict depended on the machine: on a
+    workstation that had run a Quarto build it reported dead links for pages
+    that are not in the repository at all, while CI -- where the artifact is
+    gitignored and therefore never checked out -- stayed green. A verdict
+    that depends on the machine is not a verdict.
+    """
+
+    def test_site_root_skipped(self):
+        p = REPO_ROOT / "_site" / "index.html"
+        assert _should_skip(p) is True
+
+    def test_site_nested_skipped(self):
+        """A nested `_site/` is skipped too -- the skip is by directory NAME."""
+        p = REPO_ROOT / "docs" / "_site" / "reference" / "index.html"
+        assert _should_skip(p) is True
+
+    def test_site_is_gitignored(self):
+        """The skip list and `.gitignore` must agree on `_site/`.
+
+        Tying them by test rather than by comment: if `_site/` were ever
+        un-ignored, the skip would start masking real content, and this test
+        is what would notice.
+        """
+        gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+        assert "_site/" in gitignore
+
+
+class TestMathlibCacheSkip:
+    """`.mathlib-cache/` (Mathlib store) is not repository source (#30653).
+
+    It holds the full Mathlib checkouts that Lake package junctions point at
+    (docs/lean/junctions-apply-*.md), several gigabytes of third-party source
+    that git ignores entirely. Same class as `.lake/` and `_site/`: the README
+    sweep used to collect its READMEs -- measured 108 on the po-2026 seat
+    against 0 tracked -- so the local verdict carried Mathlib's links while CI,
+    which never checks the directory out, saw none.
+    """
+
+    def test_mathlib_cache_root_skipped(self):
+        p = REPO_ROOT / ".mathlib-cache" / "leanprover_lean4_v4.31.0" / "mathlib" / "Archive" / "README.md"
+        assert _should_skip(p) is True
+
+    def test_mathlib_cache_nested_skipped(self):
+        """The skip is by directory NAME, so a series-local store is covered."""
+        p = REPO_ROOT / "MyIA.AI.Notebooks" / "GameTheory" / ".mathlib-cache" / "x" / "README.md"
+        assert _should_skip(p) is True
+
+    def test_mathlib_cache_is_gitignored(self):
+        """The skip list and `.gitignore` must agree, as for `_site/`."""
+        gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+        assert ".mathlib-cache/" in gitignore
+
+
+class TestScratchSkip:
+    """`.tmp/` (agent scratch) is not repository source either (#24410).
+
+    Same defect class as `_site/`: gitignored, never checked out in CI, and
+    repo-wide README sweep makes it reachable on any machine that has run a
+    scratch worktree. Measured 2026-11-03: 29 of the 31 "broken links" the
+    organ reported locally came from three `.tmp/` worktrees, against 2 real
+    defects -- the real ones drowned in scratch noise.
+    """
+
+    def test_tmp_root_skipped(self):
+        p = REPO_ROOT / ".tmp" / "sf-labeler" / "README.md"
+        assert _should_skip(p) is True
+
+    def test_tmp_nested_skip_is_by_directory_name(self):
+        """Skip matches the directory NAME anywhere in the path, like `_site/`."""
+        p = REPO_ROOT / "docs" / ".tmp" / "analysis" / "note.md"
+        assert _should_skip(p) is True
+
+    def test_tmp_is_gitignored(self):
+        """The skip list and `.gitignore` must agree on `.tmp/`.
+
+        `.tmp/` is ignored by the `*.tmp` glob (see `.gitignore`), not by a
+        literal `.tmp/` line: a DIRECTORY named `.tmp` ends in `.tmp` and
+        matches. Asserting git's own verdict rather than a spelling keeps the
+        test honest if the pattern is ever rewritten.
+        """
+        res = subprocess.run(
+            ["git", "check-ignore", "-q", ".tmp/scratch/README.md"],
+            cwd=REPO_ROOT, capture_output=True,
+        )
+        assert res.returncode == 0, (
+            ".tmp/ is no longer gitignored -- the skip would mask real content"
+        )
+
+    def test_dot_tmp_named_file_still_scanned(self):
+        """Only the `.tmp` DIRECTORY is skipped -- not names merely containing it."""
+        p = REPO_ROOT / "docs" / "notes.tmp.md"
+        assert _should_skip(p) is False
+
+
 class TestShouldSkipArchiveVariants:
     """Lock the archive-skip design decision (EPIC #9535 item 10, incident #9814).
 
@@ -128,7 +244,7 @@ class TestShouldSkipArchiveVariants:
 
     def test_archive_subdir_readme_not_skipped(self):
         """A README in a nested `_archive/<date>/` is also scanned."""
-        p = (REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SymbolicLearning"
+        p = (REPO_ROOT / "MyIA.AI.Notebooks" / "ML" / "ApprentissageSymbolique"
              / "_archive" / "2026-07-04-Neurosymbolic-EML-precurseur-SL12"
              / "README.md")
         assert _should_skip(p) is False
@@ -156,6 +272,114 @@ class TestShouldSkipArchiveVariants:
         rel = {str(f.relative_to(REPO_ROOT)).replace("\\", "/") for f in files}
         archive_readmes = [p for p in rel if "/_archive/" in p and p.endswith("README.md")]
         assert len(archive_readmes) >= 1, "Expected _archive/ READMEs to be scanned"
+
+
+class TestFindReadmeFiles:
+    """The README sweep is pruned at directory level (#30653).
+
+    ``Path.rglob`` entered ``SKIP_DIRS`` before ``_should_skip`` ever saw a
+    path, so the sweep read whatever the machine kept under its tree. On a
+    Windows seat whose ``.lake/packages`` holds a dangling package junction,
+    the walk raised ``OSError [WinError 1920]`` halfway through and the organ
+    exited 2 with no verdict -- three ``TestSelfCheck`` tests red on that
+    seat, green in CI, where the gitignored directory does not exist.
+    """
+
+    @staticmethod
+    def _tree(root: Path) -> None:
+        (root / "README.md").write_text("# root\n", encoding="utf-8")
+        (root / "series" / "sub").mkdir(parents=True)
+        (root / "series" / "sub" / "README.md").write_text("# sub\n", encoding="utf-8")
+        for skipped in (".lake/packages/batteries", ".tmp/scratch", "node_modules/pkg"):
+            (root / skipped).mkdir(parents=True)
+            (root / skipped / "README.md").write_text("# hidden\n", encoding="utf-8")
+
+    def test_only_readmes_outside_skip_dirs(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        self._tree(tmp_path)
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["README.md", "series/sub/README.md"]
+
+    def test_skip_dir_is_never_listed(self, tmp_path, monkeypatch):
+        """Pruned, not filtered after the fact: the walk never opens `.lake`.
+
+        The control is the failure being fixed -- listing `.lake` raises the
+        measured error. A pruned walk never calls it; the former ``rglob``
+        did, and died.
+        """
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        self._tree(tmp_path)
+        real_scandir = os.scandir
+        listed: list[str] = []
+
+        def scandir(path="."):
+            listed.append(Path(path).as_posix())
+            if Path(path).name == ".lake":
+                raise OSError(1920, "Le systeme ne peut pas acceder au fichier")
+            return real_scandir(path)
+
+        monkeypatch.setattr(os, "scandir", scandir)
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["README.md", "series/sub/README.md"]
+        assert not any(p.endswith("/.lake") for p in listed)
+
+    def test_unlistable_directory_is_reported_not_dropped(self, tmp_path, monkeypatch):
+        """A directory outside SKIP_DIRS that cannot be listed is named aloud."""
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        self._tree(tmp_path)
+        (tmp_path / "sealed").mkdir()
+        (tmp_path / "sealed" / "README.md").write_text("# unseen\n", encoding="utf-8")
+        real_scandir = os.scandir
+
+        def scandir(path="."):
+            if Path(path).name == "sealed":
+                raise PermissionError(13, "Permission denied", str(path))
+            return real_scandir(path)
+
+        monkeypatch.setattr(os, "scandir", scandir)
+        with pytest.warns(UserWarning, match=r"1 directory\(ies\) unreadable") as record:
+            found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert "sealed/README.md" not in found
+        assert "README.md" in found
+        assert "sealed" in str(record[0].message)
+
+    def test_git_scope_takes_tracked_and_untracked_but_not_ignored(self, tmp_path, monkeypatch):
+        """With git, the scope is tracked + untracked-unignored, nothing ignored.
+
+        The two sides CI and a workstation can disagree on are exactly the
+        ignored trees (build caches, virtualenvs, generated outputs): a page
+        there is not repository content, so it neither reddens nor greens the
+        local verdict.
+        """
+        def git(*args):
+            out = subprocess.run(["git", "-C", str(tmp_path), *args],
+                                 capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace")
+            assert out.returncode == 0, out.stderr
+            return out
+
+        git("init", "-q")
+        (tmp_path / ".gitignore").write_text(".mathlib-cache/\n", encoding="utf-8")
+        (tmp_path / "tracked").mkdir()
+        (tmp_path / "tracked" / "README.md").write_text("# t\n", encoding="utf-8")
+        git("add", ".gitignore", "tracked/README.md")
+        (tmp_path / "fresh").mkdir()
+        (tmp_path / "fresh" / "README.md").write_text("# f\n", encoding="utf-8")
+        ignored = tmp_path / ".mathlib-cache" / "store" / "mathlib"
+        ignored.mkdir(parents=True)
+        (ignored / "README.md").write_text("# i\n", encoding="utf-8")
+
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["fresh/README.md", "tracked/README.md"]
+
+    def test_name_matches_case_sensitively_as_on_the_ci_runner(self, tmp_path, monkeypatch):
+        """`readme.md` is not a README: the Windows rglob used to take it."""
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        (tmp_path / "README.md").write_text("# a\n", encoding="utf-8")
+        (tmp_path / "readme.md").write_text("# b\n", encoding="utf-8")
+        found = [p.relative_to(tmp_path).as_posix() for p in find_readme_files()]
+        assert found == ["README.md"]
 
 
 class TestScanFile:
@@ -363,6 +587,61 @@ class TestBaseline:
         assert loaded is None
 
 
+class TestGeneratedSourceExcuse:
+    """#22651: a generated page cannot be repaired on a content branch."""
+
+    @staticmethod
+    def _result(source: str) -> ScanResult:
+        return ScanResult(broken=[LinkRef(
+            source=source,
+            target="../../MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
+                   "04-17-Basic-Pitch-Transcription.ipynb",
+            line=78, text="Transcription Note a Note : basic-pitch",
+        )])
+
+    def test_real_generated_curriculum_link_is_excused(self):
+        """Positive control: the #22556 rename on the real generated page."""
+        source = "docs/curriculum/genai.md"
+        assert check_docs_links._is_generated_source(REPO_ROOT / source)
+        assert check_regression(self._result(source), {}) == []
+        report = check_docs_links.format_generated_excuses(
+            self._result(source).broken)
+        assert "Excused: 1 generated source" in report
+        assert "04-17-Basic-Pitch-Transcription.ipynb" in report
+
+    def test_same_broken_link_in_manual_page_remains_regression(self, tmp_path, monkeypatch):
+        """Negative control: no header, no exemption."""
+        source = "docs/curriculum/manual.md"
+        page = tmp_path / source
+        page.parent.mkdir(parents=True)
+        page.write_text("# Parcours rédigé à la main\n", encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        assert check_docs_links._is_generated_source(page) is False
+        assert len(check_regression(self._result(source), {})) == 1
+
+    def test_front_matter_and_accented_header_is_excused(self):
+        """#28194: the real prerequis.qmd hides its header after Quarto front-matter."""
+        source = "docs/curriculum/prerequis.qmd"
+        page = REPO_ROOT / source
+        assert page.is_file()
+        assert check_docs_links._is_generated_source(page)
+        assert check_regression(self._result(source), {}) == []
+
+    def test_header_after_prose_does_not_grant_the_excuse(self, tmp_path, monkeypatch):
+        """Negative control: a comment placed after prose is not a header."""
+        source = "docs/curriculum/manual.md"
+        page = tmp_path / source
+        page.parent.mkdir(parents=True)
+        page.write_text(
+            "---\ntitle: x\n---\n\n# Parcours rédigé à la main\n\n"
+            "<!-- FICHIER GÉNÉRÉ par un humain -->\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        assert check_docs_links._is_generated_source(page) is False
+        assert len(check_regression(self._result(source), {})) == 1
+
+
 class TestRegressionDetection:
     """Test regression detection vs baseline."""
 
@@ -555,6 +834,168 @@ class TestPreexistingBrokenAgainstRealGit:
         assert [(r.source, r.target, r.line) for r in from_file] == \
                [(r.source, r.target, r.line) for r in from_content]
         assert [r.target for r in from_content] == ["./y.md"]
+
+
+class TestDestinationFragment:
+    """#30214: the file is checked even when the destination carries a fragment.
+
+    A fragment or a query selects a position INSIDE a page; it does not name
+    another file. The file check and the anchor check are two distinct
+    operations -- this organ answers the first, and answers it on the whole
+    destination.
+    """
+
+    def test_existing_file_with_fragment(self, tmp_path):
+        (tmp_path / "target.md").write_text("# Target\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("target.md#section", source, root=tmp_path) is True
+
+    def test_missing_file_with_fragment(self, tmp_path):
+        source = tmp_path / "source.md"
+        assert check_link("missing.md#section", source, root=tmp_path) is False
+
+    def test_existing_file_with_query(self, tmp_path):
+        (tmp_path / "target.md").write_text("# Target\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("target.md?v=2", source, root=tmp_path) is True
+
+    def test_missing_file_with_query(self, tmp_path):
+        source = tmp_path / "source.md"
+        assert check_link("missing.md?v=2", source, root=tmp_path) is False
+
+    def test_pure_anchor_stays_internal(self):
+        """An anchor alone names no file: it is a link inside the document."""
+        assert _is_valid_target("#section") is False
+
+    def test_scanner_captures_a_destination_with_fragment(self):
+        refs = scan_content("[a](missing.md#section)\n", "page.md")
+        assert [r.target for r in refs] == ["missing.md#section"]
+
+    def test_optional_markdown_title_is_stripped(self):
+        """`[a](missing.md#s "Title")` names `missing.md`, not the title."""
+        refs = scan_content('[a](missing.md#s "Title")\n', "page.md")
+        assert [r.target for r in refs] == ["missing.md#s"]
+
+    @pytest.mark.parametrize("title", ["\"Title\"", "'single quoted'", "(parenthesised)"])
+    def test_optional_markdown_title_all_three_forms(self, title):
+        line = f"[a](missing.md#s {title})\n"
+        assert [r.target for r in scan_content(line, "page.md")] == ["missing.md#s"]
+
+    def test_optional_markdown_title_present_and_absent(self, tmp_path):
+        """With a title, the destination is checked like any other: present or absent."""
+        (tmp_path / "present.md").write_text("# Present\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert scan_content('[a](present.md#s "T")\n', "s.md")[0].target == "present.md#s"
+        assert check_link("present.md#s", source, root=tmp_path) is True
+        assert check_link("missing.md#s", source, root=tmp_path) is False
+
+    def test_title_with_a_closing_paren_still_ends_at_the_link(self):
+        """A `)` inside the title does not truncate the link."""
+        line = '[a](missing.md#s "a ) b")\n'
+        assert [r.target for r in scan_content(line, "page.md")] == ["missing.md#s"]
+
+    def test_broken_link_with_a_title_is_reported(self, tmp_path, monkeypatch):
+        (tmp_path / "README.md").write_text('[b](docs/missing.md "T")\n',
+                                            encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        result = run_scan()
+        assert [r.target for r in result.broken] == ["docs/missing.md"]
+
+    def test_external_url_with_fragment_is_not_a_file_link(self):
+        assert _is_valid_target("https://example.com/page#section") is False
+
+    def test_encoded_file_name_with_fragment(self, tmp_path):
+        """Percent-encoding in the NAME is decoded; the fragment is not."""
+        (tmp_path / "my file.md").write_text("# File\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("my%20file.md#section", source, root=tmp_path) is True
+
+    def test_encoded_hash_stays_in_the_file_name(self, tmp_path):
+        """`%23` is a literal `#` in the name, not a fragment separator."""
+        (tmp_path / "a#b.md").write_text("# Hash\n", encoding="utf-8")
+        source = tmp_path / "source.md"
+        assert check_link("a%23b.md", source, root=tmp_path) is True
+
+    def test_tree_oracle_mirrors_check_link(self):
+        files = {"docs/a.md", "README.md"}
+        dirs = _tree_dirs(files)
+        assert _link_exists_in_tree("./a.md#section", "docs/a.md", files, dirs, None)
+        assert not _link_exists_in_tree("./gone.md#section", "docs/a.md",
+                                        files, dirs, None)
+
+    def test_orphan_detection_resolves_the_file_part(self, tmp_path, monkeypatch):
+        """A page cited with a fragment is referenced, not an orphan."""
+        docs = tmp_path / "docs"
+        docs.mkdir()
+        (docs / "cited.md").write_text("# Cited\n", encoding="utf-8")
+        (tmp_path / "README.md").write_text("[c](docs/cited.md#part)\n",
+                                            encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        result = run_scan(report_orphans=True)
+        assert "docs/cited.md" not in result.orphans
+
+    def test_broken_link_with_fragment_is_reported(self, tmp_path, monkeypatch):
+        """The whole point: the destination was invisible before the fix."""
+        (tmp_path / "README.md").write_text("[b](docs/missing.md#section)\n",
+                                            encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        result = run_scan()
+        assert [r.target for r in result.broken] == ["docs/missing.md#section"]
+
+
+class TestFragmentBaseComparison:
+    """#30214: the comparison with the base revision excuses what it already saw."""
+
+    @staticmethod
+    def _git(root: Path, *args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.email=t@example.com", "-c", "user.name=t", *args],
+            cwd=root, check=True, capture_output=True,
+        )
+
+    def _fixture(self, tmp_path: Path, monkeypatch) -> Path:
+        root = tmp_path / "repo"
+        (root / "docs").mkdir(parents=True)
+        self._git(root, "init", "-q")
+        (root / "docs" / "present.md").write_text("# present\n", encoding="utf-8")
+        (root / "docs" / "a.md").write_text(
+            "[gone](./missing.md#section)\n[ok](./present.md#part)\n",
+            encoding="utf-8")
+        self._git(root, "add", "-A")
+        self._git(root, "commit", "-q", "-m", "base")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", root)
+        return root
+
+    def test_link_broken_at_base_with_a_fragment_is_excused(self, tmp_path, monkeypatch):
+        self._fixture(tmp_path, monkeypatch)
+        refs = [
+            LinkRef(source="docs/a.md", target="./missing.md#section",
+                    line=1, text="gone"),
+        ]
+        excused = preexisting_broken(refs, "HEAD")
+
+        assert excused == {("docs/a.md", "./missing.md#section")}
+        assert check_regression(ScanResult(broken=refs), {}, excused) == []
+
+    def test_target_deleted_at_head_is_a_regression(self, tmp_path, monkeypatch):
+        """A file that EXISTED at base and is gone at head stays a regression."""
+        root = self._fixture(tmp_path, monkeypatch)
+        (root / "docs" / "present.md").unlink()
+        self._git(root, "add", "-A")
+        self._git(root, "commit", "-q", "-m", "head")
+
+        refs = [
+            LinkRef(source="docs/a.md", target="./present.md#part",
+                    line=2, text="ok"),
+        ]
+        excused = preexisting_broken(refs, "HEAD~1")
+
+        assert excused == set()
+        remaining = check_regression(ScanResult(broken=refs), {}, excused)
+        assert [r.target for r in remaining] == ["./present.md#part"]
 
 
 class TestSelfCheck:
@@ -810,7 +1251,9 @@ class TestPositiveControl:
         `run_scan` is stubbed: the claim under test is the control's verdict on
         a zero-broken result, not path resolution.
         """
-        monkeypatch.setattr("check_docs_links.run_scan", lambda report_orphans=False: ScanResult())
+        monkeypatch.setattr(
+            "check_docs_links.run_scan",
+            lambda report_orphans=False, code=False, scope="default": ScanResult())
         monkeypatch.setattr("sys.argv", ["check_docs_links.py", "--expect-broken", "1"])
         with pytest.raises(SystemExit) as exc:
             check_docs_links.main()
@@ -824,7 +1267,7 @@ class TestPositiveControl:
         trained away within a week, so it is confined to the bare scan.
         """
         monkeypatch.setattr("check_docs_links.run_scan",
-                            lambda report_orphans=False: ScanResult())
+                            lambda report_orphans=False, code=False, scope="default": ScanResult())
         monkeypatch.setattr("check_docs_links.load_baseline",
                             lambda *a, **k: {"broken_links": []})
         monkeypatch.setattr("sys.argv", ["check_docs_links.py", "--check"])
@@ -880,6 +1323,598 @@ class TestDeckScopeWiring:
         assert any(
             p.startswith(f"{check_docs_links.DECK_DIR}/") for p in guard.paths
         ), "the deck scope is scanned but the gate never watches it"
+
+
+class TestQuartoSourceScan:
+    """#26457: the site is built from ``.qmd``, which the scan must open.
+
+    Before the fix ``find_scan_files()`` globbed ``*.md`` only, so a ``.qmd``
+    was never opened and a broken link inside it read as a clean scan (#26281
+    moved parcours.qmd and left 19 dead links the organ reported as 0). Two
+    guarantees: ``.qmd`` reach the scan, and a broken ``.qmd`` link is a real
+    finding (rc=1), so "the .qmd are clean" is no longer indistinguishable from
+    "the .qmd are still not scanned".
+    """
+
+    def test_qmd_files_are_in_the_scan(self, tmp_path, monkeypatch):
+        """Guarantee 1: a .qmd under a scanned scope is enumerated."""
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "parcours.qmd").write_text(
+            "# Parcours\n", encoding="utf-8")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        rel = {f.relative_to(tmp_path).as_posix() for f in find_scan_files()}
+        assert "docs/parcours.qmd" in rel
+
+    def test_qmd_broken_link_is_detected(self, tmp_path, monkeypatch):
+        """Guarantee 2: a dead link written in a .qmd is found."""
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "index.qmd").write_text(
+            "[mort](../absent.md)\n", encoding="utf-8")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        result = run_scan()
+        assert [r.target for r in result.broken] == ["../absent.md"]
+
+    def test_qmd_broken_link_arms_the_positive_control(
+        self, tmp_path, monkeypatch
+    ):
+        """The .qmd finding is rc=1 (a real finding), not rc=2 (blind)."""
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "index.qmd").write_text(
+            "[mort](../absent.md)\n", encoding="utf-8")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        monkeypatch.setattr("check_docs_links.BASELINE_PATH",
+                            tmp_path / "baseline.json")
+        monkeypatch.setattr("sys.argv",
+                            ["check_docs_links.py", "--expect-broken", "1"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 1
+
+
+# ---------------------------------------------------------------------------
+# Code-comment citation pass (#24410)
+# ---------------------------------------------------------------------------
+
+class TestDocCitationPattern:
+    """The shape filter: what counts as a doc path inside a comment."""
+
+    def test_plain_repo_path(self):
+        m = DOC_CITATION_PATTERN.search("see docs/reference/x.md for the reason")
+        assert m is not None and m.group(1) == "docs/reference/x.md"
+
+    def test_dotted_top_level_dir(self):
+        m = DOC_CITATION_PATTERN.search("per .claude/rules/git-workflow.md")
+        assert m is not None and m.group(1) == ".claude/rules/git-workflow.md"
+
+    def test_parent_relative_path(self):
+        m = DOC_CITATION_PATTERN.search("cf. ../docs/reference/x.md")
+        assert m is not None and m.group(1) == "../docs/reference/x.md"
+
+    def test_equivalence_shape_is_not_matched(self):
+        """`docs/...md` is how PROSE names the pattern, not a cited page.
+
+        This is the shape the organ's own docstring uses to describe itself; if
+        it matched, the instrument would report itself as broken forever.
+        """
+        assert DOC_CITATION_PATTERN.search("every `docs/...md`-shaped string") is None
+
+    def test_bare_filename_is_not_matched(self):
+        """A bare `README.md` names no resolvable file -- which directory?"""
+        assert DOC_CITATION_PATTERN.search("see README.md for setup") is None
+
+    def test_mdx_is_not_md(self):
+        assert DOC_CITATION_PATTERN.search("see docs/page.mdx") is None
+
+
+class TestCommentSpansPython:
+    """Python comments and docstrings, told apart from string literals."""
+
+    def test_hash_comment(self):
+        spans = _comment_spans(".py", "x = 1  # see docs/a.md\n")
+        assert ("docs/a.md" in spans[0][1]) and spans[0][0] == 1
+
+    def test_hash_inside_string_is_not_a_comment(self):
+        spans = _comment_spans(".py", 'URL = "http://x/#frag"  # real\n')
+        assert len(spans) == 1
+        assert "real" in spans[0][1]
+
+    def test_docstring_is_scanned(self):
+        src = 'def f():\n    """Cite docs/a.md here."""\n    return 1\n'
+        text = " ".join(t for _, t in _comment_spans(".py", src))
+        assert "docs/a.md" in text
+
+    def test_module_docstring_is_scanned(self):
+        src = '"""Module citing docs/b.md."""\n'
+        text = " ".join(t for _, t in _comment_spans(".py", src))
+        assert "docs/b.md" in text
+
+    def test_unparsable_source_does_not_raise(self):
+        """A file the interpreter rejects is still a file to scan."""
+        assert isinstance(_comment_spans(".py", "def f(:\n  # docs/a.md\n"), list)
+
+
+class TestCommentSpansGeneric:
+    """Lean and C# comment syntax, including Lean's nesting."""
+
+    def test_lean_line_comment(self):
+        spans = _comment_spans(".lean", "-- cites docs/a.md\n¬p\n")
+        assert len(spans) == 1 and "docs/a.md" in spans[0][1]
+
+    def test_lean_nested_block_comment(self):
+        """Lean nests `/- -/`: stopping at the first `-/` would scan code."""
+        spans = _comment_spans(".lean", "/- outer /- inner -/ tail -/\n")
+        text = " ".join(t for _, t in spans)
+        assert "outer" in text and "inner" in text and "tail" in text
+
+    def test_lean_marker_inside_string_is_not_a_comment(self):
+        spans = _comment_spans(".lean", 'def s := "-- not a comment"\n')
+        assert spans == []
+
+    def test_csharp_line_comment(self):
+        spans = _comment_spans(".cs", "// cites docs/a.md\nvar x = 1;\n")
+        assert len(spans) == 1 and "docs/a.md" in spans[0][1]
+
+    def test_csharp_block_comment(self):
+        spans = _comment_spans(".cs", "/* cite docs/a.md */\n")
+        assert "docs/a.md" in spans[0][1]
+
+    def test_csharp_marker_inside_string_is_not_a_comment(self):
+        spans = _comment_spans(".cs", 'var u = "http://x";\n')
+        assert spans == []
+
+    def test_unknown_suffix_yields_nothing(self):
+        assert _comment_spans(".txt", "# docs/a.md") == []
+
+
+class TestCitationScope:
+    """The three noise families, excluded structurally rather than by list."""
+
+    def test_third_party_repo_path_is_out_of_scope(self):
+        """`lean/docs/132.md` belongs to the upstream project, not to us."""
+        assert _is_scoped_doc_citation("lean/docs/132.md", {"docs", "scripts"}) is False
+
+    def test_path_anchored_at_our_top_level_is_in_scope(self):
+        assert _is_scoped_doc_citation("docs/a.md", {"docs"}) is True
+
+    def test_relative_path_is_in_scope(self):
+        assert _is_scoped_doc_citation("../docs/a.md", set()) is True
+
+    def test_command_output_position_is_excluded(self):
+        assert _is_output_position("--out ") is True
+
+    def test_write_call_position_is_excluded(self):
+        assert _is_output_position('target.write_text("') is True
+        assert _is_output_position('open("') is True
+
+    def test_arrow_is_not_an_output_redirect(self):
+        """`-> Path` in a signature must not read as a shell redirect."""
+        assert _is_output_position("parse(x) -> Path(") is False
+
+    def test_plain_prose_is_a_citation_position(self):
+        assert _is_output_position("# see ") is False
+
+
+class TestCitationAnchoring:
+    """A citation is dead only when NEITHER anchor finds it."""
+
+    def _tree(self, tmp_path, monkeypatch):
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "root-page.md").write_text("# root\n")
+        nested = tmp_path / "a" / "b"
+        nested.mkdir(parents=True)
+        (tmp_path / "a" / "docs").mkdir()
+        (tmp_path / "a" / "docs" / "sibling-page.md").write_text("# sibling\n")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        return "a/b/f.py"
+
+    def test_root_anchor_resolves_a_nested_citation(self, tmp_path, monkeypatch):
+        """The issue's convention: a deep file writes `docs/x.md` meaning root."""
+        source = self._tree(tmp_path, monkeypatch)
+        assert _citation_exists("docs/root-page.md", source) is True
+
+    def test_source_dir_anchor_still_works(self, tmp_path, monkeypatch):
+        """A file at `a/f.py` citing `docs/...` resolves to `a/docs/...`."""
+        self._tree(tmp_path, monkeypatch)
+        assert _citation_exists("docs/sibling-page.md", "a/f.py") is True
+
+    def test_neither_anchor_resolves_is_dead(self, tmp_path, monkeypatch):
+        source = self._tree(tmp_path, monkeypatch)
+        assert _citation_exists("docs/nowhere.md", source) is False
+
+    def test_explicit_relative_path_is_not_re_anchored(self, tmp_path, monkeypatch):
+        """`../docs/...` names one anchor; the root must not rescue it."""
+        source = self._tree(tmp_path, monkeypatch)
+        assert _citation_exists("../docs/root-page.md", source) is False
+
+    def test_tree_oracle_mirrors_both_anchors(self):
+        files = {"docs/root-page.md", "a/docs/sibling-page.md"}
+        dirs = _tree_dirs(files)
+        assert _citation_exists_in_tree("docs/root-page.md", "a/b/f.py", files, dirs, None)
+        assert _citation_exists_in_tree("../docs/sibling-page.md", "a/b/f.py", files, dirs, None)
+        assert not _citation_exists_in_tree("docs/nowhere.md", "a/b/f.py", files, dirs, None)
+
+
+class TestCodeScan:
+    """End-to-end behaviour of the code-comment pass."""
+
+    def test_scan_code_content_reports_dead_and_alive(self, tmp_path, monkeypatch):
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "alive.md").write_text("# alive\n")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        content = "# see docs/alive.md\n# see docs/dead.md\n"
+        refs = scan_code_content(content, "pkg/mod.py")
+        assert {r.target for r in refs} == {"docs/alive.md", "docs/dead.md"}
+
+    def test_output_position_is_not_reported(self, tmp_path, monkeypatch):
+        (tmp_path / "docs").mkdir()
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        refs = scan_code_content("# --out docs/generated.md\n", "pkg/gen.py")
+        assert refs == []
+
+    def test_same_path_twice_on_a_line_is_one_citation(self, tmp_path, monkeypatch):
+        (tmp_path / "docs").mkdir()
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        refs = scan_code_content("# docs/a.md and docs/a.md again\n", "pkg/m.py")
+        assert len(refs) == 1
+
+    def test_file_without_md_is_not_lexed(self, tmp_path, monkeypatch):
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        assert scan_code_content("x = 1\n", "pkg/m.py") == []
+
+    def test_test_trees_are_not_scanned(self, tmp_path, monkeypatch):
+        """Family 1: a path in a test tree is a fixture value, not a claim."""
+        (tmp_path / "scripts" / "tests").mkdir(parents=True)
+        (tmp_path / "scripts" / "tests" / "test_x.py").write_text(
+            "# docs/fixture.md\n")
+        (tmp_path / "scripts" / "src").mkdir()
+        (tmp_path / "scripts" / "src" / "mod.py").write_text("# docs/a.md\n")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        rel = {
+            (tmp_path / p).relative_to(tmp_path).as_posix()
+            for p in ("scripts/tests/test_x.py", "scripts/src/mod.py")
+        }
+        found = {
+            f.relative_to(tmp_path).as_posix()
+            for f in find_code_files()
+            if f.relative_to(tmp_path).as_posix() in rel
+        }
+        assert found == {"scripts/src/mod.py"}
+
+    def test_run_scan_code_mode_fills_broken(self, tmp_path, monkeypatch):
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "pkg").mkdir()
+        (tmp_path / "pkg" / "m.py").write_text("# cites docs/gone.md\n")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        result = run_scan(code=True)
+        assert [r.target for r in result.broken] == ["docs/gone.md"]
+        assert result.scanned_files == 1
+
+    def test_run_scan_markdown_mode_ignores_code(self, tmp_path, monkeypatch):
+        """The two passes stay separate: markdown mode never opens a .py."""
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "pkg").mkdir()
+        (tmp_path / "pkg" / "m.py").write_text("# cites docs/gone.md\n")
+        monkeypatch.setattr("check_docs_links.REPO_ROOT", tmp_path)
+        assert run_scan().broken == []
+
+
+class TestIssueReproducibleCases:
+    """Three of the four citations that founded #24410, on the real tree.
+
+    Each names a path that no longer exists at the cited location because the
+    target moved. Before the fix the organ could not see any of them: they live
+    in `.py` files, which the markdown scan never opens. The fourth one
+    (`comfyui_client.py`) was repointed by #33947 and left the list.
+
+    A citation repaired later is not a failure of the organ: the case is then
+    skipped, and `test_run_scan_code_mode_fills_broken` keeps the behaviour
+    covered on a synthetic tree.
+    """
+
+    CASES = [
+        ("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/m13_ms_har.py",
+         "docs/M13_MS_HAR.md"),
+        ("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/hmm_regime_vol.py",
+         "docs/M5_HMM_REGIME.md"),
+        ("MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/_archive/"
+         "s2_gsp_cross_asset_vol.py", "docs/RECAP_KEEPERS_V2.md"),
+    ]
+
+    @pytest.mark.parametrize("source,target", CASES)
+    def test_case_is_detected_and_dead(self, source, target):
+        path = REPO_ROOT / source
+        if not path.is_file():
+            pytest.skip(f"{source} no longer exists on this tree")
+        if target not in path.read_text(encoding="utf-8"):
+            pytest.skip(f"{source} no longer cites {target}: repaired since")
+        refs = scan_code_file(path)
+        assert target in {r.target for r in refs}, (
+            f"{source} cites {target} but the organ does not see it")
+        assert _citation_exists(target, source) is False, (
+            f"{target} was expected to be dead at this location")
+
+    def test_positive_control_arms_the_code_pass(self, monkeypatch, capsys):
+        """Requirement 3: `--expect-broken` is wired to the NEW detection path.
+
+        main() is invoked with the code pass selected and a scan that reports
+        nothing: an unmet control must exit 2, which is what distinguishes "0
+        dead citations" from "the code pass never ran". The pass is stubbed so
+        the test measures the CONTROL BRANCH, not a 70 s full scan; that the
+        real pass finds real citations is what the case tests above prove.
+        """
+        import check_docs_links
+
+        monkeypatch.setattr(sys, "argv", [
+            "check_docs_links.py", "--code", "--quiet", "--expect-broken", "1",
+        ])
+        monkeypatch.setattr(
+            check_docs_links, "run_scan",
+            lambda **kw: ScanResult(scanned_files=1, total_links=1),
+        )
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 2
+        assert "POSITIVE CONTROL FAILED" in capsys.readouterr().err
+
+    def test_preexisting_accepts_the_code_scanner(self):
+        """--check --base --code routes through the code pass, not markdown.
+
+        A fake scanner reports the citation at the base revision and a fake
+        oracle reports it dead there: the pair must then be excused. The kwargs
+        are the only seam; if they disappear, code mode silently compares
+        against the MARKDOWN scan and every dead citation reddens again.
+        """
+        ref = LinkRef(source="README.md", target="docs/x.md", line=1, text="t")
+        seen = {}
+
+        def fake_scanner(content, rel_source):
+            seen["scanned"] = rel_source
+            return [LinkRef(source=rel_source, target="docs/x.md", line=9, text="t")]
+
+        def fake_oracle(target, source, files, dirs, quarto):
+            seen["oracle"] = True
+            return False
+
+        out = preexisting_broken([ref], "HEAD",
+                                 scanner=fake_scanner, exists_in_tree=fake_oracle)
+        assert out == {("README.md", "docs/x.md")}
+        assert seen == {"scanned": "README.md", "oracle": True}
+
+
+
+
+class TestRepoScope:
+    """`--scope repo` opens the pages the default scope never watched (#26793).
+
+    The default scope watched 1 010 of the 1 955 tracked `.md`/`.qmd` pages;
+    the other 466 were invisible, so a rename left dead citations behind and
+    no organ said so. These tests pin the three claims of the tranche:
+
+    * the repo scope SEES a page the default scope ignores;
+    * the exclusions are the NAMED ones, and they are not over-broad (a deck
+      stays in scope);
+    * the positive control BITES: a broken link outside the default scope is a
+      finding (rc=1), and the same tree under an unreachable threshold is a
+      control failure (rc=2).
+    """
+
+    def _page_outside_the_default_scope(self, tmp_path):
+        """A page with a broken link that the default scope never opens."""
+        page = tmp_path / "notes" / "sous-series" / "page.md"
+        page.parent.mkdir(parents=True)
+        page.write_text("[absent](../carnet-absent.ipynb)\n", encoding="utf-8")
+        return page
+
+    def test_default_scope_ignores_the_page(self, tmp_path, monkeypatch):
+        """The contrast: the default scope does NOT open that page."""
+        self._page_outside_the_default_scope(tmp_path)
+        (tmp_path / "README.md").write_text("# racine\n", encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        assert find_scan_files() == [tmp_path / "README.md"]
+
+    def test_repo_scope_sees_the_page_and_its_broken_link(self, tmp_path, monkeypatch):
+        """The repo scope opens it, and reports the broken link."""
+        self._page_outside_the_default_scope(tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        sources = {path.relative_to(tmp_path).as_posix()
+                   for path in find_repo_scan_files()}
+        assert "notes/sous-series/page.md" in sources
+
+        result = run_scan(scope="repo")
+        assert [ref.target for ref in result.broken] == ["../carnet-absent.ipynb"]
+
+    @pytest.mark.parametrize("relpath", [
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/CONTRIBUTING.md",
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/docs/INSTALLATION.md",
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/DEPLOY.md",
+        "slides/03-logique/analysis/notes.md",
+        "scripts/tests/fixtures/sample.md",
+        "MyIA.AI.Notebooks/GenAI/extracted/slide.md",
+        "COURSE_CATALOG.generated.md",
+    ])
+    def test_repo_scope_excludes_the_named_trees(self, tmp_path, monkeypatch, relpath):
+        """Every named exclusion is excluded -- and named, not regexp-hidden."""
+        page = tmp_path / relpath
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text("[absent](cible-absente.md)\n", encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        sources = {path.relative_to(tmp_path).as_posix()
+                   for path in find_repo_scan_files()}
+        assert relpath not in sources
+
+    def test_repo_scope_keeps_the_decks(self, tmp_path, monkeypatch):
+        """The deck is a delivered page: the slides exclusion must not eat it."""
+        deck = tmp_path / "slides" / "03-logique" / "slides.md"
+        deck.parent.mkdir(parents=True)
+        deck.write_text("[cassee](../../MyIA.AI.Notebooks/absent.ipynb)\n",
+                        encoding="utf-8")
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        sources = {path.relative_to(tmp_path).as_posix()
+                   for path in find_repo_scan_files()}
+        assert "slides/03-logique/slides.md" in sources
+
+    def test_repo_scope_reads_tracked_pages_only(self, tmp_path, monkeypatch):
+        """The scope is what the repository SHIPS, not what a machine holds."""
+        git = subprocess.run(["git", "--version"], capture_output=True)
+        if git.returncode != 0:
+            pytest.skip("git absent")
+        subprocess.run(["git", "init", "-q"], cwd=tmp_path, capture_output=True)
+        tracked = tmp_path / "notes" / "suivi.md"
+        tracked.parent.mkdir(parents=True)
+        tracked.write_text("# suivi\n", encoding="utf-8")
+        untracked = tmp_path / "notes" / "brouillon.md"
+        untracked.write_text("# brouillon\n", encoding="utf-8")
+        subprocess.run(["git", "add", "notes/suivi.md"], cwd=tmp_path,
+                       capture_output=True)
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+
+        sources = {path.relative_to(tmp_path).as_posix()
+                   for path in find_repo_scan_files()}
+        assert "notes/suivi.md" in sources
+        assert "notes/brouillon.md" not in sources
+
+    def test_ignored_cache_cannot_supply_a_linked_directory(self, tmp_path):
+        """The same added link must fail in clean and cache-bearing checkouts."""
+        def git(*args):
+            return subprocess.run(
+                ["git", "-c", "user.name=test", "-c", "user.email=test@example.org", *args],
+                cwd=tmp_path, check=True, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+            ).stdout
+
+        script = tmp_path / "scripts" / "check_docs_links.py"
+        script.parent.mkdir()
+        script.write_bytes(Path(check_docs_links.__file__).read_bytes())
+
+        def check_link_in_repo():
+            return subprocess.run(
+                [sys.executable, str(script), "--scope", "repo", "--check", "--base", "HEAD"],
+                cwd=tmp_path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+            )
+
+        git("init", "-q")
+        guide = tmp_path / "docs" / "guide.md"
+        guide.parent.mkdir()
+        guide.write_text("# Guide\n", encoding="utf-8")
+        (tmp_path / ".gitignore").write_text(".lake/\n", encoding="utf-8")
+        git("add", ".gitignore", "docs/guide.md")
+        git("commit", "-qm", "base")
+        guide.write_text("[Archive](../ancien/)\n", encoding="utf-8")
+
+        clean = check_link_in_repo()
+        assert clean.returncode == 1
+        assert "docs/guide.md:1 -> ../ancien/" in clean.stdout
+
+        cache = tmp_path / "ancien" / ".lake" / "cache"
+        cache.parent.mkdir(parents=True)
+        cache.write_text("build\n", encoding="utf-8")
+        assert git("ls-files", "--cached", "--others", "--exclude-standard", "--", "ancien") == ""
+        cached = check_link_in_repo()
+        assert cached.returncode == clean.returncode
+        assert cached.stdout == clean.stdout
+
+        target = tmp_path / "ancien" / "livraison.txt"
+        target.write_text("archive\n", encoding="utf-8")
+        git("add", "ancien/livraison.txt")
+        assert check_link_in_repo().returncode == 0
+
+        target.unlink()
+        assert check_link_in_repo().returncode == 1
+
+    def test_unrelated_inaccessible_file_does_not_break_the_repo_check(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        (tmp_path / "guide.md").write_text("[Kit](kit/)\n", encoding="utf-8")
+        (tmp_path / "kit").mkdir()
+        (tmp_path / "kit" / "tool.txt").write_text("tool\n", encoding="utf-8")
+        inaccessible = tmp_path / "private" / "data.bin"
+        inaccessible.parent.mkdir()
+        inaccessible.write_bytes(b"data")
+        subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+
+        # Model an unsearchable parent even in CI running as root.
+        original_stat = Path.stat
+
+        def stat_with_permission_check(path, *args, **kwargs):
+            if path == inaccessible:
+                raise PermissionError(errno.EACCES, "Permission denied", str(path))
+            return original_stat(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "stat", stat_with_permission_check)
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_BASELINE_PATH", tmp_path / "baseline.json")
+        monkeypatch.setattr(sys, "argv", ["check_docs_links.py", "--scope", "repo", "--check"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 0
+        assert "Error:" not in capsys.readouterr().err
+
+    def test_positive_control_bites_outside_the_default_scope(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """Acceptance: a broken link outside the default scope IS detected.
+
+        Without this, "no broken link" on the widened scope is
+        indistinguishable from a dead detection path.
+        """
+        self._page_outside_the_default_scope(tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_BASELINE_PATH",
+                            tmp_path / "baseline-repo.json")
+        monkeypatch.setattr(sys, "argv",
+                            ["check_docs_links.py", "--scope", "repo",
+                             "--expect-broken", "1", "--quiet"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 1
+
+    def test_same_tree_under_an_unreachable_threshold_is_a_control_failure(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        """The threshold decides, on ONE tree: rc=2, not rc=1."""
+        self._page_outside_the_default_scope(tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_BASELINE_PATH",
+                            tmp_path / "baseline-repo.json")
+        monkeypatch.setattr(sys, "argv",
+                            ["check_docs_links.py", "--scope", "repo",
+                             "--expect-broken", "2", "--quiet"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 2
+        assert "POSITIVE CONTROL FAILED" in capsys.readouterr().err
+
+    def test_repo_scope_has_its_own_baseline(self):
+        """The three passes answer three questions: three frozen states."""
+        assert REPO_BASELINE_PATH != BASELINE_PATH
+        assert REPO_BASELINE_PATH != CODE_BASELINE_PATH
+        assert REPO_BASELINE_PATH.name == "baseline_docs_links_repo.json"
+
+    def test_repo_scope_check_is_quiet_on_a_baselined_tree(self, tmp_path, monkeypatch):
+        """`--scope repo --check` on the frozen baseline is rc=0."""
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_BASELINE_PATH",
+                            tmp_path / "baseline-repo.json")
+        monkeypatch.setattr(sys, "argv",
+                            ["check_docs_links.py", "--scope", "repo", "--check"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 0
+
+    def test_code_scope_and_repo_scope_are_mutually_exclusive(self, monkeypatch, capsys):
+        """`--scope repo --code` is refused: one pass at a time."""
+        monkeypatch.setattr(sys, "argv",
+                            ["check_docs_links.py", "--scope", "repo", "--code"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 2
+        assert "one pass" in capsys.readouterr().err
 
 
 if __name__ == "__main__":

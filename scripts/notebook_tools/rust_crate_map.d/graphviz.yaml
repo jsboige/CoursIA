@@ -1,0 +1,9 @@
+bibliotheque: graphviz
+cote: python
+cibles:
+  - type: réécriture
+    description: 'Texte DOT écrit puis relu. DOT reste du texte : pour une image, écrire le SVG dans la
+      cellule.'
+    amorce: for ((q, a), r) in &delta { dot += &format!("  {q} -> {r} [label=\"{a}\"];\n"); }
+    preuve: docs/reference/rust-ecosystem-amorces.md#dot
+    source: docs/reference/rust-ecosystem-map.md

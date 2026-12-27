@@ -1,0 +1,16 @@
+date: '2026-12-16'
+by: myia-po-2026:CoursIA
+python_sha: 1c50804dca99d06ac869f343864e5556bc22b86b
+csharp_sha: 824646f597d2ac37caf77db63baf9fdd602c9c4c
+content_python_sha: 0e39b90996be8e13975810dcd54690c96256fa901723afff5cb4b0884e85af59
+content_csharp_sha: 536de3d176a3471809729e149bcd9fbcbd384e3d13736ba26860bf4aeeb2a3e6
+reason: 'Relecture firsthand des deux cotes apres le deplacement de la sous-serie
+  Langlands (#29533, tranche 2). Cote Python : une seule cellule changee depuis l''audit
+  du 2026-12-12, la cellule markdown 4 (id 9dfb3c5c) -- la mention en code inline
+  du carnet Langlands/02 prend le chemin relatif du nouveau dossier ; aucune cellule
+  de code, aucune sortie touchee. Cote C# : blob inchange (identique a origin/main)
+  ; le jumeau C# ne porte aucune mention du carnet Langlands/02 (0 cellule), cette
+  mention est un contenu Python seul, anterieur a l''audit. Aucune reference au chemin
+  retire ne subsiste dans les deux carnets (check_extraction_orphans.py : OK sur la
+  tete commitee).'
+audit_kind: manual

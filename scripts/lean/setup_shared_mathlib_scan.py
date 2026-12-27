@@ -34,7 +34,7 @@ def main() -> int:
         return 0  # advisory only
 
     out = subprocess.run(
-        ["git", "-C", repo_root, "ls-files", "--cached", "--others",
+        ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files", "--cached", "--others",
          "--exclude-standard", "--", "*lake-manifest.json"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
     )

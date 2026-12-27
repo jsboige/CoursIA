@@ -49,7 +49,7 @@ def analyze_image_density(img_path):
         return {'error': str(e)}
 
 def main():
-    base_path = Path('D:/dev/CoursIA/slides/S4-trading-algorithmique')
+    base_path = Path(__file__).resolve().parents[1]
     pptx_dir = base_path / 'pptx-reference'
     slidev_dir = base_path / 'slidev-export'
 

@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: af3ca73d2effb017c56ab278d7721349adace7cd
+csharp_sha: c63fba98d7b9dd141e307349ba40f4856e3dbdf7
+content_python_sha: 1b8a851e3a9dc0816a5a1066fabab78a84f9e58f1f25b09ccf4cc80fe26d821d
+content_csharp_sha: 4933b02397bd1907bd851e538b0c4b48e87b1ca1c69d6dac9a70d51c865b5f74
+rust_sha: dd5d5392152aaa1c2b750e867cca7ef1de586fe4
+content_rust_sha: 5b5272a4de74d9925724b1b0ccadeba0996b7a80752088423eeb4995cf43e879
+reason: 'Revue de contenu des deux paires Probas : 52 corrections de prose et de commentaires,
+  chacune verifiee contre la sortie, le code ou un recalcul independant ; sorties
+  inchangees'
+audit_kind: manual

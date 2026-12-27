@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: ed2e9da3b9225d1cc83005e4ac1a32aec185c87f
+csharp_sha: a7bf7bf5ca047e5779f42a872810f50e17fa3626
+content_python_sha: 5d0c896c59eeb3c8d5256d264a5d7c0c8bbc21c1cce2a07975a3cc3690ab921c
+content_csharp_sha: 6e570563e34c3363d44234b3adbd43ff799b6a8741a4342f06c8eea92c7d00a7
+reason: 'Meme modele de murs traversables dans les trois langages : univers connexe,
+  distance maximale 12, aucun raccourci ; meme lecture du Cerf simultane.'
+audit_kind: manual

@@ -1,0 +1,392 @@
+- name: "GameTheory-7 ExtensiveForm"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Rust.ipynb
+  known_differences:
+    - "Correction assumée côté Rust : dans le jeu de cartes, les jumeaux Python et C# donnent (1, 1) après Check avec la carte haute et (-1, -1) avec la carte basse, alors que le jeu est annoncé à somme nulle ; le Rust utilise (1, -1) et (-1, 1)."
+    - "Correction assumée côté Rust : l'énoncé de l'exercice 2 du Python annonce 11 nœuds (1 + 2 + 8) pour le jeu à trois joueurs ; l'arbre complet en compte 15 (7 nœuds de décision et 8 feuilles)."
+    - "Le Rust résout ce que les sources énoncent sans le calculer (équilibres purs, valeur du jeu de cartes, CFR sur le poker de Kuhn, famille analytique d'équilibres, théorème de Kuhn) : ces grandeurs n'ont pas de côté Python."
+    - "Les tirages aléatoires ne sont pas comparés : la source Python simule une partie de Kuhn avec le générateur d'OpenSpiel et de NumPy, le Rust avec StdRng graine 40."
+    - "Les noms d'actions sont traduits (Enter / Entrer, Fight / Combattre, Accommodate / Accommoder) ; les noms d'ensembles d'information de Kuhn gardent la convention d'OpenSpiel."
+  measures:
+    - id: version_openspiel
+      description: "Configuration : version d'OpenSpiel, sans objet côté Rust (moteur écrit à la main)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'version: ([0-9.]+)'
+          transform: "text"
+        rust:
+          cell: 1
+          absent: "version d'OpenSpiel"
+    - id: entree_joueurs
+      description: "Jeu d'entrée : nombre de joueurs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Nombre de joueurs: (\d+)'
+          transform: "int"
+        rust:
+          cell: 5
+          pattern: 'Joueurs : (\d+)'
+          transform: "int"
+    - id: entree_terminaux
+      description: "Jeu d'entrée : nombre de nœuds terminaux"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Noeuds terminaux: (\d+)'
+          transform: "int"
+        rust:
+          cell: 5
+          pattern: 'terminaux : (\d+)'
+          transform: "int"
+    - id: entree_noeuds
+      description: "Jeu d'entrée : nombre total de nœuds, non imprimé côté Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 6
+          absent: "noeuds : N"
+        csharp:
+          cell: 4
+          pattern: 'Entry Game : (\d+) noeuds'
+          transform: "int"
+        rust:
+          cell: 5
+          pattern: 'noeuds : (\d+)'
+          transform: "int"
+    - id: entree_strategies_entrant
+      description: "Jeu d'entrée : nombre de stratégies pures de l'Entrant (liste sans compte côté Python)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 10
+          absent: "compte de stratégies"
+        csharp:
+          cell: 9
+          pattern: 'J1 strategies \((\d+)\)'
+          transform: "int"
+        rust:
+          cell: 9
+          pattern: 'Entrant\s+: (\d+) strategies pures'
+          transform: "int"
+    - id: entree_strategies_incumbent
+      description: "Jeu d'entrée : nombre de stratégies pures de l'Incumbent"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 10
+          absent: "compte de stratégies"
+        csharp:
+          cell: 9
+          pattern: 'J2 strategies \((\d+)\)'
+          transform: "int"
+        rust:
+          cell: 9
+          pattern: 'Incumbent : (\d+) strategies pures'
+          transform: "int"
+    - id: matrice_entrer_combattre_j1
+      description: "Matrice du jeu d'entrée : gain de l'Entrant en (Entrer, Combattre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Enter\s+\((-?\d+),'
+          transform: "float"
+        csharp:
+          cell: 18
+          pattern: '\{In\}\s+\((-?\d+\.\d+),'
+          transform: "float"
+        rust:
+          cell: 11
+          pattern: 'Entrer \|\s+\((-?\d+),'
+          transform: "float"
+    - id: matrice_entrer_combattre_j2
+      description: "Matrice du jeu d'entrée : gain de l'Incumbent en (Entrer, Combattre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Enter\s+\(-?\d+, (-?\d+)\)'
+          transform: "float"
+        csharp:
+          cell: 18
+          pattern: '\{In\}\s+\(-?\d+\.\d+,(-?\d+\.\d+)\)'
+          transform: "float"
+        rust:
+          cell: 11
+          pattern: 'Entrer \|\s+\(-?\d+, (-?\d+)\)'
+          transform: "float"
+    - id: matrice_entrer_accommoder_j1
+      description: "Matrice du jeu d'entrée : gain de l'Entrant en (Entrer, Accommoder)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Enter\s+\([^)]*\)\s+\((-?\d+),'
+          transform: "float"
+        csharp:
+          cell: 18
+          pattern: '\{In\}\s+\([^)]*\)\s+\((-?\d+\.\d+),'
+          transform: "float"
+        rust:
+          cell: 11
+          pattern: 'Entrer \|\s+\([^)]*\)\s+\((-?\d+),'
+          transform: "float"
+    - id: matrice_dehors_j2
+      description: "Matrice du jeu d'entrée : gain de l'Incumbent quand l'Entrant reste dehors"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Out\s+\(-?\d+, (-?\d+)\)'
+          transform: "float"
+        csharp:
+          cell: 18
+          pattern: '\{Out\}\s+\(-?\d+\.\d+,(-?\d+\.\d+)\)'
+          transform: "float"
+        rust:
+          cell: 11
+          pattern: 'Dehors \|\s+\(-?\d+, (-?\d+)\)'
+          transform: "float"
+    - id: conversion_forme_normale_j1
+      description: "Conversion en forme normale (cellule dédiée côté Python) : premier gain du joueur 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'Joueur 1\):\s*\[\[\s*(-?\d+)\.'
+          transform: "float"
+        rust:
+          cell: 11
+          pattern: 'Entrer \|\s+\((-?\d+),'
+          transform: "float"
+    - id: conversion_forme_normale_j2
+      description: "Conversion en forme normale : gain du joueur 2 quand l'Entrant reste dehors"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'Joueur 2\):\s*\[\[[^\]]*\]\s*\[\s*(-?\d+)\.'
+          transform: "float"
+        rust:
+          cell: 11
+          pattern: 'Dehors \|\s+\(-?\d+, (-?\d+)\)'
+          transform: "float"
+    - id: entree_nash_purs
+      description: "Jeu d'entrée : second équilibre de Nash pur, non calculé côté Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 12
+          absent: "Equilibre de Nash pur"
+        rust:
+          cell: 11
+          pattern: 'Equilibre de Nash pur : (\(Dehors, Combattre\))'
+          transform: "text"
+    - id: entree_information_parfaite
+      description: "Jeu d'entrée : information parfaite"
+      tolerance: 0
+      case_insensitive: true
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Jeu d'entree - Information parfaite: (True|False)"
+          transform: "text"
+        rust:
+          cell: 14
+          pattern: "Jeu d'entree : information parfaite = (true|false)"
+          transform: "text"
+    - id: pennies_information_parfaite
+      description: "Matching Pennies à coup caché : information parfaite"
+      tolerance: 0
+      case_insensitive: true
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'Matching Pennies - Information parfaite: (True|False)'
+          transform: "text"
+        rust:
+          cell: 14
+          pattern: 'Matching Pennies \(cache\) : controle Ok\(\(\)\), information parfaite : (true|false)'
+          transform: "text"
+    - id: carte_infoset_j1
+      description: "Jeu de cartes : ensemble d'information de J1 avec la carte haute"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'Infosets de J1: (I1_H)'
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: 'infoset (I1_H)\s+J1'
+          transform: "text"
+    - id: carte_somme_nulle
+      description: "Jeu de cartes : somme nulle vérifiée à chaque feuille (fausse dans les sources, cf. known_differences)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 19
+          absent: "Somme nulle"
+        rust:
+          cell: 18
+          pattern: 'Somme nulle a chacune des \d+ feuilles : (true|false)'
+          transform: "text"
+    - id: carte_valeur
+      description: "Jeu de cartes : valeur pour J1, non calculée côté Python"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 19
+          absent: "valeur du jeu"
+        rust:
+          cell: 22
+          pattern: 'valeur du jeu pour J1 = ([0-9.]+)'
+          transform: "float"
+    - id: kuhn_infoset_j2
+      description: "Poker de Kuhn : nom de l'ensemble d'information de J2 après une passe avec la carte 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: '\[J1\] Infoset: (1p)\.\.\.'
+          transform: "text"
+        csharp:
+          cell: 31
+          pattern: '\[J1\] Infoset: (1p)\.\.\.'
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: 'Infosets de J2 : 6 : (1p)'
+          transform: "text"
+    - id: kuhn_infoset_j1
+      description: "Poker de Kuhn : nom de l'ensemble d'information de J1 face à une mise"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: '\[J0\] Infoset: (0pb)\.\.\.'
+          transform: "text"
+        csharp:
+          cell: 31
+          pattern: '\[J0\] Infoset: (0pb)\.\.\.'
+          transform: "text"
+        rust:
+          cell: 26
+          pattern: 'Infosets de J1 : 6 : 0 (0pb)'
+          transform: "text"
+    - id: kuhn_noeuds
+      description: "Poker de Kuhn : taille de l'arbre complet (exploration tronquée côté Python)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: "Noeuds : N"
+        rust:
+          cell: 26
+          pattern: 'Noeuds : (\d+) ='
+          transform: "int"
+    - id: kuhn_valeur_theorique
+      description: "Poker de Kuhn : valeur théorique -1/18"
+      tolerance: 0.00005
+      reference: rust
+      sides:
+        python:
+          cell: 21
+          absent: "-1/18"
+        csharp:
+          cell: 31
+          pattern: '-1/18 = (-?0\.\d+)'
+          transform: "float"
+        rust:
+          cell: 32
+          pattern: 'Reference : -1/18 = (-?0\.\d+)'
+          transform: "float"
+    - id: cfr_valeur
+      description: "CFR : valeur du jeu après 100000 itérations (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: "valeur de J1"
+        rust:
+          cell: 32
+          pattern: '100000 \|\s+(-?0\.\d+)'
+          transform: "float"
+    - id: cfr_nashconv
+      description: "CFR : NashConv après 100000 itérations (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: "NashConv"
+        rust:
+          cell: 32
+          pattern: '100000 \|\s+-?0\.\d+ \|\s+(0\.\d+)'
+          transform: "float"
+    - id: kuhn_alpha
+      description: "Famille d'équilibres : alpha lu dans la stratégie apprise (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: "Alpha lu"
+        rust:
+          cell: 36
+          pattern: 'Alpha lu dans la strategie apprise : (0\.\d+)'
+          transform: "float"
+    - id: theoreme_de_kuhn
+      description: "Théorème de Kuhn : écart entre stratégie mélangée et comportementale (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          absent: "comportementale conditionnelle"
+        rust:
+          cell: 38
+          pattern: 'comportementale conditionnelle : (0\.\d+)'
+          transform: "float"
+    - id: exercices_squelettes
+      description: "Exercices : les squelettes annoncent un travail à compléter"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: 'exos (a completer)'
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: 'Exercice 1 : (a completer)'
+          transform: "text"

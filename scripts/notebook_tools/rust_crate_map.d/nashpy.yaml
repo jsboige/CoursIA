@@ -1,0 +1,8 @@
+bibliotheque: nashpy
+cote: python
+cibles:
+  - type: réécriture
+    description: Énumération des supports écrite dans la cellule ; aucune crate équivalente.
+    amorce: 'fn support_enumeration(g: &NormalFormGame) -> Vec<(Vec<f64>, Vec<f64>)> {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

@@ -1,0 +1,14 @@
+date: '2026-12-05'
+by: myia-po-2024:CoursIA
+python_sha: c0cc7d9a393b60491de5dd0a8c8a348d354cfd50
+csharp_sha: d0dea53bd0fbbb6bb26ae234bd1ae00806bd3755
+content_python_sha: 5d1dd1cc228e28e389bd77a8baf47f368451b2a056fdc79f21bc0d899048c9ac
+content_csharp_sha: 03c287503b82e589d01b4fe550671c12fbe9bced69e1da73868e62de6222b102
+reason: 'Lecture firsthand des deux carnets (lecture des titres des deux cotes et
+  de la cellule d''introduction en entier, apres edition) : seul le cote C# bouge.
+  Sa ligne de prerequis en prose devient une section titree `### Prerequis`, au niveau
+  et a la position du jumeau Python, contenu repris mot pour mot ; aucune cellule
+  de code, aucune sortie. Ecarts d''alignement non declares restants : twin_pairs.d
+  67 (54 section_absente, 13 exercice_absent). Cette attestation ne vaut pas relecture
+  des sorties.'
+audit_kind: manual

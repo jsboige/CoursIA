@@ -1,0 +1,30 @@
+# Allow-list des ancres d'axiomes de la famille NF185 (Greffe D, issue #27537).
+#
+# Une ancre par ligne ; lignes vides et commentaires '#' ignores
+# (parseur : scripts/lean/allow_list.py, fail-closed).
+#
+# Perimetre : le rapport `#print axioms` enregistre par l'amont pour le
+# theoreme `NFMachine185.halts_iff_nf_refutation` (famille P185).
+# Onze ancres `native_decide` : la verification par_decide est le mecanisme
+# employe par l'amont pour certifier des cas finis. Elles sont listees par
+# leur nom complet, jamais par un joker.
+#
+# La decoration finale est celle que Lean imprime (U+271D) : la comparaison
+# la normalise (normalize_axiom_name), le fichier la conserve
+# (docs/lean/lean-anchor-naming.md).
+#
+# HORS PERIMETRE : les 65 ancres `NF185PA._private.FrozenSite...` du
+# transfert PA 192 -> 185 (rapport `pa/AXIOMS.txt`) ne sont pas listees ici.
+# Elles relevent d'une decision de liste blanche distincte, encore ouverte.
+
+P185.Phase.all_checked._native.native_decide.ax_1_1✝
+P185.ArithmeticReturn.all_checked._native.native_decide.ax_1_1✝
+P185.FiniteCarry.all_finite_carries._native.native_decide.ax_1_1✝
+P185.CanonicalControl.checked._native.native_decide.ax_1_1✝
+P185.CanonicalControl.positive_prefixes._native.native_decide.ax_1_1✝
+P185.Control.cases_verified._native.native_decide.ax_1_1✝
+P185.Control.coverage._native.native_decide.ax_1_1✝
+P185.Source.complete_ordered_prefix_code._native.native_decide.ax_1_1✝
+P185.Source.unique_conditional_halt._native.native_decide.ax_1_1✝
+P185.Frame.all_targets._native.native_decide.ax_1_1✝
+P185.Source.agreement._native.native_decide.ax_1_1✝

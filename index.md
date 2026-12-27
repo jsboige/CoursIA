@@ -4,6 +4,12 @@ Ce document sert de **portail d'entrée éditorial** vers le contenu pédagogiqu
 
 > **Catalogue à jour** — Pour l'inventaire exhaustif et toujours synchronisé (total à jour, comptes exacts par série, statuts, maturité, owner), consultez **[`COURSE_CATALOG.generated.md`](COURSE_CATALOG.generated.md)** (en-tête « Total notebooks », régénéré automatiquement chaque jour par le workflow `catalog-cron.yml`). Le catalogue fait foi sur les chiffres et les statuts.
 
+## 🚀 Démarrer sans rien installer
+
+[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
+
+Un clic, et le Codespace porte déjà les sept noyaux canoniques du dépôt (Python, .NET Interactive C#/F#/PowerShell, Lean 4, Rust) via l'image d'apprentissage publiée sur GHCR. **Le quota consommé est celui de votre compte GitHub** (120 heures-cœur gratuites par mois sur un compte personnel, soit 60 heures sur la machine à 2 cœurs de ce bouton) ; le repli local sans Codespace est une seule commande `docker run` — détail dans le [`README.md`](README.md#démarrer-sans-rien-installer).
+
 ## 🎯 Quatre niveaux de lecture
 
 - **Entrée** (le présent fichier, [`index.md`](index.md)) — portail éditorial : thématiques + parcours. Maintenance manuelle, modifications rares.
@@ -27,7 +33,7 @@ Chaque série est introduite par son thème central, ses prérequis et un pointe
 ### Apprentissage automatique
 
 - **[ML](MyIA.AI.Notebooks/ML/README.md)** — Machine Learning avec ML.NET et agents ADK : régression, feature engineering, entraînement, évaluation, TP de prévision de ventes. *Intermédiaire.*
-- **[RL](MyIA.AI.Notebooks/RL/README.md)** — Reinforcement Learning (PPO, DQN, Stable Baselines3). *Avancé.*
+- **[RL](MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md)** — Reinforcement Learning (PPO, DQN, Stable Baselines3). *Avancé.*
 
 ### Intelligence artificielle générative
 
@@ -48,7 +54,7 @@ Chaque série est introduite par son thème central, ses prérequis et un pointe
 
 ## 🚀 Comment choisir son point d'entrée
 
-Pour un plan d'apprentissage guidé par niveau (débutant, intermédiaire, avancé), consultez la section **[Parcours recommandés](README.md#parcours-recommandés)** du `README.md` racine. Pour un parcours narratif précis (public, durée, sortie concrète), consultez la section *Parcours narratifs* de **[`PARCOURS.md`](PARCOURS.md)**. Pour un choix par contraintes d'infrastructure, voir **[`parcours.qmd`](parcours.qmd)**.
+Pour un plan d'apprentissage guidé par niveau (débutant, intermédiaire, avancé), consultez la section **[Parcours recommandés](README.md#parcours-recommandés)** du `README.md` racine. Pour un parcours narratif précis (public, durée, sortie concrète), consultez la section *Parcours narratifs* de **[`PARCOURS.md`](PARCOURS.md)**. Pour un choix par contraintes d'infrastructure, voir **[`parcours.qmd`](docs/parcours.qmd)**.
 
 Pour un inventaire technique exhaustif (notebook par notebook, statuts d'exécution, owners), consultez **[`COURSE_CATALOG.generated.md`](COURSE_CATALOG.generated.md)**.
 

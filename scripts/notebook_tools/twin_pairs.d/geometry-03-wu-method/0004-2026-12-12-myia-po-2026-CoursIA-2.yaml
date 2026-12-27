@@ -1,0 +1,10 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: 801321982094096612649ee7814a772c5938e0a5
+csharp_sha: 59f6b6520829069b2c3f6b944d930283c6148b35
+content_python_sha: 354c262c7b762cba7a800d770f7fb62fc11e25ca1c3799dad233b4606c4f5416
+content_csharp_sha: 3a5afcd252798e4697fa81e21c0cd55e96f0043e172c5ee434885b237c5190a7
+reason: Reviewed the Python/C# pair; this commit changes only navigation prose and
+  adds a comment to the negative-control cell. Re-executed all eight .NET code cells
+  successfully; the C# computations and pedagogical claims are unchanged.
+audit_kind: manual

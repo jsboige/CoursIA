@@ -42,10 +42,10 @@
 | 5 | `MyIA.AI.Notebooks/Probas/PyMC/README.md` L197-221 | Data scientist Python ~10h | 4 parcours distincts | 4 « Quel parcours choisir » à structure parfaite (data scientist / décision / comparatif / rapide) | **RELOCATE** — modèle compact, à reprendre dans `docs/curriculum/aima-walk.md` comme annexe probabiliste |
 | 6 | `MyIA.AI.Notebooks/Probas/DecisionTheory/README.md` L36 | Apprenant théorie de la décision (fondations → pont causal) | Non chiffré | Phases narratives | **INTEGRATE** — récits dans parcours symbolique (causal bridges) |
 | 7 | `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` (sub) | Lean 4 multi-domain (knots, mimo, conway, social_choice, asymmetric_info) | Variable selon lake | Structure + lacs nommés | **INTEGRATE** — référencé par `aima-walk.md` pour les compagnons formels (cf `Search-03e-AStar-Optimality` cf #13685 + #13841 rename) |
-| 8 | `MyIA.AI.Notebooks/GameTheory/social_choice_lean/LEAN_PREREQUISITES.md` L7-142 | Débutant Lean / Mathlib / reproduction | 3 parcours numérotés (Débutant / Intermédiaire / Avancé) | « Parcours N » structuré (3 niveaux nommés) | **RELOCATE** — modèle le plus progressif du dépôt, à utiliser pour le pilote symbolique |
+| 8 | `LEAN_PREREQUISITES.md` (guide prérequis Lean, coquille `social_choice_lean` retirée 2026-12-14) L7-142 | Débutant Lean / Mathlib / reproduction | 3 parcours numérotés (Débutant / Intermédiaire / Avancé) | « Parcours N » structuré (3 niveaux nommés) | **RELOCATE** — modèle le plus progressif du dépôt, à utiliser pour le pilote symbolique |
 | 9 | `MyIA.AI.Notebooks/SymbolicAI/README.md` L61-83 | Apprenant IA symbolique général | Pont LLM ~4h + Apprentissage symbolique ~9h30 | « Parcours alternatifs » cross-série | **INTEGRATE** — narratif connecteur entre Tweety / Lean / Planners / SmartContracts |
 | 10 | `MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md` L74-110 | Apprenant logique argumentative | Variable (cf alternatifs) | « Parcours alternatifs » | **INTEGRATE** — premier pas du pilote symbolique |
-| 11 | `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/README.md` L58-114 | Apprenant apprentissage symbolique | ~9h30 | Phase + alternatifs | **INTEGRATE** — branche symbolique |
+| 11 | `MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md` L58-114 | Apprenant apprentissage symbolique | ~9h30 | Phase + alternatifs | **INTEGRATE** — branche symbolique |
 | 12 | `MyIA.AI.Notebooks/SymbolicAI/Planners/README.md` L48-100 | Apprenant planification (PDDL, STRIPS) | Variable | « Parcours alternatifs » | **INTEGRATE** — branche symbolique (cf Planners-10b cf #13813) |
 | 13 | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/README.md` L72-376 | 3 profils : Python-only / data engineer / ontologue | ~5h / ~3h / ~4h | « Parcours principal » + « Parcours alternatifs » tabulaires | **INTEGRATE** — modèle « qui-suis-je » 3 profils à exporter |
 | 14 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/README.md` L63-107 + table L113-122 | Multi-profil (Dev Solidity, crypto, alt-chains, sécurité) | 8h + 3h + 4h + 7h + 22h complet | Phase 1-7 + 4 alternatifs + table « Quel parcours choisir » | **RELOCATE** — table « Quel parcours choisir » modèle canonique, à reprendre dans la doc racine |
@@ -62,9 +62,9 @@
 | 25 | `MyIA.AI.Notebooks/GenAI/FineTuning/README.md` L95 | Apprenant fine-tuning modèles | Variable | Schéma Phase 1-3 | **INTEGRATE** |
 | 26 | `MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/README.md` L61 + L226 | Apprenant RAG / Kernel Memory | Variable | « Parcours de lecture par niveau » tabulaire (Débutant+ / Intermédiaire / Avancé / Pratique) | **RELOCATE** — table « niveau » la plus propre du dépôt, modèle à exporter |
 | 27 | `MyIA.AI.Notebooks/GenAI/SemanticKernel/README.md` L91 | Apprenant Semantic Kernel | Variable | « Parcours recommandé » | **INTEGRATE** — branche du GenAI rush |
-| 28 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/docs/ROO-GUIDED-PATH.md` | Apprenant Roo Code (tutor agent intégré) | Variable | « Parcours progressif » lié à un outil spécifique | **ARCHIVE** — chemin agent-tutor, hors syllabus général |
+| 28 | `MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/docs/ROO-GUIDED-PATH.md` | Apprenant Roo Code (tutor agent intégré) | Variable | « Parcours progressif » lié à un outil spécifique | **ARCHIVE** — chemin agent-tutor, hors syllabus général |
 | 29 | `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/.../livresagites-parcours.md` | Cas d'usage industriel WordPress + LLM | 5 parcours numérotés (0-4) | Monolithique | **INTEGRATE** — modèle « N parcours numérotés » pour un cas d'usage ; à ne pas intégrer tel quel (trop long), à scinder |
-| 30 | `MyIA.AI.Notebooks/RL/README.md` L75-99 | Apprenant reinforcement learning | Variable | « Parcours d'apprentissage » | **INTEGRATE** — branche GenAI rush / ML |
+| 30 | `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/README.md` L75-99 | Apprenant reinforcement learning | Variable | « Parcours d'apprentissage » | **INTEGRATE** — branche GenAI rush / ML |
 | 31 | `MyIA.AI.Notebooks/Sudoku/README.md` L40-80 + L475-496 | Débutant → Avancé IA symbolique | Débutant / Intermédiaire / Avancé + parcours C#/Python complets | « Parcours par niveau » + parcours complets par langage | **ARCHIVE** — série isolée (standalone), sans lien narratif transverse |
 | 32 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/0X-*/README.md` (6 sous-séries) | Idem 14 | Idem 14 | Sous-parcours par phase (0X-Foundations → 06-Real-World) | **INTEGRATE** — granularité plus fine que le README parent |
 | 33 | `MyIA.AI.Notebooks/README.md` L225 + L339 | Lecteur découvrant tout le dépôt | Variable | « Parcours recommandé » + « Parcours thématiques » | **RELOCATE** — racine reformatée pour devenir `PARCOURS.md` Phase 3 (pas ce cycle) |
@@ -108,10 +108,10 @@ serve de référence à l'EPIC #13844.
 
 ## Anti-patterns détectés (à NE PAS reproduire dans PARCOURS.md Phase 3)
 
-1. **Redirections vers `MyIA.AI.Notebooks/parcours.qmd`** qui ramène à PARCOURS.md — boucle (cf. EPIC #10921 `index.qmd:L11`).
+1. **Redirections vers `docs/parcours.qmd`** qui ramène à PARCOURS.md — boucle (cf. EPIC #10921 `index.qmd:L11`).
 2. **« Parcours recommandés »** sans durée ni sortie concrète — ce qui flotte (GameTheory Phase 4 implicite).
 3. **Doublons** SmartContracts/01-06 — 6 sous-parcours RÉPÉTENT le parcours parent ; EPIC Phase 2 doit choisir : intégrer parent OU enfants, pas les deux.
-4. **`docs/ROO-GUIDED-PATH.md`** dans `GenAI/Vibe-Coding/` — c'est un parcours d'agent-tutor Roo (auto-référence), pas un parcours d'apprentissage — il ne doit **pas** être dans le curriculum général.
+4. **`MyIA.AI.Notebooks/GenAI/Vibe-Coding/Roo-Code/docs/ROO-GUIDED-PATH.md`** dans `GenAI/Vibe-Coding/` — c'est un parcours d'agent-tutor Roo (auto-référence), pas un parcours d'apprentissage — il ne doit **pas** être dans le curriculum général.
 
 ## Critère d'acceptation Phase 0 (PR #13846)
 

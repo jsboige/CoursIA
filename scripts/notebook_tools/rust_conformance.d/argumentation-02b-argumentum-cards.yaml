@@ -1,0 +1,163 @@
+# Conformité différentielle de Argumentation-02b-Argumentum-Cards (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c5: la figure (display_data) côté Python n'est ni comparée ni reproduite ; ses deux lignes stdout sont mesurées par motif (c5_familles_avec_cartes, c5_famille_sans_carte)
+#   - c8_text: lignes déclarées par la spec (#32894, Tolerances, cellule 8) : réconciliation de séquences -- absent côté Rust : aucun (0 ligne(s) retirée(s) côté Python) ; propres à Rust : « │ » (18 ligne(s) retirée(s) côté Rust) ; 32 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 7 ligne(s) vide(s) côté Python, 8 côté Rust -- tolérance : propres à Rust : la première carte de l'échantillon qui porte un lien transverse, imprimée après les trois cartes communes, bordée d'une barre verticale ; toutes les autres lignes de la cellule restent comparées à l'octet près -- 1 mesure de séquence
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c8_text : lignes déclarées par la spec (#32894, Tolerances, cellule 8) : réconciliation de séquences -- absent côté Rust : aucun (0 ligne(s) retirée(s) côté Python) ; propres à Rust : « │ » (18 ligne(s) retirée(s) côté Rust) ; 32 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 7 ligne(s) vide(s) côté Python, 8 côté Rust -- tolérance : propres à Rust : la première carte de l'échantillon qui porte un lien transverse, imprimée après les trois cartes communes, bordée d'une barre verticale ; toutes les autres lignes de la cellule restent comparées à l'octet près
+- name: "Argumentation-02b-Argumentum-Cards"
+  family: "SymbolicAI/ArgumentAnalysis"
+  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02b-Argumentum-Cards-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02b-Argumentum-Cards-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02b-Argumentum-Cards-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 5 : « CONFORME — volumétrie : 1408 nœuds, 175 cartes, taux 12.4 % … » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c2_taxonomie_entiere
+      description: "« Taxonomie entière   : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^Taxonomie\\ entière\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^Taxonomie\\ entière\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^Taxonomie\\ entière\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_cartes_jouables
+      description: "« Cartes jouables     : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^Cartes\\ jouables\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^Cartes\\ jouables\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^Cartes\\ jouables\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_taux_de_selection
+      description: "« Taux de sélection   : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^Taux\\ de\\ sélection\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^Taux\\ de\\ sélection\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^Taux\\ de\\ sélection\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_source
+      description: "« Source              : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^Source\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^Source\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^Source\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_familles_avec_cartes
+      description: "« Familles avec cartes    : » de la cellule 5, même valeur côté Python et côté Rust (figure non mesurée ; mesure ajoutée à la main)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:Familles\\ avec\\ cartes\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:Familles\\ avec\\ cartes\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_famille_sans_carte
+      description: "« Famille sans carte      : » de la cellule 5, même valeur côté Python et côté Rust (figure non mesurée ; mesure ajoutée à la main)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Famille\\ sans\\ carte\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Famille\\ sans\\ carte\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8 : séquence identique au jumeau Python après réconciliation des lignes déclarées (32 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32894, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A(================================================================)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ INSUFFISANCE[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\(Insufficiency\\)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Insuffisance[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Profondeur\\ \\ \\ :\\ 1\\ dans\\ la\\ taxonomie\\ \\(path=1\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Les\\ arguments\\ que\\ vous\\ utilisez\\ ne\\ suffisent\\ pas\\ à\\ démontrer\\ votre\\ propos\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ The\\ arguments\\ used\\ fail\\ to\\ provide\\ adequate\\ support\\ for\\ the\\ conclusion\\.[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ TRICHERIE[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\(Cheating\\)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Tricherie[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Profondeur\\ \\ \\ :\\ 1\\ dans\\ la\\ taxonomie\\ \\(path=6\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Vous\\ vous\\ affranchissez\\ des\\ règles\\ tacites\\ qui\\ régissent\\ un\\ débat\\ rationnel\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Violating\\ the\\ norms\\ of\\ rational\\ debate[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ INFLUENCE[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Influence[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Profondeur\\ \\ \\ :\\ 1\\ dans\\ la\\ taxonomie\\ \\(path=2\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Vous\\ manipulez\\ votre\\ auditoire\\ pour\\ le\\ persuader\\ au\\ lieu\\ de\\ le\\ convaincre\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Using\\ tactics\\ to\\ manipulate\\ the\\ audience\\ rather\\ than\\ using\\ logical\\ reasoning\\.[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A(================================================================)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ INSUFFISANCE[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\(Insufficiency\\)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Insuffisance[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Profondeur\\ \\ \\ :\\ 1\\ dans\\ la\\ taxonomie\\ \\(path=1\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Les\\ arguments\\ que\\ vous\\ utilisez\\ ne\\ suffisent\\ pas\\ à\\ démontrer\\ votre\\ propos\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ The\\ arguments\\ used\\ fail\\ to\\ provide\\ adequate\\ support\\ for\\ the\\ conclusion\\.[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ TRICHERIE[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\(Cheating\\)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Tricherie[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Profondeur\\ \\ \\ :\\ 1\\ dans\\ la\\ taxonomie\\ \\(path=6\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Vous\\ vous\\ affranchissez\\ des\\ règles\\ tacites\\ qui\\ régissent\\ un\\ débat\\ rationnel\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Violating\\ the\\ norms\\ of\\ rational\\ debate[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ INFLUENCE[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Influence[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Profondeur\\ \\ \\ :\\ 1\\ dans\\ la\\ taxonomie\\ \\(path=2\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Vous\\ manipulez\\ votre\\ auditoire\\ pour\\ le\\ persuader\\ au\\ lieu\\ de\\ le\\ convaincre\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ Using\\ tactics\\ to\\ manipulate\\ the\\ audience\\ rather\\ than\\ using\\ logical\\ reasoning\\.[ \\t]*(?:\\r\\n|\\r|\\n)================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)│================================================================[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ ARGUMENT\\ VIDE[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ \\(Hollow\\ argument\\)[ \\t]*(?:\\r\\n|\\r|\\n)│================================================================[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ Famille\\ \\ \\ \\ \\ \\ :\\ Insuffisance\\ \\ >\\ \\ Argument\\ bâclé[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ Profondeur\\ \\ \\ :\\ 3\\ dans\\ la\\ taxonomie\\ \\(path=1\\.1\\.1\\)[ \\t]*(?:\\r\\n|\\r|\\n)│[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ Définition\\ \\(FR\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ \\ \\ Vous\\ utilisez\\ des\\ affirmations\\ qui\\ n’apportent\\ rien\\ à\\ la\\ construction\\ d’un\\ argument\\ convaincant\\.[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ Definition\\ \\(EN\\)\\ :[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ \\ \\ Using\\ assertions\\ that\\ contribute\\ nothing\\ to\\ building\\ a\\ convincing\\ argument\\.[ \\t]*(?:\\r\\n|\\r|\\n)│[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ Exemple\\ :[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ \\ \\ \"Il\\ est\\ inutile\\ que\\ je\\ poursuive\\ mes\\ études,\\ car\\ l’avenir\\ est\\ incertain\\.\"[ \\t]*(?:\\r\\n|\\r|\\n)│[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ Liens\\ transverses\\ :[ \\t]*(?:\\r\\n|\\r|\\n)│\\ \\ \\ \\ \\-\\ IsRelatedTo\\ \\->\\ 7\\.1\\.2\\.3[ \\t]*(?:\\r\\n|\\r|\\n)│================================================================[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « CONFORME — enfants directs de path=1 : [1.1, 1.2, 1.3] (atte… » contre « Sous-arbre de la carte 'Insuffisance' : » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

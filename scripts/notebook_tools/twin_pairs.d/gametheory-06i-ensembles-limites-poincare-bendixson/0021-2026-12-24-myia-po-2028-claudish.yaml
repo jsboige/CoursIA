@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 603104ceb839655d2107d79bb7e53e684ea37556
+csharp_sha: 898786fe7ce50ed603a41f5b34ec4f70fefa2e97
+content_python_sha: 70f013572abfaa5eacedc419b1f3cb3485380e79ee910cc52a102c50e3a2e97c
+content_csharp_sha: 6d831c4d1ed029dbab148cd85edef0323b5ef2219653df67bc2cadd3cf2e5c06
+rust_sha: 576c38b0dca564cb37e2c4a32111845505b53352
+content_rust_sha: e6d94d811ac01d8bea86030688a5997f348d0ae530e2749371fc66272f31ca01
+reason: 'Re-attestation apres fusion de main : le carnet C# n''a change que ses liens
+  de navigation et de renvoi (#34241, liens vers les versions C#) ; aucune cellule
+  de code ni sortie modifiee, la parite avec Python et Rust est inchangee.'
+audit_kind: manual

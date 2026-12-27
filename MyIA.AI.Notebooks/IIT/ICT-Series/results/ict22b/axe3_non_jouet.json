@@ -1,0 +1,732 @@
+{
+  "date_utc": "2026-12-24T11:57:08.376613+00:00",
+  "numpy": "2.5.2",
+  "sklearn": "1.9.0",
+  "torch": "2.13.0",
+  "parametres": {
+    "k_cibles": 2,
+    "dose": 2.0,
+    "n_tirages": 200,
+    "rel_tol": 0.5,
+    "n_paires": 20,
+    "seuil_exactitude": 0.8,
+    "alpha": 0.05
+  },
+  "limite": "Intervention sur l'entrée du réseau : causale pour le calcul du modèle, muette sur la causalité dans le monde.",
+  "bancs": {
+    "synthetique": {
+      "graines": [
+        {
+          "graine": 0,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.885,
+          "cible": [
+            3,
+            17
+          ],
+          "correlation_cible": [
+            0.48678824674322724,
+            0.40258769247932935
+          ],
+          "exactitude_apres_clamp": 0.45,
+          "chute_marge_cible": 4.256330688609752,
+          "chute_marge_controles_mediane": 0.05800157156641608,
+          "chute_marge_controles_max": 0.17868623684449872,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 1.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -4.476007761352689,
+            "-1.0": -2.5679495647333623,
+            "-0.5": -1.6133643517166598,
+            "+0.5": 1.5153150631827037,
+            "+1.0": 2.4306303727211174,
+            "+2.0": 4.256330688609752
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 1,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.865,
+          "cible": [
+            3,
+            17
+          ],
+          "correlation_cible": [
+            0.5130497448737881,
+            0.3970944814820181
+          ],
+          "exactitude_apres_clamp": 0.49,
+          "chute_marge_cible": 4.14319563664764,
+          "chute_marge_controles_mediane": 0.08082012867705562,
+          "chute_marge_controles_max": 0.20516732771414284,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 1.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -4.504891689966645,
+            "-1.0": -2.602870558173724,
+            "-0.5": -1.644638412045357,
+            "+0.5": 1.4426149611644428,
+            "+1.0": 2.343668865697106,
+            "+2.0": 4.14319563664764
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 7,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.86,
+          "cible": [
+            3,
+            17
+          ],
+          "correlation_cible": [
+            0.49705271558714936,
+            0.3967156510950015
+          ],
+          "exactitude_apres_clamp": 0.505,
+          "chute_marge_cible": 4.279059627120476,
+          "chute_marge_controles_mediane": 0.0765952207960026,
+          "chute_marge_controles_max": 0.2655153875145554,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 1.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -4.233403132206984,
+            "-1.0": -2.4224933391537338,
+            "-0.5": -1.5104552582120365,
+            "+0.5": 1.5755400262214174,
+            "+1.0": 2.484579050256132,
+            "+2.0": 4.279059627120476
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 42,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.885,
+          "cible": [
+            3,
+            17
+          ],
+          "correlation_cible": [
+            0.5113889099587958,
+            0.4117337947227401
+          ],
+          "exactitude_apres_clamp": 0.555,
+          "chute_marge_cible": 4.279720710847249,
+          "chute_marge_controles_mediane": 0.07933864576693836,
+          "chute_marge_controles_max": 0.20964495117549176,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 1.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -4.441759552674274,
+            "-1.0": -2.623731342919325,
+            "-0.5": -1.7066530982731152,
+            "+0.5": 1.4858439613428913,
+            "+1.0": 2.4227601748920065,
+            "+2.0": 4.279720710847249
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 99,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.885,
+          "cible": [
+            3,
+            17
+          ],
+          "correlation_cible": [
+            0.5048021226170087,
+            0.4041790795958837
+          ],
+          "exactitude_apres_clamp": 0.525,
+          "chute_marge_cible": 4.175835719795813,
+          "chute_marge_controles_mediane": 0.04664613515955811,
+          "chute_marge_controles_max": 0.173672979918594,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 1.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -4.802782615776305,
+            "-1.0": -2.7587713908923477,
+            "-0.5": -1.7347218619212361,
+            "+0.5": 1.4785986035989458,
+            "+1.0": 2.377775066515292,
+            "+2.0": 4.175835719795813
+          },
+          "selectivite_etat": "selective"
+        }
+      ],
+      "jugement": {
+        "p_holm": [
+          0.02487562189054726,
+          0.02487562189054726,
+          0.02487562189054726,
+          0.02487562189054726,
+          0.02487562189054726
+        ],
+        "banc_appris": true,
+        "specificite": true,
+        "contrefactuel": true,
+        "contrefactuel_informatif": true,
+        "verdict": "SUPPORTED"
+      }
+    },
+    "synthetique_cible_bruit": {
+      "graines": [
+        {
+          "graine": 0,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.885,
+          "cible": [
+            21,
+            26
+          ],
+          "correlation_cible": [
+            -0.013177205031357973,
+            -0.005278421450678257
+          ],
+          "exactitude_apres_clamp": 0.885,
+          "chute_marge_cible": -0.02780121899251046,
+          "chute_marge_controles_mediane": 0.079013473823074,
+          "chute_marge_controles_max": 2.710004393149336,
+          "p_permutation": 0.9253731343283582,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.055875,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": 0.024291535784799142,
+            "-1.0": 0.01134056408003925,
+            "-0.5": 0.004846769201469856,
+            "+0.5": -0.008161676385458201,
+            "+1.0": -0.014691821386876157,
+            "+2.0": -0.02780121899251046
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 1,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.865,
+          "cible": [
+            14,
+            16
+          ],
+          "correlation_cible": [
+            0.008599868702771492,
+            -0.0031897344883034637
+          ],
+          "exactitude_apres_clamp": 0.845,
+          "chute_marge_cible": 0.10253527627022532,
+          "chute_marge_controles_mediane": 0.08464737269496342,
+          "chute_marge_controles_max": 2.7140292181943453,
+          "p_permutation": 0.39303482587064675,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.06837499999999999,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -0.10313161399933808,
+            "-1.0": -0.05266641711298163,
+            "-0.5": -0.027231874820219347,
+            "+0.5": 0.024256572023623423,
+            "+1.0": 0.05021932264678949,
+            "+2.0": 0.10253527627022532
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 7,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.86,
+          "cible": [
+            20,
+            29
+          ],
+          "correlation_cible": [
+            0.017593644339730347,
+            -0.00882860620229855
+          ],
+          "exactitude_apres_clamp": 0.865,
+          "chute_marge_cible": -0.04090955649436438,
+          "chute_marge_controles_mediane": 0.09125587876371957,
+          "chute_marge_controles_max": 2.7702050893848207,
+          "p_permutation": 0.9701492537313433,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.09637499999999999,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": 0.0535364916196764,
+            "-1.0": 0.030332386949625194,
+            "-0.5": 0.018647450549527985,
+            "+0.5": -0.004981551627912377,
+            "+1.0": -0.01690345378898399,
+            "+2.0": -0.04090955649436438
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 42,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.885,
+          "cible": [
+            2,
+            25
+          ],
+          "correlation_cible": [
+            0.018621516654185037,
+            -0.013684596635727539
+          ],
+          "exactitude_apres_clamp": 0.885,
+          "chute_marge_cible": 0.0668786371258957,
+          "chute_marge_controles_mediane": 0.08338645994600033,
+          "chute_marge_controles_max": 4.279720710847249,
+          "p_permutation": 0.5920398009950248,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.06975,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -0.07134676965927021,
+            "-1.0": -0.03701177009620258,
+            "-0.5": -0.019827261608405023,
+            "+0.5": 0.01468432246877894,
+            "+1.0": 0.03204749024874229,
+            "+2.0": 0.0668786371258957
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 99,
+          "n_features": 32,
+          "n_train": 4000,
+          "n_test": 200,
+          "exactitude_test": 0.885,
+          "cible": [
+            16,
+            29
+          ],
+          "correlation_cible": [
+            -0.00013394758098470336,
+            -0.001996674918276962
+          ],
+          "exactitude_apres_clamp": 0.89,
+          "chute_marge_cible": 0.02305886784690887,
+          "chute_marge_controles_mediane": 0.06199537529185637,
+          "chute_marge_controles_max": 2.7859592797648376,
+          "p_permutation": 0.8009950248756219,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.06675,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -0.02260240668496051,
+            "-1.0": -0.010927401405785972,
+            "-0.5": -0.005155421833488558,
+            "+0.5": 0.0062413017046816345,
+            "+1.0": 0.011879823860541115,
+            "+2.0": 0.02305886784690887
+          },
+          "selectivite_etat": "selective"
+        }
+      ],
+      "jugement": {
+        "p_holm": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "banc_appris": true,
+        "specificite": false,
+        "contrefactuel": false,
+        "contrefactuel_informatif": true,
+        "verdict": "NOT_SUPPORTED"
+      }
+    },
+    "cancer_sein": {
+      "graines": [
+        {
+          "graine": 0,
+          "n_features": 30,
+          "n_train": 398,
+          "n_test": 171,
+          "exactitude_test": 0.9649122807017544,
+          "cible": [
+            7,
+            27
+          ],
+          "correlation_cible": [
+            -0.7925580677969886,
+            -0.8066044841465441
+          ],
+          "exactitude_apres_clamp": 0.847953216374269,
+          "chute_marge_cible": 1.8735419418231791,
+          "chute_marge_controles_mediane": 0.8765256826080683,
+          "chute_marge_controles_max": 2.1413439672652124,
+          "p_permutation": 0.024875621890547265,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.6679574237349812,
+            "-1.0": -0.8132510041852185,
+            "-0.5": -0.3843468300248524,
+            "+0.5": 0.488355366792155,
+            "+1.0": 0.9314343876198868,
+            "+2.0": 1.8735419418231791
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 1,
+          "n_features": 30,
+          "n_train": 398,
+          "n_test": 171,
+          "exactitude_test": 0.9590643274853801,
+          "cible": [
+            7,
+            27
+          ],
+          "correlation_cible": [
+            -0.7714035979948866,
+            -0.7939961680287239
+          ],
+          "exactitude_apres_clamp": 0.9064327485380117,
+          "chute_marge_cible": 1.7722896834550765,
+          "chute_marge_controles_mediane": 0.8299049124060263,
+          "chute_marge_controles_max": 2.1342482535795124,
+          "p_permutation": 0.0945273631840796,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.511244425954502,
+            "-1.0": -0.7052903653109367,
+            "-0.5": -0.30167396541194724,
+            "+0.5": 0.4984877416878693,
+            "+1.0": 0.9131910532460875,
+            "+2.0": 1.7722896834550765
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 7,
+          "n_features": 30,
+          "n_train": 398,
+          "n_test": 171,
+          "exactitude_test": 0.9824561403508771,
+          "cible": [
+            7,
+            27
+          ],
+          "correlation_cible": [
+            -0.7871629613837675,
+            -0.7950634756242718
+          ],
+          "exactitude_apres_clamp": 0.8713450292397661,
+          "chute_marge_cible": 1.6204271482544006,
+          "chute_marge_controles_mediane": 0.814660230628057,
+          "chute_marge_controles_max": 2.0842206838075756,
+          "p_permutation": 0.06965174129353234,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.585714775169798,
+            "-1.0": -0.8091905013644096,
+            "-0.5": -0.4161170868732467,
+            "+0.5": 0.3683391611657063,
+            "+1.0": 0.7789895853605726,
+            "+2.0": 1.6204271482544006
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 42,
+          "n_features": 30,
+          "n_train": 398,
+          "n_test": 171,
+          "exactitude_test": 0.9824561403508771,
+          "cible": [
+            22,
+            27
+          ],
+          "correlation_cible": [
+            -0.7867864542153753,
+            -0.8056204469749725
+          ],
+          "exactitude_apres_clamp": 0.8362573099415205,
+          "chute_marge_cible": 1.938977830594418,
+          "chute_marge_controles_mediane": 1.0160383339733936,
+          "chute_marge_controles_max": 2.286083650265471,
+          "p_permutation": 0.04477611940298507,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.7384655830531963,
+            "-1.0": -0.8716303320136927,
+            "-0.5": -0.4365538142553885,
+            "+0.5": 0.46964816331257897,
+            "+1.0": 0.9475200730472676,
+            "+2.0": 1.938977830594418
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 99,
+          "n_features": 30,
+          "n_train": 398,
+          "n_test": 171,
+          "exactitude_test": 0.9766081871345029,
+          "cible": [
+            22,
+            27
+          ],
+          "correlation_cible": [
+            -0.7768225910994021,
+            -0.7754992644681316
+          ],
+          "exactitude_apres_clamp": 0.8538011695906432,
+          "chute_marge_cible": 1.9204343591753097,
+          "chute_marge_controles_mediane": 0.85422807366814,
+          "chute_marge_controles_max": 2.2352305596397395,
+          "p_permutation": 0.014925373134328358,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.6814558200096472,
+            "-1.0": -0.8076753761976199,
+            "-0.5": -0.3710074893809676,
+            "+0.5": 0.5310851104958488,
+            "+1.0": 0.9849087736913309,
+            "+2.0": 1.9204343591753097
+          },
+          "selectivite_etat": "selective"
+        }
+      ],
+      "jugement": {
+        "p_holm": [
+          0.09950248756218906,
+          0.13930348258706468,
+          0.13930348258706468,
+          0.13432835820895522,
+          0.07462686567164178
+        ],
+        "banc_appris": true,
+        "specificite": false,
+        "contrefactuel": false,
+        "contrefactuel_informatif": false,
+        "verdict": "NOT_SUPPORTED"
+      },
+      "sha256_donnees": "25e2eb7b7a8745b1bde5ba18bc4969983d2e2f403291ecd5bde4a29ef30c3859"
+    },
+    "chiffres_3_8": {
+      "graines": [
+        {
+          "graine": 0,
+          "n_features": 54,
+          "n_train": 249,
+          "n_test": 108,
+          "exactitude_test": 0.9907407407407407,
+          "cible": [
+            30,
+            35
+          ],
+          "correlation_cible": [
+            0.7114343230822763,
+            0.7108252701995554
+          ],
+          "exactitude_apres_clamp": 0.8888888888888888,
+          "chute_marge_cible": 1.9741731664616748,
+          "chute_marge_controles_mediane": 0.6635785782586792,
+          "chute_marge_controles_max": 2.2545337127561575,
+          "p_permutation": 0.014925373134328358,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.8308308806215379,
+            "-1.0": -0.8713287086249977,
+            "-0.5": -0.4000346744002582,
+            "+0.5": 0.5245502215581185,
+            "+1.0": 0.9912313908658043,
+            "+2.0": 1.9741731664616748
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 1,
+          "n_features": 53,
+          "n_train": 249,
+          "n_test": 108,
+          "exactitude_test": 0.9907407407407407,
+          "cible": [
+            29,
+            34
+          ],
+          "correlation_cible": [
+            0.699729559274124,
+            0.7147525603561924
+          ],
+          "exactitude_apres_clamp": 0.9074074074074074,
+          "chute_marge_cible": 1.9499483749473527,
+          "chute_marge_controles_mediane": 0.6392905230359094,
+          "chute_marge_controles_max": 2.2540981009637644,
+          "p_permutation": 0.009950248756218905,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -1.759408254473114,
+            "-1.0": -0.8174189650810127,
+            "-0.5": -0.37165689216540654,
+            "+0.5": 0.5238491668748793,
+            "+1.0": 0.9891884914884584,
+            "+2.0": 1.9499483749473527
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 7,
+          "n_features": 54,
+          "n_train": 249,
+          "n_test": 108,
+          "exactitude_test": 0.9907407407407407,
+          "cible": [
+            35,
+            36
+          ],
+          "correlation_cible": [
+            0.7359781558920032,
+            0.6950869653183068
+          ],
+          "exactitude_apres_clamp": 0.7685185185185185,
+          "chute_marge_cible": 2.7217732371905443,
+          "chute_marge_controles_mediane": 0.6107846067741372,
+          "chute_marge_controles_max": 2.072340242765941,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -2.4691831291121655,
+            "-1.0": -1.1963689788992697,
+            "-0.5": -0.5727863160743145,
+            "+0.5": 0.7078764798856554,
+            "+1.0": 1.3644048664843438,
+            "+2.0": 2.7217732371905443
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 42,
+          "n_features": 54,
+          "n_train": 249,
+          "n_test": 108,
+          "exactitude_test": 0.9907407407407407,
+          "cible": [
+            17,
+            35
+          ],
+          "correlation_cible": [
+            0.6962898102919305,
+            0.7275113535918721
+          ],
+          "exactitude_apres_clamp": 0.8333333333333334,
+          "chute_marge_cible": 2.282152321725588,
+          "chute_marge_controles_mediane": 0.6206909431175219,
+          "chute_marge_controles_max": 2.2705544289377126,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -2.250471010792572,
+            "-1.0": -1.1337801847509987,
+            "-0.5": -0.5820804377871986,
+            "+0.5": 0.501192607471611,
+            "+1.0": 1.068389342562007,
+            "+2.0": 2.282152321725588
+          },
+          "selectivite_etat": "selective"
+        },
+        {
+          "graine": 99,
+          "n_features": 54,
+          "n_train": 249,
+          "n_test": 108,
+          "exactitude_test": 1.0,
+          "cible": [
+            35,
+            36
+          ],
+          "correlation_cible": [
+            0.7105533426212755,
+            0.7093122353850185
+          ],
+          "exactitude_apres_clamp": 0.8333333333333334,
+          "chute_marge_cible": 2.3815373881416644,
+          "chute_marge_controles_mediane": 0.5183832029126991,
+          "chute_marge_controles_max": 1.7466657723809162,
+          "p_permutation": 0.004975124378109453,
+          "bascules_echange_cible": 0.0,
+          "bascules_echange_controles": 0.0,
+          "n_paires": 20,
+          "reponse_dose": {
+            "-2.0": -2.2907754955905366,
+            "-1.0": -1.1470544968737217,
+            "-0.5": -0.5843941739453284,
+            "+0.5": 0.5665418140993994,
+            "+1.0": 1.1505280551067305,
+            "+2.0": 2.3815373881416644
+          },
+          "selectivite_etat": "selective"
+        }
+      ],
+      "jugement": {
+        "p_holm": [
+          0.02487562189054726,
+          0.02487562189054726,
+          0.02487562189054726,
+          0.02487562189054726,
+          0.02487562189054726
+        ],
+        "banc_appris": true,
+        "specificite": true,
+        "contrefactuel": false,
+        "contrefactuel_informatif": false,
+        "verdict": "NOT_SUPPORTED"
+      },
+      "sha256_donnees": "41ea7cf6db2effc93950bc713ba9451755ed1787e71a9bd29032198c86a451e9"
+    }
+  }
+}

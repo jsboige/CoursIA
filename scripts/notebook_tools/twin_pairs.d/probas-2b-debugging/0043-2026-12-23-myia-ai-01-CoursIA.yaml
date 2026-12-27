@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: d9a68da8b3934c37a45e9b4c6c749dd30c33e57f
+csharp_sha: 575f5f06cbbaf66e9e08a6d5734003a4f344339d
+content_python_sha: 45d32c0455333fe685e1103d9556e83d0c6af6751539033460333a5a73e1e738
+content_csharp_sha: 33f678752c644ef54cb257ff311ae16e59349daeb39d42e0320b3fe00b8e543a
+reason: 'renumerotation PyMC-02b depuis 1 (lot G7 Probas, PR #33918) : cote Python
+  seul, cote C# inchange Attestation refaite apres fusion de main, sur les deux carnets
+  fusionnes.'
+audit_kind: manual

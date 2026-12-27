@@ -408,9 +408,6 @@ docker-configurations/services/comfyui-qwen/.secrets/
 # .NET notebook config (contains API keys)
 MyIA.AI.Notebooks/Config/settings.json
 
-# VSCode specific
-.vscode/
-
 # Docker cache (Phase 19 - Nettoyage Git)
 docker-configurations/cache/
 docker-configurations/models/
@@ -425,8 +422,11 @@ output_z_image/
 # avant que le chemin soit ancre.
 temp_qwen_models/
 
-# Modèles locaux (trop volumineux)
-models/
+# Modèles locaux (trop volumineux) ; place-holders et petits assets JSON visibles (#34244)
+**/models/*
+!**/models/.gitkeep
+!**/models/.gitignore
+!**/models/*.json
 
 # Logs ComfyUI
 logs_comfy.txt
@@ -455,10 +455,9 @@ docker-compose.test.yml
 **/.env.sauv*
 
 # JDK Portable - Exclure tout le répertoire au lieu de lister chaque fichier
-MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/jdk-17-portable/
-.vscode/
-docker-configurations/comfyui-qwen/workspace/
-docker-configurations/comfyui-qwen/workspace/venv/
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/jdk-17-portable/
+**/.vscode/*
+!.vscode/settings.json
 *.env
 *.env.backup
 *.env.backup-SECURE
@@ -467,8 +466,6 @@ docker-configurations/comfyui-qwen/workspace/venv/
 # `git add -A` aurait commite un fichier de secrets. Cf .claude/rules/secrets-hygiene.md
 .env.bak*
 *.env.bak*
-docker-configurations/services/comfyui-qwen/workspace/
-
 # Ignore nested git repository
 docker-configurations/services/comfyui-qwen/ComfyUI/
 
@@ -521,6 +518,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/output_kg_recent.html
 # Note: Les binaires PRECIEUX sont maintenant versionnés (voir exceptions positives ci-dessous)
 MyIA.AI.Notebooks/SymbolicAI/resources/
 MyIA.AI.Notebooks/SymbolicAI/Tweety/libs/
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/ontologies/*.nt
 MyIA.AI.Notebooks/SymbolicAI/Tweety/jdk-17-portable/
 MyIA.AI.Notebooks/SymbolicAI/Tweety/resources/
 MyIA.AI.Notebooks/SymbolicAI/Tweety/ext_tools/
@@ -565,11 +563,11 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/ext_tools/spass/SPASS_installer.exe
 # Tweety JARs — auto-download via download_tweety_tools.py --lib-dir
 # Issue #1396: untrack 857M duplicate JARs, keep native/ tracked
 MyIA.AI.Notebooks/SymbolicAI/libs/*.jar
-MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/libs/*.jar
-MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/groupe-I2-contre-arguments-aspic/lib/*.jar
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/libs/*.jar
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/lib/*.jar
 !MyIA.AI.Notebooks/SymbolicAI/libs/native/
-!MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/libs/native/
-!MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/groupe-I2-contre-arguments-aspic/lib/native/
+!MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/libs/native/
+!MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/lib/native/
 
 # Tweety dotnet-build intermediate fat-jars (Maven shade) — regenerable via the
 # 2-step build in dotnet-build/README.md (mvn package -> dotnet build). The runtime
@@ -579,12 +577,15 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/dotnet-build/tweety-*-full-*.jar
 # Jupyter/MCP temp files
 kernel_info.json
 
-# Argument_Analysis Papermill outputs (test execution)
-MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/output/
-MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/text_cache/
+# ArgumentAnalysis Papermill outputs (test execution)
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/output/
+MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/text_cache/
 # Infer.NET generated source files
 GeneratedSource/
 **/GeneratedSource/
+
+# Attribution marker created by lane_worktree.py for each new worktree.
+/.lane-owner
 
 # Notebook test outputs
 **/test_outputs/
@@ -630,8 +631,9 @@ slides/*/modernized/
 # Slides - Marp output HTML/PDF (regenerable via marp CLI)
 slides/*/output/
 slides/_pdfs/
-# Slides - Slidev export screenshots (regenerable)
-slides/*/slidev-export/
+# Slides - Slidev export screenshots (regenerable) ; rendus de reference commités visibles (#34244)
+slides/*/slidev-export/*
+!slides/*/slidev-export/*.png
 slides/*/slidev-export.local/
 deck0[0-9]-slide-*.png
 slide-*-*.png
@@ -718,13 +720,13 @@ reports/
 # They live on GDrive: G:\Mon Drive\MyIA\Formation\<school>\<year>\grading\
 # and are resolved at runtime via the COURSIA_ROOT env var (fallback D:\CoursIA).
 # The repo keeps ONLY the school-agnostic engine (gradebook.py, run_grading.py).
-GradeBookApp/configs/*.py
-!GradeBookApp/configs/__init__.py
+dotnet/GradeBookApp/configs/*.py
+!dotnet/GradeBookApp/configs/__init__.py
 
 # Per-cohort grading *pipeline docs* are private too (they embed cohort codes,
 # student ids, plagiarism verdicts and grades). They live on GDrive alongside the
 # configs: G:\Mon Drive\MyIA\Formation\<school>\<year>\grading\. The repo keeps
-# ONLY the school-agnostic engine docs (GradeBookApp/README.md + configs/README.md).
+# ONLY the school-agnostic engine docs (dotnet/GradeBookApp/README.md + configs/README.md).
 docs/reference/ece-grading.md
 docs/reference/esgf-grading.md
 
@@ -784,9 +786,10 @@ MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/lean-workspace/**/bi
 # Generated secrets (security - never commit raw tokens)
 .secrets/.env.generated
 
-# Reports and temporary assets (use RooSync dashboard instead)
-rapports/
-*.png.bak
+# Reports and temporary assets (use RooSync dashboard instead) ;
+# rapports d'archive historiques commités volontairement (#34244)
+rapports/*
+!docs/archive/**/rapports/**
 
 # PyGad genetic algorithm output images
 best_generation_*.png
@@ -799,8 +802,9 @@ best_generation_*.png
 # QuantConnect local storage
 **/QuantConnect/storage/
 
-# Lean prover history & analysis
-**/.prover_history/
+# Lean prover history & analysis ; historique du prover visible (#34244)
+**/.prover_history/*
+!**/.prover_history/*.json
 **/PORT_ANALYSIS.md
 # Advisory per-tree lock of prover BG runs (See #6790)
 **/.prover.lock
@@ -924,9 +928,11 @@ MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/test_results.txt
 scripts/notebook_tools/forensic_scan.last.json
 
 # Agent-generated audit/validation reports (belong on RooSync dashboard)
-# These patterns target agent report files in GenAI/scripts, not student labs
-MyIA.AI.Notebooks/GenAI/**/*_REPORT*.md
+# These patterns target agent report files in GenAI/scripts, not student labs.
+# *_REPORT*.md descendu dans MyIA.AI.Notebooks/GenAI/.gitignore (racine de la
+# série seulement) ; les validations finales sont de l'évidence (#34244).
 MyIA.AI.Notebooks/GenAI/**/VALIDATION_*.md
+!MyIA.AI.Notebooks/GenAI/**/VALIDATION_*_FINAL.md
 scripts/_archives/
 
 # Generated data files from notebook execution
@@ -1025,7 +1031,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/**/data/meals/*
 # Tweety dialogues shade build dir (sources-extracted, classes, downloaded jars) - regenerated by rebuild-dialogues.sh
 MyIA.AI.Notebooks/SymbolicAI/Tweety/dotnet-build/.dialogues-build/
 
-# Quarto C# kernelspec fix manifest (scripts/quarto_csharp_kernel_fix.py, #11335)
+# Quarto C# kernelspec fix manifest (scripts/ci/quarto_csharp_kernel_fix.py, #11335)
 # Byte-offsets of the C# -> csharp language-token patches, written by `apply`,
 # consumed by `restore`, deleted when restore completes. Ephemeral (in-flight
 # patch state), never committed.
@@ -1040,6 +1046,10 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/dotnet-build/.dialogues-build/
 # ls-files '*.gv' is empty).
 MyIA.AI.Notebooks/**/Model_[0-9]*.gv
 MyIA.AI.Notebooks/**/Model_[0-9]*.svg
+# DecInfer-07 ecrit Model_MaintenancePOMDP_<timestamp>.gv/.svg : le nom du modele
+# suit l'underscore, pas un chiffre — le pattern chiffre ne matchait pas (#26783 tranche 3).
+MyIA.AI.Notebooks/**/Model_*_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]*.gv
+MyIA.AI.Notebooks/**/Model_*_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9]*.svg
 
 # SW-12 GraphRAG cache demo (PR #12990) : Exemple guide 2 ecrit cache/graph_extracted.ttl
 # a chaque exec du notebook pour demontrer le pattern cache miss/hit (x494 speedup).
@@ -1088,6 +1098,22 @@ scripts/ci/snapshots/
 # pour risquer un ignore non-intentionnel.
 MyIA.AI.Notebooks/GenAI/PostTraining/_measurements/pt11c_multiseed_output/
 
+# PT-11d RLVR training scratch (issue #23290) : `PT_11d_rlvr_multiseed.ipynb`
+# ecrit `pt11b_multiseed_output/` (checkpoints LoRA + trainer state, ~Mo/seed),
+# `pt11_grpo_output/` et `pt11_reward_log.jsonl` dans son repertoire courant a chaque
+# run. Le `pt11b_per_seed_metrics.jsonl` re-generable est tracke dans `_measurements/`.
+# Patterns ANCRES aux deux emplacements que la convention de CWD du carnet produit
+# reellement : `OUTPUT_DIR = "./pt11b_multiseed_output"` et le journal de reward sont
+# relatifs au dossier du carnet, tandis que les chemins `MyIA.AI.Notebooks/...` des
+# cellules de plot et d'import sont relatifs a la racine du depot. Hors de ces deux
+# ancres, `pt11b_multiseed_output` est trop generique pour risquer un ignore
+# non-intentionnel (meme raisonnement que PT-11c ci-dessus).
+MyIA.AI.Notebooks/GenAI/PostTraining/pt11b_multiseed_output/
+MyIA.AI.Notebooks/GenAI/PostTraining/pt11_grpo_output/
+MyIA.AI.Notebooks/GenAI/PostTraining/pt11_reward_log.jsonl
+/pt11b_multiseed_output/
+/pt11_grpo_output/
+
 # Tranche 2 #15002 measurement artifacts (issue #15002 / PR upcoming):
 # the live VoiceDesign WAV/MP3 + results.json used to verify acceptance
 # criterion #2 (motion/motifs3) live on disk during a run; re-generated
@@ -1101,6 +1127,21 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/_tranche2_15002/
 # d'une lane (ou d'un agent etudiant) les embarquait dans sa PR.
 /scratchpad/
 /canary.txt
+
+# Artefacts de scratch a la racine (famille mesuree le 2026-10-09 dans le clone
+# D:/Dev/CoursIA-3 : 23 fichiers non suivis, 29 286 258 octets, dont un
+# \pool_c422.json\ a 28 888 916 octets qu'aucun garde n'attrapait). Deux
+# familles :
+#   * \scratchpad_*\ -- dossiers de cycle ecrits dans le CWD faute de variable ;
+#   * un chemin ABSOLU aplati en nom de fichier -- les separateurs ont disparu et
+#     le \:\ a ete remplace par U+F03A (caractere d'usage prive), de sorte que le
+#     nom commence par la lettre de lecteur. Le marqueur conserve est le segment
+#     de chemin temporaire Windows (\AppDataLocalTemp\).
+# Motif \/[A-Z]*AppDataLocalTemp*\ : la lettre de lecteur ouvre, le segment temp
+# ferme -- \AppDataLocalTemp\ n'apparait qu'au milieu d'un chemin aplati. Pas de
+# joker \?\ ici : git le matche sur un OCTET, pas sur le caractere U+F03A.
+/scratchpad_*
+/[A-Z]*AppDataLocalTemp*
 
 # Harnais LLamaSharp bake-off (GenAI/Texte 10e, #15570) : artefacts locaux
 MyIA.AI.Notebooks/GenAI/Texte/tools/llamasharp-bakeoff/models/
@@ -1122,7 +1163,7 @@ MyIA.AI.Notebooks/GenAI/Texte/tools/llamasharp-bakeoff/cuda-detect-probe/
 # Claude Code machine-local state (registre arbitrations user - coordinator-discipline Regle 7, roo-extensions#3677)
 .claude/local/
 # SL-14 aifeynman run artifacts (results/, train/test splits, NN models -- regenerable, local only)
-MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_sl14_runs/
+MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_sl14_runs/
 
 # PR #17422 — probes directory artifacts (papermill _out, _deps DLL mirror).
 # `_out` n'est pas couvert par `*_output.ipynb` au-dessus (suffixe distinct).
@@ -1138,7 +1179,12 @@ scripts/notebook_tools/probes/_deps/
 _deps/
 
 # Livecoding video pipeline (#15604) : artefacts capture/PoC -- media regenerable, local only
-out/
+# Ancree a la racine (#34816) : la regle non ancree masquait aussi tout
+# dossier `out/` imbrique ; les seuls producteurs d'`out/` imbriques trouves
+# sont les projets Foundry de `SymbolicAI/SmartContracts/`, couverts par le
+# `.gitignore` de ce dossier, et les temoins sont testes dans
+# scripts/ci/tests/test_gitignore_witnesses.py.
+/out/
 # Claude Code session scratchpads (per-machine, per-cycle dashboard drafts, PR body drafts, notebook backups)
 /.claude/scratchpad/
 
@@ -1147,3 +1193,32 @@ out/
 
 # Fichiers systeme macOS
 .DS_Store
+
+# Traces brutes des mesures d'enveloppe VRAM (#22110) : les journaux de run sont
+# committes comme preuve de re-derivation, malgre la regle `*.log` du gabarit
+# Visual Studio plus haut. Exception limitee a ce dossier de resultats.
+!scripts/results/3d_enveloppe_8go/traces/*.log
+
+# Dataset GOT (Game of Thrones) du carnet 2.9g-Geometrie-de-la-Verite (#23723) :
+# ~2,5 Mo telecharges au runtime par la cellule d'import de la serie ML-Cours.
+# Artefact de telechargement, jamais un livrable -- la re-execution 2.9g (#23292,
+# PR #23691) l'a fait surgir en untracked dans l'atelier d'execution. Le body
+# initial de la PR affirmait a tort une entree preexistante (reserve Hermes
+# fondee, c.6542745309) : cette entree est la dette correspondante.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/got_data/
+
+# Base de travail JupyterLite (construction du lot, pli 2.2 -- #27550)
+.jupyterlite.doit.db
+
+# Quarto : repertoire de travail a la racine et carnets intermediaires
+# ecrits par `quarto render` (regenerables, jamais commites) -- #31610
+/.quarto/
+**/*.quarto_ipynb
+
+# 04-Vision : poids YOLO / LibreYOLO telecharges a l'execution (runtime only,
+# 29 Mo) -- jamais commites, le carnet les re-telecharge au besoin.
+MyIA.AI.Notebooks/ML/Vision/weights/
+
+# elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
+**/home/*/.elan/
+MyIA.AI.Notebooks/ML/Vision/*.pt

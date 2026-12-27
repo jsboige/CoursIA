@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA
+python_sha: a68707f914f84b6ed41e7fad0261a2c4268a2fb4
+csharp_sha: 5283ef5a24bfb900eeda01cda8b8c96f6915de0f
+content_python_sha: dae5a28821cedb591c99d8ff75cd6c4cd7454f7f193c5ee0f2a56466710f447a
+content_csharp_sha: 6fbc9d0ad4aec7a7a566f9b56cd45cb03284b6eb6b3f10f17a2bb2de647fbb85
+reason: 'Rescellee apres la fusion d''origin/main dans la PR A (#32019) : #31902 a
+  renomme Lean-37-Capstone-Serre100 en -Python, les deux jumeaux DecPyMC-08 portent
+  le renvoi canonique dans leur cellule de navigation et leur blob a bouge (l''entree
+  du 13/12 attestait des blobs qui n''existent plus a la tete). Audit firsthand des
+  deux cotes sur origin/main -> tete : une seule cellule markdown change de chaque
+  cote, le meme renvoi ; aucun changement de code executable ni de sortie.'
+audit_kind: measured

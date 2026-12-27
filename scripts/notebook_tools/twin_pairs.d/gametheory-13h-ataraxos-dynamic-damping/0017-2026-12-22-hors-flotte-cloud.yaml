@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: 32c3600124b7227797227db8d57d5ac6e372b5dc
+csharp_sha: 65c6e9abed5c815ea513540963c6edcaa497c265
+content_python_sha: 3b7e015f7aa161cd6f54b06d0e9e332c8ac3305e3e5870f371da03af864e80bf
+content_csharp_sha: 31de156c89bfc3c6587f2eb49ac8b6c2a46b934b80a43f1a3014991e4b2e4487
+rust_sha: 2705434b237f7e49f62f1fb2e00ff961834f83db
+content_rust_sha: 180ae35a1f96f7f1deed3180b3ddd9bd9a594f7a800926d9a941351739df39f5
+reason: 'Prose markdown des trois carnets alignee sur les sorties : linavg devant
+  plain a partir de 100 iterations seulement, profil tout coucher/check. Code et sorties
+  inchanges.'
+audit_kind: manual

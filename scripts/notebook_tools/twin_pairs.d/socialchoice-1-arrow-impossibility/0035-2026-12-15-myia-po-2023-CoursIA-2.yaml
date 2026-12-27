@@ -1,0 +1,15 @@
+date: '2026-12-15'
+by: myia-po-2023:CoursIA-2
+python_sha: 78c8ae8df000280f49c3942a457a1a68e497c2a4
+csharp_sha: 977018e1b10a55e9484f35518da445a4f5d95f81
+content_python_sha: 5c2aa3b567f12b2be59fa9ce59fd1592e8ffb908ac9fa1c2d9eeffd04bdb7762
+content_csharp_sha: a26b4d1b345ff4cb4c0ec55201951eddd54dc91b76351bed63c8f5ec1ef1b81c
+rust_sha: 3ba33437b5d0daba85808fd9b14e3216daeb74eb
+content_rust_sha: 24603b307a07643054b8f3f6e9fdb1a0117d6846ad9b6fd0205ec631e6fae5f8
+reason: 'Lien de variante Version Rust ajoute a la cellule de navigation du cote Python
+  (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count ; aucun compteur
+  bouge) pour lever l orpheline nav-chain du carnet Rust (#32255). Cotes C# et Rust
+  inchanges. Drift CONTENT unilateral cote Python ; parite semantique preservee (socle
+  Arrow : 3 axiomes, lemme extremal, pivot, dictature partielle, 216 profils, annexe
+  SAT).'
+audit_kind: manual

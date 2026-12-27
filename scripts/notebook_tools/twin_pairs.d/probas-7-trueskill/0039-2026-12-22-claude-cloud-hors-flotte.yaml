@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: fac183e6867f825b1e88a797a6531acfcb288040
+csharp_sha: 453f7cceffa436bd6ebade9e6cda4f6e74b29e61
+content_python_sha: eb2d7178429dcc7e74837749e97c4f299d1772fdb8fc6057628d5f69dd4960ff
+content_csharp_sha: febfa667717c86f26d6f36e3b3326c86e3cfc96b963ae56bc63d45b12d592009
+reason: Corrections cote PyMC (chiffres des tirages MCMC, gain moyen calcule, trois
+  matchs par joueur, somme d equipe) ; le carnet C# calcule par EP avec ses propres
+  valeurs, somme aussi les performances d equipe et donne le meme classement Alice,
+  Charlie, Bob, Dave sans attribuer l ecart de sigma au calendrier.
+audit_kind: manual

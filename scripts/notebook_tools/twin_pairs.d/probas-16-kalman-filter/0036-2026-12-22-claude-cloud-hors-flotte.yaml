@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 0021363bb103388ce206ca558a0f4f68097d501b
+csharp_sha: 20c3e74cce568fb02c997128c916e4f9199b8863
+content_python_sha: e27c7413681ade3ed79f9f3410554a9eb2cbc07a9cb94ee74c3e066726843d25
+content_csharp_sha: 6783c880f68624a418c0bf403bc56508d44a5af32563754bc026efb5467b377d
+reason: Corrections cote PyMC sur l estimation MCMC jointe de sigma_Q et sigma_R (entonnoir
+  d echelle, bruit tire sur 50 pas) ; le jumeau C# ne fait pas cette estimation des
+  variances, il filtre et lisse a Q et R connus. Meme modele lineaire gaussien, tirages
+  de bruit propres a chaque langage.
+audit_kind: manual

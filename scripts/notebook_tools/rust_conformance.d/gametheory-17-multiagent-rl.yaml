@@ -1,0 +1,338 @@
+# Conformité différentielle de GameTheory-17-MultiAgent-RL (portage Rust, #32246).
+#
+# Écrite à la main depuis les sorties COMMITÉES des deux carnets. Les `cell:`
+# sont les rangs bruts du fichier .ipynb (0-based, markdown compris) ; le carnet
+# Python porte sa cellule de vignette au rang 0.
+#
+# Mesurées : les grandeurs que les carnets Python et Rust impriment tous les
+# deux, à la précision d'affichage (tolérance nulle : calculs déterministes,
+# même algorithme, même ordre d'accumulation en double précision).
+#
+# Côté C# déclaré absent partout : son carnet imprime d'autres instances et
+# d'autres formats (virgule décimale, trois décimales, fictitious play sur
+# Matching Pennies, PSRO à méta-stratégie uniforme).
+#
+# Non mesurées : figures (SVG côté Rust, matplotlib côté Python), stubs
+# d'exercices, chronométrages, et les cellules propres au Rust (expérience de
+# pas NFSP, PSRO depuis Rock, départage à 1e-12, exécution longue).
+- name: "GameTheory-17-MultiAgent-RL"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Rust.ipynb
+  measures:
+    - id: rps_nash_exploitabilite
+      description: "Exploitabilité du profil uniforme sur Pierre-Feuille-Ciseaux"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Nash\\s*:\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 5
+          pattern: "\\(1/3, 1/3, 1/3\\)\\s*:\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# imprime un gain du joueur 1 (0,0000), pas l'exploitabilité du profil uniforme."
+    - id: naif_exploitabilite
+      description: "Self-play naïf : exploitabilité finale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 7
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# imprime un échantillon d'itérations à trois décimales, sans valeur finale."
+    - id: naif_strategie
+      description: "Self-play naïf : stratégie finale du joueur 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "finale P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "finale P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'imprime pas de stratégie finale pour le self-play naïf."
+    - id: fp_exploitabilite
+      description: "Fictitious play sur Pierre-Feuille-Ciseaux : exploitabilité finale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 11
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# joue le fictitious play sur Matching Pennies, pas sur Pierre-Feuille-Ciseaux."
+    - id: fp_strategie
+      description: "Fictitious play : stratégie moyenne du joueur 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "moyenne P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "moyenne P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        csharp:
+          absent: "Autre instance côté C# (Matching Pennies)."
+    - id: nfsp_exploitabilite
+      description: "NFSP tabulaire (cellule principale) : exploitabilité finale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Autre réglage de NFSP côté C# (exploitabilité à quatre décimales autour de 0,41)."
+    - id: nfsp_strategie
+      description: "NFSP tabulaire : stratégie moyenne du joueur 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "moyenne P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "moyenne P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        csharp:
+          absent: "Autre réglage de NFSP côté C#."
+    - id: contre_test_action
+      description: "Contre-test sur jeu asymétrique : action choisie par le joueur 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "Action choisie par P2\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 17
+          pattern: "Action choisie par P2\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          absent: "Le carnet C# n'a pas ce contre-test."
+    - id: psro_exploitabilite
+      description: "PSRO depuis la stratégie uniforme : exploitabilité finale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "finale\\s*:\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "PSRO C# à méta-stratégie uniforme, sans méta-Nash : autre algorithme, autres valeurs."
+    - id: psro_strategie
+      description: "PSRO depuis la stratégie uniforme : stratégie finale du joueur 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "finale P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "finale P1\\s*:\\s*\\[([^\\]]+)\\]"
+          transform: text
+        csharp:
+          absent: "PSRO C# à méta-stratégie uniforme, sans stratégie finale imprimée."
+    - id: recap_naif
+      description: "Récapitulatif : exploitabilité du self-play naïf"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Self-Play Naif\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 25
+          pattern: "Self-play naïf\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# n'a pas de tableau récapitulatif chiffré."
+    - id: recap_fp
+      description: "Récapitulatif : exploitabilité du fictitious play"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Fictitious Play\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 25
+          pattern: "Fictitious Play\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# n'a pas de tableau récapitulatif chiffré."
+    - id: recap_nfsp
+      description: "Récapitulatif : exploitabilité de NFSP"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "NFSP\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 25
+          pattern: "NFSP tabulaire\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# n'a pas de tableau récapitulatif chiffré."
+    - id: recap_psro
+      description: "Récapitulatif : exploitabilité de PSRO"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "PSRO\\s+([0-9.]+)"
+          transform: float
+        rust:
+          cell: 25
+          pattern: "PSRO\\s+([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# n'a pas de tableau récapitulatif chiffré."
+    - id: kuhn_xfp_0
+      description: "XFP sur Kuhn, itération 0 (politique uniforme) : exploitabilité 11/24"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+0:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+0:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn (son annexe pyspiel fait un rollout)."
+    - id: kuhn_xfp_10
+      description: "XFP sur Kuhn, itération 10 : exploitabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+10:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+10:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn."
+    - id: kuhn_xfp_50
+      description: "XFP sur Kuhn, itération 50 : exploitabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+50:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+50:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn."
+    - id: kuhn_xfp_100
+      description: "XFP sur Kuhn, itération 100 : exploitabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+100:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+100:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn."
+    - id: kuhn_xfp_200
+      description: "XFP sur Kuhn, itération 200 : exploitabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+200:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+200:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn."
+    - id: kuhn_xfp_500
+      description: "XFP sur Kuhn, itération 500 : exploitabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+500:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+500:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn."
+    - id: kuhn_xfp_1000
+      description: "XFP sur Kuhn, itération 1000 : exploitabilité"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Iter\\s+1000:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        rust:
+          cell: 31
+          pattern: "Iter\\s+1000:\\s*exploitability\\s*=\\s*([0-9.]+)"
+          transform: float
+        csharp:
+          absent: "Le carnet C# ne joue pas XFP sur Kuhn."

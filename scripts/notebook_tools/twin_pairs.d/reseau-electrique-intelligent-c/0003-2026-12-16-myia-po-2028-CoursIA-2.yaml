@@ -1,0 +1,9 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: 0388552955d85e16fdc8b75e52aa4e16a8755111
+csharp_sha: b29e89ba695ba7add036f323bf0d127442f1062f
+content_python_sha: 184ce78b375b1644d7d18273cc1e40ca3c41e17bca3f9d755f15f6dd1a32ca4f
+content_csharp_sha: a329580fe3988f387e198eab9ec5922325073e49036594249255eaa9e4816e44
+reason: lien croise vers corrige renomme CaseStudy-04 (#31815) -- une ligne markdown
+  par carnet, symetrique, 0 cellule de code
+audit_kind: manual

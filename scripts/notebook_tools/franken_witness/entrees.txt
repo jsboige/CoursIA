@@ -1,0 +1,92 @@
+# Entrees du temoin fnp-* (FrankenNumPy) -- source unique des entrees.
+#
+# Format, une ligne par section, valeurs en flottants separes par des espaces :
+#
+#   CAS <identifiant>      ouvre un cas
+#   M <lignes> <colonnes>  la matrice qui suit (rangee par rangee, ligne majeure)
+#   V <n>                  le vecteur qui suit
+#   END                    ferme le cas
+#
+# Les memes valeurs sont lues par le temoin Rust (src/main.rs) et par la
+# reference NumPy (reference_numpy.py) : les deux cotes tournent sur les memes
+# entrees, sans recopie.
+
+# Systeme lineaire 4x4 non symetrique, second membre entier.
+CAS solve4
+M 4 4
+1 2 3 4
+5 -1 2 0
+0 3 1 2
+4 1 0 3
+V 4
+1 2 3 4
+END
+
+# Matrice symetrique definie positive 4x4.
+CAS sym4
+M 4 4
+4 1 -1 0
+1 4 0 -1
+-1 0 4 1
+0 -1 1 4
+END
+
+# Systeme surdimensionne 5x3 : moins d'equations que d'inconnues (moindres carres).
+CAS rect53
+M 5 3
+1 1 0
+1 2 1
+0 1 2
+1 0 1
+0 2 1
+V 5
+3 5 8 4 7
+END
+
+# Rectangulaire 4x3 : valeurs propres singulieres.
+CAS svd43
+M 4 3
+1 2 3
+4 5 6
+7 8 10
+1 0 1
+END
+
+# Systeme singulier : la matrice des coefficients est de rang 1.
+CAS sing2
+M 2 2
+1 2
+2 4
+V 2
+1 2
+END
+
+# Matrice symetrique non definie positive (valeurs propres -1 et 3).
+CAS nonspd2
+M 2 2
+1 2
+2 1
+END
+
+# Contrat de forme : matrice 3x3, second membre de longueur 2.
+CAS badsolve
+M 3 3
+2 1 0
+1 3 1
+0 1 4
+V 2
+1 2
+END
+
+# Matrice non symetrique : le triangle inferieur et le triangle superieur ne
+# coincident pas. Le cas limite declare est celui du triangle lu.
+CAS nonsym3
+M 3 3
+4 1 9
+2 3 8
+5 7 6
+END
+
+# Cas de disposition (et non de valeurs) : formes, strides et diffusion.
+CAS layout
+END

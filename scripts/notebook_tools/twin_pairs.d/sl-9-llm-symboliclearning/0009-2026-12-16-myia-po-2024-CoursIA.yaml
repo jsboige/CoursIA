@@ -1,0 +1,9 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA
+python_sha: 89ab15d9aed9a6f76d544c87b08604d02aa2181d
+csharp_sha: 8dc701b7ebea2be35c3b187f1334a1047637c336
+content_python_sha: b0cd2466a872c61ed0259b3eb4179155bcaaf85f90e5b8be940dc3bf1c91c2cc
+content_csharp_sha: 72d9208a28d74044f82b03c4f8caf4a4f6bd3b6065b6f1b0911eb551f75a08c8
+reason: correction de la citation Russell & Norvig des deux cotes (cellules markdown
+  0 et 55), markdown symetrique, 0 cellule code, 0 sortie
+audit_kind: manual

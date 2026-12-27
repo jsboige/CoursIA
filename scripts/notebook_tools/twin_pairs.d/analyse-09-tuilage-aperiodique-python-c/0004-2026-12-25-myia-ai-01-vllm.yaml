@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 59ce25a913f944aac33362c18d168ed443fd699c
+csharp_sha: e1f5502126a7bfe57fb37ba310f4a870f1b56fb8
+content_python_sha: 17c80eaf70c074e79a28818d028c903be80b83aa46b46329428655391b2dfc42
+content_csharp_sha: 7b038a32753ef9a1fd974c3517473555c82146ac15923fd4ac50cab6619024c7
+rust_sha: c598d39fbda15deb8857076aa0ee42161fd17c7e
+content_rust_sha: 12542839ad7ce1d8070816001382b0141c9878f8e00842e8354ada967cd5763e
+reason: 'auto:nav_filter v1 — insertion canonique added-marker-free-link de [ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb
+  (libellé « ANALYSE-09-Tuilage-Aperiodique-Rust », cellules 0) ; comparée exactement
+  au blob attesté 337a24fc680a / contenu d3bf6a373099 (attestation scripts/notebook_tools/twin_pairs.d/analyse-09-tuilage-aperiodique-python-c/0003-2026-12-14-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

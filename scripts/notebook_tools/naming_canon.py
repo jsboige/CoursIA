@@ -14,8 +14,8 @@ Il couvre les formes **reellement en service** dans le depot, telles que les deu
 organes les traitent aujourd'hui :
 
     GameTheory-04c-NashExistence-CSharp.ipynb   serie + numero + accretion + langue
-    04-1-Educational-Audio-Content.ipynb        index a deux niveaux (categorie.item)
-    2.3b-Naive-Bayes-Generatif.ipynb            index decimal + lettre de variante
+    Audio-04-01-Educational-Audio-Content-Python.ipynb        index a deux niveaux (categorie.item)
+    3.4c-MoE-from-scratch.ipynb                 index decimal + lettre de variante
     22_Evaluating_Generated_Text.ipynb          index nu, separateur underscore
     MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb serie a prefixe alphabetique
     07-Shapley_en.ipynb                         sibling i18n
@@ -69,7 +69,9 @@ from dataclasses import dataclass
 #                              1 x `.net-csharp` (le defaut, cf le garde)
 # `-FSharp` reste absent : aucun kernelspec F# n'existe dans l'arbre et
 # `.net-csharp` est partage par les langages .NET. Exclusion mesuree, pas oublie.
-KERNEL_LANG_SUFFIXES = ("-lean-python", "-csharp", "-python", "-lean")
+# -rust : parite Rust (Epic #26510) — suffixe simple, sans recouvrement avec les
+# autres (aucun n'est prefixe/suffixe de -rust) : pas de contrainte d'ordre.
+KERNEL_LANG_SUFFIXES = ("-lean-python", "-csharp", "-python", "-lean", "-rust")
 
 # Suffixes marquant un rendu ALTERNATIF du meme item, pas un item concurrent.
 # = les noyaux ci-dessus + les siblings i18n (#4980). Ceux-la servent a APPARIER
@@ -90,15 +92,46 @@ LANG_SUFFIXES = KERNEL_LANG_SUFFIXES + ("_en", "-en", "_fr", "-fr")
 # quatre notebooks legitimes deviennent six collisions. Ce faux positif n'a PAS ete
 # trouve par les tests unitaires mais par le balayage des 1116 notebooks de `main` :
 # un jeu de cas ecrit a la main ne contient que les formes auxquelles on a pense.
-INDEX_RE = re.compile(r"^(\d+(?:[.\-]\d+)*)([a-z]?)[._\-\s]", re.I)
+#
+# Le lookahead negatif borne la lettre a ce role : une lettre SUIVIE d'un niveau
+# numerique n'est PAS une variante d'index mais la queue d'un prefixe de serie mixte
+# (chiffre + lettre). `3D-01` : le `D` est suivi de `-01`, donc `3D` est un prefixe
+# et `01` le vrai index. Sans la borne, `3D-01` et `3D-02` retombent tous deux sur la
+# cle `3d` et la comparaison ajoute/ajoute (#22059) en fait un faux positif. La borne
+# les rend `None` (hors portee) au lieu d'une collision -- un resserrement de portee,
+# pas un elargissement des prefixes. Trouve par la revue independante de #22118
+# (lane po-2025), temoin f46403eb25b (3D-01 + 3D-02 ajoutes ensemble).
+INDEX_RE = re.compile(r"^(\d+(?:[.\-]\d+)*)([a-z]?)(?![.\-]\d)[._\-\s]", re.I)
 
 # Numero d'un notebook a prefixe de serie alphabetique : `Prefixe-NN` (+ lettre
 # d'accretion). Le `(?!\d)` distingue le premier chiffre d'un numero a deux
-# chiffres (`GameTheory-26` : le `6` suit le `2`, pas de coupure) du chiffre
+# chiffres (`GameTheory-22` : le `2` suit le `2`, pas de coupure) du chiffre
 # unique (`GameTheory-3a` : le `a` suit le `3`, coupure).
-SERIES_NUM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z])?(?!\d)")
+#
+# #31801 / c0337 -- le prefixe est une SEQUENCE de tokens a tiret, chacun
+# demarrant par une lettre (`QC-Py`, `QC-Py-Cloud`, `Argumentation-Obs`,
+# `Evaluation-Livraison` : 79 carnets). Le `(?:-[A-Za-z][A-Za-z0-9]*)*` est
+# borne par la lettre d'ouverture de chaque token : un token qui commence par
+# un CHIFFRE ne fait pas partie du prefixe, donc `Audio-04-01` reste
+# `prefix=Audio, num=04` (le `04`/`01` sont des niveaux d'index, pas des
+# tokens de serie) et `3D-01` reste hors portee (le `3` ouvre le nom).
+#
+# #31973 -- le fragment de prefixe est PARTAGE, jamais recopie. Deux organes
+# jugent la grammaire d'un nom de serie (`SERIES_NUM_RE` ici, `STEM_RE` dans
+# `rename_notebooks.py`) : deux copies du fragment avaient diverge, la seconde
+# etant restee au token unique (`QC-Py` accepte par l'un, refuse par l'autre).
+# Un seul fragment, deux consommateurs.
+SERIES_PREFIX_PATTERN = r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z][A-Za-z0-9]*)*"
+
+SERIES_NUM_RE = re.compile(
+    r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
+    r"(?P<num>\d+)(?P<accr>[a-z])?(?!\d)"
+)
 
 _IPYNB_RE = re.compile(r"\.ipynb$", re.I)
+
+# Accretion C# « from scratch » d'un carnet parent (#34786).
+_FROM_SCRATCH_CSHARP_RE = re.compile(r"-from-scratch-csharp$", re.I)
 
 
 @dataclass(frozen=True)
@@ -130,6 +163,34 @@ def strip_lang(filename: str) -> str:
         if low.endswith(suf):
             return stem[: -len(suf)]
     return stem
+
+
+def strip_all_langs(filename: str) -> str:
+    """Nom sans AUCUN de ses suffixes de langue (`-Lean-Python`, `-Python_en`)."""
+    stem = _IPYNB_RE.sub("", filename)
+    while True:
+        shorter = strip_lang(stem)
+        if shorter == stem:
+            return stem
+        stem = shorter
+
+
+def is_from_scratch_accretion(a: str, b: str) -> bool:
+    """L'un des deux noms est-il l'accretion C# « from scratch » de l'autre ?
+
+    La forme est celle de docs/reference/dotnet-ecosystem-map.md (§ Accretion
+    « from scratch ») : `<nom du carnet parent>-From-Scratch-CSharp.ipynb`, range
+    derriere le parent et donc sur SA position. Les deux conditions sont exactes :
+    le suffixe est terminal, et ce qui le precede est le nom du parent, langues
+    retirees. Un sujet different, ou un `-From-Scratch` sans `-CSharp` (l'incident
+    fondateur #12753 : `3.1-Retropropagation` contre
+    `3.1-Retropropagation-From-Scratch`), reste une collision.
+    """
+    stems = [_IPYNB_RE.sub("", n) for n in (a, b)]
+    heads = [_FROM_SCRATCH_CSHARP_RE.sub("", s) for s in stems]
+    if (heads[0] == stems[0]) == (heads[1] == stems[1]):
+        return False  # aucune des deux n'est une accretion, ou les deux le sont
+    return strip_all_langs(heads[0]).lower() == strip_all_langs(heads[1]).lower()
 
 
 def index_key(filename: str) -> str | None:

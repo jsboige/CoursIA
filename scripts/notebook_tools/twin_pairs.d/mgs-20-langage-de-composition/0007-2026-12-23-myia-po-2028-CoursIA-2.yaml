@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 48638a72f43c99b1242eaf4da4b4e704b730e7bf
+csharp_sha: e37814fbea5e2146284a5a5e9bcaf6e9cc4ba149
+content_python_sha: e447eebbc4fe9d3780f0aa52a9fa6d1ac8444ec167dd9cc85cddaba337bf9546
+content_csharp_sha: e33dfd7bde937b69e1f0b2c1a31677c97a021eebe101f0c481d283188fce2630
+rust_sha: 088a13c0733bcb505eff7e7ba224e0b3b1210b2d
+content_rust_sha: e44bd79cfa55a7a311edcbeb3c61e1fa139f7e89d461c7c898fe2f3d7fb2067f
+reason: 'Re-scellement apres fusion origin/main (PR #33709) : registre python aligne
+  sur le nom de main'
+audit_kind: manual

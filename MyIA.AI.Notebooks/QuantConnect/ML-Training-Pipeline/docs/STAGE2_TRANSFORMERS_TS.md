@@ -13,7 +13,7 @@ with anti-pattern safeguards from the ML baseline crisis (issue #703).
 | Best for | Long sequences, many features | Cross-variable dependencies |
 | Default params | 635K (d=128, 8h, 3L, patch=16) | 613K (d=128, 8h, 3L) |
 | Script | `scripts/train_patchtst.py` | `scripts/train_itransformer.py` |
-| Tests | `tests/test_patchtst.py` (11) | `tests/test_itransformer.py` (10) |
+| Tests | `scripts/tests/test_patchtst.py` (11) | `scripts/tests/test_itransformer.py` (10) |
 
 ## Quick Start
 

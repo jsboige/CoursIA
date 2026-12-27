@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 973676d7dd90d429457bb9a764e37222c7ab8f5d
+content_python_sha: db684777fabd2565ee936226af439213f222735200c37cfb2d3239e917f4d263
+csharp_sha: ea5870c20e1665d376f2b7cccc3be4ed39d38d46
+content_csharp_sha: b1966cc66ef687260896e7921b6e3b6fbacc2825ce340fda379302de19792c8c
+reason: Même exemple guidé dans les deux éditions. Une borne supérieure de cinq minutes
+  donne un arc de poids moins cinq. Un délai minimal de six rend la fenêtre vide. Les deux
+  modèles de contraintes et les résultats des solveurs restent inchangés.
+audit_kind: manual

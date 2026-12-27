@@ -1,0 +1,8 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: b20174516969686794f65d2e9d6c529a85974f2d
+csharp_sha: ddc81dc46823611b7d84d1cec92e0e2b7f7c68e8
+content_python_sha: 64d460d5eee6e0bf638a9cc80111fc5c81a682204cce17f9e5f50fe37ffe0b1a
+content_csharp_sha: 59a03e9b0ee318574036eb2c2da91cc22f4dbd20b5ccc34fb350cf5aa748bd96
+reason: reseal apres correction prose alignee sur sorties (revue 6452144488)
+audit_kind: manual

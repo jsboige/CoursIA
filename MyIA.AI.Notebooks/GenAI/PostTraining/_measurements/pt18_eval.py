@@ -7,7 +7,8 @@ loss of the reported distribution. The idx is the eval-item index, so losses
 are pairable across arms seed-by-seed (same items, same order).
 
 Usage: python pt18_eval.py <arm> <seed>   (or --all for every complete run)
-Writes D:/dev/pt18_runs/<arm>_seed<seed>/predictions.jsonl
+Writes <RUNS_DIR>/<arm>_seed<seed>/predictions.jsonl
+RUNS_DIR: see pt_runs_dirs.py (env PT18_RUNS_DIR).
 """
 import argparse
 import json
@@ -21,15 +22,20 @@ from laya.common import build_model
 from safetensors.torch import load_file
 from transformers import AutoTokenizer
 
+from pt_runs_dirs import pt18_runs_dir
+
 MODEL_ID = "convaiinnovations/laya-multilingual"
 REVISION = "e4e9ddf21a7b1903b7acffd8814ad4307bf63a67"
-RUNS_DIR = "D:/dev/pt18_runs"
+RUNS_DIR = pt18_runs_dir()
 
 
-def eval_run(arm, seed, device):
+def eval_run(arm, seed, device, tag=""):
+    """`tag` reprend le suffixe passe a pt18_train.py (`--tag`), pour les executions
+    du plan factoriel PT-23 ; vide, le dossier est celui de PT-18."""
+
     from pt18_train import collate_train_batch, collect_logits  # same collate, same order
 
-    out_dir = os.path.join(RUNS_DIR, f"{arm}_seed{seed}")
+    out_dir = os.path.join(RUNS_DIR, f"{arm}_seed{seed}{tag}")
     metrics_path = os.path.join(out_dir, "metrics.json")
     if not os.path.exists(metrics_path):
         print(f"skip {arm}_seed{seed}: no metrics.json")
@@ -84,6 +90,7 @@ def main():
     ap.add_argument("arm", nargs="?", choices=["ce", "rl", "rl_ce"])
     ap.add_argument("seed", type=int, nargs="?")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--tag", default="", help="suffixe de dossier (plan factoriel PT-23)")
     args = ap.parse_args()
 
     if not torch.cuda.is_available():
@@ -94,13 +101,13 @@ def main():
         done = 0
         for arm in ["ce", "rl", "rl_ce"]:
             for seed in [0, 1, 7, 42]:
-                if eval_run(arm, seed, device):
+                if eval_run(arm, seed, device, args.tag):
                     done += 1
         print(f"evaluated {done} runs")
     else:
         if args.arm is None or args.seed is None:
             raise SystemExit("give <arm> <seed> or --all")
-        eval_run(args.arm, args.seed, device)
+        eval_run(args.arm, args.seed, device, args.tag)
 
 
 if __name__ == "__main__":

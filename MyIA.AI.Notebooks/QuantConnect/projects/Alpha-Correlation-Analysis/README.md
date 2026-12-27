@@ -1,137 +1,166 @@
-# Alpha Correlation Analysis
+# Alpha Correlation Analysis — choisir deux stratégies qui se complètent
 
-**Type :** Recherche (notebook analytique, sans algorithme de trading)
-**Environnement :** yfinance local (cell[1] `Local environment detected`, mécanisme #8772 disclosed) — `QuantBook()` lève `NameError` (QC Cloud / Lean indisponible), branche de repli `yfinance` activée explicitement
-**Période effective :** 2021-06-01 → 2026-05-29 (5 ans, 1255 sessions journalières, cell[6] data shape)
+[↑ Projets QuantConnect](../README.md) · [Carnet de recherche](quantbook.ipynb) · [Version anglaise](README.en.md)
 
-> 🇬🇧 **English version** : voir [`README.en.md`](README.en.md)
-> **Issue source :** [#140 - Complementary Alpha Combinations](https://github.com/jsboige/CoursIA/issues/140) (CLOSED, scope delivered)
+On cherche à associer deux stratégies à parts égales. Parmi les paires étudiées, l’une cumule la corrélation la plus faible, **0,082**, et le meilleur ratio de Sharpe combiné du tableau, **1,429**. Le carnet la classe troisième. Quelle propriété des deux autres paires mérite de renoncer à une partie du rendement par unité de risque ?
 
-## Objectif
+Pour répondre, suivez le même signal de retour à la moyenne, `Mean-Reversion`, dans les trois premières lignes. Il s’agit chaque fois de savoir ce qu’il apporte à sa partenaire au moment où celle-ci perd de l’argent.
 
-Identifier les combinaisons d'alpha réellement complémentaires pour les stratégies composites QuantConnect.
+## Comment lire ce README — Découverte
 
-## Problème
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Examinez [les trois associations](#résultats--trois-manières-dassocier-le-retour-à-la-moyenne), puis [refaites le classement](#comment-la-protection-change-le-classement). [Les fenêtres de test](#la-stabilité-de-la-paire-au-fil-du-temps) permettent de discuter la stabilité du choix.
 
-Les composites actuels combinent des alphas corrélés :
-- **TrendWeather (Sharpe 1.155)** = TrendStocks + AllWeather, mais TrendStocks domine (claim original, voir c.1284-L1 ★★ sur l'archétype « sweep-comment » pour la provenance de ce 1.155)
-- **FamaFrench + AllWeather** : sweep monotone vers AllWeather (FF ne diversifie pas)
-- **MomentumSector + RegimeSwitching** : double-defense en période de stress (les deux sont défensifs en même temps)
+## Objectif — passer de deux signaux à deux séries comparables
 
-## Méthodologie (cell[1]-[36] du `quantbook.ipynb`)
+La question vient des stratégies composites du dépôt ([#140](https://github.com/jsboige/CoursIA/issues/140)), qui associaient des alphas corrélés :
 
-1. **Return Stream Collection** : `yfinance` local 18 tickers, 1255 jours (2021-06-01 → 2026-05-29), 7 alphas construits (cell[6] + cell[20])
-2. **Correlation Matrix** : matrice 7×7 des corrélations entre returns d'alphas (cell[22])
-3. **Regime Analysis** : classification en 8 régimes (Bull/Bear/Sideways × High/Med/Low-Vol) puis Sharpe par régime (cell[26]-[28])
-4. **Complementarity Score** : ranking des paires par score combiné (corrélation inverse × regime diversification × downside protection, cell[30])
-5. **Top Pairs Analysis** : deep dive sur le top-3 par complémentarité (cell[32])
-6. **Walk-Forward Validation** : OOS 15 fenêtres trimestrielles glissantes (cell[36]) — top-1 paire **Average Test Sharpe 0.84** (cell[36])
+- **TrendWeather** réunit TrendStocks et AllWeather, mais TrendStocks domine. Le Sharpe de 1.155 affiché à l’origine n’est pas mesuré dans ce carnet.
+- **FamaFrench et AllWeather** : le balayage des poids s’améliore de façon monotone vers AllWeather seul, donc la jambe factorielle ne diversifie pas.
+- **MomentumSector et RegimeSwitching** : les deux deviennent défensives en même temps, au moment du stress.
 
-## Résultats vérifiés (multi-source : cell[N] cités)
+Ce projet est une recherche analytique : un carnet, sans algorithme de trading.
 
-> **Note honnête (#1621, drainage #9434)** : le README legacy présentait un tableau « Résultats préliminaires » avec 3 paires **choisies à la main**, dont **une fabriquée** : « Trend-Following + Mean-Reversion ~0.0 correlation » n'existe pas dans la matrice de corrélation cell[22] — la corrélation réelle Trend-Following / Mean-Reversion est **0.463** (cell[22] stream output). Les 2 autres lignes du tableau legacy (« EMA-Cross + All-Weather ~0.3 » et « Dual-Momentum + Mean-Reversion ~0.1 ») sont des approximations arrondies des valeurs réelles cell[34] (voir tableau ci-dessous). Le tableau ci-dessous cite **directement les outputs cell[N]** du quantbook, sans reformulation.
+Un « alpha » désigne ici une règle qui prend position en fonction des prix. Le [carnet](quantbook.ipynb) construit sept séries de rendements journaliers à partir de cours ajustés. Plusieurs règles de tendance observent le même fonds SPY. Même si leurs décisions reposent sur des calculs différents, leur exposition peut devenir très proche. À l’inverse, une règle qui achète après une baisse peut être active quand le suivi de tendance a déjà quitté le marché.
 
-### Top 10 Complementary Pairs (cell[34] verbatim)
+Les sorties enregistrées proviennent de `yfinance` en local. La cellule 6 affiche 18 symboles et 1 258 dates du 2 janvier 2020 au 31 décembre 2024 (2020-01-02 → 2024-12-31). La cellule 20 assemble les rendements, en appliquant les signaux aux variations de prix qui suivent. Ce calcul compare des séries théoriques. Il laisse de côté le passage d’ordres et les frais d’un portefeuille simulé dans LEAN.
+
+## Résultats — trois manières d’associer le retour à la moyenne
+
+Les chiffres de la cellule 32 correspondent à un partage 50/50. Le rendement annualisé est la moyenne journalière multipliée par 252. Le Sharpe rapporte cette moyenne annualisée à la volatilité annuelle, sans déduction de taux sans risque.
+
+| Paire | Rendement combiné (ann.) | Volatilité | Sharpe combiné | Corrélation |
+|-------|--------------------------|------------|----------------|-------------|
+| EMA-Cross-Tech / Mean-Reversion | 13.93 % | 12.09 % | 1.15 | 0.152 |
+| EMA-Cross-SPY / Mean-Reversion | 8.11 % | 7.57 % | 1.07 | 0.128 |
+| Momentum-SPY / Mean-Reversion | 9.93 % | 6.95 % | 1.43 | 0.082 |
+
+La première ligne associe le retour à la moyenne à un croisement de moyennes mobiles exponentielles sur des valeurs technologiques. La deuxième reprend le croisement sur SPY. La troisième mesure directement la progression du cours de SPY. C’est elle qui présente la volatilité combinée la plus faible.
+
+Les trois premières paires partagent la même jambe `Mean-Reversion` : le classement désigne d’abord un diversificateur, plus qu’une paire.
+
+### Comment la protection change le classement
+
+Les cellules 22 et 24 classent les relations linéaires entre les séries. La cellule 30 fait intervenir trois critères dans une somme pondérée.
+
+| Part du score | Calcul | Conséquence |
+|---|---|---|
+| 40 % | Un moins la valeur absolue de la corrélation | Une forte corrélation négative est pénalisée autant qu’une forte corrélation positive. |
+| 40 % | Moyenne des écarts de Sharpe retenus par régime de marché, plafonnée à 1. Le détail du calcul figure sous le tableau des régimes. | Les deux valeurs 1,433 et 1,452 rapportent autant de points. |
+| 20 % | Rendement moyen annualisé du second signal pendant certaines pertes du premier, borné entre 0 et 1 | Inverser les signaux peut changer le résultat. |
+
+La protection ne tient compte que des jours où la valeur cumulée de la première stratégie est à la fois sous son sommet et sous sa première valeur. Il faut plus de dix jours de ce type. Un zéro peut donc traduire un manque d’observations ou un rendement nul ou négatif de la seconde stratégie sur ces jours.
+
+Avec les chiffres arrondis, `EMA-Cross-Tech` reçoit 0,339 de la corrélation, 0,400 des régimes et 0,140 de la protection. Le score publié atteint **0,880**. Pour `Momentum-SPY`, le gain sur la corrélation ne compense pas une protection mesurée à zéro. Son score et celui du croisement sur SPY s’affichent tous deux à 0,767 après arrondi. La paire de tête doit donc sa place à la protection en baisse (0,702).
+
+<details>
+<summary>Retrouver les dix associations de la cellule 34 et vérifier trois intuitions</summary>
+
+`Synergy` mesure l’écart entre le Sharpe du mélange et la moyenne des deux Sharpe individuels. Il est positif pour les dix lignes. `Regime_Div` et `DD_Protection` sont les composantes avant plafonnement.
 
 | # | Paire | Corrélation | Sharpe α₁ | Sharpe α₂ | **Sharpe combiné (50/50)** | Synergy | Regime_Div | DD_Protection |
 |---|-------|-------------|-----------|-----------|----------------------------|---------|------------|---------------|
-| 1 | EMA-Cross-Tech / Mean-Reversion | **0.054** | 1.105 | 0.563 | **1.210** | 0.376 | 1.919 | 0.000 |
-| 2 | Momentum-SPY / Mean-Reversion | **0.101** | 0.967 | 0.563 | **1.071** | 0.306 | 1.372 | 0.045 |
-| 3 | **EMA-Cross-Tech / Dual-Momentum** | **0.200** | 1.105 | 1.096 | **1.420** ⭐ | 0.320 | 1.253 | 0.163 |
-| 4 | Dual-Momentum / Mean-Reversion | **0.138** | 1.096 | 0.563 | **1.171** | 0.342 | 1.084 | 0.000 |
-| 5 | Momentum-SPY / Dual-Momentum | **0.248** | 0.967 | 1.096 | **1.302** | 0.270 | 1.299 | 0.000 |
-| 6 | EMA-Cross-Tech / All-Weather | **0.277** | 1.105 | 0.598 | **1.128** | 0.277 | 1.616 | 0.051 |
-| 7 | EMA-Cross-SPY / Mean-Reversion | **0.113** | 0.872 | 0.563 | **0.989** | 0.272 | 0.840 | 0.021 |
-| 8 | Mean-Reversion / All-Weather | **0.273** | 0.563 | 0.598 | **0.722** | 0.142 | 1.080 | 0.000 |
-| 9 | Dual-Momentum / Trend-Following | **0.279** | 1.096 | 0.658 | **1.128** | 0.251 | 0.980 | 0.040 |
-| 10 | Momentum-SPY / All-Weather | **0.397** | 0.967 | 0.598 | **0.938** | 0.156 | 1.314 | 0.000 |
+| 1 | EMA-Cross-Tech / Mean-Reversion | **0.152** | 1.015 | 0.796 | **1.153** | 0.247 | 1.433 | 0.702 |
+| 2 | EMA-Cross-SPY / Mean-Reversion | **0.128** | 0.855 | 0.796 | **1.071** | 0.245 | 0.828 | 0.436 |
+| 3 | **Momentum-SPY / Mean-Reversion** | **0.082** | 1.249 | 0.796 | **1.429** | 0.407 | 1.452 | 0.000 |
+| 4 | Dual-Momentum / Mean-Reversion | **0.283** | 0.574 | 0.796 | **0.735** | 0.050 | 1.056 | 0.341 |
+| 5 | EMA-Cross-Tech / All-Weather | **0.368** | 1.015 | 0.517 | **1.001** | 0.235 | 1.572 | 0.064 |
+| 6 | Momentum-SPY / All-Weather | **0.400** | 1.249 | 0.517 | **1.065** | 0.182 | 1.446 | 0.000 |
+| 7 | Mean-Reversion / All-Weather | **0.152** | 0.796 | 0.517 | **0.799** | 0.143 | 0.727 | 0.000 |
+| 8 | EMA-Cross-Tech / Dual-Momentum | **0.434** | 1.015 | 0.574 | **0.951** | 0.157 | 1.210 | 0.000 |
+| 9 | EMA-Cross-SPY / Dual-Momentum | **0.450** | 0.855 | 0.574 | **0.795** | 0.081 | 1.013 | 0.000 |
+| 10 | EMA-Cross-SPY / All-Weather | **0.428** | 0.855 | 0.517 | **0.825** | 0.139 | 0.843 | 0.183 |
 
-⭐ **Top combiné Sharpe** : EMA-Cross-Tech / Dual-Momentum (1.420). Note : bien que leur corrélation (0.200) soit plus haute que d'autres paires (ex. EMA-Cross-Tech / Mean-Reversion 0.054), le Sharpe combiné plus élevé (1.420 vs 1.210) tient aux deux Sharpes individuels forts (1.105 + 1.096).
+La première version de ce README proposait trois paires choisies à la main, sans renvoi aux sorties du carnet. Voici ce qu’elles deviennent sur la fenêtre figée :
 
-### Top-3 détail (cell[32] verbatim)
+| Ligne d’origine | Mesure | Verdict |
+|---|---|---|
+| EMA-Cross + All-Weather : corrélation ~0.3, Sharpe combiné > 0.8 | Cellule 34, rang 5 : **0.368** et **1.001** | Sharpe vérifié ; corrélation plus proche de 0.4 que de 0.3 |
+| Dual-Momentum + Mean-Reversion : corrélation ~0.1, Sharpe combiné > 0.7 | Cellule 34, rang 4 : **0.283** et **0.735** | **Corrélation fausse** (≈ 0.3) ; Sharpe tout juste au-dessus de 0.7 |
+| Trend-Following + Mean-Reversion : corrélation ~0.0, Sharpe combiné > 0.6 | Cellule 22 : **0.194** ; cinquième paire la moins corrélée (cellule 24), absente des cellules 30 et 34 | **Faux** : 0.194, pas ~0.0 |
 
-| Paire | Combined Return (ann.) | Volatility | Sharpe combiné | Corrélation |
-|-------|------------------------|------------|----------------|-------------|
-| EMA-Cross-Tech / Mean-Reversion | 11.96 % | 9.89 % | 1.21 | 0.054 |
-| Momentum-SPY / Mean-Reversion | 7.00 % | 6.53 % | 1.07 | 0.101 |
-| EMA-Cross-Tech / Dual-Momentum | 19.80 % | 13.94 % | 1.42 | 0.200 |
+Aucune de ces trois lignes ne désigne la paire de tête du classement.
 
-### Sharpe par régime (cell[28] verbatim)
+Associer `All-Weather` et `EMA-Cross-Tech` donne 0,368 de corrélation pour un Sharpe combiné de 1,001. Les deux stratégies `Dual-Momentum` et `Mean-Reversion` affichent 0,283, loin d’une corrélation de 0,1, pour un Sharpe de 0,735. Enfin, la corrélation de `Trend-Following` avec `Mean-Reversion` vaut 0,194 dans la matrice. Cinquième parmi les plus faibles corrélations, cette paire ne figure plus parmi les dix premiers scores.
+
+</details>
+
+<details>
+<summary>Examiner les régimes de marché des cellules 26 et 28</summary>
+
+La somme des rendements de SPY sur 60 séances situe la tendance par rapport aux seuils de −5 % et +5 %. La volatilité sur 20 séances est répartie selon ses quantiles à 33 % et 67 %. En baisse très volatile (`Bear-High-Vol`), on dispose de 128 séances. Le retour à la moyenne et l’allocation diversifiée ont tous deux un Sharpe supérieur à 2. La colonne voisine `Bear-Med-Vol` ne comporte que 13 séances. Ses valeurs extrêmes de 4,79 et −4,91 sont particulièrement fragiles : elles ne se lisent pas comme des mesures. Ce qui se lit : `Mean-Reversion` et `All-Weather` tiennent en `Bear-High-Vol`, où les alphas de tendance sur SPY sont à plat ou faibles, et c’est ce qui fait leur valeur de diversificateurs.
 
 | Alpha | Bear-High-Vol | Bear-Med-Vol | Bull-High-Vol | Bull-Low-Vol | Bull-Med-Vol | Sideways-High-Vol | Sideways-Low-Vol | Sideways-Med-Vol |
 |-------|---------------|--------------|---------------|--------------|--------------|-------------------|------------------|------------------|
-| All-Weather | 1.98 | 7.04 | 0.33 | 0.18 | 1.48 | -1.14 | 0.40 | 0.51 |
-| Dual-Momentum | 0.09 | 5.86 | -0.23 | 1.73 | 2.65 | 0.18 | 0.58 | 1.26 |
-| EMA-Cross-SPY | 0.00 | 0.00 | 0.60 | 0.87 | 1.21 | 0.53 | 0.28 | 1.10 |
-| EMA-Cross-Tech | 0.00 | -4.16 | 0.41 | 1.70 | 0.77 | -0.44 | 0.39 | 2.28 |
-| Mean-Reversion | 1.02 | 4.53 | 0.00 | -0.97 | 1.42 | -1.21 | 2.32 | 0.96 |
-| Momentum-SPY | 0.53 | -3.74 | 0.75 | 1.00 | 1.08 | 1.87 | 0.27 | 0.90 |
-| Trend-Following | 0.69 | 2.73 | 0.78 | 0.87 | 1.19 | -0.58 | 0.07 | 0.87 |
+| All-Weather | 2.05 | 4.79 | 2.59 | -0.45 | 0.94 | -1.59 | 0.19 | 0.61 |
+| Dual-Momentum | 0.52 | 0.32 | 1.61 | 0.20 | 2.25 | 0.75 | 0.41 | 1.47 |
+| EMA-Cross-SPY | 0.00 | 0.00 | 1.95 | 0.76 | 1.10 | 2.57 | 1.27 | 0.13 |
+| EMA-Cross-Tech | 1.29 | -4.91 | 1.96 | 1.49 | 0.21 | -0.52 | 1.96 | 1.90 |
+| Mean-Reversion | 2.74 | 2.49 | 0.00 | -0.35 | 0.92 | 0.38 | 0.17 | -0.12 |
+| Momentum-SPY | 0.52 | -4.40 | 1.90 | 0.76 | 1.42 | 2.14 | 1.02 | 1.56 |
+| Trend-Following | 2.22 | 2.10 | 1.75 | 0.76 | 1.46 | 0.38 | 1.18 | 1.07 |
 
-### Walk-Forward OOS — top-1 paire (cell[36] verbatim, 15 fenêtres trimestrielles)
+Pour le score, seuls les groupes de plus de dix observations sont examinés. Si les deux Sharpe sont positifs, le programme retient leur écart absolu. Si leurs signes sont opposés, il en retient la moitié. Les autres cas ne contribuent pas à cette moyenne.
 
-Paire : **EMA-Cross-Tech / Mean-Reversion** (meilleur score global cell[30]).
+</details>
 
-| Période | Train_Corr | Test_Return | Test_Sharpe |
-|---------|-----------|-------------|-------------|
-| 2021-06-01 → 2022-08-29 | 0.0575 | -15.19 % | -1.66 |
-| 2021-08-30 → 2022-11-28 | 0.0596 | -12.98 % | -4.52 |
-| 2021-11-29 → 2023-03-01 | 0.0417 | -4.23 % | -0.43 |
-| 2022-03-01 → 2023-05-31 | 0.0184 | +67.48 % | **+5.44** ⭐ |
-| 2022-05-31 → 2023-08-30 | 0.0133 | +19.07 % | +1.80 |
-| 2022-08-30 → 2023-11-29 | 0.0396 | -25.14 % | -2.72 |
-| 2022-11-29 → 2024-03-01 | 0.0176 | +34.72 % | +3.27 |
-| 2023-03-02 → 2024-05-31 | 0.0170 | +27.42 % | +2.47 |
-| 2023-06-01 → 2024-08-30 | 0.1387 | -9.25 % | -0.72 |
-| 2023-08-31 → 2024-11-29 | 0.2589 | +21.55 % | +2.46 |
-| 2023-11-30 → 2025-03-05 | 0.2861 | +2.73 % | +0.24 |
-| 2024-03-04 → 2025-06-04 | 0.2483 | +9.56 % | +0.75 |
-| 2024-06-03 → 2025-09-04 | 0.0742 | +35.99 % | +4.47 |
-| 2024-09-03 → 2025-12-03 | 0.0082 | +28.49 % | +2.90 |
-| 2024-12-02 → 2026-03-06 | 0.0233 | -9.66 % | -1.20 |
-| **Moyenne OOS** | — | — | **+0.84** |
+## La stabilité de la paire au fil du temps
 
-**Lecture honnête — fenêtre OOS 2021-2026 sur 5 ans** : le **Average Test Sharpe 0.84** est encourageant MAIS la variance inter-fenêtres est énorme (range -4.52 à +5.44, ratio 10×) — **la paire est sensible au regime** et l'OOS positif tient principalement à 2022-2024 (bear + recovery, contexte Mean-Reversion favorable). Les fenêtres 2023-08 / 2024-12 montrent une **dégradation Train_Corr > 0.25** (vs 0.02 in-sample) → la **stabilité in-sample → OOS n'est pas garantie**. **PAS un signal de déploiement live sans walk-forward multi-régimes** (≥4 cycles bull/bear/sideways).
+La cellule 36 prend la paire arrivée en tête, mesure sa corrélation pendant 252 séances puis calcule sa performance pendant les 63 suivantes. Après chaque test, elle décale le début de la fenêtre de 63 séances. Le Sharpe moyen des tests vaut **0,55**, avec des valeurs allant de **−3,30 à +4,15**. Deux trimestres aussi différents peuvent suivre des périodes de faible corrélation. La paire alterne trimestres très positifs et très négatifs, au rythme des régimes : reprise de 2020-2021, baisse de 2022, hausse de 2023. La corrélation d’apprentissage reste basse sur toute la période, ce qui est le résultat recherché ; la performance, elle, n’est pas stable.
 
-## Lecture honnête — divergence legacy vs cell[N]
+<details>
+<summary>Lire les quinze fenêtres de la cellule 36</summary>
 
-Le tableau « Résultats préliminaires » du README legacy (avant c.1285) présentait **3 paires « choisies »** :
+Chaque période va du début de l’apprentissage à la fin du test. `Test_Return` exprime en rythme annuel (×252) la moyenne journalière du seul test : ce n’est pas le rendement du trimestre.
 
-| Legacy (avant c.1285) | Réel (cell[N]) | Verdict |
-|-----------------------|----------------|---------|
-| « EMA-Cross + All-Weather ~0.3 correlation, Sharpe combiné > 0.8 » | cell[34] row 6 : EMA-Cross-Tech / All-Weather corr=**0.277**, Sharpe=**1.128** | **OK** (arrondi ~0.3, > 0.8 vérifié) |
-| « Dual-Momentum + Mean-Reversion ~0.1 correlation, Sharpe combiné > 0.7 » | cell[34] row 4 : Dual-Momentum / Mean-Reversion corr=**0.138**, Sharpe=**1.171** | **OK** (arrondi ~0.1, > 0.7 vérifié, mais ~0.1 = arrondi permissif de 0.138) |
-| « Trend-Following + Mean-Reversion ~0.0 correlation, Sharpe combiné > 0.6 » | cell[22] : Trend-Following / Mean-Reversion corr=**0.463** (pas dans top-10 cell[24] ni cell[34]) | **❌ FABRIQUÉ** — corrélation 0.463, pas ~0.0 ; la paire n'apparaît dans aucun ranking top-10 |
+| Période | Train_Corr | Test_Return (ann.) | Test_Sharpe |
+|---------|-----------|--------------------|-------------|
+| 2020-01-02 → 2021-04-01 | 0.196 | -1.6 % | -0.13 |
+| 2020-04-02 → 2021-07-01 | 0.071 | +31.6 % | +3.31 |
+| 2020-07-02 → 2021-09-30 | 0.082 | +9.3 % | +1.04 |
+| 2020-10-01 → 2021-12-30 | 0.130 | +35.5 % | +2.75 |
+| 2020-12-31 → 2022-03-31 | 0.121 | -19.4 % | -2.84 |
+| 2021-04-05 → 2022-07-01 | 0.080 | -8.1 % | -1.14 |
+| 2021-07-02 → 2022-09-30 | 0.059 | -30.9 % | -3.30 |
+| 2021-10-01 → 2022-12-30 | 0.034 | -1.4 % | -1.65 |
+| 2021-12-31 → 2023-04-03 | 0.012 | +24.7 % | +2.00 |
+| 2022-04-01 → 2023-07-05 | 0.010 | +47.0 % | +3.95 |
+| 2022-07-05 → 2023-10-03 | 0.022 | -2.3 % | -0.21 |
+| 2022-10-03 → 2024-01-03 | 0.031 | -11.5 % | -1.35 |
+| 2023-01-03 → 2024-04-04 | 0.017 | +44.2 % | +4.15 |
+| 2023-04-04 → 2024-07-05 | 0.022 | +43.1 % | +3.96 |
+| 2023-07-06 → 2024-10-03 | 0.141 | -28.0 % | -2.31 |
+| **Moyenne** | — | — | **+0.55** |
 
-**Cause** : le tableau « préliminaire » du README semble être une **synthèse manuelle round-numbered** sans back-citation vers cell[N]. La 3ᵉ ligne est particulièrement fausse : la corrélation réelle 0.463 est dans la **fourchette moyenne-haute** de la matrice (cf. cell[22] stream), pas « ~0.0 ». **PAS un signal de déploiement live** d'un composite Trend-Following + Mean-Reversion sur la foi de cette ligne.
+</details>
 
-**C.4 §D.5 verdict** : `CAUSE_DOCUMENTED_ONLY` — la divergence est **DOCUMENTÉE** par les outputs cell[N]. PAS un bug, PAS une régression de cellule code. Le **fix** : remplacer le tableau « préliminaire » synthétique par le **tableau cell[34] verbatim** + lecture honnête de la divergence. Aucun re-alignement cosmétique (refus §D.5 « main-align sur un nombre volatil sans re-exécution »).
+La paire a été choisie sur toute la période, tests compris. Ces fenêtres ne sont donc pas hors échantillon pour le choix de la paire, et la moyenne de 0,55 est optimiste. Le test porte en outre sur une seule fenêtre de cinq ans. Les seuils de volatilité utilisent eux aussi l’ensemble des observations. Pour éprouver la règle de choix sur des données encore inconnues, recalculer à chaque étape les seuils et le classement sur les seules 252 séances passées, figer le choix pour les 63 suivantes et répéter l’expérience sur plusieurs cycles de marché.
 
-**Diagnostic anti-régression** : `quantbook.ipynb` est intact (cell[22]/[24]/[28]/[30]/[32]/[34]/[36] inchangés, pas de cellule code touchée). Le fix est **markdown-only** (C.2 exception).
+## Exécution et vérification des données
 
-## Comment exécuter
+Depuis la racine du dépôt, avec Jupyter et les dépendances du carnet, écrire une copie exécutée pour pouvoir la comparer aux sorties conservées.
 
-**Localement** (mécanisme #8772 disclosed) :
 ```bash
 jupyter nbconvert --execute "MyIA.AI.Notebooks/QuantConnect/projects/Alpha-Correlation-Analysis/quantbook.ipynb" \
-  --to notebook --inplace --ExecutePreprocessor.timeout=600
+  --to notebook --output alpha-rejoue.ipynb --ExecutePreprocessor.timeout=600
 ```
-**Attendu** : `Local environment detected - yfinance will be used for data` (cell[1]), puis 18 tickers yfinance 2021-06-01 → aujourd'hui, cellule[22]/[28]/[34]/[36] outputs identiques (± variations yfinance Daily updates).
 
-**QC Cloud** (authentique) : non testé — `QuantBook()` lève `NameError` dans l'environnement qui a produit les outputs committés (cell[2] disclose explicite). Pour la fenêtre déclarée `2020-01-01 → 2024-12-31` du cell[1], **ré-exécuter via QC Cloud** une fois l'environnement restauré.
+Vérifier le message `Local environment detected - yfinance will be used for data` dans la cellule 1, puis la plage 2020-01-02 → 2024-12-31 dans la cellule 6. Les tableaux obtenus doivent être identiques à ceux de ce README une fois arrondis : d’une exécution à l’autre, les écarts n’apparaissent qu’au-delà de la troisième décimale. La fenêtre est figée (#21836). Les deux chemins de chargement demandent les mêmes bornes : `qb.History(symbole, début, fin)` côté `QuantBook`, `history(start=..., end=...)` côté `yfinance`. L’ancienne requête `period="5y"` déplaçait la fenêtre à chaque exécution, et les chiffres de ce README avec elle, avec notamment une mesure du 1er juin 2021 au 29 mai 2026.
 
-**Note sur Docker Lean** : `lean research` avec ce dossier utilise `QuantBook()` par défaut ; attendre les mêmes `NameError` + branche yfinance. Si le docker Lean est restauré, `lean research "MyIA.AI.Notebooks/QuantConnect/projects/Alpha-Correlation-Analysis"` doit fonctionner avec la fenêtre déclarée 2020-2024.
+Dans l’environnement enregistré, `QuantBook()` était indisponible (`NameError`), d’où le repli déclaré sur `yfinance` (#8772, note de la cellule 2). Une reproduction sur QC Cloud avec `qb.History` reste à faire : elle seule donnera des sorties `QuantBook` authentiques. Avec `lean research`, examiner aussi les dernières variations de chaque titre. Si les données locales s’arrêtent avant fin 2024 (#8734), `fillDataForward=True` peut prolonger le dernier cours jusqu’à la date demandée, ce qui dessine une ligne plate (#8719) : lisez la plage de la cellule 6 avant les chiffres.
 
-## Fichiers
+## Fichiers et prolongements
 
-- `quantbook.ipynb` — **Source unique de vérité** pour les chiffres. Outputs cell[22]/[28]/[34]/[36] préservés. Disclaimer #8772 en cell[2].
-- `README.md` (ce fichier) — Vue d'ensemble + multi-source + lecture honnête (c.1285 fix).
+Le [carnet analytique](quantbook.ipynb) réunit les signaux, les tableaux et les graphiques. Il est la source unique des chiffres de ce README, qui viennent tous de ses sorties :
 
-## Références
+| Cellule | Contenu |
+|---|---|
+| 6 et 20 | Chargement des prix, puis séries de rendements des sept alphas |
+| 22 et 24 | Matrice de corrélation, paires les moins corrélées |
+| 26 et 28 | Régimes de marché, Sharpe par régime |
+| 30 et 34 | Score de complémentarité, classement final |
+| 32 | Détail des trois paires de tête |
+| 36 | Fenêtres glissantes, apprentissage puis test |
 
-- Issue [#140 - Complementary Alpha Combinations](https://github.com/jsboige/CoursIA/issues/140) (CLOSED, scope delivered).
-- Mécanisme #8772 (disclosed fallback `yfinance` quand `QuantBook()` indisponible, cf `quantbook.ipynb:cell[2]`).
-- Cell[22] (correlation matrix 7×7), cell[24] (top-10 least correlated pairs), cell[28] (Sharpe par régime), cell[30] (top-10 complementary pairs), cell[32] (top-3 detailed analysis), cell[34] (final recommendations), cell[36] (walk-forward OOS).
-- c.1279 arche (DualMomentum README stale 0.350→3 sources, #9511/#9530) — pattern sœur « chiffre stale → tableau multi-source cité ».
-- #1621 (drainage epic — prose réelle mesurée vs stale dans le repo).
-- #9434 (drainage umbrella — multi-PR cleanup des README stale).
+Suivi : #140 (combinaisons d’alphas), #21836 (carnets à fenêtre glissante), #1621 (écarts entre la prose et les mesures du dépôt).
+
+ Pour passer des rendements combinés à des positions, étudiez ensuite [deux stratégies qui demandent le même fonds](../Framework_Composite_MomentumRegime/README.md), [une poche factorielle qui peut rester vide](../Framework_Composite_FamaFrenchAllWeather/README.md) et [la sélection d’actions de TrendWeather](../Framework_Composite_TrendWeather/README.md).

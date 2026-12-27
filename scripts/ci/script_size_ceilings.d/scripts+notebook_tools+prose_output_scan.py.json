@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/prose_output_scan.py",
+  "lines": 407,
+  "note": "T7 (#26364) : module pur de la LECTURE des carnets, sorti de check_prose_output_numbers.py (904 -> 541 lignes). Ni reseau, ni disque, ni horloge, ni journal : il recoit un carnet deja charge et rend les nombres, les citations et les spans gouvernes. Sous le plafond des scripts neufs (800), mais epingle quand meme : c'est un module de la dette de refonte, pas un script de fortune -- l'epinglage le soumet a la regle stricte du cliquet (taille exacte, ni grossissement ni derives silencieuse), la ou un script neuf n'est borne que par le plafond general. A chaque tranche de refonte, ce plafond doit descendre avec le module."
+}

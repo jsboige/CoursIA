@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 86a8e1e3458ae4f5d27fdd96dc63972067dc1497
+csharp_sha: c3810b971b545febc96253ca62552e22bdc58e77
+content_python_sha: 1b2b6318b4e4757cc63f3b274279b475f9015826c84e44b3a9d44525b462f68e
+content_csharp_sha: 782c3edb03d85d23ced6e26e3cf4ee7afc50a9395fd0e04a959a9e4989e1b420
+rust_sha: d9577a0b58c0e36b6397555466089ce8a8db36e9
+content_rust_sha: ca22f894fa493a62dc0e4f0dc9f06d80f8b6957bdc9835476ede26a25b93f33a
+reason: 'Relecture des phrases SOURCE du lot n°8 (#34079) dans les deux cotes Python
+  et C# du carnet 03k volume 3 : les cellules markdown 0, 1, 4 et 24 (Python) et 0,
+  4, 20 et 23 (C#) sont reecrites (technologies de la bibliotheque standard seule,
+  renvoi au volet 2 pour Ackermann, controle par assert sur la trace et les tailles
+  croissantes seulement, pas sur la table de densite, pas de figure matplotlib annoncee).
+  Cellules de code, sorties et execution_count inchanges ; le jumeau Rust n''est pas
+  modifie.'
+audit_kind: manual

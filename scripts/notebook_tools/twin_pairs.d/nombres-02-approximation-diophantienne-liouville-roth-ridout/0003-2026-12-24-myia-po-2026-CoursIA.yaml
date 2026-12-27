@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: 69236af293cbf36bd993ec00f7d31ab371992638
+content_python_sha: 8422e587317d0494d1cc81cfae19e5f574ed1b5f21b341b82c60a07343428966
+rust_sha: f7f26cc56568827e6ef0baca98b0d231dc03cf2e
+content_rust_sha: e729ac034143ea19673d3fff5bc298edc2a7d533f490f1860939df33e848af03
+reason: 'fusion de origin/main dans #34383 : seuls les liens Serre canoniques et les
+  liens Rust sont preserves dans la navigation, la bibliographie et le README ; aucune
+  cellule de code ni sortie modifiee, deux carnets valides (18/18 chacun)'
+audit_kind: manual

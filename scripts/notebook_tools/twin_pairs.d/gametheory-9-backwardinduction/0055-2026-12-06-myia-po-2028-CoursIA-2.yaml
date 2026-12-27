@@ -1,0 +1,13 @@
+date: '2026-12-06'
+by: myia-po-2028:CoursIA-2
+python_sha: ac539dcc252c44f59c2a97895b4cf289f7b0c861
+csharp_sha: 66f11c5d85042c690466a4027f5ff00cb4f7e58c
+content_python_sha: 9c761c5c5f7539b0b9038794c9bb5ee59f31ccba4de50b1d24781d26ce0ca614
+content_csharp_sha: f3b56f70ed7e11e7b3eb5812f478455314bc181c77f91a192eaba50e6a0403be
+reason: '#28306 G3 renommage ICT : cote Python seul, markdown seul (cellule prose
+  5.3bis) ; la cible du lien de navigation vers le carnet Axelrod ICT reecrite vers
+  ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb, libelle visible ICT-13 conserve
+  ; aucune cellule code touchee (exception C.2), C# byte-identique (pas de lien equivalent
+  vers le carnet ICT renomme) ; parite inchangee SOTA-OK (solver-free by design) ;
+  variation asymetrique legitime documentee en known_differences'
+audit_kind: manual

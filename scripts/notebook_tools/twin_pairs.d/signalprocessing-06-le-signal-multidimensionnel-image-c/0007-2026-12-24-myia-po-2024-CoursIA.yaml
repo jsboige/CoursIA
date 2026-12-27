@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: b42194319a5ff1c7025c51d0663947cfc3532741
+csharp_sha: ad6509f1204dacc4688583ec7538f8499e4036cc
+content_python_sha: fffe8b882296658159c7bcca07bf58afc70ca6e13fc741d64a3c2dc057a9e9a2
+content_csharp_sha: 84ce94e73729c92745ceab2b8fa35fe48cc9e08654c25795357671dd9f4f8027
+reason: 'Fusion de origin/main du 24/12 (PR #33726) : la derniere attestation de la
+  paire est celle de main, posterieure au geste C, et les SHAs enregistres ne decrivent
+  plus le contenu fusionne. Audit firsthand : les deux cotes ont bouge de facon non
+  structurelle (edition markdown du geste C), aucun compteur de cellule de code ni
+  sortie modifie.'
+audit_kind: manual

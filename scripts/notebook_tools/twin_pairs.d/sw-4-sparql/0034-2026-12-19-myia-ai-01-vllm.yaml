@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 7fb880aef4ef65d7aef30dd2cc6a8c51e3a9f7ae
+csharp_sha: a913d57a9f28345953063dcc36eebd3306bb884f
+content_python_sha: 044f03f1ae1e37af84044c7c505308cccc09dd39a4f730068ba2e496001ecb7e
+content_csharp_sha: 70c475276a8d950c56a9e0b9d7d8005e1b87a8320120c2706e9c30bd92fbfaa7
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SW-04-SPARQL-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb
+  (libellé « SW-4 Rust », cellules 0) ; comparée exactement au blob attesté 31951e4f589e
+  / contenu fab214644cc8 (attestation scripts/notebook_tools/twin_pairs.d/sw-4-sparql/0033-2026-12-13-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

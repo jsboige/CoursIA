@@ -161,6 +161,69 @@ def test_member_returns_rejects_an_unknown_kind(tmp_path):
         lc.member_returns(tmp_path, {"id": "z", "trace": "a/b", "kind": "csv"})
 
 
+def _write_chart(folder, name: str, dates: list[str], values: list[float]) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_text(json.dumps(_chart(dates, values)), encoding="utf-8")
+
+
+def test_extension_joins_two_runs_without_a_return_across_the_seam(tmp_path):
+    d1, d2 = _days("2026-01-05", 20), _days("2026-02-02", 20)  # le second run suit le premier
+    e1, e2 = [100.0 + i for i in range(20)], [50.0 + 2 * i for i in range(20)]
+    _write_chart(tmp_path / "x" / "w1", "chart.json", d1, e1)
+    _write_chart(tmp_path / "x" / "w2", "chart.json", d2, e2)
+    got = lc.member_returns(tmp_path, {"id": "s", "trace": "x/w1",
+                                       "extensions": [{"trace": "x/w2"}]})
+    first, second = lc.weekly_returns(d1, e1), lc.weekly_returns(d2, e2)
+    assert got == {**first, **second}
+    # la semaine de couture n'a pas de rendement : aucun rapport entre les deux runs
+    assert "2026-02-06" not in got and len(got) == len(first) + len(second)
+
+
+def test_extension_reads_a_second_chart_of_the_same_run(tmp_path):
+    days = _days("2026-01-05", 40)
+    equity = [100.0 * 1.001 ** i for i in range(40)]
+    _write_chart(tmp_path / "x" / "strategy", "chart.json", days[:20], equity[:20])
+    _write_chart(tmp_path / "x" / "strategy", "chart-f2.json", days[20:], equity[20:])
+    got = lc.member_returns(tmp_path, {"id": "s", "trace": "x/strategy", "extensions": [
+        {"trace": "x/strategy", "chart_file": "chart-f2.json"}]})
+    whole = lc.weekly_returns(days, equity)
+    # une passe continue coupée en deux graphiques un vendredi : la dernière semaine du
+    # premier graphique et la première du second manquent, rien d'autre
+    assert set(whole) - set(got) == {"2026-01-30", "2026-02-06"}
+    assert got == pytest.approx({w: whole[w] for w in got})
+
+
+def test_extension_that_overlaps_is_refused(tmp_path):
+    days = _days("2026-01-05", 20)
+    _write_chart(tmp_path / "x" / "w1", "chart.json", days, [100.0 + i for i in range(20)])
+    _write_chart(tmp_path / "x" / "w2", "chart.json", days[5:], [90.0 + i for i in range(15)])
+    with pytest.raises(ValueError, match="not after the previous segment"):
+        lc.member_returns(tmp_path, {"id": "s", "trace": "x/w1",
+                                     "extensions": [{"trace": "x/w2"}]})
+
+
+def test_first_week_drops_the_warm_up_weeks(tmp_path):
+    d1, d2 = _days("2026-01-05", 20), _days("2026-02-02", 20)
+    e2 = [100.0] * 10 + [100.0 + i for i in range(1, 11)]  # deux semaines en liquide
+    _write_chart(tmp_path / "x" / "w1", "chart.json", d1, [100.0 + i for i in range(20)])
+    _write_chart(tmp_path / "x" / "w2", "chart.json", d2, e2)
+    member = {"id": "s", "trace": "x/w1", "extensions": [{"trace": "x/w2"}]}
+    kept = lc.member_returns(tmp_path, member)
+    assert kept["2026-02-13"] == 0.0  # sans first_week, la chauffe compte comme plate
+    member["extensions"][0]["first_week"] = "2026-02-20"
+    got = lc.member_returns(tmp_path, member)
+    assert "2026-02-13" not in got and got["2026-02-20"] > 0.0
+    member["extensions"][0]["first_week"] = "2026-02-19"  # un jeudi
+    with pytest.raises(ValueError, match="not a Friday"):
+        lc.member_returns(tmp_path, member)
+
+
+def test_local_member_refuses_extensions(tmp_path):
+    with pytest.raises(ValueError, match="QC traces only"):
+        lc.member_returns(tmp_path, {"id": "core", "trace": "a/b", "kind": "local",
+                                     "extensions": [{"trace": "a/c"}]})
+
+
 def test_members_file_is_well_formed():
     members = lc.load_members()
     ids = [m["id"] for m in members]
@@ -170,6 +233,9 @@ def test_members_file_is_well_formed():
         assert m["trace"].count("/") == 1 and m.get("series", "e") in {"e", "b"}
         assert m.get("kind", "qc") in lc.KINDS
         assert m.get("kind", "qc") == "qc" or "series" not in m
+        for seg in m.get("extensions", []):
+            assert seg["trace"].count("/") == 1
+            assert set(seg) <= {"trace", "chart_file", "window_start", "first_week"}
     # chaque cœur du panier est dans la matrice (#20365)
     assert any(m["role"] == "core" for m in members)
 

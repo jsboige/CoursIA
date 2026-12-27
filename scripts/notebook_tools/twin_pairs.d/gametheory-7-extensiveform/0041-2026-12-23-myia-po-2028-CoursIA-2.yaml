@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: a860b8cbc94d3e69c0aa50b3d022b7dcffe97f69
+csharp_sha: 6ee8c319829d0079d31c42a6fa27eef27a60e24a
+content_python_sha: 33625d5ee99984625d61c1f516f3ed3e66e5451c353ceb958205c0b2129c91db
+content_csharp_sha: 71b4cefca55ae9a34743d7a5ede9bc4ba02e6e35027b56fc52b91fa034870f3a
+reason: Lectures fusionnee dans la cellule d'introduction existante (markdown seul,
+  sources code identiques a 1e2d4cfc0e, verifie firsthand), selon reserve coordinateur
+audit_kind: manual

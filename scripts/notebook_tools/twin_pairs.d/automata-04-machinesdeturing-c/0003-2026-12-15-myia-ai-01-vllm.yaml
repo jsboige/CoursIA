@@ -1,0 +1,11 @@
+date: '2026-12-15'
+by: myia-ai-01:vllm
+python_sha: 2c739c1470a815d0f56fad1383650a19df820eb6
+csharp_sha: 9cdb5afaa7301e181431700a828018cbd5135b57
+content_python_sha: 76e3d07e59f2d4fc5a24985e1918b124c01086ad8334412d14c7929e745dba20
+content_csharp_sha: 40bc7f680ee8d104eeabcf1eb570b3242d28908db31de749504a5d6aa2624f95
+reason: ajout du lien de navigation vers le jumeau Rust dans la cellule markdown d'ouverture
+  du carnet Python (une ligne, barre de Navigation) ; aucune cellule de code, sortie
+  ni metadata modifiee ; jumeau C# inchange (portage Rust, hors paire C#) ; parite
+  semantique inchangee par cette ligne
+audit_kind: manual

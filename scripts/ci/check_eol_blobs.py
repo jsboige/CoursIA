@@ -101,7 +101,7 @@ def _parse_ls_files_line(line: str) -> tuple[str, str, str] | None:
 
 def main() -> int:
     diff_proc = _run(
-        ["git", "diff", "--name-only", "--diff-filter=AM",
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=AM",
          "origin/main...HEAD"],
     )
     if diff_proc.returncode != 0:
@@ -116,7 +116,7 @@ def main() -> int:
     if not changed:
         return 0
 
-    eol_proc = _run(["git", "ls-files", "--eol", "--", *changed])
+    eol_proc = _run(["git", "-c", "core.quotePath=false", "ls-files", "--eol", "--", *changed])
     if eol_proc.returncode != 0:
         print(
             "eol-guard: git ls-files --eol a echoue : "

@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 1dce7168fd4f832d1636f533bebff5d1b9ad9f7c
+csharp_sha: ab1aab39f994953713a6c11a74bd43b979684dac
+content_python_sha: 89f90aca9a5f7b3d5d3acf439677b14e157e5e80a566d236aa8e2f4db30f75ff
+content_csharp_sha: eddd8240d5f2d1ecf5325505439560d44b8768c83ff26eadad42eecd61ea1ab2
+rust_sha: 47c1cedc5bc7bc2f26e06d2670dd5c0de6e1b50d
+content_rust_sha: f8c53378f27cc639fbb028c489c0bfd212d3b1140c08624a7b08c1cedc7981a8
+reason: barre de navigation ajoutée côté C#, code inchangé
+audit_kind: manual

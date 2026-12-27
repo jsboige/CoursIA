@@ -80,10 +80,27 @@ python -m ict.validate_extracts_tiers            # validation + round-trip
 La passphrase se transmet par canal privé, jamais dans le dépôt, jamais sur
 un dashboard (cf. règle secrets-hygiene).
 
+## Copie locale du discours final (capstone d'argumentation)
+
+Le capstone `ICT-Argumentation-Capstone-Python.ipynb` (témoin 2, section 7)
+lit le discours final du *Dictateur* sur une **copie locale hors dépôt** dont
+le chemin arrive par la variable d'environnement `ICT_CHAPLIN_SPEECH_HTML` :
+aucune valeur par défaut, aucun chemin écrit dans le carnet (décision Q272,
+#32980). À défaut de copie lisible, la cellule tente la page officielle de
+l'ayant droit, puis l'instantané Wayback du 2 novembre 2026 ; sans source
+lisible, elle déclare `SOURCE_INDISPONIBLE` et ne fabrique aucun extrait. La
+variable désigne un fichier HTML ; le carnet n'en publie que la source lue,
+l'empreinte SHA-256, la taille et les comptes.
+
+```bash
+# Exporter le chemin de la copie avant d'exécuter le carnet
+export ICT_CHAPLIN_SPEECH_HTML="<chemin de la copie HTML>"
+```
+
 ## Provenance des textes publics
 
 - **Le Loup et l'Agneau** (Fables, I.10) et **Le Loup et le Chien** (I.5),
   Jean de La Fontaine — transcription modernisée (ſ→s, accents) de l'édition
   Barbin 1678 relue sur Wikisource (`Fables de La Fontaine (éd. Barbin)/1/…`,
   texte validé). Domaine public. Codage AF expert des deux spécimens :
-  notebook `ICT-Argumentation-BeliefTrajectories.ipynb` §8bis/§8ter.
+  notebook `ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb` §8bis/§8ter.

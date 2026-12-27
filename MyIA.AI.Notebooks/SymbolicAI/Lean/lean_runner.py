@@ -436,7 +436,8 @@ class LeanRunner:
             # Detect errors in stdout (Lean's actual error output)
             has_errors = (
                 ": error:" in stdout or
-                ": warning: declaration uses 'sorry'" in stdout or
+                any(": warning: declaration uses " in line and "sorry" in line
+                    for line in stdout.splitlines()) or
                 "unknown identifier" in stdout or
                 "unknown constant" in stdout or
                 "tactic 'sorry' failed" in stdout or
@@ -462,7 +463,7 @@ class LeanRunner:
                 output='\n'.join(output_lines).strip(),
                 errors=errors.strip(),
                 code=code,
-                exit_code=result.returncode if has_errors else 0,
+                exit_code=1 if has_errors or result.returncode != 0 else 0,
                 backend="subprocess"
             )
 
@@ -1044,8 +1045,7 @@ PROVIDERS_CONFIG = {
     "anthropic": {
         "models": {
             "claude-sonnet-4-5": {"max_tokens": 4096},
-            "claude-opus-4-5": {"max_tokens": 4096},
-            "claude-3-5-sonnet": {"max_tokens": 4096}
+            "claude-opus-4-5": {"max_tokens": 4096}
         },
         "api_key_env": "ANTHROPIC_API_KEY",
         "default_model": "claude-sonnet-4-5"

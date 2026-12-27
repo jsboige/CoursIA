@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-po-2024:CoursIA-2
+python_sha: 165c0d7cf2fa92c8183b4dee92dcfdb021e6130d
+csharp_sha: bb8cd43fa15278dafafe2eb7baa26099cc064da3
+content_python_sha: 46442a9b682287a7f069e8eaa854118c18dac93e85938583e9dd8a50966bb141
+content_csharp_sha: 8e1e99050691ee15c4b7eea6c52a9c4cfa43021f83b0be97984f37fe2825e505
+reason: 'Rescelle apres fix prose de la bibliographie (cellule 3b8c712c) : les cinq
+  notices recopiees sont remplacees par des citations nominales sans retranscription
+  (reserve ai-01 CHANGES_REQUESTED). Jumeau C# non touche ; parite semantique non
+  affectee (markdown seul, estimateurs et metriques inchanges).'
+audit_kind: manual

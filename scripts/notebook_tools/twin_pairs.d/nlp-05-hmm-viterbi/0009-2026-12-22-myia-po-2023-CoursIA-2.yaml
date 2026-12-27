@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: a9b96663d436d3e5ca999cae5e7ae97168a32dda
+csharp_sha: e07943cc7ff56c85ff56f0c7f670a4480073a865
+content_python_sha: 8464f3a5b1ab0f4a089ee29c20044122dce793c3f1ab7a4c62a148d26865772b
+content_csharp_sha: 513287d58254e82b6f03e727eeb29eeb488861e8dbff2d6900a576a14a6f2f87
+reason: 'Re-attestation apres la tranche 1 du renommage canon NLP (#31811) : seuls
+  des liens markdown changent dans les carnets (aucune cellule de code, aucune sortie,
+  aucun execution_count, aucun deplacement de cellule) ; le contenu calcule est inchange.'
+audit_kind: manual

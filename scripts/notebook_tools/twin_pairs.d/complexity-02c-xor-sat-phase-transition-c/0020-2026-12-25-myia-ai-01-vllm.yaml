@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: df0456ee7b3b59ffb5111e7d8bfd59f94271b500
+csharp_sha: 0831f64a6105b99b280505da5a97b5b967982257
+content_python_sha: 9e2b6cf9908157f06dd8fc71b220537312f21c6c1b24e107befeef269d07f1f1
+content_csharp_sha: 763c652f4c999f1336fa871fdb2e97e15a422e75026974c90a1a8c80f840fccb
+rust_sha: ed02579efd20d34aad8118c81e5e5616134aa3cc
+content_rust_sha: 462f25f0db9d909655454c9e787561eadd9fdcf446cdee90da1aaedddc6f845e
+reason: 'fusion de origin/main (e1c027efd6, #34317 : retrait du bootstrap .NET dans
+  le jumeau C#) dans la branche #34647 ; attestation rescellee sur le blob fusionne,
+  en dernier'
+audit_kind: manual

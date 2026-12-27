@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 0ab87c3b7de2e240acb7d0260322c1ae7e0a8604
+csharp_sha: 954beb3929b02093f72b5cb1d11ab6acaa2e6698
+content_python_sha: e0a82644c6b0e75ec1bc508cce06aee78d13a3c6ba196e0d65b97da970dfb280
+content_csharp_sha: 5184075cafbf67b87270fe2f0bae981b329a98edcbbcbbe8d319148ea623e5bb
+reason: Reformulation de la seule ligne de prose encore comprise comme un decompte
+  d'artefact (« un registre de 4 cellules » -> « un registre a 4 elements de memoire
+  ») ; les deux cotes ont ete relus apres re-execution et la divergence sur theta
+  reste celle consignee dans le YAML.
+audit_kind: manual

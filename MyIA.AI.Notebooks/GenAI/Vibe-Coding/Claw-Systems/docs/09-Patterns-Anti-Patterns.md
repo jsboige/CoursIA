@@ -346,7 +346,36 @@ comme tour posté.
 **Leçon :** on ne peut pas fermer un defect de prompt-skipping en insistant dans le
 prompt. Seul un check programmatique **après** le fire lit le résultat réel.
 
-### AP13 — L'angle aveugle de la capabilité (12→15/08/2026)
+**Corroboration externe (mesurée) — Freehand, arXiv 2612.02442, §5.2 p. 9.** La
+même conclusion est atteinte par ablation contrôlée (GPT-6-astra, 3 tours sur
+Agents' Last Exam, 5 tours sur Terminal-Bench 4) : restaurer le prompt et les
+outils de première partie fait **baisser** l'exactitude de 67,5 % à 63,7 % sur
+Agents' Last Exam (**−3,8 pp**) pour un coût **+67 %** (2,06 $ → 3,44 $ ; tokens
+d'entrée 0,59 M → 1,46 M) ; sur Terminal-Bench 4, **−2,5 pp** (57,1 % → 54,6 %)
+pour **+52 %** de coût (3,34 $ → 5,07 $). Le gabarit prescriptif et le timeout
+fixe font **pire** : mini-swe-agent **−3,5 pp** (53,7 % contre 57,1 %) pour
+**+30 %** de coût (4,33 $ contre 3,34 $), avec un écart-type entre tours presque
+doublé (±5,5 contre ±3,0). La conclusion du papier, citée : « *Prescriptive
+prompts and specialized tools are the primary driver of both score loss and
+cost inflation* ». Les deux sources disent donc la même chose par deux chemins :
+**le prompt ne remplace pas l'organe**.
+
+Réserve de lecture : le §5.2 mesure l'effet d'un prompt et d'outils de première
+partie sur le score et le coût ; il ne mesure **aucun dispositif de vérification
+post-hoc** (relecture intégrale des 34 pages du PDF : aucune occurrence de
+« watchdog » ; les « verifiers » cités sont les correcteurs officiels des
+benchmarks ; les occurrences « post-hoc » portent sur la calibration des
+classements). Rien dans le papier ne valide, ni ne réfute, le watchdog post-fire
+décrit ci-dessus : la corroboration porte sur le **mécanisme** (prompt ≠
+organe), pas sur la solution.
+
+Source : Zeng et al., *Freehand — the bitter lesson about agent harnesses*,
+arXiv 2612.02442, §5.1 (p. 7, mécanisme du préfixe statique), §5.2 et Figure 4
+(p. 9), Figure 5 (p. 10) ; PDF archivé hors dépôt :
+`G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\Zeng-2026-Freehand-Bitter-Lesson-Agent-Harnesses-arXiv-2612.02442.pdf`
+(34 pages). Aucun PDF n'est committé dans CoursIA.
+
+### AP13 — L'angle aveugle de la capacité (12→15/08/2026)
 
 **Symptôme :** les deux bots du cluster perdent l'accès dashboard pendant ~3,5 jours
 (~72 cycles). Processes, ports, freshness : tout vert de bout en bout.

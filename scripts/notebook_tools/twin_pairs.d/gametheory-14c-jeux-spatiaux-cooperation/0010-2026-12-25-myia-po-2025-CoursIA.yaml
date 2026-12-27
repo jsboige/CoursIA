@@ -1,0 +1,14 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: e6697d095d467a31911d0a3025d81d1a2752e1a2
+csharp_sha: 8ddd68f0f823dfec7548711bb288cb3c8dafcaaa
+content_python_sha: 8f15b8c3089afb6a9526263c0e95586f43f2410b29525241b6c48aeba141fc47
+content_csharp_sha: 6be4796ffa548547050a5b37b82e6d53c7a2cc8b33b5b6f2e0104fbea86d75be
+rust_sha: e70d9774a9dd4ace14df4db34f1cd4b1967f5269
+content_rust_sha: 95850817a2ebbd17ab0b2c6dc1aec8bc08f5971174b06de39bc0fdb8031e4e53
+reason: 'Lot 9 de #33768 : corrections de prose demandees par la revue du portage
+  Rust, appliquees aux cotes Python (10 cellules : 6, 8, 10, 17, 18, 20, 22, 23, 24,
+  25) et C# (cellule 5). Relu cellule par cellule contre le cote Rust deja corrige,
+  qui ne bouge pas. Python re-execute : les 9 cellules de code rendent le meme texte
+  qu''avant. C# : markdown seul, pas de re-execution. Aucune structure ni valeur modifiee.'
+audit_kind: manual

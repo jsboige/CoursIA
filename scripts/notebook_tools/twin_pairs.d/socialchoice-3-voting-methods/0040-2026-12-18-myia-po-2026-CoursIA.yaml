@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: f21bc5e8a852a52560969e5cbca200516374ea17
+csharp_sha: 45afe4a707ec045a922d17a5ce8de20b511bf7d9
+content_python_sha: 0da0ba1e13805cbb1f0b421e48e02ff380b29b8dcb1362a7d6d3dd10308e1881
+content_csharp_sha: 89df42342d546dc4242f66dc1903df4404b720ef0c2f13dc643b320e9c328e6b
+rust_sha: 134b8b52027f0cf78fae734f3ea0eba12b717153
+content_rust_sha: d6d6032749f94cf344a3c29672f734014c6d9f3fc80cc11dcd7c90ddb0a8992b
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : ChoixSocial-03-Voting-Methods-Rust.ipynb,
+  kernel evcxr, 37 cellules, 15 de code, execute de bout en bout (0 erreur). Le jumeau
+  C# est la reference de sortie du jumeau Rust (memes indices de cellules, memes libelles)
+  : 12 cellules identiques, 3 ecarts de libelle declares ; les valeurs communes avec
+  le carnet Python sont comparees ligne a ligne. Les sources Rust n''utilisent pas
+  rand : les profils et les trajectoires sont construits deterministement. Cote Python
+  : seul le lien `jumeau Rust` de la navigation est ajoute (markdown seul, 0 cellule
+  de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

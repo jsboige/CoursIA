@@ -1,0 +1,14 @@
+date: '2026-12-05'
+by: myia-po-2026:CoursIA
+python_sha: 63933cb82d813515a30151fb6591a639e8cc2046
+csharp_sha: a634ec2cc841ef6c1e6d7d0c73682c3bebc54d6d
+content_python_sha: a0adea37a185605720f620fd03d54a53c48db62c954163dd5f06bdce3202fc33
+content_csharp_sha: 92a3913c55d8671e0a4c9abc5e74293cc81cd3d50a64b7243a7e1e2fe6be3072
+reason: >-
+  Re-attestation apres la fusion d'origin/main dans la branche (commit ccaa1789b9,
+  tete 5df81031b8) : la fusion a recolle le blob C# (8d2b46f8 -> a634ec2c) en
+  apportant #30457 (epingle ScottPlot 5.0.55 et traces via DisplayAs sur les
+  cellules 2, 7, 31 et 34) ; les cellules de la prose de cette PR et le jumeau
+  Python sont inchanges. La mesure et le remede de 0017 restent valables pour ce
+  blob ; le suivi des deux numeros non relus est corrige en 0020. --update en
+  derniere operation (cf #8957).

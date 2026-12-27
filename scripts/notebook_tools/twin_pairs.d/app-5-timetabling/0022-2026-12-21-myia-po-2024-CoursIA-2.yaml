@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA-2
+python_sha: bec11a63cea5170748b5325daa21caa0fc79d173
+csharp_sha: 23a0c04bd2b387d47c9be2b05d2f7d8523d77790
+content_python_sha: d37868f6da5c9fbeb83b58c82ada9a146820cbb86baa2d6e4c338f600ab3e4f7
+content_csharp_sha: fb1c6417986660e224684ca9debcbce4017c03d3d560f35f26d85c18d3d7fa29
+reason: 'Re-baseline apres la normalisation strip_probe_banner.py (#8957) : la banniere
+  probeAddresses retiree d''une sortie display_data de la re-execution .NET deplace
+  le blob C# (2bb0a44c27a8 -> 23a0c04bd2b3) et son contenu calcule (ccd39706a468 ->
+  fb1c64179866). L''attestation 0021 etait vraie a sa tete (55d7d10250f1a) mais le
+  strip posterioriel l''a invalidee. Cote Python inchange dans cette PR.'
+audit_kind: manual

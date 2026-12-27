@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 518e13f26003d627b33276532aea945d9dcd7868
+content_python_sha: 344556703d85e6dd8eadfc6b8140f73d28fd5c0b56724bff50cfa43b47e6de45
+csharp_sha: 7475305dd0deed236ce9a22ca5ec67b1a7a0ea83
+content_csharp_sha: a8f23fae3c91ba6b2cb19f74bac3bacf9501d32ab0c5ee824356db5dffd6e216
+reason: Navigation de Metajeux-01-Open-Games-Lentilles-CSharp vers Metajeux-01-Open-Games-Lentilles-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 11 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

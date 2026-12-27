@@ -3,12 +3,13 @@ Client pour interagir avec l'API ComfyUI avec authentification Bearer Token.
 Workflow corrigé basé sur qwen_text_to_image_2509.json de référence.
 """
 
+import hashlib
 import json
 import os
 import random
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Sequence, Union
 from urllib import request, error
 from urllib.parse import urlencode
 
@@ -283,6 +284,232 @@ class ComfyUIClient:
         except error.URLError as e:
             raise NetworkError(f"URL Error calling {url}: {e.reason}") from e
 
+    def upload_image(self, image: Union[str, Path, bytes], name: Optional[str] = None) -> str:
+        """
+        Dépose une image dans le dossier d'entrée du serveur ComfyUI.
+
+        Args:
+            image: Chemin d'un fichier image, ou contenu binaire déjà encodé (PNG, JPEG)
+            name: Nom à donner côté serveur (défaut: nom dérivé du contenu, si bien
+                que deux images différentes ne s'écrasent jamais)
+
+        Returns:
+            Nom à passer aux nœuds LoadImage et LoadImageMask
+
+        Raises:
+            HTTPStatusError: Si le serveur refuse le dépôt
+            NetworkError: Si la requête échoue au niveau réseau
+        """
+        if isinstance(image, bytes):
+            content = image
+            suffix = ".jpg" if content[:3] == b"\xff\xd8\xff" else ".png"
+        else:
+            content = Path(image).read_bytes()
+            suffix = Path(image).suffix or ".png"
+        if name is None:
+            name = f"coursia_{hashlib.sha256(content).hexdigest()[:16]}{suffix}"
+        if any(c in name for c in '"\r\n'):
+            raise ValueError(f"Nom de fichier invalide : {name!r}")
+
+        boundary = f"----coursia{random.getrandbits(64):016x}"
+        body = b"".join([
+            f'--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n'.encode(),
+            f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n".encode("utf-8"),
+            content,
+            f"\r\n--{boundary}--\r\n".encode(),
+        ])
+        headers = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+        if self.api_token:
+            headers["Authorization"] = f"Bearer {self.api_token}"
+        url = f"{self.server_url}/upload/image"
+        req = request.Request(url, data=body, headers=headers, method="POST")
+        try:
+            with request.urlopen(req) as response:
+                answer = json.loads(response.read().decode())
+        except error.HTTPError as e:
+            error_body = e.read().decode() if e.fp else "No error body"
+            raise HTTPStatusError(e.code, url, str(e.reason), error_body) from e
+        except error.URLError as e:
+            raise NetworkError(f"URL Error calling {url}: {e.reason}") from e
+
+        subfolder = answer.get("subfolder")
+        return f"{subfolder}/{answer['name']}" if subfolder else answer["name"]
+
+    def edit_image(
+        self,
+        image: Union[str, Path, bytes],
+        prompt: str,
+        mask: Optional[Union[str, Path, bytes]] = None,
+        references: Sequence[Union[str, Path, bytes]] = (),
+        steps: int = 4,
+        seed: Optional[int] = None,
+        cfg: float = 1.0,
+        lightning: bool = True,
+        save_prefix: str = "qwen_edit",
+        timeout: int = 600,
+    ) -> Dict[str, Any]:
+        """
+        Édite une image existante selon une consigne, avec Qwen-Image-Edit 2511.
+
+        Modèles requis (`genai.py models download-qwen-edit-2511`) :
+          - diffusion_models/qwen-image-edit-2511-Q4_K_M.gguf (12.3GB)
+          - loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors (0.8GB)
+          - text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors (8.7GB)
+          - vae/qwen_image_vae.safetensors (0.2GB)
+        Nœud tiers requis : ComfyUI-GGUF.
+
+        La source est ramenée à environ 1 mégapixel, côtés multiples de 16 : le
+        rendu n'a donc pas forcément les dimensions du fichier déposé.
+
+        Args:
+            image: Image à modifier (chemin ou contenu binaire)
+            prompt: Consigne d'édition, rédigée comme une instruction
+            mask: Image noir et blanc de mêmes proportions que la source ; seule la
+                zone blanche est modifiée. Hors masque, l'image subit tout de même
+                l'aller-retour du VAE : pour des pixels intacts, recoller la source.
+            references: Une ou deux images d'appui, « image 2 » et « image 3 » dans la consigne
+            steps: Nombre d'étapes de débruitage (4 avec Lightning, une quarantaine sans)
+            seed: Graine aléatoire (None = aléatoire)
+            cfg: Guidage (1.0 avec Lightning, 3 à 4 sans)
+            lightning: Applique la LoRA de distillation en 4 étapes
+            save_prefix: Préfixe du fichier de sortie
+            timeout: Délai maximal d'attente en secondes
+
+        Returns:
+            Résultat de l'édition (historique ComfyUI)
+
+        Raises:
+            ValueError: Si plus de deux images d'appui sont fournies
+        """
+        if len(references) > 2:
+            raise ValueError("Le modèle accepte trois images au plus : la source et deux références.")
+        if seed is None:
+            seed = random.randint(0, 2**32 - 1)
+
+        workflow: Dict[str, Any] = {
+            # Chargement des modèles
+            "1": {
+                "class_type": "UnetLoaderGGUF",
+                "inputs": {"unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"}
+            },
+            "3": {
+                "class_type": "ModelSamplingAuraFlow",
+                "inputs": {"model": ["1", 0], "shift": 3.1}
+            },
+            "4": {
+                "class_type": "CFGNorm",
+                "inputs": {"model": ["3", 0], "strength": 1.0}
+            },
+            "5": {
+                "class_type": "CLIPLoader",
+                "inputs": {
+                    "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+                    "type": "qwen_image"
+                }
+            },
+            "6": {
+                "class_type": "VAELoader",
+                "inputs": {"vae_name": "qwen_image_vae.safetensors"}
+            },
+            # Source, à la taille que l'encodeur impose à sa copie de référence
+            "7": {
+                "class_type": "LoadImage",
+                "inputs": {"image": self.upload_image(image)}
+            },
+            "8": {
+                "class_type": "ImageScaleToTotalPixels",
+                "inputs": {
+                    "image": ["7", 0],
+                    "upscale_method": "lanczos",
+                    "megapixels": 1.0,
+                    "resolution_steps": 16
+                }
+            },
+            # Consigne et images d'appui
+            "9": {
+                "class_type": "TextEncodeQwenImageEditPlus",
+                "inputs": {
+                    "clip": ["5", 0],
+                    "vae": ["6", 0],
+                    "prompt": prompt,
+                    "image1": ["8", 0]
+                }
+            },
+            "10": {
+                "class_type": "FluxKontextMultiReferenceLatentMethod",
+                "inputs": {
+                    "conditioning": ["9", 0],
+                    "reference_latents_method": "index_timestep_zero"
+                }
+            },
+            "11": {
+                "class_type": "ConditioningZeroOut",
+                "inputs": {"conditioning": ["10", 0]}
+            },
+            # Débruitage à partir de la source
+            "12": {
+                "class_type": "VAEEncode",
+                "inputs": {"pixels": ["8", 0], "vae": ["6", 0]}
+            },
+            "13": {
+                "class_type": "KSampler",
+                "inputs": {
+                    "model": ["4", 0],
+                    "positive": ["10", 0],
+                    "negative": ["11", 0],
+                    "latent_image": ["12", 0],
+                    "seed": seed,
+                    "steps": steps,
+                    "cfg": cfg,
+                    "sampler_name": "euler",
+                    "scheduler": "simple",
+                    "denoise": 1.0
+                }
+            },
+            "14": {
+                "class_type": "VAEDecode",
+                "inputs": {"samples": ["13", 0], "vae": ["6", 0]}
+            },
+            "15": {
+                "class_type": "SaveImage",
+                "inputs": {"images": ["14", 0], "filename_prefix": save_prefix}
+            }
+        }
+
+        if lightning:
+            workflow["2"] = {
+                "class_type": "LoraLoaderModelOnly",
+                "inputs": {
+                    "model": ["1", 0],
+                    "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+                    "strength_model": 1.0
+                }
+            }
+            workflow["3"]["inputs"]["model"] = ["2", 0]
+
+        if mask is not None:
+            workflow["16"] = {
+                "class_type": "LoadImageMask",
+                "inputs": {"image": self.upload_image(mask), "channel": "red"}
+            }
+            workflow["17"] = {
+                "class_type": "SetLatentNoiseMask",
+                "inputs": {"samples": ["12", 0], "mask": ["16", 0]}
+            }
+            workflow["13"]["inputs"]["latent_image"] = ["17", 0]
+
+        for rank, reference in enumerate(references, start=2):
+            node_id = str(16 + rank)
+            workflow[node_id] = {
+                "class_type": "LoadImage",
+                "inputs": {"image": self.upload_image(reference)}
+            }
+            workflow["9"]["inputs"][f"image{rank}"] = [node_id, 0]
+
+        prompt_id = self.queue_prompt(workflow)
+        return self.wait_for_completion(prompt_id, timeout=timeout)
+
     def generate_text2image(
         self,
         prompt: str,
@@ -331,7 +558,7 @@ class ComfyUIClient:
             seed = random.randint(0, 2**32 - 1)
 
         # WORKFLOW 100% NATIF ComfyUI - Validé Phase 29
-        # Source: docs/suivis/genai-image/phase-29-corrections-qwen/SYNTHESE-COMPLETE-PHASE-29.md
+        # Source: docs/archive/suivis/genai-image/phase-29-corrections-qwen-20251031-111200/SYNTHESE-COMPLETE-PHASE-29.md
         # Architecture: Nodes natifs + modèles FP8 officiels Comfy-Org
         workflow = {
             # Chargement des modèles

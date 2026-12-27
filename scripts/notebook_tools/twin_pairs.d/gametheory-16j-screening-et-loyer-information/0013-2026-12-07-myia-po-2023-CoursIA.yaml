@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: c071e487938d76e0b503a6a50d53c3e4619c5cc4
+csharp_sha: 9d982ffb1d52cc6d82a0b524a21cdf79b684a75e
+content_python_sha: ceeee32fe0bc2df649caebb0af221cdb138c6e6dc3a1a804d01165a0eb3f4332
+content_csharp_sha: a08e047a59ad707069fb90ec54bea408a5829aa4587a5ba9e7c0af9521da48c4
+reason: '2026-12-07 (myia-po-2023:CoursIA, #27119) : drift = une seule ligne de navigation
+  markdown par cote (merge de la fusion : le lien 17b de la branche et le lien 16l
+  de main conserves ensemble sur les trois carnets 16j). Aucune cellule de code touchee
+  : 8 cellules de code par cote, empreintes identiques a origin/main. Re-attestation
+  en derniere operation (cf #8957).'
+audit_kind: manual

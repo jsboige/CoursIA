@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA
+python_sha: 8bd62dbc815788567d4e9397a75d9bacbc6ad3c5
+csharp_sha: c902ab44f52eed97bd56ab6a5d9fa5865abf0523
+content_python_sha: a8cfa8a0375e9e5a10cd70881aa8f5396d0d5dd7d2db3d0435fc9d1a4fa54819
+content_csharp_sha: 8936e8521ef5bd4c88d8c5ca085a7f4bd6de6dfdeb20dc59dcc93cc1dc0df96b
+reason: 'Sections 4 et 5 ajoutées des deux côtés. Relues cellule par cellule : mêmes
+  six tailles, mêmes valeurs rel_l2, kl et écart de profondeur, mêmes marges de calibration,
+  même verdict des deux prédictions à 14B. Présentation différente assumée : figures
+  et tableaux pandas côté Python, tableaux texte côté C#.'
+audit_kind: manual

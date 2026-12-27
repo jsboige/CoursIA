@@ -1,5 +1,7 @@
 # Flaws des benchmarks TSAD et place du Matrix Profile
 
+> REFERENCE — vivante — dernière révision 2026-12-15
+
 Note de référence compagnon pour les notebooks **ML-10** (critique
 méthodologique des benchmarks de détection d'anomalies temporelles) et
 **ML-11** (Matrix Profile multidimensionnel, méthode non-apprentissage
@@ -105,7 +107,7 @@ pédagogique pour introduire la notion de détecteur.
 ### Notebooks
 
 - [ML-09-Anomaly-Detection-Python.ipynb](../../MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-Python.ipynb) — détection par ACP, Python.
-- [ML-09-Anomaly-Detection.ipynb](../../MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection.ipynb) — jumeau .NET Interactive.
+- [ML-09-Anomaly-Detection-CSharp.ipynb](../../MyIA.AI.Notebooks/ML/ML.Net/ML-09-Anomaly-Detection-CSharp.ipynb) — jumeau .NET Interactive.
 
 ### Depots de code
 

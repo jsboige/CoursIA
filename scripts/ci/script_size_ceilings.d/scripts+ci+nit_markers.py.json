@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/nit_markers.py",
+  "lines": 184,
+  "note": "Grammaire des marqueurs de B.0 : familles FORMELLE/PROSE (#27881), vocabulaire des verdicts (glyphes de severite, verdicts de blocage, refus d'approbation) et predicat de signalement. Module NEUF extrait de `scripts/check_unaddressed_nits.py` dans #27882 : il porte son propre plafond (184 lignes) pour que la grammaire puisse grossir sans faire grossir l'organe."
+}

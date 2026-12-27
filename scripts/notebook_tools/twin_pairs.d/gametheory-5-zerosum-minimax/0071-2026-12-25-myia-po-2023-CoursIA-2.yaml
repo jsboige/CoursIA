@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: adc7cba4cbbfa468fc1c0f7b15e24fdf56e7444e
+csharp_sha: 2fdecca8a46aedba97f45dd6be53489377fd2c20
+content_python_sha: 4b3e37c9523c7242cf7261081667e57d2b7ee93016a0c71216aed4b9d04e4c0f
+content_csharp_sha: d49046f7fcfc6ab1f14154669a675de84b7cc960f5f73f45a701c3ab41baeab2
+rust_sha: 324326961c272887e553669232111e0815ffaeed
+content_rust_sha: b890abb51eb8e2455a13c81cc74332391fee587be0d47e293b1382fb736c44d1
+reason: 're-attestation apres update-branch #34580 : main a modifie le carnet Python
+  depuis l''attestation 0069 (mismatch merge_ready)'
+audit_kind: manual

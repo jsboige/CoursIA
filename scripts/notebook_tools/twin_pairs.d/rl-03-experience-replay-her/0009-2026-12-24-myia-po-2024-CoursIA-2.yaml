@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-2
+python_sha: 6f401d56b503447314c4f3e86821f217edb2dc4b
+csharp_sha: 85eb63628add1fc632afe64b1c1a78c5a4d21f8e
+content_python_sha: 5377e10eef44e17433bea2480aab5b807915df441ce1d5dc06e59e2b785fa284
+content_csharp_sha: e7e96b9b67d5f5f47780e1617dcd4ad077dfaca1c4c8f0824d5d96892024c5f4
+reason: Nettoyage des metadonnees papermill du jumeau C# (chemin de machine vers le
+  basename) ; aucune cellule source ni sortie modifiee, jumeau Python inchange.
+audit_kind: manual

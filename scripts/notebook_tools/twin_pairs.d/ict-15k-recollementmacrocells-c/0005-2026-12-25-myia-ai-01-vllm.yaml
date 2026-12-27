@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 168fabe3e8747cf603f12e37f86918499a3d3b46
+csharp_sha: 9332bc9f7c400e5b68c6d75422bfe7aba0b1e981
+content_python_sha: a521cb9e0e987e4fdb4d38d5b4d29c14368e9baf31eea69d37de1d79d2a940df
+content_csharp_sha: 81e3e32165845b36c1ac82ff5bc0c8b5d3af4e994240172ed969ebfd88d8eaae
+rust_sha: a46a22b34a59caf3316b13cd35fcacea95cc6be7
+content_rust_sha: 2a13801563c697eb0658e7c7a037e23be60b28f21c9b2b6185191c355daa77f3
+reason: 'relu le carnet Rust apres le commit de la reformulation : phrase arithmetique
+  reecrite (le motif lisait 6 - 2x2 = 2x2 comme 2x2 = 2) ; Python et C# inchanges'
+audit_kind: manual

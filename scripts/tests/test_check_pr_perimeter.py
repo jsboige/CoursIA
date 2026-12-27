@@ -772,107 +772,84 @@ def test_scan_thread_composition_accepts_correct_thread():
 import pathlib
 
 
-def _read_perimeter_workflow() -> str:
-    """Locate and read the LIVE perimeter surface from repo root.
-
-    #13384 : le declencheur pull_request du perimeter review guard vit
-    desormais dans always-on-guards.yml (fusion des cinq gardes always-on) ;
-    perimeter-review-guard.yml est dormant (copie de reference). Le pin de
-    trigger cible donc l'umbrella -- c'est la que `edited` doit rester
-    declare pour qu'une correction de body re-evalue le gate.
-
-    Resolves from this test file's location so the test is independent of cwd.
-    """
-    here = pathlib.Path(__file__).resolve()
-    # scripts/tests/test_check_pr_perimeter.py → repo root = parents[2]
-    repo_root = here.parents[2]
-    wf = repo_root / ".github" / "workflows" / "always-on-guards.yml"
-    return wf.read_text(encoding="utf-8")
+def _workflow_text(name: str) -> str:
+    """Lit un workflow du depot, sans dependre du repertoire courant."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    return (root / ".github" / "workflows" / name).read_text(encoding="utf-8")
 
 
-def test_pull_request_trigger_includes_edited_type():
-    """Issue #11648: ``pull_request:`` MUST list ``edited`` so an assertion
-    correction on the PR body re-triggers the gate.
-
-    Founding measurement: the gate's own body comment claimed "pull_request
-    (opened/synchronize/edited)" but the YAML block did not declare ``types:``,
-    so GitHub defaulted to ``[opened, synchronize, reopened]`` -- ``edited``
-    was silently dropped. A correction on the PR body therefore never
-    re-evaluated the gate, leaving the red bar in place (#11646).
-    """
-    text = _read_perimeter_workflow()
-    # Pull the ``on:`` block body: consecutive lines indented by >= 2 spaces.
-    # Single fixed-prefix branch (like the sibling sub-block regexes below) --
-    # CodeQL HIGH on the previous alternation ``(?:  [^\n]*\n|\s*\n)+?``:
-    # whitespace-only lines matched both branches, giving exponential
-    # backtracking on runs of blank lines.
-    import re
-    block = re.search(
-        r"^on:\s*\n(?P<body>(?:  [^\n]*\n)+)",
-        text,
-        re.MULTILINE,
-    )
-    assert block, "could not locate `on:` block in perimeter-review-guard.yml"
-    body = block.group("body")
-    # The pull_request sub-block must explicitly name edited.
-    pr_block = re.search(
-        r"^  pull_request:\s*\n((?:    [^\n]*\n)+)", body, re.MULTILINE
-    )
-    assert pr_block, "pull_request sub-block not found"
-    pr_body = pr_block.group(1)
-    assert "types:" in pr_body, (
-        "pull_request: block has no types: clause — GitHub will default to "
-        "[opened, synchronize, reopened] and silently drop `edited`. "
-        "Pin this so a re-eval on PR-body edit actually fires (#11648)."
-    )
-    assert "edited" in pr_body, (
-        "pull_request: types: declared but `edited` missing — without it, "
-        "an assertion correction on the PR body will never re-trigger the gate."
-    )
+def _triggers(name: str) -> dict:
+    """Le bloc `on:` d'un workflow (PyYAML lit la cle `on` comme `True`)."""
+    yaml = pytest.importorskip("yaml")
+    doc = yaml.safe_load(_workflow_text(name))
+    return doc.get("on", doc.get(True)) or {}
 
 
-def _read_review_trigger_workflow() -> str:
-    """Read the workflow that carries the ``pull_request_review`` trigger.
-
-    #14283 : always-on-guards.yml a bascule sur le pool auto-heberge, et
-    `check_self_hosted_runner_policy.py` evalue les declencheurs au niveau
-    du FICHIER, pas du job -- un `pull_request_review` (fork-reachable)
-    n'importe ou dans le fichier rend TOUT le fichier inadmissible au pool.
-    Le declencheur a donc ete rendu a perimeter-review-guard.yml, qui reste
-    sur GitHub-hosted. Les deux surfaces ne se doublent pas : always-on-guards
-    ne garde que `pull_request`, perimeter-review-guard que
-    `pull_request_review` -- c'est la condition que l'en-tete de ce dernier
-    posait deja (« NE PAS reinscrire pull_request/pull_request_review ici sans
-    retirer l'organe perimeter d'always-on-guards »).
-
-    L'invariant teste est inchange : `types: [submitted, edited]` doit rester
-    declare, ou une review corrigee ne re-declenche pas le gate.
-    """
-    here = pathlib.Path(__file__).resolve()
-    repo_root = here.parents[2]
-    wf = repo_root / ".github" / "workflows" / "perimeter-review-guard.yml"
-    return wf.read_text(encoding="utf-8")
+#: Le workflow qui porte le garde depuis #25510 (tranche 61).
+PERIMETER_HOST = "always-on-guards-edited.yml"
+PERIMETER_SOURCE = "perimeter-review-guard.yml"
 
 
-def test_pull_request_review_trigger_includes_edited_type():
-    """Sibling invariant — the review trigger already had ``edited`` from the
-    start (c.342 acceptance), so this test pins that property against
-    accidental regression when editing the workflow.
+def test_perimeter_trigger_routes_all_pr_body_events_to_single_owner():
+    """Le porteur du garde doit remesurer le corps sur les quatre evenements
+    de PR, `edited` compris (#11648, #21922), et il est SEUL a le porter.
 
-    Depuis #14283 le declencheur vit dans perimeter-review-guard.yml (cf
-    ``_read_review_trigger_workflow``) ; l'invariant, lui, ne bouge pas.
-    """
-    text = _read_review_trigger_workflow()
-    import re
-    rv_block = re.search(
-        r"^  pull_request_review:\s*\n((?:    [^\n]*\n)+)", text, re.MULTILINE
-    )
-    assert rv_block, "pull_request_review sub-block not found"
-    rv_body = rv_block.group(1)
-    assert "types:" in rv_body and "edited" in rv_body, (
-        "pull_request_review: must keep `types: [submitted, edited]` so "
-        "corrected reviews re-trigger the gate."
-    )
+    Mesure fondatrice (#21922, PR #21893) : check-run rouge a 20:50:57Z, corps
+    corrige a ~21:15Z (le remede canonique d'une assertion fausse), et AUCUN
+    run sur cette tete -- l'etat bloquant survivait a sa correction. `edited`
+    reste hors de l'umbrella de contenu (#22331)."""
+    types = set(_triggers(PERIMETER_HOST)["pull_request"]["types"])
+    assert {"opened", "synchronize", "edited", "reopened"} <= types, types
+    assert "--body-lane" in _workflow_text(PERIMETER_HOST)
+
+    umbrella = _workflow_text("always-on-guards.yml")
+    assert "check_pr_perimeter.py" not in umbrella
+    assert "steps.perimeter.outcome" not in umbrella
+    assert "run: python scripts/ci/fast_lane.py --body-lane" not in umbrella
+    assert "edited" not in _triggers("always-on-guards.yml")["pull_request"]["types"]
+
+
+def test_perimeter_source_workflow_no_longer_listens_to_pull_requests():
+    """#25510 : deux emetteurs du meme nom de check-run se recouvriraient (le
+    pli de `pr_gate.py` garde le plus recent par NOM). Le workflow d'origine ne
+    garde que la re-mesure manuelle.
+
+    `pull_request_review` en particulier ne revient pas : une assertion de
+    revue SIGNALE (`test_third_party_review_assertion_is_signal_only`), elle ne
+    peut pas rougir ce check, et chaque revue postee ouvrait un run -- 199 des
+    794 runs en file le 22/12 a 02:55Z."""
+    assert set(_triggers(PERIMETER_SOURCE)) == {"workflow_dispatch"}
+
+
+def test_no_workflow_listens_to_reviews():
+    """Aucun workflow du depot n'ouvre un run par revue postee (#25510)."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    listeners = [
+        wf.name for wf in sorted((root / ".github" / "workflows").glob("*.yml"))
+        if "pull_request_review" in _triggers(wf.name)
+    ]
+    assert listeners == []
+
+
+def test_strip_closed_inline_comment_keeps_visible_title_text():
+    # #31270 : un commentaire inline FERME sur un titre laisse le texte visible.
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "## Titre <!-- note --> visible") == "## Titre  visible"
+
+
+def test_strip_two_closed_inline_comments_on_one_line():
+    # #31270 : deux commentaires fermes sur la meme ligne sont tous les deux retires.
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "a <!-- c1 --> b <!-- c2 --> c") == "a  b  c"
+
+
+def test_strip_unclosed_inline_comment_leaves_line_intact():
+    # #31270 : un commentaire NON ferme laisse la ligne intacte (comme l'ancienne regex).
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "## Titre <!-- note ouverte") == "## Titre <!-- note ouverte"
 
 
 # ---------------------------------------------------------------------------
@@ -2126,27 +2103,19 @@ def test_perimeter_workflow_file_exists_on_main():
 
 
 def test_perimeter_workflow_invokes_scan_thread():
-    """The cable's second leg: the LIVE gate MUST call
-    `scripts/check_pr_perimeter.py --scan-thread`. A copy-paste that drops
-    the flag would leave the gate never confront any review (silent green).
-
-    #13384 : la surface live est le step perimeter d'always-on-guards.yml
-    (fusion des cinq gardes always-on) ; perimeter-review-guard.yml est
-    dormant mais reste verifie -- sa copie de reference ne doit pas
-    diverger de ce qu'elle documente.
-    """
-    import re
-    for wf_name in ("always-on-guards.yml", "perimeter-review-guard.yml"):
-        wf = _repo_root() / ".github" / "workflows" / wf_name
-        text = wf.read_text(encoding="utf-8")
-        # The flag may be on the same line or split across continuation lines.
-        # Loose match: the file mentions the script and the flag.
-        assert "check_pr_perimeter.py" in text, (
-            f"{wf_name} no longer invokes check_pr_perimeter.py"
-        )
-        assert "--scan-thread" in text, (
-            f"{wf_name} invocation lost the --scan-thread flag"
-        )
+    """The live gate (fast lane) and the manual re-measure must both keep
+    confronting body and review assertions."""
+    wf = _repo_root() / ".github" / "workflows" / "perimeter-review-guard.yml"
+    text = wf.read_text(encoding="utf-8")
+    assert "check_pr_perimeter.py" in text
+    assert "--scan-thread" in text
+    registry = (_repo_root() / "scripts" / "ci" / "fast_lane_registry.d" /
+                "pilot.yaml").read_text(encoding="utf-8")
+    assert ('"scripts/check_pr_perimeter.py", "{pr_number}", "--scan-thread"'
+            in registry)
+    umbrella = (_repo_root() / ".github" / "workflows" /
+                "always-on-guards.yml").read_text(encoding="utf-8")
+    assert "check_pr_perimeter.py" not in umbrella
 
 
 def test_perimeter_workflow_rescued_by_universal_sweep():
@@ -2556,51 +2525,31 @@ def test_13246_paths_filter_excludes_pr_with_perimeter_assertion_off_workflow():
 
 
 def test_13246_metadata_dependent_guard_has_no_paths_filter():
-    """Verrou mecanique : apres le fix de #13246, le bloc `paths:` est absent
-    du declencheur `pull_request` de la surface LIVE du perimeter guard.
+    """Verrou mecanique (#13246) : la surface LIVE du garde de perimetre n'a
+    aucun filtre `paths:`.
 
-    #13384 : la surface live est le declencheur `pull_request`/
-    `pull_request_review` d'always-on-guards.yml (fusion des cinq gardes
-    always-on ; perimeter-review-guard.yml est dormant). Le verrou suit la
-    surface qui s'execute : c'est le `paths:` de l'umbrella qui desarmerait
-    les SIX organes metadata qu'il porte.
+    Depuis #25510, cette surface est `always-on-guards-edited.yml` et l'entree
+    du registre de la voie rapide ; le verrou les suit toutes les deux.
 
     Meme contrat que `test_13232_metadata_dependent_guard_has_no_paths_filter`
-    dans `test_variation_tag_required.py` (cf. #13234 tranche 1c), cible
-    sur le 3eme garde METADONNEE-dependant : perimeter-review-guard lit une
-    METADONNEE (assertion dans le body / une review) et la confronte au DIFF
+    dans `test_variation_tag_required.py` (cf. #13234 tranche 1c) : le garde lit
+    une METADONNEE (assertion dans le body / une review) et la confronte au DIFF
     (gh pr view --json files). La surface nominale est toute PR portant une
-    assertion -- paths-filter DESARME le garde (#13232).
+    assertion -- un filtre par chemins DESARME le garde (#13232).
 
-    Si un futur editeur re-ajoute un `paths:` pour « gagner du CI », ce test
-    rougit.
+    Si un futur editeur ajoute un `paths:` pour « gagner du CI », ce test rougit.
     """
-    import re
-    from pathlib import Path
+    yaml = pytest.importorskip("yaml")
+    pr = _triggers(PERIMETER_HOST)["pull_request"]
+    assert "paths" not in pr and "paths-ignore" not in pr, pr
 
-    wf_path = (
-        Path(__file__).resolve().parent.parent.parent
-        / ".github" / "workflows" / "always-on-guards.yml"
-    )
-    text = wf_path.read_text(encoding="utf-8")
+    registry = yaml.safe_load(
+        (_repo_root() / "scripts" / "ci" / "fast_lane_registry.d" /
+         "pilot.yaml").read_text(encoding="utf-8"))
+    guard = [g for g in registry["guards"]
+             if g["name"] == "perimeter review guard (#11268)"]
+    assert len(guard) == 1 and guard[0]["paths"] == []
 
-    # Sanity check #1 : le fichier existe et contient le declencheur.
-    assert "pull_request:" in text, "Workflow doit declarer pull_request."
-
-    # Recherche : `paths:` a exactement 4 espaces en debut de ligne (= sous
-    # `pull_request:` ou `pull_request_review:`). Ancre la fin de ligne pour
-    # eviter les faux positifs (commentaires contenant le mot).
-    paths_blocks = re.findall(r"^    paths:\s*$", text, flags=re.MULTILINE)
-    assert len(paths_blocks) == 0, (
-        f"always-on-guards.yml porte {len(paths_blocks)} bloc(s) `paths:` "
-        "a 4 espaces (= sous `pull_request:` ou `pull_request_review:`). "
-        "C'est le defaut que #13246 tranche : le verdict du garde perimeter "
-        "depend d'une METADONNEE (assertion dans le body / une review), pas "
-        "du diff. Un paths-filter sur l'umbrella desarmerait en bloc les "
-        "organes metadata qu'elle porte (tag, light-cap, genre-signals, "
-        "lane-claim) : un workflow saute par `paths:` ne poste AUCUN "
-        "check-run. Cf #13232."
-    )
 
 def test_normalize_rest_files_maps_filename_to_path():
     """#13357: fetch_report moved to the paginated REST endpoint (gh pr view
@@ -3329,7 +3278,7 @@ def test_13610_symbol_predicate_unit_pair():
 # The two propres are deliberately NOT scripts/check_pr_perimeter.py, so the
 # #12201 self-hosting exemption (skip equality on a PR that edits the guard)
 # never fires -- here we exercise the ordinary subtraction path.
-_CARRIED_13637 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-7-TTS-Voice-Benchmark.ipynb"
+_CARRIED_13637 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb"
 _FILES_13637 = [
     {"path": _CARRIED_13637, "additions": 2708, "deletions": 2708},
     {"path": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
@@ -3380,7 +3329,7 @@ def test_13637_report_renders_carried_note_and_stale_signal():
     lines = format_report(report, None).splitlines()
     assert any("Périmètre effectif : 2 fichier(s)" in l for l in lines)
     assert any("dont 1 charrié(s)" in l for l in lines)
-    assert any("04-7-TTS-Voice-Benchmark.ipynb" in l for l in lines)
+    assert any("Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in l for l in lines)
     assert any("STALE-BASE" in l for l in lines)
     assert any("2 j" in l for l in lines), "48 h must render as ~2 j (days bound)"
 
@@ -3407,9 +3356,9 @@ def test_13637_report_omits_age_when_unresolvable():
     # merged -- the displaced defect #13637 step 1+3 exists to close.
     cardinal = [l for l in lines if l.lstrip().startswith("— dont")]
     assert len(cardinal) == 1
-    assert "04-7-TTS-Voice-Benchmark.ipynb" not in cardinal[0]
+    assert "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" not in cardinal[0]
     assert any(
-        "04-7-TTS-Voice-Benchmark.ipynb" in l
+        "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in l
         and l.lstrip().startswith("— charrié(s) de main")
         for l in lines
     ), "carried paths must be enumerated on the dedicated line"
@@ -3814,6 +3763,103 @@ def test_pr_diff_text_fails_closed_on_other_gh_error(monkeypatch):
         cpp._pr_diff_text(101)
 
 
+# ---------------------------------------------------------------------------
+# #25085 — `gh pr diff` refuse le diff pour raison de TAILLE (HTTP 406).
+# ---------------------------------------------------------------------------
+def test_pr_diff_text_falls_back_empty_on_size_cap(monkeypatch, capsys):
+    """#25085: le plafond de TAILLE du diff (`PullRequest.diff too_large`,
+    HTTP 406) est le jumeau du plafond de NOMBRE de fichiers -- il doit etre
+    degrade de la meme facon. Le garde perdait une mesure DISPONIBLE (la liste
+    paginee des fichiers) et rendait "PERIMETRE NON MESURABLE" sur une PR
+    parfaitement mesurable. Mesure : #24992, patch de 20 988 lignes."""
+    import check_pr_perimeter as cpp
+
+    def fake_rc(args):
+        return 1, "", (
+            "gh error: could not find pull request diff: HTTP 406: "
+            "PullRequest.diff too_large "
+            "(https://api.github.com/repos/jsboige/CoursIA/pulls/24992)"
+        )
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
+    assert cpp._pr_diff_text(24992) == ""
+    err = capsys.readouterr().err
+    assert "plafond de TAILLE" in err, err
+    # l'avertissement doit dire CE QUI n'a pas ete vu (les baseline-moves),
+    # pas laisser croire que le perimetre est inconnu.
+    assert "baseline-moves" in err, err
+
+
+def test_pr_diff_text_size_cap_is_narrow(monkeypatch):
+    """Un 406 qui n'est PAS un refus de TAILLE reste fail-closed : le filet
+    reconnait des signatures precisees, il n'elargit pas a la prose."""
+    import check_pr_perimeter as cpp
+
+    def fake_rc(args):
+        return 1, "", "gh error: HTTP 406: Not Acceptable"
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
+    with pytest.raises(SystemExit):
+        cpp._pr_diff_text(101)
+
+
+# ---------------------------------------------------------------------------
+# #28874 — `gh pr diff` refuse de CALCULER le diff (HTTP 422).
+# ---------------------------------------------------------------------------
+def test_pr_diff_text_falls_back_empty_on_computation_cap(monkeypatch, capsys):
+    """#28874: GitHub renonce a calculer le diff (`HTTP 422: this diff is
+    taking too long to generate`, `PullRequest.diff not_available`) alors que
+    `/pulls/N/files` repond en 0,9 s. Le garde rendait "PERIMETRE NON
+    MESURABLE" sur une PR dont il lisait le perimetre parfaitement : il perdait
+    la seule detection des mouvements de seuils, qui est consultative.
+    Mesure : #28393, 97 fichiers, trois tentatives, deux tetes."""
+    import check_pr_perimeter as cpp
+
+    def fake_rc(args):
+        return 1, "", (
+            "gh error: HTTP 422: Server Error: Sorry, this diff is taking too "
+            "long to generate (https://api.github.com/graphql); "
+            "PullRequest.diff not_available"
+        )
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
+    assert cpp._pr_diff_text(28393) == ""
+    err = capsys.readouterr().err
+    assert "CALCULER" in err, err
+    # l'avertissement doit dire CE QUI n'a pas ete vu (les baseline-moves) ET
+    # par ou le perimetre est lu, pas laisser croire qu'il est inconnu.
+    assert "baseline-moves" in err, err
+    assert "/pulls/28393/files" in err, err
+
+
+def test_pr_diff_text_computation_cap_is_narrow(monkeypatch):
+    """Le filet du refus de CALCUL reste etroit, et ne reconnait PAS
+    l'orthographe de transport (`stream error ... CANCEL; received from peer`) :
+    elle nomme le flux qui s'est ferme, pas la panne qui l'a ferme, et peut
+    porter n'importe quel autre refus."""
+    import check_pr_perimeter as cpp
+
+    def fake_rc(args):
+        return 1, "", (
+            "gh error: HTTP 422: Validation Failed: something else entirely"
+        )
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
+    with pytest.raises(SystemExit) as exc:
+        cpp._pr_diff_text(101)
+    # fail-closed = exit 2, pas l'exit 0 du verdict UNKNOWN : la difference
+    # compte, un refus inconnu n'a pas le droit de degrader en silence.
+    assert exc.value.code == 2, exc.value.code
+
+    def fake_transport_rc(args):
+        return 1, "", "stream error: stream ID 3; CANCEL; received from peer"
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_transport_rc)
+    with pytest.raises(SystemExit) as exc:
+        cpp._pr_diff_text(101)
+    assert exc.value.code == 2, exc.value.code
+
+
 # --- #16085 : cardinal anaphorique delimite + provenance relayee en SHA ------
 
 FILES_16085_A = [
@@ -4041,6 +4087,96 @@ def test_16162_scan_thread_extracts_founders_without_blocking():
 
 
 # ---------------------------------------------------------------------------
+# #25091 — le compte des deux variantes FR/EN d'un fichier n'est pas le
+# périmètre de la PR (#24566, faux positif uniquement avec --scan-thread).
+# ---------------------------------------------------------------------------
+FOUNDER_25091_LINE = (
+    "- `Lift` (2) : la formule porte `height` des deux côtés "
+    "(énoncé de théorème, anglais dans les deux fichiers)"
+)
+FR_EN_PAIR_FILES_25306 = [
+    {"path": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Containment.lean"},
+    {"path": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Containment_en.lean"},
+    {"path": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Grid_en.lean"},
+    {"path": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Lift.lean"},
+    {"path": "MyIA.AI.Notebooks/Search/discrepancy_lean/Discrepancy/Komlos/Pullback_en.lean"},
+]
+
+
+def test_25091_two_language_variants_are_not_a_perimeter_claim():
+    files = FR_EN_PAIR_FILES_25306
+    assert check_assertion(files, FOUNDER_25091_LINE) == []
+    assert _additive_line_sum(FOUNDER_25091_LINE) == 0
+    body = FOUNDER_25091_LINE + "\n\n5 fichiers, 9+/10-, **comment-only**"
+    cands, problems = select_candidates(
+        [{"body": body, "kind": "PR body", "author": "jsboige", "source": "body"}],
+        n_files=5,
+    )
+    assert problems is None
+    assert len(cands) == 2
+    assert check_assertion(
+        files, cands[0].text, block=cands[0].block, body_hint=cands[0].body_text
+    ) == []
+
+
+def test_25091_language_context_elsewhere_does_not_mask_wrong_perimeter():
+    files = [{"path": f"f{i}.lean"} for i in range(5)]
+    assert check_assertion(
+        files, "Périmètre : 2 fichiers. Les mentions FR/EN décrivent le contenu."
+    )
+
+
+def test_25091_explicit_wrong_perimeter_stays_blocking_with_language_cue():
+    files = [{"path": f"f{i}.lean"} for i in range(5)]
+    assert check_assertion(
+        files,
+        "Périmètre : 2 fichiers seulement, anglais dans les deux fichiers.",
+    )
+
+
+def test_25091_digit_variant_count_and_existing_16162_guards():
+    assert check_assertion(
+        FR_EN_PAIR_FILES_25306, "Two files: the EN variant of one FR file."
+    ) == []
+    files = [{"path": f"f{i}.lean"} for i in range(5)]
+    assert check_assertion(files, FOUNDER_16147_LINE) == []
+    assert check_assertion(files, FOUNDER_16157_LINE) == []
+
+
+def test_25306_explicit_false_perimeter_stays_blocking_with_real_fr_en_pair():
+    assertion = (
+        "Périmètre : seulement deux fichiers modifiés : le canonique FR et "
+        "son miroir EN."
+    )
+
+    problems = check_assertion(FR_EN_PAIR_FILES_25306, assertion)
+
+    assert any("pretend 2 fichier(s)" in problem for problem in problems)
+
+
+def test_25306_language_variant_phrase_requires_changed_fr_en_pair():
+    unrelated_files = [{"path": f"scripts/module_{index}.py"} for index in range(5)]
+
+    problems = check_assertion(unrelated_files, "anglais dans les deux fichiers")
+
+    assert any("pretend 2 fichier(s)" in problem for problem in problems)
+
+
+def test_25306_language_variant_pair_match_respects_path_case():
+    case_mismatched_files = [
+        {"path": "x/Foo.lean"},
+        {"path": "x/foo_en.lean"},
+        {"path": "x/a.py"},
+        {"path": "x/b.py"},
+        {"path": "x/c.py"},
+    ]
+
+    problems = check_assertion(case_mismatched_files, "anglais dans les deux fichiers")
+
+    assert any("pretend 2 fichier(s)" in problem for problem in problems)
+
+
+# ---------------------------------------------------------------------------
 # #17262-classe (3e surface) — un quota d'API epuise est une NON-MESURE, pas
 # une contradiction de perimetre.
 #
@@ -4170,20 +4306,31 @@ def test_no_workflow_collapses_the_three_outcomes():
     )
 
 
-def test_both_invoking_workflows_branch_on_rc():
-    """Controle positif : les DEUX sites qui portent le garde distinguent
-    rc=1 (contradiction) de rc=2 (mesure impossible). Sans ce controle, un
-    troisieme site pourrait reapparaitre sans que rien ne le remarque."""
+def test_perimeter_owner_branches_on_measurement_result():
+    """The manual site keeps rc=1 distinct from rc=2 (unknown measurement).
+
+    The live site (fast lane) publishes the organ's own log in the check-run,
+    so rc=2 is spelled by the organ; it stays a FAILURE there -- no `warn_rc`,
+    which would turn an unmeasured perimeter into a neutral pass."""
     from pathlib import Path as _Path
 
     root = _Path(__file__).resolve().parents[2]
-    for name in ("perimeter-review-guard.yml", "always-on-guards.yml"):
-        text = (root / ".github" / "workflows" / name).read_text(encoding="utf-8")
-        assert "check_pr_perimeter.py" in text, f"{name} ne porte plus le garde ?"
-        assert '"$rc" -eq 1' in text, (
-            f"{name} ne distingue plus rc=1 : le message de contradiction "
-            "serait rendu pour un echec de mesure (#17273)"
-        )
+    owner = (root / ".github" / "workflows" /
+             "perimeter-review-guard.yml").read_text(encoding="utf-8")
+    umbrella = (root / ".github" / "workflows" /
+                "always-on-guards.yml").read_text(encoding="utf-8")
+    assert "check_pr_perimeter.py" in owner
+    assert '"$rc" -eq 1' in owner
+    assert "check_pr_perimeter.py" not in umbrella
+
+    sys.path.insert(0, str(root / "scripts" / "ci"))
+    try:
+        from fast_lane_registry import PILOT
+    finally:
+        sys.path.remove(str(root / "scripts" / "ci"))
+    guard = {g.name: g for g in PILOT}["perimeter review guard (#11268)"]
+    assert guard.blocking and guard.absorbed and guard.body_lane
+    assert guard.warn_rc == ()
 
 
 # --- #20086 : prose descriptive chiffree ouverte par un verbe de constatation
@@ -4282,3 +4429,269 @@ def test_issue_20086_end_to_end_colon_declaration_still_blocks():
     body = "Perimetre : 4 fichiers : Life.lean, Life_en.lean, Hashlife.lean, Hashlife_en.lean\n"
     cands = _body_candidates(body, 7)
     assert any(c.blocking for c in cands), "la declaration canonique doit bloquer"
+
+
+# ---------------------------------------------------------------------------
+# #22341 : un diff porte par des sequences d'echappement terminal
+# ---------------------------------------------------------------------------
+
+_ESCAPE_REFUSAL = (
+    "gh error: the diff contains terminal escape sequences; "
+    "pass --allow-escape-sequences to output it anyway"
+)
+
+
+def test_escape_sequence_refusal_is_retried_over_a_renderer_free_transport(monkeypatch):
+    """`gh pr diff` refuse d'IMPRIMER un diff porte par des codes ANSI ; le
+    diff, lui, se lit. Le garde ne doit pas perdre sa mesure (#22341).
+
+    Le transport REST n'est PAS dispensé du drapeau : `gh api` refuse le
+    meme diff et honore le meme drapeau (mesure de la review Hermes). Le
+    mock reproduit ce comportement reel : sans le drapeau, l'API repond
+    rc=1 -- ce qui serait un chemin mort."""
+    perim = __import__("check_pr_perimeter")
+    calls = []
+
+    def fake_run_gh_rc(args):
+        calls.append(list(args))
+        if args[0] == "pr" and args[1] == "diff":
+            if "--allow-escape-sequences" in args:
+                return 1, "", "unknown flag: --allow-escape-sequences"
+            return 1, "", _ESCAPE_REFUSAL
+        if args[0] == "api":
+            if "--allow-escape-sequences" in args:
+                return 0, "diff --git a/x b/x\n+ok\n", ""
+            return 1, "", _ESCAPE_REFUSAL
+        return 1, "", "transport inattendu"
+
+    monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
+    monkeypatch.setattr(
+        perim, "_run_gh", lambda args: '{"nameWithOwner": "jsboige/CoursIA"}'
+    )
+    diff = perim._pr_diff_text(22341)
+    assert diff == "diff --git a/x b/x\n+ok\n"
+    assert any(
+        c[:2] == ["pr", "diff"] and "--allow-escape-sequences" in c for c in calls
+    ), "le drapeau dedie doit etre tente"
+    api_calls = [c for c in calls if c[0] == "api"]
+    assert api_calls, "le diff REST sans rendu doit etre tente"
+    assert any(
+        "--allow-escape-sequences" in c for c in api_calls
+    ), "le transport REST doit porter le drapeau, sans lui il echoue aussi"
+
+
+def test_escape_sequence_refusal_survives_a_gh_without_the_flag(monkeypatch):
+    """Un `gh` qui ignore le drapeau bascule sur le diff REST : la mesure
+    reste COMPLETE (le contenu porte les mouvements de baseline)."""
+    perim = __import__("check_pr_perimeter")
+
+    def fake_run_gh_rc(args):
+        if args[0] == "pr" and args[1] == "diff":
+            if "--allow-escape-sequences" in args:
+                return 1, "", "unknown flag: --allow-escape-sequences"
+            return 1, "", _ESCAPE_REFUSAL
+        if args[0] == "api":
+            if "--allow-escape-sequences" in args:
+                return 0, "diff --git a/y b/y\n", ""
+            return 1, "", _ESCAPE_REFUSAL
+        return 1, "", "transport inattendu"
+
+    monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
+    monkeypatch.setattr(
+        perim, "_run_gh", lambda args: '{"nameWithOwner": "jsboige/CoursIA"}'
+    )
+    assert perim._pr_diff_text(22341) == "diff --git a/y b/y\n"
+
+
+def test_the_rest_transport_falls_back_to_the_flagless_call_on_an_old_gh(monkeypatch):
+    """Un `gh` ancien ne connait pas le drapeau ("unknown flag") mais ne
+    refuse PAS l'API : l'appel sans drapeau est alors le transport qui
+    reussit (mesure : gh 2.83.2, rc=0, 69 672 octets, 11 ESC)."""
+    perim = __import__("check_pr_perimeter")
+    calls = []
+
+    def fake_run_gh_rc(args):
+        calls.append(list(args))
+        if args[0] == "pr" and args[1] == "diff":
+            if "--allow-escape-sequences" in args:
+                return 1, "", "unknown flag: --allow-escape-sequences"
+            return 1, "", _ESCAPE_REFUSAL
+        if args[0] == "api":
+            if "--allow-escape-sequences" in args:
+                return 1, "", "unknown flag: --allow-escape-sequences"
+            return 0, "diff --git a/z b/z\n", ""
+        return 1, "", "transport inattendu"
+
+    monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
+    monkeypatch.setattr(
+        perim, "_run_gh", lambda args: '{"nameWithOwner": "jsboige/CoursIA"}'
+    )
+    assert perim._pr_diff_text(22341) == "diff --git a/z b/z\n"
+    api_calls = [c for c in calls if c[0] == "api"]
+    assert any("--allow-escape-sequences" in c for c in api_calls)
+    assert any("--allow-escape-sequences" not in c for c in api_calls)
+
+
+def test_the_rest_transport_without_the_flag_measures_nothing(monkeypatch):
+    """Controle NEGATIF du filet : si le transport REST perd le drapeau, il
+    echoue comme le refuse l'ecrit le reelle -- le garde ne doit alors
+    RIEN mesurer (fail-closed, rc=2), et non fabriquer une reponse
+    d'API que l'instrument reel ne rend pas (#22341, review Hermes)."""
+    perim = __import__("check_pr_perimeter")
+
+    def fake_run_gh_rc(args):
+        if args[0] == "pr" and args[1] == "diff":
+            return 1, "", _ESCAPE_REFUSAL
+        if args[0] == "api":
+            return 1, "", _ESCAPE_REFUSAL
+        return 1, "", "transport inattendu"
+
+    monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
+    monkeypatch.setattr(
+        perim, "_run_gh", lambda args: '{"nameWithOwner": "jsboige/CoursIA"}'
+    )
+    with pytest.raises(SystemExit) as exc:
+        perim._pr_diff_text(22341)
+    assert exc.value.code == 2
+
+
+def test_an_unrelated_gh_failure_stays_fail_closed(monkeypatch):
+    """Le contrat fail-closed tient pour toute AUTRE echec : seule la
+    signature reconnue ouvre un transport de repli."""
+    perim = __import__("check_pr_perimeter")
+    monkeypatch.setattr(
+        perim, "_run_gh_rc", lambda args: (1, "", "gh error: HTTP 404: Not Found")
+    )
+    with pytest.raises(SystemExit) as exc:
+        perim._pr_diff_text(22341)
+    assert exc.value.code == 2
+
+
+def test_a_readable_diff_is_never_re_fetched(monkeypatch):
+    """Cas nominal : un `gh pr diff` qui reussit ne declenche aucun repli."""
+    perim = __import__("check_pr_perimeter")
+    calls = []
+
+    def fake_run_gh_rc(args):
+        calls.append(list(args))
+        return 0, "diff --git a/z b/z\n", ""
+
+    monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
+    assert perim._pr_diff_text(22341) == "diff --git a/z b/z\n"
+    assert len(calls) == 1
+
+
+def _verdict_30267(body):
+    files = [{'path': f'f{i}.py', 'additions': 1, 'deletions': 0} for i in range(5)]
+    items = [{'kind': 'PR body', 'author': 'a', 'source': 'body', 'body': body}]
+    candidats, _ = select_candidates(items, n_files=len(files))
+    blocs, signaux = [], []
+    for c in candidats:
+        for problem in check_assertion(files, c.text, block=c.block, body_hint=c.body_text):
+            (blocs if c.blocking and not is_downgradable_mismatch(c, problem) else signaux).append(problem)
+    return candidats, blocs, signaux
+
+
+def test_30267_hors_perimetre_ne_bloque_pas():
+    candidats, blocs, _ = _verdict_30267('## Hors périmètre\nNe renomme pas 2114 fichiers.\n')
+    assert candidats == [] and blocs == []
+
+
+def test_30267_hors_perimetre_ne_valide_pas_compte_errone():
+    candidats, blocs, signaux = _verdict_30267('## Périmètre\n4 fichiers modifiés.\n\n## Hors périmètre\n5 fichiers exclus.\n')
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs and not signaux
+
+
+@pytest.mark.parametrize('titre', ['Hors périmètre', 'Hors perimetre', 'Hors scope', 'Out of scope', 'Out-of-scope', 'Excluded from scope', 'Outside the scope'])
+def test_30267_sections_sous_titres_et_fin(titre):
+    body = f'## {titre}\n2114 fichiers exclus.\n### Détails\n7 fichiers hors sujet.\n## Périmètre\n4 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_titres_fictifs_dans_fence_et_retour_hierarchique():
+    body = '```md\n## Hors périmètre\n```\n4 fichiers modifiés.\n## Hors périmètre\n5 fichiers exclus.\n### Périmètre\n5 fichiers exclus encore.\n# Suite\n3 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.', '3 fichiers modifiés.']
+    assert len(blocs) == 2
+
+
+def test_30267_titre_setext():
+    candidats, blocs, _ = _verdict_30267('Hors périmètre\n---------------\n2114 fichiers exclus.\n\nPérimètre\n----------\n4 fichiers modifiés.\n')
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_separateur_apres_item_ne_rouvre_pas_perimetre():
+    body = '## Hors périmètre\n- premier point\n---\n- 5 fichiers exclus\n## Périmètre\n4 fichiers modifiés.\n'
+    candidats, blocs, signaux = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs and not signaux
+
+
+@pytest.mark.parametrize('body', [
+    '<!--\n## Hors périmètre\n-->\n\n4 fichiers modifiés.',
+    '    Hors périmètre\n---\n\n4 fichiers modifiés.',
+    '\tHors périmètre\n---\n\n4 fichiers modifiés.',
+])
+def test_30267_titre_litteral_ne_masque_pas_assertion(body):
+    candidats, blocs, _ = _verdict_30267(body)
+    assert any(c.text == '4 fichiers modifiés.' for c in candidats)
+    assert blocs
+
+
+def test_30267_titre_avec_commentaire_ferme_rend_assertion_visible():
+    body = '## Hors périmètre\n2114 fichiers exclus.\n\n## Périmètre <!-- note -->\n4 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_commentaire_cite_inline_nouvre_pas_bloc():
+    body = 'Référence de syntaxe `<!--`.\n\n## Hors périmètre\n2114 fichiers exclus.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert candidats == [] and not blocs
+
+
+@pytest.mark.parametrize('body', [
+    'Juste une mention du\nHors périmètre\n---\n\n4 fichiers modifiés.',
+    '<pre>\n## Hors périmètre\n</pre>\n\n4 fichiers modifiés.',
+    '<script>\n## Hors périmètre\n</script>\n\n4 fichiers modifiés.',
+])
+def test_30267_setext_multiligne_ou_html_litteral(body):
+    candidats, blocs, _ = _verdict_30267(body)
+    assert any(c.text == '4 fichiers modifiés.' for c in candidats)
+    assert blocs
+
+
+def test_30267_lignes_cr_preservent_indice():
+    from check_pr_perimeter import _extract_line_candidates
+    texte = "## Hors périmètre\r2114 fichiers exclus.\r## Périmètre\r4 fichiers modifiés."
+    assert _extract_line_candidates(texte) == [(3, "4 fichiers modifiés.")]
+
+
+def test_30267_commentaire_multiligne_avant_rubrique_exclue():
+    # #30267: le commentaire multiligne precede le titre « Hors périmètre ».
+    # Avant la fermeture correcte, le garde restait « dans le commentaire »
+    # jusqu'en fin de body : aucune rubrique n'etait detectee, le compte
+    # exclus (2114) n'etait pas masque, et deux erreurs s'affichaient.
+    body = ('<!--\nnote de bas de page\n-->\n'
+            '## Hors périmètre\n2114 fichiers exclus.\n\n'
+            '## Périmètre\n4 fichiers modifiés.\n')
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_commentaire_multiligne_dans_rubrique_exclue():
+    # #30267: le commentaire multiligne est dans la rubrique « Hors périmètre
+    # », avant le retour à « Périmètre ». Avant la fermeture correcte, le
+    # retour à « Périmètre » n'etait pas detecte, la rubrique exclue restait
+    # active et le compte de 4 fichiers etait masque (code 0, aucune assertion).
+    body = ('## Hors périmètre\n<!--\ncommentaire dans la rubrique exclue\n-->\n'
+            '## Périmètre\n4 fichiers modifiés.\n')
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs

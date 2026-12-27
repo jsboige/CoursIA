@@ -1,0 +1,244 @@
+# Conformité différentielle de GameTheory-15f-CoalitionGauche2024 (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Le carnet Python s'ouvre sur 1 cellule(s) `raw` de vignette : son `cell:`
+# est l'index brut, soit le numéro de cellule plus 1. Les identifiants, les
+# descriptions et les notes ci-dessous numérotent les cellules sans elle.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c1_text: lignes déclarées par la spec (#33490, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Module cooperative_games charge depuis », « Import reussi! » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « cooperative_games reimplemente en std dans ce carnet » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** : le jumeau Rust réimplémente cooperative_games en std, sans import de module ; **propres à Rust** : message vrai sur la réimplémentation std, sans équivalent côté source -- 1 mesure de séquence
+#   - c3: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c12: figure côté Python, aucune ligne chiffrée à comparer
+#   - c24: tableau pandas côté Python (pas une figure) ; mesuré le 2026-12-23 (myia-ai-01:vllm, #33768) : c24_table, trois carnets
+#   - c26: tableau pandas côté Python (pas une figure) ; mesuré le 2026-12-23 (myia-ai-01:vllm, #33768) : c26_table, Python et Rust, C# déclaré absent (deux décimales)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c1_text : lignes déclarées par la spec (#33490, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Module cooperative_games charge depuis », « Import reussi! » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « cooperative_games reimplemente en std dans ce carnet » (1 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : **absentes côté Rust** : le jumeau Rust réimplémente cooperative_games en std, sans import de module ; **propres à Rust** : message vrai sur la réimplémentation std, sans équivalent côté source
+- name: "GameTheory-15f-CoalitionGauche2024"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1 : séquence identique au jumeau Python après réconciliation des lignes déclarées (0 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#33490, Tolerances, cellule 1))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\AModule\\ cooperative_games\\ charge\\ depuis:\\ GameTheory/cooperative_games/[ \\t]*(?:\\r\\n|\\r|\\n)Import\\ reussi![ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\Acooperative_games\\ reimplemente\\ en\\ std\\ dans\\ ce\\ carnet\\ :\\ 4\\ partis\\ du\\ NFP\\ 2024,\\ 3\\ fonctions\\ de\\ valeur,\\ shapley_value_exact[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c3_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^[ \\t]*(Total\\ des\\ voix\\ \\(1er\\ tour\\)\\ des\\ partis\\ du\\ NFP\\ :\\ 21\\.45%)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^[ \\t]*(Total\\ des\\ voix\\ \\(1er\\ tour\\)\\ des\\ partis\\ du\\ NFP\\ :\\ 21\\.45%)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c3_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^[ \\t]*(Total\\ des\\ sièges\\ des\\ partis\\ du\\ NFP\\ :\\ 177)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^[ \\t]*(Total\\ des\\ sièges\\ des\\ partis\\ du\\ NFP\\ :\\ 177)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 6 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 9 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 15 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 18 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 22 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c24_table
+      description: "Cellule 24, tableau v(S) des 16 coalitions : valeur estimee, sieges mesures sous les deux bornes. Chaque cote porte le texte exact qu'il doit imprimer (tableau pandas cote Python, colonnes alignees cote Rust et C#, autre ordre de lignes en C#). Valeurs lues egales des trois cotes a l'ecriture (16 x 3). Sortie deterministe : deux executions du carnet Rust identiques a l'octet pres."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Coalition\\ \\ Modèle\\ estimé\\ \\ Données\\ —\\ borne\\ basse\\ \\ \\\\(?:\\r?\\n){1,3}0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\(vide\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ (?:\\r?\\n){1,3}1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ LFI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162\\ \\ \\ (?:\\r?\\n){1,3}2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 35\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 152\\ \\ \\ (?:\\r?\\n){1,3}3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\ \\ (?:\\r?\\n){1,3}4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\ \\ (?:\\r?\\n){1,3}5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ LFI\\+PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 90\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 177\\ \\ \\ (?:\\r?\\n){1,3}6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ LFI\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 64\\.9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 170\\ \\ \\ (?:\\r?\\n){1,3}7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ LFI\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 163\\ \\ \\ (?:\\r?\\n){1,3}8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PS\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 65\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 169\\ \\ \\ (?:\\r?\\n){1,3}9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PS\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 160\\ \\ \\ (?:\\r?\\n){1,3}10\\ \\ \\ \\ \\ \\ \\ \\ \\ EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 23\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\ \\ (?:\\r?\\n){1,3}11\\ \\ \\ \\ \\ \\ LFI\\+PS\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\ \\ (?:\\r?\\n){1,3}12\\ \\ \\ \\ \\ \\ \\ LFI\\+PS\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 128\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 178\\ \\ \\ (?:\\r?\\n){1,3}13\\ \\ \\ \\ \\ LFI\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 85\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 172\\ \\ \\ (?:\\r?\\n){1,3}14\\ \\ \\ \\ \\ \\ PS\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 85\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 170\\ \\ \\ (?:\\r?\\n){1,3}15\\ \\ LFI\\+PS\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 180\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\ \\ (?:\\r?\\n){1,3}\\ \\ \\ \\ Données\\ —\\ borne\\ haute\\ \\ (?:\\r?\\n){1,3}0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ (?:\\r?\\n){1,3}1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 50\\ \\ (?:\\r?\\n){1,3}2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33\\ \\ (?:\\r?\\n){1,3}3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ (?:\\r?\\n){1,3}4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ (?:\\r?\\n){1,3}5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 124\\ \\ (?:\\r?\\n){1,3}6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 78\\ \\ (?:\\r?\\n){1,3}7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56\\ \\ (?:\\r?\\n){1,3}8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 79\\ \\ (?:\\r?\\n){1,3}9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56\\ \\ (?:\\r?\\n){1,3}10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\ \\ (?:\\r?\\n){1,3}11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162\\ \\ (?:\\r?\\n){1,3}12\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 142\\ \\ (?:\\r?\\n){1,3}13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 87\\ \\ (?:\\r?\\n){1,3}14\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 101\\ \\ (?:\\r?\\n){1,3}15\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\ ()[ \\t\\r\\n]*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\ \\ \\ Coalition\\ \\ \\ \\ \\ \\ \\ \\ \\ Modèle\\ estimé\\ \\ Données\\ —\\ borne\\ basse\\ Données\\ —\\ borne\\ haute(?:\\r?\\n){1,3}\\ 0\\ \\(vide\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0(?:\\r?\\n){1,3}\\ 1\\ LFI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 50(?:\\r?\\n){1,3}\\ 2\\ PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 35\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 152\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33(?:\\r?\\n){1,3}\\ 3\\ EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7(?:\\r?\\n){1,3}\\ 4\\ PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2(?:\\r?\\n){1,3}\\ 5\\ LFI\\+PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 90\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 177\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 124(?:\\r?\\n){1,3}\\ 6\\ LFI\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 64\\.9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 170\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 78(?:\\r?\\n){1,3}\\ 7\\ LFI\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 163\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56(?:\\r?\\n){1,3}\\ 8\\ PS\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 65\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 169\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 79(?:\\r?\\n){1,3}\\ 9\\ PS\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 160\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56(?:\\r?\\n){1,3}10\\ EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 23\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11(?:\\r?\\n){1,3}11\\ LFI\\+PS\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162(?:\\r?\\n){1,3}12\\ LFI\\+PS\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 128\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 178\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 142(?:\\r?\\n){1,3}13\\ LFI\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 85\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 172\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 87(?:\\r?\\n){1,3}14\\ PS\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 85\\.2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 170\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 101(?:\\r?\\n){1,3}15\\ LFI\\+PS\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 180\\.0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179()[ \\t\\r\\n]*\\Z"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "\\Av\\(S\\)\\ :\\ MODELE\\ ESTIME\\ vs\\ MODELE\\ MESURE\\ \\(sieges\\)(?:\\r?\\n){1,3}================================================================(?:\\r?\\n){1,3}Coalition\\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ Estime\\ \\|\\ \\ Mesure\\ bas\\ \\|\\ \\ Mesure\\ haut(?:\\r?\\n){1,3}\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-(?:\\r?\\n){1,3}\\(vide\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ \\ 0,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0(?:\\r?\\n){1,3}LFI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 40,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 162\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 50(?:\\r?\\n){1,3}PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 35,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 152\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 33(?:\\r?\\n){1,3}LFI\\+PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 90,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 177\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 124(?:\\r?\\n){1,3}EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 15,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7(?:\\r?\\n){1,3}LFI\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 64,9\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 170\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 78(?:\\r?\\n){1,3}PS\\+EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 65,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 169\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 79(?:\\r?\\n){1,3}LFI\\+PS\\+EELV\\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ 162,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 162(?:\\r?\\n){1,3}PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ \\ 5,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2(?:\\r?\\n){1,3}LFI\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 56,2\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 163\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56(?:\\r?\\n){1,3}PS\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 48,8\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 160\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 56(?:\\r?\\n){1,3}LFI\\+PS\\+PCF\\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ 128,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 178\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 142(?:\\r?\\n){1,3}EELV\\+PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 23,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 144\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11(?:\\r?\\n){1,3}LFI\\+EELV\\+PCF\\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 85,2\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 172\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 87(?:\\r?\\n){1,3}PS\\+EELV\\+PCF\\ \\ \\ \\ \\ \\ \\|\\ \\ \\ \\ \\ 85,2\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 170\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 101(?:\\r?\\n){1,3}LFI\\+PS\\+EELV\\+PCF\\ \\ \\|\\ \\ \\ \\ 180,0\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 179\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 179()[ \\t\\r\\n]*\\Z"
+          transform: text
+    - id: c26_table
+      description: "Cellule 26, tableau de Shapley des 4 partis : poids estime et mesure, Shapley estime puis mesure sous les deux bornes (six decimales). Texte exact de chaque cote ; valeurs lues egales cote Python et cote Rust a l'ecriture (4 x 5)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\ \\ Parti\\ \\ Poids\\ —\\ estimé\\ \\(%\\)\\ \\ Poids\\ —\\ mesuré\\ \\(%\\)\\ \\ Shapley\\ —\\ estimé\\ \\ \\\\(?:\\r?\\n){1,3}0\\ \\ \\ LFI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 46\\.107226\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 31\\.578710\\ \\ \\ \\ \\ \\ \\ \\ \\ 66\\.575000\\ \\ \\ (?:\\r?\\n){1,3}1\\ \\ \\ \\ PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 27\\.925408\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 43\\.678683\\ \\ \\ \\ \\ \\ \\ \\ \\ 63\\.691667\\ \\ \\ (?:\\r?\\n){1,3}2\\ \\ EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.198135\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 17\\.139805\\ \\ \\ \\ \\ \\ \\ \\ \\ 34\\.275000\\ \\ \\ (?:\\r?\\n){1,3}3\\ \\ \\ PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.769231\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.602803\\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.458333\\ \\ \\ (?:\\r?\\n){1,3}\\ \\ \\ Shapley\\ —\\ mesuré\\ \\(bas\\)\\ \\ Shapley\\ —\\ mesuré\\ \\(haut\\)\\ \\ (?:\\r?\\n){1,3}0\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 53\\.250000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 70\\.416667\\ \\ (?:\\r?\\n){1,3}1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.583333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 69\\.583333\\ \\ (?:\\r?\\n){1,3}2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40\\.083333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 27\\.416667\\ \\ (?:\\r?\\n){1,3}3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 37\\.083333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.583333\\ \\ ()[ \\t\\r\\n]*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\ \\ \\ Parti\\ \\ Poids\\ —\\ estimé\\ \\(%\\)\\ Poids\\ —\\ mesuré\\ \\(%\\)\\ Shapley\\ —\\ estimé\\ Shapley\\ —\\ mesuré\\ \\(bas\\)\\ Shapley\\ —\\ mesuré\\ \\(haut\\)(?:\\r?\\n){1,3}\\ 0\\ LFI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 46\\.107226\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 31\\.578710\\ \\ \\ \\ \\ \\ \\ \\ 66\\.575000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 53\\.250000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 70\\.416667(?:\\r?\\n){1,3}\\ 1\\ PS\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 27\\.925408\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 43\\.678683\\ \\ \\ \\ \\ \\ \\ \\ 63\\.691667\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 48\\.583333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 69\\.583333(?:\\r?\\n){1,3}\\ 2\\ EELV\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.198135\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 17\\.139805\\ \\ \\ \\ \\ \\ \\ \\ 34\\.275000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 40\\.083333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 27\\.416667(?:\\r?\\n){1,3}\\ 3\\ PCF\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.769231\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.602803\\ \\ \\ \\ \\ \\ \\ \\ 15\\.458333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 37\\.083333\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.583333()[ \\t\\r\\n]*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 25 imprime les memes valeurs arrondies a deux decimales, avec deux arrondis qui tombent en dessous (66,57 pour 66.575000, 34,27 pour 34.275000) : la comparaison stricte a six decimales porte sur Python et Rust."
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 28 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 32 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 34 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 36 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

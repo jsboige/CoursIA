@@ -1,0 +1,10 @@
+bibliotheque: regex
+cote: python
+cibles:
+  - type: crate
+    description: Récursion et anticipation, absentes de la crate `regex`.
+    crate: fancy-regex
+    version: 0.21.0
+    amorce: :dep fancy-regex = "=0.21.0"
+    preuve: docs/reference/rust-ecosystem-amorces.md#fancy-regex
+    source: docs/reference/rust-ecosystem-map.md

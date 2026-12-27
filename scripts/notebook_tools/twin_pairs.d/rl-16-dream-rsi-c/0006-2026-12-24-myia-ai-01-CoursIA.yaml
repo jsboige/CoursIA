@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 9dd7a776f64dedcb2c702280ffce78ad2b2c4ffa
+csharp_sha: 99cd90410978de9eaeb51060c0ba86fbc06081bd
+content_python_sha: 667c97ffda5eb3131f485fb472e3f54b099f7dfedd251f75de50b22e98216652
+content_csharp_sha: ec27e9813169b46fca431fd1b5e655363864077bc5f430a208b41d2c02f6f158
+rust_sha: 8805bae671a2ca6ccecf1fb12ffd6c456561eb37
+content_rust_sha: 6f2df8e9abd90d1729345e045ca22f28b7f28082c5240d93295cf2fe98d5b4e8
+reason: Carnet Rust réexécuté sous evcxr après correction de quatre cellules (ordre
+  des valeurs V de l'itération 1, Eq. 1 en section 5, rattachement de l'ablation à
+  la section 5 du papier, commentaire lots) ; sorties identiques aux sorties commitées,
+  Python et C# inchangés. Attestation unique de la paire pour cette PR, à la place
+  des attestations 0006 à 0008.
+audit_kind: manual

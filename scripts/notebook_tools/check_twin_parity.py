@@ -113,8 +113,19 @@ Usage
     # Compare le registre+blobs au base-ref (avant la PR) vs au HEAD (apres la PR).
     # Le drift pre-existant (deja present au base-ref) n'est PAS comptabilise ici
     # -- il releve d'une PR de rebaseline dediee (cf #8264 batch precedent).
+    # Verdict STALE_BRANCH (#22920) : paire DEPLACEE sur la branche base apres le
+    # fork (registre de la tete declare encore l'ancien chemin). Le rebaseline
+    # --update y serait FAUX (il attesterait un chemin que main a abandonne) --
+    # le remede est `gh pr update-branch`. Compteur dedie `stale_branch`, jamais
+    # compte dans `drift_introduced`.
     python check_twin_parity.py --check --per-pair --base origin/main
     python check_twin_parity.py --check --per-pair --base HEAD~1
+    # en CI sur une PR, `auto` est la base juste : actions/checkout extrait le
+    # merge ref de GitHub, dont le premier parent est le main de l'evenement.
+    # Comparer a `origin/main` (refetch au demarrage du job) classe en
+    # DRIFT_INTRODUCED les paires rebaselinees sur main pendant l'attente en
+    # file (#22292).
+    python check_twin_parity.py --check --per-pair --base auto
     # mode CI cron (volet b #9399) : fleet-wide SANS base ref, breakdown 4 categories.
     # Distinct du check historique : rouge sur N'IMPORTE QUEL drift (legacy ou content),
     # pas seulement DRIFT_or_MISSING. Utilise par .github/workflows/twin-parity-cron.yml.
@@ -127,6 +138,8 @@ Exit codes
          OU zero drift toutes categories (mode --ci-strict --check)
     1 -- un ou plusieurs DRIFT / MISSING (mode --check fleet-wide)
          OU nouveau(s) DRIFT introduit(s) par la PR (mode --check --per-pair)
+         OU paire(s) STALE_BRANCH : deplacee(s) sur la branche base apres le
+         fork (#22920) -- le remede est `gh pr update-branch`, pas un rebaseline
          OU un ou plusieurs drift legacy/content/missing en --ci-strict --check
     2 -- erreur (registre illisible, pas un depot git, paire ou famille inconnue
          pour --check / --verify-recorded-sha)
@@ -144,11 +157,11 @@ Voir aussi
 """
 from __future__ import annotations
 
-import argparse
 import datetime as _dt
 import errno
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -159,6 +172,60 @@ try:
     import yaml
 except ImportError:  # pragma: no cover
     yaml = None
+
+# L'organe des revendications d'ordinal portees par les PRs ouvertes vit a cote
+# de ce fichier (`jumeaux/twin_open_claims.py`) : on l'**importe**, on ne le
+# reimplemente pas (#22299, constat du coordinateur du 2026-11-09 22:50Z).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from jumeaux.twin_open_claims import GhError as OpenClaimsError  # noqa: E402
+from jumeaux.twin_open_claims import collect_open_claims, repo_slug  # noqa: E402
+
+# Tranche T7 (#26364) : la couche CLI et les corps de modes de `_main`
+# vivent dans des modules freres, charges par le meme sys.path que
+# twin_open_claims ci-dessus. Ils n'importent PAS cet organe (injection
+# en parametre) : aucun cycle d'import, aucune double identite.
+from jumeaux import twin_parity_attest  # noqa: E402
+from jumeaux import twin_parity_base  # noqa: E402
+from jumeaux import twin_parity_census  # noqa: E402
+from jumeaux import twin_parity_cli  # noqa: E402
+from jumeaux import twin_parity_fingerprint  # noqa: E402
+from jumeaux import twin_parity_probe  # noqa: E402
+
+# Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
+# (statut, cotes en drift, reference absente, forme des messages) sort dans
+# `scripts/ci/twin_parity_pair.py` : l'organe ne doit pas grossir (cliquet
+# de taille `scripts/ci/script_size_ceilings.d/`).
+try:
+    import twin_parity_pair
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import twin_parity_pair
+
+# Le vocabulaire de comparaison des empreintes est RELU depuis le module pur
+# -- une seule definition, deux consommateurs : `_shas_match` (no-op au
+# --update) ici, le verdict de drift dans le module.
+from twin_parity_pair import _cmp_pair_shas, _twin_base_number  # noqa: E402
+
+# Tranche T7 (#26364) : la COUCHE DE DECISION de la verification du SHA
+# enregistre sort dans `scripts/ci/twin_parity_verify_sha.py` : le statut
+# (OK / MISMATCH / NO_AUDIT), la tolerance metadata-only (#20228), la porte
+# de la sonde de joignabilite, la forme des messages et celle du verdict.
+# Meme shim que `twin_parity_pair` ci-dessus (tests hors scripts/ci/).
+try:
+    import twin_parity_verify_sha
+except ImportError:  # meme shim que twin_parity_pair
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import twin_parity_verify_sha
+
+# Tranche T7 (#26364) : la COUCHE DE DECISION de la derive d'une paire
+# (le MOUVEMENT de chaque cote, la classe de variation de la paire, la forme
+# du verdict) sort dans `scripts/ci/twin_parity_drift.py` : l'organe ne
+# mesure plus que les empreintes (git) et passe les mesures au module pur.
+try:
+    import twin_parity_drift
+except ImportError:  # meme shim que twin_parity_pair
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import twin_parity_drift
 
 # --- pression de fork (#16111) ----------------------------------------------
 # Un `BlockingIOError` (EAGAIN, errno 11) au fork/clone n'est pas une erreur de
@@ -197,6 +264,12 @@ _GIT_TIMEOUT_S = 300
 # 1800 s couvre ces mesures avec une marge d'un facteur 5 et reste tres en deca
 # du delai de job GitHub (6 h) : un vrai blocage sort toujours en rc 3.
 _GIT_HISTORY_TIMEOUT_S = 1800
+# La sonde RESTREINTE AU CHEMIN du carnet (`twin_parity_probe`) a sa propre
+# borne : elle parcourt l'historique d'UN SEUL chemin, mesure a 5 s sur le
+# clone partiel du 2026-12-17 (contre 144 s pour tout l'historique). 300 s
+# laisse passer le cas le plus defavorable mesure et reste bien sous la borne
+# de l'historique : un blocage sort en rc 3, jamais en faux verdict.
+_GIT_PATH_TIMEOUT_S = 300
 
 
 class GitTimeoutError(RuntimeError):
@@ -204,24 +277,29 @@ class GitTimeoutError(RuntimeError):
 
 
 def _run_git(args: list[str], *, cwd=None, text: bool = True,
-             timeout: float | None = None) -> subprocess.CompletedProcess:
+             timeout: float | None = None,
+             extra_env: dict | None = None) -> subprocess.CompletedProcess:
     """`subprocess.run` de git, avec repli borne sur la pression de fork.
 
     Seul `EAGAIN` est retente ; toute autre `OSError` remonte inchangee, pour
     qu'une panne reelle reste visible au lieu d'etre diluee en trois essais.
     Un appel qui depasse sa borne (`timeout`, `_GIT_TIMEOUT_S` par defaut) leve
     `GitTimeoutError` (jamais avale, jamais retente : un remote lent ne se
-    repare pas en relancant).
+    repare pas en relancant). `extra_env` s'ajoute a l'environnement courant.
     """
     borne = _GIT_TIMEOUT_S if timeout is None else timeout
     last_exc = None
+    env = None
+    if extra_env:
+        env = dict(os.environ)
+        env.update(extra_env)
     for attempt in range(_EAGAIN_ATTEMPTS):
         if attempt:
             time.sleep(_EAGAIN_BACKOFF[attempt - 1])
         options = {"encoding": "utf-8", "errors": "replace"} if text else {}
         try:
             return subprocess.run(args, cwd=cwd, capture_output=True, text=text,
-                                  timeout=borne, **options)
+                                  timeout=borne, env=env, **options)
         except subprocess.TimeoutExpired as exc:
             raise GitTimeoutError(
                 f"mesure interrompue : `{' '.join(args)}` n'a pas repondu en "
@@ -298,7 +376,7 @@ def validate_pair_fields(pair: dict) -> list[str]:
             f"(booleen/entier/champ vide refuses) -- documenter POURQUOI la paire "
             f"sort de la convention de numerotation, ou supprimer le champ (#12933)"
         )
-    return errs
+    return errs + twin_parity_base.erreurs_moteurs(pair)  # #34219
 
 
 def _slug(name: str) -> str:
@@ -366,6 +444,16 @@ def _audit_filename(date: str, by: str | None, index: int = 0) -> str:
     return f"{index:04d}-{name}"
 
 
+def _lire_yaml(texte: str):
+    """`yaml.safe_load`, par libyaml quand PyYAML la porte.
+
+    Le registre compte des milliers de petits fichiers (un par paire, un par
+    audit) : l'analyseur ecrit en Python en fait l'essentiel du cout de lecture.
+    `CSafeLoader` construit les memes objets ; sans libyaml, `SafeLoader`.
+    """
+    return yaml.load(texte, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+
+
 def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     """Reconstitue la liste `audits:` depuis les fichiers d'audit separes.
 
@@ -381,32 +469,12 @@ def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
         return []
     audits: list[dict] = []
     for f in sorted(d.glob("*.yaml")):
-        data = yaml.safe_load(f.read_text(encoding="utf-8"))
+        data = _lire_yaml(f.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             audits.append(data)
         elif isinstance(data, list):
             audits.extend(data)
     return audits
-
-
-def _twin_base_number(rel_path: str) -> str | None:
-    """Numero de base d'un jumeau depuis son chemin DECLARE (EPIC #12933).
-
-    Premier groupe de chiffres du basename. Convention du depot : deux jumeaux
-    d'une meme paire partagent ce numero (App-N / SW-N / <Prefixe>-N) ; le
-    suffixe lettre minuscule qui peut suivre (ex. App-10b) designe un compagnon
-    legitime (3e notebook de la serie) et N'EST PAS extrait -- seule la partie
-    numerique compte, un compagnon 10b cote C# face a un 10 cote Python n'est
-    donc PAS une derive de numerotation.
-
-    Retourne None si le basename n'a aucun chiffre (on ne compare pas ce qu'on
-    ne peut pas numeroter). Evalue le chemin tel que DECLARE dans le registre,
-    pas le disque : un renommage unilateral reste visible meme si les deux
-    fichiers existent par ailleurs.
-    """
-    base = str(rel_path).replace("\\", "/").rsplit("/", 1)[-1]
-    m = re.search(r"\d+", base)
-    return m.group(0) if m else None
 
 
 _CSHARP_TOKEN = re.compile(r"[-_][Cc][Ss]harp")
@@ -420,7 +488,7 @@ def python_twin_candidates(csharp_path: str, known_paths: set[str]) -> list[str]
 
         Tweety-10-MLN-CSharp.ipynb      <-> Tweety-10-MLN-Python.ipynb          (suffixe retire)
         Sudoku-07-Norvig-CSharp.ipynb    <-> Sudoku-07-Norvig-Python.ipynb (suffixe substitue)
-        SW-10-CSharp-RDFStar.ipynb      <-> SW-10-Python-RDFStar.ipynb   (position mediale)
+        SW-10-RDFStar-CSharp.ipynb      <-> SW-10-RDFStar-Python.ipynb   (position mediale)
 
     Fonction pure : `known_paths` est l'univers des chemins connus (typiquement
     la sortie de `git ls-files`), pas un acces disque -- testable sans depot.
@@ -465,7 +533,7 @@ def scan_coverage(repo_root: Path, pairs: list) -> dict:
 
     Les `*_output.ipynb` (artefacts d'execution) sont exclus des deux cotes.
     """
-    r = _run_git(["git", "ls-files", "--", "*.ipynb"], cwd=repo_root)
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-files", "--", "*.ipynb"], cwd=repo_root)
     if r.returncode != 0:
         raise SystemExit("Erreur : `git ls-files` a echoue (depot inaccessible ?).")
 
@@ -504,7 +572,7 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
     Accepte un ref arbitraire (HEAD, origin/main, HEAD~1, <sha>, ...) -- permet de
     lire l'etat du depot a un instant donne sans modifier le working tree.
     """
-    r = _run_git(["git", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
     if r.returncode != 0 or not r.stdout.strip():
         return None
     # format : "<mode> <type> <blob_sha>\t<path>"
@@ -515,57 +583,29 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
 
 
 _REACHABLE_OBJECTS: dict[tuple[str, str], set[str]] = {}
+# Memo des objets joignables par CHEMIN : (depot, commit, chemin).
+_REACHABLE_PATH_OBJECTS: dict[tuple[str, str, str], set[str]] = {}
 
 
-def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD") -> bool:
-    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre le reference).
+def _blob_ancestor_in(repo_root: Path, blob_sha: str, ref: str = "HEAD",
+                       rel_path: str | None = None) -> bool:
+    """Vrai si `blob_sha` est accessible depuis `ref` (= un commit ancetre).
 
-    Discrimination cle du fix #11919 : un squash-merge peut re-hasher le git
-    blob SHA d'un notebook sans toucher le contenu didactique. Le recorded
-    `python_sha`/`csharp_sha` pointe alors sur un blob qui n'est PLUS ancre
-    d'aucun commit accessible (orphelin par squash). Mais un cas
-    distinct -- metadata-only drift (Sudoku-08/14 BDD, design-gate #9399
-    critere 2) -- produit lui aussi un recorded blob SHA divergent de HEAD
-    (le `_git_blob_sha` actuel change quand `nb["metadata"]` change, meme si
-    `content_*_sha` est preserve). Les deux cas ont la MEME signature sur
-    `rec_X != cur_X`, mais le deuxieme n'est PAS un orphelin : son blob
-    reste accessible (il est reference par un commit ancetre de HEAD, juste
-    pas le commit HEAD lui-meme).
+    La SONDE elle-meme (les `git rev-list --objects`) vit dans le module frere
+    `twin_parity_probe`, comme la decision de no-op d'`--update` vit dans
+    `twin_parity_base` : cet organe est epingle (plafond de lignes), et la
+    sonde merite d'etre reglee ailleurs (#32699). Sa discrimination
+    ancetre / orphelin par squash y est documentee en entier.
 
-    La discrimination : `git rev-list --objects <ref>` enumere tous les blobs
-    reference par les commits accessibles depuis `<ref>`. Si `blob_sha` y
-    figure, c'est un metadata-only drift (pas un orphelin). Sinon, c'est un
-    orphelin par squash : le rebaseline doit le corriger.
-
-    Cout : `rev-list --objects HEAD` parcourt tout l'historique (~4 s sur
-    CoursIA). Le parcours ne depend que du commit resolu, et la fonction est
-    appelee jusqu'a trois fois par paire : il est donc memorise par
-    (depot, commit).
-
-    Clone partiel : les workflows font leur checkout avec `filter: blob:none`.
-    Sans option, `rev-list --objects` y rapatrie un par un chaque blob absent
-    de l'historique (mesure du 2026-10-14 : 8 slots sur 10 bloques de 45 min a
-    4 h dans ce seul appel). `--missing=print` liste ces blobs sous la forme
-    `?<sha>` sans les telecharger ; l'appartenance se lit de la meme facon.
+    `rel_path` restreint la premiere sonde au chemin du carnet : la question
+    posee porte sur UN chemin, et le parcours de tout l'historique coutait
+    144 s la ou le chemin coutait 5 s. Le resultat ne change pas : quand la
+    sonde restreinte ne voit pas le blob, celle de tout l'historique -- seule
+    a voir un blob porte par un autre chemin (renommage suivi d'une
+    modification) -- fait foi.
     """
-    if not blob_sha or len(blob_sha) != 40:
-        return False
-    head = _run_git(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
-                    cwd=str(repo_root))
-    if head.returncode != 0:
-        return False
-    key = (str(repo_root), head.stdout.strip())
-    reachable = _REACHABLE_OBJECTS.get(key)
-    if reachable is None:
-        r = _run_git(["git", "rev-list", "--objects", "--missing=print", key[1]],
-                     cwd=str(repo_root), timeout=_GIT_HISTORY_TIMEOUT_S)
-        if r.returncode != 0:
-            return False
-        # Chaque ligne est "<sha>", "<sha> <chemin>" ou, pour un objet absent
-        # du clone partiel, "?<sha>".
-        reachable = {line.lstrip("?").split(" ", 1)[0] for line in r.stdout.splitlines()}
-        _REACHABLE_OBJECTS[key] = reachable
-    return blob_sha in reachable
+    return twin_parity_probe.blob_joignable(
+        _self(), repo_root, blob_sha, ref=ref, rel_path=rel_path)
 
 
 def _content_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str | None:
@@ -607,7 +647,104 @@ def _git_show_file(repo_root: Path, git_ref: str, rel_path: str) -> str | None:
     return r.stdout.decode("utf-8", errors="replace")
 
 
-def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path) -> list:
+# Clone partiel (`filter: blob:none` dans les workflows) : `git cat-file` sur
+# un blob absent declenche UN fetch paresseux par objet -- la pathologie que
+# `_blob_ancestor_in` contourne avec `--missing=print`. Ici le blob manque
+# rarement et l'on prefere un echec immediate, classe `indetermine`, a une
+# attente indeterminee par blob. Sans effet sur un clone complet.
+_NO_LAZY_FETCH = {"GIT_NO_LAZY_FETCH": "1"}
+
+
+def _fingerprint_of_blob(repo_root: Path, blob_sha: str | None) -> dict | None:
+    """Empreinte structurelle du carnet au blob historique donne.
+
+    None si le blob n'est plus dans le depot (objet prune, ou absent d'un
+    clone partiel) ou n'est pas un carnet : l'empreinte d'AVANT est alors
+    indisponible, et la classification est `indetermine` -- prudente, jamais
+    presumee symetrique.
+    """
+    # Un blob git est exactement 40 caracteres hexadecimaux (SHA-1). La seule
+    # longueur validait n'importe quelle chaine de 40 caracteres, y compris un
+    # `content_<side>_sha` de 40 caracteres ou une ligne tronquee : elle
+    # rendait alors None sans dire pourquoi (review NanoClaw du 2026-12-04 sur
+    # #30340, R2).
+    if not blob_sha or not re.fullmatch(r"[0-9a-f]{40}", blob_sha):
+        return None
+    r = _run_git(["git", "cat-file", "-p", blob_sha], cwd=str(repo_root), text=False,
+                 extra_env=_NO_LAZY_FETCH)
+    if r.returncode != 0:
+        return None
+    try:
+        nb = json.loads(r.stdout.decode("utf-8", errors="replace"))
+    except (ValueError, TypeError):
+        return None
+    return twin_parity_fingerprint.fingerprint(nb)
+
+
+def _fingerprint_of_ref(repo_root: Path, git_ref: str, rel_path: str) -> dict | None:
+    """Empreinte structurelle du carnet a un ref donne (HEAD par defaut)."""
+    content = _git_show_file(repo_root, git_ref, rel_path)
+    if content is None:
+        return None
+    try:
+        nb = json.loads(content)
+    except (ValueError, TypeError):
+        return None
+    return twin_parity_fingerprint.fingerprint(nb)
+
+
+def classify_pair_drift(repo_root: Path, pair: dict) -> dict:
+    """Mesure et classe ce qui a bouge sur une paire depuis son dernier audit
+    (#22267).
+
+    Le registre atteste « lu a parite le <date> » mais ne dit pas si les cotes
+    ont bouge ensemble. Cette fonction MESURE l'etat de chaque cote DECLARE
+    depuis le dernier audit (empreinte de contenu enregistree contre empreinte
+    de contenu a HEAD ; quand les deux different, le DELTA structurel du cote,
+    empreinte d'avant prise au blob enregistre contre empreinte d'apres prise a
+    HEAD), puis rend la CLASSIFICATION de la variation.
+
+    Tranche T7 (#26364) : la COUCHE DE DECISION sort dans
+    `scripts/ci/twin_parity_drift.py` -- le MOUVEMENT de chaque cote, la
+    CLASSE de variation de la paire et la FORME du verdict. Cette fonction ne
+    fait plus que MESURER (les git blob SHA, les empreintes de contenu et les
+    empreintes structurelles d'avant et d'apres) puis appliquer le verdict.
+
+    Les CLASSES possibles sont `ok`, `non-structurel`, `indetermine`,
+    `non-comparable`, `symetrique`, `divergent` et `asymetrique` ; leur sens,
+    et le motif qui interdit d'ecrire une attestation pour certaines d'entre
+    elles, sont documentes dans le module pur.
+
+    Les 19 triplets du registre (python + csharp + rust) sont mesures sur
+    LEURS trois cotes : un triplet dont le cote rust n'a pas suivi est
+    asymetrique, au meme titre qu'une paire.
+    """
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
+    latest = _latest_audit(pair) or {}
+    mesures: list[twin_parity_drift.MesureCote] = []
+    for label, rel, rec_c, rec_b in (
+        ("python", py, "content_python_sha", "python_sha"),
+        ("csharp", cs, "content_csharp_sha", "csharp_sha"),
+        ("rust", ru, "content_rust_sha", "rust_sha"),
+    ):
+        if not rel:
+            continue
+        # Les MESURES restent ici (git) ; la DECISION part au module pur.
+        mesures.append(twin_parity_drift.MesureCote(
+            side=label,
+            path=rel,
+            rec_content_sha=latest.get(rec_c),
+            rec_blob_sha=latest.get(rec_b),
+            cur_content_sha=_content_sha(repo_root, rel),
+            cur_blob_sha=_git_blob_sha(repo_root, rel),
+            empreinte_avant=_fingerprint_of_blob(repo_root, latest.get(rec_b)),
+            empreinte_apres=_fingerprint_of_ref(repo_root, "HEAD", rel),
+        ))
+    return twin_parity_drift.verdict_drift(pair, latest, mesures)
+
+
+def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
+                          names: set[str] | None = None) -> list:
     """Charge le registre a un ref git arbitraire (HEAD, origin/main, <sha>...).
 
     Robuste a la frontiere de migration #8542 : le base-ref peut etre l'ANCIEN
@@ -617,6 +754,11 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path) -> list
 
     Indispensable au mode `--per-pair --base origin/main` en CI : sur la PR de
     migration elle-meme, origin/main porte encore l'ancien format.
+
+    `names` (#21972) : quand un selecteur `--pair`/`--family` est pose, on ne
+    `git show` que les fichiers des paires visees (et leurs audits), pas les
+    2374 fichiers du registre. `names=None` (mode plein, sans selecteur) ne
+    filtre rien : le parcours integral reste strictement identique.
     """
     if yaml is None:
         raise SystemExit("PyYAML requis pour --per-pair.")
@@ -627,7 +769,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path) -> list
 
     # (1) Le ref porte-t-il le REPERTOIRE file-per-entry ?
     r_ls = _run_git(
-        ["git", "ls-tree", "-r", "--name-only", git_ref, "--", f"{reg_rel}/"],
+        ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--", f"{reg_rel}/"],
         cwd=str(repo_root),
     )
     entries: list = []
@@ -648,18 +790,38 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path) -> list
                     pair_lines.append((fname[:-5], line))
             elif len(parts) == 2 and parts[1].endswith(".yaml"):
                 audit_lines.setdefault(parts[0], []).append(line)
+        # Filtre AVANT lecture (#21972) : avec un selecteur, ne `git show` que
+        # les fichiers de paire des noms demandes (+ leurs audits), pas les 2374
+        # fichiers du registre. Le slug d'un fichier de paire EST `_slug(name)`
+        # (un fichier = une paire, #8542), donc le filtre sur slug == sur name.
+        had_pair_files = bool(pair_lines)
+        if names is not None:
+            wanted_slugs = {_slug(n) for n in names}
+            pair_lines = [(s, l) for (s, l) in pair_lines if s in wanted_slugs]
+            if had_pair_files and not pair_lines:
+                # #28093 : le selecteur a vide la liste = les paires demandees
+                # sont ABSENTES du base-ref (cas normal d'une PR qui ajoute une
+                # paire). Base vide, pas de repli legacy : celui-ci finirait en
+                # « Le registre au base-ref n'est pas une liste » apres avoir
+                # `git show` le REPERTOIRE du registre (listing d'arbre, rc=0).
+                print(
+                    f"[twin-parity] paire(s) absente(s) du base-ref {git_ref} : "
+                    f"{', '.join(sorted(wanted_slugs))} -> base vide pour la comparaison",
+                    file=sys.stderr,
+                )
+                return []
         for slug, line in sorted(pair_lines):
             txt = _git_show_file(repo_root, git_ref, line)
             if txt is None:
                 continue
-            data = yaml.safe_load(txt)
+            data = _lire_yaml(txt)
             if isinstance(data, dict):
                 audits = []
                 for aline in sorted(audit_lines.get(slug, [])):
                     atxt = _git_show_file(repo_root, git_ref, aline)
                     if atxt is None:
                         continue
-                    ad = yaml.safe_load(atxt)
+                    ad = _lire_yaml(atxt)
                     if isinstance(ad, dict):
                         audits.append(ad)
                     elif isinstance(ad, list):
@@ -681,7 +843,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path) -> list
                         atxt = _git_show_file(repo_root, git_ref, aline)
                         if atxt is None:
                             continue
-                        ad = yaml.safe_load(atxt)
+                        ad = _lire_yaml(atxt)
                         if isinstance(ad, dict):
                             audits.append(ad)
                         elif isinstance(ad, list):
@@ -698,15 +860,18 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path) -> list
     # (2) Retombe sur l'ancien mono-fichier `twin_pairs.yaml` (a cote du script).
     legacy_rel = "scripts/notebook_tools/twin_pairs.yaml"
     reg_text_base = _git_show_file(repo_root, git_ref, legacy_rel)
-    if reg_text_base is None:
-        # tente aussi le chemin absolu fourni en --registry (si c'etait un fichier)
+    if reg_text_base is None and reg_rel.endswith(".yaml"):
+        # tente aussi le chemin fourni en --registry, mais SEULEMENT si c'est un
+        # chemin de FICHIER .yaml (#28093) : `git show <ref>:<repertoire>` rend
+        # rc=0 avec un listing d'arbre, que yaml.safe_load ne parse pas en
+        # liste -- d'ou le message trompeur « n'est pas une liste ».
         reg_text_base = _git_show_file(repo_root, git_ref, reg_rel)
     if reg_text_base is None:
         raise SystemExit(
             f"Impossible de lire le registre au base-ref '{git_ref}' "
             f"(ni repertoire {reg_rel}/ ni fichier legacy twin_pairs.yaml)."
         )
-    data_base = yaml.safe_load(reg_text_base)
+    data_base = _lire_yaml(reg_text_base)
     if not isinstance(data_base, list):
         raise SystemExit("Le registre au base-ref n'est pas une liste.")
     return data_base
@@ -750,7 +915,7 @@ def load_registry(path: Path) -> list:
         for f in sorted(path.glob("*.yaml")):
             if f.name.startswith("_"):
                 continue
-            data = yaml.safe_load(f.read_text(encoding="utf-8"))
+            data = _lire_yaml(f.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 # Nouvelle forme file-per-audit (#14911) : si un sous-repertoire
                 # `<slug>/` porte des fichiers d'audit, reconstitue `audits:` et
@@ -782,7 +947,7 @@ def load_registry(path: Path) -> list:
                     entries.append(item)
             # None (fichier de commentaires) ou autre type -> ignore
         return entries
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = _lire_yaml(path.read_text(encoding="utf-8"))
     if not isinstance(data, list):
         raise SystemExit("Erreur : le registre (fichier) doit etre une liste de paires.")
     return data
@@ -794,111 +959,50 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
     status in {OK, DRIFT, NUMBERING-DRIFT, MISSING}. details = liste de chaines
     explicatives. `git_ref` permet de checker a un instant arbitraire (HEAD,
     origin/main, <sha>...).
+
+    `drift_sides` (#23020) = les COTES en drift a cette ref ("python" /
+    "csharp"), sous forme de liste triee. Le `status` agrege ne dit pas quel
+    jumeau a bouge : sans ce detail par cote, un drift AJOUTE par la PR sur
+    un jumeau pouvait etre classe "pre-existant" des lors que la paire etait
+    deja en drift sur l'AUTRE jumeau.
+
+    Tranche T7 (#26364) : la DECISION (statut, cotes en drift, reference
+    absente, forme des messages) vit dans `scripts/ci/twin_parity_pair.py`.
+    Cette fonction ne fait que MESURER (les git blob SHA et, si l'audit les
+    porte, les empreintes de contenu) puis appliquer le verdict.
     """
-    name = pair.get("name", "?")
-    py = pair["python"]
-    cs = pair["csharp"]
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
     audit = _latest_audit(pair)
-    rec_py = audit.get("python_sha")
-    rec_cs = audit.get("csharp_sha")
 
     cur_py = _git_blob_sha(repo_root, py, git_ref)
-    cur_cs = _git_blob_sha(repo_root, cs, git_ref)
+    cur_cs = _git_blob_sha(repo_root, cs, git_ref) if cs else None
+    cur_ru = _git_blob_sha(repo_root, ru, git_ref) if ru else None
 
-    details = []
-    status = "OK"
-
-    if cur_py is None:
-        details.append(f"Python MANQUANT dans git : {py}")
-        status = "MISSING"
-    if cur_cs is None:
-        details.append(f"C# MANQUANT dans git : {cs}")
-        status = "MISSING"
-
-    # Verdict NUMBERING-DRIFT (EPIC #12933) : numeros de base distincts entre
-    # les jumeaux DECLARES. Evalue AVANT la comparaison de SHAs : si la
-    # numerotation a diverge, la paire est cassee a un niveau plus fondamental
-    # que l'empreinte de contenu -- realigner les numeros (rename) changera de
-    # toute facon les chemins et rendra la comparaison SHA courante caduque.
-    # MISSING garde la priorite (fichier absent = le cas le plus severe ; le
-    # detail de numerotation reste alors seulement informatif, non emis).
-    num_py = _twin_base_number(py)
-    num_cs = _twin_base_number(cs)
-    if status == "OK" and num_py is not None and num_cs is not None and num_py != num_cs:
-        ne_raw = pair.get("numbering_exception")
-        ne = ne_raw.strip() if isinstance(ne_raw, str) else ""
-        if ne:
-            details.append(
-                f"Numerotation divergente documentee : python base={num_py} vs "
-                f"csharp base={num_cs} -- exception : {ne}"
-            )
-        else:
-            details.append(
-                f"Numero de base divergent : python={num_py} ({py}) vs "
-                f"csharp={num_cs} ({cs}) -- renommage unilateral (classe #5361) ou "
-                f"declaration erronee. Realigner les numeros, OU documenter la "
-                f"divergence via `numbering_exception: <raison>` dans l'entree du "
-                f"registre (#12933)."
-            )
-            status = "NUMBERING-DRIFT"
-
-    # content_*_sha (#9399 volet c) : metadata-immune. Calcules LAZILY -- UNIQUEMENT
-    # quand l'audit les a enregistrees. Les paires legacy (aucune content_*_sha
-    # enregistree) tombent sur les git blob SHA sans payer le surcout d'un git show
-    # + json.loads par carnet ; ainsi la flotte actuelle (entierement legacy) garde
-    # sa perf d'avant volet (c). Seules les paires --update'ees (rollout progressif)
-    # declenchent le calcul metadata-immune.
-    use_content = (audit.get("content_python_sha") is not None
-                   and audit.get("content_csharp_sha") is not None)
+    # Les empreintes de CONTENU (#9399 volet c) ne se calculent que si
+    # l'audit les enregistre : la PORTE est une decision, elle est rendue par
+    # le module pur. Les paires legacy (aucune content_*_sha enregistree)
+    # tombent sur les git blob SHA sans payer le surcout d'un git show +
+    # json.loads par carnet ; ainsi la flotte actuelle (entierement legacy) garde
+    # sa perf d'avant volet (c).
+    use_content, use_content_cs, use_content_ru = twin_parity_pair.porte_empreinte_contenu(
+        audit, (py, cs, ru))
     cur_cpy = _content_sha(repo_root, py, git_ref) if use_content else None
-    cur_ccs = _content_sha(repo_root, cs, git_ref) if use_content else None
+    cur_ccs = _content_sha(repo_root, cs, git_ref) if use_content_cs else None
+    cur_cru = _content_sha(repo_root, ru, git_ref) if use_content_ru else None
 
-    if status == "OK":
-        # Verdict DRIFT : preferer les content_*_sha (metadata-immunes) quand
-        # l'audit les enregistre ; sinon retomber sur les git blob SHA (legacy).
-        # Un tampon metadata.cost seul -> content inchange -> PAS de DRIFT
-        # (faux positif). Un fix de prose / re-exec -> content change -> DRIFT
-        # (vrai positif, critere d'acceptation ai-01 #9399).
-        rec_cpy, rec_ccs = _cmp_pair_shas(audit)
-        if use_content:
-            py_drift = (cur_cpy is not None and cur_cpy != rec_cpy)
-            cs_drift = (cur_ccs is not None and cur_ccs != rec_ccs)
-            no_baseline = (cur_cpy is None or cur_ccs is None)
-            if py_drift:
-                details.append(f"Python a drift (content) : {str(rec_cpy)[:8]} -> {cur_cpy[:8]}")
-            if cs_drift:
-                details.append(f"C# a drift (content) : {str(rec_ccs)[:8]} -> {cur_ccs[:8]}")
-        else:
-            py_drift = (rec_py is not None and cur_py != rec_py)
-            cs_drift = (rec_cs is not None and cur_cs != rec_cs)
-            no_baseline = (rec_py is None or rec_cs is None)
-            if py_drift:
-                details.append(f"Python a drift : {rec_py[:8]} -> {cur_py[:8]}")
-            if cs_drift:
-                details.append(f"C# a drift : {rec_cs[:8]} -> {cur_cs[:8]}")
-        if no_baseline:
-            details.append("Pas de last_audit_sha enregistre (--update requis)")
-        if py_drift or cs_drift or no_baseline:
-            status = "DRIFT"
-
-    return {
-        "name": name,
-        "family": pair.get("family", "?"),
-        "python": py,
-        "csharp": cs,
-        "parity_level": pair.get("parity_level", "?"),
-        "bridge_verdict": pair.get("bridge_verdict"),
-        "status": status,
-        "current_python_sha": cur_py,
-        "current_csharp_sha": cur_cs,
-        "current_content_python_sha": cur_cpy,
-        "current_content_csharp_sha": cur_ccs,
-        "recorded_python_sha": rec_py,
-        "recorded_csharp_sha": rec_cs,
-        "last_audit_date": audit.get("date"),
-        "last_audit_by": audit.get("by"),
-        "details": details,
-    }
+    return twin_parity_pair.verdict_paire(
+        pair,
+        audit,
+        (py, cs, ru),
+        twin_parity_pair.Empreintes(
+            blob_python=cur_py,
+            blob_csharp=cur_cs,
+            blob_rust=cur_ru,
+            contenu_python=cur_cpy,
+            contenu_csharp=cur_ccs,
+            contenu_rust=cur_cru,
+        ),
+    )
 
 
 def update_pair(
@@ -928,21 +1032,28 @@ def update_pair(
     ai-01 2026-08-04T23:23Z sur #9399 : « ne les rebaselinez pas avec
     --update ; deux disparaitront d'eux-memes avec volet (c) »).
     """
-    py = pair["python"]
-    cs = pair["csharp"]
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)  # cotes declares (#27098)
     cur_py = _git_blob_sha(repo_root, py)
-    cur_cs = _git_blob_sha(repo_root, cs)
+    cur_cs = _git_blob_sha(repo_root, cs) if cs else None
+    cur_ru = _git_blob_sha(repo_root, ru) if ru else None
     # content_*_sha (#9399 volet c) : SHA-256 du notebook sans nb["metadata"].
     cur_cpy = _content_sha(repo_root, py)
-    cur_ccs = _content_sha(repo_root, cs)
+    cur_ccs = _content_sha(repo_root, cs) if cs else None
+    cur_cru = _content_sha(repo_root, ru) if ru else None
     audit = {
         "date": date or _dt.date.today().isoformat(),
         "by": by or _latest_audit(pair).get("by", "manual"),
         "python_sha": cur_py,
-        "csharp_sha": cur_cs,
+        **({"csharp_sha": cur_cs} if cs else {}),  # cote declare seul (#27098)
         "content_python_sha": cur_cpy,
-        "content_csharp_sha": cur_ccs,
+        **({"content_csharp_sha": cur_ccs} if cs else {}),
     }
+    # Empreintes du cote rust SEULEMENT si la paire le declare : les audits des
+    # paires binaires P/C restent byte-identiques (pas de cle rust parasite
+    # dans les ~158 fichiers existants au premier --update).
+    if ru:
+        audit["rust_sha"] = cur_ru
+        audit["content_rust_sha"] = cur_cru
     # No-op detection : si les SHAs de comparaison (content_sha d'abord, puis
     # git blob SHA en fallback legacy) sont identiques au `_latest_audit`
     # actuel, le rebaseline n'apporterait aucune information nouvelle -- c'est
@@ -967,12 +1078,29 @@ def update_pair(
     # signature `rec_X != cur_X` -- sans cette discrimination, le fix
     # violerait le design-gate #9399 critere 2 (metadata-only drift DOIT
     # rester no-op, Sudoku-08/14 BDD du 2026-08-04).
+    #
+    # Cette discrimination a un second versant (#28122) : HEAD porte la
+    # BRANCHE, or la destination du squash est `main`. Un blob enregistre par
+    # un commit de la branche reste joignable depuis HEAD tout en n'etant pas
+    # dans `main` -- le squash l'ecrasera. La base est donc interrogee en
+    # complement (module frere `twin_parity_base`, comme le decoupage T7 de
+    # #26364 l'a fait pour les modes d'ecriture).
+    # Le cote rust optionnel (#27098) releve des deux versants.
     if is_noop and latest:
         rec_py = latest.get("python_sha")
         rec_cs = latest.get("csharp_sha")
-        py_orphan = rec_py is not None and not _blob_ancestor_in(repo_root, rec_py)
-        cs_orphan = rec_cs is not None and not _blob_ancestor_in(repo_root, rec_cs)
-        if py_orphan or cs_orphan:
+        rec_ru = latest.get("rust_sha")
+        py_orphan = rec_py is not None and not _blob_ancestor_in(
+            repo_root, rec_py, rel_path=py)
+        cs_orphan = rec_cs is not None and not _blob_ancestor_in(
+            repo_root, rec_cs, rel_path=cs)
+        # Orphelin par squash du cote rust : meme discrimination (#27098).
+        ru_orphan = (ru and rec_ru is not None
+                     and not _blob_ancestor_in(repo_root, rec_ru, rel_path=ru))
+        if (py_orphan or cs_orphan or ru_orphan
+                or twin_parity_base.orphan_a_venir(
+                    _self(), repo_root, latest, cur_py, cur_cs, cur_ru,
+                    chemins={"python": py, "csharp": cs, "rust": ru})):
             is_noop = False
     return audit, cur_py, is_noop
 
@@ -988,119 +1116,82 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
     declare au SHA reel du carnet a HEAD.
 
     Distinction avec `check_pair` (mode --per-pair) :
-      - check_pair compare HEAD vs base-ref, et tolere DRIFT_PRE_EXISTING
-        (un rebaseline historique peut dater d'un main anterieur) ;
+      - check_pair compare HEAD vs base-ref, et tolere DRIFT_PRE_EXISTING ;
       - verify_recorded_sha compare YAML-enregistre vs HEAD-calcule -- une
-        valeur recorded egale a la valeur courante est legit, une valeur
-        recorded divergente = MISMATCH (le sha a ete ecrit a la main, pas via
-        --update, ou le carnet a bouge sans rebaseline).
+        valeur recorded divergente = MISMATCH (le sha a ete ecrit a la main,
+        pas via --update, ou le carnet a bouge sans rebaseline).
 
     Tolerance metadata-only (#20228) : un blob SHA qui a bouge sans que le
     contenu (cellules + outputs) ait bouge -- tampon `nb["metadata"]` pose ou
-    retire -- n'est PAS rapporte. `--update` refuse ce cas comme no-op par
-    design (#9399 critere 2), donc le rapporter rendait l'avertissement
-    inextinguible : les deux modes du meme outil se contredisaient. Le side
-    concerne est liste dans `metadata_only_sha` (tracable, non bloquant).
+    retire -- n'est PAS rapporte. Le side concerne est liste dans
+    `metadata_only_sha` (tracable, non bloquant).
 
     Migration progressive : les paires non encore re-auditees post-volet-(c)
     ont `content_*_sha: None` ; on les SAUTE (pas un mismatch, juste
     « pas encore migre »). Meme politique que les tests rename-aware (#9473).
 
+    Tranche T7 (#26364) : la DECISION (statut, tolerance metadata-only, porte
+    de la sonde de joignabilite, forme des messages et du verdict) vit dans
+    `scripts/ci/twin_parity_verify_sha.py`. Cette fonction ne fait que
+    MESURER (les git blob SHA, les empreintes de contenu et la joignabilite
+    des blobs enregistres) puis appliquer le verdict.
+
     Sortie : dict avec `status` ("OK" / "MISMATCH" / "NO_AUDIT"), `mismatches`
     (liste de chaines courtes), `name` (utile au mode --json).
     """
-    py = pair["python"]
-    cs = pair["csharp"]
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
     audit = _latest_audit(pair)
     if not audit:
-        return {
-            "name": pair.get("name", "?"),
-            "status": "NO_AUDIT",
-            "mismatches": [],
-        }
+        # Paire jamais attustee : rien a comparer. Le verdict (et sa forme)
+        # est rendu par le module pur ; on ne mesure RIEN (pas un git show
+        # pour un carnet dont l'empreinte sera comparee a rien).
+        return twin_parity_verify_sha.verdict_sans_audit(pair)
 
     # SHA calcules a HEAD (jamais lus a la main -- re-calcules systematiquement).
     cur_py = _git_blob_sha(repo_root, py)
-    cur_cs = _git_blob_sha(repo_root, cs)
+    cur_cs = _git_blob_sha(repo_root, cs) if cs else None
+    cur_ru = _git_blob_sha(repo_root, ru) if ru else None
     cur_cpy = _content_sha(repo_root, py)
-    cur_ccs = _content_sha(repo_root, cs)
+    cur_ccs = _content_sha(repo_root, cs) if cs else None
+    cur_cru = _content_sha(repo_root, ru) if ru else None
+    mesures = twin_parity_verify_sha.Mesures(
+        blob_python=cur_py,
+        blob_csharp=cur_cs,
+        blob_rust=cur_ru,
+        contenu_python=cur_cpy,
+        contenu_csharp=cur_ccs,
+        contenu_rust=cur_cru,
+    )
 
-    # SHA enregistres dans le YAML (forme append-only ou legacy, _latest_audit
-    # normalise les deux).
-    rec_py = audit.get("python_sha")
-    rec_cs = audit.get("csharp_sha")
-    rec_cpy = audit.get("content_python_sha")
-    rec_ccs = audit.get("content_csharp_sha")
+    # La PORTE de la sonde de joignabilite est une DECISION : elle vit dans
+    # le module pur. La SONDE elle-meme (`git rev-list --objects`, un
+    # parcours de tout l'historique) reste ici : c'est un effet. Elle n'est
+    # posee que pour les cotes ou le contenu enregistre EGALE le contenu
+    # courant -- ailleurs elle n'apprendrait rien.
+    sonde_py, sonde_cs, sonde_ru = twin_parity_verify_sha.porte_sonde_ancetre(
+        audit, mesures)
+    ancetres = twin_parity_verify_sha.Ancetres(
+        python=(
+            _blob_ancestor_in(repo_root, audit.get("python_sha"), rel_path=py)
+            if sonde_py else None
+        ),
+        csharp=(
+            _blob_ancestor_in(repo_root, audit.get("csharp_sha"), rel_path=cs)
+            if sonde_cs else None
+        ),
+        rust=(
+            _blob_ancestor_in(repo_root, audit.get("rust_sha"), rel_path=ru)
+            if sonde_ru else None
+        ),
+    )
 
-    # Drift metadata-only (#20228) : le blob SHA a bouge -- un tampon
-    # `nb["metadata"]` (kernelspec, cost, papermill) pose ou retire -- sans que
-    # le contenu pedagogique (cellules + outputs) ait bouge. Le design exige que
-    # ce cas NE fasse PAS rougir le gate (#9399 critere 2 ; cf docstring de
-    # `_content_sha` : « un tampon `metadata.cost` seul ne porte aucune
-    # divergence pedagogique et ne doit PAS faire rougir le gate », faux
-    # positifs Sudoku-08/14 BDD du 2026-08-04). Coherence avec `--update`, qui
-    # le refuse deja comme no-op : sans cette tolerance, les deux modes se
-    # contredisaient -- `verify` disait « incoherent » quand `update` disait
-    # « rien a faire », et AUCUN geste ne pouvait eteindre l'avertissement.
-    #
-    # Un orphelin par squash reste rapporte : son blob n'est plus accessible
-    # depuis HEAD, il n'est donc pas un drift metadata-only et il EST
-    # rebaselinable (#11919).
-    def _metadata_only(rec_content, cur_content, rec_blob):
-        return (rec_content is not None and rec_content == cur_content
-                and rec_blob is not None
-                and _blob_ancestor_in(repo_root, rec_blob))
-
-    py_meta_only = _metadata_only(rec_cpy, cur_cpy, rec_py)
-    cs_meta_only = _metadata_only(rec_ccs, cur_ccs, rec_cs)
-
-    mismatches = []
-    metadata_only_sha = []
-    # Comparaison sur les blob SHA : compares stricte, sauf drift metadata-only.
-    if rec_py is not None and rec_py != cur_py:
-        if py_meta_only:
-            metadata_only_sha.append("python_sha")
-        else:
-            mismatches.append(
-                f"python_sha: recorded={rec_py[:12]} calculated={cur_py[:12]}"
-            )
-    if rec_cs is not None and rec_cs != cur_cs:
-        if cs_meta_only:
-            metadata_only_sha.append("csharp_sha")
-        else:
-            mismatches.append(
-                f"csharp_sha: recorded={rec_cs[:12]} calculated={cur_cs[:12]}"
-            )
-    # Comparaison sur les content_sha : on SKIP si recorded=None (migration
-    # progressive post-volet-(c) ; les paires legacy n'ont pas encore ces
-    # champs). Une comparaison `None != cur_cpy` serait un faux positif de
-    # masse (cf doctrine rename-aware #9473 -- tolerer les absences
-    # transitoires sur les champs ajoutes apres coup).
-    if rec_cpy is not None and rec_cpy != cur_cpy:
-        mismatches.append(
-            f"content_python_sha: recorded={rec_cpy[:12]} calculated={cur_cpy[:12]}"
-        )
-    if rec_ccs is not None and rec_ccs != cur_ccs:
-        mismatches.append(
-            f"content_csharp_sha: recorded={rec_ccs[:12]} calculated={cur_ccs[:12]}"
-        )
-
-    return {
-        "name": pair.get("name", "?"),
-        "family": pair.get("family", "?"),
-        "parity_level": pair.get("parity_level", "?"),
-        "status": "MISMATCH" if mismatches else "OK",
-        "mismatches": mismatches,
-        "metadata_only_sha": metadata_only_sha,
-        "current_python_sha": cur_py,
-        "current_csharp_sha": cur_cs,
-        "current_content_python_sha": cur_cpy,
-        "current_content_csharp_sha": cur_ccs,
-        "recorded_python_sha": rec_py,
-        "recorded_csharp_sha": rec_cs,
-        "recorded_content_python_sha": rec_cpy,
-        "recorded_content_csharp_sha": rec_ccs,
-    }
+    return twin_parity_verify_sha.verdict_sha_enregistre(
+        pair,
+        audit,
+        (py, cs, ru),
+        mesures,
+        ancetres,
+    )
 
 
 # Cles scalaires d'un enregistrement d'audit (forme append-only ET legacy).
@@ -1113,6 +1204,10 @@ _AUDIT_KEYS = (
     # declencher un faux audit au --update. Ajoutes a cote (anti-regression :
     # les blob SHA python_sha/csharp_sha restent enregistres pour inspection).
     "content_python_sha", "content_csharp_sha",
+    # Cote rust optionnel (#27098 organe 1) : empreintes du troisieme jumeau,
+    # enregistrees par --update UNIQUEMENT quand la paire declare `rust:` (les
+    # paires binaires n'emettent jamais ces cles -- pas de diff parasite).
+    "rust_sha", "content_rust_sha",
 )
 
 
@@ -1209,20 +1304,18 @@ def _parse_latest_audit_entry(body_lines):
     return latest
 
 
-def _cmp_pair_shas(d: dict) -> tuple:
-    """SHAs de comparaison (no-op / drift) extraits d'un enregistrement d'audit.
+def _cmp_rust_sha(d: dict) -> str | None:
+    """SHA de comparaison du cote rust optionnel (#27098 organe 1).
 
-    Prefer les `content_*_sha` (metadata-immunes, #9399 volet c) quand l'audit
-    les porte ; sinon retombe sur les `python_sha`/`csharp_sha` (git blob SHA,
-    legacy pre-content_sha). Centralise la regle de preference afin que
-    `_shas_match` (no-op au --update) et `verify_pair` (DRIFT au --check)
-    appliquent la MEME definition de « rien n'a change ».
+    Meme regle de preference que `_cmp_pair_shas` : `content_rust_sha`
+    (metadata-immune) quand l'enregistrement le porte, sinon `rust_sha`
+    (git blob SHA). None = cote rust absent de l'enregistrement (paire
+    binaire, ou attestation rust pas encore migree).
     """
-    cp = d.get("content_python_sha")
-    cc = d.get("content_csharp_sha")
-    if cp is not None and cc is not None:
-        return cp, cc
-    return d.get("python_sha"), d.get("csharp_sha")
+    cr = d.get("content_rust_sha")
+    if cr is not None:
+        return cr
+    return d.get("rust_sha")
 
 
 def _shas_match(record: dict, new_entry: dict) -> bool:
@@ -1232,12 +1325,27 @@ def _shas_match(record: dict, new_entry: dict) -> bool:
     blob SHAs mais PAS les `content_*_sha` : via `_cmp_pair_shas` cela devient un
     no-op, donc le `--update` n'APPEND PAS de nouvelle entree d'audit pour un
     changement qui n'est pas pedagogique (faux audit, cf ai-01 design-gate #9399).
+
+    Cote rust (#27098 organe 1) : la contrainte est CONDITIONNELLE -- une
+    `new_entry` sans empreinte rust (paire binaire) n'en impose aucune ; une
+    `new_entry` qui en porte une (paire `rust:`) exige que `record` porte la
+    meme. Une premiere attestation rust (record sans empreinte) n'est donc
+    JAMAIS un no-op : declarer le troisieme jumeau append une entree reelle.
+    Paire Python+Rust (#27098) : le second cote est le rust ; une `new_entry`
+    sans AUCUN second cote ne fait jamais un no-op.
     """
     rec_py, rec_cs = _cmp_pair_shas(record)
     new_py, new_cs = _cmp_pair_shas(new_entry)
-    if new_py is None or new_cs is None:
+    new_ru = _cmp_rust_sha(new_entry)
+    if new_cs is None:  # paire Python+Rust (#27098) : le rust est le second cote
+        return (new_py is not None and new_ru is not None
+                and str(rec_py) == str(new_py)
+                and str(_cmp_rust_sha(record)) == str(new_ru))
+    if new_py is None or str(rec_py) != str(new_py) or str(rec_cs) != str(new_cs):
         return False
-    return str(rec_py) == str(new_py) and str(rec_cs) == str(new_cs)
+    if new_ru is not None and str(_cmp_rust_sha(record)) != str(new_ru):
+        return False
+    return True
 
 
 def _attestation_identical(record: dict, new_entry: dict) -> bool:
@@ -1256,7 +1364,7 @@ def _attestation_identical(record: dict, new_entry: dict) -> bool:
     """
     if not _shas_match(record, new_entry):
         return False
-    for key in ("python_sha", "csharp_sha"):
+    for key in ("python_sha", "csharp_sha", "rust_sha"):
         rec_val = record.get(key)
         new_val = new_entry.get(key)
         if rec_val is not None and new_val is not None and rec_val != new_val:
@@ -1496,7 +1604,7 @@ def _inline_audits_of(raw: str) -> list[dict]:
     sinon `_strip_audits_from_yaml` retirerait la liste entiere et les audits
     existants seraient perdus (anti-regression).
     """
-    data = yaml.safe_load(raw)
+    data = _lire_yaml(raw)
     if isinstance(data, list):
         data = data[0] if data and isinstance(data[0], dict) else {}
     if not isinstance(data, dict):
@@ -1547,7 +1655,8 @@ def _dump_audit_yaml(audit: dict) -> str:
 
 def _write_audit_file(registry_dir: Path, name: str, audit: dict,
                       used_names: set[str] | None = None,
-                      index: int | None = None) -> Path:
+                      index: int | None = None,
+                      floor: int = 0) -> Path:
     """Ecrit un audit dans un fichier separe `<pair>/<idx>-<date>-<lane>.yaml`.
 
     Nouvelle forme (#14911). `index` (optionnel) place l'audit dans l'ordre
@@ -1556,6 +1665,11 @@ def _write_audit_file(registry_dir: Path, name: str, audit: dict,
     trier en derniere position (= plus recent). `used_names` suit les noms
     deja pris pour suffixer `-2`, `-3`... en secours si un index venait a
     collider. Retourne le chemin.
+
+    `floor` (#22299) est le plus grand index deja PUBLIE pour la paire sur la
+    ref d'integration : l'index alloue reste strictement au-dessus. Le max
+    local ne suffit pas -- deux branches issues du meme `main` lisent le meme
+    disque, calculent le meme max et emettent le meme `NNNN`.
     """
     slug = _slug(name)
     d = _audit_dir(registry_dir, slug)
@@ -1563,7 +1677,7 @@ def _write_audit_file(registry_dir: Path, name: str, audit: dict,
     date = str(audit.get("date") or _dt.date.today().isoformat())
     by = audit.get("by")
     if index is None:
-        index = _next_audit_index(d)
+        index = max(_next_audit_index(d), floor + 1)
     base = _audit_filename(date, by, index)
     stem = base[:-5]  # retire ".yaml"
     used = used_names if used_names is not None else set()
@@ -1609,6 +1723,139 @@ def _next_audit_index(d: Path) -> int:
     return max(idxs, default=0) + 1
 
 
+def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
+                          name: str) -> set[int]:
+    """Index `NNNN` deja publies pour cette paire sur `git_ref` (#22299).
+
+    `_next_audit_index` ne lit que le disque local : deux branches issues du
+    meme `main` calculent le meme max, donc le meme prefixe, et le garde
+    d'integrite les refuse apres merge (5 paires mesurees le 2026-10-24). Ce
+    plancher lit la ref d'integration pour qu'une branche qui re-atteste
+    APRES que la ref a gagne un audit n'emette jamais un `NNNN` deja pris.
+
+    Un ref illisible, un repertoire absent ou un `registry_dir` hors depot
+    rendent l'ensemble VIDE : c'est un plancher, pas une mesure -- ne rien
+    trouver ne doit jamais bloquer une ecriture.
+    """
+    slug = _slug(name)
+    try:
+        reg_rel = registry_dir.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return set()
+    try:
+        r = _run_git(
+            ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--",
+             f"{reg_rel}/{slug}/"],
+            cwd=str(repo_root),
+        )
+    except GitTimeoutError:
+        # Un ls-tree qui expire degrade comme une ref illisible : un garde
+        # ne doit jamais transformer un remote lent en ecriture refusee.
+        return set()
+    if r.returncode != 0:
+        return set()
+    out: set[int] = set()
+    for line in (r.stdout or "").splitlines():
+        idx = audit_index(line.rsplit("/", 1)[-1])
+        if idx.isdigit():
+            out.add(int(idx))
+    return out
+
+
+def _audit_floor(repo_root: Path, registry_dir: Path, name: str,
+                 ref: str | None) -> int:
+    """Plus grand index deja publie pour la paire sur `ref` (0 si inutilisable)."""
+    if not ref:
+        return 0
+    return max(_audit_indexes_at_ref(repo_root, ref, registry_dir, name), default=0)
+
+
+def _open_claim_floors(repo_root: Path) -> dict[str, int]:
+    """Ordinals revendiques par les PRs ouvertes, par paire (dossier).
+
+    Le plancher d'allocation lisait jusqu'ici la **seule** ref d'integration
+    (`origin/main`). Mesure du 2026-11-09 (constat du coordinateur) : une PR
+    ouverte peut ** deja tenir l'ordinal propose -- l'ordinal `0018` de
+    `tweety-11-causal` etait tenu par #25037, et `0013`/`0021` ont ete
+    proposes pour deux autres paires alors que la collision n'etait visible
+    qu'apres le push. Le plancher de la ref ne voit pas une PR encore
+    ouverte : il faut aussi lire les **revendications** des PRs ouvertes.
+
+    L'organe natif de cette lecture est `jumeaux/twin_open_claims.py` : on l'appelle,
+    on ne reimplemente ni le parsing du nom de fichier ni le controle de
+    troncature. Rend `{<dossier de paire>: <ordinal le plus haut revendique>}`.
+
+    **Lecture impossible -> plancher vide, jamais une ecriture refusee.** Le
+    plancher d'allocation est un garde, pas une mesure : un `gh` absent, un
+    reseau coupe ou une liste tronquee ne doivent pas bloquer une
+    attestation. L'ecart est dit sur stderr, et la porte d'index reste
+    l'organe unique du verdict au push.
+
+    **Depot sans remote GitHub -> plancher vide, SANS avertissement.** Le
+    plancher n'est pas *applicable* la (copie locale, bac a sable) : ce n'est
+    pas une lecture ratee, il n'y a rien a mesurer. Un avertissement dans ce
+    cas polluerait la sortie d'un outil qui fonctionne.
+    """
+    try:
+        slug = repo_slug(repo_root)
+    except (OpenClaimsError, OSError):
+        # Depot sans remote GitHub (copie locale, bac a sable, tests) ou
+        # `gh` absent : le plancher des PRs ouvertes n'est pas **applicable**
+        # ici -- ce n'est pas une lecture ratee, il n'y a rien a mesurer.
+        # Aucun avertissement : la ligne resterait dans la sortie d'un
+        # outil qui fonctionne.
+        return {}
+    try:
+        data = collect_open_claims(slug, cwd=repo_root)
+    except OpenClaimsError as exc:
+        print(f"AVERTISSEMENT : lecture des PRs ouvertes impossible ({exc}) -- "
+              "le plancher d'allocation ne couvre que la ref d'integration ; "
+              "une collision d'ordinal reste possible (la porte d'index la "
+              "verra au push).", file=sys.stderr)
+        return {}
+    except Exception as exc:  # pragma: no cover -- garde-fou d'import
+        print(f"AVERTISSEMENT : lecture des PRs ouvertes impossible ({exc!r}) -- "
+              "le plancher d'allocation ne couvre que la ref d'integration.",
+              file=sys.stderr)
+        return {}
+    floors: dict[str, int] = {}
+    for claims in (data.get("prs") or {}).values():
+        for claim in claims or []:
+            pair = str(claim.get("pair") or "")
+            index = str(claim.get("index") or "")
+            if not pair or not index.isdigit():
+                continue
+            floors[pair] = max(floors.get(pair, 0), int(index))
+    return floors
+
+
+def _refresh_allocate_ref(repo_root: Path, ref: str | None) -> None:
+    """Rafraichit `<remote>/<branche>` avant la lecture du plancher (#22547).
+
+    `ls-tree` lit la ref LOCALE : sans ce fetch, `origin/main` designe ce que
+    le clone connaissait a son dernier fetch, et la collision que le plancher
+    doit fermer reste atteignable des qu'un autre worker a pousse depuis
+    (reproduction Hermes : worker B clone avant le push de C, sans fetch ->
+    floor 5, prefixe 0006 deja pris par C ; apres fetch -> floor 8).
+
+    Bornee (_GIT_TIMEOUT_S via `_run_git`, EAGAIN borne) et **jamais
+    bloquante** : toute erreur (remote absent, ref non remote, hors ligne,
+    timeout) retombe silencieusement sur la ref locale -- meme philosophie
+    que le plancher lui-meme, un garde ne bloque jamais une ecriture. Les
+    refs non `<remote>/<branche>` (ex. `main`, SHA) ne sont pas fetchees.
+    """
+    if not ref or "/" not in ref:
+        return
+    remote, branch = ref.split("/", 1)
+    try:
+        _run_git(["git", "fetch", "--quiet", remote, branch],
+                 cwd=str(repo_root))
+    except Exception:
+        # Repli sur la ref locale : un plancher perime reste preferable a
+        # une ecriture refusee.
+        return
+
+
 def migrate_registry_files_per_audit(registry_dir: Path,
                                      names: set[str] | None = None) -> dict:
     """Migre le registre vers la forme file-per-audit (#14911).
@@ -1628,7 +1875,7 @@ def migrate_registry_files_per_audit(registry_dir: Path,
         if f.name.startswith("_"):
             continue
         raw = f.read_text(encoding="utf-8")
-        data = yaml.safe_load(raw)
+        data = _lire_yaml(raw)
         # Les fichiers de paire sont soit un dict, soit une liste d'un dict
         # (tranches verbatim de l'ancien mono-fichier). On normalise a l'entree.
         if isinstance(data, list):
@@ -1657,7 +1904,11 @@ def migrate_registry_files_per_audit(registry_dir: Path,
     return {"migrated": migrated, "audits_moved": audits_moved}
 
 
-def _classify_per_pair(base_status: str, head_status: str) -> str:
+def _classify_per_pair(base_status: str, head_status: str,
+                       base_drift: set[str] | None = None,
+                       head_drift: set[str] | None = None,
+                       base_no_baseline: bool | None = None,
+                       head_no_baseline: bool | None = None) -> str:
     """Verdict per-pair pour le mode --per-pair (compare HEAD vs base-ref).
 
     Retourne un de : OK / DRIFT_INTRODUCED / DRIFT_RESOLVED / DRIFT_PRE_EXISTING.
@@ -1674,6 +1925,24 @@ def _classify_per_pair(base_status: str, head_status: str) -> str:
     PR (base OK -> head NUMBERING-DRIFT, ex. renommage unilateral dans cette PR) =
     DRIFT_INTRODUCED, gate ROUGE ; resolu par la PR (renommage realigne, OU
     divergence documentee via numbering_exception au HEAD) = DRIFT_RESOLVED.
+
+    #23020 -- le verdict "pre-existant" exige que le drift du HEAD soit un
+    SOUS-ENSEMBLE du drift du base. Les deux entrees `base_drift` /
+    `head_drift` portent les COTES en drift (voir `check_pair`). Sans eux, le
+    statut AGREGE decide seul : une paire deja en drift sur python au base,
+    dont la PR touche le jumeau C#, donnait DRIFT -> DRIFT (donc
+    DRIFT_PRE_EXISTING, gate VERT) alors que la PR INTRODUISAIT le drift C#.
+    Les ensembles sont optionnels : sans eux, la semantique historique est
+    conservee (les appelants qui n'ont pas le detail par cote ne changent
+    pas de verdict).
+
+    `base_no_baseline` / `head_no_baseline` (#23020, review du 2026-11-02,
+    point 2) disent si la paire a une REFERENCE a cette ref. Un ensemble de
+    cotes vide n'est pas la preuve qu'aucun jumeau n'a bouge : c'est
+    l'absence de reference, que la PR peut elle-meme introduire en
+    supprimant une attestation. Une paire qui PERD sa reference au HEAD est
+    donc DRIFT_INTRODUCED (les attestations sont append-only) ; une paire
+    sans reference des deux cotes reste PRE_EXISTING (rien n'a ete change).
     """
     if base_status == "MISSING":
         return "OK" if head_status == "OK" else "DRIFT_INTRODUCED"
@@ -1683,7 +1952,243 @@ def _classify_per_pair(base_status: str, head_status: str) -> str:
         return "DRIFT_INTRODUCED"
     if base_status in ("DRIFT", "NUMBERING-DRIFT") and head_status == "OK":
         return "DRIFT_RESOLVED"
+    # #23020 (review du 2026-11-02, point 2) : une paire PERDANT sa reference
+    # au HEAD n'est pas classable "pre-existant". Au base la paire avait une
+    # attestation (donc un etat CONNU), au HEAD elle n'en a plus : l'ensemble
+    # de cotes du HEAD est vide, et l'ensemble vide est contenu dans
+    # n'importe quel ensemble -- la regle de sous-ensemble classait donc
+    # "pre-existant" (gate VERT) une PR qui SUPPRIME l'attestation. Les
+    # attestations sont append-only : la perte d'une reference est un
+    # changement introduit par la PR, donc DRIFT_INTRODUCED. Le cas
+    # symetrique (les DEUX cotes sans reference) reste PRE_EXISTING : rien
+    # n'a ete change par la PR.
+    if head_no_baseline and not base_no_baseline:
+        return "DRIFT_INTRODUCED"
+    if base_drift is not None and head_drift is not None:
+        if set(head_drift) - set(base_drift):
+            return "DRIFT_INTRODUCED"
     return "DRIFT_PRE_EXISTING"
+
+
+def _pair_paths_diverge(base_pp: dict, head_pp: dict) -> bool:
+    """True si la paire est declaree avec des chemins differents aux deux refs (#22920).
+
+    Test PUR (aucun appel git) : sert de garde de cout -- les sondes croisees et
+    le merge-base ne se paient que sur les paires qui divergent.
+    """
+    for side in ("python", "csharp", "rust"):
+        b = base_pp.get(side)
+        h = head_pp.get(side)
+        if isinstance(b, str) and isinstance(h, str) and b != h:
+            return True
+    return False
+
+
+def _merge_base_ref(repo_root: Path, base_ref: str) -> str | None:
+    """Point de fork (merge-base) entre HEAD et `base_ref` ; None si indeterminable.
+
+    Sert uniquement a ORIENTER le verdict STALE_BRANCH (#22920) : savoir de quel
+    cote (base ou tete) vient le deplacement d'une paire exige une ref
+    ANTERIEURE aux deux. Les arbres base/tete seuls ne le peuvent pas -- les
+    scenarios « paire deplacee par main, branche en retard » et « paire renommee
+    par la PR » y sont des images miroir exactes (meme jeu d'observations :
+    chemin du base present au base / absent de la tete, chemin de la tete
+    present a la tete / absent du base). Un echec (histoires disjointes, ref
+    inconnue) degrade vers le comportement existant : pas de verdict STALE_BRANCH.
+    """
+    r = _run_git(["git", "merge-base", "HEAD", base_ref], cwd=str(repo_root))
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    return r.stdout.strip()
+
+
+def _stale_branch_probe(repo_root: Path, base_pp: dict, head_pp: dict,
+                        base_ref: str, merge_base: str | None) -> dict | None:
+    """Detecte une paire DEPLACEE par la branche base apres le fork (#22920).
+
+    Contexte : `main` deplace une paire (O -> N) APRES le fork de la branche de
+    PR. Le registre au base-ref declare N ; le registre de la tete declare
+    encore O. `_classify_per_pair` ne recoit que deux STATUTS : ce cas lui est
+    indiscernable d'une vraie derive, et le rebaseline `--update` prescrit sur
+    ce malentendu attesterait un chemin que main a deja abandonne -- une
+    attestation qui REGRESSE le registre au merge.
+
+    Conditions (toutes requises, par cote python/csharp divergent) :
+
+      1. chemins divergents (`_pair_paths_diverge`, deja garanti par l'appelant) ;
+      2. sonde croisee : le chemin declare au BASE est absent de l'arbre de la
+         TETE, OU le chemin declare par la TETE est absent du BASE (le
+         deplacement fait par main a supprime l'ancien chemin) ;
+      3. orientation (merge-base) : le chemin declare par la TETE existait au
+         point de fork ET le chemin declare au BASE n'y existait PAS -- le
+         deplacement est l'oeuvre de la branche base, pas de la PR.
+
+    La condition 3 est le discriminateur que les sondes croisees de la condition
+    2 ne peuvent pas fournir (cf `_merge_base_ref` : symetrie exacte des deux
+    scenarios). Sans elle, un rename LEGITIME introduit par la PR serait
+    qualifie STALE_BRANCH a tort. Un rename par la PR echoue la condition 3 :
+    son nouveau chemin n'existe pas au point de fork.
+
+    Retourne None si le cas n'est pas etabli (comportement per-pair existant) ;
+    sinon {"paths_base": {...}, "paths_head": {...}} pour le rapport JSON.
+    """
+    for side in ("python", "csharp", "rust"):
+        base_path = base_pp.get(side)
+        head_path = head_pp.get(side)
+        if not (isinstance(base_path, str) and isinstance(head_path, str)
+                and base_path != head_path):
+            continue
+        # Sondes croisees (existence seulement) : la tete est-elle en retard ?
+        base_path_in_head = _git_blob_sha(repo_root, base_path, "HEAD") is not None
+        head_path_in_base = _git_blob_sha(repo_root, head_path, base_ref) is not None
+        if base_path_in_head and head_path_in_base:
+            continue  # les deux chemins existent aux deux refs : pas un deplacement
+        # Orientation : le deplacement vient-il de la branche base ?
+        if merge_base is None:
+            continue  # point de fork inconnu -> verdict non etabli (degradation safe)
+        head_path_at_fork = _git_blob_sha(repo_root, head_path, merge_base) is not None
+        base_path_at_fork = _git_blob_sha(repo_root, base_path, merge_base) is not None
+        if head_path_at_fork and not base_path_at_fork:
+            return {
+                "paths_base": {"python": base_pp.get("python"),
+                               "csharp": base_pp.get("csharp")},
+                "paths_head": {"python": head_pp.get("python"),
+                               "csharp": head_pp.get("csharp")},
+            }
+    return None
+
+
+# Gabarit de la commande de rebaseline : --update atteste une empreinte de
+# contenu, il ne RESTAURE pas un fichier supprime (cf split_introduced_pairs).
+REBASELINE_TEMPLATE = (
+    'python scripts/notebook_tools/check_twin_parity.py --update --pair '
+    '"%s" --by "<machine:workspace>"'
+)
+
+
+def split_introduced_pairs(pairs: list) -> tuple[list, list]:
+    """Separe les paires DRIFT_INTRODUCED selon la remediation applicable.
+
+    Le verdict per-pair (`_classify_per_pair`) dit que la PR a casse la parite ;
+    il ne dit pas COMMENT la reparer -- et les deux remediations n'ont rien a
+    voir. Le discriminant est deja dans la donnee : `head_status`, le statut de
+    la paire au HEAD produit par `check_pair` (vocabulaire
+    `OK / DRIFT / NUMBERING-DRIFT / MISSING`).
+
+      - `head_status == "MISSING"` : un carnet de la paire est absent au HEAD.
+        Un rebaseline (`--update --pair`) atteste une empreinte de contenu ; il
+        ne restaure pas un fichier supprime -- la commande echoue ou fait un
+        no-op et envoie l'agent sur une piste morte. Le lot « missing » porte
+        donc le constat de suppression et les deux corrections possibles.
+      - tout le reste (`DRIFT`, `NUMBERING-DRIFT`) : derive de contenu, les deux
+        carnets existent et leur blob SHA a bouge -> rebaseline apres re-audit
+        firsthand (comportement historique, inchange).
+
+    Retourne `(drift, missing)` : deux listes des dicts de paire, dans l'ordre du
+    rapport. Seules les paires `verdict == "DRIFT_INTRODUCED"` sont considerees
+    -- c'est exactement ce que le gate rougit ; une paire pre-existante
+    (`DRIFT_PRE_EXISTING`, y compris un carnet deja absent au base-ref) n'entre
+    dans aucun des deux lots.
+    """
+    drift: list = []
+    missing: list = []
+    for p in pairs or []:
+        if p.get("verdict") != "DRIFT_INTRODUCED":
+            continue
+        if p.get("head_status") == "MISSING":
+            missing.append(p)
+        else:
+            drift.append(p)
+    return drift, missing
+
+
+def _missing_remediation_line(pair: dict) -> str:
+    """Ligne de remediation d'une paire dont un carnet est absent au HEAD."""
+    name = pair.get("name", "?")
+    if pair.get("base_status") == "MISSING":
+        fix = ("entree ajoutee par cette PR mais carnet absent au HEAD -- cree le "
+               "carnet, ou retire l'entree du registre "
+               "scripts/notebook_tools/twin_pairs.d/")
+    else:
+        fix = ("carnet absent au HEAD alors qu'il existait au base-ref -- SUPPRIME "
+               "par cette PR : restaure le carnet dans cette PR, ou retire l'entree "
+               "du registre scripts/notebook_tools/twin_pairs.d/ si la suppression "
+               "est voulue")
+    details = " ; ".join(pair.get("head_details") or [])
+    suffix = f" ({details})" if details else ""
+    return f'  [MISSING] "{name}" : {fix}.{suffix}'
+
+
+def split_stale_pairs(pairs: list) -> list:
+    """Paires STALE_BRANCH du rapport `--per-pair` (#22920), dans l'ordre du rapport.
+
+    Ces paires ne sont JAMAIS comptees dans `drift_introduced` (compteur dedie
+    `stale_branch`) : la derive n'est pas l'oeuvre de la PR, elle est le
+    deplacement d'une paire par la branche base APRES le fork. Fonction separee
+    de `split_introduced_pairs` (qui ne voit que les DRIFT_INTRODUCED) pour ne
+    pas en changer l'arite -- le contrat des tests du lot missing est preserved.
+    """
+    return [p for p in pairs or [] if p.get("verdict") == "STALE_BRANCH"]
+
+
+def _stale_remediation_line(pair: dict) -> str:
+    """Ligne de remediation d'une paire deplacee par la branche base (#22920).
+
+    Le remede est `gh pr update-branch` (reprendre le deplacement), JAMAIS un
+    rebaseline : la ligne ne doit contenir NI `--update` NI `--pair` -- un
+    rebaseline sur les anciens chemins ecraserait au merge la declaration a
+    jour du registre de main (regression du registre, cf #22920).
+    """
+    name = pair.get("name", "?")
+    pb = pair.get("paths_base") or {}
+    ph = pair.get("paths_head") or {}
+    return (
+        f'  [STALE-BRANCH] "{name}" : paire DEPLACEE sur la branche base apres '
+        f"le fork -- la tete declare python={ph.get('python', '?')} / "
+        f"csharp={ph.get('csharp', '?')}, le base declare "
+        f"python={pb.get('python', '?')} / csharp={pb.get('csharp', '?')}. "
+        f"Remede : gh pr update-branch, puis rejoue le travail et l attestation "
+        f"sur les NOUVEAUX chemins du base. Un rebaseline sur les anciens "
+        f"chemins regresserait le registre au merge (#22920)."
+    )
+
+
+def render_introduced_remediation(pairs: list) -> list:
+    """Lignes de remediation du gate, dans l'ordre des trois lots.
+
+    Consomme le rapport JSON `--per-pair` (`d["pairs"]`) et rend le texte que le
+    workflow imprime dans le log ET dans l'annotation ::error :
+
+      - derive de contenu -> la commande de rebaseline, inchangee ;
+      - carnet supprime  -> le constat de suppression et les deux corrections
+        possibles, SANS commande de rebaseline (elle ne restaure rien) ;
+      - branche perimee (#22920) -> `gh pr update-branch` + rejouer le travail
+        sur les nouveaux chemins, SANS rebaseline (il attesterait un chemin que
+        main a abandonne).
+
+    Aucun lot (rapport sans paire DRIFT_INTRODUCED ni STALE_BRANCH) -> la
+    commande generique historique, a nom exact a completer.
+    """
+    drift, missing = split_introduced_pairs(pairs)
+    stale = split_stale_pairs(pairs)
+    lines: list = []
+    if drift:
+        lines.append("Derive de contenu (rebaseline APRES re-audit firsthand) :")
+        for p in drift:
+            lines.append(REBASELINE_TEMPLATE % p.get("name", "?"))
+    if missing:
+        lines.append("Carnet SUPPRIME (aucun rebaseline ne restaure un fichier "
+                     "supprime) :")
+        for p in missing:
+            lines.append(_missing_remediation_line(p))
+    if stale:
+        lines.append("Branche PERIMEE (paire deplacee sur la branche base apres "
+                     "le fork -- le rebaseline y serait faux, #22920) :")
+        for p in stale:
+            lines.append(_stale_remediation_line(p))
+    if not drift and not missing and not stale:
+        lines.append(REBASELINE_TEMPLATE % "<nom exact de l entree>")
+    return lines
 
 
 def _paire_inconnue(nom: str, pairs: list) -> None:
@@ -1696,362 +2201,114 @@ def _paire_inconnue(nom: str, pairs: list) -> None:
     )
 
 
+# --- base de comparaison lue a l'execution (#22292) --------------------------
+# En CI, `actions/checkout` extrait `refs/pull/N/merge` : un commit de fusion
+# dont le PREMIER parent est le `main` tel qu'il etait a l'evenement, le second
+# etant la tete de la PR. `origin/main` est refetch au demarrage du job. Sous
+# famine de runners, `main` avance entre les deux lectures : toute paire
+# rebaselinee dans l'intervalle est DRIFT au merge ref et OK a `origin/main`,
+# donc classee DRIFT_INTRODUCED sur une PR qui ne la touche pas (instance
+# mesuree : #22218, 11 paires dont aucune n'etait touchee ; 22 des 256 PRs
+# ouvertes portaient ce rouge a leur tete).
+#
+# `--base auto` repond a la question que ce gate pose vraiment -- « qu'a
+# introduit CETTE PR ? » -- en comparant au main dont le merge ref est issu :
+# le choix ne depend plus du temps d'attente en file.
+_AUTO_BASE = "auto"
+# Sujet exact du commit de fusion fabrique par GitHub :
+#   Merge 1ad73da1e3 into e0964ecf4a
+# Le motif est un DISCRIMINANT, pas une dependance : s'il ne matche pas (sujet
+# reecrit, commit de fusion pousse par l'auteur sur sa branche), on retombe sur
+# `origin/main`, c'est-a-dire le comportement d'avant ce fix -- jamais une base
+# plus fausse que l'ancienne.
+_GITHUB_MERGE_SUBJECT = re.compile(r"^Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}")
+
+
+def resolve_base_ref(repo_root: Path, base: str) -> str:
+    """Resout la sentinelle `auto` en une ref git reelle (#22292).
+
+    `HEAD^1` quand `HEAD` est un commit de fusion GitHub (`refs/pull/N/merge`),
+    `origin/main` sinon. Toute autre valeur est rendue inchangee : cette
+    fonction n'interprete que la sentinelle.
+
+    Un `HEAD` d'un seul parent (branche ordinaire), ou dont le sujet n'a pas la
+    forme `Merge <sha> into <sha>`, n'est pas un merge ref : la base reste
+    `origin/main`, soit exactement le comportement anterieur au fix.
+    """
+    if base != _AUTO_BASE:
+        return base
+    # `rev-list --parents -n 1 HEAD` : le commit puis ses parents. Deux parents
+    # ou plus -> commit de fusion. Aucune exception n'est avalee ici : une pause
+    # git (`GitTimeoutError`) doit interrompre la mesure en rc 3, pas se
+    # deguiser en base par defaut.
+    parents = _run_git(
+        ["git", "rev-list", "--parents", "-n", "1", "HEAD"], cwd=repo_root
+    ).stdout.split()
+    if len(parents) < 3:
+        return "origin/main"
+    subject = _run_git(
+        ["git", "log", "-1", "--format=%s", "HEAD"], cwd=repo_root
+    ).stdout.strip()
+    if _GITHUB_MERGE_SUBJECT.match(subject):
+        return "HEAD^1"
+    return "origin/main"
+
+
 def main(argv=None) -> int:
-    """Point d'entree CLI. Un appel git qui depasse sa borne de delai interrompt la
-    mesure : message explicite sur stderr et rc 3 (distinct de 1 = drift et de
-    2 = erreur de registre ou d'usage), jamais une trace brute ni un verdict vide."""
+    """Point d'entree CLI. Un appel git qui depasse sa borne de delai -- ou une
+    mesure de joignabilite impossible -- interrompt la mesure : message
+    explicite sur stderr et rc 3 (distinct de 1 = drift et de 2 = erreur de
+    registre ou d'usage), jamais une trace brute ni un verdict vide."""
     try:
         return _main(argv)
-    except GitTimeoutError as exc:
+    except (GitTimeoutError, twin_parity_probe.MesureIndisponible) as exc:
         print(f"ERREUR : {exc}", file=sys.stderr)
         return 3
 
 
-def _main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--registry", default=str(DEFAULT_REGISTRY),
-                   help=f"Chemin du registre YAML (defaut: {DEFAULT_REGISTRY.name})")
-    p.add_argument("--repo-root", default=None,
-                   help="Racine du depot git (defaut: detectee en remontant les parents "
-                        "jusqu'a un `.git`, sans fork -- cf #16111). Utile pour les tests "
-                        "(mini-depot tmp_path) et le cron CI qui pointe sur le checkout "
-                        "explicite.")
-    p.add_argument("--family", default=None,
-                   help="Restreindre a une famille (ex. SMT/Z3-API)")
-    p.add_argument("--check", action="store_true",
-                   help="Exit 1 si DRIFT/MISSING/NUMBERING-DRIFT detecte (CI-ready)")
-    p.add_argument("--update", action="store_true",
-                   help="Rebaseline : ecrit les SHAs courants comme nouveau last_audit "
-                        "(a lancer APRES une audit firsthand d'une paire, ET EN DERNIER : "
-                        "toute normalisation outillee ulterieure -- strip_probe_banner.py, "
-                        "strip_machine_paths.py, scrub_papermill_paths.py -- deplace le "
-                        "blob SHA sans toucher le contenu calcule et invaliderait cette "
-                        "attestation, cf #8957). Depuis #9399 critere 2, --update "
-                        "REFUSE par defaut d'ecrire une nouvelle entree d'audit si "
-                        "les SHAs de comparaison sont identiques au `_latest_audit` "
-                        "(no-op = faux audit, --update devient facultatif). "
-                        "Utilisez --force pour outrepasser avec un avertissement.")
-    p.add_argument("--json", action="store_true", help="Sortie machine JSON")
-    p.add_argument("--summary-by-verdict", action="store_true",
-                   help="Compte les paires par `bridge_verdict` (#10439) : SOTA-OK / "
-                        "RECOVERABLE-* / INTRINSIC / (non-rompu = actionnable). "
-                        "Le point du champ structurel : soustraire les verdicts "
-                        "INTRINSIC/SOTA-OK du denominateur 'actionnable' SANS "
-                        "intervention manuelle. Incompatible avec --update/--per-pair.")
-    p.add_argument("--coverage", action="store_true",
-                   help="Recense les notebooks C# versionnes NON couverts par le "
-                        "registre (jumeau Python present mais paire non declaree). "
-                        "Avec --check, sort 1 s'il reste des paires non enregistrees.")
-    p.add_argument("--per-pair", action="store_true",
-                   help="Mode per-pair : compare HEAD vs --base <ref>. Ne FAIL que "
-                        "le drift INTRODUIT par la PR, jamais le drift pre-existant.")
-    p.add_argument("--base", default=None,
-                   help="Ref git de base pour le mode --per-pair (ex. origin/main, HEAD~1).")
-    p.add_argument("--ci-strict", action="store_true",
-                   help="Mode CI cron (#9399 volet b) : check fleet-wide SANS base ref, "
-                        "avec breakdown 4 categories (ok_legacy / ok_content / drift_blob / "
-                        "drift_content / drift_legacy_after_content / missing_python / "
-                        "missing_csharp / no_audit). Combine avec --check pour FAIL sur N'IMPORTE "
-                        "QUEL drift (vs la semantique 'DRIFT_or_MISSING only' historique). "
-                        "Distingue erreur d'outil vs constat de drift (cf L948/L949, c.1240).")
-    p.add_argument("--pair", default=None,
-                   help="Restreindre a une paire nommee (ex. 'Search-9-LP') : applique par "
-                        "--update, --migrate-audits, --check et --verify-recorded-sha (#20197) ; "
-                        "ignore par --per-pair, --coverage et --summary-by-verdict. Nom inconnu "
-                        "= rc 2. Impossible a combiner avec --family.")
-    p.add_argument("--yes-all-pairs", action="store_true",
-                   help="Opt-in explicite pour rebaseline TOUTES les paires du registre "
-                        "avec --update. Sans ce flag (ou --family/--pair), --update refuse.")
-    p.add_argument("--by", default=None,
-                   help="Auteur de l'audit inscrit dans last_audit.by (ex. "
-                        "'myia-po-2024:CoursIA-2'). Avec --update, la date est "
-                        "TOUJOURS mise a aujourd'hui : sans --by, l'entree garderait "
-                        "l'auteur de l'audit precedent alors que les SHAs sont neufs.")
-    p.add_argument("--force", action="store_true",
-                   help="Avec --update : outrepasser la detection no-op (cf #9399 "
-                        "critere 2). Par defaut, --update REFUSE d'ecrire une "
-                        "nouvelle entree d'audit si les SHAs de comparaison sont "
-                        "identiques au `_latest_audit` (--update devient "
-                        "facultatif : la CI derive elle-meme les SHAs depuis "
-                        "volet b, un rebaseline manuel identique n'apporte aucune "
-                        "information nouvelle et serait un faux audit). --force "
-                        "est l'opt-in explicite pour forcer la nouvelle entree "
-                        "malgre le no-op, avec un avertissement explicite sur "
-                        "stdout. Sans effet sur les modes non --update.")
-    p.add_argument("--verify-recorded-sha", action="store_true",
-                   help="Gate CI #9399 volet b : verifie que les SHA enregistres "
-                        "dans le YAML (last_audit legacy OU audits[-1] append-only) "
-                        "correspondent aux SHA recalcules a HEAD (git ls-tree + "
-                        "SHA-256 metadata-immune). Exit 1 si MISMATCH sur au moins "
-                        "une paire (avec --check). Mode read-only : n'ecrit rien.")
-    p.add_argument("--migrate-audits", action="store_true",
-                   help="Reecrit le registre en forme file-per-audit (#14911) : "
-                        "chaque audit migre vers `twin_pairs.d/<pair>/<date>-<lane>.yaml` "
-                        "et la liste `audits:`/`last_audit:` est retiree du fichier "
-                        "d'intention. Exige un selecteur (--pair / --family / "
-                        "--yes-all-pairs) pour eviter une invocation nue qui "
-                        "reecrirait les 157 paires (cf #8508).")
-    args = p.parse_args(argv)
+def _self():
+    """L'organe vu comme namespace, pour l'injection dans les modules
+    freres (T7) : fonctionne quelle que soit l'identite d'import de cet
+    organe -- script direct, module de package, ou importlib par chemin
+    sans registration dans sys.modules (cas des tests)."""
+    import types
+    return types.SimpleNamespace(**globals())
 
-    # Cross-validation : --per-pair <-> --base
-    if args.coverage and (args.update or args.per_pair or args.base or args.verify_recorded_sha):
-        p.error("--coverage est un mode de recensement seul : incompatible avec "
-                "--update / --per-pair / --base / --verify-recorded-sha.")
-    if args.summary_by_verdict and (args.update or args.per_pair or args.base
-                                    or args.verify_recorded_sha or args.coverage):
-        p.error("--summary-by-verdict est un mode de recensement seul : incompatible "
-                "avec --update / --per-pair / --base / --verify-recorded-sha / --coverage.")
-    if args.per_pair and not args.base:
-        p.error("--per-pair necessite --base <ref>")
-    if args.base and not args.per_pair:
-        p.error("--base necessite --per-pair")
-    if args.update and (args.per_pair or args.base or args.verify_recorded_sha):
-        p.error("--update est incompatible avec --per-pair/--base/--verify-recorded-sha")
-    if args.verify_recorded_sha and (args.per_pair or args.base or args.update):
-        p.error("--verify-recorded-sha est read-only : incompatible avec "
-                "--update/--per-pair/--base.")
-    # --update exige un selecteur (anti-corruption silencieuse du registre, cf #8508)
-    if args.update and not (args.family or args.pair or args.yes_all_pairs):
-        p.error("--update exige un selecteur explicite : --family <f>, --pair <name>, "
-                "OU --yes-all-pairs. Le defaut '--update' seul reecrirait le last_audit "
-                "de TOUTES les paires du registre, ce qui masque des DRIFTs legitimes "
-                "(cf issue #8508 + lecons L963/L974).")
-    # --migrate-audits est un mode de reecriture structurelle exclusive (#14911) :
-    # le selecteur est deja obligatoire (bloc d'execution), et il est incompatible
-    # avec les autres modes d'ecriture/conservation.
-    if args.migrate_audits and (args.update or args.per_pair or args.base
-                                or args.verify_recorded_sha or args.coverage
-                                or args.summary_by_verdict or args.ci_strict):
-        p.error("--migrate-audits est un mode exclusif : incompatible avec "
-                "--update / --per-pair / --base / --verify-recorded-sha / "
-                "--coverage / --summary-by-verdict / --ci-strict.")
-    # Garde anti-derive MERGE_HEAD / REBASE_HEAD (#11732) : pendant un merge non
-    # commite, `git ls-tree HEAD` lit l'ANCIENNE tete de branche (pas le resultat
-    # du merge). --update atteste alors des blob SHAs qui ne refletent pas l'etat
-    # final du notebook -- au commit du merge, les notebooks obtiennent de
-    # nouveaux blobs, et l'attestation fraichement ecrite est deja DRIFT avant
-    # meme que la CI ne la voie. Variante operationnelle de #8957 (« attester
-    # en DERNIER ») : le commit du merge lui-meme deplace le blob apres
-    # attestation. Refus : on commit d'abord, puis on re-atteste.
-    if args.update:
-        try:
-            if args.repo_root:
-                repo_root_for_state = Path(args.repo_root)
-            else:
-                repo_root_for_state = _repo_root()
-        except SystemExit:
-            repo_root_for_state = None
-        if repo_root_for_state is not None:
-            # git rev-parse -q --verify MERGE_HEAD/REBASE_HEAD : rc=0 si le
-            # depot est en cours de merge/rebase interactif. Le check precede
-            # `_repo_root()` final pour economiser un subprocess en cas d'erreur
-            # deja connue (mais apres args.repo_root parse, qui peut etre override
-            # dans les tests --repo-root sur tmp_path).
-            for state_file, label in (("MERGE_HEAD", "merge"), ("REBASE_HEAD", "rebase")):
-                r = _run_git(
-                    ["git", "rev-parse", "-q", "--verify", state_file],
-                    cwd=str(repo_root_for_state),
-                )
-                if r.returncode == 0:
-                    p.error(f"--update pendant un {label} non committe : HEAD ne contient pas "
-                            f"le resultat du {label}. Commitez d'abord, puis re-attestez "
-                            f"(cf #11732, variante operationnelle de #8957).")
-    if args.pair and args.family:
-        p.error("--pair et --family sont mutuellement exclusifs avec --update.")
-    if args.ci_strict and args.per_pair:
-        p.error("--ci-strict est un mode fleet-wide SANS base ref : incompatible avec --per-pair.")
-    if args.ci_strict and args.update:
-        p.error("--ci-strict est un mode read-only : incompatible avec --update.")
-    # Cross-validation --ci-strict x --verify-recorded-sha (#9481, post-rebase c.984) :
-    # les deux sont des modes fleet-wide read-only avec des sorties JSON disjointes
-    # (breakdown 4 categories vs recorded-vs-HEAD mismatch). Les coupler en CLI
-    # melange deux verdicts dans la meme invocation, ce qui rend le choix du
-    # categoriel d'echec ambigu pour le mainteneur. Le cron les lance separement
-    # (twin-parity-cron.yml pour --ci-strict, twin-parity-sha-mismatch du
-    # twin-parity.yml #9481 pour --verify-recorded-sha). Mutuellement exclusifs.
-    if args.ci_strict and args.verify_recorded_sha:
-        p.error("--ci-strict et --verify-recorded-sha sont deux modes fleet-wide "
-                "read-only avec des sorties JSON disjointes : incompatibles. "
-                "Lancer l'un ou l'autre, pas les deux (le cron les dispatch separement).")
+
+def _main(argv=None) -> int:
+    p = twin_parity_cli.build_parser(DEFAULT_REGISTRY, __doc__.split("\n\n")[0])
+    args = twin_parity_cli.parse_and_validate(p, argv, organ=_self())
 
     repo_root = Path(args.repo_root) if args.repo_root else _repo_root()
     reg_path = Path(args.registry)
+
+    # #22292 : la base du mode --per-pair se resout a l'execution. `--base` exige
+    # deja `--per-pair` (validation ci-dessus), donc la sentinelle ne peut pas
+    # s'inviter dans un mode qui n'en fait rien.
+    if args.base == _AUTO_BASE:
+        args.base = resolve_base_ref(repo_root, args.base)
+        origine = ("merge ref GitHub : comparaison au main dont il est issu"
+                   if args.base == "HEAD^1"
+                   else "HEAD n'est pas un merge ref GitHub")
+        print(f"--base auto -> '{args.base}' ({origine}, #22292)", file=sys.stderr)
 
     # --- Mode --summary-by-verdict (#10439) : denominateur actionnable sans
     # soustraction manuelle. Compte les paires par bridge_verdict ; les paires
     # SANS verdict sont les 'actionnables' (ni INTRINSIC ni SOTA-OK declare). ---
     if args.summary_by_verdict:
-        pairs = load_registry(reg_path)
-        # Fail-loud sur un bridge_verdict invalide avant de resumer : un resume
-        # qui ignore silencieusement une valeur hors enum est le defaut meme
-        # que #10439 vient corriger.
-        schema_errs = [e for pp in pairs for e in validate_pair_fields(pp)]
-        if schema_errs:
-            for e in schema_errs:
-                print(f"SCHEMA ERROR: {e}", file=sys.stderr)
-            return 2
-        counts: dict = {}
-        names_by: dict = {}
-        for pp in pairs:
-            bv = pp.get("bridge_verdict", "(non-rompu)")
-            counts[bv] = counts.get(bv, 0) + 1
-            names_by.setdefault(bv, []).append(pp.get("name", "?"))
-        actionable = sum(c for k, c in counts.items()
-                         if k not in ("INTRINSIC", "SOTA-OK"))
-        if args.json:
-            print(json.dumps({
-                "mode": "summary_by_verdict",
-                "registry": str(reg_path),
-                "total": len(pairs),
-                "counts": counts,
-                "actionable": actionable,
-            }, ensure_ascii=False, indent=2))
-        else:
-            order = ["(non-rompu)", "SOTA-OK", "RECOVERABLE-LOCAL",
-                     "RECOVERABLE-MACHINE", "RECOVERABLE-USER-HAND", "INTRINSIC"]
-            shown = [k for k in order if k in counts] + sorted(set(counts) - set(order))
-            print(f"Summary by bridge_verdict ({len(pairs)} paires) :")
-            for k in shown:
-                tag = " ACTIONNABLE" if k not in ("INTRINSIC", "SOTA-OK") else ""
-                print(f"  {k:<22} {counts[k]:>3}{tag}")
-            print(f"  {'actionnables (a bridger)':<22} {actionable:>3}"
-                  f"  = total - INTRINSIC - SOTA-OK")
-        return 0
+        return twin_parity_census.run_summary_by_verdict(args, organ=_self(), reg_path=reg_path)
 
     # --- Mode --coverage : angle mort du registre (paires jamais declarees) ---
     if args.coverage:
-        cov = scan_coverage(repo_root, load_registry(reg_path))
-        n_unreg, n_only = len(cov["unregistered"]), len(cov["csharp_only"])
-        if args.json:
-            print(json.dumps(cov, ensure_ascii=False, indent=2))
-        else:
-            for e in cov["unregistered"]:
-                print(f"[UNREGISTERED] {e['csharp']}")
-                for c in e["python_candidates"]:
-                    print(f"        <-> {c}")
-            for e in cov["csharp_only"]:
-                print(f"[CSHARP-ONLY]  {e['csharp']}")
-            print(
-                f"\nNotebooks C# versionnes : {cov['csharp_tracked']} | "
-                f"enregistres={cov['registered']} "
-                f"NON-ENREGISTRES={n_unreg} C#-only={n_only}"
-            )
-            if n_unreg:
-                print(
-                    f"\n{n_unreg} paire(s) reelle(s) hors registre : invisibles au "
-                    f"gate de derive tant qu'elles n'y sont pas declarees.\n"
-                    f"Enregistrer par tranche APRES audit de parite firsthand "
-                    f"(cf #8057), jamais en masse."
-                )
-        return 1 if (args.check and n_unreg) else 0
+        return twin_parity_census.run_coverage(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
 
     # --- Mode --per-pair : comparaison HEAD vs base-ref ---
     if args.per_pair:
-        # Charge le registre a HEAD (working tree) et au base-ref (git show).
-        # Le base-ref peut porter l'ancien mono-fichier (frontiere de migration
-        # #8542) -> _load_registry_at_ref essaie le repertoire puis retombe sur
-        # le fichier legacy.
-        pairs_head = load_registry(reg_path)
-        pairs_base = _load_registry_at_ref(repo_root, args.base, reg_path)
-        # Index par nom (au cas ou l'ordre ou les ajouts/suppressions different)
-        base_by_name = {pp.get("name", "?"): pp for pp in pairs_base}
+        return twin_parity_census.run_per_pair(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
 
-        if args.family:
-            pairs_head = [pp for pp in pairs_head if pp.get("family") == args.family]
-            if not pairs_head:
-                print(f"Aucune paire pour la famille '{args.family}'.", file=sys.stderr)
-
-        results = []
-        for pp in pairs_head:
-            name = pp.get("name", "?")
-            head_state = check_pair(repo_root, pp, git_ref="HEAD")
-            base_pp = base_by_name.get(name)
-            if base_pp is None:
-                # Paire ajoutee par la PR -> si elle n'est PAS OK au HEAD, c'est du drift introduit
-                base_status = "MISSING"
-                base_details = [f"Paire '{name}' absente du registre au base-ref '{args.base}' (ajoutee par la PR)"]
-            else:
-                base_check = check_pair(repo_root, base_pp, git_ref=args.base)
-                base_status = base_check["status"]
-                base_details = base_check["details"]
-
-            head_status = head_state["status"]
-            # Classification per-pair (cf _classify_per_pair -- le cas paire ajoutee
-            # est special : pas d'etat pre-existant, l'etat HEAD = ce que la PR introduit).
-            verdict = _classify_per_pair(base_status, head_status)
-
-            results.append({
-                "name": name,
-                "family": pp.get("family", "?"),
-                "parity_level": pp.get("parity_level", "?"),
-                "base_ref": args.base,
-                "base_status": base_status,
-                "head_status": head_status,
-                "verdict": verdict,
-                "base_details": base_details,
-                "head_details": head_state["details"],
-            })
-
-        n_ok = sum(1 for r in results if r["verdict"] == "OK")
-        n_introduced = sum(1 for r in results if r["verdict"] == "DRIFT_INTRODUCED")
-        n_resolved = sum(1 for r in results if r["verdict"] == "DRIFT_RESOLVED")
-        n_pre_existing = sum(1 for r in results if r["verdict"] == "DRIFT_PRE_EXISTING")
-
-        if args.json:
-            out = {
-                "mode": "per_pair",
-                "registry": str(reg_path),
-                "base_ref": args.base,
-                "total": len(results),
-                "ok": n_ok,
-                "drift_introduced": n_introduced,
-                "drift_resolved": n_resolved,
-                "drift_pre_existing": n_pre_existing,
-                "pairs": results,
-            }
-            print(json.dumps(out, ensure_ascii=False, indent=2))
-        else:
-            tag_map = {
-                "OK": "OK",
-                "DRIFT_INTRODUCED": "DRIFT-INTRO",
-                "DRIFT_RESOLVED": "DRIFT-FIXED",
-                "DRIFT_PRE_EXISTING": "DRIFT-PRE",
-            }
-            for r in results:
-                tag = tag_map[r["verdict"]]
-                print(f"[{tag}] {r['name']} ({r['family']}, {r['parity_level']}) "
-                      f"base={r['base_status']} head={r['head_status']}")
-                if r["verdict"] != "OK":
-                    for d in r["head_details"]:
-                        print(f"       HEAD: {d}")
-            print(f"\nTotal : {len(results)} paire(s) | "
-                  f"OK={n_ok} INTRO={n_introduced} FIXED={n_resolved} PRE={n_pre_existing}")
-
-        if args.check and n_introduced > 0:
-            if args.per_pair:
-                # Le DRIFT d'une normalisation outillee (strip_probe_banner.py --apply,
-                # strip_machine_paths.py, scrub_papermill_paths.py) deplace le blob SHA
-                # SANS toucher le contenu calcule : la parite est vraie, c'est son
-                # empreinte qui a bouge. Dans ce cas le rebaseline --update va EN DERNIER,
-                # apres ces strips, sinon l'attestation est invalidee par le strip qui suit
-                # (piege naturel, #8957).
-                #
-                # Ce rappel est un DIAGNOSTIC destine a l'humain : il va sur stderr, pas stdout.
-                # En mode --json, stdout est un contrat machine (un unique objet JSON consomme
-                # par le workflow CI via json.load) ; imprimer ce rappel sur stdout apres le
-                # JSON -> json.load levait "Extra data" et faisait tomber le gate en raw
-                # traceback (PRs #9097/#9098, exit 1 sur drift introduit). stderr reste visible
-                # dans les logs CI sans corrompre le rapport.
-                print(
-                    "\nRappel : si le DRIFT vient d'une normalisation outillee qui "
-                    "deplace le blob SHA (strip_probe_banner.py --apply, "
-                    "strip_machine_paths.py, scrub_papermill_paths.py), le rebaseline "
-                    "--update va EN DERNIER, apres ces strips -- attester PUIS "
-                    "stripper invalide l'attestation (#8957).",
-                    file=sys.stderr,
-                )
-            return 1
-        return 0
+    # --- Mode --fingerprint (#22267) : ce qui a bouge, cote par cote ---
+    if args.fingerprint:
+        return twin_parity_census.run_fingerprint(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
 
     # --- Mode historique (fleet-wide) ---
     pairs = load_registry(reg_path)
@@ -2062,6 +2319,7 @@ def _main(argv=None) -> int:
     # detecteurs). S'applique aux modes check ET update (un update n'ecrit pas
     # non plus par-dessus un schema error).
     schema_errs = [e for pp in pairs for e in validate_pair_fields(pp)]
+    schema_errs += [e for pp in pairs for e in twin_parity_base.erreurs_cotes(pp)]
     if schema_errs:
         for e in schema_errs:
             print(f"SCHEMA ERROR: {e}", file=sys.stderr)
@@ -2073,288 +2331,15 @@ def _main(argv=None) -> int:
             print(f"Aucune paire pour la famille '{args.family}'.", file=sys.stderr)
 
     if args.update:
-        # Selecteur obligatoire depuis c.909 (#8508) : --family OU --pair OU
-        # --yes-all-pairs. Sans lui, --update rebaselinerait les 116 paires et
-        # masquerait des DRIFTs legitimes.
-        all_pairs = load_registry(reg_path)
-        if args.pair:
-            target = [pp for pp in all_pairs if pp.get("name") == args.pair]
-            if not target:
-                names = sorted({pp.get("name", "?") for pp in all_pairs})
-                print(
-                    f"Aucune paire nommee '{args.pair}'. "
-                    f"Noms connus : {', '.join(names[:10])}{'...' if len(names) > 10 else ''}",
-                    file=sys.stderr,
-                )
-                return 1
-        elif args.family:
-            target = [pp for pp in all_pairs if pp.get("family") == args.family]
-            if not target:
-                print(f"Aucune paire pour la famille '{args.family}'.", file=sys.stderr)
-        else:
-            # --yes-all-pairs (filet anti-corruption silencieuse, cf #8508)
-            target = all_pairs
-        updates: dict[str, dict] = {}
-        skipped: list[str] = []
-        # No-op detection (#9399 critere 2) : un rebaseline qui n'apporte
-        # aucune information nouvelle (SHAs de comparaison identiques au
-        # `_latest_audit`) est un "faux audit" -- dater une attestation
-        # identique. On les distingue pour les compter separement et (sans
-        # --force) refuser de les ecrire.
-        no_op: list[str] = []
-        forced_no_op: list[str] = []
-        for pp in target:
-            audit, cur_py, is_noop = update_pair(repo_root, pp, by=args.by)
-            if cur_py is None:
-                skipped.append(pp.get("name", "?"))
-                continue
-            if is_noop and not args.force:
-                # Refuse par defaut : message comprehensible + n'ecrit rien.
-                # Le worker peut relancer avec --force s'il a une raison
-                # explicite de re-attester (rare, mais legitime).
-                no_op.append(pp.get("name", "?"))
-                continue
-            if is_noop and args.force:
-                forced_no_op.append(pp.get("name", "?"))
-            updates[pp["name"]] = audit
-        # Rebaseline CHIRURGICAL (#8570) : seules les lignes d'audit des paires
-        # ciblees changent. En mode file-per-entry (#8542) + file-per-audit
-        # (#14911), on ecrit CHAQUE audit dans son propre fichier
-        # `<pair>/<idx>-<date>-<lane>.yaml` (un ajout, pas un remplacement
-        # d'historique) et on retire la liste `audits:` du fichier d'intention.
-        # Pour le mono-fichier legacy, on conserve `surgical_rebaseline`
-        # (append chirurgical au bloc d'audit inline).
-        if reg_path.is_dir():
-            written = 0
-            for name, audit in updates.items():
-                pfile = _pair_file(reg_path, name)
-                if not pfile.exists():
-                    print(f"Aucun fichier pour la paire '{name}' "
-                          f"(attendu : {pfile.name}).", file=sys.stderr)
-                    continue
-                # Nouvelle forme file-per-audit (#14911) : on ecrit chaque audit
-                # dans un fichier separe `<pair>/<idx>-<date>-<lane>.yaml`, puis
-                # on retire la liste `audits:`/`last_audit:` du fichier
-                # d'intention `<pair>.yaml` (le lecteur reconstitue `audits:`
-                # depuis les fichiers separes -- voir `load_registry`).
-                #
-                # Anti-regression (paire non encore migree) : si le fichier
-                # d'intention porte ENCORE des audits inline, on les migre
-                # d'abord vers des fichiers (indices 1..N) AVANT d'appender le
-                # nouvel audit (sinon `_strip_audits_from_yaml` les perdrait :
-                # seuls les fichiers restants seraient relus). Sur une paire deja
-                # migree (intention sans audits), `_write_audit_file` appende au
-                # prochain slot (index=None -> count+1).
-                raw = pfile.read_text(encoding="utf-8")
-                inline = _inline_audits_of(raw)
-                if inline:
-                    used: set[str] = set()
-                    # Migre les audits inline existants (1..len(inline)).
-                    for idx, a in enumerate(inline, start=1):
-                        _write_audit_file(reg_path, name, a,
-                                          used_names=used, index=idx)
-                    _write_audit_file(reg_path, name, audit,
-                                      used_names=used, index=len(inline) + 1)
-                else:
-                    _write_audit_file(reg_path, name, audit)
-                new_raw = _strip_audits_from_yaml(raw)
-                if new_raw != raw:
-                    write_registry_text(pfile, new_raw)
-                written += 1
-            updated = written
-        else:
-            # mono-fichier legacy (--registry <file.yaml>)
-            raw = reg_path.read_text(encoding="utf-8")
-            new_raw, updated = surgical_rebaseline(raw, updates, force=args.force)
-            write_registry_text(reg_path, new_raw)
-            if updated < len(updates):
-                print(
-                    f"AVERTISSEMENT : {len(updates) - updated} paire(s) a "
-                    f"rebaseliner sans bloc d'audit reconnu dans {reg_path.name} "
-                    f"-- rebaseline IGNORE pour elles (header introuvable).",
-                    file=sys.stderr,
-                )
-        if skipped:
-            print(
-                f"Ignorees (notebook absent de git) : {', '.join(skipped)}",
-                file=sys.stderr,
-            )
-        # Bilan no-op vs reelles (#9399 critere 2) -- informe le worker de
-        # la portee reelle de sa commande. Sans --force, les paires no-op ne
-        # sont PAS ecrites ; le worker voit la liste et peut relancer --force
-        # s'il a une raison explicite de re-attester.
-        if no_op:
-            print(
-                f"Refusees (no-op, --update facultatif post-volet-b : les SHAs "
-                f"enregistres sont deja ceux du carnet a HEAD) : "
-                f"{', '.join(no_op)}",
-                file=sys.stderr,
-            )
-        if forced_no_op:
-            print(
-                f"ATTENTION --force : {len(forced_no_op)} paire(s) no-op "
-                f"ecrite(s) avec une nouvelle entree d'audit identique au "
-                f"_latest_audit precedent : {', '.join(forced_no_op)}. "
-                f"Cela produit un faux audit au sens du design-gate #9399 "
-                f"critere 2 (dater une attestation sans information nouvelle). "
-                f"Verifiez que c'est bien votre intention.",
-                file=sys.stderr,
-            )
-        msg = f"Registre rebaseline : {updated} paire(s) mise(s) a jour -> {reg_path}"
-        print(msg)
-        # Rappel d'ordre (#8957) : ce rebaseline est l'attestation des SHAs courants.
-        # Il va EN DERNIER -- si un strip outille (strip_probe_banner.py --apply,
-        # strip_machine_paths.py, scrub_papermill_paths.py) edite le notebook APRES
-        # ce point, le blob SHA deplace et le gate --per-pair sortira DRIFT-INTRO
-        # sur la prochaine PR (la parite est vraie, c'est son empreinte qui a bouge).
-        print(
-            "Rappel : cette attestation est celle du notebook TEL QU'IL EST MAINTENANT. "
-            "Tout strip outille ulterieur deplace le blob SHA -- si vous devez "
-            "normaliser (strip_probe_banner / strip_machine_paths / scrub_papermill), "
-            "refaites --update en dernier, apres (cf #8957)."
-        )
-        # Exit code (#10430 acceptance) :
-        #   0 = ecrit OK (peut inclure des no_op informes sur stderr)
-        #   1 = au moins une paire DEMANDEE n'a pas pu etre ecrite parce que
-        #       son bloc d'audit etait introuvable / indentation non reconnue.
-        #       L'AVERTISSEMENT ci-dessus a deja liste les paires concernees ;
-        #       l'exit non-zero est le signal que le worker doit inspecter
-        #       l'indentation et relancer --update (ou investiguer le fichier).
-        #   2 = aucun nom de paire trouve (path `Aucune paire nommee` plus haut).
-        # Le commentaire historique qui disait « 0 meme si toutes les cibles
-        # etaient no-op » est REVOQUE ici : un worker qui voit exit=0 et 0
-        # ligne ecrite conclut legitimement « rien a faire ». Si le probleme
-        # reel est que le scanner est aveugle (entrees manquees), c'est
-        # INVISIBLE. L'exit 1 ferme la boucle.
-        # Garder la garde sur les paires skippees (`notebook absent de git`)
-        # en dehors de cette logique : ce n'est PAS un failed-rebaseline, juste
-        # une mise en garde environnementale.
-        # #10430 exit 1 : un rebaseline IGNORE (header d'audit introuvable /
-        # indentation non reconnue) ne doit pas laisser le worker conclure
-        # « rien a faire ». Ce mode d'echec est propre au mono-fichier legacy :
-        # en mode file-per-audit (#14911) il n'existe plus de header inline a
-        # manquer -- les audits sont des fichiers (glob, jamais aveugles).
-        if not reg_path.is_dir() and updated < len(updates):
-            return 1
-        return 0
+        return twin_parity_attest.run_update(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
 
     # --- Mode --migrate-audits : reecriture file-per-audit (#14911) ---
     if args.migrate_audits:
-        # Selecteur obligatoire (replique la politique --update, cf #8508) :
-        # une invocation nue reecrirait les 157 paires du registre. L'invocation
-        # --pair / --family / --yes-all-pairs borne la migration (migrer une
-        # tranche est utile pour tester la forme sur une seule famille avant
-        # de committer l'ensemble).
-        if not (args.family or args.pair or args.yes_all_pairs):
-            p.error("--migrate-audits exige un selecteur explicite : --family <f>, "
-                    "--pair <name>, OU --yes-all-pairs. Une invocation nue "
-                    "reecrirait les 157 paires (cf #8508).")
-        if reg_path is None or not reg_path.is_dir():
-            p.error("--migrate-audits ne s'applique qu'au registre en forme "
-                    "file-per-entry (--registry <dir> avec twin_pairs.d/) ; "
-                    "le mono-fichier legacy n'a pas de sous-repertoires.")
-        all_pairs = load_registry(reg_path)
-        if args.pair:
-            target = [pp for pp in all_pairs if pp.get("name") == args.pair]
-            if not target:
-                names = sorted({pp.get("name", "?") for pp in all_pairs})
-                print(
-                    f"Aucune paire nommee '{args.pair}'. "
-                    f"Noms connus : {', '.join(names[:10])}{'...' if len(names) > 10 else ''}",
-                    file=sys.stderr,
-                )
-                return 1
-            sel_names = {args.pair}
-        elif args.family:
-            target = [pp for pp in all_pairs if pp.get("family") == args.family]
-            if not target:
-                print(f"Aucune paire pour la famille '{args.family}'.", file=sys.stderr)
-                return 1
-            sel_names = {pp.get("name") for pp in target}
-        else:
-            target = all_pairs
-            sel_names = None
-        result = migrate_registry_files_per_audit(reg_path, names=sel_names)
-        print(
-            f"Registre migre vers file-per-audit (#14911) : "
-            f"{result['migrated']} paire(s) traitee(s), "
-            f"{result['audits_moved']} audit(s) deplace(s) vers "
-            f"{reg_path}/<pair>/<date>-<lane>.yaml."
-        )
-        return 0
+        return twin_parity_attest.run_migrate_audits(args, p, organ=_self(), reg_path=reg_path)
 
     # --- Mode --verify-recorded-sha : gate CI (#9399 volet b) ---
     if args.verify_recorded_sha:
-        # Accepte --family comme selecteur (replique la politique --update) :
-        # en CI on cible generalement tout le registre, mais un audit local peut
-        # vouloir borner a une famille.
-        target_pairs = pairs
-        if args.pair is not None:
-            # #20197 : --pair etait accepte puis ignore ici aussi. Nom inconnu = rc 2.
-            selection = [pp for pp in target_pairs if pp.get("name") == args.pair]
-            if not selection:
-                _paire_inconnue(args.pair, target_pairs)
-                return 2
-            target_pairs = selection
-        if args.family:
-            target_pairs = [pp for pp in target_pairs if pp.get("family") == args.family]
-            if not target_pairs:
-                print(
-                    f"Aucune paire pour la famille '{args.family}'.",
-                    file=sys.stderr,
-                )
-                # En --check ce serait un gate casse ; ici on retourne 2
-                # (distinct de 1=MISMATCH, 0=clean) pour discriminer le cas.
-                return 2
-
-        results = [verify_recorded_sha(repo_root, pp) for pp in target_pairs]
-        n_ok = sum(1 for r in results if r["status"] == "OK")
-        n_mismatch = sum(1 for r in results if r["status"] == "MISMATCH")
-        n_no_audit = sum(1 for r in results if r["status"] == "NO_AUDIT")
-
-        if args.json:
-            out = {
-                "mode": "verify_recorded_sha",
-                "registry": str(reg_path),
-                "total": len(results),
-                "ok": n_ok,
-                "mismatch": n_mismatch,
-                "no_audit": n_no_audit,
-                "pairs": results,
-            }
-            print(json.dumps(out, ensure_ascii=False, indent=2))
-        else:
-            tag_map = {"OK": "OK", "MISMATCH": "MISMATCH", "NO_AUDIT": "NO_AUDIT"}
-            for r in results:
-                if r["status"] == "OK":
-                    continue  # ne pas bruiter les OK en sortie humaine
-                tag = tag_map[r["status"]]
-                print(f"[{tag}] {r['name']} ({r.get('family','?')})")
-                for m in r.get("mismatches", []):
-                    print(f"       - {m}")
-            print(
-                f"\nTotal : {len(results)} paire(s) | "
-                f"OK={n_ok} MISMATCH={n_mismatch} NO_AUDIT={n_no_audit}"
-            )
-
-        if args.check and n_mismatch > 0:
-            # Gate CI : un seul mismatch = RED. Message d'erreur oriente
-            # l'auteur vers --update (le seul moyen legitime de resoudre :
-            # l'audit firsthand + rebaseline, cf #8508 selector policy).
-            print(
-                f"::error title=Twin parity SHA mismatch (#9399 volet b)::"
-                f"{n_mismatch} paire(s) ont un SHA enregistre dans le YAML qui ne "
-                f"correspond pas au SHA reel du carnet a HEAD. L'integrite du "
-                f"registre est corrompue (sha invente / stale / modifie a la "
-                f"main). Remediation : lancer "
-                f"`python scripts/notebook_tools/check_twin_parity.py --update "
-                f"--pair \"<nom>\" --by \"<machine:workspace>\"` APRES audit "
-                f"firsthand de la parite. Le selecteur --pair est obligatoire "
-                f"(cf #8508).",
-                file=sys.stderr,
-            )
-            return 1
-        return 0
+        return twin_parity_attest.run_verify_recorded_sha(args, organ=_self(), reg_path=reg_path, repo_root=repo_root, pairs=pairs)
 
     # --pair (#20197) : restreint --check a la paire nommee. Avant ce correctif il
     # etait accepte puis ignore : les 157 paires etaient parcourues (628 appels git
@@ -2387,161 +2372,7 @@ def _main(argv=None) -> int:
     # Le cron fleet-wide survole les DEUX : utile pour detecter un worker qui a oublie
     # --update apres un strip, ou un depot SHA declare a la main devenu faux.
     if args.ci_strict:
-        # Breakdown par categorie : legacy vs content vs missing vs ok
-        cat = {
-            "n_ok_legacy": 0,             # blob SHA match, pas de content_sha enregistre
-            "n_ok_content": 0,            # content_sha match (volet c)
-            "n_drift_blob": 0,            # legacy blob SHA mismatch
-            "n_drift_content": 0,         # content_sha mismatch
-            "n_drift_legacy_after_content": 0,  # legacy blob drift mais content_sha OK
-                                             # = strip outille detecte
-            "n_missing_python": 0,
-            "n_missing_csharp": 0,
-            "n_no_audit": 0,              # paire sans audits ni last_audit
-            "n_numbering_drift": 0,       # numeros de base distincts (#12933)
-        }
-        ci_results = []
-        for pp, r in zip(pairs, results):
-            audit = _latest_audit(pp)
-            rec_py = audit.get("python_sha")
-            rec_cs = audit.get("csharp_sha")
-            rec_cpy = audit.get("content_python_sha")
-            rec_ccs = audit.get("content_csharp_sha")
-            cur_py = r["current_python_sha"]
-            cur_cs = r["current_csharp_sha"]
-            cur_cpy = r["current_content_python_sha"]
-            cur_ccs = r["current_content_csharp_sha"]
-
-            entry_ci = {
-                "name": r["name"],
-                "family": r["family"],
-                "parity_level": r["parity_level"],
-                "status": r["status"],
-                "details": list(r["details"]),
-                "has_content_sha_audit": bool(rec_cpy and rec_ccs),
-            }
-
-            # NUMBERING-DRIFT (#12933) : compte dans SA categorie, sans
-            # re-classer la paire dans les buckets SHA (blob/content) -- une
-            # paire renumerotee unilateralement est rouge pour une raison qui
-            # n'a rien a voir avec l'attestation d'empreinte, et la double
-            # comptabilisation (ex. no_audit en plus) fausserait chaque
-            # categorie.
-            if r["status"] == "NUMBERING-DRIFT":
-                cat["n_numbering_drift"] += 1
-                ci_results.append(entry_ci)
-                continue
-
-            if not audit:
-                cat["n_no_audit"] += 1
-                ci_results.append(entry_ci)
-                continue
-
-            py_missing = (cur_py is None)
-            cs_missing = (cur_cs is None)
-            if py_missing:
-                cat["n_missing_python"] += 1
-            if cs_missing:
-                cat["n_missing_csharp"] += 1
-
-            blob_py_drift = (not py_missing and rec_py and cur_py != rec_py)
-            blob_cs_drift = (not cs_missing and rec_cs and cur_cs != rec_cs)
-            content_py_drift = (rec_cpy and cur_cpy and cur_cpy != rec_cpy)
-            content_cs_drift = (rec_ccs and cur_ccs and cur_ccs != rec_ccs)
-
-            if entry_ci["has_content_sha_audit"]:
-                if content_py_drift or content_cs_drift:
-                    cat["n_drift_content"] += 1
-                elif blob_py_drift or blob_cs_drift:
-                    # Churn metadata-only carnet : INFORMATIF, jamais bloquant.
-                    # `_content_sha` hache les cellules ET leurs outputs, en
-                    # n'excluant que `nb["metadata"]` (cost / papermill /
-                    # kernelspec / language_info). Donc « blob bouge, content
-                    # identique » ne peut signifier QUE du churn de metadata
-                    # carnet -- exactement le faux positif que le volet c a ete
-                    # construit pour tuer (cf docstring de `_content_sha`).
-                    # Rougir ici le re-fabriquerait au niveau du cron : incident
-                    # du 2026-08-07, cron rouge sur main pour Sudoku-08/14 BDD --
-                    # les 2 paires nommees dans cette meme docstring -- avec un
-                    # `::error ...::<none>` qui ne designait aucune paire (leur
-                    # `status` reste OK, donc `_cron_extract_drift` n'en listait
-                    # aucune). Et le remede prescrit (`--update`) est un NO-OP
-                    # par design puisque `_shas_match` compare les content_sha :
-                    # un gate que son propre remede ne peut pas eteindre.
-                    cat["n_drift_legacy_after_content"] += 1
-                    entry_ci["metadata_only_blob_drift"] = True
-                    entry_ci["details"].append(
-                        "blob SHA drift MAIS content_sha OK : churn metadata-only "
-                        "(metadata.cost / papermill / kernelspec) -- aucune divergence "
-                        "pedagogique. INFORMATIF : ne fait pas rougir le gate. "
-                        "`--update` est un no-op par design ici (il compare les "
-                        "content_sha) ; re-tamponner le blob SHA exigerait --force et "
-                        "n'apporterait aucune information nouvelle (cf #9399 critere 2)."
-                    )
-                else:
-                    cat["n_ok_content"] += 1
-            else:
-                if blob_py_drift or blob_cs_drift:
-                    cat["n_drift_blob"] += 1
-                else:
-                    cat["n_ok_legacy"] += 1
-
-            ci_results.append(entry_ci)
-
-        # Anomalies BLOQUANTES (celles qui font rougir le gate).
-        # `n_drift_legacy_after_content` en est volontairement EXCLU : blob
-        # bouge + content identique == churn metadata-only, informatif (cf la
-        # classification ci-dessus). `n_total_drift` reste le total de TOUTES
-        # les anomalies, pour le reporting.
-        n_blocking_drift = (cat["n_drift_blob"] + cat["n_drift_content"]
-                            + cat["n_missing_python"] + cat["n_missing_csharp"]
-                            + cat["n_no_audit"] + cat["n_numbering_drift"])
-        n_total_drift = n_blocking_drift + cat["n_drift_legacy_after_content"]
-
-        if args.json:
-            out = {
-                "mode": "ci_strict",
-                "registry": str(reg_path),
-                "total": len(ci_results),
-                "ok_total": n_ok,
-                "drift_total": n_drift,
-                "missing_total": n_missing,
-                "ci_strict": cat,
-                "n_total_drift": n_total_drift,
-                "n_blocking_drift": n_blocking_drift,
-                "pairs": ci_results,
-            }
-            print(json.dumps(out, ensure_ascii=False, indent=2))
-        else:
-            print(f"[CI-STRICT] {len(ci_results)} paire(s) | "
-                  f"ok_legacy={cat['n_ok_legacy']} ok_content={cat['n_ok_content']} "
-                  f"drift_blob={cat['n_drift_blob']} drift_content={cat['n_drift_content']} "
-                  f"drift_legacy_after_content={cat['n_drift_legacy_after_content']} "
-                  f"missing_py={cat['n_missing_python']} missing_cs={cat['n_missing_csharp']} "
-                  f"no_audit={cat['n_no_audit']} numbering_drift={cat['n_numbering_drift']}")
-            for r in ci_results:
-                if r["status"] != "OK":
-                    print(f"  [{r['status']}] {r['name']} ({r['family']}, {r['parity_level']})")
-                    for d in r["details"]:
-                        print(f"       - {d}")
-            # Les paires en churn metadata-only gardent `status == OK` (aucune
-            # divergence pedagogique) : sans cette boucle elles ne seraient
-            # nommees NULLE PART, et un compteur non nul sans nom n'est pas
-            # actionnable (c'est le `::error ...::<none>` du 2026-08-07).
-            for r in ci_results:
-                if r.get("metadata_only_blob_drift"):
-                    print(f"  [INFO metadata-only] {r['name']} "
-                          f"({r['family']}, {r['parity_level']})")
-                    for d in r["details"]:
-                        print(f"       - {d}")
-
-        # CI gate : rouge sur les anomalies BLOQUANTES uniquement (le but du
-        # cron fleet-wide). Le churn metadata-only est compte et nomme, mais
-        # ne rougit pas -- sinon on re-fabrique le faux positif que le volet c
-        # a elimine, et sur un gate dont le remede prescrit est un no-op.
-        if args.check and n_blocking_drift > 0:
-            return 1
-        return 0
+        return twin_parity_census.run_ci_strict(args, organ=_self(), results=results, pairs=pairs, reg_path=reg_path, n_ok=n_ok, n_drift=n_drift, n_missing=n_missing)
 
     if args.json:
         out = {
@@ -2568,7 +2399,6 @@ def _main(argv=None) -> int:
     if args.check and (n_drift > 0 or n_missing > 0 or n_numbering > 0):
         return 1
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

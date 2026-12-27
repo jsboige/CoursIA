@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/tests/test_scrub_papermill_paths.py",
+  "lines": 916,
+  "note": "Tests cohesionnes de scrub_papermill_paths.py (un outil, un fichier de tests). Taille superieure au plafond de 800 lignes des scripts neufs (cliquet T0 #26364) a cause des tests du mode --stale-renames ajoutes par la PR #33192 (issue #28165 : reorganisation 05-History, chemins papermill relatifs dont le basename ne correspond plus au carnet). Epingle a sa taille courante (916) : le cliquet exige que toute hausse ou baisse de taille se reflechisse dans ce plafond, avec son motif. Hausse 898 -> 916 : test --stale-renames --check (exit 1) + test de chemin relatif a antislash (revue ai-01, 2026-12-22)."
+}

@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 95f50416555aeecff267781f897fae4da61119ed
+csharp_sha: 47d5377b2abbb319c2bc65d1ae89d2dcf39bd240
+content_python_sha: 879d5c9b38df7e00b1de841a9bf0b7e616bae9259ea1b63dc9dd1e0f6420728d
+content_csharp_sha: 046afb17f613d0b3d51212fc7ecd70f72aa32889fd378cca537b87830074d137
+reason: 'Prose seule (issue #30720, lane myia-po-2024:CoursIA) : socle genetique (05),
+  initiation aux bibliotheques evolutives (05c) et grammaire GP enseignee sur place
+  nommes separement ; navigation du jumeau C# corrigee (05d). Aucune cellule de code
+  ni sortie modifiee ; parite pedagogique inchangee, le blob SHA se deplace.'
+audit_kind: manual

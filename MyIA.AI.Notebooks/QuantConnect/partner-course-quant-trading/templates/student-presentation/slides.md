@@ -109,11 +109,11 @@ layout: center
 class: text-center
 ---
 
-# 4. Resultats de Backtest
+# 4. Résultats du backtest
 
-[Inserez votre equity curve ici]
+[Insérez la courbe de valeur du portefeuille et celle de l’indice de référence sur la même période, en base 100.]
 
-![Equity Curve](equity_curve.png)
+[Indiquez les dates du test et précisez si les frais sont inclus.]
 
 ---
 layout: default

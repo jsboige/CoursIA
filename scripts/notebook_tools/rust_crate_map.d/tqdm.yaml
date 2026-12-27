@@ -1,0 +1,7 @@
+bibliotheque: tqdm
+cote: python
+cibles:
+  - type: sans objet
+    description: 'Barre de progression : un `println!` avant et après le calcul suffit.'
+    amorce: 'Aucune amorce : un `println!` suffit.'
+    source: docs/reference/rust-ecosystem-map.md

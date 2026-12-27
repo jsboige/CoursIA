@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: a98fae21f8b9629d190754d39acd1efaaeb43098
+csharp_sha: dabb4b293d7706ba06565d74c7e0c63d02115270
+content_python_sha: f5aa685536621da0f44f359ac6b3f5dfae87e5d501805d7b775069867ff24c48
+content_csharp_sha: 9b7ea3443819444e7fe081fff8fdd5e16422a9df6eba129ca96899b9136d1002
+reason: 'Relecture des deux côtés pour #34486 (See #17692), les deux carnets ont bougé.
+  Corrections communes : renvois à des sections 1--3 inexistantes remplacés par «
+  trois vérifications », ligne PAC fini « rationnel exact » corrigée en « calcul en
+  virgule flottante, Float » (vérifié dans MLC-08b section 8). Propres au Python :
+  cellule d''imports en double retirée, ligne de kernel, note EPIC #13504. Sorties
+  calculées inchangées des deux côtés.'
+audit_kind: manual

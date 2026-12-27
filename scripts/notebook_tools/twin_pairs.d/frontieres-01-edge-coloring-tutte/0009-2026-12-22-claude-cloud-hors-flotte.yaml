@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: aebda9a6239530dc6e05aba1c6646abde6ff453e
+csharp_sha: ea9bf4dd5f0796c57afebc763438c902b7923195
+content_python_sha: 94476d8bbf7e1c7e9ca263525bbbef492a85a890e856f17b79cbe90f3a9d835f
+content_csharp_sha: ae128ccb80aca0e59001aa8d7c1ecf8337c5f497c2ca8a588ccb740a522667d9
+reason: 'Seul le côté C# bouge : Microsoft.Z3 5.1.0, absent de nuget.org, redevient
+  4.12.2, avec le chargeur natif partagé ; carnet ré-exécuté sous Linux, mêmes verdicts,
+  temps différents. La lecture des durées (cellule 14) et la conclusion suivent la
+  nouvelle sortie. Modèle et énoncés inchangés.'
+audit_kind: manual

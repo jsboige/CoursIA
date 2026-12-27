@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: 1c43fad867f74d1a2b274089c0b2d3e934ba6153
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 2909d4d96ac88455a610c4c8122e67289ddf2ec147170d17d625d7be0956505f
+reason: 'Re-attestation apres rebase sur origin/main : main a rejoue le carnet le
+  23/12, le strip discovery reapplique sur la nouvelle tete (sources et execution_count
+  identiques, un seul output retire)'
+audit_kind: manual

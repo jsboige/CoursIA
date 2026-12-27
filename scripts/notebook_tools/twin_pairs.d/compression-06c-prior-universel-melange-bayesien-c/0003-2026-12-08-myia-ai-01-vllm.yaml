@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-ai-01:vllm
+python_sha: 018df1120181b1963789396501ce63f513196256
+csharp_sha: f96f67486c406201118cfc6de0334aa19ca06918
+content_python_sha: 111188a6d6a3e948a2987cfd2e709860c35e1f9bdf304df1ba4a254dc5189b86
+content_csharp_sha: 144f09b7f48962cd21a14f8797fdb29d2efec639be7246687d57006dd883cb44
+reason: 'Rescellement apres le correctif de la reserve R1 de Hermes (#31015) : les
+  cellules markdown 1 et 5 nomment le struct Rational defini dans le carnet au lieu
+  de System.Rational. Aucune cellule de code, sortie ou execution_count modifie ;
+  l''identifiant stable nb-a93b3ca76a est inchange.'
+audit_kind: manual

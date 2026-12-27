@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA-2
+python_sha: e382a3ae7e9be376d82aa13b03d4aca9b657db8e
+csharp_sha: 9b6a6a28bdebb366d0e03e49ba53727630d4d3b8
+content_python_sha: 50c604888d77dd1ae30769ce1eacd5c7ee0b55ad209bde8ac94508d98904010b
+content_csharp_sha: 0686faf3f4798b3b8c6f4101a1b888bd105deaa22fc50e9c4bd753d497a9d8de
+reason: 'Descendance relue et mesuree : le jumeau C# descend du carnet Python -- git
+  voit une COPIE (C051) du fichier Python vers le jumeau au commit c6b11cc7486 du
+  2026-12-16 ; les deux cotes ont 30 cellules, de type identique a chaque index, et
+  la cellule 0 du jumeau cite la version Python. Les deux cotes sont inchanges depuis
+  l''audit du 2026-12-20 (empreintes de contenu identiques). Ce que cette attestation
+  n''etablit pas : la continuite de l''historique du cote C# -- son entree de catalogue
+  declare revisions=1 et span_days=0 alors que `git log --follow` rend 29 commits
+  ; le registre des renommages ne sait pas exprimer une COPIE (ligne Python -> C#
+  mesuree : l''entree Python disparait des metadonnees, on ne l''ecrit donc pas).'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 55a981cb9380a8b92a04f47c988b4b9f58d796e0
+csharp_sha: e78fff436f5d30fd6c2cd7a5093662b8e3f29e9b
+content_python_sha: 276e1afeed1d5761e10a148e8a91c00149ba6a31015459b5145648066693e2ba
+content_csharp_sha: 1ed105dc6e3c2cffa0d86945b32c796d2bdc33e80c9fedab538839f1cbceb574
+rust_sha: 671a4cf30fc2f4532ff48e3c9951b442725fa2f3
+content_rust_sha: 070bbcf0775ded466fc8952977c21c755c3ec186a8f4d9caa2d33789a80b8d99
+reason: 'relecture #33768 lot 7 : contrôles, étiquettes de la figure et liens ; sorties
+  imprimées inchangées'
+audit_kind: manual

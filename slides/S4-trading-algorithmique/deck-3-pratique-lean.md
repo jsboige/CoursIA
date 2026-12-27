@@ -115,7 +115,7 @@ layout: section
 
 </div>
 
-> Notebook: QC-Py-01-Setup.ipynb
+> Notebook: QC-Py-01-Setup-Python.ipynb
 
 ---
 layout: section
@@ -217,7 +217,7 @@ layout: section
 
 </div>
 
-> Notebook: QC-Py-02-Platform-Fundamentals.ipynb
+> Notebook: QC-Py-02-Platform-Fundamentals-Python.ipynb
 
 ---
 
@@ -392,7 +392,7 @@ layout: section
 
 </div>
 
-> Notebook: QC-Py-09-Order-Types.ipynb
+> Notebook: QC-Py-09-Order-Types-Python.ipynb
 
 ---
 
@@ -415,7 +415,7 @@ layout: section
 
 </div>
 
-> Notebooks: QC-Py-13-Alpha-Models, QC-Py-14-Portfolio-Construction-Execution
+> Notebooks: QC-Py-13-Alpha-Models-Python, QC-Py-14-Portfolio-Construction-Execution-Python
 
 ---
 
@@ -472,7 +472,7 @@ layout: section
 
 </div>
 
-> Notebook: QC-Py-10-Risk-Portfolio-Management
+> Notebook: QC-Py-10-Risk-Portfolio-Management-Python
 
 ---
 layout: dense
@@ -553,7 +553,7 @@ layout: section
 <div v-click="2">
 
 - **Acces** : onglet "Research" dans le QC Cloud IDE
-  - `QC-Py-04-Research-Workflow.ipynb` dans le depot (executable en local aussi)
+  - `QC-Py-04-Research-Workflow-Python.ipynb` dans le depot (executable en local aussi)
 
 </div>
 
@@ -639,7 +639,7 @@ sharpe calculé manuell.   →   résultats backtest complets
 
 </div>
 
-> Notebook: `QC-Py-04-Research-Workflow.ipynb`
+> Notebook: `QC-Py-04-Research-Workflow-Python.ipynb`
 
 ---
 layout: section
@@ -867,7 +867,7 @@ layout: section
 </div>
 <div v-click="2">
 
-- **39 features** dans `QC-Py-18-ML-Features-Engineering.ipynb`
+- **39 features** dans `QC-Py-18-ML-Features-Engineering-Python.ipynb`
 - **Triple Barrier** (Lopez de Prado) : label 1/0/-1 selon stop-loss, take-profit ou expiration
 - La qualite des features > le choix du modèle
 

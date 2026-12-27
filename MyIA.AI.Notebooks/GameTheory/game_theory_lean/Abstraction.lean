@@ -3,7 +3,7 @@
   =======================
 
   Statut formel de la dette d'abstraction mesurée par le notebook
-  `GameTheory-19-Abstraction-a-Dette-Python.ipynb` (grain #12204, opération 2).
+  `Metajeux-03-Abstraction-a-Dette-Python.ipynb` (grain #12204, opération 2).
 
   Le module substantiel vit dans `Abstraction/Basic.lean` : modèle fini
   en stratégies pures sur les entiers (duels 2×2 à somme nulle, dette =
@@ -20,10 +20,9 @@
   Ce fichier existe parce que le `lean_lib Abstraction` du lakefile
   déclare `globs := #[`Abstraction.*]` : Lake résout la racine
   `Abstraction` de la bibliothèque, et son absence rend
-  « error: Abstraction: some modules have bad imports ». Les cinq
+  « error: Abstraction: some modules have bad imports ». Les
   bibliothèques sœurs du même package suivent cette convention
-  (`SocialChoice.lean`, `CooperativeGames.lean`, `RepeatedGames.lean`,
-  `StableMarriage.lean`, `Swaps.lean`).
+  (`CooperativeGames.lean`, `StableMarriage.lean`, `Swaps.lean`).
 
   Comme `Swaps`, ce module est VOLONTAIREMENT sans Mathlib : tout est
   certifié par réduction du noyau (`decide`/`rfl`) sur des littéraux

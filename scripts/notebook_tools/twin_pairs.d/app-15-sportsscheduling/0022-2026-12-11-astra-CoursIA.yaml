@@ -1,0 +1,19 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 5479d6834ff2301440297f78445a7d1a9b1d7df6
+csharp_sha: c5e41413abd301ee9973e12148466d8a0a9bce6c
+content_python_sha: 498e058a8098f1fe72df7b88207923cdcbbe97f7a8d183eb99afc027f9c5b704
+content_csharp_sha: 64525423f0ecd5729f0971d4fb94594872bb8f9f9be47fd048eedb3ab5491bea
+reason: 'Les deux noyaux utilisent les centroïdes communaux 2026. À six équipes, 13
+  distances entières sur 15 changent et le total passe de 7 390 à 7 395 km. En aller-retour
+  à quatre équipes, quatre des six distances changent et le total passe de 5 840 à
+  5 854 km. Les deux lectures du benchmark distinguent les variables initialisées,
+  les durées affichées et les statuts du solveur. Le rejeu MCP de la version commentée
+  a terminé les 23 cellules Python. Les sorties Python conservées sont celles du rejeu
+  publié : deux calendriers réalisables et les mesures de temps de la figure peuvent
+  varier entre exécutions. Les rencontres et distances des deux exécutions ont été
+  vérifiées, avec quatre figures chacune. Les 15 cellules C# et les quatre figures
+  ScottPlot 5.0.55 correspondent au rejeu MCP archivé après retrait de la bannière
+  de découverte et normalisation du chemin de machine NuGet. Les sept calendriers
+  publiés ont été vérifiés rencontre par rencontre.'
+audit_kind: manual

@@ -13,8 +13,10 @@ It performs the following checks:
 5. Optional execution (requires lean4_jupyter installed)
 6. Cell-by-cell execution for detailed testing
 
-Usage:
-    python verify_lean.py [options]
+Usage (from MyIA.AI.Notebooks/SymbolicAI/Lean/):
+    python scripts/verify_lean.py [options]
+
+Every `Lean-*.ipynb` of that folder is checked (sub-folders are not).
 
 Options:
     --quick              Structure validation only (no execution)
@@ -22,45 +24,68 @@ Options:
     --execute            Execute notebooks with Papermill
     --cell-by-cell       Execute notebooks cell by cell with jupyter client
     --notebook NAME      Execute only specified notebook(s), comma-separated
-    --python-only        Only execute Python notebooks (Lean-1, Lean-7, Lean-8)
+    --python-only        Keep only the notebooks that declare a Python kernel
     --verbose            Verbose output
     --json               Output results as JSON
     --timeout SECONDS    Timeout per notebook/cell (default: 300)
 
 Examples:
-    python verify_lean.py --quick                          # Fast structural check
-    python verify_lean.py --check-env                      # Check Lean installation
-    python verify_lean.py --execute --verbose              # Full execution test
-    python verify_lean.py --cell-by-cell --python-only     # Cell-by-cell Python notebooks
-    python verify_lean.py --notebook Lean-01-Setup-Lean-Python.ipynb    # Single notebook
-    python verify_lean.py --notebook Lean-7,Lean-8         # Multiple notebooks
+    python scripts/verify_lean.py --quick                          # Fast structural check
+    python scripts/verify_lean.py --check-env                      # Check Lean installation
+    python scripts/verify_lean.py --execute --notebook Lean-02     # Execute one notebook
+    python scripts/verify_lean.py --cell-by-cell --notebook Lean-02 -v
+    python scripts/verify_lean.py --notebook Lean-7,Lean-8         # Multiple notebooks
 """
 
 import argparse
+import importlib.util
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Any, Tuple
 
+# Le validateur voisin porte le meme nom de module que son homologue de
+# GameTheory. Charge par son chemin sous un nom qui lui est propre, il ne
+# laisse pas `validate_lean_setup` dans `sys.modules` : l'autre serie garde
+# le sien, quel que soit l'ordre des tests.
+_validator_spec = importlib.util.spec_from_file_location(
+    "lean_series_validate_setup", Path(__file__).resolve().parent / "validate_lean_setup.py"
+)
+_lean_validator = importlib.util.module_from_spec(_validator_spec)
+sys.modules[_validator_spec.name] = _lean_validator
+_validator_spec.loader.exec_module(_lean_validator)
+lean4_jupyter_in_kernel = _lean_validator.lean4_jupyter_in_kernel
+list_kernel_specs = _lean_validator.list_kernel_specs
 
-# Expected Lean notebooks in order
-LEAN_NOTEBOOKS = [
-    "Lean-01-Setup-Lean-Python.ipynb",
-    "Lean-02-Dependent-Types-Lean.ipynb",
-    "Lean-03-Propositions-Proofs-Lean.ipynb",
-    "Lean-04-Quantifiers-Lean.ipynb",
-    "Lean-05-Tactics-Lean.ipynb",
-    "Lean-06-Mathlib-Essentials-Lean.ipynb",
-    "Lean-07-LLM-Integration-Lean-Python.ipynb",
-    "Lean-08-Agentic-Proving-Python.ipynb"
-]
+
+LEAN_DIR = Path(__file__).resolve().parent.parent
+
+
+def discover_notebooks(lean_dir: Path) -> List[str]:
+    """Names of the top-level Lean notebooks of the series, in order."""
+    return sorted(p.name for p in lean_dir.glob("Lean-*.ipynb")
+                  if not p.name.endswith("_output.ipynb"))
+
+
+def read_kernelspec(notebook_path: Path) -> Dict[str, str]:
+    """Kernelspec declared by a notebook ({} if unreadable)."""
+    try:
+        with open(notebook_path, 'r', encoding='utf-8') as f:
+            return json.load(f).get('metadata', {}).get('kernelspec', {})
+    except (OSError, ValueError):
+        return {}
+
+
+LEAN_NOTEBOOKS = discover_notebooks(LEAN_DIR)
 
 # Expected support files
 SUPPORT_FILES = [
@@ -80,20 +105,16 @@ EXPECTED_KERNEL = {
     "language": "lean4"
 }
 
-# Notebooks that use Python kernel (for LLM/agentic parts)
+# Notebooks that declare a Python kernel
 PYTHON_NOTEBOOKS = [
-    "Lean-01-Setup-Lean-Python.ipynb",    # Setup/diagnostic uses Python
-    "Lean-07-LLM-Integration-Lean-Python.ipynb",  # LLM integration uses Python
-    "Lean-08-Agentic-Proving-Python.ipynb"   # Multi-agent system uses Python
+    name for name in LEAN_NOTEBOOKS
+    if read_kernelspec(LEAN_DIR / name).get("name", "").startswith("python")
 ]
 
-# Notebooks that require Lean4 kernel
+# Notebooks that declare a Lean 4 kernel
 LEAN4_NOTEBOOKS = [
-    "Lean-02-Dependent-Types-Lean.ipynb",
-    "Lean-03-Propositions-Proofs-Lean.ipynb",
-    "Lean-04-Quantifiers-Lean.ipynb",
-    "Lean-05-Tactics-Lean.ipynb",
-    "Lean-06-Mathlib-Essentials-Lean.ipynb"
+    name for name in LEAN_NOTEBOOKS
+    if read_kernelspec(LEAN_DIR / name).get("name", "").startswith("lean4")
 ]
 
 
@@ -175,7 +196,7 @@ class LeanVerificationReport:
             "lean_directory": self.lean_directory,
             "summary": {
                 "notebooks_found": self.notebook_count,
-                "notebooks_expected": len(LEAN_NOTEBOOKS),
+                "notebooks_expected": len(self.notebooks) or len(LEAN_NOTEBOOKS),
                 "errors": self.error_count,
                 "missing": self.missing_count,
                 "support_files_ok": self.support_files_ok,
@@ -231,7 +252,7 @@ class LeanVerificationReport:
 
         # Notebooks
         print("\n--- Notebooks ---")
-        print(f"  Found: {self.notebook_count}/{len(LEAN_NOTEBOOKS)}")
+        print(f"  Found: {self.notebook_count}/{len(self.notebooks)}")
         print(f"  Errors: {self.error_count}")
         print(f"  Missing: {self.missing_count}")
 
@@ -287,17 +308,26 @@ def get_lean_directory(repo_root: Path) -> Path:
     return repo_root / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean"
 
 
+def find_elan_tool(name: str) -> Optional[str]:
+    """Path of elan/lean/lake, even when ~/.elan/bin is not in the PATH."""
+    found = shutil.which(name)
+    if found:
+        return found
+    elan_home = Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan")
+    return shutil.which(name, path=str(elan_home / "bin"))
+
+
 def check_environment() -> EnvironmentCheck:
     """Check if Lean environment is properly configured"""
     env = EnvironmentCheck()
 
     # Check elan
-    elan_path = shutil.which("elan")
+    elan_path = find_elan_tool("elan")
     if elan_path:
         env.elan_installed = True
         try:
             result = subprocess.run(
-                ["elan", "--version"],
+                [elan_path, "--version"],
                 capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
                 timeout=10
@@ -310,12 +340,12 @@ def check_environment() -> EnvironmentCheck:
         env.errors.append("elan not found in PATH")
 
     # Check lean
-    lean_path = shutil.which("lean")
+    lean_path = find_elan_tool("lean")
     if lean_path:
         env.lean_installed = True
         try:
             result = subprocess.run(
-                ["lean", "--version"],
+                [lean_path, "--version"],
                 capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
                 timeout=10
@@ -327,34 +357,29 @@ def check_environment() -> EnvironmentCheck:
     else:
         env.errors.append("lean not found in PATH (run: elan default leanprover/lean4:stable)")
 
-    # Check lean4_jupyter
-    try:
-        result = subprocess.run(
-            [sys.executable, "-c", "import lean4_jupyter; print('OK')"],
-            capture_output=True,
-            text=True, encoding="utf-8", errors="replace",
-            timeout=10
-        )
-        env.lean4_jupyter_installed = result.returncode == 0 and "OK" in result.stdout
-    except Exception:
-        env.lean4_jupyter_installed = False
+    # Check lean4_jupyter. Under Linux and macOS it lives in the interpreter of
+    # the Lean kernel, not in the one running this script.
+    if platform.system() == "Windows":
+        try:
+            result = subprocess.run(
+                [sys.executable, "-c", "import lean4_jupyter; print('OK')"],
+                capture_output=True,
+                text=True, encoding="utf-8", errors="replace",
+                timeout=10
+            )
+            env.lean4_jupyter_installed = result.returncode == 0 and "OK" in result.stdout
+        except Exception:
+            env.lean4_jupyter_installed = False
+    else:
+        env.lean4_jupyter_installed = lean4_jupyter_in_kernel()
 
     if not env.lean4_jupyter_installed:
-        env.errors.append("lean4_jupyter not installed (run: pip install lean4_jupyter)")
+        env.errors.append("lean4_jupyter not installed "
+                          "(see MyIA.AI.Notebooks/GameTheory/scripts/setup_wsl_lean4.sh)")
 
     # Check if kernel is registered
     try:
-        result = subprocess.run(
-            ["jupyter", "kernelspec", "list", "--json"],
-            capture_output=True,
-            text=True, encoding="utf-8", errors="replace",
-            timeout=10
-        )
-        if result.returncode == 0:
-            kernels = json.loads(result.stdout)
-            # Check for lean4 or lean kernel
-            kernel_names = kernels.get("kernelspecs", {}).keys()
-            env.kernel_registered = any("lean" in k.lower() for k in kernel_names)
+        env.kernel_registered = any(k.startswith("lean4") for k in list_kernel_specs())
     except Exception as e:
         env.errors.append(f"Error checking Jupyter kernels: {e}")
 
@@ -426,13 +451,21 @@ def validate_notebook(notebook_path: Path) -> NotebookValidation:
         else:
             # For notebooks 7-8 which use Python for LLM integration
             notebook_num = re.search(r'Lean-(\d+)', notebook_path.name)
+            is_python = 'python' in kernel_name or kernel_language == 'python'
+            is_companion = kernel_name.startswith('.net') or kernel_name == 'rust'
             if notebook_num and int(notebook_num.group(1)) >= 7:
-                # Notebooks 7-8 may use Python kernel for LLM parts
-                if 'python' in kernel_name or kernel_language == 'python':
+                # From notebook 7 on, Python, .NET and Rust companions exist
+                if is_python:
                     result.kernel_correct = True
-                    result.warnings.append("Uses Python kernel (expected for LLM notebooks)")
+                    if int(notebook_num.group(1)) <= 8:
+                        result.warnings.append("Uses Python kernel (expected for LLM notebooks)")
+                elif is_companion:
+                    result.kernel_correct = True
                 else:
                     result.warnings.append(f"Unexpected kernel: {kernel_name}")
+            elif is_python and notebook_path.stem.endswith('-Python'):
+                # Setup and early companions announce Python in their name
+                result.kernel_correct = True
             else:
                 result.warnings.append(f"Expected lean4 kernel, found: {kernel_name}")
 
@@ -472,11 +505,21 @@ def check_support_files(lean_dir: Path) -> Dict[str, bool]:
 
 
 def get_notebook_kernel(notebook_path: Path) -> str:
-    """Determine the appropriate kernel for a notebook."""
-    notebook_name = notebook_path.name
-    if notebook_name in PYTHON_NOTEBOOKS:
-        return "python3"
-    return "lean4"
+    """Kernel used to execute a notebook: the one it declares.
+
+    A Python kernel declared by name but absent from this machine
+    (python3-wsl, python3-lean) is replaced by python3.
+    """
+    declared = read_kernelspec(notebook_path).get("name")
+    if not declared:
+        return "python3" if notebook_path.name in PYTHON_NOTEBOOKS else "lean4"
+    if declared.startswith("python"):
+        try:
+            if declared not in list_kernel_specs():
+                return "python3"
+        except Exception:
+            pass
+    return declared
 
 
 def execute_notebook_with_papermill(notebook_path: Path, timeout: int = 300) -> Tuple[bool, str]:
@@ -484,7 +527,8 @@ def execute_notebook_with_papermill(notebook_path: Path, timeout: int = 300) -> 
     Execute a notebook using papermill with appropriate kernel.
     Returns (success, message)
     """
-    output_path = notebook_path.parent / "output" / f"executed_{notebook_path.name}"
+    # Hors du depot : l'execution ne doit pas modifier l'arbre
+    output_path = Path(tempfile.gettempdir()) / "verify_lean" / f"executed_{notebook_path.name}"
     output_path.parent.mkdir(exist_ok=True)
 
     kernel = get_notebook_kernel(notebook_path)
@@ -504,7 +548,7 @@ def execute_notebook_with_papermill(notebook_path: Path, timeout: int = 300) -> 
         )
 
         if result.returncode == 0:
-            return True, f"SUCCESS (kernel={kernel})"
+            return True, f"SUCCESS (kernel={kernel}, sortie: {output_path})"
         else:
             error_msg = result.stderr[-200:] if result.stderr else "Unknown error"
             return False, f"FAILED: {error_msg}"
@@ -545,7 +589,8 @@ def execute_notebook_cell_by_cell(notebook_path: Path, timeout: int = 60,
     # Start kernel
     try:
         km = jupyter_client.KernelManager(kernel_name=kernel_name)
-        km.start_kernel()
+        # Le noyau Lean cherche sa toolchain depuis son dossier de depart
+        km.start_kernel(cwd=str(notebook_path.parent))
         kc = km.client()
         kc.start_channels()
         kc.wait_for_ready(timeout=30)
@@ -611,9 +656,24 @@ def execute_notebook_cell_by_cell(notebook_path: Path, timeout: int = 60,
                         elif msg_type == 'status' and content.get('execution_state') == 'idle':
                             break
                     except Exception as e:
-                        if 'timeout' in str(e).lower():
-                            errors.append(f"Timeout after {timeout}s")
+                        # queue.Empty (delai depasse) a un message vide : toute
+                        # attente interrompue compte comme un echec de cellule
+                        errors.append(f"No answer within {timeout}s ({type(e).__name__})")
                         break
+
+                # Le noyau Lean signale un echec du REPL dans sa reponse, sans
+                # publier de message `error` : on lit aussi le statut de celle-ci
+                if not errors:
+                    try:
+                        reply = kc.get_shell_msg(timeout=timeout)
+                        while reply.get('parent_header', {}).get('msg_id') != msg_id:
+                            reply = kc.get_shell_msg(timeout=timeout)
+                        content = reply.get('content', {})
+                        if content.get('status') == 'error':
+                            errors.append(f"{content.get('ename', 'Error')}: "
+                                          f"{content.get('evalue', '')}")
+                    except Exception as e:
+                        errors.append(f"No reply within {timeout}s ({type(e).__name__})")
 
                 output_text = '\n'.join(outputs)[:500]  # Limit output
                 error_text = '\n'.join(errors) if errors else None
@@ -674,7 +734,8 @@ def execute_notebook_with_lean4(notebook_path: Path, timeout: int = 300) -> Tupl
 
 
 def run_verification(lean_dir: Path, check_env: bool = True,
-                     execute: bool = False, verbose: bool = False) -> LeanVerificationReport:
+                     execute: bool = False, verbose: bool = False,
+                     notebooks: Optional[List[str]] = None) -> LeanVerificationReport:
     """Run complete verification"""
     report = LeanVerificationReport(
         timestamp=datetime.now().isoformat(),
@@ -686,7 +747,9 @@ def run_verification(lean_dir: Path, check_env: bool = True,
         report.environment = check_environment()
 
     # Validate notebooks
-    for notebook_name in LEAN_NOTEBOOKS:
+    if notebooks is None:
+        notebooks = discover_notebooks(lean_dir)
+    for notebook_name in notebooks:
         notebook_path = lean_dir / notebook_name
         validation = validate_notebook(notebook_path)
         report.notebooks.append(validation)
@@ -699,7 +762,7 @@ def run_verification(lean_dir: Path, check_env: bool = True,
         if report.environment and not report.environment.can_execute:
             print("Warning: Environment not ready for execution. Skipping...")
         else:
-            for notebook_name in LEAN_NOTEBOOKS:
+            for notebook_name in notebooks:
                 notebook_path = lean_dir / notebook_name
                 if notebook_path.exists():
                     print(f"Executing {notebook_name}...", end=" ", flush=True)
@@ -726,7 +789,11 @@ def filter_notebooks(notebook_list: List[str], filter_str: Optional[str],
         result = []
         for nb in notebook_list:
             for f in filters:
-                if f in _unpad(nb):
+                # `Lean-1` ne doit pas retenir Lean-10 a Lean-19
+                pattern = re.escape(f)
+                if re.search(r"lean-\d+[a-z]?$", f):
+                    pattern += r"(?![0-9a-z])"
+                if re.search(pattern, _unpad(nb)):
                     result.append(nb)
                     break
 
@@ -754,7 +821,7 @@ def main():
     parser.add_argument('--notebook', type=str, default=None,
                         help='Execute only specified notebook(s), comma-separated')
     parser.add_argument('--python-only', action='store_true',
-                        help='Only execute Python notebooks (Lean-1, Lean-7, Lean-8)')
+                        help='Keep only the notebooks that declare a Python kernel')
     parser.add_argument('--verbose', '-v', action='store_true',
                         help='Verbose output')
     parser.add_argument('--json', action='store_true',
@@ -776,7 +843,7 @@ def main():
 
     # Determine which notebooks to process
     notebooks_to_process = filter_notebooks(
-        LEAN_NOTEBOOKS,
+        discover_notebooks(lean_dir),
         args.notebook,
         args.python_only
     )
@@ -784,17 +851,24 @@ def main():
     if args.notebook or args.python_only:
         print(f"Notebooks selected: {notebooks_to_process}")
 
+    if not notebooks_to_process:
+        print(f"Error: no notebook matches --notebook {args.notebook}")
+        sys.exit(1)
+
     # Run verification
     report = run_verification(
         lean_dir,
         check_env=args.check_env or args.execute or args.cell_by_cell,
         execute=False,  # We'll handle execution separately
-        verbose=args.verbose
+        verbose=args.verbose,
+        notebooks=notebooks_to_process
     )
 
     # Execute notebooks if requested
     if args.execute or args.cell_by_cell:
         print("\n--- Execution ---")
+        # Le code de retour suit le booleen de chaque execution, pas le texte
+        failed_executions = []
 
         for notebook_name in notebooks_to_process:
             notebook_path = lean_dir / notebook_name
@@ -828,6 +902,9 @@ def main():
                 report.execution_results[notebook_name] = message
                 print(message)
 
+            if not success:
+                failed_executions.append(notebook_name)
+
     # Output results
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
@@ -840,8 +917,6 @@ def main():
 
     # Check execution results
     if args.execute or args.cell_by_cell:
-        failed_executions = [k for k, v in report.execution_results.items()
-                            if 'FAILED' in v or 'ERROR' in v or 'TIMEOUT' in v]
         if failed_executions:
             print(f"\nFailed executions: {failed_executions}")
             sys.exit(1)

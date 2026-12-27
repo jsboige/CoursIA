@@ -1,0 +1,17 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 3a0367a9786e2c3926a428d673103f47eb72ba34
+csharp_sha: 1517b44b20b10b3aca346af73d93716c72336f33
+content_python_sha: f1494556b4780ab870b3230d4012d97c15e8c7a90eccb2f326ebbc7e03c02d3e
+content_csharp_sha: 22b685c8734cc8691fe3b08b551df561c67e836ca3e2696d73bbfdf363d4a230
+rust_sha: 9d4c0b0a3bb0e18c63c27731ebc6468634e31885
+content_rust_sha: a01915cab480dd0acb197e73e21f18b6533f04cedd4f16b5dc830bf1bf473191
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-03b-HartmanisStearns-HierarchieTemporelle-Rust.ipynb] dans le jumeau
+  Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,26) ; comparée exactement au
+  blob attesté 833f28387daa / contenu 6dfb0bc588b2 (attestation scripts/notebook_tools/twin_pairs.d/complexity-03b-hartmanis-stearns-hierarchie-temporelle/0008-2026-12-24-myia-po-2028-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

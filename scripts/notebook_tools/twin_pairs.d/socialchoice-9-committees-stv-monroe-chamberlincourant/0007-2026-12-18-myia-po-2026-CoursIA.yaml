@@ -1,0 +1,16 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 0efe81c933f00becb1987ae2b2a433b93c4409bb
+csharp_sha: 7e56ddd7b2b158c09a8501b46965bfa0b7098757
+content_python_sha: 3dc7f2a9bb7bcbd0e7d7019d80fde8a4e99b41d2dacc5c1e5329ba95d36fee00
+content_csharp_sha: a394fac7d8f03b579fae03458f76686b034d47d5a4e2f4c09d9c26b74e4446c1
+rust_sha: 5caf963fbb152384caf70123e3a7e3576f19d854
+content_rust_sha: ff02420a0c45add58ce456daea744cb2c7d931a5e9bb7359c17f6772c1f82b94
+reason: 'Revue Hermes 6401711807 de la PR 32705 (P3-1, P3-2). Relecture : seul le
+  carnet Rust change, source de la cellule 12 (message GARDE : STV : aucun comite
+  rendu (None) pour k=... sur m=... candidats ; sortie inchangee 200/200) et sortie
+  du chrono temoin 0.024 -> 0.033 ms apres re-execution 9/9 cellules, 0 erreur. Registre
+  de conformite : les 5 mesures profil_aleatoire_*_accord sont bornees au verdict
+  du tirage Rust (absent cote Python, tirages differents) ; 29 mesures, rc=0. Contrat
+  rc=0. Python et C# inchanges (memes blobs).'
+audit_kind: manual

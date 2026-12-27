@@ -16,9 +16,10 @@ import sys
 import unittest
 from pathlib import Path
 
-# Load scripts/detect_duplicate_issues.py as a module (it lives outside
+# Load scripts/coordination/detect_duplicate_issues.py as a module (it lives outside
 # the standard `scripts.tests` package directory).
-_SCRIPT = Path(__file__).resolve().parent.parent / "detect_duplicate_issues.py"
+_SCRIPT = (Path(__file__).resolve().parent.parent / "coordination"
+           / "detect_duplicate_issues.py")
 _spec = importlib.util.spec_from_file_location("detect_duplicate_issues", _SCRIPT)
 assert _spec and _spec.loader, f"could not load {_SCRIPT}"
 _mod = importlib.util.module_from_spec(_spec)

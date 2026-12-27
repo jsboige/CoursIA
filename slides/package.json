@@ -7,6 +7,7 @@
     "export": "slidev export"
   },
   "dependencies": {
+    "@shikijs/vitepress-twoslash": "4.6.1",
     "@slidev/cli": "^53.0.0",
     "@slidev/theme-default": "^0.25.0"
   },
@@ -15,7 +16,6 @@
   },
   "overrides": {
     "lz-string": "1.4.4",
-    "katex": "^0.18.2",
-    "magic-string@^1": "1.4.2"
+    "katex": "^0.18.2"
   }
 }

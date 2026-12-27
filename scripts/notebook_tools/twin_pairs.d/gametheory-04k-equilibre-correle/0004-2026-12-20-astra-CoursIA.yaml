@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 2b61c0d7428cfdc315aad02f3b134f34ca95a696
+content_python_sha: 7d65a1ca30b2dea3b4226a4623535b85cd538754fb281548e800edb11e6716e7
+csharp_sha: ee926227e8505ef1a163c4fa47f3a3aba6436f13
+content_csharp_sha: dab328d17f1afaf9861bb3255a57162da829d2dc361dad5a548081f79fad3060
+rust_sha: acc1d3c087dfb235d636baca56cd5f8499b34d0d
+content_rust_sha: 2932b4084020a6bdabaf52bfdd442b88104516f8c0db2d886f4c37e2f6447723
+reason: Navigation de GameTheory-04k-Equilibre-Correle-CSharp vers GameTheory-04k-Equilibre-Correle-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 10 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

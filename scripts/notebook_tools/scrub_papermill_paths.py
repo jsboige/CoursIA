@@ -18,9 +18,10 @@ the basename, using a text-level surgical edit so the rest of the notebook
 (byte-for-byte code, outputs, cell metadata) is preserved.
 
 A second, related defect class is covered by ``--outputs``: machine-local
-absolute paths that leak *inside output text* (stdout/stderr streams and
-text/plain data). These come from non-deterministic environment noise that
-re-execution cannot fix because it regenerates a fresh leak each run:
+absolute paths that leak *inside output text* (stdout/stderr streams,
+text/plain data, and text/html rich-display payloads). These come from
+non-deterministic environment noise that re-execution cannot fix because it
+regenerates a fresh leak each run:
 
   - ipykernel temp paths in matplotlib UserWarnings
     (``C:\\Users\\<user>\\AppData\\Local\\Temp\\ipykernel_<PID>\\<hash>.py:line``)
@@ -70,11 +71,20 @@ def _read_notebook(nb_path):
         return None
 
 
-def find_papermill_defects(nb_path):
-    """Return list of (key, current_value) for absolute papermill paths.
+def find_papermill_defects(nb_path, stale_renames=False):
+    """Return list of (key, current_value) for absolute papermill paths
+    (or stale relative, with stale_renames).
 
     Only inspects ``metadata.papermill``. Returns [] if notebook is not
     papermill-executed or has only relative paths.
+
+    With ``stale_renames=True`` a *relative* path is also reported when its
+    basename no longer matches the notebook's own basename -- i.e. the
+    notebook was renamed after its last papermill execution (issue #28165:
+    the 05-History reorganization renamed three notebooks, and the
+    ``input_path``/``output_path`` metadata carried the pre-rename names,
+    until normalized by #33192). The target state is the same as for
+    absolute paths: the notebook's own basename.
     """
     nb = _read_notebook(nb_path)
     if nb is None:
@@ -82,24 +92,32 @@ def find_papermill_defects(nb_path):
     pm = nb.get("metadata", {}).get("papermill", {})
     if not isinstance(pm, dict):
         return []
+    basename = os.path.basename(nb_path)
     defects = []
     for key in ("output_path", "input_path"):
         val = pm.get(key)
         if is_absolute(val):
             defects.append((key, val))
+        elif (stale_renames and isinstance(val, str) and val
+                and os.path.basename(val.replace("\\", "/")) != basename):
+            defects.append((key, val))
     return defects
 
 
-def scrub_notebook(nb_path, apply=False):
+def scrub_notebook(nb_path, apply=False, stale_renames=False):
     """Replace absolute papermill paths with the notebook basename.
 
     Uses a text-level surgical edit (string replace of the exact JSON
     key:value substring) so the rest of the file is byte-identical. No
     JSON re-serialization = no float coercion, no metadata churn.
 
+    With ``stale_renames=True`` relative paths whose basename differs from
+    the notebook's own basename are normalized too (see
+    ``find_papermill_defects``).
+
     Returns (defects_found, defects_fixed).
     """
-    defects = find_papermill_defects(nb_path)
+    defects = find_papermill_defects(nb_path, stale_renames=stale_renames)
     if not defects:
         return ([], [])
 
@@ -263,11 +281,37 @@ def _scrub_output_text(text):
     return text, (text != orig)
 
 
+def _output_text_blobs(out):
+    """Yield the text payloads of one output entry worth inspecting.
+
+    Covers the stream text (``out["text"]``) and the rich-display data
+    payloads (``out["data"]["text/plain"]`` and ``out["data"]["text/html"]``).
+    The html payload matters because .NET Interactive ranges its exception
+    payloads as ``display_data`` with a ``text/html`` body: a machine-local
+    path can live there while every text/plain stays clean, which is exactly
+    the leak the ``--outputs`` mode existed to catch (issue #21735: a
+    committed ``D:\\Dev\\CoursIA-19240-abis\\...`` path passed the scan with
+    0 finding because only text/plain was inspected).
+    """
+    t = out.get("text", "")
+    if isinstance(t, list):
+        t = "".join(t)
+    yield t
+    data = out.get("data", {})
+    if isinstance(data, dict):
+        for key in ("text/plain", "text/html"):
+            blob = data.get(key, "")
+            if isinstance(blob, list):
+                blob = "".join(blob)
+            yield blob
+
+
 def find_output_path_defects(nb_path):
     """Return count of machine-local path leaks found in output text.
 
-    Inspects ``outputs[].text`` (stream) and ``outputs[].data["text/plain"]``
-    of every code cell. Returns the total occurrence count (0 if clean).
+    Inspects ``outputs[].text`` (stream), ``outputs[].data["text/plain"]``
+    and ``outputs[].data["text/html"]`` of every code cell. Returns the
+    total occurrence count (0 if clean).
     """
     nb = _read_notebook(nb_path)
     if nb is None:
@@ -277,18 +321,8 @@ def find_output_path_defects(nb_path):
         if cell.get("cell_type") != "code":
             continue
         for out in cell.get("outputs", []):
-            text = out.get("text", "")
-            if isinstance(text, list):
-                text = "".join(text)
-            _, c = _scrub_output_text(text)
-            if c:
-                count += 1
-            data = out.get("data", {})
-            if isinstance(data, dict):
-                tp = data.get("text/plain", "")
-                if isinstance(tp, list):
-                    tp = "".join(tp)
-                _, c = _scrub_output_text(tp)
+            for blob in _output_text_blobs(out):
+                _, c = _scrub_output_text(blob)
                 if c:
                     count += 1
     return count
@@ -298,11 +332,12 @@ def scrub_output_paths(nb_path, apply=False):
     """Anonymize machine-local path prefixes in output text, in place.
 
     Uses a text-level surgical edit: collect the distinct machine-local
-    *home-root substrings* that appear in any code-cell output (stream text
-    or text/plain data), then replace each one directly on the on-disk JSON
-    with ``~``. Process/temp ids (ipykernel PID, temp file id) are scrubbed
-    the same way. This preserves cell structure, source, and all other bytes
-    (no JSON re-serialization, no float coercion, no metadata churn).
+    *home-root substrings* that appear in any code-cell output (stream text,
+    text/plain or text/html data), then replace each one directly on the
+    on-disk JSON with ``~``. Process/temp ids (ipykernel PID, temp file id)
+    are scrubbed the same way. This preserves cell structure, source, and
+    all other bytes (no JSON re-serialization, no float coercion, no
+    metadata churn).
 
     Returns ``(leaks_found, leaks_fixed)`` as counts. ``leaks_found`` counts
     output blobs that contained a leak; ``leaks_fixed`` counts distinct
@@ -320,18 +355,7 @@ def scrub_output_paths(nb_path, apply=False):
         if cell.get("cell_type") != "code":
             continue
         for out in cell.get("outputs", []):
-            blobs = []
-            t = out.get("text", "")
-            if isinstance(t, list):
-                t = "".join(t)
-            blobs.append(t)
-            data = out.get("data", {})
-            if isinstance(data, dict):
-                tp = data.get("text/plain", "")
-                if isinstance(tp, list):
-                    tp = "".join(tp)
-                blobs.append(tp)
-            for blob in blobs:
+            for blob in _output_text_blobs(out):
                 scrubbed, changed = _scrub_output_text(blob)
                 if not changed:
                     continue
@@ -421,6 +445,12 @@ def main():
                              "(ipykernel/nuget/pip/temp leaks) instead of papermill metadata")
     parser.add_argument("--check", action="store_true",
                         help="with --scan-all: exit 1 if any defect found")
+    parser.add_argument("--stale-renames", action="store_true",
+                        help="also normalize RELATIVE papermill paths whose "
+                             "basename no longer matches the notebook's own "
+                             "basename (notebook renamed after its last "
+                             "execution; opt-in, issue #28165). Off by default: "
+                             "the default mode only fixes absolute leaks.")
     args = parser.parse_args()
 
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -471,7 +501,8 @@ def main():
                 tag, rel, found, ", %d fixed" % fixed if do_apply else ""))
             continue
 
-        defects, fixed = scrub_notebook(p, apply=do_apply)
+        defects, fixed = scrub_notebook(p, apply=do_apply,
+                                        stale_renames=args.stale_renames)
         if not defects:
             continue
         files_with_defect += 1
@@ -493,7 +524,12 @@ def main():
                 print("        %s: %s" % (key, val))
 
     mode = "apply" if do_apply else "scan"
-    what = "output path leak(s)" if args.outputs else "absolute papermill path(s)"
+    if args.outputs:
+        what = "output path leak(s)"
+    elif args.stale_renames:
+        what = "papermill path(s) (absolute or stale-renamed)"
+    else:
+        what = "absolute papermill path(s)"
     print("\n%s summary: %d notebook(s) with %d %s"
           % (mode, files_with_defect, total_defects, what))
     if do_apply:

@@ -11,10 +11,20 @@ Context (June-July 2024):
 - Main parties: LFI, PS, EELV, PCF
 - NFP won the most seats but no absolute majority
 
-Data sources:
-- Ministry of Interior (official results)
-- IFOP/Ipsos polling data
-- INSEE demographic data
+Data sources (provenance — chaque constante porte en ligne un marqueur
+`# SOURCE` ou `# ESTIMATION`) :
+- OFFICIEL / sourcé : les comptes de sièges des partis (`seats_won`, 2e tour)
+  et les totaux de blocs (`SECOND_ROUND_RESULTS`) viennent du Ministère de
+  l'Intérieur (resultats-elections.interieur.gouv.fr/legislatives2024),
+  recoupés sur vie-publique.fr et touteleurope.eu (résultats de 2024). Les
+  reports de BLOCS du 2e tour (`TRANSFERS_TO_NFP/ENSEMBLE/RN`) sont issus des
+  sondages sortie des urnes IFOP/Ipsos du 7 juillet 2024.
+- ESTIMATIONS DE MODÉLISATION / SANS SOURCE PUBLIQUE : les sièges
+  contrefactuels `estimated_alone_seats`, les taux de report BIPARTITES
+  (`VOTE_TRANSFERS`, `COALITION_TRANSFERS`), `ABSTENTION_IF_ABSENT`,
+  `BARRAGE_EFFECT`, et les constantes de calibration `synergy_factor` /
+  `unity_factor` dans les fonctions de valeur. Ce sont des HYPOTHÈSES qui
+  pilotent les valeurs de Shapley — pas des mesures (issue #29884).
 
 Key insight: Shapley value reveals each party's true marginal contribution,
 which often differs from their perceived political weight and demands.
@@ -39,7 +49,8 @@ class PartyData:
     first_round_votes: int        # Premier tour (30 juin 2024)
     first_round_pct: float        # % des suffrages exprimes
     seats_won: int                # Sieges obtenus (second tour 7 juillet)
-    estimated_alone_seats: int    # Sieges estimes si seul (sans desistements)
+    estimated_alone_seats: int    # ESTIMATION sans source: sieges contrefactuels
+                                  # si le parti etait seul, sans desistements
 
 
 # Official results from Ministry of Interior
@@ -52,7 +63,7 @@ PARTIES_2024 = {
         first_round_votes=4_935_908,
         first_round_pct=9.89,
         seats_won=71,  # Corrige: 71 elus (source: vie-publique.fr)
-        estimated_alone_seats=40,  # Estimation sans front republicain
+        estimated_alone_seats=40,  # ESTIMATION sans source (sans front republicain)
     ),
     'PS': PartyData(
         name="Parti Socialiste",
@@ -60,7 +71,7 @@ PARTIES_2024 = {
         first_round_votes=2_993_292,  # PS + divers gauche allies
         first_round_pct=5.99,
         seats_won=64,  # Corrige: 64 elus (source: vie-publique.fr)
-        estimated_alone_seats=35,
+        estimated_alone_seats=35,  # ESTIMATION sans source
     ),
     'EELV': PartyData(
         name="Europe Ecologie Les Verts",
@@ -68,7 +79,7 @@ PARTIES_2024 = {
         first_round_votes=1_625_481,
         first_round_pct=3.26,
         seats_won=33,  # 33 elus
-        estimated_alone_seats=15,
+        estimated_alone_seats=15,  # ESTIMATION sans source
     ),
     'PCF': PartyData(
         name="Parti Communiste Francais",
@@ -76,7 +87,7 @@ PARTIES_2024 = {
         first_round_votes=1_154_236,
         first_round_pct=2.31,
         seats_won=9,  # 9 elus
-        estimated_alone_seats=5,
+        estimated_alone_seats=5,   # ESTIMATION sans source
     ),
 }
 
@@ -163,6 +174,7 @@ TRANSFERS_TO_RN = {
 }
 
 # Impact du "barrage republicain" - difference entre intention et vote reel
+# ESTIMATION — SANS SOURCE PUBLIQUE: ecart modele entre intention et vote reel.
 BARRAGE_EFFECT = {
     'NFP_benefice': 0.12,    # +12 points de report grace au barrage
     'Ensemble_benefice': 0.08,  # +8 points
@@ -173,15 +185,17 @@ BARRAGE_EFFECT = {
 # ============================================================================
 # Vote Transfer Matrix (Reports de voix)
 # ============================================================================
-# Source: IFOP/Ipsos sondages 2nd tour legislatives 2024
-# Ces taux representent le % des electeurs du 1er parti qui votent pour le 2nd
-# au second tour, en cas de desistement/alliance.
+# ESTIMATION — SANS SOURCE PUBLIQUE.
+# Les taux de report BIPARTITES ci-dessous (ex. LFI -> PS = 0.75) ne sont pas
+# publies par les sondages IFOP/Ipsos du 2nd tour : ceux-ci rapportent des
+# reports au NIVEAU DES BLOCS (cf. TRANSFERS_TO_*, qui eux sont issus des
+# sondages sortie des urnes), pas des taux individuels LFI -> PS. Les valeurs
+# ci-dessous sont des moyennes MODELEES sur l'ensemble des duels, calibrees
+# pour interpoler entre le cas "parti seul" et la coalition complete.
 #
 # IMPORTANT: Ces transferts sont asymetriques et contextuels.
 # Par exemple, les electeurs PS votent plus facilement LFI face au RN (barrage),
 # mais moins face a Ensemble (proximite ideologique).
-#
-# Les valeurs ci-dessous sont des moyennes sur l'ensemble des duels.
 
 VOTE_TRANSFERS = {
     # De LFI vers...
@@ -206,7 +220,8 @@ VOTE_TRANSFERS = {
 }
 
 # Taux de report intra-coalition (quand le parti se desiste pour un allie NFP)
-# Ces taux sont plus eleves que les reports generiques car il y a discipline
+# ESTIMATION — SANS SOURCE PUBLIQUE: "plus eleves que les reports generiques car
+# il y a discipline" est une hypothese de modelisation, pas une mesure publiee.
 COALITION_TRANSFERS = {
     ('LFI', 'PS'): 0.80,
     ('LFI', 'EELV'): 0.75,
@@ -223,7 +238,8 @@ COALITION_TRANSFERS = {
 }
 
 # Taux d'abstention supplementaire quand un electeur ne retrouve pas son parti
-# Certains electeurs preferent s'abstenir que voter pour un autre parti
+# ESTIMATION — SANS SOURCE PUBLIQUE: certains electeurs preferent s'abstenir que
+# voter pour un autre parti; ces taux sont des hypothese, pas des mesures.
 ABSTENTION_IF_ABSENT = {
     'LFI': 0.15,   # 15% des electeurs LFI s'abstiennent si LFI absent
     'PS': 0.12,
@@ -287,6 +303,9 @@ def seats_coalition_value(coalition: Set[int], parties: List[str]) -> float:
 
     # Synergy factors calibrated to interpolate between individual (100) and full (182)
     # The 82 extra seats come from: coordination + center attraction + barrage effect
+    # ESTIMATION — SANS SOURCE PUBLIQUE: ces facteurs de synergie sont des
+    # constantes de CALIBRATION du modele (interpolation individuel <-> coalition
+    # complete), pas des mesures.
 
     if n_parties == 1:
         # Single party: base seats only, no synergy
@@ -410,6 +429,9 @@ def negotiation_value(coalition: Set[int], parties: List[str]) -> float:
     base_value = seats / TOTAL_SEATS
 
     # Unity bonus/penalty
+    # ESTIMATION — SANS SOURCE PUBLIQUE: ces facteurs d'unite sont des constantes
+    # de CALIBRATION du modele (penalite de coherence de la coalition), pas des
+    # mesures.
     n_parties = len(coalition)
     if n_parties == 1:
         unity_factor = 1.0

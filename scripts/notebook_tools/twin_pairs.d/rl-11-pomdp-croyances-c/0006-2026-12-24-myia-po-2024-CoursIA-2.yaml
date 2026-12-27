@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-2
+python_sha: 288a5795f7a9a30473850f6c9fe59fc316e36354
+csharp_sha: 225cd382efb9ef927538a88c5bd21cac17d227e8
+content_python_sha: 823e191adf61698731c24a6f316d0860ffe70dc03407e352ddac6ed8ad31a721
+content_csharp_sha: b6015ff57a3f813eb9c936eb59ff460a826343ee6d3a277006bcc7fa59aa454f
+reason: '31679 relecture ai-01 : diagnostics regroupes (cell-011 42 sorties, cell-023
+  35 sorties, invariant verifie une fois par episode), cellule 22 reditee sur la seule
+  table C#, cellule 009 alignee sur le terme ''trajectoire de reference'' du code
+  ; carnet re-execute sur kernel .net-csharp (11 cellules, 0 erreur), valeurs inchangees
+  ; jumeau Python non modifie'
+audit_kind: manual

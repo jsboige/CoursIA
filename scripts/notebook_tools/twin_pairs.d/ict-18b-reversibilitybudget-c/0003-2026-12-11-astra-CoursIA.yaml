@@ -1,0 +1,13 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 93f725fe3aad875915d897912ab0e50a2af90b4a
+csharp_sha: 5a1fb788bc6ccb67a26eb3b1c6147790a390f052
+content_python_sha: e952d0062565a075d1c4572151b75d6ab54b70df88f292d66e4131150bdf27a7
+content_csharp_sha: 2c5886bd6c63b6610802d2f19068bb9c50c79cf3ce30b3fe5fae1e6d038feb84
+reason: Relecture des graines C# du champ de Gray–Scott et du sondage de réversibilité,
+  des générateurs soustractif de .NET et PCG64 de NumPy. Rejeux des 8 cellules de
+  code par langage et de la figure P1 des deux côtés. Sur les trois régimes, B_state
+  vaut 0,925/0,725/0,975 en C# et 0,950/0,675/0,950 en Python. Les deux sorties concluent
+  P1 PASS, P2 DISSOCIATION, P3 PASS. Le SVG C# est identique à son archive. Le PNG
+  Python rejoué mesure 981 × 350 pixels, contre 981 × 351 dans l’archive.
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-16'
+by: myia-po-2027:CoursIA
+python_sha: 34fed0b8588216fa50e62e5bbd996d2f8328706f
+csharp_sha: 8f3133b1197421d49cbc242af59940e4c57f48a8
+content_python_sha: dd2f7eb54744213dd320bb734b746bc2c9ff87a5af21bf9c834e2782ec81cc7b
+content_csharp_sha: cd3b69144429cd5d799c4b5cef518f24022c35cf527363ea7a9a4fe60a97d15a
+reason: 'Relu les deux carnets : delta Python = cellule markdown 36 seule (lien de
+  prose vers SW-08b, carnet Python-only), 0 cellule de code, 0 sortie, 0 execution_count
+  modifiee ; cote C# inchange. Variation non structurelle (liens), parite native-both
+  preservee.'
+audit_kind: manual

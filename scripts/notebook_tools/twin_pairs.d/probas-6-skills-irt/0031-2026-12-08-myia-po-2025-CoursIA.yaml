@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2025:CoursIA
+python_sha: 1262bf260aeff1d6e092d42bc59fc0b6e1672512
+csharp_sha: 67f10efbea54d5f6263e79f77cbcad97641a9542
+content_python_sha: 86d6d68e8fcbf27c76eadde7762e156012a9c91699e2a02d5daefd72e78445d9
+content_csharp_sha: 75605679001c22ac94993770ed4abeff485101cbc0e76bfac41c945c9082cc9c
+reason: 'Fusion de lectures PyMC des capacites et difficultes sur ses donnees propres
+  ; code et sorties inchanges. Le jumeau Infer.NET utilise une autre matrice de reponses
+  et sa propre inference probit : aucune egalite numerique entre resultats n''est
+  revendiquee.'
+audit_kind: manual

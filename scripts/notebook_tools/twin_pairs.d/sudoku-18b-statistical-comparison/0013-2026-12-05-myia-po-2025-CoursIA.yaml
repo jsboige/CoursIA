@@ -1,0 +1,15 @@
+date: '2026-12-05'
+by: myia-po-2025:CoursIA
+python_sha: caa1f7c7f07d1e1dfae8b32dfe52a04f27b179d2
+csharp_sha: 31e27b449a582c80d77f1bd1571b45c3a16fa21c
+content_python_sha: cb3b9c8f3507897a2be5b360ae656bfe3d94255cc581171e9dc3c3d2609155dd
+content_csharp_sha: 622f06761385292765d67c388c8923dd3551dc52c6440746aa6a250118b58b6d
+reason: 'Fusion de main dans la branche (#30628). Cote C# : la tranche de #29838 (section
+  « Et sur des grilles plus difficiles ? ») est inchangee, identique a 0012.
+  Cote Python : main a apporte #29907/#30404 -- trois lignes de commentaire kernel-drift
+  en tete de la cellule 8 (bootstrap_ci), verifiees par diff de source (seule cellule
+  dont la source differe sur 32 ; 10 cellules code, 0 erreur, aucun execution_count
+  nul) ; la re-execution papermill du 2026-12-04 remesure les sorties. Parite semantique
+  inchangee : memes solveurs, memes grilles, meme protocole de mediane, annotations
+  seules.'
+audit_kind: manual

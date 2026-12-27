@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 3baafdcd1f562291208e47d51ca02c936f8366d5
+content_python_sha: 33db376c53dd3f0bce4050329965b4ff92a6124701d797b4e82009905ab993bd
+csharp_sha: 8b07fb624f3c9f4d83ad5f153a52d5393a319c3c
+content_csharp_sha: d59dc748cb12fc4dd87e2c208925b7da2f7c7b9ec954808189be2388f6ad3ccb
+reason: Navigation de GameTheory-06l-Capstone-Dynamics-CSharp vers GameTheory-06l-Capstone-Dynamics-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 10 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

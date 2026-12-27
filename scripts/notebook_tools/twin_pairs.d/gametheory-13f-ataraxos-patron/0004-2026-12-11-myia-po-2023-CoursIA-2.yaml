@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: 0d2570a2e3625a7decffb0133f26fdd1844999a1
+csharp_sha: 0ebfdceb514c40d943a44536406b9c8801c0aec0
+content_python_sha: ebd4387d4414bd7c87246ec5819b8c88797b52da90fdfbe9c8a358ae5df822ef
+content_csharp_sha: 5726536ed400f9f9100ed42e53ca90c856c26603c795ff60aa0ccc183f3f1764
+reason: 'C# porte en nbformat 4.5 (nbformat_minor 2->5 + metadata {} sur 14 cellules
+  markdown) pour lever le rouge ratchet cell-id 0->None de #31503. Variation C#-only
+  volontaire et non-structurelle : le jumeau Python etait deja en 4.5 (0 cellule sans
+  metadata), le C# rattrapait son format. Aucune source, aucune sortie, aucun id modifie
+  (delta structurel nul, confirme par l''organe). Parite semantique intacte.'
+audit_kind: manual

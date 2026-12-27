@@ -1,0 +1,11 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: 4ed84d3f63f7784e04e85c8de94164c5d914214b
+csharp_sha: 5660c280e5ccc4c0c77cf440cc5d18f512f70794
+content_python_sha: 924b01c3e1b4e87098cd43982437b32fa5dd8705f7827dc0720a85aae9ea7540
+content_csharp_sha: 4113f06fd97e40b4d15d04ff0be59c26f0918a1a6511e4ad24d9ebefabc739f2
+reason: 'Fusion de main (#32518, deplacement ML/ApprentissageSymbolique) : le jumeau
+  Python est modifie par main (2 citations Russell & Norvig, 2 liens reecrits), markdown
+  seul, 0 code, 0 sortie ; cote C# inchange depuis l''attestation 0024 (edit markdown
+  cellule 24). Les deux jumeaux relus.'
+audit_kind: manual

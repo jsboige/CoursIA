@@ -205,7 +205,7 @@ est nécessaire.
 - Code de référence local (pas le fichier du projet, mais le même pattern) :
   - `MyIA.AI.Notebooks/QuantConnect/projects/composite-c2-equityfactor/main.py` (l.33, usage
     de `FineFundamentalUniverseSelectionModel`)
-  - `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05-Universe-Selection.ipynb` (classe Python
+  - `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05-Universe-Selection-Python.ipynb` (classe Python
     documentant le pattern)
 - Verdict pré-enregistré : voir cmt `#19678` c.5962832068 et suivants.
 

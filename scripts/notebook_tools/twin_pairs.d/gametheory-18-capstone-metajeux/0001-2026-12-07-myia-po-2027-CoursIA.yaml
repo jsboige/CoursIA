@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2027:CoursIA
+python_sha: 006b1d137c63df98f9075469fef43bf258b55761
+csharp_sha: 905c2711646920b34a4a629d4da9f7bf86f6ca79
+content_python_sha: cb46d70016c847c50ad3d3d1fa7a08772b3f948af26fbf1e9b8c588a10018757
+content_csharp_sha: df7219fa2a2272dda00550fbeacc0c6256251d41a1979f7fef61d508cdea9a16
+reason: 'lecture des deux carnets le 2026-12-07 : seul le titre de niveau 1 differe
+  (mention twin C#), 27 cellules dont 9 de code, exercices 1 a 3, numpy contre BCL
+  seule'
+audit_kind: manual

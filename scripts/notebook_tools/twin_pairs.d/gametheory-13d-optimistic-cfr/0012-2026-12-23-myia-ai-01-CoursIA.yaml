@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 80e1a9054ffd87842dd575d6cf3344e62710bed7
+csharp_sha: 659b4b6074996410d76fccda12844850b48b07be
+content_python_sha: e4111c5c492bb6cc486a91f25a22c2edbb706ebcf65ad4eff934fbcc3a093bb0
+content_csharp_sha: e5ac1ae254d0445ffd709e44a5d254888f495af579502cc580c5479873f8c162
+rust_sha: 750e52db33e82cc99801e4d95c43d2fe7aced103
+content_rust_sha: 0ea8b6fb83abf9d096a6110f34682a220cb164688fb589ea22639ed3c7d76453
+reason: 'Prose du carnet C# seul : précision des probabilités citées alignée sur la
+  sortie, tournures d''historique retirées. Code et sorties inchangés ; le jumeau
+  Python enseigne la même lecture. Attestation refaite apres fusion de main, sur les
+  deux carnets fusionnes.'
+audit_kind: manual

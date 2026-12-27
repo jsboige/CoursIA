@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/tests/test_measured_test_costs.py",
+  "lines": 824,
+  "note": "Tests d'UN SEUL module (`scripts/ci/measured_test_costs.py`), au-dela du plafond des scripts neufs (800 lignes). Motif : le fichier charge le module par chemin (`spec_from_file_location`) et partage un jeu de fixtures de corpus (rapport de durees synthetique, arbre de fichiers) que les tests de table, de calibration, d'ambiants et de repartition exploitent tous ; scinder le fichier dupliquerait ce harnais et ce jeu de fixtures pour une frontiere qui suit la mecanique et non un sujet. La taille est epinglee : le plafond ne fait que retrecir, et toute hausse ulterieure devra etre relevee ici avec son motif."
+}

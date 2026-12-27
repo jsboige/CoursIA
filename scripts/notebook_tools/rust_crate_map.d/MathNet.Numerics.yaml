@@ -1,0 +1,25 @@
+bibliotheque: MathNet.Numerics
+cote: csharp
+cibles:
+  - type: crate
+    description: Algèbre matricielle.
+    crate: ndarray
+    version: 0.17.2
+    amorce: :dep ndarray = "0.17.2"
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Minimisation.
+    crate: argmin
+    version: 0.11.0
+    amorce: |-
+      :dep argmin = "0.11.0"
+      :dep argmin-math = { version = "0.5", features = ["vec"] }
+    preuve: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: 'Petites matrices : produit, transposée et valeurs propres écrits dans la cellule.'
+    amorce: 'fn eigvals_2x2(a: &[[f64; 2]; 2]) -> (C64, C64) {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: Mêmes cibles que `scipy`, à choisir selon la fonction appelée.

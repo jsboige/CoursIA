@@ -1,0 +1,994 @@
+# Conformité différentielle de Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c5_text : valeur non comparée, déclarée par la spec (#34082, Tolerances, cellule 5) : préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées -- 58 morceaux mesurés
+- name: "Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 1 : « .NET 10.0.11 ; BigInteger ; graine 20261126 » contre « Outils en place : Union-Find, generateur de graphes, Kruskal… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l1
+      description: "Sortie de la cellule 5, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(Trace\\ d'une\\ execution\\ \\(n\\ =\\ 4000,\\ m\\ =\\ 12000,\\ densite\\ 3\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(Trace\\ d'une\\ execution\\ \\(n\\ =\\ 4000,\\ m\\ =\\ 12000,\\ densite\\ 3\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(Trace\\ d'une\\ execution\\ \\(n\\ =\\ 4000,\\ m\\ =\\ 12000,\\ densite\\ 3\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l2
+      description: "Sortie de la cellule 5, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ 87\\ etapes,\\ profondeur\\ de\\ recursion\\ maximale\\ 5\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ 87\\ etapes,\\ profondeur\\ de\\ recursion\\ maximale\\ 5\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l3
+      description: "Sortie de la cellule 5, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ L'indentation\\ est\\ la\\ profondeur\\ de\\ recursion\\ ;\\ les\\ comparaisons\\ sont\\ cumulees\\ depuis\\ le\\ debut\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ L'indentation\\ est\\ la\\ profondeur\\ de\\ recursion\\ ;\\ les\\ comparaisons\\ sont\\ cumulees\\ depuis\\ le\\ debut\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ L'indentation\\ est\\ la\\ profondeur\\ de\\ recursion\\ ;\\ les\\ comparaisons\\ sont\\ cumulees\\ depuis\\ le\\ debut\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l4
+      description: "Sortie de la cellule 5, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ composantes=\\ \\ 4000\\ \\ aretes=\\ \\ 12000\\ \\ comparaisons=\\ \\ \\ \\ \\ \\ 0)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ composantes=\\ \\ 4000\\ \\ aretes=\\ \\ 12000\\ \\ comparaisons=\\ \\ \\ \\ \\ \\ 0)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ composantes=\\ \\ 4000\\ \\ aretes=\\ \\ 12000\\ \\ comparaisons=\\ \\ \\ \\ \\ \\ 0)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l5
+      description: "Sortie de la cellule 5, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ composantes=\\ \\ 1020\\ \\ aretes=\\ \\ \\ 9018\\ \\ comparaisons=\\ \\ 20000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ composantes=\\ \\ 1020\\ \\ aretes=\\ \\ \\ 9018\\ \\ comparaisons=\\ \\ 20000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l6
+      description: "Sortie de la cellule 5, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ composantes=\\ \\ 1020\\ \\ aretes=\\ \\ \\ 4459\\ \\ comparaisons=\\ \\ 20000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ composantes=\\ \\ 1020\\ \\ aretes=\\ \\ \\ 4459\\ \\ comparaisons=\\ \\ 20000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l7
+      description: "Sortie de la cellule 5, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ composantes=\\ \\ \\ 231\\ \\ aretes=\\ \\ \\ 3657\\ \\ comparaisons=\\ \\ 27898)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ composantes=\\ \\ \\ 231\\ \\ aretes=\\ \\ \\ 3657\\ \\ comparaisons=\\ \\ 27898)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l8
+      description: "Sortie de la cellule 5, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ composantes=\\ \\ \\ 229\\ \\ aretes=\\ \\ \\ 1899\\ \\ comparaisons=\\ \\ 27898)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ composantes=\\ \\ \\ 229\\ \\ aretes=\\ \\ \\ 1899\\ \\ comparaisons=\\ \\ 27898)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l9
+      description: "Sortie de la cellule 5, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ 1642\\ \\ comparaisons=\\ \\ 31467)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ 1642\\ \\ comparaisons=\\ \\ 31467)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l10
+      description: "Sortie de la cellule 5, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ \\ 803\\ \\ comparaisons=\\ \\ 31467)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ \\ 803\\ \\ comparaisons=\\ \\ 31467)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l11
+      description: "Sortie de la cellule 5, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ 704\\ \\ comparaisons=\\ \\ 33033)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ 704\\ \\ comparaisons=\\ \\ 33033)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l12
+      description: "Sortie de la cellule 5, ligne 12 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ 344\\ \\ comparaisons=\\ \\ 33033)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ 344\\ \\ comparaisons=\\ \\ 33033)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l13
+      description: "Sortie de la cellule 5, ligne 13 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ 217\\ \\ comparaisons=\\ \\ 33709)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ 217\\ \\ comparaisons=\\ \\ 33709)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l14
+      description: "Sortie de la cellule 5, ligne 14 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ 106\\ \\ comparaisons=\\ \\ 33709)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ 106\\ \\ comparaisons=\\ \\ 33709)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l15
+      description: "Sortie de la cellule 5, ligne 15 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ \\ 13\\ \\ comparaisons=\\ \\ 34133)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ \\ 13\\ \\ comparaisons=\\ \\ 34133)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l16
+      description: "Sortie de la cellule 5, ligne 16 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ \\ 13\\ \\ comparaisons=\\ \\ 34133)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 3\\ \\ aretes=\\ \\ \\ \\ \\ 13\\ \\ comparaisons=\\ \\ 34133)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l17
+      description: "Sortie de la cellule 5, ligne 17 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ \\ 23\\ \\ comparaisons=\\ \\ 34849)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ \\ 23\\ \\ comparaisons=\\ \\ 34849)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l18
+      description: "Sortie de la cellule 5, ligne 18 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ \\ 23\\ \\ comparaisons=\\ \\ 34849)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 12\\ \\ aretes=\\ \\ \\ \\ \\ 23\\ \\ comparaisons=\\ \\ 34849)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l19
+      description: "Sortie de la cellule 5, ligne 19 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ 13\\ \\ comparaisons=\\ \\ 34883)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ 13\\ \\ comparaisons=\\ \\ 34883)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l20
+      description: "Sortie de la cellule 5, ligne 20 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ \\ 7\\ \\ comparaisons=\\ \\ 34883)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ \\ 7\\ \\ comparaisons=\\ \\ 34883)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l21
+      description: "Sortie de la cellule 5, ligne 21 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ \\ 5\\ \\ comparaisons=\\ \\ 34903)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ \\ 5\\ \\ comparaisons=\\ \\ 34903)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l22
+      description: "Sortie de la cellule 5, ligne 22 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ socle\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ \\ 5\\ \\ comparaisons=\\ \\ 34903)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ socle\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 4\\ \\ aretes=\\ \\ \\ \\ \\ \\ 5\\ \\ comparaisons=\\ \\ 34903)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l23
+      description: "Sortie de la cellule 5, ligne 23 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ \\ \\ 67\\ \\ comparaisons=\\ \\ 36512)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ \\ \\ 67\\ \\ comparaisons=\\ \\ 36512)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l24
+      description: "Sortie de la cellule 5, ligne 24 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ \\ \\ 67\\ \\ comparaisons=\\ \\ 36512)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 40\\ \\ aretes=\\ \\ \\ \\ \\ 67\\ \\ comparaisons=\\ \\ 36512)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l25
+      description: "Sortie de la cellule 5, ligne 25 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 10\\ \\ aretes=\\ \\ \\ \\ \\ 35\\ \\ comparaisons=\\ \\ 36606)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ 10\\ \\ aretes=\\ \\ \\ \\ \\ 35\\ \\ comparaisons=\\ \\ 36606)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l26
+      description: "Sortie de la cellule 5, ligne 26 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 8\\ \\ aretes=\\ \\ \\ \\ \\ 14\\ \\ comparaisons=\\ \\ 36606)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 8\\ \\ aretes=\\ \\ \\ \\ \\ 14\\ \\ comparaisons=\\ \\ 36606)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l27
+      description: "Sortie de la cellule 5, ligne 27 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 2\\ \\ aretes=\\ \\ \\ \\ \\ \\ 6\\ \\ comparaisons=\\ \\ 36626)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ boruvka\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 2\\ \\ aretes=\\ \\ \\ \\ \\ \\ 6\\ \\ comparaisons=\\ \\ 36626)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l28
+      description: "Sortie de la cellule 5, ligne 28 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 2\\ \\ aretes=\\ \\ \\ \\ \\ \\ 5\\ \\ comparaisons=\\ \\ 36626)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ entree\\ \\|\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 2\\ \\ aretes=\\ \\ \\ \\ \\ \\ 5\\ \\ comparaisons=\\ \\ 36626)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l29
+      description: "Sortie de la cellule 5, ligne 29 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 2\\ \\ aretes=\\ \\ \\ \\ \\ \\ 1\\ \\ comparaisons=\\ \\ 36639)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ filtre\\ \\|\\ \\|\\ \\|\\ \\|\\ composantes=\\ \\ \\ \\ \\ 2\\ \\ aretes=\\ \\ \\ \\ \\ \\ 1\\ \\ comparaisons=\\ \\ 36639)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l30
+      description: "Sortie de la cellule 5, ligne 30 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\.\\.\\.\\ \\(61\\ autres\\ lignes\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\.\\.\\.\\ \\(61\\ autres\\ lignes\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l31
+      description: "Sortie de la cellule 5, ligne 31 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ etapes\\ par\\ type\\ :\\ \\{'entree':\\ 34,\\ 'boruvka':\\ 22,\\ 'filtre':\\ 21,\\ 'socle':\\ 10\\})[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ etapes\\ par\\ type\\ :\\ \\{'entree':\\ 34,\\ 'boruvka':\\ 22,\\ 'filtre':\\ 21,\\ 'socle':\\ 10\\})[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l32
+      description: "Sortie de la cellule 5, ligne 32 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ socle\\ :\\ 10\\ appels,\\ sur\\ au\\ plus\\ 8\\ composantes,\\ 44\\ aretes\\ au\\ total)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ socle\\ :\\ 10\\ appels,\\ sur\\ au\\ plus\\ 8\\ composantes,\\ 44\\ aretes\\ au\\ total)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l33
+      description: "Sortie de la cellule 5, ligne 33 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ instrument\\ :\\ 57280\\ comparaisons,\\ soit\\ 4\\.77\\ par\\ arete)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ instrument\\ :\\ 57280\\ comparaisons,\\ soit\\ 4\\.77\\ par\\ arete)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l34
+      description: "Sortie de la cellule 5, ligne 34 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ parcours\\ de\\ chemin\\ :\\ 211766\\ comparaisons\\ de\\ poids\\ entre\\ aretes\\ de\\ F,\\ non\\ comptees\\ par\\ l'instrument,\\ soit\\ 17\\.65\\ par\\ arete)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ parcours\\ de\\ chemin\\ :\\ 211766\\ comparaisons\\ de\\ poids\\ entre\\ aretes\\ de\\ F,\\ non\\ comptees\\ par\\ l'instrument,\\ soit\\ 17\\.65\\ par\\ arete)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l35
+      description: "Sortie de la cellule 5, ligne 35 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ origine\\ :\\ 16161\\ verdicts,\\ soit\\ 1\\.35\\ par\\ arete\\ ;\\ longueur\\ moyenne\\ d'un\\ chemin\\ parcouru\\ :\\ 14\\.10\\ aretes\\ de\\ F)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ origine\\ :\\ 16161\\ verdicts,\\ soit\\ 1\\.35\\ par\\ arete\\ ;\\ longueur\\ moyenne\\ d'un\\ chemin\\ parcouru\\ :\\ 14\\.10\\ aretes\\ de\\ F)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l36
+      description: "Sortie de la cellule 5, ligne 36 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ total\\ :\\ 269046\\ comparaisons,\\ soit\\ 22\\.42\\ par\\ arete)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ total\\ :\\ 269046\\ comparaisons,\\ soit\\ 22\\.42\\ par\\ arete)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l38
+      description: "Sortie de la cellule 5, ligne 38 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ meme\\ jouet,\\ tailles\\ croissantes\\ \\(densite\\ 3,\\ trois\\ graines,\\ moyenne\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ meme\\ jouet,\\ tailles\\ croissantes\\ \\(densite\\ 3,\\ trois\\ graines,\\ moyenne\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ meme\\ jouet,\\ tailles\\ croissantes\\ \\(densite\\ 3,\\ trois\\ graines,\\ moyenne\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l39
+      description: "Sortie de la cellule 5, ligne 39 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ n\\ \\ \\ \\ \\ \\ \\ m\\ \\ Kruskal\\ \\ jouet/K\\ \\ parc/K\\ \\ K\\+parc\\ \\ jouet/R\\ \\ socle/m\\ \\ \\ \\ \\ \\ s)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ n\\ \\ \\ \\ \\ \\ \\ m\\ \\ Kruskal\\ \\ jouet/K\\ \\ parc/K\\ \\ K\\+parc\\ \\ jouet/R\\ \\ socle/m\\ \\ \\ \\ \\ \\ s)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ n\\ \\ \\ \\ \\ \\ \\ m\\ \\ Kruskal\\ \\ jouet/K\\ \\ parc/K\\ \\ K\\+parc\\ \\ jouet/R\\ \\ socle/m\\ \\ \\ \\ \\ \\ s)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l40
+      description: "Sortie de la cellule 5, ligne 40 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ 500\\ \\ \\ \\ 1500\\ \\ \\ \\ \\ 9\\.29\\ \\ \\ \\ \\ 4\\.29\\ \\ \\ \\ 5\\.61\\ \\ \\ \\ 9\\.91\\ \\ \\ \\ \\ 4\\.26\\ \\ \\ \\ \\ 0\\.01)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ 500\\ \\ \\ \\ 1500\\ \\ \\ \\ \\ 9\\.29\\ \\ \\ \\ \\ 4\\.29\\ \\ \\ \\ 5\\.61\\ \\ \\ \\ 9\\.91\\ \\ \\ \\ \\ 4\\.26\\ \\ \\ \\ \\ 0\\.01)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l41
+      description: "Sortie de la cellule 5, ligne 41 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 1000\\ \\ \\ \\ 3000\\ \\ \\ \\ 10\\.31\\ \\ \\ \\ \\ 4\\.57\\ \\ \\ \\ 9\\.82\\ \\ \\ 14\\.38\\ \\ \\ \\ \\ 4\\.54\\ \\ \\ \\ \\ 0\\.01)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 1000\\ \\ \\ \\ 3000\\ \\ \\ \\ 10\\.31\\ \\ \\ \\ \\ 4\\.57\\ \\ \\ \\ 9\\.82\\ \\ \\ 14\\.38\\ \\ \\ \\ \\ 4\\.54\\ \\ \\ \\ \\ 0\\.01)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l42
+      description: "Sortie de la cellule 5, ligne 42 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 2000\\ \\ \\ \\ 6000\\ \\ \\ \\ 11\\.30\\ \\ \\ \\ \\ 4\\.59\\ \\ \\ 12\\.88\\ \\ \\ 17\\.47\\ \\ \\ \\ \\ 4\\.58\\ \\ \\ \\ \\ 0\\.01)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 2000\\ \\ \\ \\ 6000\\ \\ \\ \\ 11\\.30\\ \\ \\ \\ \\ 4\\.59\\ \\ \\ 12\\.88\\ \\ \\ 17\\.47\\ \\ \\ \\ \\ 4\\.58\\ \\ \\ \\ \\ 0\\.01)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l43
+      description: "Sortie de la cellule 5, ligne 43 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 4000\\ \\ \\ 12000\\ \\ \\ \\ 12\\.30\\ \\ \\ \\ \\ 4\\.73\\ \\ \\ 17\\.37\\ \\ \\ 22\\.10\\ \\ \\ \\ \\ 4\\.72\\ \\ \\ \\ \\ 0\\.00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 4000\\ \\ \\ 12000\\ \\ \\ \\ 12\\.30\\ \\ \\ \\ \\ 4\\.73\\ \\ \\ 17\\.37\\ \\ \\ 22\\.10\\ \\ \\ \\ \\ 4\\.72\\ \\ \\ \\ \\ 0\\.00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l44
+      description: "Sortie de la cellule 5, ligne 44 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 8000\\ \\ \\ 24000\\ \\ \\ \\ 13\\.31\\ \\ \\ \\ \\ 4\\.75\\ \\ \\ 20\\.79\\ \\ \\ 25\\.53\\ \\ \\ \\ \\ 4\\.74\\ \\ \\ \\ \\ 0\\.00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 8000\\ \\ \\ 24000\\ \\ \\ \\ 13\\.31\\ \\ \\ \\ \\ 4\\.75\\ \\ \\ 20\\.79\\ \\ \\ 25\\.53\\ \\ \\ \\ \\ 4\\.74\\ \\ \\ \\ \\ 0\\.00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l45
+      description: "Sortie de la cellule 5, ligne 45 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ 16000\\ \\ \\ 48000\\ \\ \\ \\ 14\\.30\\ \\ \\ \\ \\ 4\\.80\\ \\ \\ 29\\.55\\ \\ \\ 34\\.36\\ \\ \\ \\ \\ 4\\.80\\ \\ \\ \\ \\ 0\\.00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ 16000\\ \\ \\ 48000\\ \\ \\ \\ 14\\.30\\ \\ \\ \\ \\ 4\\.80\\ \\ \\ 29\\.55\\ \\ \\ 34\\.36\\ \\ \\ \\ \\ 4\\.80\\ \\ \\ \\ \\ 0\\.00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l47
+      description: "Sortie de la cellule 5, ligne 47 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ d'ou\\ vient\\ la\\ croissance\\ \\(memes\\ executions,\\ trois\\ graines,\\ moyenne\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ d'ou\\ vient\\ la\\ croissance\\ \\(memes\\ executions,\\ trois\\ graines,\\ moyenne\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ d'ou\\ vient\\ la\\ croissance\\ \\(memes\\ executions,\\ trois\\ graines,\\ moyenne\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l48
+      description: "Sortie de la cellule 5, ligne 48 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ n\\ \\ \\ \\ \\ \\ \\ m\\ verdicts/arete\\ longueur\\ moyenne\\ comparaisons/verdict)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ n\\ \\ \\ \\ \\ \\ \\ m\\ verdicts/arete\\ longueur\\ moyenne\\ comparaisons/verdict)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ \\ \\ n\\ \\ \\ \\ \\ \\ \\ m\\ verdicts/arete\\ longueur\\ moyenne\\ comparaisons/verdict)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l49
+      description: "Sortie de la cellule 5, ligne 49 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ 500\\ \\ \\ \\ 1500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.138\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.94\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.94)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ 500\\ \\ \\ \\ 1500\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.138\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.94\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.94)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l50
+      description: "Sortie de la cellule 5, ligne 50 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 1000\\ \\ \\ \\ 3000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.249\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.87\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.87)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 1000\\ \\ \\ \\ 3000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.249\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.87\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.87)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l51
+      description: "Sortie de la cellule 5, ligne 51 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 2000\\ \\ \\ \\ 6000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.263\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.20\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.20)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 2000\\ \\ \\ \\ 6000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.263\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 11\\.20\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 10\\.20)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l52
+      description: "Sortie de la cellule 5, ligne 52 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 4000\\ \\ \\ 12000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.329\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 14\\.07\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\.07)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 4000\\ \\ \\ 12000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.329\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 14\\.07\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 13\\.07)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l53
+      description: "Sortie de la cellule 5, ligne 53 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 8000\\ \\ \\ 24000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.340\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 16\\.51\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.51)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 8000\\ \\ \\ 24000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.340\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 16\\.51\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 15\\.51)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l54
+      description: "Sortie de la cellule 5, ligne 54 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ 16000\\ \\ \\ 48000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.366\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 22\\.64\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 21\\.64)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ 16000\\ \\ \\ 48000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.366\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 22\\.64\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 21\\.64)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l56
+      description: "Sortie de la cellule 5, ligne 56 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ densite\\ variable\\ \\(n\\ =\\ 4000,\\ deux\\ graines\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ densite\\ variable\\ \\(n\\ =\\ 4000,\\ deux\\ graines\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ densite\\ variable\\ \\(n\\ =\\ 4000,\\ deux\\ graines\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l57
+      description: "Sortie de la cellule 5, ligne 57 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ m/n\\ \\ \\ \\ \\ \\ \\ m\\ \\ Kruskal\\ \\ jouet/K\\ \\ parc/K\\ \\ K\\+parc\\ \\ jouet/R\\ verdicts/arete\\ longueur)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ m/n\\ \\ \\ \\ \\ \\ \\ m\\ \\ Kruskal\\ \\ jouet/K\\ \\ parc/K\\ \\ K\\+parc\\ \\ jouet/R\\ verdicts/arete\\ longueur)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ m/n\\ \\ \\ \\ \\ \\ \\ m\\ \\ Kruskal\\ \\ jouet/K\\ \\ parc/K\\ \\ K\\+parc\\ \\ jouet/R\\ verdicts/arete\\ longueur)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l58
+      description: "Sortie de la cellule 5, ligne 58 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ 3\\ \\ \\ 12000\\ \\ \\ \\ 12\\.30\\ \\ \\ \\ \\ 4\\.73\\ \\ \\ 16\\.26\\ \\ \\ 20\\.99\\ \\ \\ \\ \\ 4\\.71\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.319\\ \\ \\ \\ 13\\.33)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ \\ 3\\ \\ \\ 12000\\ \\ \\ \\ 12\\.30\\ \\ \\ \\ \\ 4\\.73\\ \\ \\ 16\\.26\\ \\ \\ 20\\.99\\ \\ \\ \\ \\ 4\\.71\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.319\\ \\ \\ \\ 13\\.33)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l59
+      description: "Sortie de la cellule 5, ligne 59 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 10\\ \\ \\ 40000\\ \\ \\ \\ 14\\.05\\ \\ \\ \\ \\ 5\\.42\\ \\ \\ 24\\.06\\ \\ \\ 29\\.48\\ \\ \\ \\ \\ 5\\.42\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.696\\ \\ \\ \\ 15\\.17)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 10\\ \\ \\ 40000\\ \\ \\ \\ 14\\.05\\ \\ \\ \\ \\ 5\\.42\\ \\ \\ 24\\.06\\ \\ \\ 29\\.48\\ \\ \\ \\ \\ 5\\.42\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.696\\ \\ \\ \\ 15\\.17)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_l60
+      description: "Sortie de la cellule 5, ligne 60 : texte identique au jumeau Python hors de la valeur masquée (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 30\\ \\ 120000\\ \\ \\ \\ 15\\.62\\ \\ \\ \\ \\ 5\\.56\\ \\ \\ 26\\.19\\ \\ \\ 31\\.75\\ \\ \\ \\ \\ 5\\.56\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.776\\ \\ \\ \\ 15\\.75)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 30\\ \\ 120000\\ \\ \\ \\ 15\\.62\\ \\ \\ \\ \\ 5\\.56\\ \\ \\ 26\\.19\\ \\ \\ 31\\.75\\ \\ \\ \\ \\ 5\\.56\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.776\\ \\ \\ \\ 15\\.75)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text_structure
+      description: "Sortie de la cellule 5 : ordre des lignes et des jetons identique au jumeau Python (tolérance « préfixe stable : la colonne s hors mesure (durée) ; toutes les autres colonnes sont comparées » (#34082, Tolerances, cellule 5) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*\\s*(Trace)[ \\t\\f\\v]+d'une[ \\t\\f\\v]+execution[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+4000,[ \\t\\f\\v]+m[ \\t\\f\\v]+=[ \\t\\f\\v]+12000,[ \\t\\f\\v]+densite[ \\t\\f\\v]+3\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*87[ \\t\\f\\v]+etapes,[ \\t\\f\\v]+profondeur[ \\t\\f\\v]+de[ \\t\\f\\v]+recursion[ \\t\\f\\v]+maximale[ \\t\\f\\v]+5\\.[ \\t]*\\r?\\n[ \\t]*L'indentation[ \\t\\f\\v]+est[ \\t\\f\\v]+la[ \\t\\f\\v]+profondeur[ \\t\\f\\v]+de[ \\t\\f\\v]+recursion[ \\t\\f\\v]+;[ \\t\\f\\v]+les[ \\t\\f\\v]+comparaisons[ \\t\\f\\v]+sont[ \\t\\f\\v]+cumulees[ \\t\\f\\v]+depuis[ \\t\\f\\v]+le[ \\t\\f\\v]+debut\\.[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4000[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+12000[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+1020[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+9018[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+20000[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+1020[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+4459[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+20000[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+231[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+3657[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+27898[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+229[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+1899[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+27898[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+1642[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+31467[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+803[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+31467[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+704[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33033[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+344[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33033[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+217[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33709[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+106[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33709[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+13[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34133[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+13[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34133[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+23[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34849[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+23[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34849[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+13[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34883[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+7[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34883[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+5[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34903[ \\t]*\\r?\\n[ \\t]*socle[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+5[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34903[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+67[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36512[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+67[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36512[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+10[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+35[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36606[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+8[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+14[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36606[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+2[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+6[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36626[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+2[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+5[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36626[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+2[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+1[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36639[ \\t]*\\r?\\n[ \\t]*\\.\\.\\.[ \\t\\f\\v]+\\(61[ \\t\\f\\v]+autres[ \\t\\f\\v]+lignes\\)[ \\t]*\\r?\\n[ \\t]*etapes[ \\t\\f\\v]+par[ \\t\\f\\v]+type[ \\t\\f\\v]+:[ \\t\\f\\v]+\\{'entree':[ \\t\\f\\v]+34,[ \\t\\f\\v]+'boruvka':[ \\t\\f\\v]+22,[ \\t\\f\\v]+'filtre':[ \\t\\f\\v]+21,[ \\t\\f\\v]+'socle':[ \\t\\f\\v]+10\\}[ \\t]*\\r?\\n[ \\t]*socle[ \\t\\f\\v]+:[ \\t\\f\\v]+10[ \\t\\f\\v]+appels,[ \\t\\f\\v]+sur[ \\t\\f\\v]+au[ \\t\\f\\v]+plus[ \\t\\f\\v]+8[ \\t\\f\\v]+composantes,[ \\t\\f\\v]+44[ \\t\\f\\v]+aretes[ \\t\\f\\v]+au[ \\t\\f\\v]+total[ \\t]*\\r?\\n[ \\t]*instrument[ \\t\\f\\v]+:[ \\t\\f\\v]+57280[ \\t\\f\\v]+comparaisons,[ \\t\\f\\v]+soit[ \\t\\f\\v]+4\\.77[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t]*\\r?\\n[ \\t]*parcours[ \\t\\f\\v]+de[ \\t\\f\\v]+chemin[ \\t\\f\\v]+:[ \\t\\f\\v]+211766[ \\t\\f\\v]+comparaisons[ \\t\\f\\v]+de[ \\t\\f\\v]+poids[ \\t\\f\\v]+entre[ \\t\\f\\v]+aretes[ \\t\\f\\v]+de[ \\t\\f\\v]+F,[ \\t\\f\\v]+non[ \\t\\f\\v]+comptees[ \\t\\f\\v]+par[ \\t\\f\\v]+l'instrument,[ \\t\\f\\v]+soit[ \\t\\f\\v]+17\\.65[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t]*\\r?\\n[ \\t]*origine[ \\t\\f\\v]+:[ \\t\\f\\v]+16161[ \\t\\f\\v]+verdicts,[ \\t\\f\\v]+soit[ \\t\\f\\v]+1\\.35[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t\\f\\v]+;[ \\t\\f\\v]+longueur[ \\t\\f\\v]+moyenne[ \\t\\f\\v]+d'un[ \\t\\f\\v]+chemin[ \\t\\f\\v]+parcouru[ \\t\\f\\v]+:[ \\t\\f\\v]+14\\.10[ \\t\\f\\v]+aretes[ \\t\\f\\v]+de[ \\t\\f\\v]+F[ \\t]*\\r?\\n[ \\t]*total[ \\t\\f\\v]+:[ \\t\\f\\v]+269046[ \\t\\f\\v]+comparaisons,[ \\t\\f\\v]+soit[ \\t\\f\\v]+22\\.42[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*meme[ \\t\\f\\v]+jouet,[ \\t\\f\\v]+tailles[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+\\(densite[ \\t\\f\\v]+3,[ \\t\\f\\v]+trois[ \\t\\f\\v]+graines,[ \\t\\f\\v]+moyenne\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*n[ \\t\\f\\v]+m[ \\t\\f\\v]+Kruskal[ \\t\\f\\v]+jouet/K[ \\t\\f\\v]+parc/K[ \\t\\f\\v]+K\\+parc[ \\t\\f\\v]+jouet/R[ \\t\\f\\v]+socle/m[ \\t\\f\\v]+s[ \\t]*\\r?\\n[ \\t]*500[ \\t\\f\\v]+1500[ \\t\\f\\v]+9\\.29[ \\t\\f\\v]+4\\.29[ \\t\\f\\v]+5\\.61[ \\t\\f\\v]+9\\.91[ \\t\\f\\v]+4\\.26[ \\t\\f\\v]+0\\.01[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*1000[ \\t\\f\\v]+3000[ \\t\\f\\v]+10\\.31[ \\t\\f\\v]+4\\.57[ \\t\\f\\v]+9\\.82[ \\t\\f\\v]+14\\.38[ \\t\\f\\v]+4\\.54[ \\t\\f\\v]+0\\.01[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*2000[ \\t\\f\\v]+6000[ \\t\\f\\v]+11\\.30[ \\t\\f\\v]+4\\.59[ \\t\\f\\v]+12\\.88[ \\t\\f\\v]+17\\.47[ \\t\\f\\v]+4\\.58[ \\t\\f\\v]+0\\.01[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*4000[ \\t\\f\\v]+12000[ \\t\\f\\v]+12\\.30[ \\t\\f\\v]+4\\.73[ \\t\\f\\v]+17\\.37[ \\t\\f\\v]+22\\.10[ \\t\\f\\v]+4\\.72[ \\t\\f\\v]+0\\.00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*8000[ \\t\\f\\v]+24000[ \\t\\f\\v]+13\\.31[ \\t\\f\\v]+4\\.75[ \\t\\f\\v]+20\\.79[ \\t\\f\\v]+25\\.53[ \\t\\f\\v]+4\\.74[ \\t\\f\\v]+0\\.00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*16000[ \\t\\f\\v]+48000[ \\t\\f\\v]+14\\.30[ \\t\\f\\v]+4\\.80[ \\t\\f\\v]+29\\.55[ \\t\\f\\v]+34\\.36[ \\t\\f\\v]+4\\.80[ \\t\\f\\v]+0\\.00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*d'ou[ \\t\\f\\v]+vient[ \\t\\f\\v]+la[ \\t\\f\\v]+croissance[ \\t\\f\\v]+\\(memes[ \\t\\f\\v]+executions,[ \\t\\f\\v]+trois[ \\t\\f\\v]+graines,[ \\t\\f\\v]+moyenne\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*n[ \\t\\f\\v]+m[ \\t\\f\\v]+verdicts/arete[ \\t\\f\\v]+longueur[ \\t\\f\\v]+moyenne[ \\t\\f\\v]+comparaisons/verdict[ \\t]*\\r?\\n[ \\t]*500[ \\t\\f\\v]+1500[ \\t\\f\\v]+1\\.138[ \\t\\f\\v]+5\\.94[ \\t\\f\\v]+4\\.94[ \\t]*\\r?\\n[ \\t]*1000[ \\t\\f\\v]+3000[ \\t\\f\\v]+1\\.249[ \\t\\f\\v]+8\\.87[ \\t\\f\\v]+7\\.87[ \\t]*\\r?\\n[ \\t]*2000[ \\t\\f\\v]+6000[ \\t\\f\\v]+1\\.263[ \\t\\f\\v]+11\\.20[ \\t\\f\\v]+10\\.20[ \\t]*\\r?\\n[ \\t]*4000[ \\t\\f\\v]+12000[ \\t\\f\\v]+1\\.329[ \\t\\f\\v]+14\\.07[ \\t\\f\\v]+13\\.07[ \\t]*\\r?\\n[ \\t]*8000[ \\t\\f\\v]+24000[ \\t\\f\\v]+1\\.340[ \\t\\f\\v]+16\\.51[ \\t\\f\\v]+15\\.51[ \\t]*\\r?\\n[ \\t]*16000[ \\t\\f\\v]+48000[ \\t\\f\\v]+1\\.366[ \\t\\f\\v]+22\\.64[ \\t\\f\\v]+21\\.64[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*densite[ \\t\\f\\v]+variable[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+4000,[ \\t\\f\\v]+deux[ \\t\\f\\v]+graines\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*m/n[ \\t\\f\\v]+m[ \\t\\f\\v]+Kruskal[ \\t\\f\\v]+jouet/K[ \\t\\f\\v]+parc/K[ \\t\\f\\v]+K\\+parc[ \\t\\f\\v]+jouet/R[ \\t\\f\\v]+verdicts/arete[ \\t\\f\\v]+longueur[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+12000[ \\t\\f\\v]+12\\.30[ \\t\\f\\v]+4\\.73[ \\t\\f\\v]+16\\.26[ \\t\\f\\v]+20\\.99[ \\t\\f\\v]+4\\.71[ \\t\\f\\v]+1\\.319[ \\t\\f\\v]+13\\.33[ \\t]*\\r?\\n[ \\t]*10[ \\t\\f\\v]+40000[ \\t\\f\\v]+14\\.05[ \\t\\f\\v]+5\\.42[ \\t\\f\\v]+24\\.06[ \\t\\f\\v]+29\\.48[ \\t\\f\\v]+5\\.42[ \\t\\f\\v]+1\\.696[ \\t\\f\\v]+15\\.17[ \\t]*\\r?\\n[ \\t]*30[ \\t\\f\\v]+120000[ \\t\\f\\v]+15\\.62[ \\t\\f\\v]+5\\.56[ \\t\\f\\v]+26\\.19[ \\t\\f\\v]+31\\.75[ \\t\\f\\v]+5\\.56[ \\t\\f\\v]+1\\.776[ \\t\\f\\v]+15\\.75\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*\\s*(Trace)[ \\t\\f\\v]+d'une[ \\t\\f\\v]+execution[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+4000,[ \\t\\f\\v]+m[ \\t\\f\\v]+=[ \\t\\f\\v]+12000,[ \\t\\f\\v]+densite[ \\t\\f\\v]+3\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*87[ \\t\\f\\v]+etapes,[ \\t\\f\\v]+profondeur[ \\t\\f\\v]+de[ \\t\\f\\v]+recursion[ \\t\\f\\v]+maximale[ \\t\\f\\v]+5\\.[ \\t]*\\r?\\n[ \\t]*L'indentation[ \\t\\f\\v]+est[ \\t\\f\\v]+la[ \\t\\f\\v]+profondeur[ \\t\\f\\v]+de[ \\t\\f\\v]+recursion[ \\t\\f\\v]+;[ \\t\\f\\v]+les[ \\t\\f\\v]+comparaisons[ \\t\\f\\v]+sont[ \\t\\f\\v]+cumulees[ \\t\\f\\v]+depuis[ \\t\\f\\v]+le[ \\t\\f\\v]+debut\\.[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4000[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+12000[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+1020[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+9018[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+20000[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+1020[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+4459[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+20000[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+231[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+3657[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+27898[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+229[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+1899[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+27898[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+1642[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+31467[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+803[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+31467[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+704[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33033[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+344[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33033[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+217[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33709[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+106[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+33709[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+13[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34133[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+3[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+13[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34133[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+23[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34849[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+12[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+23[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34849[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+13[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34883[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+7[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34883[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+5[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34903[ \\t]*\\r?\\n[ \\t]*socle[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+4[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+5[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+34903[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+67[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36512[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+40[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+67[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36512[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+10[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+35[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36606[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+8[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+14[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36606[ \\t]*\\r?\\n[ \\t]*boruvka[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+2[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+6[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36626[ \\t]*\\r?\\n[ \\t]*entree[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+2[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+5[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36626[ \\t]*\\r?\\n[ \\t]*filtre[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|[ \\t\\f\\v]+composantes=[ \\t\\f\\v]+2[ \\t\\f\\v]+aretes=[ \\t\\f\\v]+1[ \\t\\f\\v]+comparaisons=[ \\t\\f\\v]+36639[ \\t]*\\r?\\n[ \\t]*\\.\\.\\.[ \\t\\f\\v]+\\(61[ \\t\\f\\v]+autres[ \\t\\f\\v]+lignes\\)[ \\t]*\\r?\\n[ \\t]*etapes[ \\t\\f\\v]+par[ \\t\\f\\v]+type[ \\t\\f\\v]+:[ \\t\\f\\v]+\\{'entree':[ \\t\\f\\v]+34,[ \\t\\f\\v]+'boruvka':[ \\t\\f\\v]+22,[ \\t\\f\\v]+'filtre':[ \\t\\f\\v]+21,[ \\t\\f\\v]+'socle':[ \\t\\f\\v]+10\\}[ \\t]*\\r?\\n[ \\t]*socle[ \\t\\f\\v]+:[ \\t\\f\\v]+10[ \\t\\f\\v]+appels,[ \\t\\f\\v]+sur[ \\t\\f\\v]+au[ \\t\\f\\v]+plus[ \\t\\f\\v]+8[ \\t\\f\\v]+composantes,[ \\t\\f\\v]+44[ \\t\\f\\v]+aretes[ \\t\\f\\v]+au[ \\t\\f\\v]+total[ \\t]*\\r?\\n[ \\t]*instrument[ \\t\\f\\v]+:[ \\t\\f\\v]+57280[ \\t\\f\\v]+comparaisons,[ \\t\\f\\v]+soit[ \\t\\f\\v]+4\\.77[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t]*\\r?\\n[ \\t]*parcours[ \\t\\f\\v]+de[ \\t\\f\\v]+chemin[ \\t\\f\\v]+:[ \\t\\f\\v]+211766[ \\t\\f\\v]+comparaisons[ \\t\\f\\v]+de[ \\t\\f\\v]+poids[ \\t\\f\\v]+entre[ \\t\\f\\v]+aretes[ \\t\\f\\v]+de[ \\t\\f\\v]+F,[ \\t\\f\\v]+non[ \\t\\f\\v]+comptees[ \\t\\f\\v]+par[ \\t\\f\\v]+l'instrument,[ \\t\\f\\v]+soit[ \\t\\f\\v]+17\\.65[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t]*\\r?\\n[ \\t]*origine[ \\t\\f\\v]+:[ \\t\\f\\v]+16161[ \\t\\f\\v]+verdicts,[ \\t\\f\\v]+soit[ \\t\\f\\v]+1\\.35[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t\\f\\v]+;[ \\t\\f\\v]+longueur[ \\t\\f\\v]+moyenne[ \\t\\f\\v]+d'un[ \\t\\f\\v]+chemin[ \\t\\f\\v]+parcouru[ \\t\\f\\v]+:[ \\t\\f\\v]+14\\.10[ \\t\\f\\v]+aretes[ \\t\\f\\v]+de[ \\t\\f\\v]+F[ \\t]*\\r?\\n[ \\t]*total[ \\t\\f\\v]+:[ \\t\\f\\v]+269046[ \\t\\f\\v]+comparaisons,[ \\t\\f\\v]+soit[ \\t\\f\\v]+22\\.42[ \\t\\f\\v]+par[ \\t\\f\\v]+arete[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*meme[ \\t\\f\\v]+jouet,[ \\t\\f\\v]+tailles[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+\\(densite[ \\t\\f\\v]+3,[ \\t\\f\\v]+trois[ \\t\\f\\v]+graines,[ \\t\\f\\v]+moyenne\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*n[ \\t\\f\\v]+m[ \\t\\f\\v]+Kruskal[ \\t\\f\\v]+jouet/K[ \\t\\f\\v]+parc/K[ \\t\\f\\v]+K\\+parc[ \\t\\f\\v]+jouet/R[ \\t\\f\\v]+socle/m[ \\t\\f\\v]+s[ \\t]*\\r?\\n[ \\t]*500[ \\t\\f\\v]+1500[ \\t\\f\\v]+9\\.29[ \\t\\f\\v]+4\\.29[ \\t\\f\\v]+5\\.61[ \\t\\f\\v]+9\\.91[ \\t\\f\\v]+4\\.26[ \\t\\f\\v]+0\\.01[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*1000[ \\t\\f\\v]+3000[ \\t\\f\\v]+10\\.31[ \\t\\f\\v]+4\\.57[ \\t\\f\\v]+9\\.82[ \\t\\f\\v]+14\\.38[ \\t\\f\\v]+4\\.54[ \\t\\f\\v]+0\\.01[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*2000[ \\t\\f\\v]+6000[ \\t\\f\\v]+11\\.30[ \\t\\f\\v]+4\\.59[ \\t\\f\\v]+12\\.88[ \\t\\f\\v]+17\\.47[ \\t\\f\\v]+4\\.58[ \\t\\f\\v]+0\\.01[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*4000[ \\t\\f\\v]+12000[ \\t\\f\\v]+12\\.30[ \\t\\f\\v]+4\\.73[ \\t\\f\\v]+17\\.37[ \\t\\f\\v]+22\\.10[ \\t\\f\\v]+4\\.72[ \\t\\f\\v]+0\\.00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*8000[ \\t\\f\\v]+24000[ \\t\\f\\v]+13\\.31[ \\t\\f\\v]+4\\.75[ \\t\\f\\v]+20\\.79[ \\t\\f\\v]+25\\.53[ \\t\\f\\v]+4\\.74[ \\t\\f\\v]+0\\.00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*16000[ \\t\\f\\v]+48000[ \\t\\f\\v]+14\\.30[ \\t\\f\\v]+4\\.80[ \\t\\f\\v]+29\\.55[ \\t\\f\\v]+34\\.36[ \\t\\f\\v]+4\\.80[ \\t\\f\\v]+0\\.00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?[a-zA-Zµ]*)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*d'ou[ \\t\\f\\v]+vient[ \\t\\f\\v]+la[ \\t\\f\\v]+croissance[ \\t\\f\\v]+\\(memes[ \\t\\f\\v]+executions,[ \\t\\f\\v]+trois[ \\t\\f\\v]+graines,[ \\t\\f\\v]+moyenne\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*n[ \\t\\f\\v]+m[ \\t\\f\\v]+verdicts/arete[ \\t\\f\\v]+longueur[ \\t\\f\\v]+moyenne[ \\t\\f\\v]+comparaisons/verdict[ \\t]*\\r?\\n[ \\t]*500[ \\t\\f\\v]+1500[ \\t\\f\\v]+1\\.138[ \\t\\f\\v]+5\\.94[ \\t\\f\\v]+4\\.94[ \\t]*\\r?\\n[ \\t]*1000[ \\t\\f\\v]+3000[ \\t\\f\\v]+1\\.249[ \\t\\f\\v]+8\\.87[ \\t\\f\\v]+7\\.87[ \\t]*\\r?\\n[ \\t]*2000[ \\t\\f\\v]+6000[ \\t\\f\\v]+1\\.263[ \\t\\f\\v]+11\\.20[ \\t\\f\\v]+10\\.20[ \\t]*\\r?\\n[ \\t]*4000[ \\t\\f\\v]+12000[ \\t\\f\\v]+1\\.329[ \\t\\f\\v]+14\\.07[ \\t\\f\\v]+13\\.07[ \\t]*\\r?\\n[ \\t]*8000[ \\t\\f\\v]+24000[ \\t\\f\\v]+1\\.340[ \\t\\f\\v]+16\\.51[ \\t\\f\\v]+15\\.51[ \\t]*\\r?\\n[ \\t]*16000[ \\t\\f\\v]+48000[ \\t\\f\\v]+1\\.366[ \\t\\f\\v]+22\\.64[ \\t\\f\\v]+21\\.64[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*densite[ \\t\\f\\v]+variable[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+4000,[ \\t\\f\\v]+deux[ \\t\\f\\v]+graines\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*m/n[ \\t\\f\\v]+m[ \\t\\f\\v]+Kruskal[ \\t\\f\\v]+jouet/K[ \\t\\f\\v]+parc/K[ \\t\\f\\v]+K\\+parc[ \\t\\f\\v]+jouet/R[ \\t\\f\\v]+verdicts/arete[ \\t\\f\\v]+longueur[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+12000[ \\t\\f\\v]+12\\.30[ \\t\\f\\v]+4\\.73[ \\t\\f\\v]+16\\.26[ \\t\\f\\v]+20\\.99[ \\t\\f\\v]+4\\.71[ \\t\\f\\v]+1\\.319[ \\t\\f\\v]+13\\.33[ \\t]*\\r?\\n[ \\t]*10[ \\t\\f\\v]+40000[ \\t\\f\\v]+14\\.05[ \\t\\f\\v]+5\\.42[ \\t\\f\\v]+24\\.06[ \\t\\f\\v]+29\\.48[ \\t\\f\\v]+5\\.42[ \\t\\f\\v]+1\\.696[ \\t\\f\\v]+15\\.17[ \\t]*\\r?\\n[ \\t]*30[ \\t\\f\\v]+120000[ \\t\\f\\v]+15\\.62[ \\t\\f\\v]+5\\.56[ \\t\\f\\v]+26\\.19[ \\t\\f\\v]+31\\.75[ \\t\\f\\v]+5\\.56[ \\t\\f\\v]+1\\.776[ \\t\\f\\v]+15\\.75\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_trace_d_une_execution_n
+      description: "« Trace d'une execution (n = » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Trace\\ d'une\\ execution\\ \\(n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Trace\\ d'une\\ execution\\ \\(n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^Trace\\ d'une\\ execution\\ \\(n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

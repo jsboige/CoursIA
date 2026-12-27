@@ -1,0 +1,10 @@
+bibliotheque: DlxLib
+cote: csharp
+cibles:
+  - type: crate
+    description: Couverture exacte par liens dansants.
+    crate: dlx
+    version: 0.8.5
+    amorce: :dep dlx = "0.8.5"
+    preuve: MyIA.AI.Notebooks/Sudoku/Sudoku-18-Comparison-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

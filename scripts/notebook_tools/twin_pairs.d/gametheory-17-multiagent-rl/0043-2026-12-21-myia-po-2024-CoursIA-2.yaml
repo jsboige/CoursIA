@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA-2
+python_sha: 0041acf7372ad017bc3eafdd5ef91433a9a59f3f
+csharp_sha: 88e38decda2906a42ffa0deebcf6c8d133d56cae
+content_python_sha: 29145f2f9651b6506e27c390a11a1689926c10713eaa6c4af3285a897c875345
+content_csharp_sha: 07c24447c602e40c2266553aebe610477496b071a9eda700baa0fa7396d926c3
+reason: 'Re-scelage en derniere operation (#8957) : l''attestation 0042 (python_sha
+  fec6a076) est perimee par les merges de main, qui ont deplace le blob Python. Re-scelage
+  sur les SHAs courants de HEAD ; cote C#/Rust inchanges par cette PR.'
+audit_kind: manual

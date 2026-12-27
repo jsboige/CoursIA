@@ -17,6 +17,10 @@ Axes mesurés (mécaniquement, rien n'est deviné) :
   corpus que le notebook touche réellement.
 - ``preuve`` : qualité de la preuve d'exécution — ratio cellules exécutées,
   nombre d'erreurs, nombre de figures PNG committées.
+- ``types_taches`` : nombre de cellules d'exercice demandant explicitement
+  d'étiqueter, choisir ou argumenter. Les preuves sont les commentaires
+  d'en-tête ou d'étape reconnus ; l'absence de marqueur n'établit pas
+  l'absence de tâche et une consigne ne prouve pas sa réalisation.
 
 Doublon de fonctionnalité avec ``count_exercises.py`` (comptage des exercices
 stubs) volontairement évité : la matrice appelle les classes de comptage de
@@ -28,9 +32,12 @@ réimplémentation.
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import sys
+import tokenize
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -64,6 +71,49 @@ FORMAL_POLES = re.compile(r"formel|informel", re.IGNORECASE)
 _TYPE_TUPLE = re.compile(r'"[^"]+":\s*\(\s*"[^"]*"\s*,\s*"([^"]+)"\s*\)')
 
 EMPTY_TYPES = {"[]", "{}", "()", "set()", '""', "''"}
+
+# Consignes explicites d'exercices seulement : ni code, ni chaînes, ni indices.
+TASK_PATTERNS = {
+    "etiqueter": re.compile(r"\betiquet(?:er|ez)\b"),
+    "choisir": re.compile(r"\b(?:choisir|choisissez|selectionner|selectionnez|trancher|tranchez|designer|designez)\b|\bproduire\s+le\s+top[- ]?\d+\b"),
+    "argumenter": re.compile(r"\b(?:argumenter|argumentez|justifier|justifiez|justification|interpreter|interpretez|expliquer|expliquez)\b"),
+}
+TASK_DIRECTIVE = re.compile(r"^#\s*(?:exercice\s+\d+\b|etape\s+\d+\s*:)", re.IGNORECASE)
+TASK_CHOICE_TITLE = re.compile(
+    r"^#\s*exercice\s+\d+\s*[—:-]\s*(?:choix\s+(?:du|de la|d'un)\b|verdict\s+sur\b|regle\s+de\s+decision\b)"
+)
+QUOTED_TEXT = re.compile(r'«[^»]*»|"[^"\n]*"|(?<!\w)\'[^\'\n]*\'')
+
+
+def _task_evidence(src: str) -> Dict[str, List[str]]:
+    """Consignes détectées dans les commentaires d'une cellule d'exercice.
+
+    Une occurrence prouve une consigne, non la réalisation de la tâche.
+    """
+    comments = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(src).readline):
+            if token.type == tokenize.COMMENT:
+                comments.append(token.string)
+    except (tokenize.TokenError, IndentationError):
+        pass  # Conserver les commentaires déjà lus dans un stub incomplet.
+    evidence = {key: [] for key in TASK_PATTERNS}
+    if not any(EXERCICE_HEADERS.match(comment) for comment in comments):
+        return evidence
+    for comment in comments:
+        normalized = ''.join(c for c in unicodedata.normalize('NFKD', comment.lower())
+                             if not unicodedata.combining(c))
+        if not TASK_DIRECTIVE.match(normalized):
+            continue
+        # Les citations sont des objets de la consigne, pas des actions demandées.
+        normalized = QUOTED_TEXT.sub(' ', normalized)
+        for key, pattern in TASK_PATTERNS.items():
+            matches = pattern.finditer(normalized)
+            positive = any(not re.search(r"\b(?:ne\s+pas|sans)\s+$", normalized[:match.start()])
+                           for match in matches)
+            if positive or (key == "choisir" and TASK_CHOICE_TITLE.match(normalized)):
+                evidence[key].append(comment)
+    return evidence
 
 
 def _as_str(src: Any) -> str:
@@ -118,9 +168,15 @@ def _row(notebook_path: Path) -> Dict[str, Any]:
     dict_types: List[str] = []
     formal = 0
     domains: set = set()
+    task_evidence: Dict[str, List[Dict[str, Any]]] = {key: [] for key in TASK_PATTERNS}
     all_code = ""
-    for cell in code_cells:
+    for index, cell in enumerate(nb["cells"]):
+        if cell.get("cell_type") != "code":
+            continue
         src = _cell_code(cell)
+        for key, comments in _task_evidence(src).items():
+            if comments:
+                task_evidence[key].append({"cellule": index, "consigne": comments[0]})
         all_code += src + "\n"
         outs = cell.get("outputs", [])
         outputs += len(outs)
@@ -159,6 +215,8 @@ def _row(notebook_path: Path) -> Dict[str, Any]:
         "formalismes": formal,
         "domaines": len(domains),
         "preuve": f"{ratio:.0%} exécutées, {errors} erreur(s)",
+        "types_taches": {key: len(value) for key, value in task_evidence.items()},
+        "preuves_taches": task_evidence,
     }
 
 
@@ -180,16 +238,18 @@ def markdown_table(rows: List[Dict[str, Any]]) -> str:
     """Rendu markdown lisible de la matrice."""
     header = (
         "| Notebook | Cellules | Exécutées | Exercices | Sophismes | "
-        "Formalismes | Domaines | Preuve |\n"
-        "|---|---:|---:|---:|---:|---:|---:|---|"
+        "Formalismes | Domaines | Preuve | Étiqueter | Choisir | Argumenter |\n"
+        "|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|"
     )
     lines = [header]
     for r in rows:
+        tasks = r.get('types_taches', {})
+        etiqueter, choisir, argumenter = (tasks.get(key, 0) for key in TASK_PATTERNS)
         lines.append(
             f"| {r['notebook'].replace('.ipynb', '')} | {r['cells']} | "
             f"{r['executed']} ({r['ratio']:.0%}) | {r['exercises']} | "
             f"{r['sophismes']} | {r['formalismes']} | {r['domaines']} | "
-            f"{r['preuve']} |"
+            f"{r['preuve']} | {etiqueter} | {choisir} | {argumenter} |"
         )
     if len(rows) > 1:
         totals = {
@@ -203,7 +263,9 @@ def markdown_table(rows: List[Dict[str, Any]]) -> str:
         lines.append(
             f"| **Série** | {totals['cells']} | {totals['executed']} | "
             f"{totals['exercises']} | {totals['sophismes']} | "
-            f"{totals['formalismes']} | {totals['domaines']} | — |"
+            f"{totals['formalismes']} | {totals['domaines']} | — | "
+            + " | ".join(str(sum(r.get('types_taches', {}).get(key, 0) for r in rows))
+                         for key in TASK_PATTERNS) + " |"
         )
     return "\n".join(lines)
 

@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 5febb5c575b407709f1e4391661b6a78e98bacb4
+csharp_sha: d04566b095dacbab1c47dc74282b0adab71d188e
+content_python_sha: a5a66fa047861205d7094526c643f059bd9197b9aac1743c1b36c8ef7b96ca63
+content_csharp_sha: 369429b12e933b065cc5f875d20dde79d438743de318c5c1e2fb847883318de5
+rust_sha: 01583f44a7f586e22c6301842eace6742e1470a8
+content_rust_sha: 204e1f1f582e147a19ba4e8b2c753f97acf784f69e788399d6f7f02e56a01974
+reason: 'lot 1 de #33472 : phrases de transition, numerotation 01, francisation des
+  titres'
+audit_kind: measured

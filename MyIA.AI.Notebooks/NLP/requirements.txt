@@ -1,0 +1,23 @@
+# NLP - dependances des carnets Python
+# Installation : pip install -r requirements.txt
+# Le modele francais du carnet 01 s'installe ensuite :
+#   python -m spacy download fr_core_news_sm
+# La passerelle HMM a son propre fichier : gateway/requirements.txt
+
+# Calcul et figures
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+
+# Linguistique
+spacy>=3.7.0,<4              # pipeline francais (01) ; <4 : pas de modele fr pour la 4.0.0.dev
+nltk>=3.9                    # n-grammes, grammaires, WordNet (02, 03, 04, 12)
+hmmlearn>=0.3                # temoin HMM (03)
+
+# Classification et etiquetage
+scikit-learn>=1.2            # 05, 10, 11
+sklearn-crfsuite>=0.5        # CRF (05)
+seqeval>=1.2.2               # mesures par entite (05)
+
+# Noyau Jupyter
+ipykernel>=6.0

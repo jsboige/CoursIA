@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 6123e174dc1da316fb0411d7fc0811c9cf1e87c6
+csharp_sha: 728a3be04de8ba7b0df749a0eb1ce14920d182b0
+content_python_sha: 290508d73e7e13b656700cd7d764501ac6df6831241c1b619bcb1d9ad5bbfda9
+content_csharp_sha: 4ad761899b58a1400f9e19cae9ccc3c5d28353f6b4cabbecf0ffc5e9f082d92a
+rust_sha: 8514c177b3e8469e80a28bec3dc71447314fde64
+content_rust_sha: ddd68d5964bb0771f732499d1493655d977cf26035eb5566d15b5010b35c23b0
+reason: 'Markdown-only edit on the three twins: title InformationTheory-03 (was CodingTheory-01)
+  and a Verifiez votre comprehension block with three questions and folded answers
+  in details/summary. 24 cells before and after; no code cell, execution_count or
+  output changed (cell-by-cell comparison against HEAD). Rust conformance re-run OK,
+  27/27 measures.'
+audit_kind: measured

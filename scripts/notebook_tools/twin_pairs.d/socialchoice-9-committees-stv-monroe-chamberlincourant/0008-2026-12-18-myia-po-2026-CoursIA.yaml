@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 0efe81c933f00becb1987ae2b2a433b93c4409bb
+csharp_sha: 7e56ddd7b2b158c09a8501b46965bfa0b7098757
+content_python_sha: 3dc7f2a9bb7bcbd0e7d7019d80fde8a4e99b41d2dacc5c1e5329ba95d36fee00
+content_csharp_sha: a394fac7d8f03b579fae03458f76686b034d47d5a4e2f4c09d9c26b74e4446c1
+rust_sha: 535ca9100faa3d7b445fb3cd5871a9e444070505
+content_rust_sha: 2940560dabb9b2b1e11b874d924de4fb5ffa787e038502ebbd30b3b6f8a3082a
+reason: 'Signalement secretaire msg-20261218T123225-937pa0 (PR 32705) : compare_voix09
+  trie par voix decroissantes et min_by(compare_voix09) elimininait le candidat le
+  plus haut ; ajout du comparateur compare_voix_bas09 (voix croissantes, puis ordre
+  alphabetique) et appel min_by dans les cellules 4 et 12, comme Python min(vivants,
+  key=(voix[c], c)) et C# OrderBy(c => voix[c]).ThenBy(c => c). Carnet Rust re-execute
+  9/9 cellules, 0 erreur, 51.6 s ; taux aleatoires Rust STV=Monroe 14/20 (70%), Monroe=CC
+  17/20 (85%), STV=CC 14/20 (70%) ; prose cellule 20 mise a jour (14 et 14). Contrat
+  rc=0, conformite rc=0 (29 mesures). Python et C# inchanges.'
+audit_kind: manual

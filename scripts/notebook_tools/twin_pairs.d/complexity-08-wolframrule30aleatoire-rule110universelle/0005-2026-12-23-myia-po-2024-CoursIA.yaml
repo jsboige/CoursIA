@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 361e712ba42e5daaf97b280d727945a80926c275
+csharp_sha: da22006cbf108e14d5c3712c021823f3c5a6e526
+content_python_sha: 455ad67a837e3a583fc9db4f58998f8ac7456f0ec894c2588a4bc5381bda1e51
+content_csharp_sha: ec95de70541525ed2e17480fde4f715839da919e9ee19cfd8f23f812d1f2a817
+reason: Reponses repliees (<details>) ajoutees a la cellule 33 « Verifiez votre comprehension
+  » ; texte identique sur les deux cotes (Python, C#), cellules de code et sorties
+  inchangees.
+audit_kind: manual

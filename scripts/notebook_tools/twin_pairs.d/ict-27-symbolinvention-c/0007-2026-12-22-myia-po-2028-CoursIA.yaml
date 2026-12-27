@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA
+python_sha: 09d5335c0285f2cdf35434f6bea7e39373ab5fa0
+csharp_sha: 207163f53bf89e45f48775054217c09cc84a0306
+content_python_sha: 46af16b6f79aa3a0b66fc72861d7f75f7af920608085777395c810a198d4b56f
+content_csharp_sha: 41f3cbfe38d458ba79c2fd892e0083ffa37a195cb4c4fdec8505471f292f592d
+reason: Ajout cote C# du temoin Python.NET utilisant le modele Python ; deux regimes
+  pour une graine, sans equivalence de protocole avec les balayages C#.
+audit_kind: manual

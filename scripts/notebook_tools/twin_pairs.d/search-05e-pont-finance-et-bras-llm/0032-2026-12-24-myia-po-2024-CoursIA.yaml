@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 6fd6714b32e1b4047b5cea0fe9751907edb78c91
+csharp_sha: 47d5377b2abbb319c2bc65d1ae89d2dcf39bd240
+content_python_sha: 2b147f531d0ae1bc9be46c19312c2d386a86ba1c42123d55a230ce5f2571e2dc
+content_csharp_sha: 046afb17f613d0b3d51212fc7ecd70f72aa32889fd378cca537b87830074d137
+reason: Relecture des prerequis Python et C# apres restauration des deux lignes de
+  version et de vocabulaire financier en Python ; les specificites de chaque runtime
+  restent distinctes.
+audit_kind: manual

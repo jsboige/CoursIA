@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 62c087474de104e199ecb8fcb8031b58fc8658ab
+csharp_sha: 03674a7db0bbc76fd935527d9ec48bce31756e70
+content_python_sha: bcf74ea398d589bdc312ea9ea5a50fbb3bd2a6143e2c38f26cd13e33a36b00a6
+content_csharp_sha: 182b73aa4ef54db25074645a6d6c29b7574765d2cae4a50bfe94cd21ab771792
+rust_sha: a165ce6047dc7fcfca3dcb1b93bf7b52560dcf49
+content_rust_sha: 1740b16f11754bdc7e18db5225ffc4a943f62314a8c3ac4dbaff9c92b0e2f5ce
+reason: Correction pedagogique Python des equilibres de Bataille des Sexes, symetrie
+  de RPS et exercices Matching Pennies et Pareto ; Rust deja corrige en cellules 22
+  et 39-41, mais son sommaire cellule 36 et son explication RPS cellule 33 restent
+  moins precis ; C# couvre le socle commun et emploie d autres exercices.
+audit_kind: manual

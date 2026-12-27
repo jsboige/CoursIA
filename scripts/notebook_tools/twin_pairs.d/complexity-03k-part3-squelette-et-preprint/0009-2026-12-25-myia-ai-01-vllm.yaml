@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 92df53ba0f95a952667a4bde87bb872ffba0e206
+csharp_sha: 6c2bf420b667c635796d30231e2c52736e9bd3f8
+content_python_sha: 7a7ed52f2a54fa2b220ed395fff7b0ff7d193ee6cd53fa3236e5ccd7eb639168
+content_csharp_sha: 9b735f00d04e53d4ca91ec0db205cb4875472f70475aa74f1d1dadabb0b6904a
+rust_sha: d9577a0b58c0e36b6397555466089ce8a8db36e9
+content_rust_sha: ca22f894fa493a62dc0e4f0dc9f06d80f8b6957bdc9835476ede26a25b93f33a
+reason: 'relu les deux carnets : imports matplotlib retires (Python, re-execute sur
+  copie), commentaire assert, exercice et quiz de la cellule 19 ; jumeau Rust inchange'
+audit_kind: manual

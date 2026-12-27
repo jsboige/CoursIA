@@ -1,79 +1,103 @@
-# Framework_Composite_TrendWeather
+# TrendWeather — du signal de tendance au poids d’une action
 
-**Classe d'actifs :** Actions US (ETF + actions)
-**Cloud project ID :** Aucun (local uniquement)
+[↑ Projets QuantConnect](../README.md) · [Carnet de recherche](quantbook.ipynb) · [Univers reconstruit chaque mois](../TrendWeatherPointInTime/README.md) · [Version anglaise](README.en.md) · [Version française antérieure](README.fr.md)
 
-> 🇬🇧 **English version** : voir [`README.en.md`](README.en.md) (golden set préservé).
-> 🇫🇷 **Version FR golden set** : [`README.fr.md`](README.fr.md) (préserve l'original FR avant bascule c.1284).
+Quinze actions sont candidates. Deux seulement passent les filtres de tendance. Si la première progresse de 12 % en trois mois et la seconde de 8 %, quelle part du portefeuille revient à chacune ?
 
-## Description
+Dans la simulation principale, elles reçoivent **45 % et 30 % du capital**. Le quart restant finance quatre fonds diversifiés. Dans le carnet de recherche, les mêmes deux actions se partageraient à égalité la moitié du portefeuille. Pour interpréter une courbe de performance, il faut d’abord retrouver laquelle de ces décisions l’a produite.
 
-Composite framework combinant TrendStocks (75 %) avec AllWeather (25 %) via l'Algorithm Framework de QuantConnect. La composante tendance utilise SMA200+EMA20/EMA50 sur 15 large-caps (AAPL/MSFT/GOOGL/AMZN/NVDA/JPM/V/MA/UNH/JNJ/XOM/CVX/HD/PG/KO), AllWeather apporte la diversification statique (SPY 30 % / IEF 30 % / GLD 30 % / XLP 10 %).
+## Comment lire ce README — Découverte
 
-## Mesure QC Cloud (#19393, 2026-10-06)
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Reconstituez [les deux budgets](#objectif--passer-des-prix-aux-positions), comparez [les allocations simulées](#mesures--faire-varier-la-part-des-actions) et examinez [les trois titres du carnet](#ce-que-montre-le-carnet). L’étape suivante consiste à se demander quels titres on pouvait choisir à l’époque.
 
-Les sections suivantes datent d'avant toute mesure cloud tracée. L'évaluation [#19393](https://github.com/jsboige/CoursIA/issues/19393) a rejoué ce code dans le projet [`TrendWeatherPointInTime`](../TrendWeatherPointInTime/), qui reprend le signal et la construction ; avec `universe=fixed`, c'est la règle de ce dossier.
+## Objectif — passer des prix aux positions
 
-- **Le chiffre publié se reproduit sur sa fenêtre.** Sur 2015-01-01 → 2025-12-31, QC Cloud rend Sharpe 1,15, CAGR 27,1 % et pire baisse 27,6 %. La PSR est de 55,7 %, et non de 77,9 % comme dans le registre comparatif. L'hypothèse d'un Sharpe effectif de 0,6 à 0,9 formulée plus bas est réfutée.
-- **Le défaut est la liste.** Les 15 titres ont été choisis en 2026. Remplacés chaque mois par les 15 plus grandes capitalisations connues à cette date, la règle perd 0,18 de Sharpe sur 2018-01-01 → 2026-09-25 (1,05 contre 1,22, séries du rejeu en ombre, taux sans risque nul). NVDA, présent dans la liste dès 2018, porte 49 % du résultat des positions fermées de la poche tendance.
-- **Verdict préinscrit : `NO BEATS`.** Contre SPY détenu et le 60/40, les différences de Sharpe sont positives mais non significatives (p Holm 0,31), et négatives sur 2024 → 2026-09.
+[`main.py`](main.py), classe `FrameworkCompositeStrategy` dans sa version 1.5, fixe une liste de quinze grandes capitalisations américaines. On y trouve AAPL, MSFT, GOOGL, AMZN, NVDA, JPM, V, MA, UNH, JNJ, XOM, CVX, HD, PG et KO. Chaque mois, [`TrendStocksAlpha`](alpha_models.py) évalue deux conditions pour les titres dont les indicateurs sont prêts.
 
-Tableaux, diagnostics et traces : [README de l'évaluation](../TrendWeatherPointInTime/README.md#résultats).
+1. Le cours doit dépasser sa moyenne mobile simple sur 200 séances. Cette condition situe le prix par rapport à sa tendance longue.
+2. La moyenne mobile exponentielle sur 20 séances doit dépasser celle sur 50 séances. Les observations récentes pèsent davantage dans la première.
 
-## Mesures vérifiées (multi-source)
+Le modèle attribue aux actions retenues un poids proportionnel à leur variation sur 63 séances, avec un plancher de 0,001. Dans l’exemple, les deux scores totalisent 0,20. La première action représente 0,12 / 0,20, soit 60 % de la poche de tendance. À raison de 75 % du capital pour cette poche, sa cible vaut 45 %. Une action évaluable qui échoue à l’un des filtres reçoit un signal de sortie. Si aucune ne passe, le budget de tendance peut rester en espèces.
 
-> **Note honnête (#1621, drainage #9434)** : le dossier Framework_Composite_TrendWeather souffrait d'une **misattribution méthodologique « sweep comment »** : le README présentait « Sharpe 1.155, CAGR 27.4 %, MaxDD 27.7 % » comme « Métriques de backtest » alors que ces chiffres sont tirés du **bloc commentaire de `main.py:8-13`** (`Allocation sweep results (2015-2026)` v1.3/v1.4b/v1.4c/v1.4d/v1.4e — un sweep d'allocation **sans backtest tracé**) **et NON d'une exécution persistante** dans le dépôt : **pas de `lean-workspace/`, pas de `create_backtest` artifact**, pas de JSON output cloud. La stratégie a été ajoutée dans le commit `fa122ae7e` (2026-03-09, jsboige + Claude Opus) qui déclarait « Iterated from v1.0 (Sharpe 0.622) to v1.5 (Sharpe 1.155) » — la valeur 1.155 est donc plausiblement issue d'un backtest cloud **one-shot** au moment du commit initial, **non préservé** dans le dépôt. Le `quantbook.ipynb` (recherche locale Docker + yfinance) utilise un **défaut 50/50 différent** et **avertit explicitement** (cf. `iter4_research.py:176` : « Simulation Sharpe is typically 2-3x cloud Sharpe »). Les tableaux ci-dessous citent chaque source avec sa traçabilité explicite + un **drapeau SUSPECT overfit « sweep-comment »**.
+La seconde poche, [AllWeather](../AllWeather/README.md), répartit les 25 % restants entre SPY, IEF, GLD et XLP à raison de 30 %, 30 %, 30 % et 10 %. Les cibles dans le portefeuille entier valent donc 7,5 %, 7,5 %, 7,5 % et 2,5 %. Le [constructeur de portefeuille](../SharedPCM/pouches_pcm.py), classe `MultiStrategyPouchesPCM`, applique les deux budgets à des ensembles de titres disjoints.
 
-| Source | Sharpe | CAGR | MaxDD | Allocation | Période | Méthodologie |
-|--------|--------|------|-------|-----------|---------|--------------|
-| **`main.py:8-13` sweep comment** (claim original commit `fa122ae7e`) | **1.155** | **27.4 %** | **27.7 %** | T75 / AW25 (v1.4d selected) | **2015-2026** | Allocation sweep interne (5 tranches T60→T80), **pas de backtest tracé dans le dépôt** |
-| `iter4_research.py` yfinance local | n/a (script) | n/a | n/a | grid 5×5×3 | 2014-2026 | yfinance local, **AVERTIT** « Simulation Sharpe typically 2-3× cloud Sharpe » |
-| `quantbook.ipynb` cell 10 (research default 50/50) | **0.680** | **10.88 %** | **-23.53 %** | T50 / AW50 (default research) | 2015-2026 | Lean CLI Docker research, **défaut 50/50 ≠ main.py T75/AW25** |
-| `quantbook.ipynb` cell 16 (allocation sweep) | 0.382 → 0.738 | 7.22 % → 14.02 % | -33.72 % → -17.29 % | grid T0/T10/.../T100 (PAS de T75) | 2015-2026 | Lean CLI Docker, **T75 absente du grid (jumps T70→T80)** |
-| `quantbook.ipynb` cell 18 (stop-loss sweep) | **0.684 → 2.124** ⚠️ | 10.93 % → 21.29 % | -23.53 % → -4.86 % | T50/AW50 + stop-loss | 2015-2026 | Lean CLI Docker, **Stop 5 % Sharpe 2.124 = SUSPECT overfit structurel** |
-| `quantbook.ipynb` cell 23 (rebalance freq sweep) | 0.626 → 1.070 | 9.92 % → 16.13 % | -23.53 % → -23.94 % | T50/AW50 weekly/bi-weekly/monthly | 2015-2026 | Lean CLI Docker, **monthly > weekly par 35-40 % Sharpe** |
-| `quantbook.ipynb` cell 25 (T×freq grid) | 0.544 → 1.161 | 8.90 % → 17.83 % | -27.88 % → -22.00 % | T30→T60 × W/2W/M | 2015-2026 | Lean CLI Docker, **T60/Monthly Sharpe 1.161 ≈ main.py T75** |
-| **Production cloud backtest (one-shot, fa122ae7e)** | **1.155** | **27.4 %** | **27.7 %** | T75 / AW25 (v1.4d) | 2015-2026 | **NON PERSISTÉ dans le dépôt** — claim original du commit initial |
+## Mesures — faire varier la part des actions
 
-**Lecture honnête — SUSPECT « SWEEP-COMMENT MISATTRIBUTION » (c.1284-L1 ★★)** : un Sharpe de **1.155** revendiqué sur 11 ans (2015-2026) avec **allocation T75/AW25**, cité depuis un **bloc commentaire dans `main.py:8-13`** (`Allocation sweep results`) **sans backtest cloud traçable dans le dépôt**, est exposé à **3 sources méthodologiques de surestimation** distinctes des library clones (c.1281-L2/82-L2/83-L2) :
+Le [balayage du 9 novembre 2026](https://github.com/jsboige/CoursIA/issues/25533), issue #25533, porte sur les simulations QuantConnect du 1er janvier 2015 au 31 décembre 2025. Le projet `38458884` et le témoin SPY `39161857` ont le même capital initial de 100 000 et les mêmes frais IBKR. T désigne la poche de tendance, AW la poche diversifiée. Le CAGR est la croissance annuelle composée, le PSR le ratio de Sharpe probabiliste.
 
-1. **Sweep-comment overfitting structurel** : le `main.py:8-13` docstring cite 5 tranches (T60/T65/T70/**T75**/T80) qui varient **monotonement** (Sharpe 1.130→1.141→1.149→**1.155**→1.163, CAGR 23.8 %→25.0 %→26.2 %→**27.4 %**→28.7 %, MaxDD 24.5 %→25.6 %→26.6 %→**27.7 %**→28.7 %) — **+0.033 Sharpe entre T70 et T75 sur 11 ans = 0.003/an, dans le bruit statistique**. Le choix « T75/AW25 selected » est un **milieu de grid monotone** (pas un optimum discriminant), avec un commentaire « best risk/return balance before beta exceeds 0.80 and MaxDD approaches 29 % » qui n'est étayé par aucune mesure de beta dans le dépôt. La grille est **régulière** (T60→T65→T70→T75→T80, step 5), **pas discriminante**.
+| Allocation | Sharpe | CAGR | Pire baisse | Bêta | Volatilité annuelle | PSR |
+|---|---|---|---|---|---|---|
+| T60 / AW40 | 1,120 | 23,4 % | 24,5 % | 0,683 | 0,127 | 53,5 % |
+| T65 / AW35 | 1,131 | 24,7 % | 25,6 % | 0,711 | 0,134 | 54,5 % |
+| T70 / AW30 | 1,140 | 25,9 % | 26,6 % | 0,740 | 0,140 | 55,2 % |
+| **T75 / AW25 (défaut)** | **1,148** | **27,1 %** | **27,6 %** | **0,769** | **0,148** | **55,7 %** |
+| T80 / AW20 | 1,156 | 28,4 % | 28,7 % | 0,798 | 0,155 | 56,1 % |
+| SPY détenu (témoin, même fenêtre 2015-01-01 → 2025-12-31) | 0,537 | 13,4 % | 33,5 % | 0,994 | 0,147 | 2,5 % |
 
-2. **`quantbook.ipynb` 50/50 ≠ `main.py` T75/AW25** : la recherche locale du dépôt utilise un **défaut 50/50** (cf. `quantbook.ipynb` cellule 10 : « TrendStocks (50 %) + AllWeather (50 %) ») **différent du T75/AW25 production**. La grille d'allocation `quantbook.ipynb` cell 8 montre **T70/T30 = Sharpe 0.728** et **T80/T20 = Sharpe 0.737** — donc **interpolation vers T75 ≈ Sharpe 0.732**, **pas 1.155**. L'écart **1.155 - 0.732 = +0.42** ne s'explique pas par le seul changement d'allocation ; il vient probablement de **différences méthodologiques substantielles** (frais Interactive Brokers dans `main.py:45` `INTERACTIVE_BROKERS_BROKERAGE` vs simulation 0 frais dans `quantbook.ipynb:155-160`, périmètre univers TrendStocks `main.py:36-50` 15 noms vs 15 noms identiques OK, **MAIS** momentum-weighted `main.py:36-37` `TrendStocksAlpha` vs equal-weight dans `quantbook.ipynb:131-148`, **ET** période warmup + rééquilibrage mensuel 31j dans `main.py:54` vs weekly default dans `quantbook.ipynb` cell 11 sweep). Sans **rétro-engineering complet**, l'écart reste non-attribué.
+À 75 %, la volatilité annuelle est voisine de celle de SPY, 14,8 % contre 14,7 %. À volatilité égale, la composite rend 27,1 % par an contre 13,4 % pour SPY détenu, pour une pire baisse de 27,6 % contre 33,5 %. En parcourant le tableau de 60 % à 80 %, chaque hausse de cinq points de la part de tendance ajoute en moyenne environ 0,009 de Sharpe, 1,1 point de pire baisse et 0,029 de bêta. Même à 80 %, le bêta reste juste sous 0,80. La progression continue sur la plage observée. Le choix de 75 % traduit donc un compromis de risque. La docstring d’origine justifiait ce choix par un bêta qui dépasserait 0,80 au-delà ; la mesure ne le confirme pas.
 
-3. **`iter4_research.py` AVERTIT 2-3× overstate** : le script de recherche locale affiche explicitement (ligne 176) « Simulation Sharpe is typically 2-3× cloud Sharpe ». Donc la **simulated Sharpe 0.732 (cell 8, T70)** pourrait masquer une **cloud Sharpe ≈ 0.24-0.37**, **pas 1.155**. Inversement, le **cloud Sharpe 1.155** pourrait correspondre à une **simulation ≈ 2.3-3.5** (jamais observée dans le grid du quantbook, où max = 2.124 sur Stop 5 % — mais ce 2.124 est lui-même SUSPECT). **L'écart entre 1.155 (production) et 0.732 (local sim 50/50) reste non-résolu**.
+### Qui pouvait connaître la liste en 2015 ?
 
-**Cumul des 3 effets** : le Sharpe 1.155 / CAGR 27.4 % / MaxDD 27.7 % cité en README pourrait masquer un Sharpe réel **0.6-0.9** sur la même stratégie avec (a) IBKR fees réels + dividendes + slippage quantifiés, (b) window OOS fixée a priori (pas sweep a posteriori), (c) périmètre TrendStocks élargi ou restreint documenté. C'est **PAS** un signal de déploiement live sans **rétro-engineering méthodologique complet** ou **backtest QC Cloud frais** avec output JSON préservé.
+Les quinze titres ont été choisis en 2026. Le lecteur qui remonte en 2018 sait déjà que NVDA fait partie de la sélection. À lui seul, ce titre représente 49 % du résultat des positions clôturées de la poche de tendance dans la comparaison à liste fixe. Le balayage d’allocation ne corrige pas cette lecture du futur, et le verdict contre SPY détenu et le 60/40 reste `NO BEATS`.
 
-Cf. **c.1281-L3 / c.1282-L3 / c.1283-L3 ★★** (library clones) : le pattern « misattribution » s'applique ici avec un **3ᵉ archétype** : library clones (claim OOS 1Y sans repro locale, c.1281/82/83) + **sweep-comment (c.1284) = bloc commentaire `main.py:N` cité comme « backtest metrics » sans backtest traçable**. La mécanique constante reste : **provenance explicite + SUSPECT pedagogy warning obligatoire**.
+Le [projet à univers daté](../TrendWeatherPointInTime/README.md#résultats) reconstruit chaque mois la liste des quinze premières capitalisations alors connues. Dans sa comparaison initiale du 1er janvier 2018 au 25 septembre 2026, le Sharpe recalculé à taux nul passe de 1,22 à 1,05, soit un écart de 0,18 avant arrondi des deux valeurs. Cet écart reste incertain. Face à SPY et au portefeuille 60/40, les écarts de l’univers daté sont positifs sur l’ensemble de la période mais négatifs de 2024 à septembre 2026. Le test annoncé conclut à `NO BEATS` (p corrigée de Holm de 0,31). Ce verdict était inscrit avant la mesure. Un rejeu ultérieur de l’univers daté a donné des chiffres différents.
 
-**Vérification de la provenance** : le commit `fa122ae7e` (2026-03-09, jsboige + Claude Opus) déclare « Iterated from v1.0 (Sharpe 0.622) to v1.5 (Sharpe 1.155) » dans son message — **le 1.155 est donc un claim d'auteur de commit, non une mesure reproductible** depuis le dépôt. **Pas de tag QC Cloud Project ID**, **pas de `lean-workspace/`, pas de backtest JSON préservé**. Pour reproduire, il faudrait **re-créer un projet QC Cloud, copier `main.py + alpha_models.py + portfolio_construction.py`, et exécuter `lean backtest` ou `create_compile` + `create_backtest`** — opération **hors scope** cette PR (PR markdown-only).
+Ces mesures portent sur une autre période et une autre convention de Sharpe que le tableau. La [simulation à liste fixe du 6 octobre](https://github.com/jsboige/CoursIA/issues/19393), issue #19393 avec `universe=fixed`, sur 2015–2025 retrouve bien le Sharpe QC de 1,15, une croissance de 27,1 % et une pire baisse de 27,6 %. Son PSR est de 55,7 %. L’ancienne valeur de 77,9 % ne se retrouve pas sur cette exécution. L’hypothèse d’un Sharpe effectif de 0,6 à 0,9, que ce README avançait auparavant, est réfutée.
 
-**Reproductibilité** : la sweep-comment claim est **non reproductible** depuis le dépôt actuel (pas d'artifacts). Les recherches locales **sont reproductibles** : `python iter4_research.py` (yfinance local, 2-3× overstate) ou `jupyter nbconvert --execute quantbook.ipynb` (Lean CLI Docker, défaut 50/50). Le tableau ci-dessus cite **les deux sources** pour transparence.
+## Ce que montre le carnet
 
-## Comment exécuter
+Dans [`quantbook.ipynb`](quantbook.ipynb), la sortie `In [2]` donne 3 057 dates du 2 janvier 2014 au 27 février 2026 et trois colonnes, **AAPL, GOOGL et SPY**. La préparation des indicateurs commence en 2014, la simulation en 2015. Les poids des fonds disponibles sont renormalisés. Toute la composante AllWeather se retrouve donc sur SPY. La composante tendance se réduit à deux actions équipondérées quand elles sont toutes deux éligibles.
 
-**Lean CLI (recherche locale, défaut 50/50) :** `lean research "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather" --notebook quantbook.ipynb`
-**Lean CLI (backtest, défaut 50/50) :** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather"`
-**Lean CLI (backtest production T75/AW25) :** identique, `main.py` fixe `alpha_allocations={"TrendStocks": 0.75, "AllWeather": 0.25}` ligne 53. **Mais attendre une variation ~±30-50 % sur Sharpe** vs le 1.155 docstring à cause de (a) `INTERACTIVE_BROKERS_BROKERAGE` ligne 45 vs 0 frais dans recherche, (b) périmètre univers TrendStocks `main.py:36-50` (15 noms) vs 15 noms identiques OK, (c) momentum-weighted TrendStocks vs equal-weight, (d) mensuel 31j vs weekly par défaut.
-**QC Cloud :** non déployé. Créer un projet QC Cloud, y attacher le projet `SharedPCM` en bibliothèque (geste « Add Library », cf README de `SharedPCM`), puis copier `main.py + alpha_models.py` pour exécuter et préserver les outputs dans `lean-workspace/<project>/backtests/<timestamp>/`. **Recommandation anti-SUSPECT** : **re-exécuter** le backtest cloud avec le T75/AW25 exact, **préserver le JSON output** dans le worktree, et **comparer** au 1.155 docstring — l'écart attendu (cf. `iter4_research.py:176` 2-3× overstate) devrait ramener le Sharpe à ~0.4-0.6 dans le pire cas (surestimation locale) ou confirmer le 1.155 (backtest one-shot originel correct).
+La construction hebdomadaire 50/50 de `In [4]` laisse en moyenne 23,3 % du capital en espèces. Sans frais, `In [5]` affiche une croissance de 10,88 %, une volatilité de 13,06 %, un Sharpe de 0,680, une pire baisse de 23,53 % et une valeur finale de 316 435. Avec des frais de cinq points de base, `In [11]` donne un Sharpe de 0,674 en rythme hebdomadaire et 1,064 en rythme mensuel : un rééquilibrage moins fréquent réduit la rotation et laisse courir les tendances. Cette comparaison porte sur les trois titres effectivement chargés, et ses chiffres ne se comparent pas au tableau du balayage : le carnet applique une autre construction, avec des poids égaux entre titres haussiers dans `build_composite_weights`.
 
-**Note variations Docker Lean** : `quantbook.ipynb` cell 23 montre que la même stratégie exécutée en **monthly vs weekly** donne Sharpe **1.064** vs **0.674** (cell 11) — c'est l'effet « less-frequent-rebalance » qui réduit le turnover et préserve les trends. Le `main.py` ligne 54 utilise `rebalance=timedelta(days=31)` (monthly) — donc **dans la même veine que les 1.064**, **pas 0.674**.
+<details>
+<summary>Examiner les plages de résultats et le déclenchement du seuil de vente</summary>
 
-## Fichiers
+Les plages suivantes donnent les extrêmes observés pour chaque indicateur. Ils peuvent provenir de réglages différents.
 
-- `main.py` — Stratégie composite v1.5 production (T75/AW25, monthly rebalance, IBKR fees). **Contient le sweep comment `Allocation sweep results (2015-2026)` lignes 8-13, source du 1.155/27.4 %/27.7 %** ⚠️
-- `alpha_models.py` — TrendStocksAlpha (momentum-weighted) + AllWeatherAlpha (static)
-- `SharedPCM/pouches_pcm.py` (bibliothèque de projet QC) — `MultiStrategyPouchesPCM`, PCM par poches canonique importé par `main.py` (extraction #19821 brique 1)
-- `iter4_research.py` — Recherche yfinance locale (avertit 2-3× overstate cloud Sharpe, ligne 176)
-- `quantbook.ipynb` — Recherche Lean CLI Docker : 50/50 default + sweeps (allocation, stop-loss, rebalance freq, T×freq) avec outputs préservés
+| Cellule | Variante | Sharpe | CAGR | Pire baisse |
+|---|---|---:|---:|---:|
+| `In [8]` | De 0 % à 100 % de tendance par pas de dix points, sans 75 % | 0,382 à 0,738 | 7,22 à 14,02 % | −33,72 à −17,29 % |
+| `In [9]` | Sans seuil ou avec seuil de vente de 5 % à 20 % | 0,684 à 2,124 | 10,93 à 21,29 % | −23,53 à −4,86 % |
+| `In [11]` | Une semaine, deux semaines ou un mois, avec et sans frais | 0,619 à 1,070 | 9,92 à 16,13 % | −23,94 à −23,53 % |
+| `In [12]` | De 30 % à 70 % de tendance, trois fréquences, cinq points de base de frais | 0,544 à 1,239 | 8,90 à 19,60 % | −27,88 à −19,43 % |
 
-## Références
+Le Sharpe de 2,124 au seuil de 5 % invite à relire `simulate_with_trailing_stop`. Le rendement du jour sert à détecter une baisse depuis le sommet. Le code peut alors annuler le poids du titre **pour ce même jour** avant de multiplier les poids par les rendements. La perte qui déclenche la sortie peut ainsi disparaître du portefeuille. On peut le vérifier avec une position de 100 000 sur un seul titre et une baisse de 6 % le deuxième jour. Avec un seuil de 5 %, la fonction conserve 100 000 ce soir-là. Avec un seuil de 10 %, elle affiche 94 000. Pour tester une vente réalisable, conserver la perte déjà subie et appliquer la décision au premier cours d’exécution disponible.
 
-- Commit `fa122ae7e` (2026-03-09, jsboige + Claude Opus) — ajout initial de la stratégie, message déclare « Iterated from v1.0 (Sharpe 0.622) to v1.5 (Sharpe 1.155) » — **source originelle du 1.155**, **pas d'artifacts préservés**.
-- `main.py:8-13` docstring — `Allocation sweep results (2015-2026)` block, **source du claim sweep-comment c.1284-L1**.
-- `iter4_research.py:176` — avertissement explicite « Simulation Sharpe typically 2-3× cloud Sharpe ».
-- `quantbook.ipynb` cells 5/8/9/11/12 — sweeps allocation/stop-loss/rebalance/T×freq avec outputs préservés.
-- c.1281-L3 / c.1282-L3 / c.1283-L3 ★★ — pattern méta misattribution 6 sœurs (5 library clones + 1 sweep-comment c.1284)
-- #1621 (drainage epic — prose réelle mesurée vs stale dans le repo)
-- #9434 (drainage umbrella — multi-PR cleanup des README stale)
+</details>
+
+## Exécution
+
+Avec [LEAN configuré](../../GETTING-STARTED.md), ouvrir la recherche ou lancer l’algorithme depuis la racine du dépôt.
+
+```bash
+lean research "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather" --notebook quantbook.ipynb
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather"
+lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_TrendWeather" --parameter trend_alloc 0.6
+```
+
+Le premier test de marché prend `trend_alloc=0.75`, le suivant 0,60. AllWeather reçoit le complément. Le journal rapporte les deux parts. Les signaux sont mensuels, le constructeur est réglé à 31 jours et les indicateurs disposent de 270 séances de préparation. L’exécution est immédiate, sans modèle supplémentaire de réduction du risque. Le paramètre `trend_alloc` se règle à chaque simulation, dans les paramètres du projet ou par l’argument `parameters` de l’API.
+
+## Fichiers et contrôles de reproduction
+
+Sur le Cloud, joindre [SharedPCM](../SharedPCM/README.md) comme bibliothèque au projet contenant [`main.py`](main.py) et [`alpha_models.py`](alpha_models.py). Cette bibliothèque est la première brique de la ligue de stratégies (#19821) : elle n’est écrite qu’en un seul endroit et importée par tous les composites. Le [script de recherche local](iter4_research.py) explore une grille de 5 × 5 × 3 réglages avec `yfinance`. Sa liste inclut META et TSLA à la place de CVX et KO. Elle couvre 2014–2026. Le script avertit lui-même (`iter4_research.py:176`) que son estimation du Sharpe peut atteindre deux à trois fois le résultat Cloud. Ce facteur ne constitue pas une règle de conversion.
+
+<details>
+<summary>Vérifier le réglage par défaut et le passage au constructeur partagé</summary>
+
+Sans paramètre, la simulation retrouve les 27 statistiques du réglage T75. Les [identifiants des simulations](https://github.com/jsboige/CoursIA/pull/25541), consignés dans la PR #25541, permettent de situer les mesures par rapport à l’annonce du 9 mars 2026 (`fa122ae7e`, de 0,622 en version 1.0 à 1,155 en version 1.5). À l’époque, aucune date de fin n’était fixée. Les écarts de 0,007 à 0,010 sur le Sharpe et de 0,3 à 0,4 point sur la croissance pourraient venir de cette borne variable. La pire baisse diffère d’au plus 0,1 point. L’effet isolé de la date reste à mesurer. Avant la mesure de #19393 et ce balayage, ce README tenait le Sharpe 1,155 de la docstring pour une affirmation que rien ne permettait de reproduire dans le dépôt (drainage #9434, épique #1621).
+
+Depuis #21134, `main.py` importe `MultiStrategyPouchesPCM` de `SharedPCM/pouches_pcm.py` au lieu d’une copie locale `portfolio_construction.py`. Le [contrôle du 26 octobre 2026](https://github.com/jsboige/CoursIA/issues/20188) met en regard `54f9b9eec1` avec le module partagé et le même projet avec la copie de `portfolio_construction.py` issue de `777f502a2a^`, sans les deux arguments `additive=True` et `algorithm=self`.
+
+| | A (module partagé) | B (ancienne copie) |
+|---|---|---|
+| Ordres | 2 094 | 2 094 |
+| Valeurs relevées | 4 410 | 4 410 |
+| Dernière valeur relevée | 1 408 249,00 | 1 408 249,00 |
+| Sharpe (QC) | 1,148 | 1,148 |
+| CAGR | 27,121 % | 27,121 % |
+| Pire baisse | 27,6 % | 27,6 % |
+
+L’instrumentation ne passe aucun ordre : elle relève la valeur du portefeuille chaque jour à minuit et calcule en fin de simulation une empreinte SHA-256 par année des ordres (identifiant, date, titre, quantité, statut, prix) et des valeurs relevées. Les relevés à minuit incluent la préparation. Les empreintes annuelles coïncident pour les ordres (12 sur 12) et les valeurs (13 sur 13). Les 27 statistiques QC sont identiques. Les traces `QC-traces/20188-nr/` sont conservées hors dépôt.
+
+</details>

@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 9f018eed1436a03749847d0cbdc1fe9794a2ece8
+csharp_sha: 109d45901fa24c7ffd847679988874aaac74c0b6
+content_python_sha: 1fb920733c53a0ecdff58511a01d9d596a40afc9c16f10c3a8d220446eb20709
+content_csharp_sha: 090e9708d9a35209ac9c7e32d9aa6808d35bbf4df29f5fba020ae56deeaa8b69
+rust_sha: 2b11509ddd1a608606380f180c0eaa5c81ef228f
+content_rust_sha: cce0dc3b5b2238f50e9bdc74ed326c4a141ea99b2fb3ecb4813f59d7ccabea97
+reason: First Rust side for PR 33632. The targeted conformance guard passed all 27
+  registered comparisons of recorded output; no notebook blob changed since reviewed
+  head.
+audit_kind: measured

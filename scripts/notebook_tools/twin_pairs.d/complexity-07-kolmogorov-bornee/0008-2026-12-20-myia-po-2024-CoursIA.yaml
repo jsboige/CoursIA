@@ -1,0 +1,9 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: 8f2d310e89b731ad1e44f48989be92b104c50e62
+csharp_sha: 533ec9b714ec782c3518ee9a719973458dbf1e5a
+content_python_sha: 769b4fd61c305d7b836ce9a71d1f8763d159df4cb161a0d0b0870f85c361493d
+content_csharp_sha: 61a2f110bfb0b42fc493284f55bdc39a1bbf65623becb3f1410006a7eb2f38b4
+reason: 'Markdown seul (#28772) : paragraphe de l''entretien ajoute aux deux jumeaux,
+  source identique des deux cotes ; aucune cellule code ni sortie modifiee'
+audit_kind: manual

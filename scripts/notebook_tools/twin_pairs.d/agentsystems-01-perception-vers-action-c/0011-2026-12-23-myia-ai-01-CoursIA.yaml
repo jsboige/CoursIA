@@ -1,0 +1,17 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: d456bdc5632f7c9dfefb30e9b3ad53cdd2229d3c
+csharp_sha: d10be022de2eccdfd61859dcfdcf3bbb92b2a2bd
+content_python_sha: 9497f088e8aad8ceec7fa61f8fe628f5def3de8019c47c712d97b1a755ddcae2
+content_csharp_sha: 5e281b87ee7b76617239f5bacec56a4342321f17a47adeea6631b45a88c5c75d
+reason: 'Audit de parité du jumeau C# (issue #31679) : côté C# seul modifié -- retrait
+  de l''échafaudage de parité (helper Egal, tableaux de référence Sortie Python citée,
+  attestation de fin de carnet), ré-exécution Papermill kernel .net-csharp 15 cellules
+  de code 0 erreur (commit 6f2b4d7, lane myia-po-2024:CoursIA-2) ; côté Python inchangé,
+  mesures et invariants (couverture, inversibilité, safety bound) identiques. Rescellée
+  par myia-ai-01:CoursIA après strip_probe_banner.py --apply (commit 282597bd, lane
+  myia-po-2024:CoursIA-2) : entre le blob 778e8e12 de l''ancienne attestation 0011
+  (orpheline après squash) et le blob courant, 9 lignes de la bannière probeAddresses
+  de la sortie HTML de la cellule 1 retirées, 0 cellule source modifiée ; côté Python
+  identique à main.'
+audit_kind: manual

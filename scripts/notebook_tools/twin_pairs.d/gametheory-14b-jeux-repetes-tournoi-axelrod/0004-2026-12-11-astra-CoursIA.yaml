@@ -1,0 +1,16 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 01c9e1fb7876fc1c16999416d408ab3c031840cd
+csharp_sha: 7e75a381c26f0f2afff0a9b9c0d9e8c00e83da3a
+content_python_sha: 12546e89ae1a8db9a3bc2af5e7dc42e6c68e193f92df62ed08b9d1a26de44daf
+content_csharp_sha: c8bc94ee8859599e779ba385fb47e92ca8484ec73dfd2e0c8ce0ab8a8d160bcb
+reason: Relecture des 28 cellules de chaque édition. En cellule 1, les deux textes
+  attribuent à 02 la dominance stricte de la défection et à 04 le calcul de l’équilibre
+  de défection mutuelle. Les six destinations modifiées en C# (cellules 0, 1 et 26)
+  ouvrent les éditions C# correspondantes. Le tournoi, le réplicateur et le pont vers
+  la bibliothèque Axelrod figurent bien dans 06 C#. Les deux moteurs retrouvent le
+  seuil de patience de 0,5 et opposent huit stratégies sur 200 tours. À 2 % de bruit,
+  sur les quatre graines, Tit-for-Tat est troisième en C# et cinquième en Python.
+  Ces rangs dépendent des générateurs de chaque édition. Les sources de code, les
+  sorties et les compteurs sont identiques à ceux de l’audit précédent.
+audit_kind: manual

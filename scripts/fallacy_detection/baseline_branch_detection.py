@@ -10,8 +10,8 @@ Trois decisions portent l'instrument, chacune falsifiable :
 1. **Le niveau se mesure ou il se refuse.** Une macro-F1 par etiquette sur un seul
    exemple par etiquette ne mesure pas le corpus, elle mesure le tirage. L'outil
    verifie le support de chaque etiquette et **refuse** le niveau demande en nommant
-   le deficit (nombre d'etiquettes, support maximal, plancher exige) au lieu de rendre
-   un chiffre qui aurait l'air d'un resultat.
+   le deficit (nombre d'etiquettes sous le plancher, support minimal, etiquettes en
+   deca) au lieu de rendre un chiffre qui aurait l'air d'un resultat.
 
 2. **Les plis sont groupes par scenario.** Les paires du corpus partagent leurs
    scenarios (un scenario porte plusieurs paires). Un decoupage naif met le meme
@@ -23,6 +23,12 @@ Trois decisions portent l'instrument, chacune falsifiable :
    groupes et plis naifs ; l'ecart est rapporte comme une grandeur du rapport. Un ecart
    nul dit qu'il n'y avait rien a fuir ; un ecart large dit ce que le chiffre naif
    devait a la fuite.
+
+Les quatre baselines existent a **chaque niveau** : au niveau « branche », le
+dictionnaire de regles est celui de la famille ; au niveau « nœud », c'est celui du
+noeud lui-meme (titre et definition de sa ligne de taxonomie). Un noeud se rattache a
+sa ligne par le couple (famille, cle) : les deux taxonomies ont leurs propres
+numerotations, le chiffre seul ne dit pas de laquelle il vient.
 
 Le modele lexical est un TF-IDF (uni- et bigrammes de mots) suivi d'un plus proche
 centroide, en bibliotheque standard : la place du corpus (280 documents, ~48 mots)
@@ -43,22 +49,129 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import hashlib
 import json
 import math
-import random
-import re
 import sys
 from collections import Counter
 from pathlib import Path
 
-TOKEN_RE = re.compile(r"[0-9a-zà-öø-ÿ]+")
+
+# #26364 (tranche T7) : la couche de VERDICT sort dans
+# `scripts/fallacy_detection/branch_detection_verdict.py`, un module NEUF et PUR :
+# l'organe lit le disque et mesure, le module decide. Les noms extraits restent
+# accessibles depuis l'organe : rien ne change pour les scripts qui l'importent.
+if __package__:
+    from .branch_detection_verdict import (
+        MIN_EXAMPLES_PER_LABEL,
+        Refus,
+        TAXONOMY_SCHEMAS,
+        TOKEN_RE,
+        TfidfCentroids,
+        detect_schema,
+        evaluate,
+        evaluate_whole,
+        grouped_folds,
+        idf_over_families,
+        macro_f1,
+        macro_f1_reference,
+        make_rules_predictor,
+        node_pk_of,
+        predictor_lexical,
+        predictor_majority,
+        predictor_random,
+        quantile,
+        render_report,
+        require_measurable,
+        stratified_folds,
+        tokenize,
+    )
+else:
+    from branch_detection_verdict import (
+        MIN_EXAMPLES_PER_LABEL,
+        Refus,
+        TAXONOMY_SCHEMAS,
+        TOKEN_RE,
+        TfidfCentroids,
+        detect_schema,
+        evaluate,
+        evaluate_whole,
+        grouped_folds,
+        idf_over_families,
+        macro_f1,
+        macro_f1_reference,
+        make_rules_predictor,
+        node_pk_of,
+        predictor_lexical,
+        predictor_majority,
+        predictor_random,
+        quantile,
+        render_report,
+        require_measurable,
+        stratified_folds,
+        tokenize,
+    )
+
+
+
+#: Les refus du module pur (`Refus`) redeviennent, a la frontiere de l'organe, les
+#: `SystemExit` que l'organe portait avant l'extraction : tout appelant -- y compris
+#: celui qui appelle directement une fonction reexportee -- voit exactement la meme
+#: exception et le meme message.
+def _enveloppe(fonction):
+    """Enveloppe mince : convertit `Refus` en `SystemExit`, sans changer le message."""
+    @functools.wraps(fonction)
+    def appel(*args, **kwargs):
+        try:
+            resultat = fonction(*args, **kwargs)
+        except Refus as refus:
+            raise SystemExit(str(refus)) from None
+        if callable(resultat) and not isinstance(resultat, type):
+            return _enveloppe(resultat)
+        return resultat
+    return appel
+
+
+def _enveloppe_classe(classe):
+    """Sous-classe mince : ses methodes convertissent `Refus` en `SystemExit`."""
+    membres = {}
+    for nom, membre in vars(classe).items():
+        if nom.startswith("_"):
+            continue
+        if isinstance(membre, staticmethod):
+            membres[nom] = staticmethod(_enveloppe(membre.__func__))
+        elif isinstance(membre, classmethod):
+            membres[nom] = classmethod(_enveloppe(membre.__func__))
+        elif callable(membre):
+            membres[nom] = _enveloppe(membre)
+    return type(classe.__name__, (classe,), {"__module__": classe.__module__, **membres})
+
+
+#: Les noms reexportes sont enveloppes : la conversion se fait ici, pas dans `main`,
+#: pour qu'un appel direct a une fonction reexportee rende le meme `SystemExit`.
+TfidfCentroids = _enveloppe_classe(TfidfCentroids)
+detect_schema = _enveloppe(detect_schema)
+evaluate = _enveloppe(evaluate)
+evaluate_whole = _enveloppe(evaluate_whole)
+grouped_folds = _enveloppe(grouped_folds)
+idf_over_families = _enveloppe(idf_over_families)
+macro_f1 = _enveloppe(macro_f1)
+macro_f1_reference = _enveloppe(macro_f1_reference)
+make_rules_predictor = _enveloppe(make_rules_predictor)
+node_pk_of = _enveloppe(node_pk_of)
+predictor_lexical = _enveloppe(predictor_lexical)
+predictor_majority = _enveloppe(predictor_majority)
+predictor_random = _enveloppe(predictor_random)
+quantile = _enveloppe(quantile)
+render_report = _enveloppe(render_report)
+require_measurable = _enveloppe(require_measurable)
+stratified_folds = _enveloppe(stratified_folds)
+tokenize = _enveloppe(tokenize)
+
 
 #: Champs du corpus enseignant, par niveau de mesure.
 LEVEL_FIELDS = {"branch": "family", "node": "node_key"}
-
-#: Support minimal par etiquette : en dessous, la macro-F1 mesure le tirage.
-MIN_EXAMPLES_PER_LABEL = 2
 
 
 def sha256_of(path: Path) -> str:
@@ -69,10 +182,6 @@ def sha256_of(path: Path) -> str:
             digest.update(block)
     return digest.hexdigest()
 
-
-def tokenize(text: str) -> list[str]:
-    """Jetons en minuscules : lettres accentuees et chiffres."""
-    return TOKEN_RE.findall(text.lower())
 
 
 def load_corpus(path: Path, level: str) -> list[dict]:
@@ -94,296 +203,74 @@ def load_corpus(path: Path, level: str) -> list[dict]:
                 raise SystemExit(f"Ligne {lineno} de {path} : champs manquants {missing}.")
             if not str(record["text"]).strip():
                 raise SystemExit(f"Ligne {lineno} : texte vide.")
-            items.append({
+            item = {
                 "text": str(record["text"]),
                 "label": str(record[label_field]),
                 "group": str(record["scenario_path"]),
-            })
+                "family": str(record.get("family", "")),
+            }
+            if level == "node":
+                # Le noeud se rattache a sa ligne de taxonomie par (famille, cle).
+                item["node_pk"] = str(record.get("node_pk", ""))
+            items.append(item)
     if not items:
         raise SystemExit(f"{path} : aucun enregistrement charge.")
     return items
 
 
-def require_measurable(support: Counter, level: str, floor: int = MIN_EXAMPLES_PER_LABEL) -> None:
-    """Refuse un niveau dont le support par etiquette est trop faible pour une macro-F1."""
-    deficits = {label: n for label, n in support.items() if n < floor}
-    if not deficits:
-        return
-    worst = max(support.values())
-    raise SystemExit(
-        f"Niveau '{level}' non mesurable sur ce corpus : {len(support)} etiquettes, "
-        f"support maximal {worst}, plancher exige {floor}. Une macro-F1 par etiquette "
-        "calculee sur un seul exemple mesure le tirage, pas le corpus. "
-        "Fournir un corpus ou chaque etiquette porte au moins "
-        f"{floor} paires, ou mesurer un niveau plus large."
-    )
-
-
-def grouped_folds(items: list[dict], n_folds: int) -> list[list[int]]:
-    """Plis groupes par scenario, equilibres en taille, sans aucun alea.
-
-    Un scenario entier tombe dans un seul pli : aucune paire d'un scenario de test
-    n'a de soeur dans l'entrainement. L'affectation est deterministe (groupes tries
-    par taille decroissante puis par nom, chacun au pli le plus leger), pour qu'un
-    meme corpus rende toujours les memes plis.
-    """
-    if n_folds < 2:
-        raise SystemExit(f"Nombre de plis invalide : {n_folds} (minimum 2).")
-    by_group: dict[str, list[int]] = {}
-    for index, item in enumerate(items):
-        by_group.setdefault(item["group"], []).append(index)
-    loads = [0] * n_folds
-    folds: list[list[int]] = [[] for _ in range(n_folds)]
-    for group in sorted(by_group, key=lambda g: (-len(by_group[g]), g)):
-        target = min(range(n_folds), key=lambda k: (loads[k], k))
-        folds[target].extend(by_group[group])
-        loads[target] += len(by_group[group])
-    for fold in folds:
-        fold.sort()
-    return folds
-
-
-def stratified_folds(items: list[dict], n_folds: int) -> list[list[int]]:
-    """Plis naifs : stratifies par etiquette, **sans** egard au scenario.
-
-    C'est le decoupage qu'on ecrit par reflexe, et c'est celui qui fuit : deux paires
-    d'un meme scenario se retrouvent de part et d'autre de la barriere. Il n'est pas
-    la pour etre utilise comme protocole, mais pour etre l'**objet** de la mesure.
-    """
-    if n_folds < 2:
-        raise SystemExit(f"Nombre de plis invalide : {n_folds} (minimum 2).")
-    by_label: dict[str, list[int]] = {}
-    for index, item in enumerate(items):
-        by_label.setdefault(item["label"], []).append(index)
-    folds: list[list[int]] = [[] for _ in range(n_folds)]
-    for label in sorted(by_label):
-        for position, index in enumerate(by_label[label]):
-            folds[position % n_folds].append(index)
-    for fold in folds:
-        fold.sort()
-    return folds
-
-
-def macro_f1(y_true: list[str], y_pred: list[str]) -> tuple[float, dict[str, float]]:
-    """Macro-F1 sur l'union des etiquettes vues -- une etiquette inventee dilue la moyenne."""
-    labels = sorted(set(y_true) | set(y_pred))
-    if not labels:
-        raise SystemExit("macro_f1 : aucun label a evaluer.")
-    pairs = list(zip(y_true, y_pred))
-    per_label: dict[str, float] = {}
-    for label in labels:
-        tp = sum(1 for t, p in pairs if t == label and p == label)
-        fp = sum(1 for t, p in pairs if t != label and p == label)
-        fn = sum(1 for t, p in pairs if t == label and p != label)
-        precision = tp / (tp + fp) if tp + fp else 0.0
-        recall = tp / (tp + fn) if tp + fn else 0.0
-        per_label[label] = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return sum(per_label.values()) / len(per_label), per_label
-
-
-class TfidfCentroids:
-    """TF-IDF (uni- et bigrammes) + plus proche centroide, en bibliotheque standard.
-
-    Conventions de ponderation alignees sur `sklearn` : tf brut,
-    `idf = ln((1+n)/(1+df)) + 1`, vecteurs normalises L2, centroide = moyenne des
-    vecteurs normalises de la classe.
-
-    **La regle d'affectation, elle, differe de `NearestCentroid`** : ici le plus grand
-    produit scalaire avec le centroide ; `NearestCentroid` minimise la distance
-    euclidienne, dont le terme `||c||^2` varie d'une classe a l'autre et favorise donc
-    les classes au centroide proche de l'origine. Les deux regles ne coincident pas.
-    Mesure sur le corpus enseignant, memes plis groupes : 0,2197 ici, 0,2062 avec
-    `TfidfVectorizer` + `NearestCentroid` (ecart 0,0135, inferieur a l'ecart-type
-    inter-plis de 0,042) -- accord dans le bruit, pas identite.
-    """
-
-    def __init__(self) -> None:
-        self.vocabulary: dict[str, int] = {}
-        self.idf: list[float] = []
-        self.n_documents = 0
-
-    @staticmethod
-    def features(tokens: list[str]) -> list[str]:
-        bigrams = [f"{a} {b}" for a, b in zip(tokens, tokens[1:])]
-        return tokens + bigrams
-
-    def fit(self, texts: list[str]) -> "TfidfCentroids":
-        document_frequency: Counter = Counter()
-        for text in texts:
-            document_frequency.update(set(self.features(tokenize(text))))
-        self.n_documents = len(texts)
-        self.vocabulary = {term: i for i, term in enumerate(sorted(document_frequency))}
-        self.idf = [0.0] * len(self.vocabulary)
-        for term, index in self.vocabulary.items():
-            self.idf[index] = math.log((1 + self.n_documents) / (1 + document_frequency[term])) + 1.0
-        return self
-
-    def transform(self, text: str) -> dict[int, float]:
-        counts = Counter(self.vocabulary[t] for t in self.features(tokenize(text)) if t in self.vocabulary)
-        if not counts:
-            return {}
-        weights = {i: count * self.idf[i] for i, count in counts.items()}
-        norm = math.sqrt(sum(w * w for w in weights.values()))
-        return {i: w / norm for i, w in weights.items()} if norm else {}
-
-    def centroids(self, items: list[dict]) -> dict[str, dict[int, float]]:
-        accumulators: dict[str, dict[int, float]] = {}
-        counts: Counter = Counter()
-        for item in items:
-            vector = self.transform(item["text"])
-            accumulator = accumulators.setdefault(item["label"], {})
-            for index, weight in vector.items():
-                accumulator[index] = accumulator.get(index, 0.0) + weight
-            counts[item["label"]] += 1
-        return {
-            label: {i: w / counts[label] for i, w in accumulator.items()}
-            for label, accumulator in accumulators.items()
-        }
-
-    @staticmethod
-    def predict(vector: dict[int, float], centroids: dict[str, dict[int, float]]) -> str:
-        best_label, best_score = None, None
-        for label in sorted(centroids):
-            score = sum(weight * centroids[label].get(i, 0.0) for i, weight in vector.items())
-            if best_score is None or score > best_score:
-                best_label, best_score = label, score
-        if best_label is None:
-            raise SystemExit("Aucun centroide : entrainement vide.")
-        return best_label
-
-
-def evaluate(predict, items: list[dict], folds: list[list[int]]) -> dict:
-    """Evalue un predicat sur des plis donnes ; le rapport porte la couverture des etiquettes."""
-    labelled = sorted(set(item["label"] for item in items))
-    per_fold = []
-    for number, test_indices in enumerate(folds):
-        if not test_indices:
-            per_fold.append({"fold": number, "n_test": 0, "macro_f1": None,
-                             "labels_in_test": 0, "labels_unseen_in_train": None})
-            continue
-        test_set = set(test_indices)
-        test_items = [items[i] for i in test_indices]
-        train_items = [item for i, item in enumerate(items) if i not in test_set]
-        predictions = predict(train_items, test_items, number)
-        score, per_label = macro_f1([item["label"] for item in test_items], predictions)
-        train_labels = set(item["label"] for item in train_items)
-        unseen = sorted(set(item["label"] for item in test_items) - train_labels)
-        per_fold.append({
-            "fold": number,
-            "n_test": len(test_items),
-            "macro_f1": round(score, 4),
-            "labels_in_test": len(set(item["label"] for item in test_items)),
-            "labels_unseen_in_train": len(unseen),
-            "worst_labels": sorted(per_label, key=lambda l: (per_label[l], l))[:3],
-        })
-    scored = [f["macro_f1"] for f in per_fold if f["macro_f1"] is not None]
-    mean = sum(scored) / len(scored) if scored else None
-    spread = None
-    if len(scored) > 1:
-        spread = math.sqrt(sum((s - mean) ** 2 for s in scored) / (len(scored) - 1))
-    return {
-        "folds": per_fold,
-        "labels_total": len(labelled),
-        "macro_f1_mean": round(mean, 4) if mean is not None else None,
-        "macro_f1_std": round(spread, 4) if spread is not None else None,
-    }
-
-
-def predictor_majority(train_items: list[dict], test_items: list[dict], _fold: int) -> list[str]:
-    """Baseline majoritaire : l'etiquette la plus frequente de l'entrainement (ex aequo : ordre alphabetique)."""
-    counts = Counter(item["label"] for item in train_items)
-    if not counts:
-        raise SystemExit("Baseline majoritaire : entrainement vide.")
-    label = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
-    return [label] * len(test_items)
-
-
-def predictor_random(seed: int, draws: int, draw: int):
-    """Baseline aleatoire : tirage uniforme sur les etiquettes vues a l'entrainement."""
-    def predict(train_items: list[dict], test_items: list[dict], fold: int) -> list[str]:
-        labels = sorted(set(item["label"] for item in train_items))
-        if not labels:
-            raise SystemExit("Baseline aleatoire : entrainement vide.")
-        # Graine textuelle : `random.Random` n'accepte pas de tuple, et une graine
-        # derivee de (graine, tirage, pli) garde la reproductibilite par pli.
-        rng = random.Random(f"{seed}:{draw}:{fold}")
-        return [labels[rng.randrange(len(labels))] for _ in test_items]
-    return predict
-
-
-def predictor_lexical(train_items: list[dict], test_items: list[dict], _fold: int) -> list[str]:
-    """Baseline lexicale : TF-IDF + plus proche centroide, entraine sur le seul pli d'entrainement."""
-    space = TfidfCentroids().fit([item["text"] for item in train_items])
-    centroids = space.centroids(train_items)
-    return [TfidfCentroids.predict(space.transform(item["text"]), centroids) for item in test_items]
-
-
-def quantile(sorted_values: list[float], fraction: float) -> float:
-    """Quantile par interpolation lineaire (convention `statistics.quantiles`)."""
-    if not sorted_values:
-        raise SystemExit("quantile : serie vide.")
-    position = fraction * (len(sorted_values) - 1)
-    low = math.floor(position)
-    high = math.ceil(position)
-    if low == high:
-        return sorted_values[low]
-    return sorted_values[low] + (sorted_values[high] - sorted_values[low]) * (position - low)
-
-
-#: Schemas des deux taxonomies Argumentum ; reconnus par leurs colonnes, pas par leur nom
-#: de fichier. Les racines (« Argument fallacieux », « Argument valable ») existent dans
-#: les CSV mais pas dans le corpus : la tranche A les a exclues, ici elles ne sont pas
-#: des classes et ne sont donc pas notees.
-TAXONOMY_SCHEMAS = (
-    {"family": "Famille", "title": "nom_vulgarisé", "description": "desc_fr", "key": "PK"},
-    {"family": "family_fr", "title": "title_fr", "description": "description_fr", "key": "pk"},
-)
-
 TAXONOMY_DEFAULTS = (
-    "MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/data/argumentum_fallacies_taxonomy.csv",
-    "MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/data/argumentum_virtues_taxonomy.csv",
+    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/argumentum_fallacies_taxonomy.csv",
+    "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/argumentum_virtues_taxonomy.csv",
 )
 
 
-def detect_schema(fieldnames: list[str]) -> dict:
-    """Reconnait le schema d'une taxonomie par ses colonnes ; refuse un fichier inconnu."""
-    names = {f.lstrip("﻿") for f in fieldnames}
-    for schema in TAXONOMY_SCHEMAS:
-        if set(schema.values()) <= names:
-            return schema
-    raise SystemExit(
-        f"Taxonomie de schema inconnu : colonnes {sorted(names)[:6]}... "
-        "Attendu les colonnes d'une taxonomie Argumentum (sophismes ou vertus)."
-    )
+def read_taxonomy(path: Path) -> list[dict]:
+    """Lit une taxonomie : une ligne = (famille, titre, description, cle)."""
+    if not path.exists():
+        raise SystemExit(f"Taxonomie introuvable : {path}")
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        schema = detect_schema(reader.fieldnames or [])
+        return [{
+            "family": (row.get(schema["family"]) or "").strip(),
+            "title": (row.get(schema["title"]) or "").strip(),
+            "description": (row.get(schema["description"]) or "").strip(),
+            "key": (row.get(schema["key"]) or "").strip(),
+        } for row in reader]
 
 
-def load_lexicon(paths: list[Path], labels: set[str]) -> tuple[dict[str, set[str]], dict[str, dict]]:
-    """Dictionnaires de famille : titres et definitions des nœuds, **jamais** `example_*`.
+def load_node_lexicon(paths: list[Path], labels: set[str], node_families: dict[str, str],
+                      node_pks: dict[str, str] | None = None) -> tuple[dict[str, set[str]], dict[str, dict]]:
+    """Dictionnaires de noeud : titre et definition **du noeud**, jamais `example_*`.
 
-    Les champs `example_*` sont exclus par la meme regle d'anti-circularite que la
-    tranche A applique aux prompts : un dictionnaire bati sur les exemples du nœud
-    mesurerait le recouvrement avec les exemples, pas la capacite de la regle.
+    Un noeud se rattache a sa ligne de taxonomie par le couple (famille, cle) : la
+    famille dit de quelle taxonomie il vient, la cle dit quelle ligne. Sans ce
+    rattachement, la baseline a regles n'existe pas au niveau noeud -- et c'est
+    ce qui rendait ce niveau inatteignable, alors que le corpus, lui, le permet.
     """
-    lexicon: dict[str, set[str]] = {label: set() for label in labels}
-    report: dict[str, dict] = {}
+    tables: list[dict] = []
     for path in paths:
-        if not path.exists():
-            raise SystemExit(f"Taxonomie introuvable : {path}")
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-            schema = detect_schema(reader.fieldnames or [])
-            for row in reader:
-                family = (row.get(schema["family"]) or "").strip()
-                if family not in lexicon:
-                    continue
-                title = (row.get(schema["title"]) or "").strip()
-                description = (row.get(schema["description"]) or "").strip()
-                tokens = set(tokenize(f"{title} {description}"))
-                cell = report.setdefault(family, {"nodes": 0, "tokens": 0})
-                cell["nodes"] += 1
-                if tokens:
-                    lexicon[family] |= tokens
-                    cell["tokens"] = len(lexicon[family])
+        tables.extend(read_taxonomy(path))
+    lexicon: dict[str, set[str]] = {}
+    report: dict[str, dict] = {}
+    for label in sorted(labels):
+        family = node_families.get(label, "")
+        pk = node_pk_of(label, node_pks)
+        # Une taxonomie peut porter la cle du noeud directement dans sa colonne
+        # famille ; sinon, le noeud se rattache a sa ligne par (famille, cle).
+        direct = [row for row in tables if row["family"] == label]
+        matches = direct or [row for row in tables if row["family"] == family and row["key"] == pk]
+        if not matches:
+            raise SystemExit(
+                f"Noeud '{label}' introuvable dans les taxonomies : famille '{family}', "
+                f"cle '{pk}'. Verifier que le corpus et les taxonomies portent la meme "
+                "numerotation de noeuds."
+            )
+        tokens: set[str] = set()
+        for row in matches:
+            tokens |= set(tokenize(f"{row['title']} {row['description']}"))
+        lexicon[label] = tokens
+        report[label] = {"nodes": len(matches), "tokens": len(tokens)}
     empty = sorted(label for label, tokens in lexicon.items() if not tokens)
     if empty:
         raise SystemExit(
@@ -393,46 +280,40 @@ def load_lexicon(paths: list[Path], labels: set[str]) -> tuple[dict[str, set[str
     return lexicon, report
 
 
-def idf_over_families(lexicon: dict[str, set[str]]) -> dict[str, float]:
-    """Poids IDF d'un jeton sur les familles : un jeton present partout ne discrimine pas."""
-    total = len(lexicon)
-    document_frequency = Counter(term for tokens in lexicon.values() for term in tokens)
-    return {term: math.log(total / df) + 1.0 for term, df in document_frequency.items()}
+def load_lexicon(paths: list[Path], labels: set[str], level: str = "branch",
+                 node_families: dict[str, str] | None = None,
+                 node_pks: dict[str, str] | None = None) -> tuple[dict[str, set[str]], dict[str, dict]]:
+    """Dictionnaires de famille : titres et definitions des nœuds, **jamais** `example_*`.
 
+    Les champs `example_*` sont exclus par la meme regle d'anti-circularite que la
+    tranche A applique aux prompts : un dictionnaire bati sur les exemples du nœud
+    mesurerait le recouvrement avec les exemples, pas la capacite de la regle.
 
-def make_rules_predictor(lexicon: dict[str, set[str]], weights: dict[str, float], labels: list[str]):
-    """Baseline a regles : dictionnaire de famille pondere par IDF, plus haute couverture.
-
-    Aucun entrainement : la regle est une fonction deterministe du texte. Elle est donc
-    evaluee sur le corpus entier, sans plis -- un decoupage n'aurait aucun sens pour un
-    predicteur qui n'apprend rien des items etiquetes.
+    Au niveau « noeud », le dictionnaire porte le noeud lui-meme (titre et definition
+    de sa ligne de taxonomie) et non sa famille : voir `load_node_lexicon`.
     """
-    def predict_one(text: str) -> str:
-        tokens = sorted(set(tokenize(text)))
-        best_label, best_score = None, None
-        for label in labels:
-            score = sum(weights.get(term, 0.0) for term in tokens if term in lexicon[label])
-            if best_score is None or score > best_score:
-                best_label, best_score = label, score
-        if best_label is None:
-            raise SystemExit("Baseline a regles : aucune famille candidate.")
-        return best_label
-    return predict_one
-
-
-def evaluate_whole(predict_one, items: list[dict]) -> dict:
-    """Evalue un predicteur sans entrainement sur le corpus entier : macro-F1 et exactitude."""
-    y_true = [item["label"] for item in items]
-    y_pred = [predict_one(item["text"]) for item in items]
-    score, per_label = macro_f1(y_true, y_pred)
-    hits = sum(1 for t, p in zip(y_true, y_pred) if t == p)
-    return {
-        "n": len(items),
-        "macro_f1": round(score, 4),
-        "accuracy": round(hits / len(items), 4),
-        "labels_never_predicted": sorted(set(y_true) - set(y_pred)),
-        "worst_labels": sorted(per_label, key=lambda l: (per_label[l], l))[:3],
-    }
+    if level == "node":
+        return load_node_lexicon(paths, labels, node_families or {}, node_pks)
+    lexicon: dict[str, set[str]] = {label: set() for label in labels}
+    report: dict[str, dict] = {}
+    for path in paths:
+        for row in read_taxonomy(path):
+            family = row["family"]
+            if family not in lexicon:
+                continue
+            tokens = set(tokenize(f"{row['title']} {row['description']}"))
+            cell = report.setdefault(family, {"nodes": 0, "tokens": 0})
+            cell["nodes"] += 1
+            if tokens:
+                lexicon[family] |= tokens
+                cell["tokens"] = len(lexicon[family])
+    empty = sorted(label for label, tokens in lexicon.items() if not tokens)
+    if empty:
+        raise SystemExit(
+            f"Dictionnaire vide pour {empty} : aucune regle lexicale ne peut etre batie "
+            "pour ces familles. Verifier les colonnes de titre et de definition."
+        )
+    return lexicon, report
 
 
 def run(corpus_path: Path, level: str, folds_count: int, random_draws: int, seed: int,
@@ -475,11 +356,11 @@ def run(corpus_path: Path, level: str, folds_count: int, random_draws: int, seed
         scores = [f["macro_f1"] for f in evaluate(predictor_random(seed, random_draws, draw), items, grouped)["folds"]
                   if f["macro_f1"] is not None]
         if scores:
-            draw_scores.append(sum(scores) / len(scores))
+            draw_scores.append(math.fsum(scores) / len(scores))
     draw_scores.sort()
     results["random_grouped"] = {
         "draws": random_draws,
-        "macro_f1_mean": round(sum(draw_scores) / len(draw_scores), 4) if draw_scores else None,
+        "macro_f1_mean": round(math.fsum(draw_scores) / len(draw_scores), 4) if draw_scores else None,
         "macro_f1_p2_5": round(quantile(draw_scores, 0.025), 4) if draw_scores else None,
         "macro_f1_p97_5": round(quantile(draw_scores, 0.975), 4) if draw_scores else None,
     }
@@ -487,7 +368,13 @@ def run(corpus_path: Path, level: str, folds_count: int, random_draws: int, seed
     # La baseline a regles n'apprend rien des items etiquetes : regle deterministe sur le
     # texte, evaluee sur le corpus entier. Les plis ne la concernent pas.
     taxonomy_resolved = [Path(p) for p in (taxonomy_paths or TAXONOMY_DEFAULTS)]
-    lexicon, lexicon_report = load_lexicon(taxonomy_resolved, set(support))
+    if level == "node":
+        node_families = {item["label"]: item.get("family", "") for item in items}
+        node_pks = {item["label"]: item.get("node_pk", "") for item in items}
+    else:
+        node_families, node_pks = None, None
+    lexicon, lexicon_report = load_lexicon(taxonomy_resolved, set(support), level,
+                                           node_families, node_pks)
     results["rules_full"] = evaluate_whole(
         make_rules_predictor(lexicon, idf_over_families(lexicon), sorted(support)), items
     )
@@ -523,122 +410,6 @@ def run(corpus_path: Path, level: str, folds_count: int, random_draws: int, seed
             "gap": round(naive_mean - grouped_mean, 4) if None not in (naive_mean, grouped_mean) else None,
         },
     }
-
-
-def render_report(report: dict) -> str:
-    """Table markdown du rapport de baselines."""
-    structure = report["structure"]
-    level_fr = {"branch": "branche", "node": "nœud"}.get(report["level"], report["level"])
-    lines = [
-        f"# Baselines de la Phase 3 — niveau « {level_fr} »",
-        "",
-        f"Corpus : `{report['corpus']['path']}` (SHA-256 `{report['corpus']['sha256'][:12]}`), "
-        f"{structure['rows']} paires, {structure['labels']} etiquettes, "
-        f"{structure['groups']} scenarios (le plus reemploye {structure['group_max_reuse']} fois).",
-        "",
-        "| Baseline | Protocole | Macro-F1 moyenne | Ecart-type |",
-        "|---|---|---:|---:|",
-    ]
-    labels = {
-        "majority_grouped": "Majoritaire",
-        "random_grouped": "Aleatoire (uniforme sur l'entrainement)",
-        "lexical_centroid_grouped": "Lexicale (TF-IDF + centroide)",
-        "lexical_centroid_naive": "Lexicale, plis naifs (controle de fuite)",
-        "rules_full": "A regles (dictionnaires de famille ponderes IDF)",
-    }
-    protocols = {
-        "lexical_centroid_naive": "plis stratifies, sans groupes",
-        "rules_full": "aucun entrainement, corpus entier",
-    }
-    order = ["majority_grouped", "random_grouped", "rules_full",
-             "lexical_centroid_grouped", "lexical_centroid_naive"]
-    for key in order:
-        block = report["baselines"][key]
-        protocol = protocols.get(key, "plis groupes par scenario")
-        mean = block.get("macro_f1_mean", block.get("macro_f1"))
-        std = block.get("macro_f1_std")
-        if std is None and block.get("macro_f1_p2_5") is not None:
-            std = f"IC 95 % [{block['macro_f1_p2_5']} ; {block['macro_f1_p97_5']}]"
-        if std is None and block.get("accuracy") is not None:
-            std = f"exactitude {block['accuracy']}"
-        lines.append(f"| {labels[key]} | {protocol} | {mean} | {std if std is not None else '—'} |")
-
-    lexicon = report.get("lexicon", {}).get("families", {})
-    if lexicon:
-        thin = sorted(lexicon, key=lambda f: (lexicon[f]["nodes"], f))[:3]
-        detail = ", ".join(f"{f} ({lexicon[f]['nodes']} nœuds, {lexicon[f]['tokens']} jetons)" for f in thin)
-        rules = report["baselines"]["rules_full"]
-        never = rules.get("labels_never_predicted") or []
-        rules_f1 = rules.get("macro_f1")
-        random_mean = report["baselines"]["random_grouped"].get("macro_f1_mean")
-        if rules_f1 is None or random_mean is None:
-            verdict = "Mesure : macro-F1 non comparable ici (moyenne aleatoire indisponible)"
-            conclusion = ("Sa place de reference basse dans le gate se decide contre le reste "
-                          "du tableau.")
-        elif rules_f1 < random_mean:
-            verdict = (f"Mesure : elle est **inferieure a l'aleatoire** ({rules_f1} contre "
-                       f"{random_mean} en moyenne)")
-            conclusion = ("Une baseline a regles construite sur ces dictionnaires ne peut pas "
-                          "servir de reference basse utile au gate sur ce corpus : elle est "
-                          "battue par le tirage uniforme.")
-        elif rules_f1 > random_mean:
-            verdict = (f"Mesure : elle est **superieure a l'aleatoire** ({rules_f1} contre "
-                       f"{random_mean} en moyenne)")
-            conclusion = ("Sa place de reference basse dans le gate se decide contre le reste "
-                          "du tableau, pas contre le seul tirage uniforme.")
-        else:
-            verdict = f"Mesure : elle egale le tirage uniforme ({rules_f1})"
-            conclusion = ("Sa place de reference basse dans le gate se decide contre le reste "
-                          "du tableau.")
-        biggest = max(lexicon, key=lambda f: (lexicon[f]["tokens"], f))
-        smallest = min(lexicon, key=lambda f: (lexicon[f]["tokens"], f))
-        never_detail = f" ({', '.join(never)})" if never else ""
-        lines += [
-            "",
-            f"Dictionnaires de la baseline a regles : {len(lexicon)} familles bâties sur les "
-            f"titres et definitions des deux taxonomies Argumentum, **jamais** sur les champs "
-            f"`example_*` (meme regle d'anti-circularite que les prompts de la tranche A). "
-            f"Les trois plus maigres : {detail}.",
-            "",
-            "**Ce que la baseline a regles a montre, contre l'attente** : le prompt de generation "
-            "portait le titre et la definition du nœud cible, donc un texte repris de sa propre "
-            "definition devait etre compte juste par sa propre famille -- cette reserve annoncait "
-            f"un chiffre *optimiste*. {verdict}, et {len(never)} etiquettes sur "
-            f"{structure['labels']} ne sont jamais predites{never_detail}. "
-            "Le canal de l'echo existe, mais un effet structurel le domine : le dictionnaire "
-            f"de `{biggest}` ({lexicon[biggest]['tokens']} jetons) couvre plus de texte que "
-            f"celui de `{smallest}` ({lexicon[smallest]['tokens']}), donc la regle favorise les "
-            "familles aux dictionnaires larges au detriment des autres. " + conclusion,
-        ]
-    leak = report["leakage"]
-    if leak.get("gap") is not None:
-        leak_line = (
-            f"**Ecart de fuite mesure** : {leak['naive_mean']} (plis naifs) − "
-            f"{leak['grouped_mean']} (plis groupes) = **{leak['gap']}** de macro-F1. "
-            "C'est l'ecart observe entre les deux protocoles de plis : le recouvrement de "
-            "scenario en est une cause possible, la composition et la taille des plis une "
-            "autre -- l'ecart seul n'attribue rien."
-        )
-    else:
-        leak_line = ("**Ecart de fuite mesure** : non calculable (moyenne manquante sur l'un "
-                     "des deux protocoles).")
-    node = report["node_level"]
-    if node["measurable"]:
-        node_line = (
-            f"Niveau « nœud » : **{node['labels']} etiquettes pour {structure['rows']} paires** "
-            f"(support maximal {node['support_max']}) — au-dessus du plancher de {node['floor']} "
-            "par etiquette : **mesurable** sur ce corpus."
-        )
-    else:
-        node_line = (
-            f"Niveau « nœud » : **{node['labels']} etiquettes pour {structure['rows']} paires** "
-            f"(support maximal {node['support_max']}) — sous le plancher de {node['floor']} par "
-            "etiquette, donc **non mesurable** sur ce corpus. Le gate de Phase 3 exige une "
-            "exactitude a la feuille exacte : elle demande un corpus ou chaque nœud porte "
-            "plusieurs paires."
-        )
-    lines += ["", leak_line, "", node_line, ""]
-    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:

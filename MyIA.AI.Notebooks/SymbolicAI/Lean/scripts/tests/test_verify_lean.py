@@ -7,7 +7,7 @@ Covers:
 - get_repo_root() / get_lean_directory() path discovery.
 - validate_notebook() against fixture notebooks (kernel, cells, content).
 - check_support_files() against a temporary Lean-like directory.
-- get_notebook_kernel() routing (Lean-1/7/8 -> python3, others -> lean4).
+- get_notebook_kernel() routing (declared kernelspec, python3 fallback).
 - filter_notebooks() with --notebook and --python-only.
 - Argparse CLI shape via subprocess --help (and a --quick dry run).
 
@@ -22,8 +22,10 @@ Run with:
 """
 
 import json
+import queue
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -172,7 +174,7 @@ class TestLeanVerificationReport:
         assert d["timestamp"] == "t"
         assert d["lean_directory"] == "/x"
         assert d["summary"]["notebooks_found"] == 1
-        assert d["summary"]["notebooks_expected"] == len(vl.LEAN_NOTEBOOKS)
+        assert d["summary"]["notebooks_expected"] == len(report.notebooks)
         assert d["environment"]["elan_installed"] is True
         assert isinstance(d["notebooks"], list)
         assert d["support_files"] == {"README.md": True}
@@ -193,11 +195,34 @@ class TestLeanVerificationReport:
 class TestConstants:
     """Test module-level lists/kernels — guards against accidental edit."""
 
-    def test_lean_notebooks_count_is_8(self):
-        assert len(vl.LEAN_NOTEBOOKS) == 8
+    def test_lean_notebooks_follow_the_folder(self):
+        lean_dir = SCRIPTS_DIR.parent
+        assert vl.LEAN_NOTEBOOKS == sorted(p.name for p in lean_dir.glob("Lean-*.ipynb"))
+        assert len(vl.LEAN_NOTEBOOKS) > 8
 
-    def test_lean_notebooks_start_with_setup(self):
-        assert vl.LEAN_NOTEBOOKS[0] == "Lean-01-Setup-Lean-Python.ipynb"
+    def test_lean_notebooks_start_with_the_game_then_setup(self):
+        assert vl.LEAN_NOTEBOOKS[:2] == [
+            "Lean-00-Entrer-Par-Le-Jeu-Python.ipynb",
+            "Lean-01-Setup-Lean-Python.ipynb",
+        ]
+
+    def test_validator_is_loaded_by_path_under_its_own_name(self):
+        """Deux series ont un `validate_lean_setup.py` : aucun nom n'est squatte."""
+        module = sys.modules[vl.list_kernel_specs.__module__]
+        assert module is not sys.modules.get("validate_lean_setup")
+        assert Path(module.__file__).resolve() == (SCRIPTS_DIR / "validate_lean_setup.py").resolve()
+
+    def test_importing_verify_lean_leaves_no_validator_in_sys_modules(self):
+        """Dans un interpreteur neuf, le nom `validate_lean_setup` reste libre."""
+        code = (
+            "import sys; sys.path.insert(0, sys.argv[1]); import verify_lean; "
+            "assert 'validate_lean_setup' not in sys.modules"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(SCRIPTS_DIR)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        assert result.returncode == 0, result.stderr
 
     def test_python_notebooks_subset_of_lean_notebooks(self):
         for nb in vl.PYTHON_NOTEBOOKS:
@@ -207,13 +232,9 @@ class TestConstants:
         overlap = set(vl.LEAN4_NOTEBOOKS) & set(vl.PYTHON_NOTEBOOKS)
         assert overlap == set()
 
-    def test_python_notebooks_are_1_7_8(self):
-        # 1=setup/diagnostic, 7=LLM, 8=agentic — documented in module
-        assert set(vl.PYTHON_NOTEBOOKS) == {
-            "Lean-01-Setup-Lean-Python.ipynb",
-            "Lean-07-LLM-Integration-Lean-Python.ipynb",
-            "Lean-08-Agentic-Proving-Python.ipynb",
-        }
+    def test_python_notebooks_declare_a_python_kernel(self):
+        assert "Lean-09-SK-Multi-Agents-Lean-Python.ipynb" in vl.PYTHON_NOTEBOOKS
+        assert "Lean-02-Dependent-Types-Lean.ipynb" not in vl.PYTHON_NOTEBOOKS
 
     def test_support_files_includes_examples(self):
         assert "examples/basic_logic.lean" in vl.SUPPORT_FILES
@@ -471,7 +492,8 @@ class TestGetNotebookKernel:
     """Test kernel-routing for Python notebooks (1, 7, 8) vs Lean4 (others)."""
 
     @pytest.mark.parametrize("name", ["Lean-01-Setup-Lean-Python.ipynb", "Lean-07-LLM-Integration-Lean-Python.ipynb", "Lean-08-Agentic-Proving-Python.ipynb"])
-    def test_python_notebooks_route_to_python3(self, name):
+    def test_python_notebooks_route_to_python3(self, name, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)  # carnet absent : repli sur le nom
         assert vl.get_notebook_kernel(Path(name)) == "python3"
 
     @pytest.mark.parametrize("name", [
@@ -481,7 +503,8 @@ class TestGetNotebookKernel:
         "Lean-05-Tactics-Lean.ipynb",
         "Lean-06-Mathlib-Essentials-Lean.ipynb",
     ])
-    def test_lean_notebooks_route_to_lean4(self, name):
+    def test_lean_notebooks_route_to_lean4(self, name, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
         assert vl.get_notebook_kernel(Path(name)) == "lean4"
 
 
@@ -495,10 +518,9 @@ class TestFilterNotebooks:
     def test_no_filter_returns_all(self):
         assert vl.filter_notebooks(vl.LEAN_NOTEBOOKS, None) == vl.LEAN_NOTEBOOKS
 
-    def test_python_only_returns_three(self):
+    def test_python_only_keeps_python_notebooks(self):
         result = vl.filter_notebooks(vl.LEAN_NOTEBOOKS, None, python_only=True)
         assert set(result) == set(vl.PYTHON_NOTEBOOKS)
-        assert len(result) == 3
 
     def test_filter_by_single_name(self):
         result = vl.filter_notebooks(vl.LEAN_NOTEBOOKS, "Lean-2")
@@ -525,6 +547,161 @@ class TestFilterNotebooks:
     def test_filter_with_no_matches_returns_empty(self):
         result = vl.filter_notebooks(vl.LEAN_NOTEBOOKS, "Nonexistent-99")
         assert result == []
+
+
+# =============================================================================
+# Selection, noyau declare et environnement
+# =============================================================================
+
+class TestSeriesBeyondEight:
+    """La serie de premier niveau compte plus de huit carnets."""
+
+    def test_notebook_7_is_not_7b(self):
+        names = ["Lean-07-LLM-Integration-Lean-Python.ipynb", "Lean-07b-Examples-Python.ipynb"]
+        assert vl.filter_notebooks(names, "Lean-7") == names[:1]
+        assert vl.filter_notebooks(names, "Lean-7b") == names[1:]
+
+    def test_lean1_does_not_select_lean10(self):
+        names = ["Lean-01-Setup-Lean-Python.ipynb", "Lean-10-LeanDojo.ipynb"]
+        assert vl.filter_notebooks(names, "Lean-1") == names[:1]
+
+    def test_late_notebook_is_found(self):
+        assert vl.filter_notebooks(vl.LEAN_NOTEBOOKS, "Lean-44")
+
+    def test_declared_kernel_is_used(self, tmp_path):
+        nb = {"cells": [], "metadata": {"kernelspec": {"name": "lean4-wsl"}}}
+        assert vl.get_notebook_kernel(_write_nb(tmp_path, "Lean-02-x.ipynb", nb)) == "lean4-wsl"
+
+    def test_missing_python_kernel_falls_back_to_python3(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(vl, "list_kernel_specs", lambda: {"python3": {}})
+        nb = {"cells": [], "metadata": {"kernelspec": {"name": "python3-wsl"}}}
+        assert vl.get_notebook_kernel(_write_nb(tmp_path, "Lean-07-x.ipynb", nb)) == "python3"
+
+    def test_companion_kernels_are_not_unexpected(self, tmp_path):
+        for name, kernel in [("Lean-19-x-CSharp.ipynb", ".net-csharp"),
+                             ("Lean-29-x-Rust.ipynb", "rust"),
+                             ("Lean-01-x-Python.ipynb", "python3")]:
+            nb = {"cells": _well_formed_cells(), "metadata": {"kernelspec": {"name": kernel}}}
+            result = vl.validate_notebook(_write_nb(tmp_path, name, nb))
+            assert result.kernel_correct, name
+
+    def test_unknown_selection_exits_1(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "verify_lean.py"), "--notebook", "Lean-99"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+        )
+        assert result.returncode == 1
+        assert "no notebook matches" in result.stdout
+
+
+class TestEnvironmentWithoutActivation:
+    """elan et les noyaux sont trouves meme si le PATH ne les porte pas."""
+
+    def test_elan_found_in_elan_home(self, tmp_path, monkeypatch):
+        binary = tmp_path / "bin" / "elan"
+        binary.parent.mkdir()
+        binary.write_text("#!/bin/sh\n")
+        binary.chmod(0o755)
+        monkeypatch.setenv("ELAN_HOME", str(tmp_path))
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        if sys.platform == "win32":
+            pytest.skip("binaire shell")
+        assert vl.find_elan_tool("elan") == str(binary)
+
+    def test_kernel_registered_without_jupyter_command(self, monkeypatch):
+        monkeypatch.setattr(vl, "list_kernel_specs", lambda: {"lean4-wsl": {}})
+        monkeypatch.setattr(vl, "lean4_jupyter_in_kernel", lambda: True)
+        monkeypatch.setattr(vl.platform, "system", lambda: "Linux")
+        env = vl.check_environment()
+        assert env.kernel_registered and env.lean4_jupyter_installed
+
+
+# =============================================================================
+# Code de retour des executions
+# =============================================================================
+
+class TestExecutionExitCode:
+    """Une execution en echec donne un code de retour non nul."""
+
+    @pytest.mark.parametrize("success, message, code", [
+        (True, "Executed 3 code cells: 3 OK, 0 errors", 0),
+        (False, "Executed 3 code cells: 2 OK, 1 errors", 1),
+        (False, "Failed to start lean4-wsl kernel: died", 1),
+    ])
+    def test_cell_by_cell_exit_code(self, monkeypatch, success, message, code):
+        monkeypatch.setattr(vl, "check_environment", vl.EnvironmentCheck)
+        monkeypatch.setattr(vl, "get_notebook_kernel", lambda path: "lean4-wsl")
+        monkeypatch.setattr(vl, "execute_notebook_cell_by_cell",
+                            lambda *a, **k: (success, message, []))
+        monkeypatch.setattr(vl.sys, "argv",
+                            ["v.py", "--cell-by-cell", "--notebook", "Lean-02"])
+        with pytest.raises(SystemExit) as exit_info:
+            vl.main()
+        assert exit_info.value.code == code
+
+    @staticmethod
+    def _run_one_cell(monkeypatch, tmp_path, iopub, reply_status):
+        """Execute une cellule contre un noyau factice."""
+        class _Client:
+            def start_channels(self):
+                pass
+
+            def stop_channels(self):
+                pass
+
+            def wait_for_ready(self, timeout):
+                pass
+
+            def execute(self, source):
+                return "id"
+
+            def get_iopub_msg(self, timeout):
+                return iopub()
+
+            def get_shell_msg(self, timeout):
+                return {"parent_header": {"msg_id": "id"},
+                        "content": {"status": reply_status, "ename": "Error"}}
+
+        class _Manager:
+            def __init__(self, kernel_name):
+                pass
+
+            def start_kernel(self, cwd):
+                pass
+
+            def client(self):
+                return _Client()
+
+            def shutdown_kernel(self, now):
+                pass
+
+        monkeypatch.setitem(sys.modules, "jupyter_client",
+                            types.SimpleNamespace(KernelManager=_Manager))
+        monkeypatch.setattr(vl, "get_notebook_kernel", lambda path: "lean4-wsl")
+        notebook = tmp_path / "Lean-02.ipynb"
+        notebook.write_text(json.dumps(
+            {"cells": [{"cell_type": "code", "source": ["#eval 1"]}]}), encoding="utf-8")
+        return vl.execute_notebook_cell_by_cell(notebook, timeout=1)
+
+    def test_silent_timeout_is_a_cell_failure(self, monkeypatch, tmp_path):
+        """`queue.Empty` n'a pas de message : la cellule echoue quand meme."""
+        def _silent():
+            raise queue.Empty
+
+        success, _message, results = self._run_one_cell(
+            monkeypatch, tmp_path, _silent, "ok")
+        assert success is False
+        assert "No answer within 1s" in results[0]["error"]
+
+    @pytest.mark.parametrize("reply_status, expected", [("ok", True), ("error", False)])
+    def test_error_status_of_the_reply_is_a_cell_failure(
+            self, monkeypatch, tmp_path, reply_status, expected):
+        def _idle():
+            return {"msg_type": "status", "content": {"execution_state": "idle"}}
+
+        success, _message, _results = self._run_one_cell(
+            monkeypatch, tmp_path, _idle, reply_status)
+        assert success is expected
 
 
 # =============================================================================

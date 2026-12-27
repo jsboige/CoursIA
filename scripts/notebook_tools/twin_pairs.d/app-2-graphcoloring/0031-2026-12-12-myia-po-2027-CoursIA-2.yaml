@@ -1,0 +1,13 @@
+date: '2026-12-12'
+by: myia-po-2027:CoursIA-2
+python_sha: b742ec0f516abb800ba29a020ced8750bf1a9204
+csharp_sha: 3eb3e8a99f7ed163a64fe174f66b4b7a7677a2b4
+content_python_sha: a3f414bd4d4819450024ff2686c44044b2e5b84a8263b628aaec712aadfd4340
+content_csharp_sha: 2e92334915fd32dc1614b19b366b82dc6126eb53325b377fc78fc7f1cde68d48
+rust_sha: 5043ebb8cddd1cbe5fecbba1e1f929fe9ddde317
+content_rust_sha: 9d764097ba10a8f71a403490a7c684d0fbbe43bbe6c4a6c04ded7c7116b72688
+reason: 'Liaison de navigation markdown-only cote Python (ligne **Navigation** ->
+  compagnon App-02-GraphColoring-Statistical-Validity-Python, volet 2 de #29329) ;
+  variation asymetrique declaree dans known_differences, cotes C#/Rust inchanges,
+  parite native-both inchangee'
+audit_kind: manual

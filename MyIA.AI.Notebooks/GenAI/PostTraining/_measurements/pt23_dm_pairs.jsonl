@@ -1,0 +1,16 @@
+{"dm": 11.2116, "p": 0.0, "n": 2000, "mean_d": 0.024812014990020826, "axe": "volume", "paire": "ml-base graine 0 : sub1400 - sub2800", "model": "ml-base", "seed": 0, "a": "sub1400", "b": "sub2800"}
+{"dm": 11.8315, "p": 0.0, "n": 2000, "mean_d": 0.026555787284317185, "axe": "volume", "paire": "ml-base graine 1 : sub1400 - sub2800", "model": "ml-base", "seed": 1, "a": "sub1400", "b": "sub2800"}
+{"dm": 9.9638, "p": 0.0, "n": 2000, "mean_d": 0.022108778303066404, "axe": "volume", "paire": "ml-base graine 7 : sub1400 - sub2800", "model": "ml-base", "seed": 7, "a": "sub1400", "b": "sub2800"}
+{"dm": 8.5695, "p": 0.0, "n": 2000, "mean_d": 0.019473753500356905, "axe": "volume", "paire": "ml-base graine 42 : sub1400 - sub2800", "model": "ml-base", "seed": 42, "a": "sub1400", "b": "sub2800"}
+{"dm": 15.841, "p": 0.0, "n": 2000, "mean_d": 0.045056654352175186, "axe": "volume", "paire": "mb-large graine 0 : sub1400 - sub2800", "model": "mb-large", "seed": 0, "a": "sub1400", "b": "sub2800"}
+{"dm": 12.7598, "p": 0.0, "n": 2000, "mean_d": 0.031132409778014025, "axe": "volume", "paire": "mb-large graine 1 : sub1400 - sub2800", "model": "mb-large", "seed": 1, "a": "sub1400", "b": "sub2800"}
+{"dm": -1.6393, "p": 0.1013, "n": 2000, "mean_d": -0.00407467879703866, "axe": "volume", "paire": "mb-large graine 7 : sub1400 - sub2800", "model": "mb-large", "seed": 7, "a": "sub1400", "b": "sub2800"}
+{"dm": 11.4881, "p": 0.0, "n": 2000, "mean_d": 0.027384430594478013, "axe": "volume", "paire": "mb-large graine 42 : sub1400 - sub2800", "model": "mb-large", "seed": 42, "a": "sub1400", "b": "sub2800"}
+{"dm": 0.1702, "p": 0.8649, "n": 2000, "mean_d": 0.0005751053699720341, "axe": "modele", "paire": "sub1400 graine 0 : ml-base - mb-large", "model": null, "seed": 0, "a": "sub1400", "b": "sub1400"}
+{"dm": 3.7972, "p": 0.0002, "n": 2000, "mean_d": 0.009976205356661208, "axe": "modele", "paire": "sub1400 graine 1 : ml-base - mb-large", "model": null, "seed": 1, "a": "sub1400", "b": "sub1400"}
+{"dm": 9.3222, "p": 0.0, "n": 2000, "mean_d": 0.0253089847858234, "axe": "modele", "paire": "sub1400 graine 7 : ml-base - mb-large", "model": null, "seed": 7, "a": "sub1400", "b": "sub1400"}
+{"dm": 3.3394, "p": 0.0009, "n": 2000, "mean_d": 0.009403093102586841, "axe": "modele", "paire": "sub1400 graine 42 : ml-base - mb-large", "model": null, "seed": 42, "a": "sub1400", "b": "sub1400"}
+{"dm": 9.4415, "p": 0.0, "n": 2000, "mean_d": 0.0208197447321264, "axe": "modele", "paire": "sub2800 graine 0 : ml-base - mb-large", "model": null, "seed": 0, "a": "sub2800", "b": "sub2800"}
+{"dm": 6.3522, "p": 0.0, "n": 2000, "mean_d": 0.014552827850358054, "axe": "modele", "paire": "sub2800 graine 1 : ml-base - mb-large", "model": null, "seed": 1, "a": "sub2800", "b": "sub2800"}
+{"dm": -0.3041, "p": 0.7611, "n": 2000, "mean_d": -0.00087447231428167, "axe": "modele", "paire": "sub2800 graine 7 : ml-base - mb-large", "model": null, "seed": 7, "a": "sub2800", "b": "sub2800"}
+{"dm": 6.9062, "p": 0.0, "n": 2000, "mean_d": 0.017313770196707948, "axe": "modele", "paire": "sub2800 graine 42 : ml-base - mb-large", "model": null, "seed": 42, "a": "sub2800", "b": "sub2800"}

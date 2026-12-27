@@ -1,0 +1,7 @@
+bibliotheque: openai
+cote: python
+cibles:
+  - type: hors périmètre
+    description: Clé d'API et réseau exigés ; la page Search-05e est à traiter à part.
+    amorce: 'Aucune amorce : aucune crate n''est retenue.'
+    source: docs/reference/rust-ecosystem-map.md

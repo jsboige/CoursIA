@@ -1,0 +1,101 @@
+# TRANCHE 65 -- une charge autonome absorbable dans la voie rapide (#22209).
+#
+# L'inventaire de la tranche 62 (`scripts/ci/fast_lane_gap_inventory.py`, PR
+# #33943) mesurait, sur `main` au 23/12/2026, **71 charges autonomes** : des
+# jobs de workflow qui repondent encore a un `pull_request` ou a un `push`.
+# Les tranches 63 et 64 en ont absorbe cinq. Cette tranche en absorbe **une de
+# plus** -- la visibilite des declarations Lean, dont l'organe est un script
+# Python du depot en lecture seule, deja appele par le workflow d'origine.
+#
+# PERIMETRE REDUIT APRES MESURE. Le perimetre propose pour cette tranche
+# citait deux workflows ; un seul est admissible, et la raison est un CONTRAT
+# du depot, mesure :
+#
+#   - `symbolicai-lean-csv-freshness.yml` : son organe,
+#     `scripts/translation/check_translation_sync.py`, est DEJA porte par la
+#     garde TRANCHE44 « Translation drift (read-only, advisory) », dont les
+#     `paths` contiennent `translations/**` -- donc la serie SymbolicAI/Lean
+#     est deja mesuree, sur un corpus SUPERSET, par une garde qui rejoue sur
+#     toute PR qui touche l'artefact. Le contrat « un organe, un check »
+#     (`scripts/tests/test_fast_lane_un_check_par_organe.py`, defaut
+#     #33796) refuse deux gardes pour un meme organe : absorber ce job
+#     aurait ajoute un SECOND verdict pour des faits deja mesures. La garde
+#     CSV reste donc autonome -- elle n'est pas absorbee, elle n'est pas
+#     dupliquee non plus.
+#
+# Les autres candidats du perimetre propose ont ete ECARTES, avec la raison
+# mesuree (le perimetre d'une tranche se reduit quand la mesure le dit) :
+#
+#   - `bash-syntax-advisory.yml`      : trois jobs shell, `bash -n` sur tout le
+#     depot, et un job qui poste un commentaire de PR (effet de bord ecrit) ;
+#   - `mirror-state-pr-advisory.yml`  : lit l'etat de la MIROIR de l'hote, pas
+#     l'etat du depot -- une garde de machine, pas une garde de PR ;
+#   - `slides-build-advisory.yml`     : le nom du check-run promet un BUILD
+#     Slidev ; absorber la seule partie Python aurait rendu un nom mensonger ;
+#   - `translation-guard.yml`         : la logique de delta est dans le shell,
+#     pas dans un organe ;
+#   - `harness-coauthor-guard.yml`    : la comparaison est du shell inline sur
+#     un checkout `_base` separe ;
+#   - `orphaned-delivery-scan.yml`, `slides-composition-pr-relay.yml` : ecritures
+#     d'API et commentaires de PR.
+#
+# DELTA DE COMPORTEMENT DECLARE (le meme que les tranches 27 et 64) :
+# - le LABEL n'est plus pose ni retire par la voie rapide (elle ne sait pas
+#   poser de label) : le signal est le CORPS DU CHECK-RUN, qui porte la sortie
+#   de l'organe (stdout + stderr captures par le moteur) ;
+# - le workflow d'origine ecrivait `payload.json` dans le workdir pour en lire
+#   le compteur `uncited` ; la voie rapide ne lit pas de fichier produit --
+#   l'organe imprime deja la meme information en clair (« TOTAL ajoutees: N
+#   ... non citees (borne large): M »), et le corps du check-run la porte.
+#
+# Regles suivies garde par garde (memes principes que les tranches 61, 63 et 64) :
+# - `name` est le nom de check-run du job d'origine, a l'octet pres : c'est la
+#   cle du portail (`scripts/pr_gate.py`) et des organes qui lisent les noms de
+#   checks ;
+# - `blocking` reproduit l'effet du job d'origine, jamais plus souple : le job
+#   d'origine etait une advisory non bloquante ;
+# - `paths` reproduit le declencheur retire, plus l'organe, le moteur et ce
+#   fichier : une PR qui change l'`argv` ou le `blocking` d'une garde la rejoue ;
+# - le declencheur `pull_request` du workflow d'origine est **retire** : la voie
+#   rapide REMPLACE le workflow, elle ne s'y ajoute pas.
+group: TRANCHE65
+guards:
+  -
+    # Visibilite des declarations Lean ajoutees par la PR : l'organe
+    # (`scripts/lean/scan_lake_notebook_visibility.py`, canonique depuis
+    # #11704) rend le DIFF 3-points `base...tete` des declarations ajoutees sur
+    # les lakes, puis la part de ces declarations citees par un carnet du
+    # corpus. L'organe est le MEME fichier que le workflow d'origine
+    # executait -- il n'est pas reimplemente ici.
+    #
+    # L'ancre est `{base_ref}` (la branche de base de la PR) et non `{base_sha}`
+    # (le sha de base fige a l'ouverture de la PR) : `git diff A...B` est le
+    # diff depuis le MERGE-BASE de A et B, donc l'ancre de la PR elle-meme --
+    # ce que le workflow d'origine calculait avec `--pr-base "$BASE"`. Les
+    # deux formes coincident tant que la PR n'a pas reabsorbe `main` ; quand
+    # elle l'a reabsorbe, `{base_ref}` designe le point de branchement le plus
+    # recent, donc l'apport de la PR est attribue plus juste. `{base_ref}` ne
+    # peut pas etre vide (le moteur a deja diffe contre lui pour choisir les
+    # fichiers) : `{base_sha}`, lui, peut l'etre sur une PR dont la base a ete
+    # rebasee -- et un argv degrade sans son drapeau lancerait l'organe en
+    # mode CENSUS (corpus entier) au lieu du mode PR, un verdict qui n'est
+    # plus borne au diff.
+    #
+    # rc 1 = le diff n'a pas pu etre lu (la classe RuntimeError de l'organe) ;
+    # rc 2 = aucun carnet lu (instrument casse). Le workflow d'origine
+    # traitait LES DEUX comme « non mesure » (label `lean-visibility-
+    # unmeasured`, sortie 0) : ils sont donc declares en `warn_rc`, et le
+    # moteur les rend NEUTRES avec un titre qui le dit -- jamais un vert.
+    name: "Lean visibility drift (advisory label, non-blocking)"
+    argv: ["python", "scripts/lean/scan_lake_notebook_visibility.py", "--pr-base", "{base_ref}", "--pr-head", "{head_sha}"]
+    source: "lean-visibility-advisory.yml"
+    paths: ["**/*_lean/**/*.lean", "scripts/lean/scan_lake_notebook_visibility.py", ".github/workflows/lean-visibility-advisory.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche65.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    warn_rc:
+      -
+        1
+      -
+        2

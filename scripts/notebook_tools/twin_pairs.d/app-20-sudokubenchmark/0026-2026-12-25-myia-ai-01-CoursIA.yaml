@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: d0d875cc2d32cade3eb6cf4dca2f1f9018af059b
+csharp_sha: ac6ac5cc96a846ab221c87763ac9bf344bfbeba2
+content_python_sha: 13b7337edacbf11b4534a27e941b09c518d3c0adbe41503cf275863402c9d15d
+content_csharp_sha: 0062b38eddf325ae11dc5c524c7354f0755f90a029d66110c8d4f8da0337013d
+reason: Figures et lecture de la synthèse republiées, nombres d'indices corrigés dans
+  le texte ; appels récursifs inchangés face au C#.
+audit_kind: manual

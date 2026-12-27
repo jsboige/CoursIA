@@ -1,0 +1,5 @@
+{
+  "path": "scripts/lean/lean_exec_command.py",
+  "lines": 307,
+  "note": "Module NEUF de #26364 (tranche T7, second passage) : la couche de DECISION de l'execution Lean extraite de scripts/lean/lean_exec.py -- choix du backend (lacune, epingle, bascule, cache d'origine inconnue, registre illisible), budget de parallelisme, ordre des paliers de refus, repli de re-tentative et forme des messages. Fonctions PURES : ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXIQUE du module). Le contrat de la commande est garde par un TEMOIN : scripts/lean/tests/fixtures/lean_exec_command_golden.json, 21 scenarios enregistres depuis le code d'AVANT le deplacement, rejoues et compares sur rc, stdout et stderr. Il porte son propre plafond (307 lignes), sous le plafond des scripts neufs (800)."
+}

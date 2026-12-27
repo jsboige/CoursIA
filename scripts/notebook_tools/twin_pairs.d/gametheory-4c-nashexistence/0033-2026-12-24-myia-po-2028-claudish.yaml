@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 97f066312fa1b7ae12e89e8726ce881b82097724
+csharp_sha: f8e5e633f20653c443e31bc29dba8579b6c0e50b
+content_python_sha: c37319001953e07f972397ca32263d1c49e8ad3f97acabd74ddf8da8880fb410
+content_csharp_sha: 4a0c0411a4292d75e6d81ddc39466d179fc4f13754b33346b3923710d6f097ce
+rust_sha: 7ea6367cd2f0b2af7c561dd7bd86062902f0cd34
+content_rust_sha: fd9b93cf7ea5c6fab0e8c98cc9b01e1633cdd285b4185d9b4f517ece2198b479
+reason: '#33487 : ajout du côté Rust, porté depuis le jumeau Python (bibliothèque
+  standard seule) ; côté Python, seule la ligne de navigation gagne le lien vers le
+  jumeau Rust (et un saut de ligne final) ; côté C# inchangé. Lecture des carnets
+  et mesures de conformité rust_conformance.d, correction du « seul point fixe » déclarée
+  dans known_differences.'
+audit_kind: manual

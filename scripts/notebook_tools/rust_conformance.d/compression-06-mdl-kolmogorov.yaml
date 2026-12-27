@@ -1,0 +1,321 @@
+# Conformité différentielle de Compression-06-MDL-Kolmogorov (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c7: figure côté Python, 9 ligne(s) de son texte mesurée(s)
+- name: "Compression-06-MDL-Kolmogorov"
+  family: "SciencesCalcul/Informatique/Compression"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 1 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c1_corpus
+      description: "« Corpus  : » de la cellule 1, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m:^Corpus\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(?m:^Corpus\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 1
+          pattern: "(?m:^Corpus\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c1_extrait
+      description: "« Extrait : » de la cellule 1, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m:^Extrait\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(?m:^Extrait\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 1
+          pattern: "(?m:^Extrait\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c1_tranche
+      description: "« Tranche : » de la cellule 1, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m:^Tranche\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(?m:^Tranche\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 1
+          pattern: "(?m:^Tranche\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c1_alphabet_observe
+      description: "« Alphabet observe : » de la cellule 1, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m:^Alphabet\\ observe\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(?m:^Alphabet\\ observe\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 1
+          pattern: "(?m:^Alphabet\\ observe\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_precision_optimale_au_sens_mdl
+      description: "« Precision optimale au sens MDL : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^Precision\\ optimale\\ au\\ sens\\ MDL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_comparaison_marginale
+      description: "« Comparaison marginale 11 -> 12 : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^Comparaison\\ marginale\\ 11\\ \\->\\ 12\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(n\\ \\(octets\\)\\ \\ \\ \\ k\\ \\ \\ b\\*\\ \\ 0\\.5\\*log2\\(n\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(n\\ \\(octets\\)\\ \\ \\ \\ k\\ \\ \\ b\\*\\ \\ 0\\.5\\*log2\\(n\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(n\\ \\(octets\\)\\ \\ \\ \\ k\\ \\ \\ b\\*\\ \\ 0\\.5\\*log2\\(n\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(512\\ \\ \\ 57\\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.50)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(512\\ \\ \\ 57\\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.50)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(512\\ \\ \\ 57\\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.50)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(1024\\ \\ \\ 60\\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.00)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(1024\\ \\ \\ 60\\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.00)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(1024\\ \\ \\ 60\\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.00)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(2048\\ \\ \\ 68\\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.50)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(2048\\ \\ \\ 68\\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.50)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(2048\\ \\ \\ 68\\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.50)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(4096\\ \\ \\ 72\\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.00)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(4096\\ \\ \\ 72\\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.00)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(4096\\ \\ \\ 72\\ \\ \\ 10\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.00)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(8192\\ \\ \\ 74\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.50)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(8192\\ \\ \\ 74\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.50)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(8192\\ \\ \\ 74\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.50)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(16384\\ \\ \\ 81\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.00)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(16384\\ \\ \\ 81\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.00)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(16384\\ \\ \\ 81\\ \\ \\ 11\\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.00)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(Pente\\ mesuree\\ de\\ b\\*\\ par\\ doublement\\ de\\ n\\ :\\ 0\\.86\\ bit)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(Pente\\ mesuree\\ de\\ b\\*\\ par\\ doublement\\ de\\ n\\ :\\ 0\\.86\\ bit)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(Pente\\ mesuree\\ de\\ b\\*\\ par\\ doublement\\ de\\ n\\ :\\ 0\\.86\\ bit)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(Pente\\ theorique\\ attendue\\ \\(0,5\\ log2\\ n\\)\\ \\ \\ :\\ 0\\.50\\ bit)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(Pente\\ theorique\\ attendue\\ \\(0,5\\ log2\\ n\\)\\ \\ \\ :\\ 0\\.50\\ bit)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(Pente\\ theorique\\ attendue\\ \\(0,5\\ log2\\ n\\)\\ \\ \\ :\\ 0\\.50\\ bit)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « pi : 12001 caracteres, debut 314159265358979323846 » contre « chaine  taille    zlib     bz2    lzma  bits/oct  ecart » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

@@ -23,6 +23,12 @@
 #             coursia-waiters (pool d'attente PR-gate, label coursia-waiter),
 #             coursia-ci.slice (budget agrege) + daemon.json.
 # -- po-2024: coursia-runner, coursia-lean (leg Lean, label coursia-lean).
+# -- po-2028: coursia-runner (leg d'execution, label coursia-linux),
+#             coursia-ci.slice (budget agrege des conteneurs) + le drop-in
+#             docker qui epingle le daemon sur /var/run/docker-ce.sock,
+#             et /etc/docker/daemon.json (cgroup-parent + log-driver).
+#             Inventaire releve sur la machine le 2026-10-29 (pour cette
+#             machine seule ; les autres gardent leurs propres listes).
 #
 # Ce script ne touche PAS a po-2026 (pas d'unite systemd ; voir
 # persist/po-2026/README.md pour la chaine de cette machine).
@@ -44,15 +50,18 @@ die() { printf '[install-coursia-units][ABANDON] %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'EOF'
-Usage : install-coursia-units.sh [--machine ai-01|po-2024] [--dry-run]
+Usage : install-coursia-units.sh [--machine ai-01|po-2024|po-2028] [--dry-run]
 
 Detection automatique de la machine via le hostname court (myia-ai-01,
-myia-po-2024). Forcer via --machine si la machine est videe de son prefixe
-myia- ou si elle n'est pas listee.
+myia-po-2024, myia-po-2028). Forcer via --machine si la machine est videe de
+son prefixe myia- ou si elle n'est pas listee.
 
 Variables d'environnement reconnues :
   COURSIA_INSTALL_MACHINE  : force la machine cible (meme valeurs que --machine).
-  COURSIA_REPO_DIR          : chemin du depot sur la machine (defaut /mnt/d/CoursIA).
+  COURSIA_REPO_DIR          : chemin du depot sur la machine. Defaut dependant
+                              de la machine : /mnt/d/dev/CoursIA-2 sur po-2028
+                              (workspace migre sur D: le 2026-10-27), /mnt/d/CoursIA
+                              ailleurs.
   COURSIA_NO_DOCKER_RESTART : si definie, ne PAS lancer `systemctl restart
                               docker.service` (la cible docker-ce porte peut-etre
                               des conteneurs en vol ; voir persist/README.md l.264-270).
@@ -71,6 +80,7 @@ detect_machine() {
   case "${HOSTNAME:-$(hostname)}" in
     myia-ai-01|ai-01)            printf 'ai-01\n' ;;
     myia-po-2024|po-2024)        printf 'po-2024\n' ;;
+    myia-po-2028|po-2028)        printf 'po-2028\n' ;;
     *)                           printf '\n' ;;
   esac
 }
@@ -87,18 +97,32 @@ while [ $# -gt 0 ]; do
 done
 
 [ -n "$icc_MACHINE" ] || icc_MACHINE="$(detect_machine)"
-[ -n "$icc_MACHINE" ] || die "machine non detectee (hostname=${HOSTNAME:-inconnu}) ; passez --machine ai-01|po-2024"
+[ -n "$icc_MACHINE" ] || die "machine non detectee (hostname=${HOSTNAME:-inconnu}) ; passez --machine ai-01|po-2024|po-2028"
 case "$icc_MACHINE" in
-  ai-01|po-2024) ;;
-  *) die "machine non supportee par ce script : $icc_MACHINE (visees : ai-01, po-2024)" ;;
+  ai-01|po-2024|po-2028) ;;
+  *) die "machine non supportee par ce script : $icc_MACHINE (visees : ai-01, po-2024, po-2028)" ;;
 esac
 
 # --- prereq -----------------------------------------------------------------
-[ "$(id -u)" -eq 0 ] || die "root requis (installation sous /etc/systemd/system/ et /etc/docker/)"
+# La garde de privilege ne porte que sur le mode REEL (#23342). Le dry-run d'un
+# geste UAC-touchant doit etre evaluable sans privilege : sinon l'operateur ouvre
+# une fenetre d'elevation pour la seule lecture de ce que le script installerait,
+# ce qui est exactement ce que la discipline de flotte interdit. L'evaluation
+# sans privilege est sure par construction : les six sites d'ecriture du script
+# (install x2 l.203/l.226, daemon-reload l.252, restart docker l.261, start slice
+# l.269, enable --now l.287) portent tous `[ "$icc_DRY_RUN" -eq 1 ] ||`.
+[ "$icc_DRY_RUN" -eq 1 ] || [ "$(id -u)" -eq 0 ] || die "root requis (installation sous /etc/systemd/system/ et /etc/docker/)"
 command -v systemctl >/dev/null 2>&1 || die "systemctl absent (systemd requis sur la machine cible)"
 command -v install    >/dev/null 2>&1 || die "install(1) absent (coreutils requis)"
 
-icc_REPO_DIR="${COURSIA_REPO_DIR:-/mnt/d/CoursIA}"
+# Le defaut depend de la machine : po-2028 a migre son workspace sur D: le
+# 2026-10-27 (/mnt/d/dev/CoursIA-2), et /mnt/d/CoursIA n'y existe pas. Un
+# defaut unique faisait echouer la garde `[ -d ... ]` sur cette machine pour
+# une raison sans rapport avec le depot.
+case "$icc_MACHINE" in
+  po-2028) icc_REPO_DIR="${COURSIA_REPO_DIR:-/mnt/d/dev/CoursIA-2}" ;;
+  *)       icc_REPO_DIR="${COURSIA_REPO_DIR:-/mnt/d/CoursIA}" ;;
+esac
 [ -d "$icc_REPO_DIR" ] || die "depot introuvable : $icc_REPO_DIR"
 icc_PERSIST_DIR="$icc_REPO_DIR/scripts/ci/docker/linux-runner/persist"
 [ -d "$icc_PERSIST_DIR" ] || die "persist/ introuvable : $icc_PERSIST_DIR"
@@ -109,10 +133,28 @@ icc_PERSIST_DIR="$icc_REPO_DIR/scripts/ci/docker/linux-runner/persist"
 collect_units() {
   case "$icc_MACHINE" in
     ai-01)
+      # ORDRE : le WRAPPER d'abord, puis l'unite, puis les drop-ins.
+      #
+      # Le nombre de slots ne vit plus dans un ExecStart (2026-12-25) : il
+      # est lu par le wrapper dans COURSIA_RUNNER_SLOTS, avec un defaut
+      # d'un slot et un plafond de 2. Les deux drop-ins de la famille
+      # (40-scale-14.conf, 50-cap-10.conf) sont DANS l'inventaire : sur la
+      # machine ils portaient encore un ExecStart numerique, et une pose qui
+      # les omet laisse ce nombre en place -- c'est-a-dire un pool que la
+      # machine a refuse de porter.
+      #
+      # Deux etats partiels sont dangereux, par lecture : wrapper neuf avec
+      # un drop-in ancien (ExecStart=... 10) donne une unite failed et 0
+      # slot ; unite neuve avec wrapper ancien (ARG="${1:-8}") donne 8 slots
+      # sans plafond. L'ordre wrapper-d'abord et l'inventaire complet sont
+      # la parade ; le controle final (ExecStart numerique residuel) est
+      # plus bas.
       cat <<'LIST'
-/etc/systemd/system/coursia-runner.service|persist/ai-01/coursia-runner.service|leg d'execution (label coursia-linux)
 /usr/local/bin/coursia-runner-start.sh|persist/ai-01/coursia-runner-start.sh|wrapper de la leg d'execution
+/etc/systemd/system/coursia-runner.service|persist/ai-01/coursia-runner.service|leg d'execution (label coursia-linux)
 /etc/systemd/system/coursia-runner.service.d/10-sizing.conf|persist/ai-01/coursia-runner.service.d/10-sizing.conf|drop-in cgroup (CPU+memoire) de la leg d'execution
+/etc/systemd/system/coursia-runner.service.d/40-scale-14.conf|persist/ai-01/coursia-runner.service.d/40-scale-14.conf|drop-in des budgets inter-familles de la leg d'execution
+/etc/systemd/system/coursia-runner.service.d/50-cap-10.conf|persist/ai-01/coursia-runner.service.d/50-cap-10.conf|drop-in du plafond de jobs concurrents de la leg d'execution
 /etc/systemd/system/coursia-waiters.service|persist/ai-01/coursia-waiters.service|pool d'attente PR-gate (label coursia-waiter)
 /usr/local/bin/coursia-waiters-start.sh|persist/coursia-waiters-start.sh|wrapper du pool d'attente
 /etc/systemd/system/coursia-ci.slice|persist/coursia-ci.slice|budget agrege des conteneurs
@@ -125,6 +167,37 @@ LIST
 /usr/local/bin/coursia-runner-start.sh|persist/coursia-runner-start.sh|wrapper de la leg d'execution
 /etc/systemd/system/coursia-lean.service|persist/coursia-lean.service|leg Lean (label coursia-lean)
 /usr/local/bin/coursia-lean-start.sh|persist/coursia-lean-start.sh|wrapper de la leg Lean
+LIST
+      ;;
+    po-2028)
+      # Releve sur la machine le 2026-10-29 : /etc/systemd/system/coursia-runner.service
+      # (enabled), /etc/systemd/system/coursia-ci.slice (static),
+      # /usr/local/bin/coursia-runner-start.sh (0755), le drop-in docker
+      # /etc/systemd/system/docker.service.d/coursia-socket.conf et
+      # /etc/docker/daemon.json (0644). Il n'existe AUCUN drop-in
+      # coursia-runner.service.d/ sur cette machine.
+      #
+      # daemon.json fait partie de l'inventaire, et pas seulement de la
+      # liste ai-01 : c'est lui qui porte `cgroup-parent: coursia-ci.slice`,
+      # donc ce qui fait atterrir les conteneurs DANS la slice dont
+      # supervise.sh lit le budget agrege. Sans lui, une machine
+      # reconstruite installe la slice mais aucun conteneur n'y tombe, et
+      # `supervise.sh` refuse au demarrage avec « budget agrege
+      # coursia-ci.slice INTROUVABLE ou sans io.max » (supervise.sh:1335,
+      # garde l.1308-1340). La source est une copie PROPRE A CETTE MACHINE
+      # (`persist/po-2028/daemon.json`, sha256 8265130873c6...), et non le
+      # `persist/daemon.json` generique d'ai-01 : les deux sont equivalents
+      # en semantique mais pas byte-identiques (mise en forme de
+      # `log-opts`), et la garde d'installation compare par sha256 — sourcer
+      # le fichier d'ai-01 aurait rendu un DIFF permanent sur cette machine.
+      # La copie est byte-identique au fichier en service (verifie le
+      # 2026-10-29), donc l'installation rend SKIP et non DIFF.
+      cat <<'LIST'
+/etc/systemd/system/coursia-runner.service|persist/po-2028/coursia-runner.service|leg d'execution (label coursia-linux)
+/usr/local/bin/coursia-runner-start.sh|persist/po-2028/coursia-runner-start.sh|wrapper de la leg d'execution
+/etc/systemd/system/coursia-ci.slice|persist/po-2028/coursia-ci.slice|budget agrege des conteneurs
+/etc/systemd/system/docker.service.d/coursia-socket.conf|persist/po-2028/coursia-socket.conf|drop-in docker-ce : socket epingle sur /var/run/docker-ce.sock
+/etc/docker/daemon.json|persist/po-2028/daemon.json|cgroup-parent coursia-ci.slice + log-driver local
 LIST
       ;;
   esac
@@ -203,6 +276,53 @@ log ""
 log "systemctl daemon-reload"
 [ "$icc_DRY_RUN" -eq 1 ] || systemctl daemon-reload
 
+# --- controle final : aucun ExecStart numerique -----------------------------
+# Le nombre de slots vit dans COURSIA_RUNNER_SLOTS (defaut 1, plafond 2). Un
+# ExecStart numerique le ressusciterait : soit l'unite demarre avec un
+# effectif que le wrapper refuse (unite failed, 0 slot), soit le wrapper
+# est ancien et repart a 8 slots SANS plafond. Les deux etats sont dangers,
+# et le second est celui que la machine a refuse de porter.
+#
+# En mode REEL, le controle porte sur l'ETAT EFFECTIF, apres daemon-reload :
+# c'est la seule lecture qui dit ce qui s'applique vraiment.
+#
+# En DRY-RUN, rien n'a ete ecrit ni recharge : l'etat effectif est celui
+# d'AVANT le geste, et un verdict dessus serait un faux rouge. Le controle
+# porte alors sur les SOURCES que le geste installerait, et le dit.
+if [ "$icc_DRY_RUN" -eq 1 ]; then
+  icc_numeric=""
+  while IFS='|' read -r icc_target icc_src_rel _unused; do
+    [ -n "$icc_target" ] || continue
+    case "$icc_target" in
+      */coursia-runner.service|*/coursia-runner.service.d/*.conf) : ;;
+      *) continue ;;
+    esac
+    icc_src="$icc_PERSIST_DIR/${icc_src_rel#persist/}"
+    [ -r "$icc_src" ] || continue
+    if grep -qE '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+' "$icc_src"; then
+      icc_numeric="$icc_numeric $icc_src_rel"
+    fi
+  done < <(collect_units)
+  if [ -n "$icc_numeric" ]; then
+    die "les SOURCES posees portent un ExecStart numerique :$icc_numeric
+Le nombre de slots doit passer par COURSIA_RUNNER_SLOTS (defaut 1, plafond 2).
+Le geste est refuse : l'unite demarrerait avec un effectif que le wrapper
+refuse, ou -- avec un wrapper ancien -- sans aucun plafond."
+  fi
+  log "controle final (DRY-RUN) : aucune source posee ne porte d'ExecStart numerique"
+else
+  icc_effective="$(systemctl cat coursia-runner.service 2>/dev/null || true)"
+  if printf '%s\n' "$icc_effective" \
+     | grep -qE '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+'; then
+    die "l'unite EFFECTIVE porte encore un ExecStart numerique :
+$(printf '%s\n' "$icc_effective" | grep -E '^ExecStart=.*coursia-runner-start\.sh[[:space:]]+[0-9]+')
+Le nombre de slots doit passer par COURSIA_RUNNER_SLOTS (defaut 1, plafond 2).
+La pose est incomplete : un drop-in ancien a survecu, ou le daemon n'a pas
+recharge. Refus -- un demarrage a 8 slots sans plafond n'est pas une pose."
+  fi
+  log "controle final : aucune ExecStart numerique dans l'unite effective"
+fi
+
 # --- restart docker.service (gated) ----------------------------------------
 # L'unite coursia-ci.slice est referencee en cgroup-parent par daemon.json ;
 # un daemon qui porte des conteneurs en vol survit grace a live-restore, mais
@@ -242,6 +362,17 @@ while IFS='|' read -r icc_target _unused _desc; do
 done < <(collect_units)
 
 # --- verification A3 ---------------------------------------------------------
+# A3 verifie l'EFFET d'une installation qui vient d'avoir lieu. En DRY-RUN rien
+# n'a ete installe ni demarre : les etats lus sont ceux d'AVANT le geste, et un
+# echec y serait un faux rouge -- sur une machine neuve, le dry-run echouerait
+# pour une raison sans rapport avec sa question (#23342). Le mode s'arrete donc
+# ici, sur le plan evalue, sans revendiquer une installation qu'il n'a pas faite.
+if [ "$icc_DRY_RUN" -eq 1 ]; then
+  log "verification A3 : NON EVALUEE (mode DRY-RUN -- rien n'a ete installe ni demarre)"
+  log ""
+  log "OK -- machine=$icc_MACHINE : plan evalue en DRY-RUN, aucune ecriture."
+  exit 0
+fi
 log ""
 log "verification A3 (services : is-enabled + is-active ; slices : is-active seul) :"
 icc_verify_failed=0
@@ -278,7 +409,8 @@ while IFS='|' read -r icc_target _unused _desc; do
 done < <(collect_units)
 
 if [ "$icc_verify_failed" -ne 0 ]; then
-  die "verification A3 en echec (voir log ci-dessus) ; code de retour 2"
+  printf '[install-coursia-units][ECHEC A3] verification en echec (voir log ci-dessus) ; code de retour 2\n' >&2
+  exit 2
 fi
 
 log ""

@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 0ecde82e733e2ee9520d11f26f6b3e05983c4b36
+csharp_sha: 533ec9b714ec782c3518ee9a719973458dbf1e5a
+content_python_sha: 573666d8b8e80b59a70c5cc0dc6a4c0966658fde322b93c25215d583427d15c3
+content_csharp_sha: 61a2f110bfb0b42fc493284f55bdc39a1bbf65623becb3f1410006a7eb2f38b4
+rust_sha: f1ad8c0da4782daeba3b51caf5d967e468dd3f47
+content_rust_sha: 22e4f3e0c351814d7eecfcf1b1f81947f8c5dcae8a2569d1c27fedb94ae7f566
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-07-KolmogorovBornee-Sequences-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb
+  (libellé « → Explorer la version Rust », cellules 0,34) ; comparée exactement au
+  blob attesté 8f2d310e89b7 / contenu 769b4fd61c30 (attestation scripts/notebook_tools/twin_pairs.d/complexity-07-kolmogorov-bornee/0008-2026-12-20-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

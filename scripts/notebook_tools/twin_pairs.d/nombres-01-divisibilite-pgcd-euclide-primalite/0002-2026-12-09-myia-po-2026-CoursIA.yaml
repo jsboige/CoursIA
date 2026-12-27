@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 095e8ee64aa03aee538afb6038647bf3de51844f
+content_python_sha: b647c534d1eb4ea0943f82c1acf12a2aec06adcacd0ee535d32243f65714c249
+rust_sha: 80cfffc6a5a9ca5436bb01b5899a0041d6d08964
+content_rust_sha: afbad74049586d20bd61106c73f30575dcb5bf50c399f749c12738efcef66c9d
+reason: 'Commentaires pedagogiques ajoutes a la cellule d''echantillon (garde Uncommented
+  code #26690) ; re-execution complete, sorties mesurees identiques cellule par cellule.
+  Rescelle en derniere operation (c0306, #31296).'
+audit_kind: manual

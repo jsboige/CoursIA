@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2026:CoursIA
+python_sha: dcb164083d7df1f4d7e950b2f112864954094dd5
+csharp_sha: 20b59d4836d529da224a4b8718498176fdede0f3
+content_python_sha: b93197f939ca8742599241e57e48743f569b93e105f362066b9f31cad88c28d3
+content_csharp_sha: 4e538d75fbeaf8b137d15c883c95a1bbb44e5c21472b7165c17af4841e3c5b88
+reason: 'Campagne #16231, passage manuel : les deux cotes sont re-executes (C.2),
+  les sorties suivent et les sources de code restent identiques ; audit firsthand
+  cellule a cellule, 0 cellule code modifiee.'
+audit_kind: measured

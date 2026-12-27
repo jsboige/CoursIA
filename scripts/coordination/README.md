@@ -178,17 +178,17 @@ jamais faire regresser l'etat.
 
 ```bash
 # 1. creer l'arbre local (dry-run par defaut ; --apply pour ecrire)
-python scripts/coordination/debt_ledger.py init --state-dir <etat> --apply
+python scripts/coordination/ledger/debt_ledger.py init --state-dir <etat> --apply
 
 # 2. fabriquer une observation, imprimer l'appel MCP a poster (n'ecrit rien de partage)
-python scripts/coordination/debt_ledger.py append --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py append --ledger issue-debt \
     --entity jsboige/CoursIA#15545 --actor myia-po-2025:CoursIA-2 \
     --evidence "gh issue view 15545" --confidence high \
     --fields-json '{"state_class":"open-blocked","eat_hours":4.0}'
 #    -> ajouter --out-dir <etat>/issue-debt/spool pour garder une boite d'envoi locale
 
 # 3. plier (le snapshot precedent est repris automatiquement comme checkpoint)
-python scripts/coordination/debt_ledger.py reduce --ledger issue-debt \
+python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt \
     --events <export.json> --state-dir <etat>
 ```
 
@@ -209,7 +209,7 @@ Une ligne par couple `(machine, gpu_index)` — cle de ligne `<machine>#gpu<n>`,
 dashboard dedie est `CoursIA-gpu-reservation-ledger`.
 
 ```bash
-python scripts/coordination/debt_ledger.py append --ledger gpu-reservation \
+python scripts/coordination/ledger/debt_ledger.py append --ledger gpu-reservation \
     --entity myia-ai-01#gpu2 --actor myia-ai-01:CoursIA \
     --evidence "nvidia-smi" --confidence high \
     --fields-json '{"state":"held","holder":"myia-ai-01:CoursIA","workload":"PPO walk-forward",
@@ -291,7 +291,7 @@ termine, 1 arret sur erreur inattendue, 2 impossible de demarrer.
 Cablage local : `install_merge_ready_task.py --dry-run` imprime la commande
 schtasks exacte (discipline UAC : la sortie precede toute inscription), puis
 `--install` -- tache toutes les 20 minutes qui lance l'organe en `--apply`
-depuis un worktree DEDIE sur `main` (defaut `D:/CoursIA-wt-merge-ready`),
+depuis un worktree DEDIE sur `main` (defaut `D:/CoursIA/.tmp/wt-merge-ready`),
 ramene sur `origin/main` avant chaque tour ; un tour est refuse si ce depot
 n'est pas sur `main` ou porte des modifications suivies
 (journaux sous `%LOCALAPPDATA%\CoursIA\merge_ready\logs\`). Tests hermetiques :
@@ -316,3 +316,113 @@ son verdict est imprime et son rc devient celui du poster.
 Usage : `python scripts/coordination/post_dossier.py (--pr N | --issue N)
 --file dossier.md --lane <machine:workspace>`. Tests hermetiques :
 `python -m pytest scripts/tests/test_post_dossier.py`.
+
+## Organe `maintainer_doc` — le Google Doc du mainteneur (export, récolte, publication gardée)
+
+Organe demandé par le mainteneur le 15/12 : lire et écrire le Google Doc qui
+porte les questions du registre, sans bricolage jetable. La feuille de
+réponses vit en Markdown local (la source) et est publiée comme Google Doc
+(la vue) ; le mainteneur tape ses réponses dans le Doc, sous la ligne
+« Ta réponse » de chaque fiche. Régénérer le Doc écrase les réponses non
+récoltées : l'organe porte l'ordre du cycle et `publish` le fait respecter.
+
+```bash
+# 1. exporter le Doc (lecture seule) ; l'archive est vérifiée (zip + document XML)
+python scripts/coordination/maintainer_doc.py export --out <export.docx>
+# 2. récolter les réponses ; --previous rend le diff (nouvelles, modifiées, disparues)
+python scripts/coordination/maintainer_doc.py harvest <export.docx> --out <recolte.jsonl> \
+    --previous <recolte-precedente.jsonl> [--diff-out <diff.json>]
+# 3. publier la feuille : --dry-run écrit le HTML et n'appelle rien
+python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> --dry-run
+python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> [--stamp "<mention>"]
+# 3 bis. insérer une section dans un Doc tiers, sans écraser le reste
+python scripts/coordination/maintainer_doc.py insert-section --section <section.md> --dry-run
+python scripts/coordination/maintainer_doc.py insert-section --section <section.md> \
+    [--doc-id <id>] [--title "<titre>"] [--html-out <apercu.html>]
+# dernier export, dernière récolte, dernière publication, verdict de la garde
+python scripts/coordination/maintainer_doc.py status
+```
+
+**La garde « récolter avant publier ».** `publish` sans `--dry-run` sort en
+`2` et n'appelle rien tant qu'une récolte n'est pas enregistrée **après** le
+dernier export (un export plus récent n'a pas été récolté) **et** après la
+dernière publication (le Doc a pu changer depuis). Un état local illisible
+refuse. `--force` passe outre, explicitement, et l'événement porte
+`forced: true`. Toute tentative de publication est inscrite dans l'état,
+même quand l'outil Drive échoue ou que l'appel lève : l'événement porte alors
+`ok: false` et le nom de l'exception, jamais son texte ; après un appel, le
+Doc est présumé régénéré et la garde exigera une nouvelle récolte. L'instant
+inscrit est celui de l'inscription, après le retour (ou l'échec) de l'appel,
+et non celui du lancement de la commande. Un export qui échoue n'inscrit
+rien : la récolte qui reste valide est celle du dernier export réussi.
+
+**Feuille vide refusée.** La feuille se lit en UTF-8, BOM compris. Une
+feuille analysée sans section ou sans question est refusée avant tout appel
+(sortie `1`), `--dry-run` et `--force` compris : publier remplacerait le Doc
+par un registre vide. L'en-tête publié n'invite qu'à répondre sur la ligne
+« Ta réponse » de la fiche : un commentaire Google Docs n'est jamais récolté.
+
+**Deux outils Drive, aucun autre.** `get_drive_file_download_url` (export)
+et `update_drive_file` (publication) ; la liste est fermée et vérifiée avant
+tout appel. Le jeton du compte n'a que le scope Drive : un outil d'une autre
+famille (Docs en tête) demanderait un consentement OAuth, que l'organe ne
+relance jamais. Il appelle une fois, sans réessai ; si le serveur répond que
+l'authentification fait défaut, il sort en `1` et le jeton est à reprendre en
+session interactive. Le texte brut de l'outil n'est jamais recopié dans un
+message (il peut porter un jeton). Les deux chemins ont été exercés en réel
+le 15/12 : l'export a rendu un DOCX valide, et la publication, lancée par le
+coordinateur sous garde autorisée, se relit dans l'export suivant, qui porte
+la mention de mise à jour.
+
+**Insertion d'une section (`insert-section`), sans écraser.** La sous-commande
+ajoute un bloc Markdown (un `## Titre` et son corps) à un Doc désigné par
+`--doc-id` ou par la configuration. Le jeton n'ayant que le scope Drive,
+l'organe n'écrit pas dans le document en place : il **exporte** le Doc,
+fusionne la section dans le corps exporté, **republie** le tout en mode
+remplacement, puis **ré-exporte** pour vérifier. Le contenu d'origine est
+préservé octet pour octet autour du point d'insertion (le bloc inséré est
+délimité par deux marqueurs de section) ; trois gardes s'y opposent : le
+squelette des titres après écriture doit être celui d'avant plus le titre
+inséré, chaque bloc de la section doit se retrouver dans l'export de
+vérification, et le nouvel export doit porter le même squelette. Une garde
+violée sort en `1` sans déclarer l'insertion faite. `--dry-run` exporte le
+Doc (lecture), écrit le HTML fusionné et n'écrit rien dans le Doc. Aucun id
+de Doc ni compte ne vit dans le dépôt : le Doc cible vient de la
+configuration locale ou de `--doc-id`.
+
+**La même garde s'y applique.** La republication réécrit le Doc comme la
+publication de la feuille : l'insertion exige donc elle aussi une récolte
+postérieure au dernier écritage, et sort en `2` sans rien appeler sinon.
+« Dernier écritage » couvre les deux voies (publication et insertion) ;
+`--force` passe outre, explicitement, et l'événement porte
+`forced: true`.
+
+**Configuration locale, hors dépôt.** Le compte Google, l'id du Doc et l'id
+du dossier Drive ne vivent ni dans le code ni dans le dépôt :
+`COURSIA_MAINTAINER_DOC_ACCOUNT`, `COURSIA_MAINTAINER_DOC_ID`,
+`COURSIA_MAINTAINER_DOC_FOLDER`, ou un fichier JSON (`account`, `doc_id`,
+`folder_id`, `state_dir`, `mcp_json`, `mcp_server` ; clé inconnue refusée)
+sous `%LOCALAPPDATA%/CoursIA/maintainer_doc/config.json` par défaut
+(`COURSIA_MAINTAINER_DOC_CONFIG` ou `--config` pour le déplacer).
+L'environnement prime sur le fichier. Le client OAuth propre au compte est
+lu sous le home (`.google_workspace_mcp/clients/<compte>.json`) : il prime
+sur le client partagé de l'entrée `.mcp.json`. Aucune valeur n'est imprimée ;
+`status` dit seulement qu'elle est posée.
+
+**État local.** `%LOCALAPPDATA%/CoursIA/maintainer_doc/state.json` (ou
+`state_dir` / `COURSIA_MAINTAINER_DOC_STATE_DIR`) : instants UTC des derniers
+export, récolte et publication, plus les 50 derniers événements.
+
+**Écritures atomiques, sorties.** `export` rend un résumé JSON ; `harvest`
+rend le diff en JSON sur stdout (ou dans `--diff-out`) quand `--previous` est
+donné ; `publish` rend un résumé JSON avec le verdict de la garde. Le journal
+du serveur workspace-mcp va sur stderr : il nomme le compte et le fichier,
+il ne se recopie nulle part.
+
+Codes de sortie : `0` ok ; `1` erreur (appel Drive refusé, fichier invalide,
+feuille sans section ni question, configuration absente) ; `2` publication
+refusée par la garde, ou usage.
+Le rendu feuille -> HTML (vérifié à l'import) vit dans
+`maintainer_doc_core.py`, avec la récolte et le diff : fonctions pures, sans
+horloge ni environnement. Tests hermétiques (transport stdio simulé) :
+`python -m pytest scripts/tests/test_maintainer_doc.py`.

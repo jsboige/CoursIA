@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 376b60bfdd1db626b6b30582e52839f0bce0c1a5
+csharp_sha: ef8bb9c50a59cefe2fa0a081bee36dc46bc3c093
+content_python_sha: 0561fb5648532d74e5548c4584aa0ef6b461eca2b79b657162f72adce81b9498
+content_csharp_sha: 965b6a6099631d013df3362794a806543fc8be19338dccd411254970cf378fdd
+reason: 'Re-execution integrale en place apres ajout de la documentation d''environnement
+  exigee par l''echelon 4 du parent #26070 : mode de selection du CPython, version
+  de CPython et des bibliotheques lues par le pont, disponibilite de CUDA. 14/14 cellules,
+  0 echec ; toutes les valeurs scellees identiques, seules les latences mesurees varient.'
+audit_kind: manual

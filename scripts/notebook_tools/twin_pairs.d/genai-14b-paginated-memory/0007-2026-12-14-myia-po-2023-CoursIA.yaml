@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA
+python_sha: 47de98b0f2cfb38484c455f5382447d7c2e92999
+csharp_sha: 5d7b27d573e733f3ee1d969e92e51a5b1ffd7332
+content_python_sha: 07fa4db5e1bff1571daea0542b47d3285d8ccad4f438393ad6dc1032513f7710
+content_csharp_sha: c56fa02d9769aea63a61c9b12371249737735c07abbf7fd120e682cd1267ceae
+reason: 'Renommage au canon #16231 (tranche 4 de #31804, serie GenAI/Texte) : liens
+  de navigation et references vers les carnets renommes. Edition markdown seule des
+  deux cotes -- comparaison cellule par cellule 4d819952021 -> HEAD : 0 cellule de
+  code, 0 sortie, 0 execution_count, 0 identifiant touches ; en metadata du carnet,
+  seuls papermill.input_path/output_path suivent le renommage des cotes concernes.
+  Empreintes --fingerprint : non-structurel, asymetrique 0, divergent 0.'
+audit_kind: manual

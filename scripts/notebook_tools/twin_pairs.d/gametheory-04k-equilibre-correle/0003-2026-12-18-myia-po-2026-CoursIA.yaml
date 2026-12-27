@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 2b61c0d7428cfdc315aad02f3b134f34ca95a696
+csharp_sha: 8089c5fe6c125bf9bd840c111b5d6b172c6fe9bd
+content_python_sha: 7d65a1ca30b2dea3b4226a4623535b85cd538754fb281548e800edb11e6716e7
+content_csharp_sha: d08cb93380e42eb0ca1031b09b3defb8e976beceff2bf1dcbbef30e7f5bb64e2
+rust_sha: acc1d3c087dfb235d636baca56cd5f8499b34d0d
+content_rust_sha: 2932b4084020a6bdabaf52bfdd442b88104516f8c0db2d886f4c37e2f6447723
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-04k-Equilibre-Correle-Rust.ipynb,
+  kernel evcxr, 28 cellules, 10 de code, execute de bout en bout (0 erreur). Référence
+  Python exécutée ; même moteur HiGHS (scipy.optimize.linprog côté Python, crate highs
+  côté Rust), aucun aléa. Les sorties déterministes sont comparées à l''égalité stricte
+  ; diffèrent déclarés : la ligne de statut de la cellule 7 et les messages neutres
+  des exercices Rust. Cote Python : seul le lien `jumeau Rust` de la navigation est
+  ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C#
+  inchange.'
+audit_kind: measured

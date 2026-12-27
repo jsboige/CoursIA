@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA
+python_sha: dcb164083d7df1f4d7e950b2f112864954094dd5
+csharp_sha: 4b957ce9a635f48916c9fa8e328de4fa24414bab
+content_python_sha: b93197f939ca8742599241e57e48743f569b93e105f362066b9f31cad88c28d3
+content_csharp_sha: 2ac8f257d310d38f6891009a1b48acd0b7edc7e5449473bfa85bdf2905751b71
+reason: 'PR A #31803 : le cote C# a ete re-execute apres aggregation des ecritures
+  de la cellule 8 (83 objets de sortie -> 1, texte identique caractere pour caractere,
+  6559 caracteres) ; 5 cellules executees, 0 erreur ; cote Python inchange depuis
+  l''attestation precedente (blob dcb16408) ; audit firsthand des deux cotes.'
+audit_kind: measured

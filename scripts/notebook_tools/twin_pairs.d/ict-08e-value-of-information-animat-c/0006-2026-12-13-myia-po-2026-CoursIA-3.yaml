@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2026:CoursIA-3
+python_sha: 91eedbf3c022f061c77b2ec8eccdfa2f3e6da30d
+csharp_sha: 6b4c385398957cc42e6930fc36df8f467394b163
+content_python_sha: 5e1d87319f7b993c7c7542418d7996109b54a69fe9e72a77e445553aaa930192
+content_csharp_sha: c20061725c1b68c54d45368678ab3770f0f5dea0dc45a7030e64f74ddf00281d
+reason: 'Firsthand review of both current 28-cell notebooks: matching cell IDs and
+  code/markdown sequence; all nine executable cells per side have outputs and completed
+  counts. Rechecked EVPI 390000, EVSI 253000, net 193000, break-even controls, non-informative
+  zero, umbrella EVPI 3.5, and cross-engine agreement; C# replay matches 10/10 Infer.NET
+  contract rows. No semantic parity discrepancy; Python fresh comparator output 253847
+  remains within the documented 20000 utility tolerance. The notebook contents and
+  outputs were not edited.'
+audit_kind: manual

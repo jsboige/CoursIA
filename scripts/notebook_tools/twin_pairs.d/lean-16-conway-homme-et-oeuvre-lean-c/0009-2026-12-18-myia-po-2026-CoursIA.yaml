@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: ff9b0a22265c7f565d6e22f8b2d9968e9381688d
+csharp_sha: 824646f597d2ac37caf77db63baf9fdd602c9c4c
+content_python_sha: e8ba5b18ddf113969723e54c01cb4593d0a425e913ebf4e82f8cae33bb3fb592
+content_csharp_sha: 536de3d176a3471809729e149bcd9fbcbd384e3d13736ba26860bf4aeeb2a3e6
+reason: 'Rescelage apres fusion d''origin/main (da80ab0c5f) : le jumeau Python fusionne
+  garde l''execution du 2026-12-16 attestee par 0008 (papermill 48/48) et le changement
+  de chemin de la tranche Langlands #29533 (cellule markdown 4 : lien et code inline
+  vers SciencesCalcul/Mathematiques/Langlands/02) ; aucune cellule de code, sortie
+  ou execution_count modifiee par la fusion ; C# inchange.'
+audit_kind: manual

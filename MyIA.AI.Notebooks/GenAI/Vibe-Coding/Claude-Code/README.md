@@ -39,7 +39,7 @@ Cette formation vous permettra de :
 
 - **Windows** : installateur depuis [claude.com/code](https://claude.com/code)
 - **macOS** : `brew install --cask claude-code`
-- **Linux / WSL** : `curl -fsSL https://install.claude.com | sh`
+- **Linux / WSL** : `curl -fsSL https://claude.ai/install.sh | bash` — le domaine `install.claude.com` que cette ligne portait n'existe pas (`Could not resolve host`) : la commande échouait avant d'installer quoi que ce soit. Sous Linux, le binaire atterrit dans `~/.local/bin` : s'il n'est pas dans votre `PATH`, `claude --version` repond `command not found` alors que l'installation a reussi.
 
 ```bash
 # Vérifier l'installation
@@ -48,9 +48,11 @@ claude --version
 
 Alternative npm (uniquement si votre poste interdit les binaires hors gestionnaire de paquets) : `npm install -g @anthropic-ai/claude-code` — détails dans le [guide d'installation](docs/INSTALLATION-CLAUDE-CODE.md).
 
+**Depuis Google Colab**, c'est la voie npm qui est mesurée : `npm install -g @anthropic-ai/claude-code` (11,5 s, code retour 0), binaire dans `/tools/node/bin` — déjà dans le `PATH` du runtime, et il survit au redémarrage de session. Un jeton absent y est signalé en moins de trois secondes ; un jeton refusé, lui, reste muet, donc bornez chaque appel. Recette complète et trace datée : [OpenRouter + Colab](docs/OPENROUTER_SETUP.md#étape-5-bis--depuis-google-colab-le-cas-qui-echouait-en-tp).
+
 ### 2. Configurer OpenRouter
 
-Suivez le guide canonique **[Quickstart : Claude Code + OpenRouter](docs/OPENROUTER_SETUP.md)** (15 min, checkpoints à chaque étape). La configuration passe par le proxy local `openrouter-proxy` (`ANTHROPIC_BASE_URL = http://127.0.0.1:8899/api`) : les requêtes OpenRouter ne sont pas strictement compatibles avec le protocole Anthropic utilisé par Claude Code (bug connu). Ne pointez pas `ANTHROPIC_BASE_URL` directement vers `https://openrouter.ai/api`.
+Suivez le guide canonique **[Quickstart : Claude Code + OpenRouter](docs/OPENROUTER_SETUP.md)** (15 min, checkpoints à chaque étape). La configuration pointe `ANTHROPIC_BASE_URL` **directement** vers `https://openrouter.ai/api` : OpenRouter sert nativement le protocole Anthropic et **aucun proxy local n'est à installer**. Le montage par `openrouter-proxy` que ce guide décrivait auparavant est obsolète.
 
 ### 3. Installer l'extension VS Code
 
@@ -75,6 +77,17 @@ Chaque participant dispose d'un espace de travail isolé. Pour préparer votre e
 
 # Nettoyer après la formation
 .\Scripts\clean-workspaces.ps1 -UserName "VotreNom"
+```
+
+```bash
+# Linux / macOS - Préparer tous les ateliers
+./Scripts/prepare-workspaces.sh --user-name "VotreNom"
+
+# Pour un atelier spécifique
+./Scripts/prepare-workspaces.sh --user-name "VotreNom" --workshop "01-decouverte"
+
+# Nettoyer après la formation
+./Scripts/clean-workspaces.sh --user-name "VotreNom"
 ```
 
 ## Progression recommandée
@@ -132,11 +145,11 @@ Une série de **notebooks Jupyter** pour apprendre et expérimenter avec `claude
 
 | Notebook | Durée | Description |
 |----------|-------|-------------|
-| [01-Claude-CLI-Bases](notebooks/01-Claude-CLI-Bases.ipynb) | 20 min | Installation, première commande, modèles |
-| [02-Claude-CLI-Sessions](notebooks/02-Claude-CLI-Sessions.ipynb) | 25 min | Gestion des conversations et sessions |
-| [03-Claude-CLI-References](notebooks/03-Claude-CLI-References.ipynb) | 25 min | @-mentions, contexte fichiers, CLAUDE.md |
-| [04-Claude-CLI-Agents](notebooks/04-Claude-CLI-Agents.ipynb) | 30 min | Agents Explore, Plan, subagents |
-| [05-Claude-CLI-Automatisation](notebooks/05-Claude-CLI-Automatisation.ipynb) | 30 min | Pipelines, scripts, hooks |
+| [Vibe-01-Claude-CLI-Bases-Python](notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb) | 20 min | Installation, première commande, modèles |
+| [Vibe-02-Claude-CLI-Sessions-Python](notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb) | 25 min | Gestion des conversations et sessions |
+| [Vibe-03-Claude-CLI-References-Python](notebooks/Vibe-03-Claude-CLI-References-Python.ipynb) | 25 min | @-mentions, contexte fichiers, CLAUDE.md |
+| [Vibe-04-Claude-CLI-Agents-Python](notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) | 30 min | Agents Explore, Plan, subagents |
+| [Vibe-05-Claude-CLI-Automatisation-Python](notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | 30 min | Pipelines, scripts, hooks |
 
 **Durée totale : 2h10** | [README des notebooks](notebooks/README.md)
 

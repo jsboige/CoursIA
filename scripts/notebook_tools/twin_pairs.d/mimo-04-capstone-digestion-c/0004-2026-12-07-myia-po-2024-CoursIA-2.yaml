@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA-2
+python_sha: 3f5e116babfe56db10e29c4cc90b478c0a366522
+csharp_sha: 0f047d4af6e36ec912fcd2fde07360625f2f5d32
+content_python_sha: 6bb546a7fb161f42e2215a93029806a45bbf92227955eaf052aa1256ea67674b
+content_csharp_sha: 412d9c34515c0b6aae158e07dcb737a9847b869e83d192a94f227f8fa7989cfd
+reason: 'Renommage GALOIS-01 -> GALOIS-03 : lien de navigation du bandeau mis a jour
+  des deux cotes (markdown seul, aucune cellule source touchee, aucune re-execution
+  due). La parite semantique portee par l''attestation 2026-12-04 tient : les deux
+  jumeaux ont recu la meme substitution de chemin, symetrique.'
+audit_kind: manual

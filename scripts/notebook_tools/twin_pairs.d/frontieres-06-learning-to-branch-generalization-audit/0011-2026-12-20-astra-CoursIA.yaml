@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 9e3fa239290b41cb98845a534574d55b8371131a
+content_python_sha: a950a8d931ec4dc9fc6138027a0440c9c56b6c73ff5e7949886e0df1c741e5a9
+csharp_sha: 0b0753c6e40c6b27da93183895012ebb14c88aa9
+content_csharp_sha: be62850b09b2f831e0ee588aecb017d49b9ded020e8ce97208626efd4b847d97
+reason: Exemple guidé côté C# avant la détection de fuite. Le tableau distingue le nœud
+  de recherche de l’instance qui le contient. La version Python développe déjà la séparation
+  par instance avant ses exercices. Les opérations du solveur et les sorties des deux éditions
+  sont conservées.
+audit_kind: manual

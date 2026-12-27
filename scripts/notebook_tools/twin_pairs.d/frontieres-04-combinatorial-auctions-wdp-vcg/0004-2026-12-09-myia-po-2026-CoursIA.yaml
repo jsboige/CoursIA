@@ -1,0 +1,9 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 349f0f38dbcc900c5abcf84d86f510c5a28f6747
+csharp_sha: 1644ee044ba28c81c33a26793f1af19e1ce806be
+content_python_sha: beee9f5a87f3554f9e8e8a0d3d2faf3e9b302f019265ba9fed1d9614bee770e1
+content_csharp_sha: 681970939e56310d64e74d80ff6ddc46b03672c17dfee5055a441f01e954b73c
+reason: 'seuil CATS imprime et refus explicite (#31352) : les deux jumeaux re-executes,
+  18/18 cellules 0 erreur chacun'
+audit_kind: measured

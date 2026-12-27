@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-2
+python_sha: 9cfbfd02ce2653e16c30a74eb5ca5383075a3a8b
+csharp_sha: 99cba62510854a3283d6661b5e36caea7e3d2346
+content_python_sha: baed96a657fcefc682f4080784a3c9b1207fbdb6ad08b69be0c8bcb63de1ee8f
+content_csharp_sha: 07c047f28f0b422a120ba3019cab8ef5f5fb35a71d52a0992a721e97503390dc
+rust_sha: e59adedf6ccb923f8c2ee3c0cd21b594a7251dea
+content_rust_sha: 543802a2cdd51adc20f0223200181050034d81c0400a4e691e2b9b499f4753ac
+reason: '31679 relecture ai-01 : diagnostics regroupes (cell-028 12 sorties, cell-032
+  23 sorties, invariants verifies une fois apres la boucle), carnet re-execute sur
+  kernel .net-csharp (19 cellules, 0 erreur), banniere probeAddresses absente ; jumeau
+  Python non modifie'
+audit_kind: manual

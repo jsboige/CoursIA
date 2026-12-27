@@ -1,0 +1,31 @@
+bibliotheque: numpy
+cote: python
+cibles:
+  - type: réécriture
+    description: '`Vec` et tableaux de `std` : le cas courant, quand les tableaux sont petits.'
+    amorce: fn matrice_c04() -> Vec<Vec<i64>> {
+    preuve: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Algèbre matricielle, tranches et opérations par axe.
+    crate: ndarray
+    version: 0.17.2
+    amorce: :dep ndarray = "0.17.2"
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: '`np.random`, quand le carnet n''a pas besoin de la suite exacte de numpy : les tirages
+      diffèrent de ceux de Python.'
+    crate: rand
+    version: 0.9.2
+    amorce: :dep rand = "=0.9.2"
+    preuve: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: '`np.random.default_rng(graine)` : SeedSequence et PCG64 réécrits, quand la sortie doit
+      reprendre les tirages de Python.'
+    amorce: 'fn seed_sequence_state(graine: u32) -> [u32; 8] {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: '`rand` : 0.9.2 est la version retenue pour les nouveaux carnets ; quatorze carnets fusionnés gardent
+  la 0.8, dont les suites diffèrent.'

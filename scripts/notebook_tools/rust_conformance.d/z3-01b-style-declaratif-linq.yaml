@@ -1,0 +1,166 @@
+# Conformité différentielle de Z3-01b-Style-Declaratif-Linq (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34323, Tolerances, cellule 7) : invariants, ordre non comparé au commit
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c1_text : valeur non comparée, déclarée par la spec (#34323, Tolerances, cellule 1) : `Imports OK : z3-solver v4.16.0` -- 2 morceaux mesurés
+- name: "Z3-01b-Style-Declaratif-Linq"
+  family: "SymbolicAI/SMT/Z3-API"
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Rust.ipynb
+  measures:
+    - id: c1_text_l2
+      description: "Sortie de la cellule 1, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « `Imports OK : z3-solver v4.16.0` » (#34323, Tolerances, cellule 1))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m:^(API\\ disponible\\ :\\ Solver,\\ Optimize,\\ Int,\\ Bool,\\ unsat_core,\\ \\.\\.\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(?m:^(API\\ disponible\\ :\\ Solver,\\ Optimize,\\ Int,\\ Bool,\\ unsat_core,\\ \\.\\.\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c1_text_structure
+      description: "Sortie de la cellule 1 : ordre des lignes et des jetons identique au jumeau Python (tolérance « `Imports OK : z3-solver v4.16.0` » (#34323, Tolerances, cellule 1) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\A\\s*\\s*(?:(?:Imports\\ OK\\ :\\ crate\\ z3,\\ libz3\\ v5\\.3\\.3|Imports\\ OK\\ :\\ z3\\-solver\\ v4\\.16\\.0))[ \\t]*\\r?\\n[ \\t]*(API)[ \\t\\f\\v]+disponible[ \\t\\f\\v]+:[ \\t\\f\\v]+Solver,[ \\t\\f\\v]+Optimize,[ \\t\\f\\v]+Int,[ \\t\\f\\v]+Bool,[ \\t\\f\\v]+unsat_core,[ \\t\\f\\v]+\\.\\.\\.\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\A\\s*\\s*(?:(?:Imports\\ OK\\ :\\ crate\\ z3,\\ libz3\\ v5\\.3\\.3|Imports\\ OK\\ :\\ z3\\-solver\\ v4\\.16\\.0))[ \\t]*\\r?\\n[ \\t]*(API)[ \\t\\f\\v]+disponible[ \\t\\f\\v]+:[ \\t\\f\\v]+Solver,[ \\t\\f\\v]+Optimize,[ \\t\\f\\v]+Int,[ \\t\\f\\v]+Bool,[ \\t\\f\\v]+unsat_core,[ \\t\\f\\v]+\\.\\.\\.\\s*\\s*\\Z"
+          transform: text
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34323, Tolerances, cellule 7) : invariants, ordre non comparé au commit"
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

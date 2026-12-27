@@ -1,0 +1,16 @@
+bibliotheque: mealpy
+cote: python
+cibles:
+  - type: réécriture
+    description: Métaheuristique écrite dans la cellule, quand l'algorithme est le sujet.
+    amorce: 'fn run_kernel(seed: u64, pop_size: usize, generations: usize, std_floor: f64) -> Result<Genome,
+      SolveError> {'
+    preuve: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Algorithme génétique.
+    crate: genetic_algorithm
+    version: 0.28.0
+    amorce: :dep genetic_algorithm = "0.28"
+    preuve: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-29-GA-vs-Mealpy-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

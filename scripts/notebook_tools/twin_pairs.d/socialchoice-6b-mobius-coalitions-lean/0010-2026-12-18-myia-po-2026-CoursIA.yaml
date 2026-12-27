@@ -1,0 +1,11 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: ad54357a3bfde43ae2dda8081187deb6df885ad4
+csharp_sha: 6af412550cc8c43b665bec9c32845b88c3bcdaf3
+content_python_sha: 12ff1ed8bc39785ab164520b8a665661d8cddc886b25fb527cc7e6e340c086b4
+content_csharp_sha: 07a480653f1f1c9f1d99ff57400c86c2d60da8b0d1880da37b47641d62aea4cc
+rust_sha: 9cf467f9ceb315e74e67b875795dab83ca5f6ead
+content_rust_sha: ccb7585f7b6ac6913c1defde4c4b4f628e90f4c3da2571e10391bb58dfdd0a24
+reason: 'Re-execution native (Python 3.13.13) du jumeau Python : sorties identiques
+  ligne a ligne au run WSL anterieur, le garde kernel drift exigeait major.minor 3.13'
+audit_kind: measured

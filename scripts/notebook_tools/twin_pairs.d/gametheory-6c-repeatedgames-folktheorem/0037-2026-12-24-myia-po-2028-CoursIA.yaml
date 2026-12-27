@@ -1,0 +1,19 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: 12815a8656bee8488d2f782f46f2231fabfc8b92
+csharp_sha: b34dadeaf42b971d9215246f8e486be8540f3ed4
+content_python_sha: 0058a13552ae45296432fd3a0d12b69268555e214b2d0341c83eea8f89aea49b
+content_csharp_sha: be913df915847c92d8cd12c349435aa397c5bf0e78fdba1150978b048cf1adb3
+rust_sha: d87fc12db5582a0e691383808753b48e3b1316f6
+content_rust_sha: d93aeaad9fd0f111fae7c14e841bcc2f97796af2fd1bbc624e2324a656f4f7dc
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp,
+  rust) : python : aucun compteur bouge ; sections ajoutees : le panel de terrains
+  formalises dynamicsleanrepeatedgamespanellean ; sections retirees : le panel de
+  terrains formalises gametheoryleanrepeatedgamespanellean ; csharp : aucun compteur
+  bouge ; sections ajoutees : le panel de terrains formalises dynamicsleanrepeatedgamespanellean
+  ; sections retirees : le panel de terrains formalises gametheoryleanrepeatedgamespanellean
+  ; rust : aucun compteur bouge ; sections ajoutees : le panel de terrains formalises
+  dynamicsleanrepeatedgamespanellean ; sections retirees : le panel de terrains formalises
+  gametheoryleanrepeatedgamespanellean. Parite structurelle plausible ; cette mesure
+  est structurelle : elle ne compare ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured

@@ -1,7 +1,7 @@
 # Chantier 1 — tranche A6 : statuation des opérations 11-13 (promotions TABLE) et de la file d'attente
 
 **EPIC** : [#12204](https://github.com/jsboige/CoursIA/issues/12204) · **lane** `myia-po-2024:CoursIA` · **date de mesure** 2026-09-27 · **base** `1e19752a233`
-**Tranches sœurs** : [A2](12204-ict-chantier-1-a2.md) (opération 1) · [A3](12204-ict-chantier-1-a3.md) (opérations 3, 9) · [A4](12204-ict-chantier-1-a4.md) (opération 4) · [audit froid](../transients/2026-08-24-12204-ict-chantier-1-audit-froid.md) (les 14 opérations, trois axes)
+**Tranches sœurs** : [A2](12204-ict-chantier-1-a2.md) (opération 1) · [A3](12204-ict-chantier-1-a3.md) (opérations 3, 9) · [A4](12204-ict-chantier-1-a4.md) (opération 4) · [audit froid](12204-ict-chantier-1-audit-froid.md) (les 14 opérations, trois axes)
 
 ## Ce que cette tranche fait, et ce qu'elle ne fait pas
 
@@ -18,7 +18,7 @@ Constitution des trois : artefacts présents sur `origin/main` (base `1e19752a23
 | Attestation | Témoin | État mesuré sur main |
 |---|---|---|
 | `mimo_lean/Descent.lean` (thèse op 11 explicite, sorry-free — A6/c.1208) | le budget atteint, ou le blocage | préexistante, comptée |
-| `Search/Part1-Foundations/Search-11d-Descente-Sous-Budget.ipynb` (#16392) | décroissance stricte + barrière + non-blocage hors cible | **toutes les cellules code exécutées, 0 erreur** — mesuré ce cycle |
+| `Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb` (#16392) | décroissance stricte + barrière + non-blocage hors cible | **toutes les cellules code exécutées, 0 erreur** — mesuré ce cycle |
 
 Deux substrats indépendants (Lean-formel + empirique-notebook). Promotion **TABLE**.
 
@@ -27,7 +27,7 @@ Deux substrats indépendants (Lean-formel + empirique-notebook). Promotion **TAB
 | Attestation | Témoin | État mesuré sur main |
 |---|---|---|
 | GT-21 #12259 (jeux 2×2, merged) | la paire de lectures incompatibles exhibée | préexistante, comptée |
-| `Search/Part1-Foundations/Search-12a-Composer-Regards.ipynb` (#16426) | gridworld pondéré, play/coplay | **toutes les cellules code exécutées, 0 erreur** — mesuré ce cycle |
+| `Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb` (#16426) | gridworld pondéré, play/coplay | **toutes les cellules code exécutées, 0 erreur** — mesuré ce cycle |
 
 Deux attestations directes sur substrats indépendants, witness form connu (§5 du carnet). Promotion **TABLE**.
 
@@ -36,7 +36,7 @@ Deux attestations directes sur substrats indépendants, witness form connu (§5 
 | Attestation | Témoin | État mesuré sur main |
 |---|---|---|
 | GT-24 #12364 (MERGED) | chambre → mur → chambre voisine, six swaps générateurs | préexistante, comptée |
-| `Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies.ipynb` (#16438) | chemin minimal certifié, épaisseur m_path / largeur m + test négatif morphisme/percement | **toutes les cellules code exécutées, 0 erreur** — mesuré ce cycle |
+| `Search/Part1-Foundations/Search-13a-Traverser-Murs-Certifies-Python.ipynb` (#16438) | chemin minimal certifié, épaisseur m_path / largeur m + test négatif morphisme/percement | **toutes les cellules code exécutées, 0 erreur** — mesuré ce cycle |
 
 Promotion **TABLE**.
 

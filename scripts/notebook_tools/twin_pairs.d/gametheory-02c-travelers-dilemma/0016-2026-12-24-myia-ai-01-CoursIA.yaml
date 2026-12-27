@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 7e3dc6b2e57e22dfd0255b2c9c37fd73b31a4e28
+csharp_sha: 520ffb5bc800654624ddafdf518d9a0aed534ae9
+content_python_sha: 9f6f678fdfac20537b5c8317ac755b12b2b991e8501bc991a93a0d7b451e0436
+content_csharp_sha: 7be26a0816a71a1c7a9f46c0702532a543d6e5e704d23da90351377d0764e0d8
+reason: 'Seuil exact de bruit du paragraphe 5 (eps* = 102/3629) ajoute aux deux cotes
+  : meme derivation, meme bloc de trois cellules (formules, temoin exact, lecture),
+  meme extension du verdict et du bloc a retenir ; la grille existante reste inchangee.
+  Le temoin est en Fraction en Python et en fractions de long en C#, avec les memes
+  sommes (204 en x = 2, 3731 en x = 96 et 97), le meme seuil 102/3629 et les memes
+  annonces optimales aux cinq eps testes (1 %, 2 %, seuil, 3 %, 5 %). Le cote C# n''a
+  pas la figure matplotlib du cote Python : asymetrie deja declaree. Les 19 mesures
+  de conformite differentielle du triplet restent conformes (0 divergence).'
+audit_kind: manual

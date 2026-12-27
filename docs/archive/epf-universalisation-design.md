@@ -86,18 +86,18 @@ GenAI student projects stay under GenAI but move to a neutral `CaseStudies/` sub
 
 | # | Current path | Target path |
 |---|-------------|-------------|
-| 5 | `GenAI/EPF/Carole & Cléo/barbie-schreck.ipynb` | `GenAI/CaseStudies/Barbie-Schreck/barbie-schreck.ipynb` |
-| 6 | `GenAI/EPF/Dorian & Bastien/cuisine/receipe_maker.ipynb` | `GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb` |
+| 5 | `GenAI/EPF/Carole & Cléo/barbie-schreck.ipynb` | `GenAI/CaseStudies/Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb` |
+| 6 | `GenAI/EPF/Dorian & Bastien/cuisine/receipe_maker.ipynb` | `GenAI/CaseStudies/Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb` |
 | 7 | `GenAI/EPF/Dorian & Bastien/cuisine/receipe_maker_output.ipynb` | `GenAI/CaseStudies/Recipe-Maker/receipe_maker_output.ipynb` |
-| 8 | `GenAI/EPF/Louise et Jeanne Céline/medical_chatbot.ipynb` | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb` |
+| 8 | `GenAI/EPF/Louise et Jeanne Céline/medical_chatbot.ipynb` | `GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb` |
 | 9 | `GenAI/EPF/Louise et Jeanne Céline/medical_chatbot_output.ipynb` | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot_output.ipynb` |
-| 10 | `GenAI/EPF/fort-boyard-python.ipynb` | `GenAI/CaseStudies/Fort-Boyard/fort-boyard-python.ipynb` |
+| 10 | `GenAI/EPF/fort-boyard-python.ipynb` | `GenAI/CaseStudies/Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb` |
 
 **Naming decisions**:
 - Drop student name directories (Carole & Cléo → Barbie-Schreck)
 - Use descriptive project name as directory (Recipe-Maker, Medical-Chatbot)
 - Preserve author attribution in README.md and notebook headers
-- `fort-boyard-python.ipynb` gets its own directory for consistency
+- `CaseStudy-04-fort-boyard-Python.ipynb` gets its own directory for consistency
 
 ### 2.3 Directories to remove after migration
 
@@ -111,7 +111,7 @@ GenAI student projects stay under GenAI but move to a neutral `CaseStudies/` sub
 
 | Path | Reason |
 |------|--------|
-| `GradeBookApp/` | EPF grading configs are grading-specific, not notebook paths |
+| `dotnet/GradeBookApp/` | EPF grading configs are grading-specific, not notebook paths |
 | `slides/` | EPF school mentions in slide attributions are contextual |
 | `QuantConnect/partner-course-quant-trading/` | Active session, user directive: never touch |
 | `MyIA.AI.Notebooks/Search/` | EPF references in README are attributions ("adapted from EPF 2025"), not path references |
@@ -141,8 +141,8 @@ GenAI student projects stay under GenAI but move to a neutral `CaseStudies/` sub
 
 | File | Reason |
 |------|--------|
-| `GradeBookApp/README.md` | Grading system references EPF as school, not path |
-| `GradeBookApp/configs/README.md` | Same |
+| `dotnet/GradeBookApp/README.md` | Grading system references EPF as school, not path |
+| `dotnet/GradeBookApp/configs/README.md` | Same |
 | `slides/README.md` | School attributions in pedagogical slides |
 | `MyIA.AI.Notebooks/Search/README.md` | Attribution ("EPF 2025"), not path references |
 

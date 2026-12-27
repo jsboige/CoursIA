@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: ddc79ed0a7146e8cd62e97fdddeb04d55ccfbb82
+csharp_sha: e37814fbea5e2146284a5a5e9bcaf6e9cc4ba149
+content_python_sha: 1a48482112c04fca42e99fc3cf50b20110d958eb78a23bc4e07e4e2388ecbb6d
+content_csharp_sha: e33dfd7bde937b69e1f0b2c1a31677c97a021eebe101f0c481d283188fce2630
+reason: 'reseal apres renommage #31808 Part4 (drift preexistant sur origin/main, blobs
+  6631185b/HEAD e37814fb vs audit 0003 4780a1fd)'
+audit_kind: manual

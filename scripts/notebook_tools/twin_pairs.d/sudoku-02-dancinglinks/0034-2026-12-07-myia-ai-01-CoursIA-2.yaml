@@ -1,0 +1,25 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: 9b87df40d8c47e288230ea965ce8f84168d98700
+csharp_sha: e647a463fbd6f137a6e105accb05319a97a4c822
+content_python_sha: 360c23c7b2eea40910dc452b07457642b4369f24396db58c8070bd8633253e78
+content_csharp_sha: 44ec1f7d2e91afd800730ff9dba5b3ee6abb65cd4c349a931504f5cafe38b39a
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Re-attestation apres le correctif de documentation de la PR #30673 : le contrat
+  de solve() nomme desormais les DEUX cas de retour None (grille de depart refusee
+  a l entree : forme, domaine 1..9, conflits -- voir is_consistent ; grille bien formee
+  mais sans solution), et la table d API de la cellule 14 liste is_consistent(), la
+  separation coherence / validite qui est l apport du carnet. Le carnet Python a ete
+  RE-EXECUTE par l organe du depot (papermill, noyau python3 vers l env coursia-py313
+  3.13.16, cwd = repertoire du carnet car les puzzles sont versionnes a cote) : les
+  sorties sont rejouees sans ecart semantique, seuls les temps du benchmark different.
+  Les 13 cas de domaine annonces par l attestation 0033 ont ete rejoues et mesures
+  dans cet etat : 19 verifications, 0 echec ; l indice de colonne de bloc atteint
+  323, au-dela des domaines int8 (127) et uint8 (255), et la conversion int(cell_value)
+  avant le calcul des indices est precisement ce qui evite le debordement (mesure
+  : numpy ecrase 323 en 67 en uint8 et en -56 en int8, la construction hors domaine
+  etant refusee en numpy 2.x). Les empreintes sont RE-MESUREES sur cet etat, jamais
+  recopiees de l attestation 0033. Le jumeau C# n est pas modifie par cette PR : ses
+  differences d entree restent celles consignees dans la declaration de paire.'
+audit_kind: manual

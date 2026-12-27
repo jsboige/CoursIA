@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 17cbb3f0f2eb9c600ddd8e8f78d022356c274502
+csharp_sha: 93ced044cca4369b660adc6ae984531162ce3c3b
+content_python_sha: 1d97640bfc3d6232eb0a814ad0bd2405c3e7480ca549181e6ebd01377a8e83ab
+content_csharp_sha: 48fdfcce1cc934e7f41c8e3a1a543e8aa0a338f8437b0d62ed9486cdb385035e
+reason: 'Fusion de main : lien vers MGS-16 passe au nom canonique dans les deux carnets
+  ; aucune cellule de code ne change'
+audit_kind: manual

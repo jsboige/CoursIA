@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2028:CoursIA
+python_sha: 0854232b610565bed1fdc8d96c954b7ac8aebedd
+csharp_sha: 74b18ac739bd6b73ab44ecf01613fd76f036f6ac
+content_python_sha: 17d78bab6fc0a974ca8f3e4295f7334fab294ec9a4c12b20164ff32acec79162
+content_csharp_sha: 914b2451a202c1255d99217339e1a72ebfbf873c18556ec1091c44fb08a5f456
+reason: cellule 11 raccordee (quatre representations au lieu de deux) et titre de
+  figure calcule depuis les vecteurs (f-string) au lieu de deux valeurs recopiees
+  ; le carnet C# n'est pas modifie, sa prose portait deja les memes chiffres
+audit_kind: manual

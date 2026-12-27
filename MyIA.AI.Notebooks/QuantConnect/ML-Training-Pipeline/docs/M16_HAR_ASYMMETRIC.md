@@ -137,7 +137,7 @@ Le sweep historique comparait les MSE de deux prévisionneurs dont les biais OOS
 
 Les biais résiduels sont proches de zéro (`biais² ≤ 2,6e-5`) : l'écart restant porte essentiellement sur la variance des erreurs. Le résultat brut était gonflé, surtout aux horizons longs (+23,6 %/+36,7 % → +3,4 %/+5,1 %), mais le signal ne disparaît pas. **Verdict BTC révisé : 2/3 BEATS, 1/3 INCONCLUSIVE, 0/3 NO BEATS.** M16 reste un keeper BTC moyen/long horizon ; h=1 est retiré du claim. Le verdict cluster historique reste `NO BEATS`.
 
-L'OLS est déterministe : les quatre seeds sont bit-identiques et servent de contrôle de reproductibilité. `edge/σ` cross-seed est donc non applicable, pas artificiellement infini. Le notebook `m3_har_asymmetric_semivariance.ipynb` recalcule les MSE depuis les prévisions persistées.
+L'OLS est déterministe : les quatre seeds sont bit-identiques et servent de contrôle de reproductibilité. `edge/σ` cross-seed est donc non applicable, pas artificiellement infini. Le notebook `QCPipeline-02-M16-HAR-Asymmetric-Semivariance-Python.ipynb` recalcule les MSE depuis les prévisions persistées.
 
 ```bash
 python scripts/har_asymmetric.py \

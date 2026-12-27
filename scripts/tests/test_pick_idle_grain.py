@@ -27,11 +27,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
 import pick_idle_grain as pig  # noqa: E402
+# #23500 -- la jambe « worktrees nommes » vit dans `scripts/coordination/` ;
+# on parle au MEME module que le picker (meme forme d'import).
+from coordination import named_worktrees  # noqa: E402
 from merge_dwell import evaluate as _md_evaluate  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def _no_shell_escape(forbid_shell_escape):
+def _no_shell_escape(forbid_shell_escape, monkeypatch):
     """Sentinelle armee pour tout le module (#20021).
 
     Un test qui lance un processus ici n'a pas simule une de ses sources :
@@ -40,6 +43,19 @@ def _no_shell_escape(forbid_shell_escape):
     ont besoin d'un faux `gh` patchent `pig.subprocess.run` eux-memes
     (`_patch_gh`, `_patch_gh_annotations`) et surchargent la sentinelle.
     """
+    # Identite posee par le test lui-meme (#21994) : `main()` epingle un
+    # jeton AVANT argparse, et sans `GH_TOKEN` dans l'environnement cette
+    # resolution lance un VRAI `gh auth token --user <compte de l'hote>` --
+    # processus refuse par la sentinelle. Le jeton ci-dessous est donc pose
+    # par le test, jamais resolu par le code sous test : le module ne depend
+    # ni de l'environnement ambiant, ni de l'ORDRE de ses fichiers.
+    monkeypatch.setenv("GH_TOKEN", "tok-fake-picker-test")
+    # #25522 : la lecture de perimetrie du picker (deux `git` locaux) passe
+    # par ce point de couture. Elle est hors du comportement sous test, et
+    # la sentinelle refuse tout processus : sans cette neutralisation, une
+    # dizaine de tests de ce module echoueraient sur une lecture de
+    # perimetrie sans rapport avec eux.
+    monkeypatch.setattr(pig, "_git_read", lambda *a, **k: None)
     return forbid_shell_escape
 
 
@@ -418,6 +434,21 @@ def test_unaddressed_review_points_leaves_an_unreadable_pr_absent(monkeypatch):
     assert pig.unaddressed_review_points([18829]) == {}
 
 
+def test_unaddressed_review_points_budget_exhausted_is_absent_not_zero(monkeypatch):
+    """#21882/#21964 : une passe a budget epuise rend la PR ABSENTE, jamais un
+    0 « evaluee claire ». Le marqueur `budget_exhausted` du dict `analyse_pr`
+    doit propager ici et basculer en None (fail-closed) : sinon le 0 autoritaire
+    de `elif not info["blocked"]` figeait le tirage de toute la flotte."""
+    import check_unaddressed_nits
+    monkeypatch.setattr(
+        check_unaddressed_nits, "analyse_pr",
+        lambda n: {"pr": n, "blocked": False, "blocking": [],
+                   "unevaluated": [], "unevaluated_total": 0,
+                   "budget_exhausted": True},
+    )
+    assert pig.unaddressed_review_points([18829]) == {}
+
+
 def test_failing_required_check_is_a_red_and_names_the_advisory_as_diagnostic():
     state = _state(checks=[
         ("PR gate", "FAILURE", True),
@@ -708,6 +739,16 @@ def _neutralize_organs(monkeypatch, states, nits=None):
     # echec -- indistinguable d'un « aucun plancher a lever ». Les tests qui
     # veulent un plancher precis la re-patchent (`_patch_dwell`).
     monkeypatch.setattr(pig, "fetch_check_dwell", lambda rid: None)
+    # #26564 : meme raison pour la lecture des verdicts d'etat NON REPARABLE
+    # (DWELL **ou** INCONCLUSIVE du gate -- autre `gh api .../annotations` par
+    # run rouge). Neutralisee par defaut (None = non mesure) ; les tests qui
+    # veulent un verdict precis la re-patchent (`_patch_unknown`).
+    monkeypatch.setattr(pig, "fetch_check_unknown_verdict", lambda rid: None)
+    # #25522 : le classement des PRs rouges lit le FIL de chaque PR (une
+    # requete REST) pour y trouver le marqueur `[FROZEN]` et la declaration
+    # `[ASK]`. Les tests qui n'en dependent pas neutralisent la source ;
+    # ceux qui en dependent la patchent eux-memes (cf le fichier #25522).
+    monkeypatch.setattr(pig, "_red_pr_comments", lambda n: [])
 
 
 def _patch_backlog(monkeypatch, prs, states, nits=None):
@@ -1755,6 +1796,40 @@ def test_aggregate_with_unreadable_organ_stays_with_lane(monkeypatch):
     assert {i["check"] for i in out["base_unresolved"]} == {AGG}
 
 
+def test_unreadable_organ_is_not_imputed_to_the_lane_for_foreign_prs(
+        monkeypatch, capsys):
+    """Revue `myia-po-2023` (30/10) : la sortie ne dit plus « le rouge RESTE
+    a la lane » pour des PRs qui sont d'autres lanes.
+
+    L'echantillon etranger entre dans le meme seau `base_unresolved` que les
+    PRs de la lane (le garde n'interroge les etats que de la lane ;
+    l'echantillon des 16 PRs etrangeres n'est paye qu'en complement).
+    L'affichage confondait les deux lots : la phrase « le rouge RESTE a la
+    lane » ne vaut que pour les PRs de la lane, et une lane qui lisait six
+    numeros etrangers est alle chercher un defaut d'attribution inexistant.
+    """
+    _patch_organs(monkeypatch, {})       # aucun organe lisible
+    _patch_backlog(monkeypatch, [
+        _pr(1, "myia-po-2025:CoursIA", 30),
+        _pr(2, "myia-po-2026:CoursIA", 30),
+    ], {1: _agg_red(111), 2: _agg_red(222)})
+    out = pig.red_backlog("myia-po-2025:CoursIA", 24, count_threshold=3)
+    entry = [i for i in out["base_unresolved"] if i["check"] == AGG][0]
+    assert entry["prs"] == [1, 2]
+    assert entry["prs_lane"] == [1]
+    assert entry["prs_foreign"] == [2]
+
+    pig.print_base_inherited(out)
+    printed = capsys.readouterr().out
+    lignes = [l for l in printed.splitlines() if l.strip().startswith("- ")]
+    assert len(lignes) == 2
+    assert "#1" in lignes[0] and "#2" in lignes[1]
+    # « RESTE a la lane » n'est prononce que pour la PR de la lane ;
+    # la PR etrangere est dite etrangere.
+    assert "RESTE a la lane" in printed.split("#2")[0]
+    assert "d'AUTRES lanes" in printed.split("#2")[1]
+
+
 def test_untagged_pr_never_corroborates(monkeypatch):
     """Fail-closed #14537 : sans tag de lane lisible, hors corroboration.
 
@@ -1829,9 +1904,15 @@ def _dwell_state(run_id):
 
 
 def _patch_dwell(monkeypatch, dwell_by_run):
-    """Remplace la lecture d'annotation : id -> dict de plancher, ou None."""
-    monkeypatch.setattr(pig, "fetch_check_dwell",
-                        lambda rid: dwell_by_run.get(rid))
+    """Remplace la lecture d'annotation : id -> dict de plancher, ou None.
+
+    La lecture des verdicts d'etat passe par `fetch_check_unknown_verdict`
+    (DWELL **ou** INCONCLUSIVE, #26564) ; le plancher y porte son `state`.
+    """
+    def _by_run(rid):
+        dwell = dwell_by_run.get(rid)
+        return {"state": "dwell", **dwell} if dwell else None
+    monkeypatch.setattr(pig, "fetch_check_unknown_verdict", _by_run)
 
 
 def _patch_gh_annotations(monkeypatch, messages):
@@ -1855,7 +1936,8 @@ def test_dwell_banner_is_parsed_from_the_check_run_annotation(monkeypatch):
     # #16092 : lift_at = premier sweep :07 STRICTEMENT posterieur au plancher
     # brut (12:14:44 + 120 min = 14:14:44 -> 15:07), pas le plancher lui-meme.
     assert dwell == {"head_at": "2026-09-13T12:14:44Z", "dwell_min": 120,
-                     "remaining_min": 113, "lift_at": "2026-09-13T15:07:00Z"}
+                     "remaining_min": 113, "lift_at": "2026-09-13T15:07:00Z",
+                     "state": "dwell"}
 
 
 def test_dwell_banner_control_negative_fail_and_unreadable(monkeypatch):
@@ -1937,6 +2019,7 @@ def test_dwell_pr_leaves_the_red_backlog_and_is_reported(monkeypatch):
     assert out["base_inherited"] == []
     assert out["base_unresolved"] == []          # rien d'illisible : pas un fail-closed
     assert out["dwell_waiting"] == [{"number": 1, "check": "PR gate",
+                                     "state": "dwell",
                                      "lift_at": "2026-09-13T14:14:44Z",
                                      "remaining_min": 113}]
 
@@ -1977,6 +2060,152 @@ def test_print_dwell_waiting_says_the_only_gesture_is_waiting(capsys):
     assert "gh run rerun" in out
     assert "aucun geste" not in out
     assert "balayage horaire" not in out
+    # Silence total quand il n'y a rien : pas de section vide a lire.
+    assert pig.print_dwell_waiting({"dwell_waiting": []}) is None
+    assert capsys.readouterr().out == ""
+
+
+# --- #26564 : le verdict INCONCLUSIVE (quota d'installation epuisee) -------
+#
+# Message REEL emis par `pr_gate.py` (emetteur : `QuotaInconclusive`), rendu
+# en `::warning::[pr-gate] ...` sur le check-run. L'etat des checks est
+# INCONNU, pas faux : le rendre comme un rouge sans cause a reparer
+# envoyait la lane chercher dans son diff un defaut inexistant.
+#
+# L'INCONCLUSIVE est un ETAT comme le DWELL : la lecture des deux est dans
+# `scripts/ci/gate_verdicts.py`, et le picker n'en garde que l'appel.
+
+INCONCLUSIVE_ANN = (
+    "[pr-gate] INCONCLUSIVE -- quota d'installation GitHub App epuisee : "
+    "l'etat des checks est INCONNU, pas faux. REJOUABLE : relancer la jambe "
+    "(`gh run rerun <run_id> --job <job_id>`) apres le reset horaire, ou "
+    "attendre le balayage `pr-gate-stale-sweep`. Source : HTTP 403 "
+    "installation quota exhausted"
+)
+
+
+def _inconclusive_state(run_id):
+    """Etat rouge dont l'agregateur porte un check-run id (annotation lisible)."""
+    st = _state(checks=[("PR gate", "FAILURE", True)])
+    st["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"][
+        "nodes"][0]["databaseId"] = run_id
+    return st
+
+
+def _patch_unknown(monkeypatch, verdict_by_run):
+    """Remplace la lecture des verdicts d'etat : id -> dict, ou None."""
+    monkeypatch.setattr(pig, "fetch_check_unknown_verdict",
+                        lambda rid: verdict_by_run.get(rid))
+
+
+def test_inconclusive_verdict_is_parsed_from_the_check_run_annotation(monkeypatch):
+    """La surface existe et porte le verdict + son motif.
+
+    Sans cette lecture, « il n'y a rien a reparer » et « je n'ai pas pu lire »
+    rendent le meme `[]` -- et c'est le second que la lane subit (elle reçoit
+    un rouge sans cause). Message de reference = emission reelle du gate.
+    """
+    _patch_gh_annotations(monkeypatch, [INCONCLUSIVE_ANN])
+    verdict = pig.fetch_check_unknown_verdict(123456789)
+    assert verdict is not None
+    assert verdict["state"] == "inconclusive"
+    assert verdict["kind"] == "quota-installation"
+    assert "quota d'installation" in verdict["detail"]
+
+
+def test_inconclusive_control_negative_fail_and_unreadable(monkeypatch):
+    """Controle NEGATIF : un FAIL nomme et une panne ne sont pas INCONCLUSIVE.
+
+    Sans ce controle, un detecteur qui rendrait un dict sur n'importe quelle
+    annotation ferait passer le test precedent avec un motif faux -- et
+    l'annulation de cause emporterait les vrais rouges avec elle.
+    """
+    _patch_gh_annotations(monkeypatch, [FAIL_ANN])
+    assert pig.fetch_check_unknown_verdict(1) is None
+    # Annotation d'organe : ce n'est pas un etat inconclusif non plus.
+    _patch_gh_annotations(monkeypatch, ["Organes bloquants en echec : perimeter"])
+    assert pig.fetch_check_unknown_verdict(2) is None
+    # Lecture impossible : None, et l'appelant retombe sur le fail-closed.
+    def _raise_gh(cmd, **kwargs):
+        raise OSError("gh indisponible")
+    monkeypatch.setattr(pig.subprocess, "run", _raise_gh)
+    assert pig.fetch_check_unknown_verdict(3) is None
+
+
+def test_inconclusive_red_is_not_a_repairable_cause():
+    """Le fond de #26564 : la lane ne recoit PLUS de cause a reparer.
+
+    Le verdict INCONCLUSIVE ne nomme aucun organe : sans la lecture, le
+    fail-closed le rendait a la lane, qui partait chercher dans son diff une
+    cause inexistante (quota epuise n'est pas un defaut de diff). Il rejoint
+    la MEME categorie que le DWELL : un etat, pas un defaut.
+    """
+    state = _inconclusive_state(123456789)
+    info = {"state": "inconclusive", "kind": "quota-installation",
+            "detail": "quota epuise"}
+    assert pig.blocking_causes(state, dwell_by_name={"PR gate": info}) == []
+    # Controle POSITIF : sans la lecture, le meme etat est bien un rouge.
+    assert pig.blocking_causes(state) == ["check requis en echec : PR gate"]
+
+
+def test_inconclusive_does_not_swallow_the_other_reds_of_the_same_pr():
+    """Un INCONCLUSIVE n'absout pas les vrais rouges qui l'accompagnent."""
+    state = _state(checks=[("PR gate", "FAILURE", True),
+                           ("Scripts Tests (CPU)", "FAILURE", True)])
+    causes = pig.blocking_causes(
+        state, dwell_by_name={"PR gate": {"state": "inconclusive",
+                                           "kind": "quota-installation",
+                                           "detail": "quota epuise"}})
+    assert causes == ["check requis en echec : Scripts Tests (CPU)"]
+
+
+def test_inconclusive_pr_leaves_the_red_backlog_and_is_reported(monkeypatch):
+    """Bout en bout : la PR au seul rouge INCONCLUSIVE sort du refus, et est DITE."""
+    _patch_organs(monkeypatch, {})
+    _patch_backlog(monkeypatch, [
+        _pr_with_author(1, "myia-po-2026:CoursIA", 30, "jsboige"),
+    ], {1: _inconclusive_state(111)})
+    _patch_unknown(monkeypatch, {111: {"state": "inconclusive",
+                                       "kind": "quota-installation",
+                                       "detail": "quota epuise"}})
+    out = pig.red_backlog("myia-po-2026:CoursIA", 24, count_threshold=3)
+    assert out["red"] == []
+    assert out["triggers"] == []
+    assert out["dwell_waiting"] == [
+        {"number": 1, "check": "PR gate", "state": "inconclusive",
+         "lift_at": None, "remaining_min": None, "detail": "quota epuise"}]
+
+
+def test_unreadable_inconclusive_still_falls_back_to_the_lane(monkeypatch):
+    """Controle negatif : sans INCONCLUSIVE lisible, le rouge RESTE.
+
+    Une panne reseau n'est pas un etat inconclusif : la confondre
+    acquitterait la lane d'un rouge qu'elle doit reparer.
+    """
+    _patch_organs(monkeypatch, {})
+    _patch_unknown(monkeypatch, {111: None})
+    _patch_backlog(monkeypatch, [
+        _pr_with_author(1, "myia-po-2026:CoursIA", 30, "jsboige"),
+    ], {1: _inconclusive_state(111)})
+    out = pig.red_backlog("myia-po-2026:CoursIA", 24, count_threshold=3)
+    assert [r["number"] for r in out["red"]] == [1]
+    assert out["dwell_waiting"] == []
+
+
+def test_print_inconclusive_waiting_says_the_only_gesture_is_the_replay(capsys):
+    """La sortie humaine doit porter le geste : rejouer, ne pas pousser.
+
+    Un push ne rejoue pas un quota epuise : il consomme un cycle et laisse le
+    rouge en place.
+    """
+    pig.print_dwell_waiting({"dwell_waiting": [
+        {"number": 26551, "check": "PR gate", "state": "inconclusive",
+         "detail": "quota d'installation epuisee"}]})
+    out = capsys.readouterr().out
+    assert "#26551" in out
+    assert "INCONNU" in out
+    assert "gh run rerun" in out
+    assert "NE PAS pousser" in out
     # Silence total quand il n'y a rien : pas de section vide a lire.
     assert pig.print_dwell_waiting({"dwell_waiting": []}) is None
     assert capsys.readouterr().out == ""
@@ -2827,13 +3056,19 @@ def test_file_saturation_not_detected_when_not_mergeable():
 
 
 def test_file_saturation_trigger_in_red_backlog(monkeypatch):
-    """Le 4ᵉ declencheur remonte dans `triggers` quand au moins une PR de la
-    lane est file-saturee et a l'age du seuil.
+    """La file-saturation devient une CLASSE, plus un trigger (#25522).
 
-    Ce test est l'integration : `red_backlog` doit appeler `blocking_causes`
-    avec `age_hours` et `saturation_hours` derives du seuil, et ajouter
-    `"file_saturation"` aux triggers. C'est ce qui rend le narrow
-    diagnostique enfin visible a la lane.
+    #12830 demandait que le narrow soit VISIBLE pour la lane : elle l'est,
+    mais par la porte de la classification. #25522 range explicitement
+    `file_saturation` dans la classe `infra` -- le geste est un commentaire
+    + `--ignore-red`, la lane ne peut pas le reparer, et la PR ne doit donc
+    pas RETENIR le tapis (seule la classe `lane` arme `nits`, `aged` et
+    `count`).
+
+    Le test passe donc de « le trigger existe » a « la classe est `infra`,
+    la cause est rendue dans la liste « en attente d'autrui », le tapis
+    n'est pas retenu ». L'intention de #12830 (la visibilite du narrow) est
+    preservee : la cause est toujours rendue, avec sa PR.
     """
     red = _state_with_started_at(checks=[
         ("PR gate", "PENDING", True),
@@ -2845,14 +3080,13 @@ def test_file_saturation_trigger_in_red_backlog(monkeypatch):
     ], {1: red, 2: red})
     out = pig.red_backlog("myia-po-2026:CoursIA", 24, count_threshold=10)
     # La PR #1 est file-saturee (28 h > 24 h, tous PENDING, MERGEABLE).
-    # La PR #2 ne l'est pas (2 h < 24 h).
-    assert "file_saturation" in out["triggers"]
-    assert any(any("file_saturation" in c for c in r["causes"])
-               for r in out["red"] if r["number"] == 1)
-    # Et l'ordre respecte la docstring : file_saturation precede `aged`
-    # dans la liste des triggers (les deux sont vrais ici, file_saturation
-    # doit apparaitre AVANT `aged`).
-    assert out["triggers"].index("file_saturation") < out["triggers"].index("aged")
+    # La PR #2 ne l'est pas (2 h < 24 h) et n'a donc aucune cause.
+    assert out["triggers"] == []
+    assert out["red"] == []
+    waiting = {item["number"]: item for item in out["waiting_others"]}
+    assert waiting[1]["class"] == "infra"
+    assert any("file_saturation" in c for c in waiting[1]["causes"])
+    assert out["red_classes"]["1"]["class"] == "infra"
 
 
 def test_file_saturation_signature_backward_compatible():
@@ -3173,6 +3407,19 @@ def test_file_saturation_requires_at_least_one_required_check():
     ])
     assert pig.file_saturation_cause(s, 30.0, 24.0) is None
 
+
+def test_33415_infer_genre_notebook_rust_borne_au_mot() -> None:
+    r"""#33415 (Q46, reserve ai-01) : la regle `notebook-rust` borne `rust` au mot
+    entier et passe avant la regle generique `notebook`.
+
+    Sans la borne, « trust region » (methode d'optimisation) contient `rust`
+    et un carnet Python etait infere `notebook-rust`.
+    """
+    assert pig.infer_genre("notebook Rust", []) == "notebook-rust"
+    assert pig.infer_genre("CSP-10-Optimisation-Z3-Rust.ipynb : notebook jumeau", []) == "notebook-rust"
+    assert pig.infer_genre("notebook trust region", []) == "notebook-python"
+
+
 # ---------------------------------------------------------------------------
 def test_13972_authoritative_genre_returns_docs_when_body_says_docs() -> None:
     """#13972 : body qui dit Grain: MED/docs -> auteur a declare META.
@@ -3415,8 +3662,8 @@ def test_14591_volet_a_cli_integration_prev_genre_autoload(tmp_path, monkeypatch
     """#14591 Volet A : CLI --csv-state auto-applique --prev-genre.
 
     On appelle main() avec --csv-state etat present, SANS --prev-genre
-    explicite, et on verifie que le print indique que prev_genre est
-    auto-applique depuis le CSV. Avant le patch, le picker ignorait le CSV.
+    explicite, et on verifie que le diagnostic stderr indique que prev_genre
+    est auto-applique depuis le CSV. Avant le patch, le picker ignorait le CSV.
     """
     csv_path = tmp_path / "picker_state.csv"
     csv_path.write_text(
@@ -3440,9 +3687,9 @@ def test_14591_volet_a_cli_integration_prev_genre_autoload(tmp_path, monkeypatch
         f"--csv-state={csv_path}",
     ])
     assert rc == 1, f"absent du pool ouvert doit retourner 1, rc={rc}"
-    captured = capsys.readouterr().out
+    captured = capsys.readouterr().err
     assert "prev-genre auto-applique depuis CSV" in captured, (
-        f"auto-apply absent. Sortie: {captured[:400]}"
+        f"auto-apply absent. Diagnostic: {captured[:400]}"
     )
     assert "guard|tooling" in captured
 
@@ -3535,6 +3782,162 @@ def test_orphan_report_neg2_marker_on_fleet_branch_stays(monkeypatch):
         _untagged_pr(13, branch="feature/x", body="Hors flotte\n"),
     ], {13: red})
     assert [r["number"] for r in pig.unattributed_blocked_prs()] == [13]
+
+
+# --- #22362 : une PR de FORK n'est pas du travail de lane --------------------
+# Mesure fondatrice du 2026-10-26 : le tirage imprimait « Portee : 1 autre(s)
+# PR(s) bloquee(s) (#22362) n'ont pas de tag `Grain:` lisible ... Leur tag
+# manquant est lui-meme le defaut a corriger. » Or #22362 est une contribution
+# publique -- auteur `snakechoc`, tete `snakechoc/CoursIA` -> base
+# `jsboige/CoursIA`, body = gabarit vierge. Le gate `variation_tag_required.py`
+# exclut les forks par construction (regle 4 de sa docstring, « We never see a
+# fork body ») : l'absence de tag y est la forme NORMALE. Poser un `Grain:`
+# dessus inventerait une imputabilite.
+# Le predicat retenu est le champ GitHub `isCrossRepository`, pas une
+# heuristique locale (un fork ne se devine ni au nom d'auteur -- `jsboige` est
+# le login de poussee partage -- ni a la branche, qui est libre).
+
+
+def test_is_cross_repository_pr_reads_the_github_field():
+    """Predicat : le champ GitHub, et rien d'autre.
+
+    Champ absent (forme partielle, mock ancien) -> `False`. Le sens inverse
+    (traiter l'inconnu comme un fork) retirerait de la file de vraies PRs du
+    depot a reparer : c'est le sens dangereux, refuse ici explicitement.
+    """
+    assert pig.is_cross_repository_pr({"isCrossRepository": True}) is True
+    assert pig.is_cross_repository_pr({"isCrossRepository": False}) is False
+    assert pig.is_cross_repository_pr({}) is False
+    assert pig.is_cross_repository_pr(None) is False
+
+
+def test_fork_pr_excluded_from_orphans_report(monkeypatch):
+    """#22362, controle NEGATIF : une PR de fork bloquee sort de la file.
+
+    La population est celle du cas reel : une PR de fork, untagged, bloquee.
+    Sur le code d'avant, elle etait listee (mesure : `[20]`) -- ce test est
+    donc rouge avant le fix, et vert apres.
+    """
+    red = _state(checks=[("PR gate", "FAILURE", True)])
+    _patch_backlog(monkeypatch, [
+        _untagged_pr(20, author="snakechoc",
+                     branch="EX-0433-exercice-1",
+                     body="## Resume\n\nGabarit de TP non rempli\n"),
+    ], {20: dict(red, isCrossRepository=True)})
+    assert pig.unattributed_blocked_prs() == []
+
+
+def test_orphan_report_positive_control_same_repo_untagged_stays(monkeypatch):
+    """#22362, controle POSITIF : une untagged bloquee du depot reste listee.
+
+    Les DEUX PRs sont dans la meme population : la fork sort, celle du depot
+    reste. Un predicat qui viderait la file (always-True) passerait le controle
+    negatif ci-dessus mais rougirait ici -- c'est ce que ce test protege.
+    """
+    red = _state(checks=[("PR gate", "FAILURE", True)])
+    _patch_backlog(monkeypatch, [
+        _untagged_pr(20, author="snakechoc", branch="EX-0433-exercice-1"),
+        _untagged_pr(21, author="jsboige", branch="feature/x"),
+    ], {20: dict(red, isCrossRepository=True),
+        21: dict(red, isCrossRepository=False)})
+    assert [r["number"] for r in pig.unattributed_blocked_prs()] == [21]
+
+
+# --- #23732 : une PR de TP STUDIANTE relayee n'est pas du travail de lane ----
+# Meme classe que #22362 ci-dessus, prise par l'autre bout : le groupe n'a pas
+# pu ouvrir de PR depuis son fork, l'enseignant a pousse le carnet LUI-MEME
+# dans `jsboige/CoursIA`. `isCrossRepository` vaut alors `False`, donc
+# l'exemption fork ne les attrape pas -- mesure du 2026-10-31 : le tirage
+# imprimait « Portee : 2 autre(s) PR(s) bloquee(s) (#22969, #22991) ... Leur
+# tag manquant est lui-meme le defaut a corriger » sur deux rendus dont le
+# corps dit « Comme pour toute PR de TP, le tag Grain et les checklists
+# internes ne s'appliquent pas » (student-pr-reviews.md).
+# Le predicat est la DECLARATION en PREMIERE LIGNE du corps, et rien d'autre :
+# une PR de lane qui mentionne un TP plus bas doit rester dans la file
+# (controle negatif ci-dessous). Le sens dangereux -- retirer de la file une
+# vraie PR de flotte a reparer -- est donc ferme par construction.
+
+# Premiere ligne reelle des deux corps mesures (verbatim, tronquee au premier
+# point pour ne pas figer une phrase qui n'a pas de role dans le predicat).
+REAL_TP_HEAD = ("PR de TP étudiante **relayée par l'enseignant**. Le groupe "
+                "n'a pas réussi à ouvrir la PR depuis son fork.")
+
+
+def test_is_student_tp_pr_reads_the_declaration_line():
+    """Predicat : la premiere ligne non vide, et rien d'autre."""
+    assert pig.is_student_tp_pr({"body": REAL_TP_HEAD + "\n\n## Summary\n"}) is True
+    # Decorations markdown usuelles devant la declaration : toujours en tete.
+    assert pig.is_student_tp_pr({"body": "> " + REAL_TP_HEAD}) is True
+    assert pig.is_student_tp_pr({"body": "\n\n  " + REAL_TP_HEAD}) is True
+    assert pig.is_student_tp_pr({"body": "PR de TP\n"}) is True
+    # Corps vide, absent, ou sans declaration : pas un rendu de TP.
+    assert pig.is_student_tp_pr({"body": ""}) is False
+    assert pig.is_student_tp_pr({"body": None}) is False
+    assert pig.is_student_tp_pr({}) is False
+    assert pig.is_student_tp_pr({"body": "## Summary\n\nPR de TP etudiante\n"}) is False
+    # Une PR de lane ordinaire ne matche jamais.
+    assert pig.is_student_tp_pr({
+        "body": "Grain: MED/guard -- lane myia-po-2028:CoursIA-2\n"}) is False
+
+
+def test_is_student_tp_pr_couvre_les_marqueurs_de_liste():
+    """Revue Hermes du 2026-10-31 (#23733) : « la couverture des marqueurs de
+    liste dans le bruit de tete -- une classe de faux negatifs latente ».
+
+    Un `lstrip` de caracteres ne sait pas enjamber `1.` ni `[ ]` : la
+    declaration etait invisible des qu'elle etait mise en liste. La couverture
+    est donc mesuree ici, jeton par jeton, y compris composes (`1. [ ]`).
+    """
+    for prefix in ("- ", "* ", "+ ", "1. ", "2) ", "(3) ", "- [ ] ", "- [x] ",
+                   "> - ", "1. [ ] ", "   >  -  ", "`", "``", "- `"):
+        assert pig.is_student_tp_pr({"body": prefix + REAL_TP_HEAD}) is True, prefix
+    # Code span : la revue nommait la forme `` `PR de TP` etudiante `` ; le
+    # backtick de tete est un jeton de bruit comme les autres.
+    assert pig.is_student_tp_pr({"body": "`PR de TP` etudiante relayee\n"}) is True
+    assert pig.is_student_tp_pr({"body": "- [x] `PR de TP` etudiante\n"}) is True
+    # Le sens dangereux reste ferme : une PR de lane qui met un TP en liste
+    # plus bas dans son corps n'est pas un rendu etudiant.
+    assert pig.is_student_tp_pr({
+        "body": "Grain: MED/guard -- lane myia-po-2028:CoursIA-2\n\n"
+                "- PR de TP etudiante relayee\n"}) is False
+
+
+def test_student_tp_pr_excluded_from_orphans_report(monkeypatch):
+    """#23732, controle NEGATIF : un rendu de TP relaye bloquee sort de la file.
+
+    Population du cas reel : untagged, non-draft, `PR gate` rouge,
+    `isCrossRepository: False` (poussee dans le depot). Sur le code d'avant,
+    elle etait listee -- ce test est donc rouge avant le fix, et vert apres.
+    """
+    red = _state(checks=[("PR gate", "FAILURE", True)])
+    _patch_backlog(monkeypatch, [
+        _untagged_pr(22969, branch="tp1-mis-g01-search02b-networkx",
+                     body=REAL_TP_HEAD + "\n\n## Summary\n\n- Cours : EPF\n"),
+        _untagged_pr(22991, branch="tp1-mis-g03-search01-exercice2",
+                     body=REAL_TP_HEAD + "\n\n## Summary\n\n- Cours : EPF\n"),
+    ], {22969: dict(red, isCrossRepository=False),
+        22991: dict(red, isCrossRepository=False)})
+    assert pig.unattributed_blocked_prs() == []
+
+
+def test_orphan_report_positive_control_tp_mention_below_first_line_stays(
+        monkeypatch):
+    """#23732, controle POSITIF : une PR de lane qui PARLE d'un TP reste listee.
+
+    Les DEUX PRs sont dans la meme population et bloquent pour la meme cause ;
+    seule la premiere ligne differe. Un predicat qui chercherait `PR de TP`
+    n'importe ou dans le corps -- ou qui viderait la file (always-True) --
+    passerait le controle negatif ci-dessus mais rougirait ici.
+    """
+    red = _state(checks=[("PR gate", "FAILURE", True)])
+    _patch_backlog(monkeypatch, [
+        _untagged_pr(30, branch="feature/revue-tp",
+                     body="## Summary\n\nRevue d'une PR de TP etudiante.\n"),
+        _untagged_pr(31, branch="feature/autre",
+                     body="Note sur le rendu. Une PR de TP a ete relayee.\n"),
+    ], {30: dict(red, isCrossRepository=False),
+        31: dict(red, isCrossRepository=False)})
+    assert [r["number"] for r in pig.unattributed_blocked_prs()] == [30, 31]
 
 
 # --- #17474 : le plafond de `fetch_open_prs` amputait la traine -------------
@@ -3633,7 +4036,10 @@ def test_the_oldest_blocked_orphan_survives_the_cap(monkeypatch):
 
 def test_unaddressed_review_points_delegue_a_analyse_pr(monkeypatch):
     """La delegation passe par le point d'entree `analyse_pr` de l'organe --
-    un seul assemblage des kwargs, celui du merge-gate."""
+    un seul assemblage des kwargs, celui du merge-gate. Depuis #21882, la
+    passe est parallelisee (pool borne NITS_PASS_WORKERS) : l'ordre d'APPEL
+    de analyse_pr n'est plus garanti (ordonnancement preemptif des threads) --
+    le contrat ici est la delegation et le resultat agrege, pas l'ordre."""
     import check_unaddressed_nits as nits
     calls = []
 
@@ -3643,7 +4049,9 @@ def test_unaddressed_review_points_delegue_a_analyse_pr(monkeypatch):
 
     monkeypatch.setattr(nits, "analyse_pr", fake_analyse_pr)
     assert pig.unaddressed_review_points([15049, 15081]) == {15049: 2, 15081: 2}
-    assert calls == [15049, 15081]
+    # #21882 : sous pool, l'ordre d'appel n'est pas garanti (le dict agrege,
+    # lui, est deterministe) -- on pinnne l'ensemble des appels, pas l'ordre.
+    assert sorted(calls) == [15049, 15081]
 
 
 def test_unaddressed_review_points_derive_de_contrat_visible(monkeypatch):
@@ -3675,7 +4083,11 @@ def test_unaddressed_review_points_pr_illisible_ne_bloque_pas_les_autres(monkeyp
 
     monkeypatch.setattr(nits, "analyse_pr", flaky_analyse_pr)
     assert pig.unaddressed_review_points([15049, 15081]) == {15081: 1}
-    assert calls == [15049, 15081]
+    # #21882 : meme contrat que le test voisin -- sous pool, l'ordre d'appel
+    # n'est pas garanti (le dict agrege, lui, est deterministe) ; on pinne
+    # l'ensemble des appels, pas l'ordre. Rouge CI mesure le 2026-11-01 sur
+    # la tete 01e5fdf : "assert [15081, 15049] == [15049, 15081]".
+    assert sorted(calls) == [15049, 15081]
 
 
 def test_unaddressed_review_points_detail_carries_authors_and_verdict(monkeypatch):
@@ -3709,11 +4121,19 @@ def test_unaddressed_review_points_detail_carries_authors_and_verdict(monkeypatc
     out = pig.unaddressed_review_points_detail([20961, 18829, 15081])
     # auteurs dedoublonnes et tries ; verdict de l'organe ; #18829 evaluee
     # claire garde son count 0 ; 15081 illisible reste ABSENTE.
+    # #25522 : le detail porte desormais `last_reserve_at` (l'horodatage de
+    # la DERNIERE reserve) -- c'est lui qui permet de verifier qu'une
+    # declaration `[ASK]` de la lane est bien posterieure a la reserve
+    # qu'elle repond. Ici les entrees de test n'ont pas d'horodatage : la
+    # valeur est None (fail-closed : sans date lisible, la PR reste
+    # classee `lane`). Contrat etendu explicitement par #25522.
     assert out[20961] == {"count": 3,
                           "authors": ["clusterManager-Myia", "jsboige"],
-                          "verdict": "CONCERNS", "verdict_surface": "review-body"}
+                          "verdict": "CONCERNS", "verdict_surface": "review-body",
+                          "last_reserve_at": None}
     assert out[18829] == {"count": 0, "authors": [],
-                          "verdict": None, "verdict_surface": None}
+                          "verdict": None, "verdict_surface": None,
+                          "last_reserve_at": None}
     assert 15081 not in out
     # la voix n'est cherchee que sur les PRs a points -- pas sur la claire.
     assert calls == [("jsboige/CoursIA", [20961])]
@@ -4139,6 +4559,98 @@ def test_candidate_delivered_revoked_n_est_pas_un_marqueur(monkeypatch):
     assert pig._has_delivered_marker(14373) is False
 
 
+# #19907 predicat 4 : cloture explicite voie 3 (`[DELIVERED] lane ...`,
+# c.15069 cmt 6055717533). Le filtre recent #19768 ne voit que le DERNIER
+# commentaire ; la sonde pleine doit attraper la cloture NON derniere,
+# typiquement suivie d'un ack coordinateur -- c'est le cas mesure du
+# verdict ai-01 du 14/10 (« non implemente dans delivered_signal_reason »).
+_VOIE3_BODY = "[DELIVERED] lane myia-po-2026:CoursIA -- PR #19913"
+
+
+def test_delivered_lane_voie3_arme_la_sonde_pleine(monkeypatch):
+    """Predicat 4 : une cloture voie 3 NON derniere (un ack suit) arme la
+    sonde pleine -- le filtre recent ne la voyait pas par construction."""
+    _patch_gh_transports(
+        monkeypatch, [], issue=_issued_comments(
+            _VOIE3_BODY,
+            "Ack coordinateur, livraison prise en compte."))
+    assert pig._has_delivered_marker(14373) is True
+
+
+def test_delivered_lane_retracte_par_not_delivered_posterieur(monkeypatch):
+    """Meme grammaire d'ETAT que les autres formes : un [NOT-DELIVERED]
+    posterieur (verdict de livraison partielle) remet l'issue sur le tapis."""
+    _patch_gh_transports(
+        monkeypatch, [], issue=_issued_comments(
+            _VOIE3_BODY,
+            "[NOT-DELIVERED] verification first-hand : 2 cellules sur 5."))
+    assert pig._has_delivered_marker(14373) is False
+
+
+def test_delivered_lane_sans_forme_canonique_ne_sarme_pas():
+    r"""La sonde pleine exige `\s+lane\b` : `[DELIVERED]` nu en milieu de
+    commentaires reste au filtre recent #19768 (dernier commentaire) --
+    l'elargir ici ecarterait des grains cites en prose (doc, exemples)."""
+    assert pig._DELIVERED_MARKER_RE.search(_VOIE3_BODY) is not None
+    assert pig._DELIVERED_MARKER_RE.search("[DELIVERED] sans forme lane") is None
+    assert pig._DELIVERED_MARKER_RE.search("merger puis [DELIVERED] lane X") is None
+
+
+def test_citation_delivered_lane_ne_sarme_pas():
+    """Ancrage debut de ligne : un bloc de citation `> [DELIVERED] lane`
+    (le verbatim d'une cloture citee en revue) ne fait pas livraison."""
+    assert pig._DELIVERED_MARKER_RE.search(
+        "> [DELIVERED] lane myia-po-2026:CoursIA -- PR #19913") is None
+
+
+def test_delivered_resolved_short_cause_les_quatre_motifs():
+    """Acceptance 2 : le motif court distingue les 4 predicats sans la
+    phrase pedagogique complete."""
+    assert pig._delivered_resolved_short_cause(
+        "LIVRAISON : SIGNAL LIVRAISON (label `candidate-delivered`) : le "
+        "travail de cette issue est deja livre.") == "label candidate-delivered"
+    assert pig._delivered_resolved_short_cause(
+        "LIVRAISON : SIGNAL LIVRAISON (commentaire `[INFO] "
+        "candidate-delivered` / `[DELIVERED] lane`) : une lane a deja rendu "
+        "la main.") == ("commentaire [INFO] candidate-delivered / "
+                        "[DELIVERED] lane")
+    assert pig._delivered_resolved_short_cause(
+        "LIVRAISON : SIGNAL LIVRAISON (PR MERGEE <90j) : une PR MERGEE "
+        "recente cite cette issue.") == "PR MERGEE <90j"
+    assert pig._delivered_resolved_short_cause(
+        "LIVRAISON (recent) : marqueur de cloture sur le dernier "
+        "commentaire ([DELIVERED] / [RELEASED] / [FROZEN] / [INFO] "
+        "candidate-delivered). Candidat remplace.") == (
+        "marqueur de cloture sur le dernier commentaire")
+
+
+def test_print_delivered_resolved_lines_une_ligne_par_candidat(capsys):
+    """Acceptance 2 : une ligne `ECARTE (delivered-resolved): #N -- motif`
+    par candidat livre, AVANT les picks -- les retraits non-livraison (EN
+    COURS) et le motif recent ne polluent pas la sortie."""
+    withheld = [
+        ({"number": 19741}, "LIVRAISON : SIGNAL LIVRAISON (label "
+         "`candidate-delivered`) : deja livre. Candidat remplace."),
+        ({"number": 16031}, "LIVRAISON : SIGNAL LIVRAISON (PR MERGEE <90j) : "
+         "citee. Candidat remplace."),
+        ({"number": 10643}, "LIVRAISON (recent) : marqueur de cloture sur le "
+         "dernier commentaire. Candidat remplace."),
+        ({"number": 12345}, "EN COURS : PR ouverte couvrante. Candidat "
+         "remplace."),
+    ]
+    pig.print_delivered_resolved_lines(withheld, indent="   ")
+    out = capsys.readouterr().out.splitlines()
+    ecartees = [l for l in out if "delivered-resolved" in l]
+    assert len(ecartees) == 3
+    assert ecartees[0] == ("   ECARTE (delivered-resolved): #19741 -- "
+                           "label candidate-delivered")
+    assert ecartees[1] == ("   ECARTE (delivered-resolved): #16031 -- "
+                           "PR MERGEE <90j")
+    assert ecartees[2] == ("   ECARTE (delivered-resolved): #10643 -- "
+                           "marqueur de cloture sur le dernier commentaire")
+    assert not any("#12345" in l for l in out)
+
+
 def test_corps_contradictoire_la_retractation_l_emporte(monkeypatch):
     """Choix documente (`_delivered_state`) : un corps portant les DEUX formes
     est contradictoire, la retractation l'emporte -- c'est le geste delibere,
@@ -4407,6 +4919,76 @@ def test_marker_no_match_discursive_mention(monkeypatch):
     assert picks[0]["klass"] == "grain"
 
 
+# --- #21949 : marqueur de cloture prefixe d'un TITRE markdown --------------
+# Mesure (draw c354 du 2026-10-22) : #20445 portait son `[INFO]
+# candidate-delivered` en DERNIER commentaire, mais sous un titre
+# (`## [INFO] candidate-delivered -- lane ...`). L'ancre `^\s*` n'accepte pas
+# `#`, aucune alternative ne matchait, et le grain mort revenait en tete du
+# tapis. Le prefixe de titre est une forme COURANTE de redaction (commentaire
+# structure en sections), pas une forme exotique.
+
+
+def test_delivered_state_heading_prefixed_marker():
+    """`## [INFO] candidate-delivered` est un marqueur, pas une citation.
+
+    Forme relevee sur #20445 (dernier commentaire, 2026-10-21T08:14:44Z) :
+    c'est elle qui a fait resservir une issue deja livree."""
+    assert pig._delivered_state([
+        "Voici mon rapport.\n\n## [INFO] candidate-delivered — lane "
+        "myia-po-2023:CoursIA\n\nDetails ci-dessous.",
+    ]) is True
+
+
+def test_delivered_state_heading_prefixed_revocation():
+    """Une retractation TITREE retracte : sans ca elle ne defaisait rien.
+
+    Le sens est porte par l'ORDRE (`_delivered_state`), pas par la forme :
+    une retractation titree doit donc desarmer un marqueur anterieur."""
+    assert pig._delivered_state([
+        "[INFO] candidate-delivered — livraison complete.",
+        "## [NOT-DELIVERED] — verification ulterieure : livraison partielle.",
+    ]) is False
+
+
+def test_recent_marker_heading_prefixed_closure_is_seen(monkeypatch):
+    """Le filtre bon marche (#19768) voit aussi un en-tete titre.
+
+    `_RECENT_DELIVERY_MARKER_RE` est la grammaire qui ecarte SANS consommer
+    le budget de sonde de livraison : un `### [DELIVERED]` non vu coutait une
+    sonde pleine, voire laissait passer le candidat."""
+    calls = []
+    _patch_gh_dispatch(
+        calls, monkeypatch, pr_payload=[],
+        comments_payload={"comments": [
+            _delivered_marker_comment(
+                body="### [DELIVERED] lane myia-po-2025:CoursIA — PR #21999"),
+        ]})
+    assert pig.has_recent_delivery_marker(20445) is True
+
+
+def test_released_heading_prefixed_is_recognised():
+    """`## [RELEASED] ... acceptance deja couverte` : 3e grammaire de la meme
+    famille (`_RELEASED_HEADER_RE`, #20351)."""
+    assert pig._released_covers_acceptance(
+        "## [RELEASED] lane myia-po-2025:CoursIA — acceptance deja couverte "
+        "par la PR #21888."
+    ) is True
+
+
+def test_heading_prefix_tolerance_is_bounded():
+    """La tolerance s'arrete a 1-6 dieses, et une prose reste hors du filet.
+
+    Sans cette borne, autoriser un prefixe reviendrait a retirer l'ancre de
+    debut de ligne -- le temoin negatif ci-dessous le mesure."""
+    assert pig._DELIVERED_MARKER_RE.search("# [INFO] candidate-delivered — x")
+    assert pig._DELIVERED_MARKER_RE.search(
+        "###### [INFO] candidate-delivered — x")
+    assert not pig._DELIVERED_MARKER_RE.search(
+        "####### [INFO] candidate-delivered — x")
+    assert not pig._DELIVERED_MARKER_RE.search(
+        "Le mot ### [INFO] candidate-delivered apparait ici en pleine phrase.")
+
+
 # --- Geste 3 #18203 : `weight()` mesure le delaissement sur la DERNIERE ----
 # livraison reelle (PR mergée qui cite l'issue), pas sur `updatedAt`.
 # -----------------------------------------------------------------------------
@@ -4535,7 +5117,7 @@ def test_main_idle_since_delivery_falls_back_to_idle_on_fetch_error(monkeypatch)
 # #16372, #14549) le 2026-10-07, parce que le plafond de la sonde pleine
 # (16 unites, partage avec la sonde de PR couvrante) etait deja epuise.
 # Tous quatre portaient pourtant un marqueur de cloture identifiable sur
-# le DERNIER commentaire (`[DELIVERED]`, `[RELEASED]`, gel coordinateur).
+# le DERNIER commentaire (`[DELIVERED]`, gel coordinateur).
 # Le fix ajoute un filtre bon marche qui lit un seul commentaire, n'est
 # PAS couvert par `DELIVERED_SIGNAL_MAX_PROBES`, et ecarte le candidat
 # sans consommer une sonde pleine.
@@ -4570,13 +5152,73 @@ def test_recent_delivery_marker_DELIVERED_true(monkeypatch):
     assert pig.has_recent_delivery_marker(12345) is True
 
 
-def test_recent_delivery_marker_RELEASED_true(monkeypatch):
-    """#19768 : `[RELEASED]` en tete du DERNIER commentaire -> ecarte."""
+def test_recent_delivery_marker_RELEASED_false(monkeypatch):
+    """#21721 : `[RELEASED]` en tete du DERNIER commentaire -> **PAS** ecarte.
+
+    Le test de #19768 affirmait l'inverse : un `[RELEASED]` ecarte l'item
+    du tapis. C'etait le defaut mesure : `[RELEASED]` dit qu'une lane REND
+    LA MAIN, le plus souvent sur une BARRIERE reelle (GPU-only,
+    vision-only), et l'item redevient alors servable par la flotte --
+    « l'issue sautee reste en tete pour le tirage suivant ». L'ecarter
+    definitivement, c'etait perdre le grain.
+
+    Mesure fondatrice (issue #21721, 2026-10-21) : sur le pool ouvert, 31
+    items portent un en-tete `[RELEASED]` en dernier commentaire, et 0
+    d'entre eux portent un motif de couverture d'acceptance.
+
+    Le cas « `[RELEASED] ... acceptance deja couverte » (une livraison) est
+    tranche par la SONDE PLEINE (#21720), qui lit tous les commentaires :
+    ce filtre bon marche ne l'invente pas.
+    """
     monkeypatch.setattr(pig.subprocess, "run",
                         _FakeRecentComments([
                             {"body": "[RELEASED] lane myia-po-2023:CoursIA"},
                         ]).run)
+    assert pig.has_recent_delivery_marker(12345) is False
+
+
+def test_recent_delivery_marker_RELEASED_with_DELIVERED_true(monkeypatch):
+    """#21721 : un dernier commentaire qui pose `[RELEASED]` ET `[DELIVERED]`
+    reste ecarte -- le marqueur de cloture l'emporte sur la main rendue.
+    """
+    monkeypatch.setattr(pig.subprocess, "run",
+                        _FakeRecentComments([
+                            {"body": "[DELIVERED] lane myia-po-2023:CoursIA\n"
+                                     "[RELEASED] lane myia-po-2023:CoursIA"},
+                        ]).run)
     assert pig.has_recent_delivery_marker(12345) is True
+
+
+def test_recent_delivery_marker_RELEASED_mention_discursive_false(monkeypatch):
+    """Controle negatif : un `[RELEASED]` cite en milieu de ligne (mention
+    de prose) ne matchait deja pas -- le controle est conserve pour
+    verrouiller le comportement d'ancrage.
+    """
+    monkeypatch.setattr(pig.subprocess, "run",
+                        _FakeRecentComments([
+                            {"body": "Le voisin a poste [RELEASED] hier, mais "
+                                     "celui-ci n'est pas rendu."},
+                        ]).run)
+    assert pig.has_recent_delivery_marker(12345) is False
+
+
+def test_recent_marker_regex_excludes_only_closure_headers():
+    """#21721 : le filtre bon marche reconnait les en-tetes de CLOTURE
+    (`[DELIVERED]`, `[FROZEN]`) et rien d'autre. `[RELEASED]` n'en est pas un :
+    une main rendue laisse l'item servable.
+
+    Ce test porte sur la REGEX elle-meme (et non sur une sonde injectee) :
+    c'est elle que le tapis appelle en production.
+    """
+    rx = pig._RECENT_DELIVERY_MARKER_RE
+    assert rx.search("[DELIVERED] lane myia-po-2028:CoursIA") is not None
+    assert rx.search("[FROZEN] par coordinateur") is not None
+    assert rx.search("[RELEASED] lane myia-po-2028:CoursIA") is None
+    # `[INFO] candidate-delivered` n'est pas un en-tete de ce filtre : il a
+    # sa propre grammaire (`_DELIVERED_MARKER_RE`), plus large.
+    assert rx.search("[INFO] candidate-delivered -- lane X") is None
+    assert pig._DELIVERED_MARKER_RE.search(
+        "[INFO] candidate-delivered -- lane X") is not None
 
 
 def test_recent_delivery_marker_FROZEN_true(monkeypatch):
@@ -4655,19 +5297,68 @@ def test_recent_delivery_marker_absent_false(monkeypatch):
     assert pig.has_recent_delivery_marker(12345) is False
 
 
-def test_recent_delivery_marker_uniquement_dans_commentaires_anciens(monkeypatch):
-    """#19768 : un marqueur sur un ANCIEN commentaire ne suffit pas.
-
-    Seule la position dans le DERNIER commentaire compte -- un marqueur
-    enfoui au milieu du fil est signe d'un ancien etat, pas d'une
-    cloture recente. Le filtre recent regarde le DERNIER, pas tous.
-    """
+def test_recent_delivery_marker_survit_a_un_commentaire_neutre(monkeypatch):
+    """Un commentaire neutre posterieur ne revoque pas une livraison."""
     monkeypatch.setattr(pig.subprocess, "run",
                         _FakeRecentComments([
-                            {"body": "[DELIVERED] (vieux, mais conteste)"},
-                            {"body": "Reouverture suite a un autre signal."},
+                            {"body": "[DELIVERED] lane myia-po-2025:CoursIA -- PR #21537"},
+                            {"body": "Question de suivi sans marqueur de protocole."},
+                        ]).run)
+    assert pig.has_recent_delivery_marker(12345) is True
+
+
+def test_recent_delivery_marker_retracte_redevient_servable(monkeypatch):
+    """La retractation explicite annule un marqueur historique."""
+    monkeypatch.setattr(pig.subprocess, "run",
+                        _FakeRecentComments([
+                            {"body": "[DELIVERED] lane myia-po-2025:CoursIA -- PR #21537"},
+                            {"body": "[NOT-DELIVERED] verification first-hand : livraison partielle."},
+                            {"body": "Question neutre posterieure."},
                         ]).run)
     assert pig.has_recent_delivery_marker(12345) is False
+
+
+def test_markers_cites_dans_une_fence_ne_modifient_pas_etat(monkeypatch):
+    """Un marqueur documente dans une fence n'est pas emis par le fil."""
+    monkeypatch.setattr(pig.subprocess, "run",
+                        _FakeRecentComments([
+                            {"body": "`````\n[DELIVERED] lane myia-po-2025:CoursIA -- PR #21537\n`````"},
+                            {"body": "Question de suivi sans marqueur de protocole."},
+                        ]).run)
+    assert pig.has_recent_delivery_marker(12345) is False
+
+
+def test_released_cite_dans_un_claim_n_est_pas_une_livraison(monkeypatch):
+    """Le texte d'un claim qui explique `[RELEASED]` ne le pose pas."""
+    monkeypatch.setattr(pig.subprocess, "run",
+                        _FakeRecentComments([
+                            {"body": ("[CLAIMED] lane myia-po-2028:CoursIA -- "
+                                      "la consigne est d'ecrire `[RELEASED]` "
+                                      "avec acceptance deja couverte")},
+                            {"body": ("`````\n[RELEASED] lane myia-po-2028:CoursIA "
+                                      "-- acceptance deja couverte\n`````")},
+                        ]).run)
+    assert pig.has_recent_delivery_marker(12345) is False
+
+def test_recent_delivery_marker_survit_au_commentaire_neutre(monkeypatch):
+    monkeypatch.setattr(pig.subprocess, "run", _FakeRecentComments([
+        {"body": "[DELIVERED] lane po:CoursIA -- PR #1"},
+        {"body": "Question de suivi."},
+    ]).run)
+    assert pig.has_recent_delivery_marker(12345) is True
+
+
+def test_recent_delivery_marker_ignore_tranche_et_respecte_retractation(monkeypatch):
+    tranche = "[DELIVERED] lane po:CoursIA -- PR #1 -- paths: scripts/**"
+    for bodies, expected in [([tranche, "neutre"], False),
+                             (["[DELIVERED] -- paths: a.py", "neutre"], False),
+                             (["[DELIVERED] paths: a.py"], False),
+                             (["[DELIVERED] -- termine\npaths: a.py"], True),
+                             (["[INFO] candidate-delivered", tranche], True),
+                             (["[INFO] candidate-delivered", "[NOT-DELIVERED]", tranche], False)]:
+        monkeypatch.setattr(pig.subprocess, "run", _FakeRecentComments(
+            [{"body": body} for body in bodies]).run)
+        assert pig.has_recent_delivery_marker(12345) is expected
 
 
 def test_recent_delivery_marker_mention_discursive_exclue(monkeypatch):
@@ -4805,8 +5496,8 @@ def test_draw_unclaimed_filtre_recent_false_enchaine_sur_sonde_pleine(monkeypatc
 
 # --- Geste 4 #19907 : 3e surface de livraison (PR MERGEE <90j citant #N) -----
 #
-# Cas fondateur (2026-10-08, cycles c.1450..c.1453, Tell c.1392 picker-delivered
-# gap confirme 9x) : 24-28 cycles successifs sans grain actionnable. Le label
+# Cas fondateur (2026-10-08, cycles c.1450..c.1453, gap picker-delivered
+# confirme 9x) : 24-28 cycles successifs sans grain actionnable. Le label
 # `candidate-delivered` est retracte par le sweep post-merge au-dela de
 # l'activite recente (#15744), et le marqueur `[INFO] candidate-delivered`
 # n'est poste que par les lanes qui refutent. Restait la PR MERGEE comme
@@ -4976,3 +5667,614 @@ def test_merged_pr_signal_anchor_substring_no_false_positive(monkeypatch):
     )
 
 
+def _forbid_network(*_a, **_kw):
+    raise AssertionError(
+        "la voie locale (index=) ne doit PAS sortir sur le reseau (#24823)")
+
+
+def test_merged_pr_signal_local_index_recent(monkeypatch):
+    """#24823 voie locale : index avec citation <90j -> mergedAt rendu.
+
+    Controle central de l'index local : la MEME question, repondu SANS un
+    seul appel reseau. `subprocess.run` est remplace par un garde qui LEVE
+    -- si la voie locale tentait le reseau, le test echouerait sur le
+    garde, pas sur un timeout silencieux.
+    """
+    monkeypatch.setattr(pig.subprocess, "run", _forbid_network)
+    merged_at = _iso_days_ago(30)
+    index = [
+        {"number": 17347, "mergedAt": merged_at,
+         "title": "Fix: livraison du grain #16031",
+         "body": "Closes #16031"},
+    ]
+    signal = pig.merged_pr_signal(16031, index=index)
+    assert signal == merged_at, (
+        f"la voie locale doit rendre le mergedAt ISO de la citation <90j, "
+        f"recu : {signal!r}"
+    )
+
+
+def test_merged_pr_signal_local_index_over_90d(monkeypatch):
+    """#24823 voie locale : la borne de 90 jours tient aussi sur l'index.
+
+    Meme semantique que la voie serveur (test
+    ``test_merged_pr_over_90d_keeps_in_grain``) : une PR MERGEE hors
+    fenetre ne designe pas le candidat comme livre.
+    """
+    monkeypatch.setattr(pig.subprocess, "run", _forbid_network)
+    index = [
+        {"number": 9999, "mergedAt": _iso_days_ago(100),
+         "title": "old fix for #16031", "body": "historical merge"},
+    ]
+    signal = pig.merged_pr_signal(16031, index=index)
+    assert signal is False, (
+        f"citation >90j doit rendre False sur la voie locale, recu : {signal!r}"
+    )
+
+
+def test_merged_pr_signal_local_index_no_citation(monkeypatch):
+    """#24823 voie locale : index sans citation pour #N -> False (concluant).
+
+    False, pas None : le corpus est present, la reponse « aucune PR ne le
+    cite » est UNE reponse. C'est ce qui distingue la voie locale de la
+    voie reseau (echec -> None -> fail-OPEN DIT).
+    """
+    monkeypatch.setattr(pig.subprocess, "run", _forbid_network)
+    index = [
+        {"number": 17347, "mergedAt": _iso_days_ago(5),
+         "title": "Fix: autre sujet", "body": "Closes #12345"},
+    ]
+    signal = pig.merged_pr_signal(16031, index=index)
+    assert signal is False, (
+        f"index sans citation doit rendre False (concluant), recu : {signal!r}"
+    )
+
+
+def test_merged_pr_signal_local_index_newest_wins(monkeypatch):
+    """#24823 voie locale : plusieurs citations -> la plus RECENTE rendue.
+
+    La sonde rend la date pour la comparaison de revocation (#22987 : un
+    `[NOT-DELIVERED]` posterieur revoque la livraison). Avec deux PRs
+    citant #N (30 j et 10 j), c'est le mergedAt de la plus recente qui
+    doit sortir -- meme regle que la voie serveur.
+    """
+    monkeypatch.setattr(pig.subprocess, "run", _forbid_network)
+    newest = _iso_days_ago(10)
+    index = [
+        {"number": 17347, "mergedAt": _iso_days_ago(30),
+         "title": "Fix: premiere tranche #16031", "body": "See #16031"},
+        {"number": 17499, "mergedAt": newest,
+         "title": "Fix: deuxieme tranche #16031", "body": "See #16031"},
+    ]
+    signal = pig.merged_pr_signal(16031, index=index)
+    assert signal == newest, (
+        f"la citation la plus recente doit l'emporter, recu : {signal!r}"
+    )
+
+
+def test_merged_pr_signal_local_index_anchor_no_false_positive(monkeypatch):
+    """#24823 voie locale : l'ancre `#N\\b` tient sur l'index (#17760).
+
+    Le corpus de l'index est apporte par `fetch_merged` : SANS le champ
+    `state` (le fetch est deja `--state merged`). Ce test couvre les deux
+    exigences d'un coup : sous-chaine #1170391 != #11703, et entree sans
+    champ `state` acceptee (state None tolere).
+    """
+    monkeypatch.setattr(pig.subprocess, "run", _forbid_network)
+    index = [
+        {"number": 1170391, "mergedAt": _iso_days_ago(10),
+         "title": "unrelated", "body": "fixes #1170391 only"},
+    ]
+    signal = pig.merged_pr_signal(11703, index=index)
+    assert signal is False, (
+        f"PR #1170391 ne doit PAS couvrir #11703 sur la voie locale "
+        f"(collision sous-chaine), recu : {signal!r}"
+    )
+
+
+def test_merged_pr_signal_local_index_state_rejected(monkeypatch):
+    """#24823 voie locale : un `state` explicite non-MERGED est ecarte.
+
+    L'index tolere l'absence de `state`, mais une entree qui le PORTE a
+    ``OPEN`` ne designe pas une livraison -- meme regle que la voie
+    serveur.
+    """
+    monkeypatch.setattr(pig.subprocess, "run", _forbid_network)
+    index = [
+        {"number": 17347, "state": "OPEN", "mergedAt": _iso_days_ago(5),
+         "title": "PR ouverte citant #16031", "body": "Closes #16031"},
+    ]
+    signal = pig.merged_pr_signal(16031, index=index)
+    assert signal is False, (
+        f"une PR OPEN ne doit pas compter comme livraison, recu : {signal!r}"
+    )
+
+
+def test_merged_prs_index_delegation_and_failure(monkeypatch):
+    """#24823 prechargement : delegation a fetch_merged, echec -> None.
+
+    Trois contours du helper de prechargement :
+    - corpus rendu -> l'index EST le corpus (partage avec la mesure de
+      livraison : meme identite de cache, zéro appel de plus a chaud) ;
+    - erreur de fetch -> None (repli reseau, jamais un corpus absent lu
+      comme « aucune PR mergee ») ;
+    - corpus VIDE sans erreur -> [] (reponse legitime du serveur, PAS une
+      indisponibilite).
+    """
+    corpus = [{"number": 1, "mergedAt": _iso_days_ago(1),
+               "title": "t", "body": "See #2"}]
+    calls = []
+
+    def fake_fetch_merged(days, now=None, **_kw):
+        calls.append(days)
+        return corpus, None
+
+    monkeypatch.setattr(pig, "fetch_merged", fake_fetch_merged)
+    assert pig.merged_prs_index() == corpus
+    assert calls == [pig.MERGED_PR_WINDOW_DAYS]
+
+    monkeypatch.setattr(pig, "fetch_merged",
+                        lambda days, now=None, **_kw: ([], "cache stale"))
+    assert pig.merged_prs_index() is None, (
+        "une erreur de fetch doit rendre None (index indisponible), "
+        "pas une liste vide"
+    )
+
+    monkeypatch.setattr(pig, "fetch_merged",
+                        lambda days, now=None, **_kw: ([], None))
+    assert pig.merged_prs_index() == [], (
+        "un corpus vide SANS erreur est une reponse legitime : "
+        "il doit etre rendu tel quel, pas converti en None"
+    )
+
+
+
+
+# #21757 -- le PRODUCTEUR du cache des PRs ouvertes (cote tapis).
+#
+# Le LECTEUR (`check_lane_claim.py`, corrige par #21749) refuse une liste
+# NUE (format herite) : le cache ecrit par le tapis etait donc lu comme
+# ABSENT, et chaque candidat refaisait sa propre enumeration complete.
+# Ces tests verrouillent le contrat producteur <-> lecteur, et se valident
+# par leurs faux negatifs : cache tronque, cache incomplet, enumeration
+# dupliquee, ancre sans fin de mot.
+
+
+@pytest.fixture
+def _reset_open_prs_state():
+    """Le memo d'enumeration et le module lecteur repartent a zero."""
+    pig._OPEN_PRS_ENUM_MEMO = None
+    pig._CLC_MODULE = None
+    yield
+    pig._OPEN_PRS_ENUM_MEMO = None
+    pig._CLC_MODULE = None
+
+
+def _reader_with_cache(path):
+    """Recharge le lecteur avec le cache du tapis (env lue a l'import)."""
+    import importlib
+
+    import check_lane_claim as clc
+    return importlib.reload(clc)
+
+
+def test_cache_v2_complete_is_read_by_the_reader_without_network(
+        monkeypatch, tmp_path, _reset_open_prs_state):
+    """Le cache v2 COMPLET est relu par le lecteur, sans fetch reseau."""
+    prs = [{
+        "number": 21742,
+        "title": "check_lane_claim --paths",
+        "headRefName": "fix/21742",
+        "body": "See #21742",
+        "additions": 10,
+        "deletions": 1,
+        "files": [{"path": "scripts/check_lane_claim.py"}],
+        # #25910 -- l'enumeration produit toujours cette cle (vide quand la PR
+        # ne renomme rien) : elle est ce qui distingue un cache courant d'un
+        # cache ecrit par une version anterieure, qui n'indexait pas les
+        # anciens chemins de renommage.
+        "renames": [],
+        # #28347 -- la PROVENANCE de la tete : sans elle, le lecteur traite
+        # le cache comme absent (l'exemption de la PR du catalogue ne peut
+        # pas se fier au seul nom de la branche).
+        "headRepository": "jsboige/CoursIA",
+        # #26751 -- la date de creation est une preuve pour la jambe
+        # IMPLICIT : sans elle, le lecteur traite le cache comme absent.
+        # Les DEUX graphies sont acceptees (`created_at` du fetch GraphQL
+        # de l'organe, `createdAt` du `gh pr list` du picker).
+        "created_at": "2026-11-14T10:00:00Z",
+    }]
+    monkeypatch.setattr(pig, "_complete_open_prs", lambda: prs)
+    path = pig._build_open_prs_cache_for_belt("myia-ai-01:CoursIA-2")
+    assert path is not None
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    # La constante du producteur, pas un litteral : un bump de format
+    # (#26725, v2 -> v3) ne doit pas casser un test qui ne parle pas de format.
+    assert payload["format"] == pig._OPEN_PRS_CACHE_FORMAT
+    assert payload["complete"] is True
+    assert payload["count"] == 1
+
+    monkeypatch.setenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", str(path))
+    clc = _reader_with_cache(path)
+    assert clc._read_open_prs_cache() == prs
+    monkeypatch.delenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", raising=False)
+    _reader_with_cache(path)
+
+
+def test_incomplete_enumeration_writes_an_incomplete_cache(
+        monkeypatch, _reset_open_prs_state):
+    """Une enumeration INCOMPLETE ecrit `complete: false` + son motif."""
+    import check_lane_claim as clc
+
+    def boom():
+        raise clc.OpenPrsIncompleteError("liste tronquee", "362 PRs, 200 lues")
+
+    monkeypatch.setattr(pig, "_complete_open_prs", boom)
+    path = pig._build_open_prs_cache_for_belt("lane")
+    assert path is not None
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    assert payload["complete"] is False
+    assert payload["format"] == pig._OPEN_PRS_CACHE_FORMAT
+    assert "tronquee" in payload["reason"]
+
+    # Le lecteur refuse ce cache : UNKNOWN, jamais une liste exploitee.
+    monkeypatch.setenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", str(path))
+    clc = _reader_with_cache(path)
+    with pytest.raises(clc.OpenPrsIncompleteError):
+        clc._read_open_prs_cache()
+    monkeypatch.delenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", raising=False)
+    _reader_with_cache(path)
+
+
+def test_legacy_bare_list_is_not_a_proof_of_completeness(
+        monkeypatch, tmp_path):
+    """Faux negatif : une liste nue est traitee comme ABSENTE."""
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(json.dumps([{"number": 1}]), encoding="utf-8")
+    monkeypatch.setenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", str(legacy))
+    clc = _reader_with_cache(legacy)
+    assert clc._read_open_prs_cache() is None
+    monkeypatch.delenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", raising=False)
+    _reader_with_cache(legacy)
+
+
+def test_producer_reuses_the_reader_enumeration_and_never_runs_gh(
+        monkeypatch, _reset_open_prs_state):
+    """Une seule enumeration par passe, et aucun `gh` lance par le tapis."""
+    calls = []
+
+    class _FakeReader:
+        OpenPrsIncompleteError = type(
+            "OpenPrsIncompleteError", (RuntimeError,), {})
+
+        @staticmethod
+        def _gh_open_prs_complete():
+            calls.append(1)
+            return [{"number": 1, "title": "t", "body": "", "files": []}]
+
+    monkeypatch.setattr(pig, "_claim_reader_module", lambda: _FakeReader)
+
+    def boom(*args, **kwargs):  # noqa: ANN002, ANN003
+        raise AssertionError(
+            "le producteur ne doit pas lancer gh lui-meme (#21757)")
+
+    monkeypatch.setattr(pig.subprocess, "run", boom)
+    first = pig._build_open_prs_cache_for_belt("lane")
+    second = pig._build_open_prs_cache_for_belt("lane")
+    assert first is not None and second is not None
+    assert calls == [1], "l'enumeration doit etre memoisee (une par passe)"
+
+
+def test_cover_probe_decides_on_the_complete_enumeration_without_search(
+        monkeypatch, _reset_open_prs_state):
+    """#24823 : enumeration complete, sans sonde reseau par candidat."""
+    prs = [
+        {"number": 30002, "title": "couvre #4242", "body": "", "files": [],
+         "isDraft": True},
+        {"number": 30001, "title": "couvre aussi #4242", "body": "", "files": [],
+         "isDraft": False},
+        {"number": 30003, "title": "rien", "body": "aucune ancre",
+         "files": [], "isDraft": False},
+    ]
+    monkeypatch.setattr(pig, "_complete_open_prs", lambda: prs)
+
+    def no_per_candidate_search(_number):
+        raise AssertionError("la recherche `gh` par candidat doit etre absente")
+
+    monkeypatch.setattr(pig, "open_cover_signal", no_per_candidate_search)
+    assert pig.open_cover_signal_complete(4242) == "PR #30001 (+1 autre(s) : #30002)"
+    assert pig.open_cover_signal_complete(9999) == ""
+
+
+def test_cover_probe_keeps_the_anchor_boundary(
+        monkeypatch, _reset_open_prs_state):
+    """Faux negatif : `#42420` ne couvre pas `#4242` (meme regle qu'avant)."""
+    prs = [{"number": 30003, "title": "#42420", "body": "", "files": []}]
+    monkeypatch.setattr(pig, "_complete_open_prs", lambda: prs)
+    monkeypatch.setattr(pig, "open_cover_signal", lambda n: None)
+    assert pig.open_cover_signal_complete(4242) == ""
+
+
+def test_precharge_reopen_events_only_closure_carriers(monkeypatch):
+    """#24823 tranche 2 : seuls les decideurs de cloture sont chauffes.
+
+    Un numero sans instantane frais (None) n'est pas chauffe -- la boucle
+    garde son comportement historique pour lui ; un fil sans decision de
+    cloture ne declenche pas la lecture du TIMELINE.
+    """
+    comments_by_number = {
+        111: [{"body": "Un grain ordinaire",
+               "createdAt": "2026-11-01T00:00:00Z"}],
+        222: [{"body": "Fermeture sur dossier #222 -- verdict CLOSE",
+               "createdAt": "2026-11-01T00:00:00Z"}],
+    }
+    monkeypatch.setattr(
+        pig, "_snapshot_comments", lambda n: comments_by_number.get(n))
+    timeline_calls: list[int] = []
+
+    def _fake_reopen(number):
+        timeline_calls.append(number)
+        return []
+
+    monkeypatch.setattr(pig, "_reopen_events", _fake_reopen)
+    warmed = pig._precharge_reopen_events([111, 222, 333])
+    assert warmed == [222]
+    assert timeline_calls == [222]
+
+
+def test_run_bounded_redirects_to_files_not_pipes(monkeypatch):
+    """Le correctif est le TRANSPORT : fichiers, jamais de pipe.
+
+    Sur Windows, un pipe fait joindre a `_communicate` des threads lecteurs
+    qu'un descendant garde ouverts : `timeout=` expire, et l'appel ne rend
+    jamais la main (mesure du 24/10 : `fetch_pr_states` bloque a t=140 s
+    pour un `timeout=90`). Avec des fichiers, il n'y a aucun thread.
+    """
+    seen: dict = {}
+
+    def fake_run(cmd, **kwargs):
+        seen.update(kwargs)
+        kwargs["stdout"].write("ok")
+        return _FakeCompleted(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(pig.subprocess, "run", fake_run)
+    cp = pig._run_bounded(["gh", "api", "graphql"], timeout=30)
+    assert cp.returncode == 0
+    assert cp.stdout == "ok"
+    assert "capture_output" not in seen, "un pipe a ete reintroduit"
+    assert seen.get("stdout") is not None and seen.get("stderr") is not None
+    assert seen.get("timeout") == 30
+
+
+def test_run_bounded_propagates_the_timeout(monkeypatch):
+    """#21436 -- l'echeance est une BORNE, pas une esperance.
+
+    Le predicat : l'expiration remonte a l'appelant, elle n'est pas avalee.
+    """
+
+    def fake_run(cmd, **kwargs):
+        raise pig.subprocess.TimeoutExpired(cmd, kwargs.get("timeout") or 0)
+
+    monkeypatch.setattr(pig.subprocess, "run", fake_run)
+    with pytest.raises(pig.subprocess.TimeoutExpired):
+        pig._run_bounded(["gh", "pr", "list"], timeout=2)
+
+
+def test_le_mode_nu_ne_declenche_pas_l_enumeration_des_prs_ouvertes(
+        monkeypatch, capsys):
+    """#21067 tranche 1 -- controle POSITIF : le mode nu ne touche pas au reseau.
+
+    L'enumeration complete des PRs ouvertes passe par le lecteur
+    `check_lane_claim`, donc par un processus. La sentinelle
+    `forbid_shell_escape` du module le refuse : c'est elle qui a fait
+    rougir 9 tests de ce fichier le 2026-11-06 (`gh repo view`). Ce test
+    enonce la regle au lieu de la laisser emerger d'un rouge de CI.
+
+    Le tapis (`--belt`), lui, MESURE la charge en vol -- c'est le
+    consommateur du plafond #21067.
+    """
+    red = _state(checks=[("PR gate", "FAILURE", True)])
+    _patch_backlog(monkeypatch, [_pr(9, "myia-po-2026:CoursIA", 30)], {9: red})
+    calls = []
+
+    def _boom():
+        calls.append(1)
+        raise AssertionError(
+            "le mode nu ne doit pas enumerer les PRs ouvertes")
+
+    monkeypatch.setattr(pig, "_complete_open_prs", _boom)
+    rc = pig.main(["--lane", "myia-po-2026:CoursIA"])
+    assert rc == 0
+    assert calls == [], "l'enumeration des PRs ouvertes a ete declenchee"
+
+
+# #23500 (remede 2, jambe « worktrees nommes ») -- L1356 : avant tout claim,
+# on inspecte les worktrees orphelins nommes pour l'issue (la compaction
+# efface le souvenir du travail, pas le disque). Le verdict FREE ne derive
+# plus du SEUL protocol de claim : cette jambe est mesuree, en LOCAL, et le
+# grain n'est plus presente comme « libre » quand un worktree porte son
+# numero.
+
+_WORKTREE_PORCELAIN = """worktree D:/CoursIA-2-wt/24823-open-cover
+HEAD 419a27f4eda761bf4a8effbbc486e40504c6657e
+branch refs/heads/fix/24823-open-cover
+
+worktree D:/CoursIA-2
+HEAD b109dfce9ba1cb15f741acc24299c24e625e6189
+branch refs/heads/feature/26597-implicit-scope-paths
+
+worktree D:/CoursIA-2-wt/main-check
+HEAD 29345a963d09c
+detached
+"""
+
+
+def _fake_git_read(cwd, *args):
+    """Faux `_git_read` : repond a la lecture des worktrees, rien d'autre."""
+    if args[:2] == ("worktree", "list"):
+        return _WORKTREE_PORCELAIN
+    return None
+
+
+def test_le_module_de_la_jambe_est_le_meme_que_celui_du_picker():
+    """Le test parle au MEME module que le picker (pas une copie)."""
+    assert pig.named_worktrees is named_worktrees
+
+
+def test_numeros_de_branche_ignore_les_jetons_non_isoles():
+    """Le numero du grain est un jeton isole dans le nom de branche."""
+    assert named_worktrees.numeros_de_branche("fix/24823-open-cover") == [24823]
+    assert named_worktrees.numeros_de_branche("feature/27722-z3-09-rust") == [27722]
+    assert named_worktrees.numeros_de_branche("main-baseline") == []
+    assert named_worktrees.numeros_de_branche("tmp/merge-ref") == []
+    # un compteur de scratch n'est pas un numero de grain
+    assert named_worktrees.numeros_de_branche("c0202-nav") == []
+
+
+def test_named_worktree_leg_nomme_le_grain():
+    """#23500 : un worktree nomme pour le grain retire la lecture « libre »."""
+    named_worktrees.reset()
+    try:
+        named_worktrees.prepare(_WORKTREE_PORCELAIN)
+        verdicts = pig._apply_named_worktree_leg({
+            24823: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+            26597: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+            11111: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+        })
+    finally:
+        named_worktrees.reset()
+    # le grain dont un worktree porte le numero n'est plus « libre »
+    code, human = verdicts[24823]
+    assert code == pig.CLAIM_CODE_FREE_NAMED
+    assert "24823-open-cover" in human
+    assert "24823" in human
+    # un grain sans worktree garde son verdict
+    assert verdicts[11111][0] == pig.CLAIM_CODE_FREE
+    assert verdicts[11111][1] == pig.CLAIM_HUMAN_FREE
+    # le clone principal, pose sur une branche de grain, est lui aussi un
+    # worktree nomme : la jambe mesure, elle ne juge pas la propriete.
+    assert verdicts[26597][0] == pig.CLAIM_CODE_FREE_NAMED
+    assert "26597-implicit-scope-paths" in verdicts[26597][1]
+
+
+def test_named_worktree_leg_nomme_sans_retenir():
+    """La politique « nomme sans retenir » : le code reste consommable."""
+    assert pig.CLAIM_CODE_FREE_NAMED in pig.BOARD_CONSUMABLE_CLAIMS
+    # et il est DISTINCT du code #25873 (les CHEMINS occupes par un claim
+    # borne), qui n'est PAS consommable : le reutiliser retiendrait le grain
+    # sur le chemin du tableau, contredisant la politique.
+    assert pig.CLAIM_CODE_FREE_NAMED != pig.CLAIM_CODE_FREE_OCCUPIED
+
+
+def test_named_worktree_leg_ne_touche_pas_les_verdicts_bloques():
+    """La jambe ne peut pas transformer un BLOCKED en grain servable."""
+    named_worktrees.reset()
+    try:
+        named_worktrees.prepare(_WORKTREE_PORCELAIN)
+        verdicts = pig._apply_named_worktree_leg({
+            24823: (pig.CLAIM_CODE_BLOCKED, "BLOQUE par myia-po-2026:CoursIA"),
+            26597: (pig.CLAIM_CODE_OWNED_BY_ME, "deja claim par cette lane"),
+        })
+    finally:
+        named_worktrees.reset()
+    assert verdicts[24823][0] == pig.CLAIM_CODE_BLOCKED
+    assert verdicts[26597][0] == pig.CLAIM_CODE_OWNED_BY_ME
+
+
+def test_named_worktree_leg_ne_conclut_rien_sans_lecture():
+    """Un `git` muet ne fabrique aucune occupation : la jambe se tait."""
+    named_worktrees.reset()
+    try:
+        named_worktrees.prepare(None)
+        verdicts = pig._apply_named_worktree_leg({
+            24823: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE),
+        })
+    finally:
+        named_worktrees.reset()
+    assert verdicts[24823][0] == pig.CLAIM_CODE_FREE
+    assert verdicts[24823][1] == pig.CLAIM_HUMAN_FREE
+
+
+def test_check_claims_nomme_le_grain_sans_lancer_d_enfant(monkeypatch):
+    """TEMOIN DU CORRECTIF : la jambe agit DANS le reducteur, sans enfant.
+
+    #22983 a retire le transport `subprocess` de `check_claims` : la mesure
+    est donc faite AVANT (hors du reducteur) et INJECTEE ; la jambe
+    s'applique au moment du verdict, et `check_claims` ne lance toujours
+    aucun enfant.
+    """
+    def refuse(*a, **k):
+        pytest.fail("un sous-processus a ete lance : le transport est retire")
+    monkeypatch.setattr(pig.subprocess, "run", refuse)
+    monkeypatch.setattr(pig, "_run_bounded", refuse)
+    monkeypatch.setattr(pig, "_claims_in_process",
+                        lambda numbers, lane, cache=None, **kw: {
+                            n: (pig.CLAIM_CODE_FREE, pig.CLAIM_HUMAN_FREE)
+                            for n in numbers})
+    named_worktrees.reset()
+    try:
+        named_worktrees.prepare(_WORKTREE_PORCELAIN)
+        verdicts = pig.check_claims([24823, 11111], "lane",
+                                    strict_snapshot=True)
+    finally:
+        named_worktrees.reset()
+    assert verdicts[24823][0] == pig.CLAIM_CODE_FREE_NAMED
+    assert verdicts[11111][0] == pig.CLAIM_CODE_FREE
+
+
+# --------------------------------------------------------------------------
+# #32479 -- la propagation du motif du grain du CHECK-RUN (reserve du
+# coordinateur du 2026-12-17 07:32Z).
+# --------------------------------------------------------------------------
+#: La sequence REELLE du 16/12/2026, jouee par le VRAI organe (seul
+#: `_gh_json` est remplace) : les runs de `main` sont `cancelled` (le grain
+#: des runs ne voit aucune couleur) et une jambe `Scripts Tests (CPU) (3)`
+#: est TERMINEE en `failure` dans un run encore `queued` (le grain du
+#: check-run la voit).
+def _fetch_32479_sequence_reelle(path):
+    if path == "repos/jsboige/CoursIA":
+        return {"default_branch": "main"}
+    if ("actions/workflows/scripts-tests.yml/runs" in path):
+        return {"workflow_runs": [
+            {"id": 37225475490, "name": "Scripts & Notebook-Tools Tests",
+             "conclusion": "cancelled", "created_at": "2026-12-16T10:18:00Z",
+             "html_url": "https://github.com/o/r/actions/runs/37225475490"}]}
+    if path == "repos/jsboige/CoursIA/commits?sha=main&per_page=20":
+        return [{"sha": "b0584ae3fcc4d"}]
+    if path == ("repos/jsboige/CoursIA/commits/b0584ae3fcc4d/check-runs"
+                "?per_page=100"):
+        return {"check_runs": [
+            {"name": "Scripts Tests (CPU) (3)", "conclusion": "failure",
+             "status": "completed", "started_at": "2026-12-16T10:15:45Z",
+             "id": 42}]}
+    raise AssertionError("chemin inattendu: " + path)
+
+
+def test_enrich_probe_sequence_reelle_marque_la_jambe_rouge(monkeypatch):
+    """Le motif du grain du check-run nomme le CHECK (`Scripts Tests (CPU)
+    (3)`), pas le `display_name` du workflow : sans propagation par le check
+    nomme, la jambe rouge partait en `infra_rerun` -- c'est-a-dire « vert
+    corrobore » sur un `main` ROUGE.
+
+    Temoin : avant la correction, `red_keys` ne contenait pas la jambe ;
+    apres, il la contient.
+    """
+    from ci import merge_dwell
+
+    monkeypatch.setattr(merge_dwell, "_gh_json", _fetch_32479_sequence_reelle)
+    probe = _probe(main_names=["Scripts Tests (CPU) (3)", "Quarto Pages"])
+    enriched = pig._enrich_probe_with_workflow_runs(probe, repo="jsboige/CoursIA")
+    assert enriched is not None
+    assert "Scripts Tests (CPU) (3)" in enriched["red_keys"]
+    # Les checks que le motif ne nomme pas ne sont pas touches.
+    assert "Quarto Pages" not in enriched["red_keys"]
+    assert enriched["names"] == probe["names"]
+    # Et la CLASSE : la jambe rouge part dans `base` (heritage), jamais dans
+    # `infra_rerun` -- le rejeu d'un vert, sur un `main` qui est rouge.
+    base, infra, _undecided = pig.split_base_corroboration(
+        {"Scripts Tests (CPU) (3)": [101]},
+        {"Scripts Tests (CPU) (3)": {"Scripts Tests (CPU) (3)"}},
+        enriched,
+    )
+    assert "Scripts Tests (CPU) (3)" in base
+    assert "Scripts Tests (CPU) (3)" not in infra

@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2027:CoursIA-2
+python_sha: 5301ad7440d518a49ac00dcf97764e1961a5c3d6
+csharp_sha: 0c8972fbe5c91b1d1b65ea1a38c8afcc1785c065
+content_python_sha: 736bea21775b0ca146ba6c431b4735427b32a315cf886a94718582a83d2d1645
+content_csharp_sha: 5f78e8b2a71109deef8268ad713961519160a076336322bd8c637d0aea4ec815
+reason: 'Re-scelle attestation en DERNIERE operation (cf #8957) : re-execution C#
+  sous InvariantCulture, sorties en point decimal (etait virgule fr-FR), source C#
+  inchange, parite RESTAUREE, atteste le blob final du carnet.'
+audit_kind: manual

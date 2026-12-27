@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 002ecbe27a4cf2317571508c787989eb4cab3114
+csharp_sha: 5cd113e59729e3815a84d9176a85a3bbe07f8be5
+content_python_sha: cba7a726beb5264df63adb2846206a8e09e130ad21a73696024e6e5ba8401ba6
+content_csharp_sha: ac9ff6ebfa5b5ff088dbcbbaae65499b5ecd69d886f27e9f85cc3ff1047d6cae
+rust_sha: 484711a0fb6e3e36da5a0bcdf35dc619ae19413c
+content_rust_sha: f03691ee800e4be08f7d7050a1bfa14e589d18a2b4f3af1fde1bf5907e8005e1
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-02c-XOR-SAT-Phase-Transition-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02c-XOR-SAT-Phase-Transition-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,38) ; comparée exactement au blob attesté 34a7d6e933e8
+  / contenu a19954e8432d (attestation scripts/notebook_tools/twin_pairs.d/complexity-02c-xor-sat-phase-transition-c/0014-2026-12-20-myia-po-2026-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

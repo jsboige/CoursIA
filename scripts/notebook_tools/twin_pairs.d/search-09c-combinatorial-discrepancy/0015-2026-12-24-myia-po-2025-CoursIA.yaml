@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2025:CoursIA
+python_sha: 934a9a20b621b09aa0b85f955e1e6811238a00ba
+csharp_sha: 48b17a7a5d1bc0803009e6fca5e4599c73e13232
+content_python_sha: ea57ea2b88aa935b0166cea040acd17c003c354207cd45700806e3e41249a134
+content_csharp_sha: eab13003547b68b1f48a59e86d8d923f51c6a38b4db99fd849cda701795cdec8
+reason: '#17845 : relu les diffs complets des deux carnets depuis l''attestation du
+  2026-12-13 (markdown seul des deux cotes, code et sorties inchanges). Les deux ajoutent
+  Karingula-Lovett (constante 36, formalisee dans discrepancy_lean) au meme tableau
+  de frontiere et aux memes renvois ; parite pedagogique conservee.'
+audit_kind: manual

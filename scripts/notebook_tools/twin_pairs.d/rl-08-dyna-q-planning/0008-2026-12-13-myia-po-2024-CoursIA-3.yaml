@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-3
+python_sha: 082f1d7617ec1abf45e524fca483cd215803b136
+csharp_sha: d802885f790c15cfcf95628916853e063a959a7c
+content_python_sha: fd3008399092dbec5382a04c02eec8bcb2ca1a629a1724ab5ae33b00cf795bfc
+content_csharp_sha: de6819a84244a3bf28d777d035de13b65f9d0b861b2fe921857b506d5b6636db
+reason: 'Relu le diff complet du carnet Python (2 lignes) : une seule cellule markdown,
+  lien vers QC-Py-32-RL-DQN-Trading renomme au canon -Python (#31813) ; aucune cellule
+  de code, aucune sortie touchee ; le carnet C# ne cite pas ce carnet QC et reste
+  inchange.'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 8a790a3f02f4d6bc1cb1fcc956998ded90b34aa4
+csharp_sha: 74f45fd164a9fbf0305c79160156b39ae15547a9
+content_python_sha: 83c98449f3721a8776ec58217e20644c55fb888e46643d518225b20587af23d0
+content_csharp_sha: b6f7783e2ec5616aa14f428f6a2ebc46ec5b7e4075a48863e6895c6ed643126c
+rust_sha: 80a5bf149cf44fd954d9b14b8298a15a02171a49
+content_rust_sha: 2fad2d4e723d63b03d818fd007cdff6e53cd2a7f83851bd1a38c8df994866b93
+reason: Rust navigation links now point to the Rust editions (markdown only, code
+  and outputs unchanged)
+audit_kind: measured

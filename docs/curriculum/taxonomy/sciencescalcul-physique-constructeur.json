@@ -1,0 +1,1760 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Constructeur",
+      "decimal_path": "1.1.3",
+      "depth": 2,
+      "label_fr": "Constructeur — les lois comme tâches possibles ou impossibles"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/01-Python",
+      "decimal_path": "1.1.3.1",
+      "depth": 3,
+      "label_fr": "Les lois comme tâches possibles ou impossibles — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/01-CSharp",
+      "decimal_path": "1.1.3.2",
+      "depth": 3,
+      "label_fr": "Les lois comme tâches possibles ou impossibles — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/01-Rust",
+      "decimal_path": "1.1.3.3",
+      "depth": 3,
+      "label_fr": "Les lois comme tâches possibles ou impossibles — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/02-Python",
+      "decimal_path": "1.1.3.4",
+      "depth": 3,
+      "label_fr": "Composer des tâches sur un graphe fini — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/02-CSharp",
+      "decimal_path": "1.1.3.5",
+      "depth": 3,
+      "label_fr": "Composer des tâches sur un graphe fini — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/02-Rust",
+      "decimal_path": "1.1.3.6",
+      "depth": 3,
+      "label_fr": "Composer des tâches sur un graphe fini — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/03-Python",
+      "decimal_path": "1.1.3.7",
+      "depth": 3,
+      "label_fr": "Effacer un bit : logique et chaleur — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/03-CSharp",
+      "decimal_path": "1.1.3.8",
+      "depth": 3,
+      "label_fr": "Effacer un bit : logique et chaleur — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/03-Rust",
+      "decimal_path": "1.1.3.9",
+      "depth": 3,
+      "label_fr": "Effacer un bit : logique et chaleur — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/04-Python",
+      "decimal_path": "1.1.3.10",
+      "depth": 3,
+      "label_fr": "Copier et distinguer : la matrice de Gram — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/04-CSharp",
+      "decimal_path": "1.1.3.11",
+      "depth": 3,
+      "label_fr": "Copier et distinguer : la matrice de Gram — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Constructeur/04-Rust",
+      "decimal_path": "1.1.3.12",
+      "depth": 3,
+      "label_fr": "Copier et distinguer : la matrice de Gram — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "6ce9ae99-aa42-597a-ab8f-1f465cd89255",
+      "path": "sciencescalcul/constructeur-lois-comme-taches",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Théorie du constructeur : les lois comme tâches possibles ou impossibles",
+      "label_en": "Constructor theory: laws as possible or impossible tasks",
+      "definition_fr": "La théorie du constructeur (Deutsch, 2013 ; Deutsch et Marletto, 2015) renverse la physique dynamique : les lois fondamentales sont des énoncés sur quelles transformations physiques sont possibles, lesquelles sont impossibles, et pourquoi. Le carnet est conceptuel : ses cellules illustrent le vocabulaire et les exemples sur des systèmes jouets.",
+      "definition_en": "Constructor theory (Deutsch, 2013; Deutsch and Marletto, 2015) inverts dynamical physics: fundamental laws are statements about which physical transformations are possible, which are impossible, and why. The notebook is conceptual: its cells illustrate the vocabulary and examples on toy systems.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "2588aae8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "09313bdb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "ada72bb5-c07e-54d8-b0c3-924191ac1b51",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/vocabulaire-substrat-etat-attribut-tache",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Vocabulaire : substrat, état, attribut, tâche, constructeur",
+      "label_en": "Vocabulary: substrate, state, attribute, task, constructor",
+      "definition_fr": "Sur l'exemple du dé : le substrat est l'objet transformé, l'état une de ses faces possibles, l'attribut un ensemble d'états, la tâche la spécification d'une transformation d'un attribut d'entrée vers un attribut de sortie (3 → 4), et le constructeur l'objet qui accomplit la tâche. La FAQ du site précise que les lois de la théorie ne sont pas des lois sur les constructeurs : le constructeur ne définit que « une tâche est possible ».",
+      "definition_en": "On the die example: the substrate is the object transformed, a state one of its possible faces, an attribute a set of states, a task the specification of a transformation from an input attribute to an output attribute (3 -> 4), and a constructor the object that accomplishes the task. The site FAQ notes that the theory's laws are not laws about constructors: the constructor only defines what 'a task is possible' means.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "3d09f4e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ebf6fe5c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8118314c-8c3d-5586-b494-555c19aa1037",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/constructeur-reste-le-meme-capacite-repetee",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Le constructeur reste le même : une capacité répétable",
+      "label_en": "The constructor stays the same: a repeatable capacity",
+      "definition_fr": "Un constructeur accomplit la tâche et reste le même après l'avoir accomplie : il conserve sa capacité à la produire et peut donc la répéter. Sur le dé, le constructeur c_3vers4 accomplit la tâche 3 → 4 (True) tandis que le constructeur « rien », à règle vide, ne l'accomplit pas (False).",
+      "definition_en": "A constructor accomplishes the task and stays the same after doing so: it keeps its capacity to produce it and can therefore repeat it. On the die, the constructor c_3vers4 accomplishes the task 3 -> 4 (True) while the 'empty' constructor, with an empty rule, does not (False).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "3d09f4e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "1cd04e3a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "fd9735c3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ebf6fe5c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "ada72bb5-c07e-54d8-b0c3-924191ac1b51"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3390c5da-fb9d-5811-8948-d9ed46a86af2",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/tache-impossible-classe-entiere-de-constructeurs",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Tâche impossible : un énoncé sur la classe entière des constructeurs",
+      "label_en": "Impossible task: a statement about the whole class of constructors",
+      "definition_fr": "Une tâche est impossible si aucun constructeur ne peut l'accomplir à une précision arbitraire ; sinon elle est possible. L'échec d'un constructeur particulier ne prouve rien : le constructeur « rien » manque la tâche 3 → 4, alors que c_3vers4 l'accomplit et que la tâche est possible. L'impossibilité est un énoncé sur toute la classe, comme une conservation ou le no-cloning, et non le résultat d'un essai.",
+      "definition_en": "A task is impossible if no constructor can accomplish it to arbitrary accuracy; otherwise it is possible. The failure of one particular constructor proves nothing: the empty constructor misses the 3 -> 4 task while c_3vers4 accomplishes it and the task is possible. Impossibility is a statement about the whole class, like a conservation law or no-cloning, not the outcome of a trial.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "3d09f4e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "57ed5c06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ebf6fe5c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "41689fb8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-017"
+        }
+      ],
+      "prerequisites": [
+        "ada72bb5-c07e-54d8-b0c3-924191ac1b51"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cdeb83aa-9da2-5d3b-b84f-f85c8dd9876d",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/inversion-dynamique-vers-principes",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "L'inversion : de la dynamique aux principes",
+      "label_en": "The inversion: from dynamics to principles",
+      "definition_fr": "La physique traditionnelle part des trajectoires, des lois dynamiques et des conditions initiales ; la théorie du constructeur renverse l'ordre et fait des lois des principes qui sous-tendent les théories existantes sans les remplacer. La description dynamique peut être retrouvée dans de nombreux cas ; le gain est d'énoncer exactement des domaines tenus pour approximatifs : information, vie, probabilité, thermodynamique.",
+      "definition_en": "Traditional physics starts from trajectories, dynamical laws and initial conditions; constructor theory inverts the order and makes laws into principles that underlie existing theories without replacing them. The dynamical description can be recovered in many cases; the gain is to state exactly domains considered approximate: information, life, probability, thermodynamics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f3d7b6a4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "c8e18c18"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e452faec-de1b-58c2-8da2-51e343df2de8",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/conservation-energie-tache-impossible",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "La conservation de l'énergie comme tâche impossible",
+      "label_en": "Energy conservation as an impossible task",
+      "definition_fr": "Dans ce langage, la conservation de l'énergie énonce que certains constructeurs sont impossibles, en particulier le perpétuum mobile de première espèce : un constructeur qui rend du travail et revient à son état initial sans apport d'énergie. La conséquence se tire sans jamais nommer une machine précise.",
+      "definition_en": "In this language, energy conservation states that certain constructors are impossible, in particular the perpetual motion machine of the first kind: a constructor that yields work and returns to its initial state without energy input. The consequence follows without ever naming a particular machine.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "0af6767c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "c9d7b338"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-004"
+        }
+      ],
+      "prerequisites": [
+        "cdeb83aa-9da2-5d3b-b84f-f85c8dd9876d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d6ca828a-c1d1-57aa-ba0c-06f94a56e626",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/perpetuum-mobile-premiere-espece-test-jouet",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Le perpétuum mobile de première espèce : le test jouet",
+      "label_en": "The perpetual motion machine of the first kind: the toy test",
+      "definition_fr": "Le prédicat est_perpetuum_mobile_1re_espece(apport_energie, travail_rendu) rend True quand travail_rendu dépasse apport_energie. Un moteur qui rend 10 J sans rien recevoir est reconnu perpétuum mobile (True), donc déclaré impossible (not True → False) : la ligne de code traduit l'énoncé de conservation, elle ne le démontre pas.",
+      "definition_en": "The predicate est_perpetuum_mobile_1re_espece(apport_energie, travail_rendu) returns True when travail_rendu exceeds apport_energie. An engine yielding 10 J without receiving any is flagged as perpetual motion (True), hence declared impossible (not True -> False): the code line translates the conservation statement, it does not prove it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "ba37648f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "135081e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "e452faec-de1b-58c2-8da2-51e343df2de8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9bd590e2-f865-5ab1-929b-e33cab2ae4c4",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/support-information-permutations-et-copie",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Le support d'information : permutations et copie possibles",
+      "label_en": "The information support: possible permutations and copy",
+      "definition_fr": "L'information est définie sans observateur par le support d'information : un système dont les états permettent toutes les permutations et aussi la tâche de copie. Le principe d'interopérabilité ajoute que deux systèmes qui sont chacun un support d'information, composés, forment encore un support, de plus grande capacité.",
+      "definition_en": "Information is defined without an observer through the information support: a system whose states allow all permutations and also the copy task. The interoperability principle adds that two systems that are each an information support, composed, still form a support of larger capacity.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f36caad6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "e38c8190"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-006"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e9fbb26d-1f8f-5f69-bd17-c7c88516f60f",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/no-cloning-copie-qubit-inconnu-impossible",
+      "decimal_path": "1.8",
+      "depth": 1,
+      "label_fr": "No-cloning : copier un état quantique inconnu est impossible",
+      "label_en": "No-cloning: copying an unknown quantum state is impossible",
+      "definition_fr": "La copie d'un état quantique inconnu est une tâche impossible ; le site la cite comme le phénomène caractéristique que la théorie de l'information de Deutsch et Marletto ramène à une propriété constructeur. Le test jouet rend True pour le bit classique (2 états, permutations et copie possibles) et False pour le qubit inconnu (permutations possibles, copie de l'inconnu impossible).",
+      "definition_en": "Copying an unknown quantum state is an impossible task; the site cites it as the characteristic phenomenon that Deutsch and Marletto's theory of information reduces to one constructor property. The toy test returns True for the classical bit (2 states, permutations and copy possible) and False for the unknown qubit (permutations possible, copying the unknown impossible).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f36caad6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "acb99c41"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "e38c8190"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "0ad05480"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "9bd590e2-f865-5ab1-929b-e33cab2ae4c4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "412cb2d5-f48e-5e09-a32d-aca1e2c18be8",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/interoperabilite-composition-supports",
+      "decimal_path": "1.9",
+      "depth": 1,
+      "label_fr": "Interopérabilité : deux supports composés forment encore un support",
+      "label_en": "Interoperability: two composed supports still form a support",
+      "definition_fr": "Deux systèmes qui sont chacun un support d'information, composés, forment encore un support de plus grande capacité. L'exercice du carnet demande d'écrire la fonction interoperable(support_a, support_b) qui reprend ce principe ; la théorie y relie aussi le no-cloning et le test de gravité.",
+      "definition_en": "Two systems that are each an information support, composed, still form a support of larger capacity. The notebook exercise asks for the interoperable(support_a, support_b) function that states this principle; the theory also links it to no-cloning and to the gravity test.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "f36caad6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "43568af7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "e38c8190"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "4db4daeb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-014"
+        }
+      ],
+      "prerequisites": [
+        "9bd590e2-f865-5ab1-929b-e33cab2ae4c4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "271e5ba2-8db8-5821-a4d8-ba8485aa977a",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/localite-transformation-sur-a-ne-change-pas-b",
+      "decimal_path": "1.10",
+      "depth": 1,
+      "label_fr": "Localité : une transformation qui agit sur A seul ne change pas B",
+      "label_en": "Locality: a transformation acting on A alone does not change B",
+      "definition_fr": "Le principe de localité du site énonce qu'une transformation qui agit sur A seul ne peut changer B ; c'est le contrepoint constructeur de la structure causale étudiée par la série IIT / ICT-Series, qui insiste sur la localité et non sur la « non-localité » de type Bell.",
+      "definition_en": "The site's locality principle states that a transformation acting on A alone cannot change B; it is the constructor counterpoint to the causal structure studied by the IIT / ICT-Series, which insists on locality rather than on Bell-type 'non-locality'.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "05bb6014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "6b53caf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15d5c8bb-400f-5a61-9bf2-d5fbfcbe28e0",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/noether-conservation-lue-comme-tache-impossible",
+      "decimal_path": "1.11",
+      "depth": 1,
+      "label_fr": "Conservation de Noether relue comme tâche impossible",
+      "label_en": "Noether conservation read as an impossible task",
+      "definition_fr": "Le théorème de Noether associe à chaque symétrie continue une quantité conservée ; lue en langage constructeur, une conservation est l'énoncé que certains constructeurs sont exclus, une tâche impossible du même type que la conservation de l'énergie. Le carnet renvoie à Jauge-01, où la conservation est mesurée (courant de Noether, dérive numérique, contre-témoin anisotrope).",
+      "definition_en": "Noether's theorem associates a conserved quantity with each continuous symmetry; read in constructor language, a conservation states that certain constructors are excluded, an impossible task of the same kind as energy conservation. The notebook points to Jauge-01, where the conservation is measured (Noether current, numerical drift, anisotropic counter-witness).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "05bb6014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "783bc144"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "6b53caf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "e452faec-de1b-58c2-8da2-51e343df2de8"
+      ],
+      "matches": [
+        {
+          "concept": "39f76912-6909-5fac-9849-e4e6deed6d71",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "83e4895b-4e3d-5dd4-9da4-b059c1c6d4f3",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/temoin-general-non-classicite-mediateur",
+      "decimal_path": "1.12",
+      "depth": 1,
+      "label_fr": "Théorème général des témoins : un médiateur qui intrique n'est pas classique",
+      "label_en": "General witness theorem: an entangling mediator is not classical",
+      "definition_fr": "Si un médiateur M intrique deux systèmes quantiques Q_A et Q_B par des interactions seulement locales (Q_A ne parle qu'à M, M à Q_B, jamais Q_A à Q_B directement), alors M ne peut pas être classique. Le théorème général des témoins fonde le test de gravité présenté ensuite.",
+      "definition_en": "If a mediator M entangles two quantum systems Q_A and Q_B through local interactions only (Q_A talks only to M, M to Q_B, never Q_A to Q_B directly), then M cannot be classical. The general witness theorem grounds the gravity test presented next.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "75e0f65d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "13135a43"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-009"
+        }
+      ],
+      "prerequisites": [
+        "271e5ba2-8db8-5821-a4d8-ba8485aa977a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d811cefa-7658-5459-8949-c53dd610935e",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/test-bmv-gravite-mediateur-non-classique",
+      "decimal_path": "1.13",
+      "depth": 1,
+      "label_fr": "Le test BMV : la gravité comme médiateur non classique",
+      "label_en": "The BMV test: gravity as a non-classical mediator",
+      "definition_fr": "Le test BMV (Bose-Marletto-Vedral) place deux masses, chacune dans une superposition de positions, reliées seulement par leur champ gravitationnel : une intrication observée entre elles rendrait la gravité non classique. Le carnet suit la recension de Marletto, Deutsch et Vedral (Tests of constructor theory, arXiv:2606.07352) et en reproduit la simulation.",
+      "definition_en": "The BMV test (Bose-Marletto-Vedral) puts two masses, each in a superposition of positions, linked only by their gravitational field: observed entanglement between them would make gravity non-classical. The notebook follows the review by Marletto, Deutsch and Vedral (Tests of constructor theory, arXiv:2606.07352) and reproduces its simulation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "75e0f65d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "13135a43"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-009"
+        }
+      ],
+      "prerequisites": [
+        "83e4895b-4e3d-5dd4-9da4-b059c1c6d4f3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4b3e5f91-b9bd-50a9-a95f-e4389e8f5fee",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/negativite-transposee-partielle-simulation-bmv",
+      "decimal_path": "1.14",
+      "depth": 1,
+      "label_fr": "Simulation BMV : la négativité, de 0,500 à 0,000",
+      "label_en": "BMV simulation: negativity, from 0.500 to 0.000",
+      "definition_fr": "La simulation sépare deux sondes par un médiateur modélisé : négativité (‖ρ^T_B‖₁ − 1)/2 de 0,500 avec le médiateur quantique (interaction de type Ising, CZ), 0,000 avec le médiateur classique (phase locale commune moyennée), et une décroissance 0,318 · 0,155 · 0,038 quand la part classique p passe de 0,25 à 0,75. L'étiquette de non-classicité est déduite de la négativité calculée par rapport au seuil, jamais écrite d'avance.",
+      "definition_en": "The simulation separates two probes through a modelled mediator: negativity (‖ρ^T_B‖₁ - 1)/2 of 0.500 with the quantum mediator (Ising-type interaction, CZ), 0.000 with the classical mediator (averaged common local phase), and a decay 0.318 · 0.155 · 0.038 as the classical share p goes from 0.25 to 0.75. The non-classicality label is derived from the computed negativity against the threshold, never written in advance.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "4dfc4487"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "fd9735c3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "ba401845"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "1db878d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "d811cefa-7658-5459-8949-c53dd610935e"
+      ],
+      "matches": [
+        {
+          "concept": "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "7fe2716a-b8d2-52ea-95fa-e424e8017571",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/simulation-mediateur-modele-ne-prouve-pas-gravite-quantique",
+      "decimal_path": "1.15",
+      "depth": 1,
+      "label_fr": "Ce que la simulation ne montre pas : la gravité quantique",
+      "label_en": "What the simulation does not show: quantum gravity",
+      "definition_fr": "La décroissance de la négativité montre que l'intrication s'efface quand le médiateur perd sa cohérence quantique, comme l'exige le théorème général des témoins. Elle ne montre pas que la gravité est quantique : le médiateur est un modèle choisi (une interaction de type Ising), pas la gravité, et seule une expérience BMV réelle pourrait trancher.",
+      "definition_en": "The decay of negativity shows that entanglement fades as the mediator loses its quantum coherence, as the general witness theorem requires. It does not show that gravity is quantum: the mediator is a chosen model (an Ising-type interaction), not gravity, and only a real BMV experiment could settle the question.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "57ed5c06"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "41689fb8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-017"
+        }
+      ],
+      "prerequisites": [
+        "4b3e5f91-b9bd-50a9-a95f-e4389e8f5fee"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15713d0a-a32d-5586-8900-598c30fc2050",
+      "path": "sciencescalcul/constructeur-lois-comme-taches/ce-que-le-carnet-ne-couvre-pas",
+      "decimal_path": "1.16",
+      "depth": 1,
+      "label_fr": "Ce que le carnet ne couvre pas",
+      "label_en": "What the notebook does not cover",
+      "definition_fr": "Le carnet restitue fidèlement le site et laisse de côté : la mécanique du no-cloning (son énoncé et sa preuve demandent la théorie quantique), la deuxième loi de la thermodynamique (la théorie du constructeur de la thermodynamique est annoncée mais non développée), et la causalité en tant que telle (seule la localité est traitée).",
+      "definition_en": "The notebook faithfully reports the site and leaves aside: the mechanics of no-cloning (its statement and proof require quantum theory), the second law of thermodynamics (the constructor theory of thermodynamics is announced but not developed), and causality as such (only locality is addressed).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb",
+          "cell_id": "aa0a7271"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-CSharp.ipynb",
+          "cell_id": "0117fa50"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Rust.ipynb",
+          "cell_id": "cell-015"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "fe4517c2-d158-5e85-97a9-bb083b135d48",
+      "path": "sciencescalcul/constructeur-composition-de-taches",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Composer des tâches sur un graphe fini",
+      "label_en": "Composing tasks on a finite graph",
+      "definition_fr": "Composer deux relations en passant par une interface commune ; distinguer la possibilité d'une sortie du nombre de chemins qui y mènent et repérer une entrée bloquée même quand la tâche composée n'est pas vide. Le modèle jouet : une pièce, un support, un résultat — le laiton admet deux supports (L1, L2), l'acier un seul (A1) — qui ne spécifie ni dynamique, ni fiabilité, ni probabilité de réussite.",
+      "definition_en": "Composing two relations through a common interface; distinguishing the possibility of an output from the number of paths leading to it, and spotting a blocked input even when the composed task is not empty. The toy model — a piece, a support, a result: brass admits two supports (L1, L2), steel only one (A1) — specifies neither dynamics, nor reliability, nor probability of success.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-intro"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f2baee39-ff7e-5408-a647-9ff733f5e1cc",
+      "path": "sciencescalcul/constructeur-composition-de-taches/interface-commune-nom-requis-des-deux-cotes",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "L'interface commune : un support nommé par les deux tâches",
+      "label_en": "The common interface: a support named by both tasks",
+      "definition_fr": "Le nom de l'interface est ce qui relie les tâches : pour qu'une pièce passe de l'entrée à la sortie en deux étapes, il faut un support nommé par la première tâche (chargement) et par la seconde (finition). Ce témoin partagé est la seule connexion ; le modèle ne dit pas que tous les chemins accessibles mènent à la sortie souhaitée.",
+      "definition_en": "The interface name is what links the tasks: for a piece to go from input to output in two steps, a support must be named by the first task (loading) and by the second (finishing). This shared witness is the only connection; the model does not say that all accessible paths lead to the desired output.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-fin"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-end"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-end"
+        }
+      ],
+      "prerequisites": [
+        "fe4517c2-d158-5e85-97a9-bb083b135d48"
+      ],
+      "matches": []
+    },
+    {
+      "id": "91e53691-7ca5-5139-bb5e-6708ffef93dc",
+      "path": "sciencescalcul/constructeur-composition-de-taches/enumeration-chemins-temoins-conserves",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Énumérer les chemins : garder tous les témoins",
+      "label_en": "Enumerating paths: keeping every witness",
+      "definition_fr": "Pour une entrée et une sortie données, on cherche au moins un support nommé par les deux tâches ; le dictionnaire ne garde que les paires qui possèdent un tel témoin et les conserve tous, pas seulement le premier. Le laiton peut sortir poli par L1 ou par L2 : deux chemins, mais une seule paire possible ; pour l'acier, seul le rebut est accessible.",
+      "definition_en": "For a given input and output, one looks for at least one support named by both tasks; the dictionary keeps only the pairs that have such a witness and keeps all of them, not just the first. Brass can come out polished through L1 or L2: two paths, but a single possible pair; for steel, only scrap is accessible.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-modele"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-chemins"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-paths"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-paths"
+        }
+      ],
+      "prerequisites": [
+        "fe4517c2-d158-5e85-97a9-bb083b135d48"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d9194f13-befc-5f55-8ceb-fec397b67093",
+      "path": "sciencescalcul/constructeur-composition-de-taches/multiplicite-chemins-nest-pas-multiplicite-resultats",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Deux chemins ne font pas deux résultats",
+      "label_en": "Two paths do not make two results",
+      "definition_fr": "Deux chemins vers une même sortie restent une seule paire entrée-sortie possible : la lecture ne confond pas la multiplicité des voies (L1 ou L2 pour le laiton) avec la multiplicité des issues. Cette distinction entre redondance et résultat est reprise dans les exercices du carnet.",
+      "definition_en": "Two paths to the same output remain a single possible input-output pair: the reading does not confuse the multiplicity of routes (L1 or L2 for brass) with the multiplicity of outcomes. The distinction between redundancy and output is taken up in the notebook exercises.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-read1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-read1"
+        }
+      ],
+      "prerequisites": [
+        "91e53691-7ca5-5139-bb5e-6708ffef93dc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d09eb47f-99d3-548d-85ac-36521adaf5e0",
+      "path": "sciencescalcul/constructeur-composition-de-taches/produit-booleen-ou-et-controle-independant",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Produit booléen OU–ET : un contrôle indépendant qui oublie la multiplicité",
+      "label_en": "Boolean OR-AND product: an independent check that forgets multiplicity",
+      "definition_fr": "Dans les matrices, le support est une colonne de la première tâche et une ligne de la seconde ; la case (i, k) du produit vaut vrai s'il existe un indice j tel que (i, j) et (j, k) soient vrais. Le calcul énumératif et le produit booléen sont confrontés par assert et concordent ([[1, 1], [0, 1]]) ; le produit oublie volontairement la multiplicité : un seul chemin suffirait à rendre une case vraie.",
+      "definition_en": "In matrices, the support is a column of the first task and a row of the second; cell (i, k) of the product is true if there is an index j such that both (i, j) and (j, k) are true. The enumerative computation and the boolean product are confronted by an assert and agree ([[1, 1], [0, 1]]); the product deliberately forgets multiplicity: one path suffices to make a cell true.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-matrices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-produit"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-read1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-product"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-read1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-product"
+        }
+      ],
+      "prerequisites": [
+        "91e53691-7ca5-5139-bb5e-6708ffef93dc"
+      ],
+      "matches": []
+    },
+    {
+      "id": "02938f58-f2bd-5867-9905-6147152185e9",
+      "path": "sciencescalcul/constructeur-composition-de-taches/contre-temoin-interface-rompue",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Contre-témoin : rompre une seule interface",
+      "label_en": "Counter-witness: breaking a single interface",
+      "definition_fr": "Retirer de la finition les arêtes issues de L1 et L2 en conservant A1 → Rebut : les deux méthodes concordent encore ([[0, 0], [0, 1]]), mais la propriété « chaque entrée a au moins une sortie » échoue. La ligne du laiton est nulle tandis que celle de l'acier reste inchangée ; une relation non vide ne garantit rien pour autant.",
+      "definition_en": "Removing from the finishing task the edges from L1 and L2 while keeping A1 -> Scrap: the two methods still agree ([[0, 0], [0, 1]]), but the property 'every input has at least one output' fails. The brass row is zero while the steel row is unchanged; a non-empty relation guarantees nothing by itself.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-negatif"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-read2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-negative"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-read3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-read2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-negative"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-read3"
+        }
+      ],
+      "prerequisites": [
+        "d09eb47f-99d3-548d-85ac-36521adaf5e0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ec681b06-189b-5321-b90f-00d871275ffc",
+      "path": "sciencescalcul/constructeur-composition-de-taches/existence-paire-vs-chaque-entree",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "« Il existe une paire » et « chaque entrée a une sortie » sont deux tests distincts",
+      "label_en": "'There exists a pair' and 'every input has an output' are two distinct tests",
+      "definition_fr": "Chercher une paire possible et demander pour chaque entrée l'existence d'une sortie sont deux tests distincts : sur l'interface rompue, la relation est non vide (acier → rebut) alors que le laiton est bloqué. La ligne nulle signale l'entrée bloquée que le test existentiel global ne voit pas.",
+      "definition_en": "Looking for one possible pair and requiring an output for every input are two distinct tests: on the broken interface the relation is non-empty (steel -> scrap) while brass is blocked. The zero row flags the blocked input that the global existential test does not see.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-read3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-read3"
+        }
+      ],
+      "prerequisites": [
+        "02938f58-f2bd-5867-9905-6147152185e9"
+      ],
+      "matches": []
+    },
+    {
+      "id": "839760a7-a5ea-50b3-98e6-78b949dd9467",
+      "path": "sciencescalcul/constructeur-composition-de-taches/possibilite-ne-garantit-pas-realisation",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Possibilité n'est pas garantie ni réalisation physique",
+      "label_en": "Possibility is not guarantee nor physical realisation",
+      "definition_fr": "Le test existentiel à deux étapes ne prouve ni qu'un résultat est garanti, ni qu'une transition autorisée peut être réalisée par un dispositif physique. Le modèle ne dit pas que tous les chemins accessibles à une entrée mènent à la sortie souhaitée : la matrice affiche une possibilité, pas une garantie.",
+      "definition_en": "The two-step existential test proves neither that a result is guaranteed nor that an allowed transition can be realized by a physical device. The model does not say that all paths accessible to an input lead to the desired output: the matrix displays a possibility, not a guarantee.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-lecture3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-fin"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb",
+          "cell_id": "c02-cs-end"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb",
+          "cell_id": "c02-rs-end"
+        }
+      ],
+      "prerequisites": [
+        "fe4517c2-d158-5e85-97a9-bb083b135d48"
+      ],
+      "matches": []
+    },
+    {
+      "id": "abee1a97-9cc6-54e7-8f89-8b53765ddc1f",
+      "path": "sciencescalcul/constructeur-composition-de-taches/possibilite-vs-garantie-criteres-tache-aval",
+      "decimal_path": "2.8",
+      "depth": 1,
+      "label_fr": "Possibilité ou garantie : deux critères pour une tâche aval",
+      "label_en": "Possibility or guarantee: two criteria for a downstream task",
+      "definition_fr": "Une troisième tâche n'accepte que la sortie polie : le carnet oppose « il existe une sortie intermédiaire acceptée » et « toutes les sorties intermédiaires disponibles sont acceptées et il en existe au moins une ». La relation non rompue fournit le contre-exemple : le laiton admet polie et rebut",
+      "definition_en": "A third task accepts only the polished output: the notebook contrasts 'there exists an accepted intermediate output' with 'all available intermediate outputs are accepted and at least one exists'. The unbroken relation provides the counter-example: brass admits both polished and scrap.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb",
+          "cell_id": "c02-ex3"
+        }
+      ],
+      "prerequisites": [
+        "839760a7-a5ea-50b3-98e6-78b949dd9467"
+      ],
+      "matches": []
+    },
+    {
+      "id": "17e9712b-289f-5e4c-ae5d-89379f52f28e",
+      "path": "sciencescalcul/constructeur-effacer-un-bit",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "Effacer un bit : logique et chaleur",
+      "label_en": "Erasing a bit: logic and heat",
+      "definition_fr": "Distinguer une perte d'information observée sur un bit, un transfert réversible vers une mémoire et un bilan thermique sous hypothèses ; prérequis : fonctions sur un ensemble fini et logarithme naturel. Le carnet compare le retournement, la remise à zéro, l'échange avec un registre auxiliaire puis la borne de Landauer.",
+      "definition_en": "Distinguishing a loss of information observed on a bit, a reversible transfer to a memory and a thermal balance under assumptions; prerequisites: functions on a finite set and natural logarithm. The notebook compares bit flip, reset to zero, swap with an auxiliary register and then the Landauer bound.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "intro"
+        }
+      ],
+      "prerequisites": [
+        "6ce9ae99-aa42-597a-ab8f-1f465cd89255"
+      ],
+      "matches": []
+    },
+    {
+      "id": "35ad2f11-2389-5a66-b8c7-3123f5c035c3",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/retournement-et-remise-a-zero-taille-des-images",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Retournement et remise à zéro : la taille des images sur le domaine complet",
+      "label_en": "Flip and reset: image size over the full domain",
+      "definition_fr": "Le retournement échange les deux valeurs du bit : son image a deux éléments et son inverse est lui-même. La remise à zéro envoie chaque valeur sur 0 : son image est {0}. Comparer la taille des images sur le domaine complet {0, 1} distingue la bijection de l'écrasement.",
+      "definition_en": "The flip swaps the two bit values: its image has two elements and it is its own inverse. Reset to zero sends every value to 0: its image is {0}. Comparing image sizes over the full domain {0, 1} separates the bijection from the collapse.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "intro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "images"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "images"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "images"
+        }
+      ],
+      "prerequisites": [
+        "17e9712b-289f-5e4c-ae5d-89379f52f28e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0aa2a00e-9c34-5fc2-88e4-5008c67e9cf4",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/perte-information-sortie-ne-retrouve-pas-entree",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Perte d'information : la sortie seule ne retrouve pas l'entrée",
+      "label_en": "Information loss: the output alone does not recover the input",
+      "definition_fr": "Après la remise à zéro, la sortie seule (0) ne permet pas de retrouver l'entrée (0 ou 1) ; le retournement, lui, conserve deux sorties distinctes. La perte est observée sur le registre lui-même, avant toute considération thermique.",
+      "definition_en": "After reset the output alone (0) does not allow recovering the input (0 or 1); the flip preserves two distinct outputs. The loss is observed on the register itself, before any thermal consideration.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "memoire"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "memoire"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "memoire"
+        }
+      ],
+      "prerequisites": [
+        "35ad2f11-2389-5a66-b8c7-3123f5c035c3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e499ab55-bc3f-55b6-9f5b-6f8228b1dcfb",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/echange-memoire-auxiliaire-reversible-sur-quatre-paires",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Échange avec un registre auxiliaire : inversible sur les quatre paires",
+      "label_en": "Swap with an auxiliary register: invertible on all four pairs",
+      "definition_fr": "Avec un registre auxiliaire initialement à 0, l'échange (x, a) ↦ (a, x) est une involution sur les quatre paires (pas seulement sur les deux entrées utilisées). La projection sur le premier registre vaut {0} seulement parce que l'auxiliaire était prêt ; l'ancien bit est dans le second registre et l'information conjointe est préservée. Après l'échange, l'auxiliaire n'est plus nécessairement à 0.",
+      "definition_en": "With an auxiliary register initially at 0, the swap (x, a) -> (a, x) is an involution on all four pairs (not only on the two inputs used). The projection on the first register is {0} only because the auxiliary was ready; the old bit sits in the second register and the joint information is preserved. After the swap the auxiliary is no longer necessarily at 0.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "memoire"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "echange"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "thermique"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "echange"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "thermique"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "echange"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "thermique"
+        }
+      ],
+      "prerequisites": [
+        "35ad2f11-2389-5a66-b8c7-3123f5c035c3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6a4f5205-ff6e-5684-bfa1-ba80aa60fe10",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/reutiliser-la-memoire-sans-la-reinitialiser",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Réutiliser la mémoire sans la réinitialiser : le deuxième reset échoue",
+      "label_en": "Reusing the memory without resetting it: the second reset fails",
+      "definition_fr": "Appliquer l'échange à deux bits successifs avec le même auxiliaire initialement nul et sans le réinitialiser : un couple d'entrées fait échouer le deuxième reset, car la valeur de l'auxiliaire est transportée d'un appel à l'autre. L'exercice fait voir que le « reset » n'est gratuit qu'avec un auxiliaire rendu à son état initial.",
+      "definition_en": "Applying the swap to two successive bits with the same auxiliary initially zero and without resetting it: some pair of inputs makes the second reset fail, because the auxiliary value is carried from one call to the next. The exercise shows that the 'reset' is free only with an auxiliary restored to its initial state.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "thermique"
+        }
+      ],
+      "prerequisites": [
+        "e499ab55-bc3f-55b6-9f5b-6f8228b1dcfb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "49ddbacd-d066-5b8e-bb8a-edf282442633",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/borne-de-landauer-q-geq-kbt-h-p",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "La borne de Landauer : Q ≥ k_B T h(p)",
+      "label_en": "The Landauer bound: Q ≥ k_B T h(p)",
+      "definition_fr": "Pour un bit classique aux états de même énergie, sans information latérale exploitable, remis exactement à zéro dans un bain à température T, la borne de Landauer pour la chaleur moyenne cédée au bain est Q ≥ k_B T h(p), avec h(p) = −p ln p − (1−p) ln(1−p) et p = P(X = 1). Le code évalue cette formule (k_B = 1,380649e-23 J/K), il ne la démontre pas à partir de la table logique.",
+      "definition_en": "For a classical bit with equal-energy states, no exploitable side information, reset exactly to zero in a bath at temperature T, the Landauer bound for the average heat given to the bath is Q >= k_B T h(p), with h(p) = -p ln p - (1-p) ln(1-p) and p = P(X = 1). The code evaluates this formula (k_B = 1.380649e-23 J/K); it does not prove it from the logic table.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "thermique"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "borne"
+        }
+      ],
+      "prerequisites": [
+        "17e9712b-289f-5e4c-ae5d-89379f52f28e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bed88d1e-da2a-573d-89e4-1b8644d18898",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/entropie-binaire-continuite-terme-nul",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Entropie binaire : écarter les termes nuls avant le logarithme",
+      "label_en": "Binary entropy: dropping zero terms before the logarithm",
+      "definition_fr": "Par continuité, un terme de probabilité nulle contribue zéro : la fonction entropie n'appelle le logarithme que sur les q > 0, d'où entropie(0) = entropie(1) = 0 et entropie(0,5) = ln 2 (vérifiés par assert).",
+      "definition_en": "By continuity a zero-probability term contributes nothing: the entropy function calls the logarithm only on q > 0, hence entropy(0) = entropy(1) = 0 and entropy(0.5) = ln 2 (checked by assert).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "borne"
+        }
+      ],
+      "prerequisites": [
+        "49ddbacd-d066-5b8e-bb8a-edf282442633"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9a0053a7-dff7-5ff1-ba82-26af1bfe51c4",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/bit-biaise-perd-moins-d-entropie-moyenne",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Bit biaisé : moins d'entropie moyenne perdue à température égale",
+      "label_en": "Biased bit: less average entropy lost at equal temperature",
+      "definition_fr": "À température égale (300 K), le bit biaisé (p = 0,1) perd moins d'entropie moyenne que le bit uniforme (p = 0,5) malgré la même table logique de reset : la borne pour p = 0,1 est strictement inférieure à k_B T ln 2, ce que le code vérifie par assert. L'unité zJ vaut 10⁻²¹ J.",
+      "definition_en": "At equal temperature (300 K), the biased bit (p = 0.1) loses less average entropy than the uniform bit (p = 0.5) despite the same reset logic table: the bound for p = 0.1 is strictly below k_B T ln 2, which the code checks by assert. The unit zJ is 10^-21 J.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "borne"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "exercices"
+        }
+      ],
+      "prerequisites": [
+        "49ddbacd-d066-5b8e-bb8a-edf282442633",
+        "bed88d1e-da2a-573d-89e4-1b8644d18898"
+      ],
+      "matches": []
+    },
+    {
+      "id": "be75a93c-7b1f-54eb-991f-4f2fed88e960",
+      "path": "sciencescalcul/constructeur-effacer-un-bit/borne-du-modele-pas-mesure-dispositif",
+      "decimal_path": "3.8",
+      "depth": 1,
+      "label_fr": "Une borne du modèle, ni coût garanti ni mesure",
+      "label_en": "A bound of the model, neither guaranteed cost nor measurement",
+      "definition_fr": "Ces valeurs sont des bornes du modèle, ni des coûts garantis ni des mesures sur un composant. Comparer les bornes à 300 K et 600 K (rapport double) ne prédit pas le rapport de deux appareils réels : le bilan thermique reste subordonné aux hypothèses du dispositif.",
+      "definition_en": "These values are bounds of the model, neither guaranteed costs nor measurements on a component. Comparing the bounds at 300 K and 600 K (a twofold ratio) does not predict the ratio of two real devices: the thermal balance remains subject to the device assumptions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb",
+          "cell_id": "exercices"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb",
+          "cell_id": "exercices"
+        }
+      ],
+      "prerequisites": [
+        "49ddbacd-d066-5b8e-bb8a-edf282442633"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a0bf8b11-0ff1-5681-bc10-0366f81fea34",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "Copier et distinguer : la matrice de Gram",
+      "label_en": "Copying and distinguishing: the Gram matrix",
+      "definition_fr": "Écrire la tâche de copie d'un registre classique et vérifier qu'elle est réversible ; montrer par la matrice de Gram qu'une copie exacte n'est possible que pour des états deux à deux orthogonaux ; opposer une base orthogonale à deux états non orthogonaux et mesurer ce que le copieur classique en fait.",
+      "definition_en": "Writing the copy task of a classical register and checking that it is reversible; showing through the Gram matrix that exact copying is possible only for pairwise orthogonal states; opposing an orthogonal basis to two non-orthogonal states and measuring what the classical copier does to them.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "6c349d7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "69700608"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "1009413e"
+        }
+      ],
+      "prerequisites": [
+        "17e9712b-289f-5e4c-ae5d-89379f52f28e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9fa600a7-6cec-5af4-89c2-5d03330071a1",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/modele-registre-blanc-et-matrice-orthogonale",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Modèle : un registre, un blanc, une opération orthogonale 4×4",
+      "label_en": "Model: one register, one blank, one 4x4 orthogonal operation",
+      "definition_fr": "Un registre porte un état |ψ> dans un espace de dimension 2 ; un second registre, le blanc, part dans l'état |0>. La tâche de copie doit rendre (|ψ>, |0>) ↦ (|ψ>, |ψ>) pour chaque état d'une famille, et une opération réversible sur les deux registres est une matrice orthogonale réelle de taille 4.",
+      "definition_en": "A register carries a state |ψ> in a 2-dimensional space; a second register, the blank, starts in state |0>. The copy task must map (|ψ>, |0>) -> (|ψ>, |ψ>) for every state of a family, and a reversible operation on the two registers is a real orthogonal 4x4 matrix.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "6c349d7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "69700608"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "1009413e"
+        }
+      ],
+      "prerequisites": [
+        "a0bf8b11-0ff1-5681-bc10-0366f81fea34"
+      ],
+      "matches": []
+    },
+    {
+      "id": "89e63d42-6618-5a59-882f-0b5333335f5f",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/matrice-de-gram-produits-scalaires",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "La matrice de Gram : produits scalaires deux à deux",
+      "label_en": "The Gram matrix: pairwise inner products",
+      "definition_fr": "La comparaison des états est portée par la matrice de Gram, dont l'entrée (i, j) est le produit scalaire <ψ_i | ψ_j>. Avant et après la copie classique, la matrice de Gram des deux entrées jointes et celle des deux sorties sont l'identité [[1, 0], [0, 1]] : la copie n'a changé aucun produit scalaire.",
+      "definition_en": "Comparison of states is carried by the Gram matrix, whose (i, j) entry is the inner product <ψ_i | ψ_j>. Before and after classical copying, the Gram matrix of the two joint inputs and that of the two outputs are the identity [[1, 0], [0, 1]]: the copy changed no inner product.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "6c349d7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "3dcd8662"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "562ac0f5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "e2bf603d"
+        }
+      ],
+      "prerequisites": [
+        "a0bf8b11-0ff1-5681-bc10-0366f81fea34"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3b59562e-4e7e-5a99-af2f-d660dd3bd43d",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/porte-cnot-copie-classique-reversible",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "La porte CNOT : le copieur classique, permutation réversible",
+      "label_en": "The CNOT gate: the classical copier, a reversible permutation",
+      "definition_fr": "Le copieur classique est la porte CNOT, la permutation (x, a) ↦ (x, a ⊕ x) des quatre états de base du système joint. Le code vérifie qu'elle envoie (x, 0) sur (x, x) pour les deux valeurs de x, que CNOTᵀ CNOT = I (écart 0.000000) et qu'elle est sa propre inverse : par construction c'est une permutation, donc une matrice orthogonale.",
+      "definition_en": "The classical copier is the CNOT gate, the permutation (x, a) -> (x, a XOR x) of the four basis states of the joint system. The code checks that it sends (x, 0) to (x, x) for both values of x, that CNOT^T CNOT = I (gap 0.000000) and that it is its own inverse: by construction it is a permutation, hence an orthogonal matrix.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "458aeecb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "4a06e1d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "0dec7c16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "55d95f39"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "e2608c8a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "abbdec29"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "3d5d4e73"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "a3f02e5e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "d5b27630"
+        }
+      ],
+      "prerequisites": [
+        "9fa600a7-6cec-5af4-89c2-5d03330071a1",
+        "89e63d42-6618-5a59-882f-0b5333335f5f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "76368098-6790-53ee-9cc6-a3e1093587f1",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/conservation-du-gram-operation-reversible",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Une opération réversible conserve le produit scalaire : s doit valoir s²",
+      "label_en": "A reversible operation preserves the inner product: s must equal s²",
+      "definition_fr": "Une opération réversible U conserve le produit scalaire des entrées jointes : <U(ψ0, 0) | U(ψ1, 0)> = <ψ0 | ψ1> = s. Si elle copiait, les sorties seraient (ψ0, ψ0) et (ψ1, ψ1), de produit scalaire s · s = s² : une copie exacte exige donc s = s². C'est cette conservation que le test de Gram exploite.",
+      "definition_en": "A reversible operation U preserves the inner product of joint inputs: <U(ψ0, 0) | U(ψ1, 0)> = <ψ0 | ψ1> = s. If it copied, the outputs would be (ψ0, ψ0) and (ψ1, ψ1), with inner product s · s = s²: exact copying therefore requires s = s². This conservation is what the Gram test exploits.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "0dec7c16"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "3dcd8662"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "e6585906"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "abbdec29"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "562ac0f5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "11310fd7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "d5b27630"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "e2bf603d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "88b35a9e"
+        }
+      ],
+      "prerequisites": [
+        "3b59562e-4e7e-5a99-af2f-d660dd3bd43d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cec04bd7-6573-5d85-b6bd-486b17268456",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/test-de-gram-copie-exacte-ssi-orthogonaux",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "Test de Gram : copie exacte si et seulement si les états sont orthogonaux",
+      "label_en": "Gram test: exact copy if and only if the states are orthogonal",
+      "definition_fr": "Le tableau mesure |s − s²| pour cinq angles entre |0> et cos θ |0> + sin θ |1> : 0° et 90° passent (s² = s), les angles intermédiaires donnent 0,116025 à 30°, 0,207107 à 45°, 0,250000 à 60°. La copie exacte d'une famille d'états est possible si et seulement si ses états sont deux à deux orthogonaux (ou confondus).",
+      "definition_en": "The table measures |s - s²| for five angles between |0> and cos θ |0> + sin θ |1>: 0° and 90° pass (s² = s), intermediate angles give 0.116025 at 30°, 0.207107 at 45°, 0.250000 at 60°. Exact copying of a family of states is possible if and only if its states are pairwise orthogonal (or identical).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "3dcd8662"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "d62b5938"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "e6585906"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "562ac0f5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "f338df2a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "11310fd7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "e2bf603d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "587efbc0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "88b35a9e"
+        }
+      ],
+      "prerequisites": [
+        "76368098-6790-53ee-9cc6-a3e1093587f1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a1e888e3-b6d1-5fc2-b191-d6a920aad050",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/contre-temoin-cnot-sur-etats-non-orthogonaux",
+      "decimal_path": "4.6",
+      "depth": 1,
+      "label_fr": "Contre-témoin : CNOT copie |0> et intrique |+>",
+      "label_en": "Counter-witness: CNOT copies |0> and entangles |+>",
+      "definition_fr": "Appliqué à la paire non orthogonale |0>, |+>, le copieur classique réussit sur |0> (fidélité 1.000000 sur chaque registre, état joint produit, écart 0.000000) et échoue sur |+> : fidélité 0.500000, écart au produit 0.866025, sortie intriquée (|00> + |11>)/√2. Le même circuit copie l'un et intrique l'autre.",
+      "definition_en": "Applied to the non-orthogonal pair |0>, |+>, the classical copier succeeds on |0> (fidelity 1.000000 on each register, product joint state, gap 0.000000) and fails on |+>: fidelity 0.500000, distance to the product 0.866025, entangled output (|00> + |11>)/√2. The same circuit copies one and entangles the other.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "e6a3efc6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "f9f370d8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "aa8f41fc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "307a20de"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "2c1fc483"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "2f66ca0e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "c3f97463"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "5649e100"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "95ebab78"
+        }
+      ],
+      "prerequisites": [
+        "3b59562e-4e7e-5a99-af2f-d660dd3bd43d",
+        "cec04bd7-6573-5d85-b6bd-486b17268456"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ca77e3bc-c3b8-5ef4-a5b3-84ceab0d96f9",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/trace-partielle-et-etat-reduit",
+      "decimal_path": "4.7",
+      "depth": 1,
+      "label_fr": "Trace partielle : l'état réduit d'un registre",
+      "label_en": "Partial trace: the reduced state of one register",
+      "definition_fr": "L'état réduit ρ d'un registre s'obtient par trace partielle sur l'autre : ρ_A[i, j] = somme_k ρ[i, k, j, k] (ρ_B[k, l] = somme_i ρ[i, k, i, l]). La fidélité <ψ | ρ | ψ> est la probabilité de retrouver ψ en mesurant le registre ; l'écart de l'état joint au produit des deux registres mesure l'intrication (nul pour un produit, non nul sinon).",
+      "definition_en": "The reduced state ρ of one register is obtained by partial trace over the other: ρ_A[i, j] = sum_k ρ[i, k, j, k] (ρ_B[k, l] = sum_i ρ[i, k, i, l]). The fidelity <ψ | ρ | ψ> is the probability of finding ψ when measuring the register; the distance from the joint state to the product of the two registers measures entanglement (zero for a product, non-zero otherwise).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "e6a3efc6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "f9f370d8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "307a20de"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "2c1fc483"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "c3f97463"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "5649e100"
+        }
+      ],
+      "prerequisites": [
+        "a0bf8b11-0ff1-5681-bc10-0366f81fea34"
+      ],
+      "matches": [
+        {
+          "concept": "7c510c6b-2f89-5c84-8126-db5a3dc85775",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "b98bab10-8ca5-5f61-b4cb-125543d2a5f7",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/fidelite-apres-copie-formule-sin2",
+      "decimal_path": "4.8",
+      "depth": 1,
+      "label_fr": "Fidélité après copie : 1 − ½ sin²(2θ)",
+      "label_en": "Fidelity after copying: 1 - ½ sin²(2θ)",
+      "definition_fr": "Pour |ψ(θ)> = cos θ |0> + sin θ |1>, le copieur CNOT rend cos θ |00> + sin θ |11> ; la trace partielle donne cos²θ |0><0| + sin²θ |1><1| et la fidélité de chaque registre avec |ψ(θ)> vaut 1 − ½ sin²(2θ). Elle vaut 1 pour θ = 0 et 90°, et 0,5 pour θ = 45°.",
+      "definition_en": "For |ψ(θ)> = cos θ |0> + sin θ |1>, the CNOT copier returns cos θ |00> + sin θ |11>; the partial trace gives cos²θ |0><0| + sin²θ |1><1| and the fidelity of each register with |ψ(θ)> is 1 - ½ sin²(2θ). It equals 1 for θ = 0 and 90°, and 0.5 for θ = 45°.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "aa8f41fc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "abd8fc70"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "3b9ed5ce"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "f78d5a82"
+        }
+      ],
+      "prerequisites": [
+        "a1e888e3-b6d1-5fc2-b191-d6a920aad050",
+        "ca77e3bc-c3b8-5ef4-a5b3-84ceab0d96f9"
+      ],
+      "matches": []
+    },
+    {
+      "id": "db4f687f-b902-5fd6-9553-26fba06215f2",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/distinguabilite-borne-de-helstrom",
+      "decimal_path": "4.9",
+      "depth": 1,
+      "label_fr": "Distinguabilité : la borne de Helstrom p = ½(1 + √(1 − s²))",
+      "label_en": "Distinguishability: the Helstrom bound p = ½(1 + √(1 - s²))",
+      "definition_fr": "Pour deux états purs préparés chacun avec la probabilité 1/2, la probabilité de succès optimale d'une mesure vaut p = ½(1 + √(1 − s²)) où s est leur produit scalaire. Les états |0> et |1> (s = 0.000000) se distinguent avec une probabilité optimale 1.000000 ; |0> et |+> (s = 0.707107) avec 0.853553.",
+      "definition_en": "For two pure states each prepared with probability 1/2, the optimal success probability of a measurement is p = ½(1 + √(1 - s²)) where s is their inner product. States |0> and |1> (s = 0.000000) are distinguished with optimal probability 1.000000; |0> and |+> (s = 0.707107) with 0.853553.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "e6a3efc6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "f9f370d8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "aa8f41fc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "307a20de"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "2c1fc483"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "2f66ca0e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "c3f97463"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "5649e100"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "95ebab78"
+        }
+      ],
+      "prerequisites": [
+        "89e63d42-6618-5a59-882f-0b5333335f5f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "29f55546-cdb4-524d-90a5-4c3916736573",
+      "path": "sciencescalcul/constructeur-copier-et-distinguer/orthogonalite-condition-commune-copie-et-lecture-sans-erreur",
+      "decimal_path": "4.10",
+      "depth": 1,
+      "label_fr": "Orthogonalité : même condition pour copier et distinguer ; le témoin d'intrication",
+      "label_en": "Orthogonality: same condition for copying and distinguishing; the entanglement witness",
+      "definition_fr": "La copie exacte exige l'orthogonalité, qui est aussi la condition d'une lecture sans erreur ; le copieur qui l'ignore intrique au lieu de copier. Copier n'est donc pas un acte neutre, et l'intrication sert ici de témoin d'un médiateur non classique, là où InfoQuant-01 l'étudie pour elle-même.",
+      "definition_en": "Exact copying requires orthogonality, which is also the condition of error-free reading; the copier that ignores it entangles instead of copying. Copying is therefore not a neutral act, and entanglement serves here as a witness of a non-classical mediator, whereas InfoQuant-01 studies it for its own sake.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "aa8f41fc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb",
+          "cell_id": "7df3cf02"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "2f66ca0e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb",
+          "cell_id": "90bcadfb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "95ebab78"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Rust.ipynb",
+          "cell_id": "2b29de1c"
+        }
+      ],
+      "prerequisites": [
+        "cec04bd7-6573-5d85-b6bd-486b17268456",
+        "db4f687f-b902-5fd6-9553-26fba06215f2"
+      ],
+      "matches": []
+    }
+  ]
+}

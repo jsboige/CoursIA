@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: eb313d50306570c3de49eab3642499d09633d738
+csharp_sha: b59c9e53cae277364259679182319216c52346c2
+content_python_sha: 2658c7f828078bea4f18ab751e7fe35f805993cd1982b11f4ef646f79f2a77dd
+content_csharp_sha: a26ace53985d3a50d73745fbddbb5c1e99d3965ff1c8393928312a23ab34763c
+reason: 'convergence Python 3.13 du cote Python (PR #31942) : re-execution reelle
+  au canon 3.13.16, 11 cellules de code, 0 erreur. Audit firsthand : 32/32 sources
+  de cellules identiques a origin/main ; sorties identiques au caractere pres (un
+  flux stdout unique scinde en deux flux par le noyau, texte concatene identique)
+  ; cote C# inchange (11 cellules, meme tableau de valeurs, None/null selon le portage).
+  Seules les horodatages d execution et les metadonnees de noyau ont bouge. Parite
+  semantique preservee.'
+audit_kind: manual

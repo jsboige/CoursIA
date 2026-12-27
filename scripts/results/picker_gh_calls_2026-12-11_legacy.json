@@ -1,0 +1,5145 @@
+{
+  "total_gh_calls": 309,
+  "by_phase": {
+    "amont": 54,
+    "boucle_tirage": 219,
+    "indetermine": 36
+  },
+  "by_subphase": {
+    "autre_amont": 275,
+    "chargement_pool": 1,
+    "lecture_claims": 33
+  },
+  "by_shape": {
+    "gh api --method": 7,
+    "gh api --paginate": 11,
+    "gh api graphql": 26,
+    "gh api repos/jsboige/CoursIA/issues": 1,
+    "gh api repos/jsboige/CoursIA/issues/17692/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/18703/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/18874/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/19274/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/19821/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/20300/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/20428/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/22267/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/23787/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/23930/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/24292/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/26081/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/26628/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/27533/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/28135/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/28430/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/28907/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29102/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29128/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29152/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29160/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29390/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29446/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29808/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/29901/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30086/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30240/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30369/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30790/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30808/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30814/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30936/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/30970/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/31024/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/31387/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues/3973/comments": 1,
+    "gh api repos/jsboige/CoursIA/issues?state=open&sort=updated&direction=desc&per_page=30": 1,
+    "gh api search/issues?q=repo:jsboige/CoursIA+type:issue+state:open&per_page=1": 1,
+    "gh issue list --search": 1,
+    "gh pr list --search": 193,
+    "gh pr view": 31,
+    "gh repo view": 1
+  },
+  "by_caller": {
+    "_fetch_pr_files": 23,
+    "_gh": 8,
+    "_gh_api": 37,
+    "_newest_remote_issue_update": 1,
+    "_pr_last_lane_activity": 8,
+    "_reopen_events": 9,
+    "_run_bounded": 29,
+    "measure_open_issue_count": 1,
+    "merged_pr_signal": 143,
+    "open_cover_signal": 50
+  },
+  "by_probe": {
+    "-": 107,
+    "_reopen_events": 9,
+    "merged_pr_signal": 143,
+    "open_cover_signal": 50
+  },
+  "by_issue": {
+    "-": 264,
+    "17578": 1,
+    "17692": 1,
+    "17926": 1,
+    "18703": 1,
+    "18874": 1,
+    "19274": 1,
+    "19821": 1,
+    "20300": 1,
+    "20428": 1,
+    "22267": 1,
+    "23787": 1,
+    "23930": 1,
+    "24292": 1,
+    "24823": 1,
+    "26081": 1,
+    "26313": 1,
+    "26628": 1,
+    "27533": 1,
+    "27536": 1,
+    "28135": 1,
+    "28430": 1,
+    "28907": 1,
+    "29102": 1,
+    "29128": 1,
+    "29152": 1,
+    "29160": 1,
+    "29388": 1,
+    "29390": 1,
+    "29446": 1,
+    "29532": 1,
+    "29808": 1,
+    "29837": 1,
+    "29901": 1,
+    "29938": 1,
+    "30086": 1,
+    "30240": 1,
+    "30369": 1,
+    "30790": 1,
+    "30808": 1,
+    "30814": 1,
+    "30936": 1,
+    "30970": 1,
+    "31024": 1,
+    "31387": 1,
+    "3973": 1
+  },
+  "loop_calls": [
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 29532,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_delivery_event_from_comments",
+        "delivery_event",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 26313,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 29388,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 27536,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 24823,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 29837,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 29938,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 17578,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api repos/jsboige/CoursIA/issues",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_open_issues",
+        "ensure_comments",
+        "_belt_snapshot_prime",
+        "_belt_reprime_claims_delta",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": null,
+      "shape": "gh api graphql",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_run_bounded",
+        "_gh_graphql",
+        "_prefetch_pr_states",
+        "_belt_pr_prefetches",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_fetch_pr_files",
+        "_scope_pr_files",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_pr_last_lane_activity",
+        "_claim_still_being_delivered",
+        "_run_check",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_fetch_pr_files",
+        "_scope_pr_files",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_fetch_pr_files",
+        "_scope_pr_files",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_pr_last_lane_activity",
+        "_claim_still_being_delivered",
+        "_run_check",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_fetch_pr_files",
+        "_scope_pr_files",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_pr_last_lane_activity",
+        "_claim_still_being_delivered",
+        "_run_check",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "lecture_claims",
+      "probe": null,
+      "issue": null,
+      "shape": "gh pr view",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_fetch_pr_files",
+        "_scope_pr_files",
+        "check_issues_batch",
+        "_claims_in_process",
+        "check_claims",
+        "claims_probe",
+        "_extend_tranche",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 17926,
+      "shape": "gh api --paginate",
+      "thread_id": 121544,
+      "loop_active": true,
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_recent_marker_verdict",
+        "has_recent_delivery_marker",
+        "belt_pick_with_replacements",
+        "_boucle_marquee",
+        "main",
+        "main",
+        "<module>"
+      ]
+    }
+  ],
+  "indeterminate_calls": [
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29446,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29446/comments",
+      "thread_id": 57480,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 23787,
+      "shape": "gh api repos/jsboige/CoursIA/issues/23787/comments",
+      "thread_id": 36776,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29102,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29102/comments",
+      "thread_id": 60012,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30240,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30240/comments",
+      "thread_id": 84816,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 23930,
+      "shape": "gh api repos/jsboige/CoursIA/issues/23930/comments",
+      "thread_id": 124976,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 26628,
+      "shape": "gh api repos/jsboige/CoursIA/issues/26628/comments",
+      "thread_id": 4888,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 28135,
+      "shape": "gh api repos/jsboige/CoursIA/issues/28135/comments",
+      "thread_id": 57936,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29390,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29390/comments",
+      "thread_id": 62372,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29808,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29808/comments",
+      "thread_id": 132424,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29901,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29901/comments",
+      "thread_id": 112060,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 28430,
+      "shape": "gh api repos/jsboige/CoursIA/issues/28430/comments",
+      "thread_id": 47968,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 24292,
+      "shape": "gh api repos/jsboige/CoursIA/issues/24292/comments",
+      "thread_id": 130732,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 20428,
+      "shape": "gh api repos/jsboige/CoursIA/issues/20428/comments",
+      "thread_id": 114032,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30086,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30086/comments",
+      "thread_id": 68980,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29160,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29160/comments",
+      "thread_id": 28536,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29152,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29152/comments",
+      "thread_id": 107988,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 18874,
+      "shape": "gh api repos/jsboige/CoursIA/issues/18874/comments",
+      "thread_id": 91736,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 28907,
+      "shape": "gh api repos/jsboige/CoursIA/issues/28907/comments",
+      "thread_id": 51904,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 22267,
+      "shape": "gh api repos/jsboige/CoursIA/issues/22267/comments",
+      "thread_id": 93316,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30936,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30936/comments",
+      "thread_id": 4084,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30970,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30970/comments",
+      "thread_id": 106512,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30369,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30369/comments",
+      "thread_id": 107596,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 18703,
+      "shape": "gh api repos/jsboige/CoursIA/issues/18703/comments",
+      "thread_id": 133688,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30808,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30808/comments",
+      "thread_id": 39052,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30814,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30814/comments",
+      "thread_id": 125364,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 26081,
+      "shape": "gh api repos/jsboige/CoursIA/issues/26081/comments",
+      "thread_id": 109620,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 20300,
+      "shape": "gh api repos/jsboige/CoursIA/issues/20300/comments",
+      "thread_id": 25048,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 29128,
+      "shape": "gh api repos/jsboige/CoursIA/issues/29128/comments",
+      "thread_id": 137360,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 30790,
+      "shape": "gh api repos/jsboige/CoursIA/issues/30790/comments",
+      "thread_id": 60596,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 31024,
+      "shape": "gh api repos/jsboige/CoursIA/issues/31024/comments",
+      "thread_id": 79764,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 19274,
+      "shape": "gh api repos/jsboige/CoursIA/issues/19274/comments",
+      "thread_id": 133344,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 19821,
+      "shape": "gh api repos/jsboige/CoursIA/issues/19821/comments",
+      "thread_id": 60616,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 17692,
+      "shape": "gh api repos/jsboige/CoursIA/issues/17692/comments",
+      "thread_id": 49944,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 27533,
+      "shape": "gh api repos/jsboige/CoursIA/issues/27533/comments",
+      "thread_id": 128368,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 31387,
+      "shape": "gh api repos/jsboige/CoursIA/issues/31387/comments",
+      "thread_id": 53556,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    },
+    {
+      "phase": "indetermine",
+      "subphase": "autre_amont",
+      "probe": null,
+      "issue": 3973,
+      "shape": "gh api repos/jsboige/CoursIA/issues/3973/comments",
+      "thread_id": 36916,
+      "loop_active": true,
+      "stack": [
+        "_gh_api",
+        "fetch_issue_comments",
+        "_read_one",
+        "run",
+        "run",
+        "_worker",
+        "run",
+        "_bootstrap_inner",
+        "_bootstrap"
+      ]
+    }
+  ],
+  "criterion_1_held": false,
+  "lane": "myia-ai-01:CoursIA-2",
+  "grains": 50,
+  "legacy": true,
+  "neutralised": [
+    "merged_prs_index",
+    "_precharge_reopen_events",
+    "_complete_open_prs"
+  ],
+  "injection": {},
+  "picker_argv": [
+    "--diagnostic",
+    "--belt",
+    "--json",
+    "--grains",
+    "50",
+    "--lane",
+    "myia-ai-01:CoursIA-2",
+    "--no-check-claims"
+  ],
+  "picker_rc": 0,
+  "duration_s": 471.1,
+  "generated_at_utc": "2026-12-11T04:55:09Z"
+}

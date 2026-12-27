@@ -19,19 +19,22 @@ name: Lean Visibility Advisory
 # Hors scope (student-pr-reviews.md) : les forks (PRs étudiantes) sautent.
 
 on:
-  # Pas de `branches: [main]` : le filtre `paths:` ci-dessous scope deja
-  # le declenchement aux fichiers `*_lean/**/*.lean` (et self-cover).
-  # Conserver `branches: [main]` excluait les PR empilees (base != main,
-  # issue #15652) ; sans, le workflow tourne sur toute PR empilee.
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-    paths:
-      - '**/*_lean/**/*.lean'
-      # Self-cover (#8822) : un label-poser filtré par paths doit se lister
-      # lui-même, sinon il ne peut plus re-tourner (donc plus retirer son
-      # propre label) une fois les paths hors diff. Exigé par
-      # scripts/check_workflow_label_paths.py.
-      - '.github/workflows/lean-visibility-advisory.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 65) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche65.yaml`.
+  #
+  # DELTA DECLARE : les LABELS `lean-visibility-drift` et
+  # `lean-visibility-unmeasured` ne sont plus poses ni retires par la voie
+  # rapide (elle ne pose pas de label) ; le signal est le CORPS DU CHECK-RUN,
+  # qui porte la sortie de l'organe (meme precedent que les tranches 27 et 64
+  # pour les advisories de label).
+  #
+  # Reste ici : le declencheur `workflow_dispatch`. La condition `if:` du job
+  # exige un contexte `pull_request`, donc cette jambe etait deja inerte avant
+  # l'absorption -- l'absorption ne retire aucune capacite.
   workflow_dispatch:
 
 permissions:
@@ -39,7 +42,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: lean-visibility-advisory-${{ github.ref }}
+  group: lean-visibility-advisory-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -50,7 +53,11 @@ jobs:
     # (runs-on STATIQUE = auditable). Les PRs de fork sautent le job --
     # pr_gate.py compte `skipped` comme OK.
     runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 15 derniers
+    # runs verts : max 9.8 min (run 42533389364). Le defaut d'Actions
+    # est 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 20
+    if: (github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
 
     steps:
       - name: Checkout PR
@@ -59,6 +66,7 @@ jobs:
           # Le mode --pr-base fait un diff 3-points base...HEAD : il faut
           # l'historique.
           fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Python
         uses: actions/setup-python@v5

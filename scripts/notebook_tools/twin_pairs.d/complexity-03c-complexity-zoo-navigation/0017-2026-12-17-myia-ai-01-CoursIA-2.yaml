@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-ai-01:CoursIA-2
+python_sha: afc3c48a130aac148c8a1a3017aea7562e70aa2b
+csharp_sha: 3c9b3bb6703c7223ccc31e41b660b65d0d544802
+content_python_sha: 0ce72c67090d775505d3673230603612472dd2ba51a9adfa1ab7361098326482
+content_csharp_sha: 96bbe3db41314bc83bb2edf417022ec40c6dcc08dfcb731d728f3e9e63b6b6aa
+reason: portage du bloc de cloture Markdown du jumeau Python (section 0, encart Mathlib,
+  conclusion, a retenir, verifiez votre comprehension, pour aller plus loin) ; 0 cellule
+  code touchee, 11 execution_count (1..11) et leurs sorties inchangees
+audit_kind: manual

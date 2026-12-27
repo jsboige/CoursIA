@@ -184,6 +184,16 @@ theorem toSelection_fromSelection (sel : ExactCover.Sel ι V)
   ext ⟨c, v⟩
   rw [mem_toSelection_iff, mem_fromSelection_iff]
 
+/-- **L'autre sens.** `toSelection_fromSelection` part d'une sélection dont
+    chaque cellule est couverte exactement une fois. Ici on part d'une
+    solution : reconstruire l'affectation depuis sa propre sélection redonne
+    la solution elle-même. -/
+theorem fromSelection_toSelection (σ : Solution ι V) :
+    fromSelection (toSelection σ) (toSelection_cell_unique σ) = σ := by
+  funext c
+  have hmem := fromSelection_mem (toSelection σ) (toSelection_cell_unique σ) c
+  exact (mem_toSelection_iff σ c _ |>.mp hmem).symm
+
 /-- **Sens retour de l'équivalence.** Une couverture exacte redonne une
     solution : l'affectation reconstruite est toutes-distinctes sur chaque
     portée (car deux cellules d'une même portée portant la même valeur

@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: e496823f3b858aa5c329114c205a893aa32f89cb
+csharp_sha: e7ce90655cdd93168ad5b6be2a91e100d1b0d0d0
+content_python_sha: b3e15e8068093760caa24bcee45e373d729fcb98a4fa912222a3ad307692a6a6
+content_csharp_sha: 286952f31eb859f965bb2c906b2797a632e001f30711b6c53837b00f5a854960
+rust_sha: 486315115a6b631c05cf50634820a6d1c0b480b3
+content_rust_sha: f81a93494cee52547c7a8f89b4027adc3a3ced047a572e70ea3f48bc94460bff
+reason: 'Relecture des phrases SOURCE du lot n°8 (#34079) dans les deux cotes Python
+  et C# du carnet 03d : les cellules markdown 16, 18, 29 et 30 des deux jumeaux sont
+  reecrites (enumeration montre s_3 <= 1, pas s_3 = 1 ; portee de l''annonce bornee
+  a la densite et a k ; forme resume 2^4 = bord fouille, pas un croisement ; budget
+  a n = 100 et delta = 0.1 = mille pas ; exposant 2,46 fois plus grand). Cellules
+  de code, sorties et execution_count inchanges ; le jumeau Rust n''est pas modifie.'
+audit_kind: manual

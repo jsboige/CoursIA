@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-ai-01:CoursIA
+python_sha: 953c27d51dc4116cd0625e76001759e23eff8b69
+csharp_sha: 3c2ead9237ed98618b522a7bbb935343b7ef0b8e
+content_python_sha: e11d2d7a2873a44ac2e79ac3172f0577bdfa82b2453f97127c6cffdf06244f6c
+content_csharp_sha: c2d7c402b20539c602e55571719e224cac4d0866485e3512c895bef5aff5037c
+reason: '#33521 : l''attestation precedente portait les empreintes de main et non
+  celles de la branche ; carnets inchanges depuis la relecture approuvee, seule la
+  navigation de GT-03 suit main'
+audit_kind: manual

@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+# PowerShell 7 requis : Windows PowerShell 5.1 ne sait pas lire ce fichier.
 # Archive header (standard _archive convention, 2026-08, docs/reference/_archive-convention.md)
 # - Date archived       : 2026-02 (consolidation genai-stack)
 # - Superseded by       : genai.py docker stop (scripts/genai-stack/genai.py)

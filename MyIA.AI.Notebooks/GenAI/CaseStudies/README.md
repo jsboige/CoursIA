@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-CaseStudies
-pedagogical_count: 6
-breakdown: CaseStudies=6
-maturity: BETA=3, DRAFT=2, ALPHA=1
+pedagogical_count: 8
+breakdown: CaseStudies=8
+maturity: BETA=5, ALPHA=3
 -->
 
 [← GenAI](../README.md)
@@ -16,7 +16,7 @@ maturity: BETA=3, DRAFT=2, ALPHA=1
 > | Chemin | Périmètre | Owner | Lien |
 > |---|---|---|---|
 > | `MyIA.AI.Notebooks/GenAI/CaseStudies/` (le présent) | 4 cas GenAI **agentiques** : Barbie-Schreck, Fort-Boyard, Medical-Chatbot, Recipe-Maker | po-2023 | ce README |
-> | `MyIA.AI.Notebooks/CaseStudies/` (top-level) | 3 cas **interdisciplinaires** fin de cycle M1/M2 : Diagnostic-Medical (Z3), Oncology-Planning (recherche + génétique), SmartGrid-Energy (OR-Tools + KG) | po-2025 | [CaseStudies/README.md](../../CaseStudies/README.md) |
+> | `MyIA.AI.Notebooks/CaseStudies/` (top-level) | 3 cas **interdisciplinaires** fin de cycle M1/M2 : Diagnostic-Medical-Python (Z3), Planification-Oncologie-Python (recherche + génétique), Reseau-Electrique-Intelligent (OR-Tools + KG) | po-2025 | [CaseStudies/README.md](../../CaseStudies/README.md) |
 >
 > Les deux séries sont **complémentaires** : les cas GenAI montrent l'**orchestration d'un seul paradigme** (LLM + tools), les cas interdisciplinaires montrent la **composition de plusieurs paradigmes IA** (CSP + A* + génétique + OR-Tools + KG + bayésien). Voir [#13581](https://github.com/jsboige/CoursIA/issues/13581) pour le contexte de la clarification (issue #13581 AC7).
 
@@ -78,10 +78,10 @@ Les séries thématiques de GenAI démontent chaque composant ; ces quatre proje
 
 | # | Projet | Notebook | Technologies | Contenu |
 |---|--------|----------|-------------|---------|
-| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [barbie-schreck.ipynb](Barbie-Schreck/barbie-schreck.ipynb) | Semantic Kernel, OpenAI DALL-E | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
-| 2 | [Recipe-Maker](Recipe-Maker/README.md) | [receipe_maker.ipynb](Recipe-Maker/receipe_maker.ipynb) | Semantic Kernel, OpenAI, PDF | Collaboration multi-agents pour générer une recette personnalisée avec export PDF |
-| 3 | [Medical-Chatbot](Medical-Chatbot/README.md) | [medical_chatbot.ipynb](Medical-Chatbot/medical_chatbot.ipynb) | Semantic Kernel, OpenAI, plugins | Chatbot médical avec plugins de vérification, logging et terminaison par limite d'échanges |
-| 4 | [Fort-Boyard](Fort-Boyard/README.md) | [fort-boyard-python.ipynb](Fort-Boyard/fort-boyard-python.ipynb) | Semantic Kernel, OpenAI | Jeu de devinettes entre le Père Fouras et un candidat, avec stratégies de terminaison |
+| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [CaseStudy-01-barbie-schreck-Python.ipynb](Barbie-Schreck/CaseStudy-01-barbie-schreck-Python.ipynb) | Semantic Kernel, OpenAI DALL-E | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
+| 2 | [Recipe-Maker](Recipe-Maker/README.md) | [CaseStudy-02-receipe_maker-Python.ipynb](Recipe-Maker/CaseStudy-02-receipe_maker-Python.ipynb) | Semantic Kernel, OpenAI, PDF | Collaboration multi-agents pour générer une recette personnalisée avec export PDF |
+| 3 | [Medical-Chatbot](Medical-Chatbot/README.md) | [CaseStudy-03-medical_chatbot-Python.ipynb](Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb) | Semantic Kernel, OpenAI, plugins | Chatbot médical avec plugins de vérification, logging et terminaison par limite d'échanges |
+| 4 | [Fort-Boyard](Fort-Boyard/README.md) | [CaseStudy-04-fort-boyard-Python.ipynb](Fort-Boyard/CaseStudy-04-fort-boyard-Python.ipynb) | Semantic Kernel, OpenAI | Jeu de devinettes entre le Père Fouras et un candidat, avec stratégies de terminaison |
 
 Chaque projet contient 3 exercices permettant d'étendre le système (ajout de contraintes, nouveaux agents, stratégies de terminaison personnalisées).
 

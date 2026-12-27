@@ -7,11 +7,7 @@ execution, parsing, audits pedagogiques. **Cluster worker canonique**
 C.1-C.3 (notebooks), D (anti-regression), sota-not-workaround (#3801),
 anti-banner (#6309), secrets-hygiene.
 
-Le seul sous-dossier `scripts/` sans `README.md` avant ce fichier :
-6 detecteurs + 4 validateurs CI + 2 scanners + 51 scripts utilitaires,
-+ 2 fichiers `golden_set.yml` / `golden_set.lock.txt` non-`.py` en
-complement. L'inventaire ci-dessous remplace la lecture en aveugle de
-65 fichiers.
+Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 
 | Categorie | Scripts | Role |
 |-----------|---------|------|
@@ -19,16 +15,139 @@ complement. L'inventaire ci-dessous remplace la lecture en aveugle de
 | **Validateurs CI** | `validate_pr_notebooks.py`, `check_c2_compliance.py`, `check_notebook_navlinks.py`, `check_plotly_static_risk.py` | Gates pre-merge, `--check` exit-code CI-ready |
 | **Scanners structurels** | `scan_cell_ordering.py`, `scan_md_hierarchy.py`, `scan_figure_visual_signature.py` | Audit hierarchie markdown + ordre cellules pedagogiques + **signature visuelle des figures PNG (consolidation L777-L1/L778-L1/L2/L779-L1/L2/L780-L1/L2/L3/L781-L1/L2/L3 du rollout MANIFEST c.754-c.781, EPIC #5780)** |
 | **Execution kernels** | `dotnet_executor.py`, `exec_dotnet_persist.py`, `exec_single_cell.py`, `batch_reexecute.py`, `wsl_papermill.py` | .NET Interactive + Python Papermill via WSL |
+| **Relevé runtime kernels** | `measure_kernels_runtime.py` | Lance les kernelspecs Jupyter et exporte les versions Python/numpy effectives en JSON |
+| **Versions de bibliothèques** | `notebook_lib_versions.py`, `lib_version_manifest.json` | Recense les littéraux de version des cellules de code (`#r "nuget: X, v"`, `pip install x==v`, URL de build Tweety) et classe chaque site contre les canoniques du manifeste (#23073) |
+| **Manifeste des dépendances** | `dependances/dependency_manifest.py`, `dependency_manifest_policy.json` | Table des dépendances par famille de noyau (verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé) — Epic #27543 pli 1 (#27544) |
 | **QC quantbooks** | `qc_quantbook_execute.py`, `qc_classify.py`, `execute_qcpy_docker.py`, `fix_qc_notebooks.py` | Subset QuantConnect (QuantBook non-executable via MCP) |
-| **Anti-banner / hygiene** | `strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
-| **Catalogue & dashboards** | `generate_catalog.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Artefacts catalogue (#2632) + figures README + dashboards |
-| **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics |
+| **Anti-banner / hygiene** | `strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
+| **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `curriculum/query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
+| **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py`, `check_exercise_numbering.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics + **G7 de la grille d'audit pedagogique (#31402) : continuite de la numerotation des exercices lue au niveau du LECTEUR (trou, doublon, suite qui ne repart pas a 1), exemple guide avant l'exercice, contradiction stub/en-tete** |
+| **Census Semantic Kernel** | `sk_surface_census.py` | Surface Semantic Kernel **reellement utilisee** par les cellules de code de chaque carnet, et correspondance Microsoft Agent Framework **verifiee par introspection** du paquet installe (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) — cartographie de la migration SK → MAF (#34061) |
 | **Extraction & parsing** | `notebook_tools.py`, `notebook_helpers.py`, `notebook_lint.py`, `extract_notebook_skeleton.py`, `count_exercises.py`, `count_notebooks_by_series.py`, `expand_catalog_markers.py`, `golden_set.yml`, `golden_set.lock.txt` | CLI multi-famille + helpers parsing + golden set |
 | **C# / .NET persistence** | — (archivés : `_exec_bdd_csharp.py`, `_fix_gt15b_compilation.py`, `_fix_lean34_unused_vars.py` → `scripts/notebook_tools/_archive/`) | Diagnostic + fix cibles C# specifiques (GT-15, Lean34) ; voir `_archive/README.md` (palier 1 #18153, 2026-10-01) |
 | **Leak-fix batch (legacy)** | `_fix_leaks_batch1.py` (archivé), `restructure_sw_2613.py` | Migration SW (#2613) + de-leak batch 1 legacy 2026 ; batches 2-5 archivés 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Divers** | `_alpha_diag.py`, `cell_order_ci.py`, `fix_audio_dependencies.py`, `flatten_import_notebook.py`, `generate_16e.py`, `generate_parcours.py`, `epita_prcon_autograde.py`, `sudoku_validate_outputs.py` | Cibles specifiques (diagnostics, EPITA autograde, parcours 16e) ; `optimize_dvs.py` archivé 2026-10-01 (`_archive/README.md` palier 1 #18153) |
+| **Rendu pédagogique** | `knot_diagram.py` | Diagrammes de nœuds 2D depuis un PD-code SnapPy — Python pur (faces par système de rotation, plongement de Tutte, arcs Bezier, halo sur/sous), substitut portable au rendu POSIX `draw`+`mpost` de Spherogram (#21908) |
 
 Tests unitaires dans `scripts/notebook_tools/tests/`.
+
+## Manifester les dépendances du cursus par famille de noyau
+
+`dependances/dependency_manifest.py` repond a la question du pli 1 de l'Epic #27543 :
+**que doit contenir l'image d'apprentissage CPU, et qu'en reste-t-il exclu ?**
+Il lit `git ls-files` (aucun reseau), enumere les fichiers
+`requirements*.txt` / `environment*.yml` du depot, les rattache a leur serie et
+sous-serie, lit le `kernelspec` des carnets (famille de noyau : Python, .NET,
+Lean, Rust), mesure sur la **source des cellules** les besoins GPU, cle d'API
+et service reseau, puis rend pour chaque groupe un **verdict**
+(`inclus` / `exclu` / `service optionnel`) **motive**.
+
+Chaque motif porte son **origine** : `mesure` (deduit d'une lecture du depot)
+ou `declaration` (regle de la politique versionnee
+`dependency_manifest_policy.json`, contestable). Le motif `licence` existe
+mais sa liste est vide a dessein : hors ligne, aucune source du depot
+n'etablit de contrainte de licence, et simuler un inventaire serait une
+invention.
+
+```bash
+python scripts/notebook_tools/dependances/dependency_manifest.py --write   # ecrit docs/curriculum/manifeste-dependances.{md,json}
+python scripts/notebook_tools/dependances/dependency_manifest.py --print    # table sur la sortie standard
+python scripts/notebook_tools/dependances/dependency_manifest.py --check    # garde de fraicheur : 0 frais, 1 perime, 2 incident
+```
+
+Les sorties versionnees decrivent l'etat du depot : elles derivent. La mode
+`--check` est la **garde de fraicheur** : il regenere le manifeste dans un
+depot donne et le compare aux sorties committes. Deux champs sont ignores
+dans la comparaison -- `generated_from` (le SHA de generation) et
+`counts.tracked_files` (le nombre de fichiers suivis) -- parce qu'ils
+**decrivent l'etat du depot, pas le contenu du manifeste** : les ignorer
+evite un rouge sur chaque commit sans changement de fond. Tout le reste est
+compare, groupe par groupe (indexes par leur nom, pas par leur rang), et le
+SHA est neutralise dans le Markdown comme dans le JSON.
+
+Trois verdicts, jamais deux : `frais` (0), `perime` (1) et `incident` (2).
+`incident` signifie que la sortie commitee est absente ou illisible : ce
+n'est **pas** un verdict de perimetre, c'est un verdict inconnu, et les deux
+ne se confondent jamais.
+
+Le **manifeste consolide** produit (paquets des series incluses, version
+retenue, series contributrices) est la seule source de paquets de l'image
+1.2 ; les **conflits de versions** entre series sont nommes, classes
+(`pin_exact_divergent`, `specifier_divergent`, `incompatible`) et proposes.
+Les **lacunes de declaration** (paquet importe mais non declare) sont
+listees : l'image ne l'installera pas, le carnet echouera a l'execution.
+Les besoins de **cle d'API** sont publies comme un **nombre** de variables,
+jamais comme des noms : un nom de variable n'est pas un secret, mais il
+n'apporte rien a la decision d'image et le scanner de secrets le refuse.
+
+## Recenser les versions de bibliothèques chargées par les carnets
+
+`notebook_lib_versions.py` lit `lib_version_manifest.json` (versions canoniques et
+écarts arbitrés, avec motif écrit) et recense, dans les **cellules de code** des
+carnets suivis par git, chaque littéral de version : directive
+`#r "nuget: X, v"`, `pip install x==v`, URL de build Tweety. Un `#r` sans version
+n'est pas un littéral ; une mention en markdown non plus.
+
+Chaque site est classé : `OK` (version canonique), `CONVERGE` (écart non arbitré),
+`ALLOWED` (écart arbitré au manifeste), `NO_CANONICAL` (le manifeste ne fixe pas
+encore de canonique — arbitrage non tranché), `UNKNOWN` (paquet absent du
+manifeste), `CANONICAL_UNRESOLVED` (la source pointée par `canonical_from` n'a pas
+pu être lue).
+
+```bash
+python scripts/notebook_tools/notebook_lib_versions.py                 # recensement complet
+python scripts/notebook_tools/notebook_lib_versions.py --only-dispersed
+python scripts/notebook_tools/notebook_lib_versions.py --json
+python scripts/notebook_tools/notebook_lib_versions.py --strict        # rc=1 s'il reste un CONVERGE
+```
+
+Le recensement sort **0 même quand des écarts existent** : c'est un instrument de
+mesure, pas un gate. `--strict` donne au câblage CI son point d'appui, il n'est pas
+encore branché sur la fast lane. Une canonique n'est fixée au manifeste que lorsque
+la version **majoritaire est aussi la plus récente** ; sinon `canonical: null`, car
+choisir la direction est un arbitrage et non une déduction.
+
+## Lancer un service Kernel Gateway depuis un notebook existant
+
+`kernel_gateway_service.py` lance le carnet donné comme seed du serveur officiel
+Jupyter Kernel Gateway, en mode `notebook-http`. Les annotations `# GET /...`
+ou `# POST /...` du carnet restent la source du contrat : le lanceur transmet le
+fichier sans extraire, recopier ou réécrire ses cellules. Le serveur écoute par
+défaut sur `127.0.0.1`, port `8899`.
+
+```bash
+# Pré-vol : notebook JSON lisible et dépendance installée
+python scripts/notebook_tools/kernel_gateway_service.py \
+  chemin/vers/carnet-annote.ipynb --check-only
+
+# Démarrage interactif, depuis n'importe quel répertoire
+python scripts/notebook_tools/kernel_gateway_service.py \
+  chemin/vers/carnet-annote.ipynb --port 8899
+
+# Fumée locale : attend la route annotée, la retrouve dans OpenAPI puis envoie
+# une seule requête POST JSON et affiche la réponse du carnet.
+python scripts/notebook_tools/kernel_gateway_service.py \
+  chemin/vers/carnet-annote.ipynb --port 8899 \
+  --probe-path /chemin/annote --probe-json '{"parametre": "exemple"}'
+```
+
+Le nom du module Python est `kernel_gateway`; le paquet à installer est
+`jupyter_kernel_gateway` (`python -m pip install jupyter_kernel_gateway`). Le
+pré-vol vérifie aussi le kernel Jupyter déclaré par le notebook. Une dépendance
+ou un kernelspec absent est détecté avant le lancement, avec le nom attendu.
+`--check-only` ne démarre pas le service et ne
+prétend donc pas vérifier une route ; la sonde démarre réellement le serveur,
+vérifie que la méthode et le chemin annotés apparaissent dans son descripteur
+OpenAPI, puis interroge l'endpoint sur loopback. Elle affecte au serveur un
+jeton aléatoire via `KG_AUTH_TOKEN`, vérifie qu'OpenAPI répond 401 sans ce
+jeton, puis signe la requête métier : un serveur déjà présent sur le port ne
+peut pas fournir un faux succès. La sonde s'arrête après la réponse ; sans
+sonde, le processus reste au premier plan jusqu'à Ctrl-C.
+
+Le lanceur ne valide pas le sens du contrat métier et ne remplace pas les tests
+du cœur. Il vérifie que l'endpoint répond en JSON avec un statut HTTP 2xx. Les
+secrets LLM doivent rester dans les variables d'environnement du processus ; ne
+pas les placer dans `--probe-json`.
 
 ---
 
@@ -200,8 +319,8 @@ la OU `detect_accent_stripping.py` est aveugle. Le registre #2876 a
 restaure les accents dans le texte mais la cure regex `\b(mot)\b`
 touche aussi les cibles de liens, ce qui casse silencieusement le
 lien resolu (exemple canonique : un lien markdown vers un notebook
-de la serie `Infer-10-Model-Selection.ipynb` perd son `e` majuscule
-en cure, devient `Infer-10-Model-sélection.ipynb`, et le lien ne
+de la serie `Infer-09-Model-Selection.ipynb` perd son `e` majuscule
+en cure, devient `Infer-09-Model-sélection.ipynb`, et le lien ne
 resout plus sur disque).
 
 Methode (deterministe, zero ML) :
@@ -483,6 +602,78 @@ python scripts/notebook_tools/check_twin_parity.py --json
 > bouge, et le worker comme le coordinateur ne peuvent le deviner sans relire
 > cette sequence.
 
+### Ce qui a bouge depuis le dernier audit (#22267)
+
+Le registre atteste qu'une paire a ete relue « a parite » ; il ne dit pas si
+les deux cotes ont bouge ensemble. Le mode `--fingerprint` mesure ce qui a bouge
+cote par cote (empreinte structurelle : cellules, sections, exercices,
+corrections, assertions, sorties) et classe le drift :
+
+| Classe | Signification | Effet sur `--update` sans `--reason` |
+|---|---|---|
+| `ok` | aucun cote n'a bouge | attestation ecrite (no-op refuse sans `--force`) |
+| `non-structurel` | **tous** les cotes ont bouge, aucun structurellement | attestation ecrite avec une raison **mesuree** |
+| `symetrique` | tous les cotes ont bouge, de facon equivalente | attestation ecrite avec une raison **mesuree** |
+| `indetermine` | le **mouvement** d'un cote est impossible a mesurer (carnet illisible a HEAD, aucune reference enregistree pour ce cote) | **REFUSE** d'ecrire : on ignore si ce cote a bouge, l'asymetrie peut se cacher derriere |
+| `non-comparable` | le mouvement de chaque cote est mesure, mais la **comparaison** structurelle est impossible (blob d'avant absent de l'historique, clone partiel) | attestation ecrite avec `audit_kind: indeterminate` et une raison qui dit que la comparaison n'a pas ete faite |
+| `divergent` | tous les cotes ont bouge, mais differemment | **REFUSE** d'ecrire : deux editions distinctes |
+| `asymetrique` | au moins un cote a bouge sans que les autres suivent | **REFUSE** d'ecrire : c'est la forme d'une rupture de parite |
+
+```bash
+# ce qui a bouge sur toutes les paires (read-only)
+python scripts/notebook_tools/check_twin_parity.py --fingerprint
+# sortie machine
+python scripts/notebook_tools/check_twin_parity.py --fingerprint --json
+# exit 1 si au moins une paire est asymetrique ou divergente
+python scripts/notebook_tools/check_twin_parity.py --fingerprint --check
+# apres une lecture de TOUS les cotes : la raison se nomme
+python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>" \
+    --by "<machine:workspace>" --reason "<ce qui a ete relu>" --audit-kind manual
+```
+
+Une variation asymetrique l'est **quel que soit son delta structurel** :
+l'empreinte compte cellules, sections, exercices, corrections et assertions,
+mais elle ne voit ni la **valeur** d'une sortie re-executee ni le **texte**
+d'une cellule de prose ou de code. Un cote seul dont une cellule de prose
+change est donc asymetrique avec un delta nul — et c'est bien une divergence
+quand l'autre cote dit autre chose (mesure : `Complexity-03d`, une cellule
+markdown d'un seul cote, deux formulations differentes — commentaire
+7259581133 de #22267). La parite ne se presume pas d'un delta nul : elle se
+lit.
+
+Sans `--reason`, l'organe ecrit une raison **mesuree** dans l'attestation
+(`audit_kind: measured`) : elle dit ce qui a bouge, cote par cote, et ce
+qu'elle n'etablit pas. Il ne l'ecrit que lorsque rien ne s'y oppose : `ok`
+sous `--force`, `symetrique`, `non-structurel` ; `asymetrique`, `divergent`
+et `indetermine` sont refuses. Le cas `non-comparable` est ecrit avec
+`audit_kind: indeterminate` et une raison qui dit que la comparaison
+structurelle n'a pas ete faite. L'echappement est explicite et se nomme :
+`--reason "<ce qui a ete relu>" --audit-kind manual` apres lecture de tous
+les carnets, ou `--reason "<pourquoi>" --audit-kind indeterminate` quand la
+mesure est impossible — apres avoir tente de ramener le blob d'avant
+(`git fetch origin <sha>`) : une mesure impossible ici ne l'est pas
+necessairement ailleurs. Il remplace le
+re-stamp aveugle. Une premiere attestation n'est pas un re-stamp : rien n'a
+encore ete enregistree, il n'y a ni comparaison ni raison mesuree a ecrire.
+
+La classification se lit en **deux temps**, et c'est la charniere de #22267 :
+
+1. **le mouvement** — chaque cote a-t-il bouge depuis le dernier audit ?
+   Cette mesure ne depend pas de la lisibilite du blob d'avant (elle
+   compare le contenu courant a l'empreinte enregistree, ou les SHAs de
+   blob) : elle est toujours disponible ;
+2. **la comparaison structurelle** — qu'est-ce qui a bouge dans chaque cote ?
+   Elle exige l'empreinte d'AVANT de chaque cote.
+
+Une variation **asymetrique** se lit sur le mouvement seul : elle reste donc
+detectable meme quand le blob enregistre a disparu de l'historique — c'est
+precisement la classe que #22267 veut voir passer en premier. `indetermine`
+(reserve) signifie « le mouvement d'un cote est inconnu » : on ignore si ce
+cote a bouge, donc l'asymetrie peut se cacher derriere. `non-comparable`
+(ecrit, `audit_kind: indeterminate`) signifie « le mouvement de chaque cote
+est connu, la comparaison ne l'est pas » : l'asymetrie est ecartee par le
+mouvement lui-meme, et la raison portee dans l'attestation le dit.
+
 ### CI integration (`.github/workflows/twin-parity.yml`, c.818)
 
 Le workflow `.github/workflows/twin-parity.yml` **fail** toute PR qui
@@ -491,7 +682,7 @@ exemple un fix doc-honesty sur un seul cote), le worker doit :
 
 1. **Re-auditer la paire firsthand** (lecture cellule-par-cellule des deux
    jumeaux, verdict ecrit dans `known_differences` du registre).
-2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update [--family ...]`. **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957).
+2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
 3. Committer le registre rebaseline **dans la meme PR** que l'edit du cote
    modifie (le PR porte a la fois le diff du notebook et le diff du
    registre).
@@ -507,6 +698,24 @@ les paires Search/CSP, SMT/Z3, SemanticWeb, Probas/InferNET). Voir
 `docs/reference/twin-parity.md` pour la procedure complete.
 
 ---
+
+## Cartographier la surface Semantic Kernel par carnet (#34061)
+
+`sk_surface_census.py` mesure, **carnet par carnet**, la surface Semantic Kernel reellement utilisee par les **cellules de code**, et verifie chaque correspondance Microsoft Agent Framework annoncee par **introspection** du paquet installe. Il alimente le §7 de [`docs/reference/agentic-engines-deep-eval.md`](../../docs/reference/agentic-engines-deep-eval.md) (cartographie de la migration SK → MAF).
+
+```bash
+# Tableaux markdown prets a coller (legende des correspondances + table par carnet)
+python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --markdown
+
+# Donnees brutes
+python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --json
+```
+
+**Regle d'extraction — litterale, sans jugement.** Un symbole entre dans la surface s'il est importe depuis `semantic_kernel` (module ou sous-module), s'il est reference comme attribut `semantic_kernel.<attr>`, ou s'il est reference apres son import. Le commentaire de fin de ligne n'est pas une importation ; un symbole importe d'un autre module n'est pas de la surface SK. Aucun carnet n'est deduit d'un autre.
+
+**Quatre etats de correspondance, distincts par nature.** `PRESENT` : la cible existe dans le paquet installe. `ABSENT` : la cible n'est pas resoluble **localement** (paquet non installe, API renommee) — donc **a verifier** ailleurs, pas a conclure. `SANS_EQUIVALENT` : la correspondance est **connue absente**. `NON_CARTOGRAPHIÉ` : le symbole n'est pas encore dans la table — la table est incomplete, ce qui n'est pas la meme chose qu'une absence d'equivalent.
+
+Le temoin est `tests/test_sk_surface_census.py` : il fixe la regle d'extraction et la forme des correspondances, sans exiger ni `agent_framework` ni le reseau.
 
 ## Scanners structurels (l'axe **PEDAGOGIE**)
 
@@ -558,7 +767,7 @@ Normalisent les chemins absolus machine dans les outputs :
 `metadata.papermill.input/output_path` au `basename` (autorise par
 secrets-hygiene §6 : metadata, pas un scrub d'output).
 
-### `audit_pip_install_cells.py`, `pip_leak_delta.py`
+### `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py`
 
 Detecte les `!pip install` dans les cellules code avec fuite de cle
 API / token / chemin machine. Hook CI : `.github/workflows/pip-leak-guard.yml`.
@@ -630,6 +839,69 @@ une branche feature (propriete de l'automatisation). Qui regenere alors :
 dashboards cluster (etat sante, digest hebdomadaire, inventaire figures).
 Sortie = dashboard RooSync / artefacts CI, JAMAIS dans le repo.
 
+### Export et requêtes RDF du cursus
+
+`generate_curriculum_rdf.py` transforme le catalogue généré en Turtle et
+valide sa structure avec `curriculum-shapes.ttl`. `curriculum/query_curriculum.py`
+consomme **un ou plusieurs exports Turtle** réunis en un graphe local
+(`--graph fichier.ttl` se répète). Il ne relit pas le catalogue et n'entretient
+pas un second index. Cela permet aussi
+d'interroger les concepts et prérequis explicites fournis par une taxonomie
+RDF complémentaire.
+
+Les indicateurs d'exécution réellement présents dans le catalogue sont
+exportés (`requires_api`, `requires_gpu`, `requires_cloud`, `requires_wsl`,
+`duree_estimee`, `status`). Ils indiquent si une API ou une classe de
+ressource est requise, sans identifier un fournisseur ou une clé API. Les
+prérequis pédagogiques ne sont affichés que s'ils existent explicitement dans
+l'export ; l'absence de déclaration est rendue comme « non renseignée », pas
+comme un graphe complet sans prérequis.
+
+La durée est portée deux fois (#32111) : `cursus:estimatedDuration` reste le
+libellé français affiché (`15min`, `1h30`, …) et `cursus:estimatedDurationMinutes`
+en donne la valeur en minutes entières (`xsd:integer`, au moins 1) pour qu'un
+`ORDER BY` ou un filtre comparent des nombres — sur le libellé, `15min` se trie
+avant `1h`. Les formes SHACL lient les deux propriétés (`sh:xone`, #33370) : un
+carnet porte le libellé et les minutes, ou ni l'un ni l'autre. Le catalogue ne
+connaît pas de durée au-delà de `2h` : `2h+` y est une borne inférieure et
+s'exporte en `120` minutes — un carnet de plus de deux heures n'est donc pas
+distingué d'un carnet de deux heures exactement.
+
+Les deux axes de qualification du cursus suivent la même règle (#29007) :
+`difficulte` (`D1` à `D4`) et `recherche` (`R0` à `R3`) sont deux échelles
+indépendantes, donc deux prédicats (`cursus:difficulte`,
+`cursus:dimensionRecherche`), jamais une note unique qui les fondrait. Un carnet
+non qualifié n'émet aucun des deux, et aucun niveau n'est déduit du titre, de la
+maturité ou du chemin ; un niveau hors échelle est refusé par les formes SHACL,
+qui portent l'énumération. Les valeurs et leur justification vivent dans
+[`docs/curriculum/qualification/`](../../docs/curriculum/qualification/README.md) ;
+le graphe ne porte que les niveaux, jamais le pourquoi.
+
+Installer la pile RDF utilisée par le générateur et les tests, puis générer
+l'export hors du dépôt :
+
+```bash
+python -m pip install 'rdflib>=7.0.0,<8.0.0' 'pyshacl>=0.27.0'
+python scripts/notebook_tools/generate_curriculum_rdf.py --output /tmp/cursus.ttl
+```
+
+Exemples de requêtes locales sur ce Turtle :
+
+```bash
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl series
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl list --series SymbolicAI --subseries SemanticWeb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl resources api --limit 10
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl resources cloud --state not-required --limit 10
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl --graph /tmp/taxonomie.ttl concepts --query graphe
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl show SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
+python scripts/notebook_tools/curriculum/query_curriculum.py --graph /tmp/cursus.ttl prerequisites SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
+```
+
+Les chemins de parcours reflètent la structure disponible (série, sous-série,
+carnet), pas un ordre pédagogique ni des prérequis inférés. Un chemin de
+carnet inconnu est refusé. Les cycles entre liens URI de prérequis explicites
+font échouer toute requête au chargement de l'export.
+
 ---
 
 ## Audit & regression
@@ -657,11 +929,11 @@ Sortie = dashboard RooSync / artefacts CI, JAMAIS dans le repo.
 
 ## Extraction & parsing (la couche `lib`)
 
-- `notebook_tools.py` : **CLI multi-famille** (2262 lignes) -- point
+- `notebook_tools.py` : **CLI multi-famille** -- point
   d'entree canon pour les operations structurelles (`validate`,
   `execute`, `skeleton`, `analyze`).
-- `notebook_helpers.py` : helpers parsing nbformat (1585 lignes).
-- `notebook_lint.py` : linting structurel (333 lignes).
+- `notebook_helpers.py` : helpers parsing nbformat.
+- `notebook_lint.py` : linting structurel.
 - `extract_notebook_skeleton.py` : extrait squelette (markdown +
   cellules stub) pour catalogues.
 - `count_exercises.py`, `count_notebooks_by_series.py` : metriques

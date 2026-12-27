@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: ba5adff784dbef1a4c924e1cae6f79356a18c990
+csharp_sha: 0b979114af5573e536f10b8101dd5ac3d6d2add7
+content_python_sha: f371643030d7700b9f36a9bd273d74136a704b13c31c68d5b20abf4f08acf76f
+content_csharp_sha: 9bd6d5122e26e55b04af4664e1a5fe832e2e82f1e3166a2c9b522a16501931a0
+rust_sha: 2190d9035726e1e2933ca54f6f8d84d710096048
+content_rust_sha: 13187ee90e150d1ee2c177460adc8fe78aa0c664f51aa84e3ec09a844f62519d
+reason: 'Signalement secretaire msg-20261218T121822-2ggz4m (PR 32758) : enonces corriges
+  cellule 5 (presentation JR/EJR), 23 (Exercice 1 : q Droop < q Hare rend le blocage
+  plus facile, tout comite Droop-core est Hare-core et l''inverse est faux, chercher
+  Hare-core mais pas Droop-core), 25 (Exercice 2) et 26 (commentaire du stub viole_jr)
+  du carnet Rust ; memes corrections de prose aux cellules 5 et 25 du carnet Python
+  (markdown seul, aucune re-execution due) ; C# sur main inchange (gele). Carnet Rust
+  re-execute 11/11 cellules, 0 erreur, 17.8 s ; contrat rc=0, conformite rc=0 (56
+  mesures).'
+audit_kind: manual

@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-11-24
+
 # CI aggregator — rollout Step 2 (issue #9819)
 
 > **Statut au 2026-08-08.** Étape 1 LIVRÉE par **PR #9822 MERGED**

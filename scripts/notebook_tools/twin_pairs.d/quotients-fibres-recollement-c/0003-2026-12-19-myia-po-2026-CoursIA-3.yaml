@@ -1,0 +1,17 @@
+date: '2026-12-19'
+by: myia-po-2026:CoursIA-3
+python_sha: 3d312f9a88d68f0f78171306df32f3cece3faed1
+csharp_sha: 74f0ae93b1f7cb6d2aa5f30ea9969a6e4f2ffc06
+content_python_sha: 4017d822d800496c6b5c71e786bdd7ecaaa1e56a202adbaf82c25b4e84fbbf98
+content_csharp_sha: 0ebeccb2a1840fe29c166b5899cced1872fa35e4e2c61c950e4ff52352859168
+reason: 'Relecture cellule a cellule des deux cotes de la paire (base origin/main
+  ad9ef1d6cc67 -> tete e75a4832d4057). Les deux carnets sont RENOMMES (git R099,
+  99 % de similarite) : Quotients-Fibres-Recollement-{Python,CSharp}.ipynb devient
+  Quotients-01-Fibres-Recollement-{Python,CSharp}.ipynb. Cote Python (26 cellules,
+  inchange) : cellules 0 et 1 -- renommage du lien vers le jumeau C# et renommage
+  des voisins de navigation (Pyro_RSA_Hyperbole -> RSA-01-Rational-Speech-Act-Python,
+  Probas-KLS-Concentration -> KLS-01-Concentration-Python). Cote C# (25 cellules,
+  inchange) : cellule 24 -- renommage du lien vers le jumeau Python. 0 cellule de
+  code, 0 sortie et 0 execution_count modifies ; aucun ajout ni retrait de cellule.
+  Le delta porte sur le seul referent de navigation, la parite semantique est preservee.'
+audit_kind: manual

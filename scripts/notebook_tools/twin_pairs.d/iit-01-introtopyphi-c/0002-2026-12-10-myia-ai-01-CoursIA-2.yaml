@@ -1,0 +1,16 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: b038f443cfe5a95f6eaf24bb90cc3742955b6af2
+csharp_sha: 9439b866067d6b13c86fab50ef3b7868ac395c0f
+content_python_sha: 6862fc2238be9b5b2bb2c720265bb62dcb25399a5d9a0a116e34392af647da4d
+content_csharp_sha: 886fb394481f55b959403eee9983bf056be5565516560f625ef623dcd26af5f9
+reason: 'Relecture des deux cotes : le cote Python n''a pas bouge (blob b038f443 inchange
+  depuis la premiere attestation) ; le cote C# a bouge sur UNE seule cellule markdown
+  (cellule 35, index 0-based), le lien relatif du report de section 6.2 (../ICT-Series/
+  -> ./ICT-Series/, chemin qui resolut effectivement : le carnet ICT-04-CausalEmergence-CSharp.ipynb
+  est dans MyIA.AI.Notebooks/IIT/ICT-Series/). Aucune cellule de code touchee, les
+  15 execution_count et les 99 sorties sont inchanges (verifie cellule par cellule
+  contre le blob atteste 64063b94). La parite de fond n''est pas rompue : les valeurs
+  affichees par la source sont toujours portees par les memes assertions executable
+  du jumeau.'
+audit_kind: manual

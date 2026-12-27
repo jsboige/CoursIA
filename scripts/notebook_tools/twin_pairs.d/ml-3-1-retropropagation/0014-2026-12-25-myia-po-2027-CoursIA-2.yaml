@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA-2
+python_sha: b867532e6a100bb12d050e5d9630e2aef12eb43e
+csharp_sha: d0645726e2b1c15115e597fe9a82e7eb158cd1d0
+content_python_sha: 6c6bc958dc190e808c6d72ffa0b89a9cb36e3a722def6c679b7c50eace569351
+content_csharp_sha: 0c281381c8d674897dca3898284191e337d903b247e24029aebd74b4c1b14b80
+reason: 'Cellules 0 des deux carnets relues : meme structure (Introduction, 3 controles,
+  objectifs). Ajout Python = un seul paragraphe de transition markdown vers 3.0c,
+  aucun code ni sortie touche ; C# inchange (diff vs origin/main ne touche que le
+  carnet Python, 7 lignes). Parite semantique preservee.'
+audit_kind: manual

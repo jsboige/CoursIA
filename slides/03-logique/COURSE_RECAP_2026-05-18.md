@@ -89,11 +89,11 @@
 
 **Series Lean** (`MyIA.AI.Notebooks/SymbolicAI/Lean/`) :
 - `stable_marriage_lean/` : port Gale-Shapley, 2 sorry residuels (Knuth lattice DEMO 16/17)
-- `social_choice_lean/` : port Arrow/Sen/Voting
+- `GameTheory/SocialChoice/social_choice_core_lean/` : port Arrow/Sen/Voting
 - Cross-refs : `GameTheory/`, `Tweety-9-Preferences`
 
 **Autres series**:
-- `Argument_Analysis/`, `Planners/`, `RDF.Net/`, `SemanticWeb/`, `SmartContract/`
+- `ArgumentAnalysis/`, `Planners/`, `RDF.Net/`, `SemanticWeb/`, `SmartContract/`
 
 **Demos cliquables a preparer** :
 1. Tweety-2 cellule Modus Ponens en live (illustre theorie slide 13)

@@ -65,6 +65,24 @@ RUNNER_LEGS: tuple[tuple[str, str, str, str, int], ...] = (
      "COURSIA_LEAN_RUNNER_MEMORY", 6 * 1024),
 )
 
+# Variable d'environnement qui porte l'effectif quand l'`ExecStart` n'en
+# porte pas, et defaut du wrapper. Seule la jambe `start` est concernee :
+# `coursia-runner-start.sh` resout son nombre par argument, sinon
+# `COURSIA_RUNNER_SLOTS`, sinon 1 ; les autres wrappers (waiters, lean)
+# prennent leur nombre en argument et n'ont pas de repli.
+SLOTS_ENV_BY_LEG: dict[str, str] = {"start": "COURSIA_RUNNER_SLOTS"}
+DEFAULT_RUNNER_SLOTS = 1
+
+# Allocation RSS d'un waiter oisif, declaree dans le drop-in de la machine
+# (#22532, dispatch c2770) : la famille waiters est comptee au budget a
+# instances x RSS declare (mesure docker stats --no-stream + marge), PAS au
+# cap docker -- symetrie memoire de l'arbitrage #15574 item 3 (le budget
+# garde la part qui calcule, pas la part qui dort ; pour la memoire, la part
+# qui dort est comptee a ce qu'elle consomme reellement, pas a son plafond).
+# Sans declaration dans l'unite deployee, l'organe retombe au cap :
+# conservateur, et le garde supervise.sh le signale par AVERTISSEMENT.
+WAITER_RSS_VAR = "COURSIA_RUNNER_WAITER_RSS_MB"
+
 # Marge de securite en GiB : arrondis d'unite (1 GiB = 1024 MiB mais
 # declare parfois comme 1000 MB) + memoire reservee a l'hote (Windows +
 # WSL overhead, ~200-400 MiB mesures).
@@ -130,15 +148,26 @@ def lookup_slice(machine: str) -> Path:
 def _deployed_unit_text(machine: str, unit: str, persist_dir: Path) -> tuple[str, list[Path]]:
     """Texte de l'unite telle que DEPLOYEE pour `machine`, + les fichiers lus.
 
-    Ordre systemd : le drop-in de la machine est lu APRES l'unite et peut la
-    surcharger ; on retourne donc les deux, le drop-in en dernier, et
-    l'appelant resout « derniere definition gagne ». Un drop-in qui ne
-    redefinit pas un champ ne l'efface pas -- d'ou la concatenation plutot
-    qu'un choix exclusif.
+    Trois lectures, dans l'ordre systemd :
+
+    1. l'unite PROPRE a la machine (`persist/<machine>/<unit>`) si elle
+       existe -- c'est le fichier que l'installeur pose sur ce siege
+       (ai-01 a la sienne ; po-2024 n'en a pas) ;
+    2. sinon l'unite generique (`persist/<unit>`), copie de reference ;
+    3. puis les drop-ins de la machine (`persist/<machine>/<unit>.d/*.conf`).
+
+    Sans (1), l'organe lisait l'unite generique de po-2024 pour ai-01 : le
+    nombre de slots etait pris sur une machine et applique a une autre --
+    l'inverse exact du reproche porte au snapshot JSON (#19805).
+
+    Un drop-in qui ne redefinit pas un champ ne l'efface pas -- d'ou la
+    concatenation plutot qu'un choix exclusif ; « derniere definition gagne »
+    est applique par les lecteurs (voir `_execstart_instances`).
     """
     parts: list[str] = []
     read: list[Path] = []
-    base = persist_dir / unit
+    machine_unit = persist_dir / machine / unit
+    base = machine_unit if machine_unit.is_file() else persist_dir / unit
     if base.is_file():
         parts.append(base.read_text(encoding="utf-8"))
         read.append(base)
@@ -150,13 +179,51 @@ def _deployed_unit_text(machine: str, unit: str, persist_dir: Path) -> tuple[str
     return "\n".join(parts), read
 
 
-def _execstart_instances(text: str, script: str) -> int | None:
-    """Effectif N lu dans l'`ExecStart` du wrapper `script`.
+def _declared_env_int(text: str, var: str) -> tuple[bool, int | None]:
+    """(declare, valeur) d'une variable d'entier lue dans les `Environment=`.
 
-    Formes rencontrees dans le deploiement : `... <script> 12` et
-    `... <script> start 4`. Le N est le DERNIER jeton entier de la ligne --
-    l'unite `start` porte un sous-commande textuelle avant lui. Derniere
-    definition gagne (un drop-in peut redefinir l'ExecStart).
+    Les `Environment=` sont lus ligne a ligne, derniere definition gagne (un
+    drop-in peut redefinir la variable). `declare=False` : la variable
+    n'apparait pas. `declare=True, None` : elle apparait mais sa valeur
+    n'est pas un entier positif -- l'appelant refuse alors plutot que
+    d'inventer un effectif.
+    """
+    raw: str | None = None
+    for m in re.finditer(rf'^Environment="?{re.escape(var)}=([^"\s]+)"?', text, re.MULTILINE):
+        raw = m.group(1)
+    if raw is None:
+        return (False, None)
+    raw = raw.strip()
+    if not re.fullmatch(r"[1-9][0-9]*", raw):
+        return (True, None)
+    return (True, int(raw))
+
+
+def _execstart_instances(
+    text: str, script: str, slots_env: str | None = None
+) -> int | None:
+    """Effectif N lu dans la configuration effective du wrapper `script`.
+
+    Sources, dans cet ordre -- celui du wrapper lui-meme :
+
+    1. l'argument entier de l'`ExecStart` (`... <script> 12`, `... <script>
+       start 4`). Le N est le DERNIER jeton entier de la ligne -- l'unite
+       `start` porte un sous-commande textuelle avant lui. Derniere
+       definition gagne (un drop-in peut redefinir l'ExecStart) ;
+    2. sinon la variable `slots_env` (`Environment=COURSIA_RUNNER_SLOTS=`),
+       derniere definition gagne ;
+    3. sinon le defaut du wrapper (1).
+
+    Depuis le 2026-12-25, l'unite d'ai-01 ne porte PLUS de nombre dans son
+    `ExecStart` : le wrapper resout N par argument, sinon
+    `COURSIA_RUNNER_SLOTS`, sinon 1 (`coursia-runner-start.sh`, ligne 62).
+    Lire l'`ExecStart` seul rendait alors la jambe `start` ILLISIBLE -- et
+    l'organe sortait en 2 au lieu de rendre un verdict.
+
+    Une variable presente mais illisible rend None : l'appelant la traite
+    comme une configuration absente, il ne substitue pas un effectif
+    invente. Une jambe sans `slots_env` (waiters, lean) garde l'ancien
+    comportement : pas de nombre dans l'`ExecStart` = illisible.
     """
     found: int | None = None
     for m in re.finditer(rf"^ExecStart=.*{re.escape(script)}\s+(.+)$", text, re.MULTILINE):
@@ -165,7 +232,14 @@ def _execstart_instances(text: str, script: str) -> int | None:
             if tok.isdigit():
                 found = int(tok)
                 break
-    return found
+    if found is not None:
+        return found
+    if slots_env is None:
+        return None
+    declared, value = _declared_env_int(text, slots_env)
+    if not declared:
+        return DEFAULT_RUNNER_SLOTS
+    return value
 
 
 def _cap_gib_from_env(text: str, var: str, default_mib: int) -> float:
@@ -192,6 +266,11 @@ class CompositionFamily:
     instances: int
     cap_gib: float
     total_gib: float
+    # Base de comptage PAR SLOT effectivement retenue au budget (#22532) :
+    # le RSS declare pour la famille waiters, sinon identique au cap. None
+    # (defaut) signifie « compte au cap » -- les snapshots JSON existants
+    # n'ont pas de champ counte et restent valides tels quels.
+    counted_gib: float | None = None
 
 
 @dataclass
@@ -305,7 +384,9 @@ class BudgetSnapshot:
 
         Resolution par jambe : le drop-in `persist/<machine>/<unite>.d/*.conf`
         s'il redefinit l'`ExecStart`, sinon l'unite de base `persist/<unite>`.
-        L'effectif vient de l'`ExecStart` (dernier jeton entier), le cap de
+        L'effectif vient de l'`ExecStart` (dernier jeton entier), sinon de
+        `COURSIA_RUNNER_SLOTS` pour la jambe `start` (le wrapper ne porte plus
+        de nombre depuis le 2026-12-25), sinon le defaut du wrapper ; le cap de
         l'`Environment=` de la meme unite, avec le defaut de la jambe en repli.
         """
         root = persist_dir if persist_dir is not None else PERSIST_DIR
@@ -318,16 +399,36 @@ class BudgetSnapshot:
             if not files:
                 missing.append(str(root / unit))
                 continue
-            instances = _execstart_instances(text, script)
+            instances = _execstart_instances(text, script, SLOTS_ENV_BY_LEG.get(name))
             if instances is None:
-                missing.append(f"{root / unit} (ExecStart {script} illisible)")
+                env_note = (
+                    f" / {SLOTS_ENV_BY_LEG[name]} illisible"
+                    if name in SLOTS_ENV_BY_LEG
+                    else ""
+                )
+                missing.append(f"{root / unit} (ExecStart {script} illisible{env_note})")
                 continue
             cap = _cap_gib_from_env(text, var, default_mib)
-            sources.append(f"{name}={instances}x{cap:g}G")
+            # #22532 : base de comptage. La famille waiters est comptee au
+            # RSS declare (WAITER_RSS_VAR) quand l'unite deployee le porte ;
+            # les autres familles -- et les waiters sans declaration -- au
+            # cap. _cap_gib_from_env sert de parseur (entier Mo sans suffixe
+            # -> Mo/1024) ; default 0 = « non declare ».
+            counted: float | None = None
+            if name == "waiters":
+                rss_gib = _cap_gib_from_env(text, WAITER_RSS_VAR, 0)
+                if rss_gib > 0:
+                    counted = rss_gib
+                    sources.append(
+                        f"{name}={instances}x{counted:.3f}G (RSS declare, cap {cap:g}G non compte)"
+                    )
+            if counted is None:
+                sources.append(f"{name}={instances}x{cap:g}G")
             comp[name] = CompositionFamily(
                 instances=instances,
                 cap_gib=cap,
-                total_gib=round(instances * cap, 3),
+                total_gib=round(instances * (counted if counted is not None else cap), 3),
+                counted_gib=counted,
             )
 
         if missing:
@@ -418,10 +519,19 @@ def assert_memory_budget(
 
     details: list[str] = []
     for name, fam in budget.composition.items():
-        details.append(
-            f"  {name:>10s} : {fam.instances:>3d} x {fam.cap_gib:>5.1f} GiB "
-            f"= {fam.total_gib:>6.1f} GiB"
-        )
+        # #22532 : quand la famille est comptee a une base autre que le cap
+        # (RSS declare des waiters), la ligne dit LES DEUX -- sinon un total
+        # passe pour un cap et l'ecart de ~1,9 Go devient invisible.
+        if fam.counted_gib is not None and abs(fam.counted_gib - fam.cap_gib) > 1e-9:
+            details.append(
+                f"  {name:>10s} : {fam.instances:>3d} x {fam.counted_gib:>5.2f} GiB "
+                f"= {fam.total_gib:>6.2f} GiB  (RSS declare ; cap {fam.cap_gib:.2f} GiB/slot non compte -- #22532)"
+            )
+        else:
+            details.append(
+                f"  {name:>10s} : {fam.instances:>3d} x {fam.cap_gib:>5.1f} GiB "
+                f"= {fam.total_gib:>6.1f} GiB"
+            )
     details.append(f"  {'TOTAL':>10s} : {'':>3s}   {'':>6s}   {budget.composition_total_gib:>6.1f} GiB")
     if vm_total_gib is not None:
         details.append(f"  VM RAM        : {vm_total_gib:>6.1f} GiB  (hote reserve {HOST_RESERVED_GIB} GiB)")

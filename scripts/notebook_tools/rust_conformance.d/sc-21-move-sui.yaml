@@ -1,0 +1,108 @@
+# Conformite differentielle de SC-21-Move-Sui (portage Rust std, spec #27983, lot #27982).
+#
+# Comparaison de six sorties communes, dont des exercices non completes ; les deux
+# carnets appellent le compilateur Sui. Python montre aussi la serialisation BCS
+# locale avec son SDK. Les abilities sont affichees triees pour la comparaison.
+# Pas de jumeau C# dans le depot pour SmartContracts : cote declare absent.
+# A corriger A LA MAIN si une divergence est un ecart documente ; le fichier
+# n'est jamais reecrit par l'outil une fois present.
+- name: "SC-21-Move-Sui"
+  family: "SymbolicAI/SmartContracts"
+  python: MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains/SC-21-Move-Sui-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SmartContracts/05-Alternative-Chains/SC-21-Move-Sui-Rust.ipynb
+  known_differences:
+    - "Compilation et tests avec le véritable compilateur Sui : section Python correspondant à Compilation et tests réels en Rust ; les deux appellent Sui build et test."
+    - "Témoin négatif : abilities refusées : section séparée en Python ; en Rust, le contrôle est regroupé avec la compilation et affiche un extrait du diagnostic plutôt que les diagnostics détaillés."
+    - "Lecture et limites : présente dans le carnet Python, sans section correspondante en Rust ; l'exemple de sérialisation BCS avec pysui est propre à Python."
+    - "Références : liste présente dans le carnet Python, sans section correspondante en Rust."
+  measures:
+    - id: c4_module_coin
+      description: "Module Move Coin commun, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Pas de jumeau C# dans le depot (serie SmartContracts : paire Python/Rust seulement, spec #27983) ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_module_nft
+      description: "Module Move NFT complet, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Pas de jumeau C# dans le depot (serie SmartContracts : paire Python/Rust seulement, spec #27983) ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_simulator
+      description: "Sortie de la cellule 10 (5 lignes du stub SuiObjectSimulator), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Pas de jumeau C# dans le depot (serie SmartContracts : paire Python/Rust seulement, spec #27983) ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_abilities_stable
+      description: "Abilities : texte complet des six cas, avec ensembles affiches en ordre trie"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Pas de jumeau C# dans le depot (serie SmartContracts : paire Python/Rust seulement, spec #27983) ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_dynamic_fields
+      description: "Sortie de la cellule 16 (7 lignes du stub DynamicFieldExplorer), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Pas de jumeau C# dans le depot (serie SmartContracts : paire Python/Rust seulement, spec #27983) ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_escrow
+      description: "Module Move escrow complet, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Pas de jumeau C# dans le depot (serie SmartContracts : paire Python/Rust seulement, spec #27983) ; la comparaison stricte porte sur Python et Rust."

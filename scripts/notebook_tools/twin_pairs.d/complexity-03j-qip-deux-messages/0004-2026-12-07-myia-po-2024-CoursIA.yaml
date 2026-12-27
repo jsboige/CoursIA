@@ -1,0 +1,24 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: 890d32fabd23ce6206e18ac723eb1163c9546054
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: 75048b7552d4458c9ea28c600dc91ac0f7d497fc7a251868b51cee7aac08c15c
+reason: 'Relecture manuelle apres la correction du 2026-12-07 signalee par la revue
+  d''ai-01 sur #30935 : la cellule 3b bis accumule desormais Q en ordre inverse des
+  reflecteurs (Q = H_0 H_1 ... H_{n-1}) et asserte Q R = A sur la matrice de bruit
+  reellement tiree, a la borne d''erreur arriere 32 eps m max|A| (mesuree 1,719e-11
+  a 235 298 x 14, au-dessus de 1e-12 ; un Q mal accumule donne un ecart de l''ordre
+  de max|A|). Les cellules 3c et 4c ont ete relues avec leurs lectures : les valeurs
+  determinees sont inchangees au dernier chiffre (honnete 1.000000000000, image reciproque
+  0.990411805773), les trois temoins aleatoires sont remesures (litteral 0.520238039984
+  / 0.519567910767 / 0.514696633017, amplitude reelle la plus petite -0.042562 / -0.038977)
+  et assertees apres l''impression des lignes. Meme entree que la source (matrice
+  de bruit nb_colonnes x nb_sorties), meme nombre de tirages consommes par le generateur
+  : seules les colonnes aleatoires changent. La declaration de parite (entree QR,
+  divergence de tirage) est alignee. Les sections 2c et 3f portees dans le meme grain
+  n''ont pas bouge depuis l''attestation 0003 : seize optima identiques a la source,
+  lignes completees 0/0/0/0 et 2/3/5/7 ; le compte de copies (87/87/81 contre 78/76/75)
+  reste l''ecart nomme du sommet d''optimum. Carnet reexecute en entier : 21 cellules
+  de code, 0 erreur, 1253,8 s.'
+audit_kind: manual

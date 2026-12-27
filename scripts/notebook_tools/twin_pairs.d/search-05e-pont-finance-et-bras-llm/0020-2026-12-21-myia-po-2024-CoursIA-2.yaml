@@ -1,0 +1,9 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA-2
+python_sha: 6b773630de87c685e33102ec67e010b85277cd5d
+csharp_sha: e6985bd0de0882603b0e966635aab35f7ec90a8d
+content_python_sha: 886c2d3161850d8af9290f2019bed787159d1569cf66cdf89a83e3d8ac80550f
+content_csharp_sha: c3206753f03b2553cdb84adaa4d6a9f04014d911f1400d56173800a886e6b56a
+reason: 'Re-scellage apres strip_probe_banner : l''attestation 0019 attestait le blob
+  pre-strip, orpheline au garde #27969'
+audit_kind: manual

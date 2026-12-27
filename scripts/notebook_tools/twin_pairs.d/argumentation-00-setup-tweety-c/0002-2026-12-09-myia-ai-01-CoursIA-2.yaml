@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: e066286c7f643463137363e2f6095fbbe7a87628
+csharp_sha: 8517cab1c13bc826ba4759100bae58e032e5295e
+content_python_sha: bff9942f42720cf3537a6348e55d500212abb9b9aa326e6ba21a04b4bf23fd91
+content_csharp_sha: 6de0a9d099e3d1775696315c2052aaae90638e808253b45664cf65ca5b1fa1a7
+reason: 'Attestation rafraichie apres le cliquet d''identifiant stable (#30797) :
+  metadata.coursia.id = nb-cce8eec1f2 frappe sur le seul carnet C# (metadonnees seules,
+  aucune cellule ni sortie modifiee, C.2 1/1 compliant). Cote Python inchange (blob
+  e066286c). Le smoke test et l''ecart de socle mesures restent ceux de l''attestation
+  0001.'
+audit_kind: measured

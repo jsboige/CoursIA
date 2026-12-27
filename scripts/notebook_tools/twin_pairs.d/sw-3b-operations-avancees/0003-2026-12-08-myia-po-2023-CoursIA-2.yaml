@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 9f422c6bc8c1d01ac1a5a1da0b26b7bc096cfe1f
+csharp_sha: 6b10a7a0f4d54160bc9b07eb85a8cee6315c39c8
+content_python_sha: 5c271c4c313c1080add7a905c18b698da72c8b25c60183d31ec3fce9b5b339f9
+content_csharp_sha: 394f6bac108587941fd4fcf31e400f017c1d73e67b5fb374ebe18879a3bf3c94
+rust_sha: 28e18ade01b1eb166a9435a5b608513d7651e7fa
+content_rust_sha: bf94dfedba50783fbfe7d51789a8c010b09af760e817292e511f0a076a3c2e71
+reason: 'Relu les 3 carnets SW-03b : seul le Python a bouge depuis l''audit 2026-12-07
+  (commit af27266064 = commentaires pedagogiques + re-exec papermill 12/12 cellules
+  0 erreur, delta structurel nul mesure par l''organe) ; invariant de parite intact
+  289 triplets charges/relus ; C# et Rust inchanges (SHAs = attestation 0002)'
+audit_kind: manual

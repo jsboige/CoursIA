@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2026:CoursIA-2
+python_sha: 760779279091482194f367b5a513ceb46cd06f58
+csharp_sha: 825449a8e0306e69deed6a9010b3e7f03c0c459f
+content_python_sha: 0e9d3dc7bb927d571057ddb560b832d72633ed5298cb9a685abe14c13165ba13
+content_csharp_sha: 7c53d4fb06609b3deebc51a46c5b5e005c123361fb86919d2cd9b05e89d92814
+reason: 'Relecture firsthand des introductions Python et C# et de la cellule C# de
+  cosinus : une formule complète est définie en introduction; la cellule de calcul
+  renvoie à cette définition pour éviter la répétition. Aucun code, sortie ou calcul
+  modifié.'
+audit_kind: manual

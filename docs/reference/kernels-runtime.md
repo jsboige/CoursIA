@@ -1,12 +1,53 @@
 # Kernels & Runtime — Cluster CoursIA
 
+> REFERENCE — vivante — dernière révision 2026-12-24
+
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
-**Regle user 2026-05-07** : toute machine du cluster (ai-01, po-2023, po-2024, po-2025, po-2026) doit pouvoir executer n'importe quel notebook du depot. Reparation env > contournement (regle F, cf [env-python-reparation.md](env-python-reparation.md)).
+**Regle user 2026-05-07** : toute machine du cluster (ai-01, po-2023, po-2024, po-2025, po-2026, po-2027, po-2028) doit pouvoir executer n'importe quel notebook du depot. Reparation env > contournement (regle F, cf [env-python-reparation.md](env-python-reparation.md)).
 
 ## Setup macOS / Linux (poste contributeur)
 
 Ce document est centré cluster Windows. Pour le setup d'un poste contributeur **macOS / Linux** (équivalents `brew`/`apt` des commandes `winget`/`choco`, `elan` Lean sans WSL, backend MPS sur Apple Silicon), cf [setup-linux-macos.md](setup-linux-macos.md). Les kernels .NET Interactive, Python et Lean 4 sont cross-OS ; les notebooks s'exécutent à l'identique modulo le backend GPU.
+
+## Le carnet demande un noyau que vous n'avez pas (`NoSuchKernel`)
+
+Chaque carnet garde le nom du noyau qui l'a exécuté en dernier. La plupart des carnets Python portent `python3`, présent sur tout poste. Certains portent un nom propre à une machine du projet, comme `coursia-ml-training`, `coursia-argumentanalysis`, `python3-lean` ou `ict-py313`. Ce nom ne décrit pas un logiciel à installer : c'est un Python ordinaire, avec les paquets de la série.
+
+- **Dans JupyterLab ou VS Code** : choisir votre propre noyau Python (`python3`) quand l'interface signale que le noyau manque.
+- **En ligne de commande** : sans option, `papermill` et `jupyter nbconvert` s'arrêtent sur `NoSuchKernel: No such kernel named …`. Il faut nommer le noyau à utiliser :
+
+```bash
+papermill -k python3 carnet.ipynb sortie.ipynb
+jupyter nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=python3 carnet.ipynb --output sortie.ipynb
+```
+
+Le `requirements.txt` de la série doit être installé dans ce Python ; sinon, l'erreur suivante est un `ModuleNotFoundError`.
+
+Trois familles font exception, parce que leur nom désigne un environnement particulier : `pyphi` et `pyphi-iit` (Python 3.9, voir le [README d'IIT](../../MyIA.AI.Notebooks/IIT/README.md)), les noyaux Lean (`lean4-wsl` et ses variantes) et les noyaux qui demandent un GPU (`gsplat310`, `py310-gpu`, `ml313-cuda`, et ceux de GenAI/Audio).
+
+Ces deux commandes ne changent pas le nom inscrit dans le carnet : le fichier de sortie garde celui d'origine. JupyterLab et VS Code, eux, le remplacent à l'enregistrement. Avant de proposer un carnet, vérifier que ce nom n'a pas bougé ; le garde `check_kernel_drift.py` refuse le changement.
+
+## Pins d'acquisition des toolchains (plis 1.1 et 1.2 de #27543)
+
+Les quatre familles de noyaux du dépôt s'acquièrent par **trois points de
+download**, épinglés ici une fois pour toutes : le manifeste du pli 1.1
+([#27544](https://github.com/jsboige/CoursIA/issues/27544)) et l'image
+d'apprentissage du pli 1.2 ([#27545](https://github.com/jsboige/CoursIA/issues/27545))
+lisent cette table, au lieu d'y recopier des versions qui divergent. La
+quatrième famille, .NET Interactive, a déjà son canon propre (1.0.712001,
+décision #18766) dans la section suivante.
+
+| Famille | Pin d'acquisition | Verification |
+|---------|--------------------|--------------|
+| Python 3.13 (`global-3.13`) | **Miniforge `26.9.4-2`** (`conda-forge/miniforge`, `releases/download/26.9.4-2/Miniforge3-Linux-x86_64.sh`, canal conda-forge) | `conda create -n global-3.13 python=3.13 ipykernel` puis `python -m ipykernel install --name global-3.13` |
+| Lean 4 | **elan-init — tag `v4.4.0`** (`leanprover/elan`, `elan/v4.4.0/elan-init.sh`), toolchain `leanprover/lean4:v4.33.0` | `elan --version`, `elan toolchain list` |
+| Rust (evcxr) | **toolchain rustup `1.100.0`** (`rustup --default-toolchain 1.100.0`) | `rustc --version` — détail et pièges dans la section Rust plus bas |
+
+Les trois pins sont consommés par l'image `docker-configurations/notebook-runner`
+en `ARG` documentés (épinglage #29336, pli 1) : Miniforge `26.9.4-2`, elan-init
+`v4.4.0` + toolchain Lean `v4.33.0`, toolchain Rust `1.100.0`. La table reste la
+source unique : l'image et le manifeste du pli 1.1 y lisent la même valeur.
 
 ## .NET Interactive (C# notebooks)
 
@@ -14,13 +55,15 @@ Notebooks dans `SymbolicAI/SemanticWeb/`, `SymbolicAI/SmartContract/`, `Search/`
 
 | Prerequis | Version | Verification |
 |-----------|---------|-------------|
-| .NET SDK | 8.0 + 9.0 + 10.0 (10.0 requis par `dotnet restore MyIA.CoursIA.sln` : cinq projets `net10.0`) | `dotnet --list-sdks` |
+| .NET SDK | 8.0 + 9.0 + 10.0 (10.0 requis par `dotnet restore dotnet/MyIA.CoursIA.sln` : cinq projets `net10.0`) | `dotnet --list-sdks` |
 | dotnet-interactive | **1.0.712001** (canon depuis le 02/10/2026, decision #18766 — historique ci-dessous) | `dotnet interactive --version` |
 | Jupyter kernels `.net-csharp`, `.net-fsharp`, `.net-powershell` | auto-installes | `jupyter kernelspec list` |
 
 Installation : `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` puis `dotnet interactive jupyter install`. **Preciser la version** : une installation sans `--version` prend le dernier build publie, qui peut differer du canon et deriver d'une machine a l'autre sans qu'aucun `dotnet interactive --version` de routine ne signale l'ecart — il faut comparer au canon (cf [Divergence po-2024](#divergence-po-2024-du-2026-08-16-11157--le-pin-netait-jamais-installe) : le pin n'y avait jamais ete installe).
 
 **Execution** : `python scripts/notebook_tools/notebook_tools.py execute <notebook>` — qui pilote Papermill avec `--kernel .net-csharp`. Le kernel preserve l'etat entre cellules, `#!import` compris.
+
+**Re-mesure 2026-12-22** (po-2024, sur `main`) : des carnets `.net-csharp` du depot portent une cellule `#!import` — la population se releve par `grep -rl '#!import' MyIA.AI.Notebooks --include='*.ipynb'` restreinte aux kernelspec `.net-csharp` — et **aucune n'a produit d'erreur** ; certaines portent `papermill.status = completed` avec des sorties reelles (Sudoku-01-Backtracking-CSharp, Sudoku-05-PSO-CSharp, Sudoku-12-Z3-CSharp). La prescription « Papermill ne traite pas les cellules `#!import`, passer par le MCP » est donc **fausse** : le chemin de re-execution est Papermill, le MCP sert a la mise au point interactive.
 
 Ce document affirmait « Papermill ne supporte pas .NET Interactive » et renvoyait vers l'execution cell-by-cell par MCP Jupyter. **C'est faux**, et la consequence etait couteuse : le chemin MCP hang (#835), donc des notebooks .NET etaient committes sans re-execution (violation C.2/H.3, cf l'anti-pattern PR #1591 cite en CLAUDE.md regle F). Verifie firsthand sur ai-01 le 2026-07-25 (dni 1.0.617701) — Papermill execute bien un notebook `.net-csharp` de bout en bout, `execution_count` et sorties reelles a l'appui, y compris a travers un `#!import`.
 
@@ -70,15 +113,42 @@ Chaque ligne est une **mesure firsthand de la machine**, jamais une deduction d'
 | `myia-po-2025` | **1.0.712001** | 2026-10-02 | `dotnet tool list -g` — conforme, aucune mise a niveau requise |
 | `myia-po-2026` | **1.0.712001** | 2026-10-05 (re-mesure) | `dotnet tool list -g` et `dotnet interactive --version` = `1.0.712001+df4e5cbc…` |
 | `myia-ai-01` | **1.0.712001** (outil **global**) | 2026-10-19 (re-mesure) | `dotnet tool list -g` = `microsoft.dotnet-interactive 1.0.712001` et `dotnet interactive --version` = `1.0.712001+df4e5cbc…` — **le meme hash de build que po-2026 et po-2027**, sur une troisieme machine. Execution reelle via le kernelspec `.net-csharp` **global** (dont l'`argv` est `dotnet interactive jupyter`, donc l'outil global) : probe `#load` + appel, **SUCCES** (`Greet says: Hello from helper.cs`), et `language_info.version` = `13.0` — **aucun drift `13.0 -> 14.0`** sous le nouveau canon. La commande machine-globale, due au **coordinateur**, a ete jouee depuis le 2026-10-02 : l'etat « outil global encore `1.0.617701` » consigne dans la mesure du 2026-10-02 est **perime**. Le `ArgumentNullException` #8485 reste **non reproduit** |
-| `myia-po-2027` | **1.0.712001** | 2026-10-09 | mesure firsthand par sa lane, **avant / apres reparation** — l'outil **global** portait `1.0.617701`, l'ancien canon : une **divergence non signalee de plus**, du meme type que celle de po-2024 avant le de-pin. Reparee par `dotnet tool update --global Microsoft.dotnet-interactive --version 1.0.712001` puis `dotnet interactive jupyter install` (regle F ; les 3 noyaux `.net-csharp`/`.net-fsharp`/`.net-powershell` re-enregistres). Apres reparation, les **deux** mesures concordent : `dotnet tool list -g` = `1.0.712001` et `dotnet interactive --version` = `1.0.712001+df4e5cbc…` — **le meme hash de build que po-2026**, sur une autre machine et une autre lane. Cette machine est celle du bug `#r "nuget:"` documente sous l'ancien canon ([`dotnet-restore-rfc-17361.md`](dotnet-restore-rfc-17361.md)) : ce bug n'est **pas** re-teste ici |
+| `myia-po-2027` | **1.0.712001** | 2026-10-09 | mesure firsthand par sa lane, **avant / apres reparation** — l'outil **global** portait `1.0.617701`, l'ancien canon : une **divergence non signalee de plus**, du meme type que celle de po-2024 avant le de-pin. Reparee par `dotnet tool update --global Microsoft.dotnet-interactive --version 1.0.712001` puis `dotnet interactive jupyter install` (regle F ; les 3 noyaux `.net-csharp`/`.net-fsharp`/`.net-powershell` re-enregistres). Apres reparation, les **deux** mesures concordent : `dotnet tool list -g` = `1.0.712001` et `dotnet interactive --version` = `1.0.712001+df4e5cbc…` — **le meme hash de build que po-2026**, sur une autre machine et une autre lane. Cette machine est celle du bug `#r "nuget:"` documente sous l'ancien canon ([`2026-09-25-dotnet-restore-rfc-17361.md`](../transients/2026-09-25-dotnet-restore-rfc-17361.md)) : ce bug n'est **pas** re-teste ici |
+| `myia-po-2028` | **1.0.712001** | 2026-10-20 | `dotnet tool list -g` = `microsoft.dotnet-interactive 1.0.712001` et `dotnet interactive --version` = `1.0.712001+df4e5cbc…` — **le meme hash de build** que po-2026, po-2027 et ai-01, sur un poste livre **vierge cote dev** dont la toolchain a ete remontee de zero (`jsboige/CoursIA#21603`) ; SDKs 8.0.426 / 9.0.319 / 10.0.402 installes per-user. **Reserve posee le 2026-10-20, levee par re-mesure le 2026-10-23** : ce jour-la, sous ce **meme** build, l'execution reelle y emettait `language_info.version` = **`12.0`** la ou ai-01 mesure `13.0`. La re-mesure du 2026-10-23 rend **`13.0`** par les **deux** chemins — execution canonique (`notebook_tools.py execute --kernel .net-csharp`) et handshake `kernel_info` — sur un carnet neuf ; sous le meme build, les variables de l'epoque sont re-testees **inertes**. Le `12.0` ne se reproduit donc plus, et la cause du 2026-10-20 reste **non etablie** — **critere 1 de #21691 clos le 2026-10-29 par epuisement des configurations de demarrage**, la cause etant declaree irreductible avec sa preuve (meme section). Un **autre** defaut, reel et bloquant, a en revanche ete mesure et repare ce jour-la : le muxer `dotnet` en tete de PATH machine n'a **aucun `sdk/`**. Detail, reproduction et hypothese non prouvee : [po-2028](#po-2028-inventaire-kernels-2026-10-20), suivi **#21691** |
 
-**Etat de l'acceptance de #18766** : le canon est **unique** et documente ici — oui ; **les machines de la flotte sont conformes par mesure** (`po-2023`, `po-2024`, `po-2025`, `po-2026`, `po-2027`, et `ai-01` depuis la re-mesure du 2026-10-19). La derniere ligne qui restait non mesuree — `ai-01`, dont l'outil global portait encore l'ancien canon au 2026-10-09 — est **desormais mesuree et conforme** : l'outil global porte le canon, l'execution reelle d'un carnet .NET via le kernelspec global passe, et le stamp `language_info.version` confirme `13.0`. Les deux cases d'acceptance sont donc tenues : la matrice est publiee, et le canon est unique et tenu par mesure sur chaque machine — il ne l'est plus « par confiance de compte », ce qui est exactement le mecanisme qui avait laisse la divergence vivre trois semaines.
+**Etat de l'acceptance de #18766** : le canon est **unique** et documente ici — oui ; **les machines de la flotte sont conformes par mesure** (`po-2023`, `po-2024`, `po-2025`, `po-2026`, `po-2027`, `po-2028` depuis le 2026-10-20, et `ai-01` depuis la re-mesure du 2026-10-19). La derniere ligne qui restait non mesuree — `ai-01`, dont l'outil global portait encore l'ancien canon au 2026-10-09 — est **desormais mesuree et conforme** : l'outil global porte le canon, l'execution reelle d'un carnet .NET via le kernelspec global passe, et le stamp `language_info.version` confirme `13.0`. Les deux cases d'acceptance sont donc tenues : la matrice est publiee, et le canon est unique et tenu par mesure sur chaque machine — il ne l'est plus « par confiance de compte », ce qui est exactement le mecanisme qui avait laisse la divergence vivre trois semaines.
 
 La mesure de `po-2027` **etaye cet argument plutot que de le contredire** : demandee a sa lane au lieu d'etre deduite, elle a trouve une **deuxieme machine en divergence** (`1.0.617701`, l'ancien canon), que rien n'aurait signalee — `dotnet tool list -g` repondait normalement, et le pin n'etait confronte a rien. C'est la troisieme divergence de la flotte decouverte par mesure directe (#11157 po-2024, #18766 po-2026, celle-ci) : la ligne « non mesuree » de cette matrice n'est pas une case administrative, c'est l'endroit ou les divergences se cachent.
 
-**Canon `language_info.version` : C# 13.0 (#17679, décision coordinateur 2026-09-26).** L'environnement épinglé du dépôt (SDK 10.0.112, dotnet-interactive 1.0.617701) émet **C# 13.0** ; les notebooks encore stampés `12.0` (34 au constat du 2026-09-24, artefacts d'exécutions sous SDK 8) convergent à leur re-exécution. **Note (02/10/2026, tranchee le 2026-10-19)** : cette mesure date du canon dni 1.0.617701 ; sous le nouveau canon 1.0.712001 (hote net10.0, Roslyn 5.x), le stamp `language_info.version` serait re-mesure a la premiere re-execution d'un notebook .NET — si un drift `13.0 -> 14.0` apparait, il suit la meme voie decisionnelle que #17679. **Reponse mesuree (ai-01, 2026-10-19)** : une execution reelle sous le canon 1.0.712001 (outil **global**, kernelspec `.net-csharp`) emet un stamp `language_info.version` = **`13.0`** — **aucun drift** : la transition `13.0 -> 14.0` n'apparait pas, et la table `CANONICAL_LANGUAGE_TRANSITIONS` du `Kernel drift guard` n'a donc pas a etre elargie. La mesure passe par un probe execute hors corpus, mais le stamp vient du **noyau** : il vaut pour tout carnet .NET execute sous ce kernel, pas pour un seul livrable. La dérive `12.0 -> 13.0` est donc **attendue et couverte par C.4** : le `Kernel drift guard` la tient pour verte via sa table d'acceptation `CANONICAL_LANGUAGE_TRANSITIONS` ([`check_kernel_drift.py`](../../scripts/notebook_tools/check_kernel_drift.py)) — la transition inverse (`13.0 -> 12.0`) et tout changement de `kernelspec.name` restent rouges.
+**Canon `language_info.version` : C# 13.0 (#17679, décision coordinateur 2026-09-26).** L'environnement épinglé du dépôt (SDK 10.0.112, dotnet-interactive 1.0.617701) émet **C# 13.0** ; les notebooks encore stampés `12.0` (34 au constat du 2026-09-24, artefacts d'exécutions sous SDK 8) convergent à leur re-exécution — **recompté le 2026-10-23 sur `main` (`9efec71cb`) : 23 carnets en `12.0` pour 232 en `13.0`** (10 sans `language_info`, 4 traînards — `9.0` ×3 et `10.0` ×1 —, et 1 carnet Python portant à tort un kernelspec `.net*`, suivi **#22095**). La population du recompte est celle des carnets dont `metadata.kernelspec.name` commence par `.net*` ; la commande qui produit ces nombres est donnée juste après ce paragraphe, de sorte que le chiffre se vérifie au lieu de se croire. La convergence suit donc le rythme des ré-exécutions, et un `12.0` résiduel est un **artefact de fichier**, jamais une signature de poste : là où le noyau a été mesuré — `ai-01` le 2026-10-19, `po-2028` le 2026-10-23 — il rend `13.0`. **Note (02/10/2026, tranchee le 2026-10-19)** : cette mesure date du canon dni 1.0.617701 ; sous le nouveau canon 1.0.712001 (hote net10.0, Roslyn 5.x), le stamp `language_info.version` serait re-mesure a la premiere re-execution d'un notebook .NET — si un drift `13.0 -> 14.0` apparait, il suit la meme voie decisionnelle que #17679. **Reponse mesuree (ai-01, 2026-10-19)** : une execution reelle sous le canon 1.0.712001 (outil **global**, kernelspec `.net-csharp`) emet un stamp `language_info.version` = **`13.0`** — **aucun drift** : la transition `13.0 -> 14.0` n'apparait pas, et la table `CANONICAL_LANGUAGE_TRANSITIONS` du `Kernel drift guard` n'a donc pas a etre elargie. La mesure passe par un probe execute hors corpus, mais le stamp vient du **noyau** : il vaut pour tout carnet .NET execute sous ce kernel, pas pour un seul livrable. La dérive `12.0 -> 13.0` est donc **attendue et couverte par C.4** : le `Kernel drift guard` la tient pour verte via sa table d'acceptation `CANONICAL_LANGUAGE_TRANSITIONS` ([`check_kernel_drift.py`](../../scripts/notebook_tools/check_kernel_drift.py)) — la transition inverse (`13.0 -> 12.0`) et tout changement de `kernelspec.name` restent rouges.
+
+Commande de recompte des stamps (depuis la racine du dépôt ; sortie du 2026-10-23 sur `main` `9efec71cb` : `13.0` 232 · `12.0` 23 · `<sans language_info>` 10 · `9.0` 3 · `10.0` 1 · `3.13.3` 1, population **270**) :
+
+```python
+import json, glob, collections
+c, py_net = collections.Counter(), []
+for f in glob.glob('MyIA.AI.Notebooks/**/*.ipynb', recursive=True):
+    try:
+        nb = json.load(open(f, encoding='utf-8'))
+    except Exception:
+        c['<unparseable>'] += 1
+        continue
+    ks = (nb.get('metadata', {}) or {}).get('kernelspec', {}) or {}
+    if not str(ks.get('name', '')).startswith('.net'):
+        continue
+    li = (nb.get('metadata', {}) or {}).get('language_info', {}) or {}
+    c[li.get('version') or '<sans language_info>'] += 1
+    if li.get('name') == 'python':
+        py_net.append(f)
+print(sum(c.values()), dict(c), py_net)
+```
+
+Deux précautions que la commande prend, et qui expliquent l'écart avec un comptage naïf : les carnets **illisibles** sont comptés à part au lieu de faire planter la passe, et le carnet **Python** est isolé par `language_info.name` — sans quoi son stamp `3.13.3` se lit comme un traînard .NET alors qu'il est le symptôme d'un kernelspec erroné (traité en **#22095**).
 
 **Bruits de fond assumés du `Kernel drift guard` (décision #19961, 2026-10-08) : signature float à 1 ULP.** La série ICT a rougi sur des re-exécutions *conformes* (#19787 : base stampée `3.13.13` sur une machine de la flotte, re-exéc sous `3.13.3` sur une autre — patch-releases différentes, `repr()` float differents à **1 ULP** près). Un canon au niveau *patch* contredirait la doctrine #17371 (le venv évolue sous l'interpréteur canonique ; le drift de patch n'est pas une régression) et exigerait de geler la flotte sur un patch précis à chaque release amont. La décision retenue étend donc la doctrine #17371 **des métadonnées à la signature float** : le guard compare désormais les signatures numériquement — deux signatures dont les valeurs sont égales à 1 ULP près (marche `nextafter` exacte, sous-normaux compris, complexes partie à partie) ne sont **pas** un drift ; une différence au-delà, un changement de taille, un swap de kernel ou une transition majeure/mineure hors table restent rouges ; une signature qui ne parse pas retombe sur l'égalité textuelle (fail-closed). La contrainte `pyphi==1.2.0` (`requires-python >=3.9,<3.10`) de la strate Φ ICT est inchangée — cette décision ne concerne que la *comparaison des sorties*, pas l'interpréteur d'exécution. Codée dans `_signatures_equivalent` ([`check_kernel_drift.py`](../../scripts/notebook_tools/check_kernel_drift.py), tests [`test_check_kernel_drift.py`](../../scripts/notebook_tools/tests/test_check_kernel_drift.py)).
+
+**Le pointeur d'environnement épinglé est désormais mesuré avant d'être conseillé (#22297, 2026-10-25).** `--explain` nommait la série qui épingle son propre environnement (#17185), en affichant son intervalle `requires-python`, sans vérifier que cet intervalle peut héberger l'interpréteur de la **base**. Sur la série ICT, `requires-python = ">=3.9,<3.10"` est un conseil **qu'on ne peut pas suivre** quand la base enregistre `3.13` : le rejeu sous 3.9 est une descente majeur/mineur, exactement ce que ce garde refuse par ailleurs — l'indice produisait donc la panne qu'il prétendait résoudre. `canonical_env_hint(nb_path, root, base_language_version=...)` rend maintenant un champ `version_conflict` quand la comparaison d'intervalle est **mesurable** et négative ; la branche `--explain` l'affiche à la place du remède, en renvoyant vers les deux issues réelles : reconstruire un interpréteur du majeur/mineur de la base qui reproduit le `numpy` épinglé, ou documenter la dérive (C.4). Trois états, jamais deux : *héberge* (le pointeur reste un remède), *n'héberge pas* (`version_conflict`), *non mesurable* (spéc absent, borne non numérique, `~=`, joker — aucun conflit n'est déclaré, une absence de mesure n'est pas une autorisation). Codé dans `_requires_python_allows` / `_version_tuple` / `_cmp_pad`, tests [`test_check_kernel_drift_env_hint.py`](../../scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py).
+
 
 ### Consequence du pin : plafond Roslyn 4.12.0.0 sur les packages NuGet (canon 1.0.617701)
 
@@ -100,7 +170,7 @@ Instance mesuree (#11104, ML-3 AutoML) :
 
 `0.22.3` prend `Microsoft.ML [4.0.3, )`, borne **ouverte** : le pin `Microsoft.ML, 5.0.0` du notebook reste valide. Mesure de bout en bout apres bascule : **10/10 cellules, 0 erreur, 86,1 s**.
 
-**Ce plafond est leve par le canon 1.0.712001 (02/10/2026, #18766)** : ce build embarque Roslyn 5.x (FileVersion `5.0.25.56712` mesure sur po-2024, hote `net10.0`) — les dependances `[4.13.0, )` (ex. AutoML 0.23.0) passent sous le nouveau canon. Le downgrade `0.23.0 -> 0.22.3` de ML-3 reste valide (bornes ouvertes, pas de raison de rebasculer). La section ci-dessus se lit desormais comme l'historique du canon 1.0.617701.
+**Ce plafond est leve par le canon 1.0.712001 (02/10/2026, #18766)** : ce build embarque Roslyn 5.x (FileVersion `5.0.25.56712` mesure sur po-2024, hote `net10.0`) — les dependances `[4.13.0, )` (ex. AutoML 0.23.0) passent sous le nouveau canon. Le downgrade `0.23.0 -> 0.22.3` de ML-3, qui n'avait ete fait que pour epargner ce plafond, est annule le 2026-10-28 : la convergence de version du carnet sur la version canonique du manifeste (`0.23.0`, #23073, PR #23088) le rebascule, et la dependance `[4.13.0, )` passe sous le canon 1.0.712001 (Roslyn 5.x). La section ci-dessus se lit desormais comme l'historique du canon 1.0.617701.
 
 Verifier la dependance d'un package avant d'incriminer le kernel :
 
@@ -110,6 +180,28 @@ grep -o 'id="Microsoft.CodeAnalysis[^"]*" version="[^"]*"' \
 ```
 
 **Piege de diagnostic adjacent** : sur cet hote (32 threads), un notebook .NET non borne en threads OpenMP part en timeouts de cellule qui *ressemblent* a un blocage kernel. `OMP_NUM_THREADS=4` a ramene ce meme notebook de **6 380,9 s (7 cellules en timeout a 900 s)** a **14,8 s** — facteur **x431**. Borner les threads **avant** de conclure a un hang. Les executeurs du depot (`dotnet_executor.py`, `exec_dotnet_persist.py`, `exec_single_cell.py`, `batch_reexecute.py`, `NotebookExecutor.execute_with_papermill`) exportent desormais `OMP_NUM_THREADS`/`OPENBLAS_NUM_THREADS`/`MKL_NUM_THREADS=4` par defaut avant de lancer le kernel (#11111) ; une valeur deja posee dans l'environnement gagne (surcharge explicite pour ne pas brider une machine ou c'est voulu). `wsl_papermill.py` reste hors de ce mecanisme : l'environnement Windows ne traverse pas la frontiere `wsl.exe`.
+
+### Bug `#r "nuget:"` du canon 1.0.617701 : reparation a la demande, **jamais** de conversion de masse
+
+Sous l'ancien canon, une cellule portant `#r "nuget: ..."` peut lever a la restauration :
+
+```
+System.ArgumentException: Must provide errors when succeeded is false
+  at Microsoft.DotNet.Interactive.PackageManagement.PackageRestoreResult..ctor(...)
+```
+
+et bloquer la re-execution du carnet. Le defaut est **non deterministe** (3 reproductions le 2026-09-22 sur po-2027, aucune sur cache chaud ni cache froid le lendemain), et il **n'a pas ete re-teste sous le canon 1.0.712001** : le rencontrer aujourd'hui commence donc par la mesure de version contre le canon (matrice « Conformite flotte au canon », ci-dessus).
+
+**Remede, a la demande** : precharger les packages en assemblies plates puis referencer le fichier local.
+
+```bash
+python scripts/ci/dotnet_preload_packages.py QuikGraph==2.5.0
+# puis dans la cellule :  #r "./_deps/QuikGraph.dll"
+```
+
+**Ce qu'il ne faut PAS en faire** : une conversion de masse des carnets vers `#r "./_deps/..."`. Le pilote du 2026-09-25 (`CSP-01-Fundamentals-CSharp.ipynb`) a mesure les trois bras — nuget d'origine 19/19 OK, local seul 16/19 (`Could not locate ikvm home path`), mixte 15/19 (`MSB4036 IkvmResolveNearestRuntimeIdentifier introuvable`). Les packages IKVM ont besoin du **graphe de restauration NuGet** que `_deps/` ne reconstitue pas, et `_deps/` est gitignore : une conversion generalisee casserait de facon **deterministe** tout clone neuf, pour un bug intermittent. L'outil est un **remede de reparation ponctuelle**, pas une migration.
+
+Recit complet, 5 probes, mesures des trois bras : [`2026-09-25-dotnet-restore-rfc-17361.md`](../transients/2026-09-25-dotnet-restore-rfc-17361.md).
 
 ### Divergence po-2024 du 2026-08-16 (#11157) : le pin n'etait jamais installe
 
@@ -129,23 +221,541 @@ dotnet interactive jupyter install
 
 Verifications post-reparation sur po-2024 : version `1.0.617701+fb2fd802...` confirmee, `#!import` minimal OK (`FORTY_TWO=42`), AutoML 0.22.3 OK (RSquared 0,996). **Epilogue (02/10/2026, #18766)** : le depin a eu lieu — le canon fleet passe a `1.0.712001`, exactement le build sur lequel po-2024 tournait lors de cette divergence. La divergence est fermee par montee du canon (po-2024 etait « en avance »), la reparation historique ci-dessus reste documentee pour la methode (uninstall + install pinne quand `dotnet tool update` refuse le downgrade). Mesures de conformite flotte : matrice tenue a jour dans [Conformite flotte au canon](#conformite-flotte-au-canon--matrice-machine-x-version) (au 2026-10-09 : `po-2023`/`po-2024`/`po-2025`/`po-2026`/`po-2027` conformes par mesure — `po-2027` l'a ete apres reparation, sa mesure ayant d'abord trouve l'ancien canon installe ; `ai-01` canon teste en isole mais outil global encore sur l'ancien pin. **Mise a jour 2026-10-19** : `ai-01` est desormais mesuree elle aussi — l'outil **global** porte le canon et l'execution reelle d'un carnet .NET via le kernelspec global passe : la derniere ligne non mesuree de la matrice est close).
 
+## Rust (notebooks Rust via evcxr)
+
+Tous les carnets dont le nom finit par `-Rust` : jumeaux d'un carnet Python ou C#, présents dans la plupart des séries (premier du genre : `Sudoku-02-DancingLinks-Rust`). Le moteur est **evcxr** — un kernel Jupyter qui compile et exécute du Rust en place, sans passer par un pont Python.
+
+| Prerequis | Version | Verification |
+|-----------|---------|-------------|
+| rustup + toolchain stable | rustc **1.100.0** (mesuré sur ce siège) | `rustc --version` |
+| composant `rust-src` | requis par evcxr (compilation incrémentale des crates dans le kernel) | `rustup component list --installed \| grep rust-src` |
+| **evcxr_jupyter** | **0.22.0** (épinglé — publication 2025-08-18) | `evcxr_jupyter --version` |
+| kernel Jupyter `rust` | auto-installé par `evcxr_jupyter --install` | `jupyter kernelspec list` |
+| **Windows uniquement** : `dlltool` (binutils MinGW) | **LLVM-MinGW** portable (`mstorsjo/llvm-mingw`) | `dlltool --version` (en PATH) |
+
+### Installation
+
+Sous Linux et macOS, il faut d'abord un compilateur C et `rustup` :
+
+```bash
+sudo apt install build-essential          # Debian/Ubuntu ; macOS : xcode-select --install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"                 # ou relancer le shell
+```
+
+Sous Windows, l'installeur se télécharge sur <https://rustup.rs> ; lire avant de continuer le paragraphe sur `dlltool` ci-dessous. Ensuite, sur tous les systèmes :
+
+```bash
+rustup component add rust-src
+cargo install --locked evcxr_jupyter --version 0.22.0
+evcxr_jupyter --install
+```
+
+**Épingler la version** : `cargo install evcxr_jupyter` sans `--version` compile la dernière version publiée, qui peut dériver d'une machine à l'autre — toujours `--version 0.22.0` + `--locked` (le `Cargo.lock` de la crate est figé, reproductible).
+
+### Le blocage Windows : `dlltool` manquant (le piège à connaître)
+
+Sur Windows avec la toolchain **GNU** (`stable-x86_64-pc-windows-gnu`, choisie pour éviter l'élévation UAC du chemin MSVC), `cargo install evcxr_jupyter` **échoue** :
+
+```
+error: error calling dlltool 'dlltool.exe': program not found
+error: could not compile `windows-sys` (lib) due to 1 previous error
+error: could not compile `parking_lot_core` (lib) due to 1 previous error
+```
+
+**Cause** : la toolchain GNU de rustup **n'embarque pas** les binutils MinGW (`dlltool`, `windres`). Les crates C-interop (`windows-sys`, `parking_lot_core`) font appel à `dlltool` via le crate `cc` pour générer les import-libs de DLL, et il n'est nulle part sur la machine.
+
+**Remède sans UAC** : **LLVM-MinGW portable** (archives `mstorsjo/llvm-mingw`) — un simple **zip à extraire**, pas d'installeur, pas de fenêtre UAC, réversible :
+
+```powershell
+# 1. dernière release ucrt x86_64 (zip ~182 Mo ; Invoke-WebRequest peut timeout sur
+#    un lien lent — curl.exe, intégré à Windows 11, avec reprise `-C -` est plus robuste)
+curl.exe -L -C - --retry 5 --retry-delay 10 --max-time 1800 -o llvm-mingw.zip 'https://github.com/mstorsjo/llvm-mingw/releases/download/20261104/llvm-mingw-20261104-ucrt-x86_64.zip'
+Expand-Archive llvm-mingw.zip -DestinationPath .\llvm-mingw
+# 2. le crate `cc` attend `dlltool.exe`/`windres.exe` ; LLVM-MinGW les livre sous
+#    le préfixe `llvm-` → alias par copie :
+Copy-Item .\llvm-mingw\llvm-mingw-*\bin\llvm-dlltool.exe .\llvm-mingw\llvm-mingw-*\bin\dlltool.exe
+Copy-Item .\llvm-mingw\llvm-mingw-*\bin\llvm-windres.exe .\llvm-mingw\llvm-mingw-*\bin\windres.exe
+# 3. ajouter .\llvm-mingw\llvm-mingw-*\bin au PATH de la session, puis :
+$env:CARGO_NET_RETRY = '20'   # lien instable : refait chaque fetch crates.io jusqu'à 20 fois
+cargo install --locked evcxr_jupyter --version 0.22.0
+evcxr_jupyter --install
+```
+
+Version mesurée sur ce siège : `20261104` (archive `llvm-mingw-20261104-ucrt-x86_64.zip`). Le cache registry de cargo **persiste** entre les passes : si un fetch de crate échoue en cours de route, relancer la même commande ne re-télécharge que ce qui manque. Le chemin alternatif (VS Build Tools / MSVC toolchain) exige une fenêtre UAC — **évité** : on n'y recourt que si LLVM-MinGW échoue, et on annonce alors la fenêtre sur le dashboard avant.
+
+### Bibliothèques natives : Z3, OR-Tools, HiGHS
+
+La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléchargent et se compilent à la première cellule. Quelques crates s'appuient sur une bibliothèque du système, ou sur Java, et leur carnet échoue si elle manque. Recettes mesurées le 2026-12-22 sous Ubuntu 24.04 ; une fois `build-essential` installé, celles de Z3 et d'OR-Tools ne demandent pas de droits d'administrateur :
+
+| Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
+|---|---|---|---|
+| `z3` sans option | `Z3-08`, `09`, `12` (crate 0.25.0, non essayée avec cette recette), `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
+| `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
+| `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
+| `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
+| `plotters` avec ses options par défaut | `Sudoku-18`, `18b` | `sudo apt install pkg-config libfontconfig1-dev` | ``The system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found`` |
+| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
+
+**Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
+
+```bash
+pip install z3-solver
+export Z3_LIBRARY_PATH_OVERRIDE="$(python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent / "lib")')"
+export LD_LIBRARY_PATH="$Z3_LIBRARY_PATH_OVERRIDE:$LD_LIBRARY_PATH"   # macOS : DYLD_LIBRARY_PATH (non mesuré)
+jupyter lab
+```
+
+**OR-Tools (`cp_sat`).** L'archive officielle se décompacte où l'on veut ; choisir celle de sa distribution sur la [page de la version 9.15](https://github.com/google/or-tools/releases/tag/v9.15) :
+
+```bash
+mkdir -p ~/ortools
+curl -L https://github.com/google/or-tools/releases/download/v9.15/or-tools_amd64_ubuntu-24.04_cpp_v9.15.6755.tar.gz | tar xz -C ~/ortools --strip-components=1
+export ORTOOLS_PREFIX="$HOME/ortools"
+export LD_LIBRARY_PATH="$ORTOOLS_PREFIX/lib:$LD_LIBRARY_PATH"
+jupyter lab
+```
+
+Avec cette archive, `Sudoku-10` et `CSP-04` s'exécutent sans autre réglage. La variable `RUSTFLAGS='-Clink-arg=-lprotobuf'`, relevée avec l'archive `ubuntu-22.04`, ne sert que si l'édition de liens réclame `protobuf`.
+
+Cette recette n'a pas été essayée avec l'archive C++ d'OR-Tools pour Windows (Visual Studio 2022) : sous Windows, passer par WSL. Le choix de l'option de la crate `z3` selon la chaîne de compilation, côté auteur d'un carnet, est décrit dans [rust-porting-spec.md, § 3 ter](rust-porting-spec.md#3-ter-la-crate-z3--la-feature-se-choisit-selon-le-toolchain).
+
+### Exécution
+
+`evcxr` compile **chaque cellule** (ou groupe de cellules) avec le compilateur Rust. Le kernel **conserve l'état** entre cellules. Commandes magiques principales :
+
+| Magic | Rôle |
+|-------|------|
+| `:dep <crate> <version>` | ajouter une dépendance cargo (équivalent `#r "nuget:"` du .NET) |
+| `:cache <Mo>` | activer le cache de compilation (taille en Mo) |
+| `:sccache 1` | activer sccache (cache de compilation distribué) |
+| `:opt <niveau>` | niveau d'optimisation (`0`..`3`) |
+| `:timing` | afficher les temps de compilation |
+
+**Deux pièges de persistance mesurés** : (1) un **type opaque** au niveau top-level (ex. `impl Choose<...>` du chooser dlx) échoue « cannot be persisted » — on l'enclose dans un **bloc d'accolades** `{ ... }` ; (2) les **fonctions** définies dans une cellule ne sont **pas** fiablement persistées dans les cellules suivantes — chaque cellule code est donc **autonome** (les variables concrètes `Vec`/`HashMap`/tableaux/`String` persistent, les fonctions non).
+
+**Bridage WSL (siège po-2027)** : le kernel `rust` natif evcxr n'existe que là où evcxr est compilé. Sur ce siège, Rust tourne sous **WSL Ubuntu** : un kernelspec **local** `rust-wsl` invoque `wsl.exe -d Ubuntu -- python3 <wrapper>.py {connection_file}`, et le wrapper reconstruit le chemin du fichier de connexion (dont `wsl.exe` **avale les backslashes**) avant d'exec `evcxr_jupyter` dans l'Ubuntu. Le carnet **committé** porte le kernelspec **canonique** `rust` ; `rust-wsl` est un pont d'exécution machine-local, **jamais commité**.
+
+### Figure SVG sans dépendance système (plotters)
+
+La figure du pilote est rendue par **plotters** (feature `evcxr`) en **SVG inline**. Deux écueils mesurés :
+- **pas de `Context`** (API 0.2) : 0.3.x utilise `ChartBuilder::on(&root)` + `build_cartesian_2d` + `draw_series` + `root.present()`, et l'idion inline est `evcxr_figure((w,h), |mut root| {...})`.
+- **le texte exige `fontconfig`** (via la feature `ttf`) : non installable sous WSL sans sudo. On **désactive le texte** — `default-features = false, features = ["evcxr", "line_series"]` + `configure_mesh().disable_axes()` : la grille reste, les axes/étiquettes disparaissent, la légende vit en markdown.
+
+**Verification visuelle** : le SVG est un XML valide (1 `svg`, 56 `line`, 1 `polyline`) ; le rendu (grille + courbe rouge à 9 points, 480×280) a été **vérifié à la vue** (rendu HTTP + capture), jamais validé text-only.
+
+### Timings & timeouts
+
+Mesuré sur ce siège (WSL, cache cargo **chaud**) : un run complet du pilote (dlx + plotters) ≈ **15–20 s**. Le coût dominant est la **compilation par cellule** d'evcxr, pas la résolution (la crate `dlx` résout le puzzle en ~14 µs). Le premier run (cache **froid**, compilation des crates de zéro) est plus long. **Timeout recommandé papermill/nbclient : 300 s** (marge ×15 sur le chaud ; couvre le froid sans sccache). `:sccache 1` / `:cache <Mo>` réduiraient le froid si un run le justifie.
+
+### Papermill — pas de traducteur Rust (décision écrite)
+
+Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` sont enregistrés ; pas de `papermill_translators["rust"]`). **Décision : NON** — on n'enregistre pas de traducteur maison. Le carnet s'exécute via le kernelspec evcxr (`--kernel rust`), **sans** injection de paramètres Papermill : les valeurs de passage vont par variable d'environnement, comme pour le .NET.
+
+### CI — validation structurelle seule (décision écrite)
+
+**Validation structurelle uniquement** en CI : compiler evcxr (et les crates du carnet) sur le runner GitHub Actions est trop lourd et non reproductible (pas de cache cargo chaud garanti). L'exécution réelle est portée par le **runner self-hosté** du siège avec cache cargo chaud + `:offline 1`. Avant commit, exécution **locale** obligatoire (règle F / §D) — même exigence que pour les notebooks .NET.
+
+### Suffixe de nommage & kernelspec
+
+- **Suffixe de fichier** : `-Rust` (ex. `Sudoku-02-DancingLinks-Rust.ipynb`), cohérent avec `-Python` / `-CSharp`.
+- **Canonnage** : `rust` était **absent** de `KERNEL_LANG_SUFFIXES` (`naming_canon.py`) — cette PR l'ajoute pour que le canon reconnaisse Rust comme **famille de noyau** (sinon un jumeau Rust dans une série *adoptée* par `kernel-suffix-canon-guard` porterait un suffixe fantôme dans la clé d'appariement). Précédent d'extension de la liste : `-lean` (arbitrage 25/09, #17784/#16231).
+- **Kernelspec canonique** : `rust` (le nom produit par `evcxr_jupyter --install`). Le pont `rust-wsl` est machine-local et n'est pas le canon.
+- **Gardes de la voie rapide** : un carnet `Sudoku-02-*-Rust.ipynb` **passe** les gardes de nommage tels quels — `kernel-suffix-canon-guard` (Sudoku non adoptée), `duplicate-notebook-index` + `slot-reservation` (`Sudoku-02` n'a pas d'index numérique en tête → `index_key()` = `None` → pas de collision avec les jumeaux Python/CSharp), `zero-pad` (Sudoku déclarée). Le seul câblage côté contenu : le **lien README→carnet** de la série (nav-chain / navlink).
+
+## Relevé (python, numpy) par kernelspec — le nom ne dénote pas l'environnement (#24883)
+
+**Pourquoi cette table existe.** Un nom de kernelspec ne dénote pas un environnement : deux sièges peuvent déclarer le même nom pour des tuples `(python, numpy)` différents, et un même environnement peut répondre à plusieurs noms (mesuré dans les deux sens ci-dessous). Une consigne de re-exécution nomme donc toujours un **tuple mesuré et publié**, jamais un label seul — c'est le critère de fermeture de #24883 (suite de #23997, qui couvre les pointeurs morts sous `%TEMP%`, une classe distincte).
+
+**Sonde (aucune valeur déclarée, tout est mesuré au lancement)** : pour chaque kernelspec de `jupyter kernelspec list --json`, lire `argv[0]` du `kernel.json`, puis exécuter cet exécutable :
+
+```bash
+<argv0> -c "import sys; print(sys.version.split()[0]); import numpy; print(numpy.__version__)"
+```
+
+### MYIA-PO-2023 (mesuré 2026-12-01T01:48Z — rangée d'origine : #24883, commentaire `6726598127`, re-mesurée par la PR #29721)
+
+| Kernelspec | Python | numpy | Executable |
+|---|---|---|---|
+| `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet) | - | `dotnet` |
+| `rust` / `lean4-wsl` | non-Python (`Rust`, `lean4`) | - | `evcxr_kernel.cmd`, `wsl` |
+| `gametheory-wsl` / `python3-wsl` | timeout à 120 s (étape `readiness`, depuis ce siège) | - | `wsl` |
+| `acestep` | 3.10.20 | 2.2.6 | `%USERPROFILE%\.conda\envs\acestep\python.exe` |
+| `acestep-venv` | 3.11.15 | 2.4.4 | `D:\envs\acestep-venv\Scripts\python.exe` |
+| `argu-reexec-310` | 3.10.18 | 1.26.0 | `%USERPROFILE%\.conda\envs\mcp-jupyter-py310\python.exe` |
+| `arviz11-py312` | 3.12.10 | 2.5.3 | `D:\Dev\venvs\arviz11-py312\Scripts\python.exe` |
+| `bonsai-gpu` | 3.11.15 | 2.4.4 | `%USERPROFILE%\.conda\envs\bonsai\python.exe` |
+| `chc-py312` | 3.12.10 | 2.5.3 | `%USERPROFILE%\.venvs\chc-py312\Scripts\python.exe` |
+| `cogvideox` | 3.13.3 | 2.4.4 | `C:\Tools\venv-cogvideox\Scripts\python.exe` |
+| `coursia-gpu-tests` | 3.11.15 | 2.4.6 | `%USERPROFILE%\.conda\envs\coursia-gpu-tests\python.exe` |
+| `coursia-ml-training` | 3.13.16 | 2.5.2 | `%USERPROFILE%\.conda\envs\coursia-canonical\python.exe` |
+| `coursia-py313-argu` | 3.13.16 | 2.5.2 | `%USERPROFILE%\.conda\envs\coursia-canonical\python.exe` |
+| `dia-tts` | 3.10.20 | 2.2.6 | `%USERPROFILE%\.conda\envs\dia-tts\python.exe` |
+| `gsplat310` | 3.10.22 | 2.2.6 | `%USERPROFILE%\.conda\envs\gsplat310\python.exe` |
+| `ict-py313` | 3.13.7 | 2.5.5 | `D:\Dev\venvs\ict-py3137\Scripts\python.exe` |
+| `mcp-jupyter-py310` | 3.10.18 | 1.26.0 | `%USERPROFILE%\.conda\envs\mcp-jupyter-py310\python.exe` |
+| `py313-clean` | 3.13.3 | 2.3.5 | `D:\Dev\venvs\py313-clean\Scripts\python.exe` |
+| `pyphi` | 3.9.25 | 1.26.4 | `%USERPROFILE%\.conda\envs\pyphi\python.exe` |
+| `python3` | 3.13.16 | 2.5.2 | `%USERPROFILE%\.conda\envs\coursia-canonical\python.exe` |
+| `python3-lean` | 3.13.3 | 2.5.4 | `C:\Python313\python.exe` |
+| `sheetsage2-gpu` | 3.13.3 | 2.5.3 | `D:\Dev\venvs\sheetsage2\Scripts\python.exe` |
+| `smartcontracts` | 3.13.3 | 2.5.4 | `C:\Python313\python.exe` |
+| `sw11-py313` | 3.13.16 | 2.5.5 | `D:\Dev\venvs\sw11-py313\Scripts\python.exe` |
+| `trl-probe` | 3.13.3 | 2.5.3 | `D:\Dev\venvs\trl-probe\Scripts\python.exe` |
+
+**Canon de re-exécution po-2023** : `python3` → **(3.13.16, numpy 2.5.2)**, conda `coursia-canonical`. Sur ce siège, `coursia-ml-training` est un **troisième nom** du même environnement (avec `coursia-py313-argu`) : son `kernel.json` pointe sur le canon depuis au moins le [relevé du 26/11/2026](https://github.com/jsboige/CoursIA/issues/24883#issuecomment-7181826318), l'env conda `coursia-ml-training` existe toujours (cause du repointage non mesurée). Quatre specs de la classe #23997 (`cleanenv-k`, `py3137`, `coursia-venv-21078`, `qdrant120`) ont été **retirées** au passage du relevé (pointeurs morts sous `%TEMP%`, 0 consommateur sur `main`, `kernel.json` sauvegardés avant retrait).
+
+### MYIA-PO-2028 (re-mesuré 2026-12-03T16:12Z — rangée d'origine : #24883, commentaires `6670474664` et `6670983139` pour la réparation `py311-po2028` ; relevé du 2026-11-05T21:50Z conservé dans l'historique de l'issue)
+
+**22 kernelspecs enregistrés, 19 mesurés au lancement du noyau, 3 non mesurables** (voir la note WSL plus bas). Collecteur : `scripts/notebook_tools/measure_kernels_runtime.py` (sonde au lancement, jamais `kernel.json`).
+
+| Kernelspec | Python | numpy | Executable déclaré (`argv[0]`) |
+|---|---|---|---|
+| `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | `%USERPROFILE%\.dotnet\tools\dotnet-interactive.exe` |
+| `coursia-canonical` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `coursia-ml-training` | 3.12.15 | 2.5.4 | `%USERPROFILE%/miniconda3/envs/coursia-ml-training/python.exe` |
+| `coursia-ml-training-py310` | 3.10.22 | 2.2.6 | `%USERPROFILE%/miniconda3/envs/coursia-ml-training-py310/python.exe` |
+| `coursia-pymc` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `ict-py313` | 3.13.18 | 2.5.4 | `%USERPROFILE%/miniconda3/envs/ict-py313/python.exe` |
+| `ict-py39` | 3.9.23 | 1.26.4 | `%USERPROFILE%/miniconda3/envs/ict-py39/python.exe` |
+| `mcp-jupyter-py313` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter-py313/python.exe` |
+| `py311-po2028` | 3.11.17 | 2.4.6 | `%USERPROFILE%\.venvs\py311-po2028\Scripts\python.exe` — **réparé le 05/11** (venv reconstruit hors `%TEMP%`, règle F ; tuple d'origine : venv cassé sous `%TEMP%`, numpy AttributeError) |
+| `pymc-528` | 3.12.16 | 2.4.6 | `%USERPROFILE%/miniconda3/envs/pymc528/python.exe` |
+| `pyphi` / `pyphi-iit` | 3.9.23 | 1.23.5 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
+| `python3` | 3.13.16 | **2.5.2** | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `python3-lean` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter-py313/python.exe` |
+| `python3-llm` | 3.13.16 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` |
+| `rust` | non-Python (evcxr) | - | `%USERPROFILE%/miniconda3/envs/mcp-jupyter/python.exe` (lanceur du pont evcxr) |
+| `lean4-wsl` | **non mesurable au lancement** — `startup_error` (`RuntimeError`) | - | `wsl.exe` → `/home/jesse/.lean4-venv/bin/python3` = **3.14.4** (mesuré directement, **sans numpy**) |
+| `lean4-wsl-perc` | **non mesurable au lancement** — `timeout` (étape `readiness`) | - | `wsl.exe --cd /home/jesse/perc19494` → même interpréteur **3.14.4** (sans numpy) |
+| `python3-wsl` | **non mesurable au lancement** — `timeout` (étape `readiness`) | - | `wsl` → `/home/jesse/.venvs/lean/bin/python` = **3.12.15** (mesuré directement, **sans numpy**) |
+
+**Canon de re-exécution po-2028** : `python3` → **(3.13.16, numpy 2.5.2)**, env `mcp-jupyter`.
+
+**Ce que la re-mesure change, et pourquoi la date de la rangée porte l'information.** Le relevé du 05/11 donnait pour le même interpréteur `(3.13.16, numpy 2.2.6)` : le **Python n'a pas bougé, numpy a pris deux versions mineures** (2.2.6 → 2.5.2) en quatre semaines. Un tuple publié sans sa date de mesure se périme en silence — c'est la raison d'être du critère de fermeture de #24883, et non un détail de forme. Quatre noms sont apparus depuis (`ict-py313`, `ict-py39`, `mcp-jupyter-py313`, `python3-llm`, plus le pont `rust`).
+
+**Le nom ne dénote pas l'environnement, dans les deux sens, sur ce siège.** Quatre noms — `python3`, `coursia-canonical`, `coursia-pymc`, `python3-llm` — résolvent **un seul** interpréteur (`envs/mcp-jupyter`). À l'inverse, `mcp-jupyter-py313` et `python3-lean` désignent un **autre** répertoire d'environnement pour un tuple **identique** au précédent, et trois couples de noms partagent le même Python avec un numpy différent : `3.9.23` porte `1.26.4` sous `ict-py39` mais `1.23.5` sous `pyphi`. Une consigne de re-exécution qui nomme le kernelspec ne dit donc rien du numpy obtenu, même à Python égal.
+
+**Les trois kernelspecs WSL ne sont pas mesurables par lancement au budget de l'organe** — deux `timeout` à l'étape `readiness` et un `startup_error`, **identiques à 60 s et à 180 s** : ce n'est pas un budget trop court. WSL lui-même est sain (`wsl -l -v` → `Ubuntu Running 2`), `ipykernel 7.4.0` est présent dans les deux venvs, et l'interpréteur déclaré répond quand on l'invoque directement — c'est donc l'amorçage du noyau à travers `wsl.exe` qui échoue, pas l'environnement. **Cause non établie ici** : l'hypothèse la plus probable est le chemin du fichier de connexion (une forme Windows que la distribution ne peut pas ouvrir), les deux noyaux lean la contournant par un script d'enrobage (`/home/jesse/.lean4-kernel-wrapper.py`) que `python3-wsl` n'a pas. Les tuples publiés ci-dessus pour ces trois lignes viennent d'un appel direct de l'interpréteur déclaré, **pas** d'un lancement de noyau — ils disent l'environnement, pas la santé du noyau.
+
+### MYIA-PO-2024 (re-mesuré 2026-12-16T07:24Z par `measure_kernels_runtime.py`, 37 kernelspecs ; relevé d'origine 2026-11-14T02:30Z, re-mesuré 2026-11-14T04:02Z après réparation des enregs morts — heure UTC, celle du commit `f9a38a6f878` qui porte la fermeture des 5 pointeurs morts ; l'heure portée avant était l'heure locale +01:00 suffixée `Z` — rangée d'origine : #24883, commentaire `6870260888`)
+
+| Kernelspec | Python | numpy | Executable |
+|---|---|---|---|
+| `.net-csharp{,-r9,-r10,-r10-canon,-r11,-stdio}` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | dotnet-interactive |
+| `rust` (apparu après le 14/11) | non-Python (evcxr) | - | `%USERPROFILE%/.cargo/bin/evcxr_jupyter.exe` |
+| `python3` / `python3-lean` / `mcp-jupyter` / `global-3.13` / `coursia-py313-argu` | 3.13.16 | 2.4.2 | `%USERPROFILE%/AppData/Local/Programs/Python/Python313/python.exe` |
+| `py310-gpu` (apparu après le 14/11) | **3.13.16** | 2.4.2 | `D:/Dev/venvs/py310-gpu/Scripts/python.exe` — **le nom annonce 3.10, le noyau lance 3.13.16** |
+| `audiogen-py310` (apparu après le 14/11) | 3.10.18 | 2.2.6 | `D:/Dev/CoursIA/.venvs/audiogen/Scripts/python.exe` — venv logé dans le checkout d'un **autre workspace** (`D:/Dev/CoursIA`), même classe que les pointeurs `search313` / `python313-tweety` d'ai-01 (voir « Résiduel de la classe ») |
+| `arviz110` / `coursia-arviz110` (apparus après le 14/11) | 3.13.16 | 2.5.5 | `D:/Dev/venvs/pymc6-arviz110/Scripts/python.exe` (deux noms, un exécutable) |
+| `coursia-pymc632` (apparu après le 14/11) | 3.13.16 | 2.5.5 | `D:/Dev/venvs/pymc6/Scripts/python.exe` |
+| `rl-grpo` (apparu après le 14/11) | 3.13.16 | 2.5.3 | `D:/Dev/venvs/rl-grpo/Scripts/python.exe` |
+| `clipspy-31476` (apparu après le 14/11) | 3.13.16 | **absent** | `D:/Dev/venvs/clipspy-31476/Scripts/python.exe` — le noyau démarre, `import numpy` échoue (`numpy_status: absent`) |
+| `py31315` | 3.13.16 | 2.5.4 | `%USERPROFILE%/.venvs/py31315/Scripts/python.exe` |
+| `sheetsage2-gpu` | 3.13.16 | 2.5.3 | `D:/Dev/venvs/sheetsage2-gpu/Scripts/python.exe` |
+| `ict-py313` | 3.13.7 | 2.5.4 | `D:/Dev/venvs/ict-py3137/Scripts/python.exe` |
+| `coursia-ml-training` | 3.11.15 | 2.4.6 | `%USERPROFILE%/.conda/envs/coursia-ml-training/python.exe` |
+| `coursia-drift` | 3.11.16 | 1.26.4 | `%USERPROFILE%/.conda/envs/coursia-drift/python.exe` |
+| `python3119` | 3.11.9 | 2.4.6 | `%USERPROFILE%/AppData/Local/CoursIA/venvs/py3119/Scripts/python.exe` |
+| `pyphi` / `pyphi-iit` | 3.9.23 | 1.26.4 | `%USERPROFILE%/.conda/envs/pyphi/python.exe` |
+| `ict-py39` | 3.9.23 | 1.26.4 | `%USERPROFILE%/.conda/envs/ict-py39/python.exe` — **réparé le 14/11** : `pip install numpy==1.26.4` (restaure le pin déclaré, tuple d'origine 1.26.4 mesuré le 08/11) puis `pip install "antropy<0.2" "cryptography>=3.4,<44"` (les deux deps déclarées de `ict-series` qui manquaient) ; après réparation `numpy 1.26.4`, `import pyemd` OK, `import ict` OK, `pip check` → « No broken requirements found » — étapes et mesures d'origine : commentaire `6870260888` de #24883 |
+| `cb09-ass` / `pymc311` | **RETIRÉ le 14/11** | - | 0 consommateur sur `main` → enreg retiré, `kernel.json` sauvegardé (`%APPDATA%\jupyter\kernels\_bak-20261114-deadargv\`) |
+| `ft03-gpu` | 3.13.16 | 2.4.2 | `D:/Dev/venvs/ft03-gpu/Scripts/python.exe` — **reconstruit le 14/11** (torch 2.14.0+cu126 CUDA True, transformers 5.15.1, peft 0.20.0, datasets 5.0.1, pillow) ; **noyau lancé et dépendances importées** |
+| `mert2-gpu` | 3.13.16 | 2.5.4 | `D:/Dev/venvs/mert2-gpu/Scripts/python.exe` — **reconstruit le 14/11** (torch 2.6.0+cu126, torchaudio 2.6.0+cu126, transformers 4.53.2, soundfile, scikit-learn, scipy) + `ipykernel` ; **noyau lancé et dépendances importées** |
+| `difflogic-sl12` | 3.13.16 | 2.4.2 | `D:/Dev/venvs/difflogic-sl12/Scripts/python.exe` — **reconstruit le 14/11** ; **noyau lancé, `difflogic.LogicLayer` forward CUDA avec autograd vérifié** |
+| `lean4-wsl` / `python3-wsl` / `python3-wsl-swipl` / `python3-sc16-concrete-wsl` | non-Python (wsl) au 14/11 ; **interpréteurs sondés le 16/12, voir ci-dessous** | - | `wsl.exe -d Ubuntu -- …` |
+
+**Les quatre noyaux WSL, sondés le 16/12.** Le relevé du 14/11 les rangeait en « non-Python (wsl) » sans les lancer. Le 16/12, l'organe les lance (`--timeout 90`) : **aucun ne devient prêt** — `python3-wsl` et `python3-sc16-concrete-wsl` en `timeout` de readiness, `lean4-wsl` et `python3-wsl-swipl` en `startup_error`. Relancés seuls à `--timeout 240` (2026-12-16T07:32Z), ils rendent **les mêmes quatre statuts** : ce n'est pas une lenteur de démarrage. Les **interpréteurs** derrière eux répondent pourtant, appelés directement par `wsl -d Ubuntu -- <python> -c …` (la sonde de ce document) :
+
+| Kernelspec | Interpréteur (WSL) | Python | numpy |
+|---|---|---|---|
+| `python3-wsl` | `~/.python3-wsl-venv/bin/python` | 3.12.3 | 2.5.2 |
+| `python3-wsl-swipl` | enveloppe `sh` qui traduit le chemin du fichier de connexion Windows en `/mnt/<lecteur>/…` puis lance l'ipykernel du même venv `.python3-wsl-venv`, `PATH` préfixé par `~/.swipl-bin` | 3.12.3 | 2.5.2 |
+| `python3-sc16-concrete-wsl` | `~/.sc16-fhe-venv/bin/python` | 3.12.3 | 1.26.4 |
+| `lean4-wsl` | `~/.lean4-venv/bin/python3` (lien vers `/usr/bin/python3`) | 3.12.3 | **absent** (`ModuleNotFoundError`) |
+
+Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `python3-sc16-concrete-wsl` passent `{connection_file}` tel quel, chemin Windows, à un processus Linux ; seule l'enveloppe swipl le traduit. C'est la cause probable du timeout, **non vérifiée** ici ; l'échec de l'enveloppe swipl elle-même reste à diagnostiquer.
+
+**Canon de re-exécution po-2024** : `python3` → **(3.13.16, numpy 2.4.2)**, `%USERPROFILE%/AppData/Local/Programs/Python/Python313`.
+
+**Re-mesure du 16/12 (32 jours après le relevé d'origine)** : `python scripts/notebook_tools/measure_kernels_runtime.py --timeout 90 --output <scratch>` rend **37 kernelspecs**, avec 24 `ok`, 9 `not_python`, 2 `startup_error` et 2 `timeout` (les quatre WSL). Elle établit cinq faits.
+
+1. **Aucun tuple ne bouge.** Les enregs Python déjà présents le 14/11 rendent le même `(python, numpy)` et le même exécutable, canon compris ; les trois enregs reconstruits le 14/11 (`ft03-gpu`, `mert2-gpu`, `difflogic-sl12`) se lancent toujours.
+2. **La dérive vient d'ajouts.** On compte 8 enregs de plus (29 → 37) : `arviz110`, `coursia-arviz110`, `coursia-pymc632`, `audiogen-py310`, `clipspy-31476`, `py310-gpu`, `rl-grpo` et `rust`. Aucun n'a été retiré ni repointé.
+3. **Un nom ment sur sa version.** `py310-gpu` lance **3.13.16**. Un carnet qui choisirait ce noyau pour obtenir un 3.10 ne l'obtiendrait pas.
+4. **Un enreg dépend d'un autre workspace.** `audiogen-py310` pointe dans le checkout `D:/Dev/CoursIA`. Le noyau vit tant que ce checkout garde son `.venvs/`.
+5. **Un enreg démarre sans numpy.** C'est le cas de `clipspy-31476`. Ce n'est pas un défaut si son carnet n'importe pas numpy ; ce relevé ne l'a pas vérifié.
+
+**Preuve d'exécution, pas seulement de lancement** — les cellules **3** (résolution d'env), **5** (construction du modèle aux dimensions du carnet) et **6** (forward réel) de `SL-12-DifferentiableLogicGateNetworks-Python` s'exécutent **sans erreur** dans l'enreg reconstruit : `difflogic : fork vendor chargé | Python 3.13.16 | PyTorch 2.14.0+cu126 | CUDA dispo : True | Execution : cpu (snapshot reproductible) | Graine : 42 | Algorithmes : deterministes`, puis `DEVICE : cpu | Implementation : python (pure PyTorch, reference CPU) | Modele difflogic : 96 000 parametres`, puis `Logits shape : (100, 10) (attendu : (100, 10)) | OK -- forward pass difflogic fonctionne`. C'est le **carnet lui-même** qui valide son env, pas une sonde exterior. (Cellules 8+ hors périmètre de cette preuve : téléchargement MNIST et campagne de 2 000 itérations.)
+
+**Les 5 pointeurs morts de po-2024 sont refermés (14/11) : 0 pointeur mort subsiste** (29 enregs restants, tous résolus). Deux enregs **sans consommateur sur `main`** (`cb09-ass`, `pymc311`) ont été retirés, `kernel.json` sauvegardé avant retrait ; les trois autres (`ft03-gpu`, `mert2-gpu`, `difflogic-sl12`) ont été **reconstruits et repointés** — avec, pour chacun, la preuve du **lancement effectif du noyau** (pas seulement la réécriture du chemin).
+
+**Classe #23997 re-attestée sur ce siège après les réparations (14/11 05:17Z)** — le prédicat de l'issue (aucun `argv[0]` sous un répertoire temporaire) est **distinct** de la classe des 5 pointeurs morts hors `%TEMP%` refermés ci-dessus, et il est **revérifié séparément** : `python scripts/notebook_tools/check_kernelspec_temp_paths.py --check-exists` rend `29 kernelspec(s) mesure(s), 1 racine(s) temporaire(s)` puis `CLEAN : aucun interpreteur sous un chemin temporaire` (rc 0) ; en JSON, `{"kernels": 29, "temp_roots": ["c:\\users\\jsboi\\appdata\\local\\temp"], "offenders": [], "verdict": "CLEAN"}` — **0 `argv[0]` sous `%TEMP%`** et **0 interpréteur absolu mort**. Les quatre enregs `wsl` (`lean4-wsl`, `python3-wsl`, `python3-wsl-swipl`, `python3-sc16-concrete-wsl`) portent `argv[0] = "wsl.exe"` : c'est une **commande nue** résolue par `PATH`, que l'organe exclut par construction (il ne mesure que les `argv[0]` **absolus**) — ce n'est donc pas un pointeur mort, et le signaler comme tel serait un faux positif.
+
+**`difflogic` n'est PAS « GPU-only » pour la copie du dépôt — le fork vendored l'est.** Le paquet PyPI `difflogic` 0.1.0 déclare `CUDAExtension` inconditionnellement et importe `difflogic_cuda` sans garde : son installation exige un **CUDA Toolkit assorti au torch** (13.3 installé ici, mais les wheels torch cp313 existent en cu126/cu128/cu130 — **pas de cu133**), et son import échoue sans l'extension. La copie **vendored** `ML/ApprentissageSymbolique/vendor/difflogic/` corrige cela : `setup.py` ne construit `CUDAExtension` que si le **major** de `nvcc` égale celui de `torch.version.cuda`, et `difflogic.py` garde l'import de `difflogic_cuda` sous `try/except ImportError`. Conséquence mesurée : avec torch cu126 (major 12) face à nvcc 13.3 (major 13), **l'extension est sautée et l'implémentation `python` (PyTorch pur) est la seule disponible** — ce qui est exactement le mode du snapshot commité de `SL-12` (`IMPL = "python"`). Le carnet n'exige donc **ni CUDA Toolkit-matching ni GPU** pour sa ré-exécution ; réinstaller le **fork vendored** (et non le paquet PyPI) suffit. Le mismatch de **major** est le seul bloquant de compilation (`torch/utils/cpp_extension.py` : major différent → `RuntimeError`, minor différent → simple avertissement).
+
+### MYIA-PO-2027 (mesuré 2026-11-17T10:45Z — rangée d'origine : #24883, commentaire `6945968196`)
+
+| Kernelspec | Python | numpy | Executable |
+|---|---|---|---|
+| `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | `dotnet` |
+| `python3` / `coursia-venv-cu126` | 3.13.16 | **2.5.4** | `D:/dev/CoursIA/venv/Scripts/python.exe` |
+| `py313` / `py313gpu` / `python3-lean` | 3.13.15 | 2.4.6 | `C:/Program Files/Python313/python.exe` |
+| `pipecat-kokoro` | 3.13.16 | 2.5.4 | `D:/dev/CoursIA/.venvs/pipecat/Scripts/python.exe` |
+| `coursia-ml-training` / `python3-coursia2` / `sw14-coursia16120` | 3.13.15 | 2.4.6 | `D:/dev/CoursIA-2/venv/Scripts/python.exe` |
+| `coursia-pymc05` | 3.13.15 | 2.4.4 | `D:/dev/.venv-pymc05/Scripts/python.exe` |
+| `coursia-pymc601` | 3.13.15 | 2.3.5 | `D:/dev/.venv-pymc601/Scripts/python.exe` |
+| `adkcheck` | 3.11.16 | 2.4.6 | `%USERPROFILE%/miniconda3/envs/adkcheck/python.exe` |
+| `pyphi-iit` | 3.9.25 | 1.26.4 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
+| `gametheory-wsl` | 3.11.16 | 2.4.6 | `~/venv-coursia/bin/python3.11` (WSL) |
+| `python3-wsl` | 3.11.16 | 2.4.6 | `~/.lean4-venv/bin/python3.11` (WSL) |
+| `rvc-wsl` | 3.10.21 | **1.23.5** | `~/miniconda3/envs/rvc/bin/python3.10` (WSL — plus vieux numpy du siège) |
+| `lean4-wsl` / `lean4-wsl-conway` / `lean4-wsl-groth` / `lean4-wsl-groth16200` / `lean4-wsl-perc` / `lean4-wsl-torchlean` / `rust-wsl` | non-Python (wsl) | - | `wsl.exe` |
+| `lean4` | **timeout readiness** (60 s) | - | `D:/dev/CoursIA/venv/Scripts/python.exe` — enreg vivante (carnets Lean Python-wrapped), noyau lent à signaler prêt ; statut mesuré tel quel |
+| `rust` | **timeout readiness** (60 s) | - | `evcxr_jupyter.exe` — kernel Rust natif, compilation au démarrage ; statut mesuré tel quel |
+| `torch2121` | **RETIREE le 17/11** | - | pointait sous `D:/dev/CoursIA/.tmp/torch2121_venv/` (répertoire scratch purgé par les nettoyages de session — classe #23997), **0 consommateur sur `main`** ; `kernel.json` sauvegardée (`%APPDATA%\jupyter\kernels\_bak-20261117-tmp-pointers\`) avant retrait |
+
+**Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.5.4)**, `D:/dev/CoursIA/venv` (venv du projet).
+
+Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
+
+### MYIA-AI-01 (mesuré 2026-11-25T16:21Z, re-mesuré 2026-12-01T01:26Z — rangée d'origine : #24883, commentaire `7168022065`)
+
+32 enregs enregistrés sur ce siège : **24 lancés et sondés** (`status: ok`), 4 non-Python, 4 en échec de démarrage.
+
+| Kernelspec | Python | numpy | Executable |
+|---|---|---|---|
+| `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet) | - | `dotnet` |
+| `rust` | non-Python (evcxr) | - | `%LOCALAPPDATA%/rust-seat/evcxr-gnullvm/bin/evcxr_jupyter.exe` |
+| `python3` / `python3-lean` / `coursia-py313` / `coursia-py313-argu` | 3.13.16 | 2.5.3 | `%USERPROFILE%/miniconda3/envs/coursia-py313/python.exe` |
+| `coursia-genai-audio` / `python3-coursia2` | 3.13.16 | 2.5.3 | `%USERPROFILE%/miniconda3/envs/coursia-genai-audio/python.exe` |
+| `coursia-voi-py313` | 3.13.16 | 2.5.3 | `%USERPROFILE%/miniconda3/envs/coursia-voi-py313/python.exe` |
+| `ict-py313` | 3.13.16 | 2.5.3 | `%USERPROFILE%/miniconda3/envs/ict313/python.exe` |
+| `coursia-genai-video` | 3.12.13 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/coursia-genai-video/python.exe` |
+| `coursia-sae` | 3.12.13 | 2.5.2 | `%USERPROFILE%/miniconda3/envs/coursia-sae/python.exe` |
+| `coursia-ml-training` | 3.11.15 | 2.4.3 | `%USERPROFILE%/miniconda3/envs/coursia-ml-training/python.exe` |
+| `python3-sl13b-pinned` | 3.13.16 | 2.4.4 | `%USERPROFILE%/miniconda3/envs/coursia-sl13b-pinned/Scripts/python.exe` |
+| `audiocraft-musicgen` | 3.10.22 | 1.26.4 | `%USERPROFILE%/miniconda3/envs/audiocraft-musicgen/python.exe` |
+| `gsplat310` | 3.10.22 | 1.26.4 | `%USERPROFILE%/miniconda3/envs/gsplat310/python.exe` |
+| `epita_symbolic_ai` | 3.10.18 | 2.2.6 | `%USERPROFILE%/.conda/envs/epita_symbolic_ai/python.exe` |
+| `pyphi` | 3.9.25 | 1.25.0 | `%USERPROFILE%/miniconda3/envs/pyphi/python.exe` |
+| `smartcontracts-win` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/smartcontracts/python.exe` |
+| `coursia-ds-agents` | 3.13.18 | 2.5.5 | `%USERPROFILE%/miniconda3/envs/coursia-ds-agents/python.exe` — **enreg nouveau** (absent du relevé du 25/11) |
+| `coursia-maf` | 3.13.18 | **numpy absent** | `%USERPROFILE%/miniconda3/envs/coursia-maf/python.exe` — **enreg ajouté hors sonde** (mesure directe de l'interpréteur, 2026-12-23) : environnement **dédié** à Microsoft Agent Framework (`agent-framework-core` 1.26.0, `agent-framework-openai` 1.18.2, `mcp` 2.2.0, `pydantic` 2.14.4). Il est **dédié** parce que `semantic-kernel` exige `mcp>=1.26.0,<2.0` et `agent-framework-core` exige `mcp>=2.2.0,<3` (via son extra `all`) : les deux moteurs ne tiennent pas dans un même environnement conda. Les carnets [AgentFramework-08-MCP-Python](../../MyIA.AI.Notebooks/GenAI/AgentFramework/AgentFramework-08-MCP-Python.ipynb) le portent ; le nom d'affichage du kernel est **CoursIA MAF**. |
+| `python3-wsl` | 3.12.3 | 2.4.6 | `wsl.exe` → `~/.lean4-venv/bin/python3` (Ubuntu) |
+| `leandojo-v2` | 3.12.3 | 2.5.3 | `wsl.exe` → `~/venvs/leandojo-v2/bin/python` (Ubuntu) |
+| `lean4` / `lean4-wsl` / `smartcontracts` | **démarrage en échec** (RuntimeError) | - | `wsl.exe` → wrapper WSL — statut mesuré tel quel |
+| `.net-csharp-test-712001` | **démarrage en échec** (RuntimeError) | - | `%LOCALAPPDATA%/Temp/dotnet-tools-test/dotnet-interactive.exe` — classe #23997 — **retiré le 2026-12-04** (déplacé, `kernel.json` préservée) |
+| `py313-mpl310` | 3.13.16 | 2.5.4 | `%USERPROFILE%/.venvs/mpl310-py313/Scripts/python.exe` — **repointé le 2026-12-04** (hors classe #23997) |
+| `python3-mpl310` | 3.12.13 | 2.5.4 | `%USERPROFILE%/.venvs/mpl310-py312/Scripts/python.exe` — **repointé le 2026-12-04** (hors classe #23997) |
+| `search313` | 3.13.16 | 2.5.4 | `D:/CoursIA/.tmp/venv-search313/Scripts/python.exe` — classe #23997 — **résiduel, autre workspace** |
+| `python313-tweety` | 3.13.16 | **numpy absent** | `D:/CoursIA/.tmp/venv-tweety313/Scripts/python.exe` — classe #23997 — **résiduel, autre workspace** |
+
+**Re-mesure du 2026-12-01T01:26Z** (sonde relancée, 32 enregs) : la rangée est **stable** — les **23 tuples** du relevé du 25/11 sont tous **inchangés** (comparaison ligne à ligne du JSON de la sonde), les 4 non-Python et les 4 échecs de démarrage sont les mêmes, et **un enreg s'est ajouté** : `coursia-ds-agents` (3.13.18, numpy 2.5.5). La seule variation du relevé est donc **un enreg de plus**, pas un tuple qui bouge : un environnement a été installé sur ce siège entre les deux mesures, et aucun canon de re-exécution n'a bougé avec lui.
+
+```bash
+python scripts/notebook_tools/measure_kernels_runtime.py --timeout 60 --output <fichier hors dépôt>
+```
+
+**Canon de re-exécution ai-01** : `python3` → **(3.13.16, numpy 2.5.3)**, env `%USERPROFILE%/miniconda3/envs/coursia-py313`.
+
+**Classe #23997 — première attestation sur ce siège (25/11), re-attestée le 01/12, réparée le 2026-12-04** : `python scripts/notebook_tools/check_kernelspec_temp_paths.py --check-exists` rendait `32 kernelspec(s) mesure(s), 1 racine(s) temporaire(s)` (le 25/11, il rendait `31`) puis **« 5 kernelspec(s) a reprendre »** — **la liste n'a pas bougé** entre le 25/11 et le 01/12 :
+
+| Classe de l'organe | Kernelspec | `argv[0]` |
+|---|---|---|
+| `TEMP_ROOT` | `.net-csharp-test-712001` | `%LOCALAPPDATA%/Temp/dotnet-tools-test/dotnet-interactive.exe` |
+| `REPO_TMP` | `py313-mpl310` | `D:/CoursIA-2/.tmp/venv-py313-mpl310/Scripts/python.exe` |
+| `REPO_TMP` | `python3-mpl310` | `D:/CoursIA-2/.tmp/venv-mpl310/Scripts/python.exe` |
+| `REPO_TMP` | `python313-tweety` | `D:/CoursIA/.tmp/venv-tweety313/Scripts/python.exe` |
+| `REPO_TMP` | `search313` | `D:/CoursIA/.tmp/venv-search313/Scripts/python.exe` |
+
+Les cinq interpréteurs **existaient encore** (l'organe les classe `present`) : ils n'étaient pas morts, ils étaient **éphémères** — et 4 d'entre eux pointaient dans le `.tmp` d'un **checkout** (`D:/CoursIA-2/.tmp`, `D:/CoursIA/.tmp`), que les nettoyages de session purgent : c'est exactement le mécanisme qui a tué `torch2121` sur po-2027. La classe #23997 ne se limite donc pas à `%TEMP%` — **un `.tmp` de dépôt est la même famille de pointeur**.
+
+**Réparation du 2026-12-04 — le geste a été dicté par l'usage, pas par la classe.** Mesuré : `git grep -l -F "<nom>" origin/main -- '*.ipynb'` → **0 carnet** pour chacun des 5 (aucun `metadata.kernelspec.name` ne les porte). Le retrait aurait donc été possible comme `torch2121` sur po-2027 — mais **« pas de consommateur dans le dépôt » ne veut pas dire « sans usage »** : deux de ces enregs sont l'**environnement d'exécution nommé dans la commande de re-exécution** de la PR #25649 (mergée le 2026-11-11 ; `--kernel py313-mpl310` / `--kernel python3-mpl310`). C'est ce couple — Python 3.13.16 / 3.12.13, numpy 2.5.4, **matplotlib 3.10.3** — qui régénère les images de `MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb` **pixel-identiquement** à celles de la base (différence maximale **0,0** sur les 7 images), alors que le matplotlib **3.11.2** du même siège rend des images **divergentes** (dimensions 418×427 contre 421×426, pixel maximal 255). Les supprimer aurait cassé une re-exécution **dont la preuve est mesurée**. Le geste retenu distingue donc les trois cas :
+
+| Kernelspec | Usage réel | Geste (réversible) |
+|---|---|---|
+| `py313-mpl310` | tuple (3.13.16, numpy 2.5.4, matplotlib 3.10.3) **utilisé** | venv **copié** vers `%USERPROFILE%/.venvs/mpl310-py313/`, `argv[0]` **repointé** ; ancien `kernel.json` sauvegardée à côté |
+| `python3-mpl310` | tuple (3.12.13, numpy 2.5.4, matplotlib 3.10.3) **utilisé** | venv **copié** vers `%USERPROFILE%/.venvs/mpl310-py312/`, `argv[0]` **repointé** ; ancien `kernel.json` sauvegardée à côté |
+| `.net-csharp-test-712001` | interpréteur **mort** (`dotnet-tools-test/` n'existe plus) et démarrage en échec | kernelspec **déplacé** vers `%APPDATA%/jupyter/kernels-retired/.net-csharp-test-712001.retired-20261204/` — `kernel.json` préservée, rien supprimé |
+
+Les deux venvs durables sont des **copies** (`cp -a`) des venvs éphémères : les sources `.tmp` sont laissées en place. Les deux enregs repointés ont été **relancés et sondés** après le geste (`measure_kernels_runtime.py`) : `status: ok`, `numpy_status: ok`, `executable` = le nouveau chemin durable, python 3.13.16 / 3.12.13, numpy 2.5.4.
+
+**Mesure après réparation (2026-12-04)** : `check_kernelspec_temp_paths.py --check-exists --json` → `{"kernels": 31, "offenders": [{"kernel": "python313-tweety", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\venv-tweety313\\Scripts\\python.exe", "exists": true}, {"kernel": "search313", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\venv-search313\\Scripts\\python.exe", "exists": true}], "verdict": "OFFENDERS"}` — **la classe passe de 5 à 2 sur ce siège**. Les deux survivants pointent dans le checkout **d'un autre workspace** (`D:/CoursIA`), où ils servent un travail hors dépôt : ce retrait relève du propriétaire de ce checkout, pas de cette rangée. **Résiduel nommé**, pas une réparation opportuniste — et le retrait n'y serait pas un geste neutre : `search313` est le noyau Python 3.13 que ce siège utilisait, et il embarque matplotlib **3.11.2**, la version qui produit des images **divergentes** de la base (cf. la preuve de la PR #25649 citée plus haut). Un de ces enregs porte donc un **écart de version mesuré**, pas seulement un chemin fragile.
+
+**Caveat de mesure (relevé sur po-2025 le 2026-12-04)** : le mode **par défaut** de l'organe ne regarde que la racine temporaire — il rend `CLEAN` sur un siège où deux interpréteurs sont morts. « 0 offender » au mode par défaut ne vaut donc que pour `%TEMP%`, **pas pour l'existence de l'interpréteur**. Toute attestation qui conclut à 0 doit citer le mode qui l'a produite ; ici c'est `--check-exists`.
+
+**Les enregs en échec de démarrage** (`lean4`, `lean4-wsl`, `smartcontracts` — plus `.net-csharp-test-712001`, retiré le 2026-12-04) sont **mesurés tels quels, pas interprétés**. Une vérification complémentaire bornee : l'interpréteur du wrapper `lean4` répond (`~/.lean4-venv/bin/python3` → 3.12.3 / numpy 2.4.6) et le wrapper **compile** (`py_compile` rc 0) — l'échec n'est donc pas un interpréteur absent ; il est dans la trajectoire de lancement du wrapper (outil Lean épinglé `repl-<tag>`), **hypothèse à instruire**, hors de cette rangée.
+
+### Noyaux d'environnement mesurés sur `po-2026` (2026-12-06, #30854)
+
+Le relevé complet #24883 de ce siège est désormais **publié** : rangée `MYIA-PO-2026` ci-dessous (mesurée le 2026-12-22T19:54:53Z). Les deux noyaux d'environnement mesurés le 2026-12-06 pour trancher les deux décisions de #30854 restent publiés ici pour que la table des familles de `scripts/notebook_tools/inventory_notebook_names.py` s'appuie sur une source écrite, et non sur une supposition ; la rangée complète rend les **mêmes deux tuples** (aucune dérive entre le 06/12 et le 22/12).
+
+| Kernelspec | Python | numpy | Paquets mesurés | Executable | Carnets servis |
+|---|---|---|---|---|---|
+| `arviz110` | 3.13.13 | 2.5.5 | arviz 1.1.0, pymc 6.3.1, matplotlib 3.10.9, scipy 1.18.1 | `D:\Dev\venv-arviz110-py313\Scripts\python.exe` | DecPyMC-07, 07b, 07c |
+| `ml313-cuda` | 3.13.13 | 2.3.4 | torch 2.11.0+cu128, CUDA sur RTX 3080 Ti | `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` | ICT-38-SLens-SelfLocation |
+
+Les deux noyaux ont produit les sorties committées de ces carnets le 2026-12-06 (ré-exécution Papermill 2.7.0, `--cwd` du dossier du carnet ; ICT-38 rend `device : cuda`). Le nom `arviz110` désigne l'arviz 1.1.0 et ne dit pas le Python, comme `py313gpu` sur po-2027 ne dit pas le venv ; c'est pourquoi la rangée publie le tuple mesuré, jamais le nom seul. Le venv Python 3.13 a été choisi pour cette raison : les trois carnets déclaraient déjà 3.13 avant la publication, et les ré-exécuter sur un interpréteur 3.12 aurait été un changement de majeur.mineur, que la garde de dérive de noyau (`check_kernel_drift.py`) refuse — à juste titre, puisque `repr()` des flottants peut alors changer.
+
+**Portée du mot « mesuré »** : les tuples de ce tableau sont un relevé daté de l'environnement du noyau ; ils ne sont pas nécessairement tous imprimés dans la sortie de chaque carnet. `DecPyMC-07b` et `DecPyMC-07c` affichent PyMC et ArviZ, tandis qu'ICT-38 affichait seulement `device : cuda` avant le changement de cette issue. ICT-38 affichera désormais Python, NumPy, PyTorch, CUDA et le nom du GPU dans ses sorties exécutées. Le tableau reste la preuve du relevé d'environnement complet ; une cellule ne prétend pas émettre les versions de paquets qu'elle n'affiche pas.
+
+Pour un carnet sans jumeau, `scripts/notebook_tools/check_execution_signature.py --stamp <carnet> --reason "..."` écrit une attestation autonome dans `metadata.execution_signature` : noyau, horodatage normalisé en UTC `YYYY-MM-DDTHH:MM:SSZ`, empreinte SHA-256 de **toutes** les cellules code (source, rang et état d'exécution) et empreinte des sorties, plus la raison fournie par l'appelant. Modifier le source d'une cellule non exécutée périme donc l'attestation, au même titre qu'une cellule exécutée. L'horodatage accepte les fractions de seconde et les décalages explicites (`Z`, `+00:00`, `+02:00`) ; un horodatage illisible ou **sans fuseau** est rejeté — `--executed-at` fournit l'instant quand la métadonnée Papermill manque. Le contrôle `--notebook <carnet> --require-signature` détecte ensuite les sorties modifiées, même si le code n'a pas changé. Les versions d'outillage consignées sont celles de l'outillage **.NET** de la machine de tamponnage (`dotnet_tool_versions`) ; elles ne décrivent pas l'environnement d'un noyau Python, ne prétendent pas être le producteur de ses sorties, et ne sont mesurées que pour un carnet à noyau .NET. Les signatures schéma 1 (sans raison) restent vérifiables avec l'empreinte historique, qui ne couvre que les cellules exécutées. Cette empreinte constate une égalité de contenu ; elle ne constitue ni une signature cryptographique ni une preuve indépendante que la raison déclarée est vraie.
+
+### MYIA-PO-2026 (mesuré 2026-12-22T19:54:53Z par `measure_kernels_runtime.py --timeout 90` ; rangée d'origine de ce siège pour le relevé #24883 — les deux noyaux mesurés le 2026-12-06 pour #30854 sont conservés ci-dessus, cette rangée les remplace par la mesure du jour)
+
+29 kernelspecs enregistrés : **19 lancés et sondés** (`status: ok`, tous `numpy_status: ok`), **6 non-Python**, **4 non prêts au budget de l'organe** (3 `timeout` de readiness, 1 `startup_error` — les quatre noyaux WSL, sondés séparément ci-dessous). La sortie JSON de la sonde porte `machine: myia-po-2026` et `measured_at_utc: 2026-12-22T19:54:53Z` ; **aucun kernelspec n'a été renommé, repointé, réparé ni retiré** pour cette rangée (consigne de la fiche du 22/12).
+
+| Kernelspec | Python | numpy | Executable (`argv[0]` déclaré) |
+|---|---|---|---|
+| `.net-csharp` / `.net-fsharp` / `.net-powershell` / `dotnet-csharp-lh` / `dotnet-csharp-run` | non-Python (dotnet-interactive, 5 enregs) | - | `dotnet` |
+| `rust` | non-Python (evcxr) | - | `%USERPROFILE%\.cargo\bin\evcxr_jupyter.exe` |
+| `python3` / `python3-lean` / `python313` / `coursia-ml-training` / `ml313-cuda` / `py313-analyse` | **3.13.13** | **2.3.4** | `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` — **six noms, un seul interpréteur** |
+| `arviz110` | 3.13.13 | **2.5.5** | `D:\Dev\venv-arviz110-py313\Scripts\python.exe` — même Python que le canon, **autre numpy** |
+| `sw11-py313` | 3.13.13 | 2.5.5 | `D:\Dev\venv-semanticweb-py313\Scripts\python.exe` |
+| `coursia-smartcontracts-py313` | 3.13.13 | 2.5.5 | `D:\Dev\CoursIA-32317\.tmp\sc-smartcontracts-py313\Scripts\python.exe` — **classe #23997 : interpréteur sous le `.tmp` d'un worktree**, voir l'attestation ci-dessous |
+| `coursia-argumentanalysis` | **3.13.16** | 2.5.5 | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis\python.exe` |
+| `smartcontracts` | **3.11.9** | 2.2.6 | `%LOCALAPPDATA%\Programs\Python\Python311\python.exe` — le Python global 3.11 du siège (sur ai-01, le même nom `smartcontracts` est un noyau WSL en échec de démarrage) |
+| `difflogic-sl12` / `ml310-cuda` / `py310-gpu` / `py310-onto` | **3.10.19** | 2.2.6 | `%USERPROFILE%\miniconda3\envs\mcp-jupyter-py310\python.exe` — quatre noms, un seul interpréteur : les deux noms qui annoncent `cuda` ou `gpu` rendent le même tuple que `difflogic-sl12`, qui n'annonce ni l'un ni l'autre |
+| `pymc-arviz11` | 3.12.14 | 2.5.3 | `%USERPROFILE%\miniconda3\envs\pymc-arviz11\python.exe` — même nom de famille que `arviz110`, **autre Python et autre numpy** |
+| `pyphi39` | 3.9.25 | 1.26.4 | `%USERPROFILE%\miniconda3\envs\pyphi39\python.exe` |
+| `audiocraft-env` / `coursia-sae` | 3.11.16 | 2.4.6 | `%USERPROFILE%\miniconda3\envs\audiocraft-env\python.exe` et `…\envs\coursia-sae\python.exe` — **deux environnements distincts, un tuple identique** |
+| `lean4` / `lean4-wsl` / `gametheory-wsl` / `python3-wsl` | **non prêts au lancement** — voir le tableau WSL | - | `wsl.exe -d Ubuntu -- …` |
+
+**Canon de re-exécution po-2026** : `python3` → **(3.13.13, numpy 2.3.4)**, `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` (Python global 3.13 du siège, partagé par six enregs). Ce n'est **ni** le tuple d'ai-01 (3.13.16 / 2.5.3), **ni** celui de po-2023 ou de po-2028 (3.13.16 / 2.5.2 tous deux), **ni** celui de po-2024 (3.13.16 / 2.4.2), **ni** celui de po-2027 (3.13.16 / 2.5.4) : **le même nom `python3` désigne cinq tuples différents sur six sièges** (seuls po-2023 et po-2028 le partagent), et ce siège est le seul des six dont le Python du canon est un **3.13.13**.
+
+**Les deux noyaux de #30854 n'ont pas bougé de tuple.** Le relevé du 2026-12-06 donnait `arviz110` = (3.13.13, 2.5.5) et `ml313-cuda` = (3.13.13, 2.3.4) : la mesure du 22/12 rend **les mêmes valeurs**, aux mêmes exécutables. `ml313-cuda` n'est donc pas un environnement à part : c'est un **sixième nom** du Python global 3.13.13, dont `coursia-ml-training`, `py313-analyse` et `python313` sont d'autres noms et le nom `ml313-cuda` ne dit pas le numpy (2.3.4 ici, **2.5.5** sous `arviz110`, même Python) ; pour le GPU, la mesure du 06/12 figure ci-dessus et n'a pas été rejouée aujourd'hui.
+
+**Les quatre noyaux WSL ne deviennent pas prêts au budget de l'organe** — `lean4` et `lean4-wsl` (wrapper Python `.lean4-kernel-wrapper-FINAL.py` / `.lean4-kernel-wrapper.py`), `gametheory-wsl` (wrapper bash), `python3-wsl` (wrapper bash) : 3 `timeout` de readiness et 1 `startup_error`, à `--timeout 90`. **L'interpréteur n'est pas en cause** : `wsl -l -v` rend `Ubuntu Running 2`, et les **interpréteurs** derrière chaque wrapper répondent quand on les appelle directement. L'échec est donc dans la **trajectoire de lancement du noyau** à travers `wsl.exe` ; un délai plus long que 90 s n'a **pas** été essayé sur ce siège. Tuples mesurés **par appel direct** de l'interpréteur déclaré (ce n'est pas un lancement de noyau ; ces valeurs disent l'environnement, pas la santé du noyau) :
+
+| Kernelspec | Statut au lancement (90 s) | Interpréteur exécuté par le wrapper | Python | numpy |
+|---|---|---|---|---|
+| `lean4` | `timeout` (readiness) | `/home/jesse/.lean4-venv/bin/python3` | 3.12.3 | **absent** (`ModuleNotFoundError`) |
+| `lean4-wsl` | `startup_error` (RuntimeError) | `/home/jesse/.lean4-venv/bin/python3` | 3.12.3 | **absent** (même interpréteur) |
+| `gametheory-wsl` | `timeout` (readiness) | `/home/jesse/.gametheory-venv/bin/python3` | 3.12.3 | 2.4.1 |
+| `python3-wsl` | `timeout` (readiness) | `/usr/bin/python3` (via `.python3-wsl-wrapper.sh`) | 3.12.3 | 2.4.4 |
+
+**Où s'arrête le lancement, mesuré sur le journal du wrapper.** Les deux wrappers bash **reconstruisent et traduisent** le chemin du fichier de connexion (`wslpath -u`, puis copie sur ext4 pour `.python3-wsl-wrapper.sh`) : le journal `/tmp/python3-wsl-kernel.log` du lancement fait par la sonde porte, dans l'ordre, `Args: -f C:UsersjsboiAppDataLocalTemp…json`, `Native ext4 copy: /tmp/kconn-…json`, `Final args: -f /tmp/kconn-…json`, `Launching ipykernel...`. Le noyau est donc **lancé du côté Linux avec le bon fichier de connexion** ; il ne signale pas « prêt » côté Windows dans le délai. La piste « chemin Windows passé tel quel à un processus Linux », laissée ouverte par la rangée po-2024 du 16/12, **ne tient pas** pour ces deux noyaux. **Cause non établie ici** (à instruire hors de cette rangée : côtés heartbeat et ports du fichier de connexion, trajectoire des deux wrappers Python de Lean).
+
+**Classe #23997 sur ce siège, re-attestée le 2026-12-22 en mode `--check-exists`** (le mode par défaut ne mesure que `%TEMP%` ; le mode cité ici ajoute les pointeurs hors racine et les interpréteurs absents) : `check_kernelspec_temp_paths.py --check-exists --json` rend `{"kernels": 29, "temp_roots": ["…\\appdata\\local\\temp"], "offenders": [{"kernel": "coursia-smartcontracts-py313", "reason": "REPO_TMP", "interpreter": "D:\\Dev\\CoursIA-32317\\.tmp\\sc-smartcontracts-py313\\Scripts\\python.exe", "exists": true}], "verdict": "OFFENDERS"}`. Le siège était **CLEAN au 2026-12-04** (26 kernelspecs, 0 offender, après retrait de `venv18331` — [attestation de #23997](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7415689553)) : l'offender actuel est donc **apparu depuis**, et le compte des enregs est passé de 26 à **29**. Le venv incriminé vit dans le `.tmp` d'un **worktree** (`CoursIA-32317`), que le nettoyage d'un cycle peut retirer. Il est **existant et sain** aujourd'hui (le noyau lance et rend 3.13.13 / numpy 2.5.5) : c'est une **fragilité de chemin**, pas un pointeur mort. La fiche de ce grain interdit de renommer ou réparer un kernelspec : le repointage vers un venv durable est consigné comme **résiduel nommé**, à traiter dans #23997.
+
+### Ce que les six rangées mesurées établissent
+
+1. **Même nom, même Python, numpy différent** : `python3` → numpy **2.5.2** (po-2023), **2.5.2** (po-2028, re-mesuré le 2026-12-03 ; **2.2.6** au relevé du 2026-11-05), **2.4.2** (po-2024), **2.5.4** (po-2027), **2.5.3** (ai-01), **2.3.4** (po-2026, mesuré le 2026-12-22). Le cas fondateur de #24883 en version mineure, désormais complet sur les six sièges mesurés — une re-exécution « python3 » produit des sorties non interchangeables dès que le carnet dépend de numpy. **po-2026 ajoute une divergence d'un autre ordre : le Python lui-même** — son `python3` est un **3.13.13**, alors que les cinq autres sièges portent tous un **3.13.16** sous le même nom : **six sièges, cinq tuples `python3` (seuls po-2023 et po-2028 le partagent), et deux numéros de patch Python**. L'effet de cet écart de patch sur des sorties de carnet n'a **pas été mesuré** dans cette rangée ; il est signalé parce qu'une consigne de re-exécution qui nomme « Python 3.13 » ne le distingue pas.
+2. **Plusieurs noms, un seul environnement** (dual du cas fondateur) : ai-01 `python3` == `python3-lean` == `coursia-py313` == `coursia-py313-argu` (conda `coursia-py313`), `coursia-genai-audio` == `python3-coursia2` ; po-2028 `python3` == `coursia-canonical` == `coursia-pymc` == `python3-llm` (même exécutable), et `mcp-jupyter-py313` == `python3-lean` (autre environnement, tuple identique) ; po-2023 `python3` == `coursia-py313-argu`, `python3-lean` == `smartcontracts`, `argu-reexec-310` == `mcp-jupyter-py310` ; po-2027 `python3` == `coursia-venv-cu126`, `coursia-ml-training` == `python3-coursia2` == `sw14-coursia16120` (venv du second checkout), `py313` == `py313gpu` == `python3-lean` ; **po-2026** `python3` == `python3-lean` == `python313` == `coursia-ml-training` == `ml313-cuda` == `py313-analyse` (**six noms**, Python global 3.13.13), et `difflogic-sl12` == `ml310-cuda` == `py310-gpu` == `py310-onto` (quatre noms, conda `mcp-jupyter-py310`). Dans les deux sens, le nom ne dénote pas l'artefact.
+3. **`coursia-ml-training` lui-même diverge** : (3.13.16, 2.5.2) sur po-2023 depuis le relevé du 2026-12-01 ((3.11.16, 2.4.6) au relevé du 2026-11-08), (3.12.15, 2.5.4) sur po-2028, (3.11.15, 2.4.6) sur po-2024, (3.13.15, 2.4.6) sur po-2027, **(3.11.15, 2.4.3) sur ai-01**, **(3.13.13, 2.3.4) sur po-2026** — **six environnements** pour le nom le plus « canonique » du dépôt ; sur po-2027 il pointe sur le venv de l'autre checkout (`CoursIA-2`), partagé avec deux autres enregs, et sur po-2026 sur le Python global 3.13.13, partagé avec cinq autres enregs.
+4. **Les enregs WSL rendent du Python réel mesuré** : po-2027 — trois enregs `*-wsl` exécutent des interpréteurs Linux distincts (`venv-coursia`, `.lean4-venv`, conda `rvc` — numpy 1.23.5, la plus ancienne du siège) ; ai-01 — `python3-wsl` → `~/.lean4-venv/bin/python3` (3.12.3 / numpy **2.4.6**) et `leandojo-v2` → `~/venvs/leandojo-v2/bin/python` (3.12.3 / numpy **2.5.3**) : **même numéro de Python, deux numpy**. Le préfixe « wsl » ne dénote ni un environnement unique, ni même un Python unique. **Sur po-2026, le même `~/.lean4-venv/bin/python3` (3.12.3) est dépourvu de numpy**, alors qu'il en porte 2.4.6 sur ai-01 : le chemin Linux identique, d'un siège à l'autre, ne dit pas le tuple.
+5. **Le nom ne dénote pas l'emplacement non plus** (nouveau sur ai-01) : les enregs de la classe #23997 portent des noms anodins (`search313`, `py313-mpl310`) qui ne disent rien de leur fragilité de chemin, et ils ont **0 consommateur sur `main`** — le prédicat de #23997 doit donc porter sur le **chemin** (`argv[0]`), jamais sur le nom. **La fragilité est de nature variable, pas de nature de nom** : le 2026-12-04, sur ai-01, deux enregs de cette classe ont été **migrés** vers un emplacement durable et un third **retiré** — les trois portent aujourd'hui des noms identiques, mais un seul chemin.
+6. **L'organe a deux modes, et seul l'un des deux voit la classe** : le mode par défaut ne considère que la racine temporaire (`%TEMP%`) ; `--check-exists` ajoute les interpréteurs **absents** et les pointeurs hors racine (`.tmp` de dépôt, conda disparu). Un siège peut donc rendre `CLEAN` au mode par défaut tout en portant deux pointeurs morts (mesuré sur po-2025 le 2026-12-04) : **toute attestation doit citer son mode**, sinon « 0 offender » ne vaut que pour `%TEMP%`.
+7. **Une rangée publiée se périme — et la dérive est des deux natures.** Sur ai-01, la re-mesure du 2026-12-01T01:26Z (six jours après la rangée du 25/11) retrouve les **23 tuples inchangés**, un enreg ajouté (`coursia-ds-agents`) et la même liste de 5 enregs à reprendre : sur une semaine, un siège donné ne bouge pas. Mais **po-2028 réfute la généralisation** : son canon `python3` est passé de `(3.13.16, numpy 2.2.6)` le 2026-11-05 à `(3.13.16, numpy 2.5.2)` le 2026-12-03, **Python inchangé, numpy +2 versions mineures en 28 jours**. La dérive est donc **inter-sièges ET temporelle** ; ce qui borne l'usage d'une rangée n'est ni le nom ni même la stabilité observée sur un autre poste, c'est **sa date de mesure**. C'est ce qui autorise — et oblige — une consigne de re-exécution à nommer un **tuple mesuré et daté**.
+
+### Sièges restants
+
+**Deux mesures distinctes, deux états distinctes.** La section « Sièges restants » couvre le **relevé #24883** (le couple Python/numpy par kernelspec). Il ne faut pas le confondre avec la **classe #23997** (un `argv[0]` sous chemin temporaire), qui a son propre point 1 : au 2026-12-04, deux sièges n'étaient pas relevés pour le **relevé #24883**, et pour lui seul ; depuis le 2026-12-22, il n'en reste qu'un.
+
+- **Classe #23997 (point 1) — les sept sièges sont mesurés.** ai-01 ([2026-11-14](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6883756924), [réparé et re-attesté le 2026-12-04](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7425859029)), po-2023 ([2026-11-13](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6848809793)), po-2024 ([2026-11-13](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6841624461), [re-attesté le 2026-11-14](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6872296805)), po-2025 ([2026-12-04](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7420806777)), po-2026 ([2026-12-04](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7415689553)), po-2027 ([2026-11-09](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6730361682)), po-2028 ([2026-11-21](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7065249690), [re-mesuré le 2026-12-03](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7372835383)).
+- **Relevé #24883 (couples Python/numpy) — `po-2025` reste à produire.** Pour `po-2025`, la mention « **CONFIRMÉ non joignable** » (issue #9976 : `HTTP 000`, 100 % de perte ping, LAN physiquement disjoint) **ne vaut plus** : la machine est revenue et a été mesurée le 2026-12-04 — mais **pour la classe #23997**, pas pour le relevé #24883, dont la rangée (les couples Python/numpy par kernelspec) manque toujours. Pour `po-2026`, la rangée est **publiée depuis le 2026-12-22** (mesure `2026-12-22T19:54:53Z`, 29 kernelspecs, section `MYIA-PO-2026` ci-dessus) ; son attestation du 2026-12-04 ne couvrait que la classe #23997. **La même sonde** (`measure_kernels_runtime.py`) produit l'une et l'autre.
+
+**Résiduel de la classe, hors périmètre de ce document** : les deux enregs `search313` et `python313-tweety` du siège ai-01 pointent dans `D:/CoursIA/.tmp` — le checkout d'un **autre workspace**, dont le propriétaire décide du sort. Ce ne sont donc pas des sièges non mesurés, mais des **pointeurs hors périmètre de cette rangée**.
+
 ## Python 3.10+ (notebooks Python)
 
 Notebooks dans `GenAI/`, `QuantConnect/`, `GameTheory/`, `IIT/`, `SymbolicAI/SemanticWeb/` (Python).
+
+### Relever le runtime effectif des kernelspecs Python (#24883)
+
+Le nom d'un kernelspec identifie une entrée Jupyter sur une machine ; il ne
+garantit ni l'interpréteur ni les bibliothèques réellement chargés. Le relevé
+doit donc démarrer le noyau, exécuter une sonde dedans, et enregistrer ensemble
+le nom, `argv[0]` déclaré, `sys.executable` résolu, `sys.version` et la version
+de NumPy. L'outil ci-dessous énumère les kernelspecs locaux et écrit un JSON
+réutilisable. Il rapporte les noyaux non Python et les incidents avec un état
+structuré ; il ne journalise pas le texte des exceptions ni l'environnement du
+noyau. Après démarrage, il demande au noyau son `kernel_info_reply` et ne lance
+la sonde que si `language_info.name` annonce Python. Les autres langages sont
+rapportés comme `not_python` avec leur langage effectif. Pour un noyau annoncé
+Python, toute erreur, absence de sortie ou sortie JSON invalide reste un
+incident de sonde, jamais un faux classement non Python.
+
+```bash
+source /workspace/coursia-cloud/activate.sh
+python scripts/notebook_tools/measure_kernels_runtime.py \
+  --timeout 60 --output /tmp/kernels-runtime.json
+# Pour borner le sondage : répéter --kernel <nom> ; sans --kernel, tous sont sondés.
+```
+
+La mesure porte sur la configuration et l'instant où la commande s'exécute.
+`ok` signifie que la sonde Python s'est exécutée ; `not_python` identifie,
+d'après le `kernel_info_reply` effectif, un noyau d'un autre langage ;
+`probe_output_missing` signale un noyau Python qui n'a pas rendu la sonde ; `timeout`,
+`startup_error`, `kernel_info_error`, `probe_error`, `invalid_probe_output` et
+`kernelspec_missing` signalent des lignes à examiner. Les kernels démarrés par
+l'outil sont arrêtés à la fin de leur sonde.
+Le code de sortie vaut 0 si chaque ligne est `ok` ou `not_python`, 1 en présence
+d'un incident. Le JSON est écrit hors du dépôt pour qu'un relevé local daté ne
+soit pas confondu avec une valeur canonique.
+
+#### Échantillon de l'environnement cloud (mesuré le 2026-11-08)
+
+La commande a réellement démarré les deux kernelspecs installés dans
+l'environnement cloud de cette session. Les deux noms ont résolu vers le même
+exécutable et les mêmes versions **dans cet échantillon** :
+
+| Kernelspec | `argv[0]` déclaré | Exécutable effectif | Python | NumPy |
+|---|---|---|---|---|
+| `coursia` | `/workspace/coursia-cloud/venv/bin/python` | `/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12` | 3.12.14 | 2.4.4 |
+| `python3` | `python` | `/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12` | 3.12.14 | 2.4.4 |
+
+Cette observation décrit uniquement l'environnement cloud temporaire de la
+session (`bb1b6860b79a`, relevé UTC `2026-11-08T00:02:59Z`). Elle ne mesure aucun
+poste de la flotte et ne doit pas servir à nommer un environnement de
+ré-exécution sur un autre siège.
+
+**Vérification mixte après ajout de la détection par langage effectif**
+(`2026-11-08T00:18:08Z`) : le lancement réel de `.net-csharp` et `python3` a
+rendu `not_python`, langage `C#`, pour le premier sans lui envoyer de code
+Python, puis `ok`, Python 3.12.14 / NumPy 2.4.4, pour le second. Les journaux de
+démarrage .NET ne font pas partie du JSON de mesure.
+
+#### Procédure de collecte de la flotte
+
+Sur **chaque siège**, dans son propre environnement Jupyter, récupérer la
+branche contenant l'outil puis exécuter la commande complète sans filtre :
+
+```bash
+python scripts/notebook_tools/measure_kernels_runtime.py \
+  --timeout 120 --output kernels-runtime-<siege>-<date-utc>.json
+```
+
+Transmettre le JSON ainsi produit avec le nom du siège et l'heure UTC du
+relevé. Un lancement non réussi reste une ligne d'incident et ne devient pas
+une mesure par lecture de `kernel.json`. Répéter le relevé après une réparation
+d'environnement ; conserver la mesure datée antérieure comme historique.
+
+**Inventaire flotte complet : non mesuré dans cette session.** Les mesures
+cloud ci-dessus ne remplissent aucune ligne de flotte. Le commentaire de suivi
+MYIA-PO-2028 du 2026-11-05 dans [#24883](https://github.com/jsboige/CoursIA/issues/24883)
+fournit une observation datée de ce seul siège, **re-mesurée le 2026-12-03T16:12Z
+au lancement des 22 kernelspecs du poste** (voir la rangée MYIA-PO-2028 plus haut,
+qui porte les deux dates et l'écart mesuré) ; cela ne constitue pas un relevé
+actuel ni exhaustif des autres sièges. L'issue reste ouverte jusqu'à la collecte
+des sièges manquants et à la publication de leurs mesures réelles.
 
 ### Envs Conda dédiés (ai-01, référence)
 
 | Env | Python | Path | Usage principal |
 |-----|--------|------|-----------------|
-| **coursia-ml-training** | 3.11.15 | `C:\Users\MYIA\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
-| **coursia-sae** | 3.12.13 | `C:\Users\MYIA\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
-| `mcp-jupyter` | 3.10+ | `C:\Users\MYIA\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
-| `epita_symbolic_ai` | 3.10+ | `C:\Users\MYIA\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
-| `epita_symbolic_ai_sherlock` | 3.10+ | `C:\Users\MYIA\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
-| `llmcompressor` | 3.10+ | `C:\Users\MYIA\miniconda3\envs\llmcompressor` | LLM quantization tooling |
-| `e2e_test_env` | 3.10+ | `C:\Users\MYIA\miniconda3\envs\e2e_test_env` | E2E tests |
-| **pyphi** | **3.9** | Nom **machine-dépendant** — mesuré `pyphi39` sur po-2026 (`C:\Users\jsboi\miniconda3\envs\pyphi39`) ; chemin ai-01 non mesuré | Cœur Φ série IIT/ICT (PyPhi 1.2.0). Cf. § « Série IIT/ICT » ci-dessous |
-| `base` | 3.10+ | `C:\Users\MYIA\miniconda3` | Conda base — NE PAS modifier |
+| **coursia-ml-training** | 3.11.15 | `%USERPROFILE%\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
+| **coursia-sae** | 3.12.13 | `%USERPROFILE%\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
+| **coursia-argumentanalysis** | **3.13.16** | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis` | Série `SymbolicAI/ArgumentAnalysis` — env **dédié** (semantic-kernel 1.47.0), cf. § « Env dédié ArgumentAnalysis » ci-dessous |
+| `mcp-jupyter` | 3.10+ | `%USERPROFILE%\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
+| `epita_symbolic_ai` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
+| `epita_symbolic_ai_sherlock` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
+| `llmcompressor` | 3.10+ | `%USERPROFILE%\miniconda3\envs\llmcompressor` | LLM quantization tooling |
+| `e2e_test_env` | 3.10+ | `%USERPROFILE%\miniconda3\envs\e2e_test_env` | E2E tests |
+| **pyphi** | **3.9** | Nom **machine-dépendant** — mesuré `pyphi39` sur po-2026 (`%USERPROFILE%\miniconda3\envs\pyphi39`) ; chemin ai-01 non mesuré | Cœur Φ série IIT/ICT (PyPhi 1.2.0). Cf. § « Série IIT/ICT » ci-dessous |
+| **ict-py39** | **3.9** | env **dédié** série IIT/ICT — créé par `MyIA.AI.Notebooks/IIT/scripts/setup_ict_env.ps1` (ou `.sh`), cloné de `pyphi` | Unifie numpy<2 + torch CPU + package local `ict` : strates cœur Φ **et** LLM/SAE dans un seul env. Cf. § « Env dédié ICT » ci-dessous |
+| `base` | 3.10+ | `%USERPROFILE%\miniconda3` | Conda base — NE PAS modifier |
 
 ### Série IIT/ICT — env canonique `pyphi` (PyPhi 1.2.0)
 
@@ -160,7 +770,7 @@ Notebooks dans `GenAI/`, `QuantConnect/`, `GameTheory/`, `IIT/`, `SymbolicAI/Sem
 
 **Re-exécution : passer le kernel explicitement** — `timeout 600 jupyter nbconvert --execute --inplace --ExecutePreprocessor.kernel_name=pyphi <nb>` (chemin canonique timeout-wrappé, cf. § « MCP jupyter-papermill HANG (bug #835) » plus bas). Le MCP async ignore `kernel_name` et lit le kernelspec **stocké** dans le notebook : sans ce paramètre, la re-exécution tourne sous le kernel du notebook, pas sous `pyphi`.
 
-**Ce que la mesure réfute (2026-09-21, #17185).** Sur 77 notebooks `ICT-Series/`, le kernelspec stocké se répartit ainsi : `python3` **72**, `pyphi` **2**, absent 2, `coursia-ml-training` 1. Le kernelspec stocké **n'est pas** la cause du drift `Kernel drift guard` : les **2 seuls** notebooks qui importent `pyphi` (`ICT-01-PhiTrajectories`, `ICT-05-CausalEmergence`) sont **exactement ceux** qui portent déjà `kernelspec.name = pyphi`. Normaliser les 72 autres n'aurait aucun effet — ils n'importent pas PyPhi.
+**Ce que la mesure réfute (2026-09-21, #17185).** Sur les notebooks `ICT-Series/` de cette date, le kernelspec stocké se répartit ainsi : `python3` **72**, `pyphi` **2**, absent 2, `coursia-ml-training` 1. Le kernelspec stocké **n'est pas** la cause du drift `Kernel drift guard` : les **2 seuls** notebooks qui importent `pyphi` (`ICT-02-PhiTrajectories-Python`, `ICT-04-CausalEmergence-Python`) sont **exactement ceux** qui portent déjà `kernelspec.name = pyphi`. Normaliser les 72 autres n'aurait aucun effet — ils n'importent pas PyPhi.
 
 **Ce que la mesure établit (2026-09-21, #17185) — le corpus n'a pas UN env, il en a neuf.** Le champ `metadata.language_info.version` de chaque notebook enregistre l'interpréteur qui a produit les outputs **committés**. C'est exactement la variable que compare le `Kernel drift guard`, et elle est donc lisible dans le dépôt, notebook par notebook. La table ci-dessous est **reproductible** : `python scripts/notebook_tools/notebook_env_census.py MyIA.AI.Notebooks/IIT/ICT-Series`.
 
@@ -192,10 +802,10 @@ Les **4 notebooks de la strate Φ** — ceux dont les outputs **committés** vie
 
 | Notebook (strate Φ) | cellules · tokens float | `diff_signatures` | `diff_kernel` | santé | durée |
 |---|---|---:|---|---|---|
-| `ICT-01-PhiTrajectories-Python` | 10 · 4 → 4 | aucune dérive | aucun | 0 `exec_count` nul, 0 erreur | — |
-| `ICT-05-CausalEmergence-Python` | 10 · 0 → 0 | aucune dérive | aucun | 0 / 0 | 12 s |
+| `ICT-02-PhiTrajectories-Python` | 10 · 4 → 4 | aucune dérive | aucun | 0 `exec_count` nul, 0 erreur | — |
+| `ICT-04-CausalEmergence-Python` | 10 · 0 → 0 | aucune dérive | aucun | 0 / 0 | 12 s |
 | `ICT-18-ArrowOfTimeReversibilization-Python` | 14 · 1 → 1 | aucune dérive | aucun | 0 / 0 | 7 s |
-| `ICT-Synthese-CrossSubstrat` | 14 · 1 → 1 | aucune dérive | aucun | 0 / 0 | 55 s |
+| `ICT-21-Synthese-CrossSubstrat-Python` | 14 · 1 → 1 | aucune dérive | aucun | 0 / 0 | 55 s |
 
 Et le garde lui-même, sur l'état **commité** : `OK: 0 kernel-drift regression across **4** changed notebooks`.
 
@@ -211,6 +821,66 @@ Et le garde lui-même, sur l'état **commité** : `OK: 0 kernel-drift regression
 
 **Reste ouvert (#17185).** Trancher la population au-dessus de 3.9 (73 des 77) : un env pinné **par strate**, ou une passe de re-exécution homogénéisante — dans les deux cas c'est une décision sur l'**artefact d'env**, pas un correctif de notebook.
 
+### Env dédié ICT — `ict-py39` (numpy<2 + torch CPU + `ict`, 2026-11-08, #22297)
+
+L'env `pyphi` ci-dessus ne porte que la strate cœur Φ : il n'a **ni** torch, **ni** le package local `ict`. Or deux exigences supplémentaires sont **orthogonales** au pin py3.9/numpy<2 de `pyphi`, et ne tiennent pas dans l'env py3.13 partagé (numpy 2.x casse pyemd) :
+
+- les strates **LLM/SAE** (ICT-21/22/24, ICT-SAE-JLens, ICT-40a) exigent `torch` + `transformers` ;
+- les notebooks qui font `from ict import ...` exigent le **package local** `ict` (simulations, F/Lens, bridges) installé.
+
+L'env dédié `ict-py39` unifie les trois dans **un seul** env Python 3.9, pour exécuter toute la série (cœur Φ **et** LLM/SAE **et** `ict`) sans va-et-vient d'interpréteur.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | `ict-py39`, Python **3.9** — créé par `MyIA.AI.Notebooks/IIT/scripts/setup_ict_env.ps1` (ou `.sh`) |
+| Construction | **Cloné de l'env `pyphi`** (hérite `pyemd` 0.5.1 binaire prebuilt + `pyphi` 1.2.0 + numpy<2 + scipy, **sans compilateur**), puis `pip install -e ICT-Series` (package local `ict` + ses deps déclarées) + `pip install torch --index-url …/whl/cpu` + `pip install transformers` |
+| Kernelspec | `ict-py39` (« Python 3 (ICT 3.9 dedicated) ») |
+| Stack mesurée (2026-11-08, po-2024) | Python 3.9.23 · numpy 1.26.4 · pyphi 1.2.0 · scipy 1.13.1 · pandas 2.3.3 · torch 2.8.0+cpu · transformers 4.57.6 · `ict` (editable) |
+| Usage | Exécution locale de toute la série IIT/ICT sous **un** env 3.9. Complément de l'env `coursia-sae` (py3.12) : celui-ci est py3.9 (pin pyphi) et porte le package local `ict` |
+
+**Pourquoi cloner plutôt que créer l'env à zéro.** PyPI ne publie aucun wheel cp39 de `pyemd` 0.5.1 et conda-forge ne livre pas de `gcc` utilisable sur cette machine Windows (`c-compiler` / `m2w64-gcc` ne produisent pas de compilateur fonctionnel, mesure firsthand 2026-11-08) : compiler la sdist de `pyemd` est un impasse. Cloner l'env `pyphi` de base hérite du binaire known-good **pour free** — c'est le seul chemin sans compilateur.
+
+**Prérequis** : l'env `pyphi` doit exister (créé par `setup_pyphi_env.ps1`) ; `setup_ict_env` le clone. **C.2** : une re-exécution sous `ict-py39` fait repasser le `Kernel drift guard` de la même façon que sous `pyphi` (numpy 1.x, même noyau 3.9) — le kernelspec stocké dans le notebook doit être `ict-py39`, et le paramètre `--ExecutePreprocessor.kernel_name=ict-py39` passé explicitement (cf. § « Série IIT/ICT » plus haut).
+
+### Env dédié RVC — `rvc` (py3.10 + rvc-python CPU, 2026-11-15, #26682)
+
+Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversion de voix chantée par RVC v2) exige `rvc-python`, qui n'existe pas dans les env partagés et dont les contraintes de pins sont incompatibles d'un env généraliste (numpy ≤ 1.23.5 exigé par fairseq).
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | `rvc`, Python **3.10**, dans WSL (Ubuntu) — `conda create -n rvc python=3.10` puis pip (voir ligne Construction) |
+| Construction | `pip install rvc-python==0.1.5 numpy<=1.23.5 fairseq==0.12.2 "setuptools<81"` puis `pip install praat-parselmouth soundfile matplotlib` |
+| Kernelspec | `rvc-wsl` (wrapper `wsl.exe` + `conda run -n rvc python -m ipykernel`) |
+| Stack mesurée (2026-11-15, po-2027) | Python 3.10.21 · rvc-python 0.1.5 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.15.3 · praat-parselmouth 0.4.5 · soundfile 0.13.1 |
+| Usage | Exécution du carnet 02-11 (SVS/RVC) sur **CPU** — pas de GPU requis ; checkpoint v2 ungated ~55 Mo téléchargé depuis Hugging Face au premier chargement |
+
+**Sémantique du cwd, mesurée.** Papermill exécuté avec le carnet **à son emplacement final** (`02-Advanced/`) démarre le kernel avec cwd = ce répertoire : `Path("assets/...")` résout. En revanche un kernel géré par MCP (`execute_on_kernel`) démarre avec cwd = home WSL — le carnet ne doit donc être exécuté que via Papermill depuis son répertoire, pas cellule par cellule via MCP.
+
+### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
+
+La série `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` a son **propre** env conda, distinct de l'env Python partagé du siège. Ce n'est pas une préférence : les deux contraintes ne tiennent pas ensemble dans un même env.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | **`coursia-argumentanalysis`**, Python **3.13.16** (le canon de re-exécution `python3` du siège : 3.13.16 / numpy 2.5.3) |
+| Commande de création | `bash MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/scripts/setup_argumentanalysis_env.sh` (ou `.\scripts\setup_argumentanalysis_env.ps1` sous PowerShell) — le script fait `conda create -y -n coursia-argumentanalysis -c conda-forge --override-channels python=3.13.16 pip ipykernel`, puis `pip install -r .../requirements.txt`, puis `python -m ipykernel install --user --name coursia-argumentanalysis --display-name "Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis)"` |
+| Kernelspec | **`coursia-argumentanalysis`** — « Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) ». Les carnets Python de la série le déclarent dans `metadata.kernelspec` |
+| Dépendances épinglées | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt` — pins exacts du lock de l'image d'apprentissage : `semantic-kernel==1.47.0`, `openai==2.54.0`, `jpype1==1.8.1`, `python-sat==1.9.dev25`, `python-dotenv==1.2.4`, `nest-asyncio==1.6.0`, `requests==2.34.2`, `ipykernel==7.4.0`, `pytest==9.2.0` |
+| Stack mesurée (ai-01, 2026-12-08) | Python 3.13.16 · semantic-kernel 1.47.0 · numpy 2.5.5 · openai 2.54.0 · python-sat 1.9.dev25 · jpype1 1.8.0 |
+
+**La raison de l'env dédié : `agent-framework-foundry` et `semantic-kernel` sont incompatibles dans un même env.** Le Python 3.14.3 du siège porte `agent-framework-foundry` 1.10.1, qui exige `azure-ai-projects>=2.2.0,<3.0` (mesure firsthand : 2.3.0 installé) ; or `semantic-kernel==1.47.0` épingle `azure-ai-projects==1.0.0`. La résolution mesurée sur le siège (`pip install --dry-run semantic-kernel==1.47.0`) annonce « Would install azure-ai-projects-1.0.0 » : le passage à 1.47.0 dans l'env partagé **rétrograderait** `azure-ai-projects` et casserait la contrainte d'`agent-framework-foundry`. D'où la règle : **l'env partagé du siège n'est pas monté en version** ; la série prend son env.
+
+**Ce que l'env corrige.** Sous le Python du siège (3.14.3 + semantic-kernel 1.44.1), le décorateur `@kernel_function` réel du plugin de fallacies (`argumentation_lib/_fallacy_workflow_plugin.py`, vendored EPITA-IS) refuse les annotations `Optional` : `TypeError: 'member_descriptor' object is not iterable` à l'import — les six tests one-shot de `scripts/tests/test_argumentation_unmeasured_confidence.py` tombent, et le témoin « contrat avec le vrai décorateur » échoue lui aussi. Mesuré le 2026-12-08 : **7 échecs / 5 succès** sous le Python du siège, **12 succès** sous l'env dédié (SK 1.47.0), et **60 succès** sur les quatre fichiers `scripts/tests/test_argumentation_*.py` runnés sous l'env dédié.
+
+**Ce que le kernelspec change, et ce que ça coûte.** Un changement de `metadata.kernelspec.name` est une modification de métadonnées : aucune cellule de code n'est touchée, donc C.2 (re-exécuter une cellule modifiée) n'est pas déclenchée ; le `Kernel drift guard` refuse par ailleurs tout changement de `kernelspec.name` sans acceptation écrite (celle-ci est dans le body de la PR #31140).
+
+**Pourquoi les sorties committées restent celles de `main`.** La ré-exécution des 38 carnets Python sous l'env dédié a été menée (0 erreur, `execution_count` renseigné partout) : elle **reproduit les sorties de `main` à l'identique sur 33 carnets** ; sur 5 (`Argumentation-03`, `03c`, `04b`, `06`, `07b`), la seule différence est **l'ordre d'itération d'un ensemble** — l'itération d'un `set` de chaînes dépend du seed de hachage du processus, donc l'ordre **n'est pas reproductible d'une exécution à l'autre** (mesuré : deux exécutions successives n'y donnent pas le même ordre). Ces 5 différences ne sont **pas committées**, pour deux raisons mesurées par les gardes :
+
+- la **parité des jumeaux** (`scripts/notebook_tools/check_twin_parity.py`) compare, pour chaque paire, le **blob-sha de chaque côté** à son attestation : re-exécuter un seul côté invalide l'attestation de ce côté et fait passer la paire en `DRIFT_INTRODUCED` ;
+- la **conformance Rust** (`scripts/notebook_tools/check_rust_conformance.py`) compare les sorties des jumeaux Rust et Python, texte à l'ordre près : un ordre différent d'un `set` suffit à la faire rougir.
+
+Autrement dit : tant que les jumeaux C# et Rust portent les sorties de `main`, **les sorties Python doivent rester celles de `main`**. Une fournée qui re-exécute doit re-exécuter **les deux côtés dans la même fournée** (et ré-attester les paires avec `check_twin_parity --update`) — c'est un chantier distinct de la création de l'env.
+
 ### Stack ML training (coursia-ml-training, vérifié 2026-05-06)
 
 - Python 3.11.15
@@ -224,7 +894,7 @@ Et le garde lui-même, sur l'état **commité** : `OK: 0 kernel-drift regression
 **Direct execution** (recommande pour scripts long-running) :
 
 ```powershell
-& "C:\Users\MYIA\miniconda3\envs\coursia-ml-training\python.exe" train_moe.py --symbol SPY --regime-method hmm --n-folds 5 --seed 42
+& "$env:USERPROFILE\miniconda3\envs\coursia-ml-training\python.exe" train_moe.py --symbol SPY --regime-method hmm --n-folds 5 --seed 42
 ```
 
 **Activation interactive** :
@@ -237,7 +907,7 @@ python train_moe.py ...
 **Background avec log** :
 
 ```bash
-nohup "C:/Users/MYIA/miniconda3/envs/coursia-ml-training/python.exe" train_moe.py ... > run.log 2>&1 &
+nohup "$USERPROFILE/miniconda3/envs/coursia-ml-training/python.exe" train_moe.py ... > run.log 2>&1 &
 ```
 
 ### Pourquoi un env Conda dédié ?
@@ -254,21 +924,21 @@ Incident 2026-05-06 : training MoE tenté directement sur Python 3.14 système :
 
 #### Python PATH piège
 
-`python` sur PATH = MS Store Python 3.13 (`C:\Users\jsboi\AppData\Local\Microsoft\WindowsApps\...\python.exe`). Le kernel Jupyter `python3` = conda base (`C:\ProgramData\miniconda3\python.exe`). Pour papermill : utiliser **toujours** le chemin complet du binaire cible.
+`python` sur PATH = MS Store Python 3.13 (`%USERPROFILE%\AppData\Local\Microsoft\WindowsApps\...\python.exe`). Le kernel Jupyter `python3` = conda base (`C:\ProgramData\miniconda3\python.exe`). Pour papermill : utiliser **toujours** le chemin complet du binaire cible.
 
 #### Conda environments
 
 | Env | Python | Path | Usage |
 |-----|--------|------|-------|
 | base (ProgramData) | - | `C:\ProgramData\miniconda3` | Conda système |
-| base (user) | - | `C:\Users\jsboi\miniconda3` | Conda user |
-| coursia-ml-training | 3.12 | `C:\Users\jsboi\.conda\envs\...` | ML training (torch CPU-only) |
-| epita_symbolic_ai | 3.12 | `C:\Users\jsboi\.conda\envs\...` | SemanticWeb Python (rdflib, owlready2, pyshacl) |
-| mcp-jupyter | 3.10 | `C:\Users\jsboi\.conda\envs\...` | MCP Jupyter server |
-| mcp-jupyter-py310 | 3.10 | `C:\Users\jsboi\.conda\envs\...` | Papermill execution (Tweety, SW Python, Lean Python, GT) |
-| mcp-markitdown | - | `C:\Users\jsboi\.conda\envs\...` | Document conversion |
-| mcp-powerpoint | - | `C:\Users\jsboi\.conda\envs\...` | PPTX handling |
-| projet-is-roo-new | - | `C:\Users\jsboi\.conda\envs\...` | Roo dev |
+| base (user) | - | `%USERPROFILE%\miniconda3` | Conda user |
+| coursia-ml-training | 3.12 | `%USERPROFILE%\.conda\envs\...` | ML training (torch CPU-only) |
+| epita_symbolic_ai | 3.12 | `%USERPROFILE%\.conda\envs\...` | SemanticWeb Python (rdflib, owlready2, pyshacl) |
+| mcp-jupyter | 3.10 | `%USERPROFILE%\.conda\envs\...` | MCP Jupyter server |
+| mcp-jupyter-py310 | 3.10 | `%USERPROFILE%\.conda\envs\...` | Papermill execution (Tweety, SW Python, Lean Python, GT) |
+| mcp-markitdown | - | `%USERPROFILE%\.conda\envs\...` | Document conversion |
+| mcp-powerpoint | - | `%USERPROFILE%\.conda\envs\...` | PPTX handling |
+| projet-is-roo-new | - | `%USERPROFILE%\.conda\envs\...` | Roo dev |
 
 #### .NET
 
@@ -291,7 +961,7 @@ Incident 2026-05-06 : training MoE tenté directement sur Python 3.14 système :
 | smartcontracts | Python | Papermill |
 | python3-lean | Python 3.13.x (CPython canonique série Lean, cf #17476) | Papermill |
 
-**Écart de compte non résolu** : l'intitulé annonce « 10 registered », la table en liste **9**. Non re-mesurable en l'état — po-2025 est **CONFIRMÉ non joignable** firsthand (#9976 : `HTTP 000` + 100 % de perte ping, LAN physiquement disjoint). Ni le 10 ni le 9 ne sont corrigés ici : un relevé `jupyter kernelspec list` tranchera au retour de la machine. Ne pas citer l'un des deux comme mesuré.
+**Écart de compte non résolu** : l'intitulé annonce « 10 registered », la table en liste **9**. **Mise à jour 2026-12-04** : po-2025 n'est **plus** un siège non joignable — la machine est revenue et sa lane y a mesuré et réparé le volet machine (point 1) de #23997 le 2026-12-04 (41 enregs mesurés, 2 pointeurs morts retirés avec sauvegarde, 39 enregs après ; [commentaire](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7420806777)). Ce relevé porte sur la **classe #23997** (les `argv[0]` sous chemin temporaire), pas sur le décompte de l'inventaire de 2026-05-23 : l'écart 10-vs-9 reste donc **non tranché** — ni le 10 ni le 9 ne sont corrigés ici. Un relevé `jupyter kernelspec list` complet sur le siège le tranchera. Ne pas citer l'un des deux comme mesuré.
 
 **Note** : la colonne *Executable via* disait « MCP Jupyter cell-by-cell » pour les kernels `.net-*` et `lean4*`. C'etait faux pour `.NET` (Papermill execute `.net-csharp` firsthand, cf L19-21 et la mesure nuget ci-dessus) et **ne s'applique pas** au chemin recommande : le MCP `jupyter-papermill` hang (#835) et ignore `kernel_name` (#5211) — il ne doit **jamais** etre le chemin de re-exec cite dans cette table. Pour `lean4`/`lean4-wsl`, le chemin `notebook_tools.py execute` (Papermill in-process avec translator enregistre, `notebook_tools.py` L1139-1179) est le mecanisme reel ; non re-mesure ce cycle, ne pas affirmer sans mesure.
 
@@ -389,13 +1059,102 @@ Relevé `jupyter kernelspec list` firsthand sur po-2023, 2026-08-10.
 
 **Couverture des trois kernels installables partout** (règle F / H.2) : .NET Interactive **OK**, Python **OK**, Lean 4 **OK** (via WSL). Aucun contournement « kernel not available locally » n'est recevable sur cette lane.
 
+### po-2028 (inventaire kernels, 2026-10-20)
+
+Machine `MYIA-PO-2028` — poste qui **remplace `po-2026`** (décision actée par ai-01 le 2026-10-20). Windows 11 Pro 10.0.26300, i7-12700H, **63,8 Go RAM**, GPU **RTX 3070 Ti Laptop (8 192 MiB)**, `C:` 741 Go libres. WSL2 présent (default `docker-desktop`), Docker Desktop installé. Le poste a été livré **vierge côté dev** : ni Python, ni Conda, ni .NET SDK, ni Jupyter — la toolchain a été remontée de zéro (`jsboige/CoursIA#21603`).
+
+#### SDKs et dotnet-interactive
+
+| Élément | Valeur mesurée |
+|---------|----------------|
+| SDKs | 8.0.426 · 9.0.319 · 10.0.402 — installés **per-user** via `dotnet-install.ps1` : les paquets `winget` `Microsoft.DotNet.SDK.*` n'ont **pas** de scope `user` (`No applicable installer found`) |
+| `dotnet-interactive` (outil global) | **1.0.712001** — `dotnet tool list -g` et `dotnet interactive --version` = `1.0.712001+df4e5cbc…` (**le même hash de build** que po-2026, po-2027 et ai-01) |
+| Hôte de l'outil | `tools/net10.0/any/`, Roslyn embarqué 5.0.25.56712 |
+| Noyaux Jupyter | `.net-csharp` · `.net-fsharp` · `.net-powershell` (kernelspecs globaux) |
+
+#### Python
+
+| Env | Python | Usage |
+|-----|---------|-------|
+| `mcp-jupyter-py313` | 3.13.16 | exécution Papermill (`papermill` 2.7.0, `jupyterlab` 4.6.4, `ipykernel` 7.4.0) |
+
+Créé via `conda-forge --override-channels` : les canaux Anaconda par défaut exigent l'acceptation de leurs **ToS**, non acceptées ici — accepter une licence à la place de l'org n'est pas un geste d'agent, et c'est déjà la convention du dépôt pour l'env `pyphi`.
+
+#### Divergence mesurée le 2026-10-20 : le stamp `language_info.version` était **12.0**, pas 13.0
+
+> **État au 2026-10-23 : non reproduite.** La sous-section « Re-mesure du 2026-10-23 » ci-dessous rend `13.0` par les deux chemins, sur un carnet neuf, sous le même build. Ce qui suit décrit la mesure du 2026-10-20 et les tests qui l'ont accompagnée ; rien n'en est retiré.
+>
+> **État au 2026-10-29 : critère 1 de #21691 clôturé.** La sous-section « Clôture du critère 1 de #21691 » épuise les configurations de démarrage : aucune ne reproduit `12.0`, et l'état de l'époque n'est pas reconstructible. La cause est déclarée **irréductible avec sa preuve**, ce qui est la seconde branche du critère.
+
+**Fait mesuré le 2026-10-20** : une exécution réelle d'un carnet `.net-csharp` sur ce poste, sous le **canon 1.0.712001** (même hash de build que les autres machines), émet `language_info.version` = **`12.0`** — là où ai-01 mesure `13.0` sous le même build.
+
+C'est une divergence de **plus** dans la flotte, du même type que celles que cette matrice a déjà attrapées (#11157 po-2024, #18766 po-2026, po-2027) : elle n'est visible que par une **mesure**, jamais par la réponse de la commande.
+
+**Suivi** : cette divergence est suivie par l'issue **#21691**, au même titre que #11157 et #18766 pour les précédentes. La cause du 2026-10-20 reste **non établie** ; l'issue porte les variables réfutées, la reproduction et les critères de résolution. Le fait qu'elle ne se reproduise plus au 2026-10-23 ne la clôt pas : une divergence qui disparaît sans cause mesurée n'est pas une divergence réparée, et le guard garde son asymétrie `12.0 -> 13.0`. **Mise à jour du 2026-10-29** : la cause n'est pas réparée, elle est désormais **irréductible par mesure** (matrice de démarrage exhaustive ci-dessous) — c'est la seconde branche du critère 1 de #21691, et le guard conserve son asymétrie.
+
+**Variables testées et réfutées** — chaque test est une exécution réelle du noyau, stamp relu dans la métadonnée du carnet :
+
+| Variable testée | Résultat |
+|------------------|----------|
+| SDK 8.0.426 présent (le **plus bas** installé) | masquer le répertoire `sdk/8.0.426` ne change **rien** : stamp toujours `12.0` |
+| SDK résolu par `global.json` (pin `10.0.402`) | stamp toujours `12.0` |
+| `argv` du kernelspec (muxer `dotnet interactive jupyter` vs apphost `dotnet-interactive.exe`) | stamp toujours `12.0` dans les deux cas |
+| Roslyn livré par SDK | 8.0.426 → 4.11 · 9.0.319 → 4.14 · 10.0.402 → 5.9 · tool store → 5.0.25 |
+
+#### Re-mesure du 2026-10-23 : la divergence ne se reproduit pas
+
+Deux chemins mesurés le même jour, tous deux à **`13.0`** :
+
+| Chemin | Ce qui est relu | Résultat |
+|--------|-----------------|----------|
+| Handshake — `jupyter_client.KernelManager('.net-csharp')`, `wait_for_ready`, `kernel_info()` | `language_info.version` du message de bienvenue, hors Papermill | **`13.0`** |
+| Exécution canonique du dépôt — `python scripts/notebook_tools/notebook_tools.py execute <carnet> --kernel .net-csharp` sur un carnet neuf | `metadata.language_info.version` du carnet écrit (`execution_count: 1`, 2 sorties) | **`13.0`** |
+
+Le second chemin est **celui qui avait produit le `12.0`** le 2026-10-20 : sous le même build `1.0.712001+df4e5cbc…`, il rend désormais le stamp canon. Variables re-testées ce jour-là, **toutes inertes** : `global.json` pinnant 8.0.426, puis 9.0.319, puis 10.0.402 (`rollForward: disable`) → `13.0` dans les trois cas ; Roslyn embarqué par l'outil = **5.0.0.0**, et le noyau émet quand même `13.0` — la version de langage est donc **pincée par .NET Interactive**, ni dérivée du SDK ni de Roslyn.
+
+**Ce qui a changé entre les deux mesures reste non établi**, et c'est écrit ici comme tel : aucune variable de l'époque ne la restitue. L'hypothèse qui avait cours — le stamp suivrait le SDK **visible** au démarrage du noyau (SDK 8 → C# 12, SDK 9/10 → C# 13, plafond de l'outil) — est **réfutée** par la re-mesure du paragraphe précédent, qui est exactement le test qu'elle demandait : `global.json` pinnant `8.0.426` (`rollForward: disable`) laisse le stamp à `13.0`, et le pinner à `9.0.319` ou `10.0.402` ne le fait pas bouger davantage. Le SDK résolu est donc **inerte** sur ce stamp ; la version de langage est pincée par .NET Interactive. La cause du `12.0` du 2026-10-20 reste **non établie** — ce qui est une conclusion, pas une hypothèse en attente.
+
+**Défaut distinct, mesuré et réparé le 2026-10-23** : `C:\Program Files\dotnet\` est un **reste d'installation runtime seul** (`dotnet.exe`, `host/`, `shared/`, **sans `sdk/`**) à la position 6 du PATH **machine** — donc prioritaire sur toute entrée du PATH utilisateur, où vivent réellement les SDK 8.0.426 / 9.0.319 / 10.0.402 et les runtimes AspNetCore 8/9/10. Conséquence : `dotnet` résout ce muxer, `dotnet --list-sdks` rend **vide**, `dotnet tool list -g` répond `The application 'tool' does not exist or is not a managed .dll or .exe`, et **tout** démarrage de noyau .NET meurt (`Kernel died before replying to kernel_info`). Réordonner le PATH **utilisateur** ne peut pas réparer la panne, puisque le PATH machine précède toujours. Réparation appliquée **sans élévation** : `argv[0]` du kernelspec `.net-csharp` pointe la racine réelle (`…\AppData\Local\Microsoft\dotnet\dotnet.exe`), kernelspec sauvegardé et checksummé avant édition, acceptance prouvée sous le PATH par défaut **inchangé** (`13.0`, `rc=0`). La réparation durable — retirer l'entrée morte du PATH machine — demande une élévation, donc **l'utilisateur**.
+
+**Conséquence opérationnelle, re-mesurée** : la table `CANONICAL_LANGUAGE_TRANSITIONS` du `Kernel drift guard` n'accepte que la transition `12.0 -> 13.0` ; la transition inverse `13.0 -> 12.0` **reste rouge**, et cette asymétrie est conservée — elle est le filet qui rattraperait un retour du défaut.
+
+**Règle de la lane `myia-po-2028:CoursIA-2` — levée le 2026-10-23, avec sa raison.** Elle interdisait de ré-exécuter un carnet .NET dont la base est stampée `13.0` (le poste le transformait en `12.0` et rougissait le guard). Elle est **levée** parce que le fait qui la fondait ne se reproduit plus par le chemin canonique, mesuré sur un carnet neuf le 2026-10-23. La levée est **bornée** : la première ré-exécution en lot se limite à **5 à 10 carnets** .NET, et leurs stamps relus sont consignés dans **#21691** avant d'ouvrir la lane au volume — un carnet neuf n'est pas le corpus, et c'est le corpus qui tranchera. Critère de ré-armement, écrit comme un fait mesurable et non comme une appréciation : **un seul stamp `12.0` produit par le chemin canonique** sur ce poste ⇒ la règle revient, et #21691 se rouvre avec la reproduction en main.
+
+#### Clôture du critère 1 de #21691 : matrice de démarrage exhaustive, 2026-10-29
+
+Le critère 1 demandait d'isoler la cause du `12.0`, **ou** de déclarer la cause irréductible avec sa preuve. La mesure du 2026-10-29 tranche par la seconde branche : **aucune configuration de démarrage survivante ne reproduit `12.0`**, et toutes celles qui démarrent émettent `13.0`.
+
+Le protocole est celui du 2026-10-20, rejoué avec le kernelspec d'origine reconstitué à l'identique — `argv` = `["dotnet","interactive","jupyter","--default-kernel","csharp","{connection_file}","--http-port-range","2048-3000"]`, **sans** bloc `env` (sha256 `fcf810b3…`, le spec sauvegardé le 2026-10-23, identique à celui que #22091 a enregistré) — puis quatre variantes, chacune exécutant réellement un carnet neuf et relisant `metadata.language_info.version` :
+
+| # | `argv[0]` | `DOTNET_ROOT` au lancement | Résultat |
+|---|-----------|---------------------------|----------|
+| A | `dotnet` (résolu par PATH → `C:\Program Files\dotnet\dotnet.exe`, runtime seul) | hérité | **le noyau meurt en ~4 s**, aucun `language_info` — `dotnet --version` échoue lui-même : *The command could not be loaded* |
+| B | muxer per-user `…\AppData\Local\Microsoft\dotnet\dotnet.exe` | hérité (`…\AppData\Local\Microsoft\dotnet`) | **`13.0`**, Roslyn **`5.0.0.0`** |
+| C | apphost `…\.dotnet\tools\dotnet-interactive.exe` | hérité (idem) | **`13.0`**, Roslyn **`5.0.0.0`** |
+| D | apphost `…\.dotnet\tools\dotnet-interactive.exe` | **vidé** | **le noyau meurt** |
+| E | apphost `…\.dotnet\tools\dotnet-interactive.exe` | forcé à `C:\Program Files\dotnet` | **le noyau meurt** |
+
+Les deux variantes qui répondent rendent donc le stamp canon, et **la même Roslyn `5.0.0.0`** ; les trois autres meurent avant de répondre, ce qui n'est pas un stamp divergent mais une absence de noyau. Il n'existe par conséquent **aucun état de lancement atteignable sur ce poste qui produise `12.0`**.
+
+**Ce que la mesure élimine, et ce qu'elle ne peut pas rendre.** Elle élimine l'hypothèse d'un build plus ancien. Le store ne contient **qu'une** version de `microsoft.dotnet-interactive`, `1.0.712001`, modifié le 2026-10-20 à 21:00 (apphost à 15:56), et le cache NuGet `microsoft.dotnet-interactive` est absent du poste — vérifié le 2026-10-29, si bien qu'aucun second build n'a de chemin de résolution. Or le `12.0` a encore été mesuré le **2026-10-22**, après cette date : aucun autre build n'a donc pu le produire. Elle **ne peut pas** restituer l'état réel du 2026-10-20 : l'ordre du PATH, la valeur alors effective de `DOTNET_ROOT` et le jeu de runtimes de ce jour-là ne sont pas reconstructibles depuis aujourd'hui, et c'est cette limite — non une hypothèse en attente — qui rend la cause **irréductible**. L'énoncé honnête est donc : le fait est mesuré les 20 et 22 octobre, il n'est plus reproductible par aucun chemin le 29, et l'état qui le produisait n'existe plus.
+
+**Défaut de code trouvé en chemin, et qui explique pourquoi la réparation de code seule n'aurait pas suffi.** `_dotnet_env.sdk_bearing_dotnet_root()` (`scripts/notebook_tools/_dotnet_env.py`, introduit par #17361/#18310, commit `b71180127` du 2026-09-29) ne réparait que le cas « `DOTNET_ROOT` **défini mais sans `sdk/`** » : quand la variable était **absente ou vide** *et* qu'aucun `dotnet` ne se trouvait sur le `PATH`, la fonction rendait `None` et **aucun override n'était posé** — l'état de la variante D, où le noyau meurt. Le trou est depuis corrigé : la fonction sonde désormais les racines connues quand la racine effective est inconnue (#23972 ; tests `scripts/notebook_tools/tests/test_dotnet_env.py`). Sur ce poste, `DOTNET_ROOT` vaut aujourd'hui `…\AppData\Local\Microsoft\dotnet` **dans le shell et dans l'environnement utilisateur** (HKCU), donc la fonction n'est même pas sollicitée : ce qui tient le poste, ce n'est pas le filet de code mais le bloc `env` du kernelspec posé le 2026-10-23 **et** cette variable utilisateur. Le trou valait pour une machine où la variable serait absente ; il est nommé ici, corrigé en #23972, et n'est pas la cause du `12.0`.
+
+**Conséquence opérationnelle — la fenêtre bornée du 2026-10-23 s'ouvre.** La règle de lane ci-dessus conditionnait la reprise des ré-exécutions .NET en lot à des stamps relus consignés dans #21691. Ce sont les variantes **B et C** qui les fournissent, sur carnet neuf et sous le kernelspec courant : **`13.0`**, deux fois. Le chemin canonique du dépôt est donc praticable sur ce poste pour les 5 à 10 carnets de la première fenêtre, et le critère de ré-armement reste inchangé : **un seul** stamp `12.0` produit par le chemin canonique ⇒ la règle revient.
+
+#### Exécuteurs et chemins
+
+- Python : `python -m papermill` / `jupyter nbconvert --execute --inplace` — **jamais** le MCP `jupyter-papermill` pour l'exécution (#835) ; chemin canonique du dépôt : `scripts/notebook_tools/notebook_tools.py execute <nb>`.
+- .NET : `scripts/notebook_tools/notebook_tools.py execute <nb> --cell-by-cell --kernel .net-csharp` — **vérifié** : 0 erreur, 27,5 s.
+- Le MCP `jupyter-papermill` est câblé sur ce poste (scope user) pour l'**édition** des carnets (`NotebookEdit` est `deny` au harnais) ; son handicap #835 (stdout bufferisé) reste : `python -u` + `PYTHONUNBUFFERED=1` sont posés.
+
 ### Autres machines (po-2024/26)
 
-Inventaire kernels non encore relevé. Vérifier aussi l'env Conda dédié ou son venv équivalent : la mémoire est spécifique ai-01 mais le pattern (env dédié ML) est cluster-wide. Relever via `conda env list` **et** `jupyter kernelspec list` sur chaque machine.
+Inventaire kernels non encore relevé (po-2024 et po-2026 — ce dernier poste est remplacé par po-2028, dont l'inventaire est décrit ci-dessus). Vérifier aussi l'env Conda dédié ou son venv équivalent : la mémoire est spécifique ai-01 mais le pattern (env dédié ML) est cluster-wide. Relever via `conda env list` **et** `jupyter kernelspec list` sur chaque machine.
 
 ### GenAI GPU stack : triton-windows + bitsandbytes
 
-Les notebooks GenAI GPU (ex. [Video/02-5-LTX2-Audiovisual](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-5-LTX2-Audiovisual.ipynb), #2891) utilisent `triton` (JIT de kernels) et `bitsandbytes` (quantization INT4/NF4). `torch` embarque son runtime CUDA (`torch.cuda.is_available()=True` marche SANS le Toolkit), mais triton/bnb ont besoin de plus :
+Les notebooks GenAI GPU (ex. [Video/Video-02-5-Video-Audio-Conjoint-Python](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb), #2891) utilisent `triton` (JIT de kernels) et `bitsandbytes` (quantization INT4/NF4). `torch` embarque son runtime CUDA (`torch.cuda.is_available()=True` marche SANS le Toolkit), mais triton/bnb ont besoin de plus :
 
 | Besoin | Fourni par |
 |--------|-----------|
@@ -436,7 +1195,7 @@ Le multi-agent Lean prover (`MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prove
 | Provider type | Comportement attendu | Quand utiliser |
 |---------------|----------------------|----------------|
 | **Powerful reasoning** (e.g. GLM-5.1) | Heavy thinking : ~99% des completion_tokens en `reasoning_content`. Necessite `max_tokens >= 8192` et `timeout >= 300s` par call. | Multi-step proof discovery, theoremes non-triviaux |
-| **Fast/modest** (e.g. Qwen3.6 local 35B-A3B) | Moins de thinking, plus rapide (~5s/293 tokens). | Validation lemma, sorry guard, étapes routine |
+| **Fast/modest** (e.g. le vLLM local, servi sous l'alias `qwen3.6-35b-a3b` ; modèle chargé : Swift 1.5, dense 27B, cf [cluster-agents.md](cluster-agents.md)) | Moins de thinking, plus rapide (~5s/293 tokens, mesure de mai 2026 non refaite sur Swift). | Validation lemma, sorry guard, étapes routine |
 | **Openrouter** (Sonnet/Gemma fallback) | Free tier rate-limited. | Backup powerful quand endpoint principal down |
 | **Anthropic direct** | Reserve si on ajoute un client natif (le framework actuel = `OpenAIChatCompletionClient` seul). | A activer ulterieurement |
 
@@ -534,6 +1293,26 @@ conda env list
 wsl -l -v
 ```
 
+**Un kernelspec enregistré peut survivre à son interpréteur.** Un `argv[0]` qui pointe sous un répertoire temporaire (scratchpad de session, `%TEMP%`) donne un noyau qui fonctionne le jour de son enregistrement puis meurt au premier nettoyage — et le symptôme (carnet qui échoue sur un chemin absent) est éloigné de la cause. Le détecteur, à lancer sur un poste et non en CI (le défaut vit dans la config utilisateur, pas dans le dépôt) :
+
+```bash
+python scripts/notebook_tools/check_kernelspec_temp_paths.py          # rc 0 propre, 1 offenders, 2 incident
+python scripts/notebook_tools/check_kernelspec_temp_paths.py --json    # sortie machine
+```
+
+Il ne mesure que les `argv[0]` **absolus** : les commandes nues (`dotnet`, `wsl`, `python`) se résolvent par `PATH` et ne vivent sous aucun temporaire. `--check-exists` ajoute les interpréteurs absents, `MISSING_INTERPRETER` n'étant jamais confondu avec `TEMP_ROOT` (deux causes, deux remèdes).
+
+**Enregistrer ou réenregistrer un noyau Python** passe par l'organe du dépôt, et non par un `ipykernel install` lancé depuis un scratchpad de session — c'est ainsi que `coursia-canonical` a pris un `argv[0]` mortel (#23997) :
+
+```bash
+python scripts/notebook_tools/register_python_kernelspec.py coursia-canonical "%USERPROFILE%\.conda\envs\coursia-canonical\python.exe"
+python scripts/notebook_tools/register_python_kernelspec.py coursia-canonical "<interpréteur durable>" --dry-run   # dit ce qui serait écrit
+```
+
+Il écrit `<nom>/kernel.json` dans le dossier utilisateur de Jupyter (la cible de `jupyter kernelspec install --user`), sauvegarde octet pour octet une définition Python précédente (`kernel.json.bak-<horodatage>`) et refuse (rc 1, rien écrit) tout interpréteur sous un temporaire, un scratchpad de session ou un `.tmp` de dépôt — le prédicat du détecteur, mesuré sur le poste qui enregistre. Un interpréteur absent, nu (`python`), sans `ipykernel` (sonde mesurée) ou une définition existante d'un autre langage sont des incidents (rc 2, rien écrit).
+
 ## Si un kernel manque
 
 Cf règle F (CLAUDE.md) : réparer plutôt que contourner. Installer le kernel manquant, ne pas déléguer. Pour kernels privilégiés (UAC), demander au user.
+
+Un noyau Python s'enregistre par `register_python_kernelspec.py` (cf « Verification rapide » ci-dessus) : il refuse un `argv[0]` éphémère au moment du geste, au lieu de laisser le détecteur le trouver après le premier nettoyage (#23997).

@@ -14,7 +14,7 @@ Calibration baseline c.259 on 1042 pedagogical notebooks (run 2026-08-20) :
   - SymbolicAI/SemanticWeb : 5 (SW-1, SW-6, SW-6b, SW-7, SW-12)
   - QuantConnect/Python     : 5 (QC-Py-14, 17, 22, ...)
   - SymbolicAI/Lean         : 2 (Lean-7)
-  - GenAI/Vibe-Coding       : 1 (03-Claude-CLI-References)
+  - GenAI/Vibe-Coding       : 1 (Vibe-03-Claude-CLI-References)
 
 Prevalence 0.96 % — narrow enough that each hit can be processed as substance
 in its own right (not bulk-sweep like detect_degraded_mode.py).
@@ -182,7 +182,7 @@ Comparaison Random Forest vs XGBoost
 """
 
 # Anti-faux-positif : cadre decoratif Unicode autour d'un dialogue
-# (GenAI/Vibe-Coding/Claude-Code/notebooks/03-Claude-CLI-References.ipynb c21).
+# (GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-03-Claude-CLI-References-Python.ipynb c21).
 # Ce N'EST PAS un flowchart : une seule boite sans connecteur reel, juste un
 # encadrement visuel. Le discriminateur ne doit PAS la signaler comme HIT.
 
@@ -264,7 +264,7 @@ class TestFlowchartFound:
 
     def test_unicode_decorative_frame_excluded(self):
         """Anti-faux-positif : cadre Unicode decoratif autour d'un dialogue
-        (03-Claude-CLI-References c21). Ce N'EST PAS un flowchart — une seule
+        (Vibe-03-Claude-CLI-References c21). Ce N'EST PAS un flowchart — une seule
         boite sans connecteur reel. Le discriminateur ne doit PAS la signaler.
         `_RE_BOX_UNICODE.match` matche cette boite,
         mais la branche du discriminant (boxes >= 3) l'exclut naturellement.
@@ -614,8 +614,8 @@ class TestJsonModeWarningFlood:
 #   c.475 +boxes_inline + table_row exclusion + connector pattern (--|---|):
 #                  23 findings / 18 files (substance LIVREE : 10 fichiers
 #                  supplementaires detectes dont QC-Py-01 LEAN Engine,
-#                  DecInfer-01 utility pipeline, DecInfer-07 system expert,
-#                  et 03-Claude-CLI-References comparaison avant/apres).
+#                  DecInfer-01 utility pipeline, DecInfer-06 system expert,
+#                  et Vibe-03-Claude-CLI-References comparaison avant/apres).
 # Tous les nouveaux fichiers sont des vrais positifs ou borderline pedagogique
 # (cadres Unicode de comparaison, diagrammes LEAN, pipeline Infer.NET) -- le
 # discriminant les a TOUS verifies un par un avant ce pin.
@@ -631,8 +631,8 @@ class TestJsonModeWarningFlood:
 # d'un caractere de direction.
 #   PR #12637 : 29 findings / 21 files, re-mesure 2026-08-24 sur le merge-ref
 #                  reconstruit (origin/main 0f4b5835fa + conversion Mermaid) :
-#                  la conversion des 3 flowcharts DecInfer-01 / DecInfer-07 /
-#                  DecPyMC-6 retire exactement 1 finding par fichier (aucun
+#                  la conversion des 3 flowcharts DecInfer-01 / DecInfer-06 /
+#                  DecPyMC-06 retire exactement 1 finding par fichier (aucun
 #                  des 3 n'etait dans les +9 du fix multi-colonnes). Le 20/15
 #                  de la branche originale etait mesure sur un main
 #                  pre-#12729 (23/18) : obsolete au moment du rebase.
@@ -664,7 +664,7 @@ class TestCorpusBaseline:
         if not notebooks_dir.exists():
             pytest.skip(f"Notebooks dir not found at {notebooks_dir}")
         proc = subprocess.run(
-            ["python", "scripts/notebook_tools/detect_ascii_flowchart.py",
+            [sys.executable, "scripts/notebook_tools/detect_ascii_flowchart.py",
              str(notebooks_dir), "--json"],
             capture_output=True, text=True, cwd=repo_root,
             encoding="utf-8", errors="replace",  # #12811 : encode explicite, sinon cp1252 crash

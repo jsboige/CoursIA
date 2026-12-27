@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "id": "evaluer-avant-de-livrer",
+      "kind": "branches",
+      "prerequisites": [],
+      "notebooks": [
+        {
+          "path": "cross-series/Evaluation-Livraison/Evaluation-Livraison-01-Protocole-Python.ipynb",
+          "title": "Évaluer avant de livrer — un protocole d'évaluation reproductible",
+          "duration_minutes": 30,
+          "kernel": "Python3",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        }
+      ]
+    }
+  ],
+  "duration_minutes": 30,
+  "known_duration_minutes": 30
+}

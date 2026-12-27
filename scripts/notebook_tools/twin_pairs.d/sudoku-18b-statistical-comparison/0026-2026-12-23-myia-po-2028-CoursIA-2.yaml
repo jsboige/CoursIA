@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: d2685521950c7134186037f7f1adfdccef2db2b8
+csharp_sha: cc1e2d6373630cd899f758702fac26e895cbc663
+content_python_sha: 3e3209abd1ed2844946f04d33d3afa54bad9432e80632f2f3a59b1b3fbe39dc9
+content_csharp_sha: be0830abd0cca3a5651ef1585f065d26db469d34a7792eefd7add446eaf5c70a
+rust_sha: 327d5ca723180156d0049b0021a7708ede5fd7a6
+content_rust_sha: 51b390b8b088999c1c639b591861ad170ebec40ce5014a28b6c8a15f6b9a4826
+reason: 'Lecture firsthand des sorties exécutées Python, C# et Rust après le refresh
+  sur main : les trois côtés mesurent les mêmes huit puzzles à 37 indices avec 15
+  répétitions, agrègent par médiane de puzzle et concordent sur Wilcoxon naïf/MRV
+  (p=0.0078125) et rank-bisérial (r=1.000). Les cellules de difficulté conservent
+  les mêmes verdicts qualitatifs sur les quatre densités et les trois grilles nommées
+  ; amplitudes de chronométrage et tests impliquant le solveur inverse restent des
+  différences déclarées.'
+audit_kind: manual

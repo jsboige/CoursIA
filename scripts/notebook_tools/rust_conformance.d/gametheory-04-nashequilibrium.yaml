@@ -1,0 +1,504 @@
+- name: "GameTheory-4 NashEquilibrium"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Rust.ipynb
+  known_differences:
+    - "Correction assumée côté Rust : le Python écrit que maintenir T < R garantit la coopération ; (D, D) reste un équilibre quand T < R, et (C, C) n'est dominant en risque que pour T < 2."
+    - "Correction assumée côté Rust : les jeux classiques sont placés au mauvais endroit sur le diagramme de régions du Python ; le Rust calcule les positions (dilemme (-1/2, 2), Stag Hunt (-3, 0), Poulet (1/3, 4/3))."
+    - "Correction assumée côté Rust : le RPS biaisé du Python ne modifie qu'une case, ce qui rend le jeu asymétrique ; le Rust applique la règle aux deux joueurs et affiche aussi la version à une case."
+    - "Correction assumée côté Rust : l'exercice du seuil de dégénérescence du Python suppose qu'une action sort du support ; aucune probabilité n'atteint 0 pour un gain fini."
+    - "Le Rust énumère les supports, pivote Lemke-Howson et énumère les sommets à la main en rationnels exacts ; le Python s'appuie sur nashpy, le C# sur son propre moteur et sur gambit."
+    - "La Bataille des sexes du C# a les gains (2, 1) et (1, 2), le Python et le Rust (3, 2) et (2, 3) : les équilibres mixtes diffèrent et ne sont pas comparés."
+    - "Les noms d'actions sont traduits (Stag / Cerf, Hare / Lievre, Battle of Sexes / Bataille des sexes)."
+    - "Les temps de calcul ne sont pas comparés ; le Rust mesure lui-même le rapport avec un script Python sur la même instance."
+  measures:
+    - id: pd_nash_purs
+      description: "Dilemme du prisonnier : nombre d'équilibres purs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Prisoner's Dilemma.*?Equilibres de Nash purs: (\\d+)"
+          transform: "int"
+        csharp:
+          cell: 5
+          pattern: 'Equilibres purs : (\d+)'
+          transform: "int"
+        rust:
+          cell: 6
+          pattern: 'Dilemme du Prisonnier.*?Equilibres de Nash purs : (\d+)'
+          transform: "int"
+    - id: pd_gain_equilibre
+      description: "Dilemme du prisonnier : gain de Row à l'équilibre pur"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '\(D, D\) -> gains \(([0-9.]+),'
+          transform: "float"
+        csharp:
+          cell: 5
+          pattern: '\(D, D\) -> gains \(([0-9,.]+),'
+          transform: "float"
+        rust:
+          cell: 6
+          pattern: '\(Defaire, Defaire\) -> gains \(([0-9.]+),'
+          transform: "float"
+    - id: stag_nash_purs
+      description: "Stag Hunt : nombre d'équilibres purs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Stag Hunt.*?Equilibres de Nash purs: (\d+)'
+          transform: "int"
+        csharp:
+          cell: 6
+          pattern: 'Stag Hunt.*?Equilibres purs : (\d+)'
+          transform: "int"
+        rust:
+          cell: 6
+          pattern: 'Stag Hunt.*?Equilibres de Nash purs : (\d+)'
+          transform: "int"
+    - id: bos_nash_purs
+      description: "Bataille des sexes : nombre d'équilibres purs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Battle of Sexes.*?Equilibres de Nash purs: (\d+)'
+          transform: "int"
+        csharp:
+          cell: 10
+          pattern: 'Equilibres purs : (\d+)'
+          transform: "int"
+        rust:
+          cell: 6
+          pattern: 'Bataille des sexes.*?Equilibres de Nash purs : (\d+)'
+          transform: "int"
+    - id: mp_nash_purs
+      description: "Matching Pennies : aucun équilibre pur"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'Matching Pennies.*?Equilibres de Nash purs: (\d+)'
+          transform: "int"
+        rust:
+          cell: 6
+          pattern: 'Matching Pennies.*?Equilibres de Nash purs : (\d+)'
+          transform: "int"
+    - id: mp_mixte_p
+      description: "Matching Pennies : probabilité mixte de Row sur Pile"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Row: \(([0-9.]+),'
+          transform: "float"
+        csharp:
+          cell: 9
+          pattern: 'p\(Pile\) = ([0-9,]+)'
+          transform: "float"
+        rust:
+          cell: 21
+          pattern: 'Matching Pennies[^\n]*\|\s+([0-9.]+) /'
+          transform: "float"
+    - id: stag_mixte_p_decimal
+      description: "Stag Hunt : probabilité mixte de Row sur Stag (écriture décimale)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'Stag Hunt.*?\(p=([0-9.]+)\)'
+          transform: "float"
+        csharp:
+          cell: 16
+          pattern: 'EQ3: Row\[S=([0-9,]+)'
+          transform: "float"
+        rust:
+          cell: 21
+          pattern: 'Stag Hunt[^\n]*\|\s+([0-9.]+) /'
+          transform: "float"
+    - id: stag_mixte_p_exact
+      description: "Stag Hunt : probabilité mixte de Row en rationnel exact"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Stag Hunt\s+Row=\((\d+/\d+),'
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: 'Stag Hunt\s+\((\d+/\d+),'
+          transform: "text"
+    - id: stag_parametre_a4
+      description: "Stag Hunt paramétré : p* pour a = 4 retrouve le mixte du jeu de base"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Stag Hunt\s+Row=\((\d+/\d+),'
+          transform: "text"
+        rust:
+          cell: 62
+          pattern: '\n\s*4 \| (\d+/\d+)'
+          transform: "text"
+    - id: bos_mixte_p_exact
+      description: "Bataille des sexes : probabilité mixte de Row sur Opera"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Battle of Sexes\s+Row=\((\d+/\d+),'
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: 'Bataille des sexes\s+\((\d+/\d+),'
+          transform: "text"
+    - id: bos_mixte_q_exact
+      description: "Bataille des sexes : probabilité mixte de Col sur Opera"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Battle of Sexes\s+Row=\([^)]*\)\s+Col=\((\d+/\d+),'
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: 'Bataille des sexes\s+\([^)]*\)\s+\((\d+/\d+),'
+          transform: "text"
+    - id: bos_gain_mixte
+      description: "Bataille des sexes : gain espéré à l'équilibre mixte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'Battle of Sexes.*?Gains: \(([0-9.]+),'
+          transform: "float"
+        rust:
+          cell: 16
+          pattern: 'Bataille des sexes.*?soit \(([0-9.]+),'
+          transform: "float"
+    - id: temoin_formule_degeneree
+      description: "Témoin négatif : la formule 2x2 refuse le jeu dégénéré"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'mixed_nash_exact renvoie : (None)'
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: 'mixte_2x2 \(bornes strictes\) : (None)'
+          transform: "text"
+    - id: fictif_mp_4000
+      description: "Jeu fictif sur Matching Pennies : distance après 4000 pas depuis (0,0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'Matching Pennies\s+0\.50 / 0\.50 \|[^\n|]*\|\s+([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 25
+          pattern: 'Matching Pennies\s+1/2 / 1/2 \|[^\n|]*\|\s+([0-9.]+)'
+          transform: "float"
+    - id: myope_bos_200
+      description: "Réponse myope sur la Bataille des sexes : distance après 200 pas depuis (0,0)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'Battle of Sexes\s+0\.60 / 0\.40 \|\s+([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 25
+          pattern: 'Bataille des sexes\s+3/5 / 2/5 \|\s+([0-9.]+)'
+          transform: "float"
+    - id: fictif_mp_128000
+      description: "Jeu fictif sur Matching Pennies : distance après 128000 pas"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'Matching Pennies\s+128000 pas : ([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 25
+          pattern: 'Matching Pennies[^\n]*128000 pas : ([0-9.]+)'
+          transform: "float"
+    - id: fictif_bos_asymetrique_128000
+      description: "Jeu fictif sur la Bataille des sexes, départage (0,1) : distance après 128000 pas"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'Battle of Sexes, departage \(0,1\)\s+128000 pas : ([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 25
+          pattern: 'Bataille des sexes, depart \(1,0\), departage \(0,1\)\s+128000 pas : ([0-9.]+)'
+          transform: "float"
+    - id: support_bos_compte
+      description: "Énumération des supports : nombre d'équilibres de la Bataille des sexes (liste sans compte côté Python)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 24
+          absent: "compte des équilibres"
+        csharp:
+          cell: 17
+          pattern: 'Battle of the Sexes.*?support enum\) : (\d+)'
+          transform: "int"
+        rust:
+          cell: 30
+          pattern: 'couples de supports examines, (\d+) equilibres'
+          transform: "int"
+    - id: lemke_howson_bos_gain
+      description: "Lemke-Howson sur la Bataille des sexes : gain de Row pour la première étiquette"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '2\. Lemke-Howson:.*?Gains: \[([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 32
+          pattern: 'etiquette 0 : [^\n]*gains \((\d+),'
+          transform: "float"
+    - id: rps_uniforme_exact
+      description: "Pierre-Feuille-Ciseaux : probabilité uniforme de Row en rationnel exact"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: 'uniforme exact \((\d+/\d+),'
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: 'Row \((\d+/\d+),'
+          transform: "text"
+    - id: rps_uniforme_decimal
+      description: "Pierre-Feuille-Ciseaux : probabilité uniforme de Row (écriture décimale)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: 'Row: \[([0-9.]+)'
+          transform: "float"
+        csharp:
+          cell: 20
+          pattern: 'EQ1: Row\[P=([0-9,]+)'
+          transform: "float"
+    - id: rps_nombre_equilibres
+      description: "Pierre-Feuille-Ciseaux : un seul équilibre"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 31
+          absent: "compte des équilibres"
+        csharp:
+          cell: 20
+          pattern: 'support enum\) : (\d+)'
+          transform: "int"
+        rust:
+          cell: 40
+          pattern: 'equilibres : (\d+) ;'
+          transform: "int"
+    - id: rps_biaise_une_case_row
+      description: "RPS biaisé à une case : probabilité de Feuille pour Row"
+      tolerance: 0.00005
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Sigma Row: \[\S+\s+([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 42
+          pattern: 'une seule case modifiee.*?Row \([^)]*\) \[\S+ ([0-9.]+)'
+          transform: "float"
+    - id: rps_biaise_une_case_col
+      description: "RPS biaisé à une case : probabilité de Pierre pour Col"
+      tolerance: 0.00005
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: 'Sigma Col: \[([0-9.]+)'
+          transform: "float"
+        rust:
+          cell: 42
+          pattern: 'une seule case modifiee.*?Col \([^)]*\) \[([0-9.]+)'
+          transform: "float"
+    - id: rps_biaise_deux_joueurs
+      description: "RPS biaisé appliqué aux deux joueurs (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 34
+          absent: "règle aux deux joueurs"
+        rust:
+          cell: 42
+          pattern: 'regle appliquee aux deux joueurs.*?Row \((\d+/\d+, \d+/\d+, \d+/\d+)\)'
+          transform: "text"
+    - id: asym_eq1_row
+      description: "Jeu 3x2 : premier équilibre, stratégie de Row"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: 'equilibre 1 : sigma = \(([^)]*)\)'
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: 'Row \(([^)]*)\)'
+          transform: "text"
+    - id: asym_eq2_row
+      description: "Jeu 3x2 : second équilibre, stratégie de Row"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: 'equilibre 2 : sigma = \(([^)]*)\)'
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: 'Row \(.*?Row \(([^)]*)\)'
+          transform: "text"
+    - id: asym_eq2_gain_col
+      description: "Jeu 3x2 : gain de Col au second équilibre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: 'equilibre 2 : [^\n]*gains exacts \(2, (\d+/\d+)\)'
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: 'gains \(2, (7/4)\)'
+          transform: "text"
+    - id: asym_eq1_row_decimal
+      description: "Jeu 3x2 : premier équilibre, poids de R0 (écriture décimale)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: 'Equilibre 1:\s*Row: \[([0-9.]+)'
+          transform: "float"
+        csharp:
+          cell: 22
+          pattern: 'EQ1: Row\[R0=([0-9,]+)'
+          transform: "float"
+        rust:
+          cell: 46
+          pattern: 'Row \(3/4, 1/4, 0\) \[([0-9.]+)'
+          transform: "float"
+    - id: asym_eq1_gain_col_decimal
+      description: "Jeu 3x2 : gain de Col au premier équilibre (écriture décimale)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: 'Equilibre 1:.*?Gains: \([0-9.]+, ([0-9.]+)\)'
+          transform: "float"
+        csharp:
+          cell: 22
+          pattern: 'EQ1:[^\n]*?gains \(2, ([0-9,]+)\)'
+          transform: "float"
+    - id: asym_segment
+      description: "Jeu 3x2 : les deux équilibres affichés sont les bouts d'un segment"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "BOUTS d'un (segment)"
+          transform: "text"
+        rust:
+          cell: 46
+          pattern: 'points, \d+ (segment)\(s\)'
+          transform: "text"
+    - id: asym_segment_milieu
+      description: "Jeu 3x2 : gain de Col au point t = 3/8 du segment (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 40
+          absent: "gain au point intérieur"
+        rust:
+          cell: 48
+          pattern: '\(2, (17/8)\) \| true'
+          transform: "text"
+    - id: grand_jeu_equilibres
+      description: "Jeu aléatoire de grande taille : nombre d'équilibres (Rust seul)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 24
+          absent: "instance de grande taille"
+        rust:
+          cell: 50
+          pattern: 'couples, (\d+) equilibres'
+          transform: "int"
+    - id: grand_jeu_accord_python
+      description: "Jeu de grande taille : mêmes équilibres que le script Python lancé par le carnet Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 24
+          absent: "instance de grande taille"
+        rust:
+          cell: 50
+          pattern: 'memes equilibres : (true|false)'
+          transform: "text"
+    - id: exercices_squelettes
+      description: "Exercices : les squelettes annoncent un travail à compléter"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: '(Exercice a completer)'
+          transform: "text"
+        csharp:
+          cell: 31
+          pattern: '(Exercice a completer)'
+          transform: "text"
+        rust:
+          cell: 56
+          pattern: '(Exercice a completer)'
+          transform: "text"

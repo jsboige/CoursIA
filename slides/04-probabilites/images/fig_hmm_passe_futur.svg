@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="568" viewBox="0 0 620 284" role="img" aria-labelledby="titre desc">
+<title id="titre">HMM : l’état présent sépare les états passés des états futurs</title>
+<desc id="desc">Anneau rouge sur X_3 ; points d’interrogation au-dessus de X_2 et de X_4 ; observations E_1 à E_4 sous leur état.</desc>
+<defs><marker id="tete" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#2C3E50"/></marker></defs>
+<ellipse cx="330" cy="78" rx="56" ry="44" fill="none" stroke="#C0392B" stroke-width="5"/>
+<line x1="116" y1="78" x2="154" y2="78" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="246" y1="78" x2="284" y2="78" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="376" y1="78" x2="414" y2="78" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="70" y1="78" x2="70" y2="176" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="200" y1="78" x2="200" y2="176" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="330" y1="78" x2="330" y2="176" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="460" y1="78" x2="460" y2="176" stroke="#2C3E50" stroke-width="3" marker-end="url(#tete)"/>
+<line x1="506" y1="78" x2="600" y2="78" stroke="#2C3E50" stroke-width="3" stroke-dasharray="18 12" marker-end="url(#tete)"/>
+<ellipse cx="70" cy="78" rx="46" ry="34" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="62.52" y="90" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#2C3E50" text-anchor="middle" >X</text><text x="78.84" y="99.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#2C3E50" text-anchor="middle" >1</text>
+<ellipse cx="200" cy="78" rx="46" ry="34" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="192.52" y="90" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#2C3E50" text-anchor="middle" >X</text><text x="208.84" y="99.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#2C3E50" text-anchor="middle" >2</text>
+<ellipse cx="330" cy="78" rx="46" ry="34" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="322.52" y="90" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#2C3E50" text-anchor="middle" >X</text><text x="338.84" y="99.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#2C3E50" text-anchor="middle" >3</text>
+<ellipse cx="460" cy="78" rx="46" ry="34" fill="#ffffff" stroke="#2C3E50" stroke-width="3"/>
+<text x="452.52" y="90" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#2C3E50" text-anchor="middle" >X</text><text x="468.84" y="99.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#2C3E50" text-anchor="middle" >4</text>
+<ellipse cx="70" cy="208" rx="48" ry="32" fill="#707F8A" stroke="#2C3E50" stroke-width="3"/>
+<text x="62.52" y="220" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#ffffff" text-anchor="middle" >E</text><text x="78.84" y="229.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#ffffff" text-anchor="middle" >1</text>
+<ellipse cx="200" cy="208" rx="48" ry="32" fill="#707F8A" stroke="#2C3E50" stroke-width="3"/>
+<text x="192.52" y="220" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#ffffff" text-anchor="middle" >E</text><text x="208.84" y="229.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#ffffff" text-anchor="middle" >2</text>
+<ellipse cx="330" cy="208" rx="48" ry="32" fill="#707F8A" stroke="#2C3E50" stroke-width="3"/>
+<text x="322.52" y="220" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#ffffff" text-anchor="middle" >E</text><text x="338.84" y="229.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#ffffff" text-anchor="middle" >3</text>
+<ellipse cx="460" cy="208" rx="48" ry="32" fill="#707F8A" stroke="#2C3E50" stroke-width="3"/>
+<text x="452.52" y="220" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" font-weight="normal" fill="#ffffff" text-anchor="middle" >E</text><text x="468.84" y="229.52" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="23.12" font-weight="normal" fill="#ffffff" text-anchor="middle" >4</text>
+<text x="200" y="34" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="36" font-weight="normal" fill="#6C1F7A" text-anchor="middle" >?</text>
+<text x="460" y="34" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="36" font-weight="normal" fill="#6C1F7A" text-anchor="middle" >?</text>
+</svg>

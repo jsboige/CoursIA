@@ -14,16 +14,23 @@ Service de transcription audio utilisant faster-whisper avec une API compatible 
 
 ## Demarrage
 
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p models && sudo chown 1000:1000 models
+```
+
 ```bash
 # Construction et lancement
-docker-compose up -d --build
+docker compose up -d --build
 
 # Configuration hybride (image pre-construite, GPU 1)
-docker-compose -f docker-compose-hybrid.yml up -d
+docker compose -f docker-compose-hybrid.yml up -d
 
 # Verifier le statut
-docker-compose ps
-docker-compose logs -f whisper-api
+docker compose ps
+docker compose logs -f whisper-api
 ```
 
 ## Endpoints API
@@ -88,6 +95,7 @@ Variables d'environnement (fichier `.env`) :
 
 | Variable | Defaut | Description |
 |----------|--------|-------------|
+| `GPU_PCI_INDEX` | `1` | Carte cible : index `nvidia-smi`, donc index PCI (0 = RTX 3080 Ti, 1 = RTX 3090). Le compose en derive `device_ids`, `CUDA_VISIBLE_DEVICES` et `NVIDIA_VISIBLE_DEVICES` sous `CUDA_DEVICE_ORDER=PCI_BUS_ID` (#28423) |
 | `WHISPER_MODEL` | `large-v3-turbo` | Taille du modele faster-whisper |
 | `WHISPER_DEVICE` | `cuda` | Peripherique de calcul (cuda ou cpu) |
 | `WHISPER_COMPUTE_TYPE` | `float16` | Type de calcul (float16, int8) |
@@ -109,8 +117,8 @@ Variables d'environnement (fichier `.env`) :
 |---------|-------------|
 | `app.py` | Application FastAPI principale |
 | `Dockerfile` | Image Docker basee sur nvidia/cuda:12.1.0 |
-| `docker-compose.yml` | Configuration standard (GPU 0, build local) |
-| `docker-compose-hybrid.yml` | Configuration hybride (GPU 1, image ghcr.io pre-construite) |
+| `docker-compose.yml` | Configuration standard (GPU 1 : RTX 3090, build local) |
+| `docker-compose-hybrid.yml` | Configuration hybride (GPU 1 : RTX 3090, image ghcr.io pre-construite) |
 | `start.sh` | Script de demarrage uvicorn |
 | `.env` | Variables d'environnement (non commite) |
 | `models/` | Cache des modeles faster-whisper |

@@ -7,7 +7,8 @@ Arms differ only in the loss composition (upstream lines 169-173):
   rl_ce  -> loss = loss_rl + 1.0 * loss_ce   (the published recipe)
 
 Usage: python pt18_train.py <arm> <seed> [--epochs N] [--max-items N] [--max-steps N] [--tag S]
-Writes D:/dev/pt18_runs/<arm>_seed<seed><tag>/{model.safetensors, metrics.json, train_log.txt}
+Writes <RUNS_DIR>/<arm>_seed<seed><tag>/{model.safetensors, metrics.json, train_log.txt}
+RUNS_DIR: see pt_runs_dirs.py (env PT18_RUNS_DIR).
 """
 import argparse
 import json
@@ -23,9 +24,11 @@ from laya.common import QTYPES, build_model, ece_score, proper_reward
 from safetensors.torch import load_file, save_file
 from transformers import AutoTokenizer
 
+from pt_runs_dirs import pt18_runs_dir
+
 MODEL_ID = "convaiinnovations/laya-multilingual"
 REVISION = "e4e9ddf21a7b1903b7acffd8814ad4307bf63a67"
-RUNS_DIR = "D:/dev/pt18_runs"
+RUNS_DIR = pt18_runs_dir()
 
 
 def collate_train_batch(items, pad_id):
@@ -207,7 +210,13 @@ def main():
     train_items = [all_items[i] for i in sorted(order[n_calib:])]
     if args.max_items and args.max_items < len(train_items):
         random.Random(args.seed).shuffle(train_items)
-        train_items = sorted(train_items[: args.max_items])
+        # Les items sont des dict : `sorted(...)` levait
+        # TypeError('< not supported between instances of dict and dict').
+        # L'ordre n'a pas besoin d'etre conserve : la boucle d'entrainement
+        # remelange a chaque epoque (random.seed(1000 + epoch), plus bas dans ce
+        # fichier), si bien que ce shuffle ne fixe que la COMPOSITION du
+        # sous-ensemble, pas l'ordre des lots.
+        train_items = train_items[: args.max_items]
 
     EPOCHS = args.epochs
     MICRO_BATCH = 8

@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: 91f3be8c6d38bf1a3bd5fb5130c9adafca611c1a
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 2b34f3357a73cbdac2ae17a23fbc7029e43f263e1bbc18c9f1ea5b1ef8046336
+reason: 'Assertions des neuf cellules de mesure du jumeau C# (#29152) : 1a, 1b, 1c,
+  1d, 1e, 2a, 2b, 3a et 3d verifient les valeurs de la source Python, qui etaient
+  seulement affichees. Lecture des deux cotes : le jumeau Python (58 cellules dont
+  20 de code) est inchange, le jumeau C# (54 cellules dont 23 de code) porte desormais
+  ces assertions et rien d autre -- aucun nombre calcule ni aucune sortie imprimee
+  ne change. Re-execution complete du jumeau C# (noyau .net-csharp, .NET 10.0.16,
+  0 erreur, 23/23 cellules de code executees, 2 009,0 s de somme des durees par cellule,
+  2 013,1 s de duree papermill du carnet) ; les neuf cellules assertees sont les seules
+  cellules dont la source a change.'
+audit_kind: manual

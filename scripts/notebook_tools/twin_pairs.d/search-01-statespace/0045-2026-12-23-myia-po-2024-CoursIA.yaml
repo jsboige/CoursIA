@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 7374e5514c92f149eb11b3c2ac0b19b5082034dd
+csharp_sha: 18b9244852e816e484e0a129fb2d9a790f98584b
+content_python_sha: 35cef90d9e35c142617729cd4f54b06006bd1779b57efbaa04d9a2cab850de57
+content_csharp_sha: d873c196624d5220e1ff00c12a9630b8a1807e5ffb40abc2b711588393f77a9c
+rust_sha: d798ced1a0513e0a7c5676ca0cf1bc6d8ad2d0b0
+content_rust_sha: cdcf48c616814d12c17096a172390689c09217da71e71b5360a15c0d09c2d3e0
+reason: Provenance geo.api.gouv.fr, ecart mesure et lecture ajoutes cote Python et
+  Rust ; positions de dessin documentees ; aucune coordonnee remplacee ; jumeau C#
+  inchange (#29882)
+audit_kind: manual

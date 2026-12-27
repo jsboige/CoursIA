@@ -1,0 +1,10 @@
+bibliotheque: statsmodels
+cote: python
+cibles:
+  - type: réécriture
+    description: Correction de Bonferroni écrite dans la cellule.
+    amorce: let p_corr = (p * n_tests as f64).min(1.0);
+    preuve: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: Seule la correction des comparaisons multiples est qualifiée ; celle de Holm est un exercice de
+  Sudoku-18b. Les régressions restent à qualifier.

@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: 78ea6dfe41840db989714c6cabda6750e7ab205f
+content_python_sha: 77d651bbf8c6f96f43810652af6eb19f170890f803d5a2121ad26f334e0c6062
+rust_sha: 724fa61b7e643d0e30ff42f655d1e72112529118
+content_rust_sha: d3e4b5024c941fa4fab558aefcf5cb7295bc2f61fbc7297d8eaad433aae46c85
+reason: 'Relecture des deux côtés pour #17692. Python cellule 57 : facteur d''instabilité
+  donné pour x1 et pour x2 ; cellule 59 : accord. Rust cellules 24, 32, 33 (commentaires),
+  40, 57, 59 : phrases accordées aux sorties ; carnet Rust ré-exécuté, 18 sorties
+  identiques.'
+audit_kind: manual

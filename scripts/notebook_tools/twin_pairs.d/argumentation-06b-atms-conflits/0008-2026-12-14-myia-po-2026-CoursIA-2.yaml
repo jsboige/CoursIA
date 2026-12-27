@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: c1c368ada888ee5c4bc31b8b012cb0dd097bcc33
+csharp_sha: ba92ae5ccd58c9306059016600dc3f240c3cc648
+content_python_sha: b6d39ab912b897ce7404746488b1257dc8665faa3c45568967c9cdf7f931ac09
+content_csharp_sha: 6a83deed99d6bcd9e5a2dbabca8c7256b5df2dac0c54a39ef2180547c716ad72
+reason: Ré-exécution complète des deux faces après remplacement des supports emboîtés
+  par des supports alternatifs non subsumés; les sorties Python et C# mesurent les
+  quatre unions minimales et concordent.
+audit_kind: manual

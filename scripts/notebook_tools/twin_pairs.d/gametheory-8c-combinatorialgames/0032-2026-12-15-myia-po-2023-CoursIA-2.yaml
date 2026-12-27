@@ -1,0 +1,15 @@
+date: '2026-12-15'
+by: myia-po-2023:CoursIA-2
+python_sha: 24290ec3f919af3eed8a9ee6271a9cbe0f3f665a
+csharp_sha: 26d2a73813dafc1a8c180b7df48b8684a7e87da3
+content_python_sha: 75970bccbc6984da3285ecf5c2dd733f2471846f30709b89f16c54b0bbce8a90
+content_csharp_sha: 7998a99b71e0e079e0e59f2c181c44fc5dfa1a85c0b662f35ecdca0e29c68123
+reason: 'Prose des deux cotes corrigee apres la revue structurelle (NanoClaw, tete
+  6233f8d65fe0) : cellule 29 C# alignee sur la cellule 31 Python (jeu impartial mais
+  pas symetrique ; complexite -- question ouverte sur les rectangles, PSPACE-complet
+  sur les posets generaux, theoreme de Gale non constructif) et ligne N du tableau
+  Python reformulee (le joueur au trait dispose d un coup gagnant). Aucun compteur
+  bouge : 0 cellule de code, 0 sortie, 0 execution_count touchees, markdown seul,
+  aucune re-execution due. Le socle mathématique (Chomp impartial, theoreme de Gale,
+  64 strateges purs) est preserve.'
+audit_kind: manual

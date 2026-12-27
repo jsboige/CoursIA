@@ -317,7 +317,7 @@ winner = BordaAggregator().aggregate(prefs)
 ```
 
 - **Arrow's theorem** : impossibilite du choix social rationnel
-- Lien avec `GameTheory/social_choice_lean/` (preuves formelles en Lean 4)
+- Lien avec `GameTheory/SocialChoice/social_choice_core_lean/` (preuves formelles en Lean 4)
 
 > **Notebook** : `Tweety-09-Preferences-Python.ipynb` — 30 min
 
@@ -366,12 +366,14 @@ layout: section
 
 ```
 SymbolicAI/
-├── Tweety/          ← cette serie (10 notebooks)
-├── Lean/            ← preuves formelles (14 notebooks)
-└── Argument_Analysis/  ← analyse de textes argumentatifs (5 notebooks)
+├── Tweety/            ← cette serie
+├── Lean/              ← preuves formelles
+└── ArgumentAnalysis/  ← analyse de textes argumentatifs
 ```
 
-## Extensions possibles
+---
+
+# Extensions possibles
 
 - Intégration avec **Neo4j** pour les graphes d'argumentation
 - Visualisation interactive des frameworks (D3.js / Cytoscape)

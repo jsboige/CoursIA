@@ -59,7 +59,7 @@ other   ``AppData\\Local\\Temp`` (without ipykernel)     python-side ephemeral
 
 ==== ============================================ ===========================
 
-**Detection is path-based, not signature-based** (key on username path, not
+**Detection is normally path-based** (key on username path, not
 the message prefix). A line is a leak iff it carries a runtime cache-context
 token AND embeds a real username (``C:\\Users\\<u>``, ``Users/<u>``,
 ``/home/<u>``). The dotnet-interactive **tilde** variant
@@ -70,6 +70,14 @@ username path (not the message prefix) catches both ``stream`` and
 rewording (cf. ``#6537`` review which found v1 keyed on ``Loading extensions
 from`` both missed the ``stream`` ``Failed to load`` variant AND false-
 positive stripped legitimate tilde ``Loading extensions`` lines).
+
+One additional NuGet case is a standalone dotnet-interactive
+``Loading extensions from `<absolute-cache>/<package>/<version>/
+interactive-extensions/dotnet/<extension>.dll``` banner. Custom caches
+need not contain ``.nuget`` or a username but still expose a machine path.
+Only that complete banner is dropped; tilde and relative paths, neighboring
+messages, and strings containing additional lines are not matched by this
+exception. The original username-based detection remains unchanged.
 
 **Strategy: REDACT the username prefix, KEEP the trailing relative path.**
 Most Python category-A lines are ``UserWarning`` / ``DeprecationWarning``
@@ -137,57 +145,49 @@ import re
 import sys
 
 
-# Multi-runtime, path-based detector. Each ``(label, token)`` covers one
-# runtime-family cache context. Keying on the **path** (not the message
-# prefix) catches both ``stream`` and ``display_data`` outputs uniformly
-# and is robust to future message rewording (cf. ``#6537`` review).
-#
-# Token order matters for --category CLI arg parsing; ``all`` is implicit
-# when ACTIVE_CATEGORIES is None (default; category filter unused).
-MACHINE_PATH_TOKENS = (
-    ("nuget", ".nuget"),
-    ("pip", "AppData\\Roaming\\Python"),
-    ("ipykernel", "AppData\\Local\\Temp\\ipykernel"),
-    ("conda", ".conda\\envs"),
-    ("hf", ".cache\\huggingface"),  # forward-slash variant is detected by the
-                                    # same token pair because cache tokens are
-                                    # substring-matched, not slash-strict
-    ("python", "AppData\\Local\\Programs"),  # user-local Python interpreter
-                                              # install (``python.exe`` shebang
-                                              # / sys.executable printouts);
-                                              # missed by ``pip``/``ipykernel``
-                                              # because no ``\Roaming\Python``
-                                              # or ``\Temp\ipykernel`` segment.
-                                              # REDACT strategy: keep the
-                                              # ``\Python\Python313\python.exe``
-                                              # trailing leaf (pedagogy).
-    ("miniconda", "miniconda3\\envs"),  # conda env warning stderr (NOT
-                                        # ``.conda\envs`` which is the
-                                        # ``conda`` token above — distinct
-                                        # install layout). REDACT: keep
-                                        # ``\envs\<env>\Lib\site-packages``
-                                        # trailing path.
-    ("windowsapps", "Microsoft\\WindowsApps"),  # WindowsApps Python launcher
-                                                # (``PythonSoftwareFoundation.
-                                                # Python.3.13_*.exe`` —
-                                                # `py.exe` resolution from the
-                                                # Microsoft Store install).
-                                                # REDACT: keep the launcher
-                                                # filename.
-    ("other", "AppData\\Local\\Temp"),  # generic %TEMP% prints (catches
-                                        # both ipykernel-pid and bare temp
-                                        # files; ipykernel category above is
-                                        # strictly more specific and matches
-                                        # first when both apply, so this is
-                                        # the fallthrough for non-pid temp
-                                        # prints like test_audio.mp3)
-)
-
-# Backwards-compat alias for the v1 single-NuGet hook (#6563, merged). Kept
-# so the canonical tests + pre-commit config (which reference
-# ``NUGET_CACHE_TOKEN``) don't break. New code should reference
-# ``MACHINE_PATH_TOKENS[0]`` or the ``"nuget"`` label.
-NUGET_CACHE_TOKEN = MACHINE_PATH_TOKENS[0][1]  # == ".nuget"
+# #26364 (tranche T7) : la COUCHE DE REDACTION sort dans le module NEUF et
+# PUR machine_paths_redact.py : l'organe lit les carnets et ecrit sur disque,
+# le module decide. Les noms extraits restent accessibles depuis l'organe :
+# rien ne change pour les scripts qui l'importent (pre-commit, voie rapide,
+# tests).
+if __package__:
+    from . import machine_paths_redact as _redact
+    from .machine_paths_redact import (
+        ALL_KEYS,
+        DATA_KEYS,
+        MACHINE_PATH_TOKENS,
+        NUGET_CACHE_TOKEN,
+        REDACTED_PATH,
+        STREAM_KEY,
+        USERNAME_MARKERS,
+        field_value as _field_value,
+        find_data_list_bounds as _find_data_list_bounds,
+        hit_value_spans as _hit_value_spans,
+        is_nuget_extension_banner as _is_nuget_extension_banner,
+        normalize_bs as _normalize_bs,
+        normalize_runtime_pids as _normalize_runtime_pids,
+        redact_drop_strategy as _redact_drop_strategy,
+        redact_line as _redact_line,
+    )
+else:
+    import machine_paths_redact as _redact
+    from machine_paths_redact import (
+        ALL_KEYS,
+        DATA_KEYS,
+        MACHINE_PATH_TOKENS,
+        NUGET_CACHE_TOKEN,
+        REDACTED_PATH,
+        STREAM_KEY,
+        USERNAME_MARKERS,
+        field_value as _field_value,
+        find_data_list_bounds as _find_data_list_bounds,
+        hit_value_spans as _hit_value_spans,
+        is_nuget_extension_banner as _is_nuget_extension_banner,
+        normalize_bs as _normalize_bs,
+        normalize_runtime_pids as _normalize_runtime_pids,
+        redact_drop_strategy as _redact_drop_strategy,
+        redact_line as _redact_line,
+    )
 
 # CLI category filter. ``None`` means "all categories". Set via
 # ``--category {nuget|pip|ipykernel|conda|hf|other|all}``. Module global so
@@ -199,231 +199,27 @@ NUGET_CACHE_TOKEN = MACHINE_PATH_TOKENS[0][1]  # == ".nuget"
 # test that mutates to ``{"pip"}``).
 ACTIVE_CATEGORIES = None
 
-# Username-bearing absolute-path markers — the actual PII payload. The
-# dotnet-interactive **tilde** variant (``~\.nuget\packages\...``) is the
-# ``%USERPROFILE%`` HOME *placeholder* and carries NONE of these, so it is
-# correctly left untouched (no username = no leak).
-USERNAME_MARKERS = ("Users\\", "Users/", "/home/")
-
-
-def _normalize_bs(text):
-    """Collapse doubled backslashes (``\\\\``) to single (``\\``).
-
-    C538-L1 — JSON re-serialization of sub-conversation-log strings (multi-
-    agent ``run_conversation()``, NotebookMaker orchestration, L495) doubles
-    every backslash of the embedded sub-notebook's pip output. Detection
-    tokens and the redaction loop's separator consume are single-bs; without
-    normalization, the doubled form bypasses both. Only used in-memory;
-    callers are responsible for the byte-fidelity choice (the redacted
-    output is written back via ``json.dumps`` re-encoding, which collapses
-    the doubled escapes to a clean single-bs representation).
-    """
-    if not isinstance(text, str):
-        return text
-    return text.replace("\\\\", "\\")
-
-# The stable placeholder used to replace the leaked username-bearing path
-# prefix. Carries no PII (no username marker), so is correctly re-detected
-# as **not** a leak on the next scan — making ``--apply-all`` idempotent.
-REDACTED_PATH = "<USER_PATH>"
-
-# Numeric process IDs that change on every kernel launch. Unlike the
-# username prefix (a stable per-worker leak) a PID is **per-execution**:
-# the same notebook re-executed twice emits two different
-# ``ipykernel_<N>`` temp paths, producing a spurious ``git diff`` even
-# after the username has been redacted. Normalizing the PID to a stable
-# placeholder makes the redacted output byte-identical across re-execs
-# (motivation: #10061 — the 10 notebooks sharing an ``ipykernel_<N>``
-# numeric churn). The PID carries no pedagogy, unlike the trailing
-# per-cell source hash (``<hash>.py``), which is stable per cell and is
-# left untouched. Currently scoped to the ipykernel family (the proven
-# churn source); ``/proc/<N>`` / ``pid=<N>`` are deferred to a follow-up
-# — they are rarer in notebook outputs and broader matching risks
-# normalizing legitimate numeric literals.
-_IPYKERNEL_PID_PATTERN = re.compile(r"ipykernel_\d+")
-
-
-def _normalize_runtime_pids(text):
-    """Replace per-execution numeric PIDs with stable placeholders.
-
-    Covers the ipykernel per-cell temp directory (``ipykernel_<N>``) so that
-    two re-executions of the same notebook redact to the same
-    ``ipykernel_<pid>`` form instead of differing on the PID. Applied after
-    the username-redaction loop in :func:`_redact_line`, so every caller of
-    the strip pipeline benefits from a single normalization site.
-    """
-    if not isinstance(text, str):
-        return text
-    return _IPYKERNEL_PID_PATTERN.sub("ipykernel_<pid>", text)
-
-# Output fields that can carry the leak:
-# - ``data["text/plain"]`` / ``data["text/html"]`` for ``display_data`` /
-#   ``execute_result`` outputs.
-# - top-level ``text`` for ``stream`` outputs (most Python ``UserWarning``
-#   / ``DeprecationWarning`` lines live in stderr ``text``).
-DATA_KEYS = ("text/plain", "text/html")
-STREAM_KEY = "text"
-ALL_KEYS = DATA_KEYS + (STREAM_KEY,)
+# --- Les adaptateurs d'etat ------------------------------------------------
+# ACTIVE_CATEGORIES reste un global de l'organe (les tests le mutent via
+# _smp.ACTIVE_CATEGORIES, et main le pose depuis --category). Les quatre
+# fonctions qui en dependent restent dans l'organe comme de fines
+# delegations : l'organe porte l'etat, le module decide.
 
 
 def _active_tokens():
-    """Return the list of ``(label, token)`` pairs to consider for detection.
-
-    ``None`` (default) means "all categories". Otherwise filter to those
-    whose label is in ``ACTIVE_CATEGORIES``.
-    """
-    if ACTIVE_CATEGORIES is None:
-        return list(MACHINE_PATH_TOKENS)
-    return [t for t in MACHINE_PATH_TOKENS if t[0] in ACTIVE_CATEGORIES]
+    return _redact.active_tokens(ACTIVE_CATEGORIES)
 
 
 def _has_leak(text):
-    """Return True if ``text`` (a str) carries a category-A username leak.
-
-    Path-based: requires BOTH a runtime cache-context token (nuget/pip/
-    ipykernel/conda/hf/other per ``MACHINE_PATH_TOKENS``) AND a username
-    absolute-path marker (``Users\\``, ``Users/``, ``/home/``). The tilde HOME
-    placeholder carries neither marker and is left untouched.
-
-    Normalizes ``\\\\`` to ``\\`` before matching (C538-L1) so double-bs
-    JSON-escaped paths (orchestration sub-conversation logs) are still
-    detected.
-    """
-    if not isinstance(text, str):
-        return False
-    norm = _normalize_bs(text)
-    if not any(token in norm for _, token in _active_tokens()):
-        return False
-    return any(marker in norm for marker in USERNAME_MARKERS)
-
-
-def _redact_line(text):
-    """Return ``text`` with the leaked username path prefix replaced by
-    ``<USER_PATH>``, preserving any trailing relative path (which carries
-    pedagogy: library/source-file/symbol name).
-
-    Strategy:
-    1. Locate the username marker substring (``C:\\Users\\<u>\\`` or
-       ``/Users/<u>/`` or ``/home/<u>/``).
-    2. Find the **next** ``\\`` or ``/`` AFTER the username marker that ends
-       a *runtime-distinct* leaf (one of the well-known cache tokens
-       ``.nuget\\``, ``AppData\\Roaming\\Python\\``,
-       ``AppData\\Local\\Temp\\ipykernel_``, ``.conda\\envs\\``,
-       ``.cache\\huggingface\\``, ``AppData\\Local\\Temp\\``), then keep
-       everything from that point onward.
-    3. Replace the username prefix (everything BEFORE that point) with
-       ``<USER_PATH>``.
-
-    Edge cases:
-    - Pure token lines without trailing relative path (e.g. ``Audio cree:
-      C:\\Users\\<u>\\AppData\\Local\\Temp\\test_audio.mp3``): the leaf
-      marker is ``AppData\\Local\\Temp\\`` and ``test_audio.mp3`` is the
-      trailing relative filename (kept verbatim).
-    - Multiple username markers in one line (rare, e.g. a HuggingFace
-      ``UserWarning`` whose message embeds both the pip AppData path AND
-      the HF cache path): **loop iteratively, scrub ALL occurrences**
-      (L499). Embedded URLs (e.g. ``https://example.com/C:/Users/foo/bar``)
-      do not contain a SECOND ``C:\\Users\\<u>\\`` segment, so the loop
-      is a no-op on real URLs.
-    - Double-backslash paths (C538-L1): a sub-conversation-log JSON
-      serialization doubles every backslash, producing
-      ``C:\\\\Users\\\\<u>\\\\...``. Normalized once at function entry
-      (``_normalize_bs``) to ``C:\\Users\\<u>\\...``, the standard loop
-      then consumes the username correctly and the redacted output
-      re-serializes to the canonical ``<USER_PATH>\\...`` form.
-    - The tilde HOME placeholder (``~\\.nuget\\packages\\...``) carries no
-      username marker so is rejected by ``_has_leak`` upstream; not touched.
-    """
-    if not isinstance(text, str):
-        return text  # defensive: caller invariant is ``_has_leak`` first.
-
-    # Normalize doubled backslashes once (C538-L1). Operates on the
-    # in-memory string; the byte-fidelity guarantee of the strip is
-    # preserved because the redacted output is always re-encoded via
-    # ``json.dumps`` at the substitution site (``strip_in_place``), which
-    # produces the canonical single-bs JSON form regardless of the input
-    # width.
-    text = _normalize_bs(text)
-
-    # Iterate leftmost-then-redact until no username marker remains (L499).
-    # A single line can legitimately carry multiple ``Users\<u>`` PII
-    # occurrences — e.g. a HuggingFace ``UserWarning`` whose text begins
-    # with the pip AppData path (Python origin) and then names the HF
-    # cache path (the data origin), both real ``Users\<u>`` leaks. We
-    # must scrub BOTH, not just the leftmost. Embedded-URL safety is
-    # preserved by the same loop: URLs of the form
-    # ``https://example.com/C:/Users/foo/bar`` do not contain a SECOND
-    # ``Users\<u>`` segment, so the second pass is a no-op on real URLs.
-    out = text
-    while True:
-        # Find the leftmost username marker.
-        leftmost_idx = -1
-        leftmost_marker_len = 0
-        for marker in USERNAME_MARKERS:
-            idx = out.find(marker)
-            if idx != -1 and (leftmost_idx == -1 or idx < leftmost_idx):
-                leftmost_idx = idx
-                leftmost_marker_len = len(marker)
-        if leftmost_idx == -1:
-            break  # no more leaks — done
-
-        # Advance past the *entire username segment* (including its trailing
-        # separator) so the username itself is dropped from the output. The
-        # username is the directory segment IMMEDIATELY after the marker
-        # (``Users\`` / ``Users/`` / ``/home/``) — it runs until the NEXT
-        # ``\\`` or ``/`` character.
-        after_marker = leftmost_idx + leftmost_marker_len  # points at ``<u>``
-        while after_marker < len(out) and out[after_marker] not in ("\\", "/"):
-            after_marker += 1
-        if after_marker < len(out) and out[after_marker] in ("\\", "/"):
-            after_marker += 1  # consume the trailing separator
-
-        # If the marker is preceded by a Windows drive letter ``X:\`` (or
-        # Unix ``/home/`` marker followed by extra path; here we just handle
-        # the drive-letter + leading-separator), consume the prefix so the
-        # output drops it too (cleaner anonymization: ``X:\Users\<u>\...``
-        # → ``<USER_PATH>\...``, matching the v1 first-occurrence convention).
-        # Pattern is ``[A-Z]:\`` or ``[A-Z]:/`` immediately before the marker.
-        drive_start = leftmost_idx
-        if leftmost_idx >= 3 and out[leftmost_idx - 1] == "\\" \
-                and out[leftmost_idx - 2] == ":" \
-                and out[leftmost_idx - 3].isalpha():
-            drive_start = leftmost_idx - 3  # consume ``X:\``
-
-        # Replace ``<prefix>Users\<u>\...`` with ``<prefix><USER_PATH>\...``.
-        # Preserve any bytes BEFORE ``drive_start`` (the second occurrence
-        # may be mid-line; bytes before it carry the first runtime prefix
-        # that we want to keep in the output).
-        out = out[:drive_start] + REDACTED_PATH + "\\" + out[after_marker:]
-    # Normalize per-execution PIDs (e.g. ``ipykernel_30104`` -> ``ipykernel_<pid>``)
-    # so two re-execs redact to the same form (no spurious diff). Applied after the
-    # username loop so the redacted trailing path is normalized too.
-    return _normalize_runtime_pids(out)
-
-
-def _field_value(out, key):
-    """Return the list/str value of output field ``key``, or None.
-
-    ``data["text/plain"|"text/html"]`` for display_data/execute_result;
-    top-level ``text`` for stream outputs. (A bare ``"text"`` key is
-    stream-specific in nbformat outputs — display_data nests text under
-    ``data``, so there is no collision with ``text/plain``.)
-    """
-    if key in DATA_KEYS:
-        data = out.get("data", {})
-        if not isinstance(data, dict):
-            return None
-        return data.get(key)
-    if key == STREAM_KEY:
-        return out.get(STREAM_KEY)
-    return None
+    return _redact.has_leak(text, ACTIVE_CATEGORIES)
 
 
 def _output_has_leak(blob):
-    """Return True if any element of a field value (list or str) leaks."""
-    if isinstance(blob, list):
-        return any(_has_leak(el) for el in blob)
-    return _has_leak(blob)
+    return _redact.output_has_leak(blob, ACTIVE_CATEGORIES)
+
+
+def _first_matching_label(text):
+    return _redact.first_matching_label(text, ACTIVE_CATEGORIES)
 
 
 def count_leak_lines(nb_path):
@@ -452,29 +248,6 @@ def count_leak_lines(nb_path):
     return n
 
 
-def _first_matching_label(text):
-    """Return the label (string part of the first ``(label, token)`` tuple
-    in ``MACHINE_PATH_TOKENS``) whose token is a substring of ``text``.
-
-    The ordering of ``MACHINE_PATH_TOKENS`` is the **priority order**: earlier
-    tokens are more specific (e.g. ``ipykernel`` precedes ``other`` because
-    an ipykernel-temp-path is also a Temp-path but the runtime distinction
-    matters for downstream strategy logic).
-
-    Normalizes ``\\\\`` to ``\\`` first (C538-L1) so double-bs
-    JSON-escaped paths still report their proper category (avoids a
-    spurious "" (no-match) fallback when a double-bs line leaked past
-    the v1 token guard).
-    """
-    if not isinstance(text, str):
-        return ""
-    norm = _normalize_bs(text)
-    for label, token in MACHINE_PATH_TOKENS:
-        if token in norm:
-            return label
-    return ""
-
-
 def find_leak_outputs(nb_path):
     """Return list of ``(cell_index, output_index, field_key)`` for leak outputs.
 
@@ -495,75 +268,6 @@ def find_leak_outputs(nb_path):
                 if _output_has_leak(_field_value(out, key)):
                     hits.append((ci, oi, key))
     return hits
-
-
-def _find_data_list_bounds(raw, key):
-    """Return list of ``(body_start, body_end)`` for each ``"<key>": [...]``
-    block in ``raw`` notebook JSON (JSON-string-aware bracket balancing).
-
-    Mirrors ``strip_probe_banner.py._find_text_html_list_bounds`` but
-    parameterized on the data key. ``body_start`` is the offset right after
-    the opening ``[``, ``body_end`` is the closing ``]`` (exclusive).
-
-    JSON-string-awareness is essential: ``]`` inside a JSON string literal
-    (e.g. a path with a bracket, or a JS array literal the kernel may embed)
-    must not prematurely close the list.
-    """
-    blocks = []
-    head_pat = re.compile(r'"' + re.escape(key) + r'"\s*:\s*\[')
-    for head in head_pat.finditer(raw):
-        body_start = head.end()
-        depth = 1
-        i = body_start
-        in_string = False
-        escape_next = False
-        while i < len(raw):
-            ch = raw[i]
-            if escape_next:
-                escape_next = False
-                i += 1
-                continue
-            if in_string:
-                if ch == "\\":
-                    escape_next = True
-                elif ch == '"':
-                    in_string = False
-                i += 1
-                continue
-            if ch == '"':
-                in_string = True
-                i += 1
-                continue
-            if ch == "[":
-                depth += 1
-            elif ch == "]":
-                depth -= 1
-                if depth == 0:
-                    blocks.append((body_start, i))
-                    break
-            i += 1
-    return blocks
-
-
-def _redact_drop_strategy(decoded, label):
-    """Return ``(new_decoded_str, strategy)`` for a leak-bearing decoded
-    element belonging to category ``label``.
-
-    - For ``"nuget"`` (the canonical merged #6563/#6567 path): ``DROP``
-      (return ``None`` to signal full removal).
-    - For all other categories: ``REDACT`` (return the redacted string;
-      the caller will substitute the JSON-encoded element with the redacted
-      encoding).
-
-    The NuGet DROP behaviour is FROZEN — backwards-compat with the
-    already-merged #6567 batch, which replaced leak-bearing elements with
-    empty strings (drop_in_place semantics). Changing NuGet to REDACT would
-    re-introduce non-empty strings into the 8 already-shipped notebooks,
-    dirtying their diff and forcing a no-op follow-up cleanup.
-    """
-    if label == "nuget":
-        return (None, "drop")
-    return (_redact_line(decoded), "redact")
 
 
 def strip_in_place(nb_path):
@@ -593,7 +297,7 @@ def strip_in_place(nb_path):
     if not hits:
         return (0, 0)
 
-    with open(nb_path, encoding="utf-8") as f:
+    with open(nb_path, encoding="utf-8", newline="") as f:
         text = f.read()
 
     try:
@@ -622,8 +326,11 @@ def strip_in_place(nb_path):
             str_targets.append((key, v))
 
     for key, leak_str in reversed(str_targets):
+        allowed_spans = _hit_value_spans(new_text, hits)
         for m in list(str_pat.finditer(new_text)):
             if m.group(1) != key:
+                continue
+            if (m.start(2) - 1, m.end(2) + 1) not in allowed_spans:
                 continue
             raw_value = m.group(2)
             try:
@@ -658,6 +365,9 @@ def strip_in_place(nb_path):
     # --- List-form (the observed shape for ``text/plain`` text outputs) ---
     for key in ALL_KEYS:
         blocks = _find_data_list_bounds(new_text, key)
+        allowed_spans = _hit_value_spans(new_text, hits)
+        blocks = [(start, end) for start, end in blocks
+                  if (start - 1, end + 1) in allowed_spans]
         # Filter to blocks containing at least one leak-bearing element.
         leak_blocks = []
         for body_start, body_end in blocks:
@@ -681,7 +391,8 @@ def strip_in_place(nb_path):
             edit_spans = []  # (start, end, replacement_text) for REPLACE; or
                              # (start, end, None) for DROP
             replaced_here = 0
-            for em in elems:
+            dropped = []
+            for index, em in enumerate(elems):
                 try:
                     decoded = json.loads('"' + em.group(1) + '"')
                 except json.JSONDecodeError:
@@ -691,25 +402,8 @@ def strip_in_place(nb_path):
                 replaced_here += 1
                 label = _first_matching_label(decoded)
                 replacement, _strat = _redact_drop_strategy(decoded, label)
-                # Determine the boundary to remove/replace (trailing comma
-                # for non-final elements, leading comma for final, or
-                # entire list for single-element).
                 if replacement is None:
-                    # DROP — same boundary rules as before:
-                    after = em.end()
-                    tail_match = re.match(r'\s*,', body[after:])
-                    if tail_match:
-                        edit_spans.append(
-                            (em.start(), after + tail_match.end(), None))
-                    else:
-                        before = em.start()
-                        pre_match = re.search(r',\s*$', body[:before])
-                        if pre_match:
-                            edit_spans.append(
-                                (pre_match.start(), em.end(), None))
-                        else:
-                            edit_spans.append(
-                                (em.start(), em.end(), None))
+                    dropped.append(index)
                 else:
                     # REDACT — keep the element position + comma, just swap
                     # the JSON-encoded string. Byte-identical when the
@@ -726,13 +420,32 @@ def strip_in_place(nb_path):
             if not replaced_here:
                 continue
 
+            # Delete each contiguous run as one unit. A final run consumes
+            # its leading comma; other runs consume their trailing comma.
+            # Choosing separators per element would overlap for adjacent
+            # drops and could leave a dangling comma in the resulting JSON.
+            run_start = 0
+            while run_start < len(dropped):
+                run_end = run_start
+                while (run_end + 1 < len(dropped)
+                       and dropped[run_end + 1] == dropped[run_end] + 1):
+                    run_end += 1
+                first, last = dropped[run_start], dropped[run_end]
+                start, end = elems[first].start(), elems[last].end()
+                if last + 1 < len(elems):
+                    end += re.match(r'\s*,', body[end:]).end()
+                elif first > 0:
+                    start = re.search(r',\s*$', body[:start]).start()
+                edit_spans.append((start, end, None))
+                run_start = run_end + 1
+
             # Apply edits in REVERSE body-offset order so earlier offsets
             # remain valid. REDACT swaps the element content with no
             # boundary manipulation (the element stays inline; the comma
             # stays inline). DROP removes the element and the trailing /
             # preceding comma.
             new_body = body
-            for start, end, replacement_text in reversed(edit_spans):
+            for start, end, replacement_text in reversed(sorted(edit_spans)):
                 if replacement_text is None:
                     # DROP
                     new_body = new_body[:start] + new_body[end:]
@@ -769,14 +482,15 @@ def iter_notebooks(nb_root):
 def main():
     global ACTIVE_CATEGORIES
     parser = argparse.ArgumentParser(
-        description="Strip machine-username path leaks from notebook outputs. "
+        description="Strip machine-dependent path leaks from notebook outputs. "
                     "Covers 8 runtime-category leaks: nuget (dotnet-interactive), "
                     "pip (CPython AppData\\Roaming\\Python), ipykernel (per-cell "
                     "temp file warnings), conda (.conda\\envs), hf (HuggingFace "
                     "cache warnings), python (user-local interpreter under "
                     "AppData\\Local\\Programs), miniconda (conda envs under "
                     "miniconda3\\envs), windowsapps (Microsoft Store Python "
-                    "launcher). Path-based detection."
+                    "launcher). Path-based detection plus the standalone "
+                    "NuGet extension banner."
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--scan", metavar="PATH",
@@ -864,7 +578,6 @@ def main():
 
     if args.check and total_found > 0:
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

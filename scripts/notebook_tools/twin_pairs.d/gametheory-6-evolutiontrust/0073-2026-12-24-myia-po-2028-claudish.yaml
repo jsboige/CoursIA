@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: ff34f121638b72836ba3dfb9ce795dfdc73e7ddb
+csharp_sha: dbe9e14e62e4afdbd6ee0784d1e237907487465b
+content_python_sha: 1d21698607f33dd728e03417de4ada20d5d5ee811b4e64b451b1563eeb842e75
+content_csharp_sha: abcdcfd4562cc5d26a16e01a179905bce12fb8f5bcfbfcd43ee97e09182c96ac
+rust_sha: e6804e5b3994639d49312327aee3237023e099ac
+content_rust_sha: c3ab1bf3dabbebf28db01660847edfd67e6686cd13091207867afdafe58e9c99
+reason: 'liens de navigation vers le jumeau Rust cote C# apres la fusion de #34254,
+  markdown seul'
+audit_kind: manual

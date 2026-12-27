@@ -37,6 +37,19 @@ applique sans adaptation --
   variante d'emission du facteur ENFANT, a marginales appariees exactement --
   critere « structure generative conditionnelle ». Le plancher de Bayes de
   l'enfant conditionnel se lit avec :func:`conditional_child_floor`.
+- :class:`ConditionalStateBench` : l'ETAT CACHE de l'enfant est une ROTATION
+  du token observe du parent (regime de la troisieme passe, #20071) -- la
+  structure conditionnelle y est NECESSAIRE pour predire la cible, ce que la
+  variante d'emission n'est pas.
+
+Garde d'independance des facteurs : deux generateurs de MEME classe drawant
+depuis le meme flux d'uniformes partagent leur trajectoire d'etats caches
+integralement (mesure, 2026-10-26 : ``Mess3 x Mess3`` de meme graine ->
+etats caches IDENTIQUES et ``I(obs_a ; obs_b) = 0,677 nats``, contre
+``0,0001 nats`` des que les graines diffèrent). Un banc « factorise » dont
+les deux facteurs sont ainsilies n'est plus un banc factorise : c'est le
+controle qui s'effondre. :meth:`FactoredBench.sample` refuse donc ce cas
+(voir :func:`_classe_effective`).
 """
 
 from __future__ import annotations
@@ -53,6 +66,23 @@ class ProcessError(ValueError):
     """Erreur de parametrage ou d'usage d'un generateur du banc."""
 
 
+def _classe_effective(process: object) -> Tuple[str, type]:
+    """Classe qui determine la FACON dont un generateur consomme le RNG.
+
+    Deux generateurs ne consomment le flux d'uniformes de la meme face que si
+    leur classe effective coincide. Pour un generateur nu, c'est sa classe ;
+    pour un wrapper :class:`NoisedChannel`, c'est le couple (wrapper, classe
+    emballee) -- le wrapper delègue la loi au generateur emballe, et c'est la
+    loi qui fixe le patron de tirage (branche Moore ou Mealy). Mesure du
+    2026-10-26 : ``Noised(Mess3) x Noised(RRXOR)`` a graine identique donne
+    ``I = 0,0001 nats`` (sain) la ou ``Noised(Mess3) x Noised(Mess3)`` donne
+    ``I = 1,0986 nats`` (couple, etats identiques).
+    """
+    if isinstance(process, NoisedChannel):
+        return ("noised", type(process.wrapped))
+    return ("direct", type(process))
+
+
 @dataclass(frozen=True)
 class Mess3_ObsCoupled:
     """Mess3 legacy : 3 etats caches en cycle, emissions GAUSSIENNES 1D.
@@ -67,8 +97,9 @@ class Mess3_ObsCoupled:
     signaux continus, mais il NE REMPLACE PAS le Mess3 canonique
     (:class:`Mess3`) pour les tests de belief-state learning.
 
-    Reference : voir :class:`Mess3` (Marzen & Crutchfield 2017 [20] du
-    papier 2405.15943).
+    Reference : voir :class:`Mess3` (banc de la famille Mess3) et
+    :class:`Mess3Marzen` (le Mess3 publie par Marzen & Crutchfield 2017,
+    ref. [20] du papier 2405.15943).
     """
 
     stay: float = 0.95
@@ -135,24 +166,34 @@ class Mess3_ObsCoupled:
 
 @dataclass(frozen=True)
 class Mess3Canonical:
-    """Mess3 canonique (Marzen & Crutchfield 2017) : POMDP a 3 etats
-    caches en cycle + emissions ternaires DISCRETES non-couplees a l'etat.
+    """Banc a 3 etats caches en cycle + emissions ternaires DISCRETES (famille Mess3).
 
-    Conformite au papier 2405.15943 §2.2 : l'observation est emise avec une
-    matrice d'emission E[y | s] qui n'est ni deterministe (sinon obs = etat)
-    ni diagonalement dominante (sinon obs ~ etat avec peu de bruit). On
-    prend E[y | s] = (1/3 + delta) sur la diagonale + (1/3 - delta)/(n-1)
-    hors diagonale, avec delta = 0.2 (regime intermediaire ou le belief
-    vit dans le 2-simplexe sans s'effondrer en Dirac).
+    Ce generateur garde le nom historique « canonique » (#16225), mais ce
+    n'est **pas** le Mess3 de Marzen & Crutchfield 2017 : il en partage
+    l'architecture (3 etats caches, alphabet ternaire, l'observation ne
+    revele pas l'etat), pas la dynamique.
 
-    L'observation est un indice dans {0, 1, 2} : alphabet ternaire.
-    L'etat cache reste dans {0, 1, 2}. La persistance p_stay = 0.95 assure
-    que les trajectoires sont longues (coherence temporelle du belief).
+    - Transition **cyclique orientee** : rester avec ``stay`` (0,95), sinon
+      avancer a l'etat ``(i + 1) mod n``. Le Mess3 publie a une transition
+      **symetrique** ``M = [[y, x, x], [x, y, x], [x, x, y]]``, ``y = 1 - 2x``.
+    - Emission depuis l'etat **courant** (emettre, puis transiter), de
+      diagonale ``emission_diag`` (0,5) et ``(1 - emission_diag) / (n - 1)``
+      hors diagonale. Le Mess3 publie emet depuis l'etat d'**arrivee**, de
+      diagonale ``alpha``.
 
-    Reference :
-    - Marzen & Crutchfield 2017, "Inference, Prediction, and Animats",
-      ref [20] du papier 2405.15943.
-    - arXiv:2405.15943 §2.2 (geometrie de croyance dans le simplexe).
+    Les dimensions publiees par Marzen (Fig. 1 : 1,8 et 1,9) ne valent donc
+    pas pour ce banc. Le generateur conforme au papier est
+    :class:`Mess3Marzen` ; la mesure de dimension vit dans
+    :mod:`ict.belief_dimension` (#29820).
+
+    Ce banc reste un processus cache valide et non degenere (#16225 en a
+    regle l'observabilite) : l'observation est un indice dans {0, 1, 2},
+    l'etat cache aussi, et la croyance vit dans le 2-simplexe sans
+    s'effondrer en Dirac.
+
+    Reference : arXiv:2405.15943 §2.2 (geometrie de croyance dans le
+    simplexe), dont la ref. [20] est Marzen & Crutchfield 2017, *Nearly
+    maximally predictive features and their dimensions*, arXiv:1702.08565.
     """
 
     stay: float = 0.95
@@ -242,6 +283,103 @@ class Mess3Canonical:
 # Le banc gaussien historique reste disponible sous son nom explicite
 # ``Mess3_ObsCoupled`` pour les comparaisons de probe sur signaux continus.
 Mess3 = Mess3Canonical  # noqa: F811 — un seul generateur Mess3 par defaut
+
+
+@dataclass(frozen=True)
+class Mess3Marzen:
+    """Mess3 conforme a Marzen & Crutchfield 2017 (App. A, Fig. 1 et 3).
+
+    Chaine cachee a 3 etats, transition symetrique et emission ternaire
+    depuis l'etat d'**arrivee** (Jurgens & Crutchfield 2021, Eq. 16) :
+
+    - ``M = [[y, x, x], [x, y, x], [x, x, y]]``, ``y = 1 - 2x`` ;
+    - ``E[s', y] = alpha`` si ``y == s'``, sinon ``beta = (1 - alpha) / 2`` ;
+    - tenseur d'aretes ``W[s, s', y] = M[s, s'] E[s', y]``, egal entree par
+      entree aux matrices ``T(y)`` imprimees par Marzen.
+
+    Deux lectures de ces matrices. Elles sont stochastiques en **colonnes**
+    chez Marzen (« given the current state », App. A) : l'emission y est
+    portee par l'etat de **depart**, et le tenseur de leur automate est la
+    transposee ``W[s, s', y] = M[s, s'] E[s, y]`` -- celle que
+    :func:`ict.belief_dimension.nond` prend pour ``nond``. Les deux lectures
+    definissent le **meme processus observe** (chaine cachee decalee d'un
+    pas) ; leurs ensembles de croyances sont images affines l'un de l'autre
+    par ``eta -> eta M`` ; si ``x != 1/3``, cette transformation est
+    inversible et les dimensions sont egales. Le temoin
+    ``test_mess3_two_readings_same_process`` fige ces deux faits.
+
+    Fig. 1 (milieu) : ``x = 0.15, alpha = 0.6`` ; Fig. 1 (droite) :
+    ``x = 0.05, alpha = 0.6``. Deux degenerescences a connaitre (Jurgens §V) :
+    a ``x = 1/3`` les mises a jour sont constantes (ensemble de croyances
+    fini), a ``alpha = 1/3`` elles sont identiques (un seul point fixe).
+    """
+
+    x: float = 0.15
+    alpha: float = 0.6
+    n_states: int = 3
+    name: str = "mess3_marzen"
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.x <= 0.5:
+            raise ProcessError(f"x doit etre dans [0, 1/2], recu {self.x}")
+        if not 0.0 <= self.alpha <= 1.0:
+            raise ProcessError(f"alpha doit etre dans [0, 1], recu {self.alpha}")
+        if self.n_states != 3:
+            raise ProcessError("Mess3Marzen est defini pour 3 etats")
+
+    def transition_matrix(self) -> Array:
+        """M[s, s'] = P(s_{t+1} = s' | s_t = s) : y sur la diagonale, x ailleurs."""
+        m = np.full((3, 3), self.x)
+        np.fill_diagonal(m, 1.0 - 2.0 * self.x)
+        return m
+
+    def emission_matrix(self) -> Array:
+        """E[s', y] = P(y_t = y | s_{t+1} = s') : alpha sur la diagonale."""
+        e = np.full((3, 3), (1.0 - self.alpha) / 2.0)
+        np.fill_diagonal(e, self.alpha)
+        return e
+
+    def stationary(self) -> Array:
+        return np.full(3, 1.0 / 3.0)
+
+    def edge_tensor(self) -> Array:
+        """W[s, s', y] = M[s, s'] E[s', y] (convention Mealy de ``build_msp``)."""
+        return self.transition_matrix()[:, :, None] * self.emission_matrix()[None, :, :]
+
+    def sample(self, n: int, seed: int) -> Tuple[Array, Array]:
+        """Echantillonne n pas : ``s_{t+1} ~ M[s_t]``, puis ``y_t ~ E[s_{t+1}]``.
+
+        Rend (etats d'arrivee, observations) en indices entiers.
+        """
+        rng = np.random.default_rng(seed)
+        m = self.transition_matrix()
+        e = self.emission_matrix()
+        states = np.empty(n, dtype=np.int64)
+        obs = np.empty(n, dtype=np.int64)
+        s = rng.choice(3, p=self.stationary())
+        for k in range(n):
+            s = rng.choice(3, p=m[s])
+            states[k] = s
+            obs[k] = rng.choice(3, p=e[s])
+        return states, obs
+
+    def beliefs(self, obs: Array) -> Array:
+        """Filtration exacte : belief[k] = P(s_{k+1} | obs_{0..k}), forme (T, 3)."""
+        if obs.ndim != 1:
+            raise ProcessError("Mess3Marzen.beliefs attend une serie 1D")
+        if not np.all(np.isin(obs, np.arange(3))):
+            raise ProcessError("observations doivent etre dans {0, 1, 2}")
+        w = self.edge_tensor()
+        out = np.empty((len(obs), 3))
+        b = self.stationary()
+        for k in range(len(obs)):
+            v = b @ w[:, :, int(obs[k])]
+            z = v.sum()
+            if z <= 0.0:
+                raise ProcessError(f"vraisemblance nulle au pas {k}")
+            b = v / z
+            out[k] = b
+        return out
 
 
 @dataclass(frozen=True)
@@ -606,7 +744,39 @@ class FactoredBench:
 
     # --- generation jointe --------------------------------------------------
     def sample(self, n: int, seed_a: int, seed_b: int) -> Dict[str, Array]:
-        """Echantillonne les deux facteurs independamment ; trajectoires et observations jointes."""
+        """Echantillonne les deux facteurs independamment ; trajectoires et observations jointes.
+
+        **Garde d'independance.** Deux generateurs qui consomment le flux
+        d'uniformes de la meme face -- meme classe effective, cf.
+        :func:`_classe_effective` -- et qui recoivent la MEME graine
+        partagent leur trajectoire d'etats caches : le banc « factorise » ne
+        l'est plus. Mesure du 2026-10-26 (60 000 pas) :
+
+        - ``Mess3 x Mess3``, meme graine : etats caches **identiques**,
+          ``I(obs_a ; obs_b) = 0,677 nats`` -- le « controle independant »
+          d'une campagne est alors le banc le plus ENTRELACE de la campagne ;
+        - ``Mess3 x Mess3``, graines distinctes : ``I = 0,0001 nats`` ;
+        - ``Mess3(stay=0,95) x Mess3(stay=0,80)``, meme graine :
+          ``I = 0,533 nats`` -- la decalage de parametres n'a pas assez de
+          sens pour decouler les flux ;
+        - ``Mess3 x RRXOR``, meme graine : ``I = 0,000002 nats`` -- les
+          generateurs de classes differentes consomment le flux différemment,
+          le cas est sain sans garde.
+
+        Le cas pathologique est donc refuse, plutot que laisse produire un
+        « controle » qui ne controle rien.
+        """
+        if seed_a == seed_b and _classe_effective(self.factor_a) == _classe_effective(
+            self.factor_b
+        ):
+            raise ProcessError(
+                "graines identiques pour deux generateurs de meme classe effective "
+                f"({type(self.factor_a).__name__} / {type(self.factor_b).__name__}) : "
+                "les deux facteurs partageraient le flux d'uniformes et leurs etats "
+                "caches seraient identiques (mesure : I(obs_a ; obs_b) = 0,677 nats "
+                "sur Mess3 x Mess3), donc le banc ne serait plus factorise. "
+                "Utilisez deux graines distinctes pour les deux facteurs."
+            )
         sa, oa = self.factor_a.sample(n, seed_a)
         sb, ob = self.factor_b.sample(n, seed_b)
         return {
@@ -809,6 +979,168 @@ class ConditionalBench:
                 raise ProcessError(f"vraisemblance nulle au pas {k}")
             b = w / z
             out[k] = b
+        joint = np.einsum("ti,tj->tij", belief_a, out)
+        return {"belief_a": belief_a, "belief_b": out, "belief_joint": joint}
+
+
+@dataclass(frozen=True)
+class ConditionalStateBench:
+    """Banc a deux facteurs dont l'ETAT CACHE de l'enfant est une ROTATION
+    du token OBSERVE du parent (regime generatif #20071, troisieme passe).
+
+    Pourquoi un regime de plus alors que :class:`ConditionalBench` existe
+    deja. Mesure sur le banc a variante d'EMISSION (``kappa = 0.28``,
+    20 000 pas, graines distinctes pour les deux facteurs) : le token du
+    parent n'explique **presque rien** de la variance de la CIBLE
+    ``belief_b`` (sonde lineaire token -> belief_b, ``R2 = -0,0002``).
+    Autrement dit, la structure conditionnelle **n'est pas necessaire** pour
+    predire la cible : un modele qui l'ignore est aussi bon, et
+    l'``additivity_gap`` nul mesure dans les deux passes precedentes
+    (#20091, #21652) est la **bonne** reponse de ce banc -- aucun budget
+    d'entrainement ne le change. C'est le banc qui manquait, pas la metrique.
+
+    (La valeur de ``+0,046`` lue dans une premiere version de cette mesure
+    venait de graines IDENTIQUES pour les deux facteurs : les etats caches
+    de l'enfant etaient alors ceux du parent, et la valeur mesurait ce
+    couplage-la, pas la variante d'emission. Corrigee depuis.)
+
+    Ici l'etat cache de l'enfant EST une rotation du token du parent :
+
+        s_enfant[t] = (token[t] + decalage) mod q
+
+    La rotation est une bijection, donc la marginale d'etat de l'enfant
+    reste celle des tokens du parent (uniforme) ; l'emission de l'enfant est
+    inchangee, donc sa marginale d'OBSERVATION reste elle aussi inchangee :
+    **les marginales restent appariees** avec le controle independant, qui
+    fait suivre a l'enfant sa propre chaine (meme marginale d'etat, meme
+    matrice d'emission).
+
+    Consequence mesurable : la croyance exacte de l'enfant vaut
+
+        belief_b[t] = e_{s_enfant[t]} = e_{(token[t] + decalage) mod q}
+
+    -- elle est **entierement** determinee par le token (R2 = +1,000, prime
+    conditionnelle I(token ; etat) = log q exactement, le plafond). La
+    lecture de l'enfant par le modele n'a donc **aucune autre route** que la
+    direction du parent : le recouvrement des sous-espaces de coefficients
+    devient structurel, et l'``additivity_gap`` peut enfin sortir de la
+    bande du temoin.
+
+    Contraintes de construction : parent a tokens equiprobables SUR LE MEME
+    ALPHABET que l'enfant (le token doit indexer la rotation), enfant Moore
+    parametre, q >= 3.
+    """
+
+    parent: object
+    child: object
+    shift: int = 1
+    name: str = "bench_conditionnel_etat"
+
+    def __post_init__(self) -> None:
+        for attr in ("sample", "beliefs", "n_states", "name"):
+            if not hasattr(self.parent, attr):
+                raise ProcessError(
+                    f"parent {type(self.parent).__name__} n'expose pas '{attr}' : incompatible"
+                )
+        for attr in ("sample", "beliefs", "n_states", "name", "transition_matrix", "stationary", "emission_matrix"):
+            if not hasattr(self.child, attr):
+                raise ProcessError(
+                    f"enfant {type(self.child).__name__} n'expose pas '{attr}' : "
+                    "ConditionalStateBench exige un processus Moore parametre"
+                )
+        e = np.asarray(self.child.emission_matrix(), dtype=np.float64)
+        if e.shape[1] < 3:
+            raise ProcessError(
+                f"rotation definie pour au moins 3 symboles, recu {e.shape[1]}"
+            )
+        pi_tok = _token_marginal(self.parent)
+        q = e.shape[1]
+        if not np.allclose(pi_tok, 1.0 / pi_tok.size, atol=1e-9):
+            raise ProcessError(
+                "marginales appariees exigees : les tokens du parent ne sont pas "
+                f"equiprobables ({np.round(pi_tok, 4).tolist()})"
+            )
+        if pi_tok.size != q:
+            raise ProcessError(
+                f"parent ({pi_tok.size} symboles) et enfant ({q} symboles) : "
+                "le token parent doit indexer la rotation de l'etat de l'enfant"
+            )
+        if not 0 <= self.shift < q:
+            raise ProcessError(f"decalage {self.shift} hors de [0, {q})")
+
+    @property
+    def n_states(self) -> int:
+        """Nombre d'etats caches JOINT (parent x enfant), comme FactoredBench."""
+        return self.parent.n_states * self.child.n_states
+
+    def state_from_token(self, tokens: Array) -> Array:
+        """L'etat cache de l'enfant : rotation du token du parent."""
+        q = np.asarray(self.child.emission_matrix()).shape[1]
+        return (np.asarray(tokens, dtype=np.int64) + int(self.shift)) % q
+
+    def marginal_state(self) -> Array:
+        """Marginale de l'etat cache de l'enfant : celle des tokens (uniforme)."""
+        q = np.asarray(self.child.emission_matrix()).shape[1]
+        return np.full(q, 1.0 / q)
+
+    def marginal_child_observations(self) -> Array:
+        """Marginale d'OBSERVATION de l'enfant : E appliquee a la marginale d'etat.
+
+        C'est la grandeur a apparier avec le controle independant : elle ne
+        depend pas du decalage (rotation = bijection), donc les deux bancs
+        ont EXACTEMENT la meme marginale d'observation.
+        """
+        e = np.asarray(self.child.emission_matrix(), dtype=np.float64)
+        return e @ self.marginal_state()
+
+    def sample(self, n: int, seed_parent: int, seed_child: int) -> Dict[str, Array]:
+        """Trajectoire jointe : parent inchange, etat de l'enfant = rotation du token.
+
+        L'etat cache de l'enfant est **entierement** determine par le token
+        observe ; seule l'observation de l'enfant est bruitee (matrice
+        d'emission inchangee), donc la marginale d'observation de l'enfant
+        reste celle du banc independant.
+        """
+        if n < 1:
+            raise ProcessError("ConditionalStateBench.sample attend n >= 1")
+        _, obs_a = self.parent.sample(n, seed_parent)
+        states_b = self.state_from_token(obs_a)
+        e = np.asarray(self.child.emission_matrix(), dtype=np.float64)
+        rng = np.random.default_rng(seed_child + 10_003)
+        obs_b = np.empty(n, dtype=np.int64)
+        for t in range(n):
+            obs_b[t] = rng.choice(e.shape[1], p=e[states_b[t]])
+        return {
+            "obs_a": obs_a,
+            "obs_b": obs_b,
+            "states_a": None,
+            "states_b": states_b,
+            "variant_tokens": obs_a.copy(),
+        }
+
+    def beliefs(self, obs_a: Array, obs_b: Array) -> Dict[str, Array]:
+        """Beliefs EXACTS des deux facteurs.
+
+        Parent : filtration propre, inchangee.
+
+        Enfant : l'etat est une rotation du token OBSERVE, donc la loi
+        a priori de l'etat de l'enfant au pas ``t`` est un Dirac sur
+        ``(obs_a[t] + decalage) mod q`` ; l'observation de l'enfant ne peut
+        que confirmer ce Dirac (elle en est une lecture bruitee). La
+        croyance exacte de l'enfant est donc ``e_{rotation(token)}`` -- elle
+        ne depend que du token, ce qui est le point du regime.
+        """
+        if obs_a.ndim != 1 or obs_b.ndim != 1 or len(obs_a) != len(obs_b):
+            raise ProcessError("beliefs attend deux series 1D de meme longueur")
+        q = np.asarray(self.child.emission_matrix()).shape[1]
+        if not np.all(np.isin(obs_a, np.arange(q))):
+            raise ProcessError("tokens parents hors alphabet de l'enfant")
+        if not np.all(np.isin(obs_b, np.arange(q))):
+            raise ProcessError(f"observations enfant hors alphabet {{0..{q - 1}}}")
+        belief_a = self.parent.beliefs(obs_a)
+        out = np.zeros((len(obs_b), q), dtype=np.float64)
+        etats = self.state_from_token(obs_a)
+        out[np.arange(len(obs_b)), etats] = 1.0
         joint = np.einsum("ti,tj->tij", belief_a, out)
         return {"belief_a": belief_a, "belief_b": out, "belief_joint": joint}
 

@@ -1,0 +1,11 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: 003be1c7e023b9386189d7156f3254a245e8dff1
+csharp_sha: 68630dd1addd044e0922bb6c241089578c7defaa
+content_python_sha: fdeaf3cfc05666f405ed3abeca238b90792e7bb342f72b978e06faa8af4d5eee
+content_csharp_sha: 419551ae6eb125186d77b16e0e6c94e1f5caced39f8dae542e42ed5930348ac2
+reason: '#31825 : Python seul lit le jeu de reponses LLM fige (#29577) avant le cache
+  du siege et le service ; prose 0/20/28/30 realignee sur le rejeu du 16/12 ; cellule
+  25 marquee kernel-drift machine. Asymetrie declaree dans known_differences (dependance
+  au siege : #32431). C# non modifie (titres de sections compares).'
+audit_kind: manual

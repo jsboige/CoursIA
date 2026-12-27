@@ -1,0 +1,285 @@
+# Conformite differentielle du triplet GameTheory-04g (Supermodularite et
+# treillis des equilibria).
+#
+# Le carnet Rust (kernel `evcxr`, `std` seul — aucun `:dep`, aucune crate)
+# rejoue exactement les memes matrices et les memes calculs que le jumeau
+# Python (NumPy) : tests de supermodularite et de differences croissantes,
+# correspondances de meilleure reponse, treillis des equilibria purs,
+# balayage en theta et Gale-Shapley. Le jumeau Python porte une
+# cellule brute de vignette en tete : ses index valent ceux du Rust + 1.
+# Le C# a son propre decoupage et n'est pas
+# compare ici (conformance Rust = Python + Rust, comme l'exige le schema).
+# Les formateurs Rust (py_bool, py_tuple2, py_list_tuples, py_list_br,
+# py_dict_str) reproduisent le repr Python, donc les sorties se lisent
+# cote a cote. Les trois figures (cellules 10, 20, 27) sont des SVG ecrits
+# a la main cote Rust contre Matplotlib cote Python : le contenu est le
+# meme (profils, meet/join, aretes de Hasse, courbes en escalier), la
+# geometrie n'est pas une grandeur comparee — declare ABSENT cote Python
+# pour les mesures propres aux sorties Rust, et les grandeurs pivots sont
+# mesurees sur les cellules 5, 13, 18, 25, 32.
+- name: "GameTheory-04g Supermodularity / Lattices"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04g-Supermodularite-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04g-Supermodularite-Rust.ipynb
+  measures:
+    - id: standard_supermodular
+      description: "Le jeu standard/modernisation est supermodulaire"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "standard / modernisation : supermodulaire=(True|False)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "standard / modernisation : supermodulaire=(True|False)"
+          transform: text
+    - id: standard_violations
+      description: "Nombre de violations (supermodularite, differences croissantes) du jeu standard"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "standard / modernisation : supermodulaire=True  \\| differences croissantes=True  \\| violations=\\((\\d+), (\\d+)\\)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "standard / modernisation : supermodulaire=True  \\| differences croissantes=True  \\| violations=\\((\\d+), (\\d+)\\)"
+          transform: text
+    - id: cournot_violations
+      description: "Seconde composante du compteur de violations de Cournot (differences croissantes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\(\\d+, (\\d+)\\)"
+          transform: int
+        rust:
+          cell: 5
+          pattern: "Cournot : supermodulaire=False \\| differences croissantes=False \\| violations=\\(\\d+, (\\d+)\\)"
+          transform: int
+    - id: adoption_br
+      description: "Correspondance de meilleure reponse de l'adoption (compléments)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "BR\\(b\\), pour b = 0\\.\\.1 : (\\[.*\\])"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "BR\\(b\\), pour b = 0\\.\\.1 : (\\[.*\\])"
+          transform: text
+    - id: cournot_br
+      description: "Correspondance de meilleure reponse de Cournot (substituts)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "BR\\(b\\), pour b = 0\\.\\.9 : (\\[.*\\])"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "BR\\(b\\), pour b = 0\\.\\.9 : (\\[.*\\])"
+          transform: text
+    - id: equilibria_list
+      description: "Liste des equilibria purs du jeu standard"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "Equilibria purs        : (\\[.*\\])"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "Equilibria purs        : (\\[.*\\])"
+          transform: text
+    - id: equilibria_count
+      description: "Nombre d'equilibria purs du jeu standard"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "Nombre d'equilibria    : (\\d+)"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "Nombre d'equilibria    : (\\d+)"
+          transform: int
+    - id: smallest_equilibrium
+      description: "Plus petit equilibre du jeu standard"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "Plus petit equilibre   : (\\(\\d+, \\d+\\))"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "Plus petit equilibre   : (\\(\\d+, \\d+\\))"
+          transform: text
+    - id: largest_equilibrium
+      description: "Plus grand equilibre du jeu standard"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "Plus grand equilibre   : (\\(\\d+, \\d+\\))"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "Plus grand equilibre   : (\\(\\d+, \\d+\\))"
+          transform: text
+    - id: meet_12_21
+      description: "meet de (1,2) et (2,1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\(1, 2\\) \\^ \\(2, 1\\) = (\\(\\d+, \\d+\\))"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\(1, 2\\) \\^ \\(2, 1\\) = (\\(\\d+, \\d+\\))"
+          transform: text
+    - id: join_12_21
+      description: "join de (1,2) et (2,1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\(1, 2\\) v \\(2, 1\\) = (\\(\\d+, \\d+\\))"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\(1, 2\\) v \\(2, 1\\) = (\\(\\d+, \\d+\\))"
+          transform: text
+    - id: theta_1_equilibria
+      description: "Equilibria purs a theta = 1.00 (entree de la bande de coexistence)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "1\\.00 \\| (\\[.*\\])"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "1\\.00 \\| (\\[.*\\])"
+          transform: text
+    - id: theta_2_equilibria
+      description: "Equilibria purs a theta = 2.00 (sortie de la bande de coexistence)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "2\\.00 \\| (\\[.*\\])"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "2\\.00 \\| (\\[.*\\])"
+          transform: text
+    - id: theta_3_equilibria
+      description: "Equilibria purs a theta = 3.00 (regime unique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "3\\.00 \\| (\\[.*\\])"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "3\\.00 \\| (\\[.*\\])"
+          transform: text
+    - id: stable_matchings_count
+      description: "Nombre de matchings stables"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Nombre de matchings stables : (\\d+)"
+          transform: int
+        rust:
+          cell: 32
+          pattern: "Nombre de matchings stables : (\\d+)"
+          transform: int
+    - id: gale_shapley_men
+      description: "Issue Gale-Shapley, hommes proposants"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Gale-Shapley, hommes proposants : (\\{.*\\})"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "Gale-Shapley, hommes proposants : (\\{.*\\})"
+          transform: text
+    - id: gale_shapley_women
+      description: "Issue Gale-Shapley, femmes proposantes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "Gale-Shapley, femmes proposantes : (\\{.*\\})"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "Gale-Shapley, femmes proposantes : (\\{.*\\})"
+          transform: text
+    - id: hasse_edges_count
+      description: "Nombre d'aretes du diagramme de Hasse"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: >-
+            La figure du diagramme de Hasse cote Python est dessinee avec
+            Matplotlib sans nombre d'aretes imprime ; le comptage est une
+            grandeur propre a la sortie Rust (5 aretes). Cote declare ABSENT.
+        rust:
+          cell: 20
+          pattern: "Arêtes du diagramme de Hasse \\((\\d+) arêtes\\) :"
+          transform: int
+    - id: exercise1_stub
+      description: "Stub de l'exercice 1 conserve (a completer, sans solution)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Exercice 1 à compléter"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "Exercice 1 à compléter"
+          transform: text
+    - id: exercise4_stub
+      description: "Stub de l'exercice 4 conserve (a completer, sans solution)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "Exercice 4 à compléter"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "Exercice 4 à compléter"
+          transform: text

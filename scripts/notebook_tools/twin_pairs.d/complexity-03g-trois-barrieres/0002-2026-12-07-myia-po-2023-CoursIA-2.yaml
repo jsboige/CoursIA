@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA-2
+python_sha: 55a6f52ea9cc49b2bbfe42052d7fe3ed09f82a37
+csharp_sha: 8ab0d616bac64e5c953a18c4b769b12d444ae22d
+content_python_sha: d27aecf6f1b0eb9f2c3e633e5572417117e5de9db79e3af24c3bef7f51d2980c
+content_csharp_sha: 97ecbe386050d8b2a08cfd5477d0d250ce3a2867a1f0ee3138174c07c7677fbf
+reason: 'Re-lecture firsthand des deux cotes le 2026-12-07 : le carnet C# a recu le
+  strip outille du bandeau .NET Interactive (probeAddresses), qui deplace le blob
+  SHA sans changer aucune source ni aucun resultat. Structure reverifiee et identique
+  a l''attestation du 2026-12-06 (myia-po-2026:CoursIA) : 32 cellules / 13 code et
+  33 cellules / 14 code, 19 intertitres identiques, 0 erreur, execution_count renseignee
+  partout. Le cote Python est inchange. La seule difference de sortie est le bandeau
+  de la cellule 2 (3921 car. -> 93 car.), suppression d''un artefact d''outil et non
+  d''une mesure.'
+audit_kind: manual

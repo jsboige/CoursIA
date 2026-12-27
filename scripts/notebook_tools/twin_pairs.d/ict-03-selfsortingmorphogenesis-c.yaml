@@ -1,0 +1,15 @@
+- name: "ICT-03-SelfSortingMorphogenesis C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pair solver-free by design on both sides: the self-sorting model (bubble and insertion cells, activation planner, sortedness, inversions, monotonicity error) is hand-written on each side (the local ict package in Python, BCL-only C#); these pedagogical primitives have no production engine to branch on."
+  known_differences:
+    - "Portage C# de ICT-03-SelfSortingMorphogenesis-Python.ipynb (myia-po-2028:CoursIA, #30322, parent #26070). Memes entrees, memes valeurs : chaque valeur affichee par la source est retrouvee et portee par une assertion executable (Verif.Egale, Verif.Proche) ; entiers exacts, flottants a une unite du dernier chiffre affiche, tolerances nommees (TOL_F6 a TOL_F1, EPS_ARRONDI) declarees avant les calculs."
+    - "Alea : les tirages numpy de la source (permutation initiale de la graine 42, 90 permutations et 90 masques de cellules gelees de la cellule de robustesse) sont repris en tableaux litteraux complets. Le planificateur d'activation et le temoin G3 (swaps aleatoires, 20 graines) sont reproduits bit a bit : la source tire avec random.Random(seed), porte par la classe PyRandom (MT19937 de CPython, reprise du jumeau ICT-04b). Ecart declare a l'issue, qui nomme xorshift64* : un autre generateur donnerait une autre trajectoire."
+    - "Arrondis : les sortedness sont des fractions (1 - inversions / C(n,2)) ; les moyennes affichees par les portes sont calculees en decimal exact a partir des sommes d'inversions, puis arrondies au pair (MidpointRounding.ToEven, la convention d'affichage de Python). La moyenne de budget 60,4 (1207 / 20) tombe pile sur une egalite d'arrondi : en flottant, sa derniere decimale dependait de l'ordre de sommation."
+    - "Les figures (cellules 8, 11 et 14) sont rendues en SVG par le pattern de formateur des conventions (type PlotSvg enregistre pour image/svg+xml avant le premier affichage), un panneau par sous-graphique de la source ; les valeurs tracees sont imprimees, resumees et assertees."
+    - "La source n'imprime aucune version de bibliotheque : le jumeau n'en imprime pas non plus. Les cellules d'exercice restent dans l'etat ou la source les laisse (sans sortie)."
+    - "Culture invariante epinglee en tete du moteur (CultureInfo.InvariantCulture) : le point decimal des sorties ne depend pas de la machine. Fin de ligne : les sorties du kernel .NET sont terminees par CRLF, celles du kernel Python par LF ; la comparaison se fait apres normalisation."
+    - "Livraison (myia-po-2028:CoursIA, 2026-12-08, issue #30322, parent #26070) : execution reelle sur le noyau .net-csharp, 10 cellules de code, 0 erreur, 0 avertissement ; nettoyage canonique des banderoles de probe et de decouverte .NET ; premiere attestation ecrite par check_twin_parity --update en derniere operation."

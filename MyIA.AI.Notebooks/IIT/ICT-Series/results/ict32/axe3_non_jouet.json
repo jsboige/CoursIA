@@ -1,0 +1,571 @@
+{
+  "date_utc": "2026-12-22T18:49:09.265669+00:00",
+  "source": "MyIA.AI.Notebooks/Search/Part1-Foundations/data/equity_panel_daily.csv",
+  "sha256_octets": "fca82d27efc897db7ca20f9da5ff46454c81f6e1d2a30a7ebd7811b9c97b3b20",
+  "premiere_date": "2016-01-04",
+  "derniere_date": "2026-10-30",
+  "numpy": "2.5.2",
+  "tore_2x2": {
+    "micro_effectiveness": 0.32781953111478324,
+    "micro_determinisme": 1.0,
+    "micro_degenerescence": 0.6721804688852168,
+    "taille_finale": 5,
+    "effectiveness_finale": 1.0,
+    "complexite_emergente": 6.6973440049466895
+  },
+  "limite": "Transitions observationnelles, non interventions causales ; les permutations préservent les signes individuels, pas les histoires.",
+  "series": [
+    {
+      "titre": "KO",
+      "hausses": 1440,
+      "observations_par_histoire": [
+        259,
+        328,
+        329,
+        366,
+        328,
+        367,
+        365,
+        377
+      ],
+      "observe": {
+        "micro_effectiveness": 0.6669757919894942,
+        "micro_determinisme": 0.6683206155829347,
+        "micro_degenerescence": 0.0013448235934404584,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.6669757919894942,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.666753261013714,
+          "micro_determinisme": 0.668107970575486,
+          "micro_degenerescence": 0.0013547095617719718,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.666753261013714,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6671847418611195,
+          "micro_determinisme": 0.6683698739847641,
+          "micro_degenerescence": 0.0011851321236445722,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6671847418611195,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6674789772309028,
+          "micro_determinisme": 0.6684818864058089,
+          "micro_degenerescence": 0.0010029091749060859,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6674789772309028,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.666889731987733,
+          "micro_determinisme": 0.6677427762007633,
+          "micro_degenerescence": 0.0008530442130302296,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.666889731987733,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6670034077139966,
+          "micro_determinisme": 0.6681187416777313,
+          "micro_degenerescence": 0.0011153339637347548,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6670034077139966,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "XOM",
+      "hausses": 1416,
+      "observations_par_histoire": [
+        311,
+        328,
+        313,
+        354,
+        328,
+        339,
+        353,
+        393
+      ],
+      "observe": {
+        "micro_effectiveness": 0.6667711051868019,
+        "micro_determinisme": 0.6672335828794769,
+        "micro_degenerescence": 0.0004624776926749341,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.6667711051868019,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.6668863228228328,
+          "micro_determinisme": 0.667710295225342,
+          "micro_degenerescence": 0.0008239724025091988,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668863228228328,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6667870823220969,
+          "micro_determinisme": 0.6676110776734774,
+          "micro_degenerescence": 0.0008239953513804466,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667870823220969,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6668211671618097,
+          "micro_determinisme": 0.6673917958786633,
+          "micro_degenerescence": 0.0005706287168535384,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668211671618097,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.6669371388765728,
+          "micro_determinisme": 0.6679257583424598,
+          "micro_degenerescence": 0.0009886194658870195,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669371388765728,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6669667722246378,
+          "micro_determinisme": 0.6675660851045386,
+          "micro_degenerescence": 0.0005993128799007819,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669667722246378,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "JPM",
+      "hausses": 1434,
+      "observations_par_histoire": [
+        294,
+        314,
+        342,
+        337,
+        314,
+        365,
+        336,
+        417
+      ],
+      "observe": {
+        "micro_effectiveness": 0.666833905621223,
+        "micro_determinisme": 0.6679213264761994,
+        "micro_degenerescence": 0.001087420854976373,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.666833905621223,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.6668462709212606,
+          "micro_determinisme": 0.6677687941313484,
+          "micro_degenerescence": 0.0009225232100877889,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668462709212606,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6667646011208049,
+          "micro_determinisme": 0.6676780935628592,
+          "micro_degenerescence": 0.0009134924420542978,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667646011208049,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6670789113544915,
+          "micro_determinisme": 0.6680434277969894,
+          "micro_degenerescence": 0.0009645164424979535,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6670789113544915,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.6669946285147388,
+          "micro_determinisme": 0.6686747731875782,
+          "micro_degenerescence": 0.0016801446728393898,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669946285147388,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6669992400671677,
+          "micro_determinisme": 0.6679787488216784,
+          "micro_degenerescence": 0.000979508754510694,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669992400671677,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "PG",
+      "hausses": 1448,
+      "observations_par_histoire": [
+        272,
+        315,
+        314,
+        372,
+        315,
+        372,
+        372,
+        387
+      ],
+      "observe": {
+        "micro_effectiveness": 0.6669240913520802,
+        "micro_determinisme": 0.6682078260292015,
+        "micro_degenerescence": 0.0012837346771212843,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.6669240913520802,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.6667094580835667,
+          "micro_determinisme": 0.6678847868980458,
+          "micro_degenerescence": 0.0011753288144790153,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667094580835667,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6670123543007522,
+          "micro_determinisme": 0.6680287070356414,
+          "micro_degenerescence": 0.0010163527348892032,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6670123543007522,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6668294884295288,
+          "micro_determinisme": 0.6683469693178918,
+          "micro_degenerescence": 0.0015174808883630098,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668294884295288,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.6676603385301215,
+          "micro_determinisme": 0.6687822508915868,
+          "micro_degenerescence": 0.0011219123614653048,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6676603385301215,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6667276211821317,
+          "micro_determinisme": 0.6678472944596232,
+          "micro_degenerescence": 0.0011196732774915175,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667276211821317,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "CAT",
+      "hausses": 1437,
+      "observations_par_histoire": [
+        298,
+        324,
+        301,
+        360,
+        323,
+        337,
+        360,
+        416
+      ],
+      "observe": {
+        "micro_effectiveness": 0.666859201419114,
+        "micro_determinisme": 0.6678069387082508,
+        "micro_degenerescence": 0.0009477372891367741,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.666859201419114,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.6671070633242946,
+          "micro_determinisme": 0.6681676973144961,
+          "micro_degenerescence": 0.0010606339902015094,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6671070633242946,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6672615335974835,
+          "micro_determinisme": 0.6684299173450932,
+          "micro_degenerescence": 0.001168383747609636,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6672615335974835,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6668784873876384,
+          "micro_determinisme": 0.6679792077999314,
+          "micro_degenerescence": 0.0011007204122929215,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668784873876384,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.6669079029070206,
+          "micro_determinisme": 0.6679332422651723,
+          "micro_degenerescence": 0.0010253393581516335,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669079029070206,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6667998149683882,
+          "micro_determinisme": 0.6678695192060637,
+          "micro_degenerescence": 0.001069704237675495,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667998149683882,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "BA",
+      "hausses": 1383,
+      "observations_par_histoire": [
+        330,
+        330,
+        330,
+        347,
+        330,
+        348,
+        347,
+        357
+      ],
+      "observe": {
+        "micro_effectiveness": 0.6670172650029579,
+        "micro_determinisme": 0.6671090627287319,
+        "micro_degenerescence": 9.179772577405654e-05,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.6670172650029579,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.6674649070698838,
+          "micro_determinisme": 0.6676970873932206,
+          "micro_degenerescence": 0.00023218032333682803,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6674649070698838,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6668640569824207,
+          "micro_determinisme": 0.6673894469849009,
+          "micro_degenerescence": 0.0005253900024801972,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668640569824207,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6669059429408815,
+          "micro_determinisme": 0.6670086245679252,
+          "micro_degenerescence": 0.00010268162704374362,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669059429408815,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.6668867217786262,
+          "micro_determinisme": 0.6676862103562797,
+          "micro_degenerescence": 0.000799488577653551,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668867217786262,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6669924294562687,
+          "micro_determinisme": 0.667236498456949,
+          "micro_degenerescence": 0.00024406900068030257,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669924294562687,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "CVX",
+      "hausses": 1454,
+      "observations_par_histoire": [
+        265,
+        316,
+        313,
+        374,
+        316,
+        371,
+        373,
+        391
+      ],
+      "observe": {
+        "micro_effectiveness": 0.6669358926733148,
+        "micro_determinisme": 0.6684114957919352,
+        "micro_degenerescence": 0.0014756031186203833,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.6669358926733148,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.666806382521982,
+          "micro_determinisme": 0.6689318729160552,
+          "micro_degenerescence": 0.0021254903940731706,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.666806382521982,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6667631614041513,
+          "micro_determinisme": 0.6680422661333062,
+          "micro_degenerescence": 0.001279104729154934,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667631614041513,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6668290075316362,
+          "micro_determinisme": 0.6683145726083712,
+          "micro_degenerescence": 0.0014855650767350292,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668290075316362,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.666843326006399,
+          "micro_determinisme": 0.6688621564062314,
+          "micro_degenerescence": 0.0020188303998324164,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.666843326006399,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6670431117244263,
+          "micro_determinisme": 0.668232979156046,
+          "micro_degenerescence": 0.00118986743161964,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6670431117244263,
+          "complexite_emergente": 0.0
+        }
+      ]
+    },
+    {
+      "titre": "WMT",
+      "hausses": 1461,
+      "observations_par_histoire": [
+        256,
+        318,
+        313,
+        373,
+        318,
+        369,
+        374,
+        398
+      ],
+      "observe": {
+        "micro_effectiveness": 0.6667373918392173,
+        "micro_determinisme": 0.6682669149476079,
+        "micro_degenerescence": 0.001529523108390607,
+        "taille_finale": 8,
+        "effectiveness_finale": 0.6667373918392173,
+        "complexite_emergente": 0.0
+      },
+      "permutations": [
+        {
+          "graine": 0,
+          "micro_effectiveness": 0.6668663641740237,
+          "micro_determinisme": 0.668327379563096,
+          "micro_degenerescence": 0.0014610153890722843,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6668663641740237,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 1,
+          "micro_effectiveness": 0.6667855917721961,
+          "micro_determinisme": 0.668125038533669,
+          "micro_degenerescence": 0.0013394467614729066,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6667855917721961,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 7,
+          "micro_effectiveness": 0.6670759970689243,
+          "micro_determinisme": 0.6687087347860199,
+          "micro_degenerescence": 0.0016327377170956003,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6670759970689243,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 42,
+          "micro_effectiveness": 0.6676504995453404,
+          "micro_determinisme": 0.6690365751155365,
+          "micro_degenerescence": 0.0013860755701960992,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6676504995453404,
+          "complexite_emergente": 0.0
+        },
+        {
+          "graine": 99,
+          "micro_effectiveness": 0.6669090442244922,
+          "micro_determinisme": 0.6686014559555482,
+          "micro_degenerescence": 0.0016924117310560538,
+          "taille_finale": 8,
+          "effectiveness_finale": 0.6669090442244922,
+          "complexite_emergente": 0.0
+        }
+      ]
+    }
+  ]
+}

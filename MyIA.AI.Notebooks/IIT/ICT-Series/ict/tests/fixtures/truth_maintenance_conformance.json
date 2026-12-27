@@ -1,0 +1,213 @@
+{
+  "schema": "ict-truth-maintenance-conformance/v1",
+  "notice": "Jeu de conformance partage entre l'organe Python ict.truth_maintenance et le port C# natif du carnet ICT-Argumentation-TruthMaintenance-CSharp. Les operations sont rejouees a l'identique par les deux implementations ; les valeurs attendues sont mesurees par l'organe Python, dont la fidelite a la source EPITA 1.4.1-JTMS (tete 487210fb) est prouvee par execution differentielle. Les tables se comparent comme des applications (l'ordre des cles n'est pas une donnee). Regeneration : python ict/tests/test_truth_maintenance_conformance.py --update.",
+  "jtms": [
+    {
+      "id": "simple-premisse-puis-retrait",
+      "ops": [
+        {
+          "op": "justify",
+          "in": ["A"],
+          "out": [],
+          "conclusion": "B"
+        },
+        {
+          "op": "justify",
+          "in": ["B"],
+          "out": ["C"],
+          "conclusion": "D"
+        },
+        {
+          "op": "justify",
+          "in": ["A"],
+          "out": [],
+          "conclusion": "C"
+        },
+        {
+          "op": "justify",
+          "in": [],
+          "out": ["B"],
+          "conclusion": "C"
+        },
+        {
+          "op": "justify",
+          "in": [],
+          "out": ["A"],
+          "conclusion": "B"
+        },
+        {
+          "op": "premise",
+          "name": "A",
+          "value": true,
+          "mesurer": ["table", "explain:D"],
+          "expect_table": { "A": true, "B": true, "C": true, "D": null },
+          "expect_explain": { "D": "Justification :\nIN : B -> VALID (VALID)\nOUT : C -> VALID (VALID)\n-> Results: not-VALID" }
+        },
+        {
+          "op": "premise",
+          "name": "A",
+          "value": null,
+          "mesurer": ["table", "explain:B"],
+          "expect_table": { "A": null, "B": true, "C": null, "D": true },
+          "expect_explain": {
+            "B": "Justification :\nIN : A -> UNKNOWN (not-VALID)\nOUT : -\n-> Results: not-VALID\nJustification :\nIN : -\nOUT : A -> UNKNOWN (not-VALID)\n-> Results: VALID"
+          }
+        }
+      ],
+      "expect_table": { "A": null, "B": true, "C": null, "D": true },
+      "expect_non_monotonic": { "A": false, "B": false, "C": false, "D": false }
+    },
+    {
+      "id": "cycle-refus-de-mesurer",
+      "ops": [
+        {
+          "op": "justify",
+          "in": ["B"],
+          "out": [],
+          "conclusion": "A"
+        },
+        {
+          "op": "justify",
+          "in": ["A"],
+          "out": [],
+          "conclusion": "B"
+        },
+        { "op": "belief", "name": "C" },
+        {
+          "op": "premise",
+          "name": "C",
+          "value": true,
+          "mesurer": ["table"],
+          "expect_table": { "B": null, "A": null, "C": true }
+        }
+      ],
+      "expect_table": { "B": null, "A": null, "C": true },
+      "expect_non_monotonic": { "B": true, "A": true, "C": false }
+    },
+    {
+      "id": "justification-vide-soutien-inconditionnel",
+      "ops": [
+        {
+          "op": "justify",
+          "in": [],
+          "out": [],
+          "conclusion": "A",
+          "mesurer": ["table", "explain:A"],
+          "expect_table": { "A": true },
+          "expect_explain": { "A": "Justification :\nIN : -\nOUT : -\n-> Results: VALID" }
+        }
+      ],
+      "expect_table": { "A": true },
+      "expect_non_monotonic": { "A": false }
+    }
+  ],
+  "atms": [
+    {
+      "id": "environnements-et-nogood",
+      "ops": [
+        { "op": "assume", "name": "p" },
+        { "op": "assume", "name": "q" },
+        { "op": "node", "name": "x" },
+        { "op": "node", "name": "y" },
+        { "op": "node", "name": "z" },
+        {
+          "op": "justify",
+          "in": ["p"],
+          "out": [],
+          "conclusion": "x"
+        },
+        {
+          "op": "justify",
+          "in": ["q", "x"],
+          "out": [],
+          "conclusion": "y"
+        },
+        {
+          "op": "justify",
+          "in": ["p", "q"],
+          "out": [],
+          "conclusion": "⊥"
+        },
+        {
+          "op": "justify",
+          "in": ["p"],
+          "out": ["q"],
+          "conclusion": "z"
+        }
+      ],
+      "expect_labels": {
+        "⊥": [],
+        "p": [["p"]],
+        "q": [["q"]],
+        "x": [["p"]],
+        "y": [],
+        "z": [["p"]]
+      },
+      "expect_consistent": [
+        {
+          "env": ["p", "q"],
+          "consistent": true
+        },
+        {
+          "env": ["p"],
+          "consistent": true
+        },
+        {
+          "env": ["q"],
+          "consistent": true
+        },
+        {
+          "env": [],
+          "consistent": true
+        }
+      ]
+    },
+    {
+      "id": "purge-retroactive",
+      "ops": [
+        { "op": "assume", "name": "p" },
+        { "op": "assume", "name": "q" },
+        { "op": "node", "name": "y" },
+        {
+          "op": "justify",
+          "in": ["q", "p"],
+          "out": [],
+          "conclusion": "y",
+          "mesurer": ["labels"],
+          "expect_labels": {
+            "⊥": [],
+            "p": [["p"]],
+            "q": [["q"]],
+            "y": [["p", "q"]]
+          }
+        },
+        {
+          "op": "justify",
+          "in": ["p", "q"],
+          "out": [],
+          "conclusion": "⊥",
+          "mesurer": ["labels"],
+          "expect_labels": {
+            "⊥": [],
+            "p": [["p"]],
+            "q": [["q"]],
+            "y": []
+          }
+        }
+      ],
+      "expect_labels": {
+        "⊥": [],
+        "p": [["p"]],
+        "q": [["q"]],
+        "y": []
+      }
+    }
+  ],
+  "bridge": [
+    {
+      "id": "tweety-attaques-comme-justifications",
+      "expect_labeling": [["0", "in"], ["1", "out"], ["2", "in"]],
+      "expect_table": { "arg0": true, "non-arg1": true, "arg1": null, "non-arg0": null, "arg2": true }
+    }
+  ]
+}

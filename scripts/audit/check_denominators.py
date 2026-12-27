@@ -164,7 +164,7 @@ def main():
 
     # Exclusions catalogue : simule la regle generate_catalog.py (substring sur le
     # chemin COMPLET, incluant le filename -- cf #9851/#9867 : un match sur les
-    # seuls segments de path rate "research" dans research_l1_tsmom.ipynb et
+    # seuls segments de path rate "research" dans QCPipeline-04-L1-TSMOM-Python.ipynb et
     # fabrique 78 faux drifts).
     # Univers = notebooks dans un sous-repertoire de serie (contenant "/"). Les
     # singletons racine (ex: GradeBook.ipynb) ne sont jamais atteints par le walk

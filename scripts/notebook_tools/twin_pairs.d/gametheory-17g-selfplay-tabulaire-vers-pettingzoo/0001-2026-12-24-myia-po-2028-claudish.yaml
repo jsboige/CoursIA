@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 428fb128855a58e4fc5cc6422e3e3bd093f3636e
+content_python_sha: 8b4ef69d77a8ac1c164d7c7669d716a08073ed488887b6d060f4f69c25bf13c0
+rust_sha: d959ec3e0a6b92a9dbc58123b4239cb8ea8228a7
+content_rust_sha: 4a6a7961676e41055e7fd3ce10e44b456b3c07ec026d718bde07d303996e8cf5
+reason: 'Ajout du côté Rust (#32246) : carnet exécuté en entier sous evcxr, sorties
+  lues, mesures de l''entrée de conformité relevées. Côté Python lu en entier ; seul
+  changement, le lien de navigation vers le jumeau Rust, sans réexécution.'
+audit_kind: manual

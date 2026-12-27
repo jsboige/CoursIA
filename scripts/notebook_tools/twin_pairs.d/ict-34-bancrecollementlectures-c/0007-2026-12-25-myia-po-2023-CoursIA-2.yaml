@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: 21cb623013b55f01c9c894bd7951987b6c6a4c47
+csharp_sha: 84b885bf6f7f043ee04a899dfa23f933f3cd5ccf
+content_python_sha: 0f7a6d2e9ffe55f60e68e05f3d3f952b3b0ad53d328ce10af27d13425b0683ea
+content_csharp_sha: 4e837d48ead171185a57c1af50191d0a0ab92317c82a1c6b165cd01f4e2c7736
+reason: 'Relus les deux cotes : le seul delta depuis l attestation du 2026-12-09 est
+  la cellule 0 markdown du jumeau Python (lien entrant jumeau Rust ajoute en #34186,
+  0ce4da4c9c) ; les 9 cellules de code, leurs sorties et leurs execution_count sont
+  identiques des deux cotes.'
+audit_kind: manual

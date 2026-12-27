@@ -1,0 +1,17 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 80e1a9054ffd87842dd575d6cf3344e62710bed7
+csharp_sha: 0e2e66b53e61b960b6a9bb8d3cf2d2e79e0dadd0
+content_python_sha: e4111c5c492bb6cc486a91f25a22c2edbb706ebcf65ad4eff934fbcc3a093bb0
+content_csharp_sha: c50d4a40bccf12d8e4be8ab2ca958e2450150a568a7acac4abda3566b8af81f0
+rust_sha: 750e52db33e82cc99801e4d95c43d2fe7aced103
+content_rust_sha: 0ea8b6fb83abf9d096a6110f34682a220cb164688fb589ea22639ed3c7d76453
+reason: 'Revue ai-01 du 2026-12-22 (PR #33239) : oracles des exercices 1 et 2 portes
+  en assert! cote Rust (cellules 07 et 14), socle Rust global en cellule 03 (OFTRLSolver,
+  DCFRDiscountedSolver avec exploitability()), cellules 01/02 corrigees (quatre types
+  redeclares, CFR+ = CFRSolver::new(true)), indices Rust propres, libelle deux passes
+  independantes, J2 et 3 donnes dans les deux jumeaux, prose et espaces retablis,
+  navigation Rust vers 13e Rust. Carnets Rust et Python re-executes par Papermill
+  le 2026-12-22 (7/7 cellules, 0 erreur ; Rust 75,72 s, Python 60,01 s) : coeur numerique
+  inchange, horloges Python 5.584s/0.948s et Rust 0.087s/0.017s.'
+audit_kind: manual

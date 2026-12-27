@@ -180,7 +180,7 @@ Un **problème** est défini par les éléments suivants :
 
 # Exemple Abstraction: Assemblage robotique
 
-<img src="./images/img_004.png" style="position:absolute; top:140px; right:30px; width:360px;" alt="Bras robotique" />
+<img src="./images/img_004.png" style="position:absolute; top:225px; right:30px; width:630px;" alt="Bras robotique" />
 
 - **États** : Coordonnées réelles des joints du robot et des objets
 - **Test de but** : Objet assemblé
@@ -190,9 +190,14 @@ Un **problème** est défini par les éléments suivants :
 
 ---
 
+<style scoped>
+/* Figure absolue a droite (400 px) : le texte s'arrete avant elle. */
+h1, ul { max-width: 480px; }
+</style>
+
 # Problème jouet: Le taquin
 
-<img src="./images/img_005.png" style="position:absolute; top:60px; right:30px; width:350px;" alt="Le taquin 8-puzzle" />
+<img src="./images/img_005.png" style="position:absolute; top:60px; right:30px; width:400px;" alt="Le taquin 8-puzzle" />
 
 - **États** : Position des 8 pièces + case vide
 - **Test de but** : Etat == &#123; 0, 1, 2, 3, 4, 5, 6, 7, 8 &#125;
@@ -299,8 +304,6 @@ fonction EXPLORER-GRAPHE(probleme) retourne une solution, ou echec
     seulement si ils ne sont ni dans la frontiere, ni dans l'ensemble explores.
 ```
 
-<img src="./images/img_008.png" alt="Regions de l'espace d'exploration : partie exploree, frontiere (en tirets) et region inconnue" style="display:block; margin:4px auto 0; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
-
 ---
 
 # Infrastructure: États vs Noeuds
@@ -371,24 +374,42 @@ Les stratégies non informées (aveugle) utilisent uniquement la définition du 
 
 - Bidirectionnelle
 
-<small>**Corpus** — implémentations Python+C# comparées dans [`Search-02-Uninformed.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb) (BFS, UCS, DFS, DLS, IDS, bidirectionnelle sur taquin et graphe Roumanie). Les notebooks de cette famille (Search-01 à Search-09b) documentent les variantes et leurs complexités mesurées.</small>
+<small>**Corpus** — implémentations Python+C# comparées dans [`Search-02-Uninformed-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb) (BFS, UCS, DFS, DLS, IDS, bidirectionnelle sur taquin et graphe Roumanie). Les notebooks de cette famille (Search-01 à Search-09b) documentent les variantes et leurs complexités mesurées.</small>
 
 ---
 
 # Exploration en largeur d'abord (BFS)
 
-<img src="./images/img_011.png" style="position:absolute; top:130px; right:20px; width:440px;" alt="Expansion BFS" />
-
 - Développé les noeuds les **moins profonds** en premier
 - La frontière est une **queue** (File ou FIFO)
 
-<img src="./images/img_012.png" style="display:block; margin:8px 0 0 0; max-width:55%; max-height:34vh;" alt="Pseudocode BFS" />
+<div style="display:flex; gap:16px; align-items:flex-start; margin-top:14px;">
+<div style="flex:1; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:8px 14px; font-size:0.66em; line-height:1.4;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">Search-02-Uninformed-Python.ipynb</code> → <code style="color:#93c5fd;">breadth_first_search()</code>
+<pre style="margin:6px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">frontier = deque([node])      # frontiere = file FIFO
+explored = set()               # etats deja explores
+while frontier:
+    node = frontier.popleft()  # FIFO : le moins profond d'abord
+    explored.add(node.state)</pre>
+</div>
+<img src="./images/img_bfs_arbre.png" style="width:46%; max-height:175px; object-fit:contain;" alt="Expansion BFS : noeuds developpes (plein) et frontiere en file FIFO (tirets verts)" />
+</div>
+
+<div style="margin:10px auto 0; max-width:78%; padding:8px 14px; background:#f1f5f9; border-left:4px solid #2563EB; font-size:0.62em; line-height:1.35;">
+<strong>Pseudocode BFS</strong>
+<pre style="margin:4px 0 0; background:transparent; color:#1e293b; font-family:monospace; white-space:pre-wrap;">frontiere ← file FIFO contenant le noeud initial
+explore ← ensemble vide
+tant que frontiere non vide :
+    noeud ← defiler(frontiere)
+    si but(noeud) : retourner solution(noeud)
+    ajouter les fils non explores a la fin de frontiere</pre>
+</div>
 
 ---
 
 # Propriétés de l'exploration en largeur
 
-<img src="./images/img_013.png" style="position:absolute; top:130px; right:20px; width:420px;" alt="Tableau complexité BFS" />
+<img src="./images/img_013.png" style="position:absolute; top:245px; right:20px; width:720px;" alt="Tableau complexité BFS" />
 
 - **Complet** ? Oui (si b est fini)
 - **Complexité en temps** ? O(b^(d+1))
@@ -417,7 +438,7 @@ Les stratégies non informées (aveugle) utilisent uniquement la définition du 
 
 # Exploration en profondeur d'abord (DFS)
 
-<img src="./images/img_014.png" style="position:absolute; top:130px; right:20px; width:400px;" alt="Expansion DFS" />
+<img src="./images/img_014.png" style="position:absolute; top:200px; right:20px; width:480px;" alt="Expansion DFS" />
 
 - Développé les noeuds les **plus profonds** en premier
   - Frontiere = **Pile** (LIFO)
@@ -467,8 +488,6 @@ fonction EPL-Recursive(noeud, probleme, limite) retourne une solution, ou echec/
     si arret_rencontre? alors retourner coupure sinon retourner echec
 ```
 
-<img src="./images/img_015.png" alt="Exploration en profondeur limitee sur un graphe : le developpement s'arrete a la limite fixee" style="display:block; margin:4px auto 0; max-height:65px; width:auto; max-width:100%; object-fit:contain;">
-
 ---
 
 <style scoped>
@@ -505,7 +524,7 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 
 # Exploration Bidirectionnelle
 
-<img src="./images/img_017.png" style="position:absolute; top:120px; right:20px; width:340px;" alt="Recherche bidirectionnelle" />
+<img src="./images/img_017.png" style="position:absolute; top:120px; right:20px; width:380px;" alt="Recherche bidirectionnelle" />
 
 ## Quand on connait l'état but
 
@@ -528,6 +547,11 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 
 ---
 
+<style scoped>
+/* police du cadre (#29716) */
+.slidev-layout { font-size: 0.8em; }
+</style>
+
 # Résumé Exploration non informée
 
 ## Nécessite d'une abstraction du monde réel
@@ -541,20 +565,14 @@ fonction Exploration-Iterative-Profondeur(probleme) retourne une solution, ou ec
 
 ## Comparaison des explorations non informées
 
-| Critere | Largeur d'abord | Coût uniforme | Profondeur d'abord | Profondeur limitée | Profondeur iterative | Bidirectionnelle |
-|--------|-----------------|---------------|--------------------|--------------------|-----------------------|------------------|
-| Complete? | Oui | Oui | Non | Oui (si l>=d) | Oui | Oui |
-| Temps | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
-| Espace | O(b^(d+1)) | O(b^(1+C*/epsilon)) | O(b^m) | O(b^l) | O(b^d) | O(b^(d/2)) |
-| Optimal? | Oui (coût=1) | Oui | Non | Non | Oui (coût=1) | Oui |
+<img src="./images/img_018.png" alt="Tableau de comparaison des strategies d'exploration non informee, extrait de la diapositive de reference : completude, temps, espace et optimalite par strategie (largeur d'abord, cout uniforme, profondeur d'abord, profondeur limitee, profondeur iterative, bidirectionnelle)" style="display:block; margin:4px auto 0; width:850px; height:auto; max-width:100%; object-fit:contain;" />
 
-<img src="./images/img_018.png" alt="Diagramme de regions de l'espace d'exploration : resume compare des strategies non informees" style="display:block; margin:4px auto 0; max-height:60px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
 # Les missionnaires et cannibales
 
-<img src="./images/img_019.png" style="position:absolute; top:120px; right:20px; width:340px;" alt="Missionnaires et cannibales" />
+<img src="./images/img_019.png" style="position:absolute; top:195px; right:20px; width:560px;" alt="Missionnaires et cannibales" />
 
 - Les missionnaires et cannibales doivent traverser la riviere
 - Pas plus de 2 personnes sur la barque
@@ -590,9 +608,15 @@ layout: section
 
 ---
 
+<style scoped>
+/* Figure absolue a droite (330 px) : le texte s'arrete avant elle. */
+.slidev-layout { font-size: 0.85em; }
+h1, h2, ul { max-width: 560px; }
+</style>
+
 # Exploration A*
 
-<img src="./images/img_022.png" style="position:absolute; top:110px; right:30px; width:160px;" alt="Triangle consistance A*" />
+<img src="./images/img_022.png" style="position:absolute; top:110px; right:30px; width:330px;" alt="Triangle consistance A*" />
 
 ## Idee
 
@@ -618,7 +642,7 @@ layout: section
 
 # Caractéristiques de A*
 
-<img src="./images/img_023.png" style="position:absolute; top:120px; right:20px; width:380px;" alt="Contours A* sur carte Roumanie" />
+<img src="./images/img_023.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Contours A* sur carte Roumanie" />
 
 ## Optimalite de A*
 
@@ -731,9 +755,14 @@ layout: section
 
 ---
 
+<style scoped>
+/* police du cadre (#29716) */
+.slidev-layout { font-size: 0.9em; }
+</style>
+
 # Paysage de l'espace des états
 
-<img src="./images/img_025.png" style="display:block; margin:8px auto; max-height:38vh;" alt="Paysage espace des états" />
+<img src="./images/img_025.png" style="display:block; margin:8px auto; max-height:25vh;" alt="Paysage espace des états" />
 
 ## Problèmes d'optimisation
 
@@ -746,6 +775,11 @@ layout: section
 - **Optimal**: trouve maximum global
 
 ---
+
+<style scoped>
+/* police du cadre (#29716) */
+.slidev-layout { font-size: 0.92em; }
+</style>
 
 # Exploration par escalade (HCS)
 
@@ -771,13 +805,13 @@ retourne maximum local
 
 ## Escalade reprise aléatoire (complet)
 
-<img src="./images/img_026.png" alt="Escalade : l'amelioration locale peut se bloquer sur un maximum local du paysage" style="display:block; margin:4px auto 0; max-height:85px; width:auto; max-width:100%; object-fit:contain;">
+<img src="./images/img_026.png" alt="Escalade : l'amelioration locale peut se bloquer sur un maximum local du paysage" style="display:block; margin:4px auto 0; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
 # Exploration par recuit simulé (SA)
 
-<img src="./images/img_027.png" style="position:absolute; top:120px; right:30px; width:120px;" alt="Courbes temperature SA" />
+<img src="./images/img_027.png" style="position:absolute; top:66px; right:30px; width:120px;" alt="Courbes temperature SA" />
 
 ## Idee : echapper aux maxima locaux
 
@@ -798,8 +832,6 @@ boucle t -> infini
 
 - T diminue doucement -> proba optimum global -> 1
 - Utilise dans circuits, ordonnancement (ex: carton de babioles)
-
-<img src="./images/img_029.png" alt="Un carton de babioles : exemple d'ordonnancement traite par recuit simule" style="display:block; margin:4px auto 0; max-height:80px; width:auto; max-width:100%; object-fit:contain;">
 
 ---
 
@@ -822,6 +854,13 @@ boucle t -> infini
 
 # Algorithmes génétiques (GAs)
 
+<style scoped>
+.slidev-layout { font-size: 0.85em; }
+h2 { font-size: 0.85em !important; margin-top: 0.2em !important; margin-bottom: 0 !important; }
+.slidev-layout ul { margin-top: 0 !important; margin-bottom: 0.1em !important; }
+.slidev-layout .slidev-code, .slidev-layout pre { font-size: 0.9em !important; line-height: 1.3 !important; }
+</style>
+
 ## Variante faisceau stochastique
 
 - Successeurs = combinaisons (approx reproduction)
@@ -835,22 +874,76 @@ boucle t -> infini
 ## Code
 
 ```
-algorithme génétique (selection, reproduction, mutation, retour meilleur individu)
-```
+fonction ALGORITHME-GENETIQUE(population, FN-ADAPTATION) retourne un individu
+  repeter
+    nouvelle_population <- ensemble vide
+    pour i = 1 jusqu'a TAILLE(population) faire
+      x <- SELECTION-ALEATOIRE(population, FN-ADAPTATION)
+      y <- SELECTION-ALEATOIRE(population, FN-ADAPTATION)
+      enfant <- REPRODUCTION(x, y)
+      si (petite probabilite aleatoire) alors enfant <- MUTATION(enfant)
+      ajouter enfant a nouvelle_population
+    population <- nouvelle_population
+  jusqu'a ce qu'un individu soit suffisamment adapte, ou que suffisamment de temps se soit ecoule
+  retourner le meilleur individu de population selon FN-ADAPTATION
 
-<img src="./images/img_030.png" alt="Figure illustrant les algorithmes genetiques : population d'individus et generations successives" style="display:block; margin:4px auto 0; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
+fonction REPRODUCTION(x, y) retourne un individu
+  n <- LONGUEUR(x); c <- nombre aleatoire compris entre 1 et n
+  retourner AJOUTER(SOUS-CHAINE(x, 1, c), SOUS-CHAINE(y, c+1, n))
+```
 
 ---
 
+<style scoped>
+.slidev-layout { font-size: 0.85em; }
+/* 190px = 380px pour 2 figures ; >210px sort du canvas à 720px (mesuré diapo 46).
+   À 190px : img_031 680x210 -> 615px de large, img_032 721x223 -> 614px ;
+   +150px de colonne libellé +12px de gap = ~777px de rangée. À 230px, le bloc
+   « Phénotype » était éjecté sous le canvas (commit 72c10a3e). Ne pas remonter
+   sans re-mesurer l'encre au bas de la diapo (scanner slidev_overflow).
+   2026-12-04 : img_031 remplacée par fig_ga_pipeline.svg (960x300, ratio 3,20
+   contre 3,24) -> 480px de large à 150px de haut, soit 6px de moins que les
+   486px de img_031 : la rangée « Génétique » passe de 648 à 642px, sous les
+   777px mesurés. Emprise au DOM (?clicks=99, viewport 1400) : image en
+   (210 ; 75,7) 480x150, bord droit a 690px du canvas. */
+.slidev-layout img { height: 150px !important; width: auto !important; }
+/* « Le but » (img_ga_8queens_solution.png, 706x795) : troisieme figure, ajoutee au
+   deck (#23223) et absente du PPTX. Empilee sous les deux autres, elle tenait a
+   110px au plus (190px etait mesure pour DEUX figures ; 160+160+110 = 430px
+   tenait le canvas a 720px, 190x3 le depassait ; 2026-12-01 : 160 -> 150 px, la
+   diapo debordait de 18 px du cadre), et sa legende incrustee etait illisible
+   (regard du 2026-12-04 sur #29716 : 0,20x de l'asset, aucune taille ne la sauve
+   dans cet empilement).
+    2026-12-21 : la figure quitte le flux et prend la colonne de droite, sur la
+   place libre a droite des deux rangees (figures jusqu'a 690px du canvas, filet
+   du titre jusqu'a 932px). Les deux rangees de 150px ne bougent pas. Bloc en
+   (732 ; 74) 200px de large, image 225px de haut (0,28x de l'asset), bord bas
+   a 328px du canvas ; la puce « Diagramme » reste en flux sous la rangée
+   « Phenotype ». Mesure au DOM (?clicks=99, viewport 1440), l'instrument
+   comparant cette figure a l'echiquier de gauche de la figure du phenotype :
+   H 40,8 % / W 20,4 % du cadre, ratios 1,20 / 1,20. */
+.slidev-layout img.but-solution { height: 225px !important; }
+h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
+</style>
+
 # Algorithme génétique pour les 8 reines
 
-<img src="./images/img_031.png" style="display:block; margin:8px auto; max-height:35vh;" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
+<div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
+<span style="font-weight:600; font-size:1.15em;">Génétique</span>
+<img src="./images/fig_ga_pipeline.svg" alt="Algorithme génétique: population, fitness, sélection, crossover, mutation" />
+</div>
 
-<img src="./images/img_032.png" style="display:block; margin:8px auto; max-height:20vh;" alt="Croisement 8 reines" />
-
-## Phenotype
+<div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
+<span style="font-weight:600; font-size:1.15em;">Phénotype</span>
+<img src="./images/img_032.png" alt="Croisement 8 reines" />
+</div>
 
 - Diagramme: 3 échiquiers (addition de deux, résultat)
+
+<div style="position:absolute; top:74px; right:48px; width:200px;">
+<div style="font-weight:600; font-size:1.15em; margin-bottom:6px;">Le but</div>
+<img src="./images/img_ga_8queens_solution.png" class="but-solution" alt="Solution du problème des 8 reines : huit reines dont aucune ne se menace" />
+</div>
 
 ---
 layout: section
@@ -863,7 +956,7 @@ layout: section
 
 <img src="./images/img_033.gif" style="position:absolute; top:130px; right:20px; width:280px;" alt="Trajectoires optimiseurs SGD" />
 
-<div class="dense-list">
+<div class="dense-list dense-list--tight">
 
 ## États définis par des variables réelles
 
@@ -894,7 +987,7 @@ layout: section
 
 </div>
 
-<small>**Corpus** — Hill / Recuit simulé / Beam / Algorithmes génétiques dans [`Search-04-LocalSearch.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb) (N-Queens, TSP). Métaheuristiques avancées dans [`Search-11-Metaheuristics.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics.ipynb) et le deep-dive [`Search-11b-Metaheuristiques-Deep.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep.ipynb) (parties 2-4). Programmation linéaire et espaces continus : [`Search-09-LinearProgramming.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming.ipynb).</small>
+<small class="corpus-note">**Corpus** — Hill / Recuit simulé / Beam / Algorithmes génétiques dans [`Search-04-LocalSearch-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb) (N-Queens, TSP). Métaheuristiques avancées dans [`Search-11-Metaheuristics-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) et le deep-dive [`Search-11b-Metaheuristiques-Deep-CSharp.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb) (parties 2-4). Programmation linéaire et espaces continus : [`Search-09-LinearProgramming-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb).</small>
 
 ---
 layout: section
@@ -904,6 +997,18 @@ layout: section
 ---
 
 # Exploration avec actions non déterministes
+
+<style scoped>
+/* La figure de l'aspirateur (345x286) occupe le coin bas-droit a partir de
+   x = 615 px et y = 246 px du canvas 980x552 (mesure au DOM, ?clicks=99).
+   Les listes restent a gauche de cette emprise : sans cette largeur max, la
+   fin de la puce « Solutions cycliques ... » passait sous l'image. Defaut
+   preexistant, vu a la verification visuelle du remplacement de l'image.
+   L'arbre ET-OU est un SVG de 690x570 (#30396) : sa boite d'affichage est
+   figee a 345x286, celle du media remplace — l'asset est le double de
+   l'affichage, et l'emprise ne bouge pas. */
+.slidev-layout ul { max-width: 560px; }
+</style>
 
 ## Cf. cours précédent → utilité des percepts
 
@@ -919,9 +1024,7 @@ layout: section
 
 - Où l'action de déplacement peut échouer
 
-<img src="./images/img_pptx_52_aspirateur.png" alt="Monde de l'aspirateur a deux pieces : les emplacements et la salete forment les etats accessibles a l'agent" style="display:block; margin:4px auto 0; max-height:90px; width:auto; max-width:100%; object-fit:contain;">
-
-<img src="./images/img_034.png" style="position:absolute; bottom:20px; right:20px; max-height:45vh;" alt="Arbre ET-OU aspirateur glissant" />
+<img src="./images/fig_andor_aspirateur.svg" style="position:absolute; bottom:20px; right:20px; width:345px; height:286px;" alt="Arbre ET-OU aspirateur glissant" />
 
 ---
 
@@ -935,8 +1038,6 @@ layout: section
 
 - Analogue à non déterministe
 - État de croyance : états physiques possibles
-
-<img src="./images/img_pptx_53_belief.png" alt="Etats de croyance : chaque croyance regroupe les etats physiques compatibles avec les observations passees" style="display:block; margin:4px auto 0; max-height:55px; width:auto; max-width:100%; object-fit:contain;">
 
 ## Exploration sans observation : problème conformant
 
@@ -1048,7 +1149,7 @@ fonction LRTA*-Agent(s') retourne une action
 
 </div>
 
-<small>**Corpus** — gloutonne / A* / heuristiques documentées dans [`Search-03-Informed.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb) (comparaison BFS / gloutonne / A* sur taquin avec mesure de noeuds développés vs qualité de la solution). Variantes : [`Search-03b-PatternDatabases.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases.ipynb), [`Search-03c-LimitedDiscrepancySearch.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch.ipynb), [`Search-03d-WeightedAstar.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar.ipynb), [`Search-03e-AStar-Optimality.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb).</small>
+<small>**Corpus** — gloutonne / A* / heuristiques documentées dans [`Search-03-Informed-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb) (comparaison BFS / gloutonne / A* sur taquin avec mesure de noeuds développés vs qualité de la solution). Variantes : [`Search-03b-PatternDatabases-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb), [`Search-03c-LimitedDiscrepancySearch-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb), [`Search-03d-WeightedAstar-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar-Python.ipynb), [`Search-03e-AStar-Optimality-Lean-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb).</small>
 
 ---
 layout: section
@@ -1081,7 +1182,7 @@ layout: section
 
 # Arbre de jeu
 
-<img src="./images/img_037.png" style="position:absolute; top:130px; right:10px; width:480px;" alt="Arbre de jeu morpion" />
+<img src="./images/img_037.png" style="position:absolute; top:130px; right:10px; width:540px;" alt="Arbre de jeu morpion" />
 
 ## Ex : Morpion
 
@@ -1096,7 +1197,7 @@ layout: section
 
 # Minimax
 
-<img src="./images/img_038.png" style="position:absolute; top:120px; right:20px; width:380px;" alt="Arbre Minimax" />
+<img src="./images/img_038.png" style="position:absolute; top:120px; right:20px; width:470px;" alt="Arbre Minimax" />
 
 ## Décisions optimales
 
@@ -1112,17 +1213,15 @@ layout: section
 
 ## Formules Minimax
 
-```
-Minimax(s) = { Utilite(s) si Test-Terminal(s)
-              max_a dans Actions(s) Minimax(Resultat(s,a)) si Joueur(s) = Max
-              min_a dans Actions(s) Minimax(Resultat(s,a)) si Joueur(s) = Min
-```
+$$
+\text{Minimax}(s)=\begin{cases}\text{Utilite}(s) & \text{si Test-Terminal}(s)\\[2pt] \max_{a\in\text{Actions}(s)}\ \text{Minimax}(\text{Resultat}(s,a)) & \text{si Joueur}(s)=\text{Max}\\[2pt] \min_{a\in\text{Actions}(s)}\ \text{Minimax}(\text{Resultat}(s,a)) & \text{si Joueur}(s)=\text{Min}\end{cases}
+$$
 
 ---
 
 # Algorithme Minimax
 
-<img src="./images/img_039.png" style="position:absolute; top:120px; right:20px; width:380px;" alt="Pseudocode Minimax: DECISION-MINIMAX, VALEUR-MAX, VALEUR-MIN" />
+<img src="./images/img_minimax_arbre.png" style="position:absolute; top:120px; right:20px; width:420px;" alt="Arbre Minimax illustratif de profondeur deux : MAX choisit le maximum des valeurs MIN" />
 
 <div class="dense-list">
 
@@ -1150,11 +1249,24 @@ Minimax(s) = { Utilite(s) si Test-Terminal(s)
 
 </div>
 
+<div style="background:#0f172a; color:#e2e8f0; border-left:4px solid #7c3aed; border-radius:6px; padding:3px 10px; margin:4px 0 0; font-size:0.44em; line-height:1.05;">
+<strong style="color:#c4b5fd;">Notre implémentation</strong> · <code style="color:#d8b4fe;">Search-06-AdversarialSearch-Python.ipynb</code> → <code style="color:#d8b4fe;">minimax()</code>
+<pre style="margin:2px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">if jeu.est_terminal(etat): return jeu.utilite(etat, joueur_max), None
+# Pour chaque action : valeur = minimax(fils)[0]
+# MAX choisit l'action de valeur max ; MIN, celle de valeur min
+return meilleure_valeur, meilleure_action</pre>
+</div>
+
 ---
+
+<style scoped>
+/* Figure absolue a droite (420 px) : le texte s'arrete avant elle. */
+h1, .dense-list { max-width: 475px; }
+</style>
 
 # Élagage Alpha-Bêta
 
-<img src="./images/img_040.png" style="position:absolute; top:120px; right:20px; width:380px;" alt="Élagage Alpha-Bêta" />
+<img src="./images/img_040.png" style="position:absolute; top:190px; right:20px; width:420px;" alt="Élagage Alpha-Bêta" />
 
 <div class="dense-list">
 
@@ -1281,6 +1393,9 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 .slidev-layout { font-size: 0.85em; }
 </style>
 
+<div style="display:grid; grid-template-columns:1fr auto; gap:0 10px; align-items:center;">
+<div>
+
 ## Jeux stochastiques
 
 - Presence d'aléatoire (des, cartes)
@@ -1289,6 +1404,17 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
   - `EU(n) = Σ P(résultat) × Minimax(résultat)`
 - Ex : Backgammon, Monopoly, jeux de cartes
 
+</div>
+<div>
+
+<img src="./images/img_043.png" alt="Arbre de jeu avec noeuds MAX, CHANCE et MIN : les noeuds chance intercalent le hasard dans l'arbre minimax" style="max-height:150px; width:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr auto; gap:0 10px; align-items:center;">
+<div>
+
 ## Jeux partiellement observables
 
 - **Information cachee** : cartes adverses, positions non révélées
@@ -1296,17 +1422,26 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 - Décision optimale : maximiser l'utilité **moyennée sur la croyance**
 - Ex : Poker, Bridge, jeux de guerre à brouillard de guerre
 
+</div>
+<div>
+
+<img src="./images/img_044.png" alt="Arbre de jeu aux echecs partiellement observable : apres le coup Kc3, issues OK ou Illegal, puis Rc3 et Check" style="max-height:190px; width:auto; max-width:100%; object-fit:contain;">
+
+</div>
+</div>
+
 ## Defis
 
 - **Explosion combinatoire** des états de croyance
 - Approches modernes : **CFR** (Counterfactual Regret Minimization, Libratus/Pluribus au poker)
 
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center; margin-top:8px;">
-  <img src="./images/img_043.png" alt="StarCraft II : jeu strategique temps reel partiellement observable, cas d'ecole d'AlphaStar" style="max-height:70px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-  <img src="./images/img_044.png" alt="Jeu complexe multi-agents : l'explosion combinatoire des etats empeche l'exploration exhaustive" style="max-height:70px; width:auto; max-width:100%; margin:0 auto; object-fit:contain;">
-</div>
-
 ---
+
+<style scoped>
+.slidev-layout { font-size: 0.95em; }
+h2 { font-size: 1.05em !important; margin-top: 0.25em !important; margin-bottom: 0.1em !important; }
+li { margin: 0.1em 0; }
+</style>
 
 # Résumé -- Jeux
 
@@ -1329,7 +1464,7 @@ Go, Échecs (AlphaZero), planification en jeux partiellement observables.
 - **Jeux partiellement observables** : état de croyance
 - **MCTS** : méthode générale qui scale à de très grands jeux (Go, Échecs, Poker)
 
-<small>**Corpus** — Minimax / Alpha-Beta / décisions imparfaites documentés dans [`Search-06-AdversarialSearch.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb) (tic-tac-toe, othello avec élagage mesuré). MCTS : [`Search-07-MCTS-And-Beyond.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb) (Go 9×9, UCB1, variantes PUCT/AlphaZero). Dancing Links pour contraintes denses : [`Search-08-DancingLinks.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks.ipynb).</small>
+<small>**Corpus** — Minimax / Alpha-Beta / décisions imparfaites documentés dans [`Search-06-AdversarialSearch-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb) (tic-tac-toe, othello avec élagage mesuré). MCTS : [`Search-07-MCTS-And-Beyond-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb) (Go 9×9, UCB1, variantes PUCT/AlphaZero). Dancing Links pour contraintes denses : [`Search-08-DancingLinks-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-08-DancingLinks-Python.ipynb).</small>
 
 ---
 layout: section
@@ -1581,7 +1716,7 @@ layout: section
 
 # Graphe de contraintes
 
-<img src="./images/img_048.png" style="position:absolute; top:120px; right:20px; width:280px;" alt="Graphe contraintes Australie" />
+<img src="./images/img_048.png" style="position:absolute; top:120px; right:20px; width:360px;" alt="Graphe contraintes Australie" />
 
 ## CSP Binaire: chaque contrainte relie 2 variables
 
@@ -1698,7 +1833,7 @@ layout: section
 - **Décomposition en sous-arbres** : pratique et courante, exploite les sous-ensembles connexes indépendants
 - **Symétrie des valeurs** : éliminer les solutions symmetriques réduit l'espace de recherche
 
-<small>**Corpus** — backtracking / forward-checking / propagation dans [`CSP-1-Fundamentals.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part2-CSP/CSP-1-Fundamentals.ipynb) (coloriage Australie, cryptarithmes). Heuristiques MRV / LCV et AC-3 : [`CSP-2-Consistency.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part2-CSP/CSP-2-Consistency.ipynb). Applications N-Queens / Send+More=Money / planification : [`App-1-NQueens`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Applications/CSP/App-1-NQueens.ipynb) et 30 autres dans `Search/Applications/CSP/`. Contexte ludique : [`Sudoku-01-Backtracking-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-Python.ipynb).</small>
+<small>**Corpus** — backtracking / forward-checking / propagation dans [`CSP-01-Fundamentals-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb) (coloriage Australie, cryptarithmes). Heuristiques MRV / LCV et AC-3 : [`CSP-02-Consistency-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part2-CSP/CSP-02-Consistency-Python.ipynb). Applications N-Queens / Send+More=Money / planification : [`App-01-NQueens-Python`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-01-NQueens-Python.ipynb) et les autres cas pratiques dans `Search/Part3-Cas-pratiques/`. Contexte ludique : [`Sudoku-01-Backtracking-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-Python.ipynb).</small>
 
 ---
 layout: section
@@ -1711,15 +1846,22 @@ layout: section
 
 ## PKP service web CSPs
 
-Le TP de fin de semestre propose de coder un service web de résolution de CSPs — l'étudiant choisit une variante (backtracking, propagation, exploration locale) et la branche sur un problème de son choix. Le corpus fournit **plusieurs points d'entrée documentés** (cf. ancres in-slide dans les sections ci-dessus) : exploration informée, exploration locale, CSPs et Sudoku. Pour un démarrage rapide, [`App-1-NQueens.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Applications/CSP/App-1-NQueens.ipynb) implémente déjà trois solveurs (backtracking, min-conflicts, CP-SAT via OR-Tools) et compare leur passage à l'échelle N=8, 10, 12.
+Le TP de fin de semestre propose de coder un service web de résolution de CSPs — l'étudiant choisit une variante (backtracking, propagation, exploration locale) et la branche sur un problème de son choix. Le corpus fournit **plusieurs points d'entrée documentés** (cf. ancres in-slide dans les sections ci-dessus) : exploration informée, exploration locale, CSPs et Sudoku. Pour un démarrage rapide, [`App-01-NQueens-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-01-NQueens-Python.ipynb) implémente déjà trois solveurs (backtracking, min-conflicts, CP-SAT via OR-Tools) et compare leur passage à l'échelle N=8, 10, 12.
 
 ---
+
+<style scoped>
+.slidev-layout { font-size: 0.78em; }
+h2 { font-size: 1.05em !important; margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
+li { margin: 0.15em 0; }
+p { margin: 0.3em 0; }
+</style>
 
 # N-Queens : ce que le corpus démontre
 
 ## Trois solveurs, trois profils de passage à l'échelle
 
-Mesures relevées dans [`App-1-NQueens.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Applications/CSP/App-1-NQueens.ipynb) (sorties de cellules exécutées : nœuds c15, Min-Conflicts c22 avec `seed=42`, CP-SAT c33, benchmark consolidé c36) :
+Mesures relevées dans [`App-01-NQueens-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-01-NQueens-Python.ipynb) (sorties de cellules exécutées : nœuds c15, Min-Conflicts c22 avec `seed=42`, CP-SAT c33, benchmark consolidé c36) :
 
 | N | Backtracking simple | Backtracking FC+MRV | Min-Conflicts | CP-SAT (OR-Tools) |
 |---:|---:|---:|---:|---:|

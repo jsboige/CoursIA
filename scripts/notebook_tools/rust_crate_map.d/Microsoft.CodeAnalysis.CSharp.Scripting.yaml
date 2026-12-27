@@ -1,0 +1,9 @@
+bibliotheque: Microsoft.CodeAnalysis.CSharp.Scripting
+cote: csharp
+cibles:
+  - type: réécriture
+    description: 'La page exécute des programmes donnés en texte : un petit interpréteur écrit dans la
+      cellule les charge.'
+    amorce: 'struct Programme { nom: String, corps: Vec<Instr> }'
+    preuve: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-08-Institutions-Transparentes-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

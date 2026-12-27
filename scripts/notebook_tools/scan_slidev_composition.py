@@ -36,6 +36,29 @@ Mesure rendue (Playwright headless) sur un deck Slidev servi en dev mode
      pas le code retour tant que le taux de faux positifs n'est pas mesuré
      sur les decks existants.
 
+  5. ENVIRONNEMENT DE POLICES (diagnostic, #24171) — le rendu Slidev ne
+     dépend que des polices SYSTÈME (aucune @font-face dans slides/) : la
+     hauteur des blocs de texte, donc le compteur HORS_CANVAS, dépend de la
+     machine qui rend. La sonde historique `font_signature` ne porte que sur un
+     élément de texte et un bloc de code du deck et ne prouve pas la
+     comparabilité. Le relevé `rendering_conditions` utilise CDP pour identifier
+     les polices des glyphes effectivement rendus par slide, avec version
+     navigateur et canvas. Son empreinte est indicative : les noms ne garantissent
+     pas l’identité des fichiers de polices. Diagnostic sans effet sur les
+     compteurs ni sur le code retour.
+
+  6. PIN DE POLICES (`--pin-fonts`, #24171) — les compteurs dérivent des
+     largeurs de glyphes et des hauteurs de ligne, donc des polices SYSTÈME
+     de la machine qui mesure. Sous le drapeau, chaque famille système est
+     remplacée par une police LIVRÉE (`slidev_font_pin.py`, `fonts/`) de
+     métriques réglées sur la référence Windows : deux machines mesurent le
+     même rendu. Le pin est vérifié AVANT tout navigateur ; inapplicable
+     (polices absentes ou altérées), le scan rend 3 sans rien mesurer. Les
+     glyphes qu'une police système a quand même servis sont nommés dans
+     `font_pin.escaped`. La sonde d'environnement passe APRÈS le balayage
+     des slides, quand le surligneur a monté ses blocs et que les génériques
+     de tout le deck sont réparés.
+
 Le rendu est ADVISORY — il ne remplace pas le QA visuel humain pour la
 composition esthétique. Cette borne est imprimée à chaque invocation.
 
@@ -72,14 +95,74 @@ positif raté — instrument cassé, à ne pas merger).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
 
+# #26364 (tranche T7) : la COUCHE DE MESURE sort dans
+# `scripts/notebook_tools/slidev_composition_measure.py`, un module NEUF
+# et PUR : l'organe parle au navigateur (Playwright, CDP), le module
+# décide. Les noms extraits restent accessibles depuis l'organe : rien ne
+# change pour les scripts qui l'importent (`scan_slidev_gap_report.py`,
+# les tests unitaires des heuristiques).
+if __package__:
+    from .slidev_composition_measure import (
+        BORNE,
+        CONTENT_TAGS,
+        _channel_signature_part,
+        aggregate_platform_fonts,
+        build_slide_verdict,
+        content_overflow,
+        find_node_by_id,
+        font_signature,
+        github_annotations,
+        occupation_flagged,
+        rendering_conditions,
+        slide_start_lines,
+        split_slides_source,
+        text_node_ids,
+    )
+else:
+    from slidev_composition_measure import (
+        BORNE,
+        CONTENT_TAGS,
+        _channel_signature_part,
+        aggregate_platform_fonts,
+        build_slide_verdict,
+        content_overflow,
+        find_node_by_id,
+        font_signature,
+        github_annotations,
+        occupation_flagged,
+        rendering_conditions,
+        slide_start_lines,
+        split_slides_source,
+        text_node_ids,
+    )
+
 
 CANVAS_DEFAULT = (980, 552)
-BORNE = "ADVISORY only — ne remplace pas le QA visuel humain pour la composition"
+
+FONT_DEPENDENCY = (
+    "Les compteurs de ce rapport dependent des polices SYSTEME de la machine "
+    "qui a rendu le deck (aucune @font-face dans slides/) : la hauteur des "
+    "blocs de texte, donc HORS_CANVAS, varie d'une machine a l'autre. "
+    "La signature historique ne couvre qu'un element de texte et un bloc de "
+    "code du deck. Consulter "
+    "rendering_conditions ; une empreinte egale ne prouve pas la comparabilite."
+)
+
+FONT_PIN_DEPENDENCY = (
+    "Mesure EPINGLEE (--pin-fonts, #24171) : les polices systeme sont remplacees "
+    "par les polices livrees dans scripts/notebook_tools/fonts/, reglees sur la "
+    "reference Windows (Segoe UI / Cascadia Code / Georgia), et le navigateur est "
+    "lance avec font_pin.launch_args (sans hinting : sous Linux, il arrondirait "
+    "les avancees de glyphes au pixel). Sous pin, une machine Windows et une "
+    "machine Linux rendent un meme deck avec les memes boites de ligne et des "
+    "largeurs de glyphes a 0,06 % pres (mesure). Ce que le pin ne restitue pas "
+    "(crenage, glyphes hors couverture) est liste dans font_pin.escaped et "
+    "font_pin.borne."
+)
 
 
 def parse_headmatter_canvas(slides_md: Path) -> tuple[int, int]:
@@ -112,81 +195,6 @@ def parse_headmatter_canvas(slides_md: Path) -> tuple[int, int]:
     return canvas_w, canvas_h
 
 
-def split_slides_source(text: str) -> list[dict]:
-    """Découpe slides.md en slides, fence-aware, avec lignes sources.
-
-    Séparateurs = lignes `---` hors fences code. Les blocs entre séparateurs
-    qui ne contiennent QUE du YAML (clé: valeur / commentaires) sont des
-    frontmatter (globale ou par-slide), PAS des slides — une slide = premier
-    bloc de contenu qui suit. Heuristique documentée : une slide dont tout le
-    contenu ressemblerait à du YAML pur serait sautée (aucune dans le dépôt ;
-    le désaccord de comptage vs nav.total est rapporté comme warning).
-
-    Retourne [{no (1-based, aligné sur nav), start_line (1-based, première
-    ligne non vide)}].
-    """
-    import re
-
-    lines = text.split("\n")
-    n = len(lines)
-    fence = None
-    seps = []  # 1-based line numbers of top-level '---'
-    for i, line in enumerate(lines, 1):
-        s = line.strip()
-        if fence is not None:
-            if s.startswith(fence):
-                fence = None
-            continue
-        if s.startswith("```") or s.startswith("~~~"):
-            fence = s[:3]
-            continue
-        if s == "---":
-            seps.append(i)
-
-    bounds = [0] + seps + [n + 1]
-    blocks = []
-    for k in range(len(bounds) - 1):
-        a, b = bounds[k] + 1, bounds[k + 1] - 1
-        blocks.append({
-            "start": a,
-            "lines": lines[a - 1:b] if a <= b else [],
-        })
-
-    yaml_re = re.compile(r"^\s*[A-Za-z_][\w\-]*\s*:")
-
-    def is_yaml(block: dict) -> bool:
-        ne = [l for l in block["lines"] if l.strip()]
-        # un heading markdown `# X` + des puces ressemble lexicalement à du
-        # YAML (commentaire + liste) — un VRAI frontmatter porte toujours au
-        # moins une ligne `clé: valeur` (layout:, transition:, ...). Sans ça,
-        # les 19 slides-divider du S3 étaient avalées comme frontmatter.
-        if not any(yaml_re.match(l) for l in ne):
-            return False
-        return all(
-            yaml_re.match(l) or l.strip().startswith("#") or l.lstrip().startswith("- ")
-            for l in ne
-        )
-
-    slides: list[dict] = []
-    for k, block in enumerate(blocks):
-        if k == 0:
-            continue  # avant le '---' d'ouverture : vide par convention
-        if is_yaml(block):
-            continue  # frontmatter (globale k==1 ou par-slide) : pas une slide
-        if not any(l.strip() for l in block["lines"]):
-            continue  # bloc vide entre séparateurs consécutifs
-        start_line = next(
-            i for i, l in enumerate(block["lines"], block["start"]) if l.strip()
-        )
-        slides.append({"no": len(slides) + 1, "start_line": start_line})
-    return slides
-
-
-def slide_start_lines(text: str) -> dict[int, int]:
-    """no (1-based) -> ligne source de début de contenu. Vérifié par test."""
-    return {s["no"]: s["start_line"] for s in split_slides_source(text)}
-
-
 _READ_STATE_JS = """() => {
     const el = document.querySelector('#slide-content');
     return {
@@ -195,6 +203,209 @@ _READ_STATE_JS = """() => {
         digest: el ? [el.innerText.length, Array.from(el.innerText).slice(0, 60).join('')] : null,
     };
 }"""
+
+
+# Sonde d'environnement de polices (#24171). Mesure au RENDU ce qui decide
+# de la hauteur des blocs de texte — donc du compteur HORS_CANVAS.
+#
+# Detecte de police systeme : la largeur d'une chaine de reference sous
+# `40px "<famille>"` est comparee a la largeur sous une famille INEXISTANTE
+# (le navigateur retombe alors sur sa police par defaut). Famille absente ->
+# meme largeur que la sonde -> non resolue. Famille presente -> largeur
+# differente. Les familles generiques (sans-serif, serif...) sont marquees
+# comme telles : elles ne sont pas testables par cette methode.
+#
+# Le test est valide sur la largeur ET sur la hauteur de ligne : la hauteur
+# d'une boite de texte a `line-height: normal` est la metrique intrinsique
+# de la police — c'est elle qui differe d'une machine a l'autre.
+_FONT_ENV_JS = """() => {
+    try {
+        const REF = 'Hxg 0123 Il1 mWw@';
+        const PX = 40;
+        const GENERIC = /^(monospace|serif|sans-serif|sans serif|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|math|emoji|fangsong)$/i;
+
+        const root = document.querySelector('#slide-content');
+        // Canal TEXTE : le premier element de texte de la slide.
+        const textSample = root
+            ? root.querySelector('p, li, h1, h2, h3, h4, blockquote, td, th')
+            : null;
+        // Canal MONOSPACE : un bloc code/pre est un contributeur INDEPENDANT
+        // de la hauteur HORS_CANVAS (la ligne d'un bloc pre depend de la
+        // police monospace resolue). Sans sonde dediee, la signature reste
+        // aveugle a ce canal : deux rendus texte-identiques, monospace
+        // different, collident (reparation #24495, reserve du verificateur).
+        const monoSample = root
+            ? root.querySelector('pre, code')
+            : null;
+
+        // La police par defaut du navigateur : une famille inexistante y
+        // retombe. C'est la reference de comparaison.
+        function widthUnder(family) {
+            const c = document.createElement('canvas');
+            const g = c.getContext('2d');
+            g.font = '10px sans-serif';
+            g.font = PX + 'px ' + family;
+            const applied = g.font || '';
+            const ok = applied.indexOf(String(PX) + 'px') === 0;
+            const w = g.measureText(REF).width;
+            return { width: Math.round(w * 100) / 100, applied: applied, ok: ok };
+        }
+
+        // Hauteur d'une boite de texte (la metrique qui porte HORS_CANVAS).
+        function lineBoxHeight(family, size, lh) {
+            const d = document.createElement('div');
+            d.style.position = 'absolute';
+            d.style.left = '-99999px';
+            d.style.top = '0';
+            d.style.visibility = 'hidden';
+            d.style.width = '600px';
+            d.style.whiteSpace = 'nowrap';
+            d.style.fontFamily = family;
+            d.style.fontSize = size;
+            d.style.lineHeight = lh;
+            d.style.fontWeight = '400';
+            d.textContent = REF;
+            document.body.appendChild(d);
+            const h = d.getBoundingClientRect().height;
+            document.body.removeChild(d);
+            return Math.round(h * 100) / 100;
+        }
+
+        // Mesure l'environnement de polices d'UN element : pile declaree,
+        // familles resolues, hauteur de ligne intrinque. Reutilise pour le
+        // canal TEXTE et le canal MONOSPACE (deux canaux, deux mesures).
+        function measureEnv(el) {
+            const cs = el ? getComputedStyle(el) : null;
+            const declared = cs ? (cs.fontFamily || '') : '';
+            const fontSize = cs ? cs.fontSize : null;
+            const lineHeight = cs ? cs.lineHeight : null;
+            const fontWeight = cs ? cs.fontWeight : null;
+
+            const probe = widthUnder('__coursia_sonde_police_inexistante__');
+            const defaultWidth = probe.width;
+
+            const seen = {};
+            const families = [];
+            declared.split(',').forEach(function (raw) {
+                const name = raw.trim().replace(/^["']/, '').replace(/["']$/, '').trim();
+                if (!name) return;
+                const key = name.toLowerCase();
+                if (seen[key]) return;
+                seen[key] = true;
+                const m = widthUnder('"' + name.replace(/"/g, '') + '"');
+                const generic = GENERIC.test(name);
+                families.push({
+                    name: name,
+                    width_px: m.width,
+                    // resolue = la largeur differe de la police par defaut.
+                    resolved: generic ? null : (m.ok && Math.abs(m.width - defaultWidth) > 0.01),
+                    generic: generic,
+                    probe_ok: m.ok,
+                });
+            });
+
+            const stack = declared || 'sans-serif';
+            const lhStackNormal = lineBoxHeight(stack, '16px', 'normal');
+            const lhGenericNormal = lineBoxHeight('sans-serif', '16px', 'normal');
+            const lhReal = lineBoxHeight(stack, fontSize || '16px', lineHeight || 'normal');
+
+            return {
+                declared_stack: declared || null,
+                sampled_element: el ? el.tagName : null,
+                font_size: fontSize,
+                line_height: lineHeight,
+                font_weight: fontWeight,
+                default_width_px: defaultWidth,
+                probe_ok: probe.ok,
+                families: families,
+                line_height_normal_stack_px: lhStackNormal,
+                line_height_normal_generic_px: lhGenericNormal,
+                line_height_delta_px: Math.round((lhStackNormal - lhGenericNormal) * 100) / 100,
+                line_height_real_px: lhReal,
+            };
+        }
+
+        const textEnv = measureEnv(textSample);
+        const monoEnv = measureEnv(monoSample);
+
+        return {
+            // Canal TEXTE a la racine (compatibilite des lecteurs existants).
+            declared_stack: textEnv.declared_stack,
+            sampled_element: textEnv.sampled_element,
+            font_size: textEnv.font_size,
+            line_height: textEnv.line_height,
+            font_weight: textEnv.font_weight,
+            default_width_px: textEnv.default_width_px,
+            probe_ok: textEnv.probe_ok,
+            generic_width_px: {
+                monospace: widthUnder('monospace').width,
+                serif: widthUnder('serif').width,
+                sans_serif: widthUnder('sans-serif').width,
+            },
+            families: textEnv.families,
+            line_height_normal_stack_px: textEnv.line_height_normal_stack_px,
+            line_height_normal_generic_px: textEnv.line_height_normal_generic_px,
+            line_height_delta_px: textEnv.line_height_delta_px,
+            line_height_real_px: textEnv.line_height_real_px,
+            // NOUVEAU : canal MONOSPACE (code/pre), sonde a part. null quand
+            // la slide ne porte aucun bloc code/pre. Entre dans la signature.
+            monospace: monoSample ? monoEnv : null,
+        };
+    } catch (e) {
+        return { error: 'sonde de polices : ' + (e && e.message ? e.message : String(e)) };
+    }
+}"""
+
+
+def probe_font_environment(page) -> dict:
+    """Estime l'environnement de polices d'un élément de texte et d'un bloc code.
+
+    ADVISORY : n'entre dans aucun compteur, ne modifie pas le code retour.
+    Retourne un dict `{"error": ...}` si la sonde n'a pas pu aboutir — l'ignorance
+    est alors nommée, jamais silencieuse.
+
+    #24171 — la sonde lit le PREMIER élément de texte et le PREMIER `pre, code`
+    de `#slide-content` dans l'ordre du document. Slidev y garde le deck ENTIER
+    (`#slideshow` → un `.slidev-page` par slide, une seule affichée, les autres
+    `display:none`) : l'élément lu appartient donc à la première slide qui en
+    porte un, PAS à la slide courante — et le `pre` peut être sur une page
+    cachée, ce qui ne gêne pas la mesure (pile déclarée et métriques, pas des
+    boîtes rendues). La sonde passe APRÈS le balayage : le surligneur monte ses
+    blocs ~2,6 s après le chargement (mesuré), et sous pin la réparation des
+    génériques se fait pendant le balayage.
+    """
+    env = page.evaluate(_FONT_ENV_JS)
+    if not isinstance(env, dict):
+        return {"error": "sonde de polices : retour inattendu"}
+    return env
+
+
+def rendered_fonts(cdp) -> dict:
+    """Releve les polices utilisees par les noeuds texte du contenu courant.
+
+    CDP donne les noms et le nombre de glyphes, pas les octets des fichiers :
+    deux releves identiques ne prouvent donc pas l'identite des polices.
+    """
+    try:
+        root = cdp.send("DOM.getDocument", {"depth": -1})["root"]
+        content_id = cdp.send("DOM.querySelector", {
+            "nodeId": root["nodeId"], "selector": "#slide-content"
+        })["nodeId"]
+        if not content_id:
+            return {"error": "contenu de slide absent"}
+
+        # #26364 — la recherche du nœud et l'agrégation des polices sont
+        # PURES : elles sont dans le module. L'organe garde les appels CDP.
+        content = find_node_by_id(root, content_id)
+        if content is None:
+            return {"error": "arbre DOM incomplet"}
+        fonts_par_noeud = [
+            cdp.send("CSS.getPlatformFontsForNode", {"nodeId": node_id})["fonts"]
+            for node_id in text_node_ids(content)
+        ]
+        return {"fonts": aggregate_platform_fonts(fonts_par_noeud)}
+    except Exception as exc:
+        return {"error": str(exc)}
 
 
 def wait_slide_stable(page, target: int, timeout_ms: int = 6000, poll_ms: int = 250) -> dict:
@@ -228,11 +439,18 @@ def wait_slide_stable(page, target: int, timeout_ms: int = 6000, poll_ms: int = 
     return {"cur": None, "present": False, "digest": None, "timeout": True}
 
 
-def measure_slide(page, slide_idx: int, canvas_w: int, canvas_h: int) -> dict:
+def measure_slide(page, slide_idx: int, canvas_w: int, canvas_h: int, font_pin=None) -> dict:
     """Mesure les 3 signaux sur la slide courante stabilisée. Retourne un dict verdict."""
     state = wait_slide_stable(page, slide_idx)
     if state.get("timeout") or not state.get("present"):
         return {"slide": slide_idx, "error": f"slide {slide_idx} non stabilisée (cur={state.get('cur')})"}
+    # #24171 — les piles à générique en tête (sans-serif, monospace…) ne peuvent
+    # pas être masquées par @font-face : on les répare en style inline AVANT la
+    # mesure. Le remplacement est synchrone (les faces du pin sont déjà chargées).
+    # `#slide-content` porte le deck entier : le premier passage répare tout,
+    # celui-ci ne rattrape que ce que le deck a recréé depuis.
+    if font_pin is not None:
+        font_pin.apply(page)
 
     text_head = page.evaluate(
         """() => (document.querySelector('#slide-content')?.innerText || '')
@@ -557,157 +775,43 @@ def measure_slide(page, slide_idx: int, canvas_w: int, canvas_h: int) -> dict:
         [canvas_w, canvas_h],
     )
 
-    if raw is None:
-        return {"slide": slide_idx, "error": "no #slide-content"}
-
-    hors = raw.get("horsCanvas", [])
-    return {
-        "slide": slide_idx,
-        "text_head": text_head,
-        "canvas": [canvas_w, canvas_h],
-        "hors_canvas": hors,
-        "container_only": bool(hors) and not any(h.get("tag") in CONTENT_TAGS for h in hors),
-        "chevauchements": raw.get("chevauchements", []),
-        # #16188 — porte de confirmation élément (#15695/#15877) maintenant
-        # observable : champ exposé pour que github_annotations puisse émettre
-        # `::notice [CHEVAUCHEMENT-FANTOME]` au lieu de `continue` silencieux.
-        "chevauchements_eteints": raw.get("chevauchementsEteints", []),
-        "recouvrements": raw.get("recouvrements", []),
-        "occupation": raw.get("occupation"),
-    }
+    # #26364 — le VERDICT de la slide est PUR : il se décide dans le module.
+    # L'organe mesure (le navigateur), le module décide (le verdict).
+    return build_slide_verdict(raw, slide_idx, text_head, canvas_w, canvas_h)
 
 
-CONTENT_TAGS = {
-    "P", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "TD", "TH", "BLOCKQUOTE",
-    "PRE", "CODE", "IMG", "SVG", "CANVAS", "VIDEO", "IFRAME", "SPAN",
-    # Inline text tags. A link/emphasis cut at the canvas edge IS visible
-    # when its text extends past the visible region -- issue #15664 founded
-    # this gap with deck 05-theorie-des-jeux slide 10 where `EM > A > A > A`
-    # (the per-notebook anchor line) overflowed by 1 px and was reported as
-    # `container_only: true`. These inherit the bbox of their parent block in
-    # normal flow, so adding them does NOT inflate `n_elem` for slides
-    # already counted via their parent P/LI/EM — the counter-test in
-    # `tests/test_scan_slidev_composition.py` covers the regression risk.
-    # `ABBR` is included because the deck-rendering layer uses it for
-    # underlined glossary hits; without it, an inline abbreviation edge
-    # cut would slip through.
-    "A", "EM", "STRONG", "B", "I", "ABBR",
-}
+def build_font_pin() -> tuple:
+    """Le pin de polices (`--pin-fonts`, #24171), vérifié SANS navigateur.
 
-
-def content_overflow(r: dict) -> bool:
-    """Un débordement est un défaut VISUEL seulement s'il coupe du contenu
-    (texte, image, code). Un conteneur seul qui déborde (le classique
-    `div.slidev-layout` à [0,0,980,587]) est une boîte CSS dont le dépassement
-    n'est pas nécessairement visible — la slide n'est pas comptée.
-
-    Les balises inline ``A``/``EM``/``STRONG``/``B``/``I``/``ABBR`` héritent
-    en général de la bbox de leur bloc parent (P/LI/H*), donc l'ajouter ne
-    change pas le verdict par slide — sauf quand le débordement touche
-    l'inline lui-même (slide 10 @ #14888/#15661 deck 05-théorie-des-jeux :
-    ``EM > A > A > A`` ancre multi-notebooks coupée à +1 px, rendue
-    ``container_only: true`` alors que la coupure est techniquement réelle).
+    Rend `(pin, None)`, ou `(None, motif)` quand le pin est inapplicable
+    (polices livrées absentes ou altérées) : `main()` rend alors 3 sans rien
+    mesurer — et sans avoir lancé de navigateur, donc sans en dépendre. Le
+    module du pin est résolu comme celui du scanner lui-même (module du paquet
+    ou script) : un seul objet-module du pin par processus, celui qu'un test
+    peut modifier.
     """
-    return any(h.get("tag") in CONTENT_TAGS for h in r.get("hors_canvas", []))
+    if __package__:
+        from .slidev_font_pin import FontPin, FontPinError
+    else:
+        from slidev_font_pin import FontPin, FontPinError
+    try:
+        return FontPin(), None
+    except FontPinError as exc:
+        return None, str(exc)
 
 
-def occupation_flagged(r: dict, canvas_h: int) -> bool:
-    """Composition déséquilibrée (image plaquée sur un bord / bande vide).
+def launch_browser(pw, font_pin):
+    """Lance Chromium ; sous pin, avec les arguments du pin (#24171).
 
-    Quatre formes calibrées par leurs faux négatifs (#13223) — un seuil qui
-    n'attrape pas la slide à `gap_left_pct: 71.4` n'est pas un seuil, c'est un
-    chemin de flagging mort. Un constat suffit, parmi :
-
-      F1 — bande unilatérale marquée (gap >= 55 %) : slide 7 @ 166195bfc
-            (gap_left_pct=71.4, gap_right_pct=2.0).
-      F2 — bande modérée + décentrage (gap >= 40 % ET |offset| >= 25 %).
-      F3 — image unique très décentrée (n_images==1 ET |offset| >= 30 %).
-      F4 — régression préservée : gap >= 25 % + saturation verticale
-            (débordement contenu ou content_bottom > 0.95*canvas_h). Couvre
-            les compositions qui coupent réellement.
-
-    Le seuil 55 % est volontairement plus strict que 40 % : il évite de
-    ratisser les compositions « image centrée-légèrement décalée » qui ne
-    sont pas un défaut de mise en page, tout en attrapant le cas fondateur.
+    Même liste que celle entrée dans `font_pin.signature` : sous Linux, Chromium
+    hinte sinon les avancées de glyphes et les largeurs s'écartent de Windows de
+    −2,1 % à +8,7 % pour une même police livrée. Sans pin, lancement inchangé.
+    Fonction séparée : la mesure navigateur couvre le lancement réel, l'ARGUMENT
+    est épingle ici, sur toute machine (nœud Windows compris, où il est un
+    no-op et ne se voit donc pas manquer).
     """
-    occ = r.get("occupation")
-    if not occ:
-        return False
-    gap_left = occ.get("gap_left_pct", 0)
-    gap_right = occ.get("gap_right_pct", 0)
-    offset = abs(occ.get("center_offset_pct", 0))
-    n_images = occ.get("n_images", 0)
-    # F1 — bande unilatérale marquée
-    if gap_left >= 55 or gap_right >= 55:
-        return True
-    # F2 — bande modérée + décentrage cumulé
-    if (gap_left >= 40 or gap_right >= 40) and offset >= 25:
-        return True
-    # F3 — image unique très décentrée (pas de dispersion pour s'auto-corriger)
-    if n_images == 1 and offset >= 30:
-        return True
-    # F4 — ancienne forme préservée (gap >= 25 + saturation verticale)
-    side_empty = gap_left > 25 or gap_right > 25
-    if side_empty:
-        overflow = content_overflow(r)
-        bottom = occ.get("content_bottom", 0)
-        if overflow or bottom > canvas_h * 0.95:
-            return True
-    return False
-
-
-def github_annotations(report: dict, slides_md: Path) -> list[str]:
-    """Rend les constats en ::warning file=,line= (format GitHub Actions)."""
-    lines_by_slide = {int(k): v for k, v in (report.get("_slide_lines") or {}).items()}
-    out: list[str] = []
-    rel = slides_md.as_posix()
-    for r in report.get("results", []):
-        line = lines_by_slide.get(r["slide"], 1)
-        head = (r.get("text_head") or "?")[:40].replace("\n", " ")
-        if r.get("hors_canvas"):
-            if content_overflow(r):
-                for h in r.get("hors_canvas", [])[:3]:
-                    out.append(
-                        f"::warning file={rel},line={line}::[HORS_CANVAS] slide {r['slide']} ({head}) — "
-                        f"{h['tag']}.{h['cls'][:30]} bbox={h['bbox']}"
-                    )
-            else:
-                h = r["hors_canvas"][0]
-                out.append(
-                    f"::notice file={rel},line={line}::[HORS_CANVAS container-only] slide {r['slide']} ({head}) — "
-                    f"boîte CSS {h['tag']}.{h['cls'][:30]} bbox={h['bbox']} sans contenu coupé"
-                )
-        for c in r.get("chevauchements", [])[:3]:
-            out.append(
-                f"::warning file={rel},line={line}::[CHEVAUCHEMENT] slide {r['slide']} ({head}) — "
-                f"{c['a']} × {c['b']} overlap={c['overlap']}px element_overlap={c.get('element_overlap')}px"
-            )
-        # #16188 — porte de confirmation élément (#15695/#15877) : signaler
-        # les paires Range×Range éteintes par boîtes élément disjointes
-        # (chevauchement-fantôme : graze Range ~1.2 px, boîtes disjointes).
-        # `::notice` non bloquant, agrégé par slide.
-        eteints = r.get("chevauchements_eteints", [])
-        if eteints:
-            out.append(
-                f"::notice file={rel},line={line}::[CHEVAUCHEMENT-FANTOME] slide {r['slide']} ({head}) — "
-                f"{len(eteints)} effleurement(s) Range éteint(s) par la confirmation élément — "
-                f"boîtes élément disjointes, rien à l'écran"
-            )
-        for rv in r.get("recouvrements", [])[:3]:
-            out.append(
-                f"::warning file={rel},line={line}::[RECOUVREMENT-TEXTE-IMAGE] slide {r['slide']} — "
-                f"«{rv['texte'][:40]}» repeint par {rv['image']} "
-                f"overlap={rv['overlap']}px alpha={rv['alpha_zone']} "
-                f"texte_bbox={rv['texte_bbox']} img_rendu={rv['image_bbox_rendu']}"
-            )
-        if occupation_flagged(r, report["canvas"][1]):
-            occ = r["occupation"]
-            out.append(
-                f"::warning file={rel},line={line}::[OCCUPATION] slide {r['slide']} ({head}) — "
-                f"gap_left={occ['gap_left_pct']}% gap_right={occ['gap_right_pct']}% bottom={occ.get('content_bottom')}/{report['canvas'][1]}"
-            )
-    out.append(f"::notice file={rel}::Plancher mécanique advisory ({BORNE})")
-    return out
+    return pw.chromium.launch(headless=True,
+                              args=font_pin.launch_args if font_pin is not None else None)
 
 
 def main():
@@ -725,6 +829,12 @@ def main():
     p.add_argument("--wait-ms", type=int, default=400, help="Attente supplémentaire après stabilisation (défaut 400ms)")
     p.add_argument("--github-annotations", action="store_true",
                    help="Émet les constats en ::warning file=,line= (stdout, en plus du JSON sur --out)")
+    p.add_argument("--pin-fonts", action="store_true",
+                   help="Épingle les polices de rendu (#24171) : les familles système sont "
+                        "remplacées par les polices livrées dans scripts/notebook_tools/fonts/, "
+                        "de métriques réglées sur la référence Windows — la mesure devient "
+                        "reproductible d'une machine à l'autre. Code retour 3 si le pin ne peut "
+                        "pas être appliqué (polices absentes ou altérées, feuille non adoptée).")
     args = p.parse_args()
 
     source_text = None
@@ -739,15 +849,31 @@ def main():
     results = []
     stale_streaks = []
     prev_head = None
+    # #24171 — le pin est VÉRIFIÉ avant tout navigateur : inapplicable, il se
+    # dit en exit 3 sans rien mesurer, et sans dépendre d'un Chromium.
+    font_pin = None
+    if args.pin_fonts:
+        font_pin, pin_error = build_font_pin()
+        if pin_error is not None:
+            print(json.dumps({"error": f"pin de polices inapplicable : {pin_error}",
+                              "font_pin": {"enabled": False, "applied": False}}))
+            return 3
     # Import lazy : les fonctions pures (split, triage) restent importables
     # sans playwright — les tests unitaires n'en ont pas besoin (la mesure
     # navigateur est couverte par le contrôle positif, cf tests/).
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        # #24171 — sous pin, le lancement porte les arguments du pin (même
+        # liste que celle entrée dans `font_pin.signature`), voir `launch_browser`.
+        browser = launch_browser(pw, font_pin)
         ctx = browser.new_context(viewport={"width": canvas_w, "height": canvas_h})
         page = ctx.new_page()
+        if font_pin is not None:
+            # Le pin se branche AVANT goto : sa feuille est adoptée par le
+            # document à sa création, donc avant tout script du deck (Mermaid
+            # mesure à l'insertion). Le document lui-même n'est pas intercepté.
+            font_pin.attach(page)
         page.goto(args.url, wait_until="networkidle")
         page.wait_for_timeout(2500)  # laisser Slidev initialiser
 
@@ -759,6 +885,28 @@ def main():
             }))
             browser.close()
             return 2
+
+        pin_loaded = None
+        if font_pin is not None:
+            pin_loaded = font_pin.ensure_loaded(page)
+            if not pin_loaded.get("injected") or pin_loaded.get("unloaded"):
+                print(json.dumps({
+                    "error": "pin de polices non appliqué",
+                    "detail": {"feuille adoptée": pin_loaded.get("injected"),
+                               "faces non chargées": pin_loaded.get("unloaded"),
+                               "erreur d'installation": pin_loaded.get("error")},
+                }))
+                browser.close()
+                return 3
+
+        try:
+            cdp = ctx.new_cdp_session(page)
+            cdp.send("DOM.enable")
+            cdp.send("CSS.enable")
+        except Exception:
+            cdp = None
+        rendered_font_slides = []
+        browser_version = browser.version
 
         if slide_lines and total and len(slide_lines) != total:
             stale_streaks.append(
@@ -772,7 +920,7 @@ def main():
                 break
             page.evaluate(f"() => window.__slidev__.nav.go({i})")
             page.wait_for_timeout(args.wait_ms)
-            r = measure_slide(page, i, canvas_w, canvas_h)
+            r = measure_slide(page, i, canvas_w, canvas_h, font_pin=font_pin)
             if r.get("error"):
                 stale_streaks.append(f"slide {i}: {r['error']}")
                 break
@@ -780,9 +928,31 @@ def main():
             if prev_head is not None and r["text_head"] == prev_head:
                 stale_streaks.append(f"slides {i-1}-{i}: text_head identique {r['text_head'][:40]!r} — mesure possiblement figée")
             prev_head = r["text_head"]
+            rendered_font_slides.append({"slide": i, **rendered_fonts(cdp)})
             results.append(r)
             i += 1
 
+        # Sonde d'environnement de polices (#24171) — APRÈS le passage complet,
+        # pas au chargement. Advisory : elle n'entre dans aucun compteur et ne
+        # modifie pas le code retour.
+        #
+        # Elle lit le premier élément de texte et le premier `pre, code` de
+        # #slide-content, dans l'ordre du document — et #slide-content contient
+        # le deck ENTIER (`#slideshow`, un `.slidev-page` par slide, une seule
+        # affichée). Mesuré (deck S8, 30 slides, Chromium 156) : aucun `pre` au
+        # retour de goto ; quinze montent d'un bloc 2,57 s à 2,60 s plus tard
+        # (neuf relevés sur neuf), dans les 70 ms qui suivent la dernière
+        # requête d'une rafale de 128 requêtes (six relevés sur six portant les
+        # deux signaux). L'attente fixe de 2500 ms laissait donc la sonde à
+        # ~100 ms de sa cible ; et cet instant est celui de l'hôte et du
+        # serveur de dev : une attente fixe au chargement ne peut pas l'atteindre
+        # à coup sûr. Sous pin, la sonde lisait de plus les piles AVANT leur
+        # réparation (faites pendant la boucle, sur tout le deck) : le canal
+        # monospace mesurait une police SYSTÈME. Ici le surligneur est prêt et
+        # les génériques sont réparés.
+        if font_pin is not None:
+            font_pin.apply(page)
+        font_env = probe_font_environment(page)
         browser.close()
 
     n_total = len(results)
@@ -842,13 +1012,24 @@ def main():
         ),
         "stale_warnings": stale_streaks,
         "borne": BORNE,
+        "font_dependency": FONT_PIN_DEPENDENCY if font_pin else FONT_DEPENDENCY,
+        "font_pin": (
+            font_pin.report(pin_loaded, rendered_font_slides) if font_pin
+            else {"enabled": False,
+                  "hint": "passer --pin-fonts pour une mesure reproductible d'une machine à l'autre (#24171)"}
+        ),
+        "font_environment": font_env,
+        "font_signature": font_signature(font_env),
         "results": results,
         "_slide_lines": {str(k): v for k, v in slide_lines.items()},
     }
 
+    report["rendering_conditions"] = rendering_conditions(
+        browser_version, [canvas_w, canvas_h], rendered_font_slides,
+        font_pin.signature if font_pin else None)
     out_str = json.dumps(report, ensure_ascii=False, indent=2)
     if args.out:
-        args.out.write_text(out_str, encoding="utf-8")
+        args.out.write_text(out_str, encoding="utf-8", newline="")
     print(out_str)
 
     if args.github_annotations:

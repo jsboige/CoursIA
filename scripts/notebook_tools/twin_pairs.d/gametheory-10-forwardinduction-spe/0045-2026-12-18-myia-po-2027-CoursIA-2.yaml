@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2027:CoursIA-2
+python_sha: 31bbcfa8f84b8df63e259c71e91d97b163f2b3dd
+csharp_sha: 025d0ba1bc9ec24a7bd0a14fccc5e215242a469b
+content_python_sha: 916c0b34b5e31136e575eabf525df41fe6f9e2ed83279ec9e85186b4992bf05f
+content_csharp_sha: 48cb858e3c650aefa978bb34ee4f41e66ad11fd028911acadb9e77c627295385
+rust_sha: 0d174451ee44a68449ba890f0cdc45d26a74fff1
+content_rust_sha: a61d2f823fc11eaed0fb63588e5bf1eccb828d2767e26ca5be76b2f896ebee1e
+reason: 'corrections review Hermes PR 32532 : cyrillique cell 11, titre duplique cell
+  22, dead_code cell 24, constantes derivees cell 30, lien jumeau Rust cote Python
+  ; re-execution 14/14 0 erreur ; conformite 0 divergence'
+audit_kind: manual

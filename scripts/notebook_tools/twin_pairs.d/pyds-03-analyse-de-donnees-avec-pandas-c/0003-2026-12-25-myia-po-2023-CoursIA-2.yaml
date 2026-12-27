@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: 2754c95a7ae1fba5d846c23bd07e74424893550c
+csharp_sha: 5ca1d0c7c19ddd493c95dce94a061e70b3ee1ab6
+content_python_sha: 958374a1116c1adb4b1c36ced4bfbb948e05306d42151c62035e3ccf03b62077
+content_csharp_sha: 7d51cbda79a4c15a702e02264b8e1c2408d24f8554aec66dbc697a510fd67d35
+reason: 'correctif #34779 : nav vers l accretation BCL + motif bridge_verdict aligne
+  sur Microsoft.Data.Analysis (revue 6510094018)'
+audit_kind: manual

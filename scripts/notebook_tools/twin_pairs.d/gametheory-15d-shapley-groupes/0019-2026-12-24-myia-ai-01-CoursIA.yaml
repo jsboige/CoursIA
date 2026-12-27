@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 7d5eee26fba5dad5d88e66d4c28dd7b4b0a19745
+csharp_sha: 5df44fa783335f3d9e8e5ee3904237e8882bb342
+content_python_sha: b3429d03c0635ee9fe4a681352a9341af2f1120c56aff0918e2acaa20718ae51
+content_csharp_sha: 84746dd457602b2a7a72423abb642928a984c1e7960a8c89fcd27f332152db4d
+rust_sha: 668b3fe1f010c953625d0881624bc15bd2f7cc4a
+content_rust_sha: 6b46119d8b028d207aeb6565af9901464e706243ea562f93cf236e5dc7c3dec7
+reason: 'Fusion de main : les changements du jumeau sont relus ; les liens C# de la
+  PR restent des changements markdown sans modification de code ni de sorties.'
+audit_kind: manual

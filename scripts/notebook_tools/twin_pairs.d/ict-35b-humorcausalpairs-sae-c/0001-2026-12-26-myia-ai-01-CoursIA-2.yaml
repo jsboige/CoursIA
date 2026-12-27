@@ -1,0 +1,23 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: be23e03db42e185475b3e7c428970f541383c4af
+csharp_sha: f19ebee790825fe776efcc69f8125ef9bcbc3e93
+content_python_sha: 488cef5d69cf118b9525bbe56c81a33e228cda2895d5ca0738c8a32dbb021af9
+content_csharp_sha: aa5108934ab42768918dfbec56fbbeb91cbb7eb77477e55e427301a05ceb7c4b
+reason: 'Jumeau de pont Python.NET (pythonnet 3.1.0) vers l''organe natif ict.humor_pairs.
+  Re-execution reelle sur le noyau .net-csharp : 17 cellules dont 9 de code, execution_count
+  1..9 contigus, 0 sortie d''erreur. Valeurs de la source retrouvees par le pont et
+  portees par une assertion executable (tolerance = demi-unite d''affichage) : 120
+  instances et 5 etiquettes (humour_reussi 48, rien 38, rire_sans_recadrage 14, recadrage_sans_rire
+  13, offensif_compris_non_partage 7) ; 30 paires, contrat prompts-json 30/30/30,
+  apercu des 8 premieres paires (identifiant + 4 longueurs) ; manifeste de la trace
+  trained (Qwen/Qwen3.5-2B-Base x Qwen/SAE-Res-Qwen3.5-2B-Base-W32K-L0_50, couche
+  12/24, frac 0.5217, d_sae 32768, k 50, graine 42, 90 prompts, 1868 tokens, L0 mesure
+  50.00) ; jambe trained (delta_pair 27.8327, delta_ctrl 28.6169, null_p99 35.8102,
+  ratio_vs_ctrl 0.9726, n_features_over3 0, verdict INCONCLUSIVE, top-5 6677/12444/23779/18944/2919
+  a z 2.62/2.59/-2.58/2.54/-2.52) ; jambe control (delta_pair 22.0069, delta_ctrl
+  22.8715, null_p99 27.6215, ratio_vs_ctrl 0.9622, n_features_over3 0, verdict INCONCLUSIVE,
+  top-5 5680/27159/31556/19573/12486 a z -2.94/-2.47/2.38/-2.37/2.33) ; recouvrement
+  des top-10 trained/control = 0 feature commune. Verdict dual identique a la source.
+  L''accretion BCL .NET seule ICT-35f reste livree a cote, hors registre.'
+audit_kind: manual

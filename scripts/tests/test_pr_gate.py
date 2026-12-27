@@ -19,6 +19,7 @@ Run: python -m pytest scripts/tests/test_pr_gate.py
 """
 import itertools
 import sys
+import types
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -27,6 +28,18 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pr_gate  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _clear_jobs_cache():
+    """#30383 -- `pr_gate._JOBS_BY_RUN` is a process-level cache keyed by run
+    id. Two tests that fake the SAME run id with different payloads would
+    otherwise read each other's listing (measured: the unresolved-job test
+    saw the previous test's job and attempted a PATCH). Hermeticity is the
+    test's job here; the cache itself is the feature under test."""
+    pr_gate._JOBS_BY_RUN.clear()
+    yield
+    pr_gate._JOBS_BY_RUN.clear()
 
 
 @pytest.fixture(autouse=True)
@@ -59,8 +72,15 @@ def run(name, conclusion, status="completed", started_at="2026-08-07T00:00:00Z",
 
 
 def decide(checks, self_name=pr_gate.DEFAULT_SELF_NAME, settled=True):
-    pending, bad, _ok, _adv = pr_gate.classify(checks, self_name)
-    return pr_gate.verdict(pending, bad, settled=settled)
+    pending, bad, ok, _adv = pr_gate.classify(checks, self_name)
+    # #30481 (C3) : l'agregat ne porte que des jobs SAUTES -> le verdict
+    # le dit (la note vient du module de decision, pas du test).
+    return pr_gate.verdict(
+        pending,
+        bad,
+        settled=settled,
+        note=pr_gate.pr_gate_verdict.skipped_only_note(checks, ok),
+    )
 
 
 # --- 1. bias to fail ---------------------------------------------------------
@@ -438,6 +458,123 @@ def test_distinct_names_are_never_merged():
     assert code == 1 and "B" in msg and "A" not in msg.split("failing checks: ")[1]
 
 
+# --- #25510 (T-C) : le repli sur le skip ------------------------------------
+#
+# Un job SAUTE (garde job-level, filtre `paths:`) mesure RIEN du code, et
+# `skipped` compte comme VERT (`CONCLUSION_OK`). Sous un repli latest-wins
+# simple, une edition de titre emettrait un `skipped` plus RECENT que le
+# verdict reel -- et la PR ROUGE se debloquerait d'elle-meme. Le defaut etait
+# deja documente de l'autre cote dans
+# `scripts/tests/test_pr_gate_edited_trigger.py` (#16624) : un garde job-level
+# sur `edited` emet un check-run en forme de verdict, et sous latest-wins c'est
+# le verdict le plus recent du nom.
+
+
+def test_un_skipped_plus_recent_ne_remplace_pas_un_verdict_reel():
+    """Le repli : `failure`@t1 puis `skipped`@t2 doit rendre `failure`."""
+    checks = [
+        run("Lean CI", "failure", started_at="2026-11-12T10:00:00Z", rid=1),
+        run("Lean CI", "skipped", started_at="2026-11-12T10:05:00Z", rid=2),
+    ]
+    folded = pr_gate.dedupe_latest(checks)
+    assert len(folded) == 1
+    assert folded[0]["conclusion"] == "failure"
+    code, msg = decide(checks)
+    assert code == 1
+    assert "Lean CI" in msg
+
+
+def test_un_verdict_reel_remplace_un_skipped_anterieur():
+    """Le repli joue dans un seul sens : un VERDIT reel remplace toujours un
+    skip anterieur (le skip n'a rien mesure, il ne peut pas masquer un
+    verdict), et l'ordre de la liste ne decide de rien."""
+    checks = [
+        run("Lean CI", "skipped", started_at="2026-11-12T10:00:00Z", rid=1),
+        run("Lean CI", "failure", started_at="2026-11-12T10:05:00Z", rid=2),
+    ]
+    assert pr_gate.dedupe_latest(checks)[0]["conclusion"] == "failure"
+    assert decide(checks)[0] == 1
+    assert decide(list(reversed(checks)))[0] == 1
+
+
+def test_un_skipped_seul_reste_vert():
+    """Le cas ordinaire n'est pas casse : un job saute SANS verdict anterieur
+    (filtre `paths:` qui ne matche pas) reste VERT. Le geste inverse serait
+    pire que le defaut : #9819 -- un check requis qui ne demarre jamais reste
+    PENDING pour toujours, il ne peut pas etre `skipped`.
+
+    #30481 (C3) : le VERT reste vert, mais il n'est plus MUET. Un agregat
+    compose uniquement de sauts ne dit rien du code -- le verdict le dit au
+    lieu de se lire comme une mesure.
+    """
+    code, msg = decide([run("Lean CI", "skipped", rid=1)])
+    assert code == 0, msg
+    assert "-- 1 skipped, 0 measured" in msg, msg
+
+
+def test_un_agregat_avec_un_vrai_vert_ident_ne_porte_pas_de_note():
+    """Le contre-pied du cas precedent : des qu'un check a REELLEMENT mesure
+    (un `success` execute), le verdict reste exactement ce qu'il etait. La
+    note ne s'applique qu'a un agregat entierement saute -- sinon elle
+    noierait le verdict sous une precision inutile."""
+    code, msg = decide(
+        [
+            run("Lean CI", "skipped", rid=1),
+            run("Scripts & Notebook-Tools Tests", "success", rid=2),
+        ]
+    )
+    assert code == 0, msg
+    assert "skipped, 0 measured" not in msg, msg
+    assert msg.endswith("no failing checks"), msg
+
+
+def test_le_repli_tient_dans_l_ordre_reel_de_l_api():
+    """L'ORDRE REEL : `commits/<sha>/check-runs` rend du PLUS RECENT au PLUS
+    ANCIEN (mesure sur 3 tetes : 31, 53 et 70 runs, ids decroissants), et
+    aucun appelant ne retrie. Le repli doit donc tenir dans cet ordre-la :
+    `skipped`@t2 d'abord, `failure`@t1 ensuite -- c'est exactement le couple
+    que le premier jet du repli laissait passer (il gardait la premiere entree
+    vue, donc le `skipped`)."""
+    checks = [
+        run("Lean CI", "skipped", started_at="2026-11-12T10:05:00Z", rid=2),
+        run("Lean CI", "failure", started_at="2026-11-12T10:00:00Z", rid=1),
+    ]
+    folded = pr_gate.dedupe_latest(checks)
+    assert len(folded) == 1
+    assert folded[0]["conclusion"] == "failure"
+    code, msg = decide(checks)
+    assert code == 1
+    assert "Lean CI" in msg
+
+
+def test_le_repli_est_independant_de_l_ordre():
+    """PROPRIETE : le repli ne doit dependre d'aucun ordre d'arrivee. Toutes
+    les permutations d'un meme lot rendent le meme verdict."""
+    lot = [
+        run("Lean CI", "failure", started_at="2026-11-12T10:00:00Z", rid=1),
+        run("Lean CI", "skipped", started_at="2026-11-12T10:05:00Z", rid=2),
+    ]
+    for permutation in itertools.permutations(lot):
+        folded = pr_gate.dedupe_latest(list(permutation))
+        assert len(folded) == 1, permutation
+        assert folded[0]["conclusion"] == "failure", permutation
+        assert decide(list(permutation))[0] == 1, permutation
+
+
+def test_le_repli_est_independant_de_l_ordre_avec_trois_entrees():
+    """Meme propriete sur un lot de trois : le skip ne gagne jamais, et le
+    verdict reel le plus recent reste le verdict rendu."""
+    lot = [
+        run("Lean CI", "failure", started_at="2026-11-12T10:00:00Z", rid=1),
+        run("Lean CI", "skipped", started_at="2026-11-12T10:05:00Z", rid=2),
+        run("Lean CI", "success", started_at="2026-11-12T10:10:00Z", rid=3),
+    ]
+    for permutation in itertools.permutations(lot):
+        folded = pr_gate.dedupe_latest(list(permutation))
+        assert len(folded) == 1, permutation
+        assert folded[0]["conclusion"] == "success", permutation
+
+
 # --- 3. self-exclusion -------------------------------------------------------
 
 
@@ -806,6 +943,102 @@ def test_main_starved_refused_cancel_still_exits_one(monkeypatch):
     assert sleeps == [], "no grace wait when the cancel never landed"
 
 
+# --- #27768 -- the INCONCLUSIVE quota verdict renders CANCELLED ------------
+#
+# The quota verdict (exit 3) means "unknown, replay me", not "false". It used
+# to exit 3 with nothing else, so the job leg concluded FAILURE -- a failure
+# that never happened, in the very class the stale sweep does NOT re-drive
+# (it re-drives cancelled legs). `neutral` cannot be the answer on the required
+# leg: the job check-run takes its conclusion from the step's exit status (any
+# non-zero exit is FAILURE; `continue-on-error` renders SUCCESS, a false
+# green), and `check_run_state.GREEN` counts `neutral` as green -- a neutral
+# gate leg would merge PRs whose checks were never read. The rendering is
+# therefore the #13510 self-cancel: CANCELLED, replayable by the sweep.
+
+def _drive_inconclusive(monkeypatch, extra_args, cancel_result=True):
+    """Run main() over an INCONCLUSIVE quota verdict; return (exit, cancels,
+    sleeps)."""
+    cancels = []
+    sleeps = []
+
+    def fake_wait(*_a, **_k):
+        raise pr_gate.QuotaInconclusive("installation quota exhausted")
+
+    def fake_cancel(repo, run_id):
+        cancels.append((repo, run_id))
+        return cancel_result
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", fake_wait)
+    monkeypatch.setattr(pr_gate, "cancel_own_run", fake_cancel)
+    monkeypatch.setattr(pr_gate, "publish_check_run_output",
+                        lambda *_a, **_k: True)
+    monkeypatch.setattr(pr_gate.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", *extra_args])
+    return code, cancels, sleeps
+
+
+def test_main_inconclusive_cancels_own_run_then_exits_three(monkeypatch):
+    """Acceptance #27768: workflow-run mode renders the quota verdict as a
+    self-cancel with the grace wait; exit stays 3 (the chainer's replayable
+    contract, unchanged)."""
+    code, cancels, sleeps = _drive_inconclusive(
+        monkeypatch, ["--run-id", "515151"])
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert cancels == [("o/r", "515151")]
+    assert sleeps and sleeps[0] == pr_gate.CANCEL_GRACE_SEC
+
+
+def test_main_inconclusive_without_run_id_stays_plain(monkeypatch):
+    """Local run (no run id resolvable): no cancel, no grace, exit 3."""
+    code, cancels, sleeps = _drive_inconclusive(monkeypatch, [])
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert cancels == [] and sleeps == []
+
+
+def test_main_inconclusive_no_self_cancel_flag_disables(monkeypatch):
+    code, cancels, _ = _drive_inconclusive(
+        monkeypatch, ["--run-id", "515151", "--no-self-cancel"])
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE and cancels == []
+
+
+def test_main_inconclusive_post_mode_does_not_self_cancel(monkeypatch):
+    """--post-check-run runs on the default branch; its own run is not the
+    PR's gate leg, so it never cancels itself."""
+    code, cancels, _ = _drive_inconclusive(
+        monkeypatch, ["--run-id", "515151", "--post-check-run"])
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE and cancels == []
+
+
+def test_main_inconclusive_refused_cancel_still_exits_three(monkeypatch):
+    """A refused cancel degrades to the status-quo FAILURE leg, never to a
+    pass: exit 3 and no grace wait."""
+    code, cancels, sleeps = _drive_inconclusive(
+        monkeypatch, ["--run-id", "515151"], cancel_result=False)
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert cancels == [("o/r", "515151")]
+    assert sleeps == []
+
+
+def test_main_genuine_fail_never_self_cancels(monkeypatch):
+    """Negative control: a real red is a FAIL and keeps the FAILURE leg --
+    only verdicts with no answer (STARVED, INCONCLUSIVE) render CANCELLED."""
+    cancels = []
+
+    def fake_wait(*_a, **_k):
+        return 1, "FAIL -- failing checks: Slow CI (failure)"
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", fake_wait)
+    monkeypatch.setattr(pr_gate, "cancel_own_run",
+                        lambda repo, run_id: cancels.append((repo, run_id)))
+    monkeypatch.setattr(pr_gate, "publish_check_run_output",
+                        lambda *_a, **_k: True)
+    monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef",
+                         "--run-id", "515151"])
+    assert code == 1 and cancels == []
+
+
 # --- #11751 -- phantom FAIL when the deadline fires between polls ------------
 #
 # The defect: the wait loop's last poll reports `pending=[X]`; the deadline
@@ -971,16 +1204,114 @@ def test_pending_legacy_status_blocks_settling():
 
 
 def test_fork_short_circuits_to_pass_without_polling(monkeypatch):
-    """`--is-fork` returns 0 and never touches the network."""
+    """`--is-fork` returns 0 and never POLLS.
+
+    #30481 (C1): the fork path now makes AT MOST ONE read -- the workflow
+    runs of the head, to COUNT what was skipped. It still never calls
+    `wait_and_decide`, never fetches the check state, and never judges a
+    check: the fork verdict is an admission, not a measurement.
+    """
 
     def explode_on_poll(*_args, **_kwargs):
         raise AssertionError("fork path must not poll")
 
     monkeypatch.setattr(pr_gate, "wait_and_decide", explode_on_poll)
-    # `fetch_checks` would also explode if called, since gh CLI is not on PATH
-    # here -- the monkeypatch above proves it never gets the chance.
+    monkeypatch.setattr(
+        pr_gate,
+        "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+        ],
+    )
     code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
     assert code == 0
+
+
+def test_le_court_circuit_de_fork_nombre_les_workflows_sautes(monkeypatch, capsys):
+    """#30481 (C1): the fork message COUNTS what the gate did not run.
+
+    Before the fix the message read "no workflows counted" -- exact, and
+    mute: the reader could not tell "nothing was counted" from "everything
+    was skipped". The measured shape of a fork head (#30460, 2026-12-04):
+    most workflows are skipped because a fork PR does not get the internal
+    CI conventions.
+    """
+    monkeypatch.setattr(
+        pr_gate,
+        "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Notebook Exec Sequence Ratchet", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+            # le run de la porte elle-meme est en cours : `conclusion` est
+            # nul, il ne compte pas dans les workflows CONCLUS.
+            {"name": "PR gate", "conclusion": None},
+        ],
+    )
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "2 of 3 concluded workflows on this head were skipped" in out, out
+    # The admission is still an admission: the message says it did not measure.
+    assert "CI not measured" in out, out
+
+
+def test_le_compte_de_fork_attribue_les_runs_du_fork(monkeypatch, capsys):
+    """L'ATTRIBUTION : un run dont le depot d'origine n'est pas le depot qui
+    l'execute appartient au fork. Mesure sur #30460 (2026-12-04) : 14 runs du
+    fork a 18:42, puis 14 runs de l'amont a 19:15 sur la MEME tete de commit
+    (le commit avait ete pousse sur l'amont). Sans cette attribution, le
+    compte melee deux PRs et le nombre du fork devient faux.
+    """
+    fork_runs = [
+        {"name": "Lean CI", "conclusion": "skipped",
+         "head_repository": {"id": 999}, "repository": {"id": 526622110}},
+        {"name": "Secret Scan", "conclusion": "success",
+         "head_repository": {"id": 999}, "repository": {"id": 526622110}},
+    ]
+    upstream_runs = [
+        {"name": "Lean CI", "conclusion": "success",
+         "head_repository": {"id": 526622110}, "repository": {"id": 526622110}},
+    ]
+    monkeypatch.setattr(
+        pr_gate, "_fetch_workflow_runs",
+        lambda *_a, **_k: fork_runs + upstream_runs,
+    )
+    code = pr_gate.main(["--repo", "jsboige/CoursIA", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "1 of 2 concluded workflows of this fork were skipped" in out, out
+
+
+def test_le_compte_sans_attribution_porte_sur_la_tete(monkeypatch, capsys):
+    """Sans bloc `repository`, le compte porte sur LA TETE -- et le message le
+    dit, pour ne pas faire passer un compte melange pour le compte du fork."""
+    monkeypatch.setattr(
+        pr_gate, "_fetch_workflow_runs",
+        lambda *_a, **_k: [
+            {"name": "Lean CI", "conclusion": "skipped"},
+            {"name": "Secret Scan", "conclusion": "success"},
+        ],
+    )
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "1 of 2 concluded workflows on this head were skipped" in out, out
+
+
+def test_le_court_circuit_de_fork_dit_que_le_compte_est_illisible(monkeypatch, capsys):
+    """A read that fails does NOT fabricate a number, and does NOT turn the
+    fork red: #10072 (a fork PR stays mergeable) comes before the measure.
+    """
+    def boom(*_args, **_kwargs):
+        raise pr_gate.GateError("gh api exploded")
+
+    monkeypatch.setattr(pr_gate, "_fetch_workflow_runs", boom)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef", "--is-fork"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "skipped-workflow count unreadable" in out, out
 
 
 def test_fork_pass_holds_even_if_other_checks_would_have_failed(monkeypatch):
@@ -1049,6 +1380,55 @@ def test_advisory_pending_does_not_hold_the_gate():
     pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
     assert pending == [] and bad == []
     assert advisory == ["CJK residue advisory (label, non-blocking) (in_progress)"]
+
+
+# --- le check Copilot : le verdict vit dans la review, pas dans le check-run ---
+#
+# Mesure du 2026-12-15, 4 PRs nb_coder (#32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre (annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid.").
+# Le gate renduait FAIL sur ce seul motif, et la PR ne pouvait pas etre
+# corrigee (`gh run rerun` : "This workflow run cannot be retried").
+
+def test_le_check_copilot_ne_bloque_pas_le_gate():
+    """Un job Copilot qui n'a pas demarre n'est pas un verdict de code."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == [], "un check de revue sans job started ne bloque pas"
+    assert pending == []
+    assert ok == ["Lean CI"]
+    assert advisory == ["copilot-pull-request-reviewer (failure)"]
+    assert pr_gate.verdict(pending, bad, settled=True)[0] == 0
+
+
+def test_un_check_copilot_en_vol_ne_tient_pas_le_gate():
+    """Meme en vol : le check de revue ne fait pas attendre le gate."""
+    checks = [
+        run("copilot-pull-request-reviewer", None, status="in_progress"),
+        run("Lean CI", "success"),
+    ]
+    pending, bad, _ok, advisory = pr_gate.classify(checks, "PR gate")
+    assert pending == [] and bad == []
+    assert advisory == ["copilot-pull-request-reviewer (in_progress)"]
+
+
+def test_un_autre_check_rouge_bloque_toujours():
+    """Controle negatif : l'exemption est nommee, pas generale."""
+    checks = [
+        run("copilot-pull-request-reviewer", "failure"),
+        run("Lean CI", "failure"),
+    ]
+    _pending, bad, _ok, _advisory = pr_gate.classify(checks, "PR gate")
+    assert bad == ["Lean CI (failure)"]
+
+
+def test_le_check_copilot_est_toujours_imprime():
+    """Regle 6 : un signal consultatif ne disparaît pas du log du gate."""
+    pr_gate._report_advisory(["copilot-pull-request-reviewer (failure)"])
 
 
 def test_advisory_marker_is_case_insensitive():
@@ -1227,6 +1607,43 @@ def test_catalog_drift_job_name_carries_the_advisory_marker():
     assert not pr_gate.is_advisory("Notebook catalog drift (read-only)", wf_name)
 
 
+def test_translation_drift_job_name_carries_the_advisory_marker():
+    """Meme defaut que #15998, sur le job translation-drift.
+
+    Le workflow `translation-drift.yml` annonce « non-blocking, read-only »
+    depuis son en-tete (#4957), et son job se nommait « Translation drift
+    (read-only) » -- sans le marqueur. `pr_gate.py` classant par NOM
+    (`ADVISORY_MARKER`, regle 6), un echec d'infrastructure de ce job comptait
+    comme un check REQUIS : le gate rougissait alors que le job lui-meme
+    n'avait rien signale. Mesure sur #22216 le 2026-10-26 : « PR gate: FAIL
+    -- failing checks: Translation drift (read-only) (failure) », sur un job
+    mort au checkout (fetch promisor), tous les autres checks verts.
+
+    Le correctif est le marqueur dans le NOM du job -- comme pour catalog-drift
+    (#15998) -- et non une entree de registre : pr_gate.py lit le nom du
+    check-run emis, pas l'en-tete du workflow.
+    """
+    if pr_gate.yaml is None:  # pragma: no cover - PyYAML is a CI dependency
+        pytest.skip("PyYAML unavailable: cannot read the workflow")
+    wf_path = Path(pr_gate.DEFAULT_WORKFLOWS_DIR) / "translation-drift.yml"
+    data = pr_gate.yaml.safe_load(wf_path.read_text(encoding="utf-8"))
+    job_names = pr_gate._workflow_job_names(data)
+    assert job_names, "translation-drift.yml must declare at least one job"
+    for name in job_names:
+        assert pr_gate.is_advisory(name), (
+            "the translation-drift job name must carry the `advisory` marker "
+            "(#15998): pr_gate.py reads the check-run name, not the header "
+            "comment, so dropping the marker silently re-arms a hard gate "
+            "against every PR whose merge ref triggers the read-only check"
+        )
+    # The defect the marker fixes must stay measurable: with the workflow name
+    # as it stands, the historical spelling is still classified BLOCKING. If
+    # this ever flips, the workflow name has absorbed the marker and the
+    # job-name invariant above stopped being the load-bearing surface.
+    wf_name = data.get("name") or ""
+    assert not pr_gate.is_advisory("Translation drift (read-only)", wf_name)
+
+
 def test_non_advisory_failure_still_blocks():
     """Guard against the fix becoming a blanket amnesty."""
     checks = [
@@ -1352,6 +1769,83 @@ def test_canary_fires_when_only_non_always_on_checks_ran():
     assert pr_gate.platform_delivered(checks, _CANARY) is False
 
 
+# --- #32688 : le canary NOMME la cause quand le message de tete la porte ---
+#
+# GitHub n'a cree AUCUN workflow pour la PR #32498 parce que le marqueur de
+# saut de CI etait cite en clair dans le CORPS du message du commit de tete
+# (mesure du 2026-12-17 : 0 run sur la tete fautive, 16 runs sur la tete
+# precedente de la meme branche, dont le message ne portait pas le marqueur).
+# Sans cause nommee, ce rouge de PLATE-FORME se lit comme un defaut de fond de
+# la PR -- et le lecteur va chercher un defaut de code qui n'existe pas.
+
+
+def test_canary_names_the_skip_token_cause_found_in_the_head_body():
+    """Le marqueur dans le CORPS du message de tete : le verdict le nomme."""
+    message = (
+        "fix(ci,#32498): le temoin de la promesse quotidienne\n\n"
+        "la forme ` on main [skip ci]` est mesuree sur origin/main"
+    )
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=lambda _r, _s: message,
+    )
+    assert code == 1, msg
+    assert "did not deliver" in msg
+    assert "CAUSE ETABLIE" in msg
+    assert "corps" in msg
+
+
+def test_canary_keeps_its_text_when_no_cause_is_read():
+    """Pas de message lu -> pas de cause deduite : le texte reste celui d'avant."""
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=lambda _r, _s: "",
+    )
+    assert code == 1, msg
+    assert "did not deliver" in msg
+    assert "CAUSE ETABLIE" not in msg
+
+
+def test_an_unreadable_head_message_does_not_change_the_verdict():
+    """Une lecture impossible laisse le verdict intact (la cause est un bonus)."""
+
+    def boom(_repo, _sha):
+        raise OSError("reseau indisponible")
+
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=boom,
+    )
+    assert code == 1, msg
+    assert "CAUSE ETABLIE" not in msg
+
+
+def test_the_head_message_is_not_read_while_the_canary_does_not_fire():
+    """Le chemin nominal ne paie aucune lecture supplementaire."""
+    calls = []
+
+    def spy(_repo, _sha):
+        calls.append(1)
+        return "sujet\n\ncorps [skip ci]"
+
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None,
+        fetch=lambda _r, _s: [run("No notebook health regression", "success", rid=1)],
+        now=lambda: 0.0,
+        fetch_message=spy,
+    )
+    assert code == 0, msg
+    assert calls == []
+
+
 def test_canary_is_disabled_when_roster_is_empty():
     """An unreadable/empty roster must not block every PR (safe-open).
 
@@ -1389,6 +1883,33 @@ def test_derive_always_on_reads_real_workflows_and_excludes_self():
     # a job whose workflow can be deleted makes this test a hostage to unrelated
     # CI churn, so prefer a gate the repo cannot ship without.
     assert "Gitleaks secret scanner" in jobs
+
+
+def test_pr_gate_waits_on_the_named_perimeter_owner():
+    """The dedicated perimeter check remains a blocking PR-gate constituent.
+
+    Since #25510 the check-run is published by the fast lane inside the job
+    below: the gate waits on that JOB (in the canary), then reads the named
+    verdict."""
+    host = "Always-on guards -- metadata + body"
+    jobs = pr_gate.derive_always_on_jobs()
+    assert host in jobs, "PR gate canary no longer sees the perimeter host job"
+    pending, _bad, _ok, _advisory = pr_gate.classify(
+        [run(host, None, status="in_progress")], "PR gate"
+    )
+    assert pending == [f"{host} [in_progress/none]"]
+
+    owner = "perimeter review guard (#11268)"
+
+    pending, bad, _ok, advisory = pr_gate.classify(
+        [run(owner, None, status="in_progress")], "PR gate"
+    )
+    assert pending == [f"{owner} [in_progress/none]"]
+    assert bad == [] and advisory == []
+
+    _pending, bad, _ok, advisory = pr_gate.classify([run(owner, "failure")], "PR gate")
+    assert bad == [f"{owner} (failure)"]
+    assert advisory == []
 
 
 def test_fork_short_circuit_skips_the_canary(monkeypatch):
@@ -1491,6 +2012,42 @@ def test_post_check_run_payload_on_fail():
     assert captured["fields"]["conclusion"] == "failure"
 
 
+def test_post_check_run_warns_on_foreign_suite(capsys):
+    """#21505 : une `details_url` qui ne pointe PAS vers `/actions/runs/`
+    signifie une suite ETRANGERE (run non relancable, classe #18985) :
+    `post_check_run` emet un avertissement qui NOMME la suite (`check_suite.id`)."""
+    def foreign_poster(_path, _fields):
+        return {
+            "id": 111294508181,
+            "name": "PR gate",
+            "details_url": "https://github.com/o/r/runs/37144908600",
+            "check_suite": {"id": 100614928346},
+        }
+
+    pr_gate.post_check_run("o/r", "abc1234", "PR gate", 1, "FAIL",
+                           poster=foreign_poster)
+    out = capsys.readouterr().out
+    assert "suite ETRANGERE" in out
+    assert "100614928346" in out
+
+
+def test_post_check_run_no_warning_in_actions_suite(capsys):
+    """#21505 controle : une `details_url` NORMALE (porte `/actions/runs/`)
+    ne declenche AUCUN avertissement -- la suite d'origine est relancable."""
+    def actions_poster(_path, _fields):
+        return {
+            "id": 42,
+            "name": "PR gate",
+            "details_url": "https://github.com/o/r/actions/runs/999/job/1",
+            "check_suite": {"id": 555},
+        }
+
+    pr_gate.post_check_run("o/r", "abc1234", "PR gate", 0, "PASS",
+                           poster=actions_poster)
+    out = capsys.readouterr().out
+    assert "suite ETRANGERE" not in out
+
+
 def test_main_posts_on_pass_when_flag_set(monkeypatch):
     """--post-check-run POSTs the success verdict onto the head SHA."""
     monkeypatch.setattr(
@@ -1537,12 +2094,18 @@ def test_main_posts_success_on_fork_with_flag(monkeypatch):
         lambda *_a, **_kw: (_ for _ in ()).throw(AssertionError("fork must not poll")),
     )
     posted = {}
-    monkeypatch.setattr(pr_gate, "_gh_api_post", lambda path, fields: posted.update({"conclusion": fields["conclusion"]}) or {})
+    monkeypatch.setattr(
+        pr_gate,
+        "_gh_api_post",
+        lambda path, fields: posted.update(fields) or {},
+    )
     code = pr_gate.main(
         ["--repo", "o/r", "--sha", "deadbeef", "--is-fork", "--post-check-run"]
     )
     assert code == 0
     assert posted["conclusion"] == "success"
+    assert "OUT OF SCOPE" in posted["output[summary]"]
+    assert "CI not measured" in posted["output[summary]"]
 
 
 def test_post_failure_is_non_fatal(monkeypatch, capsys):
@@ -1604,6 +2167,167 @@ def test_fetch_checks_stops_on_empty_page(monkeypatch):
     checks = pr_gate.fetch_checks("o/r", "deadbeef")
     assert len(checks) == 1
     assert checks[0]["name"] == "a"
+
+
+# --- _gh_api conditional reads (#25510 T-I) ----------------------------------
+#
+# These exercise the REAL `_gh_api` (mocking only `subprocess.run`, the one
+# lower seam) so the two invariants the mission pins are covered: a 304
+# re-uses the last readable body, and an unreadable read is a failure -- never
+# a silent reuse of a stale body.
+
+
+def _gh_process(returncode: int, stdout: str, stderr: str = ""):
+    """A `subprocess.run` stand-in: a canned `gh api -i` payload."""
+    return types.SimpleNamespace(
+        returncode=returncode, stdout=stdout, stderr=stderr
+    )
+
+
+def test_gh_api_304_reuses_last_readable_body(monkeypatch):
+    """A 304 returns the last body we read for that path (0-quota re-read)."""
+    import json as _json
+    path = "repos/o/r/commits/deadbeef/check-runs?per_page=100&page=1"
+    body = {"total_count": 1, "check_runs": [{"id": 1}]}
+    etag = '"w/1"'
+    ok = f'HTTP/2.0 200 OK\nEtag: {etag}\n\n{_json.dumps(body)}\n'
+    # A 304 comes back from `gh api` as exit 1 (measured) with `gh: HTTP 304`
+    # on stderr -- the mock mirrors the real rc, it does not assume 0.
+    not_modified = f'HTTP/2.0 304 Not Modified\nEtag: {etag}\n'
+
+    def fake_run(cmd, **_kw):
+        # First call has no If-None-Match (200); the second sends the stored
+        # etag back and is answered 304 (rc 1, as `gh api` really does).
+        if f"If-None-Match: {etag}" in cmd:
+            return _gh_process(1, not_modified, "gh: HTTP 304")
+        return _gh_process(0, ok)
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", fake_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    pr_gate._GH_API_304 = 0
+
+    first = pr_gate._gh_api(path)
+    second = pr_gate._gh_api(path)
+    assert first == body
+    assert second == body  # 304 -> re-uses the last readable body
+    assert pr_gate._GH_API_304 == 1
+
+
+def test_gh_api_endpoint_tally_counts_no_free_read(monkeypatch):
+    """#30383 (revue du 05/12, R4) : la ligne s'appelle « api-quota by
+    endpoint ». Une lecture servie par un 304 ne coute AUCUN quota ; elle ne
+    doit pas peser dans le releve par famille -- sinon un lecteur cherche le
+    poste qui brule le quota dans une famille dont tous les appels etaient
+    gratuits."""
+    import json as _json
+    path = "repos/o/r/actions/runs/55/jobs?per_page=100&page=1"
+    etag = '"w/2"'
+    ok = f'HTTP/2.0 200 OK\nEtag: {etag}\n\n{_json.dumps({"total_count": 0, "jobs": []})}\n'
+    not_modified = f'HTTP/2.0 304 Not Modified\nEtag: {etag}\n'
+
+    def fake_run(cmd, **_kw):
+        if f"If-None-Match: {etag}" in cmd:
+            return _gh_process(1, not_modified, "gh: HTTP 304")
+        return _gh_process(0, ok)
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", fake_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    pr_gate._GH_API_304 = 0
+    monkeypatch.setattr(pr_gate, "_GH_API_CALLS_BY_ENDPOINT", {})
+
+    pr_gate._gh_api(path)  # 200 : une lecture qui peut consommer du quota
+    pr_gate._gh_api(path)  # 304 : gratuite
+    pr_gate._gh_api(path)  # 304 : gratuite
+
+    assert pr_gate._GH_API_304 == 2
+    assert pr_gate._GH_API_CALLS_BY_ENDPOINT == {"actions/runs/jobs": 1}
+
+
+def test_gh_api_endpoint_tally_counts_a_failed_read(monkeypatch):
+    """Contrepartie : une lecture en echec a bien consomme un appel (un 403
+    de quota est exactement ce cas) -- elle reste comptee, sinon le releve
+    masquerait le poste qu'il sert a montrer."""
+    forbidden = (
+        'HTTP/2.0 403 Forbidden\n\n'
+        '{"message": "API rate limit exceeded for installation"}'
+    )
+    monkeypatch.setattr(
+        pr_gate.subprocess, "run",
+        lambda *_a, **_k: _gh_process(1, forbidden, "gh: rate limit"),
+    )
+    pr_gate._GITHUB_READ_CACHE.clear()
+    monkeypatch.setattr(pr_gate, "_GH_API_CALLS_BY_ENDPOINT", {})
+
+    with pytest.raises(pr_gate.GateError):
+        pr_gate._gh_api("repos/o/r/actions/jobs/999")
+
+    assert pr_gate._GH_API_CALLS_BY_ENDPOINT == {"actions/jobs (one per id)": 1}
+
+
+def test_gh_api_unreadable_read_is_a_failure_not_a_reuse(monkeypatch):
+    """A non-zero exit raises, even when a readable body is cached."""
+    import json as _json
+    path = "repos/o/r/commits/deadbeef/status"
+    ok = f'HTTP/2.0 200 OK\nEtag: "e1"\n\n{_json.dumps({"statuses": []})}\n'
+
+    def ok_run(cmd, **_kw):
+        return _gh_process(0, ok)
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", ok_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    pr_gate._gh_api(path)
+    assert path in pr_gate._GITHUB_READ_CACHE  # a readable body is cached
+
+    def fail_run(cmd, **_kw):
+        return _gh_process(1, "", "API rate limit exceeded for installation")
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", fail_run)
+    with pytest.raises(pr_gate.GateError):
+        pr_gate._gh_api(path)
+
+
+def test_gh_api_200_non_json_is_a_failure(monkeypatch):
+    """A 200 whose body is not JSON is an unreadable read -> GateError."""
+
+    def bad_run(cmd, **_kw):
+        return _gh_process(
+            0, 'HTTP/2.0 200 OK\nEtag: "e1"\n\n<html>not json</html>'
+        )
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", bad_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    with pytest.raises(pr_gate.GateError):
+        pr_gate._gh_api(
+            "repos/o/r/commits/deadbeef/check-runs?per_page=100&page=1"
+        )
+
+
+def test_gh_api_502_with_cached_body_is_a_failure(monkeypatch):
+    """A non-304 non-zero exit stays a GateError even with a body cached.
+
+    The 304 must be resolved from the header status BEFORE the returncode is
+    judged: a 502 (or rate-limit) carrying a cached body is a failure, not a
+    silent reuse. Negative control for the 304-is-success path.
+    """
+    import json as _json
+    path = "repos/o/r/commits/deadbeef/check-runs?per_page=100&page=1"
+    ok = f'HTTP/2.0 200 OK\nEtag: "e1"\n\n{_json.dumps({"total_count": 1})}\n'
+
+    def ok_run(cmd, **_kw):
+        return _gh_process(0, ok)
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", ok_run)
+    pr_gate._GITHUB_READ_CACHE.clear()
+    pr_gate._gh_api(path)
+    assert path in pr_gate._GITHUB_READ_CACHE  # a readable body is cached
+
+    def bad_gateway_run(cmd, **_kw):
+        # rc 1 with a 502 status (not a 304) -- must NOT be treated as a reuse.
+        return _gh_process(1, "HTTP/2.0 502 Bad Gateway\n", "gh: HTTP 502")
+
+    monkeypatch.setattr(pr_gate.subprocess, "run", bad_gateway_run)
+    with pytest.raises(pr_gate.GateError):
+        pr_gate._gh_api(path)
 
 
 # --- plancher de merge (--dwell-min, mandat user 2026-09-07) ------------------
@@ -1991,7 +2715,10 @@ def test_step_summary_fork_short_circuit(tmp_path, monkeypatch):
     assert code == 0
     text = summary.read_text(encoding="utf-8")
     assert "## PR gate: PASS" in text
-    assert "fork PR short-circuit" in text
+    assert "OUT OF SCOPE" in text
+    assert "CI not measured" in text
+    # #30481 (C1): le message nomme ce que la porte n'a pas execute.
+    assert "skipped-workflow count unreadable" in text
 
 
 def test_step_summary_and_posted_check_run_coexist(tmp_path, monkeypatch):
@@ -2273,6 +3000,39 @@ def test_post_check_run_mode_keeps_its_own_contract(monkeypatch):
     assert code == 1
 
 
+def test_post_check_run_skipped_on_dwell_verdict(monkeypatch):
+    """#21543 -- a DWELL verdict is a merge-floor timer, not a content failure.
+
+    POSTing it as ``conclusion=failure`` lands an unliftable red on the PR
+    head (foreign suite, no run behind it, GitHub ANDs same-named checks).
+    The harness must skip the POST entirely when the verdict starts with
+    ``DWELL``."""
+    posted = []
+    monkeypatch.setattr(
+        pr_gate, "post_check_run",
+        lambda *a, **k: posted.append((a, k)),
+    )
+    args = types.SimpleNamespace(
+        post_check_run=True, repo="o/r", sha="deadbeef", self_name="PR gate",
+    )
+    pr_gate._maybe_post_check_run(args, 1, "DWELL -- plancher 120 min, reste 18 min")
+    assert posted == [], "DWELL verdict must never be POSTed as a check-run"
+
+
+def test_post_check_run_still_posts_on_real_failure(monkeypatch):
+    """#21543 regression guard, other side: a real FAIL verdict still POSTs."""
+    posted = []
+    monkeypatch.setattr(
+        pr_gate, "post_check_run",
+        lambda *a, **k: posted.append((a, k)),
+    )
+    args = types.SimpleNamespace(
+        post_check_run=True, repo="o/r", sha="deadbeef", self_name="PR gate",
+    )
+    pr_gate._maybe_post_check_run(args, 1, "FAIL -- failing checks: Lean CI")
+    assert len(posted) == 1, "a real FAIL verdict must still be POSTed"
+
+
 def test_the_two_surfaces_render_the_same_text(tmp_path, monkeypatch):
     """One builder, two surfaces: acceptance 1 asks the summary to name the
     cause "the same as the log", and the only durable way to keep that true
@@ -2344,7 +3104,19 @@ def _decide_with_walls(checks, walls):
 def test_declared_wall_is_read_from_the_real_workflows():
     """Le cas fondateur, lu sur le depot et non sur une fixture."""
     walls = pr_gate.derive_declared_timeouts()
-    assert walls.get("Scripts Tests (CPU)") == 30
+    # #25968 : le mur de `Scripts Tests (CPU)` est passe de 30 a 40 min dans la
+    # meme PR que l'epingle -- les runs de `main` etaient coupes au mur, et un
+    # plafond releve sans son epingle rougit exactement ce test.
+    # #22937 (2026-11-14) : 40 -> 44. La mesure qui le justifie est dans le
+    # bloc de commentaire de `scripts-tests.yml` : la population de la
+    # premiere mesure etait CENSOREE par les rejeux (26 des 40 coupes au mur
+    # du segment 40 min etaient absentes du cache collecte sans `filter=all`,
+    # un job coupe puis rejoue disparaissant de la population) ; sur la
+    # population entiere, 38 coupes sur 582 jobs executes (6,5 %) tombent au
+    # mur de 40, contre 60 sur 249 (24,1 %) sous le mur de 30. 44 est le
+    # maximum coherent : l'agregateur doit rester SOUS le plafond propre de
+    # Quarto (60), donc l'enfant sous 45.
+    assert walls.get("Scripts Tests (CPU)") == 44
     # #16139 : le mur de `ML Pipeline Tests (CPU)` a ete atteint quatre fois a
     # 30 min, dont deux fois sur un `push main` ou `cancel-in-progress` est
     # faux (donc inannulable). Epingle en EGALITE, comme celui du dessus :
@@ -2395,6 +3167,42 @@ def test_wall_hit_is_a_timeout_not_a_non_conclusion():
     assert "declared timeout-minutes: 20" in msg, "la limite declaree aussi"
     assert "never concluded" not in msg, "c'est l'erreur de #15905"
     assert "this is not a code failure" not in msg
+
+
+def test_matrix_leg_hits_the_declared_wall_of_its_job():
+    """#29389 : une jambe de matrice (`Scripts Tests (CPU) (1)`) porte le
+    plafond declare de son job (`Scripts Tests (CPU)`). Sans cette
+    resolution, la jambe serait annoncee « n'a jamais conclu » -- une
+    annotation fausse sur la cause de la mort du job."""
+    code, msg = _decide_with_walls([_timed("Scripts Tests (CPU) (1)", 20, 21)],
+                                   {"Scripts Tests (CPU)": 20})
+    assert code == 1
+    assert "hit their declared timeout-minutes" in msg
+    assert "declared timeout-minutes: 20" in msg
+    assert "never concluded" not in msg
+
+
+def test_canary_counts_a_matrix_leg_as_the_declared_job():
+    """#29389 : un job en matrice s'observe avec son suffixe numerique
+    (`Scripts Tests (CPU) (1)`) alors que le nom DECLARE n'en porte pas.
+
+    Le canary de livraison (regle 8) compare le nom observe au nom declare :
+    sans tolerance, le job que la matrice decoupe cesserait de compter comme
+    livre -- le canary resterait VERT sur une PR que la plateforme n'a pas
+    livree, exactement le trou que le canary existe pour fermer.
+    """
+    canary = frozenset({"Scripts Tests (CPU)"})
+    assert pr_gate.platform_delivered(
+        [run("Scripts Tests (CPU) (1)", "success")], canary
+    ) is True
+    assert pr_gate.platform_delivered(
+        [run("Scripts Tests (CPU) (2)", "success")], canary
+    ) is True
+    # Un groupe NON numerique n'est pas un suffixe de matrice : le nom garde
+    # son groupe et ne doit pas matcher un job declare plus court.
+    assert pr_gate.platform_delivered(
+        [run("Scripts Tests (CPU)", "success")], frozenset({"Scripts Tests"})
+    ) is False
 
 
 def test_cancelled_under_the_wall_reports_the_duration_without_claiming_a_timeout():
@@ -2536,6 +3344,126 @@ def test_timeout_clause_is_reachable_from_a_fetched_check(monkeypatch):
     assert code == 1
     assert "hit their declared timeout-minutes" in msg
     assert "never concluded" not in msg
+
+
+@pytest.mark.parametrize("etat, retenue", [("success", False), ("failure", True)])
+def test_le_lot_vert_remplace_une_jambe_annulee(monkeypatch, etat, retenue):
+    """#25510 : le chemin reel, de la lecture au verdict.
+
+    Le statut est pose par le COORDINATEUR (#33864, point 2) : c'est le seul
+    auteur cru, comme dans `lot_reel.statut_du_lot`.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": etat, "id": 9,
+              "creator": {"login": "myia-ai-01"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            # La LISTE des statuts nomme l'auteur ; le resume `/status` ne le
+            # fait pas. C'est la surface que la porte lit pour attribuer.
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad) is retenue
+
+
+def test_le_lot_vert_pose_par_un_autre_ne_blanchit_pas_la_jambe(monkeypatch):
+    """#33864 (point 2) : le statut du lot n'est cru que s'il est du COORDINATEUR.
+
+    Temoin : sur l'ancien code, ce statut forge blanchissait la jambe
+    annulee (une suite lourde qui n'a rien mesure) et la porte passait. Elle
+    doit rester ROUGE.
+    """
+    base = _fake_check_api()
+    statut = {"context": "Lot (tests mutualises)", "state": "success", "id": 9,
+              "creator": {"login": "autre-lane"},
+              "created_at": "2026-09-12T15:00:00Z",
+              "updated_at": "2026-09-12T15:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            return [statut]
+        return {"statuses": [statut]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad)
+
+
+def test_un_statut_tiers_plus_recent_ne_masque_pas_le_lot_du_coordinateur(monkeypatch):
+    """#33864 (point 2), suite : le statut du lot est lu PAR SON AUTEUR.
+
+    Un statut du meme contexte pose par un tiers, PLUS RECENT que celui du
+    coordinateur, ne doit pas ecarter le lot du coordinateur : la porte
+    reste VERTE, la jambe annulee est blanchie par le lot.
+
+    Temoin : sur l'ancien code, la porte s'arretait au statut le plus recent
+    QUELCONQUE et lui attribuait son auteur (le tiers) -- donc aucun auteur
+    credite, donc la jambe annulee restait bloquante.
+    """
+    base = _fake_check_api()
+    lot_du_coordinateur = {"context": "Lot (tests mutualises)", "state": "success", "id": 9,
+                           "creator": {"login": "myia-ai-01"},
+                           "created_at": "2026-12-12T15:00:00Z",
+                           "updated_at": "2026-12-12T15:00:00Z"}
+    statut_tiers = {"context": "Lot (tests mutualises)", "state": "success", "id": 10,
+                    "creator": {"login": "autre-lane"},
+                    "created_at": "2026-12-12T16:00:00Z",
+                    "updated_at": "2026-12-12T16:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            # La LISTE est rendue du plus recent au plus ancien.
+            return [statut_tiers, lot_du_coordinateur]
+        # Le resume ne rend qu'UN statut par contexte : le plus recent.
+        return {"statuses": [statut_tiers]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert not any(b.startswith("Scripts Tests (CPU)") for b in bad)
+
+
+def test_un_lot_rouge_du_coordinateur_n_est_pas_blanchi_par_un_tiers(monkeypatch):
+    """Un lot ROUGE du coordinateur ne peut pas devenir VERT par un tiers.
+
+    Le resume `/status` ne rend qu'un statut par contexte, le plus recent de
+    TOUS : un tiers peut y poser un statut VERT plus recent que celui du
+    coordinateur. La coherence exige que l'etat du check soit celui du
+    statut du coordinateur -- sinon un tiers blanchirait une jambe annulee
+    sur un lot ROUGE. Fail-CLOSED : aucun auteur n'est attribue.
+    """
+    base = _fake_check_api()
+    lot_rouge = {"context": "Lot (tests mutualises)", "state": "failure", "id": 9,
+                 "creator": {"login": "myia-ai-01"},
+                 "created_at": "2026-12-12T15:00:00Z",
+                 "updated_at": "2026-12-12T15:00:00Z"}
+    statut_tiers = {"context": "Lot (tests mutualises)", "state": "success", "id": 10,
+                    "creator": {"login": "autre-lane"},
+                    "created_at": "2026-12-12T16:00:00Z",
+                    "updated_at": "2026-12-12T16:00:00Z"}
+
+    def fake(path):
+        if "/check-runs" in path or "/actions/runs" in path:
+            return base(path)
+        if "/statuses" in path:
+            return [statut_tiers, lot_rouge]
+        return {"statuses": [statut_tiers]}
+    monkeypatch.setattr(pr_gate, "_gh_api", fake)
+    checks = pr_gate.fetch_checks("o/r", "deadbeef")
+    lot = next(c for c in checks if c["name"] == "Lot (tests mutualises)")
+    assert lot.get("auteur") is None
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, pr_gate.DEFAULT_SELF_NAME)
+    assert any(b.startswith("Scripts Tests (CPU)") for b in bad)
 
 
 # --- #17031 : un `cancelled` de SUPERSESSION n'est pas un verdict -------------
@@ -2806,8 +3734,117 @@ def test_annotation_reads_the_deduped_latest_job():
         return _death_job(step="Audit tests collection floor (455)")
 
     annotated = pr_gate._annotate_runner_deaths("o/r", bad, checks, fetch_job=fetch_job)
-    assert seen == ["repos/o/r/actions/jobs/222"], seen
+    # #30383 -- the run's jobs listing is tried first (one read for the whole
+    # run); this fake answers it with no listing shape, so the single-job
+    # fallback still resolves the LATEST job id, which is what the test pins.
+    assert seen[-1] == "repos/o/r/actions/jobs/222", seen
     assert 'at "Audit tests collection floor (455)"' in annotated[0]
+
+
+def test_three_reds_of_one_run_cost_one_listing():
+    """#30383 -- the batching premise, measured: N reds of the SAME run used
+    to spend N `actions/jobs/<id>` reads. One listing now answers all of
+    them, and no unit read happens at all when the listing carries the jobs.
+    """
+    checks = [
+        _death_check(name="Scripts Tests (CPU)", job_id=11),
+        _death_check(name="Notebooks Gate", job_id=12),
+        _death_check(name="Lean Build", job_id=13),
+    ]
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, "PR gate")
+    seen = []
+
+    def fetch_job(path):
+        seen.append(path)
+        if path.endswith("/jobs?per_page=100&page=1"):
+            return {
+                "total_count": 3,
+                "jobs": [
+                    {"id": job_id, **_death_job(step=f"Run {job_id}")}
+                    for job_id in (11, 12, 13)
+                ],
+            }
+        raise AssertionError(f"unit job read must not happen: {path}")
+
+    annotated = pr_gate._annotate_runner_deaths(
+        "o/r", bad, checks, fetch_job=fetch_job
+    )
+    assert seen == ["repos/o/r/actions/runs/99/jobs?per_page=100&page=1"], seen
+    assert len(annotated) == 3
+    # `bad` is classified in name order, not job-id order: key the expectation
+    # by the entry's own name so the test pins the MATCHING, not a sort.
+    expected = {
+        "Scripts Tests (CPU)": "Run 11",
+        "Notebooks Gate": "Run 12",
+        "Lean Build": "Run 13",
+    }
+    for entry in annotated:
+        for name, step in expected.items():
+            if entry.startswith(name + " (failure"):
+                assert f'runner lost mid-step at "{step}"' in entry, entry
+                break
+        else:
+            pytest.fail(f"unexpected entry: {entry}")
+
+
+def test_annotation_falls_back_to_the_unit_read_when_the_listing_misses_it():
+    """A run listing that does not carry the job (pruned attempt, pagination
+    edge) must degrade to the historical single read, never to a lost
+    annotation."""
+    checks = [_death_check()]
+    _pending, bad, _ok, _adv = pr_gate.classify(checks, "PR gate")
+    seen = []
+
+    def fetch_job(path):
+        seen.append(path)
+        if "/jobs?" in path:
+            return {"total_count": 0, "jobs": []}
+        return _death_job()
+
+    annotated = pr_gate._annotate_runner_deaths(
+        "o/r", bad, checks, fetch_job=fetch_job
+    )
+    assert seen[-1] == "repos/o/r/actions/jobs/4242", seen
+    assert 'runner lost mid-step at "Run tests"' in annotated[0]
+
+
+def test_jobs_of_run_is_read_once_per_run_in_production():
+    """`own_job_id` runs twice per gate (publication, re-aggregation); the
+    second must hit `_JOBS_BY_RUN`, not the API."""
+    pr_gate._JOBS_BY_RUN.clear()
+    calls = []
+
+    def fake_api(path):
+        calls.append(path)
+        return {"total_count": 1, "jobs": [
+            {"id": 777, "name": pr_gate.DEFAULT_SELF_NAME, "run_attempt": 1}
+        ]}
+
+    original = pr_gate._gh_api
+    pr_gate._gh_api = fake_api
+    try:
+        first = pr_gate.own_job_id("o/r", "123", pr_gate.DEFAULT_SELF_NAME)
+        second = pr_gate.own_job_id("o/r", "123", pr_gate.DEFAULT_SELF_NAME)
+    finally:
+        pr_gate._gh_api = original
+        pr_gate._JOBS_BY_RUN.clear()
+    assert first == second == 777
+    assert len(calls) == 1, calls
+
+
+def test_endpoint_family_labels_the_measured_call_sites():
+    """The per-endpoint counter must fold ids into families -- the point of
+    #30383 is to SEE that `actions/jobs/<id>` was N calls, not N families."""
+    fam = pr_gate._endpoint_family
+    assert fam("repos/o/r/actions/runs/55/jobs?per_page=100&page=1") == (
+        "actions/runs/jobs"
+    )
+    assert fam("repos/o/r/actions/jobs/999") == "actions/jobs (one per id)"
+    assert fam("repos/o/r/commits/deadbeef/check-runs?per_page=100") == (
+        "commits/check-runs"
+    )
+    assert fam("repos/o/r/check-runs/42") == "check-runs/<id> (PATCH)"
+    assert fam("repos/o/r/pulls/7") == "repos/o/r/pulls/7"
 
 
 def test_wait_loop_fail_fast_carries_the_annotation():
@@ -2842,3 +3879,428 @@ def test_wait_loop_still_fails_fast_on_a_cancel_with_no_successor():
     )
     assert code == 1 and "Scripts Tests (CPU)" in msg
     assert len(polls) == 1
+
+
+# --- quota d'installation : verdict INCONCLUSIVE, rejouable (2026-11-14) ----
+#
+# Un 403 de quota n'est pas un defaut de la PR : l'etat des checks est
+# INCONNU. La porte doit le dire -- code distinct, annotation warning, geste de
+# rejeu nomme -- au lieu de rendre un FAIL qui se lit comme un verdict de
+# contenu et fait chasser une defaut qui n'existe pas.
+#
+# Trois controles : le positif (la famille quota a sa borne donne
+# INCONCLUSIVE), et deux negatifs (une panne inconnue reste un FAIL, un vrai
+# check rouge reste un FAIL).
+
+
+def _quota_error(reset_epoch=None):
+    """The measured production signature of the installation-quota 403."""
+    exc = pr_gate.GateError(
+        "gh api repos/o/r/commits/sha/check-runs failed (exit 1, HTTP 403): "
+        "gh: API rate limit exceeded for installation."
+    )
+    if reset_epoch is not None:
+        exc.reset_epoch = reset_epoch
+    return exc
+
+
+# #26869 -- the epoch scale of the `x-ratelimit-reset` header (seconds since
+# 1970). It is ~1,79e9 while the gate's monotonic clock reads ~1000 s since
+# the origin of the machine: subtracting one from the other measured a
+# duration of ~1,79e9 s for EVERY reset (job 133062303546,
+# 2026-11-16T02:57:47Z : `announced reset 1794790081s away`), which made the
+# "wait for a near reset" branch unreachable.
+EPOCH_NOW = 1_790_000_000.0
+
+
+def test_quota_family_at_its_bound_raises_the_replayable_verdict():
+    """CONTROLE POSITIF : la famille quota, a sa borne, donne INCONCLUSIVE."""
+    def fetch(_repo, _sha):
+        raise _quota_error()
+
+    with pytest.raises(pr_gate.QuotaInconclusive):
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=0, poll_sec=0,
+            settle_polls=2, sleep=lambda _s: None, fetch=fetch, now=_clock(),
+        )
+
+
+def test_quota_verdict_is_a_distinct_code_not_a_fail(monkeypatch, capsys):
+    """Le code de sortie EST le contrat : 1 est un FAIL de contenu, 3 est
+    INCONCLUSIVE -- la chaine relit le code pour rejouer au lieu de chasser."""
+    def boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for installation (3 read failures in a row)"
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", boom)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert code != 1
+    assert "INCONCLUSIVE" in captured.out
+    assert "REJOUABLE" in captured.out
+    assert "FAIL -- cannot establish check state" not in captured.out
+    # L'annotation est un WARNING : l'UI ne doit pas lire une panne
+    # d'infrastructure comme un defaut de la PR.
+    assert "::warning::[pr-gate] INCONCLUSIVE" in captured.err
+    assert "::error::" not in captured.err
+
+
+def test_the_rendered_verdict_names_the_spent_bucket(monkeypatch, capsys):
+    """#30383 (revue du 05/12, R1) : le verdict que LIT l'operateur nomme le
+    seau epuise. Avant, `main()` codait « quota d'installation » en dur : le
+    `kind` machine disait `quota-user`, la prose disait l'autre seau."""
+    def user_boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for user (3 user-quota read failure(s) "
+            "in a row: the check state stayed unreadable (rule 1))",
+            family="user",
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", user_boom)
+    # Le motif d'auto-annulation n'est imprime que si le gate a un run a
+    # annuler : on lui en donne un, et on neutralise l'annulation.
+    monkeypatch.setenv("GITHUB_RUN_ID", "4242")
+    monkeypatch.setattr(pr_gate, "cancel_own_run", lambda *_a, **_k: False)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert code == pr_gate.QUOTA_INCONCLUSIVE_CODE
+    assert ("INCONCLUSIVE -- quota utilisateur epuise (jeton du titulaire) : "
+            "l'etat des checks est INCONNU, pas faux. REJOUABLE : ") in captured.out
+    assert "quota d'installation" not in captured.out
+    # Le motif d'auto-annulation dit le meme seau que le verdict.
+    assert "user quota exhausted, check state UNKNOWN" in captured.out
+    assert "installation quota exhausted" not in captured.out
+    assert parse_inconclusive_kind(captured.out) == "quota-user"
+
+
+def test_the_rendered_verdict_keeps_the_installation_bytes(monkeypatch, capsys):
+    """TEMOIN NEGATIF du refactor : pour le seau installation, pas un octet ne
+    bouge -- la chaine de rejeu (le sweep, le picker, gate_verdicts) lit ces
+    octets-la, et le detail est elu par parse_inconclusive_message."""
+    def installation_boom(*_args, **_kwargs):
+        raise pr_gate.QuotaInconclusive(
+            "rate limit exceeded for installation (3 installation-quota read "
+            "failure(s) in a row: the check state stayed unreadable (rule 1))"
+        )
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", installation_boom)
+    monkeypatch.setenv("GITHUB_RUN_ID", "4242")
+    monkeypatch.setattr(pr_gate, "cancel_own_run", lambda *_a, **_k: False)
+    pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert ("INCONCLUSIVE -- quota d'installation GitHub App epuisee : "
+            "l'etat des checks est INCONNU, pas faux. REJOUABLE : ") in captured.out
+    assert "installation quota exhausted, check state UNKNOWN" in captured.out
+    assert "quota utilisateur" not in captured.out
+    assert "user quota exhausted" not in captured.out
+
+
+def test_the_step_summary_names_the_bucket_of_the_verdict():
+    """Le resume d'etape (deuxieme surface publiee) lit le seau DANS le
+    verdict : il ne peut pas nommer un seau que le verdict n'a pas nomme."""
+    user_body = pr_gate.verdict_body(
+        "INCONCLUSIVE -- quota utilisateur epuise : Source : x -- 3 "
+        "user-quota read failure(s) in a row"
+    )
+    assert "quota utilisateur epuise" in user_body
+    assert "quota d'installation" not in user_body
+
+    installation_body = pr_gate.verdict_body(
+        "INCONCLUSIVE -- quota d'installation GitHub App epuisee : Source : x "
+        "-- 3 installation-quota read failure(s) in a row"
+    )
+    assert "(quota d'installation GitHub App epuise)" in installation_body
+    assert "quota utilisateur" not in installation_body
+
+
+def parse_inconclusive_kind(rendered: str) -> str | None:
+    """Read back the `kind` of the RENDERED VERDICT line of a capture.
+
+    The capture also holds the self-cancel log line, which starts with
+    `INCONCLUSIVE -- <reason>`; the verdict is the line that carries the
+    replay gesture, and it is the one the consumers parse.
+    """
+    for line in rendered.splitlines():
+        marker = "INCONCLUSIVE -- "
+        if marker in line and "REJOUABLE" in line:
+            pos = line.find(marker)
+            parsed = pr_gate.parse_inconclusive_message(line[pos:])
+            return parsed["kind"] if parsed else None
+    raise AssertionError("no rendered INCONCLUSIVE verdict in the capture")
+
+
+def test_unreadable_state_other_than_quota_stays_a_fail(monkeypatch, capsys):
+    """CONTROLE NEGATIF : une panne inconnue reste un FAIL (regle 1)."""
+    def boom(*_args, **_kwargs):
+        raise pr_gate.GateError("gh api exploded")
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", boom)
+    code = pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"])
+    captured = capsys.readouterr()
+
+    assert code == 1
+    assert "FAIL -- cannot establish check state" in captured.out
+    assert "::error::[pr-gate] FAIL" in captured.err
+
+
+def test_a_real_failing_check_stays_a_fail(monkeypatch):
+    """CONTROLE NEGATIF : un vrai check rouge reste un FAIL, code 1."""
+    def boom(*_args, **_kwargs):
+        return 1, "FAIL -- Lean CI"
+
+    monkeypatch.setattr(pr_gate, "wait_and_decide", boom)
+    assert pr_gate.main(["--repo", "o/r", "--sha", "deadbeef"]) == 1
+
+
+def test_inconclusive_does_not_post_a_red_check_run(monkeypatch):
+    """Un INCONCLUSIVE n'est pas un rouge : le POST d'un check-run rouge
+    atterrirait sur la tete de la PR et y resterait (rouge inleverable,
+    #21543). Le message suffit : la jambe du job le publie deja."""
+    posted = []
+    monkeypatch.setattr(pr_gate, "post_check_run", lambda *a, **k: posted.append(a))
+    args = types.SimpleNamespace(
+        post_check_run=True, repo="o/r", sha="s", self_name="PR gate"
+    )
+    pr_gate._maybe_post_check_run(
+        args, pr_gate.QUOTA_INCONCLUSIVE_CODE, "INCONCLUSIVE -- quota epuise"
+    )
+    assert posted == []
+
+
+def test_the_published_body_names_the_replay_gesture():
+    """Le corps publie (resume d'etape + check-run) doit nommer le geste de
+    rejeu : c'est la que le lecteur de la PR le trouve."""
+    body = pr_gate.verdict_body("INCONCLUSIVE -- quota d'installation epuise")
+    assert "gh run rerun" in body
+    assert "pr-gate-stale-sweep" in body
+
+
+def test_parse_inconclusive_message_recognizes_the_emitted_verdict():
+    """L'inverse de l'emetteur : le format appartient a l'emetteur.
+
+    Le message porte le prefixe de l'annotation (`[pr-gate] `) et le motif
+    apres le separateur -- c'est ce que le lecteur (le picker) doit
+    retrouver sans re-ecrire le format.
+    """
+    message = (
+        "[pr-gate] INCONCLUSIVE -- quota d'installation GitHub App epuisee : "
+        "l'etat des checks est INCONNU, pas faux. Source : HTTP 403"
+    )
+    parsed = pr_gate.parse_inconclusive_message(message)
+    assert parsed is not None
+    assert parsed["kind"] == "quota-installation"
+    assert parsed["detail"].startswith("quota d'installation")
+
+
+def test_parse_inconclusive_message_rejects_the_other_verdicts():
+    """Controle NEGATIF : un FAIL, un DWELL ou une annotation d'organe ne
+    sont pas des etats inconclusifs.
+
+    Un detecteur trop large acquitterait la lane d'un rouge qu'elle doit
+    reparer.
+    """
+    assert pr_gate.parse_inconclusive_message(
+        "[pr-gate] FAIL -- failing checks: Scripts Tests (CPU)") is None
+    assert pr_gate.parse_inconclusive_message(
+        "[pr-gate] DWELL -- plancher de merge 120 min") is None
+    assert pr_gate.parse_inconclusive_message("Organes bloquants : perimeter") is None
+    assert pr_gate.parse_inconclusive_message("") is None
+    assert pr_gate.parse_inconclusive_message(None) is None
+    # Un marqueur sans motif ne porte aucun verdict : il ne doit pas
+    # fabriquer une entree.
+    assert pr_gate.parse_inconclusive_message("INCONCLUSIVE -- ") is None
+
+
+def test_ratelimit_reset_header_is_parsed():
+    block = (
+        "HTTP/2.0 403 Forbidden\n"
+        "x-ratelimit-limit: 15000\n"
+        "x-ratelimit-reset: 1763150000\n"
+        "x-ratelimit-remaining: 0\n"
+    )
+    assert pr_gate._gh_ratelimit_reset(block) == 1763150000.0
+
+
+def test_ratelimit_reset_header_absent_is_none():
+    assert pr_gate._gh_ratelimit_reset("HTTP/2.0 403 Forbidden\n") is None
+
+
+def test_ratelimit_reset_header_unparsable_is_none():
+    assert pr_gate._gh_ratelimit_reset("x-ratelimit-reset: demain\n") is None
+
+
+def test_the_wait_sleeps_until_the_reset_it_was_told_about():
+    """CONTROLE POSITIF du calage : un quota horaire ne se franchit pas en
+    30 s de tentatives -- quand l'API dit quand il se reinitialise, on
+    attend cet instant (borne par l'echeance absolue du job). #26739 : ce
+    calage ne survit que SOUS le seuil (290 s < 300 s ici). #26869 : le
+    reset est un instant EPOCH, l'echeance du gate est MONOTONE -- les
+    deux horloges sont injectees separement."""
+    slept = []
+    clock = itertools.count(1000.0, 10)
+    # L'horloge epoch est celle de GitHub : ~1,79e9 s depuis 1970. Elle est
+    # TRES differente de la monotone (1000 s) -- c'est exactement la
+    # confusion que #26869 corrige.
+    epoch = EPOCH_NOW
+
+    def fetch(_repo, _sha):
+        raise _quota_error(reset_epoch=epoch + 290.0)
+
+    with pytest.raises(pr_gate.QuotaInconclusive):
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=60, poll_sec=0,
+            settle_polls=2, sleep=slept.append, fetch=fetch,
+            now=lambda: next(clock), epoch_now=lambda: epoch,
+        )
+    # Le compteur d'horloge monotone avance de 10 s par lecture : l'echeance
+    # consomme la premiere lecture (1000), l'erreur observe 1010 -- la
+    # duree d'attente vient de l'ecart EPOCH (290 s), le budget restant de
+    # l'horloge monotone (3700 - 1010 = 2690 s), jamais du melange des deux.
+    assert slept and slept[0] == pytest.approx(290.0, abs=1.0)
+
+
+def test_a_far_reset_renders_inconclusive_without_waiting(capsys):
+    """#26739 -- un reset annonce a ~59 min ne merite pas 59 min de runner
+    (mesure du 15/11 : jobs 132806296573/132806304780, 3 appels API puis
+    INCONCLUSIVE). Le verdict INCONCLUSIVE -- rejouable par le balayeur --
+    est rendu sur-le-champ : AUCUN sommeil, un seul appel, et le MEME
+    message que l'INCONCLUSIVE de borne (cap de retries ou echeance)."""
+    slept = []
+    calls = []
+    clock = itertools.count(1000.0, 10)
+
+    def fetch(_repo, _sha):
+        calls.append(1)
+        # #26869 -- le reset annonce est un instant EPOCH ; sa distance se
+        # mesure a l'horloge epoch (3529 s), jamais a l'horloge monotone du
+        # gate. La distance mesuree du 15/11 (3539 s) est reprise ici.
+        raise _quota_error(reset_epoch=EPOCH_NOW + 3529.0)
+
+    with pytest.raises(pr_gate.QuotaInconclusive) as excinfo:
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=60, poll_sec=0,
+            settle_polls=2, sleep=slept.append, fetch=fetch,
+            now=lambda: next(clock), epoch_now=lambda: EPOCH_NOW,
+        )
+    # AUCUN sommeil, meme court : le runner est rendu immediatement, et le
+    # budget de 60 min n'est pas entame.
+    assert slept == [], (
+        "un reset lointain ne doit rien couter en runner : aucun sommeil"
+    )
+    assert len(calls) == 1
+    # Meme format que la borne : la famille est nommee et l'etat reste
+    # illisible (regle 1) -- le rejeu reste le geste nomme.
+    assert "installation-quota read failure" in str(excinfo.value)
+    assert "stayed unreadable (rule 1)" in str(excinfo.value)
+    # La sortie impute le geste : nommer la distance du reset et le rejeu
+    # par le balayeur, comme la ligne de backoff nomme sa famille.
+    out = capsys.readouterr().out
+    assert "installation-quota 403" in out
+    assert "3529s away" in out
+    assert "stale-sweep" in out
+
+
+def test_a_reset_at_exactly_the_threshold_still_waits():
+    """La borne est STRICTE : a exactement 300 s du reset, l'attente bornee
+    tient -- l'INCONCLUSIVE immediate ne vise que les resets PLUS LOINS que
+    le seuil, pas le seuil lui-meme."""
+    slept = []
+    clock = itertools.count(1000.0, 10)
+
+    def fetch(_repo, _sha):
+        # #26869 -- distance exactement 300.0 s, mesuree sur l'horloge epoch.
+        raise _quota_error(reset_epoch=EPOCH_NOW + 300.0)
+
+    with pytest.raises(pr_gate.QuotaInconclusive):
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=60, poll_sec=0,
+            settle_polls=2, sleep=slept.append, fetch=fetch,
+            now=lambda: next(clock), epoch_now=lambda: EPOCH_NOW,
+        )
+    assert slept and slept[0] == pytest.approx(300.0, abs=1.0)
+
+
+# --- #26869 : deux horloges, une par usage ---------------------------------
+#
+# Le reset annonce par l'API est un instant EPOCH ; l'echeance du gate est
+# MONOTONE. Les soustraire l'une a l'autre mesurait ~1,79e9 s pour tout
+# reset (job 133062303546, 2026-11-16T02:57:47Z : `announced reset
+# 1794790081s away`) : la branche « attendre un reset proche » etait du code
+# MORT, et chaque 403 de quota rendait INCONCLUSIVE immediatement -- meme
+# quand le reset tombait dans la minute.
+
+
+def test_a_near_reset_is_awaited_for_the_real_duration(capsys):
+    """CONTROLE POSITIF : un reset a 60 s est ATTENDU (60 s), pas traite
+    comme un reset lointain. Sur le code d'avant #26869, la distance
+    mesurait ~1,79e9 s -> INCONCLUSIVE immediat, aucun sommeil."""
+    slept = []
+    clock = itertools.count(1000.0, 10)
+
+    def fetch(_repo, _sha):
+        raise _quota_error(reset_epoch=EPOCH_NOW + 60.0)
+
+    with pytest.raises(pr_gate.QuotaInconclusive):
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=60, poll_sec=0,
+            settle_polls=2, sleep=slept.append, fetch=fetch,
+            now=lambda: next(clock), epoch_now=lambda: EPOCH_NOW,
+        )
+    assert slept, "un reset proche doit etre attendu, pas rendu INCONCLUSIVE"
+    assert slept[0] == pytest.approx(60.0, abs=1.0)
+    # La ligne de journal nomme la DUREE REELLE -- pas un nombre gigantic
+    # venu de la soustraction de deux horloges etrangères l'une a l'autre.
+    out = capsys.readouterr().out
+    assert "in 60s" in out, out
+
+
+def test_a_reset_one_hour_away_renders_inconclusive_immediately(capsys):
+    """CONTROLE POSITIF : un reset a 1 h ne vaut pas 1 h de runner -- le
+    verdict INCONCLUSIVE est rendu sur-le-champ, avec la distance REELLE
+    (3600 s) dans le journal."""
+    slept = []
+    calls = []
+    clock = itertools.count(1000.0, 10)
+
+    def fetch(_repo, _sha):
+        calls.append(1)
+        raise _quota_error(reset_epoch=EPOCH_NOW + 3600.0)
+
+    with pytest.raises(pr_gate.QuotaInconclusive):
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=60, poll_sec=0,
+            settle_polls=2, sleep=slept.append, fetch=fetch,
+            now=lambda: next(clock), epoch_now=lambda: EPOCH_NOW,
+        )
+    assert slept == [], "un reset lointain ne doit rien couter en runner"
+    assert len(calls) == 1
+    out = capsys.readouterr().out
+    assert "3600s away" in out, out
+    # Le controle qui distingue ce correctif d'un simple reformatage : le
+    # nombre affiche est la distance REELLE, pas ~1,79e9.
+    assert "1799" not in out, (
+        "la distance affichee doit venir de l'horloge epoch, pas de la "
+        "soustraction epoch - monotone"
+    )
+
+
+def test_the_quota_wait_falls_back_on_the_backoff_without_a_reset():
+    """Sans instant de reset connu, l'ordonnance de repli (#17681) tient."""
+    slept = []
+    clock = itertools.count(1000.0, 10)
+
+    def fetch(_repo, _sha):
+        raise _quota_error()
+
+    with pytest.raises(pr_gate.QuotaInconclusive):
+        pr_gate.wait_and_decide(
+            "o/r", "sha", "PR gate", timeout_min=600, poll_sec=0,
+            settle_polls=2, sleep=slept.append, fetch=fetch,
+            now=lambda: next(clock),
+        )
+    assert slept and slept[0] == pytest.approx(30.0, abs=0.01)

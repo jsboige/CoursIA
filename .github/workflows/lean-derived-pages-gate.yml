@@ -1,0 +1,229 @@
+name: Lean derived pages gate
+
+# Purpose
+# -------
+# DETECTEUR de derive des pages derivees de l'arbre Lean, porte par le garde
+# `scripts/lean/check_lean_derived_pages.py` : `docs/reference/lean-theorem-duplicates.md`,
+# `docs/reference/lean-material-map.md`, la table « Statut de maturite » du
+# README de la serie Lean et `docs/reference/lean-notebook-lake-map.md` (#24913).
+# Elles sont **regenerees**, jamais ecrites a la main
+# -- et depuis #30822 elles ne sont plus regenerees par les PR de feature.
+#
+# **Qui possede les pages.** Le bot de regeneration (`derived-pages-cron.yml`,
+# PR de livraison `chore/derived-pages-refresh-pending`) : il regenere sur
+# `main` et verifie l'arbre regenere avec le meme organe, en mode fail-closed,
+# AVANT de pousser (post-condition). Le modele est celui du catalogue
+# (`catalog-drift.yml` + `catalog-cron.yml`) et du census Pyodide (#28841
+# tranche 2).
+#
+# **Pourquoi la porte a cesse d'etre bloquante (#30822).** Elle exigeait de
+# chaque PR touchant l'arbre Lean qu'elle regenere la page sur SA branche. Deux
+# PR la regeneraient donc chacune de leur cote, et la seconde a fusionner
+# heritait un conflit textuel sur un fichier qu'aucune des deux n'avait a
+# ecrire -- mesure du coordinateur du 06/12 12:30Z : six PR ouvertes en conflit
+# avec `main` sur le seul `docs/reference/lean-material-map.md` (la tour Sudoku
+# #29197, la pile Grothendieck #2159). Chaque resolution a la main re-armait
+# le plancher DWELL et perimait l'approbation. La derive, elle, reste legale :
+# l'arbre bouge, la page suit -- c'est le bot qui la fait suivre, sur `main`.
+#
+# **Ce que ces deux jobs font, et ne font plus.** Ils *nomment* la derivation
+# (annotation `::notice` / `::warning`, proprietaire nomme). Le job
+# `derived-pages` (nom qui porte `advisory`) ne rougit plus la PR : la derive
+# est legale, l'arbre bouge, la page suit -- c'est le bot qui la fait suivre,
+# sur `main`. Il n'interroge les generateurs que lorsqu'une PR touche l'un
+# d'eux : c'est le controle du GENERATEUR. Une PR qui n'ecrit que des entrees
+# ne paie pas la mesure (`lean_material_map.py --check` depasse les 397 s).
+#
+# **Casse contre derive (#30869).** Un `--check` non nul ne dit pas si la page
+# a derive ou si le generateur s'est casse : les deux rendent rc=1. Traite
+# comme une derive, une casse mergerait verte, et le cron echouerait apres
+# coup sur `main`. Le job `generateurs` -- dont le nom ne porte PAS
+# `advisory`, c'est ce qui le rend bloquant (regle 6 de `pr_gate.py`) --
+# interroge donc les generateurs en `--json` : un JSON lisible veut dire que
+# la mesure est faite (derive ou non), un traceback ou une sortie illisible
+# veut dire casse. Il rougit sur la casse seule ; la derive reste au job
+# advisory. Ce qui reste bloquant par ailleurs : la post-condition du cron,
+# fail-closed, sur l'arbre regenere.
+#
+# **Report, jamais retrait (#30869).** Pour une PR qui ne touche que des
+# entrees (`.lean`, carnet), le controle « la page doit suivre » n'est pas
+# supprime : il est **reporte sur la post-condition du cron**, qui regenere
+# puis verifie en fail-closed avant de pousser. Pour une PR qui touche un
+# generateur, ce controle est **maintenu** -- et bloquant sur la casse.
+#
+# **Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :**
+# `pr_gate.py` classe par nom (`ADVISORY_MARKER`, regle 6) et ne lit PAS
+# `fast_lane_registry.py`. Sans ce mot, la promesse « non-bloquant » de
+# l'en-tete resterait sans effet sur le gate. Le job `generateurs`, lui, ne
+# doit jamais le porter.
+#
+# Pourquoi une porte dediee, et non le test global
+# --------------------------------------------------
+# Le job `Scripts Tests (CPU)` execute tous les tests de `scripts/`, donc le
+# test de derive de `lean-theorem-duplicates.md` rendait ROUGE **toute PR de la
+# flotte** qui touche `scripts/` -- mesure du 2026-11-03 : 22 PRs de la lane
+# `myia-ai-01:CoursIA-2` bloquees le meme jour, sans qu'aucune n'ait touche
+# l'arbre Lean. La derive, elle, est legitime : l'arbre bouge, la page doit
+# suivre. C'est la **portee** du predicat qui etait fausse -- une porte qui
+# accuse une PR d'un defaut qu'elle ne peut pas causer.
+#
+# Ce garde porte le predicat la ou il est causable : il ne se declenche que
+# sur les PRs qui touchent l'arbre Lean, les generateurs, ou les pages.
+#
+# Paths watched
+# -------------
+#   - **/*.lean                    (l'arbre Lean lui-meme, lakefiles inclus)
+#   - **/lakefile.toml             (les lacs declares hors `.lean`)
+#   - scripts/lean/lean_*.py      (les generateurs, proprietaires des pages)
+#   - scripts/lean/check_lean_derived_pages.py (ce garde)
+#   - scripts/lean/notebook_lake_map.py, scripts/lean/notebook_lake_map_tree.py
+#                                  (le generateur de lean-notebook-lake-map.md et
+#                                  son module feuille : hors du motif lean_*.py)
+#   - docs/reference/lean-*.md    (les pages derivees)
+#   - MyIA.AI.Notebooks/SymbolicAI/Lean/README.md (table « Statut de maturite »,
+#                                  image generee de la table de description --
+#                                  #17545)
+#   - MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb (les carnets de la serie :
+#                                  leurs cellules code et leurs headings
+#                                  d'exercice sont les mesures de la table)
+#   - MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb (les carnets a la RACINE de la
+#                                  serie : `**` exige un repertoire entre `Lean/`
+#                                  et le fichier, donc `Lean-06-...ipynb` -- la
+#                                  majorite de la table de maturite -- declenchait
+#                                  la porte ; le module porte les deux motifs)
+#   - MyIA.AI.Notebooks/GameTheory/README.md (table des lakes, colonne
+#                                  « Carnets » generee par
+#                                  lean_gametheory_lakes.py -- #24183) et les
+#                                  carnets GameTheory (racine et sous-series),
+#                                  dont les imports remplissent cette colonne
+#   - scripts/lean/check_lean_inventory.py (lecture des `lean_lib`)
+#   - .github/workflows/**         (la carte du materiel lit la couverture CI)
+#   - scripts/lean/ci_lakes.json, scripts/lean/lean_births.json,
+#     scripts/lean/check_axiom_gate_coverage.py, scripts/lean/count_code_sorry.py
+#                                  (les autres entrees de lean_material_map.py :
+#                                  sans elles, #25154 a recable un lake dans
+#                                  ci_lakes.json sans que la porte se declenche,
+#                                  et la page perimee a rougi toutes les PRs Lean)
+#
+# Le declencheur est un `pull_request` ordinaire : la porte ne fait que LIRE
+# (elle appelle les generateurs en `--check`), elle n'ecrit rien et ne
+# demande aucun droit.
+
+on:
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche 61) : ce declencheur
+  # est retire, et le garde tourne dans le checkout partage de `always-on-guards.yml`
+  # (`scripts/ci/fast_lane.py`), sous le meme nom de check-run -- byte-identique a
+  # `guard.name`, ne pas renommer l'un sans l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche61.yaml`.
+  # Reste ici : la relance manuelle.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-derived-pages-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  derived-pages:
+    # Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :
+    # `pr_gate.py` classe par nom (`ADVISORY_MARKER`, regle 6). Sans ce mot, un
+    # echec d'infrastructure (runner, generateur) compterait comme un check
+    # bloquant et la PR serait rouge pour une panne du runner.
+    name: "Lean derived pages (read-only, advisory)"
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # Historique complet : l'attribution (#28841) lit les commits PROPRES
+          # de la branche (`git log --no-merges <base>..HEAD`). Sur un clone
+          # superficiel, cette lecture rendrait une liste tronquee -- et une PR
+          # qui ecrit une page derivee pourrait passer pour innocente. Les
+          # generateurs qui lisent l'historique ont de plus leur propre raison
+          # (clone shallow : verdict `non_mesurable`).
+          fetch-depth: 0
+          # Graphe de commits sans les blobs de l'historique : `git log
+          # --name-only` lit les arbres, pas les blobs (politique #26383).
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Derive des pages Lean (detection, advisory)
+        # `--advisory` : l'organe NOMME la situation (annotations `::notice` /
+        # `::warning`, proprietaire nomme) et sort toujours 0 -- ce job ne peut
+        # donc pas rougir la PR. Ce qui bloque reste la post-condition du cron
+        # (`derived-pages-cron.yml`), fail-closed sur l'arbre regenere.
+        # `--base` : l'attribution (#28841) dit quels fichiers la PR ecrit
+        # elle-meme ; c'est ce qui distingue la page qu'elle doit retirer de
+        # sa branche de la derive que le bot repare sur `main`.
+        #
+        # Sondage de compatibilite (#30004). Pour un `pull_request`, la
+        # definition du workflow vient de la BASE (`main`) alors que le
+        # checkout materialise la ref de fusion : l'organe execute est celui de
+        # l'arbre fusionne, donc celui de la BRANCHE si elle modifie le garde.
+        # Une telle branche, ouverte avant que l'organe n'apprenne
+        # `--advisory`, executerait l'ancien script -- et argparse sortait 2
+        # sur un drapeau inconnu. On sonde la capacite avant de l'exercer ; une
+        # tete anterieure rend une annotation et sort 0 (ce job est advisory
+        # par contrat).
+        run: |
+          if python scripts/lean/check_lean_derived_pages.py --help | grep -q -- "--advisory"; then
+            python scripts/lean/check_lean_derived_pages.py \
+                --base "origin/${{ github.base_ref || 'main' }}" \
+                --advisory
+          else
+            echo "::notice title=Lean derived pages::tete anterieure a #30822 : l'organe de cette branche ne connait pas --advisory, aucune mesure (pas un rouge)."
+          fi
+
+  generateurs:
+    # Nom SANS `advisory` : c'est le contrat inverse du job ci-dessus, et
+    # c'est lui qui rend ce job BLOQUANT (pr_gate.py, regle 6).
+    #
+    # Ce job ne juge QUE la casse (#30869) : un generateur qui ne rend plus sa
+    # mesure (`--json` en traceback ou illisible) rougit ; une page qui a
+    # seulement derive le laisse vert, parce que c'est le bot de regeneration
+    # qui la fait suivre sur `main`. Toute derive est nommee par le job
+    # advisory voisin, qui tourne en parallele sur la meme mesure.
+    name: "Lean derived pages (generateur casse, bloquant)"
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # Meme exigence que le job advisory : l'attribution et les
+          # generateurs qui lisent l'historique demandent les commits, pas
+          # seulement l'arbre de la tete.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generateurs casses (bloquant)
+        # `--generateur-casse` : sort 1 sur la casse seule. `--base` limite la
+        # mesure aux PRs qui touchent un generateur (meme regle de cout que le
+        # job advisory : `lean_material_map.py --check` depasse les 397 s).
+        #
+        # Sondage de compatibilite (#30004), comme pour `--advisory` : la
+        # definition du workflow vient de la BASE, l'organe execute vient de
+        # l'arbre fusionne. Une tete anterieure a ce job ne connait pas le
+        # drapeau -- on ne la rougit pas pour un flag qu'elle n'a pas.
+        run: |
+          if python scripts/lean/check_lean_derived_pages.py --help | grep -q -- "--generateur-casse"; then
+            python scripts/lean/check_lean_derived_pages.py \
+                --base "origin/${{ github.base_ref || 'main' }}" \
+                --generateur-casse
+          else
+            echo "::notice title=Generateurs casses::tete anterieure a #30869 : l'organe de cette branche ne connait pas --generateur-casse, aucune mesure (pas un rouge)."
+          fi

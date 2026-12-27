@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 7a0d511b6edb4fd0d61ac0fcc20a8066ff08301c
+csharp_sha: bdd2b0ed95f754c8ba0a21ffd817df81c20c5b29
+content_python_sha: dfe9b753658e7e7823b7e72c4e6a8183e8c512394b2a93eb27a3cec6c7551f00
+content_csharp_sha: c04e5d86fdd1f175fa0e93835cb130c2504ed83c0136f3377863a6bdb7a9e75d
+reason: 'Correctif markdown de la question 4 (« la grille d''orbite 2 » au lieu de
+  « le puzzle d''orbite 2 ») cote Python et C# ; divergence des liens croises du pied
+  declaree dans le yaml de paire ; cellules de code et sorties inchangees — rescelle
+  apres correctifs de revue (c0308, #19297).'
+audit_kind: manual

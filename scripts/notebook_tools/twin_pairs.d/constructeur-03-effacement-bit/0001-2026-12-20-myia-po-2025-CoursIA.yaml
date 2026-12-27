@@ -1,0 +1,9 @@
+date: '2026-12-20'
+by: myia-po-2025:CoursIA
+python_sha: 045ad2d4dd1695d3168b0b74086e6b474320ee90
+csharp_sha: 1195f7f6298a54f1b94628c24169fa706694bf3d
+content_python_sha: db72e83865fb9284a08e81715555088703e23d03390313a077319dca6a12d9df
+content_csharp_sha: a21b866f1dd8054ac79d011f20d42d512d8fb97e7b72f4019aaf7e4c08c0326d
+reason: Trois sections revues ; echange involutif sur quatre etats et projection,
+  bornes uniforme et biaisee identiques apres execution des trois noyaux.
+audit_kind: manual

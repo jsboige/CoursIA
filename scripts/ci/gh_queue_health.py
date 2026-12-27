@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Measure GitHub Actions queued-run health, isolating known ghost classes.
 
-The CoursIA repo carries unpurgeable ghost runs in its queued list from two
-measured incidents, both refusing every API mutation (cancel = 409/422,
+The CoursIA repo carries ghost runs in its queued list from measured
+incidents. The first two refuse every API mutation (cancel = 409/422,
 delete = 403, rerun = "already running"):
 
 * 2026-08-19 03:03-05:15Z : 18 runs stranded by server-side state-machine
@@ -14,17 +14,96 @@ delete = 403, rerun = "already running"):
   that has not been queued yet" (#18215). Isolated structurally: a queued
   run whose pull request is closed can never be admitted -- ghost class
   "pr-closed", regardless of age.
+* 2026-11-11 20:31-20:54Z : 82 runs (60 `issue_comment` on main, 9
+  `pull_request_review` on PR branches, 13 `push` on main) never admitted
+  -- empty `jobs` list when probed 2026-11-26, 80 of them identical across
+  the eight daily watch payloads of 2026-11-16..25 (#26357); 42 further runs
+  of the same evening sit on since-closed pull requests and are already
+  "pr-closed" ghosts. The 82 carry no pull request, so "pr-closed" cannot
+  reach them: the watch recognises them by identity
+  (LIMBO_2026_11_11_RUN_IDS).
 
-Both classes are reported as ghosts with a `reason` field, so the live count
-stays unbiased and the ghost floor is auditable. A queued run that is
-neither pre-cutoff nor pr-closed stays live: a live queue that never drains
-is the drift signal the watch exists to surface.
+The first two classes are reported as ghosts with a `reason` field, so the
+live count stays unbiased and the ghost floor is auditable. A queued run
+that is neither pre-cutoff nor pr-closed stays live: a live queue that
+never drains is the drift signal the watch exists to surface.
+
+A fourth class is available but OFF by default -- "no-job" (issue #26357,
+measured 2026-11-14): a queued run whose `jobs` list is EMPTY. The run was
+never admitted to a runner, so no job was created and therefore NO check-run
+exists for it. Such a run occupies a queue slot while doing nothing, and
+cancelling it cannot turn any check red -- there is no check-run to cancel.
+That is the opposite of a run that carries a live check-run on a PR head,
+whose cancellation yields a CANCELLED leg that blocks the merge (c.925).
+The class costs one API call per queued run to detect, so it is never
+computed by the scheduled watch; it is opt-in via `--cancel no-job`.
+
+## Les runs sans job ne sont PAS annulables (mesure du 14/11)
+
+La classe `no-job` est un etat PERMANENT, pas une file a vider : un run qui
+n'a jamais ete admis en file ne peut pas etre annule par l'API. Sur
+`cancel` ET sur `force-cancel`, la reponse est un 409 « Cannot cancel a
+workflow run that has not been queued yet ».
+
+Mesure du 14/11 sur `jsboige/CoursIA` : 91 runs de plus de 24 h (76
+`issue_comment` + 15 `pull_request_review`), tous sans job, tous refuses en
+409 sur les deux endpoints. Le leveur « annuler les runs qui paddingent la
+file » n'existe donc pas : ces runs ne sont pas annulables, ils sont
+simplement morts.
+
+L'instrument le dit desormais :
+
+- le 409 est RECONNU comme une classe a part entiere -- « phantom non
+  annulable » -- et non plus comme un echec ordinaire (`rc=1`) ;
+- le rapport SEPARE ces runs des runs vivants, dans un seau dedie ;
+- `--apply` n'est PAS recommande pour eux : la classe ne propose plus de
+  les annuler, elle mesure une file morte.
+
+## La profondeur VIVANTE de la file (le nombre que les lanes citent)
+
+`total_count` compte le **padding** avec le travail : au 2026-11-15 la file
+mesurait 358 runs `queued`, dont 234 fantomes mesures (142 `pr-closed`,
+88 `no-job`, 4 `scheduled-orphan`) -- la profondeur VIVANTE etait ~115. Le
+balayeur de portes stale comparait le nombre BRUT a son seuil de saturation :
+il comptait le padding comme de la file.
+
+`--live-depth` rend la profondeur VIVANTE, c'est-a-dire la population MOINS
+chaque classe de fantome mesuree. C'est la commande unique que les lanes
+citent et que le balayeur consomme :
+
+  python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA --live-depth
+  # -> 115
+
+Le rapport complet (population, `total_count`, fantomes par classe, ecart de
+churn) est disponible avec `--json` ou `--output`.
+
+### Le cout de la mesure, et la porte qui l'evite (#26739)
+
+La mesure complete coute **114 appels API** par invocation (un par branche de
+PR en file, un par candidat `no-job`). Le quota horaire est partage par tous
+les workflows du depot : la mesure n'est donc pas un detail de cout, c'est
+une part du budget des autres.
+
+Avec `--saturation-threshold N`, l'organe lit d'abord le **brut** (UN appel)
+et ne mesure la profondeur VIVANTE que si le brut **atteint** N. Le brut
+MAJORE la profondeur vivante (la vivante = population MOINS ses fantomes) :
+un brut sous N PROUVE que la file n'est pas saturee, donc que la mesure ne
+peut pas changer le verdict -- elle n'est pas payee. Dans ce cas le rapport
+publie le brut comme **MAJORANT** de la profondeur vivante
+(`depth_kind: raw-upper-bound`), jamais comme la profondeur ; le verdict de
+saturation reste exact, parce que la seule reponse possible de cette borne
+est « non sature ». Un brut ILLISIBLE ne prouve rien : la mesure a lieu.
 
 Examples:
   python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA
+  python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA --live-depth
   python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA \
       --cutoff 2026-08-25 --output queue-health.json
   python scripts/ci/gh_queue_health.py --input queue-health.json
+  python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA \
+      --cancel no-job               # dry run: lists the no-job class
+  python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA \
+      --cancel no-job --apply       # opt-in: PROVES the 409 (not a repair)
 """
 from __future__ import annotations
 
@@ -34,10 +113,41 @@ import concurrent.futures
 import json
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+except ImportError:  # pragma: no cover -- PyYAML absent on a slim runner
+    # The organ must run on a bare CI runner (the sweep measures the live
+    # depth from a sparse checkout, where PyYAML is not guaranteed). Only
+    # the `stale-runs-on` fingerprint needs YAML; every other mode runs
+    # without it, and the fingerprint returns "unknown" when it is missing
+    # (fail-CLOSED: the caller skips the run, it never guesses).
+    yaml = None  # type: ignore[assignment]
+
+# Tranche T7 (#26364) : la DÉCISION -- ce qui se DÉCIDE de la santé de la
+# file (le classement d'un run, le plan de mesure, la sélection des
+# candidats `no-job`, le rapport de profondeur) -- sort dans
+# `scripts/ci/gh_queue_health_decision.py`, un module PUR (ni réseau, ni
+# disque, ni horloge, ni journal ; vérifie sur son ARBRE SYNTAXIQUE par
+# `scripts/tests/test_gh_queue_health_decision.py`). L'organe garde les
+# EFFETS : parler à l'API, compter les appels, rendre les codes de sortie.
+try:
+    import gh_queue_health_decision
+except ImportError:  # même shim que check_extraction_orphans (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gh_queue_health_decision
+
+from gh_queue_health_decision import (  # noqa: E402
+    PHANTOM_REASON,
+    SCHEDULED_ORPHAN_EVENTS,  # noqa: F401  (réexport : l'espace de noms ne change pas)
+    SCHEDULED_ORPHAN_HOURS,  # noqa: F401  (réexport : l'espace de noms ne change pas)
+    classify_runs,
+    depth_measurement_plan,
+)
+
 
 EXIT_OK = 0
 EXIT_GHOST = 1
@@ -62,13 +172,111 @@ KNOWN_ZOMBIE_RUN_IDS = frozenset({
     34749036141, 34749036144, 34749036149, 34749036157, 34749036169,
     34749036262, 34749066861,
 })
+# Third admission incident (issue #26357, measured 2026-11-26 on CoursIA): 82
+# runs created 2026-11-11 20:31-20:54Z (60 Variation Tag Guard on
+# `issue_comment`, 9 perimeter-review-guard on `pull_request_review`, 13
+# `push` runs on main), each with an EMPTY `jobs` list when probed that day,
+# 80 of them present in all eight daily watch payloads of 2026-11-16..25.
+# The same evening left 42 further runs on since-closed pull requests
+# (created 20:32-20:57Z), which the pr-closed class already reports as
+# ghosts. The 82 carry no pull request, so that class cannot reach them, and
+# `--watch` never pays the per-run probe of the no-job class: the watch kept
+# counting them as stale live runs, and its 2026-11-26 payload reported DRIFT
+# while holding no live run outside this stock. Recognised
+# by IDENTITY like the second incident -- the set is the measured stock of
+# one evening, never a rule: a job-less run outside this set stays in
+# `stale_live` and still alarms.
+LIMBO_2026_11_11_RUN_IDS = frozenset({
+    43096520914, 43096525827, 43096525833, 43096525885, 43096525895, 43096525943, 43096525962,
+    43096652180, 43096677466, 43096682040, 43096682066, 43096682068, 43096682143, 43096682168,
+    43096682188, 43096682340, 43096707463, 43096852609, 43097136035, 43097150293, 43097167062,
+    43097180764, 43097182345, 43097185229, 43097191839, 43097194029, 43097211269, 43097222060,
+    43097240324, 43097252005, 43097263593, 43097278434, 43097293583, 43097308453, 43097320456,
+    43097334319, 43097344426, 43097358360, 43097367506, 43097371541, 43097383778, 43097396147,
+    43097411132, 43097428709, 43097439461, 43097453542, 43097465726, 43097595705, 43097606650,
+    43097618425, 43097623881, 43097636590, 43097649235, 43097665040, 43097671332, 43097678043,
+    43097685269, 43097701150, 43097717039, 43097731845, 43097745512, 43097761303, 43097773864,
+    43097781896, 43097787335, 43097795267, 43097798562, 43097802620, 43097805803, 43097808805,
+    43097811487, 43097844484, 43097855112, 43097859307, 43097862382, 43097865785, 43097873262,
+    43098308644, 43098389661, 43098584161, 43098688143, 43098738366,
+})
+#: Every run the watch recognises by identity, whatever the incident.
+KNOWN_ZOMBIE_IDS = KNOWN_ZOMBIE_RUN_IDS | LIMBO_2026_11_11_RUN_IDS
 # A live run queued longer than this is no longer backlog: it is a candidate
 # zombie. Below it, a queued run is ordinary pool saturation, not drift.
 DEFAULT_STALE_HOURS = 24.0
 
+# Plafond de la sonde « sans job » du watch (#26357) : combien de candidats
+# stale la sonde peut inspecter (un appel API chacun). Au-dela, les
+# candidats restants ne sont pas sondes -- ils restent VIVANTS et le watch
+# alerte dessus. Une sonde bornee ne peut donc pas transformer une derive
+# en silence ; le plafond borne seulement le COUT, sur un quota partage par
+# tout le depot (5 000 appels/h).
+DEFAULT_JOB_LESS_PROBE_LIMIT = 50
+
+# Fourth class, opt-in (issue #26357, measured 2026-11-14 on CoursIA):
+# a queued run whose `jobs` list is empty. The run never reached a runner,
+# so no job was created and no check-run exists for it -- the run holds a
+# queue slot while producing nothing. Measured on that day: 75 such runs on
+# `variation-tag-guard.yml` (event `issue_comment`), the oldest 63 days old,
+# plus 19 `perimeter-review-guard` runs on `pull_request_review`; together
+# 93 of the 269 runs queued for more than 24 h. The repair organs are
+# themselves queue-bound (`pr-gate-stale-sweep.yml` waited over an hour for
+# its runner), so a queue padded with job-less runs starves the organs that
+# clear stale PR gate legs.
+#
+# Only events that carry no PR by construction are eligible: a
+# comment- or review-triggered run decides nothing on its own, and the
+# `if:` conditions of those workflows skip their jobs on such events. A
+# `pull_request` or `push` run is NOT eligible: admitting it would create a
+# real check-run on the head SHA, and cancelling it could suppress a gate
+# that the branch protection expects to see.
+NO_JOB_EVENTS = frozenset({
+    "issue_comment", "pull_request_review", "pull_request_review_comment",
+})
+# A run queued for less than this is ordinary backlog, not a stuck run.
+DEFAULT_NO_JOB_MIN_AGE_HOURS = 24.0
+
+# Classe des runs NON ANNULABLES (mesure du 14/11, 91 runs sur 91).
+#
+# Un run qui n'a jamais ete admis en file (aucun job cree) n'est pas dans la
+# file des runners : l'API refuse de l'annuler. Le refus porte le MEME
+# libelle sur les deux endpoints (mesure en direct du 14/11) :
+#   - `cancel`       -> 409 "Cannot cancel a workflow run that has not been queued yet."
+#   - `force-cancel` -> 409 "Cannot cancel a workflow run that has not been queued yet."
+#
+# Le marquage se fait sur la PHRASE, pas sur le code HTTP : un 409 d'une autre
+# nature (verrou, conflit) ne porte pas la phrase et reste une erreur
+# ordinaire.
+NOT_QUEUED_REFUSAL_MARKERS = ("has not been queued yet", "not been queued yet")
 
 class InstrumentError(RuntimeError):
     """The instrument cannot prove that its result is complete or coherent."""
+
+
+#: Signatures of a GITHUB API RATE LIMIT, not a generic transport failure.
+#: Measured 2026-12-01 on jsboige/CoursIA: a 403 "API rate limit exceeded
+#: for installation" (#29866) is indistinguishable from a generic `gh api`
+#: failure by status code alone, so the transport matches the MESSAGE.
+#: "API rate limit exceeded" is the measured string; the bare "rate limit"
+#: family is kept for the secondary 429/403 wordings GitHub has used.
+RATE_LIMIT_MARKERS = ("API rate limit exceeded", "rate limit")
+
+
+class RateLimitError(InstrumentError):
+    """The transport was refused because the shared API quota is exhausted.
+
+    A sub-class of InstrumentError so every existing BROKEN path keeps
+    working unchanged; the extra type is what lets the BROKEN payload name
+    its cause. A rate limit is a FLEET/infra condition, not a defect of
+    this instrument: the fix is quota, backoff policy, or a token, never a
+    redeploy of the watch.
+    """
+
+
+def _is_rate_limit_error(message: str) -> bool:
+    """Does a transport error message carry a GitHub rate-limit signature?"""
+    return any(marker in message for marker in RATE_LIMIT_MARKERS)
 
 
 def parse_date(value: str) -> datetime:
@@ -80,40 +288,104 @@ def parse_date(value: str) -> datetime:
     return parsed.replace(tzinfo=timezone.utc)
 
 
-def _gh_api_json(endpoint: str):
+# Compteur d'appels API -- le COUT de la mesure, rendu lisible (#26739).
+# Chaque TENTATIVE compte : un rety est un appel de plus sur le quota
+# horaire partage par tous les workflows du depot. Un organe qui consomme
+# 114 appels par passage doit pouvoir le dire dans sa sortie.
+_API_CALLS = 0
+
+
+def api_call_count() -> int:
+    """How many API calls this process made (attempts included)."""
+    return _API_CALLS
+
+
+def count_api_call() -> None:
+    """Account ONE API call (a transport attempt)."""
+    global _API_CALLS
+    _API_CALLS += 1
+
+
+def reset_api_calls() -> None:
+    """Zero the counter: a measurement reports its OWN cost, not the
+    process's cumulative spend."""
+    global _API_CALLS
+    _API_CALLS = 0
+
+
+def _gh_api_json(endpoint: str, *, attempts: int = 2, backoff: float = 5.0):
     """Call `gh api <endpoint>` and return the parsed JSON payload.
 
     Shared transport for the queued-runs listing and the PR-state lookups,
     so both fail through the same InstrumentError channel.
+
+    A single bounded retry (``attempts`` total, ``backoff`` seconds apart)
+    absorbs a *transient* API hiccup -- a 429 rate-limit, a 5xx, a momentary
+    gh failure -- that would otherwise declare the whole watch BROKEN for the
+    day (the failure mode that opened #22186). A *structural* failure is not
+    retried: ``gh`` missing from PATH and a non-JSON body both fail on the
+    first attempt. A failure that persists after the retry still raises
+    InstrumentError, so the watch degrades to BROKEN exactly as before.
     """
-    try:
-        proc = subprocess.run(
-            ["gh", "api", endpoint],
-            capture_output=True, text=True, encoding="utf-8",
-            check=False,
+    last_error = "gh api failed (no attempt ran)"
+    for attempt in range(max(1, attempts)):
+        if attempt:
+            time.sleep(backoff)
+        count_api_call()
+        try:
+            proc = subprocess.run(
+                ["gh", "api", endpoint],
+                capture_output=True, text=True, encoding="utf-8",
+                check=False,
+            )
+        except FileNotFoundError as exc:
+            # `gh` not on PATH is not transient -- fail immediately.
+            raise InstrumentError("gh CLI not on PATH") from exc
+        if proc.returncode == 0:
+            try:
+                return json.loads(proc.stdout)
+            except json.JSONDecodeError as exc:
+                # A non-JSON body is a structural failure, not transient.
+                raise InstrumentError(
+                    f"non-JSON response: {proc.stdout[:200]!r}") from exc
+        last_error = (
+            f"gh api failed (rc={proc.returncode}) "
+            f"after {attempt + 1} attempt(s): {proc.stderr.strip()}"
         )
-    except FileNotFoundError as exc:
-        raise InstrumentError("gh CLI not on PATH") from exc
-    if proc.returncode != 0:
-        raise InstrumentError(
-            f"gh api failed (rc={proc.returncode}): {proc.stderr.strip()}"
-        )
-    try:
-        return json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise InstrumentError(f"non-JSON response: {proc.stdout[:200]!r}") from exc
+    if _is_rate_limit_error(last_error):
+        # A 403 "API rate limit exceeded" is NOT a defect of this instrument
+        # -- it is the shared quota exhausted. Raise the specific type so the
+        # BROKEN payload can name its cause (#29866); the 5-second retry above
+        # cannot help a multi-minute quota exhaustion, and it no longer hides
+        # the diagnosis inside an opaque generic InstrumentError.
+        raise RateLimitError(last_error)
+    raise InstrumentError(last_error)
 
 
-def fetch_queued_runs(repo: str) -> list[dict]:
+def fetch_queued_population(repo: str) -> dict:
     """Page through `GET /repos/{repo}/actions/runs?status=queued` until empty.
 
-    Returns the raw `workflow_runs` array. We cannot use the gh CLI `--created`
-    filter here because the gh run list interface does not expose it on
-    `status=queued` directly (and even if it did, server-side filtering would
-    be preferable but is not required for a small N like the 18 ghosts).
+    The stop condition is an EMPTY page, never a SHORT one. The queue is
+    mutated while it is read -- a run is admitted (or queued) between the
+    server's `total_count` and the page slice -- so a page can come back
+    with fewer items than `PER_PAGE` while hundreds of runs are still
+    queued. Measured 2026-11-15 on jsboige/CoursIA: pages of 99, 100, 100
+    and 59 items for a `total_count` of 358. The former stop condition (a
+    page shorter than `PER_PAGE`) truncated the collection at 99 of 358 --
+    three quarters of the population invisible to EVERY class, which is how
+    a "queue of 358" was classified as "a queue of 99".
+
+    Returns {"runs": [...], "total_count": int|None, "pages": int,
+             "duplicate_ids": int}. `total_count` is the server's own
+    count at the FIRST page: it is the authority on the population size,
+    and the gap between it and `len(runs)` is the churn of a live queue
+    (reported, never hidden).
     """
     runs: list[dict] = []
+    seen: set[int] = set()
+    duplicates = 0
     page = 1
+    total_count: int | None = None
     while True:
         endpoint = f"repos/{repo}/actions/runs?status=queued&per_page={PER_PAGE}&page={page}"
         payload = _gh_api_json(endpoint)
@@ -122,13 +394,60 @@ def fetch_queued_runs(repo: str) -> list[dict]:
         batch = payload["workflow_runs"]
         if not isinstance(batch, list):
             raise InstrumentError(f"workflow_runs is not a list: {type(batch).__name__}")
-        runs.extend(batch)
-        if len(batch) < PER_PAGE:
+        if total_count is None:
+            tc = payload.get("total_count")
+            total_count = tc if isinstance(tc, int) else None
+        if not batch:
+            # Empty page = end of the population. A SHORT page is not an
+            # end: the queue churns while it is read (see the docstring).
             break
+        for run in batch:
+            rid = run.get("id")
+            if isinstance(rid, int):
+                if rid in seen:
+                    duplicates += 1
+                    continue
+                seen.add(rid)
+            runs.append(run)
         page += 1
-        if page > 50:  # safety cap: 5000 ghost runs is implausible
+        if page > 50:  # safety cap: 5000 queued runs is implausible
             raise InstrumentError(f"pagination exceeded 50 pages for {repo}")
-    return runs
+    return {"runs": runs, "total_count": total_count, "pages": page - 1,
+            "duplicate_ids": duplicates}
+
+
+def fetch_queued_runs(repo: str) -> list[dict]:
+    """The queued population, raw. See `fetch_queued_population` for the paging.
+
+    Returns the raw `workflow_runs` array. We cannot use the gh CLI `--created`
+    filter here because the gh run list interface does not expose it on
+    `status=queued` directly (and even if it did, server-side filtering would
+    be preferable but is not required for a small N like the 18 ghosts).
+    """
+    return fetch_queued_population(repo)["runs"]
+
+
+def fetch_raw_total_count(repo: str) -> int | None:
+    """The server's own count of the queued population -- ONE call.
+
+    `GET /repos/{repo}/actions/runs?status=queued&per_page=1` returns the
+    same `total_count` the paginated population read uses; the page slice is
+    only the vehicle, the count is the server's. One call, no paging.
+
+    Why this number alone is enough to skip the expensive measurement: the
+    LIVE depth is the population MINUS its measured ghost classes, so the
+    raw count MAJORS the live depth. A raw count under a threshold proves
+    the live depth is under it too -- the measurement cannot change the
+    verdict, so it is not paid (#26739 : 114 calls per invocation, on a
+    quota the whole repository shares).
+    """
+    payload = _gh_api_json(
+        f"repos/{repo}/actions/runs?status=queued&per_page=1")
+    if not isinstance(payload, dict):
+        raise InstrumentError(
+            f"unexpected runs payload: {type(payload).__name__}")
+    tc = payload.get("total_count")
+    return tc if isinstance(tc, int) else None
 
 
 def fetch_pr_states(repo: str, branches: list[str]) -> dict[str, str]:
@@ -151,80 +470,6 @@ def fetch_pr_states(repo: str, branches: list[str]) -> dict[str, str]:
             )
         states[branch] = payload[0]["state"] if payload else "missing"
     return states
-
-
-def classify_runs(runs: list[dict], cutoff: datetime,
-                  pr_states: dict[str, str] | None = None,
-                  stale_runs_on: set[int] | None = None) -> dict:
-    """Split queued runs into explained ghosts and live runs.
-
-    A run is a ghost when its class is measured and permanent:
-
-    * `pre-cutoff` -- created before `cutoff` (the 2026-08-19 corruption
-      floor, #13579). `cutoff` is exclusive for the ghost bucket, inclusive
-      for the live bucket: a run created exactly at cutoff is treated as
-      live (defensive against off-by-one floor contamination).
-    * `pr-closed` -- a `pull_request` run whose head-branch PR is closed
-      (the 2026-09-13 pre-admission limbo of #18215: PR #15946 closed
-      while its runs awaited admission, and the API refuses to cancel a
-      run "that has not been queued yet"). Regardless of age: a closed PR
-      can never be admitted.
-    * `stale-runs-on` -- the workflow file at the run's `head_sha` declared
-      a `runs-on` pool that no longer exists in the workflow file at the
-      `main` HEAD (a tranche of #17397 migrated the workflow to
-      `ubuntu-latest`, but the run was queued before the merge and is now
-      waiting for a self-hosted pool the workflow no longer requests).
-      Cancellation is safe: the API can cancel these runs without the
-      "has not been queued yet" 409 the pre-cutoff/pr-closed classes hit.
-      Unlike the other two, this class is NOT permanent by nature -- a
-      future re-migration back to self-hosted would re-admit them. The
-      watch only counts them when they coexist with a non-draining live
-      queue, and `--cancel` opts in explicitly.
-
-    Anything else is live: an undrained live queue is the drift signal, not
-    a classification failure. Entries carry `reason` (ghosts only), `event`
-    and `head_branch` so a replayed prior output reproduces its verdict --
-    synthesized ghost entries carry their original reason under
-    `_ghost_reason`, which this classifier honors as authoritative.
-    """
-    pr_states = pr_states or {}
-    stale_runs_on = stale_runs_on or set()
-    ghosts: list[dict] = []
-    live: list[dict] = []
-    parse_failures: list[dict] = []
-
-    def entry(run: dict, reason: str | None = None) -> dict:
-        out = {"id": run.get("id"), "name": run.get("name"),
-               "created_at": run.get("created_at"), "html_url": run.get("html_url"),
-               "event": run.get("event"), "head_branch": run.get("head_branch"),
-               "path": run.get("path")}
-        if reason:
-            out["reason"] = reason
-        return out
-
-    for run in runs:
-        created_raw = run.get("created_at")
-        if not isinstance(created_raw, str):
-            parse_failures.append({"id": run.get("id"), "reason": "missing created_at"})
-            continue
-        try:
-            created = datetime.fromisoformat(created_raw.replace("Z", "+00:00"))
-        except ValueError:
-            parse_failures.append({"id": run.get("id"), "reason": f"bad created_at {created_raw!r}"})
-            continue
-        replayed_reason = run.get("_ghost_reason")
-        if isinstance(replayed_reason, str) and replayed_reason:
-            ghosts.append(entry(run, replayed_reason))
-        elif created < cutoff:
-            ghosts.append(entry(run, "pre-cutoff"))
-        elif (run.get("event") == "pull_request"
-              and pr_states.get(run.get("head_branch")) == "closed"):
-            ghosts.append(entry(run, "pr-closed"))
-        elif run.get("id") in stale_runs_on:
-            ghosts.append(entry(run, "stale-runs-on"))
-        else:
-            live.append(entry(run))
-    return {"ghosts": ghosts, "live": live, "parse_failures": parse_failures}
 
 
 def verdict(ghosts: int, live: int, parse_failures: int) -> str:
@@ -279,7 +524,9 @@ def watch_verdict(ghosts: int, live: int, parse_failures: int) -> str:
     saturated pool no longer count as drift. The pr-closed classification
     (#18215) routes closed-PR runs to ghosts BEFORE split_live runs, so the
     known-zombie ID set is a defensive net for runs whose PR state could
-    not be resolved.
+    not be resolved. The 2026-11-11 set (#26357) is the only route, not a
+    net: its runs carry no pull request, and the scheduled watch does not
+    pay the per-run probe that would prove them job-less.
 
     """
     v = verdict(ghosts, live, parse_failures)
@@ -290,11 +537,22 @@ def watch_verdict(ghosts: int, live: int, parse_failures: int) -> str:
     return "DRIFT"
 
 
+def _count_by_event(runs: list[dict]) -> dict[str, int]:
+    """Count runs per event, sorted by name for a stable rendering."""
+    counts: dict[str, int] = {}
+    for run in runs:
+        event = run.get("event")
+        key = event if isinstance(event, str) and event else "unknown"
+        counts[key] = counts.get(key, 0) + 1
+    return dict(sorted(counts.items()))
+
+
 def split_live(live: list[dict], now: datetime, stale_hours: float) -> dict:
     """Split the live bucket for the watch mode (#18131).
 
-    * `known_zombies` : runs of the 2026-09-13 incident (KNOWN_ZOMBIE_RUN_IDS),
-      permanent and unpurgeable, reported but never alarming.
+    * `known_zombies` : runs of a measured incident recognised by identity
+      (KNOWN_ZOMBIE_IDS: the 2026-09-13 and the 2026-11-11 stocks),
+      reported but never alarming.
     * `stale_live`    : other runs queued for more than `stale_hours` -- the
       candidate NEW zombies, the only live runs the watch alarms on.
     * `fresh_live`    : runs queued for less than `stale_hours` -- ordinary
@@ -307,7 +565,7 @@ def split_live(live: list[dict], now: datetime, stale_hours: float) -> dict:
     stale: list[dict] = []
     fresh: list[dict] = []
     for run in live:
-        if run.get("id") in KNOWN_ZOMBIE_RUN_IDS:
+        if run.get("id") in KNOWN_ZOMBIE_IDS:
             known.append(run)
             continue
         created = datetime.fromisoformat(str(run["created_at"]).replace("Z", "+00:00"))
@@ -440,6 +698,8 @@ def _workflow_runs_on_fingerprint(yaml_text: str) -> frozenset | None:
     Returns None on parse failure. Returns an empty frozenset for a
     workflow with no jobs (pathological but unobjectionable).
     """
+    if yaml is None:  # pragma: no cover -- PyYAML absent on a slim runner
+        return None
     try:
         data = yaml.safe_load(yaml_text)
     except yaml.YAMLError:
@@ -539,31 +799,304 @@ def detect_stale_runs_on(runs: list[dict],
     return stale
 
 
-def cancel_run(repo: str, run_id: int) -> dict:
+def fetch_run_jobs(repo: str, run_id: int) -> list[dict] | None:
+    """Return the jobs of a workflow run, or None when the lookup is unknown.
+
+    An EMPTY list means the run has no job: it was never admitted to a
+    runner, so it carries no check-run. None means the lookup failed (a run
+    that vanished, a transport error) -- the caller treats it as unknown and
+    never guesses (fail-CLOSED, the same contract as
+    `fetch_workflow_runs_on_at_ref`).
+    """
+    endpoint = f"repos/{repo}/actions/runs/{run_id}/jobs?per_page={PER_PAGE}"
+    try:
+        payload = _gh_api_json(endpoint, attempts=1)
+    except InstrumentError:
+        return None
+    if not isinstance(payload, dict):
+        return None
+    jobs = payload.get("jobs")
+    if not isinstance(jobs, list):
+        return None
+    return jobs
+
+
+def detect_no_job_runs(repo: str, runs: list[dict], *, events: frozenset[str],
+                       min_age_hours: float, now: datetime,
+                       max_workers: int = 8) -> dict:
+    """Return the queued runs that have NO job created.
+
+    Candidates are the queued runs whose event is in `events` and whose age
+    exceeds `min_age_hours`. Each candidate is then probed with
+    `GET /runs/{id}/jobs`: an empty job list PROVES the run was never
+    admitted, hence carries no check-run, hence can be cancelled without
+    turning any check red. A failed probe (None) excludes the run -- the
+    class requires a positive proof, never an absence of evidence.
+
+    Returns {"ids": set[int], "checked": int, "probed": int, "unknown": int}.
+
+    La MESURE reste ici -- la sonde est un appel API par candidat, et les
+    candidats sont sondés en parallèle. La DÉCISION (quels runs sont
+    candidats, comment le résultat des sondes se rend) vit dans le module
+    pur `gh_queue_health_decision` : l'organe mesure, le module décide.
+    """
+    candidates = gh_queue_health_decision.no_job_candidates(
+        runs, events=events, min_age_hours=min_age_hours, now=now)
+    found: set[int] = set()
+    unknown = 0
+
+    def _probe(run_id: int) -> tuple[int, bool]:
+        jobs = fetch_run_jobs(repo, run_id)
+        if jobs is None:
+            return run_id, False
+        return run_id, not jobs
+
+    if candidates:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
+            for run_id, is_empty in ex.map(_probe, candidates):
+                if is_empty:
+                    found.add(run_id)
+                else:
+                    unknown += 1
+    return gh_queue_health_decision.no_job_report(
+        found, len(candidates), unknown)
+
+
+def probe_job_less_runs(repo: str, run_ids: list[int], *,
+                        max_workers: int = 8) -> dict:
+    """Sonde une liste de runs en file et rend ceux qui n'ont AUCUN job.
+
+    La PREUVE est la liste de jobs VIDE : le run n'a jamais ete admis a un
+    runner, donc il ne porte aucun check-run et ne peut rien gate. C'est la
+    meme preuve que la classe `no-job` (#26357), prise sur un ensemble de
+    run ids DONNE -- le watch ne paie la sonde que sur ses propres
+    candidats stale, jamais sur toute la file.
+
+    Une sonde ILLISIBLE (l'API ne repond pas) rend None : le run n'est
+    alors ni prouve sans job ni prouve vivant, il reste VIVANT et le watch
+    continue d'alerter dessus (fail-CLOSED : la classe exige une preuve,
+    jamais une absence de preuve).
+
+    Mesure du 24/12 sur `jsboige/CoursIA` : 5 runs en file depuis le
+    2026-12-07 19:22-19:28Z, tous a 0 job, tous refuses en 409 « has not
+    been queued yet » sur `cancel` : ils sont non annulables, donc
+    dead padding -- et sans cette preuve, le watch les compte comme des
+    zombies vivants et alarme chaque jour.
+
+    Rend : {"ids": set[int], "probed": int, "job_less": int,
+            "with_jobs": int, "unknown": int}.
+    """
+    ids = sorted({int(r) for r in run_ids})
+    found: set[int] = set()
+    with_jobs = 0
+    unknown = 0
+
+    def _probe(run_id: int) -> tuple[int, str]:
+        jobs = fetch_run_jobs(repo, run_id)
+        if jobs is None:
+            return run_id, "unknown"
+        return run_id, ("job-less" if not jobs else "with-jobs")
+
+    if ids:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
+            for run_id, kind in ex.map(_probe, ids):
+                if kind == "job-less":
+                    found.add(run_id)
+                elif kind == "with-jobs":
+                    with_jobs += 1
+                else:
+                    unknown += 1
+    return {"ids": found, "probed": len(ids), "job_less": len(found),
+            "with_jobs": with_jobs, "unknown": unknown}
+
+
+def live_depth_report(*, repo: str, cutoff: datetime, cutoff_date: str,
+                      now: datetime, no_job_events: frozenset[str],
+                      no_job_min_age_hours: float,
+                      max_workers: int = 8) -> dict:
+    """Measure the LIVE depth of the queued population.
+
+    The live depth is the number of queued runs that represent REAL work in
+    progress: the whole population MINUS every measured ghost class
+    (pre-cutoff, pr-closed, scheduled-orphan, no-job). It is THE number the
+    lanes cite and the number the stale sweep compares to its saturation
+    threshold -- the raw `total_count` counts the ghost padding with it.
+
+    The raw population is reported beside it: the gap between the two IS
+    the padding, and a reader who wants the raw number still finds it (the
+    sweep keeps it as a diagnostic).
+
+    A run whose `created_at` cannot be parsed is a parse failure, not a
+    ghost and not a live run: it is counted apart, and the caller refuses
+    to publish a depth computed over an incomplete population (exit code 2).
+
+    La MESURE reste ici -- la population, les états de PR et les sondes
+    `no-job` sont des appels API. La DÉCISION (quelles branches sont
+    demandées, comment la population devient une profondeur) vit dans le
+    module pur `gh_queue_health_decision` : l'organe mesure, le module
+    décide.
+    """
+    population = fetch_queued_population(repo)
+    raw_runs = population["runs"]
+    # PR-state lookups are only needed for post-cutoff pull_request
+    # candidates: everything older is pre-cutoff ghost by definition.
+    # created_at is ISO-8601 and cutoff_date is YYYY-MM-DD, so the lexical
+    # comparison is a valid date-prefix filter.
+    candidates = gh_queue_health_decision.pr_lookup_candidates(
+        raw_runs, cutoff_date)
+    pr_states = fetch_pr_states(repo, candidates) if candidates else {}
+    detection = detect_no_job_runs(repo, raw_runs, events=no_job_events,
+                                   min_age_hours=no_job_min_age_hours,
+                                   now=now, max_workers=max_workers)
+    return gh_queue_health_decision.live_depth_payload(
+        population=population, pr_states=pr_states, detection=detection,
+        cutoff=cutoff, cutoff_date=cutoff_date, now=now)
+
+
+def measure_queue_depth(*, repo: str, cutoff: datetime, cutoff_date: str,
+                        now: datetime, no_job_events: frozenset[str],
+                        no_job_min_age_hours: float,
+                        max_workers: int = 8,
+                        saturation_threshold: int | None = None) -> dict:
+    """The depth the saturation decision needs -- measured only if it can
+    change that decision.
+
+    Without `saturation_threshold` this is `live_depth_report` itself, and
+    the report says so (`depth_kind: "live"`).
+
+    With a threshold, the raw count is read FIRST (one call). The live
+    depth is at most the raw count, so a raw count under the threshold
+    proves the saturation out: the 114-call measurement is not paid, and
+    the report publishes the RAW as an UPPER BOUND of the live depth
+    (`depth_kind: "raw-upper-bound"`), never as the depth itself.
+
+    The bound is a decision, not a measurement: the caller compares the
+    depth to the threshold, and the bound answers that comparison exactly
+    (live <= raw < threshold means "not saturated", which is the only
+    verdict the bound can produce).
+
+    La MESURE reste ici -- les appels API et leur compteur. La DÉCISION
+    (borne ou mesurée, et ce que le rapport dit de la saturation) vit dans
+    le module pur `gh_queue_health_decision` : l'organe mesure, le
+    module décide.
+    """
+    reset_api_calls()
+    raw_count: int | None = None
+    raw_error: str | None = None
+    if saturation_threshold is not None:
+        try:
+            raw_count = fetch_raw_total_count(repo)
+        except InstrumentError as exc:
+            # Unreadable raw count: nothing proves the saturation out, so
+            # the measurement is paid (the conservative branch).
+            raw_error = str(exc)
+        if depth_measurement_plan(raw_count, saturation_threshold) == "bound":
+            return gh_queue_health_decision.bound_report(
+                raw_count=raw_count,
+                saturation_threshold=saturation_threshold,
+                cutoff_date=cutoff_date, measured_at=now.isoformat(),
+                api_calls=api_call_count(), raw_probe_error=raw_error)
+    report = live_depth_report(
+        repo=repo, cutoff=cutoff, cutoff_date=cutoff_date, now=now,
+        no_job_events=no_job_events,
+        no_job_min_age_hours=no_job_min_age_hours,
+        max_workers=max_workers,
+    )
+    return gh_queue_health_decision.with_saturation(
+        report, saturation_threshold=saturation_threshold,
+        api_calls=api_call_count(), raw_probe_error=raw_error)
+
+
+def verify_no_job_before_cancel(repo: str, run_ids: list[int],
+                                max_workers: int = 8) -> tuple[list[int], list[int]]:
+    """Re-probe the job lists right before cancelling.
+
+    A run can be admitted between the detection pass and the cancellation,
+    and an admitted run creates its jobs -- cancelling it then would produce
+    a CANCELLED check-run on a head SHA, which blocks the merge like a
+    failure (c.925). The re-probe narrows that window to the milliseconds
+    between the probe and the POST; a run that gained a job in the meantime
+    is dropped from the batch and reported, never cancelled.
+
+    Returns (ids_to_cancel, ids_dropped).
+    """
+    keep: list[int] = []
+    dropped: list[int] = []
+
+    def _probe(run_id: int) -> tuple[int, bool]:
+        jobs = fetch_run_jobs(repo, run_id)
+        return run_id, (jobs is not None and not jobs)
+
+    if not run_ids:
+        return keep, dropped
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
+        for run_id, still_empty in ex.map(_probe, run_ids):
+            (keep if still_empty else dropped).append(run_id)
+    return keep, dropped
+
+
+def is_not_queued_refusal(text: str) -> bool:
+    """True si la reponse de l'API est le refus « run pas encore en file ».
+
+    Le marquage est sur la PHRASE, pas sur le code HTTP : le meme refus revient
+    sur `cancel` et sur `force-cancel` (seul le verbe change dans le message),
+    et un 409 d'une autre nature (verrou, conflit) ne porte pas la phrase.
+    """
+    lowered = (text or "").lower()
+    return any(marker in lowered for marker in NOT_QUEUED_REFUSAL_MARKERS)
+
+
+def cancel_run(repo: str, run_id: int, *, force: bool = False) -> dict:
     """Cancel a single queued run via the API. Returns a per-run verdict.
 
-    The API answers 202 on a successful cancellation and 409 on a run
-    that "has not been queued yet" (the pre-cutoff / pr-closed classes
-    also see this 409 -- the 202 vs 409 split is the only signal the
-    script has to know whether the cancellation was applied). The result
-    is reported, never interpreted: the caller decides what to do.
+    Three verdicts, told apart by the API's own answer:
+
+    * `cancelled` (rc 0, HTTP 202) -- the cancellation was accepted;
+    * `phantom-non-annulable` -- the API REFUSES: "a workflow run that has
+      not been queued yet". The run was never admitted to a runner (no job
+      was ever created for it), so neither `cancel` nor `force-cancel` can
+      free it. This is a permanent state, not an error to retry -- measured
+      2026-11-14: 91 runs on 91 answered 409 on both endpoints;
+    * `rc=<n>` -- any other failure, ordinary.
+
+    The result is reported, never interpreted: the caller decides what to do.
     """
-    endpoint = f"repos/{repo}/actions/runs/{run_id}/cancel"
+    action = "force-cancel" if force else "cancel"
+    endpoint = f"repos/{repo}/actions/runs/{run_id}/{action}"
     try:
         proc = subprocess.run(
             ["gh", "api", "-X", "POST", endpoint, "--silent"],
             capture_output=True, text=True, encoding="utf-8", check=False,
         )
     except FileNotFoundError:
-        return {"ok": False, "status": "gh-missing", "error": "gh CLI not on PATH"}
+        return {"ok": False, "status": "gh-missing", "class": "error",
+                "cancellable": True, "error": "gh CLI not on PATH"}
     if proc.returncode == 0:
-        return {"ok": True, "status": "cancelled"}
+        return {"ok": True, "status": "cancelled", "class": "cancelled",
+                "cancellable": True}
     snippet = (proc.stderr or proc.stdout).strip()
-    return {"ok": False, "status": f"rc={proc.returncode}", "error": snippet[:200]}
+    if is_not_queued_refusal(snippet):
+        return {"ok": False, "status": PHANTOM_REASON, "class": "phantom",
+                "cancellable": False, "error": snippet[:200]}
+    return {"ok": False, "status": f"rc={proc.returncode}", "class": "error",
+            "cancellable": True, "error": snippet[:200]}
+
+
+def force_cancel_run(repo: str, run_id: int) -> dict:
+    """Force-cancel a queued run -- same verdict vocabulary as `cancel_run`.
+
+    Measured in direct contact on 2026-11-14: the `force-cancel` endpoint
+    answers the SAME refusal as `cancel` ("Cannot cancel a workflow run that
+    has not been queued yet.", HTTP 409). The classification is therefore
+    shared -- a run refused by one is refused by the other, and the report
+    says so instead of retrying forever.
+    """
+    return cancel_run(repo, run_id, force=True)
 
 
 def cancel_runs_parallel(repo: str, run_ids: list[int],
-                         max_workers: int = 8) -> list[dict]:
+                         max_workers: int = 8,
+                         force: bool = False) -> list[dict]:
     """Cancel multiple runs concurrently. Returns per-run verdicts.
 
     The 2026-10-15 measurement was ~2 s per cancellation sequentially; 8
@@ -572,18 +1105,30 @@ def cancel_runs_parallel(repo: str, run_ids: list[int],
     shuffled lightly in spirit (as_completed order is non-deterministic by
     design) -- no fairness guarantee, only that the slowest run bounds
     the batch.
+
+    `force=True` hits the `force-cancel` endpoint instead of `cancel`; the
+    verdict vocabulary is identical.
     """
     if not run_ids:
         return []
     out: list[dict] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
-        future_to_id = {ex.submit(cancel_run, repo, rid): rid for rid in run_ids}
+        def _submit(rid: int):
+            # The default path keeps the historical two-argument call, so a
+            # caller that patches `cancel_run` with the old signature keeps
+            # working; `force` is only passed when it is asked for.
+            if force:
+                return ex.submit(cancel_run, repo, rid, force=True)
+            return ex.submit(cancel_run, repo, rid)
+
+        future_to_id = {_submit(rid): rid for rid in run_ids}
         for fut in concurrent.futures.as_completed(future_to_id):
             rid = future_to_id[fut]
             try:
                 res = fut.result()
             except Exception as exc:  # pragma: no cover -- defensive
-                res = {"ok": False, "status": "exception", "error": str(exc)}
+                res = {"ok": False, "status": "exception", "class": "error",
+                       "cancellable": True, "error": str(exc)}
             res["id"] = rid
             out.append(res)
     return out
@@ -601,6 +1146,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="watch mode: a live run queued longer than this, and not "
                              "a known zombie, counts as drift (default "
                              f"{DEFAULT_STALE_HOURS:g}h); younger runs are backlog")
+    parser.add_argument("--job-less-probe-limit", type=int,
+                        default=DEFAULT_JOB_LESS_PROBE_LIMIT,
+                        help="watch mode: how many stale candidates the no-job "
+                             "probe may inspect (one API call each). Beyond "
+                             "the cap the remaining candidates are NOT "
+                             "probed: they stay live and the watch keeps "
+                             "alarming on them (fail-CLOSED -- a bounded "
+                             "probe can never turn a drift into silence). "
+                             f"Default {DEFAULT_JOB_LESS_PROBE_LIMIT}.")
     parser.add_argument("--now", help="watch mode: reference time (ISO 8601), for "
                                       "replaying a snapshot deterministically; "
                                       "default: current UTC time")
@@ -611,27 +1165,122 @@ def main(argv: list[str] | None = None) -> int:
                              "the measurement verdict to actionable buckets -- see "
                              "watch_verdict(). Without --watch, the original four-"
                              "bucket measurement verdict is returned.")
-    parser.add_argument("--cancel", choices=["stale-runs-on"], default=None,
+    parser.add_argument("--cancel", choices=["stale-runs-on", "no-job"], default=None,
                         help="detect-and-optionally-cancel a ghost class. "
                              "`stale-runs-on` finds queued runs whose workflow "
                              "no longer requests the runner pool they were "
-                             "queued against (a tranche of #17397). Requires "
-                             "--repo (live API), and is a no-op on --input "
-                             "snapshots that lack the embedded fingerprint. "
-                             "Dry-run by default; pass --apply to cancel.")
+                             "queued against (a tranche of #17397). "
+                             "`no-job` finds queued runs that have NO job "
+                             "created -- never admitted to a runner, hence no "
+                             "check-run (#26357). Requires --repo (live "
+                             "API). Dry-run by default; pass --apply to cancel.")
     parser.add_argument("--apply", action="store_true",
                         help="with --cancel: actually POST cancel requests "
                              "(8 parallel workers, ~2 s/cancellation). "
                              "Default is dry-run -- the affected IDs are "
-                             "reported, not touched.")
+                             "reported, not touched. NOT recommended on the "
+                             "no-job class: those runs were never admitted, "
+                             "so the API refuses to cancel them (409).")
+    parser.add_argument("--force-cancel", action="store_true",
+                        help="with --cancel --apply: use the `force-cancel` "
+                             "endpoint instead of `cancel`. Both answer the "
+                             "same refusal for a run that was never admitted "
+                             "('has not been queued yet'), so this is the way "
+                             "to PROVE the non-annulability on the second "
+                             "endpoint rather than to obtain a cancellation.")
     parser.add_argument("--cancel-workers", type=int, default=8,
                         help="parallel workers for --apply (default 8). "
                              "8 is below the API secondary rate limits and "
                              "keeps the batch wall-clock bounded.")
+    parser.add_argument("--no-job-min-age-hours", type=float,
+                        default=DEFAULT_NO_JOB_MIN_AGE_HOURS,
+                        help="with --cancel no-job: minimum age (hours) a "
+                             "queued run must exceed to be a candidate. "
+                             "Below it, a queued run is ordinary backlog, "
+                             f"not a stuck one (default {DEFAULT_NO_JOB_MIN_AGE_HOURS:g}h).")
+    parser.add_argument("--no-job-events", default=",".join(sorted(NO_JOB_EVENTS)),
+                        help="with --cancel no-job: the comma-separated events "
+                             "whose queued runs may enter the class. Only "
+                             "comment- and review-triggered events are "
+                             "eligible by default: a pull_request or push run "
+                             "can gate a head SHA, and cancelling it could "
+                             "suppress a check the branch protection expects.")
+    parser.add_argument("--live-depth", action="store_true",
+                        help="measure the LIVE depth of the queued population "
+                             "-- the total minus every measured ghost class "
+                             "(pre-cutoff, pr-closed, scheduled-orphan, "
+                             "no-job) -- and print it as a single integer. "
+                             "This is the number the lanes cite and the number "
+                             "the stale sweep compares to its saturation "
+                             "threshold: the raw `total_count` counts the "
+                             "ghost padding with it. Requires --repo (live "
+                             "API): a snapshot cannot prove the job state of "
+                             "a run. Exit code 2 if the population cannot be "
+                             "parsed in full (an incomplete measurement is "
+                             "never published as a depth).")
+    parser.add_argument("--saturation-threshold", type=int, default=None,
+                        metavar="N",
+                        help="with --live-depth: the saturation threshold the "
+                             "caller compares the depth to. When it is given, "
+                             "the raw count is read FIRST (ONE call) and the "
+                             "expensive live measurement is SKIPPED when the "
+                             "raw count is under N: the live depth is at most "
+                             "the raw count, so the threshold is provably not "
+                             "exceeded and the measurement cannot change the "
+                             "verdict. The report then carries "
+                             "`depth_kind: raw-upper-bound` and the raw as an "
+                             "UPPER BOUND of the live depth -- never as the "
+                             "depth itself. An unreadable raw count measures "
+                             "anyway (nothing proves the saturation out). "
+                             "#26739 : the live measurement costs ~114 API "
+                             "calls, on a quota the whole repository shares.")
+    parser.add_argument("--json", action="store_true",
+                        help="with --live-depth: print the full report as JSON "
+                             "instead of the bare integer (the report always "
+                             "reaches --output when that flag is given).")
     args = parser.parse_args(argv)
 
     try:
         cutoff = parse_date(args.cutoff)
+        if args.live_depth:
+            if args.input:
+                raise InstrumentError(
+                    "--live-depth requires --repo (live API): a snapshot "
+                    "cannot prove the job state of a run")
+            if args.cancel:
+                raise InstrumentError(
+                    "--live-depth is exclusive of --cancel: one measurement, "
+                    "one report")
+            now = datetime.now(timezone.utc)
+            report = measure_queue_depth(
+                repo=args.repo, cutoff=cutoff, cutoff_date=args.cutoff,
+                now=now,
+                no_job_events=frozenset(
+                    e.strip() for e in args.no_job_events.split(",") if e.strip()),
+                no_job_min_age_hours=args.no_job_min_age_hours,
+                max_workers=max(1, args.cancel_workers),
+                saturation_threshold=args.saturation_threshold)
+            rendered = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(rendered, encoding="utf-8")
+            if report.get("depth_kind") == "raw-upper-bound":
+                print(f"[queue-health] profondeur VIVANTE NON MESUREE : le "
+                      f"brut ({report['depth']}) est sous le seuil de "
+                      f"saturation ({report['saturation_threshold']}) -- la "
+                      f"profondeur vivante est au plus {report['depth']}, la "
+                      f"saturation est exclue par majoration "
+                      f"(api-quota: {report['api_calls']} appel(s))",
+                      file=sys.stderr)
+            if args.json:
+                print(rendered, end="")
+            else:
+                print(report["depth"])
+            if report["parse_failures"]:
+                print(f"[queue-health] BROKEN INSTRUMENT: "
+                      f"{report['parse_failures']} parse failures", file=sys.stderr)
+                return EXIT_BROKEN
+            return EXIT_OK
         if args.input:
             raw_runs, preserved_pf = load_snapshot(args.input)
             pr_states: dict[str, str] = {}
@@ -649,6 +1298,22 @@ def main(argv: list[str] | None = None) -> int:
                 and run["created_at"] >= args.cutoff
             } - {None})
             pr_states = fetch_pr_states(args.repo, candidates) if candidates else {}
+        # Resolve the reference instant once, before classification. An
+        # explicit --now always wins (deterministic replay by instant). A
+        # live run resolves the wall clock. A snapshot replay without --now
+        # keeps now=None for classification: the scheduled-orphan age class
+        # (#20249) is inert offline, so the same snapshot renders the same
+        # verdict at D+0 and at D+10 -- the replay-fidelity property already
+        # guaranteed for parse_failures and _ghost_reason (#13966, #18215).
+        if args.now:
+            try:
+                now = datetime.fromisoformat(args.now.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise InstrumentError(f"invalid --now: {args.now!r}") from exc
+            if now.tzinfo is None:
+                now = now.replace(tzinfo=timezone.utc)
+        else:
+            now = None if args.input else datetime.now(timezone.utc)
 
         # stale-runs-on detection: requires --repo (live API), and only
         # for runs whose `path` (the workflow file) and `head_sha` are
@@ -657,6 +1322,9 @@ def main(argv: list[str] | None = None) -> int:
         # (dry-run by default).
         stale_runs_on: set[int] = set()
         cancel_report: list[dict] = []
+        # Runs dont l'API a refuse l'annulation (409 « pas encore en file »).
+        # La preuve vient de la REPONSE de l'API, jamais d'une supposition.
+        phantom_ids: set[int] = set()
         if args.cancel == "stale-runs-on":
             if args.input:
                 raise InstrumentError(
@@ -677,9 +1345,163 @@ def main(argv: list[str] | None = None) -> int:
                 cancel_report = cancel_runs_parallel(
                     args.repo, sorted(stale_runs_on),
                     max_workers=max(1, args.cancel_workers),
+                    force=args.force_cancel,
                 )
-        classification = classify_runs(raw_runs, cutoff, pr_states,
-                                        stale_runs_on=stale_runs_on)
+                # Un 409 « pas encore en file » prouve la non-annulabilite :
+                # le run n'entrait pas dans la file des runners, il etait donc
+                # classe a tort comme annulable.
+                phantom_ids = {
+                    r["id"] for r in cancel_report
+                    if r.get("class") == "phantom"
+                }
+        # no-job class (opt-in, #26357): queued runs that were never
+        # admitted to a runner, hence carry no job and no check-run. The
+        # detection costs one API call per queued run, so it runs ONLY when
+        # the class is asked for -- the scheduled watch never pays for it.
+        #
+        # Measured 2026-11-14: these runs are NOT cancellable. The API
+        # refuses them with a 409 "has not been queued yet" on `cancel` as on
+        # `force-cancel` (91 runs on 91). The class is therefore a MEASUREMENT
+        # of dead padding, not a lever: the report separates them from the
+        # live runs and does NOT recommend `--apply` for them.
+        no_job_ids: set[int] = set()
+        no_job_report: dict = {}
+        no_job_events = frozenset(
+            e.strip() for e in args.no_job_events.split(",") if e.strip()
+        )
+        if args.cancel == "no-job":
+            if args.input:
+                raise InstrumentError(
+                    "--cancel no-job requires --repo (live API); snapshot "
+                    "mode cannot prove the job state of a run"
+                )
+            detection = detect_no_job_runs(
+                args.repo, raw_runs, events=no_job_events,
+                min_age_hours=args.no_job_min_age_hours,
+                now=now or datetime.now(timezone.utc),
+                max_workers=max(1, args.cancel_workers),
+            )
+            no_job_ids = detection["ids"]
+            no_job_report = {
+                "detected": sorted(no_job_ids),
+                "checked": detection["checked"],
+                "unknown": detection["unknown"],
+                "events": sorted(no_job_events),
+                # Sans job = jamais admis = l'API refuse l'annulation
+                # (409 sur cancel ET force-cancel, mesure du 14/11 : 91 sur
+                # 91). La classe est donc une file MORTE, pas une file a
+                # vider : `--apply` n'est pas recommande pour elle.
+                "phantoms": sorted(no_job_ids),
+                "phantom_evidence": (
+                    "aucun job cree : le run n'a jamais ete admis en file, "
+                    "donc l'API refuse son annulation (409) -- mesure du "
+                    "14/11 : 91 runs sur 91 refuses, sur cancel comme sur "
+                    "force-cancel"
+                ),
+                "cancellable": [],
+                "apply_recommended": False,
+                "apply_refusal": (
+                    "ces runs n'ont jamais ete admis en file (aucun job "
+                    "cree) : l'API refuse leur annulation en 409 "
+                    "'has not been queued yet', sur cancel comme sur "
+                    "force-cancel -- mesure du 14/11 : 91 sur 91"
+                ),
+                "applied": False,
+                "results": [],
+                "dropped": [],
+            }
+            if args.apply and no_job_ids:
+                to_cancel, dropped = verify_no_job_before_cancel(
+                    args.repo, sorted(no_job_ids),
+                    max_workers=max(1, args.cancel_workers),
+                )
+                results = cancel_runs_parallel(
+                    args.repo, to_cancel,
+                    max_workers=max(1, args.cancel_workers),
+                    force=args.force_cancel,
+                )
+                no_job_report["results"] = results
+                no_job_report["dropped"] = dropped
+                no_job_report["applied"] = True
+                # Le verdict de l'API fait la loi : un 409 « pas encore en
+                # file » PROUVE la non-annulabilite, un 202 prouve
+                # l'annulation. Les deux seaux sont separes.
+                no_job_phantoms = {
+                    r["id"] for r in results if r.get("class") == "phantom"
+                }
+                cancelled_ids = {
+                    r["id"] for r in results if r.get("class") == "cancelled"
+                }
+                error_ids = {
+                    r["id"] for r in results
+                    if r.get("class") not in ("phantom", "cancelled")
+                }
+                phantom_ids = phantom_ids | no_job_phantoms
+                no_job_report["phantoms"] = sorted(no_job_phantoms)
+                no_job_report["phantom_evidence"] = (
+                    "409 'has not been queued yet' sur "
+                    + ("force-cancel" if args.force_cancel else "cancel")
+                )
+                no_job_report["cancelled"] = sorted(cancelled_ids)
+                no_job_report["errors"] = sorted(error_ids)
+                # Seuls les echecs ordinaires restent annuables : un run
+                # refuse par l'API ne se retente pas.
+                no_job_report["cancellable"] = sorted(error_ids)
+        classification = classify_runs(raw_runs, cutoff, pr_states, now=now,
+                                        stale_runs_on=stale_runs_on,
+                                        no_job=no_job_ids,
+                                        phantom_non_annulable=phantom_ids)
+        # #26357 -- the watch PROVES the job-less class on its own stale
+        # candidates. The class used to be reachable only by IDENTITY (a
+        # curated list of run ids per incident evening), so every new stock
+        # of dead runs alarmed until a human curated it -- the very failure
+        # mode that reopened this issue. The proof costs one API call per
+        # STALE candidate (the runs that would alone make the watch drift),
+        # never the whole queue: 5 calls on the 24/12 measurement.
+        #
+        # A snapshot replay cannot prove a job state (the snapshot carries
+        # none): there the identity route stays the only one.
+        job_less_probe: dict = {"ids": set(), "probed": 0, "job_less": 0,
+                                "with_jobs": 0, "unknown": 0,
+                                "candidates": 0, "not_probed": 0}
+        job_less_mode = "replay" if args.input else "off"
+        if args.watch and args.repo:
+            parts0 = split_live(classification["live"],
+                                 now or datetime.now(timezone.utc),
+                                 args.stale_hours)
+            # Les plus anciens d'abord : ce sont eux qui sont bloques depuis
+            # le plus longtemps. Le plafond borne le COUT de la sonde (un
+            # appel API par candidat) : au-dela, les candidats restants ne
+            # sont pas sondes, ils restent VIVANTS et le watch alerte
+            # dessus (fail-CLOSED -- une sonde bornee ne peut pas
+            # transformer une derive en silence).
+            candidates = [r for r in parts0["stale_live"]
+                          if isinstance(r.get("id"), int)]
+            candidates.sort(key=lambda r: (str(r.get("created_at")), r["id"]))
+            total_candidates = len(candidates)
+            plafond = max(0, args.job_less_probe_limit)
+            if total_candidates > plafond:
+                candidates = candidates[:plafond]
+            if candidates:
+                probe = probe_job_less_runs(
+                    args.repo, [r["id"] for r in candidates],
+                    max_workers=max(1, args.cancel_workers))
+                probe["candidates"] = total_candidates
+                probe["not_probed"] = total_candidates - len(candidates)
+                job_less_probe = probe
+                job_less_mode = "live-probe"
+            else:
+                job_less_probe["candidates"] = total_candidates
+                job_less_mode = "no-candidate"
+            if job_less_probe["ids"]:
+                # The PROVEN runs join the explained floor: they carry no
+                # check-run and the API refuses to cancel them (409), so
+                # they are dead padding, not a queue waiting for a runner.
+                classification = classify_runs(
+                    raw_runs, cutoff, pr_states, now=now,
+                    stale_runs_on=stale_runs_on,
+                    no_job=no_job_ids | job_less_probe["ids"],
+                    phantom_non_annulable=phantom_ids)
         # When the input was a prior analysis output, `classify_runs` cannot
         # re-derive the parse_failures from the synthesized runs -- they were
         # never serialized into the synthesized list. Merge the preserved
@@ -717,6 +1539,13 @@ def main(argv: list[str] | None = None) -> int:
                 "results": cancel_report,
             }
             rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+        if args.cancel == "no-job":
+            # Same contract as the stale-runs-on block: the verdict is
+            # surfaced whether or not --apply was passed. A dry run already
+            # carries the whole answer (which IDs carry no job), and the
+            # applied run carries the per-run API answer on top of it.
+            result["no_job"] = no_job_report
+            rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
         if args.watch:
             # Watch mode replaces the four-bucket verdict with three
             # actionable buckets (OK / DRIFT / BROKEN) and corresponding
@@ -724,18 +1553,15 @@ def main(argv: list[str] | None = None) -> int:
             # `verdict_measurement` so the alert payload remains
             # diagnosable by the receiver of the JSON.
             # The watch alarms on live runs only when they are stale AND
-            # unknown (#18131): the 2026-09-13 zombies and a saturated
-            # pool's fresh backlog are reported, never alarmed on.
-            if args.now:
-                try:
-                    now = datetime.fromisoformat(args.now.replace("Z", "+00:00"))
-                except ValueError as exc:
-                    raise InstrumentError(f"invalid --now: {args.now!r}") from exc
-                if now.tzinfo is None:
-                    now = now.replace(tzinfo=timezone.utc)
-            else:
-                now = datetime.now(timezone.utc)
-            parts = split_live(classification["live"], now, args.stale_hours)
+            # unknown (#18131): the 2026-09-13 and 2026-11-11 stocks and a
+            # saturated pool's fresh backlog are reported, never alarmed on.
+            # The watch split measures report time: on a replay without an
+            # explicit --now the classification instant is None (frozen
+            # verdict above), so split_live ages runs against this
+            # rendering's wall clock.
+            parts = split_live(classification["live"],
+                               now or datetime.now(timezone.utc),
+                               args.stale_hours)
             result["stale_hours"] = args.stale_hours
             result["counts"].update({
                 "known_zombies": len(parts["known_zombies"]),
@@ -743,6 +1569,29 @@ def main(argv: list[str] | None = None) -> int:
                 "fresh_live": len(parts["fresh_live"]),
             })
             result["stale_live"] = parts["stale_live"]
+            # #26357 -- the proof the watch paid, rendered. `mode` says
+            # WHERE it came from: `live-probe` (the watch probed its own
+            # stale candidates), `replay` (a snapshot cannot prove a job
+            # state), `no-candidate` (nothing stale to probe).
+            result["job_less_stale"] = {
+                "mode": job_less_mode,
+                "ids": sorted(job_less_probe["ids"]),
+                "probed": job_less_probe["probed"],
+                "job_less": job_less_probe["job_less"],
+                "with_jobs": job_less_probe["with_jobs"],
+                "unknown": job_less_probe["unknown"],
+                "candidates": job_less_probe.get("candidates", 0),
+                "not_probed": job_less_probe.get("not_probed", 0),
+                "limit": args.job_less_probe_limit,
+            }
+            # Cheap diagnostic (no extra API call): the share of the live
+            # queue carried by COMMENT- and REVIEW-triggered runs. Those
+            # events create no PR leg of their own, so a queue padded with
+            # them is padding, not work. The no-job class (opt-in) proves
+            # how many of them were never even admitted to a runner; this
+            # counter is the free proxy that the scheduled watch can always
+            # afford (#26357).
+            result["live_by_event"] = _count_by_event(classification["live"])
             watch = watch_verdict(gh_count, len(parts["stale_live"]), pf_count)
             result["verdict_watch"] = watch
             result["verdict_measurement"] = v
@@ -777,7 +1626,32 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_BROKEN
         return EXIT_GHOST
     except InstrumentError as exc:
+        # Write the failure to the output file so the workflow's BROKEN step
+        # has a payload to surface -- before this the exception returned here
+        # with no file written, so the issue opened with "payload non produit"
+        # and no diagnosis (#22186).
+        # `broken_cause` names WHY it broke, not just that it did: a rate
+        # limit is a quota condition, not an instrument defect, so the
+        # payload self-diagnoses instead of leaving the operator to reverse-
+        # engineer the stderr (#29866).
         print(f"[queue-health] BROKEN INSTRUMENT: {exc}", file=sys.stderr)
+        if args.output:
+            try:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(
+                    json.dumps(
+                        {"verdict_watch": "BROKEN",
+                         "verdict_measurement": "BROKEN",
+                         "broken_cause": (
+                             "rate-limit"
+                             if isinstance(exc, RateLimitError)
+                             else "instrument"),
+                         "instrument_error": str(exc)},
+                        indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8")
+            except OSError as write_exc:
+                print(f"[queue-health] cannot write output on failure: {write_exc}",
+                      file=sys.stderr)
         return EXIT_BROKEN
 
 

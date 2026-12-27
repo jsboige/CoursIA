@@ -243,6 +243,44 @@ def test_analyse_pr_orphan_is_a_finding(tmp_path):
     assert res["commits"][0]["sha"] == c2
 
 
+@pytest.mark.parametrize("quote_paths", ["true", "false"])
+def test_analyse_pr_preserves_git_names(tmp_path, quote_paths):
+    repo = _git_repo(tmp_path)
+    _g(repo, "config", "core.quotePath", quote_paths)
+    _g(repo, "checkout", "-q", "-b", "feat")
+    paths = ["Créateur de mail personnalisé.ipynb"]
+    if os.name == "posix":
+        paths.extend([' "tab\tligne\r\nsuivante" ', os.fsdecode(b"nom-\xff")])
+    _commit(repo, "post-merge", dict.fromkeys(paths, "absent de main"),
+            date="2026-07-29T12:00:00+00:00")
+    fixture = tmp_path / "pr.json"
+    fixture.write_text(json.dumps([_pr(1, "feat")]), encoding="utf-8")
+    report = tmp_path / "result.json"
+    proc = subprocess.run(
+        [sys.executable, str(CHECK_PATH), "--from-json", str(fixture),
+         "--repo-path", str(repo), "--base-ref", "main", "--remote", "",
+         "--days", "0", "--strict", "--json-out", str(report)],
+        capture_output=True,
+    )
+    assert proc.returncode == 1, proc.stderr
+    result, = json.loads(report.read_text(encoding="utf-8"))["results"]
+    assert result["status"] == "orphan"
+    assert result["paths"] == sorted(paths)
+
+
+def test_relanded_literal_filename_does_not_select_other_changes(tmp_path):
+    mod = _load()
+    repo = _git_repo(tmp_path)
+    _g(repo, "checkout", "-q", "-b", "feat")
+    _commit(repo, "post-merge", {"cours[12].md": "retrouvé"},
+            date="2026-07-29T12:00:00+00:00")
+    _g(repo, "checkout", "-q", "main")
+    _commit(repo, "réintégration", {"cours[12].md": "retrouvé", "cours1.md": "distinct"})
+    result = mod.analyse_pr(repo, _pr(1, "feat"), "main", "")
+    assert result["status"] == "clean"
+    assert "already present" in result["reason"]
+
+
 def test_analyse_pr_clean_squash_originals_dated_before_merge(tmp_path):
     """Filtre 1: an unreachable original dated BEFORE mergedAt is not a finding."""
     mod = _load()

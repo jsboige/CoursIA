@@ -2,7 +2,7 @@
 Volatility regime classification via LSTM (Epic NN #754, Mission #779 Pivot).
 
 3-state classifier (low/medium/high volatility regime) using LSTM h=64.
-Aligned with research findings from docs/research/dl_predictability_finance_2026.md:
+Aligned with research findings from docs/archive/research/dl_predictability_finance_2026.md:
     - DL strength in finance is modeling variance, not direction mean
     - Regime transitions detected 2-3 days ahead (Chatzis et al. 2018)
 

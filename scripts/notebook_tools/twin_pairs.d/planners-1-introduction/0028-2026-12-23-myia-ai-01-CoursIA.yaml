@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: ced92ba87203798257494ff6f16ca17cd893fd6b
+csharp_sha: d15aaea5aa1da16e567126f44a8b979e1302af57
+content_python_sha: 2ab01fb67e00377aecffcfd4f681990981bb6090c9837db70299dc455d97b868
+content_csharp_sha: cc53535dd7776e758a11dc7a7dcbaf7913c48f0070994c6b8b1d747c6fd5e18b
+rust_sha: 8f975af1d18762e2b5b75804500c6fef8a3848ae
+content_rust_sha: a08d7c3f7ac750fcf823cbc2e45942436f21cdb58d1b085842ff5e4f7decfe36
+reason: 'Fusion de main dans la branche, relue cellule a cellule contre la derniere
+  attestation : le repli qui imprimait un plan ecrit d''avance disparait cote Python
+  (pyperplan resout vraiment), Rust et C# suivent le meme libelle « Plan trouve »
+  ; memes trois actions des trois cotes, le tableau des durees de main (#33768) est
+  garde. La parite tient.'
+audit_kind: manual

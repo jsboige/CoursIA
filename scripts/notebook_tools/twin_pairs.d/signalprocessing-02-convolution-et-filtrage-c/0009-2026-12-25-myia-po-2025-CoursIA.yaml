@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: d5751c1f18188c721abe6f8e88bb205196967e52
+csharp_sha: a4183b2bc27aa50c16f289b249cbffd905721f9b
+content_python_sha: 915c104e06837e165c1b21a7b83431aede48175d5130c05b1c6b3a3bd2c1fecf
+content_csharp_sha: f605b7125784da0ea64346265c64963201126cbce16f1aa4310956b87df404c5
+rust_sha: 5790294beace4bb3d82d405ce8bb2bd2e98d6cf3
+content_rust_sha: d8bec1972b37b5f044986c2d59451a8b2daa54b01edbd8042637ac4df107c5af
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SignalProcessing-02-Convolution-Et-Filtrage-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté affbbbf31ac4
+  / contenu 921457d6a077 (attestation scripts/notebook_tools/twin_pairs.d/signalprocessing-02-convolution-et-filtrage-c/0008-2026-12-22-claude-cloud-hors-flotte.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

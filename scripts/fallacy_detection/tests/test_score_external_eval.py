@@ -193,6 +193,31 @@ def test_bout_en_bout_rapport_et_scores(tmp_path):
     assert (out_dir / "report.md").read_text(encoding="utf-8").startswith("# Mesure du test externe")
 
 
+def test_rapport_distingue_moyenne_et_taux_groupe_sur_feuilles_desequilibrees(tmp_path, capsys):
+    """100/100 et 0/1 : la moyenne vaut 0,5, le taux groupe 100/101."""
+    items = {f"eval-{i:04d}": "attaque/ad hominem" for i in range(1, 101)}
+    key = make_key(tmp_path, items)
+    make_rater(tmp_path, "r1", items)
+    make_rater(tmp_path, "r2", {"eval-0001": "appel/a l autorite"})
+    out_dir = tmp_path / "report"
+    assert scorer.main([
+        "--key", str(key), "--annotations", str(tmp_path / "pass1"), "--out-dir", str(out_dir),
+    ]) == 0
+
+    scores = json.loads((out_dir / "scores.json").read_text(encoding="utf-8"))
+    assert scores["levels"]["node"]["mean_of_raters"] == pytest.approx(0.5)
+    assert scores["levels"]["node"]["pooled"]["accuracy"] == pytest.approx(100 / 101)
+    report = (out_dir / "report.md").read_text(encoding="utf-8")
+    assert "| exactitude moyenne par evaluateur | noeud | rapportee | 0.500 |" in report
+    assert "| exactitude groupee | noeud | rapportee | 0.990 (100/101 ; Wilson" in report
+    assert "0.946-0.998" in report
+    assert "independance" in report
+    assert "meme item" in report
+    console = capsys.readouterr().out
+    assert "moyenne par evaluateur 0.500 ; groupee 0.990 (100/101)" in console
+    assert "Wilson conditionnel" in console
+
+
 def test_item_sans_majorite_part_en_revue(tmp_path):
     key = make_key(tmp_path, {"eval-0001": "attaque/ad hominem", "eval-0002": "appel/a l autorite"})
     make_rater(tmp_path, "r1", {"eval-0001": "attaque/ad hominem", "eval-0002": "appel/a l autorite"})

@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: d3970ad030a24681a4bc784c355d48539b51f690
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: be5637ab8e38386f67fea95cd3098f67ca953139698bb25df4ba500e8a161d75
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+rust_sha: 12d57707ee80b744f19383c6c948f82564860c5e
+content_rust_sha: cd81591896694b9982ebb61d2a9353ea73de70d05e49c3563aef5d20f1ead6b5
+reason: 'Relu le triplet : Python 67 cellules et Rust 67 cellules ; les 41 mesures
+  de conformance sont conformes, avec les durees exclues et le cote C# declare absent
+  de cette comparaison. Paire semantic.'
+audit_kind: manual

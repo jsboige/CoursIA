@@ -1,0 +1,18 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 0add7cf56a984be7c57c9b8e130197da902e0680
+csharp_sha: 2b440ac419f0428d44afef4f8f0db59074bba545
+content_python_sha: 8a3c5a98aa610e70b125bb9a753de57c20fd93e7e17415a0e44e4b30589f55d0
+content_csharp_sha: c5a506e2c3761d990b9b61819eda6aba2302e2e27427c0f255f7879b37e2c9a9
+rust_sha: 51893e777e84aa33ff0b38157cb0461773cf5e6b
+content_rust_sha: b52d61c3ae86af664346b1231c289e04281749e31de6c8e5fbe599f85cc580a3
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : ChoixSocial-04-Computational-Aggregation-SAT-Z3-Rust.ipynb,
+  kernel evcxr, 42 cellules, 15 de code, execute de bout en bout (0 erreur). Le jumeau
+  C# est la reference de sortie du jumeau Rust (memes indices de cellules, memes libelles)
+  : 6 cellules identiques, ecarts declares (libelle twin Rust, durees mesurees, cellule
+  CDCL, exercices) ; les valeurs communes avec le carnet Python sont comparees ligne
+  a ligne. Les deux carnets de reference sont deterministes (verdicts SAT/UNSAT mathematiques)
+  ; seules les durees et l''issue budgetee de la case 4x3 ne se comparent pas. Cote
+  Python : seul le lien `jumeau Rust` de la navigation est ajoute (markdown seul,
+  0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

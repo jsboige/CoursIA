@@ -1,0 +1,31 @@
+{
+  "pass": 28,
+  "target": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean:52",
+  "build_attempt": {
+    "executor": "scripts/lean/lean_exec.py",
+    "admission": "ADMIS; backend=native; available_ram_mb=18326; parallelism_requested=5; parallelism_granted=5",
+    "intended_command": "lake build RepeatedGames.Panel --jobs=1 --no-build-cache",
+    "supervisor_invocation": "lean_exec.py run --cwd <lake> --backend native --cap 2 --budget 1 --timeout 600 --wait 0 --caller myia-po-2026:CoursIA-2 --stdout-file ... --stderr-file ... lake build RepeatedGames.Panel --jobs=1 --no-build-cache",
+    "result": "failed_before_target_build",
+    "cause": "Lake rejected unsupported option --jobs",
+    "stdout_bytes": 0,
+    "stderr_file": "pass28_panel_build.stderr.log"
+  },
+  "replay_attempt": {
+    "workspace": "separate detached disposable worktree",
+    "provider": "local (qwen3.6-35b-a3b)",
+    "max_iterations": 2,
+    "outer_timeout_seconds": 300,
+    "harness_start": "process acquired tree lock; target Panel.lean:52; initial sorry count 3",
+    "terminal_verdict": null,
+    "result": "incomplete; no tactic or final result emitted",
+    "cause": "nested VerifyExecutor launched a separate confined lean_exec child (RepeatedGames._GoalExtract) without a bounded timeout; the exact child run was stopped and wrappers terminated",
+    "cleanup": "executor status showed zero live_runs and zero tree_leases; Panel.lean had no diff; only generated _GoalExtract.lean and stale .prover.lock were removed from the disposable worktree",
+    "partial_log": "pass28_panel_local.log"
+  },
+  "p5_regression_suite": {
+    "command": "python -m pytest MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_probe_verdict_absence.py MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py -q",
+    "result": "77 passed in 0.37s"
+  },
+  "proof_status": "no complete proof; no sorry reduction; no Panel module verdict"
+}

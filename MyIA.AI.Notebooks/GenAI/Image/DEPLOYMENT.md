@@ -44,8 +44,8 @@ Development  →  Staging  →  Production
 
 ### Prérequis Production
 
-- ✅ Environnement configuré ([`00-1-Environment-Setup.ipynb`](../00-GenAI-Environment/00-1-Environment-Setup.ipynb))
-- ✅ APIs validées ([`00-4-Environment-Validation.ipynb`](../00-GenAI-Environment/00-4-Environment-Validation.ipynb))
+- ✅ Environnement configuré ([`GenAIEnv-00-1-Environment-Setup-Python.ipynb`](../00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb))
+- ✅ APIs validées ([`GenAIEnv-00-4-Environment-Validation-Python.ipynb`](../00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb))
 - ✅ Tests passés (voir [TROUBLESHOOTING.md (archive)](../../../docs/archive/suivis/genai-image/TROUBLESHOOTING.md))
 - ✅ Budget configuré (alertes activées)
 - ✅ Monitoring en place

@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2024:CoursIA-2
+python_sha: cad2f60964c3ba8a7e6576ecbedc60b6b6bb72bf
+csharp_sha: d915d5b5178bcb958e6a8d91c8c37d8f2e4baad7
+content_python_sha: cb836d289b7cef84507345a728ebc068738a763e6a748e1416d558d42374d269
+content_csharp_sha: b832e16a8387948ef2454ef04397a3fc34fb823ebe021379df2408997bfc9593
+reason: 'Relecture apres fix cellule 17 (markdown, jumeaux Python et C#): la phrase
+  du S4 precise 24 dB en theorie / 27,6 dB mesures, alignee sur le tableau de la cellule
+  16 (47,30 a 74,89). Seule la cellule 17 change dans les deux carnets; parite Python/C#
+  conservee. Repond a la reserve 1 de la revue NanoClaw (tete b62e9d5c, PR 31001).'
+audit_kind: manual

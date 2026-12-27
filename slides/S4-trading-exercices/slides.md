@@ -66,7 +66,7 @@ layout: default
 
 ### Notebooks d'accompagnement
 
-- 28 notebooks `QC-Py-01` a `QC-Py-28` couvrant toute la plateforme
+- Les notebooks `QC-Py-01` a `QC-Py-28` couvrant toute la plateforme
 - Chaque exercice reference les notebooks pertinents
 
 ---
@@ -91,8 +91,8 @@ layout: default
 
 ### Sources
 
-- **Notebook** : `QC-Py-01-Setup.ipynb`
-- **Notebook** : `QC-Py-02-Platform-Fundamentals.ipynb`
+- **Notebook** : `QC-Py-01-Setup-Python.ipynb`
+- **Notebook** : `QC-Py-02-Platform-Fundamentals-Python.ipynb`
 
 ---
 layout: default
@@ -169,7 +169,7 @@ layout: default
 
 ### Sources
 
-- **Notebook** : `QC-Py-11-Technical-Indicators.ipynb`
+- **Notebook** : `QC-Py-11-Technical-Indicators-Python.ipynb`
 - **Projet** : `EMA-Cross-Stocks/`
 
 ---
@@ -246,12 +246,18 @@ layout: default
 
 ### Sources
 
-- **Notebook** : `QC-Py-19-ML-Supervised-Classification.ipynb`
+- **Notebook** : `QC-Py-19-ML-Supervised-Classification-Python.ipynb`
 - **Projet** : `ML-RandomForest/`
 
 ---
 layout: default
 ---
+
+<style scoped>
+/* La derniere ligne des indices recouvrait le pied de page « Intelligence(s) »
+   (boite de layout a 577 px pour 552, EPIC #11508, L2). */
+.slidev-layout { font-size: 0.9em; }
+</style>
 
 # Ex03 - Consignes
 
@@ -408,6 +414,12 @@ layout: default
 layout: default
 ---
 
+<style scoped>
+/* La derniere ligne des indices recouvrait le pied de page « Intelligence(s) »
+   (boite de layout a 577 px pour 552, EPIC #11508, L2). */
+.slidev-layout { font-size: 0.9em; }
+</style>
+
 # Ex05 - Consignes
 
 1. **Lire le code** de `SVM-Wavelet-Forecasting/main.py`
@@ -462,7 +474,7 @@ layout: default
 ### Sources
 
 - **Projet** : `Temporal-CNN-Prediction/`
-- **Notebook** : `QC-Py-22-Deep-Learning-LSTM.ipynb` (CNN section)
+- **Notebook** : `QC-Py-22-Deep-Learning-LSTM-Python.ipynb` (CNN section)
 - **Reference** : Hands-On AI Trading, Chapter 06, Example 14
 
 ---
@@ -539,7 +551,7 @@ layout: default
 ### Sources
 
 - **Projet** : `LSTM-Forecasting/`
-- **Notebook** : `QC-Py-22-Deep-Learning-LSTM.ipynb`
+- **Notebook** : `QC-Py-22-Deep-Learning-LSTM-Python.ipynb`
 - **Reference** : Hands-On AI Trading, Chapter 06, Example 07
 
 ---
@@ -620,7 +632,7 @@ layout: default
 ### Sources
 
 - **Projet** : `Reinforcement-Learning-Trading/`
-- **Notebook** : `QC-Py-25-Reinforcement-Learning.ipynb`
+- **Notebook** : `QC-Py-25-Reinforcement-Learning-Python.ipynb`
 - **Reference** : Hands-On AI Trading, Chapter 07
 
 ---
@@ -651,9 +663,13 @@ layout: default
 
 </v-click>
 
-<v-click>
+---
+layout: default
+---
 
-### Hints
+# Ex08 - Hints
+
+<v-click>
 
 - `epsilon` decroit de 0.3 a 0.05 (exploration -> exploitation)
 - Expérience replay : le modèle re-apprend de situations passees
@@ -734,9 +750,13 @@ layout: default
 
 </v-click>
 
-<v-click>
+---
+layout: default
+---
 
-### Hints
+# Ex09 - Hints
+
+<v-click>
 
 - Chronos tokenize les valeurs en entiers via quantization
 - Le forecasting devient un problème de "language modeling"

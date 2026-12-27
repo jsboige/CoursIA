@@ -1,0 +1,9 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA-2
+python_sha: a1f465037987457afdcd331e25664420e3953a3b
+csharp_sha: 28f9557bfbb96cefb6ad2c83c0d35283b1744d56
+content_python_sha: c7aa64ff17c509df810f58f660729bc7f6d849d8f05b9d0f1f3ed3bb166e50b8
+content_csharp_sha: bb65a6bed8ae916e08b3d4dadd727ba9d3202c31bda00c825b0671c943a30000
+reason: 'rename G3-bis #28306 : ICT-12b -> ICT-08b LearnedValence, re-attestation
+  des empreintes apres git mv + reecriture des referents de surface'
+audit_kind: manual

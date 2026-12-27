@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: ee0156e294eeef58e8d728c8bfc922b06aca3e35
+csharp_sha: a7ae132e24aff7d1e63938c5430a15c5385598d8
+content_python_sha: 41c320c9b944ff398a60b78f284238e4457c807c32d21f2dd5f5f0b0979eae0f
+content_csharp_sha: e4d6eccf9acb32c78a69a86cf19cc4d8bd87fd7654934cb953dc64c57c34f3d7
+reason: '2026-12-09 : rafraichissement de la branche sur main (gh pr update-branch,
+  merge d9cc84b6bf7) puis rebaseline de la paire -- python_sha atteste 859d0c2c6123
+  (blob de main) remplace par ee0156e294ee, blob du carnet fusionne apres la PR (HDI
+  reel par az.hdi, 14/14 cellules code executees, 0 erreur, 0 execution_count null).
+  Cote C# inchange : Infer-01-Setup.ipynb est hors du diff de la PR.'
+audit_kind: manual

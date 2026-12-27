@@ -8,7 +8,7 @@ cartographie les **bassins d'invasion**.
 
 La theorie (grim trigger, seuil $\\delta \\ge (T-R)/(T-P)$, Folk theorem) est
 traitee **par renvoi** a GameTheory-6c (merge `182bf33cc`) et au lake formel
-`game_theory_lean/RepeatedGames` (#4880, absorbe depuis l'ancien
+`Dynamics/dynamics_lean/RepeatedGames` (#4880, absorbe depuis l'ancien
 `repeated_games_lean`). Ce module ne re-derive pas
 la theorie des jeux repetes : il **verifie numeriquement** ses previsions et
 cartographie la morphologie des regimes.

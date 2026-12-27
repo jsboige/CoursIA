@@ -2,7 +2,7 @@
 
 **Status** : ARCHIVED (substance pédagogique préservée)
 **Date d'archive** : 2026-07-21
-**Sharpe OOS** : 0.057 (NO BEATS, edge statistiquement indistinguable du bruit)
+**Sharpe OOS** : 0.057 (NO BEATS contre l'achat simple du bitcoin)
 **Issue de reference** : #7575 (bug-class `PREEXISTING_UNEXEC` quantbooks sans `config.json`)
 
 ## Strategy Summary
@@ -45,10 +45,16 @@ Split train/OOS strict : training 2017-2020, out-of-sample backtest
 
 ## Verdict
 
-Le **Sharpe 0.057** et le **Probabilistic Sharpe 1.520 %** indiquent que
-l'edge de la stratégie sur cette fenêtre OOS est statistiquement
-indistinguable du bruit. **NO BEATS** vs buy-and-hold BTC sur la même
-période (2021-2026).
+**NO BEATS** vs buy-and-hold BTC. Le **Sharpe de 0.057** est presque nul, et la
+stratégie reste sous le bitcoin simplement détenu : comparaison appariée sur le
+code corrigé, Sharpe à taux nul de 0.02 contre 0.46 sur 2021-2026, et de 0.82
+contre 1.07 sur la fenêtre postérieure (mars à octobre 2026). Aucun des deux
+écarts n'est significatif ; détail dans le [README](README.md).
+
+Le **Probabilistic Sharpe de 1.520 %** n'entre pas dans ce verdict. QuantConnect
+le mesure contre un Sharpe annualisé de 1 ([lire le
+PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)) : il dit qu'un
+vrai Sharpe supérieur à 1 est très improbable, pas que l'edge est du bruit.
 
 Verdict honnête : la stratégie s'exécute proprement (BuildSuccess, 0
 erreur de compilation, pas de data leakage), mais **ne démontre pas
@@ -66,7 +72,7 @@ live**.
 - **`config.json` manquant** : incohérence documentée (G.1) entre la
   prose README (cloud-id présent) et le disk (config absent). À noter
   pour un futur sweep de cohérence QC Cloud.
-- **quantbook.ipynb** : 8/11 cellules non-exécutées (`execution_count:
+- **quantbook.ipynb** : cellules non-exécutées (`execution_count:
   null`, `outputs: []`) — substance pédagogique préservée dans
   `main.py` + `README.md` + `research.ipynb` (300 KB, fully executed).
 
@@ -79,9 +85,9 @@ live**.
 2. **Sharpe OOS vs buy-and-hold** : benchmark obligatoire pour les
    stratégies directionnelles sur actif trend-following. Un Sharpe
    absolu de 0.057 peut être honnête mais inutile.
-3. **Le sharpe ratio probabiliste** (PS) est plus informatif que le
-   Sharpe seul : 1.52 % indique que l'edge est dominé par le bruit
-   d'estimation, pas par un vrai signal.
+3. **Le Sharpe probabiliste** (PSR) se lit avec son seuil. Celui de
+   QuantConnect est un Sharpe de 1 : 1.52 % ne dit rien de la distance à
+   zéro, ni de l'écart au bitcoin détenu.
 4. **Le dépot QC Cloud sans `config.json`** : la procédure de
    cohérence disk↔prose est faible. À renforcer dans un futur sweep.
 
@@ -89,7 +95,7 @@ live**.
 
 - `main.py` (16 KB) — Stratégie `MyEnhancedCryptoMlAlgorithm`
 - `research.ipynb` (300 KB) — Recherche exécutée localement
-- `quantbook.ipynb` (27 KB) — Exploration QuantBook (8/11 cells unexec)
+- `quantbook.ipynb` (27 KB) — Exploration QuantBook (cells unexec)
 - `README.md` — Description, métriques, verdict
 
 ## References

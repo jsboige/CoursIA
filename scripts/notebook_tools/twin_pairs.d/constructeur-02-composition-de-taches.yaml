@@ -1,0 +1,9 @@
+- name: "Constructeur-02 Composition de taches"
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux éditions comparent une énumération exhaustive des chemins de longueur deux et un produit booléen dans la bibliothèque standard. Les cellules vérifient la relation entière, y compris les paires impossibles."
+  known_differences:
+    - "La jointure utilise des ensembles et un dictionnaire en Python, LINQ et des tableaux en C#. Les matrices obtenues, les multiplicités des chemins et le contre-témoin sont identiques."

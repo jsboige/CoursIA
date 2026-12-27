@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: f105400467eb5ac43b8884907739a897bfea03c2
+csharp_sha: d04566b095dacbab1c47dc74282b0adab71d188e
+content_python_sha: 7812e926cd6ac4787e770486ef6b42f06f40f923bffe2c152693c64aeac7ec31
+content_csharp_sha: 369429b12e933b065cc5f875d20dde79d438743de318c5c1e2fb847883318de5
+rust_sha: 4360e96ec1349415ca2258374914985e6a573167
+content_rust_sha: 8258f2c56d40d49964d35254b5c79a92f4263ee0d52364518510baf07a5266f4
+reason: Reemission apres restauration de l'identifiant des cellules deplacees et fusion
+  des blocs References en puces (cellules markdown seules, code et sorties inchanges,
+  aucune re-execution).
+audit_kind: manual

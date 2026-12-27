@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 9784e282600886d990cebb333f4ec816f595d851
+csharp_sha: 3005a8fa6fa170077982e16b07d90b1199a76f9e
+content_python_sha: 403a8726fcbcb3afc4231059792f6d016485d1bef8d9f9030a1d553605a06766
+content_csharp_sha: 5e21677213caa58e745537556953943957dd5c74d526038c1a99bf4991a17674
+reason: Les deux cotes lisent le meurtre a deux effets d une meme cause comme une
+  fourche ou une revision bayesienne et non comme un collider. L exercice d explaining
+  away sur un collider est propre au carnet PyMC.
+audit_kind: manual

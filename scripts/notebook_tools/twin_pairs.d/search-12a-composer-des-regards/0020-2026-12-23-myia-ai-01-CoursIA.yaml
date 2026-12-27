@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 3cd4fc006f9bbe038e900d61f84429426df65f9f
+csharp_sha: 16af3f1b29e6b5b8efcc8b3aa65b1044ea437331
+content_python_sha: 4af0a0b18c024462f7e3a06ce071df0d756b02bf82e0bbfba96ec047e89a8f62
+content_csharp_sha: 79199e20755bdb25f48102cd5891098e14bc52cb3007c50c0efbeaa631634082
+rust_sha: 0e5f1766675272d253cc4e4677e201d3529b49cd
+content_rust_sha: f8d73d40737f49723c403ca3f018f1eb951fa7ee7b9a067dd2ae3602bc52171b
+reason: 'relu a la fusion de main dans #32015 : renommage des carnets Python de Search
+  partie 1 (#31808), seuls des noms et des liens changent dans les cellules de texte
+  ; aucune cellule de code ni sortie, la parite tient'
+audit_kind: manual

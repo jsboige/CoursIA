@@ -305,6 +305,194 @@ ACCENT_PAIRS = {
     "complementaires": "complémentaires",
     "reperer": "repérer",
     "entrainer": "entraîner",
+    # #21277 -- formes hors table relevees par le rollout accents (review
+    # NanoClaw de #20781, puis #20782). SEULES les formes qui ne sont pas des
+    # mots anglais valides entrent ici : ce dictionnaire sert aussi a la
+    # DETECTION, ou `representation`/`decomposition`/`precedence`/`evaluation`
+    # produiraient des faux positifs sur l'anglais (garde
+    # `test_excludes_en_valid_words`). Les quatre cognats vivent dans
+    # `restore_accents_canonical.CONTEXTUAL_PAIRS`, applique sur preuve de
+    # contexte francais seulement.
+    "entrainable": "entraînable",
+    "entrainables": "entraînables",
+    "francais": "français",
+    "francaise": "française",
+    "francaises": "françaises",
+    # #21277, deuxieme fournee : formes du residu de la serie temoin
+    # (`SymbolicAI/Planners`, 891 occurrences hors table mesurees sur `main`).
+    # MEME critere que ci-dessus, applique forme par forme sur le depot entier :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide -- sinon la
+    #       cure fabrique un homographe (« il charge » -> « il chargé ») ;
+    #   (b) aucun usage en prose anglaise ni dans un carnet jumeau `_en`
+    #       (mesure dans le corps de la PR) ;
+    #   (c) la forme accentuee est unique (pas d'hesitation participe/present).
+    # Les formes qui echouent (a) ou (c) -- `allume`, `ajoutes`, `enfile`,
+    # `aveuglement`, `degenere`, `trouve`, `invoque`, `calcule`... -- restent
+    # HORS table : elles sont listees dans le corps de la PR, pas ajoutees.
+    # Les cognats FR/EN de meme famille (etat, cout, predicats, complexite...)
+    # vont dans `restore_accents_canonical.CONTEXTUAL_PAIRS`, pas ici.
+    "vehicules": "véhicules",
+    "encodee": "encodée",
+    "ordonnee": "ordonnée",
+    "durees": "durées",
+    "defaire": "défaire",
+    "demarrage": "démarrage",
+    "informativite": "informativité",
+    "heritent": "héritent",
+    "inadmissibilite": "inadmissibilité",
+    "sequencement": "séquencement",
+    "recursivite": "récursivité",
+    "notee": "notée",
+    "selectionnee": "sélectionnée",
+    "essayee": "essayée",
+    "specialites": "spécialités",
+    "legerete": "légèreté",
+    # #16638, quatrieme fournee : residu mesure sur la tranche
+    # `Search/Part1-Foundations` du rollout deaccents (2 084 candidats `auto`
+    # restants apres cure canonique, 22/11). MEME critere que #21277, forme
+    # par forme, compte cite = occurrences markdown de la serie temoin :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide -- les
+    #       formes valides non accentuees du meme residu (borne, trouve,
+    #       explore, guide, prouve, conjecture, limite, risque, passe...)
+    #       restent HORS table : tri contextuel, pas cure globale ;
+    #   (b) aucune n'est un mot anglais (la serie ne porte aucun jumeau `_en`)
+    #       ; les anglicismes -tion/-ence du residu (interpretation,
+    #       verification, temperature...) vont dans CONTEXTUAL_PAIRS, pas ici ;
+    #   (c) la forme accentuee est unique -- `enonce` (énoncé/énonce),
+    #       `coute` (coûte/coûté) hesitent et restent hors table.
+    "etre": "être",
+    "etres": "êtres",
+    "parite": "parité",
+    "parites": "parités",
+    "memoire": "mémoire",
+    "memoires": "mémoires",
+    "lineaire": "linéaire",
+    "lineaires": "linéaires",
+    "itineraire": "itinéraire",
+    "itineraires": "itinéraires",
+    "arete": "arête",
+    "aretes": "arêtes",
+    "vallee": "vallée",
+    "vallees": "vallées",
+    "ecart": "écart",
+    "ecarts": "écarts",
+    "frontiere": "frontière",
+    "frontieres": "frontières",
+    "succes": "succès",
+    "etroite": "étroite",
+    "bibliotheque": "bibliothèque",
+    "bibliotheques": "bibliothèques",
+    "honnete": "honnête",
+    "piege": "piège",
+    "pieges": "pièges",
+    "elagage": "élagage",
+    "negatif": "négatif",
+    "reponse": "réponse",
+    "reponses": "réponses",
+    "echec": "échec",
+    "echecs": "échecs",
+    "lecon": "leçon",
+    "lecons": "leçons",
+    "probabilite": "probabilité",
+    "probabilites": "probabilités",
+    "ecrire": "écrire",
+    "dela": "delà",
+    "integralite": "intégralité",
+    "difficulte": "difficulté",
+    "difficultes": "difficultés",
+    "priorite": "priorité",
+    "priorites": "priorités",
+    "theoreme": "théorème",
+    "theoremes": "théorèmes",
+    "centralite": "centralité",
+    "centralites": "centralités",
+    "correlee": "corrélée",
+    "proteines": "protéines",
+    "polyedre": "polyèdre",
+    "communautes": "communautés",
+    # #21277, troisieme fournee : forme relevee par l'audit visuel du site
+    # deploye (EPIC #10921, criterion 5) -- le titre et les intertitres de
+    # section "### Prerequis" sortaient sans accent sur le site public.
+    # MEME critere que ci-dessus, applique forme par forme sur le depot entier :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("prerequis" n'existe pas sans accent) -- pas d'homographe ;
+    #   (b) aucun usage en prose anglaise ni dans un carnet jumeau `_en` :
+    #       mesure sur `MyIA.AI.Notebooks/**` = 487 occurrences reparties sur
+    #       436 carnets FR, **0** dans un carnet `_en` ;
+    #   (c) la forme accentuee est unique ("prerequis" est invariable,
+    #       nom/adjectif ; pas d'hesitation participe/present).
+    "prerequis": "prérequis",
+    # #29162, cinquieme fournee : residu mesure sur la serie SemanticWeb
+    # (`SW-11c-GraphQuality-Python.ipynb`, 16 formes auto / 57 occurrences de
+    # prose markdown). MEME critere que les fournees precedentes, forme par
+    # forme :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("completude" n'existe pas sans accent) -- pas d'homographe ;
+    #   (b) la forme accentuee est unique (pas d'hesitation
+    #       participe/present) : `detecte`, `detectes` et `pense` en sont
+    #       EXCLUS pour cette raison -- ils restent cures a la main, forme
+    #       par forme, sur preuve de contexte ;
+    #   (c) les cognats anglais (`coherence`, `interpretable`, `reference`)
+    #       n'entrent PAS ici : la detection s'en servirait pour signaler des
+    #       carnets anglais. Ils sont cures par `CONTEXTUAL_PAIRS`, dans
+    #       `prose/restore_accents_canonical.py`, sur preuve de contexte FR.
+    "completude": "complétude",
+    "entite": "entité",
+    "entites": "entités",
+    "propriete": "propriété",
+    "proprietes": "propriétés",
+    "echelle": "échelle",
+    "densite": "densité",
+    "unicite": "unicité",
+    "denominateur": "dénominateur",
+    "entierement": "entièrement",
+    "defaut": "défaut",
+    "defauts": "défauts",
+    "ecrite": "écrite",
+    "ecrites": "écrites",
+    "ecrit": "écrit",
+    "ecrits": "écrits",
+    "detecter": "détecter",
+    # `prefere` n'entre PAS dans la table : la graphie desaccentuee tombe sur
+    # deux formes accentuees -- le present ("préfère") et le participe passe
+    # ("préféré"). Dans "le modèle préféré", la cure produirait "le modèle
+    # préfère". Même cas que `detecte`, `genere`, `degenere` et `pondere` :
+    # cure a la main, forme par forme, sur preuve de contexte.
+    # #29162, sixieme fournee : residu mesure sur la tranche 4 de la serie
+    # SemanticWeb (prose de la section 4 de `SW-11`, deplacee dans
+    # `SW-11d-CurriculumGraph-Python.ipynb`) : 39 occurrences de 15 formes
+    # candidates relevees dans les huit cellules reecrites (en-tete, titre de
+    # section, cinq interpretations, resume). Les 12 formes retenues curent
+    # 23 occurrences de plus sur le SW-11 d'avant la tranche (essai a blanc
+    # de la cure : 296 -> 319).
+    # MEME critere que les fournees precedentes, forme par forme :
+    #   (a) la graphie desaccentuee n'est PAS un mot francais valide
+    #       ("ancetre", "temoin", "verite" n'existent pas sans accent) ;
+    #   (b) la forme accentuee est unique : `genere` hesite entre le present
+    #       ("génère") et le participe ("généré"), qui tombent sur la meme
+    #       graphie -- comme `degenere` et `pondere`, hors table ; `qualifie`
+    #       et `declare` (participes ici, presents legitimes ailleurs),
+    #       `valide` et `interroge` (presents legitimes, ici a l'indicatif)
+    #       restent HORS table aussi et se curent a la main, sur preuve de
+    #       contexte ;
+    #   (c) les mots anglais valides restent hors table : `series` et
+    #       `qualifies` sont des mots anglais ordinaires -- la detection
+    #       signalerait des carnets anglais qui les portent (#21277). Leur
+    #       cure, si elle est voulue, releve de
+    #       `restore_accents_canonical.CONTEXTUAL_PAIRS`, sur preuve de
+    #       contexte francais.
+    "ancetre": "ancêtre",
+    "ancetres": "ancêtres",
+    "declaree": "déclarée",
+    "echelles": "échelles",
+    "fantome": "fantôme",
+    "independantes": "indépendantes",
+    "qualifiee": "qualifiée",
+    "reelle": "réelle",
+    "repond": "répond",
+    "temoin": "témoin",
+    "validees": "validées",
+    "verite": "vérité",
 }
 
 

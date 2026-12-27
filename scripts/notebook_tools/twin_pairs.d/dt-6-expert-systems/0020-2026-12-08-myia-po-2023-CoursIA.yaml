@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: f829a997fa12f3e90bb05a4a31c357064f434d82
+csharp_sha: 1568e851e5d39fbf55030287a73670c3e69d920a
+content_python_sha: 9a5b5c09d109e4301574b01b5774920746de1815555442ac5a2fccca79603dd1
+content_csharp_sha: e6427569b2cb98d2e6dc90d45631ec56f46e28c81225c429c9622074b3641020
+reason: '2026-12-08 (myia-po-2023:CoursIA, PR #31101) : re-execution dans l''environnement
+  arviz130 (Matplotlib 3.10.8, celui des sorties de main), kernelspec python3/3.13.16
+  identique a main, 14 cellules non modifiees byte-identiques ; note de reproductibilite
+  ajoutee sur la derive de la premiere chaine semee ; jumeau C# inchange.'
+audit_kind: manual

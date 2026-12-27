@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: c65031bd3ea9a20dba57123b644f6cc12099781a
+csharp_sha: 9bd6c4c530363dbd033dd64381b03d79a1f3e014
+content_python_sha: f258d4d91906b1067a6f7cf47e2e9645b131d07fc450591fe96a5056f9e9438d
+content_csharp_sha: dc8f13d732a523cdaeb30836478b675217aadec4ec13bdae806c0053d90a7143
+rust_sha: 7a5ec224a197349f6df9d26e6f964207f97b27c8
+content_rust_sha: 9a8d8e1182a6e77c619f4442acd597c55e7047518724286d0d3123259cd83cba
+reason: relecture du portage Rust ; carnets C# et Python de la paire inchanges sur
+  le fond
+audit_kind: manual

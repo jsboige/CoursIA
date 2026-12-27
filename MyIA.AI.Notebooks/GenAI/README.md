@@ -1,4 +1,6 @@
-# GenAI - Écosystème IA Générative
+---
+pagetitle: "GenAI - Écosystème IA Générative"
+---
 
 Ce parcours vous forme à la maîtrise de l'IA générative dans toute sa diversité : générer des images, synthétiser la voix, composer de la musique, produire des vidéos, orchestrer des agents autonomes, et déployer des applications en production. Chaque modalité suit une progression en quatre niveaux, du premier pas avec une API jusqu'aux pipelines multi-modèles de production. Les décomptes par sous-domaine et la maturité de chaque notebook se lisent dans le marqueur `CATALOG-STATUS` en fin de fichier (source autoritative régénérée chaque nuit par `catalog-cron.yml` à 03:37 UTC sur `main`).
 
@@ -8,7 +10,7 @@ L'IA générative a transformé la création de contenu en 2024-2026. Un dévelo
 
 ## À qui s'adresse cette série
 
-Étudiants en IA, développeurs full-stack souhaitant monter en compétence sur les modèles génératifs multi-modaux, enseignants cherchant un parcours structuré clé-en-main (Docker Compose, credentials préconfigurés, ~141 notebooks balisés), et ingénieurs R&D explorant l'orchestration d'agents LLM en production. Prérequis : Python intermédiaire, containers Docker de base, et une familiarité avec les API REST.
+Étudiants en IA, développeurs full-stack souhaitant monter en compétence sur les modèles génératifs multi-modaux, enseignants cherchant un parcours structuré clé-en-main (Docker Compose, credentials préconfigurés, notebooks balisés), et ingénieurs R&D explorant l'orchestration d'agents LLM en production. Prérequis : Python intermédiaire, containers Docker de base, et une familiarité avec les API REST.
 
 ## Objectifs d'apprentissage
 
@@ -39,6 +41,7 @@ L'IA générative a transformé la création de contenu en 2024-2026. Un dévelo
 | 12 | CaseStudies - Projets étudiants | [README complet](CaseStudies/README.md) | (durée libre) | Barbie/Shrek, recettes, chatbot médical, Fort Boyard |
 | 13 | Security - Oversight, contrôle et surface d'attaque des outils | [README complet](Security/README.md) | (durée libre) | Scaling laws d'oversight, interprétabilité du refus, attaques/défenses MCP |
 | 14 | 3D - Neural rendering : NeRF et ses limites | [README complet](3D/README.md) | ~3h | NeRF from scratch + cinq limitations mesurées (Pli 2 Epic #18605) |
+| 15 | AgentFramework - La série Semantic Kernel portée sur Microsoft Agent Framework | [README complet](AgentFramework/README.md) | (durée libre) | Même mécanique de jeu, orchestrateur suivant : `Agent` + `GroupChatBuilder` |
 
 ## Activités de cours
 
@@ -143,6 +146,7 @@ GenAI/
 ├── Video/                   # Génération et compréhension vidéo
 ├── Texte/                   # LLMs et génération de texte
 ├── SemanticKernel/          # Microsoft Semantic Kernel
+├── AgentFramework/          # Semantic Kernel porté sur Microsoft Agent Framework
 ├── FineTuning/              # Fine-tuning de modèles : LoRA/QLoRA/SFT/DPO
 ├── PostTraining/            # Post-training SOTA : SFT/RLHF/DPO/GRPO/RLVR
 ├── Aspire/                  # Hosting/observabilité .NET (AppHost, services, OpenTelemetry)
@@ -150,17 +154,17 @@ GenAI/
 ├── FallacyDetection/        # Taxonomie + datasets + couverture cross-notebooks fallacy
 ├── Integrations-DotNet/     # Hub d'intégrations .NET GenAI (EFCore + CopilotSDK, voir PR #14431)
 ├── Plateformes-Conversationnelles/  # Interfaces GenAI conversationnelles (nommées par fonction)
-│   ├── Open-WebUI/          # Tour guidé plateforme + série QA Playwright (6 modules, 30+ tests)
+│   ├── Open-WebUI/          # Tour guidé plateforme + série QA Playwright (30+ tests)
 │   └── AI-Engine-WordPress/ # WordPress comme surface GenAI (Copilot, RAG, serveur MCP)
 ├── Vibe-Coding/             # Tutoriels Claude Code et Roo Code
 └── RAG-et-Memoire-Semantique/  # Mémoire sémantique : Qdrant, embeddings, grounding (SDDD)
 ```
 
-> **Note d'arborescence (mars 2026)** : `EFCore/` et `CopilotSDK/` (mono-notebook chacun) seront absorbés dans `Integrations-DotNet/` via [PR #14431](https://github.com/jsboige/CoursIA/pull/14431) — **répertoire pas encore créé sur `main` à la rédaction de cette note** (en attente du merge de #14431). Le hub Integrations-DotNet sera le point de chute canonique des futurs bindings .NET GenAI. `Aspire/` reste au niveau racine : 8 notebooks, série pédagogique majeure avec sous-série catalog. La provenance des réalisations étudiantes EPF est portée par la section « Généalogie » de [`CaseStudies/README.md`](CaseStudies/README.md).
+> **Note d'arborescence** : le hub [`Integrations-DotNet/`](Integrations-DotNet/) est le point de chute canonique des bindings .NET GenAI de la série *The Unexpected AI Stack: C#/.NET*. Créé par [PR #14431](https://github.com/jsboige/CoursIA/pull/14431) ([#13581](https://github.com/jsboige/CoursIA/issues/13581) T2), il regroupe Aspire (série pédagogique majeure), Orleans, Copilot SDK et Scrutor — et le binding **EF Core**, mono-carnet sans projet compagnon, à sa racine (absorbé, cf [`Integrations-DotNet/README.md`](Integrations-DotNet/README.md)). La provenance des réalisations étudiantes EPF est portée par la section « Généalogie » de [`CaseStudies/README.md`](CaseStudies/README.md).
 
 ### 00-GenAI-Environment - Votre point de départ
 
-Avant de générer la moindre image ou le moindre son, il faut configurer l'environnement : clés API, services Docker, et validation que tout fonctionne. Ces 6 notebooks sont le passage obligatoire. Ils couvrent le setup Python, la gestion des conteneurs Docker (ComfyUI, Whisper, MusicGen), la configuration des endpoints API, et un test complet de validation.
+Avant de générer la moindre image ou le moindre son, il faut configurer l'environnement : clés API, services Docker, et validation que tout fonctionne. Ces notebooks sont le passage obligatoire. Ils couvrent le setup Python, la gestion des conteneurs Docker (ComfyUI, Whisper, MusicGen), la configuration des endpoints API, et un test complet de validation.
 
 ### Image - Générer, éditer et orchestrer des images
 
@@ -184,15 +188,15 @@ Semantic Kernel est le SDK Microsoft pour construire des applications agentiques
 
 ### FineTuning - Adapter un modèle à votre tâche
 
-Un modèle généraliste ne connaît pas votre domaine, et le ré-entraîner de zéro coûterait des millions. Le fine-tuning l'adapte à moindre frais. Cette série progressive de 5 notebooks part des adaptateurs légers — LoRA, puis QLoRA qui quantifie le modèle en 4 bits pour tenir sur un GPU grand public (T4/V100) —, passe par le supervised fine-tuning (SFT) au format ChatML qui transforme un *base model* en modèle conversationnel, l'alignement sur les préférences humaines (RLHF/DPO), et culmine avec la fusion de plusieurs modèles spécialisés en un seul (TIES, DARE, routage MoE). C'est la boîte à outils **pratique** pour spécialiser un LLM.
+Un modèle généraliste ne connaît pas votre domaine, et le ré-entraîner de zéro coûterait des millions. Le fine-tuning l'adapte à moindre frais. Cette série progressive part des adaptateurs légers — LoRA, puis QLoRA qui quantifie le modèle en 4 bits pour tenir sur un GPU grand public (T4/V100) —, passe par le supervised fine-tuning (SFT) au format ChatML qui transforme un *base model* en modèle conversationnel, l'alignement sur les préférences humaines (RLHF/DPO), et culmine avec la fusion de plusieurs modèles spécialisés en un seul (TIES, DARE, routage MoE). C'est la boîte à outils **pratique** pour spécialiser un LLM.
 
 ### PostTraining - La chaîne SOTA du post-entraînement
 
-Là où FineTuning donne la boîte à outils, PostTraining en est le **pendant théorique et SOTA (2024-2025)** : il remonte toute la chaîne conceptuelle du post-entraînement — SFT vers RLHF, DPO, GRPO, puis RLVR. Ces 7 notebooks prennent le parti d'expliquer d'abord la *mathématique du loss*, puis l'intuition, puis l'implémentation (TRL/HuggingFace) — l'ordre inverse des tutoriels habituels. Le fil rouge reproduit les techniques récentes, jusqu'au raisonnement à la Deepseek-R1 (janvier 2025), sur de **petits** modèles qui tiennent sur un GPU 8 Go, avec évaluation comparative et détection du *reward hacking* — la série migre progressivement de Qwen2.5-0.5B/1.5B vers Qwen3.5-0.8B (PT-03 déjà migré, #5078 : évaluation DPO en vraie *forward pass* au lieu d'une métrique codée en dur). À suivre après FineTuning pour la profondeur méthodologique.
+Là où FineTuning donne la boîte à outils, PostTraining en est le **pendant théorique et SOTA (2024-2025)** : il remonte toute la chaîne conceptuelle du post-entraînement — SFT vers RLHF, DPO, GRPO, puis RLVR. Ces notebooks prennent le parti d'expliquer d'abord la *mathématique du loss*, puis l'intuition, puis l'implémentation (TRL/HuggingFace) — l'ordre inverse des tutoriels habituels. Le fil rouge reproduit les techniques récentes, jusqu'au raisonnement à la Deepseek-R1 (janvier 2025), sur de **petits** modèles qui tiennent sur un GPU 8 Go, avec évaluation comparative et détection du *reward hacking* — la série migre progressivement de Qwen2.5-0.5B/1.5B vers Qwen3.5-0.8B (PT-03 déjà migré, #5078 : évaluation DPO en vraie *forward pass* au lieu d'une métrique codée en dur). À suivre après FineTuning pour la profondeur méthodologique.
 
 ### Vibe-Coding - Développer avec des agents IA
 
-Le "vibe coding" est la compétence la plus demandée de 2026 : décrire ce qu'on veut à un agent IA et le laisser écrire, tester et déployer le code. Cette série couvre les deux outils majeurs du marché : Claude Code (Anthropic) et Roo Code (communautaire), chacun abordé en 5 modules, de la découverte à l'automatisation avancée. Deux modules d'infrastructure complètent le tableau : **Claw-Systems** (agents autonomes conteneurisés — les bots reviewers Hermes/NanoClaw qui auditent réellement les PRs de ce dépôt) et **Claudish** (proxy multi-provider qui fait tourner Claude Code sur des modèles alternatifs).
+Le "vibe coding" est la compétence la plus demandée de 2026 : décrire ce qu'on veut à un agent IA et le laisser écrire, tester et déployer le code. Cette série couvre les deux outils majeurs du marché : Claude Code (Anthropic) et Roo Code (communautaire), chacun abordé en plusieurs modules, de la découverte à l'automatisation avancée. Deux modules d'infrastructure complètent le tableau : **Claw-Systems** (agents autonomes conteneurisés — les bots reviewers Hermes/NanoClaw qui auditent réellement les PRs de ce dépôt) et **Claudish** (proxy multi-provider qui fait tourner Claude Code sur des modèles alternatifs).
 
 ### RAG et Mémoire Sémantique - Le backend de grounding des agents
 
@@ -204,15 +208,15 @@ Cette catégorie regroupe les **plateformes GenAI réelles** qui apportent une c
 
 ### CaseStudies - Projets étudiants
 
-Projets réalisés par les étudiants : génération d'images style Barbie/Shrek, générateur de recettes, chatbot médical éducatif, challenges style Fort Boyard. Ces notebooks illustrent la diversité des applications possibles après le parcours. Le détail des 4 cas canoniques est dans [`CaseStudies/README.md`](CaseStudies/README.md). À ne pas confondre avec la série interdisciplinaire [`MyIA.AI.Notebooks/CaseStudies/`](../CaseStudies/README.md) (Diagnostic-Medical, Oncology-Planning, SmartGrid-Energy) — voir [la note de clarification](CaseStudies/README.md#clarification-du-cran-genaicasestudies-vs-myiaainotebookscasestudies).
+Projets réalisés par les étudiants : génération d'images style Barbie/Shrek, générateur de recettes, chatbot médical éducatif, challenges style Fort Boyard. Ces notebooks illustrent la diversité des applications possibles après le parcours. Le détail des 4 cas canoniques est dans [`CaseStudies/README.md`](CaseStudies/README.md). À ne pas confondre avec la série interdisciplinaire [`MyIA.AI.Notebooks/CaseStudies/`](../CaseStudies/README.md) (Diagnostic-Medical-Python, Planification-Oncologie-Python, Reseau-Electrique-Intelligent) — voir [la note de clarification](CaseStudies/README.md#clarification-du-cran-genaicasestudies-vs-myiaainotebookscasestudies).
 
 ### FallacyDetection - Taxonomie et couverture des fallacies
 
-Série récente (2026) qui s'attaque à un angle mort de l'évaluation GenAI : la **détection de fallacies** dans les sorties de modèles. Démarre par une introduction à la taxonomie (`01_taxonomy_intro.ipynb`), parcourt les jeux de données publics (`02_fallacy_datasets_landscape.ipynb` — dont l'inventaire SAE Qwen3.5), mesure la couverture taxonomique (`03_taxonomy_coverage_gap.ipynb`), puis croise N×M avec les autres notebooks GenAI via une matrice de couverture (`04_coverage_matrix.ipynb`). Le script de génération de la matrice vit dans `scripts/notebook_tools/fallacy_coverage_matrix.py`. À consulter après les séries agentiques pour avoir une lecture transverse.
+Série récente (2026) qui s'attaque à un angle mort de l'évaluation GenAI : la **détection de fallacies** dans les sorties de modèles. Démarre par une introduction à la taxonomie (`Fallacy-01-taxonomy-intro-Python.ipynb`), parcourt les jeux de données publics (`Fallacy-02-fallacy-datasets-landscape-Python.ipynb` — dont l'inventaire SAE Qwen3.5), mesure la couverture taxonomique (`Fallacy-03-taxonomy-coverage-gap-Python.ipynb`), puis croise N×M avec les autres notebooks GenAI via une matrice de couverture (`Fallacy-04-coverage-matrix-Python.ipynb`). Le script de génération de la matrice vit dans `scripts/notebook_tools/fallacy_coverage_matrix.py`. À consulter après les séries agentiques pour avoir une lecture transverse.
 
 ### Aspire - Hosting et observabilité .NET
 
-Série pédagogique sur [.NET Aspire](https://learn.microsoft.com/en-us/dotnet/aspire/) appliquée à l'IA générative : AppHost (composition de services), OpenTelemetry (traces distribuées), health-checks, intégration avec les services GenAI locaux (ComfyUI, vLLM, Qdrant). 8 notebooks — la série la plus technique du hub, à aborder avec un bagage C#/.NET 9 ou après les notebooks SemanticKernel C#.
+Série pédagogique sur [.NET Aspire](https://learn.microsoft.com/en-us/dotnet/aspire/) appliquée à l'IA générative : AppHost (composition de services), OpenTelemetry (traces distribuées), health-checks, intégration avec les services GenAI locaux (ComfyUI, vLLM, Qdrant) — la série la plus technique du hub, à aborder avec un bagage C#/.NET 9 ou après les notebooks SemanticKernel C#.
 
 ### Integrations-DotNet - Hub d'intégrations .NET GenAI
 
@@ -331,7 +335,7 @@ Les **prochaines étapes** recommandées après ce parcours : explorer les **ép
 
 - [`tutorials/`](tutorials/README.md) — guides pratiques approfondis (DALL-E 3, GPT-5 image, écosystème OpenRouter, workflows éducatifs) : la vue d'ensemble réutilisable là où les notebooks démontrent pas à pas.
 - [`shared/helpers/`](shared/helpers/README.md) — bibliothèque partagée Python de la série (clients services GenAI, helpers audio/vidéo, tests).
-- [`_research/e2e_quant_validation.ipynb`](_research/e2e_quant_validation.ipynb) — validation bout-en-bout des services quantifiés post-migration (Z-Image vLLM GGUF Q4_KM, Qwen Image Edit Nunchaku INT4, Wan 2.1 T2V) : health check, latence de génération, VRAM GPU. Artefact de référence de la stack, complémentaire à `python scripts/genai-stack/genai.py validate --full`.
+- [`_research/Research-02-e2e-quant-validation-Python.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb) — validation bout-en-bout des services quantifiés post-migration (Z-Image vLLM GGUF Q4_KM, Qwen Image Edit Nunchaku INT4, Wan 2.1 T2V) : health check, latence de génération, VRAM GPU. Artefact de référence de la stack, complémentaire à `python scripts/genai-stack/genai.py validate --full`.
 
 ### Démarrage rapide
 
@@ -352,7 +356,7 @@ python -c "import jupyter_client; print('Jupyter OK')"
 
 #### 3. Premier pas
 
-Lancez Jupyter Lab et commencez par `00-GenAI-Environment/00-1-Environment-Setup.ipynb`. Ce notebook vérifie que votre environnement est opérationnel et guide la configuration des services.
+Lancez Jupyter Lab et commencez par `00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb`. Ce notebook vérifie que votre environnement est opérationnel et guide la configuration des services.
 
 ### Authentification ComfyUI
 
@@ -411,7 +415,7 @@ Les notebooks GenAI exposent trois familles d'**outils d'infrastructure** que le
 Trois sous-dossiers complètent la série sans être des notebooks :
 
 - **[tutorials/](tutorials/README.md)** — guides pratiques transverses (écosystème OpenRouter, prompt engineering DALL-E 3, workflows pédagogiques, accessibilité GPT-5 multimodal). Quatre guides approfondissent un fournisseur ou un cas d'usage qui déborde d'une seule modalité. À consulter en parallèle d'un notebook quand on cherche un éclairage transverse.
-- **[_research/](_research/)** — documents de recherche bruts en cours de maturation (gate Phase 3-5 de l'Epic ICT). Non destiné à un parcours étudiant ; citer depuis les notebooks qui les exploitent (ex. `FallacyDetection/02_fallacy_datasets_landscape.ipynb` pour l'inventaire SAE Qwen3.5).
+- **[_research/](_research/)** — documents de recherche bruts en cours de maturation (gate Phase 3-5 de l'Epic ICT). Non destiné à un parcours étudiant ; citer depuis les notebooks qui les exploitent (ex. `FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb` pour l'inventaire SAE Qwen3.5).
 
 > **Archive** : le fichier historique `VALIDATION_SUMMARY.md` (daté 2026-02-25, états de validation pré-`catalog-cron.yml`) a été retiré du dépôt le 2026-09-03 — la source de vérité autoritative pour les volumes est désormais le marqueur `CATALOG-STATUS` (auto-régénéré chaque nuit, voir [catalog-pr-hygiene.md](../../.claude/rules/catalog-pr-hygiene.md) R1).
 
@@ -419,7 +423,7 @@ Trois sous-dossiers complètent la série sans être des notebooks :
 
 <!-- CATALOG-STATUS
 series: GenAI
-pedagogical_count: 276
-breakdown: Texte=42, Audio=38, Plateformes-Conversationnelles=28, Image=25, PostTraining=23, SemanticKernel=23, Video=22, Integrations-DotNet=15, FineTuning=14, RAG-et-Memoire-Semantique=10, Vibe-Coding=8, 00-GenAI-Environment=7, Security=7, CaseStudies=6, FallacyDetection=5, 3D=3
-maturity: BETA=229, ALPHA=23, DRAFT=21, TEMPLATE=3
+pedagogical_count: 383
+breakdown: Texte=63, Audio=53, Image=38, PostTraining=30, Plateformes-Conversationnelles=29, SemanticKernel=28, Video=24, FineTuning=22, Integrations-DotNet=19, RAG-et-Memoire-Semantique=18, 3D=12, Security=12, 00-GenAI-Environment=10, CaseStudies=8, Vibe-Coding=7, FallacyDetection=5, AgentFramework=3, HumorDetection=2
+maturity: BETA=330, ALPHA=25, DRAFT=25, TEMPLATE=3
 -->

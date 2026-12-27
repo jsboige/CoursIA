@@ -1,31 +1,237 @@
-"""Registre des gardes de la VOIE RAPIDE (#11835).
+"""Registre de la voie rapide -- donnees chargees depuis fast_lane_registry.d/.
 
-Motivation mesuree (2026-08-19) : dans les workflows de garde de ce depot,
-`actions/checkout` represente **89 a 99 %** du temps d'execution, et l'analyse
-elle-meme 1 a 5 secondes -- parce que le depot pese 2,1 Go et que 46 workflows
-le clonent avec `fetch-depth: 0`. Chaque garde qui lit trois lignes de diff
-paie donc un clone integral.
+Historiquement ce module portait les ~100 gardes en dur (5098 lignes, #28117).
+Depuis #28117 les entrees vivent dans un fichier YAML par groupe
+(``fast_lane_registry.d/<groupe>.yaml``) ; ce module garde la mecanique :
+dataclass ``Guard``, constantes et le chargeur qui valide le schema. Le
+dataclass ``Commenter`` et les gabarits de commentaires viennent du module
+voisin ``fast_lane_commenters`` (#27572), comme sur le monolithe.
 
-    Cell-order gate        checkout 225,5 s   travail  ~1 s   99,1 %
-    Notebook Navlink       checkout 172,0 s   travail   3 s   98,0 %
-    prose-counts-guard     checkout 122,0 s   travail   1 s   98,4 %
-    banner-guard           checkout 121,5 s   travail   2 s   97,2 %
-    perimeter-review       checkout  64,0 s   travail   2 s   94,8 %
-    solution-leak          checkout  63,5 s   travail 5,5 s   89,4 %
+Contrat d'identite : le registre charge est identique, entree pour entree, a
+l'ancien module monolithique (temoin gele :
+``scripts/tests/fixtures/fast_lane_registry_snapshot.json``).
 
-La voie rapide paie **un** checkout puis enchaine les analyses dans le meme
-job, en emettant **un check-run nomme par garde** via l'API Checks : la
-granularite visible sur la PR est preservee (protection de branche, surfaces
-de review B.0), seule l'infrastructure est mutualisee.
-
-Ce module ne contient QUE des donnees : la mecanique est dans `fast_lane.py`,
-ce qui rend le registre lisible et testable sans executer quoi que ce soit.
+Ajouter une porte a un groupe existant = une entree YAML, aucun fichier .py.
+Ajouter un groupe = nouvelle ligne dans ``_REQUIRED_GROUPS`` + assignment
+module (changement de schema, review coordinateur).
 """
 
 from __future__ import annotations
 
+import json
+
+import sys
+
 from dataclasses import dataclass, field
 
+from pathlib import Path
+
+# Les corps des commentaires consultatifs vivent dans un module voisin
+# (#27572, cliquet de taille des scripts) : le registre porte la DONNEE de
+# garde, le module porte les CORPS affiches dans le commentaire de la PR.
+_CI_DIR = Path(__file__).resolve().parent
+if str(_CI_DIR) not in sys.path:
+    sys.path.insert(0, str(_CI_DIR))
+
+from fast_lane_commenters import (  # noqa: E402
+    Commenter,
+    _body_claims_output,
+    _body_factual_mislabel,
+    _body_listing_coherence,
+    _body_md_hierarchy,
+    _body_organ_duplication,
+    _body_outputs_required,
+    _body_stale_claim,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+LIVE_READ_REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "live_read_registry.json"
+
+LIVE_READ_WILDCARD = "MyIA.AI.Notebooks/**/*.ipynb"
+
+RUST_CONFORMANCE_TOOL = (
+    REPO_ROOT / "scripts" / "notebook_tools" / "check_rust_conformance.py")
+
+LIVE_READ_TOOL = (
+    REPO_ROOT / "scripts" / "notebook_tools" / "check_live_read_freshness.py")
+
+
+def _charger_outil_live_read(tool: Path | None = None):
+    """Charge l'organe live-read PAR SON CHEMIN (patron #22041).
+
+    Le job n'a que `scripts/ci` dans son `sys.path` : un `from
+    check_live_read_freshness import load_registry` y echoue, l'`ImportError`
+    est attrape par l'appelant, et le garde retombe alors sur le motif large
+    `MyIA.AI.Notebooks/**/*.ipynb` -- qui ne selectionne AUCUNE des 22 sources
+    `.lean` du registre. Le vecteur du bug fondateur #22001 revenait par la
+    porte du chargement (mesure Hermes du 06/12, log du job `146230081784`).
+
+    L'organe importe un FRERE (`execution_signature`) : son dossier doit donc
+    etre dans le `sys.path` PENDANT le chargement. Il n'y reste pas apres :
+    le `sys.path` du job est restaure a l'identique (meme mecanisme que
+    `rust_conformance_guard_paths`).
+    """
+    import importlib.util
+
+    chemin = Path(tool) if tool is not None else LIVE_READ_TOOL
+    spec = importlib.util.spec_from_file_location("check_live_read_freshness", chemin)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"organe live-read non chargeable : {chemin}")
+    module = importlib.util.module_from_spec(spec)
+    dossier = str(chemin.parent)
+    ajoute = dossier not in sys.path
+    if ajoute:
+        sys.path.insert(0, dossier)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        if ajoute:
+            sys.path.remove(dossier)
+    return module
+
+
+def live_read_source_paths(registry_path: Path | None = None) -> list[str]:
+    """Chemins des fichiers LUS par les cellules live-read, d'apres le registre.
+
+    Une cellule live-read lit un fichier du depot et en committent la sortie
+    (compte de lignes, citations ``L<n>``). Si la source change, la sortie
+    committée devient un temoignage du passe -- et le garde qui le verifie
+    doit etre SELECTIONNE par la revision qui touche la source. Jusque-là
+    (avant #22001), les `paths` du garde ne portaient que ``**.ipynb`` et ses
+    propres fichiers : une PR qui ne touchait que la source ne declenchait
+    rien, et la revision #21899 (`Pillars.lean` 364 -> 414 lignes) a ete
+    mergee verte.
+
+    Les sources sont donc lues dans le registre, jamais recopiees : ajouter
+    une entree au registre suffit a elargir le declencheur.
+
+    Fail-closed : un registre illisible ou une entree sans `source` leve
+    plutot que de rendre un garde muet (un garde eteint en silence est le
+    defaut que ce correctif vient corriger). Les `paths` du garde passent par
+    `live_read_guard_paths()`, qui LOCALISE cette panne (cf sa docstring).
+    """
+    path = Path(registry_path) if registry_path is not None else LIVE_READ_REGISTRY
+    try:
+        load_registry = _charger_outil_live_read().load_registry
+        data = load_registry(path)
+    except (ImportError, OSError, ValueError, RuntimeError) as exc:
+        raise RuntimeError(f"registre live-read illisible : {path} ({exc})") from exc
+    sources: list[str] = []
+    for cell in data.get("cells", []):
+        source = cell.get("source")
+        if not source:
+            raise RuntimeError(
+                f"registre live-read : entree sans champ 'source' : {cell}")
+        if cell.get("source_kind", "repo") == "external":
+            # La source d'une lecture EXTERNE (clone Lake amont epingle par un
+            # tag) n'est PAS un fichier du depot : la revision qui peut
+            # invalider la declaration est celle qui touche le CARNET -- la
+            # sortie commitee y vit -- et non celle du fichier amont, que
+            # personne ne peut modifier ici. Declarer le chemin amont comme
+            # declencheur rendrait le garde eteint en silence sur ce carnet.
+            notebook = cell.get("notebook")
+            if not notebook:
+                raise RuntimeError(
+                    f"registre live-read : entree externe sans champ "
+                    f"'notebook' : {cell}")
+            sources.append(notebook)
+            continue
+        sources.append(source)
+    return sources
+
+def live_read_guard_paths() -> list[str]:
+    """`paths` du garde Live-read, sans emporter le registre entier en cas de panne.
+
+    `TRANCHE20` porte ces chemins au CHARGEMENT du module : une exception
+    laissee filer rendrait `fast_lane_registry` inimportable, donc les 30+
+    gardes avec lui (mesure #22041 : registre absent -> `python scripts/ci/
+    fast_lane.py` meurt sur `RuntimeError` a l'import, aucun check-run n'est
+    emis). La panne est donc LOCALISEE au garde concerne : on retombe sur un
+    motif large -- tous les carnets -- qui reste un SUPERSET des sources
+    declarees. Le garde reste ainsi SELECTIONNE, et son propre argv
+    (`check_live_read_freshness.py`) rend le rouge en lisant le registre
+    manquant : bruyamment, jamais en silence.
+    """
+    try:
+        return live_read_source_paths()
+    except RuntimeError as exc:
+        print(
+            f"[fast-lane] registre live-read illisible : {exc} -- le garde "
+            f"Live-read reste selectionne sur {LIVE_READ_WILDCARD} au lieu de "
+            "rendre tout le registre inimportable (#22041).",
+            file=sys.stderr,
+        )
+        return [LIVE_READ_WILDCARD]
+
+def rust_conformance_guard_paths(tool: Path | None = None) -> list[str]:
+    """`paths` du garde Rust conformance : les jumeaux du registre (#29269).
+
+    Lus par l'organe (`check_rust_conformance.twin_paths`), jamais recopies.
+    `TRANCHE57` les resout au CHARGEMENT : une panne (organe ou registre)
+    retombe sur le motif large, SUPERSET des chemins declares -- le garde reste
+    selectionne et son propre argv rend le rouge (patron #22041).
+    """
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "check_rust_conformance", tool or RUST_CONFORMANCE_TOOL)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.twin_paths()
+    except (ImportError, OSError, RuntimeError, AttributeError) as exc:
+        print(f"[fast-lane] registre rust-conformance inexploitable ({exc}) -- "
+              f"garde selectionne sur {LIVE_READ_WILDCARD} (#29269, patron #22041).",
+              file=sys.stderr)
+        return [LIVE_READ_WILDCARD]
+
+CURRICULUM_TAXONOMY_DIR = REPO_ROOT / "docs" / "curriculum" / "taxonomy"
+
+
+def curriculum_covered_notebook_paths(
+    taxonomy_dir: Path | None = None,
+) -> list[str]:
+    """`paths` du garde des trous d'introduction : les carnets COUVERTS (#31419).
+
+    Le critere de sortie de #31419 est que le check advisory tourne sur les
+    PRs qui touchent un carnet couvert par une taxonomie. La liste est donc
+    DERIVEE de la taxonomie, jamais recopiee : une taxonomie ajoutee plus
+    tard couvre ses carnets sans que le registre soit reedite, et un carnet
+    qui sort de la taxonomie cesse de declencher le garde.
+
+    Un carnet est couvert s'il est DECLARE par la taxonomie (`notebooks`) ou
+    s'il est CITE par un de ses concepts (`citations`) -- les deux listes
+    sont dans le meme fichier, et la seconde est la plus large.
+
+    Panne (dossier absent, JSON illisible) : on retombe sur le motif large
+    `MyIA.AI.Notebooks/**/*.ipynb`, SUPERSET des chemins declares -- le
+    garde reste selectionne et son propre argv rend le rouge (patron #22041).
+    """
+    path = Path(taxonomy_dir) if taxonomy_dir is not None else CURRICULUM_TAXONOMY_DIR
+    notebooks: set[str] = set()
+    try:
+        if not path.is_dir():
+            raise RuntimeError(f"dossier de taxonomie absent : {path}")
+        for fichier in sorted(path.glob("*.json")):
+            if fichier.name == "schema.json":
+                continue
+            data = json.loads(fichier.read_text(encoding="utf-8"))
+            for notebook in data.get("notebooks") or []:
+                nb = (notebook or "").replace("\\", "/")
+                if nb:
+                    notebooks.add(nb)
+            for concept in data.get("concepts") or []:
+                for citation in concept.get("citations") or []:
+                    nb = (citation.get("notebook") or "").replace("\\", "/")
+                    if nb:
+                        notebooks.add(nb)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"[fast-lane] taxonomie inexploitable ({exc}) -- garde "
+              f"selectionne sur {LIVE_READ_WILDCARD} (#31419, patron #22041).",
+              file=sys.stderr)
+        return [LIVE_READ_WILDCARD]
+    return sorted(notebooks)
 
 @dataclass(frozen=True)
 class Guard:
@@ -140,2018 +346,388 @@ class Guard:
     # le shell n'est pas resolu pareil selon l'hote (127 mesuré en local
     # Windows) et le registre interdit la seconde couche de quoting.
     pre_argv: list[str] = field(default_factory=list)
+    # Effets de bord PR du garde (#22209 tranche 1b). Vide = le garde n'ecrit
+    # que son check-run, comme les tranches precedentes. Non vide = le job
+    # `Always-on commenters` execute le garde et pose ses commentaires
+    # stickies + ses artefacts ; le job `Always-on guards` l'EXCLUT
+    # (`--no-effects`), sinon les deux emettraient le meme verdict ET le meme
+    # commentaire. Le type `Commenter` est declare apres cette dataclass.
+    commenters: tuple = ()
+    # Garde dont le verdict depend du CORPS de la PR (#25510, tranche 61). Il
+    # tourne dans `always-on-guards-edited.yml` (`--body-lane`), qui ecoute
+    # `edited` et lit le corps a l'execution ; `always-on-guards.yml` l'EXCLUT.
+    # Deux raisons : corriger le corps ne pousse aucun commit, donc le job de
+    # contenu ne rejouerait jamais ce garde (#21922) ; et ce job publie ses
+    # verdicts en fin de passage, donc un rouge mesure avant la correction
+    # recouvrirait le vert mesure apres (le pli de `pr_gate.py` garde le plus
+    # recent par nom).
+    body_lane: bool = False
 
-
-# Valeur de `source` pour un garde NE dedoublant aucun workflow unitaire : il
-# est ne dans la voie rapide. La distinction compte parce que `source` sert a
-# tracer quel workflow pourra etre retire quand la voie rapide sortira de
-# l'ombre -- un garde natif n'a pas de jumeau a retirer. Le test qui verifie
-# la tracabilite reste STRICT pour les autres : une faute de frappe dans un
-# nom de workflow doit continuer d'echouer, seule cette valeur exacte est
-# admise comme "pas de workflow d'origine".
 FAST_LANE_NATIVE = "(garde natif de la voie rapide : aucun workflow d'origine)"
 
-# Le lot pilote (#11835) est exempte par declaration du controle d'identité
-# byte-a-byte (#19193). Raison mesuree le 2026-10-05 : les noms dans le
-# registre (ex `banner-guard`) n'etaient pas alignes avec les noms des jobs
-# dans les workflows d'origine (ex `probeAddresses banner guard`), car le
-# renommage byte-identique n'avait pas ete fait a l'absorption (le workflow
-# d'origine portait encore le declencheur `pull_request`, c'est lui qui
-# bloquait, la voie rapide observait).
-#
-# L'etape 3 de #12856 (programme #12567, cycle c.360 du 2026-10-09) a aligne
-# les NEUF gardes qui declenchaient encore sur `pull_request` : leur job est
-# renomme byte-identique et leur declencheur retire, donc ils sont desormais
-# VERIFIES et non plus exemptes. L'exemption declared ne couvre plus que le
-# residu : `solution-leak-guard`, `perimeter-review-guard`,
-# `self-hosted-runner-policy` -- dont le workflow d'origine ne declenche pas
-# sur `pull_request` (cf PILOT_SHADOW_SANS_EMETTEUR).
 PILOT_LOT_NAME = "PILOT"
 
-# Gardes absorbes apres #19168 dont le byte-a-byte-identique n'est pas encore
-# aligne. Mesuree le 2026-10-05 : la voie rapide les a absorbes par
-# declaration (absorbed=True, source=workflow.yml) mais le `name:` du job
-# dans le workflow source n'a pas ete renomme byte-identique au `guard.name`.
-# Programme #12567 est le geste de bascule ; en attendant, le filet
-# d'identite les signale sans les exiger.
-TRANCHE_ALIGNMENT_EN_COURS = frozenset({"TRANCHE10"})
+TRANCHE_ALIGNMENT_EN_COURS = frozenset()
 
 NOTEBOOK_GLOBS = ["**/*.ipynb"]
 
-# ---------------------------------------------------------------------------
-# Motifs d'ombre declares du lot pilote (#19168). Deux situations distinctes,
-# mesurees le 2026-10-05, et non des variantes de redaction :
-#   - 2 gardes ont un workflow d'origine qui ne declenche PAS sur `pull_request`
-#     (`perimeter-review-guard`, `self-hosted-runner-policy`) : aucun autre
-#     emetteur de leur nom de check-run ;
-#   - 4 gardes sont natives de la voie rapide : meme situation, sans workflow.
-# Ces deux categories sont donc inertes aujourd'hui -- c'est declare ici, pas
-# repare, parce que leur bascule n'apporte rien tant qu'aucun workflow ne porte
-# leur declencheur.
-#
-# La TROISIEME situation mesuree le 2026-10-05 -- « 9 gardes dont le workflow
-# d'origine declenche encore sur `pull_request` : le blocage est porte par lui,
-# la voie rapide ne fait qu'observer » -- a ete TRAITEE a l'etape 3 de #12856
-# (programme #12567, cycle c.360 du 2026-10-09). Pour ces neuf gardes, le
-# declencheur `pull_request` a ete retire du workflow source ET le `name:` du
-# job renomme byte-identique au `guard.name`, dans le meme commit. Le blocage
-# est desormais porte par la voie rapide, et le filet d'identite les VERIFIE
-# au lieu de les exempter (cf check_absorbed_check_run_identity.py).
-#
-# ATTENTION a la migration d'un garde absorbe : retirer le declencheur du
-# workflow source ne suffit pas, il faut aussi que les `paths` du registre
-# COUVRENT les `paths` du declencheur retire -- sinon le garde cesse d'etre
-# selectionne pour les fichiers qu'il surveillait (mesure c.360 :
-# `pip-leak-guard` ne portait que `**/*.ipynb`, ses trois autres motifs ont
-# ete ajoutes dans le meme commit).
 PILOT_SHADOW_SANS_EMETTEUR = (
     "phase pilote #11835, aucun autre emetteur : le workflow d'origine ne "
     "declenche pas sur `pull_request`. Critere de bascule : absorber, ou retirer "
     "la garde.")
+
 PILOT_SHADOW_NATIF = (
     "phase pilote #11835, garde natif : aucun workflow d'origine, donc aucun autre "
     "emetteur du nom de check-run. Critere de bascule : absorber (convention des "
     "tranches depuis TRANCHE8).")
 
-
-# Lot pilote (#11835). Dix gardes choisis pour couvrir les formes que le
-# moteur doit savoir traiter, et non pour leur nombre :
-#
-#   - banner-guard        : bloquant, scan global, sans base
-#   - pip-leak-guard      : bloquant, delta HEAD-vs-base
-#   - solution-leak-guard : ADVISORY, delta HEAD-vs-base (verifie qu'un
-#                           advisory ne peut pas rougir par accident)
-#   - prose-counts-guard  : bloquant (#17636), diff-range direct, lignes
-#                           AJOUTEES seules (le stock #9377 ne rougit pas)
-#   - perimeter-review    : bloquant, appelle l'API GitHub (a besoin de
-#                           GH_TOKEN, pas seulement de l'arbre)
-#   - bare-cross-dir-load-gate : bloquant, EXECUTION PAR FICHIER (Pattern 1)
-#   - notebook-navlink-check   : bloquant, scan global
-#   - notebook-interp-positioning-guard : bloquant, scan global baselined
-#   - markdown-rendering-guard : bloquant, scan global baselined
-#   - self-hosted-runner-policy : bloquant, scan statique des workflows
-#   - duplicate-notebook-index-guard : bloquant, delta base-vs-head sur
-#                           les fichiers AJOUTES (#12753)
-#   - kernel-suffix-canon-guard : bloquant, delta base-vs-head sur les fichiers
-#                           AJOUTES, avec une CONFIG d'adoption lue a l'execution
-#                           (seul garde de la voie rapide dont le verdict depend
-#                           d'un fichier de donnees, #15489)
-#
-# Un lot homogene aurait valide le moteur sur un seul cas de figure -- et un
-# lot entierement vert serait indiscernable d'un moteur debranche.
-# ---------------------------------------------------------------------------
-PILOT: list[Guard] = [
-    Guard(
-        name="probeAddresses banner guard (main-repo notebooks)",
-        source="banner-guard.yml",
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/strip_probe_banner.py",
-            ".github/workflows/banner-guard.yml",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/strip_probe_banner.py",
-            "--scan-all", "--check", "--exclude-submodules",
-        ],
-        blocking=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="!pip install HIGH delta guard (#6314)",
-        source="pip-leak-guard.yml",
-        # Les trois motifs non-ipynb viennent du declencheur `pull_request`
-        # retire a l'absorption (#12856 etape 3). Sans eux, une PR qui ne
-        # touche que le detecteur ne declencherait plus ce garde -- et le
-        # workflow source n'a AUCUN declencheur `push` pour rattraper, donc
-        # la couverture serait perdue et non deplacee.
-        paths=NOTEBOOK_GLOBS + [
-            ".github/workflows/pip-leak-guard.yml",
-            "scripts/notebook_tools/audit_pip_install_cells.py",
-            "scripts/notebook_tools/pip_leak_delta.py",
-        ],
-        argv=["python", "scripts/notebook_tools/audit_pip_install_cells.py",
-              "--scan-all", "--json"],
-        delta_argv=["python", "scripts/notebook_tools/pip_leak_delta.py",
-                    "{base_json}", "{head_json}"],
-        swap_paths=["MyIA.AI.Notebooks"],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="solution-leak-guard",
-        source="solution-leak-guard.yml",
-        paths=NOTEBOOK_GLOBS,
-        argv=["python", "scripts/notebook_tools/audit_solution_leaks.py", "--json"],
-        delta_argv=["python", "scripts/notebook_tools/solution_leak_delta.py",
-                    "{base_json}", "{head_json}"],
-        swap_paths=["MyIA.AI.Notebooks"],
-        blocking=False,          # WARN phase (#8053) -- ne rougit jamais
-        needs_base=True,
-    ),
-    Guard(
-        name="prose-counts",
-        source="prose-counts-guard.yml",
-        paths=["**/*.ipynb", "**/*.md"],
-        argv=["python", "scripts/notebook_tools/check_prose_quantitative_claims.py",
-              "--diff", "{base_ref}...HEAD", "--strict"],
-        blocking=True,           # BLOQUANT #17636 : critere de sortie #9377 ;
-                                 # le stock ne rougit personne (lignes AJOUTEES
-                                 # seules), une PR qui rouvre la veine rougit
-        needs_base=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="perimeter-review-guard",
-        source="perimeter-review-guard.yml",
-        paths=[],                # sans filtre : porte sur le corps de la PR
-        argv=["python", "scripts/check_pr_perimeter.py", "{pr_number}",
-              "--scan-thread"],
-        blocking=True,
-        shadow_reason=PILOT_SHADOW_SANS_EMETTEUR,
-    ),
-    # Issue #14683 : garde substitution hr silencieuse. L'organe
-    # `scripts/ci/check_hr_substitution.py` detecte les 4 notations CommonMark
-    # (`---`, `***`, `* * *`, `___`) en `+`/`-` sur les `.ipynb` et exige une
-    # declaration explicite dans le body. Aucun workflow d'origine -> source
-    # FAST_LANE_NATIVE. Le script sort rc=0/1 sur son verdict ET rc=2 sur
-    # incident d'entree (`gh pr diff`/`gh pr view`/`git diff` en echec,
-    # l.59-60/74-75/85) -- l'ancien commentaire ici affirmait l'inverse.
-    # #17941 (option a, recommandation ai-01) : l'incident est un verdict
-    # INCONNU, pas une faute de la PR ni un quitus -- warn_rc=(2,) le rend
-    # neutre au check-run, titre distinct, non bloquant. Un depot sans verdict
-    # reste un depot sans garde : le neutral est LEISIBLE dans le check-run,
-    # pas silencieux.
-    Guard(
-        name="hr-substitution-guard",
-        source=FAST_LANE_NATIVE,
-        paths=["**/*.ipynb"],
-        argv=["python", "scripts/ci/check_hr_substitution.py", "{pr_number}"],
-        blocking=True,
-        warn_rc=(2,),
-        shadow_reason=PILOT_SHADOW_NATIF,
-    ),
-    # -- extension pilote (5 -> 9) ------------------------------------------
-    # Pattern 1 : execute une fois par chemin matchant (boucle bash d'origine
-    # absorbee). Le placeholder `{changed_paths}` est substitue par un chemin
-    # a la fois ; le verdict agrege est failure si l'une des iterations
-    # echoue avec un code `failure` (rc=1 pour les detecteurs deterministes).
-    Guard(
-        name="No bare cross-dir #load in changed notebooks",
-        source="bare-cross-dir-load-gate.yml",
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/detect_bare_cross_dir_load.py",
-            ".github/workflows/bare-cross-dir-load-gate.yml",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/detect_bare_cross_dir_load.py",
-            "{changed_paths}", "--check",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="check-navlinks",
-        source="notebook-navlink-check.yml",
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/check_notebook_navlinks.py",
-            "scripts/tests/baseline_nb_navlinks.json",
-            ".github/workflows/notebook-navlink-check.yml",
-        ],
-        # Portee du workflow d'origine rendue (#21016, symetrique de #20582
-        # pour nav-chain) : `--diff-base {base_ref}` fait calculer au checker
-        # `git diff base...HEAD`, le meme diff que `pr_files.txt`. Sans ce
-        # jeton, tout NEW du graphe global (entree deja presente sur main)
-        # rougissait toute PR touchant un carnet ; avec lui, seul un NEW
-        # imputable au diff bloque. Decision c.5854935546 transposable.
-        argv=["python", "scripts/notebook_tools/check_notebook_navlinks.py",
-              "--check", "--diff-base", "{base_ref}"],
-        # Verdict DELTA (NEW vs baseline), borne au diff par `--diff-base`.
-        # Declaration explicite (#19645 suite c.1503) : elle ne se devine pas
-        # dans l'argv.
-        needs_base=True,
-        diff_bounded=True,
-        blocking=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="check-nav-chain",
-        source="notebook-nav-chain-guard.yml",
-        paths=NOTEBOOK_GLOBS + [
-            "MyIA.AI.Notebooks/**/README.md",
-            "scripts/notebook_tools/check_notebook_nav_chain.py",
-            "scripts/tests/baseline_nb_nav_chain.json",
-            ".github/workflows/notebook-nav-chain-guard.yml",
-        ],
-        # Portee du workflow d'origine rendue (#20303) : `--diff-base {base_ref}`
-        # fait calculer au checker `git diff base...HEAD`, le meme diff que
-        # `pr_files.txt`. Sans ce jeton, tout NEW du graphe global (entree deja
-        # presente sur main) rougissait toute PR touchant un carnet ou un README
-        # de serie ; avec lui, seul un NEW imputable au diff bloque.
-        argv=["python", "scripts/notebook_tools/check_notebook_nav_chain.py",
-              "--check", "--diff-base", "{base_ref}"],
-        # Verdict DELTA (NEW vs baseline), borne au diff par `--diff-base`.
-        # Declaration explicite (#19645 suite c.1503) : elle ne se devine pas
-        # dans l'argv.
-        needs_base=True,
-        diff_bounded=True,
-        blocking=True,
-        absorbed=True,
-    ),
-    # F2 #18970, classe inversee par #18911 (geste 2, 2026-10-09) --
-    # garde delta-only sur les violations HTML_404 / BROKEN. L'audit BRUT
-    # de `regen_quarto_render.py --check-readme-links` rend 618 violations
-    # au 2026-10-09 : un argv qui enverrait cette commande en blocking=True
-    # rougirait systematiquement toute PR touchant un README de serie ou un
-    # notebook rendu. Le delta argv (3-temps : HEAD capture -> base capture
-    # -> comparateur) ne rougit QUE sur les violations NOUVELLES introduites
-    # par la PR, laissant le backlog historique au sweep par famille en aval
-    # (#18911 acceptation #2). Temoin verifie localement : une HTML_404
-    # injectee dans HEAD fait `NOUVELLES=1` (=exit 1), un PR sans nouvelle
-    # violation passe (exit 0) sur le meme depot.
-    #
-    # `scripts/regen_quarto_render.py` n'est VOLONTAIREMENT pas dans
-    # `swap_paths` : la phase base doit mesurer le MEME predicat que la
-    # phase head sur le contenu de base. Restaurer le script de la base
-    # ferait mesurer la classe retiree (STALE_LINK) et le comparator
-    # verrait tout le backlog comme nouveau.
-    Guard(
-        name="Audit README -> .ipynb links",
-        source="readme-ipynb-links-guard.yml",
-        # Parite de couverture avec le declencheur `pull_request` retire a
-        # l'absorption (#12856 etape 3) : les cinq derniers motifs viennent de
-        # ce declencheur et ne sont pas couverts par son `push` residuel --
-        # sans eux, une PR qui ne touche que le fixeur ou ses tests ne
-        # declencherait plus ce garde. Les deux tests supplementaires
-        # (test_readme_link_violations, test_regen_quarto_render) viennent de
-        # la reecriture #18911 arrivee sur main apres l'absorption -- le
-        # rebase sur main les a fait entrer dans le perimetre du declencheur
-        # retire.
-        paths=[
-            "MyIA.AI.Notebooks/**/README.md",
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "_quarto.yml",
-            "scripts/regen_quarto_render.py",
-            "scripts/notebook_tools/dump_readme_link_violations.py",
-            "scripts/notebook_tools/diff_readme_link_violations.py",
-            "scripts/notebook_tools/fix_ipynb_links.py",
-            "scripts/notebook_tools/tests/test_fix_ipynb_links.py",
-            "scripts/notebook_tools/tests/test_readme_link_violations.py",
-            "scripts/notebook_tools/tests/test_readme_links_guard_workflow.py",
-            "scripts/tests/test_regen_quarto_render.py",
-            ".github/workflows/readme-ipynb-links-guard.yml",
-        ],
-        # Le dump imprime le JSON sur stdout ; le moteur fast-lane le
-        # capture via payload_of() et l'ecrit dans {name}.head.json (puis
-        # base.json apres bascule phase 2). Le comparator recoit les deux,
-        # plus les SHA base/head : l'appariement MOVED exige la preuve de
-        # renommage git (fail-closed sans elle, #20274).
-        argv=["python",
-              "scripts/notebook_tools/dump_readme_link_violations.py"],
-        delta_argv=["python",
-                    "scripts/notebook_tools/diff_readme_link_violations.py",
-                    "{base_json}", "{head_json}",
-                    "--base-sha", "{base_sha}", "--head-sha", "{head_sha}"],
-        swap_paths=[
-            "MyIA.AI.Notebooks",
-            "_quarto.yml",
-        ],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="check_interp_positioning.py",
-        source="notebook-interp-positioning.yml",
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/check_interp_positioning.py",
-            "scripts/notebook_tools/interp_positioning_baseline.json",
-            ".github/workflows/notebook-interp-positioning.yml",
-        ],
-        argv=["python", "scripts/notebook_tools/check_interp_positioning.py",
-              "--check",
-              "--baseline", "scripts/notebook_tools/interp_positioning_baseline.json"],
-        blocking=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="markdown-rendering guard (main-repo notebooks)",
-        source="markdown-rendering-guard.yml",
-        paths=[
-            "**/*.ipynb",
-            "_quarto.yml",
-            "scripts/notebook_tools/detect_markdown_rendering.py",
-            "scripts/notebook_tools/scan_md_hierarchy.py",
-            "scripts/notebook_tools/markdown_rendering_baseline.json",
-            ".github/workflows/markdown-rendering-guard.yml",
-        ],
-        argv=["python", "scripts/notebook_tools/detect_markdown_rendering.py",
-              "--check",
-              "--baseline",
-              "scripts/notebook_tools/markdown_rendering_baseline.json"],
-        blocking=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="self-hosted-runner-policy",
-        source="fast-lane-shadow.yml",
-        paths=[
-            ".github/workflows/*.yml",
-            ".github/workflows/*.yaml",
-            "scripts/ci/check_self_hosted_runner_policy.py",
-            "scripts/tests/test_check_self_hosted_runner_policy.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=["python", "scripts/ci/check_self_hosted_runner_policy.py",
-              "--check"],
-        blocking=True,
-        shadow_reason=PILOT_SHADOW_SANS_EMETTEUR,
-    ),
-    # -- extension c.1339 (10 -> 11) ----------------------------------------
-    # Ferme un angle mort du merge-gate mesure le 2026-08-24 (#12753) : aucun
-    # garde ne demandait si le contenu AJOUTE existe deja sur la base sous un
-    # AUTRE nom de fichier. Deux notebooks `3.1-*` de la meme lane, cites par
-    # la meme issue, ont ete merges a 29 minutes d'intervalle sans qu'aucune
-    # des cinq portes (nits, perimetre, H.4, tag de grain, cap de variation)
-    # n'ait de quoi le voir : chacune juge la PR en elle-meme, aucune ne la
-    # confronte a ce que la base porte deja.
-    #
-    # Porte aux fichiers AJOUTES seulement. C'est ce qui le rend vert sur le
-    # `main` d'aujourd'hui -- qui porte deja deux collisions (index 3.1 et
-    # index 22, cf #12753) -- tout en empechant la recurrence. Un garde qui
-    # accuserait la dette pre-existante serait rouge des sa naissance et
-    # ferait echouer toutes les PR sans qu'aucune ne l'ait causee.
-    Guard(
-        name="duplicate-notebook-index-guard",
-        source=FAST_LANE_NATIVE,
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/check_duplicate_notebook_index.py",
-            # Grammaire partagee (#15489) : une modification du canon change le
-            # verdict des DEUX gardes de nommage. Sans ce path, le canon pourrait
-            # deriver sans qu'aucun des deux ne soit rejoue -- l'angle mort
-            # inverse de celui que cette tranche ferme.
-            "scripts/notebook_tools/naming_canon.py",
-        ],
-        argv=["python", "scripts/notebook_tools/check_duplicate_notebook_index.py",
-              "--base", "{base_ref}", "--head", "HEAD"],
-        blocking=True,
-        needs_base=True,
-        shadow_reason=PILOT_SHADOW_NATIF,
-    ),
-
-    # Defaut 3 de #15489 : "aucun garde dedie n'impose la casse canonique
-    # `Python` / `CSharp` / `Lean` apres adoption d'une serie". La tranche
-    # #15503 avait livre le parseur partage en declarant ce point hors de sa
-    # portee (un module qui normalise la casse ne peut pas la juger).
-    #
-    # Porte aux fichiers AJOUTES, et c'est ce qui rend le garde possible : la
-    # mesure de l'arbre donne 114 `-Csharp` contre 16 `-CSharp`. Un garde qui
-    # imposerait la casse canonique a tout le corpus condamnerait la majorite
-    # de ses propres notebooks et serait desactive ; un garde qui ne l'impose
-    # nulle part ne ferme rien. D'ou la CONFIG d'adoption explicite
-    # (`kernel_suffix_canon.json`), lue a l'execution : les series qui ont
-    # tranche (mesure : `Search/Applications` 15 canoniques contre 5 herites)
-    # sont tenues, les autres gardent leur convention -- et leurs 114 fichiers
-    # herites ne rougissent jamais, puisqu'ils ne sont pas des ajouts.
-    #
-    # C'est le seul garde de la voie rapide dont le verdict depend d'un fichier
-    # de donnees : `kernel_suffix_canon.json` figure donc dans `paths`, sinon
-    # une revision qui declare une nouvelle serie adoptee -- ou en revoque une --
-    # ne rejouerait pas le garde dont elle change la portee.
-    Guard(
-        name="kernel-suffix-canon-guard",
-        source=FAST_LANE_NATIVE,
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/check_kernel_suffix_canon.py",
-            "scripts/notebook_tools/kernel_suffix_canon.json",
-            # Liste partagee des suffixes de noyau : l'en retirer un rend le
-            # garde muet sur cette famille. Depuis l'arbitrage 25/09
-            # (#17784/#16231) elle porte -lean et -lean-python comme noyaux.
-            "scripts/notebook_tools/naming_canon.py",
-        ],
-        argv=["python", "scripts/notebook_tools/check_kernel_suffix_canon.py",
-              "--base", "{base_ref}", "--head", "HEAD"],
-        blocking=True,
-        needs_base=True,
-        shadow_reason=PILOT_SHADOW_NATIF,
-    ),
-    # Cliquet #17784, phase ADVISORY : le meme organe liste en advisory les
-    # notebooks AJOUTES sans suffixe de noyau (grammaire #16231 : le suffixe
-    # est desormais cense etre toujours present). Le passage bloquant se fait
-    # en ajoutant --require-suffix a l'argv ci-dessus, APRES mesure des faux
-    # positifs -- pas en durcissant le garde par defaut.
-    # Defaut 4 de #15489 (suite du meme claim de lane) : un slot peut etre libre
-    # sur `main` et deja tenu ailleurs. Deux trous mesures ont fonde ce garde --
-    # deux notebooks neufs au MEME index dans une MEME revision (l'organe frere
-    # compare les ajouts a la base, jamais entre eux : 0 hit la ou 1 etait
-    # attendu), et deux PRs qui visent le meme slot sous des noms DIFFERENTS
-    # (une collision de chemins n'est pas une collision de slot, donc
-    # `check_pr_path_collisions.py` est muet par construction sur ce cas).
-    #
-    # `--offline` est le point delicat : la source « PRs ouvertes » demande `gh`
-    # et le reseau, dont la voie rapide ne dispose pas. Le garde n'invente pas un
-    # vert pour autant -- il ECRIT la source indisponible dans sa sortie, et
-    # juge ce que la CI peut juger : arbre + cibles de la revision + table
-    # declaree. Rendre un garde silencieux sur une source qu'il n'a pas lue
-    # serait le meme mensonge que de confondre « rien trouve » et « rien
-    # regarde ».
-    #
-    # Neutrallite mesuree avant ce cablage, sur les trois PRs ouvertes qui
-    # renumerotent le plus (10, 17 et 8 cibles) : exit 0, zero conflit sur les
-    # trois. C'est la lecture des SUPPRESSIONS qui produit ce resultat -- sans
-    # elle, ces 35 cibles auraient rougi sur le slot qu'elles venaient de
-    # liberer, et ce garde aurait ete desactive des sa premiere heure.
-    #
-    # Second garde de la voie rapide dont le verdict depend d'un fichier de
-    # donnees : `slot_reservations.json` figure donc dans `paths`, sinon une
-    # revision qui declare -- ou revoque -- une reservation ne rejouerait pas le
-    # garde dont elle change la portee.
-    Guard(
-        name="slot-reservation-guard",
-        source=FAST_LANE_NATIVE,
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/check_slot_reservation.py",
-            "scripts/notebook_tools/slot_reservations.json",
-            # Le canon fournit la lecture du nom (index normalise, appariement
-            # des rendus alternatifs) : le modifier change qui occupe quoi.
-            "scripts/notebook_tools/naming_canon.py",
-        ],
-        argv=["python", "scripts/notebook_tools/check_slot_reservation.py",
-              "--base", "{base_ref}", "--head", "HEAD", "--offline"],
-        blocking=True,
-        needs_base=True,
-        shadow_reason=PILOT_SHADOW_NATIF,
-    ),
-    # Advisory d'accretion (#19144) : le MEME organe, lu par son autre bout. Le
-    # garde ci-dessus repond « ce nom est-il libre ? » et rougit ; celui-ci repond
-    # « ce nom respecte-t-il la regle d'accretion ? » et ne rougit jamais. Le
-    # corpus de la regle avait un trou mesure -- #19109 et #19112 ajoutaient `03g`
-    # puis `03h` a une branche plafonnee a `f`, tous checks verts et un dossier
-    # READY -- parce que les organes existants lisaient la GRAMMAIRE du nom
-    # (#17784) ou sa COLLISION (#15489), jamais sa PROFONDEUR.
-    #
-    # `--accretion-only` : sans lui, ce second check-run redirait le verdict de
-    # slot du premier, et deux check-runs rougiraient ensemble pour une seule
-    # cause. Ici la conclusion `neutral` porte le SEUL signal d'accretion, et le
-    # code retour reste 0 quel que soit le nombre de constats.
-    #
-    # Les trois constats d'accretion se lisent tous sur des sources git (base,
-    # revision, table `slot_reservations.json`) : aucun ne depend du corps de la
-    # PR, donc l'argv de la voie rapide suffit.
-    Guard(
-        name="accretion-advisory",
-        source=FAST_LANE_NATIVE,
-        paths=NOTEBOOK_GLOBS + [
-            "scripts/notebook_tools/check_slot_reservation.py",
-            "scripts/notebook_tools/slot_reservations.json",
-            "scripts/notebook_tools/naming_canon.py",
-        ],
-        argv=["python", "scripts/notebook_tools/check_slot_reservation.py",
-              "--base", "{base_ref}", "--head", "HEAD", "--offline", "--accretion-only"],
-        blocking=False,
-        needs_base=True,
-    ),
-]
-
+_COMMENTS_OUT_GLOB = "**/*.ipynb"
 
 # ---------------------------------------------------------------------------
-# TRANCHE 1 d'absorption (#12567) -- le basculement, second geste announce
-# par la phase pilote : ces gardes passent DIRECTEMENT en mode canonique
-# (nom exact du check-run d'origine, conclusion reelle qui peut rougir), et
-# leurs workflows dedis perdent le declenchement `pull_request` dans la meme
-# PR -- le fichier source reste pour push/dispatch.
-#
-# `absorbed=True` est ce qui distingue la tranche du pilote : le moteur
-# emet le nom SANS prefixe ombre et la conclusion NON neutralisee, meme quand
-# le reste de la lane tourne en ombre. Le check-run portant le nom original,
-# le rollup de la PR est identique a ce que produisait le workflow dedie.
-#
-# Contrainte de design tranchee par ai-01 (DM 2026-08-26T05:04Z) : chaque
-# garde absorbe CONSERVE son nom de check-run, et `PR gate` -- seul check
-# requis -- reste non filtre.
-#
-# Choix de la tranche : trois formes moteur distinctes (scan global simple,
-# scan globs serie, delta base-vs-head), aucun besoin d'ecriture PR, aucune
-# dependance au-dela de python stdlib -- le pip install pyyaml/Pillow du job
-# couvre deja tout ce que ces trois gardes demandent.
+# Chargeur des donnees (#28117). Fail-closed : groupe inconnu, marqueur
+# inconnu, champ requis manquant ou groupe absent = erreur a l'import, la CI
+# ne passe pas sur un registre incoherent.
 # ---------------------------------------------------------------------------
-TRANCHE1: list[Guard] = [
-    # Forme 1 : scan global. Source : docs-link-check.yml (job `check-links`).
-    # Le nom du garde est le nom du JOB, pas celui du workflow -- c'est lui que
-    # le rollup affichait.
-    #
-    # `--base {base_ref}` (#15766) : le baseline fige est a `broken_links: []`
-    # et rien ne le regenere, donc un seul lien casse sur `main` rendait ce
-    # garde rouge sur TOUTE PR ouverte (`check-links` + `Always-on guards` +
-    # `PR gate`), quel que soit le contenu de la PR. Comparer a la base rend
-    # l'excuse exacte : un lien deja casse avant la branche n'est pas la
-    # regression de la branche. Le baseline fige reste la voie des executions
-    # hors PR (dispatch, scan complet), ou aucune base n'est disponible.
-    Guard(
-        name="check-links",
-        source="docs-link-check.yml",
-        paths=[
-            "CLAUDE.md", "index.md", "PARCOURS.md",
-            # `.claude/agents/**` and `.claude/skills/**` were scanned by the
-            # organ since #7422 but watched by no gate path: editing a sub-agent
-            # or skill definition never ran check-links (#15867, found by the
-            # `test_every_declared_scope_is_reachable_from_the_gate` parity test
-            # that pins this list against SCAN_SCOPES).
-            ".claude/rules/**", ".claude/agents/**", ".claude/skills/**",
-            "docs/**", "**/README.md",
-            # Decks (#15867): the organ scans `slides/**/slides.md`, so the gate
-            # must fire when a deck changes -- otherwise a deck-only PR like
-            # #15865 (17 dead links) never runs it. Mirror of DECK_DIR in
-            # `scripts/check_docs_links.py`; pinned by
-            # `test_deck_scope_is_wired_into_the_fast_lane`.
-            "slides/**",
-            # Book inventory (#18899): scanned as a single file, so the gate
-            # must fire when it changes. Mirror of SCAN_SCOPES.
-            "MyIA.AI.Notebooks/QuantConnect/BOOK_MAPPING.md",
-            "scripts/check_docs_links.py",
-        ],
-        argv=["python", "scripts/check_docs_links.py", "--check",
-              "--base", "{base_ref}"],
-        blocking=True,
-        absorbed=True,
-        needs_base=True,
-    ),
-    # Forme 2 : scan globs, bloque sur la convention zero-pad des series
-    # DECLAREES (#11840/#12586, portee explicite #15489 defaut 5). Source :
-    # series-naming-gate.yml (job affiche `zero-pad guard (series declarees)`).
-    # Les globs ci-dessous MIROITENT `scripts/notebook_tools/zero_pad_series.json`
-    # -- le garde est lance sans argument et lit le registre, mais la voie
-    # rapide doit savoir quand le declencher sans lire le JSON au chargement
-    # (ce module ne fait AUCUNE E/S, cf son docstring). Un test de parite
-    # rougit si le miroir et le registre divergent.
-    Guard(
-        name="zero-pad guard (series declarees)",
-        source="series-naming-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/GameTheory/**",
-            "MyIA.AI.Notebooks/GenAI/FineTuning/**",
-            "MyIA.AI.Notebooks/IIT/**",
-            "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/**",
-            "MyIA.AI.Notebooks/Probas/Infer/**",
-            "MyIA.AI.Notebooks/Probas/PyMC/**",
-            "MyIA.AI.Notebooks/Search/Part1-Foundations/**",
-            "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/**",
-            "MyIA.AI.Notebooks/Sudoku/**",
-            "scripts/notebook_tools/zero_pad_series.json",
-            "scripts/notebook_tools/check_series_zero_pad.py",
-            "scripts/notebook_tools/naming_canon.py",
-            ".github/workflows/series-naming-gate.yml",
-        ],
-        argv=["python", "scripts/notebook_tools/check_series_zero_pad.py"],
-        blocking=True,
-        absorbed=True,
-    ),
-    # Forme 3 : delta base-vs-head -- meme motif que pip-leak-guard pilote :
-    # scan HEAD capture, bascule MyIA.AI.Notebooks vers la base, scan BASE,
-    # restauration verifyee, puis delta. Source : exercise-leak-ci.yml (job
-    # `Exercice-solution HIGH delta guard (#8053)`). Rouge seulement sur les
-    # NOUVEAUX leaks HIGH -- les herites sont tolere's (#8053).
-    Guard(
-        name="Exercice-solution HIGH delta guard (#8053)",
-        source="exercise-leak-ci.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_solution_leaks.py",
-            "scripts/notebook_tools/exercise_leak_delta.py",
-            ".github/workflows/exercise-leak-ci.yml",
-        ],
-        argv=["python", "scripts/notebook_tools/detect_solution_leaks.py",
-              "--scan-all"],
-        delta_argv=["python",
-                    "scripts/notebook_tools/exercise_leak_delta.py",
-                    "{base_json}", "{head_json}"],
-        swap_paths=["MyIA.AI.Notebooks"],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-]
+from dataclasses import fields as _dc_fields
+
+_GUARD_FIELDS = frozenset(f.name for f in _dc_fields(Guard))
+_COMMENTER_FIELDS = frozenset(f.name for f in _dc_fields(Commenter))
+
+_REGISTRY_DIR = Path(__file__).resolve().parent / "fast_lane_registry.d"
+
+_REQUIRED_GROUPS = (
+    "PILOT",
+    "TRANCHE1",
+    "TRANCHE2",
+    "TRANCHE3",
+    "TRANCHE4",
+    "TRANCHE5",
+    "TRANCHE6",
+    "TRANCHE7",
+    "TRANCHE8",
+    "TRANCHE9",
+    "TRANCHE10",
+    "TRANCHE11",
+    "TRANCHE13",
+    "TRANCHE12",
+    "TRANCHE14",
+    "TRANCHE15",
+    "TRANCHE16",
+    "TRANCHE17",
+    "TRANCHE19",
+    "TRANCHE18",
+    "TRANCHE20",
+    "TRANCHE21",
+    "TRANCHE22",
+    "TRANCHE23",
+    "TRANCHE24",
+    "TRANCHE25",
+    "TRANCHE26",
+    "TRANCHE27",
+    "TRANCHE33",
+    "TRANCHE28",
+    "TRANCHE31",
+    "TRANCHE29",
+    "TRANCHE30",
+    "TRANCHE32",
+    "TRANCHE37",
+    "TRANCHE34",
+    "TRANCHE35",
+    "TRANCHE36",
+    "TRANCHE38",
+    "TRANCHE41",
+    "TRANCHE39",
+    "TRANCHE40",
+    "TRANCHE42",
+    "TRANCHE43",
+    "TRANCHE44",
+    "TRANCHE45",
+    "TRANCHE46",
+    "TRANCHE47",
+    "TRANCHE48",
+    "TRANCHE53",
+    "TRANCHE51",
+    "TRANCHE49",
+    "TRANCHE50",
+    "TOPLEVEL_SERIES_GUARDS",
+    "RISK_KERNEL_GUARDS",
+    "CURRICULUM_PREREQ_GUARDS",
+    "TRANCHE52",
+    "TRANCHE54",
+    "TRANCHE55",
+    "TRANCHE56",
+    "TRANCHE57",
+    "TRANCHE58",
+    "TRANCHE59",
+    "TRANCHE60",
+    "TRANCHE61",
+    "TRANCHE63",
+    "TRANCHE64",
+    "TRANCHE65",
+)
+
+# Marqueurs du YAML -> objets reels du module.
+_SOURCE_MARKERS = {"native": FAST_LANE_NATIVE}
+_SHADOW_MARKERS = {
+    "$pilot_shadow_natif": PILOT_SHADOW_NATIF,
+    "$pilot_shadow_sans_emetteur": PILOT_SHADOW_SANS_EMETTEUR,
+}
+_COMMENTER_BODY_FNS = {
+    "claims_output": _body_claims_output,
+    "stale_claim": _body_stale_claim,
+    "factual_mislabel": _body_factual_mislabel,
+    "listing_coherence": _body_listing_coherence,
+    "organ_duplication": _body_organ_duplication,
+    "md_hierarchy": _body_md_hierarchy,
+    "outputs_required": _body_outputs_required,
+}
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 2 d'absorption (#12567) -- meme contrat que la tranche 1 (nom
-# canonique, conclusion reelle, workflow d'origine retire de pull_request),
-# trois formes moteur nouvelles par rapport a la tranche 1, portees par
-# CINQ gardes (trois instances du ratchet autonome : failure-text,
-# output-flood puis output-collapse advisory, #14959/#15327) :
-#
-#   - ratchet AUTONOME : le script fait lui-meme son diff base...HEAD, la lane
-#     ne fournit que {base_ref}. Son self-test est un PRE-CONTROLE (`pre_argv`)
-#     qui gate le garde comme le step distinct du workflow d'origine -- sans
-#     shell, resolu identiquement sur tout hote.
-#   - iter_paths + warn_rc : boucle par notebook change, rc=1 defaut / rc=2
-#     introuvable (skip dans l'original, donc warn_rc=(2,) en defense
-#     seconde, cf docstring du champ).
-#   - iter_paths + dependance Pillow : deja installee par le job lane.
-#
-# Fidelite aux boucles d'origine : les fichiers SUPPRIMES par la PR sont
-# sautes (`[ -f "$nb" ] || continue` dans l'original) -- le moteur filtre
-# les arg_paths inexistants.
-# ---------------------------------------------------------------------------
-TRANCHE2: list[Guard] = [
-    # Forme 1 : ratchet autonome binaire (exit 0/1), PRE-CONTROLE self-test
-    # (les deux steps du workflow d'origine, sans shell).
-    # Source : notebook-output-failure-ratchet.yml (job `ratchet`).
-    Guard(
-        name="Output-failure ratchet (base vs PR)",
-        source="notebook-output-failure-ratchet.yml",
-        paths=[
-            "**.ipynb",
-            "scripts/notebook_tools/check_output_failure_text.py",
-            ".github/workflows/notebook-output-failure-ratchet.yml",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_output_failure_text.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_output_failure_text.py",
-            "{base_ref}",
-        ],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-    # Output-object flood ratchet: the sibling above watches text banners and
-    # machine paths; nothing counted output OBJECTS per cell, so a notebook
-    # could grow to 45k lines of dot-output objects while every other gate
-    # stayed green (Sudoku-15, user report 2026-09-06).
-    # Source : notebook-output-flood-ratchet.yml (job `ratchet`).
-    Guard(
-        name="Output-flood ratchet (base vs PR)",
-        source="notebook-output-flood-ratchet.yml",
-        paths=[
-            "**.ipynb",
-            "scripts/notebook_tools/check_output_flood.py",
-            ".github/workflows/notebook-output-flood-ratchet.yml",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_output_flood.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_output_flood.py",
-            "{base_ref}",
-        ],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-    # Output-volume COLLAPSE ratchet, blocking since #21424 T2 (2026-10-19):
-    # the two siblings above watch output GROWTH (flood) and failure
-    # banners; nothing watched contraction -- #15209 lost 72 % of its output
-    # chars (11 code cells executed "successfully", graceful-degradation
-    # guards if api_ok:) while every gate stayed green. The ratchet
-    # discriminates by CAUSE: signature of degradation gracieuse and
-    # order-of-magnitude loss per cell, exempting the two mechanically
-    # detectable legitimate causes (content moved to a notebook created
-    # by the same diff, and diagnostic-text purge CS####/warning).
-    #
-    # The gate is BLOCKING since T2 -- a flagged cell is a hard failure
-    # UNLESS the PR body carries a `## Output-collapse justification`
-    # section naming the cell and the reason (NAMING c.2193 family, the
-    # kernel-drift guard exemption). T1 brought the `--history` mode
-    # (H.6 audit-history organ) so a contributor can locate the cell's
-    # restore point and the responsible PR before justifying.
-    Guard(
-        name="Output-collapse ratchet (base vs PR)",
-        source="notebook-output-collapse-ratchet.yml",
-        paths=[
-            "**.ipynb",
-            "scripts/notebook_tools/check_output_collapse.py",
-            ".github/workflows/notebook-output-collapse-ratchet.yml",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_output_collapse.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_output_collapse.py",
-            "{base_ref}",
-        ],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-    # Forme 2 : iter par notebook change, rc=1 defaut / rc=2 illisible.
-    # Source : fabricated-output-gate.yml (job `fabricated-output`).
-    Guard(
-        name="No fabricated text output in changed notebooks",
-        source="fabricated-output-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_fabricated_outputs.py",
-            ".github/workflows/fabricated-output-gate.yml",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/detect_fabricated_outputs.py",
-            "--check", "{changed_paths}",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-    # Forme 3 : iter par notebook change + Pillow (deja dans le job lane).
-    # Source : degenerate-figure-gate.yml (job `degenerate-figure`).
-    Guard(
-        name="No degenerate figure in changed notebooks",
-        source="degenerate-figure-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_blank_figures.py",
-            ".github/workflows/degenerate-figure-gate.yml",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/detect_blank_figures.py",
-            "--check", "{changed_paths}",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-    # Translation hot-drift ATTRIBUTION, advisory (#15322): a prose-realignment
-    # PR that edits the source of a cell carrying a deposited translation
-    # without resyncing its CSV row turns the repo-wide hot-subset ratchet
-    # (#13551) red on MAIN -- and every open PR inherits the red (36 PRs at
-    # once; incidents #15253 / #15136 / #15216). The ratchet must stay
-    # repo-wide; what was missing is the per-PR question: which cells does
-    # THIS diff put into the hot subset? The predicate is reused verbatim from
-    # scripts/translation/check_translation_sync.py (issue constraint: no
-    # second predicate that could diverge from the ratchet it protects); the
-    # delta (source cells changed between merge-base and head) isolates the
-    # PR's own contribution, so inherited main-side drift never flags. Advisory
-    # per the issue: neutral conclusion naming the cells; blocking only after
-    # the trigger rate is measured (calibration on 98 landed notebook PRs:
-    # 6 flagged, 6/6 true positives -- the 3 documented incidents plus 3
-    # repaired-after-the-fact landings the issue table did not list).
-    # Source : translation-hot-drift-advisory.yml (stub dispatch-only).
-    Guard(
-        name="Translation hot-drift (base vs PR, advisory)",
-        source="translation-hot-drift-advisory.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "translations/**/*.csv",
-            "scripts/translation/check_pr_translation_drift.py",
-            "scripts/translation/tests/test_check_pr_translation_drift.py",
-            ".github/workflows/translation-hot-drift-advisory.yml",
-        ],
-        pre_argv=[
-            "python", "scripts/translation/check_pr_translation_drift.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/translation/check_pr_translation_drift.py",
-            "{base_ref}",
-        ],
-        blocking=False,
-        needs_base=True,
-        absorbed=True,
-    ),
-]
+class RegistryDataError(Exception):
+    """Donnees de registre invalides (YAML malforme, schema incoherent)."""
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 3 d'absorption (#13097, remede A) -- premier garde de la vague
-# « metadata guards » pointee par la mesure de famine CI : sur les 9 gardes
-# sans filtre `paths:` qui pesent ~50 % du volume `pull_request`, celui-ci
-# est le seul dont le verdict est UNE invocation python a sortie de processus
-# proche, sans ecriture PR (label/commentaire) ni bypass verdict-relevant :
-#
-#   - regression_scan.py sort 0 (propre) / 1 (sain->degrade) / 2 (import
-#     casse) ; le workflow d'origine capture le rc, publie une annotation
-#     ::warning ou ::notice, puis SORT TOUJOURS 0 -- le check-run d'origine
-#     est donc vert en toute circonstance (ADVISORY, user 2026-06-20). Ici :
-#     blocking=False rend neutral sur rc=1 -- le signal devient visible dans
-#     le titre du check-run (« signale (advisory) ») au lieu d'etre enterre
-#     dans les logs d'un check vert, et `pr_gate` compte neutral comme OK
-#     (CONCLUSION_OK), donc le caractere jamais-bloquant est preserve.
-#     rc=2 (import casse) est mappe succes par warn_rc, comme l'original
-#     qui ne le distinguait pas non plus d'un passage.
-#   - Les bypass d'origine (auteur bot, label `regression-accepted`) ne
-#     changent PAS le verdict (le workflow sortait deja 0 apres bypass) :
-#     les omettre ne durcit rien. Les PR du bot catalogue ne touchent pas
-#     de notebooks, donc le filtre paths les laisse dehors de toute facon.
-#   - Les autres 8 gardes de la liste #13097 restent hors lane pour
-#     l'instant : les label-writers (stale-base, base-not-main,
-#     variation-light-genre, variation-tag) exigeraient `pull-requests:
-#     write` sur le job partage (escalade de permissions = decision
-#     design coordinateur), et les multi-steps (translation-guard avec
-#     override dual-key #10332, lane-claim-guard avec bypass
-#     verdict-relevant bot/fork, secret-scan avec positive-controls)
-#     exigent une extension du moteur (ctx PR author/body, pre-steps) --
-#     tranches suivantes, une par vague, apres arbitrage.
-# ---------------------------------------------------------------------------
-TRANCHE3: list[Guard] = [
-    # ADVISORY report-only (axe-2 output-health) : neutral sur
-    # sain->degrade, jamais bloquant. Source : regression-guard.yml
-    # (job `guard`, check-run « No notebook health regression »).
-    Guard(
-        name="No notebook health regression",
-        source="regression-guard.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/regression_scan.py",
-            "scripts/notebook_tools/regression_allowlist.json",
-            "scripts/notebook_tools/diagnose_broken.py",
-            "scripts/notebook_tools/forensic_scan.py",
-            ".github/workflows/regression-guard.yml",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/regression_scan.py",
-            "--guard", "--base", "{base_ref}", "--head", "HEAD",
-            "--paths", "{changed_paths}",
-        ],
-        blocking=False,
-        needs_base=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-]
-
-# TRANCHE 4 d'absorption (#12396) -- meme contrat que les tranches 1/2 (nom
-# canonique, conclusion reelle, workflow source retire de pull_request),
-# avec la nouveaute demandee par l'issue : un CONTROLE POSITIF d'identite
-# byte-a-byte (scripts/ci/check_absorbed_check_run_identity.py + tests) qui
-# cimente `guard.name` == nom de check-run rendu par le workflow source --
-# la contrainte #12175 que les tranches 1/2/3 n'ont jamais verifiee.
-#
-# Forme moteur : iter_paths + warn_rc, IDENTIQUE a la forme 3 de la tranche 2
-# (degenerate-figure) -- pour le gate markdown en plus : `needs_base` (son
-# argv porte `--base {base_ref}`) et le nouveau flag `fail_on_all_warn`.
-#
-# Contenu de la tranche :
-#   - le NOYAU du grain #12396 : md-content-loss-gate.yml (le gate markdown
-#     "petite taille" a verdict check-run qui tournait encore dedie). Sa
-#     clause anti-auto-desarmement AGREGEE (#8655/#8656 : "tous les
-#     notebooks lus sont illisibles -> exit 1") est portee par le flag
-#     `fail_on_all_warn` -- sans lui, `warn_rc` lisserait la panne en succes
-#     et absorber muterait la propriete.
-#   - les 4 gates SVG de la serie #6959/#6971/#7008 (#12384) : derniers
-#     petits gates d'ABSENCE a verdict check-run en workflow dedie, meme
-#     squelette (boucle par notebook change, rc=1 defaut / rc=2 illisible,
-#     aucun besoin d'ecriture PR).
-#
-# Exclusion documentee (cf #13097 pour la tranche 3) :
-#   - markdown-claims-output-advisory.yml / scan-md-hierarchy-drift.yml :
-#     verdict = COMMENTAIRE PR, pas check-run -> exigent `pull-requests:
-#     write`, refuse par le registre.
-# ---------------------------------------------------------------------------
-TRANCHE4: list[Guard] = [
-    Guard(
-        name="No SVG broken-geometry (negative-dim) defect in changed notebooks",
-        source="svg-broken-geometry-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_svg_broken_geometry.py",
-            ".github/workflows/svg-broken-geometry-gate.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/detect_svg_broken_geometry.py",
-            "{changed_paths}", "--check",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-    Guard(
-        name="No SVG decimal-comma defect in changed notebooks",
-        source="svg-decimal-comma-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_svg_decimal_commas.py",
-            ".github/workflows/svg-decimal-comma-gate.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/detect_svg_decimal_commas.py",
-            "{changed_paths}", "--check",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-    Guard(
-        name="No SVG empty-display defect in changed notebooks",
-        source="svg-empty-display-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_svg_empty_display.py",
-            ".github/workflows/svg-empty-display-gate.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/detect_svg_empty_display.py",
-            "{changed_paths}", "--check",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-    Guard(
-        name="No offscreen-flat SVG in changed notebooks",
-        source="svg-offscreen-flat-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_svg_offscreen_flat.py",
-            ".github/workflows/svg-offscreen-flat-gate.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/detect_svg_offscreen_flat.py",
-            "--check", "{changed_paths}",
-        ],
-        blocking=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-    ),
-    # Noyau du grain #12396 : le gate MARKDOWN a verdict check-run. Compare
-    # chaque notebook change a sa base git (--base {base_ref}) ; rc=1 perte de
-    # contenu, rc=2 illisible. Anti-auto-desarmement AGREGE portee par
-    # `fail_on_all_warn` (cf commentaire du champ et clause #8655/#8656 du
-    # workflow d'origine) : un detecteur casse ou une ref git manquante ne
-    # doit pas produire un quitus vert par silence.
-    Guard(
-        name="No markdown content loss in changed notebooks",
-        source="md-content-loss-gate.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_md_content_loss.py",
-            ".github/workflows/md-content-loss-gate.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/detect_md_content_loss.py",
-            "--base", "{base_ref}", "--check", "{changed_paths}",
-        ],
-        blocking=True,
-        needs_base=True,
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(2,),
-        fail_on_all_warn=True,
-    ),
-]
+def _resolve_string(value, field, rel):
+    if not isinstance(value, str):
+        return value
+    if value in _SOURCE_MARKERS and field == "source":
+        return _SOURCE_MARKERS[value]
+    if value in _SHADOW_MARKERS and field == "shadow_reason":
+        return _SHADOW_MARKERS[value]
+    return value
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 5 d'absorption (#12567) -- garde de derive pytest testpaths vs CI.
-# Forme moteur : scan global simple, sans base (le script lit pytest.ini +
-# tous les workflows et fait la difference -- pas de notion de delta base
-# vs head pour cette garde). Meme contrat que la tranche 1 forme 1.
-#
-# Selection rationale : apres les 4 premieres tranches, le scan systematique
-# (script ci-dessus) des 96 workflows pull_request ne trouve que 2 mono-script
-# restants : (1) base-not-main-advisory.yml -- ecrit un label + commentaire
-# PR, donc exige `pull-requests: write` exclus par le registre (#13097 /
-# tranche 3 documente l'exclusion) ; (2) testpaths-coverage-guard.yml --
-# mono-script, `contents: read` only, scan global sans base. La tranche 5
-# absorbe ce dernier.
-#
-# Forme : scan global, pas de `paths:` restrictif (la garde porte sur pytest.ini
-# + workflows declares comme sources de verite -- tout PR touchant un test
-# config peut deriver la garde). Le filtre `paths:` du workflow d'origine
-# est reporte tel quel dans `Guard.paths` pour preserver le comportement
-# de declenchement actuel : une PR qui ne touche aucun de ces chemins ne
-# declenche PAS la garde absorbee (coherence avec les tranches 1-4).
-# ---------------------------------------------------------------------------
-TRANCHE5: list[Guard] = [
-    Guard(
-        name="testpaths vs CI coverage",
-        source="testpaths-coverage-guard.yml",
-        paths=[
-            "pytest.ini",
-            "scripts/check_testpaths_coverage.py",
-            ".github/workflows/scripts-tests.yml",
-            ".github/workflows/ml-tests.yml",
-            ".github/workflows/secret-scan.yml",
-            ".github/workflows/ict-tests.yml",
-            ".github/workflows/testpaths-coverage-guard.yml",
-        ],
-        argv=["python", "scripts/check_testpaths_coverage.py", "--verbose"],
-        blocking=True,
-        absorbed=True,
-    ),
-]
+def _resolve_paths(items, rel):
+    out = []
+    for item in items:
+        if item == "$notebook_globs":
+            out.extend(NOTEBOOK_GLOBS)
+        elif item == "$live_read_guard_paths":
+            out.extend(live_read_guard_paths())
+        elif item == "$rust_conformance_twin_paths":
+            out.extend(rust_conformance_guard_paths())
+        elif item == "$curriculum_covered_notebook_paths":
+            out.extend(curriculum_covered_notebook_paths())
+        else:
+            out.append(item)
+    return out
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 6 d'absorption (#14325) -- garde markdown deaccent (advisory).
-# Forme moteur : iterate_paths (boucle par notebook change), meme contrat
-# que TRANCHE4 md-content-loss. Le detecteur est la VERSION DURCIE
-# `detect_markdown_deaccent.py` (PR #14248 MERGED), pas l'ancien
-# `detect_accent_stripping.py` que #14325 mentionne -- le body de l'issue
-# dit explicitement « cabler la version durcie une fois mergee ».
-#
-# Pourquoi advisory, pas bloquant : la dette markdown repo-wide (#14064)
-# est de 37 286 candidats, dont 16 % de FP certains sur les homographes
-# `des`/`sur`/`mesure` ; passer la garde en blocking sur une premiere
-# introduction ferait rougir des PRs sur de la dette heritee, et
-# l'instrument perdrait son sens (cf c.938-L1 : « resultat VERT peut etre
-# integralement DETRUIT »). Le choix -- assumption explicite : advisory
-# signale SANS bloquer, et un futur passage en blocking (separe, post
-# acceptance 0 finding repo-wide) sera tranche par le coordinateur quand
-# la dette aura ete traitee par serie.
-#
-# Forme exit : le detecteur rend rc=0 clean / rc=2 findings (sur
-# `--fail-on-findings`). Avec `warn_rc=(2,)` et `blocking=False` :
-#   - rc=2 est agrege en succes par fast-lane (`run_iter`) -- la lane ne
-#     rougit JAMAIS sur cette garde.
-#   - rc=1 (vacuous scan / fichier introuvable) reste succes -- un chemin
-#     detruit ou un notebook absent ne fait pas echouer la garde.
-#   - rc != 0/1/2 reste un detecteur casse : fast-lane le publie comme
-#     failure pour eviter un quitus vert silencieux (anti-auto-desarmement,
-#     #8655/#8656 transpose de TRANCHE4).
-#
-# Selection rationale : aucun workflow dedie per-PR ne cable ce detecteur
-# au moment de #14325 (mesure le 2026-09-03, cf body issue : « rien ne les
-# fait tourner sur les PRs »). Le scan systematique des 96 workflows
-# pull_request ne trouve rien d'autre -- c'est exactement la forme de
-# TRANCHE4 md-content-loss (meme cabine, meme issue), et c'est la voie
-# canonique pour ne pas multiplier les workflows.
-# ---------------------------------------------------------------------------
-TRANCHE6: list[Guard] = [
-    Guard(
-        name="Markdown deaccent advisory (per-notebook, label, non-blocking)",
-        source="markdown-deaccent-advisory.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_markdown_deaccent.py",
-            "scripts/notebook_tools/tests/test_detect_markdown_deaccent.py",
-            ".github/workflows/markdown-deaccent-advisory.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/detect_markdown_deaccent.py",
-            "--json", "--fail-on-findings", "{changed_paths}",
-        ],
-        blocking=False,  # advisory : TRANCHE6 ne rougit JAMAIS une PR (cf #14325)
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(1, 2),  # rc=2 = findings (signale sans bloquer) ; rc=1 = vacuous
-    ),
-]
+def _build_commenter(entry, rel):
+    if not isinstance(entry, dict):
+        raise RegistryDataError(f"{rel}: un commenter doit etre un mapping")
+    unknown = set(entry) - _COMMENTER_FIELDS
+    if unknown:
+        raise RegistryDataError(f"{rel}: champs commenter inconnus {sorted(unknown)}")
+    body_name = entry.get("body")
+    if body_name not in _COMMENTER_BODY_FNS:
+        raise RegistryDataError(
+            f"{rel}: body de commenter inconnu {body_name!r} "
+            f"(connus: {sorted(_COMMENTER_BODY_FNS)})")
+    kw = dict(entry)
+    kw["body"] = _COMMENTER_BODY_FNS[body_name]
+    # Les types du monolithe, que le dataclass annonce : `paths` liste,
+    # `fatal_rc` tuple. Le temoin JSON ecrit les deux sous la meme forme,
+    # il ne voit donc pas un type servi a l'envers (test epingle).
+    if "paths" in kw:
+        kw["paths"] = list(kw["paths"])
+    if "fatal_rc" in kw:
+        kw["fatal_rc"] = tuple(kw["fatal_rc"])
+    return Commenter(**kw)
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 7 -- detecteur de prose repetee intra-notebook (« radotage »).
-# Origine : demande user 2026-09-05 (« est-ce qu'on est en mesure de se doter
-# d'un organe qui repèrera les notebooks qui radotent, sans exploser le temps
-# de CI ? »), incident fondateur = les puces « ponts » de la section 5 de
-# Search-09c paraphrasaient la table « ponts » de la section 7 (fix PR #14794).
-#
-# Forme moteur : iterate_paths per-notebook, MEME CABINE que TRANCHE6 (le
-# detecteur rend rc=2 sur --fail-on-findings, rc=1 sur illisible/vacuue).
-# Le pre-controle --self-test epingle le temoin fondateur en fixture : un
-# detecteur qu'on ne peut pas montrer en train de tirer est indiscernable
-# d'un detecteur debranche (lecon #11685/#12817, cf pre_argv TRANCHE2).
-#
-# Pourquoi advisory, pas bloquant : la dette corpus mesuree au cablage est
-# de 999 findings / 1228 notebooks (sweep 4,5 s), dominée par le miroir
-# intro-plan / conclusion-recap -- du radotage structurel réel mais a
-# trancher par l'humain notebook par notebook. Bloquer rougirait toute PR
-# touchant un notebook porteur de dette heritee. Cout CI negligeable :
-# quelques millisecondes par notebook touche (scan texte pur, jamais un
-# sweep repo-wide dans le slot per-PR).
-#
-# INCIDENT DE CABLAGE corrige dans la meme PR : TRANCHE6 (#14469) avait ete
-# enregistre ici SANS etre importe/agrege par fast_lane.py -- le garde
-# deaccent etait donc muet sur toutes les PRs malgre son `absorbed=True`.
-# Cette tranche ajoute le test de parite registre->moteur
-# (test_every_tranche_in_the_registry_is_run_by_the_engine) qui rend
-# l'oubli impossible pour les tranches futures.
-# ---------------------------------------------------------------------------
-TRANCHE7: list[Guard] = [
-    Guard(
-        name="Repeated-prose advisory (per-notebook, non-blocking)",
-        source="repeated-prose-advisory.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/detect_repeated_prose.py",
-            "scripts/notebook_tools/tests/test_detect_repeated_prose.py",
-            ".github/workflows/repeated-prose-advisory.yml",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        pre_argv=[
-            "python", "scripts/notebook_tools/detect_repeated_prose.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/detect_repeated_prose.py",
-            "--json", "--fail-on-findings", "{changed_paths}",
-        ],
-        blocking=False,  # advisory : signale le radotage, ne rougit jamais
-        iterates_paths=True,
-        absorbed=True,
-        warn_rc=(1, 2),  # rc=2 = findings ; rc=1 = illisible/vacuue
-    ),
-]
+def _build_guard(entry, rel):
+    if not isinstance(entry, dict):
+        raise RegistryDataError(f"{rel}: une porte doit etre un mapping")
+    unknown = set(entry) - _GUARD_FIELDS
+    if unknown:
+        raise RegistryDataError(f"{rel}: champs inconnus {sorted(unknown)}")
+    for req in ("name", "argv", "source"):
+        if req not in entry:
+            raise RegistryDataError(f"{rel}: champ requis manquant {req!r}")
+    kw = {}
+    for field, value in entry.items():
+        if field == "source":
+            kw[field] = _resolve_string(value, field, rel)
+        elif field == "shadow_reason":
+            kw[field] = _resolve_string(value, field, rel)
+        elif field in ("paths", "delta_argv", "swap_paths", "pre_argv"):
+            kw[field] = list(value)
+        elif field in ("warn_rc",):
+            kw[field] = tuple(value)
+        elif field == "commenters":
+            kw[field] = tuple(
+                _build_commenter(c, f"{rel}[commenter {i}]")
+                for i, c in enumerate(value))
+        else:
+            kw[field] = value
+    if "paths" in kw:
+        kw["paths"] = _resolve_paths(kw["paths"], rel)
+    return Guard(**kw)
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 8 -- Smart Contracts claim/invocation/proof and bounded drift.
-# Both guards scan the complete series on HEAD and on the merge base, then
-# compare JSON snapshots. Existing debt stays visible without blocking; only a
-# new or worsened notebook/rule verdict fails the PR. Papermill state remains
-# owned by its existing canonical detectors rather than duplicated here.
-# ---------------------------------------------------------------------------
-TRANCHE8: list[Guard] = [
-    Guard(
-        name="Smart-contract engine proof ratchet",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/**/*.ipynb",
-            "scripts/notebook_tools/audit_engine_named_not_invoked.py",
-            "scripts/notebook_tools/tests/test_audit_engine_named_not_invoked.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/audit_engine_named_not_invoked.py",
-            "--scan-all", "MyIA.AI.Notebooks/SymbolicAI/SmartContracts",
-            "--json",
-        ],
-        delta_argv=[
-            "python", "scripts/notebook_tools/audit_engine_named_not_invoked.py",
-            "--compare-base", "{base_json}",
-            "--compare-head", "{head_json}", "--json",
-        ],
-        swap_paths=["MyIA.AI.Notebooks/SymbolicAI/SmartContracts"],
-        needs_base=True,
-        absorbed=True,
-    ),
-    Guard(
-        name="Smart-contract standards and execution ratchet",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/**/*.ipynb",
-            "scripts/notebook_tools/detect_smartcontract_drift.py",
-            "scripts/notebook_tools/tests/test_detect_smartcontract_drift.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/detect_smartcontract_drift.py",
-            "--scan-all", "MyIA.AI.Notebooks/SymbolicAI/SmartContracts",
-            "--json",
-        ],
-        delta_argv=[
-            "python", "scripts/notebook_tools/detect_smartcontract_drift.py",
-            "--compare-base", "{base_json}",
-            "--compare-head", "{head_json}", "--json",
-        ],
-        swap_paths=["MyIA.AI.Notebooks/SymbolicAI/SmartContracts"],
-        needs_base=True,
-        absorbed=True,
-    ),
-]
+def _load_registry(data_dir=None):
+    import yaml
+
+    root = Path(data_dir) if data_dir else _REGISTRY_DIR
+    if not root.is_dir():
+        raise RegistryDataError(f"repertoire de donnees absent: {root}")
+    loaded = {}
+    for path in sorted(root.glob("*.yaml")):
+        rel = path.relative_to(root).as_posix()
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            raise RegistryDataError(f"{rel}: YAML malforme ({exc})") from exc
+        if not isinstance(doc, dict) or "group" not in doc or "guards" not in doc:
+            raise RegistryDataError(
+                f"{rel}: attendu un mapping group:/guards:")
+        group = doc["group"]
+        if group not in _REQUIRED_GROUPS:
+            raise RegistryDataError(
+                f"{rel}: groupe inconnu {group!r} (schema: _REQUIRED_GROUPS)")
+        if group in loaded:
+            raise RegistryDataError(f"{rel}: groupe duplique {group}")
+        if not isinstance(doc["guards"], list):
+            raise RegistryDataError(f"{rel}: guards doit etre une liste")
+        loaded[group] = [
+            _build_guard(e, f"{rel}[{i}]")
+            for i, e in enumerate(doc["guards"])
+        ]
+    missing = [g for g in _REQUIRED_GROUPS if g not in loaded]
+    if missing:
+        raise RegistryDataError(f"groupes absents des donnees: {missing}")
+    return loaded
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 9 -- intervalle de credibilite DECLARE vs AFFICHE (#15592).
-#
-# Garde NATIF : il n'absorbe aucun workflow d'origine, il ferme une classe de
-# defaut. C'est pour cela qu'il a sa propre tranche plutot qu'une place dans
-# `PILOT` (qui absorbe des workflows existants) ou dans `TRANCHE8` (scopee
-# Smart Contracts -- y ranger un garde arviz rendrait son en-tete faux).
-#
-# Le defaut fondeur est #15156 : `hdi_prob=` remplace par `ci_prob=` sans
-# `ci_kind`, donc sans re-execution. En arviz 1.1, `ci_kind` vaut `None` par
-# defaut et la bibliotheque le resout en `"eti"` -- la migration s'executait,
-# la sortie restait en `hdi`, et plus rien ne comparait les deux.
-#
-# PORTEE : arbre ENTIER, et le garde est BLOQUANT. Ce n'est legitime que si la
-# baseline est verte -- mesuree, pas supposee : 18 cellules a colonne
-# d'intervalle sur 1254 notebooks, 0 desaccord, avant enregistrement.
-# ---------------------------------------------------------------------------
-TRANCHE9: list[Guard] = [
-    Guard(
-        name="interval-kind-consistency-guard",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/check_interval_kind_consistency.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python",
-            "scripts/notebook_tools/check_interval_kind_consistency.py",
-        ],
-        blocking=True,
-        absorbed=True,
-    ),
-]
+# Assignments module : les noms d'attributs ne changent PAS (consommateurs :
+# fast_lane.py, check_absorbed_*). Un groupe absent du YAML fait echouer
+# l'import (fail-closed).
+_LOADED = _load_registry()
+PILOT: list[Guard] = _LOADED["PILOT"]
+TRANCHE1: list[Guard] = _LOADED["TRANCHE1"]
+TRANCHE2: list[Guard] = _LOADED["TRANCHE2"]
+TRANCHE3: list[Guard] = _LOADED["TRANCHE3"]
+TRANCHE4: list[Guard] = _LOADED["TRANCHE4"]
+TRANCHE5: list[Guard] = _LOADED["TRANCHE5"]
+TRANCHE6: list[Guard] = _LOADED["TRANCHE6"]
+TRANCHE7: list[Guard] = _LOADED["TRANCHE7"]
+TRANCHE8: list[Guard] = _LOADED["TRANCHE8"]
+TRANCHE9: list[Guard] = _LOADED["TRANCHE9"]
+TRANCHE10: list[Guard] = _LOADED["TRANCHE10"]
+TRANCHE11: list[Guard] = _LOADED["TRANCHE11"]
+TRANCHE13: list[Guard] = _LOADED["TRANCHE13"]
+TRANCHE12: list[Guard] = _LOADED["TRANCHE12"]
+TRANCHE14: list[Guard] = _LOADED["TRANCHE14"]
+TRANCHE15: list[Guard] = _LOADED["TRANCHE15"]
+TRANCHE16: list[Guard] = _LOADED["TRANCHE16"]
+TRANCHE17: list[Guard] = _LOADED["TRANCHE17"]
+TRANCHE19: list[Guard] = _LOADED["TRANCHE19"]
+TRANCHE18: list[Guard] = _LOADED["TRANCHE18"]
+TRANCHE20: list[Guard] = _LOADED["TRANCHE20"]
+TRANCHE21: list[Guard] = _LOADED["TRANCHE21"]
+TRANCHE22: list[Guard] = _LOADED["TRANCHE22"]
+TRANCHE23: list[Guard] = _LOADED["TRANCHE23"]
+TRANCHE24: list[Guard] = _LOADED["TRANCHE24"]
+TRANCHE25: list[Guard] = _LOADED["TRANCHE25"]
+TRANCHE26: list[Guard] = _LOADED["TRANCHE26"]
+TRANCHE27: list[Guard] = _LOADED["TRANCHE27"]
+TRANCHE33: list[Guard] = _LOADED["TRANCHE33"]
+TRANCHE28: list[Guard] = _LOADED["TRANCHE28"]
+TRANCHE31: list[Guard] = _LOADED["TRANCHE31"]
+TRANCHE29: list[Guard] = _LOADED["TRANCHE29"]
+TRANCHE30: list[Guard] = _LOADED["TRANCHE30"]
+TRANCHE32: list[Guard] = _LOADED["TRANCHE32"]
+TRANCHE37: list[Guard] = _LOADED["TRANCHE37"]
+TRANCHE34: list[Guard] = _LOADED["TRANCHE34"]
+TRANCHE35: list[Guard] = _LOADED["TRANCHE35"]
+TRANCHE36: list[Guard] = _LOADED["TRANCHE36"]
+TRANCHE38: list[Guard] = _LOADED["TRANCHE38"]
+TRANCHE41: list[Guard] = _LOADED["TRANCHE41"]
+TRANCHE39: list[Guard] = _LOADED["TRANCHE39"]
+TRANCHE40: list[Guard] = _LOADED["TRANCHE40"]
+TRANCHE42: list[Guard] = _LOADED["TRANCHE42"]
+TRANCHE43: list[Guard] = _LOADED["TRANCHE43"]
+TRANCHE44: list[Guard] = _LOADED["TRANCHE44"]
+TRANCHE45: list[Guard] = _LOADED["TRANCHE45"]
+TRANCHE46: list[Guard] = _LOADED["TRANCHE46"]
+TRANCHE47: list[Guard] = _LOADED["TRANCHE47"]
+TRANCHE48: list[Guard] = _LOADED["TRANCHE48"]
+TRANCHE53: list[Guard] = _LOADED["TRANCHE53"]
+TRANCHE51: list[Guard] = _LOADED["TRANCHE51"]
+TRANCHE49: list[Guard] = _LOADED["TRANCHE49"]
+TRANCHE50: list[Guard] = _LOADED["TRANCHE50"]
+TOPLEVEL_SERIES_GUARDS: list[Guard] = _LOADED["TOPLEVEL_SERIES_GUARDS"]
+RISK_KERNEL_GUARDS: list[Guard] = _LOADED["RISK_KERNEL_GUARDS"]
+CURRICULUM_PREREQ_GUARDS: list[Guard] = _LOADED["CURRICULUM_PREREQ_GUARDS"]
+TRANCHE52: list[Guard] = _LOADED["TRANCHE52"]
+TRANCHE54: list[Guard] = _LOADED["TRANCHE54"]
+TRANCHE55: list[Guard] = _LOADED["TRANCHE55"]
+TRANCHE56: list[Guard] = _LOADED["TRANCHE56"]
+TRANCHE61: list[Guard] = _LOADED["TRANCHE61"]
+TRANCHE57: list[Guard] = _LOADED["TRANCHE57"]
+TRANCHE58: list[Guard] = _LOADED["TRANCHE58"]
+TRANCHE59: list[Guard] = _LOADED["TRANCHE59"]
+TRANCHE60: list[Guard] = _LOADED["TRANCHE60"]
+TRANCHE63: list[Guard] = _LOADED["TRANCHE63"]
+TRANCHE64: list[Guard] = _LOADED["TRANCHE64"]
+TRANCHE65: list[Guard] = _LOADED["TRANCHE65"]
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 10 (c.1090) -- ferme l'angle mort remonte par Hermes Concern sur la
-# PR #15631 (2026-09-11T19:06:00Z) :
-#
-#   'Invalid Notebook / outputs is a required property /
-#    Using nbformat v5.10.4 and nbconvert v7.17.0'
-#
-# Le c.1082 fabrication de GameTheory-06f-Bounded-Agents-Lean.ipynb a omis
-# la cle `outputs` de 9/9 cellules code. Papermill (validator permissif) a
-# accepte, le kernel lean4-wsl n'a rien produit (hang faute de `.lake/`), la
-# cle n'a jamais ete injectee -- resultat : un notebook structurellement
-# invalide contre le schema nbformat 5.10.4.
-#
-# Renomme TRANCHE9 -> TRANCHE10 pour eviter la collision avec l'interval-kind
-# mergé sur main via PR #15624 (3342d97342, 2026-09-12T02:57:59+02:00 -- anterieur
-# a ce rebase). Collision signalee par le rebase c.1090.
-#
-# Ce garde verifie la PRESENCE + le TYPE de `outputs` sur chaque cellule
-# code. `outputs: []` est PASS (la forme canonique d'une cellule non executee
-# / stub), `outputs: <non-list>` est FAIL. Il complement sans dupliquer les
-# gardes H.1/H.3/C.1 du `notebook-execution-required.yml` -- trois invariants
-# distincts, trois organes distincts.
-#
-# Dette repo-wide (c.1084 sweep initial sur main d14b1ac098) : 0 defective
-# code-cell / 0 notebook. Le corpus est deja conforme au moment du cablage.
-# On peut donc demarrer en `blocking=True` -- un garde qui protege un
-# invariant deja tenu est ce qu'il y a de plus sain : il empeche la
-# recurrence sans pourrir le merge-gate. Si la dette etait >0, on aurait
-# demarre ADVISORY + migration par lots avant de basculer en bloquant.
-# ---------------------------------------------------------------------------
-TRANCHE10: list[Guard] = [
-    Guard(
-        name="Notebook outputs required (H.4 schema)",
-        source="notebook-outputs-required.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/check_notebook_outputs_required.py",
-            ".github/workflows/notebook-outputs-required.yml",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_notebook_outputs_required.py",
-            "--pr-diff", "{base_ref}", "HEAD", "--json",
-        ],
-        blocking=True,
-        needs_base=True,
-        absorbed=True,
-    ),
-]
+def _fichier_par_groupe(data_dir=None) -> dict:
+    """Nom du fichier YAML de chaque groupe, pour l'affichage seul.
+
+    Lecture best-effort : un YAML illisible n'interrompt pas la liste (le
+    chargeur, lui, a deja refuse ce cas a l'import). Panne -> dict vide, et
+    la liste affiche `-` a la place du fichier.
+    """
+    import yaml
+
+    root = Path(data_dir) if data_dir else _REGISTRY_DIR
+    fichiers = {}
+    try:
+        for path in sorted(root.glob("*.yaml")):
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if isinstance(doc, dict) and "group" in doc:
+                fichiers[doc["group"]] = path.name
+    except (OSError, yaml.YAMLError):
+        return {}
+    return fichiers
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 11 (c.1092) -- SOURCE-volume COLLAPSE (#15901).
-#
-# Garde NATIF : comme TRANCHE9, il n'absorbe aucun workflow d'origine -- il
-# ferme une classe de defaut. Sa tranche est propre pour la meme raison : le
-# ranger dans TRANCHE2 (a cote de son frere `check_output_collapse.py`)
-# rendrait l'en-tete de TRANCHE2 faux, puisqu'il n'existe pas de workflow
-# `notebook-source-collapse-ratchet.yml` a absorber.
-#
-# Le defaut fondeur est #15862 : la cellule `c989_independent_v2` de
-# GameTheory-06e-Open-Source-Game-Theory-Python.ipynb a perdu 3116 caracteres de
-# source (8425 -> 5309, -37.0 %) -- une table declarative et un `assert` ont
-# disparu -- et AUCUN des ~30 ratchets n'a bronche, parce que tous mesurent
-# des SORTIES, des sequences ou de la structure. Aucun ne mesurait la
-# SUBSTANCE de la source : la perte etait invisible par CONSTRUCTION (une
-# table supprimee et un `assert` reduit ne produisent aucune sortie).
-#
-# CONTRAINTE DE CALIBRATION -- c'est elle qui interdit de copier le frere :
-# la contraction reelle vaut un facteur 1.59, donc une regle
-# << ordre de grandeur >> (MAGNITUDE_FACTOR=10 cote sortie) resterait
-# SILENCIEUSE sur l'incident meme qui a motive l'organe. Le discriminant est
-# donc un seuil ABSOLU (perte >= 1000 caracteres sur une base >= 500) ET un
-# ratio modeste (>= 25 %). Les deux causes legitimes mecaniquement
-# detectables exemptent le signal : contenu deplace vers une AUTRE cellule du
-# MEME notebook, et purge de texte de diagnostic (warnings CS####).
-#
-# ADVISORY jusqu'a calibration plus poussee sur l'historique (point 3 de
-# l'issue) : la mesure de FP sur le corpus n'est pas encore faite.
-#
-# SECOND MECANISME, meme famille, ajoute par #16110 : la source survit en
-# VOLUME et perd sa STRUCTURE (tous les `\n` retires a l'ecriture, la cellule
-# se replie en un seul commentaire). Le discriminant de volume y est aveugle
-# par construction -- le cas fondateur #16097 (Lean-18 cellule 40cb37d5)
-# GROSSIT (1132 -> 1728 caracteres) et le gate s'arrete avant tout plancher --
-# et `notebook-cell-source-parses` aussi, puisqu'une cellule entierement
-# commentee se parse proprement. Le discriminant est le NOMBRE D'INSTRUCTIONS :
-# `emptied` (> 0 -> 0) et `orphan-output` (sortie non vide sur une cellule a
-# 0 instruction, sans magic IPython). Calibration : 0 finding structurel sur
-# les 11 970 cellules des 953 notebooks Python de `main`, et 0 sur 18
-# notebooks changes par 12 PR mergees. Le critere 1 de l'issue (compte des
-# items sans `\n` final) est REFUTE par mesure et n'est PAS implemente : ce
-# compte mesure la granularite de serialisation (source caractere par
-# caractere sur `21_LoRA_FineTuning.ipynb`, 802 items non termines, cellule
-# saine), pas une corruption.
-# ---------------------------------------------------------------------------
-TRANCHE11: list[Guard] = [
-    Guard(
-        name="Source-collapse ratchet (base vs PR, advisory)",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**.ipynb",
-            "scripts/notebook_tools/check_source_collapse.py",
-            "scripts/notebook_tools/tests/test_check_source_collapse.py",
-            ".claude/rules/pr-review-discipline.md",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_source_collapse.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_source_collapse.py",
-            "{base_ref}",
-        ],
-        blocking=False,
-        needs_base=True,
-        absorbed=True,
-    ),
-]
+def lister_gardes() -> list:
+    """Liste ordonnee des gardes du registre : (groupe, garde, fichier).
 
-# ---------------------------------------------------------------------------
-# TRANCHE 13 -- reading-anchor advisory (#16695).
-#
-# Garde NATIF absorbant le workflow d'origine (needs_base=True, delta vs base,
-# self-test pre-control #11685). Advisory non bloquant a zero FP mesure.
-# ---------------------------------------------------------------------------
-TRANCHE13: list[Guard] = [
-    Guard(
-        name="Reading-anchor advisory (lecture sans output, #16695)",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**.ipynb",
-            "scripts/notebook_tools/check_reading_anchor.py",
-            "scripts/notebook_tools/tests/test_check_reading_anchor.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_reading_anchor.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_reading_anchor.py",
-            "--base", "{base_ref}",
-            "--head", "HEAD",
-            "--fail", "--json",
-        ],
-        blocking=False,
-        needs_base=True,
-        absorbed=True,
-    ),
-]
-
-# ---------------------------------------------------------------------------
-# TRANCHE 12 -- link-label agreement advisory (#16645).
-#
-# Garde NATIF : comme TRANCHE6/9/11, il n'absorbe aucun workflow d'origine --
-# il ferme une classe de defaut (le predicat "le LIBELLE nomme un notebook
-# different de la CIBLE", cf incident fondateur #13645 et la discussion
-# #15867 sur le scope decks). Aucune absorption possible parce qu'aucun
-# workflow dedie n'existait pour ce script au moment de l'issue #16645.
-#
-# Pourquoi advisory, pas bloquant : la dette repo-wide mesuree au cablage
-# est de 0 finding sur main (scan 2198 fichiers, cf body #16645 "0 desaccord
-# / 2182 fichiers"). Demarrer en blocking serait strict sur du vide ; un
-# garde qui protege un invariant deja tenu demarre ADVISORY pour calibration
-# avant promotion (cf TRANCHE11 source-collapse qui suivait la meme voie).
-# Cout CI : ~5 s par scan global (`scripts/notebook_tools/check_link_label_agreement.py
-# --fail` rend 0 en 4-5 s sur 2198 fichiers mesures le 2026-09-20) -- dans
-# le budget de la voie rapide.
-#
-# Forme moteur : scan global simple, sans base (le script compare libelle a
-# cible dans chaque document, ne confronte pas a une base). Meme contrat
-# que TRANCHE1 forme 1 (check-links), en advisory.
-#
-# Le nom porte `advisory` pour que le filtre pr_gate (`is_advisory` matche
-# le mot-cle dans le nom de check-run) le traite comme tel et ne le compte
-# jamais comme defaut bloquant. Le check-run apparait en `neutral` sur la
-# PR -- signal visible, jamais rougissant.
-# ---------------------------------------------------------------------------
-TRANCHE12: list[Guard] = [
-    Guard(
-        name="Link-label agreement (per-notebook, advisory)",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "MyIA.AI.Notebooks/**/README.md",
-            "docs/**/*.md",
-            "slides/**/slides.md",
-            "scripts/notebook_tools/check_link_label_agreement.py",
-            "scripts/notebook_tools/tests/test_check_link_label_agreement.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_link_label_agreement.py",
-            "--fail",
-        ],
-        blocking=False,  # advisory : signale le desaccord label/cible, ne rougit jamais
-        absorbed=True,
-    ),
-]
+    Lit le registre deja charge (`_LOADED`) ; ne le recharge pas.
+    """
+    fichiers = _fichier_par_groupe()
+    return [(g, garde, fichiers.get(g, "-"))
+            for g in _REQUIRED_GROUPS
+            for garde in _LOADED[g]]
 
 
-# TRANCHE 13 -- cellules de lecture scindees « Lecture » + « Lecture
-# chiffree » (#16762, parapluie user). Forme moteur : iterate_paths
-# per-notebook, MEME CABINE que TRANCHE6/7 (rc=2 findings sur
-# --fail-on-findings, rc=1 illisible/vacuue).
-#
-# Origine : nit user sur #16554 (2026-09-17) -- « Pourquoi Lecture puis
-# Lecture chiffree. Il aurait fallu fusionner les 2, pas rajouter une
-# interpretation derriere une autre avec recouvrement partiel ». L'organe a
-# ete livre par le recensement #16786 ; cette tranche le cable. Mandat user
-# 2026-09-20 (body #13410 section STOP) : « Une sortie de cellule a UNE
-# cellule de lecture. Si elle en a deja une, on la REECRIT. On n'en ajoute
-# jamais une seconde. »
-#
-# Pourquoi advisory, pas bloquant : la dette corpus heritee mesuree au
-# cablage est de 109 findings sur origin/main @545d9ec639 (98 generic_pair,
-# 8 separated_by_code, 3 named_split -- ces derniers fusionnes par la PR
-# soeur #17025). Un garde bloquant rougirait chaque PR touchant un notebook
-# porteur de dette heritee. Passage en blocking a trancher par le
-# coordinateur apres resorption de la dette par serie (precedent TRANCHE6
-# #14325, TRANCHE7).
-# ---------------------------------------------------------------------------
-#
-# Renomme TRANCHE12 -> TRANCHE14 au merge de #17031 : la PR soeur #16645
-# (link-label agreement) a pris TRANCHE12 sur main entre-temps, et TRANCHE13
-# etait deja pris par reading-anchor (#16695) -- la premiere version de ce
-# renommage reutilisait TRANCHE13 et le second binding ecrasait le premier :
-# reading-anchor disparaissait du registre et Scripts Tests rougissait sur
-# toute PR (test_tranche13_reading_anchor_advisory_guard_is_wired). Meme
-# classe de collision que le renommage TRANCHE9 -> TRANCHE10 plus haut -- le
-# POSTERIEUR cede l'index, jamais l'inverse (deux affectations du meme nom se
-# remplaceraient silencieusement et un garde disparaitrait du registre).
-#
-# PROMOTION EN CLIQUET (#17044, 2026-09-24). Le garde naissait advisory : la
-# dette corpus heritee au cablage (109 findings) aurait rougi toute PR
-# touchant un carnet porteur, ce qui punit le voisin, pas l'auteur. Le
-# cliquet leve exactement cette objection sans renoncer au mandat user
-# 2026-09-20 (« une sortie de cellule a UNE cellule de lecture ; si elle en a
-# deja une, on la REECRIT, on n'en ajoute jamais une seconde ») : il ne
-# regarde QUE ce que la PR change -- lectures AJOUTEES (detect_added_readings)
-# ou compte de paires qui MONTE sur un carnet touche. Les 91 findings herites
-# restent donc grandfathered, et le cliquet ne rougit que l'augmentation.
-# Mesure avant cablage : 0/11 faux positifs sur les 11 dernieres PR notebook
-# mergees, controle positif fondateur 26+16 intact (organe
-# scripts/ci/check_17464_positive_control.py), self-test 5/5.
-TRANCHE14: list[Guard] = [
-    Guard(
-        name="Split-reading ratchet (base vs PR)",
-        source="split-reading-advisory.yml",
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/check_split_reading_cells.py",
-            "scripts/tests/test_check_split_reading_cells.py",
-            ".github/workflows/split-reading-advisory.yml",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_split_reading_cells.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_split_reading_cells.py",
-            "--base-ref", "{base_ref}", "--head", "HEAD",
-            "--json", "--fail-on-findings",
-        ],
-        blocking=True,  # cliquet : rougit l'AJOUT de lecture scindee, jamais la dette heritee
-        needs_base=True,
-        absorbed=True,
-    ),
-]
-
-# ---------------------------------------------------------------------------
-# TRANCHE 15 -- garde natif anti-invocation-directe lake (#15666, T4).
-#
-# L'epic #15666 impose un organe canonique d'exécution Lean
-# (``scripts/lean/lean_exec.py`` : admission machine-wide fail-closed, budget
-# min-des-sources, backend epingle par lake) et exige pour sa tranche T4 :
-# « un garde CI qui refuse toute nouvelle invocation directe de
-# ``lake build``/``lake env lean`` dans du code d'orchestration hors
-# allowlist documentée ». Le défaut fondateur (2026-09-12 : ~30 processus
-# ``lean.exe`` à 95 % du CPU, DriveFS et Claudish étouffés) est réintroduit
-# par CHAQUE voie directe qui échappe au budget commun -- ce garde ferme la
-# porte d'entrée, l'allowlist documente la dette de migration (ratchet
-# descendant : une entrée devenue stérile est signalée, jamais ignorée).
-#
-# Détection AST (pas grep) : docstrings, sondes ``which``, tests
-# d'appartenance et prose d'erreur ne comptent pas. Calibration mesurée sur
-# le corpus : 6 fichiers en dette, 0 faux positif -- chaque classe de FP
-# rencontrée a son négatif dans test_check_lake_direct_invocation.py.
-# ---------------------------------------------------------------------------
-# Renomme TRANCHE12 -> TRANCHE15 au merge : les PR #16645 (link-label),
-# #17031 (split-reading) puis #17485 (dedupe TRANCHE13) ont pris
-# TRANCHE12/TRANCHE13/TRANCHE14 sur main entre-temps.
-# Regle registry : le POSTERIEUR cede l'index (cf renommage TRANCHE9 -> TRANCHE10).
-TRANCHE15: list[Guard] = [
-    Guard(
-        name="lake-direct-invocation-guard",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**/*.py",
-            "scripts/lean/check_lake_direct_invocation.py",
-            "scripts/lean/lake_direct_allowlist.json",
-            "scripts/lean/tests/test_check_lake_direct_invocation.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/lean/check_lake_direct_invocation.py",
-            "--all", "--check",
-        ],
-        blocking=True,
-        # `absorbed=True` (#19168) : sans lui le garde emettait
-        # `fast-lane (ombre): lake-direct-invocation-guard` avec une
-        # conclusion neutre et n'entrait pas dans `blocking_failed` -- son
-        # `blocking=True` ne bloquait rien. Verifie vert sur `main` avant
-        # absorption (`--all --check` -> rc=0, 6 fichiers en dette tous
-        # allowlistes), donc l'absorption ne rougit aucune PR existante.
-        absorbed=True,
-    ),
-]
+def statut_affiche(garde: Guard) -> str:
+    """`bloquant`, `ombre` (blocking declare mais non absorbe : sans effet) ou `conseil`."""
+    if not garde.blocking:
+        return "conseil"
+    return "bloquant" if garde.absorbed else "ombre"
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 16 (#18048) -- garde caracteres de controle dans les sources de
-# cellules. Un outil d'ecriture qui interprete les echappements Python
-# transforme ``\a``, ``\b``, ``\f`` ou ``\v`` d'une source en caractere de
-# controle : le JSON reste valide (controles echappes \u0007/\b/\f), le
-# notebook s'execute, aucun organe ne rougissait -- mais le rendu est casse
-# (LaTeX illisible, regex affichee fausse).
-#
-# Temoins fondateurs (body #18048, tous deux en test dans
-# scripts/tests/test_check_control_chars_in_cells.py) :
-#   - POSITIF : tete f19ca6ff91 de la PR #17919 (MGS-01-Introduction
-#     cellule 10) -- 3x U+0007 dans ``$\sigma\<BEL>pprox 12$`` (intention
-#     : ``\approx``) ;
-#   - NEGATIF : main post-fix -- la cellule 18 markdown de
-#     auditer-la-conformite-visuelle.ipynb porte le texte LITERAL ``\b``
-#     (frontiere de regex, backslash + b en clair), qui ne doit JAMAIS
-#     rougir ; son U+0008 herite est repare dans la meme PR.
-#
-# Forme : delta base-vs-head sur les cellules AJOUTEES ou MODIFIEES (le
-# stock herite ne rougit pas -- une source identique a l'identique dans la
-# base est exempee), bloquant. rc=2 = incident d'entree (git/JSON), pas
-# une faute de la PR : warn_rc=(2,) le rend neutre au check-run, titre
-# distinct, non silencieux (forme hr-substitution-guard, #17941).
-# ---------------------------------------------------------------------------
-TRANCHE16: list[Guard] = [
-    Guard(
-        name="control-chars-in-cells-guard",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**/*.ipynb",
-            "scripts/ci/check_control_chars_in_cells.py",
-            "scripts/tests/test_check_control_chars_in_cells.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/ci/check_control_chars_in_cells.py",
-            "--diff", "{base_ref}...HEAD",
-        ],
-        blocking=True,
-        # `absorbed=True` (#19168) : mesure de l'issue sur la tete
-        # `34e045d3` de #19098 -- le check-run sortait sous
-        # `fast-lane (ombre): control-chars-in-cells-guard`, conclusion
-        # neutre, hors `blocking_failed`. Verifie vert sur `main` avant
-        # absorption (`--diff origin/main...HEAD` -> rc=0), donc l'absorption
-        # ne rougit aucune PR par dette heritee.
-        absorbed=True,
-        needs_base=True,
-        warn_rc=(2,),
-    ),
-]
+def main() -> int:
+    """Affiche les gardes : statut, fichier de tranche, groupe, nom, argv.
+
+    Sortie 0 : la liste est un outil de lecture, pas un verdict.
+    """
+    lignes = lister_gardes()
+    statuts = [statut_affiche(garde) for _, garde, _ in lignes]
+    for statut, (groupe, garde, fichier) in zip(statuts, lignes):
+        print(f"{statut:<9} {fichier:<26} {groupe:<22} {garde.name}")
+        print(f"          argv: {' '.join(garde.argv)}")
+    print(f"{len(lignes)} gardes ({statuts.count('bloquant')} bloquants, "
+          f"{statuts.count('ombre')} en ombre, "
+          f"{statuts.count('conseil')} conseils)")
+    return 0
 
 
-# ---------------------------------------------------------------------------
-# TRANCHE 17 (#19116) -- garde de parite jumeau FR/<lang> scopee au diff.
-# Une PR notebook-only qui casse la parite d'un jumeau ``xxx_<lang>.ipynb``
-# (re-execution native au lieu du re-rendu T4, #18844) n'etait vue par
-# AUCUNE jambe : Scripts Tests (CPU) filtre sur ``scripts/**``,
-# ``translation-parity.yml`` ne tourne que sur schedule/dispatch. Le défaut
-# atterrissait sur ``main`` vert puis rougissait la PR de scripts suivante.
-#
-# Temoins fondateurs (rejoues en developpement du garde) :
-#   - POSITIF : diff complet de #18844 (``origin/main...c4c53386af``) --
-#     4 notebooks modifies, 1 paire touchee (medical_chatbot en), rouge
-#     CODE_DRIFT cellule ``d0d7a23d`` (48 sorties FR vs 41 EN), exit 1 ;
-#   - NEGATIF : tete de #19115 (``f43225aeef``, re-rendu T4 du meme
-#     jumeau) -- meme paire touchee, 0 bloquant, exit 0.
-#
-# Forme : le garde calcule lui-meme son diff (``{base_ref}...HEAD``),
-# evalue uniquement les paires dont UN membre change (re-executer seulement
-# le FR casse aussi la parite), bloquant. rc=2 = incident d'entree
-# (git/JSON), neutre au check-run (forme control-chars-in-cells-guard).
-# ---------------------------------------------------------------------------
-TRANCHE17: list[Guard] = [
-    Guard(
-        name="twin-parity-guard",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**/*.ipynb",
-            "scripts/translation/check_translation_parity.py",
-            "scripts/translation/check_twin_parity_changed.py",
-            "scripts/translation/tests/test_check_twin_parity_changed.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=[
-            "python", "scripts/translation/check_twin_parity_changed.py",
-            "--diff", "{base_ref}...HEAD",
-        ],
-        blocking=True,
-        # `absorbed=True` (#19118, reserve de revue) : le job always-on lance
-        # `fast_lane.py --shadow`, et `effective_shadow = args.shadow and not
-        # guard.absorbed`. Sans absorption, ce garde emettait
-        # `fast-lane (ombre): twin-parity-guard` avec une conclusion neutre et
-        # n'entrait pas dans `blocking_failed` : `blocking=True` etait une
-        # declaration sans effet, et une PR de la forme #18844 (CODE_DRIFT
-        # d0d7a23d) serait passee. Meme convention que les autres gardes natifs
-        # absorbes (TRANCHE8/9/10/14) : un garde sans workflow d'origine n'a
-        # aucun autre emetteur de son nom de check-run.
-        absorbed=True,
-        needs_base=True,
-        warn_rc=(2,),
-    ),
-]
-
-
-# ---------------------------------------------------------------------------
-# TRANCHE 19 (#19374) -- garde CI contre les blobs CRLF ou mixtes sous
-# attribut ``eol=lf`` (classe de #19287). Un blob CRLF ou mixte sous un
-# attribut ``text eol=lf`` fait paraitre le fichier modifie apres chaque
-# checkout, sur toutes les machines : git renormalise a la lecture mais
-# ne reecrit jamais le blob. ``merge_ready`` et ``check_clean_cycle_exit``
-# voient alors sale le clone principal de chaque lane. Le correctif
-# ponctuel est ``git add --renormalize <fichier>`` (cf #19373) ; ce garde
-# empeche la prochaine de la classe.
-#
-# Renomme TRANCHE18 -> TRANCHE19 au suivi d'integration : cette tranche
-# (2026-10-08) avait pris le nom ``TRANCHE18`` deja porte plus bas dans le
-# module par la tranche docs-index (#19260, 2026-10-06) -- Python execute
-# le module de haut en bas, la seconde affectation ecrasait la premiere,
-# et ``eol-blob-guard`` etait enregistree mais muette (ni dans l'agregat
-# du moteur, ni dans ``absorbed_guards`` : ``vars()`` ne voit que la
-# valeur finale). Regle registry : le POSTERIEUR cede l'index (cf
-# renommages TRANCHE9 -> TRANCHE10 puis TRANCHE12 -> TRANCHE15). Le test
-# qui ferme la classe :
-# ``test_fast_lane.py::test_no_module_level_name_is_assigned_twice_in_the_registry``.
-#
-# Detection : ``git diff --name-only --diff-filter=AM origin/main...HEAD``
-# puis ``git ls-files --eol -- <path>`` par chemin, awk-equivalent en
-# Python. Un blob CRLF voulu (.bat, fixture) se declare par ``eol=crlf``
-# ou ``-text`` dans ``.gitattributes``, jamais par exemption.
-#
-# `absorbed=True` (#19374, suivi d'integration) : ce garde n'a pas de
-# workflow d'origine -- le job always-on lance `fast_lane.py --shadow`,
-# et `effective_shadow = args.shadow and not guard.absorbed`. Sans
-# absorption, le garde sortait sous `fast-lane (ombre): eol-blob-guard`
-# avec une conclusion NEUTRE et n'entrait pas dans `blocking_failed` :
-# `blocking=True` etait une declaration sans effet. C'est la classe de
-# defaut que `test_aucun_garde_bloquant_n_est_inert_sans_declaration`
-# ferme dans `test_fast_lane.py`. Verifie vert sur `main` avant
-# absorption (`--diff origin/main...HEAD` -> rc=0) ; l'absorption ne
-# rougit aucune PR par dette heritee.
-# ---------------------------------------------------------------------------
-TRANCHE19: list[Guard] = [
-    Guard(
-        name="eol-blob-guard",
-        source=FAST_LANE_NATIVE,
-        paths=[],
-        argv=["python", "scripts/ci/check_eol_blobs.py"],
-        blocking=True,
-        absorbed=True,
-        needs_base=True,
-        warn_rc=(2,),
-    ),
-]
-
-
-# ---------------------------------------------------------------------------
-# TRANCHE 18 -- couverture de l'index `docs/` (organe #13748).
-#
-# Origine : reserve de revue Hermes sur #19260 -- « l'organe n'est cable nulle
-# part ». Le README de `docs/` reecrit par cette PR remplace le compte ecrit
-# (146) par l'invariant lui-meme, en citant `python scripts/check_docs_index.py`
-# et son `exit 1`. Or `grep -rln check_docs_index .github/workflows/
-# scripts/ci/` rendait vide des deux cotes : l'invariant n'existait que quand un
-# humain pensait a l'executer. Si une revision supprimait une ligne d'index,
-# rien ne rougissait. Meme classe de defaut que TRANCHE17 (#19118).
-#
-# Forme moteur : garde ABSOLU, non-delta, et c'est delibere. Il mesure l'arbre
-# de HEAD, pas une difference base/PR : « tout doc vivant est-il atteignable
-# depuis l'index ? » n'a pas de sens en delta, et un `--expect-unreachable N`
-# (controle in-band positif, qui rend rc=2 si le chemin de detection est mort)
-# n'a pas sa place sur un arbre de PR -- il mesure une propriete de la
-# DETECTION, pas de la PR. D'ou l'absence de `needs_base` et de `swap_paths` :
-# aucun sous-arbre n'est bascule, lire l'arbre courant est exactement le geste
-# voulu.
-#
-# `absorbed=True` : sans absorption, le job always-on lance `fast_lane.py
-# --shadow`, donc `effective_shadow = args.shadow and not guard.absorbed` reste
-# vrai, et le garde emet une conclusion NEUTRE sous `fast-lane (ombre): ` -- un
-# `blocking=True` sans effet, soit exactement le defaut que la reserve
-# signalait. Un garde sans workflow d'origine n'a aucun autre emetteur de son
-# nom de check-run (meme convention que TRANCHE8/9/10/14/17).
-#
-# Chemin de retour : rc=1 sur doc inatteignable, 0 si tout est atteignable,
-# 2 sur echec du controle -- pas de `warn_rc` ici, l'organe est net.
-# ---------------------------------------------------------------------------
-TRANCHE18: list[Guard] = [
-    Guard(
-        name="docs-index-guard",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "docs/**",
-            "scripts/check_docs_index.py",
-            "scripts/tests/test_check_docs_index.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        argv=["python", "scripts/check_docs_index.py"],
-        blocking=True,
-        absorbed=True,
-    ),
-    # Issue #17444 / Q35 : ratchet de migration "python nu sans setup-python".
-    # Mesure firsthand c.199 : 14 jobs GitHub Actions matchent la classe
-    # (`python` nu sans `actions/setup-python` sur runners self-hosted, y
-    # compris configures `ubuntu-latest` mais routables). Mode `advisory
-    # --baseline 14` : exit 0 sur main, exit 1 si le compte depasse 14
-    # (regression). Le sweep #17470 a nettoie 9 jobs Linux ; l'organe ferme
-    # la boucle (cf. c.199 PR #19497). `blocking=False` parce que l'etat
-    # actuel (14) est une migration en cours, pas un defaut -- une PR qui
-    # AUGMENTE le compte (>14) sort en `failure` (rc=1), une PR qui le
-    # REDUIT reste en `neutral` (rc=0, mais le ratchet protege). Une fois
-    # le compte a 0, basculer en `blocking=True` (PR dediee future). Meme
-    # convention FAST_LANE_NATIVE + absorbed=True que hr-substitution-guard
-    # (l'organe n'a pas de workflow d'origine, c'est la tranche pilote).
-    Guard(
-        name="detect-python-nu-jobs",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            ".github/workflows/**",
-            "scripts/ci/detect_python_nu_jobs.py",
-            "scripts/tests/test_detect_python_nu_jobs.py",
-        ],
-        argv=[
-            "python", "scripts/ci/detect_python_nu_jobs.py",
-            "--mode", "advisory", "--baseline", "14", "--json",
-        ],
-        blocking=False,
-        warn_rc=(2,),
-        absorbed=True,
-    ),
-]
-
-
-# ---------------------------------------------------------------------------
-# TRANCHE 20 -- fraicheur des cellules LIVE-READ (#20049).
-#
-# Garde NATIF, tranche propre pour la meme raison que TRANCHE11 : il n'absorbe
-# aucun workflow d'origine (le stub `live-read-freshness.yml` est cree par
-# cette PR, dispatch-only, aucun trigger `pull_request` a retirer) et il ferme
-# une CLASSE de defaut. Le ranger dans TRANCHE2 (a cote de ses freres
-# `check_output_collapse.py` / `check_source_collapse.py`) rendrait l'en-tete
-# de TRANCHE2 faux.
-#
-# Defaut ferme : une cellule code peut LIRE un fichier du depot et en
-# committer la sortie (compte de lignes du fichier, declarations, numeros de
-# ligne). Rien ne la relie ensuite a ce fichier. Le jour ou une tranche le
-# reecrit, la sortie committee devient un temoignage du PASSE -- et aucun
-# organe ne le voit. Les ratchets d'absorption comparent une BASE a une TETE ;
-# ceux de structure mesurent un carnet. Aucun ne compare la sortie COMMITTEE
-# d'une cellule a l'etat COURANT du fichier qu'elle lit : c'est un troisieme
-# axe, invisible par construction.
-#
-# Donnee de declaration : `scripts/notebook_tools/live_read_registry.json`.
-# Le carnet declare ses cellules live-read et le fichier lu ; l'organe derive
-# de la sortie elle-meme ses invariants (compte de lignes accole au fichier,
-# citations ``L<n>: <texte>``) et les confronte a la source. Une re-execution
-# fraiche du carnet les satisfait -- c'est le geste de reparation attendu
-# (Stop & Repair), jamais une edition a la main de la sortie.
-#
-# Forme moteur : garde ABSOLU, non-delta (meme raison que TRANCHE18) -- il
-# mesure l'arbre de HEAD, pas une difference base/PR. Le pre-controle
-# `--self-test` epingle le discriminant en fixture (5 cas verts, 4 rouges, dont
-# le reflow nom/compte de la reserve 2 de #20076) et gate le garde comme le
-# ferait un step distinct du workflow d'origine.
-#
-# Controle positif MESURE a la pose : `feature/otca-real-grid` (#20019,
-# ouverte) porte Pillars.lean a 348 lignes quand la cellule `50dcfe8c` de
-# Lean-16b atteste « 246 lignes » et cite L88/L126 ; cette branche ne touche
-# PAS Lean-16b, donc le rouge est authentique, pas fabrique. Sur `main` au
-# meme instant, l'organe est vert (controle negatif). Un organe resterait vert
-# sur le controle positif ne prouverait rien -- c'est la seule chose qui
-# separe un invariant d'un blanc-seing.
-#
-# `absorbed=True` : sans absorption, le job always-on lance `fast_lane.py
-# --shadow`, donc `effective_shadow = args.shadow and not guard.absorbed` reste
-# vrai et le garde emet une conclusion NEUTRE sous `fast-lane (ombre): ` -- un
-# `blocking=True` sans effet. Un garde sans workflow d'origine n'a aucun autre
-# emetteur de son nom de check-run (meme convention que TRANCHE8/9/10/11/14/17/
-# 18/19).
-# ---------------------------------------------------------------------------
-TRANCHE20: list[Guard] = [
-    Guard(
-        name="Live-read freshness (committed output vs current source)",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**.ipynb",
-            "scripts/notebook_tools/check_live_read_freshness.py",
-            "scripts/notebook_tools/live_read_registry.json",
-            "scripts/notebook_tools/tests/test_live_read_freshness.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        pre_argv=[
-            "python", "scripts/notebook_tools/check_live_read_freshness.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/notebook_tools/check_live_read_freshness.py",
-        ],
-        blocking=True,
-        absorbed=True,
-    ),
-]
-
-# TRANCHE 21 -- fuite du recit d'activite dans la prose des carnets (Epic
-# #20250, phase 0).
-#
-# Le recit de coordination (corrigenda, identifiants de cycle `c.NNNN`, noms
-# de machine ou de lane, verdicts de review, annonces de tranche) vit dans
-# git et les PR : il n'a rien a faire dans le carnet servi a l'apprenant.
-# Le critere n'est PAS la presence d'un mot -- une mention isolee de
-# provenance reste admise -- mais la PART de prose markdown occupee par des
-# passages a densite de marqueurs elevee, mesuree par carnet.
-#
-# Le mode `--diff` ne juge que les passages AJOUTES : le stock mesure
-# (11 carnets au-dessus de 15 % de part, SC-09 a 48,1 %) reste visible en
-# audit sans rougir aucune PR, et une PR qui ajoute un passage dense rougit.
-#
-# Aucun workflow d'origine -> source FAST_LANE_NATIVE, convention
-# absorbed=True (cf TRANCHE19 et hr-substitution-guard) : sans absorption,
-# `effective_shadow = args.shadow and not guard.absorbed` laisserait le
-# garde sortir en conclusion NEUTRE et `blocking=True` serait une
-# declaration sans effet.
-#
-# `warn_rc=(2,)` : rc=2 est l'incident de mesure (plage de diff illisible,
-# blob de base absent d'un clone partiel), pas une faute de la PR. L'organe
-# distingue une base ABSENTE (fichier ajoute : tous ses paragraphes sont
-# legitimement neufs) d'une base ILLISIBLE (incident) -- les confondre
-# fabriquait un refus fantome sur du contenu preexistant.
-# ---------------------------------------------------------------------------
-TRANCHE21: list[Guard] = [
-    Guard(
-        name="activity-leak",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "**/*.ipynb",
-            "scripts/notebook_tools/check_activity_leak.py",
-            "scripts/tests/test_check_activity_leak.py",
-        ],
-        argv=["python", "scripts/notebook_tools/check_activity_leak.py",
-              "--diff", "{base_ref}...HEAD", "--strict"],
-        blocking=True,           # BLOQUANT sur les AJOUTS seuls
-        needs_base=True,
-        warn_rc=(2,),
-        absorbed=True,
-    ),
-]
-
-
-# ---------------------------------------------------------------------------
-# TRANCHE 22 -- schema des cellules markdown des carnets (#20167, advisory).
-#
-# Garde NATIF : aucun workflow d'origine. Il ferme la classe « une cellule
-# markdown porte execution_count / outputs », cles que le schema nbformat
-# reserve aux cellules de code. Mesure du 2026-10-09 : 37 carnets et 384
-# cellules fautives dans MyIA.AI.Notebooks. Le defaut bloque le MCP
-# jupyter-papermill, qui valide le carnet entier avant d'ecrire et refuse
-# toute edition, meme d'une cellule saine.
-#
-# Forme : iter par carnet modifie (`--check {changed_paths}`). Un carnet
-# modifie qui porte encore la cle fait remonter le defaut sur la PR.
-#
-# ADVISORY (`blocking=False`) : le corpus n'est pas encore entierement corrige
-# (lots B et C de l'issue #20167). La bascule en bloquant se fera quand `main`
-# ne portera plus aucune cellule fautive, comme geste trace.
-#
-# `absorbed=True` : sans absorption, le job always-on lancerait `fast_lane.py
-# --shadow` et la conclusion serait neutre sous le prefixe d'ombre. Meme
-# convention que TRANCHE13 (advisory natif).
-# ---------------------------------------------------------------------------
-TRANCHE22: list[Guard] = [
-    Guard(
-        name="Markdown-cell schema advisory (cles interdites, #20167)",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "MyIA.AI.Notebooks/**/*.ipynb",
-            "scripts/notebook_tools/fix_markdown_cell_schema.py",
-            "scripts/notebook_tools/tests/test_fix_markdown_cell_schema.py",
-            "scripts/ci/fast_lane.py",
-            "scripts/ci/fast_lane_registry.py",
-        ],
-        iterate_paths=["MyIA.AI.Notebooks/**/*.ipynb"],
-        argv=[
-            "python", "scripts/notebook_tools/fix_markdown_cell_schema.py",
-            "--check", "{changed_paths}",
-        ],
-        blocking=False,
-        iterates_paths=True,
-        absorbed=True,
-    ),
-]
-
-
-# ---------------------------------------------------------------------------
-# TRANCHE 23 -- cles (notebook, cell_id) dupliquees dans les CSV translations
-# (#21489).
-#
-# Garde NATIF : aucun workflow d'origine (nee dans la PR #21547, qui porte le
-# detecteur et son correcteur). La resync T1 ne rafraichit que la PREMIERE
-# occurrence d'une cle ; les suivantes conservent un pivot perime (et une
-# traduction d'une autre version de la cellule). Le garde refuse toute PR qui
-# ajoute une cle dupliquee -- les occurrences deja presentes sur la base
-# restent couvertes par le correcteur, pas par ce filtre de diff.
-#
-# Forme : `check_duplicate_keys.py` rend 0 (propre) / 1 (cle dupliquee) / 2
-# (instrument casse). Le correcteur est
-# `scripts/translation/dedup_cells_csv.py --resolve <csv>` : il garde la
-# derniere occurrence (pivot le plus recent) et retire les autres.
-#
-# `absorbed=True` : meme convention que TRANCHE22 et TRANCHE13 (le job
-# always-on emet la conclusion reelle sous le nom canonique au lieu du
-# prefixe d'ombre).
-# ---------------------------------------------------------------------------
-TRANCHE23: list[Guard] = [
-    Guard(
-        name="Translation duplicate keys (#21489)",
-        source=FAST_LANE_NATIVE,
-        paths=[
-            "translations/**/*.csv",
-            "scripts/translation/check_duplicate_keys.py",
-            "scripts/translation/dedup_cells_csv.py",
-        ],
-        pre_argv=[
-            "python", "scripts/translation/check_duplicate_keys.py",
-            "--self-test",
-        ],
-        argv=[
-            "python", "scripts/translation/check_duplicate_keys.py",
-        ],
-        blocking=True,
-        absorbed=True,
-    ),
-]
+if __name__ == "__main__":
+    sys.exit(main())

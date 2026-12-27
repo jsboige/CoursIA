@@ -1,4 +1,4 @@
-"""Tests for scripts/validate_qc_projects.py — QC project structure validation."""
+"""Tests for scripts/quantconnect/validate_qc_projects.py — QC project structure validation."""
 
 import sys
 import textwrap
@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "quantconnect"))
+import validate_qc_projects
 from validate_qc_projects import (
     check_duplicate_sources,
     find_projects,
@@ -221,3 +222,34 @@ class TestValidate:
         readme = _make_readme(projects_dir, "[EmptyProj](EmptyProj/)")
         issues = validate(projects_dir, readme)
         assert any("NO_CODE" in i for i in issues)
+
+
+# ---------------------------------------------------------------------------
+# main (resolution de la racine du depot)
+# ---------------------------------------------------------------------------
+
+class TestMain:
+    def test_resolves_the_repository_root_from_scripts_quantconnect(self, monkeypatch):
+        """Le module a quitte la racine de ``scripts/`` pour ``scripts/quantconnect/`` :
+        ``main()`` atteint la racine du depot en remontant trois niveaux depuis son
+        fichier. Un chemin relatif passe sur la ligne de commande se resout donc
+        contre la racine du depot, jamais contre ``scripts/``."""
+        seen = {}
+
+        def fake_validate(projects_dir, readme_path):
+            seen["projects_dir"] = projects_dir
+            return ["SUMMARY: 0 dirs, 0 with code, 0 empty, 0 in README"]
+
+        monkeypatch.setattr(validate_qc_projects, "validate", fake_validate)
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["validate_qc_projects.py", "--projects", "scripts", "--readme", "README.md"],
+        )
+
+        with pytest.raises(SystemExit) as excinfo:
+            validate_qc_projects.main()
+
+        assert excinfo.value.code == 0
+        repo_root = Path(__file__).resolve().parents[2]
+        assert seen["projects_dir"] == repo_root / "scripts"

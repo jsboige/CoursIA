@@ -45,7 +45,29 @@ set -uo pipefail
 
 MASTER_ENV="${COURSIA_MASTER_ENV:-/mnt/d/CoursIA/.secrets/master.env}"
 REPO_DIR="${COURSIA_REPO_DIR:-/mnt/d/CoursIA}"
-ARG="${1:-8}"
+# Le superviseur est lance par un CHEMIN ABSOLU, jamais relatif. Le
+# predicat per-checkout (#21527) reconnait un superviseur par la forme
+# "$REPO_DIR/scripts/ci/docker/linux-runner/supervise.sh <mode>" de sa
+# cmdline : un argv relatif (`./scripts/...`) porte un chemin qui ne
+# contient pas REPO_DIR, donc le predicat ne voit pas le superviseur
+# qu'il a lui-meme lance -- faux negatif, et purge a tort de la
+# sentinelle alors que le superviseur est vivant. Un argv relatif est de
+# plus indiscernable entre deux checkouts, ce que le predicat refuse par
+# construction : le chemin absolu est la seule forme admise.
+SUPERVISE="$REPO_DIR/scripts/ci/docker/linux-runner/supervise.sh"
+# Le service systemd ne fixe plus N dans ExecStart : la configuration de
+# demarrage passe par COURSIA_RUNNER_SLOTS (drop-in Environment=), avec un
+# defaut prudent d'un seul slot. Un argument explicite reste prioritaire pour
+# les invocations manuelles existantes.
+ARG="${1:-${COURSIA_RUNNER_SLOTS:-1}}"
+if [ "$ARG" != "stop" ] && [[ ! "$ARG" =~ ^[1-9][0-9]*$ ]]; then
+  echo "COURSIA_RUNNER_SLOTS doit etre un entier positif (recu: $ARG)" >&2
+  exit 2
+fi
+if [ "$ARG" != "stop" ] && [ "$ARG" -gt 2 ]; then
+  echo "ai-01 autorise au plus 2 slots (budget Maintenance); recu: $ARG" >&2
+  exit 2
+fi
 
 [ -r "$MASTER_ENV" ] || { echo "master.env illisible : $MASTER_ENV" >&2; exit 1; }
 
@@ -106,7 +128,7 @@ cd "$REPO_DIR" || exit 1
 
 # La branche `stop` : c'est elle qui rend l'arret gracieux reel (cf. en-tete).
 if [ "$ARG" = "stop" ]; then
-  exec ./scripts/ci/docker/linux-runner/supervise.sh stop
+  exec "$SUPERVISE" stop
 fi
 # --- PURGE SENTINELLE PERIMEE (#15163) -----------------------------
 # supervise.sh pose "$STATE_DIR/stop" a l'arret gracieux et REFUSE de demarrer
@@ -147,7 +169,24 @@ if [ -e "$COURSIA_RUNNER_STATE_DIR/stop" ]; then
   # lances depuis d'autres worktrees (etat sous /tmp, 6-11 h) et bloquait le
   # purge : service reste en failed, pool a zero. Le predicat par-cmdline
   # filtre par le REPO_DIR de ce lanceur.
-  if "$REPO_DIR/scripts/ci/docker/linux-runner/persist/supervisor_live_for.sh" "$REPO_DIR" start; then
+  #
+  # Repli CONSERVATEUR : si l'organe n'est pas lisible (depot perime sur la
+  # machine, ou wrapper deploye avant la mise a jour du checkout), on retombe
+  # sur le predicat per-machine. Le repli peut REFUSER un purge a tort ; il
+  # ne peut pas PURGER a tort.
+  #
+  # L'organe est lu par `bash`, pas execute : son bit executable est 100644
+  # dans l'index, donc le noyau ne le rend pas executable sur un checkout
+  # Linux natif ; un exec refuse rendrait le predicat FAUX -- il repondrait
+  # « aucun superviseur vivant » et purgerait a tort.
+  HELPER="$REPO_DIR/scripts/ci/docker/linux-runner/persist/supervisor_live_for.sh"
+  SUPERVISOR_ALIVE=0
+  if [ -r "$HELPER" ]; then
+    if bash "$HELPER" "$REPO_DIR" start >/dev/null 2>&1; then SUPERVISOR_ALIVE=1; fi
+  else
+    if pgrep -f 'supervise\.sh start' >/dev/null 2>&1; then SUPERVISOR_ALIVE=1; fi
+  fi
+  if [ "$SUPERVISOR_ALIVE" -eq 1 ]; then
     echo "sentinelle presente ET superviseur vivant -- arret en cours, on n'interfere pas" >&2
     exit 1
   fi
@@ -155,4 +194,35 @@ if [ -e "$COURSIA_RUNNER_STATE_DIR/stop" ]; then
   rm -f "$COURSIA_RUNNER_STATE_DIR/stop"
 fi
 # ---------------------------------------------------------------------------
-exec ./scripts/ci/docker/linux-runner/supervise.sh start "$ARG"
+
+# --- PORTE DE LIEN FACTURE ET VEILLE (#28916) -- DEBUT ---
+# La porte refuse un LANCEMENT sur lien facture ; la veille relit le verdict
+# et ARRETE un runner deja en marche.
+#
+# Sur CE siege, l'ExecStart passait un NOMBRE DE SLOTS (14, via le drop-in
+# 40-scale-14.conf qui remplacait ExecStart= de 10-sizing.conf) et non le mot
+# `start` : la condition historique `if [ "${1:-start}" = "start" ]` y etait
+# donc FAUSSE, et la porte comme la veille etaient court-circuitees en
+# silence. La condition est desormais « pas stop » : elle vaut sur tous les
+# sieges, que l'argument soit `start`, un nombre de slots, ou rien.
+#
+# DEPUIS LE 2026-12-25, l'ExecStart de ce siege passe le MOT `start` : le
+# nombre de slots n'est plus dans la ligne de commande mais dans
+# `COURSIA_RUNNER_SLOTS` (defaut 1, plafond 2), que le wrapper resout. Aucun
+# drop-in ne redefinit plus ExecStart -- un ExecStart numerique le
+# ressusciterait (voir `pose-runner-slots.sh --check-effective`). L'historique
+# des 14 slots est donc celui du 2026-10-14, pas l'etat courant.
+#
+# Le detail de la porte, de la veille et du deployement par siege vit dans
+# scripts/ci/docker/linux-runner/persist/link-guard-boot.sh.
+if [ "${1:-start}" != "stop" ]; then
+  LANCEUR="$REPO_DIR/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
+  if [ ! -r "$LANCEUR" ]; then
+    echo "FATAL: lanceur de garde de lien facturation introuvable ($LANCEUR) -- demarrage refuse (fail-closed) ; mettre le checkout a jour." >&2
+    exit 4
+  fi
+  bash "$LANCEUR" || exit 4
+fi
+# --- PORTE DE LIEN FACTURE ET VEILLE (#28916) -- FIN ---
+
+exec "$SUPERVISE" start "$ARG"

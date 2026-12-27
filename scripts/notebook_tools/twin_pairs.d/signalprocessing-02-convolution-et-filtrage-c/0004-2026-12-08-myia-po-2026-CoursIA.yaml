@@ -1,0 +1,20 @@
+date: '2026-12-08'
+by: myia-po-2026:CoursIA
+python_sha: 770fa90d424a0148060c01c2afd667b2e01f0c8f
+csharp_sha: d1487b969ed429e94811c47108fcfb6783f5bb57
+content_python_sha: a15a49ba51352e8854b804c51fa37af90a891e5c1f917414648c06ca6b96bb55
+content_csharp_sha: 441b5ba93a660327a11c1e7bc313bf6545fabdc4e4d13afc4d1ecad6504572c5
+reason: 'Portage de la section 5 au jumeau C# (PR #31161). Les deux carnets ont ete
+  relus cellule par cellule. Les 7 cellules ajoutees sont le miroir des 7 ajoutees
+  cote Python, meme empreinte structurelle mesuree des deux cotes (+7 cellules, 3
+  code, 4 markdown, 1 exercice, 1 stub, 2 cellules code avec sorties, memes deux titres),
+  et le corps preexistant se correspond section par section. La seule divergence structurelle
+  est le compte d''assertions, 0 cote Python et 8 cote C#, difference declaree de
+  la paire -- le jumeau verifie par AssertClose, la source imprime. Executions confrontees
+  -- les grandeurs independantes du bruit sont identiques des deux cotes (raie a 0,800,
+  |H| = 0,999 / 0,936 / 0,759 / 0,508 / 0,236, energie du notch 100,00 %, residu de
+  la moyenne 1,5e-03), celles qui dependent du tirage de bruit propre a chaque carnet
+  different (97,49 % contre 97,51 % d''energie conservee, 6,0e-16 contre 6,4e-16 pour
+  le notch) et sont nommees dans les deux lectures. Jumeau execute 14 sur 14 cellules,
+  0 erreur sur kernel .net-csharp.'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: cdbccbeb01ac53afc00fa5c8504d6a59942f8e65
+csharp_sha: 5324a777237bf75c49cbc9ce83e9eeb4c1334e1e
+content_python_sha: f60cc3ab1ac50769de65d82d61911c616fc8b68a6b9fe163b2bd6206c86ddf08
+content_csharp_sha: 104ae6f7c36100edb407fb43ce23aed9766fd2d0d5b317784bb0366e073c8f4c
+reason: Python et C# calculent h_max par le meme point fixe (1 plus la precondition
+  la plus chere), affichent 6 et 5 sur g1 et g2 avec h* de 7 et 6, et disent la meme
+  chose de h_max et de h+. La cellule c3 du C# developpe plus longuement la difference
+  entre faits couverts et etats atteignables.
+audit_kind: manual

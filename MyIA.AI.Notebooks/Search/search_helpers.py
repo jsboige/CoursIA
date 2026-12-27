@@ -5,11 +5,108 @@ Module fournissant des fonctions de visualisation et d'aide
 pour les notebooks de la serie Search.
 """
 
+import warnings
+
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
 from collections import deque
 from typing import Any, Callable, Optional
+
+
+# =============================================================================
+# Representation canonique du graphe de contraintes (#30890)
+# =============================================================================
+
+class ConstraintGraph:
+    """Representation canonique d'un graphe de contraintes.
+
+    Source unique du graphe : la liste d'adjacences (neighbors) dont derivent
+    le tableau des degres, la figure matplotlib et les vues ASCII. Les trois
+    jumeaux (Python, C#, Rust) doivent produire le meme tableau de degres,
+    verifiable par le registre de conformite Rust.
+
+    Attributes:
+        variables: liste des noms de variables (noeuds).
+        domains: dict variable -> liste de valeurs possibles.
+        neighbors: dict variable -> liste de variables voisines (adjacences).
+        constraint_func: fonction (var1, val1, var2, val2) -> bool.
+
+    Example:
+        >>> graph = ConstraintGraph(
+        ...     variables=['WA', 'NT', 'SA'],
+        ...     domains={'WA': ['R', 'V'], 'NT': ['R', 'V'], 'SA': ['R', 'V']},
+        ...     neighbors={'WA': ['NT', 'SA'], 'NT': ['WA', 'SA'], 'SA': ['WA', 'NT']},
+        ...     constraint_func=lambda v1, val1, v2, val2: val1 != val2
+        ... )
+        >>> graph.degrees()
+        {'WA': 2, 'NT': 2, 'SA': 2}
+    """
+
+    def __init__(self, variables: list, domains: dict, neighbors: dict, constraint_func: Callable):
+        self.variables = variables
+        self.domains = {v: list(d) for v, d in domains.items()}
+        self.neighbors = {v: list(n) for v, n in neighbors.items()}
+        self.constraint_func = constraint_func
+
+    def degrees(self) -> dict:
+        """Calcule le degre de chaque variable (nombre de voisins).
+
+        Returns:
+            dict variable -> degre (nombre de voisins).
+        """
+        return {v: len(self.neighbors.get(v, [])) for v in self.variables}
+
+    def degree_table(self) -> str:
+        """Genere un tableau texte des degres, trie par degre decroissant.
+
+        Returns:
+            Chaine de caracteres representant le tableau des degres.
+        """
+        degs = self.degrees()
+        sorted_vars = sorted(degs.items(), key=lambda x: (-x[1], x[0]))
+        lines = ["Variable | Degre | Voisins"]
+        lines.append("|----------|-------|---------|")
+        for var, deg in sorted_vars:
+            neighbors = ", ".join(self.neighbors.get(var, []))
+            lines.append(f"| {var:8} | {deg:5} | {neighbors}")
+        return "\n".join(lines)
+
+    def constraints_list(self) -> list:
+        """Extrait la liste des paires (var1, var2) de contraintes.
+
+        Chaque paire est unique (pas de doublons) et triee alphabetiquement.
+
+        Returns:
+            Liste de tuples (var1, var2) ou var1 < var2 alphabetiquement.
+        """
+        constraints = []
+        seen = set()
+        for var in self.variables:
+            for neighbor in self.neighbors.get(var, []):
+                pair = tuple(sorted([var, neighbor]))
+                if pair not in seen:
+                    seen.add(pair)
+                    constraints.append(pair)
+        return constraints
+
+    def ascii_view(self) -> str:
+        """Genere une vue ASCII du graphe (adjacences).
+
+        Returns:
+            Chaine de caracteres representant le graphe en ASCII.
+        """
+        lines = []
+        for var in self.variables:
+            neighbors = self.neighbors.get(var, [])
+            if neighbors:
+                lines.append(f"{var} -> {neighbors}")
+            else:
+                lines.append(f"{var} -> []")
+        return "\n".join(lines)
+
+    def __repr__(self) -> str:
+        return f"ConstraintGraph(variables={self.variables}, neighbors={self.neighbors})"
 
 
 # =============================================================================
@@ -143,6 +240,23 @@ def _find_solution_path(node):
 # Visualisation de graphes CSP
 # =============================================================================
 
+# Positions geographiques canoniques de la carte d'Australie (exemple AIMA de
+# coloration de carte). Nord en haut (y > 0), ouest a gauche (x < 0) : sans ces
+# positions, ``nx.spring_layout`` produit un layout force-directed qui ne suit
+# aucune geographie et peut afficher la carte a l'envers (#30636).
+# Source unique : les carnets de la serie Search importent ce dict plutot que
+# d'en recopier une copie locale.
+AUSTRALIA_POS = {
+    "WA": (-1.5, 0.5),   # ouest, mi-latitude
+    "NT": (0.0, 1.5),    # nord (Territoire du Nord)
+    "SA": (0.0, 0.0),    # centre (hub de contraintes, degre 5)
+    "Q": (1.0, 1.5),     # nord-est (Queensland)
+    "NSW": (1.0, -0.5),  # est, mi-sud (New South Wales)
+    "V": (0.5, -1.3),    # sud-est, sous NSW (Victoria)
+    "T": (1.0, -2.3),    # ile isolee au sud (Tasmanie, degre 0)
+}
+
+
 def draw_csp_graph(variables: list, domains: dict, constraints: list,
                    assignment: dict = None,
                    title: str = "Graphe de contraintes",
@@ -161,14 +275,23 @@ def draw_csp_graph(variables: list, domains: dict, constraints: list,
         figsize: taille de la figure matplotlib.
         pos: dictionnaire optionnel {variable: (x, y)} de positions fixes.
              Si None (defaut), utilise nx.spring_layout (force-directed, non
-             geographique). Passer un dict explicite pour une carte geographique
-             (cf. CSP-1-Fundamentals Australie : positions AIMA-compatible
-             pour que NT/WA/SA/Q/NSW/V/T apparaissent a l'endroit).
+             geographique). Passer un dict explicite pour une carte geographique :
+             ``AUSTRALIA_POS`` ci-dessus est la source unique partagee par les
+             carnets de la serie (positions AIMA-compatible, nord en haut, pour
+             que NT/WA/SA/Q/NSW/V/T apparaissent a l'endroit ; #30636).
+             Le dict recu n'est jamais modifie.
 
     Raises:
         TypeError: si ``variables`` n'est pas iterable (None / str / bytes),
             si ``constraints`` n'est pas iterable (None), ou si ``pos`` n'est
             ni ``None`` ni un ``dict``.
+
+    Warns:
+        UserWarning: si ``pos`` ne couvre pas toutes les ``variables``. Les
+            variables manquantes sont alors placees par ``nx.spring_layout``,
+            donc la figure melange deux referentiels (geographique + ressort
+            force-directed) et n'est plus une carte ; l'avertissement le dit
+            plutot que de le laisser passer.
     """
     # ``variables`` doit etre iterable (list/tuple/set), pas None ni str/bytes.
     if variables is None or isinstance(variables, (str, bytes)):
@@ -204,10 +327,23 @@ def draw_csp_graph(variables: list, domains: dict, constraints: list,
     if pos is None:
         pos = nx.spring_layout(G, seed=42)
     else:
-        # Verifier que toutes les variables sont couvertes ; retomber sur
-        # spring_layout pour les variables manquantes (defensif).
+        # Ne jamais ecrire dans le dict de l'appelant : ``AUSTRALIA_POS`` est la
+        # source unique du module, et un noyau Jupyter conserve son etat d'une
+        # cellule a l'autre -- une mutation le polluerait pour toute la suite.
+        pos = dict(pos)
+        # Verifier que toutes les variables sont couvertes. Un repli silencieux
+        # melangerait deux referentiels (positions geographiques connues +
+        # ressort force-directed) et produirait une figure qui ressemble a une
+        # carte sans en etre une : c'est la famille du defaut corrige en
+        # #30636, on la signale donc bruyamment.
         missing = [v for v in variables if v not in pos]
         if missing:
+            warnings.warn(
+                f"positions canoniques incompletes : {missing} -- repli "
+                f"force-directed pour ces variables, la figure n'est plus une "
+                f"carte geographique",
+                stacklevel=2,
+            )
             fallback = nx.spring_layout(G, seed=42)
             for v in missing:
                 pos[v] = fallback[v]

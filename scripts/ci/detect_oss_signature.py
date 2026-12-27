@@ -103,7 +103,7 @@ PATTERNS = [
 
 def list_tracked_files(pathspecs: list[str]) -> list[str] | None:
     """Return the tracked paths matching any of `pathspecs`, or None on git failure."""
-    cmd = ["git", "ls-files", "--"] + pathspecs
+    cmd = ["git", "-c", "core.quotePath=false", "ls-files", "--"] + pathspecs
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=180,
                              cwd=REPO_ROOT, encoding="utf-8", errors="replace")

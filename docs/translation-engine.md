@@ -1,0 +1,71 @@
+# Moteur de traduction de CoursIA
+
+Ce document présente publiquement le moteur de traduction qui sert le corpus
+`translations/` : ce qu'il fait, ses trois couches, les langues cibles et ce qui
+le verrouille. Il ne produit aucune traduction et ne modifie ni les CSV ni le
+moteur ; l'état mesuré du corpus vit dans [`translations/README.md`](../translations/README.md).
+
+## Ce que fait le moteur
+
+Le moteur traduit les cellules de notebooks pédagogiques depuis la source
+française vers les langues cibles, en passant par des fichiers CSV de
+synchronisation. Il est livré par [`scripts/translation/translate_csv.py`](../scripts/translation/translate_csv.py),
+une copie adaptée de l'outil de traduction du jeu Argumentum
+(`tools/dnn_i18n/translate_game_rules.py` du sous-module Argumentum). Le
+détail du fork — mapping des schémas, choix retenus, leçons tirées — est
+documenté dans
+[`docs/translation/argumentum-fork-mapping.md`](translation/argumentum-fork-mapping.md).
+
+Le moteur lit un CSV `translations/<famille>/<série>.csv`, traduit les cellules
+dont la colonne cible `text_<lang>` est vide, puis réécrit le CSV avec la
+colonne traduite et son empreinte `hash_<lang>` cohérente avec les couches
+d'extraction et de synchronisation. Le modèle par défaut et les points de
+terminaison se règlent par variable d'environnement ; les clés d'API ne
+proviennent que de l'environnement.
+
+## Les trois couches
+
+| Couche | Script | Rôle |
+|---|---|---|
+| T1 — Extraction | `scripts/translation/extract_cells_to_csv.py` | Découpe chaque notebook en cellules et produit le CSV pivot `text_fr`, avec `cell_id` stable et empreinte par cellule. |
+| T2 — Synchronisation | `scripts/translation/check_translation_sync.py` | Vérifie que les CSV suivent les notebooks sources et que les colonnes cibles portent des empreintes cohérentes. |
+| T3 — Traduction | `scripts/translation/translate_csv.py` | Traduit les cellules des colonnes cibles vides et réécrit le CSV. C'est la couche verrouillée. |
+
+La liste des familles et de séries couvertes se lit dans
+[`translations/README.md`](../translations/README.md).
+
+## Les sept langues cibles
+
+L'univers des langues cibles est une source unique de vérité dans le code ;
+chaque nombre ci-dessous se relit par la commande indiquée, sans valeur
+recopiée ici.
+
+```bash
+# Univers des langues cibles (en plus du pivot fr)
+grep -n 'TARGET_LANGS =' scripts/translation/check_perimeter.py
+
+# Noms affichés par le moteur
+sed -n '/^LANG_NAMES = {/,/^}/p' scripts/translation/translate_csv.py
+```
+
+## Ce qui est verrouillé
+
+- **Activation par variable d'environnement** : le moteur refuse d'appeler une
+  API tant que `TRANSLATE_ENABLED` n'est pas activé (`1`/`true`/`yes`/`on`).
+  C'est un triple verrou avec l'option `--apply` et la présence d'une clé
+  d'API dans l'environnement.
+- **Exécution à blanc par défaut** : sans `--apply`, le moteur imprime le plan
+  de traduction (cellules à traduire par langue) sans appeler d'API et sans
+  modifier aucun fichier.
+- **Cap dur par passe** : `--max-cells` borne le nombre de traductions
+  d'une exécution.
+
+La levée du verrou relève d'une décision du mainteneur sur l'EPIC #1650 ;
+aucune traduction n'est lancée par cette page.
+
+## Renvois
+
+- État mesuré du corpus : [`translations/README.md`](../translations/README.md)
+- Mapping du fork Argumentum → CoursIA : [`docs/translation/argumentum-fork-mapping.md`](translation/argumentum-fork-mapping.md)
+- Schéma détaillé des CSV : [`scripts/translation/README.md`](../scripts/translation/README.md)
+- EPIC de traduction : [#1650](https://github.com/jsboige/CoursIA/issues/1650)

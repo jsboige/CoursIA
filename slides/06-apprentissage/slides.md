@@ -69,13 +69,35 @@ Intelligence Artificielle -- VI
 
 
 ---
+layout: two-cols
+---
 
 
-# Agent Apprenant
+# Agent apprenant
 
-- **4 modules** : performance, apprentissage, critique, générateur de problemes
-- Le module d'apprentissage ameliore le composant de performance a partir du feedback du critique
-- Le générateur de problemes suggere de nouvelles expériences pour enrichir l'apprentissage
+- Quatre composants dans l'agent :
+  - le **composant de performance** choisit les actions à partir des percepts ;
+  - le **critique** juge le comportement au regard d'un **critère de performance** fixé de l'extérieur, et renvoie une rétroaction ;
+  - le **composant d'apprentissage** modifie le composant de performance à partir de cette rétroaction ;
+  - le **générateur de problèmes** propose des actions exploratoires, pour vivre des expériences nouvelles et instructives.
+- Le critère de performance reste hors de l'agent : l'agent ne doit pas pouvoir le modifier pour se donner raison.
+
+::right::
+
+```mermaid {scale: 0.58}
+flowchart TB
+  STD[/Critère de performance/] -.-> CR[Critique]
+  CAP[Capteurs] --> CR
+  CR -- rétroaction --> AP[Composant d'apprentissage]
+  AP -- modifications --> PE[Composant de performance]
+  PE -- connaissances --> AP
+  AP -- buts d'apprentissage --> GP[Générateur de problèmes]
+  CAP --> PE
+  PE --> EFF[Effecteurs]
+  GP --> EFF
+  EFF --> ENV[(Environnement)]
+  ENV --> CAP
+```
 
 
 ---
@@ -115,8 +137,8 @@ layout: dense
   - Telle que  h ≈ f
   - À partir d’un ensemble d’apprentissage et d’un ensemble de test distinct (généralisation)
 - Ensemble de sortie
-  - Discret  Classification
-  - Continue  Régression
+  - Discret → Classification
+  - Continue → Régression
 - Simplification de l’apprentissage réel
   - Connaissances a priori ignorées
   - Suppose que les exemples sont fournis
@@ -126,27 +148,26 @@ layout: dense
 
 
 # Principes de l’apprentissage inductif
-<div class="dense-list">
+Six observations suffisent-elles à déterminer la fonction entre deux points ?
 
-- h est choisie dans un espace d’hypothèses
-  - E.g. types de fonctions (polynômes)
-  - De manière à égaler f sur l’ensemble d’apprentissage
-- h est consistante / cohérente si elle concorde avec f sur tous les exemples
-- Mesure de performances
-  - Biais : déviation par rapport à f en moyenne  espace d’hypothèses: Ex: underfitting
-  - Variance  déviations dues aux Données: Ex: Overfitting
-  - Dilemme biais-variance
-- Rasoir d’Occam
-  - On choisit l’hypothèse la plus simple consistante avec les données
-
-<div class="img-grid cols3">
-<img src="./images/img_001.png" alt="img_001.png">
-<img src="./images/img_002.png" alt="img_002.png">
-<img src="./images/img_003.png" alt="img_003.png">
+<div v-click="1" class="induction-step">
+<div><h2>Observer</h2><p>Chaque croix donne une paire entrée–sortie. Entre les croix, la valeur de la fonction reste inconnue.</p></div>
+<LearningFigure file="img_001.png" alt="Six observations, sans courbe ajustée" />
+</div>
+<div v-click="2" class="induction-step">
+<div><h2>Choisir une famille</h2><p>Une droite et un polynôme ne font pas les mêmes prédictions. Une hypothèse est <strong>cohérente</strong> si elle retrouve la valeur de chaque observation. Une famille trop rigide peut sous-ajuster les données : c’est une source de biais.</p></div>
+<LearningFigure file="img_002.png" alt="Une droite et deux courbes ajustées aux mêmes observations" />
+</div>
+<div v-click="3" class="induction-step">
+<div><h2>Départager les hypothèses</h2><p>La courbe orange passe par les observations, mais oscille entre elles. Un ajustement très flexible peut changer fortement si l’on change d’échantillon : sa variance est élevée.</p><p>À accord égal avec les données, le rasoir d’Occam invite à préférer l’hypothèse simple. On vérifie sa généralisation sur d’autres exemples.</p></div>
+<LearningFigure file="img_003.png" alt="Une quatrième hypothèse oscille fortement entre les observations" />
 </div>
 
-
-</div>
+<style>
+.induction-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 39%); align-items: center; gap: 24px; margin-bottom: 6px; font-size: 17px; line-height: 1.2; }
+.induction-step h2, .induction-step p { margin: 3px 0; }
+.induction-step img { width: auto; max-width: 100%; max-height: 106px; margin: auto; object-fit: contain; }
+</style>
 ---
 layout: dense
 ---
@@ -191,14 +212,14 @@ layout: dense
 
 - Un type de représentation pour les hypothèses
 - Logiquement équivalent à une proposition disjonctive:
-- But  (Chemin1 ∨ Chemin2 ∨ Chemin3)
+- But ⇔ (Chemin1 ∨ Chemin2 ∨ Chemin3)
 - Exemple du restaurant:
 
 <img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation" style="display:block; margin:10px auto; max-width:100%;" width="422">
 
 <!-- Frontiere de decision : arbre = decoupage orthogonal, foret = ensemble lisse -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb">2.4-Arbres-Forets-Ensembles.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a>.</p>
 
 
 ---
@@ -208,7 +229,7 @@ layout: dense
 
 - Ils peuvent exprimer toute fonction des attributs en entrée.
 - E.g. pour des fonctions booléennes:
-- table de vérité  chemin vers une feuille
+- table de vérité → chemin vers une feuille
 - Construction triviale, consistante avec les exemples:
 - un chemin pour chaque exemple, mais il ne généralisera pas
 - On préfère un arbre plus compact
@@ -221,19 +242,17 @@ layout: dense
 
 # Espace d’hypothèses
 
-- Combien d’arbres de décisions avec n attributs Booléens?
-  - = Nombre de fonctions Booléennes
-  - = Nombre de tables de vérités distinctes à 2n lignes = 22n
-  - E.g. avec 6 attributs booléens:
-  - il y a 18,446,744,073,709,551,616 arbres
-- Combien d’hypothèses purement conjonctives
-  - e.g Faim   Pluie
-  - Chaque attribut peut être positif, négatif, omis
-  - 3n  Hypothèses conjonctives distinctes
-- Espace d’hypothèses plus expressif
-  - Accroit la chance qu’une fonction cible puisse être exprimée
-  - Accroit le nombres d’hypothèses consistantes avec l’ensemble d’apprentissage
-  - Avec potentiellement de plus mauvaises prédictions
+- Combien d’arbres de décision avec $n$ attributs booléens ?
+  - autant que de fonctions booléennes,
+  - soit de tables de vérité distinctes à $2^n$ lignes : $2^{2^n}$ ;
+  - avec 6 attributs booléens : $2^{64}$, soit 18 446 744 073 709 551 616 arbres.
+- Combien d’hypothèses purement conjonctives ?
+  - par exemple $\mathit{Faim} \land \lnot\mathit{Pluie}$ ;
+  - chaque attribut peut être positif, négatif ou omis : $3^n$ hypothèses conjonctives distinctes.
+- Un espace d’hypothèses plus expressif :
+  - accroît la chance que la fonction cible puisse être exprimée ;
+  - accroît aussi le nombre d’hypothèses consistantes avec l’ensemble d’apprentissage,
+    - avec potentiellement de plus mauvaises prédictions.
 
 
 ---
@@ -244,7 +263,14 @@ layout: dense
 - But: trouver un petit arbre consistant avec les exemples
 - Idée: choisir (récursivement) l’attribut le plus important comme racine de l’arbre (du sous arbre)
 
-<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:10px auto; max-width:100%;" width="762">
+<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:8px auto 0; max-width:100%;" width="640">
+
+<div style="margin:6px auto 0; max-width:86%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">arbre = DecisionTreeClassifier(random_state=42)   # critere de purete : Gini par defaut
+arbre.fit(X_train, y_train)                       # deduit recursivement les coupures
+# accuracy mesuree dans le carnet : entrainement 1.000, test 0.918 (jeu du sein)</pre>
+</div>
 
 
 ---
@@ -259,70 +285,108 @@ layout: dense
 
 
 ---
+layout: two-cols
+---
 
 
 # Utilité de la théorie de l’information
 
-- Pour implémenter la fonction Importance dans l’algorithme d’apprentissage d’arbres de décisions
-- Entropie d’une variable aléatoire
-- Mesure du contenu informationnel
-- I(E) = I(P(v1), … , P(vn)) = Σi=1 -P(vi) log2 P(vi)
-- Pour un ensemble d’apprentissage contenant
-- p exemples positifs
-- n exemples négatifs:
-- Ex: 1 lancé de pièce  = (2/2) log2 2 = 1 bit
-- Ex: 1 dé non pipé: (6/6) log2 6 = 2.58 bits
-- Distribution uniforme  plus d’information
+- Pour implémenter la fonction `Importance` de l’algorithme d’apprentissage d’arbres de décision.
+- **Entropie d’une variable aléatoire** : mesure du contenu informationnel.
 
-<img src="./images/img_009.png" alt="img_009.png" class="img-fit">
+$$I(E) = I(P(v_1), \dots, P(v_n)) = \sum_{i=1}^{n} -P(v_i)\log_2 P(v_i)$$
+
+- Pour un ensemble d’apprentissage de $p$ exemples positifs et $n$ négatifs :
+
+$$I\!\left(\tfrac{p}{p+n}, \tfrac{n}{p+n}\right) = -\tfrac{p}{p+n}\log_2\tfrac{p}{p+n} - \tfrac{n}{p+n}\log_2\tfrac{n}{p+n}$$
+
+- Un lancer de pièce : $\frac{2}{2}\log_2 2 = 1$ bit.
+- Un dé non pipé : $\frac{6}{6}\log_2 6 \approx 2{,}58$ bits.
+- Distribution uniforme → plus d’information.
+
+::right::
+
+<img src="./images/img_009.png" alt="Entropie binaire H(X) en fonction de Pr(X = 1), maximale à 0,5" style="display:block; margin:60px auto 0; max-width:100%;">
 
 
+---
+layout: two-cols
 ---
 
 
 # Code de Huffman
 
-- En 1952 au MIT, dans le cadre d’un travail scolaire:
-- Encodage élégant de messages
-- **avec Probabilités des symboles**
-  - des puissances entières de ½
-- Construction du code:
+- En 1952 au MIT, dans le cadre d’un travail scolaire : un encodage élégant de messages,
+  - avec des probabilités de symboles en puissances entières de ½.
+- Construction du code :
 
 <div v-click="2">
 
-- **Tri des symboles selon**
-  - la fréquence
+- **trier** les symboles selon leur fréquence ;
 </div>
 
 <div v-click="3">
 
-- **Combinaison de symboles**
-  - les moins fréquents
-- Tracé d’un chemin
+- **combiner** les deux symboles les moins fréquents, et recommencer ;
+- le code d’un symbole est le **chemin** de la racine jusqu’à lui.
 </div>
 
 <div v-click="4">
 
-- ** Arbre de décision**
-  - optimal
-- encodage robuste
-- Msg.	Prob.
-- A		.125
-- B		.125
-- C		.25
-- D		.5
+- **→ Arbre de décision optimal**, encodage robuste.
+- Longueur moyenne : 1,75 bit, exactement l’entropie de la distribution, $I(\frac18, \frac18, \frac14, \frac12) = 1{,}75$ bit.
 </div>
+
+::right::
+
+<div class="huffman">
+
+```mermaid {scale: 0.9}
+flowchart TB
+  R["1"] -- 0 --> N1["0,5"]
+  R -- 1 --> D["D : 0,5"]
+  N1 -- 0 --> N2["0,25"]
+  N1 -- 1 --> C["C : 0,25"]
+  N2 -- 0 --> A["A : 0,125"]
+  N2 -- 1 --> B["B : 0,125"]
+```
+
+<div v-click="4">
+
+| Msg. | Code | Long. | Prob. | Long. × prob. |
+|:-:|:-:|:-:|:-:|:-:|
+| A | 000 | 3 | 0,125 | 0,375 |
+| B | 001 | 3 | 0,125 | 0,375 |
+| C | 01 | 2 | 0,250 | 0,500 |
+| D | 1 | 1 | 0,500 | 0,500 |
+| | | | moyenne | **1,750** |
+
+</div>
+</div>
+
+<style scoped>
+/* Arbre et table empilés dans la colonne droite : le SVG mermaid vit
+   dans un shadow root, on réduit donc son conteneur. */
+:deep(.huffman .mermaid) { zoom: 0.7; margin: 0 auto; }
+:deep(.huffman table) { font-size: 0.7em; margin: 8px auto 0; }
+</style>
+
+
 ---
 
 
 # Gain informationnel
 
-- A divise E en sous-ensembles E1, … , Ev selon leur valeurs pour A, avec v valeurs pour A
-- Gain d’information (IG) ou réduction en entropie du test sur l’attribut:
-- On choisir l’attribut avec le plus gros IG (« importance »)
-- Exemple clients / type:
-- Ensemble d’apprentissage: p = n = 6, I(6/12, 6/12) = 1 bit d’information (= pièce)
-- Clients a le IG le plus fort de tous les attributs donc il est choisi comme racine
+- L’attribut $A$ divise $E$ en sous-ensembles $E_1, \dots, E_v$ selon ses $v$ valeurs ; il reste alors à apprendre
+
+$$\operatorname{reste}(A) = \sum_{i=1}^{v} \frac{p_i+n_i}{p+n}\, I\!\left(\frac{p_i}{p_i+n_i}, \frac{n_i}{p_i+n_i}\right)$$
+
+- **Gain d’information** (IG), la réduction d’entropie apportée par le test sur $A$ : $\;IG(A) = I\!\left(\frac{p}{p+n}, \frac{n}{p+n}\right) - \operatorname{reste}(A)$.
+- On choisit l’attribut de plus grand IG (« importance »).
+- Exemple Clients / Type, avec $p = n = 6$ : $I(\frac{6}{12}, \frac{6}{12}) = 1$ bit, comme une pièce.
+  - $IG(\mathit{Clients}) = 1 - \left[\frac{2}{12} I(0,1) + \frac{4}{12} I(1,0) + \frac{6}{12} I(\frac{2}{6}, \frac{4}{6})\right] \approx 0{,}541$ bit ;
+  - $IG(\mathit{Type}) = 1 - \left[\frac{2}{12} I(\frac12, \frac12) + \frac{2}{12} I(\frac12, \frac12) + \frac{4}{12} I(\frac24, \frac24) + \frac{4}{12} I(\frac24, \frac24)\right] = 0$ bit ;
+  - *Clients* a le plus fort IG de tous les attributs : il est choisi comme racine.
 
 
 ---
@@ -346,8 +410,8 @@ layout: dense
 - Très efficace sur de nombreux problèmes
 - Dans beaucoup de cas similaire à l’expertise humaine et fournissant de meilleures performances
 - Diagnostic des cancers du sein:
-- 65%  homme
-- 72%  arbre
+- 65% ← homme
+- 72% ← arbre
 - BP: conception d’un arbre de décision pour la séparation gaz/pétrole en remplacement d’un ancien système expert.
 - Cessna a conçu un pilote automatique avec 90000 exemples et 20 attributs par exemple
 
@@ -419,7 +483,7 @@ layout: dense
 - Exemple pour un attribut couleur
 - Entrainement: 1 rouge vrai et 2 bleu faux
 - Test: 3 rouges faux et un bleu vrai
-- Remplacement par Faux  2 erreurs au lieu de 4
+- Remplacement par Faux → 2 erreurs au lieu de 4
 
 
 ---
@@ -467,7 +531,6 @@ layout: two-cols
   - sur un ensemble de test
   - comme fonction de la taille
   - de l’ensemble d’apprentissage
-  - Et parfois double-descente
 - Et parfois double-descente
 
 <div v-click="2">
@@ -505,33 +568,28 @@ layout: two-cols
 
 # Généralisation et surapprentissage
 
+<div class="dense-list">
 
-<div class="dense-list xl-dense">
+- **Du bruit** dans les exemples : deux exemples aux mêmes attributs mais de classes différentes, valeurs erronées (acquisition, traitement), erreurs d’étiquetage, attributs non pertinents.
+- Ce dernier cas mène au **surapprentissage** : avec beaucoup d’attributs, l’espace d’hypothèses permet de trouver des régularités insignifiantes dans les données.
+- **Élagage** : on supprime les nœuds insignifiants de l’arbre, par exemple pas de branche si l’IG est sous un seuil.
+- **Signifiance statistique** face à l’hypothèse nulle (l’attribut est sans rapport avec la classe), par exemple au seuil de 5 % de la déviation totale.
+- **Élagage $\chi^2$** : c’est le test du khi-deux ; sous l’hypothèse nulle, la déviation $T$ suit une loi $\chi^2$ quand $n \to \infty$ (théorème central limite).
 
-- Toute sorte de « bruits » peuvent apparaitre dans les exemples
-  - 2 exemples ont les mêmes attributs mais pas la même classe
-  - valeurs incorrectes du fait d’erreur d’acquisition ou de traitement
-  - Mauvaise classification à cause d’erreur
-  - Certains attributs ne sont pas pertinents dans la décision
-- Le dernier problème peut conduire à un surapprentissage
-  - Si l’espace des hypothèses a de nombreuses dimensions due à ses attributs, on peut trouver des régularités insignifiantes dans les données
-  - On corrige en élaguant les nœuds insignifiants de l’arbre
-  - Par exemple, si le IG est en dessous d’un seuil, pas de branche
-- Etablissement de la Signifiance statistique vis-à-vis de l’hypothèse nulle
-  - Par exemple seuil de 5% d’écart sur la déviation total
-- Elagage χ2 du nom de la distribution de la déviation
-  - = test du  « khi-deux » en statistiques
-  - Hypothèse nulle = variable indépendantes
-  - Théorème central limite: n → ∞  distribution χ2
 </div>
-
-
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb">2.5-Biais-Variance-CV-ROC.ipynb</a>.</p>
 
 ::right::
 
+$$T = \sum_{j=1}^{J} \frac{(N\hat{p}_j - N p_j)^2}{N p_j}$$
 
-<img src="./images/img_013.png" width="380">
+<div class="dense-list">
+
+- **Mesuré dans MLC-08-Theorie-PAC-Python** (deux demi-lunes, 40 exemples d’entraînement, régression logistique sur caractéristiques polynomiales) : du degré 5 au degré 7, l’accuracy d’entraînement reste à **0,925**, mais celle du test passe de **0,914** à **0,897**.
+- **Le raffinement** : une classe d’hypothèses plus riche ne garantit pas une meilleure généralisation. Ici, la complexité ajoutée ne gagne rien à l’entraînement et coûte au test.
+
+</div>
+
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a> (degré polynomial et écart train / test), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb">MLC-05-Biais-Variance-CV-ROC-Python.ipynb</a>.</p>
 
 
 ---
@@ -551,12 +609,12 @@ layout: two-cols
   - Nécessité d’un troisième ensemble: ensemble de validation
   - = Validation croisée « hold out » (cross validation)
   - Mais sous-utilisation non optimale des données
-  -  Validation croisée k-uple: batchs successifs (k tests tirés)
+  - → Validation croisée k-uple: batchs successifs (k tests tirés)
 - Choix du modèle: complexité vs précision
-  - Optimisation  Taille (degré polynôme, nœuds arbre)
+  - Optimisation ← Taille (degré polynôme, nœuds arbre)
   - Emballage: Enumération des modèles selon taille et résultats
-- Taux d’erreur  fonction de perte (Loss)
-  - F(x) = y, h(x) = y’  L(x,y,y’) = Utilité(y/x) – utilité (y’/x)
+- Taux d’erreur → fonction de perte (Loss)
+  - F(x) = y, h(x) = y’ ⇒ L(x,y,y’) = Utilité(y/x) – utilité (y’/x)
   - Ex: L(spam, non spam) >> L(non spam, spam)
   - Ex: Normes: L0/1 = seuil, L1 = abs, L2 = perte quadratique
   - Score F1 = 2* Precision * Recall / (Précision + Recall)
@@ -578,38 +636,60 @@ layout: two-cols
 
 
 ---
+layout: two-cols
+---
 
 
 # Du taux d'erreur à la perte
 
-- Perte Générale:
-- Importance de la loi de probabilité P(x,y)
-- On veut minimiser PerteGen mais P pas disponible
--  Perte empirique   (estimation dans E)
-- Causes: irréalisabilité, variabilité, bruit, complexité
-- Pénalisation de la complexité = régularisation
-- Ex: sommes des (coef)2
-- Diminution des dimensions
--  sélection d’attributs  (ex: élagage khi-2)
-- Utilisation de la même échelle (Entropie)
-- Longueur de description minimale
-- MDL = taille totale modèle + corrections données en bits
+- **Perte générale** : elle dépend de la loi de probabilité $P(x,y)$, que l'on ne connaît pas.
+- **Perte empirique** : on l'estime donc sur les exemples $E$ ($N$ exemples). Les écarts viennent de l'irréalisabilité, de la variabilité, du bruit et de la complexité.
+- **Pénalisation de la complexité**, ou **régularisation** : par exemple la somme des carrés des coefficients ; ou la réduction des dimensions, par sélection d'attributs (élagage du khi-2).
+- **Même échelle pour les deux termes** (entropie) : la **longueur de description minimale** (MDL) mesure, en bits, la taille du modèle plus celle des corrections à apporter aux données.
 
-<img src="./images/img_016.png" alt="img_016.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_017.png" alt="img_017.png" style="display:block; margin:10px auto; max-width:100%;">
+::right::
+
+<div class="loss-stack">
+
+$$\operatorname{PerteGen}_L(h) = \sum_{(x,y)} L\big(y, h(x)\big)\, P(x,y)$$
+
+$$\operatorname{PerteEmp}_{L,E}(h) = \frac{1}{N} \sum_{(x,y) \in E} L\big(y, h(x)\big)$$
+
+$$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{PerteEmp}_{L,E}(h)$$
+
+$$\operatorname{Coût}(h) = \operatorname{PerteEmp}(h) + \lambda\, \operatorname{Complexité}(h)$$
+
+$$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{Coût}(h)$$
+
+</div>
+
+<style scoped>
+:deep(.loss-stack) { margin-top: 30px; font-size: 0.86em; }
+:deep(.loss-stack p) { margin: 6px 0; }
+</style>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb">2.11-Regularisation-Sparse-LASSO.ipynb</a> (pénalisation de la complexité).</p>
 
 
 ---
+layout: two-cols
+---
 
 
 # Théorie de l'apprentissage
 
-<img src="./images/img_018.png" alt="img_018.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_019.png" alt="img_019.png" style="display:block; margin:10px auto; max-width:100%;">
+- **Apprentissage PAC** (probablement approximativement correct) : combien d'exemples pour qu'un $h$ soit bon ? Cette **complexité d'échantillonnage** croît avec la taille de l'espace d'hypothèses $\mathcal{H}$.
+- **Stationnarité** : apprentissage et test suivent la même loi $P(X, Y)$ ; des travaux récents la relâchent.
+- **Taux d'erreur** : $\mathrm{error}(h) = \sum_{x,y} L_{0/1}(y, h(x))\,P(x,y)$, que l'on veut sous $\epsilon$.
+- **Borne** : un $h$ mauvais survit à $N$ exemples indépendants avec probabilité $\le (1-\epsilon)^N$, d'où $N \ge \frac{1}{\epsilon}\left(\ln\frac{1}{\delta} + \ln\lvert\mathcal{H}\rvert\right)$. Au-delà : dimension VC.
+- **Listes de décision** : un arbre à une seule branche de conjonctions ; avec au plus $k$ littéraux, le langage $k$-DL s'apprend aussi bien que les arbres.
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb">2.8-Theorie-PAC.ipynb</a>.</p>
+::right::
+
+<img src="./images/img_018.png" alt="Définition du taux d'erreur comme perte 0/1 espérée" style="display:block; margin:40px auto 18px; max-width:100%;">
+<img src="./images/img_019.png" alt="Liste de décision du restaurant : deux tests en cascade" style="display:block; margin:10px auto; max-width:100%;">
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a>.</p>
 
 
 ---
@@ -627,10 +707,10 @@ layout: two-cols
 - Flot de gradient et analyse convexe : `GradientFlow.lean`
 </div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb">2.8b-Theorie-PAC-Lean.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb">2.8c-Borne-Temoin-Concentration.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb">2.8d-Lean-Novikoff-Convergence.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb">MLC-08b-Theorie-PAC-Lean.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb">MLC-08c-Borne-Temoin-Concentration-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb">MLC-08d-Novikoff-Convergence-Lean.ipynb</a>.</p>
 
 ---
-layout: dense
+layout: two-cols
 ---
 
 
@@ -638,33 +718,23 @@ layout: dense
 
 <div class="dense-list">
 
-- Jusqu’à présent: 1 seule hypothèse
-- Apprentissage d’ensemble = ensemble d’hypothèses
-- Si indépendantes  probabilité faible de mauvaise prédiction
-- En pratique pas indépendantes mais juste pas trop corrélées
-- Ex: Random Decision Forests: sélection aléatoire sur ensemble d’apprentissage
-- Méthode courante = Boosting
-- Apprentissage pondéré = les exemples ont un poids
-- Du coup, K-hypothèses
-- en commençant à Wj=1
-- en augmentant les poids des exemples mal classifés aux hypothèses suivantes
-- hypothèses combinées et pondérées par leurs performances
-- Ex: ADA Boost
-- Converge vers un classificateur parfait si K grand
-- Utilisation de souches de décisions (stubs)
-- = arbres à 1 nœud racine
-- Fonctionne bien (approxime le Bayesian learning)
-- Apprentissage en ligne
-- Données changent rapidement
--  Ajustement au fur et à mesure des prédictions
-- Algorithme aléatoire de majorité pondérée
-- Mesure du regret au meilleurs experts
-- et ajustement des poids pour pénaliser les mauvais experts
+- Jusqu’ici, une seule hypothèse ; l’**apprentissage d’ensemble** en combine plusieurs, peu corrélées : indépendantes, elles se tromperaient rarement ensemble.
+- **Forêts aléatoires** : chaque arbre apprend sur une sélection aléatoire des exemples.
+- **Boosting** : les exemples portent un poids, d’abord $w_j = 1$, puis augmenté pour ceux que les hypothèses précédentes classent mal ; les $K$ hypothèses sont combinées, pondérées par leur performance.
+- **AdaBoost** converge vers un classifieur parfait sur l’entraînement si $K$ est grand, même avec des **souches de décision** (arbres à un seul nœud) ; il approche bien l’apprentissage bayésien.
+- **Apprentissage en ligne**, quand les données changent vite : on ajuste au fil des prédictions. La majorité pondérée aléatoire borne le regret face au meilleur expert en pénalisant les mauvais.
+- **Mesuré dans MLC-04-Arbres-Forets-Ensembles-Python** (cancer du sein, 569 exemples, partition 70 / 30) : une forêt de 100 arbres obtient **1,000** à l’entraînement et **0,936** au test, contre **0,918** au test pour l’arbre seul sur la même partition.
+- **Le raffinement** : le vote améliore le test, mais un score d’entraînement parfait n’efface pas l’écart de généralisation.
+
 </div>
 
-<img src="./images/img_020.png" alt="img_020.png" style="display:block; margin:10px auto; max-width:100%;">
+::right::
+
+<img src="./images/img_020.png" alt="Pseudocode ADABOOST (AIMA)" style="display:block; margin:30px auto 0; max-width:100%;">
 
 <!-- Bagging = echantillons paralleles, Boosting = echantillons séquentiels ponderes -->
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
 
 
 ---
@@ -676,31 +746,39 @@ layout: section
 
 
 ---
+layout: two-cols
+---
 
 
-# Classification lineaire
+# Classification linéaire
 
-- Separer les classes par un hyperplan dans l'espace des caractéristiques
-- Fonction de decision : f(x) = sign(w . x + b)
-- Limite : ne fonctionne que si les données sont lineairement separables
+- **Classificateur linéaire** ⇔ une seule frontière de décision linéaire : on cherche à « ajuster » la droite qui sépare les classes.
+- **Équation** : $\sum_j w_j x_j = \mathbf{w}^\top \mathbf{x} = 0$, où les $w_j$ sont les **poids**. En dimension $N$, la frontière est un hyperplan de dimension $N-1$.
+- **Perceptron** : deux classes $\{-1, 1\}$ et un seuil « dur », $h(\mathbf{x}) = \operatorname{sign}(\mathbf{w}^\top \mathbf{x})$ (le biais est le poids $w_0$ d'une entrée $x_0 = 1$).
+- **Règle d'apprentissage**, une descente de gradient stochastique : $w_i \gets w_i + \alpha\,\big(y - h_{\mathbf{w}}(\mathbf{x})\big)\,x_i$.
+- Elle ne converge pas si les données ne sont pas séparables : on fait alors décroître $\alpha(t)$ avec le temps.
+- **Limites** : le seuil dur n'est pas dérivable et ne nuance rien ; le XOR n'est pas séparable.
 
-<img src="./images/img_021.png" alt="Nuage a deux classes et frontiere de decision lineaire d'erreur minimale" style="display:block; margin:10px auto; max-width:100%;" width="372">
+::right::
+
+<img src="./images/img_021.png" alt="Nuage à deux classes et frontière de décision linéaire d'erreur minimale" style="display:block; margin:60px auto 0; max-width:100%;" width="372">
 
 
 ---
 
 
-# Regression logistique
+# Régression logistique
 
-- Sortie = probabilité d'appartenance a une classe via la fonction sigmoide
-- Frontiere de decision lisse, interpretable, rapide a entrainer
-- Base des classificateurs lineaires modernes
+- **Adoucir le seuil** : la fonction logistique, ou sigmoïde, $\mathrm{Logistic}(z) = \dfrac{1}{1 + e^{-z}}$.
+- **Modèle** : $h_{\mathbf{w}}(\mathbf{x}) = \mathrm{Logistic}(\mathbf{w}\cdot\mathbf{x})$, lue comme la probabilité d'appartenir à la classe 1. Sa dérivée est simple : $g'(z) = g(z)\,\big(1 - g(z)\big)$.
+- **Règle d'apprentissage** : on minimise l'erreur quadratique (perte L2) par descente de gradient, $\mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\nabla E(\mathbf{w}_t)$, soit $w_i \gets w_i + \alpha\,\big(y - h_{\mathbf{w}}(\mathbf{x})\big)\,h_{\mathbf{w}}(\mathbf{x})\big(1 - h_{\mathbf{w}}(\mathbf{x})\big)\,x_i$.
+- **Résultats** bien meilleurs qu'avec le seuil dur : frontière lisse, interprétable et rapide à entraîner. C'est la base des classificateurs linéaires modernes.
 
-<img src="./images/img_022.png" alt="Seuil abrupt, sigmoide, et surface logistique en deux dimensions" style="display:block; margin:10px auto; max-width:100%;" width="900">
+<img src="./images/img_022.png" alt="Seuil abrupt, sigmoïde, et surface logistique en deux dimensions" style="display:block; margin:4px auto; max-width:100%;" width="540">
 
 <!-- Regression : lineaire = droite, polynomiale = courbe, risque de surapprentissage -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb">2.3-Regression-lineaire-logistique.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb">MLC-03-Regression-lineaire-logistique-Python.ipynb</a>.</p>
 
 
 ---
@@ -716,7 +794,7 @@ layout: two-cols
 - Unité de McCulloch-Pitts
 - Inspiration biologique
 - Simplification élémentaire
--  Multi-Perceptrons
+- → Multi-Perceptrons
 - Structure
 - Unités / neurones
 - Connexions / poids
@@ -724,13 +802,13 @@ layout: two-cols
 - Couches
 - Feed-Forward
 - 1 ou plusieurs couches successives
--  unités cachées
+- → unités cachées
 - Graphe orienté acyclique
 - Pas d’état interne
 - Récurrent
 - Connexions réentrantes
--  système dynamique, états stables
--  mémoire à court terme mais plus complexe à comprendre / maîtriser
+- → système dynamique, états stables
+- → mémoire à court terme mais plus complexe à comprendre / maîtriser
 </div>
 
 
@@ -749,64 +827,107 @@ layout: two-cols
 - Toutes les unités opèrent séparément
 - Pas de poids partagés
 - Apprentissage par descente de gradient
-- Wj   Wj + Err g’(in)xj
+- Wj ← Wj + Err g’(in)xj
 - Apprend sur des datasets linéairement séparable
 - vs Arbre de décision: bon sur majorité, mauvais sur restaurant
 
-<img src="./images/img_025.png" alt="img_025.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_026.png" alt="img_026.png" style="display:block; margin:10px auto; max-width:100%;">
+<div class="img-grid">
+<img src="./images/img_025.png" alt="img_025.png">
+<img src="./images/img_026.png" alt="img_026.png">
+</div>
+
+<style scoped>
+/* Deux figures empilees en pleine largeur sous six puces : la seconde
+   commencait sous le bas du canvas. Mesure : ink 0.0068 (sous le seuil par
+   defaut de 0.01, parce que l'amorce visible est etroite — le seuil ne voit
+   pas un element dont seule une bande centrale depasse). Elles passent en
+   grille deux colonnes, hauteur auto (le theme impose sinon 300 px par
+   grille, dont 180 px de vide sous une rangee de 118 px). */
+:deep(.img-grid) { height: auto !important; }
+</style>
 
 
+---
+layout: two-cols
 ---
 
 
 # Réseaux feed-forward multi-couches
-<div class="dense-list">
 
-- Structure
-- couches généralement entièrement connectées
-- Nombre d’unités cachées choisi empiriquement
-- Expressivité  Régression non linéaire
-- **Fonctions continues**
-  - avec 2 couches
-- 2 seuils  1 crète
+- **Structure** : des couches, en général entièrement connectées. Le nombre d'unités cachées se choisit empiriquement.
+- **Expressivité** : le réseau réalise une régression non linéaire.
+  - Avec **2 couches**, il approche **toute fonction continue**, avec une précision arbitraire : deux seuils opposés donnent une crête.
+  - Avec **3 couches**, **toute fonction**, même discontinue : deux crêtes croisées donnent une bosse.
+- **Niveaux d'abstraction** : ajouter des couches revient à ajouter des dimensions. La dernière couche est alors semblable à une classification par hyperplan dans l'espace qu'ont construit les couches précédentes.
 
-<div v-click="2">
+::right::
 
-- **Toute fonction avec**
-  - 3 couche
-- 2 crètes  1 bosse
-- Niveaux d’abstractions:
-- Ajouter des couches
--  ajouter des dimensions
+<img src="./images/img_027.png" alt="Réseau à couches entièrement connectées" style="display:block; margin:6px auto 8px; max-width:50%;">
+<div class="ff-row">
+<img src="./images/img_028.png" alt="Crête obtenue par deux seuils opposés">
+<img src="./images/img_029.png" alt="Bosse obtenue par deux crêtes croisées">
 </div>
+<img src="./images/img_030.png" alt="Classes non séparables dans l'entrée, séparées par un hyperplan après transformation" style="display:block; margin:8px auto 0; max-width:62%;">
 
-<div v-click="3">
+<style scoped>
+:deep(.ff-row) { display: flex; justify-content: center; gap: 10px; }
+:deep(.ff-row img) { width: 46%; }
+</style>
 
-- **Similaire à une classification**
-  - par hyperplan dans l’espace cible
 
-<div class="img-grid cols3">
-<img src="./images/img_027.png" alt="img_027.png">
-<img src="./images/img_028.png" alt="img_028.png">
-<img src="./images/img_029.png" alt="img_029.png">
-</div>
-<img src="./images/img_030.png" alt="img_030.png" class="img-fit">
-</div>
-</div>
+---
+layout: two-cols-header
 ---
 
+# Apprentissage par rétropropagation
 
-# Apprentissage par retropropagation
+::left::
 
-- **Principe** : propager l'erreur de la sortie vers les couches cachees
-- Calcul du gradient de l'erreur par la règle de la chaîne (chain rule)
-- Mise a jour des poids : W_j ← W_j - alpha * dE/dW_j
-- Permet d'entrainer des réseaux multi-couches (invention cle du deep learning)
+- **Couche de sortie**, comme un perceptron : $w_{j,k} \gets w_{j,k} + \alpha \times a_j \times \Delta_k$, avec $\Delta_k = \mathit{Err}_k \times g'(\mathit{in}_k)$.
+- **Couches cachées** : on rétropropage la « cause » de l’erreur, $\Delta_j = g'(\mathit{in}_j) \sum_k w_{j,k} \Delta_k$, puis même mise à jour. C’est la règle de la chaîne appliquée couche par couche.
+- Une procédure ad hoc, sans fondement biologique ; elle entraîne pourtant les réseaux multicouches, clé du deep learning.
 
-<img src="./images/img_031.png" alt="Pseudocode BACK-PROP-LEARNING (AIMA)" style="display:block; margin:10px auto; max-width:100%;" width="326">
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb">2.2-Descente-de-gradient.ipynb</a>.</p>
+::right::
+
+<div style="font-size:12px; line-height:1.14;">
+<pre style="margin:0; padding:4px 10px; font-size:12px; line-height:1.14; font-family:Consolas, 'Cascadia Mono', monospace; white-space:pre; border-left:3px solid #8B1A1A;"><b>fonction</b> BACK-PROP-LEARNING(exemples, réseau)
+  retourne un réseau connexionniste
+  entrées : exemples, ensemble de couples
+            (vecteur d'entrées <i>x</i>, vecteur de sortie <i>y</i>) ;
+            réseau, multicouche à <i>L</i> couches,
+            poids <i>w</i><sub><i>i,j</i></sub>, fonction d'activation <i>g</i>
+  variables locales : Δ, un vecteur d'erreurs
+                      indicé par les nœuds du réseau
+<b>répéter</b>
+  <b>pour chaque</b> poids <i>w</i><sub><i>i,j</i></sub> de réseau <b>faire</b>
+    <i>w</i><sub><i>i,j</i></sub> ← un petit nombre aléatoire
+  <b>pour chaque</b> exemple (<i>x</i>, <i>y</i>) <b>dans</b> exemples <b>faire</b>
+    /* Propager en avant : calcul des sorties */
+    <b>pour chaque</b> nœud <i>i</i> de la couche d'entrée <b>faire</b>
+      <i>a</i><sub><i>i</i></sub> ← <i>x</i><sub><i>i</i></sub>
+    <b>pour</b> <i>ℓ</i> = 2 <b>jusqu'à</b> <i>L</i> <b>faire</b>
+      <b>pour chaque</b> nœud <i>j</i> de la couche <i>ℓ</i> <b>faire</b>
+        <i>Dans</i><sub><i>j</i></sub> ← Σ<sub><i>i</i></sub> <i>w</i><sub><i>i,j</i></sub> <i>a</i><sub><i>i</i></sub>
+        <i>a</i><sub><i>j</i></sub> ← <i>g</i>(<i>Dans</i><sub><i>j</i></sub>)
+    /* Deltas en arrière, de la sortie jusqu'à l'entrée */
+    <b>pour chaque</b> nœud <i>j</i> de la couche de sortie <b>faire</b>
+      Δ[<i>j</i>] ← <i>g</i>'(<i>Dans</i><sub><i>j</i></sub>) × (<i>y</i><sub><i>j</i></sub> − <i>a</i><sub><i>j</i></sub>)
+    <b>pour</b> <i>ℓ</i> = <i>L</i> − 1 <b>jusqu'à</b> 1 <b>faire</b>
+      <b>pour chaque</b> nœud <i>i</i> de la couche <i>ℓ</i> <b>faire</b>
+        Δ[<i>i</i>] ← <i>g</i>'(<i>Dans</i><sub><i>i</i></sub>) Σ<sub><i>j</i></sub> <i>w</i><sub><i>i,j</i></sub> Δ[<i>j</i>]
+    /* Actualiser chaque poids à l'aide des deltas */
+    <b>pour chaque</b> poids <i>w</i><sub><i>i,j</i></sub> du réseau <b>faire</b>
+      <i>w</i><sub><i>i,j</i></sub> ← <i>w</i><sub><i>i,j</i></sub> + α × <i>a</i><sub><i>i</i></sub> × Δ[<i>j</i>]
+<b>jusqu'à</b> la satisfaction d'un critère d'arrêt
+<b>retourner</b> réseau</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 18.24, p. 734.</p>
+</div>
+
+<style scoped>
+.notebook-reference a { white-space: nowrap; }
+</style>
 
 
 ---
@@ -814,23 +935,50 @@ layout: two-cols
 
 # Mise en œuvre de la rétropropagation
 
-- A chaque époque on somme et on applique les mise à jour de gradients
-- Courbe d’apprentissage
-- Dataset du restaurant
-- 100 exemples
-- Convergence exacte
-- Caractéristiques
-- Bons pour les tâches de reconnaissance complexe
-- Convergence peut être lente
-- Soucis de Minima locaux / surapprentissage
-- Eviter trop de paramètres / d’unités
-- Validation croisée nécessaire
-- Algorithme du dégât de cerveau (similaire à l’élagage d’arbre)
-- Couches Dropout
-- Inverse = pavage (similaire à l’apprentissage de listes de décision)
-- Les hypothèses sont assez opaques
+<div class="dense-list">
 
-<img src="./images/img_032.png" alt="img_032.png" class="img-fit">
+- **Une époque** : on somme les mises à jour de gradient sur tous les exemples, puis on les applique.
+- **Courbe d’apprentissage** (restaurant, 100 exemples) : l’erreur d’entraînement converge exactement vers zéro. La diapositive suivante montre notre propre courbe, sur un autre jeu de données.
+- **Points forts** : bons pour les tâches de reconnaissance complexes. **Limites** : convergence parfois lente, minima locaux, surapprentissage, hypothèses assez opaques.
+- **Contre le surapprentissage** : éviter trop de paramètres ou d’unités, validation croisée, *optimal brain damage* (proche de l’élagage d’arbre), couches de dropout. À l’inverse, le pavage fait croître le réseau, comme l’apprentissage de listes de décision.
+- **Mesuré dans DL-01-Retropropagation-Python** (deux demi-lunes, 600 exemples, 3 000 itérations) : avec des poids initiaux nuls, les gradients de $W_1$ et $W_2$ sont nuls ; la perte reste à **0,6931** ($\ln 2$) et l’accuracy test à **0,500**. Avec l’initialisation de He, la perte descend à **0,1054**.
+- **Le raffinement** : la règle de mise à jour ne suffit pas, il faut aussi briser la symétrie. Avec des poids nuls et des ReLU, aucun gradient ne circule : le réseau ne fait pas mieux que le hasard.
+
+</div>
+
+<div class="retro-impl">
+<div class="retro-impl-titre"><strong>Notre implémentation</strong> · <code>DL-01-Retropropagation-Python.ipynb</code> → <code>backward()</code></div>
+<pre>dZ2 = (fwd["P"] - Y) / n      # softmax + cross-entropy combines
+dW2 = fwd["A1"].T @ dZ2
+dA1 = dZ2 @ params["W2"].T
+dZ1 = dA1 * (fwd["Z1"] &gt; 0)   # ReLU'(z) : 1 si z &gt; 0, sinon 0
+dW1 = X.T @ dZ1</pre>
+</div>
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (initialisation nulle contre initialisation de He).</p>
+
+<style>
+.retro-impl { margin-top: 8px; background: #0f172a; color: #e2e8f0; border-left: 4px solid #2563EB; border-radius: 6px; padding: 5px 12px 6px; font-size: 13px; line-height: 1.25; }
+.retro-impl strong { color: #60a5fa; }
+.retro-impl code { color: #93c5fd; background: transparent; border: none; border-radius: 0; padding: 0; font-size: 12.5px; }
+.retro-impl pre { margin: 3px 0 0; padding: 0; background: transparent; color: #e2e8f0; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; line-height: 1.22; white-space: pre; border-radius: 0; }
+</style>
+
+
+---
+
+
+# Courbe d’apprentissage : notre réseau, mesuré dans le carnet
+
+<figure class="m-0">
+<img src="./images/learning_curve_ours.png" style="display:block; margin:4px auto 0; max-width:92%;" alt="Sortie du carnet DL-01-Retropropagation-Python. À gauche, la perte d'entraînement (entropie croisée) en fonction du nombre d'itérations : 0,6165 à l'itération 0, 0,1054 à l'itération 3000. À droite, les deux demi-lunes et la frontière de décision apprise qui les sépare, précision test 0,967">
+<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
+</figure>
+
+<style>
+.fig-caption { margin-top: 4px; font-size: 14.5px; line-height: 1.3; color: #334155; text-align: center; }
+.fig-caption a { color: #8B1A1A; }
+</style>
 
 
 ---
@@ -855,7 +1003,7 @@ layout: two-cols
 
 <div v-click="3">
 
-- ** fonctionne bien car**
+- **→ fonctionne bien car**
   - le monde est hiérarchique
 - Librairies de Deep learning
 
@@ -869,6 +1017,19 @@ layout: two-cols
 
 <!-- Architecture NN : entrée → couches cachees (activation ReLU/sigmoid) → sortie -->
 </div>
+
+<style scoped>
+/* La diapo empilait texte + grille de 4 images + une image `img-fit` jusqu'a
+   1323 px de haut dans un canvas de 552 : les deux dernieres images tombaient
+   sous le champ. `dense-list` n'est definie nulle part dans le theme (classe
+   heritee du port Marp), donc le texte gardait sa taille par defaut. Ici :
+   texte condense, grille sur UNE rangee de 4 colonnes, image isolee bornee. */
+:deep(ul) { font-size: 0.74em; }
+:deep(li) { margin: 0; line-height: 1.14; }
+:deep(.img-grid) { height: 130px !important; grid-template-columns: repeat(4, 1fr) !important; }
+img { max-height: 130px !important; object-fit: contain; }
+img.img-fit { max-height: 60px !important; }
+</style>
 ---
 
 
@@ -882,8 +1043,8 @@ layout: two-cols
 - Complexes: « Pooling »
 - Noyaux de convolution
 - Appliquées sur  inputs
-- Stridingsaut d’un masque à l’autre
-- Padding Gestion des bords
+- Striding → saut d’un masque à l’autre
+- Padding → Gestion des bords
 - Couches de pooling
 - Réduction de définition
 - agrégation spatiale
@@ -891,29 +1052,59 @@ layout: two-cols
 - + normalisation
 - + mise en série
 
-<img src="./images/img_038.png" alt="img_038.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_039.png" alt="img_039.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_040.png" alt="img_040.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_041.png" alt="img_041.png" style="display:block; margin:10px auto; max-width:100%;">
+<div class="img-grid">
+<img src="./images/img_038.png" alt="img_038.png">
+<img src="./images/img_039.png" alt="img_039.png">
+<img src="./images/img_040.png" alt="img_040.png">
+<img src="./images/img_041.png" alt="img_041.png">
+</div>
 
 <!-- CNN : convolution → feature maps → pooling → couches denses → classification -->
 
+<style scoped>
+/* 16 puces puis quatre images empilees en flux vertical (chacune a sa taille
+   naturelle, le `max-width` inline ne borne que la largeur) : la diapo montait
+   a 1239 px. Les images passent en grille sur une rangee, le texte se condense. */
+:deep(ul) { font-size: 0.72em; }
+:deep(li) { margin: 0; line-height: 1.12; }
+:deep(.img-grid) { height: 100px !important; grid-template-columns: repeat(4, 1fr) !important; }
+:deep(.slidev-layout) { padding-top: 24px; padding-bottom: 16px; }
+</style>
 
+
+---
+layout: two-cols
 ---
 
 
-# Auto-Encodeurs
+# Auto-encodeurs
 
-<div class="img-grid">
-<img src="./images/img_042.png" alt="img_042.png">
-<img src="./images/img_043.png" alt="img_043.png">
+- **Auto-encodeur** : reconstruire le signal d'entrée à travers un goulot, $X \to z \to X'$ ; $z$ est une **représentation latente** de dimension réduite.
+  - Son espace latent n'est pas régulier : risque de sur-apprentissage, faibles capacités génératives.
+- **Auto-encodeur variationnel (VAE)** : viser de bonnes capacités génératives.
+  - L'encodeur produit une loi $\mathcal{N}(\mu_x, \sigma_x)$ plutôt qu'un point.
+  - Une divergence KL vers $\mathcal{N}(0, I)$ régularise l'espace latent (continuité, complétude) : on peut s'y déplacer par gradient.
+  - Perte : $\lVert x - \hat{x} \rVert^2 + \mathrm{KL}\big[\mathcal{N}(\mu_x, \sigma_x), \mathcal{N}(0, I)\big]$.
+- **Dérivation** : $p(z \mid x)$ est intraitable ; l'inférence variationnelle l'approche par $q_x(z) = \mathcal{N}(g(x), h(x))$.
+  - L'échantillonnage bloque la descente de gradient : on **reparamétrise**, $z = \sigma_x \zeta + \mu_x$ avec $\zeta \sim \mathcal{N}(0, I)$.
+
+::right::
+
+<div class="img-grid ae-grid">
+<img src="./images/img_042.png" alt="Auto-encodeur : encodeur, code z, décodeur">
+<img src="./images/img_043.png" alt="VAE : encodeur vers une loi normale, échantillonnage, décodeur">
+<img src="./images/img_044.png" alt="Espace latent régularisé : groupes continus">
+<img src="./images/img_045.png" alt="Règle de Bayes pour p(z|x)">
+<img src="./images/img_046.png" alt="Reparamétrisation dans le VAE">
+<img src="./images/img_047.png" alt="Perte du VAE après reparamétrisation">
 </div>
-<div class="img-grid">
-<img src="./images/img_044.png" alt="img_044.png">
-<img src="./images/img_045.png" alt="img_045.png">
-<img src="./images/img_046.png" alt="img_046.png">
-<img src="./images/img_047.png" alt="img_047.png">
-</div>
+
+<style scoped>
+/* Six images en grille 2 x 3 dans la colonne droite : le theme impose
+   300 px de haut a chaque `.img-grid:not(.absolute)` ; hauteur auto pour
+   que la grille se tasse et tienne dans le canvas. */
+:deep(.img-grid) { height: auto !important; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 24px; }
+</style>
 
 
 ---
@@ -921,39 +1112,40 @@ layout: two-cols
 
 # Réseaux résiduels (ResNets)
 
-<div class="dense-list xl-dense">
+Pourquoi ajouter des couches peut-il rendre un réseau plus difficile à entraîner ?
 
-- Problème:
-- Augmentation de la profondeur
--  Dégradation des performances
-- Vanishing /Exploding gradient
-- Intuition
-- Surface de perte découpée
-- F(x) = x difficile à faire converger
-- Solution:
-- Courts-circuits F(x) = x
-- Avec ou sans convolution
--  Architectures très profondes
-- Plus récemment
-- DenseNets:
-- Addition  Concaténation
-- RoR = Resnets of Resnets
-- U-Nets
-- Down+Upsampling (autoencodeur)
--  Segmentation d’image
-- Ajout de connexions résiduelles
--  Amélioration de la précision
-- V-Nets, U-Nets++ etc.
+<div v-click="1" class="resnet-frame"><div><h2>Apprendre une correction</h2><p>Une couche supplémentaire pourrait en principe recopier son entrée. Rien ne garantit que l’optimisation trouvera cette identité. Sur le schéma de droite, les classes de fonctions sont emboîtées : ajouter un bloc capable de recopier son entrée permet de conserver les solutions déjà représentables. Cela ne garantit pas que l’entraînement les trouvera.</p></div><LearningFigure file="img_048.png" alt="À gauche, classes de fonctions décalées ; à droite, classes emboîtées face à une cible étoilée" /></div>
+
+<div v-click="2" class="resnet-frame"><div><h2>Suivre les deux chemins</h2><p>À l’addition, on obtient <strong>x + F(x)</strong>. Si la correction F est nulle, l’entrée est transmise intacte. Quand les dimensions changent, une convolution 1 × 1 adapte le raccourci.</p></div><LearningFigure file="img_049.png" alt="Blocs résiduels avec raccourci identité ou projection 1 × 1" /></div>
+
+<style scoped>
+.resnet-frame { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 46%); align-items:center; gap:24px; margin-bottom:12px; font-size:17px; line-height:1.25; }
+.resnet-frame h2, .resnet-frame p { margin:3px 0; }
+.resnet-frame img { width:auto; max-width:100%; max-height:135px; margin:auto; object-fit:contain; }
+</style>
+
+---
+layout: default
+---
+
+# Connexions courtes : additionner ou concaténer ?
+
+<div class="architecture-pair">
+  <figure><LearningFigure file="img_050.png" alt="Comparaison d’un réseau simple et de ResNet" /><figcaption><strong>ResNet.</strong> Un arc court contourne un bloc ; on additionne les deux chemins.</figcaption></figure>
+  <figure><LearningFigure file="img_051.png" alt="Raccourcis imbriqués dans RoR" /><figcaption><strong>RoR.</strong> Des arcs plus longs contournent aussi des groupes de blocs.</figcaption></figure>
 </div>
 
-<div class="img-grid onerow">
-<img src="./images/img_048.png" alt="img_048.png">
-<img src="./images/img_049.png" alt="img_049.png">
-<img src="./images/img_050.png" alt="img_050.png">
-<img src="./images/img_051.png" alt="img_051.png">
-<img src="./images/img_052.png" alt="img_052.png">
-<img src="./images/img_053.png" alt="img_053.png">
+<div v-click="1" class="architecture-pair">
+  <figure><LearningFigure file="img_052.png" alt="Connexions entre les couches successives de DenseNet" /><figcaption><strong>DenseNet.</strong> Une couche concatène les caractéristiques des couches précédentes.</figcaption></figure>
+  <figure><LearningFigure file="img_053.png" alt="Encodeur et décodeur de U-Net reliés à plusieurs résolutions" /><figcaption><strong>U-Net.</strong> Encodeur-décodeur de type autoencodeur pour la segmentation d’images ; les raccourcis transmettent les détails au décodeur. Variantes : V-Net et U-Net++.</figcaption></figure>
 </div>
+
+<style scoped>
+.architecture-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; margin:12px 0 18px; }
+.architecture-pair figure { margin:0; }
+.architecture-pair img { display:block; width:100%; height:135px; object-fit:contain; }
+.architecture-pair figcaption { margin-top:4px; font-size:17px; line-height:1.25; }
+</style>
 
 
 ---
@@ -994,7 +1186,7 @@ layout: two-cols
 <div class="dense-list">
 
 - Réseaux récurrents
-- Pensées persistantes  Connexions réentrantes
+- Pensées persistantes → Connexions réentrantes
 - Peuvent être vus « dépliés »
 - Objectif= mémoire à court terme
 - Dans les signaux séquentiels
@@ -1003,8 +1195,36 @@ layout: two-cols
 - MAJ d’un état de cellule
 - Des portes (σ) contrôlent les MAJ
 - Opérations simples
-- Passe ou pas / Ajout du signal / Activation  tanh
+- Passe ou pas / Ajout du signal / Activation → tanh
 - Ex. Sujet de la phrase
+</div>
+
+<div class="img-grid">
+<img src="./images/img_055.png" alt="img_055.png">
+<img src="./images/img_056.png" alt="img_056.png">
+<img src="./images/img_057.png" alt="img_057.png">
+<img src="./images/img_058.png" alt="img_058.png">
+</div>
+
+<style scoped>
+/* 24 puces puis SEPT images empilees en flux vertical : la diapo montait a
+   1794 px, soit trois canvas. `dense-list` ne condensait rien (classe heritee
+   du port Marp, definie depuis dans styles/index.css) ; les images passent en
+   grille de 4 colonnes sur deux rangees a budget fixe. */
+:deep(ul) { font-size: 0.64em; }
+:deep(li) { margin: 0; line-height: 1.08; }
+:deep(.img-grid) { height: 80px !important; grid-template-columns: repeat(4, 1fr) !important; }
+:deep(.slidev-layout) { padding-top: 22px; padding-bottom: 14px; }
+</style>
+
+
+---
+
+
+# Réseaux récurrents - portes et variantes
+
+<div class="dense-list">
+
 - Porte 1: On oublie le précédent
 - Porte 2: On MAJ le sujet courant
 - Porte 3: On le passe en sortie pour le verbe
@@ -1012,19 +1232,71 @@ layout: two-cols
 - Simplification des portes
 - RNNs profonds
 - Interactions Observation / états latents
-- + d’expressivité Ajout de couches
+- + d’expressivité → Ajout de couches
 - Réseaux bidirectionnels
 - J’ai ___ faim, je pourrais manger un bœuf.
 - But= tirer profit du futur
 </div>
 
-<img src="./images/img_055.png" alt="img_055.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_056.png" alt="img_056.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_057.png" alt="img_057.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_058.png" alt="img_058.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_059.png" alt="img_059.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_060.png" alt="img_060.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_061.png" alt="img_061.png" style="display:block; margin:10px auto; max-width:100%;">
+<div class="img-grid">
+<img src="./images/img_059.png" alt="img_059.png">
+<img src="./images/img_060.png" alt="img_060.png">
+<img src="./images/img_061.png" alt="img_061.png">
+</div>
+
+<style scoped>
+/* Suite de la diapo precedente, scindee : 24 puces et SEPT images ne
+   tenaient pas dans un canvas de 552 px (mesure 1794 px avant correction). */
+:deep(ul) { font-size: 0.8em; }
+:deep(li) { margin: 0; line-height: 1.18; }
+:deep(.img-grid) { height: 150px !important; grid-template-columns: repeat(4, 1fr) !important; }
+</style>
+
+
+---
+layout: default
+---
+
+# Mécanisme d’attention
+
+De quelle information a-t-on besoin pour produire **ce mot-ci** ?
+
+<div v-click="1" class="attn-pair"><section><h2>Décrire une image</h2><LearningFigure file="img_062.png" alt="Zone du frisbee mise en évidence dans la photo" /><p>Pour écrire « frisbee », la région du disque est plus utile que le reste du parc.</p></section><section><h2>Traduire une phrase</h2><LearningFigure file="img_063.jpg" alt="Poids des mots anglais pour chaque mot français" /><p>Pour chaque mot français, le décodeur peut pondérer différemment les mots anglais. L’alignement n’a pas à suivre l’ordre de la phrase.</p></section></div>
+
+<div v-click="2" class="attn-pair"><section><h2>Encoder la source</h2><LearningFigure file="img_066.png" alt="Chaîne récurrente encodeur-décodeur pour la traduction" /><p>Dans le modèle récurrent de base, un état final doit résumer toute la source.</p></section><section><h2>Relire à chaque sortie</h2><LearningFigure file="img_067.png" alt="Le décodeur reçoit un contexte à chaque pas" /><p>Avec attention, le décodeur reçoit aussi un contexte propre au mot en cours. Il n’est plus limité au seul résumé final.</p></section></div>
+
+<style scoped>
+.attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; margin-bottom:10px; }
+.attn-pair h2, .attn-pair p { margin:3px 0; font-size:16px; line-height:1.2; }
+.attn-pair img { width:auto; max-width:100%; max-height:110px; margin:auto; }
+</style>
+
+---
+layout: default
+---
+
+# Attention : des poids au Transformer
+
+<div class="attn-pair attn-calculation">
+  <section><h2>Calculer les poids</h2><LearningFigure file="img_065.png" alt="Produits scalaires requête-clés et poids après softmax" /><p>Le softmax transforme les scores en poids qui totalisent 1. Exemple : les scores <strong>0 et ln(3)</strong> donnent les poids <strong>¼ et ¾</strong>.</p></section>
+  <section><h2>Construire le contexte</h2><LearningFigure file="img_068.png" alt="Somme pondérée des états de l’encodeur" /><p>Avec les valeurs <var>v</var><sub>1</sub> et <var>v</var><sub>2</sub>, le contexte de cet exemple est <strong>¼ <var>v</var><sub>1</sub> + ¾ <var>v</var><sub>2</sub></strong>. Changer la requête peut changer ces poids.</p></section>
+</div>
+
+<div v-click="1" class="attn-pair"><section><h2>Lire une tête d’attention</h2><LearningFigure file="img_064.jpg" alt="Liens d’attention entre positions d’une phrase" /><p>Un trait relie deux positions. Plusieurs têtes apprennent plusieurs pondérations, pas nécessairement la même relation.</p></section><section><h2>Lire le Transformer</h2><LearningFigure file="img_069.png" alt="Encodeur et décodeur du Transformer" /><p>Repérez l’information de position et les blocs multi-têtes. BERT reprend le côté encodeur ; GPT-2, le principe du décodeur causal. Tous deux se prêtent au transfert après préentraînement.</p></section></div>
+
+<style scoped>
+.attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; margin-bottom:8px; }
+.attn-pair section { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 43%); column-gap:10px; align-items:center; }
+.attn-pair h2 { grid-column:1 / -1; font-size:17px; margin:3px 0; }
+.attn-pair img { grid-column:2; grid-row:2; width:auto; max-width:100%; max-height:83px; margin:auto; object-fit:contain; }
+.attn-pair p { grid-column:1; grid-row:2; margin:0; font-size:15px; line-height:1.2; }
+</style>
+
+<p class="attn-references">Pour approfondir : 3Blue1Brown (Attention, Transformers) et LLM Visualization.</p>
+
+<style scoped>
+.attn-references { margin-top:8px; font-size:13px; }
+</style>
 
 
 ---
@@ -1032,127 +1304,87 @@ layout: two-cols
 ---
 
 
-# Mécanisme d'attention
+# Modèles multimodaux
 
-
-<div class="dense-list xl-dense">
-
-- Inspiration naturelle
-- Focalisation  économie de ressources
-- Principe algorithmique
-- Filtrage contextuel en sortie
-- Seq2Seq
-- Encodeur/décodeur
-- Délocalisation
-- Implémentation RNN
-- Problème: Expressivité
-- Création d’un contexte
-- Filtrage de proximité
-- Transformers
-- Construits sur le MA
-- Encodage positionnel
-- Auto-attention multi-tête
-- Produit scalaire
-- Transfer learning
-- Modèles agnostiques pré-entraînés
-- Exemples NLP
-- Bert (Google)
-- GPT-2 (Open AI)
-- Vulgarisation
-- 3Blue1Brown
-- Attention
-- Tranformers
-- LLM VIzualisation
-
-</div>
-
+- **Combiner plusieurs modalités** : texte et image, mais aussi 3D ou audio. Il faut des jeux de données qui fournissent ces combinaisons, par exemple des images légendées.
+- **Un encodeur par modalité** : chacun projette sa modalité dans un espace de plongement commun.
+- **Entraînement** : on rapproche les plongements des paires associées (une image et sa légende) et l'on éloigne les autres ; c'est l'apprentissage contrastif de CLIP.
+- Les encodeurs obtenus sont **réutilisables**, par exemple pour conditionner par du texte un modèle de diffusion (slide suivante).
 
 ::right::
 
+<img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="display:block; margin:24px auto 16px; max-width:96%;">
+<img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="display:block; margin:0 auto; max-width:90%;">
 
-<img src="./images/img_062.png" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_063.jpg" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_064.jpg" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_065.png" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_066.png" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_067.png" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_068.png" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
-<img src="./images/img_069.png" style="display:block; width:100%; max-height:44px; object-fit:contain; margin:2px auto;">
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
 
 
 ---
-
-
-# Modèles multimodaux
-
-- Combinaison de plusieurs modalités
-- E.g. Texte + Image, 3D, Audio etc.
-- Datasets fournissant les combinaisons
-- Encodeurs
-- Dans les modalités respectives
-- Entrainement
-- Rapprochement des embeddings
-- Encodeurs réutilisables
-
-<div class="img-grid">
-<img src="./images/img_070.png" alt="img_070.png">
-<img src="./images/img_071.png" alt="img_071.png">
-</div>
-
-
+layout: two-cols
 ---
 
 
 # Modèles de diffusion
 
-<div class="img-grid">
-<img src="./images/img_072.png" alt="img_072.png">
-<img src="./images/img_073.png" alt="img_073.png">
-<img src="./images/img_074.png" alt="img_074.png">
-</div>
+- **Diffusion simple**, un modèle bayésien :
+  - on ajoute pas à pas un bruit gaussien, $q(x_t \mid x_{t-1}) = \mathcal{N}\big(x_t ; \sqrt{1-\beta_t}\, x_{t-1}, \beta_t I\big)$, selon un calendrier de variance $\beta_t$ ;
+  - on apprend l'approximation inverse, $p_\theta(x_{t-1} \mid x_t) = \mathcal{N}\big(x_{t-1} ; \mu_\theta(x_t, t), \Sigma_\theta(x_t, t)\big)$, par un prédicteur du bruit conditionné par le niveau de bruit (des travaux récents montrent que ce conditionnement n'est pas toujours nécessaire) ; comme pour le VAE, la perte est une divergence KL ;
+  - le réseau est un auto-encodeur U-Net à blocs ResNet, avec des blocs d'attention et un encodage positionnel de $t$.
+- **Modèles de diffusion latents** (Stable Diffusion) : un encodeur de texte (CLIP) ; un débruiteur U-Net, avec son ordonnanceur, qui travaille dans un espace latent d'image ; un VAE qui encode vers cet espace et en décode ; le texte conditionne le débruiteur par attention croisée.
+
+::right::
+
+<img src="./images/img_072.png" alt="Chaîne de diffusion : bruitage q et débruitage appris p" style="display:block; margin:16px auto 12px; max-width:96%;">
+<img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="display:block; margin:0 auto 12px; max-width:86%;">
+<img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="display:block; margin:0 auto; max-width:62%;">
+
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb">3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb">3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb</a>.</p>
+
+<style scoped>
+:deep(ul) { font-size: 0.86em; }
+:deep(ul ul) { font-size: 1em; }
+</style>
 
 
 ---
+layout: two-cols
+---
 
 
-# Graphs Neural Networks (GNNs)
+# Réseaux de neurones de graphes
 
-<div class="dense-list xl-dense">
+- **Graphe** $G = (V, E)$ : le GNN opère sur sa structure, par exemple pour classer les nœuds ($\mathbf{x}_v \to t_v$).
+- Chaque nœud $v$ porte des caractéristiques $\mathbf{x}_v$ et un **plongement** $\mathbf{h}_v$, calculé en agrégeant ses voisins. L'agrégation itérée est une contraction : elle converge vers un point fixe (théorème de Banach). La sortie $\mathbf{o}_v$ dépend de $\mathbf{h}_v$ et de $\mathbf{x}_v$ ; la perte s'optimise par descente de gradient.
+- **Variantes** :
+  - abandonner le point fixe pour des couches distinctes, plus flexibles (MLP) ;
+  - **DeepWalk** apprend le plongement : des marches aléatoires traitées comme des phrases (skip-grams, comme Word2Vec), avec un softmax hiérarchique ;
+  - **GraphSAGE** : DeepWalk ne s'adapte pas aux nœuds nouveaux, d'où l'agrégation du voisinage (moyenne, max-pooling).
+- **Bibliothèques** : PyTorch Geometric, Deep Graph Library, tf_geometric.
 
-- Graphes G = (V,E)
-- GNN opère sur la structure de G
-- Ex: Classification des noeuds: Xv  Tv
-- Caractéristiques x de v, Plongement h de v:
--  agrégation =Contraction itérative (Banach)
-- GNN opérant sur h et x
-- Perte optimisée (GD)
-- Variantes
-- Point fixe abandonné
--  Couches distinctes plus flexibles (MLPs)
-- DeepWalk (plongement appris)
-- Random Walk  skip-grams (~Word2Vec)
-- Softmax hiérarchique (optimisation)
-- GraphSage
--  DeepWalk pas adaptatif
-- Solution: Agrégation de voisinage
-- Ex: Moyenne, MaxPooling
-- Librairies
-- PyTorch Geometric
-- Deep Graph Library
-- tf_geometric
+::right::
+
+<div class="gnn-formulas">
+
+$$\mathbf{h}_v = f\big(\mathbf{x}_v, \mathbf{x}_{co[v]}, \mathbf{h}_{ne[v]}, \mathbf{x}_{ne[v]}\big) \qquad \mathbf{o}_v = g(\mathbf{h}_v, \mathbf{x}_v)$$
+
+$$\mathbf{H}^{t+1} = F(\mathbf{H}^t, \mathbf{X}) \qquad \mathit{loss} = \sum_{i=1}^{p} (\mathbf{t}_i - \mathbf{o}_i)$$
+
 </div>
 
-<div class="img-grid cols3">
-<img src="./images/img_075.png" alt="img_075.png">
-<img src="./images/img_076.png" alt="img_076.png">
-<img src="./images/img_077.png" alt="img_077.png">
-<img src="./images/img_078.png" alt="img_078.png">
-<img src="./images/img_079.png" alt="img_079.png">
-<img src="./images/img_080.png" alt="img_080.png">
-<img src="./images/img_081.png" alt="img_081.png">
-<img src="./images/img_082.png" alt="img_082.png">
-<img src="./images/img_083.png" alt="img_083.png">
+<div class="gnn-row">
+<img src="./images/img_083.png" alt="Passage de messages : chaque nœud agrège les messages de ses voisins">
+<img src="./images/img_081.png" alt="Pseudocode de GraphSAGE : agrégation puis concaténation, couche par couche">
 </div>
+<img src="./images/img_080.png" alt="Plongements de nœuds appris, projetés en deux dimensions" style="display:block; margin:6px auto 0; max-width:80%;">
+
+<style scoped>
+:deep(ul) { font-size: 0.86em; }
+:deep(ul ul) { font-size: 1em; }
+:deep(.gnn-formulas) { font-size: 0.74em; margin-top: 6px; }
+:deep(.gnn-formulas p) { margin: 2px 0; }
+:deep(.gnn-row) { display: flex; justify-content: center; align-items: center; gap: 10px; }
+:deep(.gnn-row img) { width: 46%; max-height: 150px; object-fit: contain; }
+</style>
 
 
 ---
@@ -1182,15 +1414,15 @@ layout: section
 
 # Modèles non paramétriques
 
-- Decision trees and neural nets are a kind of model-based learning
-- We take the training instances and use them to build a model of the mapping from inputs to outputs
-- This model (e.g., a decision tree) can be used to make predictions on new (test) instances
-- Another option is to do instance-based learning
-- Save all (or some subset) of the instances
-- Given a test instance, use some of the stored instances in some way to make a prediction
-- Instance-based methods:
-- Nearest neighbor and its variants
-- Support vector machines
+- **Arbres de décision et réseaux de neurones** relèvent de l’apprentissage fondé sur un *modèle*
+  - on prend les instances d’entraînement et on s’en sert pour construire un *modèle* de la correspondance entrées → sorties
+  - ce modèle (par ex. un arbre de décision) sert à faire des prédictions sur de nouvelles instances (test)
+- **Autre option : l’apprentissage fondé sur les *instances***
+  - sauvegarder toutes les instances (ou un sous-ensemble)
+  - devant une instance de test, utiliser certaines des instances mémorisées pour faire une prédiction
+- **Méthodes fondées sur les instances :**
+  - plus proche voisin et ses variantes
+  - machines à vecteurs de support (SVM)
 
 
 ---
@@ -1198,100 +1430,108 @@ layout: section
 
 # Plus proche voisin
 
-- Plus proche voisin simple :
-- Sauvegarder toutes les instances d’entraînement Xi = (Ci, Fi) in T
-- Etant donnée une nouvelle instance de test Y, trouver l’instance Xj qui est la plus proche de Y
-- Prédire la classe Cj
-- Qu’est-ce que “proche” veut dire?
-- En pratique: distance Euclidienne dans l’espace des caractéristiques
-- = Distance de Minkowski Lp avec P = 2
-- Alternatives:
-- distance Manhattan,
-- Hamming (Booléen)
--  # de caractéristiques différentes
-- Ou tout autre métrique sophistiquée
-- La Normalisation peut être importante (moyenne et écard type - l’échelle a un impact)
-- You can make anything up, so long as it respects the Triangular Inequality
-- Ex: Mahalanobis (covariance entre dimension)
+- **Plus proche voisin simple :**
+  - sauvegarder toutes les instances d’entraînement $X_i = (C_i, F_i)$ dans $T$
+  - étant donnée une nouvelle instance de test $Y$, trouver l’instance $X_j$ qui est la plus proche de $Y$
+  - prédire la classe $C_j$
+- **Qu’est-ce que « proche » veut dire ?**
+  - en pratique : distance euclidienne dans l’espace des caractéristiques
+    - = distance de Minkowski $L_p$ avec $p = 2$
+  - alternatives :
+    - distance de Manhattan ;
+    - Hamming (booléen) → nombre de caractéristiques différentes ;
+    - ou toute autre métrique sophistiquée :
+      - la normalisation peut être importante (moyenne et écart type — l’échelle a un impact) ;
+      - on peut inventer ce que l’on veut, tant que l’inégalité triangulaire est respectée (ex. : Mahalanobis, covariance entre dimensions)
 
 
 ---
-
-
-# Nearest Neighbor Example:Run Outside (+) or Inside (-)
-
-- Humidity
-- Temperature
-- 0
-- 100
-- 0
-- 100
-- +
-- +
-- +
-- +
-- -
-- -
-- -
-- -
-- -
-- -
-- -
-- +
-- +
-- Noisy data
-- Not linearly separable
-- ?
-- ?
-- ?
-- ?
-- -
-- -
-- ?
-- ?
-- ?
-- +
-
-
----
-layout: dense
+layout: two-cols-header
 ---
 
+# Plus proche voisin, exemple : dehors (+) ou dedans (−) ?
 
-# K-Nearest Neighbor
-<div class="dense-list">
+::left::
 
-- What if the data is noisy?
-- Generalize to k-nearest neighbor
-- Find the k closest training instances to Y
-- Use majority voting to predict the class label of Y
-- Better yet: use weighted (by distance) voting to predict the class label
-- Choosing K:
-- Avoid ties: choose k to be odd!
-- K too low: overfitting the model
-- K too high: underfitting the model
-- Limites: malédiction de la dimensionalité
-- En grande dimension, les voisins ne sont plus proche du tout.
-- Speed considerations:
-- Can we use binary trees to speed up search? Arbres k-d
-- Mais limites
-- Ok dimension 10 avec des 1000ers d’exemple, dimension 20 avec des millions
--  Hachage sensible à l’emplacement (Locally Sensitive Hash)  projections probabilisée
-- Regression par les k-plus proches voisins
-- 2 voisins = Manières de relier les points
-- Mieux: moyenne ou regression sur k-voisins
-- Mieux: un noyau pour pondérer les poids des voisins
--  idée reprise par les SVMs
-
-<div class="img-grid">
-<img src="./images/img_084.png" alt="img_084.png">
-<img src="./images/img_085.png" alt="img_085.png">
+<div class="knn-plot">
+<svg viewBox="0 0 440 352" role="img" aria-label="Nuage de points : humidité en fonction de la température ; exemples + dehors, − dedans, et sept journées ? à classer" style="display:block; width:100%; max-width:438px; height:auto; margin:0 auto;">
+  <rect x="50" y="10" width="374" height="302" rx="8" fill="#F1F5F9" />
+  <line x1="60" y1="300" x2="414" y2="300" stroke="#334155" stroke-width="2" />
+  <line x1="60" y1="300" x2="60" y2="16" stroke="#334155" stroke-width="2" />
+  <text x="60" y="324" text-anchor="middle">0</text>
+  <text x="394.5" y="324" text-anchor="middle">100</text>
+  <text x="52" y="32" text-anchor="end">100</text>
+  <text x="52" y="304" text-anchor="end">0</text>
+  <text class="knn-axis-title" x="227" y="347" text-anchor="middle">Température</text>
+  <text class="knn-axis-title" transform="translate(21 170) rotate(-90)" text-anchor="middle">Humidité</text>
+  <defs>
+    <g id="knn-plus"><path d="M-7 0 H7 M0 -7 V7" stroke="#F1F5F9" stroke-width="7" stroke-linecap="round" fill="none" /><path d="M-7 0 H7 M0 -7 V7" stroke="#b45309" stroke-width="3.2" stroke-linecap="round" fill="none" /></g>
+    <g id="knn-moins"><path d="M-6 0 H6" stroke="#F1F5F9" stroke-width="7" stroke-linecap="round" fill="none" /><path d="M-6 0 H6" stroke="#1e3a8a" stroke-width="3.2" stroke-linecap="round" fill="none" /></g>
+  </defs>
+  <use href="#knn-plus" x="185.7" y="277.5" />
+  <use href="#knn-plus" x="258.3" y="237.9" />
+  <use href="#knn-plus" x="238.5" y="178.5" />
+  <use href="#knn-plus" x="330.9" y="257.7" />
+  <use href="#knn-plus" x="132.9" y="231.3" />
+  <use href="#knn-plus" x="113.1" y="290.7" />
+  <use href="#knn-plus" x="337.5" y="46.5" />
+  <use href="#knn-moins" x="104.1" y="59.7" />
+  <use href="#knn-moins" x="242.7" y="46.5" />
+  <use href="#knn-moins" x="381.3" y="72.9" />
+  <use href="#knn-moins" x="374.7" y="231.3" />
+  <use href="#knn-moins" x="407.6" y="297.3" />
+  <use href="#knn-moins" x="163.5" y="237.9" />
+  <use href="#knn-moins" x="170" y="171.9" />
+  <use href="#knn-moins" x="104.1" y="231.3" />
+  <use href="#knn-moins" x="97.5" y="198.3" />
+  <text class="knn-q" x="309.6" y="230.6" text-anchor="middle">?</text>
+  <text class="knn-q" x="335.9" y="92" text-anchor="middle">?</text>
+  <text class="knn-q" x="197.3" y="223.9" text-anchor="middle">?</text>
+  <text class="knn-q" x="401.9" y="191" text-anchor="middle">?</text>
+  <text class="knn-q" x="144.5" y="283.9" text-anchor="middle">?</text>
+  <text class="knn-q" x="118.1" y="191" text-anchor="middle">?</text>
+  <text class="knn-q" x="210.6" y="52.4" text-anchor="middle">?</text>
+</svg>
 </div>
 
-<!-- Clustering : données brutes → k-means/DBSCAN → groupes identifies -->
+::right::
+
+- **+ dehors, − dedans** : chaque point est une journée d'entraînement, décrite par deux attributs, l'humidité (vertical) et la température (horizontal).
+- **?** : sept journées sans étiquette, à classer par leur voisin le plus proche.
+- **Données bruitées** : des points de classes opposées se côtoient un peu partout dans le plan.
+- **Non linéairement séparables** : aucune droite ne sépare les + des −.
+- **Règle** : pour une journée « ? », on prend la classe de l'exemple d'entraînement le plus proche dans le plan.
+
+<style>
+.knn-plot text { font-size: 16px; fill: #0f172a; }
+.knn-plot .knn-axis-title { font-size: 18px; }
+.knn-plot .knn-q { font-size: 27px; font-weight: 700; fill: #7b2d8e; }
+</style>
 
 
-</div>
+---
+layout: two-cols
+---
+
+
+# K plus proches voisins
+
+- **Données bruitées** : on généralise aux $k$ plus proches voisins. On cherche les $k$ exemples d'entraînement les plus proches de $Y$, et l'on prédit sa classe par vote majoritaire, ou mieux, par un vote pondéré par la distance.
+- **Choisir $k$** : impair, pour éviter les égalités ; trop petit, le modèle surapprend ; trop grand, il sous-apprend.
+- **Limite : la malédiction de la dimension.** En grande dimension, les voisins ne sont plus proches du tout.
+- **Vitesse** : les arbres k-d accélèrent la recherche, jusqu'à la dimension 10 environ avec des milliers d'exemples, ou 20 avec des millions. Au-delà, le hachage sensible à la localité (LSH) projette les données au hasard.
+- **Régression par les $k$ plus proches voisins** : relier deux voisins ne suffit pas ; on fait mieux en moyennant ou en régressant sur $k$ voisins, et mieux encore en pondérant les voisins par un noyau, idée reprise par les SVM.
+
+::right::
+
+<img src="./images/img_085.png" alt="Quatre régressions non paramétriques : relier les points, moyenne et régression sur k voisins, régression pondérée localement" style="display:block; margin:24px auto 12px; max-width:78%;">
+<img src="./images/img_084.png" alt="Noyau quadratique de pondération des voisins" style="display:block; margin:0 auto; max-width:58%;">
+
+<style scoped>
+:deep(ul), :deep(ol) { font-size: 0.84em; }
+</style>
+
+
 ---
 
 
@@ -1412,7 +1652,7 @@ $$y_i(w \cdot x_i + b) \geq 1 \quad \forall i$$
 
 <!-- SVM : hyperplan optimal, vecteurs supports sur la marge maximale -->
 
-<img src="./images/img_086.png" alt="Astuce du noyau : donnees non separables projetees en surface de decision" style="display:block; margin:10px auto; max-width:100%;" width="526">
+<img src="./images/img_086.png" alt="Astuce du noyau : données non séparables projetées en surface de décision" style="display:block; margin:6px auto 0; max-width:100%;" width="470">
 </div>
 ---
 
@@ -1421,11 +1661,11 @@ $$y_i(w \cdot x_i + b) \geq 1 \quad \forall i$$
 
 Pour les données **non linéairement séparables**, le **kernel trick** projette implicitement dans un espace de grande dimension :
 
-| Noyau | Formule K(x, z) | Usage |
+| Noyau | Formule $K(x, z)$ | Usage |
 |-------|-----------------|-------|
-| **Polynomial** | (x · z + c)^d | Frontières polynomiales |
-| **RBF (Gaussien)** | exp(−‖x−z‖²/2σ²) | Classification généraliste |
-| **Sigmoïde** | tanh(α x·z + c) | Analogue réseau de neurones |
+| **Polynomial** | $(x \cdot z + c)^d$ | Frontières polynomiales |
+| **RBF (Gaussien)** | $\exp\left(-\lVert x - z \rVert^2 / 2\sigma^2\right)$ | Classification généraliste |
+| **Sigmoïde** | $\tanh(\alpha\, x \cdot z + c)$ | Analogue réseau de neurones |
 
 Le calcul dans l'espace projeté se fait **sans projeter explicitement** (astuce du noyau).
 
@@ -1465,183 +1705,236 @@ layout: section
 
 
 ---
-layout: dense
+layout: two-cols-header
 ---
-
 
 # Apprentissage et logique
-<div class="dense-list">
 
-- Jusque là: fonction (input)  outputs
-- Exploration dans l’espace d’hypothèses
-- Ici: utilisation de la connaissance a priori
-- = FOL théories et ontologies
-- Hypothèses, exemples, classes = KB
-- Ex restaurant: définition extensive: ∀ r WillWait(r) ⇔ Patrons (r, Some) ∨ Patrons (r, Full ) ∧ Hungry(r) ∧ Type(r,French)∨ Patrons (r, Full ) ∧ Hungry(r) ∧ Type(r,Thai )…
-- Pb: faux positifs / negatives  inconsistences
-- possibilité = Apprentissage par élimination d’hypothèses
-- Mais complexe  méthodes plus économiques
-- Exploration de la meilleure hypothèses courante
-- Idée = maintenir une hypothèse unique ajustée
-- Ajouts = généralisation
-- relaxer des conditions ou ajout de disjoints
-- Suppression = spécialisation
-- Ajout de conditions ou suppression de disjoints
-- Pb: vérification répétée des exemples, et espace à explorer (backtracking)
+::left::
 
-<img src="./images/img_087.png" alt="img_087.png" class="img-fit">
+<div class="fol73">
 
+- **Jusque-là** : fonction (entrée) → sorties
+  - exploration dans l’espace d’hypothèses
+- **Ici** : utilisation de la connaissance a priori
+  - = théories FOL et ontologies
+  - hypothèses, exemples, classes = base de connaissances
+    - Ex restaurant, définition extensive : $\forall r\; \mathit{WillWait}(r) \Leftrightarrow \mathit{Patrons}(r,\mathit{Some}) \vee \mathit{Patrons}(r,\mathit{Full}) \wedge \mathit{Hungry}(r) \wedge \mathit{Type}(r,\mathit{French}) \vee \mathit{Patrons}(r,\mathit{Full}) \wedge \mathit{Hungry}(r) \wedge \mathit{Type}(r,\mathit{Thai}) \ldots$
+  - Pb : faux positifs / négatifs → incohérences
+    - possibilité = apprentissage par élimination d’hypothèses
+    - mais complexe → méthodes plus économiques
+- **Exploration de la meilleure hypothèse courante**
+  - idée = maintenir une hypothèse unique ajustée
+  - ajouts = généralisation
+    - relâcher des conditions ou ajouter des disjonctions
+  - suppression = spécialisation
+    - ajouter des conditions ou supprimer des disjonctions
+  - Pb : vérification répétée des exemples, et espace à explorer (retour arrière)
 
 </div>
+
+::right::
+
+<div style="font-size:12px; line-height:1.16;">
+<pre style="margin:0; padding:4px 10px; font-size:12px; line-height:1.16; font-family:Consolas, 'Cascadia Mono', monospace; white-space:pre; border-left:3px solid #8B1A1A;"><b>fonction</b> CURRENT-BEST-LEARNING(exemples, <i>h</i>)
+  retourne une hypothèse ou ÉCHEC
+  <b>si</b> exemples est vide <b>alors retourner</b> <i>h</i>
+  <i>e</i> ← PREMIER(exemples)
+  <b>si</b> <i>e</i> est cohérent avec <i>h</i> <b>alors</b>
+    <b>retourner</b> CURRENT-BEST-LEARNING(RESTE(exemples), <i>h</i>)
+  <b>sinon si</b> <i>e</i> est un faux positif pour <i>h</i> <b>alors</b>
+    <b>∀</b> <i>h'</i> ∈ spécialisations(<i>h</i>) cohérente avec les exemples déjà vus <b>faire</b>
+      <i>h''</i> ← CURRENT-BEST-LEARNING(RESTE(exemples), <i>h'</i>)
+      <b>si</b> <i>h''</i> ≠ ÉCHEC <b>alors retourner</b> <i>h''</i>
+  <b>sinon si</b> <i>e</i> est un faux négatif pour <i>h</i> <b>alors</b>
+    <b>∀</b> <i>h'</i> ∈ généralisations(<i>h</i>) cohérente avec les exemples déjà vus <b>faire</b>
+      <i>h''</i> ← CURRENT-BEST-LEARNING(RESTE(exemples), <i>h'</i>)
+      <b>si</b> <i>h''</i> ≠ ÉCHEC <b>alors retourner</b> <i>h''</i>
+  <b>retourner</b> ÉCHEC</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 19.2, p. 771.</p>
+</div>
+
+<style>
+.fol73 { font-size: 0.88em; }
+.fol73 ul > li { line-height: 1.20; margin: 0.05em 0; }
+</style>
 ---
-layout: dense
+layout: two-cols
 ---
 
 
 # Exploration à moindre engagement
-<div class="dense-list">
 
-- Principe d’élimination  incrémental
-- On part des hypothèses h1 ∨ h2 ∨. . . ∨ hn
-- On élimine les mauvais candidats pour maintenir l’espace de version
-- Pb = taille de l’espace de version
-- partiellement ordonné alors on ne garde que les bornes S et G
-- Apprentissage des bornes
-- =Version Space learning
-- On démarre avec S = \{False\} et G = \{True\}
-- On ajoute les exemples en gérant faux positifs et négatifs pour G et S
-- 0, 1 ou plusieurs hypothèses résultantes
-- Problèmes:
-- bruit  collapse (0),
-- illimités = disjonctions simples, cardinalité forte
-- Pb des disjonctions
--  on met des limites
-- + hiérarchie de généralisation
-- **WaitEstimate(x, 30-60) ∨ WaitEstimate(x,>60)**
-  -  LongWait (x)
+- **Principe d'élimination**, incrémental : on part de la disjonction des hypothèses $h_1 \lor h_2 \lor \dots \lor h_n$ et l'on **élimine** les mauvais candidats ; ce qui reste forme l'**espace des versions**.
+- **Problème : sa taille.** L'espace étant partiellement ordonné, on n'en garde que les deux bornes : $S$, la plus spécifique, et $G$, la plus générale.
+- **Apprentissage des bornes** (*version space learning*) : on démarre avec $S = \lbrace \mathit{False} \rbrace$ et $G = \lbrace \mathit{True} \rbrace$. Chaque exemple, faux positif ou faux négatif, resserre $G$ ou $S$ ; il reste zéro, une ou plusieurs hypothèses.
+- **Limites** : le bruit fait s'effondrer l'espace (plus aucune hypothèse) ; avec des disjonctions illimitées, la cardinalité explose. On restreint donc les disjonctions, par exemple par une hiérarchie de généralisation :
+  $\mathit{WaitEstimate}(x, 30\text{–}60) \lor \mathit{WaitEstimate}(x, {>}60) \Leftrightarrow \mathit{LongWait}(x)$.
 
-<div class="img-grid">
-<img src="./images/img_088.png" alt="img_088.png">
-<img src="./images/img_089.png" alt="img_089.png">
-</div>
+::right::
+
+<img src="./images/img_089.png" alt="Espace des versions : bornes S et G, exemples positifs et négatifs" style="display:block; margin:24px auto 14px; max-width:62%;">
+<img src="./images/img_088.png" alt="Pseudocode VERSION-SPACE-LEARNING et VERSION-SPACE-UPDATE" style="display:block; margin:0 auto; max-width:96%;">
+
+<style scoped>
+:deep(ul), :deep(ol) { font-size: 0.86em; }
+:deep(li .katex) { font-size: 1em; }
+</style>
 
 
-</div>
 ---
 
 
 # Apprentissage et connaissance
 
-<div class="dense-list">
-
-- Relation en hypothèses et exemples:
-- Hypothèses ∧ Descriptions |= Classifications
-- Rasoir d’Occam  écarter l’énumération
-- Comment tirer parti de l’expérience?
-- Parfois 1 exemple suffit (ex: brochette)
-- Apprentissage par l’explication (EBL)
-- Hypothèse ∧ Descriptions |= Classifications
-- Contexte |= Hypothèse
-- Connaissance sémantique (ex: La langue du pays est attendue, la densité est constante, pas le poids etc.).
-- Apprentissage par la pertinence (RBL)
-- Hypothèse ∧ Descriptions |= Classifications
-- Contexte ∧ Descriptions ∧ Classifications |= Hypothèse
-- Apprentissage d’un diagnostique
--  apprentissage inductif à base de connaissances (KBIL)
-- Contexte ∧ Hypothèse ∧ Descriptions |= Classifications
-- Programmation logique inductive (taille de l’espace d’hypothèses réduite) + hypothèses en FOL
-</div>
+- **Relation en hypothèses et exemples :**
+  - $\text{Hypothèses} \land \text{Descriptions} \models \text{Classifications}$
+  - rasoir d’Occam → écarter l’énumération
+- **Comment tirer parti de l’expérience ?**
+  - parfois 1 exemple suffit (ex. : brochette)
+    - apprentissage par l’explication (EBL) : $\text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$, $\text{Contexte} \models \text{Hypothèse}$
+  - connaissance sémantique (ex. : la langue du pays est attendue, la densité est constante, pas le poids, etc.)
+    - apprentissage par la pertinence (RBL) : $\text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$, $\text{Contexte} \land \text{Descriptions} \land \text{Classifications} \models \text{Hypothèse}$
+  - apprentissage d’un diagnostic
+    - → apprentissage inductif à base de connaissances (KBIL) : $\text{Contexte} \land \text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$
+    - programmation logique inductive (taille de l’espace d’hypothèses réduite) + hypothèses en FOL
 
 
 ---
-layout: dense
+layout: two-cols
 ---
 
 
 # Apprentissage par explication (EBL)
-<div class="dense-list">
 
-- Principes
-- Hypothèse ∧ Descriptions |= Classifications, Contexte |= Hypothèse
-- Extractions de règles par l’observation va plus loin que la Mémoïsation
-- Exemples:
-- Inconnue(u)=> Dérivée(u²,u) = 2u; Simplification: 1 × (0 + X)
-- Extraction de règles générales à partir d’exemples
-- Méthode: inférence des exemples depuis KB existante
-- Ex: backward chaining depuis un exemple
-- Construction d’un arbre parallèle généralisé = à but variabilisé
-- Conception d’un règle causale du but à partir de l’arbre
-- Suppression de conditions tautologiques / pas nécessaires
-- Amélioration de l’efficacité
-- Elagage des branches donne des règles plus générales
-- Ex: InconnueArithmétique  PrimitiveSimplifier…
-- Critère de choix des règles (sinon trop coûteuses)
-- augmentation de b compensée par gains
-- Critère = opérationnalité de chaque sous-but
-- Primitive opérationnel, pas Simplifier(x+z,w)
-- Compromis avec généralité ou maths (difficile) ou empirique (+ simple)
-- EBL concerné par efficacité d’une KB = mémoisation
-- Hypothèse de stationnarité de la distribution = hypothèse PAC
+- **Principe** : $\text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$, et $\text{Contexte} \models \text{Hypothèse}$. Extraire des règles de l'observation va plus loin que la mémoïsation. Exemples : $\text{Inconnue}(u) \Rightarrow \text{Dérivée}(u^2, u) = 2u$ ; simplifier $1 \times (0 + X)$.
+- **Extraire une règle générale d'un exemple** :
+  1. expliquer l'exemple par inférence depuis la base de connaissances, par exemple en chaînage arrière ;
+  2. construire en parallèle un arbre généralisé, au but variabilisé ;
+  3. en tirer une règle allant des feuilles au but ;
+  4. supprimer les conditions tautologiques ou inutiles.
+- **Efficacité** : élaguer les branches donne des règles plus générales. Mais chaque règle ajoutée augmente le facteur de branchement $b$ : les gains doivent compenser. Le critère est l'**opérationnalité** de chaque sous-but : $\text{Primitive}$ est opérationnel, $\text{Simplifier}(x+z, w)$ ne l'est pas. C'est un compromis avec la généralité, qui s'évalue mathématiquement (difficile) ou empiriquement (plus simple).
+- EBL vise l'efficacité d'une base de connaissances, comme la mémoïsation ; il suppose une distribution stationnaire, comme le cadre PAC.
 
-<div class="img-grid cols3">
-<img src="./images/img_090.png" alt="img_090.png">
-<img src="./images/img_091.png" alt="img_091.png">
-<img src="./images/img_092.png" alt="img_092.png">
-</div>
+::right::
+
+<img src="./images/img_090.png" alt="Règles de réécriture pour la simplification arithmétique" style="display:block; margin:14px auto 8px; max-width:92%;">
+<img src="./images/img_091.png" alt="Arbre de preuve et arbre généralisé pour Simplify" style="display:block; margin:0 auto 8px; max-width:62%;">
+<img src="./images/img_092.png" alt="Règle extraite : ArithmeticUnknown(z) implique Simplify(1 × (0 + z), z)" style="display:block; margin:0 auto; max-width:88%;">
+
+<style scoped>
+:deep(ul), :deep(ol) { font-size: 0.78em; }
+:deep(li .katex) { font-size: 1em; }
+:deep(li ol) { font-size: 1em; }
+</style>
 
 
-</div>
+---
+layout: two-cols
 ---
 
 
 # Apprentissage fondé sur la pertinence (RBL)
 
-<img src="./images/img_093.png" alt="img_093.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_094.png" alt="img_094.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_095.png" alt="img_095.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_096.png" alt="img_096.png" style="display:block; margin:10px auto; max-width:100%;">
+- **Principe** : $\text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$, et $\text{Contexte} \land \text{Descriptions} \land \text{Classifications} \models \text{Hypothèse}$.
+- **Exemple de la langue** : la base contient une **détermination**, ou dépendance fonctionnelle : la nationalité détermine la langue. Une seule occurrence suffit alors à conclure (formules ci-contre).
+- **Réduction de l'espace des hypothèses** : un exemple et une détermination ne suffisent pas à tout trancher, mais restreignent l'espace. Le gain se quantifie avec la théorie de l'apprentissage : converger demande $\log\lvert\mathcal{H}\rvert$ exemples, soit $O(2^n)$ sur $n$ prédicats, contre $O(2^d)$ si la détermination n'en retient que $d$.
+- **Apprendre puis utiliser la pertinence** : on cherche la détermination la plus simple, par exploration (ci-contre). Dans un arbre de décision (RBDTL), on applique *Minimal-Consistent-Det*, puis l'apprentissage d'arbre sur les seuls attributs retenus : il faut moins d'exemples d'entraînement qu'avec l'arbre seul.
+
+::right::
+
+<div class="rbl-formulas">
+
+Détermination : $\text{Nationalité}(x,n) \land \text{Nationalité}(y,n) \land \text{Langue}(x,l) \Rightarrow \text{Langue}(y,l)$
+
+Occurrence : $\text{Nationalité}(\text{Fernando}, \text{Brésil}) \land \text{Langue}(\text{Fernando}, \text{Portugais})$
+
+Conclusion : $\text{Nationalité}(x, \text{Brésil}) \Rightarrow \text{Langue}(x, \text{Portugais})$
+
+</div>
+
+<img src="./images/img_093.png" alt="Pseudocode MINIMAL-CONSISTENT-DET et CONSISTENT-DET" style="display:block; margin:10px auto 0; max-width:96%;">
+
+<style scoped>
+:deep(ul), :deep(ol) { font-size: 0.8em; }
+:deep(li .katex) { font-size: 1em; }
+:deep(.rbl-formulas) { margin-top: 18px; font-size: 0.72em; }
+:deep(.rbl-formulas p) { margin: 4px 0; }
+</style>
 
 
 ---
-layout: dense
+layout: two-cols-header
 ---
 
 
 # Programmation logique inductive (ILP)
 
-- Principe
-- Contexte ∧ Hypothèse ∧ Descriptions |= Classifications
-- Combinaison de l’induction et de la force de FOL
-- + Rigueur de l’apprentissage logique inductif
-- + relations FOL > apprentissage par attributs
-- + FOL facile à comprendre, critiquer > Réseaux de neurones
-- Exemple parenté: Père(Phillipe, Charle)… GrandParent?
-- Apprentissage à partir d’attributs  impossible de généraliser sans réification
-- Contexte utile: Parent(x,y) [Père(x,y) ∨ Mère(x,y)]
-- Sinon possibilité de créer ces nouveaux prédicats = induction constructive
-- Méthodes d’apprentissage inductif descendantes
-- **Règle générale puis spécialisation ≈ DTL,**
-  - hypothèse = clauses plutôt qu’arbre
-- Algorithme FOIL (1990): clauses de but/horn
+::left::
 
-<div v-click="2">
+<div class="ilp78">
 
-- **Ex: Père(x,y)GrandPère(x,y) a des contre-exemples,**
-  - Père(x,z) ∧ Père(z,y) GrandPère(x,y) fonctionne
-- Couverture de tous les exemples positifs:+ Père(x,z) ∧ Mère(z,y) GrandPère(x,y)
-- Choix des nouveaux littéraux:
-- Utilisant des prédicats (au moins une variable commune)
-- Egalités/inégalités (variables + constantes)
-- Comparaisons arithmétiques (cf hiérarchie de généralisation)
+- **Principe**
+  - $\text{Contexte} \land \text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$
+  - combinaison de l’induction et de la force de FOL
+  - \+ rigueur de l’apprentissage logique inductif
+  - \+ relations FOL > apprentissage par attributs
+  - \+ FOL facile à comprendre, critiquer > réseaux de neurones
+- **Exemple parenté** : Père(Phillipe, Charle)… GrandParent ?
+  - apprentissage à partir d’attributs → impossible de généraliser sans réification
+  - contexte utile : $\text{Parent}(x,y) \Leftrightarrow [\text{Père}(x,y) \lor \text{Mère}(x,y)]$
+    - sinon, possibilité de créer ces nouveaux prédicats = induction constructive
+- **Méthodes d’apprentissage inductif descendantes**
+  - règle générale puis spécialisation ≈ DTL ; hypothèse = clauses plutôt qu’arbre
+  - algorithme FOIL (1990) : clauses de but / Horn
+    - Ex : $\text{Père}(x,y) \Rightarrow \text{GrandPère}(x,y)$ a des contre-exemples ; $\text{Père}(x,z) \land \text{Père}(z,y) \Rightarrow \text{GrandPère}(x,y)$ fonctionne
+    - couverture de tous les exemples positifs : $+ \text{Père}(x,z) \land \text{Mère}(z,y) \Rightarrow \text{GrandPère}(x,y)$
+    - choix des nouveaux littéraux : prédicats (au moins une variable commune), égalités / inégalités (variables + constantes), comparaisons arithmétiques (cf. hiérarchie de généralisation)
+    - b très grand, mais restrictions de types + utilisation du gain informationnel + heuristique d’Occam (ex. : longueur de la clause)
+
 </div>
 
-<div v-click="3">
+::right::
 
-- **b très grand mais restrictions de types + utilisation du gain**
-  - informationnel  + heuristique d’Occam (ex: longueur de la clause)
-
-<img src="./images/img_097.png" alt="img_097.png" style="display:block; margin:10px auto; max-width:100%;">
+<div style="font-size:12px; line-height:1.14;">
+<pre style="margin:0; padding:4px 10px; font-size:12px; line-height:1.14; font-family:Consolas, 'Cascadia Mono', monospace; white-space:pre; border-left:3px solid #8B1A1A;">fonction FOIL(exemples, cible)
+  retourne un ensemble de clauses de Horn
+  entrées : exemples, ensemble d'exemples
+            cible, le littéral du prédicat de but
+  variables locales : clauses, ensemble de clauses, vide
+  tant que exemples contient des exemples positifs faire
+    clause ← NOUVELLE-CLAUSE(exemples, cible)
+    retirer d’exemples les positifs couverts par clause
+    ajouter clause à clauses
+  retourner clauses
+─────────────────────────────────────────
+fonction NOUVELLE-CLAUSE(exemples, cible)
+  retourne une clause de Horn
+  variables locales : clause, de tête cible et de corps vide ;
+    l, un littéral à ajouter au corps ;
+    ex_et, exemples étendus aux nouvelles variables
+  ex_et ← exemples
+  tant que ex_et contient des exemples négatifs faire
+    l ← CHOISIR-LITTERAL(NOUVEAUX-LITTERAUX(clause), ex_et)
+    ajouter l au corps de clause
+    ex_et ← exemples créés en appliquant ÉTENDRE-EXEMPLE à
+            chaque exemple de ex_et
+  retourner clause
+─────────────────────────────────────────
+fonction ÉTENDRE-EXEMPLE(exemple, littéral)
+  retourne un ensemble d’exemples
+  si exemple satisfait littéral
+    alors retourner les exemples étendus par chaque constante
+                    possible pour chaque nouvelle variable
+  sinon retourner l’ensemble vide</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 19.12, p. 793 (FOIL, Quinlan 1990).</p>
 </div>
+
+<style>
+.ilp78 { font-size: 0.84em; }
+.ilp78 ul > li { line-height: 1.16; margin: 0.05em 0; }
+.ilp78 .katex { font-size: 1em; }
+</style>
 ---
 
 
@@ -1664,7 +1957,7 @@ layout: dense
 - Eliminations d’hypothèses et explications
 - Bornes = espace de version
 - Contraintes de dérivations Hypothèses / exemples
--  identifie les différentes formes de techniques
+- → identifie les différentes formes de techniques
 - Apprentissage par l’explication (EBL)
 - Généralisation des explications analogue à une forme de mémoisation
 - Apprentissage par la pertinence (RBL)
@@ -1691,362 +1984,337 @@ layout: section
 
 # Apprentissage probabiliste
 
-- Naïve Bayes
-- Use Bayesian modeling
-- Make the simplest possible independence assumption:
-- Each attribute is independent of the values of the other attributes, given the class variable
-- In our restaurant domain:  Cuisine is independent of Patrons, given a decision to stay (or not)
+- Le classifieur de Bayes naïf utilise une modélisation bayésienne.
+- Il repose sur une hypothèse simple d’indépendance conditionnelle.
+- Chaque attribut est indépendant des autres lorsque la classe est connue.
+- Au restaurant, le type de cuisine est indépendant de l’affluence, sachant si l’on décide d’attendre ou non.
 
 
 ---
 
 
-# Naive Bayes: Analysis
+# Bayes naïf : analyse
 
-- Naive Bayes is amazingly easy to implement (once you understand the bit of math behind it)
-- Remarkably, naive Bayes can outperform many much more complex algorithms—
-- It’s a baseline that should pretty much always be used for comparison
-- Naive Bayes can’t capture interdependencies between variables (obviously)—for that, we need Bayes nets!
+- Bayes naïf est facile à implémenter une fois son principe mathématique compris.
+- Il peut surpasser des algorithmes bien plus complexes.
+- C’est une référence simple à utiliser pour les comparaisons.
+- Il ne représente pas les dépendances entre attributs : pour cela, il faut un réseau bayésien.
 
 
 ---
 
 
-# Bayesian Formulation
+# Formulation bayésienne
 
-- Assuming conditional independence
-- **p(C | F1, ..., Fn) = p(C) p(F1, ..., Fn | C) / P(F1, ..., Fn)**
-  - = α p(C) p(F1, ..., Fn | C)
+- La règle de Bayes donne :
+- **$p(C \mid F_1,\ldots,F_n) = \frac{p(C)\,p(F_1,\ldots,F_n \mid C)}{p(F_1,\ldots,F_n)}$**
+  - $= \alpha\,p(C)\,p(F_1,\ldots,F_n \mid C)$.
 
 <div v-click="2">
 
-- **Assume that each feature Fi is conditionally independent of the other features given the class C.  Then:**
-  - p(C | F1, ..., Fn)  = α p(C) Πi p(Fi | C)
+- **Si chaque attribut $F_i$ est indépendant des autres sachant la classe $C$ :**
+  - $p(C \mid F_1,\ldots,F_n) = \alpha\,p(C)\prod_i p(F_i \mid C)$.
 </div>
 
 <div v-click="3">
 
-- **We can estimate each of these conditional probabilities from the observed counts in the training data:**
-  - p(Fi | C)  = N(Fi ∧ C) / N(C)
-- Dealing with zeros
-- One subtlety of using the algorithm in practice:  When your estimated probabilities are zero, ugly things happen
-- The fix: Add one to every count (aka “Laplacian smoothing”)
-- Example
+- **On estime ces probabilités conditionnelles à partir des effectifs d’apprentissage :**
+  - $p(F_i \mid C) = N(F_i \land C) / N(C)$.
+- **Attention aux probabilités nulles** : elles annulent le produit.
+- Le lissage de Laplace ajoute un à chaque effectif.
+- Exemple :
 </div>
 
 <div v-click="4">
 
-- **p(Wait | Cuisine, Patrons, Rainy?)  =**
-  - α p(Wait) p(Cuisine | Wait) p(Patrons | Wait)
-  - p(Rainy? | Wait)
+- **$p(\text{Attente} \mid \text{Cuisine},\text{Affluence},\text{Pluie}) =$**
+  - $\alpha\,p(\text{Attente})\,p(\text{Cuisine} \mid \text{Attente})\,p(\text{Affluence} \mid \text{Attente})$
+  - $\times p(\text{Pluie} \mid \text{Attente})$.
 </div>
 ---
 
 
-# About Multiplying Probabilities
+# Multiplier des probabilités
 
-- If we have lots of features, each with small posterior probabilities, what happens when we multiply them together?
-- e.g., .0001*.0003*.05*.0000001*.002*.5*.9*.1
-- UNDERFLOW!!!!!
-- Solution: Log-Likelihood!
-- log(X) is a monotonically increasing function
-- Maximizing log(p(C | F1, ..., Fn)) is the same as maximizing p(C | F1, ..., Fn)
-- Logarithms also sometimes simplify the math
-
-
----
-
-
-# Bayesian learning: Bayes’ rule
-
-- Given some model space (set of hypotheses hi) and evidence (data D):
-- P(hi|D) =  P(D|hi) P(hi)
-- We assume that observations are independent of each other, given a model (hypothesis), so:
-- P(hi|D) =  j P(dj|hi) P(hi)
-- **To predict the value of some unknown quantity, X**
-  - (e.g., the class label for a future observation):
-- P(X|D) = i P(X|D, hi) P(hi|D) = i P(X|hi) P(hi|D)
-- These are equal by our
-- independence assumption
+- Que se passe-t-il si l’on multiplie beaucoup de petites probabilités ?
+- Par exemple : $0{,}0001 \times 0{,}0003 \times 0{,}05 \times 0{,}0000001 \times 0{,}002 \times 0{,}5 \times 0{,}9 \times 0{,}1$.
+- Le résultat peut subir un **sous-dépassement numérique**.
+- Solution : utiliser la **log-vraisemblance**.
+- Le logarithme est une fonction strictement croissante.
+- Maximiser $\log p(C \mid F_1,\ldots,F_n)$ revient à maximiser $p(C \mid F_1,\ldots,F_n)$.
+- Les logarithmes peuvent aussi simplifier les calculs.
 
 
 ---
 
 
-# Bayesian learning
+# Apprentissage bayésien : règle de Bayes
 
-- Sometimes, computing the sum over all hypotheses (or in continuous case, an integral) is inefficient or intractible.
-- To simplify, we can pick one (or more) hypotheses as the ‘true’ one, and make predictions using P(X|hi)
-- BMA (Bayesian Model Averaging): Don’t just choose one hypothesis; instead, make predictions based on the weighted average of all hypotheses (or some set of best hypotheses)
-- MAP (Maximum A Posteriori) hypothesis:  Choose the hypothesis with the highest a posteriori probability, given the data
-- MLE (Maximum Likelihood Estimate): Assume that all hypotheses are equally likely a priori; then the best hypothesis is just the one that maximizes the likelihood (i.e., the probability of the data given the hypothesis)
-- MDL (Minimum Description Length) principle:  Use some encoding to model the complexity of the hypothesis, and the fit of the data to the hypothesis, then minimize the overall description of hi + D
-
-
----
-
-
-# Learning Bayesian networks
-
-- Given training set
-- Find B that best matches D
-- model selection
-- parameter estimation
-- Data D
-- Inducer
+- Soit un espace de modèles, ou hypothèses $h_i$, et des données $D$ :
+- $P(h_i \mid D) = \alpha\,P(D \mid h_i)\,P(h_i)$.
+- Si les observations sont indépendantes sachant le modèle :
+- $P(h_i \mid D) = \alpha\prod_j P(d_j \mid h_i)\,P(h_i)$.
+- **Pour prédire une quantité inconnue $X$**, par exemple la classe d’une observation future :
+- $P(X \mid D) = \sum_i P(X \mid D,h_i)\,P(h_i \mid D) = \sum_i P(X \mid h_i)\,P(h_i \mid D)$.
+- La seconde égalité découle de l’hypothèse d’indépendance conditionnelle.
 
 
 ---
 
 
-# Parameter estimation
+# Apprentissage bayésien
 
-- Assume known structure
-- Goal: estimate BN parameters q
-- entries in local probability models, P(X | Parents(X))
-- A parameterization q  is good if it is likely to generate the observed data:
-- **Maximum Likelihood Estimation (MLE) Principle:**
-  - Choose q*  so as to maximize L
-- i.i.d. samples
-
-
----
-
-
-# Parameter estimation II
-
-- The likelihood decomposes according to the structure of the network
-- → we get a separate estimation task for each parameter
-- The MLE (maximum likelihood estimate) solution:
-- for each value x of a node X
-- and each instantiation u of Parents(X)
-- Just need to collect the counts for every combination of parents and children observed in the data
-- MLE is equivalent to an assumption of a uniform prior over parameter values
+- Sommer sur toutes les hypothèses, ou intégrer dans le cas continu, peut être coûteux ou impossible.
+- On peut simplifier en choisissant une ou plusieurs hypothèses et prédire avec $P(X \mid h_i)$.
+- **Moyenne bayésienne des modèles (BMA)** : pondérer les prédictions de toutes les hypothèses, ou des meilleures.
+- **Maximum a posteriori (MAP)** : choisir l’hypothèse de probabilité a posteriori maximale.
+- **Maximum de vraisemblance (MLE)** : avec des hypothèses équiprobables a priori, maximiser la probabilité des données sachant l’hypothèse.
+- **Longueur minimale de description (MDL)** : minimiser la longueur totale de l’encodage de l’hypothèse $h_i$ et des données $D$.
 
 
 ---
 
 
-# Sufficient statistics: Example
+# Apprentissage des réseaux bayésiens
 
-- θ*A | E, B = N(A, E, B) / N(E, B)
-- D =
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
-- E B A
+- On dispose d’un ensemble d’apprentissage $D = \{\mathbf{x}[1],\ldots,\mathbf{x}[M]\}$.
+- On cherche le réseau $B$ qui correspond le mieux à $D$.
+- Cela comprend la sélection du modèle et l’estimation des paramètres.
+- Les données $D$ alimentent un algorithme d’induction.
 
 
 ---
 
 
-# Model selection
+# Estimation des paramètres
 
-- Goal: Select the best network structure, given the data
-- Input:
-- Training data
-- Scoring function
-- Output:
-- A network that maximizes the score
-
-
----
-
-
-# Structure selection: Scoring
-
-- Bayesian: prior over parameters and structure
-- get balance between model complexity and fit to data as a byproduct
-- Score (G:D) = log P(G|D)  log [P(D|G) P(G)]
-- Marginal likelihood just comes from our parameter estimates
-- Prior on structure can be any measure we want; typically a function of the network complexity
-- Marginal likelihood
-- Prior
+- On suppose la structure du réseau connue.
+- On cherche les paramètres $\theta$ des modèles locaux $P(X \mid \operatorname{Parents}(X))$.
+- Une bonne paramétrisation rend les données observées vraisemblables :
+- $L(\theta : D) = P(D \mid \theta) = \prod_m P(\mathbf{x}[m] \mid \theta)$ pour des observations i.i.d.
+- **Maximum de vraisemblance (MLE)** : choisir $\theta^*$ qui maximise $L$.
 
 
 ---
 
 
-# Heuristic search
+# Estimation des paramètres (suite)
 
-<div class="dense-list">
+- La vraisemblance se décompose selon la structure du réseau.
+- Chaque paramètre donne lieu à une estimation séparée.
+- Pour chaque valeur $x$ d’un nœud $X$ et chaque configuration $u$ de ses parents :
+- $\theta^*_{x \mid u} = N(x,u) / N(u)$.
+- Il suffit de compter les combinaisons de parents et d’enfants observées.
+- Le MLE coïncide avec le maximum a posteriori sous un a priori uniforme sur les paramètres.
 
-- B
-- E
-- A
-- C
-
-- Add EC
-- Δscore(C)
-- B
-- E
-- A
-- C
-- Reverse EA
-- Δscore(A,E)
-- Delete EA
-- Δscore(A)
-- B
-- E
-- A
-- C
-- B
-- E
-- A
-- C
-
-
-</div>
 
 ---
 
 
-# Exploiting decomposability
+# Statistiques suffisantes : exemple
 
-<div class="dense-list">
+- Pour estimer $\theta^*_{A \mid E,B} = N(A,E,B) / N(E,B)$, il suffit de **compter** : les effectifs sont des statistiques suffisantes. Données $D$ (13 exemples) :
 
-- Delete EA
-- Δscore(A)
-- B E A C
-- To recompute scores,
-- only need to re-score families
-- that changed in the last move
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| $E$ | ¬e | e | ¬e | e | ¬e | ¬e | e | e | e | e | ¬e | ¬e | ¬e |
+| $B$ | ¬b | b | b | b | ¬b | b | ¬b | ¬b | b | ¬b | b | ¬b | ¬b |
+| $A$ | ¬a | a | a | a | ¬a | a | a | a | ¬a | ¬a | ¬a | ¬a | ¬a |
 
-- B E A C
+- Séisme et cambriolage ensemble : exemples 2, 4 et 9, dont deux avec l'alarme, donc $\theta^*_{a \mid e,b} = 2/3$.
+- Ni l'un ni l'autre : exemples 1, 5, 12 et 13, sans alarme, donc $\theta^*_{a \mid \neg e,\neg b} = 0$. Sans lissage, une fausse alarme devient impossible.
 
-- Add EC
-- Δscore(C)
-- B E A C
-- Reverse EA
-- Δscore(A)
-- Delete EA
-- Δscore(A)
-- B E A C
-
-
-</div>
 
 ---
 
 
-# Handling missing data
+# Sélection de modèle
 
-- **Suppose that in some cases, we observe**
-  - earthquake, alarm, light-level, and
-  - moon-phase, but not burglary
-- Should we throw that data away??
+- Objectif : choisir la meilleure structure de réseau au vu des données.
+- Entrées : les données d’apprentissage et une fonction de score.
+- Sortie : un réseau qui maximise ce score.
+
+
+---
+
+
+# Sélection de structure : score
+
+- L’approche bayésienne utilise un a priori sur les paramètres et la structure.
+- Elle équilibre ainsi complexité du modèle et adéquation aux données.
+- $\operatorname{Score}(G:D) = \log P(G \mid D) = \log [P(D \mid G)\,P(G)] + \text{cste}$, la constante $-\log P(D)$ ne dépendant pas de $G$.
+- $P(D \mid G)$ est la vraisemblance marginale ; $P(G)$ est l’a priori sur la structure.
+- L’a priori dépend généralement de la complexité du réseau.
+- Le score se décompose : $\operatorname{Score}(\text{structure}) = \sum_i \operatorname{Score}(\text{famille de } X_i)$.
+
+
+---
+
+
+# Recherche heuristique
+
+- On part du réseau courant et on évalue ses **voisins**, obtenus par un seul mouvement d'arc ; on garde le meilleur, par exemple en montée gloutonne.
+
+```mermaid {scale: 0.9}
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 4}}}%%
+flowchart LR
+  subgraph S0["Réseau courant"]
+    direction TB
+    B0[B] --> A0[A]
+    E0[E] --> A0
+    A0 --> C0[C]
+  end
+  subgraph S1["Ajouter E → C : Δscore(C)"]
+    direction TB
+    B1[B] --> A1[A]
+    E1[E] --> A1
+    A1 --> C1[C]
+    E1 --> C1
+  end
+  subgraph S2["Inverser E → A : Δscore(A, E)"]
+    direction TB
+    B2[B] --> A2[A]
+    A2 --> E2[E]
+    A2 --> C2[C]
+  end
+  subgraph S3["Supprimer E → A : Δscore(A)"]
+    direction TB
+    B3[B] --> A3[A]
+    E3[E]
+    A3 --> C3[C]
+  end
+  S0 ~~~ S1 ~~~ S2 ~~~ S3
+```
+
+- Chaque voisin ne modifie qu'une ou deux familles : son $\Delta\operatorname{score}$ se calcule localement, sans réévaluer tout le réseau.
+
+<style scoped>
+/* Quatre petits réseaux côte à côte : le SVG mermaid vit dans un
+   shadow root (hors de portée du CSS) et déborde sous le pied de page ;
+   on réduit donc son conteneur. */
+:deep(.mermaid) { zoom: 0.56; margin: 0 auto; }
+</style>
+
+---
+
+
+# Exploiter la décomposabilité
+
+- Le score se décompose par familles : $\operatorname{Score}(G:D) = \sum_i \operatorname{Score}\big(X_i, \operatorname{Pa}(X_i) : D\big)$.
+- Un mouvement ne change que les familles dont les parents changent ; seuls leurs termes sont à recalculer.
+  - Ajouter $E \to C$ : seule la famille de $C$ change, d'où $\Delta\operatorname{score}(C)$.
+  - Inverser $E \to A$ : les familles de $A$ et de $E$ changent, d'où $\Delta\operatorname{score}(A, E)$.
+  - Supprimer $E \to A$ : seule la famille de $A$ change, d'où $\Delta\operatorname{score}(A)$.
+- Après un pas, seuls les voisins qui touchent une famille modifiée sont à réévaluer : chaque pas de la recherche reste local et peu coûteux.
+
+---
+
+
+# Traiter les données manquantes
+
+- **Supposons que l’on observe parfois** le séisme, l’alarme, la luminosité et la phase lunaire, mais pas le cambriolage.
+- Faut-il jeter ces données ?
 
 <div v-click="2">
 
-- **Idea: Guess the missing values**
-  - based on the other data
-- Earthquake
-- Burglary
-- Alarm
-- Moon-phase
-- Light-level
+- **Idée** : deviner les valeurs manquantes à partir des autres observations.
 </div>
----
 
-
-# EM (expectation maximization)
-
-- Guess values for observations with missing values (e.g., based on other observations)
-- Compute the probability distribution over the attribute, given our guess
-- Update the probabilities based on the guessed values
-- Repeat until convergence
-
+```mermaid {scale: 0.75}
+flowchart LR
+  P([Phase lunaire]) --> L([Luminosité]) --> C([Cambriolage]) --> A([Alarme])
+  S([Séisme]) --> A
+```
 
 ---
 
 
-# Convergence Example: Estimating an Average
+# Espérance-maximisation (EM)
 
-- Data: [4, 10, ?, ?] Fill in with initial values
-- New Data: [4, 10, 0, 0]
-- **Step 1: New Mean: 3.5**
-  - New Data:[4, 10, 3.5, 3.5]
+- Estimer les valeurs manquantes, par exemple à partir des autres observations.
+- Calculer la distribution de probabilité de l’attribut à partir de cette estimation.
+- Mettre à jour les probabilités à partir des valeurs estimées.
+- Répéter jusqu’à convergence.
+
+
+---
+
+
+# Exemple de convergence : estimer une moyenne
+
+- Données : $[4, 10, ?, ?]$. Initialisons les valeurs manquantes.
+- Nouvelles données : $[4, 10, 0, 0]$.
+- **Étape 1 : moyenne 3,5.**
+  - Nouvelles données : $[4, 10, 3{,}5, 3{,}5]$.
 
 <div v-click="2">
 
-- **Step 2: New Mean: 5.25**
-  - New Data: [4, 10, 5.25, 5.25]
+- **Étape 2 : moyenne 5,25.**
+  - Nouvelles données : $[4, 10, 5{,}25, 5{,}25]$.
 </div>
 
 <div v-click="3">
 
-- **Step 3: New Mean: 6.125**
-  - New Data: [4, 10, 6.125, 6.125]
+- **Étape 3 : moyenne 6,125.**
+  - Nouvelles données : $[4, 10, 6{,}125, 6{,}125]$.
 </div>
 
 <div v-click="4">
 
-- **Step 4: New Mean: 6.5625**
-  - New Data: [4, 10, 6.5625, 6.5625]
+- **Étape 4 : moyenne 6,5625.**
+  - Nouvelles données : $[4, 10, 6{,}5625, 6{,}5625]$.
 </div>
 
 <div v-click="5">
 
-- **Step 5: New Mean: 6.7825**
-  - New Data: [4, 10, 6.7825, 6.7825]
-- Result: New Mean: 6.890625
+- **Étape 5 : moyenne 6,78125**, puis 6,890625 à l'étape 6.
+- La suite converge vers **7**, la moyenne des seules valeurs observées : le point fixe vérifie $m = (14 + 2m)/4$. EM ne crée pas d'information, il complète les données de façon cohérente avec le modèle.
 </div>
 ---
 
 
-# EM example
+# Exemple d’espérance-maximisation
 
-- Suppose we have observed Earthquake and Alarm but not Burglary for an observation on November 27
-- We estimate the CPTs based on the rest of the data
-- We then estimate P(Burglary) for November 27 from those CPTs
-- Now we recompute the CPTs as if that estimated value had been observed
-- Repeat until convergence!
-- Earthquake
-- Burglary
-- Alarm
+- Le 27 novembre, on observe le séisme et l’alarme, mais pas le cambriolage.
+- On estime les tables de probabilités conditionnelles à partir des autres données.
+- On en déduit $P(\text{Cambriolage})$ pour le 27 novembre.
+- On recalcule les tables comme si cette estimation avait été observée.
+- On répète jusqu’à convergence.
 
-
----
-
-
-# Missing Data: Example
-
-- θ*A | E, B = N(A, E, B) / N(E, B)
-- D =
-- E B A
-- E B A
-- E B A
-- E B A
-- E ?? A
-- E B A
-- E B A
-- E ?? A
-- E B A
-- E B A
-- E ?? A
-- E B A
-- E B A
+```mermaid {scale: 0.75}
+flowchart LR
+  S([Séisme]) --> A([Alarme])
+  C([Cambriolage]) --> A
+```
 
 
 ---
 
 
-# Variations on a theme
+# Données manquantes : exemple
 
-- Known structure, fully observable: only need to do parameter estimation
-- Unknown structure, fully observable: do heuristic search through structure space, then parameter estimation
-- Known structure, missing values: use expectation maximization (EM) to estimate parameters
-- Known structure, hidden variables: apply adaptive probabilistic network (APN) techniques
-- Unknown structure, hidden variables: too hard to solve!
+- Même estimateur $\theta^*_{A \mid E,B} = N(A,E,B) / N(E,B)$, mais $B$ manque dans trois exemples :
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| $E$ | ¬e | e | ¬e | e | ¬e | ¬e | e | e | e | e | ¬e | ¬e | ¬e |
+| $B$ | ¬b | b | b | b | **?** | b | ¬b | **?** | b | ¬b | **?** | ¬b | ¬b |
+| $A$ | ¬a | a | a | a | ¬a | a | a | a | ¬a | ¬a | ¬a | ¬a | ¬a |
+
+- **Étape E** : chaque « ? » devient une distribution sur $B$, calculée avec les paramètres courants.
+- **Étape M** : on recompte avec des effectifs pondérés (un exemple incomplet compte pour une fraction dans chaque cas), puis on recommence.
+
+
+---
+
+
+# Variantes selon les données et la structure
+
+- Structure connue, données entièrement observées : estimer les paramètres.
+- Structure inconnue, données entièrement observées : rechercher la structure par heuristique, puis estimer les paramètres.
+- Structure connue, valeurs manquantes : estimer les paramètres par espérance-maximisation (EM).
+- Structure connue, variables cachées : employer les techniques de réseaux probabilistes adaptatifs (APN).
+- Structure inconnue, variables cachées : le problème est trop difficile à résoudre.
 
 
 ---
@@ -2054,12 +2322,12 @@ layout: section
 
 # Apprentissage non supervisé
 
-- Clustering = trouver les labels
-- Partition (k-means)
-- Agglomeratif
-- Spectral
+- Le regroupement consiste à trouver les étiquettes des groupes.
+- Méthodes par partitionnement : $k$-moyennes.
+- Méthodes agglomératives.
+- Méthodes spectrales.
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb">2.6-Clustering-KMeans-PCA.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-8-Clustering-Python.ipynb">ML-8-Clustering-Python.ipynb</a> (C#/ML.NET).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb">MLC-06-Clustering-KMeans-PCA-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb">ML-08-Clustering-CSharp.ipynb</a> (C#/ML.NET).</p>
 
 
 ---
@@ -2071,48 +2339,102 @@ layout: section
 
 
 ---
+layout: two-cols
+---
 
 
 # Apprentissage par renforcement
 
-<div class="img-grid">
-<img src="./images/img_100.png" alt="img_100.png">
-<img src="./images/img_101.png" alt="img_101.png">
+<div class="dense-list">
+
+- Jusqu’ici : apprendre des hypothèses à partir d’exemples. Plus difficile : apprendre **sans exemples**.
+- Le seul retour dit si c’est bon ou mauvais : la **récompense**, un bit, donc moins d’information. Par exemple, gagner ou perdre en fin de partie d’échecs ; chez l’animal, Pavlov ; souvent l’unique possibilité, comme pour piloter un hélicoptère.
+- On cherche des **politiques optimales de MDP**, mais sans connaître a priori le modèle ni $R(s)$.
+- Le cadre le plus générique de l’IA : un MDP inconnu, voire partiellement observable.
+- **Trois architectures** : fondée sur l’**utilité**, elle demande en plus un modèle des règles et des transitions (coups légaux) ; le **Q-learning** (utilité-action) travaille sur les actions sans se soucier des états résultants, donc sans modèle ni prévision ; l’**agent réflexe** apprend directement une politique.
+- **Deux familles** : le renforcement **passif**, où la politique est fixée et l’on apprend l’utilité en observateur ; le renforcement **actif**, où la politique est à construire, avec de l’exploration.
+
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb">RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb</a>.</p>
+::right::
+
+<img src="./images/img_100.png" alt="Boucle agent-environnement : action, état, récompense" style="display:block; margin:8px auto 10px; max-width:82%;">
+<img src="./images/img_101.png" alt="MDP à états et transitions probabilistes" style="display:block; margin:0 auto; max-width:62%;">
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb">RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb</a>.</p>
 
 
 ---
-layout: dense
+layout: two-cols-header
 ---
 
 
 # Renforcement passif
 
-- Principes
-- Politique π(s) fixée, Cf. Itération de politique
-- Phase d’évaluation de politique
-- Inconnues:
-- P(s’, s, a) = transitions, Récompense R(s)
-- Série d’essais de π   percepts et récompenses
--  apprendre U π(s)
-- Estimation directe d’utilité
-- Méthode simple années 50
-- Récompenses à suivre, moyenne ≈ apprentissage inductif
-- Mais pas indépendants cf. Bellmann
-- Programmation dynamique adaptative
-- Avantage des contraintes, apprentissage des transitions P(s’, s, a)
-- Utilisation de Bellmann et calcul de U (linéaire)
-- Ou itération de politique modifiée
-- Mais modèle estimé pas correct (fonction de la politique) Choix de la politique:
-- Apprentissage par renforcement Bayésien
-- P(h|e) m.a.j.
-- Théorie du control robuste: ensemble d’hypothèses H  pire des cas
+::left::
 
-<img src="./images/img_102.png" alt="img_102.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_103.png" alt="img_103.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_104.png" alt="img_104.png" style="display:block; margin:10px auto; max-width:100%;">
+<div class="passif105">
+
+- **Principes**
+  - politique π(s) fixée, cf. itération de politique
+    - phase d’évaluation de politique
+  - inconnues :
+    - P(s’, s, a) = transitions, récompense R(s)
+  - série d’essais de π → percepts et récompenses
+    - → apprendre $U^\pi(s)$
+- **Estimation directe d’utilité**
+  - méthode simple (années 50)
+    - récompenses à suivre, moyenne ≈ apprentissage inductif
+    - mais pas indépendants, cf. Bellman
+- **Programmation dynamique adaptative**
+  - avantage des contraintes : apprentissage des transitions P(s’, s, a)
+    - utilisation de Bellman et calcul de U (linéaire)
+    - ou itération de politique modifiée
+  - mais modèle estimé pas correct (fonction de la politique) → choix de la politique :
+    - apprentissage par renforcement bayésien : P(h|e) m.à.j.
+    - théorie du contrôle robuste : ensemble d’hypothèses H → pire des cas
+
+</div>
+
+::right::
+
+<div class="passif-formulas">
+
+$$U^\pi(s) = E\left[\sum_{t=0}^{\infty} \gamma^t R(S_t)\right]$$
+
+$$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
+
+</div>
+
+<div style="font-size:12px; line-height:1.14;">
+<pre style="margin:0; padding:4px 10px; font-size:12px; line-height:1.14; font-family:Consolas, 'Cascadia Mono', monospace; white-space:pre; border-left:3px solid #8B1A1A;">fonction AGENT-ADP-PASSIF(percept)
+  retourne une action
+  entrées : percept, l’état courant s’ et la récompense r’
+  persistant : π, une politique fixée
+    mdp, un MDP de modèle P, récompenses R, γ
+    U, table des utilités, vide au départ
+    N_sa, fréquences des couples (état, action), à zéro
+    N_s'|sa, fréquences des issues par (état, action), à zéro
+    s, a, l’état et l’action précédents, nuls au départ
+  si s’ est nouveau alors U[s’] ← r’ ; R[s’] ← r’
+  si s n’est pas nul alors
+    incrémenter N_sa[s, a] et N_s'|sa[s’, s, a]
+    pour chaque t tel que N_s'|sa[t, s, a] ≠ 0 faire
+      P(t | s, a) ← N_s'|sa[t, s, a] / N_sa[s, a]
+  U ← ÉVALUATION-POLITIQUE(π, U, mdp)
+  si s’.TERMINAL ? alors s, a ← nul
+  sinon s, a ← s’, π[s’]
+  retourner a</pre>
+<p style="margin:6px 0 0; font-size:11px; line-height:1.2; font-style:italic; opacity:0.85;">Source : pseudocode AIMA — Russell et Norvig, 3e éd., figure 21.2, p. 834.</p>
+</div>
+
+<style>
+.passif105 { font-size: 0.88em; }
+.passif105 ul > li { line-height: 1.18; margin: 0.05em 0; }
+.passif105 .katex { font-size: 1em; }
+.passif-formulas { font-size: 0.86em; }
+.passif-formulas p { margin: 2px 0; }
+</style>
 
 
 ---
@@ -2122,12 +2444,12 @@ layout: dense
 <div class="dense-list">
 
 - TDL
-- Observation des transitions  ajustement des utilités par équation de MAJ
+- Observation des transitions → ajustement des utilités par équation de MAJ
 - Différences des utilités des états successifs = différence temporelle
--  ajustement local vs prise en compte globale mais probas respectées
+- → ajustement local vs prise en compte globale mais probas respectées
 - Moins sophistiqué que ADP
 - moins demandeur en CPU (0 transitions)
-- ADP ajustement global
+- ADP → ajustement global
 - TD = Approx de ADP sans « simulation »
 - Variations:
 - **TD: Utilisation d’un**
@@ -2141,39 +2463,52 @@ layout: dense
 <img src="./images/img_106.png" alt="img_106.png">
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, ADP, TD, Q-learning).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, ADP, TD, Q-learning).</p>
 
 
 </div>
+
+<style scoped>
+/* #24171 (point 3) : cette diapo sortait de 162 px sous le canvas 980x552
+   (mesure scan_slidev_composition, 2026-11-11, deck 06). La grille gardait
+   le budget fixe de 300 px du theme alors que ses deux figures
+   n'occupaient qu'une rangee de 118 px. Hauteur auto + liste resserree. */
+:deep(.img-grid) { height: auto !important; }
+:deep(.dense-list ul) { font-size: 0.80em; }
+</style>
+---
+layout: two-cols
 ---
 
 
 # Renforcement actif
+
 <div class="dense-list">
 
-- Agent actif: choix de la politique
-- Cf modification ADP: Politique depuis utilités
-- Mais pb: pas la bonne U pas le bon modèle
-- Exploration (ADP actif)
-- Agent glouton:
-- se contente d’une politique qui fonctionne (exploitation)
-- + Nécessité d’explorer pour apprendre le vrai modèle
-- Compromis exploitation/exploration
-- Bandits manchots
-- difficile, dans certains cas index Gittins
-- Simplifié= GLIE
-- (glouton à la limite d’une exploration infinie)
-- ex: random 1/t
-- Mieux: fonction d’exploration f
-- U+: estimation optimiste
-
-<div class="img-grid">
-<img src="./images/img_107.png" alt="img_107.png">
-<img src="./images/img_108.png" alt="img_108.png">
-</div>
-
+- **Agent actif** : il choisit sa politique. Comme en ADP, il la déduit des utilités apprises, mais ces utilités viennent d’un modèle encore faux.
+- **Agent glouton** : il se contente d’une politique qui fonctionne (exploitation) ; il faut pourtant explorer pour apprendre le vrai modèle.
+- **Compromis exploitation / exploration** : c’est le problème des bandits manchots, difficile en général (indices de Gittins dans certains cas).
+- **GLIE**, glouton à la limite d’une exploration infinie : par exemple, une action au hasard avec probabilité $1/t$.
+- Mieux : une **fonction d’exploration** $f$ et une estimation optimiste $U^+$.
 
 </div>
+
+$$U^+(s) \gets R(s) + \gamma \max_a f\Big(\sum_{s'} P(s' \mid s,a)\, U^+(s'),\; N(s,a)\Big)$$
+
+$$f(u,n) = \begin{cases} R^+ & \text{si } n < N_e \\ u & \text{sinon} \end{cases}$$
+
+::right::
+
+<div class="dense-list">
+
+- **Mesuré dans RL-04-Bandits-Manchots** (bandit de Bernoulli, moyenne sur 20 graines, amorçage compris dans le budget) : après 30 000 tirages, le regret final vaut **248,4** pour le glouton amorcé par 10 tirages par bras, **1 172,5** s’il n’en fait qu’un, **1 088,2** pour $\varepsilon$-glouton ($\varepsilon = 0{,}1$) et **546,9** pour UCB.
+- **Le raffinement** : le classement dépend de l’amorçage et de l’horizon. Bien amorcé, le glouton bat ici UCB ; mal amorcé, il reste piégé sur un mauvais bras. Explorer coûte, ne pas assez explorer coûte plus, et ce tableau ne classe pas les algorithmes une fois pour toutes.
+
+</div>
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb">RL-04-Bandits-Manchots-Python.ipynb</a> (regret selon l’horizon et l’amorçage).</p>
+
+
 ---
 layout: dense
 ---
@@ -2181,30 +2516,34 @@ layout: dense
 
 # Q-learning
 
-- = Apprentissage d’utilité action
-- Possibilité : ADP actif  TD actif
-- Variante: utilité action Q(s,a)
-- « model-free » (ADP   TD)
-- Même fonction d’exploration f
--  convergence plus lente mais plus flexible
-- Variante: Sarsa
-- = State-action-reward-state-action
-- Règle de MAJ similaire à Q-Learning
-- Différence pour l’exploration:
-- Q-learning: « off-policy » (plus flexible)
-- Sarsa: « on-policy » (plus réaliste)
-- Résultats:
-- plus lent que ADP actif ( pas de modèle)
--  débat sur l’utilité des connaissances
--  Transition actuelle
+<div v-click="1" class="q-step"><section><h2>Valeur d’une action</h2><p>Q(s, a) estime le gain futur associé à l’action a dans l’état s. La meilleure valeur d’état prend le maximum sur les actions.</p><p>Avec un modèle des transitions, on peut calculer une espérance sur les états suivants.</p></section><div><LearningFigure file="img_110.png" alt="Valeur d’état et maximum des valeurs d’action" /><LearningFigure file="img_111.png" alt="Équation de valeur d’action avec modèle de transition" /></div></div>
 
-<div class="img-grid cols3">
-<img src="./images/img_109.png" alt="img_109.png">
-<img src="./images/img_110.png" alt="img_110.png">
-<img src="./images/img_111.png" alt="img_111.png">
-<img src="./images/img_112.png" alt="img_112.png">
-<img src="./images/img_113.png" alt="img_113.png">
+<div v-click="2" class="q-step">
+
+<section>
+
+## Apprendre sans modèle
+
+Observer $(s,a,r,s')$, calculer la cible, puis corriger **la seule entrée** $Q(s,a)$ :
+
+$Q(s,a) \gets Q(s,a) + \alpha\,[r + \gamma\max_b Q(s',b) - Q(s,a)]$.
+
+Si $s'$ est terminal, la cible est $r$. L’exploration guide le choix de la prochaine action, pas le maximum de la cible.
+
+</section>
+
+<div><LearningFigure file="img_112.png" alt="Mise à jour temporelle de Q" /><LearningFigure file="img_109.png" alt="Pseudo-code de référence de l’agent Q-learning" /></div>
 </div>
+
+<div v-click="3" class="q-step"><section><h2>Sarsa : une autre cible</h2><p>State–action–reward–state–action : Q-learning prend le maximum (hors politique), tandis que Sarsa évalue l’action choisie (sur politique).</p><p>Le nombre d’échantillons requis dépend du problème et de l’exploration.</p></section><div><LearningFigure file="img_113.png" alt="Mise à jour Sarsa avec l’action suivante choisie" /></div></div>
+
+<style scoped>
+.q-step { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 38%); align-items:center; gap:18px; margin-bottom:8px; font-size:17px; line-height:1.25; }
+.q-step h2, .q-step p { margin:3px 0; }
+.q-step section p + p { margin-top:6px; }
+.q-step > div { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); align-items:center; justify-items:center; gap:10px; }
+.q-step img { display:block; width:auto; max-width:100%; height:92px; object-fit:contain; }
+</style>
 
 
 ---
@@ -2215,9 +2554,9 @@ layout: dense
 # Généralisation et approximations
 
 - Jusqu’à présent: Q-fonctions = table
--  pas réaliste pour les espaces conséquents, besoin d’un espace d’hypothèses approximatif
+- → pas réaliste pour les espaces conséquents, besoin d’un espace d’hypothèses approximatif
 - ≈ fonction d’évaluation pour les jeux, somme pondérée etc.
--  compromis sur la taille pour la convergence, généralisation
+- → compromis sur la taille pour la convergence, généralisation
 - Cas le plus simple: estimation directe d’utilité
 - =Apprentissage supervisé de paramètres θi
 - Fonction d’erreur, apprentissage en ligne
@@ -2227,39 +2566,99 @@ layout: dense
 - **Convergence garantie**
   - pour cas simples uniquement
 - Également utile pour apprendre un modèle
-- Si observable  Apprentissage inductif
+- Si observable → Apprentissage inductif
 - Sinon plus difficile (HMM)
 
-<img src="./images/img_114.png" alt="img_114.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_115.png" alt="img_115.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_116.png" alt="img_116.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_117.png" alt="img_117.png" style="display:block; margin:10px auto; max-width:100%;">
+<div class="img-grid">
+<img src="./images/img_114.png" alt="img_114.png">
+<img src="./images/img_115.png" alt="img_115.png">
+<img src="./images/img_116.png" alt="img_116.png">
+<img src="./images/img_117.png" alt="img_117.png">
+</div>
+
+<style scoped>
+/* #24171 (point 3) : cette diapo sortait de 70 px sous le canvas 980x552
+   (mesure scan_slidev_composition, 2026-11-11, deck 06). Les quatre
+   equations etaient empilees en pleine largeur. Elles passent en grille
+   deux colonnes a hauteur bornee ; aucune equation n'est retiree. */
+:deep(.img-grid) { height: auto !important; }
+:deep(.img-grid img) { max-height: 70px; }
+:deep(ul) { font-size: 0.80em; line-height: 1.2; }
+</style>
 
 
+---
+layout: two-cols
 ---
 
 
 # Exploration de politique
 
-<img src="./images/img_118.png" alt="img_118.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_119.png" alt="img_119.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_120.png" alt="img_120.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_121.png" alt="img_121.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_122.png" alt="img_122.png" style="display:block; margin:10px auto; max-width:100%;">
-<img src="./images/img_123.png" alt="img_123.png" style="display:block; margin:10px auto; max-width:100%;">
+<div class="dense-list">
+
+- **Méthode la plus simple** : modifier la politique tant que la performance s’améliore.
+- **Moins de paramètres que d’états** : $\pi$ est représentée par une collection de fonctions Q paramétrées.
+- **Ajuster les paramètres** $\theta$, ce qui n’est pas du Q-learning : $\hat{Q}_\theta(s,a) = Q^*(s,a)/10$ donne une politique optimale, avec des valeurs pourtant fausses.
+- **Discontinuités** → politique stochastique $\pi_\theta(s,a)$ par softmax, qui généralise la fonction logistique à plusieurs variables ; elle est différentiable, donc bonne pour le gradient.
+- **Valeur de politique** $\rho(\theta)$ : la récompense attendue en exécutant $\pi_\theta$. Gradient de politique $\nabla_\theta \rho(\theta)$ si $\rho$ est différentiable, sinon gradient empirique ou *hill climbing*.
+- **Environnement ou politique stochastique** : on estime le gradient sur échantillon, c’est REINFORCE (Williams, 1992). Face aux différences stochastiques, PEGASUS (Ng et Jordan, 2000) corrèle l’échantillonnage en rejouant les mêmes simulations.
+
+</div>
+
+::right::
+
+<div class="formula-stack">
+
+$$\pi(s) = \max_a \hat{Q}_\theta(s,a)$$
+
+$$\pi_\theta(s,a) = \frac{e^{\hat{Q}_\theta(s,a)}}{\sum_{a'} e^{\hat{Q}_\theta(s,a')}}$$
+
+Cas non séquentiel :
+
+$$\nabla_\theta \rho(\theta) = \nabla_\theta \sum_a \pi_\theta(s_0,a)\, R(a) = \sum_a \big(\nabla_\theta \pi_\theta(s_0,a)\big)\, R(a)$$
+
+Estimation sur $N$ échantillons :
+
+$$\nabla_\theta \rho(\theta) \approx \frac{1}{N} \sum_{j=1}^{N} \frac{\big(\nabla_\theta \pi_\theta(s,a_j)\big)\, R_j(s)}{\pi_\theta(s,a_j)}$$
+
+</div>
+
+<style scoped>
+:deep(.formula-stack) { margin-top: 18px; font-size: 0.9em; }
+:deep(.formula-stack p) { margin: 4px 0; }
+</style>
 
 
+---
+layout: two-cols
 ---
 
 
 # Applications
 
-<div class="img-grid">
-<img src="./images/img_124.png" alt="img_124.png">
-<img src="./images/img_125.png" alt="img_125.png">
-<img src="./images/img_126.png" alt="img_126.png">
-<img src="./images/img_127.png" alt="img_127.png">
+<div class="dense-list">
+
+- **Jeux** : premières applications aux dames (Samuel, 1959) et au backgammon (TD-Gammon, 1992 : réseau de neurones et auto-jeu). DeepMind, « Playing Atari with Deep Reinforcement Learning » : plusieurs jeux appris à partir des pixels, puis le rachat par Google.
+- **Contrôle de robot** : le chariot et le bâton (pendule inversé), avec $x, \theta, \dot{x}, \dot{\theta}$ continus et un contrôle « bang-bang » à actions discrètes ; l’état est discrétisé dès 1968 ; aujourd’hui, on équilibre un pendule triple. Pilotes automatiques : l’hélicoptère, par exploration de politique (PEGASUS, 2001).
+- **Trading** : volume, chandeliers, profondeur de marché, ordres au marché, à cours limité, stop.
+- En **supervisé**, des périodes de prédiction longues (écart, latence, frais) et une politique à construire à part.
+- En **renforcement**, des actions discrètes (acheter, vendre) ou continues ; une récompense nette seulement à la fermeture d’une position, donc rare, ou un gain non réalisé ; un entraînement en simulation, éventuellement compétitif, et du transfert.
+
 </div>
+
+::right::
+
+<div class="img-grid apps-grid">
+<img src="./images/img_127.png" alt="Atari : deux écrans de jeu appris à partir des pixels">
+<img src="./images/img_124.png" alt="Chariot et bâton : le pendule inversé">
+<img src="./images/img_125.png" alt="Chaîne de trading supervisée : de l'analyse des données au trading réel">
+<img src="./images/img_126.png" alt="Chaîne de trading par renforcement : entraînement en simulation puis trading réel">
+</div>
+
+<style scoped>
+:deep(.apps-grid) { height: auto !important; margin-top: 30px; }
+:deep(.apps-grid img) { width: 46% !important; max-height: 150px !important; }
+</style>
 
 
 ---
@@ -2267,37 +2666,36 @@ layout: dense
 ---
 
 
-# Deep Q learning
+# Deep Q-learning : apprendre une valeur d’action
 
-<div class="dense-list">
+Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et prédit une valeur $Q_\theta(s,a)$ pour chaque action. Un encodeur convolutionnel peut traiter les images ; une tête dense produit les valeurs d’action.
 
-- Réseaux de neurones
-- = excellent espace d’hypothèses
-- Inputs génériques:
-- ex Atari: état = pixels + actions
-- Outputs = Q-valeurs pour chaque action
-- Architecture: Convolué + outputs denses
-- pas de pooling (pas d’invariance)
-- Regression: perte quadratique L:
-- Procédure:
-- Feed-forward  Q pour chaque action
-- Même chose pour état suivant  max a’ Q(s’, a’)
-- Target  r + γmax a’ Q(s’, a’) pour a, 0 pour les autres
-- Mise à jour des poids par backpropagation
-- Mais convergence très lente
--  tricks pour l’accélérer
-- Ex: Expérience replay: des scénarios sont gardés en mémoire et rejoués en batchs
--  moins de similarité dans les échantillons  échappe aux minima locaux
-- Problème de l’exploration
-- (cf. bandits manchot)
-- Début: aléatoire  exploration
-- Mais exploration « gloutonne »  Exploration ε-greedy : ε de 1 à 0.1
-- Algorithme final
-- Autres « tricks »: target network, error clipping, reward clipping etc.
-- Finit par converger
-</div>
+<v-click>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-06-DQN-Policy-Gradient-Python.ipynb">RL-06-DQN-Policy-Gradient-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-Python.ipynb">RL-03-Experience-Replay-HER-Python.ipynb</a> (replay).</p>
+**Sur quelle erreur s’entraîner ?** Pour une transition $(s,a,r,s')$, la cible vaut $r+\gamma\max_{a'}Q_{\bar\theta}(s',a')$, ou $r$ à la fin d’un épisode. La perte compare cette cible à $Q_\theta(s,a)$ : les autres sorties ne reçoivent pas de cible de zéro.
+
+</v-click>
+
+<v-click>
+
+**Comment stabiliser les mises à jour ?** Échantillonner dans une mémoire de transitions réduit la corrélation entre exemples consécutifs. Un réseau cible, de paramètres $\bar\theta$ maintenus fixes entre deux synchronisations, évite que la cible suive chaque mise à jour du réseau entraîné.
+
+</v-click>
+
+<v-click>
+
+**Comment explorer ?** Une politique $\varepsilon$-gloutonne choisit parfois une action au hasard ; par exemple, $\varepsilon$ décroît de 1 à 0,1. On peut aussi borner les récompenses et l’erreur d’apprentissage (*reward clipping*, *error clipping*). Ces techniques ne garantissent pas la convergence.
+
+</v-click>
+
+<v-click>
+
+- **Mesuré dans RL-06-DQN-Policy-Gradient** (CartPole-v1, 300 épisodes) : la récompense moyenne sur 50 épisodes passe de **183,1** à l’épisode 200 à **173,7** à l’épisode 250, puis à **201,5** à l’épisode 300.
+- **Le raffinement** : même quand l’apprentissage progresse globalement, la performance par fenêtre peut régresser. Ces moyennes d’entraînement ne remplacent ni une évaluation séparée ni une preuve de convergence.
+
+</v-click>
+
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-Policy-Gradient-Python.ipynb">RL-06-DQN-Policy-Gradient-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb">RL-03-Experience-Replay-HER-Python.ipynb</a> (replay).</p>
 
 ---
 
@@ -2306,7 +2704,7 @@ layout: dense
 - Récentes avancées
 - Q-learning double
 - Pb: surestimation de Q (malédication de l’optimiseur)
-- Double estimateur Q1 et Q2 découplés (non biaisés)
+- → Double estimateur Q1 et Q2 découplés (non biaisés)
 - Architecture de réseaux en duels
 - Utilisation couplée d’un réseau d’état et d’un réseau pour Q
 - Replay d’expériences priorisées
@@ -2328,13 +2726,24 @@ layout: dense
 <img src="./images/img_135.png" alt="img_135.png">
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-13-Curiosite-RND-Python.ipynb">RL-13-Curiosite-RND-Python.ipynb</a> (exploration et curiosité).</p>
+<style scoped>
+/* #24171 (point 3) : cette diapo sortait de 251 px sous le canvas 980x552
+   (mesure scan_slidev_composition, 2026-11-11, deck 06). Les huit
+   figures formaient trois rangees sous une liste de douze lignes, et la
+   reference de carnet passait sous le canvas. Quatre colonnes a hauteur
+   bornee, liste resserree : deux rangees au lieu de trois. */
+:deep(.img-grid) { height: auto !important; }
+:deep(.img-grid.cols3 img) { width: 23%; max-height: 60px; }
+:deep(ul) { font-size: 0.76em; line-height: 1.18; }
+</style>
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb">RL-13-Curiosite-RND-Python.ipynb</a> (exploration et curiosité).</p>
 
 
 ---
 
 
-<img src="./images/img_136.png" alt="Fiche recapitulative AlphaGo Zero : self-play, reseau, MCTS" style="display:block; margin:10px auto; max-width:100%;" width="555">
+<img src="./images/img_136.png" alt="Fiche récapitulative AlphaGo Zero : self-play, réseau, MCTS" style="display:block; margin:0 auto; height:450px; width:auto;">
 
 
 ---
@@ -2350,18 +2759,18 @@ layout: dense
 - Machine learning + théorie des jeux
 - Quelles actions meilleures -> Mise à jour des mixes
 - Ne converge pas en auto-play
-- Mais stratégie moyenne  équilibres de Nash
+- Mais stratégie moyenne → équilibres de Nash
 - CFR: On  assume une stratégie pure
 - Sandholm, Brown
 - Poker: Libratus, Pluribus
-- Abstraction  Stratégies « blueprint »
+- Abstraction → Stratégies « blueprint »
 - Nested subgame solving
 - Etimated Maxmargin
 - Online-learning
--  abstraction incomplète  solving
+- → abstraction incomplète → solving
 - Deep CFR
 - cf. RL approximé: Deep Q Learning
--  = DL utilisé pour subgame solving
+- → = DL utilisé pour subgame solving
 </div>
 
 <div class="img-grid onerow">
@@ -2371,7 +2780,17 @@ layout: dense
 <img src="./images/img_140.png" alt="img_140.png">
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb">RL-04-Bandits-Manchots-Python.ipynb</a> (bandits et regret).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb">RL-04-Bandits-Manchots-Python.ipynb</a> (bandits et regret).</p>
+
+<style scoped>
+/* #24171 (point 3) : cette diapo sortait de 262 px sous le canvas 980x552
+   (mesure scan_slidev_composition, 2026-11-11, deck 06). La grille des
+   quatre figures gardait le budget fixe de 300 px du theme alors que ses
+   figures tiennent sur une rangee de 90 px. Hauteur auto + liste resserree. */
+:deep(.img-grid) { height: auto !important; }
+:deep(.img-grid.onerow img) { max-height: 70px; }
+:deep(.dense-list ul) { font-size: 0.72em; }
+</style>
 
 
 ---
@@ -2385,7 +2804,7 @@ layout: dense
 - Le plus difficile
 - 3 designs
 - Model P et utilité U
-- « Model-free »  action-utilité Q
+- « Model-free » → action-utilité Q
 - Réflex: politique π
 - Utilité: 3 approches:
 - Estimation directe (récompense à suivre)
@@ -2447,7 +2866,7 @@ layout: dense
 <!-- RLHF : connexion directe entre RL classique (reward) et alignement des LLMs -->
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/PostTraining/RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb">RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb</a> (RLHF sur LLM, from scratch).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb">RLPT-01-PPO-RLHF-Petit-Modele-Python.ipynb</a> (RLHF sur LLM, from scratch).</p>
 ---
 
 
@@ -2486,9 +2905,12 @@ layout: dense
 | Accord inter-annotateurs | 60–75% |
 | Corrélation RM ↔ humains | ~0.75–0.85 |
 
+- **Mesuré dans RLPT-03-Reward-Hacking** (même modèle, décodage glouton, 8 exemples par mesure) : l’exactitude vaut **0,00** en mode entraînement et **0,75** en mode évaluation.
+- **Le raffinement** : avant d’attribuer un écart de score au modèle de récompense, il faut contrôler le protocole de mesure. Ici, le seul mode du modèle, `train()` ou `eval()`, fait passer l’exactitude de 0 à 0,75 ; cela ne démontre pas à lui seul un *reward hacking*.
+
 <!-- Bradley-Terry : modèle probabiliste de préférence, base de l'InstructGPT reward model -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb">RLPT-03-Reward-Hacking-Python.ipynb</a> (limites du reward model).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb">RLPT-03-Reward-Hacking-Python.ipynb</a> (limites du reward model).</p>
 
 
 ---
@@ -2511,7 +2933,7 @@ layout: dense
 <!-- PPO + KL penalty : équilibre entre optimisation des préférences et préservation des capacités du LLM -->
 </div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb">RL-06c-PPO-Depuis-Zero-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb">RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb">RL-06c-PPO-Depuis-Zero-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb">RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb</a>.</p>
 ---
 
 
@@ -2541,7 +2963,7 @@ layout: dense
 - **RLVR** (verifiable rewards) : récompenses objectives — tests unitaires, résultats mathématiques exacts — au lieu d'un reward model appris
 - Le corpus PostTraining déroule le pipeline complet : SFT, DPO, GRPO from scratch, runs multi-seed, comparatifs d'évaluation
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo_deepseek_r1.ipynb">PT_04_grpo_deepseek_r1.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb">PT_05_rlvr_verifiable_rewards.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/RL/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb">RLPT-02-GRPO-Minimal-Python.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-04-grpo-Python.ipynb">PT-04-grpo-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT-05-rlvr_verifiable_rewards-Python.ipynb">PT-05-rlvr_verifiable_rewards-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-02-GRPO-Minimal-Python.ipynb">RLPT-02-GRPO-Minimal-Python.ipynb</a>.</p>
 
 ---
 layout: section
@@ -2584,14 +3006,14 @@ layout: section
 
 # Pour aller plus loin : Notebooks
 
-> **Cours ML appliqué** : `ML/DataScienceWithAgents/02-ML-Cours/` - workflow, arbres, biais-variance, régularisation, PAC
-> **Théorie formelle (Lean)** : `ML/learning_theory_lean/` - PAC, perceptron, flot de gradient
-> **ML.NET** (C#) : `ML/ML.Net/` - Classification, regression, clustering
-> **Reinforcement Learning** : `RL/` - CartPole, DQN, Stable Baselines3
-> **Algorithmes génétiques** : `Sudoku/Sudoku-02-Genetic.ipynb`, `Search/Portfolio_Optimization_GeneticSharp.ipynb`
-> **Deep Learning et GenAI** : `GenAI/` - Transformers, diffusion, LLMs
-> **Post-training LLM** : `GenAI/PostTraining/` - SFT, DPO, GRPO, RLVR
-> **Probabilités et inference** : `Probas/` - Infer.NET, réseaux bayesiens
+- **Cours ML appliqué** : `ML/DataScienceWithAgents/02-ML-Cours/` — workflow, arbres, biais-variance, régularisation, PAC
+- **Théorie formelle (Lean)** : `ML/learning_theory_lean/` — PAC, perceptron, flot de gradient
+- **ML.NET** (C#) : `ML/ML.Net/` — classification, régression, clustering
+- **Reinforcement Learning** : `ML/ApprentissageParRenforcement/` — CartPole, DQN, Stable Baselines3
+- **Algorithmes génétiques** : `Sudoku/Sudoku-03-Genetic-Python.ipynb`, `Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb`
+- **Deep Learning et GenAI** : `GenAI/` — transformers, diffusion, LLMs
+- **Post-training LLM** : `GenAI/PostTraining/` — SFT, DPO, GRPO, RLVR
+- **Probabilités et inférence** : `Probas/` — Infer.NET, réseaux bayésiens
 
 <!-- Notebooks disponibles dans MyIA.AI.Notebooks/ -->
 
@@ -2605,3 +3027,4 @@ layout: end
 
 - Jean-Sylvain Boige
 - jsboige@myia.org
+

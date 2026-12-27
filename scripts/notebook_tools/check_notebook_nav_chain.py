@@ -61,6 +61,19 @@ n'en a aucune : le juger produirait un finding par notebook, tous faux. Ces
 dossiers sont ecartes, **comptes et publies** (`not_judged`), jamais ecartes en
 silence.
 
+**Artefacts generes.** Un carnet GENERE n'est pas un cran de chaine : il n'a
+pas de place dans un fil pedagogique, et le compter comme orpheline produirait
+un finding par artefact, tous faux. La regle de reconnaissance est **deja ecrite
+et mesuree** dans `nav_chain_keys.py` (`ARTIFACT_RE`, mesure du 2026-11-29 du
+fixer nav-chain) : elle est **reusee** ici, pas recopiee -- les deux organes
+doivent voir le meme perimetre, sinon le fixer et le garde jugeraient deux
+perimetres differents. Mesure sur l'arbre courant : la regle attrape
+**exactement 6** carnets, **zero** faux positif sur 2 497 carnets
+git-tracked. Les artefacts sont **comptes et publies** (`excluded_artifacts`),
+jamais ecartes en silence (decision du coordinateur du 2026-12-09 sur #29329,
+option (a) : « une regle mecanique ecrite dans l'organe », jamais une liste
+de noms).
+
 L'arete est reconnue a **trois portees**, chacune ajoutee apres mesure d'un faux
 orphelin (detail dans `_looks_nav` et `NAV_LINE_MARKERS`) : le texte du lien, la
 ligne entiere, la cellule. Ce qui n'est **pas** une arete, volontairement : une
@@ -82,22 +95,54 @@ Ce que cet outil ne dit PAS
   notebooks dans un ordre pedagogicalement absurde est « atteignable ».
 - Il ne remplace pas le garde 404 : les deux sont necessaires ensemble.
 
+Le mode « chaine d'une serie » (direction)
+------------------------------------------
+Le scan ci-dessus repond a « ce carnet est-il **atteignable** ? ». Il ne
+repond pas a « la barre de navigation pointe-t-elle vers la **bonne** marche
+? » : un carnet peut etre parfaitement atteignable et pointer malgre tout
+dans la mauvaise direction. C'est la classe de la reserve NanoClaw sur
+#20374 (« le checker nav-links valide les cibles, pas la direction du
+parcours »), qui a laisse passer six carnets de l'escalier Dynamics sans
+barre, et un carnet dont le « precedent » sautait une marche.
+
+Le mode `--series-chain` lit l'ordre declare par le README d'une serie et
+verifie, pour chaque paire de marches consecutives, que la premiere porte un
+lien « suivant » vers la seconde et la seconde un lien « precedent » vers la
+premiere. Il est **opt-in par serie** : l'ordre pedagogique n'est pas une
+propriete universelle — une marche d'approfondissement n'est pas un
+« suivant » — et un garde global rougeirait sur des series legitimement non
+lineaires. L'ordre est lu dans un TABLEAU du README ; quand le README expose
+plusieurs tableaux de carnets (catalogue, parcours, approfondissements),
+`--chain-table` designe celui qui declare la lecture : on ne devine pas.
+
 Modes (convention check_notebook_navlinks.py / check_docs_links.py)
 ------------------------------------------------------------------
     python check_notebook_nav_chain.py                  # scan complet, exit 1 si findings
-    python check_notebook_nav_chain.py --baseline       # ecrit scripts/tests/baseline_nb_nav_chain.json
+    python check_notebook_nav_chain.py --baseline       # ecrit scripts/tests/baseline_nb_nav_chain.json (main propre requis)
+    python check_notebook_nav_chain.py --baseline --baseline-anyway  # ecrit hors main, provenance non_main
     python check_notebook_nav_chain.py --check          # check vs baseline (exit 1 si NEW)
     python check_notebook_nav_chain.py --check --diff-base origin/main  # NEW bloquent seulement s'ils sont imputables au diff
     python check_notebook_nav_chain.py --family Sharp   # limiter le RAPPORT a une famille
     python check_notebook_nav_chain.py NB.ipynb         # limiter le rapport a la serie de ce notebook
+    python check_notebook_nav_chain.py --series-chain MyIA.AI.Notebooks/<Serie>/README.md
+                                                      # mode « chaine d'une serie » : la
+                                                      # DIRECTION du parcours (prev/next)
+                                                      # est-elle celle que le README
+                                                      # declare ? (opt-in par serie)
+    python check_notebook_nav_chain.py --series-chain <README> --chain-table "Phase 1"
+                                                      # selectionne le tableau qui declare
+                                                      # l'ordre (obligatoire si le README
+                                                      # expose plusieurs tableaux)
     python check_notebook_nav_chain.py --json           # sortie machine
     python check_notebook_nav_chain.py --quiet          # sortie minimale (CI)
 
 Exit codes
 ----------
     0 = aucun finding (ou mode --check : aucun NEW finding)
-    1 = findings presents (ou NEW findings vs baseline)
+    1 = findings presents (ou NEW findings vs baseline, ou baseline ecrit hors
+        de main propre -- verdict distinct d'un NEW, cf. #22121)
     2 = erreur d'execution (aucun notebook, argument introuvable)
+    3 = --baseline refuse : arbre != main propre (cf. --baseline-anyway)
 
 Voir aussi
 ----------
@@ -107,10 +152,11 @@ Voir aussi
 - #17093 (chaine QC-Py cassee), #17277 (l'instance corrigee)
 """
 import argparse
+import datetime
 import json
 import subprocess
 import sys
-from collections import defaultdict, deque
+from collections import defaultdict
 from pathlib import Path
 
 # Source unique de l'extraction de liens, de la resolution de cible et de la
@@ -129,42 +175,79 @@ from check_notebook_navlinks import (  # noqa: E402
 
 BASELINE_PATH = REPO_ROOT / "scripts" / "tests" / "baseline_nb_nav_chain.json"
 
-# Vocabulaire de navigation. Base sur celui de check_notebook_navlinks.py (ou il
-# sert a CLASSER un lien casse), **complete par mesure** : il sert ici a decider
-# si un lien est une ARETE du graphe, et un mot manquant fabrique un faux
-# orphelin. Mesure du 2026-09-21, sur un echantillon de 30 orphelins declares :
-# 13 portaient une reference entrante, dont la rangee de nav canonique ecrite
-# avec des FLECHES plutot que des chevrons --
+# Regle de reconnaissance d'un carnet GENERE (artefact). Elle n'est PAS ecrite
+# ici : elle vit dans `nav_chain_keys.py`, socle partage du fixer nav-chain
+# (mesure du 2026-11-29). On l'importe plutot que de la recopier -- deux
+# organes qui recopient la meme regle finissent par diverger (#29329, decision
+# du coordinateur du 2026-12-09 : une regle mecanique, ecrite UNE fois).
+# La COUCHE D'ANALYSE -- le JUGEMENT de la chaine de navigation -- sort dans
+# un module PUR (`notebook_nav_chain_analyse.py`) : il ne lit aucun fichier,
+# ne parle a personne, ne rend aucun code de sortie ; il recoit des donnees
+# DEJA LUES et rend des structures. L'organe garde les EFFETS (la lecture, la
+# mesure, l'assemblage du rapport) et expose les memes noms qu'avant : le
+# comportement observable ne change pas.
 #
-#     [← MGS-7b LandscapeMultidim](MGS-07b-LandscapeMultidim.ipynb) · [MGS-8 LandscapeExplorer →](MGS-08-LandscapeExplorer.ipynb)
-#
-# ni « precedent »/« suivant » ni marqueur `Navigation` dans la cellule : la
-# rangee etait donc invisible au detecteur. Les fleches sont ajoutees ici.
-# Les autres references de l'echantillon sont de la PROSE (un nom de fichier en
-# `backticks`) ou des listes « voir aussi » titrees : elles ne sont pas des
-# aretes, et ne doivent pas le devenir -- c'est la chaine de navigation qui est
-# jugee, pas la simple mention.
-NAV_KEYWORDS = (
-    "precedent", "précédent", "prec", "préc",
-    "suivant", "suivante", "next", "prev",
-    "navigation", "index", ">>", "<<",
-    "←", "→", "↑", "↓",  # ← → ↑ ↓
+# Le VOCABULAIRE des marqueurs est pose dans le module et REPRIS ici, sous ses
+# noms historiques : une seule definition, jamais deux.
+import notebook_nav_chain_analyse as nav_analyse  # noqa: E402
+from notebook_nav_chain_analyse import (  # noqa: E402
+    CHAIN_CELL_MARKERS,
+    CHAIN_NEXT_MARKS,
+    CHAIN_NEXT_WORDS,
+    CHAIN_PREV_MARKS,
+    CHAIN_PREV_PATTERN,
+    CHAIN_PREV_WORDS,
+    ENTRY_PREV_PATTERN,
+    NAV_KEYWORDS,
+    NAV_LINE_MARKERS,
 )
 
-# Sous-ensemble employe pour scanner la LIGNE ENTIERE (et non le seul texte du
-# lien). Mesure du 2026-09-21 : `MGS-10-CenterBias` ecrit sa rangee de nav ainsi
-#
-#     **Série MetaGeneticSharp** | Précédent : [MGS-9 - Relief Everest](MGS-09-EverestRelief.ipynb) | [↑ Série MGS](README.md)
-#
-# -- le mot « Précédent » est sur la ligne, HORS du texte du lien, et le texte du
-# lien est le titre du voisin. Scanner le seul `text+target` manquait l'arete.
-# `index`/`prec`/`préc` sont EXCLUS de ce scan large : trop frequents en prose
-# (« l'index de la liste », « precisement ») pour y servir de marqueur.
-NAV_LINE_MARKERS = (
-    "precedent", "précédent", "suivant", "suivante", "next", "prev",
-    "navigation", ">>", "<<",
-    "←", "→", "↑", "↓",
-)
+
+from nav_chain_keys import ARTIFACT_RE  # noqa: E402
+
+# Version de l'instrument, ecrite dans la provenance du baseline (#22121). A
+# incrementer quand la FORME des findings change : un baseline ecrit par une
+# version anterieure ne se compare pas a l'identique.
+INSTRUMENT_VERSION = "2026-12-09.1"
+
+# Le VOCABULAIRE des marqueurs -- les mots qui font d'un lien une arete, les
+# mots qui portent une DIRECTION -- est pose dans le module d'analyse et
+# REPRIS ici, sous ses noms historiques (voir l'import plus haut) : une seule
+# definition, jamais deux. Il est explique la-bas, avec les mesures qui
+# l'ont impose.
+
+
+
+
+def _read_notebook(nb_path: Path):
+    """Le carnet lu, ou None s'il est illisible.
+
+    La LECTURE reste ici : le module d'analyse ne lit rien. `None` signifie
+    « carnet absent ou illisible » -- la reponse est alors vide, comme avant.
+    """
+    try:
+        with open(nb_path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _contexte() -> nav_analyse.Contexte:
+    """Les MESURES que l'organe passe au module d'analyse.
+
+    Elles sont lues AU MOMENT de l'appel : `REPO_ROOT` est monkeypatche par
+    les tests (chemins synthetiques sous `tmp_path`) et `_rel` le lit au
+    moment de l'appel. Un contexte fige a l'import briserait ce contrat.
+    """
+    return nav_analyse.Contexte(
+        link_pattern=LINK_PATTERN,
+        resolve=_resolve_target,
+        rel=_rel,
+        is_file=Path.is_file,
+        repo_root=REPO_ROOT,
+        tables_of=readme_tables,
+        chain_links_of=chain_links,
+    )
 
 
 def _rel(path: Path) -> str:
@@ -175,113 +258,45 @@ def _rel(path: Path) -> str:
 def _looks_nav(text: str, target: str, line: str, cell_is_nav: bool) -> bool:
     """True si le lien est une arete de navigation.
 
-    Trois portees, parce que les trois conventions coexistent dans le depot et
-    qu'une portee trop etroite fabrique un faux orphelin (mesures du 2026-09-21) :
-
-      1. **le lien** — `[Suivant >>](13-foo.ipynb)` : le mot est dans le texte du
-         lien ou dans la cible.
-      2. **la ligne** — `**Série MGS** | Précédent : [MGS-9 ...](MGS-09-....ipynb)` :
-         le mot est sur la ligne, HORS du lien, et le texte du lien est le titre
-         du voisin. Scan restreint a `NAV_LINE_MARKERS`.
-      3. **la cellule** — le bloc canonique est une TABLE sous un titre, donc le
-         marqueur et les liens sont sur deux lignes differentes :
-
-             ## Navigation
-             | [Sudoku-05-PSO](Sudoku-05-PSO-CSharp.ipynb) | | [Sudoku-07-...](...) |
-
-    Ce qui n'est **pas** une arete, volontairement : une mention en prose (nom de
-    fichier entre `backticks`), une liste « voir aussi » titree, un lien de
-    parite de jumeaux (`| ↔ Python | [Search-03c — LDS (Python)](...)`). Ce sont
-    des references, pas la chaine de navigation — c'est la chaine qui est jugee.
+    ENVELOPPE : le JUGEMENT est dans le module d'analyse. L'organe ne garde que
+    l'enveloppe, sous le nom historique -- `check_notebook_nav_coverage.py`
+    importe `_looks_nav` d'ici. Les trois portees (le lien, la ligne, la
+    cellule) et les non-aretes volontaires sont expliquees la-bas.
     """
-    low = f"{text} {target}".lower()
-    if any(k in low for k in NAV_KEYWORDS):
-        return True
-    if any(k in line.lower() for k in NAV_LINE_MARKERS):
-        return True
-    return cell_is_nav
+    return nav_analyse.looks_nav(text, target, line, cell_is_nav)
 
 
 def nav_edges(nb_path: Path):
     """Aretes sortantes de `nb_path` : les .ipynb cibles de ses liens de nav.
 
-    Retourne une liste de chemins resolus (absolus, dedupliques). Un lien dont
-    la cible n'existe pas est **ignore** : c'est un 404, deja le metier de
-    check_notebook_navlinks.py, et il ne peut pas etre un noeud du graphe.
+    ENVELOPPE : l'organe LIT le carnet et MESURE (la cible existe-t-elle ?),
+    le module d'analyse DECIDE (quels liens sont des aretes). Le contrat est
+    celui d'origine : une liste de chemins resolus (absolus, dedupliques) ; un
+    lien dont la cible n'existe pas est ignore -- c'est un 404, deja le metier
+    de check_notebook_navlinks.py, et il ne peut pas etre un noeud du graphe.
     """
-    try:
-        with open(nb_path, encoding="utf-8") as f:
-            nb = json.load(f)
-    except (OSError, json.JSONDecodeError):
-        return []
-    out = []
-    for cell in nb.get("cells", []):
-        if cell.get("cell_type") != "markdown":
-            continue
-        src = cell.get("source", [])
-        text_lines = src if isinstance(src, str) else "".join(src)
-        cell_is_nav = "navigation" in text_lines.lower()
-        for line in text_lines.splitlines():
-            for m in LINK_PATTERN.finditer(line):
-                text, target = m.group(1), m.group(2)
-                if not _looks_nav(text, target, line, cell_is_nav):
-                    continue
-                resolved = _resolve_target(nb_path, target)
-                if resolved.suffix.lower() != ".ipynb":
-                    continue
-                if not resolved.is_file():
-                    continue
-                out.append(resolved)
-    # dedup en preservant l'ordre (determinisme du parcours)
-    seen, uniq = set(), []
-    for r in out:
-        if r not in seen:
-            seen.add(r)
-            uniq.append(r)
-    return uniq
+    return nav_analyse.nav_edges(nb_path, _read_notebook(nb_path), _contexte())
 
 
 def broken_nav_links(nb_path: Path):
     """Liens de nav d'un notebook dont la cible .ipynb est ABSENTE (404).
 
-    Meme portee trois-niveaux que `_looks_nav` : on ne retourne que les liens
+    ENVELOPPE : l'organe LIT le carnet, le module d'analyse DECIDE. Meme
+    portee trois-niveaux que `_looks_nav` : on ne retourne que les liens
     RECONNUS comme navigation (mot-cle dans le texte, sur la ligne, ou cellule
     `## Navigation`), sinon on confondrait un 404 de prose et un 404 de nav.
     Un lien de prose est deja le metier de check_notebook_navlinks.py.
 
-    Retourne une liste de dicts {text, target} -- un par lien casse.
+    Une liste de dicts {text, target} -- un par lien casse.
     """
-    try:
-        with open(nb_path, encoding="utf-8") as f:
-            nb = json.load(f)
-    except (OSError, json.JSONDecodeError):
-        return []
-    out = []
-    for cell in nb.get("cells", []):
-        if cell.get("cell_type") != "markdown":
-            continue
-        src = cell.get("source", [])
-        text_lines = src if isinstance(src, str) else "".join(src)
-        cell_is_nav = "navigation" in text_lines.lower()
-        for line in text_lines.splitlines():
-            for m in LINK_PATTERN.finditer(line):
-                text, target = m.group(1), m.group(2)
-                if not _looks_nav(text, target, line, cell_is_nav):
-                    continue
-                resolved = _resolve_target(nb_path, target)
-                if resolved.suffix.lower() != ".ipynb":
-                    continue
-                if resolved.is_file():
-                    continue
-                out.append({"text": text, "target": target})
-    return out
+    return nav_analyse.broken_nav_links(nb_path, _read_notebook(nb_path), _contexte())
 
 
 def scan_broken_nav(notebooks) -> list:
     """Scanne tous les notebooks du set et rapporte les 404 de nav.
 
     Les liens casses du Z3-08 sweep d'origine (un seul exemple fondateur :
-    `Z3-01b-Style-Declaratif-Linq` pointe depuis Z3-08 sans exister dans la
+    `Z3-01b-Style-Declaratif-Linq-Python` pointe depuis Z3-08 sans exister dans la
     serie Python) etaient ajustes par un organe dedie Z3-only -- doublon
     structurel de check_notebook_navlinks.py, qui couvrait deja le 404
     universel sans discrimination nav. La discrimination nav est ce qui
@@ -297,6 +312,139 @@ def scan_broken_nav(notebooks) -> list:
                 "text": bl["text"],
             })
     return findings
+
+
+# --------------------------------------------------------------------------
+# Mode « chaine d'une serie » (item 5 de #20381)
+# --------------------------------------------------------------------------
+# Le garde 404 verifie que la CIBLE existe ; le graphe d'atteignable verifie
+# qu'un lecteur PARVIENT au carnet. Aucun des deux ne dit si la barre de
+# navigation pointe vers l'ARRIERE ou vers l'AVANT de l'escalier : c'est
+# exactement la reserve de NanoClaw sur #20374 (« le checker nav-links valide
+# les cibles, pas la direction du parcours »), et c'est la classe que ce mode
+# rend detectable.
+#
+# Ce mode est **opt-in par serie** : l'ordre pedagogique n'est pas une
+# propriete universelle (une serie peut etre lineaire, une autre avoir des
+# approfondissements, une autre un capstone), et un garde global would
+# rougeir sur des series legitinement non lineaires. L'ordre declare est lu
+# dans le README de la serie — c'est la que la serie l'ecrit.
+
+# Les marqueurs de DIRECTION (chevrons, fleches, mots « precedent »/
+# « suivant ») sont poses dans le module d'analyse, avec les memes
+# justifications : voir l'import plus haut.
+
+
+def _explicit_direction(text: str, prev_pattern=CHAIN_PREV_PATTERN):
+    """Direction portee par le texte d'un lien : 'prev', 'next' ou None.
+
+    ENVELOPPE : le jugement est dans le module d'analyse.
+    """
+    return nav_analyse.explicit_direction(text, prev_pattern)
+
+
+def _line_direction(line: str, pos: int, prev_pattern=CHAIN_PREV_PATTERN):
+    """Direction portee par la LIGNE, quand elle ne porte qu'un seul lien.
+
+    ENVELOPPE : le jugement est dans le module d'analyse.
+    """
+    return nav_analyse.line_direction(line, pos, prev_pattern)
+
+
+def chain_links(nb_path: Path, *, prev_pattern=CHAIN_PREV_PATTERN):
+    """Liens de navigation **directionnels** d'un carnet.
+
+    ENVELOPPE : l'organe LIT le carnet, le module d'analyse DECIDE (ce qui est
+    une arete de parcours, et dans quel sens). Le contrat est celui d'origine :
+    une liste de dicts {direction, target, text} ; `target` est le chemin
+    resolu (absolu). Une mention en prose -- un lien dont le texte ne porte
+    pas de direction -- n'est donc jamais lue comme une arete de parcours.
+    """
+    return nav_analyse.chain_links(nb_path, _read_notebook(nb_path), _contexte(),
+                                   prev_pattern)
+
+
+def readme_tables(readme_path: Path):
+    """Tables markdown d'un README : [{caption, header, rows}].
+
+    ENVELOPPE : l'organe LIT le README, le module d'analyse DECIDE (ce qui est
+    une table, et de quel titre elle est portee). Un README illisible n'a
+    aucune table.
+    """
+    try:
+        text = readme_path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return nav_analyse.readme_tables(text)
+
+
+def readme_steps(readme_path: Path, table: dict):
+    """Marches declarees par une table de README, dans l'ordre du document.
+
+    ENVELOPPE : le module d'analyse DECIDE quelle cible est la marche et
+    lesquelles sont des jumeaux (convention ecrite dans les README de serie :
+    « Les jumeaux ne comptent pas comme marches »).
+    """
+    return nav_analyse.readme_steps(readme_path, table, _contexte())
+
+
+def _rel_safe(path: Path) -> str:
+    """Chemin repo-relatif quand c'est possible, sinon le chemin absolu."""
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def check_series_chain(readme_path: Path, table: dict):
+    """Verifie la DIRECTION de la chaine declaree par une table de README.
+
+    ENVELOPPE : l'organe MESURE (la marche existe-t-elle ? quels liens
+    directionnels porte-t-elle ?), le module d'analyse DECIDE (l'adjacence
+    declaree est-elle respectee). Les liens vers l'exterieur de la serie
+    (porte d'entree, capstone, index, jumeaux) sont hors perimetre : seule
+    l'adjacence **declaree** est jugee.
+
+    Une liste de findings {kind, notebook, series, expected, found}.
+    """
+    return nav_analyse.check_series_chain(readme_path, table, _contexte())
+
+
+def run_series_chain(readme_args, table_selector=None):
+    """Mode chaine : verifie une ou plusieurs chaines declarees.
+
+    ENVELOPPE : l'organe MESURE (le README existe-t-il ? quelles tables
+    porte-t-il ?), le module d'analyse DECIDE (quel tableau declare l'ordre,
+    et si la direction declaree est respectee). Retourne (report, rc, errors) :
+      - rc=0 : toutes les chaines lues sont conformes ;
+      - rc=1 : au moins un finding ;
+      - rc=2 : erreur d'usage (README introuvable, aucun tableau de carnets,
+        tableau absent ou ambigu).
+    """
+    return nav_analyse.run_series_chain(readme_args, table_selector, _contexte())
+
+
+def is_artifact(nb_path: Path) -> bool:
+    """Vrai si le carnet est un ARTEFACT genere (hors fil pedagogique).
+
+    La regle est celle de `nav_chain_keys.ARTIFACT_RE` (fixer nav-chain,
+    mesure du 2026-11-29) : motif de NOM etroit, jamais une liste de noms.
+    `Texte-03-Structured_Outputs-Python` (carnet de cours) n'est PAS un artefact.
+    """
+    return ARTIFACT_RE.search(nb_path.stem) is not None
+
+
+def split_artifacts(notebooks):
+    """Separe les carnets generes des carnets du fil pedagogique.
+
+    Retourne (judges, artifacts) : un artefact n'est pas un cran de chaine,
+    il n'a donc ni point d'entree ni arête a porter. Il reste PUBLIE
+    (`excluded_artifacts`) -- une exclusion comptee, jamais silencieuse.
+    """
+    judged, artifacts = [], []
+    for nb in notebooks:
+        (artifacts if is_artifact(nb) else judged).append(nb)
+    return judged, artifacts
 
 
 def build_graph(notebooks):
@@ -325,157 +473,24 @@ def build_graph(notebooks):
 
 
 def _reachable_from(entries, outbound):
-    """Noeuds atteignables par parcours en largeur depuis `entries`."""
-    seen = set(entries)
-    queue = deque(entries)
-    while queue:
-        node = queue.popleft()
-        for nxt in outbound.get(node, ()):
-            if nxt not in seen:
-                seen.add(nxt)
-                queue.append(nxt)
-    return seen
+    """Noeuds atteignables par parcours en largeur depuis `entries`.
+
+    ENVELOPPE : le parcours en largeur est dans le module d'analyse.
+    """
+    return nav_analyse.reachable_from(entries, outbound)
 
 
 def analyse(inbound, outbound, series):
     """Applique le jugement par serie. Retourne un dict de rapport.
 
-    Un finding est un couple (kind, key) ou `key` identifie la ligne :
-      - `orphan_entry` : notebook sans lien entrant, dans une serie qui en a
-        plus d'un (donc : rien ne mene a lui depuis la chaine) ;
-      - `independent_chain` : la serie porte au moins un depart de chaine
-        (forme mutualisee) qu'aucune entree n'atteint -- composante navigable
-        mais deconnectee (#17625). Cle = la serie, un finding par serie ;
-      - `unreachable`  : notebook non-entry qu'aucune entree ni depart de
-        chaine n'atteint.
-    Une serie sans entree (chaine bouclee) est jugee depuis son depart le plus
-    couvrant -- jamais declaree saine par defaut.
-
-    Statut d'entree INTRA-SERIE (#19076, option (a), arbitrage coordinateur du
-    2026-10-11, c.6114582529). Le statut d'entree d'un carnet ne se perd que
-    par un lien entrant venu de SA serie : un lien venu d'une AUTRE serie
-    (ancre externe) ne le lui retire plus. Historique : calcule sur le graphe
-    global, le statut d'entree etait vole par la premiere ancre externe venue
-    (cas fondateur 07-Aspire, #18987, reclasse `unreachable` puis baseline
-    realigne option b, PR #19075 ; troisieme occurrence Lean-12b/12c, #20392)
-    -- un classement par un lien qui n'appartient pas a la convention de
-    navigation de la serie jugee. La reachability reste GLOBALE. La vue
-    `externally_anchored` (carnets sans lien entrant INTRA-serie mais pourvus
-    d'un lien entrant exterieur, avec leurs sources) reste publiee a titre
-    informatif : sous l'option (a), ces carnets sont des entrees de leur
-    serie, et l'ancre externe reste une information de lecture.
-
-    Une serie n'est jugee que si elle **exhibe** une convention de navigation,
-    c'est-a-dire au moins une arete INTERNE. Sans cela le dossier n'est pas une
-    serie navigable (dossier de recherche, de scripts, de brouillons) : le juger
-    produirait un finding par notebook, tous faux, et un baseline de bruit.
-    L'exclusion est **comptee et publiee** (`not_judged`), jamais silencieuse.
+    ENVELOPPE : le JUGEMENT est dans le module d'analyse. L'organe ne garde que
+    l'enveloppe, sous le nom historique -- `fix_nav_chain_orphans.py` appelle
+    `cnc.analyse(inbound, outbound, series)`, et ce contrat ne change pas.
+    L'organe MESURE (le lien directionnel declare par l'entree unique), le
+    module DECIDE (les entrees, les departs de chaine, les composants
+    deconnectes, les carnets inatteignables, les ancres externes).
     """
-    findings = []
-    wrapped = []
-    not_judged = []
-    per_series = []
-    for directory in sorted(series, key=lambda d: _rel(d)):
-        members = series[directory]
-        if len(members) < 2:
-            # Une serie d'un seul notebook n'a pas de chaine a juger.
-            not_judged.append({"series": _rel(directory), "notebooks": len(members),
-                               "reason": "series_single_notebook"})
-            continue
-        member_set = set(members)
-        internal_edges = sum(1 for nb in members
-                             for dst in outbound.get(nb, ()) if dst in member_set)
-        if internal_edges == 0:
-            not_judged.append({"series": _rel(directory), "notebooks": len(members),
-                               "reason": "no_internal_nav_edge"})
-            continue
-        # Statut d'entree INTRA-SERIE (option (a) de l'arbitrage #19076,
-        # tranchee par le coordinateur le 2026-10-11, c.6114582529) : un lien
-        # venu d'une AUTRE serie ne retire plus a un carnet son statut
-        # d'entree dans la sienne. Le statut d'entree se perd desormais
-        # seulement par un lien entrant INTRA-serie ; la reachability, elle,
-        # reste calculee sur le graphe GLOBAL (BFS depuis le basis).
-        def _has_intra_inbound(nb):
-            return any(src in member_set for src in inbound.get(nb, ()))
-
-        entries = sorted((nb for nb in members if not _has_intra_inbound(nb)), key=_rel)
-        chain_starts = []
-        reach_entries = set()
-        if entries:
-            reach_entries = _reachable_from(entries, outbound)
-            # Departs de chaine (#17625) : non-entrees dont tout inbound vient
-            # d'un notebook qu'elles atteignent. Detectees par BFS individuel --
-            # le Precedent du 2e vers le 1er est l'exemple type.
-            for nb in sorted(members, key=_rel):
-                if not _has_intra_inbound(nb):
-                    continue
-                if inbound.get(nb) <= _reachable_from([nb], outbound):
-                    chain_starts.append(nb)
-            basis = list(entries) + chain_starts
-            reach = _reachable_from(basis, outbound)
-        else:
-            # Aucun notebook n'est sans lien entrant INTRA-serie : la chaine
-            # **boucle** (le « suivant » du dernier pointe le premier). C'est une convention de
-            # navigation legitime, pas une serie non jugeable -- la declarer
-            # telle laissait 18 series hors du garde. On se juge alors depuis le
-            # depart le plus couvrant : si partir de la atteint toute la serie,
-            # elle se parcourt en entier quel que soit le point d'entree.
-            wrapped.append({"series": _rel(directory), "notebooks": len(members)})
-            best = max(sorted(members, key=_rel),
-                       key=lambda n: len(_reachable_from([n], outbound) & member_set))
-            basis = [best]
-            reach = _reachable_from(basis, outbound)
-        entry_set = set(basis)
-        unreachable = sorted(
-            (nb for nb in members if nb not in entry_set and nb not in reach), key=_rel
-        )
-        # Ancres externes (#19076, informative). `externally_anchored` = carnet
-        # sans lien entrant INTRA-serie, pourvu d'au moins un lien entrant
-        # exterieur : sous l'option (a) c'est une ENTREE de sa serie, et
-        # l'ancre externe reste une information de lecture. Les sources sont
-        # publiees -- sans elles la classification serait un constat muet.
-        # N'entre pas dans `findings` et ne bouge aucun verdict.
-        externally_anchored = []
-        for nb in sorted(members, key=_rel):
-            sources = inbound.get(nb)
-            if not sources or any(src in member_set for src in sources):
-                continue
-            externally_anchored.append({
-                "notebook": _rel(nb),
-                "sources": sorted({_rel(src) for src in sources}),
-            })
-        # Une seule entree = serie saine par construction : pas de finding.
-        if len(entries) > 1:
-            for nb in entries:
-                findings.append({"kind": "orphan_entry", "notebook": _rel(nb),
-                                 "series": _rel(directory)})
-        # Un depart de chaine qu'aucune entree n'atteint : composante mutualisee
-        # deconnectee. Navigable en soi (seeding), mais deconnectee -- rapporte,
-        # un finding par serie (la cle baseline est la serie, pas chaque membre).
-        # NB : reach_entries couvre deja les departs de chaine rattaches a la
-        # partie atteignable (BFS transitif), la condition tient en un test.
-        independent_heads = [nb for nb in chain_starts if nb not in reach_entries]
-        if independent_heads:
-            findings.append({"kind": "independent_chain",
-                             "notebook": _rel(directory),
-                             "series": _rel(directory)})
-        for nb in unreachable:
-            findings.append({"kind": "unreachable", "notebook": _rel(nb),
-                             "series": _rel(directory)})
-        per_series.append({
-            "series": _rel(directory),
-            "notebooks": len(members),
-            "entries": [_rel(nb) for nb in entries],
-            "basis": [_rel(nb) for nb in basis],
-            "wrapped": not entries,
-            "chain_starts": len(chain_starts),
-            "independent_chains": len(independent_heads),
-            "unreachable": [_rel(nb) for nb in unreachable],
-            "externally_anchored": externally_anchored,
-        })
-    findings.sort(key=lambda f: (f["kind"], f["notebook"]))
-    return {"findings": findings, "wrapped": wrapped,
-            "not_judged": not_judged, "series": per_series}
+    return nav_analyse.analyse(inbound, outbound, series, _contexte())
 
 
 def _finding_keys(report):
@@ -489,18 +504,140 @@ def _finding_keys(report):
     return keys
 
 
-def _write_baseline(report):
-    """Ecrit le baseline (snapshot des findings, supposes connus)."""
-    BASELINE_PATH.parent.mkdir(parents=True, exist_ok=True)
+def _git_output(*args):
+    """Sortie d'une commande git dans le depot, ou None si elle echoue."""
+    proc = subprocess.run(
+        ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip()
+
+
+def _git_provenance(baseline_path=None):
+    """Provenance de l'arbre qui ecrit le baseline (#22121).
+
+    Defaut mesure : `--baseline` n'ecrivait que deux cles, donc une reecriture
+    depuis une branche de sujet etait indiscernable d'une re-derivation sur
+    `main` -- un finding apparu entre-temps devenait « connu » comme effet de
+    bord d'une PR sans rapport (#21696, commit `f42c4e30d10`).
+
+    `dirty` ignore la modification du baseline lui-meme : ecrire ce fichier
+    salit l'arbre par construction, ce n'est pas un etat de travail.
+    """
+    head = _git_output("rev-parse", "HEAD") or ""
+    branch = _git_output("rev-parse", "--abbrev-ref", "HEAD") or ""
+    origin_main = _git_output("rev-parse", "origin/main") or ""
+
+    own = ""
+    if baseline_path is not None:
+        try:
+            own = Path(baseline_path).resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            own = ""
+
+    status = _git_output("status", "--porcelain") or ""
+    dirty = any(
+        line[3:].strip() and line[3:].strip() != own
+        for line in status.splitlines() if line.strip()
+    )
+
+    behind = None
+    if head and origin_main:
+        raw = _git_output("rev-list", "--count", f"{head}..{origin_main}")
+        behind = int(raw) if raw and raw.isdigit() else None
+
+    return {
+        "instrument": INSTRUMENT_VERSION,
+        "head": head,
+        "branch": branch,
+        "origin_main": origin_main,
+        "behind_origin_main": behind,
+        "dirty": dirty,
+        "written_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # Drapeau qui porte le verdict de `--check` : vrai des que la source de
+        # l'ecriture n'est pas `main` a jour et propre.
+        "non_main": (branch != "main" or dirty
+                     or (bool(head) and bool(origin_main) and head != origin_main)),
+    }
+
+
+def _baseline_refusal(provenance, anyway):
+    """(code, message) : 0 = ecriture permise, 3 = refusee."""
+    if anyway or not provenance.get("non_main"):
+        return 0, ""
+    lines = [
+        "error: --baseline refuse : l'arbre n'est pas `main` propre.",
+        f"  HEAD        = {provenance.get('head') or '?'}",
+        f"  origin/main = {provenance.get('origin_main') or '?'}",
+        f"  branche     = {provenance.get('branch') or '?'}"
+        f"   dirty = {str(provenance.get('dirty')).lower()}",
+        "  Un baseline ecrit hors de `main` absorbe en silence les findings",
+        "  apparus entre-temps (#22121). Re-deriver sur main a jour, ou",
+        "  relancer avec --baseline-anyway : la provenance portera alors",
+        "  `non_main: true` et --check le dira.",
+    ]
+    return 3, "\n".join(lines)
+
+
+def _provenance_verdict(provenance):
+    """(code, message) du controle de provenance fait par --check (#22121).
+
+    Distinct d'un finding NEW : ce n'est pas le depot qui a change, c'est la
+    source du baseline qui n'est pas comparable. Un baseline sans provenance
+    (ecrit avant l'introduction du champ) n'est pas rougi mais signale : le
+    rendre rouge bloquerait tout le depot jusqu'a une re-derivation.
+    """
+    if not provenance:
+        return 0, ("WARN: baseline sans provenance (ecrit avant #22121) -- "
+                   "le re-deriver sur main propre active le controle.")
+    if provenance.get("non_main"):
+        return 1, (f"FAIL: baseline ecrit HORS de `main` propre "
+                   f"(branche={provenance.get('branch') or '?'}, "
+                   f"head={provenance.get('head') or '?'}, "
+                   f"origin/main={provenance.get('origin_main') or '?'}, "
+                   f"dirty={str(provenance.get('dirty')).lower()}, "
+                   f"written_at={provenance.get('written_at') or '?'}). "
+                   f"Re-deriver sur main : un baseline ecrit depuis une branche "
+                   f"absorbe les findings apparus entre-temps (#22121).")
+    return 0, ""
+
+
+def _write_baseline(report, path=None, provenance=None):
+    """Ecrit le baseline (snapshot des findings + provenance de la source)."""
+    target = Path(path) if path is not None else BASELINE_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
     snapshot = sorted(report["findings"], key=lambda f: (f["kind"], f["notebook"]))
     payload = {
+        "provenance": provenance if provenance is not None else _git_provenance(target),
         "findings": snapshot,
         "wrapped": sorted(report["wrapped"], key=lambda s: s["series"]),
     }
-    with open(BASELINE_PATH, "w", encoding="utf-8", newline="\n") as f:
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    return BASELINE_PATH
+    return target
+
+
+def _load_baseline_document():
+    """Charge le document baseline entier, ou None si absent/illisible."""
+    if not BASELINE_PATH.is_file():
+        return None
+    try:
+        with open(BASELINE_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _baseline_provenance():
+    """Provenance du baseline commite, ou None (absent, ou ecrit avant #22121)."""
+    data = _load_baseline_document()
+    if not isinstance(data, dict):
+        return None
+    prov = data.get("provenance")
+    return prov if isinstance(prov, dict) else None
 
 
 def _load_baseline():
@@ -509,12 +646,8 @@ def _load_baseline():
     Format-compatible avec les baselines anciens : si un baseline n'a que
     (kind, notebook) on retombe sur cette cle (target vide).
     """
-    if not BASELINE_PATH.is_file():
-        return set()
-    try:
-        with open(BASELINE_PATH, encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    data = _load_baseline_document()
+    if not isinstance(data, dict):
         return set()
     keys = set()
     for f in data.get("findings", []):
@@ -616,7 +749,15 @@ def main(argv=None):
                         help="Un notebook : limite le rapport a sa serie (defaut: tout)")
     parser.add_argument("--family", help="Limiter le RAPPORT a une famille (ex. Search, Sudoku)")
     parser.add_argument("--baseline", action="store_true",
-                        help="Ecrire le baseline (snapshot des findings actuels)")
+                        help="Ecrire le baseline (snapshot des findings actuels). "
+                             "Refuse (exit 3) si l'arbre n'est pas `main` propre : "
+                             "un baseline ecrit depuis une branche de sujet absorbe "
+                             "en silence les findings apparus entre-temps (#22121).")
+    parser.add_argument("--baseline-anyway", action="store_true", dest="baseline_anyway",
+                        help="Avec --baseline : ecrire meme hors de `main` propre. "
+                             "La provenance du payload porte alors `non_main: true`, "
+                             "et --check le signale comme un rouge distinct d'un "
+                             "finding NEW.")
     parser.add_argument("--check", action="store_true",
                         help="Comparer au baseline ; exit 1 si NEW finding (regression)")
     scope = parser.add_mutually_exclusive_group()
@@ -632,21 +773,63 @@ def main(argv=None):
                             "diff est calcule ici (`git diff --name-only REF...HEAD`). "
                             "C'est la forme de la voie rapide, qui fournit la base "
                             "via {base_ref}.")
+    parser.add_argument("--series-chain", action="append", default=[], metavar="README",
+                        help="Mode « chaine d'une serie » : verifie la DIRECTION de "
+                             "la chaine declaree par le README de la serie (item 5 "
+                             "de #20381). Opt-in : une serie par invocation, "
+                             "l'ordre pedagogique n'etant pas universel.")
+    parser.add_argument("--chain-table", metavar="SUBSTR",
+                        help="Avec --series-chain : selecteur du tableau qui declare "
+                             "la chaine (sous-chaine de son titre ou de sa ligne "
+                             "d'en-tete). Obligatoire si le README expose plusieurs "
+                             "tableaux de carnets : on ne devine pas la table.")
     parser.add_argument("--json", action="store_true", help="Sortie JSON machine-readable")
     parser.add_argument("--quiet", action="store_true", help="Sortie minimale (CI)")
     parser.add_argument("--include-untracked", action="store_true", default=False,
                         help="Inclut les .ipynb sur disque non-tracked par git (legacy)")
     args = parser.parse_args(argv)
 
+    # Mode « chaine d'une serie » : EXCLUSIF. Il repond a une autre question
+    # (« la direction du parcours est-elle celle declaree ? ») et son resultat
+    # ne doit pas se melanger aux findings d'atteignable d'une serie sans
+    # rapport. On sort donc avant le scan global du graphe.
+    if args.series_chain:
+        report, rc, errors = run_series_chain(args.series_chain, args.chain_table)
+        for err in errors:
+            print(f"error: {err}", file=sys.stderr)
+        if args.json:
+            json.dump({"chains": report["chains"], "findings": report["findings"],
+                       "errors": errors}, sys.stdout, ensure_ascii=False, indent=2)
+            sys.stdout.write("\n")
+        elif not args.quiet:
+            for ch in report["chains"]:
+                print(f"Chaine declaree : {ch['readme']} "
+                      f"(table « {ch['table']} », {len(ch['steps'])} marche(s))")
+            if report["findings"]:
+                print(f"FOUND {len(report['findings'])} finding(s) :")
+                for f in report["findings"]:
+                    extra = f" -> {f['expected']}" if f["expected"] else ""
+                    print(f"  [{f['kind']}] {f['notebook']}{extra}")
+            else:
+                print("OK : chaque marche declaree porte un lien 'suivant' vers la "
+                      "marche suivante, et la suivante un lien 'precedent' vers elle.")
+        return rc
+
     tracked_only = not args.include_untracked
 
     # Le graphe est TOUJOURS global : l'ensemble des entrees d'une serie depend
     # des liens entrants venus de n'importe ou. --family / notebook ne font que
     # restreindre le RAPPORT, jamais le calcul.
-    notebooks = list(_iter_notebooks(None, tracked_only=tracked_only))
-    if not notebooks:
+    all_notebooks = list(_iter_notebooks(None, tracked_only=tracked_only))
+    if not all_notebooks:
         print("error: aucun notebook trouve sous MyIA.AI.Notebooks/", file=sys.stderr)
         return 2
+
+    # Artefacts generes : hors du fil pedagogique (#29329). Ils sont retires
+    # du GRAPHE (donc ni point d'entree, ni arete, ni membre de serie) et
+    # PUBLIES. Le scan des 404, lui, les garde : un lien casse dans un fichier
+    # du depot reste un lien casse.
+    notebooks, artifacts = split_artifacts(all_notebooks)
 
     # Le filtre est exprime en chemins REPO-RELATIFS POSIX : c'est la cle sous
     # laquelle `analyse` publie ses series. Comparer des Path a ces chaines
@@ -672,7 +855,7 @@ def main(argv=None):
     # Scan des 404 de nav : s'execute APRES le graphe (les liens casses ne sont
     # pas des noeuds du graphe, mais bien des findings a rapporter). Filtre
     # applique a la selection de rapport comme pour le graphe.
-    broken_nav = scan_broken_nav(notebooks)
+    broken_nav = scan_broken_nav(all_notebooks)
     if series_filter is not None:
         # `f["notebook"]` est déjà repo-relatif POSIX (cf. scan_broken_nav), donc
         # `_rel(Path(...).parent)` appelait `relative_to(REPO_ROOT)` sur un chemin
@@ -683,13 +866,28 @@ def main(argv=None):
     report["findings"].sort(key=lambda f: (f["kind"], f.get("notebook", "")))
 
     if args.baseline:
-        path = _write_baseline(report)
+        provenance = _git_provenance(BASELINE_PATH)
+        refusal_code, refusal_msg = _baseline_refusal(provenance, args.baseline_anyway)
+        if refusal_code:
+            print(refusal_msg, file=sys.stderr)
+            return refusal_code
+        path = _write_baseline(report, provenance=provenance)
         print(f"baseline ecrit: {path} ({len(report['findings'])} findings connus, "
               f"{len(report['not_judged'])} dossier(s) non juge(s), "
               f"{len(report['wrapped'])} serie(s) bouclee(s))")
+        print(f"  provenance: head={provenance['head'] or '?'} "
+              f"branche={provenance['branch'] or '?'} "
+              f"dirty={str(provenance['dirty']).lower()} "
+              f"non_main={str(provenance['non_main']).lower()}")
         return 0
 
     if args.check:
+        prov_code, prov_msg = _provenance_verdict(_baseline_provenance())
+        if prov_code:
+            print(prov_msg, file=sys.stderr)
+            return prov_code
+        if prov_msg and not args.quiet:
+            print(prov_msg)
         known = _load_baseline()
         current = _finding_keys(report)
         new = sorted(current - known)
@@ -728,17 +926,25 @@ def main(argv=None):
         return 0
 
     findings = report["findings"]
+    excluded = sorted(_rel(nb) for nb in artifacts)
     if args.json:
         json.dump({"total_findings": len(findings),
                    "findings": findings,
                    "wrapped": report["wrapped"],
                    "not_judged": report["not_judged"],
+                   "excluded_artifacts": excluded,
                    "series": report["series"],
                    "scanned": len(notebooks)}, sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write("\n")
     elif not args.quiet:
         # Les exclusions sont PUBLIEES, jamais silencieuses : un dossier ecarte
-        # faute de convention de navigation n'est pas un dossier sain.
+        # faute de convention de navigation n'est pas un dossier sain, et un
+        # carnet genere ecarte du fil non plus.
+        if excluded:
+            print(f"INFO: {len(excluded)} carnet(s) GENERE(s) hors du fil "
+                  f"pedagogique (artefacts, exclus du graphe) : "
+                  f"{', '.join(excluded[:4])}"
+                  f"{' ...' if len(excluded) > 4 else ''}")
         by_reason = defaultdict(int)
         for s in report["not_judged"]:
             by_reason[s["reason"]] += 1
@@ -766,8 +972,13 @@ def main(argv=None):
                       f"  (serie {serie})")
             if len(anchored) > 4:
                 print(f"  ... et {len(anchored) - 4} autre(s)")
+        for item in report["series"]:
+            if item["entry_predecessors"]:
+                print(f"INFO: l’entrée unique {item['entries'][0]} n’a aucun lien entrant "
+                      f"dans sa série et désigne comme précédent : "
+                      f"{', '.join(item['entry_predecessors'])}")
         if not findings:
-            print(f"OK: chaque notebook est atteignable dans sa serie "
+            print(f"OK: aucun constat bloquant de navigation "
                   f"({len(report['series'])} serie(s) jugee(s), "
                   f"{len(notebooks)} notebook(s) au graphe).")
         else:

@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: ca7cd98806f3292cf6b9c0341bf72aab01985a8f
+csharp_sha: ddc81dc46823611b7d84d1cec92e0e2b7f7c68e8
+content_python_sha: af49096c280bb655c5cde318effa3f5cff1832cc58b0201ff24731778ba3a70b
+content_csharp_sha: 59a03e9b0ee318574036eb2c2da91cc22f4dbd20b5ccc34fb350cf5aa748bd96
+reason: 'Seule la prose du carnet Python change (mesure d''artefact retiree, See #17636)
+  ; ni code ni sortie. Passages correspondants du jumeau relus : aucune mesure equivalente
+  a reprendre.'
+audit_kind: manual

@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 01b367a519f27deaa15e5bf7ac36fa412149d4eb
+csharp_sha: 21a068d64541dc3baeb2c3759385464e2838c3d3
+content_python_sha: e7377b3dd4ed3d95cd4a7ff0cee7cd24de8485804ca5f84b005d92a5f190ee7b
+content_csharp_sha: 60c64f2bf12f5348a8283f00364b1810efac157585e769c0e60d0e563e729d9b
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,21) ; comparée exactement au blob attesté b918cb717057
+  / contenu f07e20be66e4 (attestation scripts/notebook_tools/twin_pairs.d/frontieres-13-approximation-guarantee-audit-c/0002-2026-12-02-myia-po-2028-claudish.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

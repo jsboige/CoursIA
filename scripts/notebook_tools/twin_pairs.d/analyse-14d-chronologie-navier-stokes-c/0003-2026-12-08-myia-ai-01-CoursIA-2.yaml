@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: 49e2b251852603d24e3461b5bdd9de2f8f8c6f7f
+csharp_sha: 46bcaedd0b49c546c7e0abfa719338855df0c379
+content_python_sha: b1c822b2adb4785aa56fc7e16cb90308dd96a941d642b4f9f5fd2f13b4fcfa37
+content_csharp_sha: 924b3b566650f97c552c95470d5f61dd13874e35cf90e95624136b5311b6b06d
+reason: Revue Hermes du 07/12 (verdict COMMENT, tete 219efbcc) -- R1, C1 et C2 traitees
+  sur le carnet C# (la lecture ne dit plus les valeurs de l'exercice 1, la culture
+  est fixee sur la cellule 15, les guillemets typographiques de la cellule 6 sont
+  restaures). Re-execution reelle sur le kernel .net-csharp -- 30 cellules, dont 6
+  cellules de code, 0 erreur, sorties presentes sur les six, execution_count 1 a 6,
+  bandeau .NET Interactive retire. Le carnet Python n'est pas modifie. Les SHAs sont
+  re-cellés sur l'etat courant du carnet, en derniere operation.
+audit_kind: manual

@@ -7,10 +7,14 @@ on:
       - '**.ipynb'
       - 'scripts/validation/**'
   pull_request:
-    branches: [main]
     types: [opened, synchronize, edited, reopened]
+    # Les carnets ne declenchent plus la matrice sur les PR (#25510, tranche 61). Elle
+    # valide TOUTES les familles (`--all`), sans regarder la PR, et son etape porte
+    # `continue-on-error` depuis l'origine : elle n'a jamais pu refuser une PR. Le
+    # `push` a `main` ci-dessus, lui, garde `**.ipynb` : le rapport complet est
+    # produit une fois par fusion. Les gardes bloquantes des carnets d'une PR
+    # (validate-notebooks, H.1/H.3/C.1, ratchets) tournent dans la voie rapide.
     paths:
-      - '**.ipynb'
       - 'scripts/validation/**'
   # Manual revalidate after a merge batch (issue #13861):
   # `cancel-in-progress` cancels each PR's run on the next push, leaving the
@@ -32,7 +36,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: validation-matrix-${{ github.ref }}
+  group: validation-matrix-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -44,7 +48,28 @@ jobs:
     # Les PRs de fork sautent le job -- pr_gate.py compte `skipped` comme OK.
     # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
     runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
-    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
+    # Borne de duree posee le 2026-10-28 (#23053 famille b, lane
+    # myia-ai-01:CoursIA-2). Valeur : 10 min = 3 x le maximum mesure sur les
+    # 8 derniers runs REUSSIS du workflow (duree totale du run), arrondi a la
+    # minute superieure, plancher 5 min, plafond 360 min (defaut GitHub).
+    # Ce qu'elle evite : un job sans borne herite des 360 min par defaut et
+    # peut figer un slot ephemere du parc local pendant six heures. Ce job
+    # tourne sur la jambe Linux auto-hebergee STATIQUE -- il ne recoit pas la
+    # forme hybride de debordement, parce qu'il est deja 100 % local : le
+    # faire basculer par defaut sur `ubuntu-latest` serait un recul.
+    #
+    # 2026-12-10 (lane myia-ai-01:CoursIA-2, #31373-#31376) : plafond porte de
+    # 10 a 25 min. Mesure firsthand sur le log glissant de la garde de variance
+    # (branche `data/runner-variance-guard`, jet du 2026-12-09T13:35:39Z) : sur
+    # 27 lignes `slow`, 8 annulations ont eu lieu AU PLAFOND EXACT de leur
+    # `timeout-minutes` (10,12 / 10,1 min contre un plafond de 10 ; 5,1 / 5,08
+    # min contre un plafond de 5). Une annulation au plafond ne dit rien de
+    # la duree REELLE du job : le ratio reporte (jusqu'a x15,37 sur ce job) est
+    # donc un PLANCHER, pas un exces mesure. Plafond releve : la garde mesurera
+    # l'exces reel au lieu du plafond. CECI EST UNE MESURE, PAS LA CORRECTION :
+    # la correction est sur les hotes (demande aux proprietaires).
+    timeout-minutes: 25
 
     steps:
     - uses: actions/checkout@v4

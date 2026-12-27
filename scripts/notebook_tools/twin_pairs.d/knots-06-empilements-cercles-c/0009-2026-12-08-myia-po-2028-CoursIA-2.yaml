@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA-2
+python_sha: a17695caadbfbdf47d6d72baa06d8a7d34fa6298
+csharp_sha: 7bd81ead1b68b8400c4081b2a4f95c0f1cb0c2c5
+content_python_sha: 55b0ba7d48376f44365c37a482b34829d8dc375ab8b8b63eb408dc0068026281
+content_csharp_sha: c747da970684a755a15f7e712af3691f4db0d5e8506e36f0099b18433146fe5b
+reason: 'Correction visuelle Python (myia-po-2028:CoursIA-2, #30977, CHANGES_REQUESTED
+  du controle visuel du coordinateur) : la figure 1 (vue d''ensemble n=8) porte un
+  cadrage explicite set_xlim/set_ylim sur l''etendue complete de l''empilement + marge
+  — les 81 cercles entiers s''affichent au lieu de deux arcs geants ; la figure 2
+  re-dessine les deux regimes de l''empilement (amas dense en interieur vs arc du
+  bord), CHACUN cadre sur l''etendue de son propre contenu (plus de demi-panneau vide),
+  avec le ratio d''aspect de l''etendue comme mesure de distinction. Le jumeau C#
+  est INTACT : il rend ces figures en SVG avec son propre cadrage correct. Variation
+  asymetrique declaree — parite semantique preservee (figures matplotlib cote Python
+  contre tableaux numeriques cote C#, memes grandeurs emp8/rayons, memes 7 sections).'
+audit_kind: manual

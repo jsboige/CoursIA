@@ -1,0 +1,196 @@
+# NOMBRES-02 approximation diophantienne : les memes grandeurs d'un cote a l'autre.
+#
+#   Python : sympy + mpmath (temoins externes : continued_fraction, Rational,
+#   primerange, log, mpmath.mp)  |  Rust : num-bigint, num-rational,
+#   num-integer, num-traits et myia_nb ; noyau evcxr `rust`.
+#
+# Les carnets Python et Rust portent la meme structure (50 cellules, 18 de
+# code aux memes indices 2, 4, 5, 7, 10, 12, 15, 17, 20, 22, 24, 27, 30, 32,
+# 35, 38, 41, 44) : le carnet Rust est un portage cellule a cellule.
+#
+# Ce que ce registre compare : les grandeurs arithmetiques exactes que les
+# deux carnets impriment -- numerateurs et denominateurs des records
+# d'approximation pour sqrt(2), phi et pi, rang du record 10946/6765 du
+# nombre d'or, positions des chiffres 1 de la constante de Liouville,
+# longueurs des trous entre ces 1, compte de premiers <= 100 par le crible
+# et par l'essai de division, et les booleens d'accord (recurrence contre
+# recomposition, crible contre essai, factorielles contre positions).
+#
+# Ce qu'il ne compare pas, et pourquoi (declare dans
+# `twin_pairs.d/nombres-02-approximation-diophantienne-liouville-roth-ridout.yaml`) :
+#
+# - les temoins `sympy` / `mpmath` n'existent pas cote Rust : ils sont
+#   remplaces par des ecrits sur place ou des lectures disjointes ;
+# - les flottants `mu` (exposants de qualite) et `-ln(L_N - L_n)` : Python
+#   utilise `mpmath` ou `sympy.log`, Rust utilise `f64` et la virgule fixe
+#   BigUint ; les deux impriment 4 decimales mais la derniere peut differer
+#   d'une unite ;
+# - la valuation entiere de la section 7 porte le nom `valuation_dans_entier`
+#   cote Rust pour rester disjointe de la `valuation_entiere` de la section
+#   5.3 (norme p-adique) ;
+# - les sorties propres au Rust (arch, debug_assertions, controles par
+#   recomposition), les exercices (types et signatures du langage), les
+#   durees et les versions.
+- name: "NOMBRES-02 Approximation Diophantienne Liouville Roth Ridout"
+  family: "SciencesCalcul/Mathematiques/Nombres"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Rust.ipynb
+  measures:
+    - id: record_sqrt2_q10
+      description: "Record d'approximation de sqrt(2) a la borne 10 : p = 7, q = 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'sqrt2\s+10\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 4
+          pattern: 'sqrt2\s+10\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: record_sqrt2_q100
+      description: "Record d'approximation de sqrt(2) a la borne 100 : p = 140, q = 99"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'sqrt2\s+100\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 4
+          pattern: 'sqrt2\s+100\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: record_sqrt2_q1000
+      description: "Record d'approximation de sqrt(2) a la borne 1000 : p = 1393, q = 985"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'sqrt2\s+1000\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 4
+          pattern: 'sqrt2\s+1000\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: record_sqrt2_q10000
+      description: "Record d'approximation de sqrt(2) a la borne 10000 : p = 8119, q = 5741"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'sqrt2\s+10000\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 4
+          pattern: 'sqrt2\s+10000\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: record_phi_q10000
+      description: "Record d'approximation du nombre d'or a la borne 10000 : p = 10946, q = 6765"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'phi\s+10000\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 5
+          pattern: 'phi\s+10000\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: record_pi_q1000
+      description: "Record d'approximation de pi a la borne 1000 : p = 355, q = 113"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'pi\s+1000\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 5
+          pattern: 'pi\s+1000\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: record_pi_q10000
+      description: "Record d'approximation de pi a la borne 10000 : p = 355, q = 113"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'pi\s+10000\s+(\d+)\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 5
+          pattern: 'pi\s+10000\s+(\d+)\s+(\d+)'
+          transform: digits
+    - id: quotients_sqrt2_accord
+      description: "sqrt(2) : accord des 14 quotients partiels entre l'algorithme entier et la forme periodique"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 7
+          pattern: 'accord sur 14 quotients : (\w+)'
+          transform: text
+        rust:
+          cell: 7
+          pattern: 'accord sur 14 quotients : (\w+)'
+          transform: text
+    - id: reduites_recurrence_recomposition
+      description: "sqrt(2) : accord des 14 reduites entre recurrence et recomposition"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 7
+          pattern: 'accord des 14 reduites : (\w+)'
+          transform: text
+        rust:
+          cell: 7
+          pattern: 'accord des 14 reduites \(recurrence / recomposition\) : (\w+)'
+          transform: text
+    - id: liouville_positions_chiffres_1
+      description: "Constante de Liouville : positions des chiffres 1 parmi les 122 premiers"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: 'positions des chiffres 1 : (\[[^\]]*\])'
+          transform: text
+        rust:
+          cell: 22
+          pattern: 'positions des chiffres 1 : (\[[^\]]*\])'
+          transform: text
+    - id: liouville_trous
+      description: "Constante de Liouville : longueurs des trous entre les 1 successifs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: 'longueurs des trous entre 1 successifs : (\[[^\]]*\])'
+          transform: text
+        rust:
+          cell: 22
+          pattern: 'longueurs des trous entre 1 successifs : (\[[^\]]*\])'
+          transform: text
+    - id: premiers_100_crible
+      description: "Section 7 : nombre de premiers <= 100 par le crible d'Eratosthene"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: '(\d+) premiers <= 100'
+          transform: digits
+        rust:
+          cell: 41
+          pattern: '(\d+) premiers <= 100'
+          transform: digits

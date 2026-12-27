@@ -1,0 +1,196 @@
+# Conformite differentielle de ChoixSocial-10 (manipulation strategique a comité, multi-gagnants).
+#
+# Ecrite a la livraison par la lane myia-po-2023:CoursIA-2 (tranche F1 de #30490).
+#
+# CORRESPONDANCE : par index de cellule, cote Python <-> cote Rust. Les deux cotes ont la
+# MEME structure (28 cellules, 11 cellules code aux memes index 2, 4, 6, 8, 10, 12, 14, 16,
+# 19, 21, 23) et leurs sorties sont identiques au caractere pres -- a l'exception des temps
+# de calcul affiches dans la cellule 14 (`[3.5s]` cote Python, `[0.5s]` cote Rust) qui ne
+# sont pas une grandeur comparee. Les mesures sont donc posees sur les cellules 2, 4, 6,
+# 10, 12, 14, 16, aux memes index des deux cotes.
+#
+# Le jumeau C# n'a PAS la meme structure (32 cellules, 12 cellules code) : il ouvre par une
+# cellule de configuration (index 1) et une cellule d'outils (index 4) sans pendant Python/Rust,
+# et ses cellules de contenu sont decalees par rapport aux deux autres cotes. La correspondance
+# C# est donc ecrite CELLULE PAR CELLULE dans chaque grandeur ci-dessous.
+#
+# NEUF grandeurs sont comparees sur les deux cotes Python et Rust (identiques), le cote C# y
+# etant declare ABSENT avec sa divergence mesuree ; une dixieme grandeur (la validation croisee
+# force brute / Z3) n'existe que sur le cote C# (reference: csharp, les cellules correspondantes
+# Python et Rust etant des stubs d'exercice vides). Chaque absence est un fait DECLARE, motive
+# par la divergence reellement mesuree sur les sorties commitees -- l'organe echoue si l'absence
+# est dementie (il retrouve alors la valeur de la reference sur le cote declare absent).
+#
+# Ce que l'absence NE dit pas : elle ne dit pas que le carnet C# est faux. Le jumeau C# calcule
+# les MEMES nombres (36/216, 51/216, 4068/13824, 7080/13824) ; il les ecrit avec une convention
+# de texte differente -- accents sur les noms de regles (`Pluralité` la ou le Python et le Rust
+# ecrivent `Pluralite`), pas de ` (top-k)`, des comites en lettres separees par `|` (`b|d`) la
+# ou les deux autres cotes ecrivent des tuplets Python (`('b', 'd')`), et un ordre de mots
+# different pour les espaces exhaustifs (`Profils exhaustifs : n=3, m=3, 216` la ou `Espace
+# exhaustif n=3, m=3 : 216`). Divergences mesurees sur les sorties commitees ; cote C# declare
+# ABSENT de la comparaison stricte.
+- name: "ChoixSocial-10 Manipulation stratégique multi-gagnants"
+  family: SocialChoice
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Rust.ipynb
+  measures:
+    - id: c2_temoins_borda
+      description: "Sortie de la cellule 2, mini-exercice de bord (rang de 'b', score Borda, utilite) -- identique Python et Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(rang de 'b' dans \\(a,b,c\\)\\s*: 2)"
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: "(rang de 'b' dans \\(a,b,c\\)\\s*: 2)"
+          transform: text_lf
+        csharp:
+          cell: 1
+          absent: "Le jumeau C# n'a pas de cellule de ce mini-exercice de bord : son ouverture est la cellule de configuration (index 1, `Configuration OK : ... C# .NET 9`) puis les outils (index 4), sans le temoin de bord rang/score/utilite que portent le Python et le Rust. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c4_points_sinceres
+      description: "Sortie de la cellule 4, points sous vote sincere (a=b=c=1) -- le Python et le Rust ecrivent un dict, le C# une ecriture inline"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(points sous vote sincère\\s*:\\s*\\{'a': 1, 'b': 1, 'c': 1\\})"
+          transform: text_lf
+        rust:
+          cell: 4
+          pattern: "(points sous vote sincère\\s*:\\s*\\{'a': 1, 'b': 1, 'c': 1\\})"
+          transform: text_lf
+        csharp:
+          cell: 7
+          absent: "Le jumeau C# existe (cellule 7) et porte la meme grandeur, mais l'ecrit inline avec accents (`Points sincères : a=1, b=1, c=1`) la ou le Python et le Rust ecrivent un dict Python (`points sous vote sincère : {'a': 1, 'b': 1, 'c': 1}`). Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c4_comite_sincere
+      description: "Sortie de la cellule 4, comité sous vote sincere et utilite de la votante 3 -- tuplet Python/Rust, lettre nue C#"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(comité sous vote sincère\\s*:\\s*\\('a',\\))"
+          transform: text_lf
+        rust:
+          cell: 4
+          pattern: "(comité sous vote sincère\\s*:\\s*\\('a',\\))"
+          transform: text_lf
+        csharp:
+          cell: 7
+          absent: "Le jumeau C# existe (cellule 7) et porte la meme grandeur, mais ecrit le comité en lettre nue (`Comité sincère a ; utilité vraie v3 = 0`) la ou le Python et le Rust ecrivent un tuplet Python (`comité sous vote sincère : ('a',)`). Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c6_demo_pluralite
+      description: "Sortie de la cellule 6, resultat de Pluralite (top-k) sur le profil de demonstration k=1 -- tuplet Python/Rust, lettres C#"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(Pluralite \\(top-k\\)\\s+k=1 -> \\('b',\\))"
+          transform: text_lf
+        rust:
+          cell: 6
+          pattern: "(Pluralite \\(top-k\\)\\s+k=1 -> \\('b',\\))"
+          transform: text_lf
+        csharp:
+          cell: 10
+          absent: "Le jumeau C# existe (cellule 10) et porte la meme grandeur, mais ecrit `Pluralité            k=1 b     k=2 a|b` (accents, sans ` (top-k)`, comite en lettres) la ou le Python et le Rust ecrivent `Pluralite (top-k)    k=1 -> ('b',)`. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c10_espace_m3
+      description: "Sortie de la cellule 10, taille de l'espace exhaustif n=3, m=3 (216 profils) -- meme ordre de grandeur, ordre de mots different"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(Espace exhaustif n=3, m=3\\s*:\\s*216 profils)"
+          transform: text_lf
+        rust:
+          cell: 10
+          pattern: "(Espace exhaustif n=3, m=3\\s*:\\s*216 profils)"
+          transform: text_lf
+        csharp:
+          cell: 16
+          absent: "Le jumeau C# existe (cellule 16) et porte le meme espace (216 profils), mais ecrit `Profils exhaustifs : n=3, m=3, 216 profils` (ordre de mots different) la ou le Python et le Rust ecrivent `Espace exhaustif n=3, m=3 : 216 profils`. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c12_pluralite_36
+      description: "Sortie de la cellule 12, nombre de profils manipulables par Pluralite k=1 (36/216) -- meme nombre, etiquette et format differents"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(Pluralite \\(top-k\\)\\s+36/216)"
+          transform: text_lf
+        rust:
+          cell: 12
+          pattern: "(Pluralite \\(top-k\\)\\s+36/216)"
+          transform: text_lf
+        csharp:
+          cell: 16
+          absent: "Le jumeau C# existe (cellule 16) et porte le MEME nombre (36/216), mais ecrit `Pluralité            k=1  36/216` (accents, sans ` (top-k)`, pas de pourcentage) la ou le Python et le Rust ecrivent `Pluralite (top-k)     36/216 ( 16.7 %)`. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c14_espace_m4
+      description: "Sortie de la cellule 14, taille de l'espace exhaustif n=3, m=4 (13824 profils) -- meme ordre de grandeur, ordre de mots different"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(Espace exhaustif n=3, m=4\\s*:\\s*13824 profils)"
+          transform: text_lf
+        rust:
+          cell: 14
+          pattern: "(Espace exhaustif n=3, m=4\\s*:\\s*13824 profils)"
+          transform: text_lf
+        csharp:
+          cell: 19
+          absent: "Le jumeau C# existe (cellule 19) et porte le meme espace (13824 profils), mais ecrit `Profils exhaustifs : n=3, m=4, 13824 profils` (ordre de mots different) la ou le Python et le Rust ecrivent `Espace exhaustif n=3, m=4 : 13824 profils`. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c14_borda_7080
+      description: "Sortie de la cellule 14, nombre de profils manipulables par Borda k=1 (7080/13824) -- meme nombre sur les trois cotes, etiquette differente"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(Borda \\(top-k\\)\\s+7080/13824)"
+          transform: text_lf
+        rust:
+          cell: 14
+          pattern: "(Borda \\(top-k\\)\\s+7080/13824)"
+          transform: text_lf
+        csharp:
+          cell: 19
+          absent: "Le jumeau C# existe (cellule 19) et porte le MEME nombre (7080/13824), mais ecrit `k=1 Borda                 7080/13824` (sans ` (top-k)`, pas de pourcentage ni de temps) la ou le Python et le Rust ecrivent `Borda (top-k)          7080/13824  ( 51.2 %)`. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c16_comite_cc
+      description: "Sortie de la cellule 16, comité honnete de reference (Chamberlin-Courant) du profil de controle -- tuplet Python/Rust, pipe C#"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(comité honnête \\(CC\\) : \\('b', 'd'\\))"
+          transform: text_lf
+        rust:
+          cell: 16
+          pattern: "(comité honnête \\(CC\\) : \\('b', 'd'\\))"
+          transform: text_lf
+        csharp:
+          cell: 22
+          absent: "Le jumeau C# existe (cellule 22) et porte le meme comité, mais ecrit `Comité CC honnête : b|d` (lettres separees par un pipe, pas de tuplet) la ou le Python et le Rust ecrivent `comité honnête (CC) : ('b', 'd')`. Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c25_concordance
+      description: "Sortie de la cellule 25 C#, validation croisee force brute / Z3 (concordance 200/200) -- grandeur propre au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 25
+          pattern: "(Concordance : 200/200 ; écarts : 0)"
+          transform: text_lf
+        python:
+          cell: 19
+          absent: "Le jumeau Python n'a pas cette grandeur : la validation croisee force brute / Z3 sur 200 profils n'apparait que dans le jumeau C# (cellule 25). La cellule 19 du Python est un stub d'exercice sans sortie. Absence constatee, cote declare ABSENT."
+        rust:
+          cell: 19
+          absent: "Le jumeau Rust n'a pas cette grandeur : la validation croisee force brute / Z3 sur 200 profils n'apparait que dans le jumeau C# (cellule 25). La cellule 19 du Rust est un stub d'exercice sans sortie. Absence constatee, cote declare ABSENT."

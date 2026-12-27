@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: e50ac44f04230ee6fc1644034756e3c5a2ef5a13
+csharp_sha: 5dd2df12e641c9a1b5bc29dda14b426870ae5536
+content_python_sha: 82d5da604153ce52364c23be8aee270f4ab5e0c4d8af34a4b59a1cb8351c22e2
+content_csharp_sha: 83a5b54de9cd2c158dd3086b940327f315f163a5279583c5b36af0bfc1a3db14
+rust_sha: 4930703d03cdc8e2df134c780aa9d0be0bca5110
+content_rust_sha: 086f5b7f90e5733907d50d0268d569a7934ffc46a6ba0dc2040f7e2b32684193
+reason: 'La PR #34394 ne fait que déplacer des cellules de texte (références et annexes)
+  pour rétablir l''ordre de fin de carnet ; aucune source de code, sortie ni numéro
+  d''exécution ne change, et la parité de fond est celle de l''attestation précédente.'
+audit_kind: manual

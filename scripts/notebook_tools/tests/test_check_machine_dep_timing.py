@@ -297,7 +297,7 @@ def test_student_pacing_regex_matches_table_cell() -> None:
 def test_silence_on_pacing_paren_title() -> None:
     """Le scan doit silencieux sur '## Titre (15 min)' -- c'est du pacing.
 
-    Extrait reel observe dans l'inventaire : QC-Py-07-Futures-Forex 24/24
+    Extrait reel observe dans l'inventaire : QC-Py-07-Futures-Forex-Python 24/24
     findings en cell[0] sommaire de la forme '| **1** | Introduction ... |'.
     """
     nb = _make_nb([
@@ -314,7 +314,7 @@ def test_silence_on_pacing_table_cell() -> None:
     """Le scan doit silencieux sur les cellules de tableau de sommaire.
 
     Extrait reel observe dans l'inventaire : 533/978 findings du sommaire
-    de QC-Py-07-Futures-Forex cell[0] de la forme :
+    de QC-Py-07-Futures-Forex-Python cell[0] de la forme :
         | **1** | Introduction aux Futures | (15 min) |
         | **2** | Donnees de marche | (30 min) |
     Ces durees sont du pacing pedagogique, pas des wallclock.
@@ -601,7 +601,7 @@ def test_categorize_ambiguous_only_when_neither() -> None:
 #  Proposee par po-2024, c.66 (comment #5232772579) sur 14 + 45 findings FP
 #  dans Infer-101 / Infer-2 (durees trajet velo). Falsifiable :
 #    - PyMC-2 cell[17] : 3 wallclock -> 0 (composantes, observations)
-#    - DecInfer-04 cell[18] : 2 wallclock -> 0 (Trajet: 60min -> 10min)
+#    - DecInfer-03 cell[18] : 2 wallclock -> 0 (Trajet: 60min -> 10min)
 # --------------------------------------------------------------------------- #
 def test_class5_distribution_keywords_composante_observation_trajet_ecarttype() -> None:
     """Les discriminants bayesiens sont detectes par DISTRIBUTION_KEYWORDS.
@@ -615,7 +615,7 @@ def test_class5_distribution_keywords_composante_observation_trajet_ecarttype() 
     Cas verbatim :
     - PyMC-2 cell[17] : 'La composante "normale" capture les trajets de
       11 a 20 minutes' (composantes + trajets)
-    - DecInfer-04 cell[18] : 'Trajet: 60min -> 10min' (Trajet)
+    - DecInfer-03 cell[18] : 'Trajet: 60min -> 10min' (Trajet)
     - 'observations (13, 17, 16 min)' (observations)
     - 'ecart-type 4.14 min' (ecart-type)
     """
@@ -656,7 +656,7 @@ def test_class5_pymc2_composante_routed_to_distribution() -> None:
 
 
 def test_class5_decinfer4_trajet_routed_to_distribution() -> None:
-    """Verbatim DecInfer-04 cell[18] : 'Trajet: 60min -> 10min' -> distribution_param.
+    """Verbatim DecInfer-03 cell[18] : 'Trajet: 60min -> 10min' -> distribution_param.
 
     Cas reel (#10178 Classe 5, indice 2 notebook pedagogique) : un swing
     decisionnel sur la duree de trajet n'est pas un wallclock, c'est une
@@ -722,7 +722,7 @@ def test_class5_pymc2_real_notebook_silenced() -> None:
         / "MyIA.AI.Notebooks"
         / "Probas"
         / "PyMC"
-        / "PyMC-02-Gaussian-Mixtures.ipynb"
+        / "PyMC-02-Gaussian-Mixtures-Python.ipynb"
     )
     if not nb_path.exists():
         import pytest
@@ -1011,7 +1011,7 @@ def test_silence_pacing_duration_with_lecture_qualifier() -> None:
 def test_plan_table_cost_routed_to_domain_quantity() -> None:
     """Frontiere : « N + M = K min » = cout d'action dans une table de plan.
 
-    Cas reel Planners-8-Temporal cell[37] : « | D1 | A -> B | 5 + 4 = 9 min | ».
+    Cas reel Planners-08-Temporal-Python cell[37] : « | D1 | A -> B | 5 + 4 = 9 min | ».
     Le « 9 min » est la duree DETERMINISTE d'une livraison drone (somme acces +
     vol), pas une duree machine. Routed vers domain_quantity (compte, visible),
     pas wallclock.

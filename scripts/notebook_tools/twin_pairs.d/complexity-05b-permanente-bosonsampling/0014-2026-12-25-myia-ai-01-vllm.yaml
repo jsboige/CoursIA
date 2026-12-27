@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 114b7760211fe602f687349a9eeff76ebc69bb88
+csharp_sha: 9bd6c4c530363dbd033dd64381b03d79a1f3e014
+content_python_sha: 7052027e3bb75e1cc377cf441599077c672bf4158784e65c1746a9b2efabf380
+content_csharp_sha: dc8f13d732a523cdaeb30836478b675217aadec4ec13bdae806c0053d90a7143
+rust_sha: 7a5ec224a197349f6df9d26e6f964207f97b27c8
+content_rust_sha: 9a8d8e1182a6e77c619f4442acd597c55e7047518724286d0d3123259cd83cba
+reason: 'relu le carnet Python : six phrases SOURCE corrigees (cellules 2, 13, 18,
+  21, 23, 25, 29) ; C# et Rust sans ces phrases'
+audit_kind: manual

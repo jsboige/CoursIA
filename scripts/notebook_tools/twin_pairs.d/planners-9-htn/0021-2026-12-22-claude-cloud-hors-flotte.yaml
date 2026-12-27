@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 97464e23ba3815ed2a0956a106bb288d087e797a
+csharp_sha: efd3d37175a19c0af843dae722b0aa57412376f3
+content_python_sha: 48cb72fc593dc13040b5cfa3c05fa68dbabde0b45412af64ba58028c6291438d
+content_csharp_sha: 26b179aefeb00fe5378e2312c4358d56f18a9a5365a1c9e358679f2bb23d24e9
+reason: Les deux cotes disent que les deux deliver ne sont pas ordonnes, que aries
+  peut rendre un autre plan de 7 actions, et ne presentent plus un debut stable; le
+  Python montre le plan C et le C# le plan A. Le domaine HDDL corrige n'existe qu'en
+  Python et les unload du C# exigent deja le camion sur place.
+audit_kind: manual

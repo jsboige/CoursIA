@@ -1,0 +1,18 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 7d5eee26fba5dad5d88e66d4c28dd7b4b0a19745
+csharp_sha: bd3ff3cc9d94f71098ed2587c06a151ac939995e
+content_python_sha: b3429d03c0635ee9fe4a681352a9341af2f1120c56aff0918e2acaa20718ae51
+content_csharp_sha: 75ce8df811e73a7fc6096f9b8210c72a9f12fd3045acdb86eb146e7d820edf51
+rust_sha: 668b3fe1f010c953625d0881624bc15bd2f7cc4a
+content_rust_sha: 6b46119d8b028d207aeb6565af9901464e706243ea562f93cf236e5dc7c3dec7
+reason: 'Relecture manuelle : seul le carnet Rust bouge, les carnets Python et C#
+  sont inchangés. La cellule Code 4.1 publie désormais la profitabilité des binômes
+  en rationnels et nomme les paires qui atteignent les bornes (-5/63 pour (4, 5) et
+  (5, 6), -49/180 pour (4, 6)), la lecture qui suit est mise à jour, et l''exercice
+  4 bonus (nombres aléatoires communs) est ajouté en stub. Carnet réexécuté sous evcxr
+  : 18 cellules de code, 0 erreur. Mesures de conformité relues : 6 sur 6 conformes.
+  L''exercice 4 Rust apparie les tirages autrement que l''exercice 4 Python (une seule
+  place libre qui change de valeur), les jumeaux Python et C# n''étant pas modifiés
+  ici.'
+audit_kind: manual

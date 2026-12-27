@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 3324f24efdd37018404485673e00c68e602b98ee
+csharp_sha: c248aae78d89fc47392c69a781c43b8d58987645
+content_python_sha: a804b597c34d6e568d5d7a784fd697bba0fc86b25606d4f10f0a51a94a45e9bc
+content_csharp_sha: bae3fe61630ab1c878db1f903ecf82b4a3f3704ee1e26e45be40dc70fddc30ab
+reason: assertion executable de parite (15 ecarts attendus nommes, levee si divergence)
+  ; phrases cellules 1, 36 et 48 reprises sur la review 6514688016 ; re-execution
+  complete du jumeau C# (17/17, 0 erreur)
+audit_kind: manual

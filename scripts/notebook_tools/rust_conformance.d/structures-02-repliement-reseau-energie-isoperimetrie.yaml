@@ -1,0 +1,1451 @@
+# Conformité différentielle de Structures-02-Repliement-Reseau-Energie-Isoperimetrie (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3: bannière d'environnement (versions) côté Python, non mesurée
+#   - c13: figure côté Python, 3 ligne(s) de son texte mesurée(s)
+#   - c16: figure côté Python, 14 ligne(s) de son texte mesurée(s)
+#   - c27: figure côté Python, 8 ligne(s) de son texte mesurée(s)
+#   - c40: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c34_text : valeur non comparée, déclarée par la spec (#33987, Tolerances, cellule 34) : forme seulement ; forme seulement -- 18 morceaux mesurés
+#   - c44_text : valeur non comparée, déclarée par la spec (#33987, Tolerances, cellule 44) : forme seulement ; forme seulement -- 9 morceaux mesurés
+- name: "Structures-02-Repliement-Reseau-Energie-Isoperimetrie"
+  family: "SciencesCalcul/Biologie/Structures"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Rust.ipynb
+  measures:
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 2 : « |X| a N = 10 : calcule 4067, attendu 4067 -> CONFORME » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_4067_conformations_a_n
+      description: "« 4067 conformations a N = » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^4067\\ conformations\\ a\\ N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^4067\\ conformations\\ a\\ N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^4067\\ conformations\\ a\\ N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 3 : « |X| N = 3 : calcule 3, attendu 3 -> CONFORME » contre «  4       9           9       0           3.000 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 3 : « brut N=3 : calcule 12, attendu 12 -> CONFORME » contre «  4                36        36   True » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 3 : « plis N=4 : calcule 5, attendu 5 -> CONFORME » contre «  5      25      13       1.9231   1 x 1, 2 x 12 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(classes\\ de\\ taille\\ 1\\ :\\ 1\\ \\-\\ \\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(3,\\ 0\\),\\ \\(4,\\ 0\\),\\ \\(5,\\ 0\\),\\ \\(6,\\ 0\\),\\ \\(7,\\ 0\\),\\ \\(8,\\ 0\\),\\ \\(9,\\ 0\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(classes\\ de\\ taille\\ 1\\ :\\ 1\\ \\-\\ \\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(3,\\ 0\\),\\ \\(4,\\ 0\\),\\ \\(5,\\ 0\\),\\ \\(6,\\ 0\\),\\ \\(7,\\ 0\\),\\ \\(8,\\ 0\\),\\ \\(9,\\ 0\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(classes\\ de\\ taille\\ 1\\ :\\ 1\\ \\-\\ \\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(3,\\ 0\\),\\ \\(4,\\ 0\\),\\ \\(5,\\ 0\\),\\ \\(6,\\ 0\\),\\ \\(7,\\ 0\\),\\ \\(8,\\ 0\\),\\ \\(9,\\ 0\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(une\\ classe\\ de\\ taille\\ 2\\ :\\ \\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(2,\\ 1\\),\\ \\(2,\\ 2\\),\\ \\(1,\\ 2\\),\\ \\(0,\\ 2\\),\\ \\(\\-1,\\ 2\\),\\ \\(\\-2,\\ 2\\),\\ \\(\\-2,\\ 1\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(une\\ classe\\ de\\ taille\\ 2\\ :\\ \\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(2,\\ 1\\),\\ \\(2,\\ 2\\),\\ \\(1,\\ 2\\),\\ \\(0,\\ 2\\),\\ \\(\\-1,\\ 2\\),\\ \\(\\-2,\\ 2\\),\\ \\(\\-2,\\ 1\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(une\\ classe\\ de\\ taille\\ 2\\ :\\ \\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(2,\\ 1\\),\\ \\(2,\\ 2\\),\\ \\(1,\\ 2\\),\\ \\(0,\\ 2\\),\\ \\(\\-1,\\ 2\\),\\ \\(\\-2,\\ 2\\),\\ \\(\\-2,\\ 1\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(2,\\ \\-1\\),\\ \\(2,\\ \\-2\\),\\ \\(1,\\ \\-2\\),\\ \\(0,\\ \\-2\\),\\ \\(\\-1,\\ \\-2\\),\\ \\(\\-2,\\ \\-2\\),\\ \\(\\-2,\\ \\-1\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(2,\\ \\-1\\),\\ \\(2,\\ \\-2\\),\\ \\(1,\\ \\-2\\),\\ \\(0,\\ \\-2\\),\\ \\(\\-1,\\ \\-2\\),\\ \\(\\-2,\\ \\-2\\),\\ \\(\\-2,\\ \\-1\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\(\\(0,\\ 0\\),\\ \\(1,\\ 0\\),\\ \\(2,\\ 0\\),\\ \\(2,\\ \\-1\\),\\ \\(2,\\ \\-2\\),\\ \\(1,\\ \\-2\\),\\ \\(0,\\ \\-2\\),\\ \\(\\-1,\\ \\-2\\),\\ \\(\\-2,\\ \\-2\\),\\ \\(\\-2,\\ \\-1\\)\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(N\\ \\ \\ \\ borne\\ N\\ \\+\\ 1\\ \\-\\ 2\\ V\\(N\\)\\ \\ \\ plancher\\ \\ \\ avec\\ elagage\\ \\ \\ sans\\ elagage\\ \\ \\ atteint)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(N\\ \\ \\ \\ borne\\ N\\ \\+\\ 1\\ \\-\\ 2\\ V\\(N\\)\\ \\ \\ plancher\\ \\ \\ avec\\ elagage\\ \\ \\ sans\\ elagage\\ \\ \\ atteint)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(N\\ \\ \\ \\ borne\\ N\\ \\+\\ 1\\ \\-\\ 2\\ V\\(N\\)\\ \\ \\ plancher\\ \\ \\ avec\\ elagage\\ \\ \\ sans\\ elagage\\ \\ \\ atteint)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.5279\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.5279\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.5279\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.1010\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.1010\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.1010\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.7085\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.7085\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.7085\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.3431\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.3431\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.3431\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.6754\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.6754\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\.6754\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig9
+      description: "Ligne 9 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.3668\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.3668\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(11\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\.3668\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig10
+      description: "Ligne 10 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(12\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.0718\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(12\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.0718\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(12\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.0718\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig11
+      description: "Ligne 11 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.7889\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.7889\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(13\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\.7889\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 6\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig12
+      description: "Ligne 12 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(14\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.5167\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(14\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.5167\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(14\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\.5167\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 7\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig13
+      description: "Ligne 13 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(15\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.2540\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(15\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.2540\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(15\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\.2540\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 8\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig14
+      description: "Ligne 14 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(16\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 9\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\-\\ \\ \\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 diffère du texte Python (ligne 2 : « N=10 contacts max : calcule 4, attendu 4 -> CONFORME » contre « N = 11, chaine tout-H : 96 conformations a 5 contacts, boite… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 4 : « N=10 k=0 : CONFORME (calcule [1, 0, 0, 1, 1, 1, 1]) » contre «   1          10             0             0            10   … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_n
+      description: "« N = » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_hhphpphpph
+      description: "« HHPHPPHPPH : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^HHPHPPHPPH\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^HHPHPPHPPH\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^HHPHPPHPPH\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_hphphphphp
+      description: "« HPHPHPHPHP : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^HPHPHPHPHP\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^HPHPHPHPHP\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^HPHPHPHPHP\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_hhhhhhhhhh
+      description: "« HHHHHHHHHH : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^HHHHHHHHHH\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^HHHHHHHHHH\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^HHHHHHHHHH\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 4 : « exercice 1 laisse a completer -> CONFORME » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 25 diffère du texte Python (ligne 3 : « aretes N=8 : calcule 1634, attendu 1634 -> CONFORME » contre « 10    4067    13674          6.72            2           12 … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(sequence\\ HHPHPPHPPH\\ :\\ E\\*\\ =\\ \\-4,\\ 2\\ conformations\\ natives,\\ 1\\ pli\\ natif)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(sequence\\ HHPHPPHPPH\\ :\\ E\\*\\ =\\ \\-4,\\ 2\\ conformations\\ natives,\\ 1\\ pli\\ natif)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(sequence\\ HHPHPPHPPH\\ :\\ E\\*\\ =\\ \\-4,\\ 2\\ conformations\\ natives,\\ 1\\ pli\\ natif)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(energies\\ de\\ E\\*\\ a\\ 0\\ \\ \\ \\ \\ \\ \\ \\ :\\ \\[\\-4,\\ \\-3,\\ \\-2,\\ \\-1,\\ 0\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(energies\\ de\\ E\\*\\ a\\ 0\\ \\ \\ \\ \\ \\ \\ \\ :\\ \\[\\-4,\\ \\-3,\\ \\-2,\\ \\-1,\\ 0\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(energies\\ de\\ E\\*\\ a\\ 0\\ \\ \\ \\ \\ \\ \\ \\ :\\ \\[\\-4,\\ \\-3,\\ \\-2,\\ \\-1,\\ 0\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(conformations\\ par\\ energie\\ :\\ \\[2,\\ 22,\\ 276,\\ 1440,\\ 2327\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(conformations\\ par\\ energie\\ :\\ \\[2,\\ 22,\\ 276,\\ 1440,\\ 2327\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(conformations\\ par\\ energie\\ :\\ \\[2,\\ 22,\\ 276,\\ 1440,\\ 2327\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(seuil\\ t\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\[\\-4,\\ \\-3,\\ \\-2,\\ \\-1,\\ 0\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(seuil\\ t\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\[\\-4,\\ \\-3,\\ \\-2,\\ \\-1,\\ 0\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(seuil\\ t\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\[\\-4,\\ \\-3,\\ \\-2,\\ \\-1,\\ 0\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(etats\\ d\\ energie\\ <=\\ t\\ \\ \\ \\ \\ \\ :\\ \\[2,\\ 24,\\ 300,\\ 1740,\\ 4067\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(etats\\ d\\ energie\\ <=\\ t\\ \\ \\ \\ \\ \\ :\\ \\[2,\\ 24,\\ 300,\\ 1740,\\ 4067\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(etats\\ d\\ energie\\ <=\\ t\\ \\ \\ \\ \\ \\ :\\ \\[2,\\ 24,\\ 300,\\ 1740,\\ 4067\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :\\ \\[2,\\ 24,\\ 92,\\ 3,\\ 1\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :\\ \\[2,\\ 24,\\ 92,\\ 3,\\ 1\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :\\ \\[2,\\ 24,\\ 92,\\ 3,\\ 1\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig7
+      description: "Ligne 7 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :\\ 92\\ ,\\ par\\ profondeur\\ :\\ \\[2,\\ 22,\\ 66,\\ 2\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :\\ 92\\ ,\\ par\\ profondeur\\ :\\ \\[2,\\ 22,\\ 66,\\ 2\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c27_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ minimum\\ local\\ strict\\ :\\ 3\\ contacts,\\ boite\\ \\[3,\\ 4\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ minimum\\ local\\ strict\\ :\\ 3\\ contacts,\\ boite\\ \\[3,\\ 4\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(un\\ minimum\\ local\\ strict\\ :\\ 3\\ contacts,\\ boite\\ \\[3,\\ 4\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 29 diffère du texte Python (ligne 3 : « echantillon : calcule 313, attendu 313 -> CONFORME » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c29_313_conformations_controlees
+      description: "« 313 conformations controlees : » de la cellule 29, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^313\\ conformations\\ controlees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^313\\ conformations\\ controlees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 29
+          pattern: "(?m:^313\\ conformations\\ controlees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c29_composantes_des_sous_niveaux_parcours_pu
+      description: "« composantes des sous-niveaux, parcours puis union-find : » de la cellule 29, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "(?m:^composantes\\ des\\ sous\\-niveaux,\\ parcours\\ puis\\ union\\-find\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "(?m:^composantes\\ des\\ sous\\-niveaux,\\ parcours\\ puis\\ union\\-find\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 29
+          pattern: "(?m:^composantes\\ des\\ sous\\-niveaux,\\ parcours\\ puis\\ union\\-find\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 31 diffère du texte Python (ligne 2 : « exercice 2 laisse a completer -> CONFORME » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_text_l1
+      description: "Sortie de la cellule 34, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(residu\\ \\|v\\ P\\ \\-\\ v\\|_1,\\ mesure\\ sur\\ la\\ composante\\ principale\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(residu\\ \\|v\\ P\\ \\-\\ v\\|_1,\\ mesure\\ sur\\ la\\ composante\\ principale\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(residu\\ \\|v\\ P\\ \\-\\ v\\|_1,\\ mesure\\ sur\\ la\\ composante\\ principale\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l2p1
+      description: "Sortie de la cellule 34, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ resolution\\ du\\ systeme\\ lineaire)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ resolution\\ du\\ systeme\\ lineaire)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ resolution\\ du\\ systeme\\ lineaire)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l2p2
+      description: "Sortie de la cellule 34, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^\\ \\ \\ resolution\\ du\\ systeme\\ lineaire[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^\\ \\ \\ resolution\\ du\\ systeme\\ lineaire[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^\\ \\ \\ resolution\\ du\\ systeme\\ lineaire[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l3p1
+      description: "Sortie de la cellule 34, ligne 3, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ exp\\(\\-E\\)\\ fois\\ la\\ somme\\ des\\ voisins\\ \\ \\ \\ 1\\.)(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ exp\\(\\-E\\)\\ fois\\ la\\ somme\\ des\\ voisins\\ \\ \\ \\ 1\\.)(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ exp\\(\\-E\\)\\ fois\\ la\\ somme\\ des\\ voisins\\ \\ \\ \\ 1\\.)(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l3p2
+      description: "Sortie de la cellule 34, ligne 3, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^\\ \\ \\ exp\\(\\-E\\)\\ fois\\ la\\ somme\\ des\\ voisins\\ \\ \\ \\ 1\\.(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^\\ \\ \\ exp\\(\\-E\\)\\ fois\\ la\\ somme\\ des\\ voisins\\ \\ \\ \\ 1\\.(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^\\ \\ \\ exp\\(\\-E\\)\\ fois\\ la\\ somme\\ des\\ voisins\\ \\ \\ \\ 1\\.(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l4
+      description: "Sortie de la cellule 34, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ somme\\ des\\ voisins\\ seule\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.904e\\-01)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ somme\\ des\\ voisins\\ seule\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.904e\\-01)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ somme\\ des\\ voisins\\ seule\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.904e\\-01)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l5
+      description: "Sortie de la cellule 34, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ loi\\ de\\ Gibbs\\ exp\\(\\-E\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.365e\\-01)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ loi\\ de\\ Gibbs\\ exp\\(\\-E\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.365e\\-01)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ loi\\ de\\ Gibbs\\ exp\\(\\-E\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.365e\\-01)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l6
+      description: "Sortie de la cellule 34, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(distance\\ en\\ variation\\ totale\\ entre\\ loi\\ stationnaire\\ et\\ loi\\ de\\ Gibbs\\ :\\ 0\\.2256)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(distance\\ en\\ variation\\ totale\\ entre\\ loi\\ stationnaire\\ et\\ loi\\ de\\ Gibbs\\ :\\ 0\\.2256)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(distance\\ en\\ variation\\ totale\\ entre\\ loi\\ stationnaire\\ et\\ loi\\ de\\ Gibbs\\ :\\ 0\\.2256)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l7
+      description: "Sortie de la cellule 34, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(part\\ des\\ etats,\\ part\\ de\\ la\\ loi\\ stationnaire,\\ part\\ de\\ la\\ loi\\ de\\ Gibbs,\\ par\\ energie\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(part\\ des\\ etats,\\ part\\ de\\ la\\ loi\\ stationnaire,\\ part\\ de\\ la\\ loi\\ de\\ Gibbs,\\ par\\ energie\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(part\\ des\\ etats,\\ part\\ de\\ la\\ loi\\ stationnaire,\\ part\\ de\\ la\\ loi\\ de\\ Gibbs,\\ par\\ energie\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l8
+      description: "Sortie de la cellule 34, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-4\\ :\\ 0\\.0005\\ \\ \\ 0\\.0312\\ \\ \\ 0\\.0124)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-4\\ :\\ 0\\.0005\\ \\ \\ 0\\.0312\\ \\ \\ 0\\.0124)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-4\\ :\\ 0\\.0005\\ \\ \\ 0\\.0312\\ \\ \\ 0\\.0124)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l9
+      description: "Sortie de la cellule 34, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-3\\ :\\ 0\\.0054\\ \\ \\ 0\\.0657\\ \\ \\ 0\\.0500)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-3\\ :\\ 0\\.0054\\ \\ \\ 0\\.0657\\ \\ \\ 0\\.0500)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-3\\ :\\ 0\\.0054\\ \\ \\ 0\\.0657\\ \\ \\ 0\\.0500)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l10
+      description: "Sortie de la cellule 34, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-2\\ :\\ 0\\.0679\\ \\ \\ 0\\.3392\\ \\ \\ 0\\.2309)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-2\\ :\\ 0\\.0679\\ \\ \\ 0\\.3392\\ \\ \\ 0\\.2309)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-2\\ :\\ 0\\.0679\\ \\ \\ 0\\.3392\\ \\ \\ 0\\.2309)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l11
+      description: "Sortie de la cellule 34, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-1\\ :\\ 0\\.3541\\ \\ \\ 0\\.4205\\ \\ \\ 0\\.4432)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-1\\ :\\ 0\\.3541\\ \\ \\ 0\\.4205\\ \\ \\ 0\\.4432)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\-1\\ :\\ 0\\.3541\\ \\ \\ 0\\.4205\\ \\ \\ 0\\.4432)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l12
+      description: "Sortie de la cellule 34, ligne 12 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\ 0\\ :\\ 0\\.5722\\ \\ \\ 0\\.1434\\ \\ \\ 0\\.2635)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\ 0\\ :\\ 0\\.5722\\ \\ \\ 0\\.1434\\ \\ \\ 0\\.2635)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(\\ \\ \\ E\\ =\\ \\ 0\\ :\\ 0\\.5722\\ \\ \\ 0\\.1434\\ \\ \\ 0\\.2635)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l13
+      description: "Sortie de la cellule 34, ligne 13 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(part\\ des\\ conformations\\ natives\\ :\\ loi\\ stationnaire\\ 0\\.0312,\\ loi\\ de\\ Gibbs\\ 0\\.0124,\\ loi\\ uniforme\\ 0\\.00049)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(part\\ des\\ conformations\\ natives\\ :\\ loi\\ stationnaire\\ 0\\.0312,\\ loi\\ de\\ Gibbs\\ 0\\.0124,\\ loi\\ uniforme\\ 0\\.00049)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(part\\ des\\ conformations\\ natives\\ :\\ loi\\ stationnaire\\ 0\\.0312,\\ loi\\ de\\ Gibbs\\ 0\\.0124,\\ loi\\ uniforme\\ 0\\.00049)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l14
+      description: "Sortie de la cellule 34, ligne 14 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(epsilon\\ de\\ Gromov\\ :\\ 0\\.9688)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(epsilon\\ de\\ Gromov\\ :\\ 0\\.9688)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(epsilon\\ de\\ Gromov\\ :\\ 0\\.9688)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_l15
+      description: "Sortie de la cellule 34, ligne 15 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^(duree\\ moyenne\\ de\\ retour\\ au\\ pli\\ natif\\ \\(formule\\ de\\ Kac\\)\\ :\\ 32\\.0\\ pas)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^(duree\\ moyenne\\ de\\ retour\\ au\\ pli\\ natif\\ \\(formule\\ de\\ Kac\\)\\ :\\ 32\\.0\\ pas)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^(duree\\ moyenne\\ de\\ retour\\ au\\ pli\\ natif\\ \\(formule\\ de\\ Kac\\)\\ :\\ 32\\.0\\ pas)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text_structure
+      description: "Sortie de la cellule 34 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 34) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*\\s*(residu)[ \\t\\f\\v]+\\|v[ \\t\\f\\v]+P[ \\t\\f\\v]+\\-[ \\t\\f\\v]+v\\|_1,[ \\t\\f\\v]+mesure[ \\t\\f\\v]+sur[ \\t\\f\\v]+la[ \\t\\f\\v]+composante[ \\t\\f\\v]+principale[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*resolution[ \\t\\f\\v]+du[ \\t\\f\\v]+systeme[ \\t\\f\\v]+lineaire[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*exp\\(\\-E\\)[ \\t\\f\\v]+fois[ \\t\\f\\v]+la[ \\t\\f\\v]+somme[ \\t\\f\\v]+des[ \\t\\f\\v]+voisins[ \\t\\f\\v]+1\\.(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*somme[ \\t\\f\\v]+des[ \\t\\f\\v]+voisins[ \\t\\f\\v]+seule[ \\t\\f\\v]+2\\.904e\\-01[ \\t]*\\r?\\n[ \\t]*loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+exp\\(\\-E\\)[ \\t\\f\\v]+2\\.365e\\-01[ \\t]*\\r?\\n[ \\t]*distance[ \\t\\f\\v]+en[ \\t\\f\\v]+variation[ \\t\\f\\v]+totale[ \\t\\f\\v]+entre[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire[ \\t\\f\\v]+et[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.2256[ \\t]*\\r?\\n[ \\t]*part[ \\t\\f\\v]+des[ \\t\\f\\v]+etats,[ \\t\\f\\v]+part[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire,[ \\t\\f\\v]+part[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs,[ \\t\\f\\v]+par[ \\t\\f\\v]+energie[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-4[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.0005[ \\t\\f\\v]+0\\.0312[ \\t\\f\\v]+0\\.0124[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-3[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.0054[ \\t\\f\\v]+0\\.0657[ \\t\\f\\v]+0\\.0500[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-2[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.0679[ \\t\\f\\v]+0\\.3392[ \\t\\f\\v]+0\\.2309[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-1[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.3541[ \\t\\f\\v]+0\\.4205[ \\t\\f\\v]+0\\.4432[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.5722[ \\t\\f\\v]+0\\.1434[ \\t\\f\\v]+0\\.2635[ \\t]*\\r?\\n[ \\t]*part[ \\t\\f\\v]+des[ \\t\\f\\v]+conformations[ \\t\\f\\v]+natives[ \\t\\f\\v]+:[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire[ \\t\\f\\v]+0\\.0312,[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+0\\.0124,[ \\t\\f\\v]+loi[ \\t\\f\\v]+uniforme[ \\t\\f\\v]+0\\.00049[ \\t]*\\r?\\n[ \\t]*epsilon[ \\t\\f\\v]+de[ \\t\\f\\v]+Gromov[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.9688[ \\t]*\\r?\\n[ \\t]*duree[ \\t\\f\\v]+moyenne[ \\t\\f\\v]+de[ \\t\\f\\v]+retour[ \\t\\f\\v]+au[ \\t\\f\\v]+pli[ \\t\\f\\v]+natif[ \\t\\f\\v]+\\(formule[ \\t\\f\\v]+de[ \\t\\f\\v]+Kac\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+32\\.0[ \\t\\f\\v]+pas\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*\\s*(residu)[ \\t\\f\\v]+\\|v[ \\t\\f\\v]+P[ \\t\\f\\v]+\\-[ \\t\\f\\v]+v\\|_1,[ \\t\\f\\v]+mesure[ \\t\\f\\v]+sur[ \\t\\f\\v]+la[ \\t\\f\\v]+composante[ \\t\\f\\v]+principale[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*resolution[ \\t\\f\\v]+du[ \\t\\f\\v]+systeme[ \\t\\f\\v]+lineaire[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*exp\\(\\-E\\)[ \\t\\f\\v]+fois[ \\t\\f\\v]+la[ \\t\\f\\v]+somme[ \\t\\f\\v]+des[ \\t\\f\\v]+voisins[ \\t\\f\\v]+1\\.(?:[0-9]+(?:[.,][0-9]+)?)e\\-16[ \\t]*\\r?\\n[ \\t]*somme[ \\t\\f\\v]+des[ \\t\\f\\v]+voisins[ \\t\\f\\v]+seule[ \\t\\f\\v]+2\\.904e\\-01[ \\t]*\\r?\\n[ \\t]*loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+exp\\(\\-E\\)[ \\t\\f\\v]+2\\.365e\\-01[ \\t]*\\r?\\n[ \\t]*distance[ \\t\\f\\v]+en[ \\t\\f\\v]+variation[ \\t\\f\\v]+totale[ \\t\\f\\v]+entre[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire[ \\t\\f\\v]+et[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.2256[ \\t]*\\r?\\n[ \\t]*part[ \\t\\f\\v]+des[ \\t\\f\\v]+etats,[ \\t\\f\\v]+part[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire,[ \\t\\f\\v]+part[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs,[ \\t\\f\\v]+par[ \\t\\f\\v]+energie[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-4[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.0005[ \\t\\f\\v]+0\\.0312[ \\t\\f\\v]+0\\.0124[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-3[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.0054[ \\t\\f\\v]+0\\.0657[ \\t\\f\\v]+0\\.0500[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-2[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.0679[ \\t\\f\\v]+0\\.3392[ \\t\\f\\v]+0\\.2309[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-1[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.3541[ \\t\\f\\v]+0\\.4205[ \\t\\f\\v]+0\\.4432[ \\t]*\\r?\\n[ \\t]*E[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.5722[ \\t\\f\\v]+0\\.1434[ \\t\\f\\v]+0\\.2635[ \\t]*\\r?\\n[ \\t]*part[ \\t\\f\\v]+des[ \\t\\f\\v]+conformations[ \\t\\f\\v]+natives[ \\t\\f\\v]+:[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire[ \\t\\f\\v]+0\\.0312,[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+0\\.0124,[ \\t\\f\\v]+loi[ \\t\\f\\v]+uniforme[ \\t\\f\\v]+0\\.00049[ \\t]*\\r?\\n[ \\t]*epsilon[ \\t\\f\\v]+de[ \\t\\f\\v]+Gromov[ \\t\\f\\v]+:[ \\t\\f\\v]+0\\.9688[ \\t]*\\r?\\n[ \\t]*duree[ \\t\\f\\v]+moyenne[ \\t\\f\\v]+de[ \\t\\f\\v]+retour[ \\t\\f\\v]+au[ \\t\\f\\v]+pli[ \\t\\f\\v]+natif[ \\t\\f\\v]+\\(formule[ \\t\\f\\v]+de[ \\t\\f\\v]+Kac\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+32\\.0[ \\t\\f\\v]+pas\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 34 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_distance_en_variation_totale_entre_loi_s
+      description: "« distance en variation totale entre loi stationnaire et loi de Gibbs : » de la cellule 34, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^distance\\ en\\ variation\\ totale\\ entre\\ loi\\ stationnaire\\ et\\ loi\\ de\\ Gibbs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^distance\\ en\\ variation\\ totale\\ entre\\ loi\\ stationnaire\\ et\\ loi\\ de\\ Gibbs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^distance\\ en\\ variation\\ totale\\ entre\\ loi\\ stationnaire\\ et\\ loi\\ de\\ Gibbs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_part_des_conformations_natives
+      description: "« part des conformations natives : » de la cellule 34, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^part\\ des\\ conformations\\ natives\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^part\\ des\\ conformations\\ natives\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^part\\ des\\ conformations\\ natives\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_epsilon_de_gromov
+      description: "« epsilon de Gromov : » de la cellule 34, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^epsilon\\ de\\ Gromov\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^epsilon\\ de\\ Gromov\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^epsilon\\ de\\ Gromov\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_duree_moyenne_de_retour_au_pli_natif_for
+      description: "« duree moyenne de retour au pli natif (formule de Kac) : » de la cellule 34, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^duree\\ moyenne\\ de\\ retour\\ au\\ pli\\ natif\\ \\(formule\\ de\\ Kac\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^duree\\ moyenne\\ de\\ retour\\ au\\ pli\\ natif\\ \\(formule\\ de\\ Kac\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^duree\\ moyenne\\ de\\ retour\\ au\\ pli\\ natif\\ \\(formule\\ de\\ Kac\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 36 diffère du texte Python (ligne 2 : « …ionnelle au degre : 1.518e-18 » contre « …ionnelle au degre : 3.572e-17 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_energie_identiquement_nulle
+      description: "« energie identiquement nulle : » de la cellule 36, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "(?m:^energie\\ identiquement\\ nulle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "(?m:^energie\\ identiquement\\ nulle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 36
+          pattern: "(?m:^energie\\ identiquement\\ nulle\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 38 diffère du texte Python (ligne 3 : «         1   0.7735   0.3312   0.1130   0.0432   0.0302 » contre «         1      0.7936      0.3550      0.1192      0.0356   … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_melange
+      description: "« melange : » de la cellule 38, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^melange\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^melange\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 38
+          pattern: "(?m:^melange\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c40_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 40"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(200\\ demarrages\\ aleatoires\\ hors\\ du\\ pli\\ natif,\\ plafond\\ 20000\\ pas\\ :\\ 200\\ marches\\ ont\\ trouve\\ le\\ pli\\ natif,\\ 0\\ ne\\ l\\ ont\\ pas\\ trouve)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(200\\ demarrages\\ aleatoires\\ hors\\ du\\ pli\\ natif,\\ plafond\\ 20000\\ pas\\ :\\ 200\\ marches\\ ont\\ trouve\\ le\\ pli\\ natif,\\ 0\\ ne\\ l\\ ont\\ pas\\ trouve)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 40
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(200\\ demarrages\\ aleatoires\\ hors\\ du\\ pli\\ natif,\\ plafond\\ 20000\\ pas\\ :\\ 200\\ marches\\ ont\\ trouve\\ le\\ pli\\ natif,\\ 0\\ ne\\ l\\ ont\\ pas\\ trouve)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c40_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 40"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(parmi\\ celles\\ qui\\ l\\ ont\\ trouve\\ :\\ quartile\\ inferieur\\ 102,\\ temps\\ median\\ 246,\\ quartile\\ superieur\\ 442,\\ plus\\ long\\ 2338)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(parmi\\ celles\\ qui\\ l\\ ont\\ trouve\\ :\\ quartile\\ inferieur\\ 102,\\ temps\\ median\\ 246,\\ quartile\\ superieur\\ 442,\\ plus\\ long\\ 2338)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 40 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c42_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 42 diffère du texte Python (ligne 2 : « exercice 3 laisse a completer -> CONFORME » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_text_l1
+      description: "Sortie de la cellule 44, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(sequence\\ HHHPHPPHPPHP\\ :\\ E\\*\\ =\\ \\-4,\\ 2\\ conformations\\ natives,\\ 1\\ pli\\ natif)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(sequence\\ HHHPHPPHPPHP\\ :\\ E\\*\\ =\\ \\-4,\\ 2\\ conformations\\ natives,\\ 1\\ pli\\ natif)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^(sequence\\ HHHPHPPHPPHP\\ :\\ E\\*\\ =\\ \\-4,\\ 2\\ conformations\\ natives,\\ 1\\ pli\\ natif)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text_l2
+      description: "Sortie de la cellule 44, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(conformations\\ par\\ energie\\ :\\ \\[2,\\ 104,\\ 1414,\\ 8924,\\ 19629\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(conformations\\ par\\ energie\\ :\\ \\[2,\\ 104,\\ 1414,\\ 8924,\\ 19629\\])[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^(conformations\\ par\\ energie\\ :\\ \\[2,\\ 104,\\ 1414,\\ 8924,\\ 19629\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text_l3
+      description: "Sortie de la cellule 44, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :\\ \\[2,\\ 32,\\ 102,\\ 7,\\ 1\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :\\ \\[2,\\ 32,\\ 102,\\ 7,\\ 1\\])[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^(composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :\\ \\[2,\\ 32,\\ 102,\\ 7,\\ 1\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text_l4
+      description: "Sortie de la cellule 44, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :\\ 12)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :\\ 12)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^(minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :\\ 12)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text_l5p1
+      description: "Sortie de la cellule 44, ligne 5, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(N\\ =\\ 12,\\ 30073\\ etats\\ dans\\ la\\ composante\\ principale\\ :\\ residu\\ du\\ systeme)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16,\\ residu\\ de\\ la\\ formule[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-17[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(N\\ =\\ 12,\\ 30073\\ etats\\ dans\\ la\\ composante\\ principale\\ :\\ residu\\ du\\ systeme)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16,\\ residu\\ de\\ la\\ formule[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-17[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_text_l5p2
+      description: "Sortie de la cellule 44, ligne 5, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^N\\ =\\ 12,\\ 30073\\ etats\\ dans\\ la\\ composante\\ principale\\ :\\ residu\\ du\\ systeme[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16,\\ residu\\ de\\ la\\ formule)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-17[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^N\\ =\\ 12,\\ 30073\\ etats\\ dans\\ la\\ composante\\ principale\\ :\\ residu\\ du\\ systeme[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-16,\\ residu\\ de\\ la\\ formule)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-17[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_text_l5p3
+      description: "Sortie de la cellule 44, ligne 5, partie 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^N\\ =\\ 12,\\ 30073\\ etats\\ dans\\ la\\ composante\\ principale\\ :\\ residu\\ du\\ systeme[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16,\\ residu\\ de\\ la\\ formule[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-17)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^N\\ =\\ 12,\\ 30073\\ etats\\ dans\\ la\\ composante\\ principale\\ :\\ residu\\ du\\ systeme[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16,\\ residu\\ de\\ la\\ formule[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)(e\\-17)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_text_l6
+      description: "Sortie de la cellule 44, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^(part\\ des\\ conformations\\ natives\\ :\\ loi\\ stationnaire\\ 0\\.0032,\\ loi\\ de\\ Gibbs\\ 0\\.0019)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^(part\\ des\\ conformations\\ natives\\ :\\ loi\\ stationnaire\\ 0\\.0032,\\ loi\\ de\\ Gibbs\\ 0\\.0019)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^(part\\ des\\ conformations\\ natives\\ :\\ loi\\ stationnaire\\ 0\\.0032,\\ loi\\ de\\ Gibbs\\ 0\\.0019)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_text_structure
+      description: "Sortie de la cellule 44 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement ; forme seulement » (#33987, Tolerances, cellule 44) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "\\A\\s*\\s*(sequence)[ \\t\\f\\v]+HHHPHPPHPPHP[ \\t\\f\\v]+:[ \\t\\f\\v]+E\\*[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-4,[ \\t\\f\\v]+2[ \\t\\f\\v]+conformations[ \\t\\f\\v]+natives,[ \\t\\f\\v]+1[ \\t\\f\\v]+pli[ \\t\\f\\v]+natif[ \\t]*\\r?\\n[ \\t]*conformations[ \\t\\f\\v]+par[ \\t\\f\\v]+energie[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[2,[ \\t\\f\\v]+104,[ \\t\\f\\v]+1414,[ \\t\\f\\v]+8924,[ \\t\\f\\v]+19629\\][ \\t]*\\r?\\n[ \\t]*composantes[ \\t\\f\\v]+de[ \\t\\f\\v]+E[ \\t\\f\\v]+<=[ \\t\\f\\v]+t[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[2,[ \\t\\f\\v]+32,[ \\t\\f\\v]+102,[ \\t\\f\\v]+7,[ \\t\\f\\v]+1\\][ \\t]*\\r?\\n[ \\t]*minima[ \\t\\f\\v]+locaux[ \\t\\f\\v]+stricts[ \\t\\f\\v]+:[ \\t\\f\\v]+12[ \\t]*\\r?\\n[ \\t]*N[ \\t\\f\\v]+=[ \\t\\f\\v]+12,[ \\t\\f\\v]+30073[ \\t\\f\\v]+etats[ \\t\\f\\v]+dans[ \\t\\f\\v]+la[ \\t\\f\\v]+composante[ \\t\\f\\v]+principale[ \\t\\f\\v]+:[ \\t\\f\\v]+residu[ \\t\\f\\v]+du[ \\t\\f\\v]+systeme[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16,[ \\t\\f\\v]+residu[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+formule[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-17[ \\t]*\\r?\\n[ \\t]*part[ \\t\\f\\v]+des[ \\t\\f\\v]+conformations[ \\t\\f\\v]+natives[ \\t\\f\\v]+:[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire[ \\t\\f\\v]+0\\.0032,[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+0\\.0019\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "\\A\\s*\\s*(sequence)[ \\t\\f\\v]+HHHPHPPHPPHP[ \\t\\f\\v]+:[ \\t\\f\\v]+E\\*[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-4,[ \\t\\f\\v]+2[ \\t\\f\\v]+conformations[ \\t\\f\\v]+natives,[ \\t\\f\\v]+1[ \\t\\f\\v]+pli[ \\t\\f\\v]+natif[ \\t]*\\r?\\n[ \\t]*conformations[ \\t\\f\\v]+par[ \\t\\f\\v]+energie[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[2,[ \\t\\f\\v]+104,[ \\t\\f\\v]+1414,[ \\t\\f\\v]+8924,[ \\t\\f\\v]+19629\\][ \\t]*\\r?\\n[ \\t]*composantes[ \\t\\f\\v]+de[ \\t\\f\\v]+E[ \\t\\f\\v]+<=[ \\t\\f\\v]+t[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[2,[ \\t\\f\\v]+32,[ \\t\\f\\v]+102,[ \\t\\f\\v]+7,[ \\t\\f\\v]+1\\][ \\t]*\\r?\\n[ \\t]*minima[ \\t\\f\\v]+locaux[ \\t\\f\\v]+stricts[ \\t\\f\\v]+:[ \\t\\f\\v]+12[ \\t]*\\r?\\n[ \\t]*N[ \\t\\f\\v]+=[ \\t\\f\\v]+12,[ \\t\\f\\v]+30073[ \\t\\f\\v]+etats[ \\t\\f\\v]+dans[ \\t\\f\\v]+la[ \\t\\f\\v]+composante[ \\t\\f\\v]+principale[ \\t\\f\\v]+:[ \\t\\f\\v]+residu[ \\t\\f\\v]+du[ \\t\\f\\v]+systeme[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-16,[ \\t\\f\\v]+residu[ \\t\\f\\v]+de[ \\t\\f\\v]+la[ \\t\\f\\v]+formule[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)e\\-17[ \\t]*\\r?\\n[ \\t]*part[ \\t\\f\\v]+des[ \\t\\f\\v]+conformations[ \\t\\f\\v]+natives[ \\t\\f\\v]+:[ \\t\\f\\v]+loi[ \\t\\f\\v]+stationnaire[ \\t\\f\\v]+0\\.0032,[ \\t\\f\\v]+loi[ \\t\\f\\v]+de[ \\t\\f\\v]+Gibbs[ \\t\\f\\v]+0\\.0019\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 44 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c44_sequence_hhhphpphpphp
+      description: "« sequence HHHPHPPHPPHP : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^sequence\\ HHHPHPPHPPHP\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^sequence\\ HHHPHPPHPPHP\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^sequence\\ HHHPHPPHPPHP\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_conformations_par_energie
+      description: "« conformations par energie : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^conformations\\ par\\ energie\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^conformations\\ par\\ energie\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^conformations\\ par\\ energie\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_composantes_de_e_t
+      description: "« composantes de E <= t     : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^composantes\\ de\\ E\\ <=\\ t\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_minima_locaux_stricts
+      description: "« minima locaux stricts     : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^minima\\ locaux\\ stricts\\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c44_part_des_conformations_natives
+      description: "« part des conformations natives : » de la cellule 44, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m:^part\\ des\\ conformations\\ natives\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 44
+          pattern: "(?m:^part\\ des\\ conformations\\ natives\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 44
+          pattern: "(?m:^part\\ des\\ conformations\\ natives\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c47_text
+      description: "Sortie de la cellule 47, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 47 diffère du texte Python (ligne 4 : « N=8 une seule conformation native k=0 : calcule 0, attendu 0… » contre «     1           8             0   0.0000                    … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

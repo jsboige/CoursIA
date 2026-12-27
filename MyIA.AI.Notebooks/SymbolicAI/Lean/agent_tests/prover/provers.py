@@ -18,7 +18,28 @@ from agent_framework import ToolResultCompactionStrategy
 
 from .trace import TraceLogger
 from .state import ProofState, SorryContext, ProofPhase, PHASE_TRANSITIONS, TacticAttempt
-from .p4_final_verify import _evaluate_final_verify
+from .p4_final_verify import (_evaluate_final_verify, _structural_proof_verdict,
+                              _verdict_integrity_gate,
+                              _proved_axiom_verdict)
+from .prover_gates import (
+    REVERIFY_LEG_PRESERVE,
+    REVERIFY_LEG_UNKNOWN,
+    _ReverifyUnknown,
+    _autonomous_success_gate,
+    _deadline_keeps_latched_proof,
+    _final_verify_is_false_negative,
+    _guard_baseline_sorry_count,
+    _proof_verdict_from_organ,
+    _stmt_mutation_guard,
+    decide_def_body_sorry,
+    decide_honest_sorry,
+    decide_in_statement_sorry,
+    decide_intractable,
+    decide_reverify_leg,
+    decide_true_placeholder_goal,
+    refusal_banner,
+    reverify_leg_verdict,
+)
 from .decomposition_regression import (
     is_decomposition_regression,
     is_same_count_zero_verified,
@@ -41,7 +62,11 @@ from .agents import (
 )
 from .p6_routing import _validate_provider_override
 from .workflow import ProofWorkflowBuilder, ProofMessage
-from .instructions import AUTONOMOUS_PROVER_INSTRUCTIONS, augment_instructions
+from .instructions import (
+    AUTONOMOUS_PROVER_INSTRUCTIONS,
+    augment_instructions,
+    autonomous_prover_instructions,
+)
 from .config import create_client, HONEST_SORRIES
 from . import attempt_history
 from .knowledge import ProofKnowledgeBase
@@ -101,393 +126,166 @@ def _match_intractable_kb(filepath: str, sorry_line: int) -> Optional[dict]:
 
 def _refuse_intractable(filepath: str, sorry_line: int,
                         demo_name: str) -> Optional[dict]:
-    """Return an early-skip result dict if the target is documented INTRACTABLE.
+    """Refus cible si la cible est documentee INTRACTABLE.
 
-    P5 (Epic #1453). Mirrors the shape of ``_refuse_honest_sorry``: checks the
-    version-controlled KB (baselines/intractable_targets.json) and, on a match,
-    returns a result dict the caller returns immediately — BEFORE any agent is
-    spawned. Otherwise returns None.
+    P5 (Epic #1453). Coquille d'orchestration : elle lit la base de
+    connaissances versionnee (baselines/intractable_targets.json) et, sur une
+    correspondance, renvoie un dict de resultat que l'appelant renvoie
+    immediatement — AVANT qu'aucun agent ne demarre. Sinon renvoie None.
 
-    Distinct from ``_refuse_honest_sorry`` (genuinely-unprovable sorrys): these
-    targets are provable in principle but blocked behind ~200-300 lines of new
-    formalization the prover cannot invent. Looping agents on them only burns
-    the iteration budget (forensic: 9/13 director-less runs, ~8.2h wasted).
+    Distinct de _refuse_honest_sorry (sorrys genuinement non prouvables) :
+    ces cibles sont prouvables en principe mais bloquees derriere 200 a 300
+    lignes de formalisation nouvelle que le prover ne peut pas inventer.
+    Boucler des agents dessus ne fait que bruler le budget d'iterations
+    (forensique : 9 sessions sur 13 sans director, environ 8,2 h perdues).
+
+    La DECISION (code de verdict, detail, texte affiche) est dans
+    prover_gates.decide_intractable ; cet organe lit la base et imprime le
+    bandeau de refus.
     """
     entry = _match_intractable_kb(filepath, sorry_line)
     if entry is None:
         return None
-    reason = entry.get("reason", "documented intractable")
-    source = entry.get("source", "")
-    msg = (
-        f"SKIPPED: sorry at {Path(filepath).name}:{sorry_line} is DOCUMENTED "
-        f"INTRACTABLE (KB baselines/intractable_targets.json). "
-        f"Identifier: {entry.get('identifier', '?')}. Reason: {reason}. "
-        f"Source: {source}. Looping agents here only burns the budget — "
-        f"the missing piece is new formalization, not search depth. "
-        f"Remove the KB entry to re-enable once the formalization exists."
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "documented_intractable",
-        "detail": reason,
-        "identifier": entry.get("identifier"),
-        "source": source,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
+    decision = decide_intractable(entry, filepath, sorry_line, demo_name)
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_honest_sorry(filepath: str, sorry_line: int,
                          demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry is HONEST.
+    """Refus cible si le sorry vise est HONNETE.
 
-    Checks both the static HONEST_SORRIES registry and the dynamic
-    `is_honest_sorry()` comment scan. If matched, returns a result dict
-    that the caller should return immediately. Otherwise returns None.
+    Coquille d'orchestration : elle interroge le registre statique
+    HONEST_SORRIES et, seulement si le registre ne designe pas la ligne, le
+    balayage dynamique des commentaires (is_honest_sorry). Sur une
+    correspondance, elle renvoie un dict de resultat que l'appelant renvoie
+    immediatement ; sinon None.
+
+    La DECISION (registre statique prioritaire, code de verdict, detail,
+    texte affiche) est dans prover_gates.decide_honest_sorry ; cet organe
+    fait les lectures et imprime le bandeau de refus.
     """
     static = HONEST_SORRIES.get(filepath, {})
-    if sorry_line in static:
-        reason = static[sorry_line]
-        msg = (
-            f"REFUSED: sorry at {filepath}:{sorry_line} is registered as HONEST "
-            f"(intentionally unprovable). Reason: {reason}"
-        )
-        print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-        return {
-            "success": False,
-            "skipped": True,
-            "reason": "honest_sorry_static",
-            "detail": reason,
-            "demo": demo_name,
-            "sorry_line": sorry_line,
-            "filepath": filepath,
-        }
-
-    is_honest, comment_block = is_honest_sorry(filepath, sorry_line)
-    if is_honest:
-        msg = (
-            f"REFUSED: sorry at {filepath}:{sorry_line} is documented as HONEST. "
-            f"Comment block immediately above:\n{comment_block}\n"
-            "If this is wrong, edit the comment to remove the impossibility "
-            "marker (FIXME / cannot be proved / counter-example / etc.)."
-        )
-        print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-        return {
-            "success": False,
-            "skipped": True,
-            "reason": "honest_sorry_dynamic",
-            "detail": comment_block,
-            "demo": demo_name,
-            "sorry_line": sorry_line,
-            "filepath": filepath,
-        }
-    return None
+    static_hit = sorry_line in static
+    static_reason = static[sorry_line] if static_hit else ""
+    is_honest = False
+    comment_block = ""
+    if not static_hit:
+        # Le registre statique l'emporte : on ne balaie les commentaires que
+        # si aucun registre ne designe la ligne.
+        is_honest, comment_block = is_honest_sorry(filepath, sorry_line)
+    decision = decide_honest_sorry(static_hit, static_reason, is_honest,
+                                   comment_block, filepath, sorry_line,
+                                   demo_name)
+    if decision is None:
+        return None
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_in_statement_sorry(filepath: str, sorry_line: int,
                                demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry is IN-STATEMENT.
+    """Refus cible si le sorry vise est DANS L'ENONCE.
 
-    FX-6b (#1453): a sorry BEFORE the ``:=`` of its enclosing declaration is
-    a hole in the STATEMENT itself (e.g. Reidemeister.lean L545,
-    ``sorry -- ambient_isotopic k₁ k₂`` inside an Iff). No run can honestly
-    close it: any "fix" mutates the theorem — exactly the false-success
-    family the FX-6 gate catches downstream. Refusing here saves the whole
-    run (~190-2600s observed) instead of looping to the iteration cap.
-    Mirrors the shape of ``_refuse_honest_sorry``. Returns None when the
-    file is unreadable (the run proceeds; downstream guards still apply).
+    FX-6b (#1453) : un sorry place AVANT le ``:=`` de sa declaration
+    englobante est un trou dans l'ENONCE lui-meme (par exemple
+    Reidemeister.lean L545, ``sorry -- ambient_isotopic k1 k2`` dans un Iff).
+    Aucune session ne peut le fermer honnetement : tout « correctif » mute
+    le theoreme — c'est exactement la famille des fausse-reussites que la
+    porte FX-6 rattrape plus bas. Refuser ici economise la session entiere
+    (190 a 2600 s observees) au lieu de boucler jusqu'au plafond
+    d'iterations.
+
+    Coquille d'orchestration : elle lit le fichier et fait le balayage
+    textuel (sorry_is_in_statement) ; la DECISION (code de verdict, detail,
+    texte affiche) est dans prover_gates.decide_in_statement_sorry. Renvoie
+    None quand le fichier est illisible (la session continue ; les gardes
+    plus bas s'appliquent toujours).
     """
     try:
         content = Path(filepath).read_text(encoding="utf-8")
     except OSError:
         return None
-    if not sorry_is_in_statement(content, sorry_line):
+    decision = decide_in_statement_sorry(
+        sorry_is_in_statement(content, sorry_line), filepath, sorry_line,
+        demo_name)
+    if decision is None:
         return None
-    msg = (
-        f"REFUSED: sorry at {filepath}:{sorry_line} is INSIDE the declaration "
-        f"statement (before its ':='). Filling it is a specification "
-        f"decision, not a proof — a human must decide what the statement "
-        f"says. (FX-6b, founding incident Reidemeister.lean L545)"
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "in_statement_sorry",
-        "detail": msg,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_def_body_sorry(filepath: str, sorry_line: int,
                            demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry is the BODY of
-    a definition-genre declaration.
+    """Refus cible si le sorry vise est le CORPS d'une declaration de
+    genre definition.
 
-    #12658: a sorry after the ':=' of a def/abbrev/instance/structure/
-    inductive/class IS the definition's value — filling it is an act of
-    DESIGN, not a proof. ``def alexanderPolynomial (k : Knot) := sorry``
-    replaced by ``1`` does not prove anything: it silently DEFINES a false
-    object (the trefoil Delta function is t^2 - t + 1). Six live targets
-    (Conway.lean alexanderPolynomial / IsSmoothlySlice / IsTopologicallySlice,
-    FR + EN siblings) are exactly this shape. The downstream
-    STMT_MUTATION_FALSE_SUCCESS guard cannot see it: the file builds, the
-    sorry count drops, no statement was rewritten — a def body was authored.
-    Refusing at entry (before the FX-5 probe compile, unlike FX-5 itself a
-    pure string scan) saves the whole run. Mirrors
-    ``_refuse_in_statement_sorry``. Returns None when the file is unreadable
-    (the run proceeds; downstream guards still apply).
+    #12658 : un sorry apres le `':='` d'un def/abbrev/instance/structure/
+    inductive/class EST la valeur de la definition — le remplir est un acte
+    de CONCEPTION, pas une preuve. ``def alexanderPolynomial (k : Knot) :=
+    sorry`` remplace par ``1`` ne prouve rien : il DEFINIT silencieusement
+    un objet faux (la fonction Delta du noeud trifoil vaut t^2 - t + 1).
+    Six cibles vivantes (Conway.lean alexanderPolynomial / IsSmoothlySlice /
+    IsTopologicallySlice, et leurs jumelles FR + EN) sont exactement de cette
+    forme. La garde STMT_MUTATION_FALSE_SUCCESS plus bas ne la voit pas : le
+    fichier compile, le compte de sorry baisse, aucun enonce n'a ete reecrit
+    — c'est un corps de definition qui a ete ecrit. Refuser a l'entree
+    (avant la sonde de compilation FX-5, contrairement a FX-5 qui est un
+    balayage textuel) economise la session entiere.
+
+    Coquille d'orchestration : elle lit le fichier et fait le balayage
+    textuel (sorry_is_def_body) ; la DECISION (code de verdict, detail,
+    texte affiche) est dans prover_gates.decide_def_body_sorry. Renvoie
+    None quand le fichier est illisible (la session continue ; les gardes
+    plus bas s'appliquent toujours).
     """
     try:
         content = Path(filepath).read_text(encoding="utf-8")
     except OSError:
         return None
-    if not sorry_is_def_body(content, sorry_line):
+    decision = decide_def_body_sorry(
+        sorry_is_def_body(content, sorry_line), filepath, sorry_line,
+        demo_name)
+    if decision is None:
         return None
-    msg = (
-        f"REFUSED: sorry at {filepath}:{sorry_line} is the BODY of a "
-        f"definition (def/abbrev/instance/structure/inductive/class, after "
-        f"its ':='). Filling a definition body is a design decision, not a "
-        f"proof — a human must decide what the object IS, not the prover. "
-        f"(#12658; body-form mirror of FX-6b)"
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "def_body_sorry",
-        "detail": msg,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _refuse_true_placeholder_goal(filepath: str, sorry_line: int,
                                   demo_name: str) -> Optional[dict]:
-    """Return an early-fail result dict if the target sorry's goal is `True`.
+    """Refus cible si le but du sorry vise est `True`.
 
-    FX-5 (#1453): a sorry whose goal is the trivial Prop `True` is never a
-    legitimate obligation (True proves by `trivial`). It arises from a
-    mutated/vacuous statement or a degenerate decomposition sub-goal; the
-    downstream symptom — the L545 replay — is the TacticAgent looping x13 on
-    "The task is already complete" because there is nothing to prove. The
-    in-statement mutation form is already blocked upstream by FX-6b; this
-    catches the body-sorry form. Detection runs ONE probe compile
-    (`exact True.intro`); only a `True` goal closes under that probe, so the
-    verdict is false-positive-free WHEN the probe build actually elaborated
-    the file — FX-5b (empty output on a timed-out/crashed build) and FX-5c
-    (unpositioned `error:` lines on an infrastructure-failed build: corrupt
-    package, unknown module) both bail out with no refusal, because absence
-    of numbered errors is not evidence of closure when the elaborator never
-    ran. Mirrors ``_refuse_in_statement_sorry``. Returns None
-    on any ambiguity (never blocks a legitimate run); the one-probe compile
-    cost is small against the 190-2600s run it saves when it fires.
+    FX-5 (#1453) : un sorry dont le but est le Prop trivial `True` n'est
+    jamais une obligation legitime (True se prouve par `trivial`). Il
+    nait d'un enonce mute ou vide, ou d'un sous-but de decomposition
+    degenere ; le symptome en aval — le rejeu L545 — est le TacticAgent qui
+    boucle 13 fois sur « The task is already complete » parce qu'il n'y a
+    rien a prouver. La forme « mutation en enonce » est deja bloquee en
+    amont par FX-6b ; celle-ci rattrape la forme « corps de sorry ». La
+    detection lance UNE compilation-sonde (`exact True.intro`) ; seul un
+    but `True` se ferme sous cette sonde, donc le verdict est sans faux
+    positif QUAND la compilation-sonde a effectivement elabore le fichier —
+    FX-5b (sortie vide sur une compilation coupee ou plantee) et FX-5c
+    (lignes `error:` sans position sur une compilation en echec
+    d'infrastructure : paquet corrompu, module inconnu) s'abstiennent tous
+    deux, sans refus : l'absence d'erreurs numerotees n'est pas une preuve
+    de fermeture quand l'elaborateur n'a jamais tourne.
+
+    Coquille d'orchestration : elle lance la sonde (qui exige Lean) ; la
+    DECISION (code de verdict, detail, texte affiche) est dans
+    prover_gates.decide_true_placeholder_goal. Renvoie None en cas
+    d'ambiguite (ne bloque jamais une session legitime) ; le cout de la
+    sonde est faible devant les 190 a 2600 s qu'elle economise quand elle
+    declenche.
     """
     is_true, reason = is_true_placeholder_goal(filepath, sorry_line)
-    if not is_true:
+    decision = decide_true_placeholder_goal(is_true, reason, filepath,
+                                            sorry_line, demo_name)
+    if decision is None:
         return None
-    msg = (
-        f"REFUSED: sorry at {filepath}:{sorry_line} has the trivial goal "
-        f"`True` (TRUE_PLACEHOLDER_GOAL, FX-5). {reason}"
-    )
-    print(f"\n{'!'*70}\n{msg}\n{'!'*70}\n")
-    return {
-        "success": False,
-        "skipped": True,
-        "reason": "true_placeholder_goal",
-        "detail": reason,
-        "demo": demo_name,
-        "sorry_line": sorry_line,
-        "filepath": filepath,
-    }
-
-
-def _autonomous_success_gate(final_sorry: int, original_sorry_count: int,
-                             final_build_ok: bool,
-                             verified_tactic_count: Optional[int] = None
-                             ) -> tuple[bool, bool]:
-    """Decide AutonomousProver session success from the post-verify counts (P4).
-
-    Pure decision behind the increase-case gate (#1483). A file that BUILDS
-    (``final_build_ok``) is a success when the sorry count DECREASED, or when it
-    stayed/INCREASED through strategic decomposition (structural progress) while
-    still > 0. A build failure is never a success. The increase-case is the
-    point P4 targets: a decomposition that raises the sorry count but still
-    compiles 0 errors must report success and must NOT be reverted — the revert
-    branch upstream is keyed on ``final_build_ok`` (``level_1_build``) alone, so
-    a sorry increase never reaches it as long as the build passes.
-
-    FX-6 (#1453, incident Reidemeister 2026-07-02): when
-    ``verified_tactic_count`` is provided, a sorry-count DROP with ZERO
-    build-verified tactic is NOT a success. A drop nobody proved means the
-    statement itself was mutated (e.g. an in-statement hole
-    ``sorry -- ambient_isotopic k₁ k₂`` rewritten to ``KnotEquiv k₁ k₂``,
-    turning the theorem into a vacuous X ↔ X closed by ``Iff.rfl``): the file
-    compiles, the count drops, and nothing was proved. ``None`` preserves the
-    pre-FX-6 behaviour for legacy callers.
-
-    FX-8 (#1453, NanoClaw #4936): the structural-progress disjunct has the same
-    gap — ``final >= original`` covers the equality case of a statement-mutation
-    restore (``final == original`` after revert, zero verified tactic), so a
-    restored mutation would report ``structural_progress = True``. A same-count
-    outcome is now structural progress only when at least one tactic is
-    build-verified; a decomposition (``final > original``) and the legacy
-    ``verified is None`` case are unaffected. This closes the autonomous-path
-    asymmetry of #4909 (the multi-agent path overrides the flag after its
-    mutation guard; the autonomous path delegates here).
-
-    Returns ``(success, structural_progress)``.
-    """
-    structural_progress = (
-        final_sorry >= original_sorry_count
-        and final_build_ok
-        and final_sorry > 0
-        # FX-8 (#1453, NanoClaw #4936): a same-count build-OK outcome
-        # (``final == original``) is "structural progress" only when at least
-        # one tactic is build-verified. Otherwise it is a statement-mutation
-        # restore (the autonomous path reverts to the original after
-        # ``_stmt_mutation_guard`` fires, giving ``final == original ∧ verified
-        # == 0``) or a no-op — neither is a real restructured proof. Legitimate
-        # cases are preserved: a decomposition (``final > original``, any
-        # verified count) and a legacy same-count restructure (``verified is
-        # None``) both stay structural progress. This mirrors the ``sorry_drop``
-        # FX-6 guard and closes the autonomous-path asymmetry of #4909 (the
-        # multi-agent path overrides ``structural_progress = False`` after the
-        # mutation guard; the autonomous path delegates here).
-        and not (verified_tactic_count == 0
-                 and final_sorry == original_sorry_count)
-    )
-    sorry_drop = final_sorry < original_sorry_count
-    if verified_tactic_count is not None and verified_tactic_count == 0:
-        sorry_drop = False
-    success = (
-        (sorry_drop or structural_progress)
-        and final_build_ok
-    )
-    return success, structural_progress
-
-
-def _guard_baseline_sorry_count(demo: dict, original_sorry_count: int) -> int:
-    """#17433: the FX-6 baseline must be the COMMITTED sorry count.
-
-    On the #1453 calibration path the launcher stubs the approved proof
-    (0 -> 1 sorry) BEFORE ``prove_sorry`` reads the file, so a naive
-    ``original_sorry_count`` describes the STUBBED file. Measuring FX-6
-    against the stub gives ``STMT_MUTATION_FALSE_SUCCESS`` a double
-    semantics (#17433, rungs 39-41 of the #17409 gradient): (1) the
-    intended catch — a sorry drop no verified tactic produced; (2) an
-    undocumented overlap — on a calibration run, "the agent reproduced
-    the committed proof" and "the file merely sits at the stubbed
-    baseline" both read as a drop vs the stub, and the guard message
-    cannot tell them apart. Measuring against the committed count (the
-    launcher stashes it on the demo dict, pre-stub) keeps the verdict
-    meaningful: dropping BELOW the committed count is a real
-    cross-theorem mutation; clearing the injected stub alone is not (the
-    success gate and the launcher's finally-restore score and clean up
-    that case).
-    """
-    pre_stub = demo.get("pre_stub_sorry_count")
-    return int(pre_stub) if pre_stub is not None else original_sorry_count
-
-
-def _stmt_mutation_guard(final_sorry: int, original_sorry_count: int,
-                         final_build_ok: bool, proof_found: bool,
-                         verified_tactic_count: int) -> bool:
-    """FX-6 (#1453): detect a statement-mutation false success.
-
-    Founding incident (Reidemeister.lean L545, 2026-07-02, trace
-    ``multi_custom_Reidemeister_L545_openrouter_result.json``): the agent
-    replaced the in-statement hole ``sorry -- ambient_isotopic k₁ k₂`` with
-    the RHS ``KnotEquiv k₁ k₂``, producing a vacuous X ↔ X theorem closed by
-    ``Iff.rfl``. The run persisted with ``success=True`` while the result
-    JSON showed ``proof=null ∧ attempts=0 ∧ sorry_delta=-2``: the drop-based
-    disjuncts of the success gate were not conditioned on ANY verified
-    tactic.
-
-    A sorry-count drop that no build-verified tactic produced is a mutation
-    of the statement, not a proof. Callers must restore the original file
-    content and flag the outcome ``STMT_MUTATION_FALSE_SUCCESS``.
-
-    #17433: ``original_sorry_count`` here is the GUARD baseline — callers
-    must pass the COMMITTED count (see ``_guard_baseline_sorry_count``),
-    never the post-stub session count, or the verdict acquires the
-    calibration double semantics documented there.
-    """
-    return (
-        final_build_ok
-        and final_sorry < original_sorry_count
-        and not proof_found
-        and verified_tactic_count == 0
-    )
-
-
-def _final_verify_is_false_negative(final_verify: dict) -> bool:
-    """Bug 1b (#6790 forensic): detect an incoherent final-verify false-negative.
-
-    Founding incident (DEMO 62, conway_lean L2892, 2026-07-16, trace
-    ``ai01_demo62_wt2_1784170024.log``): the mandatory final verify reported
-    ``level_1_build=False`` with ``errors=[]`` (zero compile errors) on a
-    snapshot whose tool ``build_check`` had passed ~20 min earlier on the
-    exact same content. The blind revert at the verify site destroyed a
-    real 5-sub-goal decomposition (structural progress lost, exhumed only by
-    manual span extraction).
-
-    Root cause: ``level_1_build`` is derived from ``verifier.success`` (see
-    ``tools.py::compile``), whose parsing is sensitive to the worktree
-    ``warning: manifest out of date`` prefix / cache state — while
-    ``error_count`` is regex-parsed directly from the raw lake output. When
-    the two disagree with zero errors, NO compile error exists in the output,
-    so the build actually passed; the ``level_1_build=False`` is the
-    false-negative.
-
-    A genuine build failure always produces >=1 parseable compile error
-    (tools.py error regex), so this guard never masks a real breakage. The
-    crash-synthetic verify dict (``errors=[{"message": "final-verify
-    crashed: ..."}]``, no ``error_count``) yields err_count=1 -> not a
-    false-negative -> still reverts, preserving the prior safe behavior.
-    """
-    if final_verify.get("level_1_build", False):
-        return False  # build reported ok — not a false-negative
-    err_count = final_verify.get("error_count")
-    if err_count is None:
-        err_count = len(final_verify.get("errors", []))
-    return err_count == 0
-
-
-class _ReverifyUnknown:
-    """Tri-state UNKNOWN of ``_reverify_compiles_clean`` (#18432).
-
-    Carried by the fresh re-verify when the build hit its wall-clock budget:
-    NO compile verdict exists — the content is neither confirmed-clean nor
-    proven-broken. Distinct from ``False`` (real parseable errors, or a crash
-    of the re-verify itself — both fail closed into revert).
-
-    **Falsiness is a HARD contract**: a legacy ``if _reverify_compiles_clean(...)``
-    call site must never PRESERVE on UNKNOWN. A string or Enum tri-state value
-    would be truthy and silently flip unknown outcomes into preserved ones —
-    this class is falsy by design so the failure mode of an un-updated caller
-    is a conservative revert, never an unverified preserve. Callers that need
-    the third state test ``isinstance(rv, _ReverifyUnknown)``.
-    """
-
-    __slots__ = ("reason", "timeout_s")
-
-    def __init__(self, reason: str, timeout_s=None):
-        self.reason = reason
-        self.timeout_s = timeout_s
-
-    def __bool__(self) -> bool:
-        return False
-
-    def __repr__(self) -> str:
-        return (f"_ReverifyUnknown(reason={self.reason!r}, "
-                f"timeout_s={self.timeout_s!r})")
+    print(refusal_banner(decision["message"]))
+    return decision["verdict"]
 
 
 def _reverify_compiles_clean(filepath: str, tactic_tools) -> bool | _ReverifyUnknown:
@@ -504,11 +302,19 @@ def _reverify_compiles_clean(filepath: str, tactic_tools) -> bool | _ReverifyUnk
     * ``True`` — fresh build compiles with zero errors -> PRESERVE (#6790
       behavior unchanged).
     * ``False`` — >= 1 real parseable error, or the re-verify itself
-      crashed (fail closed) -> REVERT (#6790 behavior unchanged). A
-      wall-clock cut WITH a confirmed diagnostic in the partial output is
-      also a plain False (errors outrank UNKNOWN, #18432).
-    * ``_ReverifyUnknown`` — wall-clock budget exhausted with NO diagnostic:
-      the absence of a verdict (falsy sentinel — see the class contract).
+      crashed (fail closed) -> REVERT (#6790 behavior unchanged).
+    * ``_ReverifyUnknown`` — NO verdict exists, on either of two routes:
+      the wall-clock budget was exhausted (#18432), or the fresh build
+      reported zero parseable errors while ``level_1_build`` stayed False —
+      the manifest/cache incoherence that triggers this re-verify in the
+      first place, which is an absence of verdict rather than evidence of
+      breakage (#1453, pass 24 on 2026-11-04 destroyed a correct proof on
+      that branch).
+
+    The timeout test deliberately precedes the error parse (see the comment
+    at that branch): a timed-out build is UNKNOWN even when its partial
+    output carries a diagnostic, so the candidate is archived before the
+    original is restored rather than discarded on an unfinished build.
     """
     from .verifier import get_verifier
     from .tools import _parse_lean_errors  # authoritative parser (#6831)
@@ -516,14 +322,14 @@ def _reverify_compiles_clean(filepath: str, tactic_tools) -> bool | _ReverifyUnk
         verifier = get_verifier()
         if verifier is not None:
             type(verifier).invalidate(filepath)
-        # Re-run compile() — it already uses force=True internally, and now
-        # operates against a cache that was just invalidated above, so the
-        # build is genuinely fresh and independent of the first verify.
-        raw = tactic_tools.compile()
+        # Le cache conserve l'entrée du contenu courant : forcer le nouveau build.
+        raw = tactic_tools.compile(force=True)
         rv = json.loads(raw)
     except Exception as _e:
         print(f"  RE-VERIFY crashed: {_e} — conservatively revert (do NOT preserve).")
         return False
+    if rv.get("organ_refused"):
+        return _ReverifyUnknown("organ_refused", None)
     if rv.get("wall_clock_timeout"):
         # Checked BEFORE the error parse: on a verdict-less timeout the raw
         # output parses to 0 errors, which historically fell through to the
@@ -535,20 +341,38 @@ def _reverify_compiles_clean(filepath: str, tactic_tools) -> bool | _ReverifyUnk
         )
         return _ReverifyUnknown("wall_clock_timeout", _to)
     fresh_errors = _parse_lean_errors(rv.get("raw_output", "") or rv.get("errors", ""))
-    fresh_ok = bool(rv.get("level_1_build", False)) and len(fresh_errors) == 0
-    if not fresh_ok:
+    if fresh_errors:
         print(
             f"  RE-VERIFY FAILED: fresh independent build of the on-disk content "
             f"reports {len(fresh_errors)} error(s) — the false-negative verify was "
             f"MISLEADING; the snapshot is truly broken -> REVERT (#6790 hardening)."
         )
-    else:
+        return False
+    if not rv.get("level_1_build", False):
+        # Zero parseable errors AND level_1_build False is the SAME incoherence
+        # that sent us into this re-verify ("FINAL VERIFY INCOHERENT ... worktree
+        # manifest warning / cache state"). Re-reading level_1_build as the gate
+        # one level down reintroduces it, and it destroyed a correct proof:
+        # pass 24 (2026-11-04) produced `exact Nat.zero_add n`, sorry 1 -> 0,
+        # error_count 0, and this branch printed "reports 0 error(s) ... truly
+        # broken -> REVERT" (#1453). Same class as DEMO 62 / conway_lean L2892,
+        # where p4_final_verify already dropped level_1_build from its path.
+        #
+        # Empty output (a build that died producing nothing) lands here too, and
+        # is likewise a non-verdict rather than evidence of breakage.
         print(
-            "  RE-VERIFY PASSED: fresh independent build confirms the on-disk "
-            "content compiles clean -> the false-negative verify is confirmed, "
-            "snapshot is genuinely build-passing -> PRESERVE (#6790 hardening)."
+            "  RE-VERIFY UNKNOWN (#1453): fresh independent build reports 0 "
+            "compile error(s) but level_1_build is False — that is the "
+            "manifest/cache incoherence that triggered this re-verify, not a "
+            "verdict. Neither preserve nor revert on an absent verdict."
         )
-    return fresh_ok
+        return _ReverifyUnknown("level_1_build_incoherent_zero_errors", None)
+    print(
+        "  RE-VERIFY PASSED: fresh independent build confirms the on-disk "
+        "content compiles clean -> the false-negative verify is confirmed, "
+        "snapshot is genuinely build-passing -> PRESERVE (#6790 hardening)."
+    )
+    return True
 
 
 # #18432 EOF-marker sentinels. The two sides get DISTINCT sentinels so
@@ -697,7 +521,7 @@ def _trace_verdict_safe(trace, message: str) -> None:
 
 def _archive_and_restore_unknown(trace, filepath: str, original_content: str,
                                  patch_name: str,
-                                 timeout_s) -> dict:
+                                 timeout_s, reason: str = "wall_clock_timeout") -> dict:
     """#18432 shared UNKNOWN core: verified-archive the candidate, THEN
     restore the original — never restore without a verified archive.
 
@@ -708,27 +532,73 @@ def _archive_and_restore_unknown(trace, filepath: str, original_content: str,
     """
     patch = _write_unknown_scaffold_patch(
         trace, filepath, original_content, patch_name,
-        reason="wall_clock_timeout", timeout_s=timeout_s)
+        reason=reason, timeout_s=timeout_s)
     restored = patch is not None
     if restored:
         Path(filepath).write_text(original_content, encoding="utf-8")
     return {"patch": patch, "restored": restored}
 
 
-def _unknown_outcome_message(patch, restored, timeout_s) -> str:
-    """#18432: the citable UNKNOWN verdict (stdout + trace event)."""
+def _unknown_outcome_message(patch, restored, timeout_s,
+                             reason: str = "wall_clock_timeout") -> str:
+    """#18432: the citable UNKNOWN verdict (stdout + trace event).
+
+    ``reason`` is carried through from the tri-state: a second route reaches
+    UNKNOWN without any timeout (#1453), and a message that hard-wires
+    ``wall_clock_timeout`` would misreport it.
+    """
+    if reason == "organ_refused":
+        suffix = (f"Original restored; candidate archived as scaffold patch: {patch}"
+                  if restored else "NO verified archive possible — RESTORE SKIPPED; "
+                  "the UNVERIFIED candidate stays on disk; success cannot fire.")
+        return f"FINAL VERIFY ORGAN_REFUSED: no build was run. {suffix}"
+    if reason == "wall_clock_timeout":
+        what = f"wall_clock_timeout, timeout_s={timeout_s}"
+    else:
+        what = f"{reason}, timeout_s={timeout_s}"
     if restored:
         return (
-            f"FINAL VERIFY UNKNOWN (wall_clock_timeout, timeout_s={timeout_s}): "
-            f"budget exhausted, no compile verdict (#18432). Original restored; "
-            f"candidate archived as scaffold patch: {patch}"
+            f"FINAL VERIFY UNKNOWN ({what}): no compile verdict exists "
+            f"(#18432/#1453). Original restored; candidate archived as "
+            f"scaffold patch: {patch}"
         )
     return (
-        f"FINAL VERIFY UNKNOWN (wall_clock_timeout, timeout_s={timeout_s}): "
-        f"budget exhausted, no compile verdict (#18432). NO verified archive "
-        f"possible — RESTORE SKIPPED, the UNVERIFIED candidate stays on disk; "
-        f"success cannot fire for this run."
+        f"FINAL VERIFY UNKNOWN ({what}): no compile verdict exists "
+        f"(#18432/#1453). NO verified archive possible — RESTORE SKIPPED, the "
+        f"UNVERIFIED candidate stays on disk; success cannot fire for this run."
     )
+
+
+def _apply_refusal_leg(trace, filepath: str, original_content: str,
+                       patch_name: str, reason: str,
+                       pending_regression: bool,
+                       timeout_s=None) -> dict:
+    """#1453 iteration-2 write-guard, applied to a REFUSED final verify.
+
+    ``_archive_and_restore_unknown`` restores the original only when the
+    scaffold patch could be written (#18432 keeps the candidate on disk
+    otherwise, so the only copy of the work is never destroyed). That is the
+    right contract for a candidate that may hold real progress -- but a
+    REGRESSED, unproven candidate (more ``sorry`` than at the start, nothing
+    proved) carries no work worth saving: on main the iteration-2 guard
+    discarded it unconditionally, so a refusal must not leave it on disk
+    either (the L2551 4->8 case). The original is therefore restored whatever
+    the archive outcome, and the run is reported ``regressed``.
+    """
+    out = _archive_and_restore_unknown(
+        trace, filepath, original_content, patch_name, timeout_s, reason=reason)
+    restored = bool(out["restored"])
+    regressed = False
+    if pending_regression:
+        if not restored:
+            Path(filepath).write_text(original_content, encoding="utf-8")
+            restored = True
+        regressed = True
+    msg = _unknown_outcome_message(out["patch"], restored, timeout_s, reason=reason)
+    print(f"  {msg}")
+    _trace_verdict_safe(trace, msg)
+    return {"patch": out["patch"], "restored": restored, "regressed": regressed,
+            "message": msg}
 
 
 def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
@@ -737,34 +607,46 @@ def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
                                 demo_name: str, provider: str,
                                 final_sorry: int,
                                 structural_progress: bool) -> dict:
-    """#18432: multi-agent final-verify tri-state consumer.
+    """#18432 : consommateur multi-agent du triage a trois etats de la
+    verification finale.
 
-    Compares the state EXPLICITLY (``is True`` / ``isinstance``), never by
-    truthiness. Returns ``final_build_ok`` (True only on the preserve leg —
-    the caller's success gate can never fire otherwise), ``unknown``,
-    ``patch``, ``restored``, and the down-dated ``final_sorry`` /
-    ``structural_progress`` for the non-preserve legs.
+    Coquille d'orchestration : elle lance la re-verification fraiche
+    (_reverify_compiles_clean), archive et restaure sur la jambe INCONNU,
+    restaure l'original sur la jambe REVERT, et imprime. Le CLASSEMENT de
+    l'etat en jambe (comparaison EXPLICITE, jamais par verite
+    conditionnelle : ``is True`` / ``isinstance``) et le VERDICT de chaque
+    jambe sont dans prover_gates (decide_reverify_leg,
+    reverify_leg_verdict) : ``final_build_ok`` (Vrai seulement sur la jambe
+    de preservation — la porte de succes de l'appelant ne peut donc jamais
+    s'allumer autrement), ``unknown``, ``patch``, ``restored``, et le
+    ``final_sorry`` / ``structural_progress`` recalees sur les jambes
+    non preservees.
     """
     _rv_state = _reverify_compiles_clean(filepath, tactic_tools)
-    if _rv_state is True:
+    _leg = decide_reverify_leg(_rv_state)
+    if _leg == REVERIFY_LEG_PRESERVE:
         # Fresh build confirms the snapshot compiles -> preserve.
-        return {"final_build_ok": True, "unknown": False, "patch": None,
-                "restored": True, "final_sorry": final_sorry,
-                "structural_progress": structural_progress}
-    if isinstance(_rv_state, _ReverifyUnknown):
+        return reverify_leg_verdict(
+            _leg, final_sorry=final_sorry,
+            original_sorry_count=original_sorry_count,
+            structural_progress=structural_progress)
+    if _leg == REVERIFY_LEG_UNKNOWN:
         out = _archive_and_restore_unknown(
             trace, filepath, original_content,
             f"multi_{demo_name}_{provider}_reverify_unknown.patch",
-            _rv_state.timeout_s)
-        print(f"  {_unknown_outcome_message(out['patch'], out['restored'], _rv_state.timeout_s)}")
-        _trace_verdict_safe(
-            trace, _unknown_outcome_message(out["patch"], out["restored"], _rv_state.timeout_s))
+            _rv_state.timeout_s, reason=_rv_state.reason)
+        _msg = _unknown_outcome_message(out["patch"], out["restored"],
+                                        _rv_state.timeout_s,
+                                        reason=_rv_state.reason)
+        print(f"  {_msg}")
+        _trace_verdict_safe(trace, _msg)
         tactic_tools._best_content = None
         tactic_tools._best_sorry_count = original_sorry_count
-        return {"final_build_ok": False, "unknown": True,
-                "patch": out["patch"], "restored": out["restored"],
-                "final_sorry": original_sorry_count,
-                "structural_progress": False}
+        return reverify_leg_verdict(
+            _leg, final_sorry=final_sorry,
+            original_sorry_count=original_sorry_count,
+            structural_progress=structural_progress,
+            patch=out["patch"], restored=out["restored"])
     # Fresh build FAILED (real errors, or a crash — fail closed) -> revert,
     # same recovery as the genuine-build-failure branch (#6790 unchanged).
     print(
@@ -774,16 +656,17 @@ def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
     Path(filepath).write_text(original_content, encoding="utf-8")
     tactic_tools._best_content = None
     tactic_tools._best_sorry_count = original_sorry_count
-    return {"final_build_ok": False, "unknown": False, "patch": None,
-            "restored": True, "final_sorry": original_sorry_count,
-            "structural_progress": False}
+    return reverify_leg_verdict(
+        _leg, final_sorry=final_sorry,
+        original_sorry_count=original_sorry_count,
+        structural_progress=structural_progress)
 
 
 def _consume_autonomous_final_unknown(trace, filepath: str,
                                       original_file_content: str,
                                       original_sorry_count: int,
                                       demo_name: str, provider: str,
-                                      timeout_s) -> dict:
+                                      timeout_s, reason="wall_clock_timeout") -> dict:
     """#18432: autonomous final-verify UNKNOWN leg — same archive-then-restore
     contract as ``_consume_reverify_tri_state`` (verified archive first;
     restore skipped, candidate kept, if archiving is impossible).
@@ -791,8 +674,8 @@ def _consume_autonomous_final_unknown(trace, filepath: str,
     """
     out = _archive_and_restore_unknown(
         trace, filepath, original_file_content,
-        f"auto_{demo_name}_{provider}_reverify_unknown.patch", timeout_s)
-    _msg = _unknown_outcome_message(out["patch"], out["restored"], timeout_s)
+        f"auto_{demo_name}_{provider}_reverify_unknown.patch", timeout_s, reason=reason)
+    _msg = _unknown_outcome_message(out["patch"], out["restored"], timeout_s, reason=reason)
     print(f"  {_msg}", flush=True)
     _trace_verdict_safe(trace, _msg)
     return {"patch": out["patch"], "restored": out["restored"],
@@ -1210,7 +1093,19 @@ class MultiAgentSorryProver:
             else:
                 final_msg = initial_msg
 
-            proof_found = getattr(final_msg, 'proof_found', False)
+            # T3 (#29828): le champ proof_found du flot d'agents n'entre pas
+            # dans le verdict -- il n'est qu'une revendication. La decision
+            # vient du verrou de l'organe, reconfronte au fichier livre.
+            _agent_flow_claim = bool(getattr(final_msg, 'proof_found', False))
+            proof_found, _proof_refusal = _proof_verdict_from_organ(
+                _agent_flow_claim, tactic_tools)
+            if _proof_refusal:
+                self.trace.log(
+                    "guard-t3", "verdict",
+                    f"{_proof_refusal}: the agent flow claimed a proof but "
+                    f"no organ-verified proof survives on the delivered "
+                    f"file -- the run stays no_progress",
+                )
             provider_outage = getattr(final_msg, 'provider_outage', False)
             provider_failures = getattr(final_msg, 'provider_failures', 0)
         except _asyncio.TimeoutError:
@@ -1229,7 +1124,9 @@ class MultiAgentSorryProver:
             # (compile-level): here the agent loop burned the whole reasoning
             # budget without converging on an edit.
             state.reasoning_budget_exceeded = True
-            proof_found = False
+            proof_found = _deadline_keeps_latched_proof(tactic_tools)
+            if proof_found:
+                print("  Verified proof was latched before the deadline -- kept (#24469)")
         except Exception as e:
             print(f"  Workflow error: {e}")
         finally:
@@ -1273,25 +1170,9 @@ class MultiAgentSorryProver:
                     final_sorry = last_ok_sorry if last_ok_sorry is not None else final_sorry
                     structural_progress = True
 
-            if is_worsened_unproven(final_sorry, original_sorry_count, proof_found):
-                # #1453 iter-2 write-guard: a run that ENDED with more sorries
-                # than it started and proved nothing must never persist that
-                # worsened file (L2551 4->8 was committed exactly this way via
-                # the kept-snapshot branch above, then mislabelled
-                # structural_only). Revert to the entry state and mark the run
-                # REGRESSED -- success is structurally impossible afterwards.
-                print(
-                    f"  REGRESSED: sorry {original_sorry_count} -> {final_sorry}"
-                    f" (delta>0, no proof). Reverting to the entry state -- the"
-                    f" harness never persists a worsened file (#1453 iter-2 guard)."
-                )
-                Path(filepath).write_text(original_content, encoding="utf-8")
-                final_sorry = original_sorry_count
-                structural_progress = False
-                regressed = True
-                tactic_tools._best_content = None
-                tactic_tools._best_sorry_count = original_sorry_count
-
+            # Conserver la candidate jusqu'au verdict d'admission de l'organe.
+            _pending_regression = is_worsened_unproven(
+                final_sorry, original_sorry_count, proof_found)
             # MANDATORY final build verification on the committed file. This
             # catches false positives where the snapshot's build_check was
             # bypassed (build_check=False) or stale-cached. Iter 2 of demo 9
@@ -1316,7 +1197,36 @@ class MultiAgentSorryProver:
             reverify_unknown = False
             reverify_patch: Optional[str] = None
             reverify_restore_skipped = False
-            if not final_build_ok:
+            if final_verify.get("organ_refused"):
+                # #1453 iteration-2 guard: a REGRESSED, unproven candidate is
+                # restored even when the scaffold archive failed -- otherwise
+                # the aggravated file stays on disk (L2551 4->8).
+                _res = _apply_refusal_leg(
+                    self.trace, filepath, original_content,
+                    f"multi_{demo['name']}_{self.provider}_reverify_unknown.patch",
+                    reason="organ_refused",
+                    pending_regression=_pending_regression,
+                    timeout_s=None)
+                tactic_tools._best_content = None
+                tactic_tools._best_sorry_count = original_sorry_count
+                final_build_ok = False
+                final_sorry = original_sorry_count
+                structural_progress = False
+                reverify_unknown = True
+                reverify_patch = _res["patch"]
+                reverify_restore_skipped = not _res["restored"]
+                regressed = _res["regressed"]
+            elif _pending_regression:
+                print(f"  REGRESSED: sorry {original_sorry_count} -> {final_sorry}; "
+                      "restoring the original (#1453).")
+                Path(filepath).write_text(original_content, encoding="utf-8")
+                final_sorry = original_sorry_count
+                structural_progress = False
+                regressed = True
+                final_build_ok = False
+                tactic_tools._best_content = None
+                tactic_tools._best_sorry_count = original_sorry_count
+            elif not final_build_ok:
                 _errs = final_verify.get("errors", [])[:5]
                 if _final_verify_is_false_negative(final_verify):
                     # Bug 1b (#6790): level_1_build=False but 0 compile errors
@@ -1462,10 +1372,20 @@ class MultiAgentSorryProver:
         # #17433: guard baseline = COMMITTED sorry count (pre-stub on the
         # calibration path), not the post-stub session count.
         guard_baseline = _guard_baseline_sorry_count(demo, original_sorry_count)
+        # FX-13 (#24581): FX-6's premise -- "a drop nobody proved is a
+        # mutated statement" -- does not hold when build-verified STRUCTURAL
+        # edits authored the drop and the target declaration is provably the
+        # same statement, axiom-clean. Only that case is exempted; every
+        # other zero-tactic drop still goes through FX-6 unchanged.
+        structural_decision = _structural_proof_verdict(
+            tactic_tools, filepath, original_content, sorry_line, demo,
+            final_sorry, original_sorry_count, final_build_ok, proof_found,
+            verified_tactic_count, trace=self.trace)
+        structurally_proved = structural_decision.get("status") == "PROVED"
         stmt_mutation = _stmt_mutation_guard(
             final_sorry, guard_baseline, final_build_ok,
             proof_found, verified_tactic_count,
-        )
+        ) and not structurally_proved
         if stmt_mutation:
             calib_note = (
                 "" if guard_baseline == original_sorry_count
@@ -1491,10 +1411,44 @@ class MultiAgentSorryProver:
             (proof_found
              or (final_sorry < original_sorry_count
                  and verified_tactic_count > 0)
-             or structural_progress)
+             or structural_progress
+             # FX-13 (#24581): structural proof -- a drop authored by
+             # build-verified file edits on a textually pristine,
+             # axiom-clean target. ``final_build_ok`` below still applies.
+             or structurally_proved)
             and final_build_ok
             and not is_worsened_unproven(final_sorry, original_sorry_count, proof_found)
         )
+        # #29828 (T1): the gates above each ask a narrower question than "is
+        # this verdict earned". Every theorem that lost a sorry must still be
+        # the same theorem -- same statement, same context above it, same
+        # elaborated type -- or the verdict is refused; a finding that
+        # establishes a fact about the file puts the entry content back.
+        integrity = {"status": "NOT_EVALUATED", "reason": None}
+        if success:
+            integrity = _verdict_integrity_gate(
+                filepath, original_content, trace=self.trace)
+            if integrity.get("status") != "PROVED":
+                success = False
+                if integrity.get("restore"):
+                    Path(filepath).write_text(original_content, encoding="utf-8")
+                    final_sorry = original_sorry_count
+                    structural_progress = False
+        # T2 (#29828): a PROVED verdict carries its measured axioms. FX-13
+        # structural verdicts already do (structurally_proved); every other
+        # success that asserts the target proved -- a workflow proof, or a
+        # sorry drop authored by build-verified tactics -- is probed now, and
+        # a fresh axiom or a transitive ``sorryAx`` turns it into a refusal.
+        proved_axioms = _proved_axiom_verdict(
+            filepath, original_content, sorry_line, demo,
+            proved=bool(success and not structurally_proved and (
+                proof_found
+                or (final_sorry < original_sorry_count
+                    and verified_tactic_count > 0))),
+            trace=self.trace,
+        )
+        if proved_axioms.get("status") == "REFUSED":
+            success = False
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
         # Persist outcome to cross-session history (best-effort)
@@ -1627,6 +1581,25 @@ class MultiAgentSorryProver:
             # Surfacing this count lets forensic ROI distinguish "no progress
             # at all" from "structural progress without a tactic".
             "structural_edits": getattr(tactic_tools, "_structural_edits_verified", 0),
+            # FX-13 (#24581): verdict of the structural-proof gate. ``True``
+            # only when a zero-tactic sorry drop was accepted because
+            # build-verified structural edits left the target declaration
+            # textually pristine and free of ``sorryAx`` (the c7 #24581
+            # baseline). ``NOT_EVALUATED`` = the preconditions were not met
+            # and FX-6 decided alone, as before.
+            "structural_proof": structurally_proved,
+            "structural_proof_decision": structural_decision,
+            # T1 (#29828): what the verdict-integrity gate decided, refusal
+            # reason included. NOT_EVALUATED when no gate above it said
+            # ``success``: a refusal must be readable without the trace.
+            "integrity_verdict": integrity.get("status"),
+            "integrity_decision": integrity,
+            # T2 (#29828): the axiom probe that now runs on every PROVED
+            # verdict. ``axiom_verdict`` is NOT_EVALUATED when the run claimed
+            # no proof; ``axioms`` is the measured transitive list otherwise.
+            "axiom_verdict": proved_axioms.get("status"),
+            "axioms": list(proved_axioms.get("axioms") or []),
+            "axiom_decision": proved_axioms,
             # FX-6 (#1453): diagnostic fields for the statement-mutation guard.
             "verified_tactic_count": verified_tactic_count,
             **({"flag": "STMT_MUTATION_FALSE_SUCCESS"} if stmt_mutation else {}),
@@ -1891,7 +1864,7 @@ class AutonomousProver:
         agent = Agent(
             client=client,
             instructions=augment_instructions(
-                AUTONOMOUS_PROVER_INSTRUCTIONS, goal=goal_state or ""
+                autonomous_prover_instructions(), goal=goal_state or ""
             ),
             tools=agent_tools,
             name="AutonomousProver",
@@ -2367,6 +2340,7 @@ class AutonomousProver:
         # may not catch it (only runs when final_sorry < original).
         # Forensic: Demo16 CYCLE78, best_state restore produced 2→2 but
         # build FAILED — the 2-sorry state was an earlier broken snapshot.
+        _validation_refused = None
         if tactic_tools.best_content and tactic_tools.best_sorry_count < final_sorry:
             print(f"  Validating best state ({tactic_tools.best_sorry_count} vs {final_sorry})...",
                   flush=True)
@@ -2375,6 +2349,8 @@ class AutonomousProver:
             if _validate_result.get("success", False):
                 final_sorry = tactic_tools.best_sorry_count
                 print(f"  Best state validated (build OK, sorry={final_sorry})", flush=True)
+            elif _validate_result.get("organ_refused"):
+                _validation_refused = _validate_result
             else:
                 _v_errs = _validate_result.get("error_count", "?")
                 print(f"  Best state FAILED build ({_v_errs} errors). "
@@ -2396,7 +2372,8 @@ class AutonomousProver:
         reverify_patch: Optional[str] = None
         reverify_restore_skipped = False
         print("  Final verification build...", flush=True)
-        verify_result = json.loads(tactic_tools.compile())
+        verify_result = (_validation_refused if _validation_refused is not None
+                         else json.loads(tactic_tools.compile()))
         # P4 fuller fix (#7477 forensic, #6790 '(b)/(c) await'): gate the
         # build-OK verdict on the authoritative ": error:" substring contract
         # (#6831) -- not on level_1_build alone, which is manifest/cache-
@@ -2410,7 +2387,7 @@ class AutonomousProver:
         # True — the vacuous-success twin of the multi-agent revert bug: an
         # UNVERIFIED file preserved on the absence of a verdict. Gate the
         # marker first; the UNKNOWN branch below restores + saves the patch.
-        if verify_result.get("wall_clock_timeout"):
+        if verify_result.get("wall_clock_timeout") or verify_result.get("organ_refused"):
             final_verify_ok = False
         else:
             final_verify_ok = _evaluate_final_verify(verify_result)
@@ -2418,7 +2395,7 @@ class AutonomousProver:
         # Update final_sorry from compile result (includes implicit sorry detection)
         final_sorry = verify_result.get("sorry_count", final_sorry)
         if not final_verify_ok:
-            if verify_result.get("wall_clock_timeout"):
+            if verify_result.get("wall_clock_timeout") or verify_result.get("organ_refused"):
                 # #18432: UNKNOWN — verified-archive then restore (or keep
                 # the candidate on disk when no archive is possible). No
                 # post-revert re-verify: the on-disk file is the known entry
@@ -2428,6 +2405,8 @@ class AutonomousProver:
                     self.trace, filepath, original_file_content,
                     original_sorry_count, demo["name"], self.provider,
                     verify_result.get("timeout_s"),
+                    reason=("organ_refused" if verify_result.get("organ_refused")
+                            else "wall_clock_timeout"),
                 )
                 reverify_unknown = True
                 reverify_patch = _r["patch"]
@@ -2454,8 +2433,8 @@ class AutonomousProver:
                 # output and would read as a vacuous True. The on-disk file
                 # is already the original (nothing to save); do NOT trust a
                 # verdict that never existed.
-                if verify_result.get("wall_clock_timeout"):
-                    print("  Post-revert verification build ALSO timed out — "
+                if verify_result.get("wall_clock_timeout") or verify_result.get("organ_refused"):
+                    print("  Post-revert verification produced no verdict — "
                           "no compile verdict on the restored original; "
                           "leaving it in place (#18432).", flush=True)
                     final_verify_ok = False
@@ -2494,10 +2473,18 @@ class AutonomousProver:
         # #17433: guard baseline = COMMITTED sorry count (pre-stub on the
         # calibration path), not the post-stub session count.
         guard_baseline = _guard_baseline_sorry_count(demo, original_sorry_count)
+        # FX-13 (#24581): same structural-proof gate as the multi-agent path.
+        # ``original_file_content`` is this path's entry snapshot (see its
+        # definition: the post-stub content on the calibration path).
+        structural_decision = _structural_proof_verdict(
+            tactic_tools, filepath, original_file_content, sorry_line, demo,
+            final_sorry, original_sorry_count, final_build_ok, False,
+            verified_tactic_count, trace=self.trace)
+        structurally_proved = structural_decision.get("status") == "PROVED"
         stmt_mutation = _stmt_mutation_guard(
             final_sorry, guard_baseline, final_build_ok,
             proof_found=False, verified_tactic_count=verified_tactic_count,
-        )
+        ) and not structurally_proved
         if stmt_mutation:
             calib_note = (
                 "" if guard_baseline == original_sorry_count
@@ -2520,7 +2507,32 @@ class AutonomousProver:
         success, structural_progress_autonomous = _autonomous_success_gate(
             final_sorry, original_sorry_count, final_build_ok,
             verified_tactic_count=verified_tactic_count,
+            structurally_proved=structurally_proved,
         )
+        # #29828 (T1): same verdict-integrity gate as the multi-agent path.
+        integrity = {"status": "NOT_EVALUATED", "reason": None}
+        if success:
+            integrity = _verdict_integrity_gate(
+                filepath, original_file_content, trace=self.trace)
+            if integrity.get("status") != "PROVED":
+                success = False
+                if integrity.get("restore"):
+                    Path(filepath).write_text(original_file_content, encoding="utf-8")
+                    final_sorry = original_sorry_count
+                    structural_progress_autonomous = False
+        # T2 (#29828): mirror of the multi-agent gate -- a PROVED verdict
+        # carries its measured axioms. A structural decomposition is not a
+        # PROVED verdict (its sorries are still open); an FX-13 structural
+        # proof already carries its list.
+        proved_axioms = _proved_axiom_verdict(
+            filepath, original_file_content, sorry_line, demo,
+            proved=bool(success and not structurally_proved
+                        and final_sorry < original_sorry_count
+                        and verified_tactic_count > 0),
+            trace=self.trace,
+        )
+        if proved_axioms.get("status") == "REFUSED":
+            success = False
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
         # Persist outcome to cross-session history (best-effort, never raises)
@@ -2626,6 +2638,15 @@ class AutonomousProver:
             # distinguish "no progress at all" from "structural progress
             # without a tactic" (cf multi-path comment at provers.py:1062).
             "structural_edits": getattr(tactic_tools, "_structural_edits_verified", 0),
+            # FX-13 (#24581): mirror of the multi-agent fields -- see there.
+            "structural_proof": structurally_proved,
+            "structural_proof_decision": structural_decision,
+            # T1, T2 (#29828): mirror of the multi-agent fields -- see there.
+            "integrity_verdict": integrity.get("status"),
+            "integrity_decision": integrity,
+            "axiom_verdict": proved_axioms.get("status"),
+            "axioms": list(proved_axioms.get("axioms") or []),
+            "axiom_decision": proved_axioms,
             # FX-6 (#1453): diagnostic fields for the statement-mutation guard.
             "verified_tactic_count": verified_tactic_count,
             **({"flag": "STMT_MUTATION_FALSE_SUCCESS"} if stmt_mutation else {}),

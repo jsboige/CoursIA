@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA-2
+python_sha: 214bc17aa22f0f5ae43e77bfd85b6d6513529bf7
+csharp_sha: c5614abd625002ab092ad9a2b9e9ceba8fde2909
+content_python_sha: 4169e935853ba5efa0a18873231dec81126e4a9e3104d835669061f0de07c0fc
+content_csharp_sha: 0564520e0507be6ac2c193e77bf90670bba13159bf1b71c16cfb8c5a64ca0e30
+reason: 'Relecture MCP des deux jumeaux après intégration de #32189 et réexécution
+  : les sections partagées restent sémantiquement alignées. En section 2.2,
+  les deux carnets distinguent le verdict QBF de l’énumération
+  pédagogique locale des quatre stratégies, avec des sorties concordantes. Le Python
+  conserve en plus l’extension de stratégies de Skolem et quatre exercices en section 7,
+  déjà déclarée dans known_differences et hors périmètre de parité des sections partagées.
+  Les 25 cellules Python ont été réexécutées avec succès et les sorties finales vérifiées.'
+audit_kind: manual

@@ -1,0 +1,23 @@
+date: '2026-12-24'
+by: myia-po-2027:CoursIA
+python_sha: 279973a8be100d78686520ed83481f33e75d6e26
+csharp_sha: d110a369477c3b8cdc0605ecff249c67e816b189
+content_python_sha: 0546846796d3fd26af6a97c2875d3ee66ada226f1dc8d61689a5fdfd20645252
+content_csharp_sha: b040b569a03a11831acac441bee48b21f86676ab3bb21982b824380bf93b57a1
+rust_sha: 215cf8f28ab2969a2874820ec2c62155dc90f02b
+content_rust_sha: 83e1fe4abd9d43261348da5314490279f71b63118be58e512ac810ea1a66e39c
+reason: 'Re-scellement apres correction d''une figure (PR #34304, reserve de revue
+  6490217579) : cote Rust seul, Search-03-Informed-Rust.ipynb, cellule 75, une seule
+  ligne de source changee -- l''etiquette « Optimal » du panneau de cout passe de
+  (x1 - 100, y - 26) a (x1 - 100, y - 40), soit dans le SVG rendu de (x=1220, y=120)
+  a (x=1220, y=106) ; elle ne recouvre plus la valeur « 1075 » de la barre A* (x=1235,
+  y=124). Carnet re-execute en place sous evcxr (MCP papermill, sans parametre) :
+  37 cellules de code, 0 erreur, compteurs 2 a 38, duree 99,2 s. Diff des sorties
+  contre le blob atteste par 0052 : cellule 75 (source ci-dessus, trois durees affichees,
+  position de l''etiquette dans le SVG) ; cellules 18, 24, 28, 30, 34, 48, 53, 61
+  et 65 : uniquement des durees affichees et l''extrapolation qui en derive (0,16
+  -> 0,19 annees), aucune mesure de compteurs ne change (A* 1075 km / 3 explores,
+  Greedy 2, IDA* 86, taquin 143 839 et 20 290 explores). Cotes Python et C# byte-identiques
+  a l''attestation 0052 : les 294 mesures croisees du registre rust_conformance ne
+  changent pas.'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: 32a76e4eb244aea1dd58e869ca429391ba04b19e
+csharp_sha: 471fe79e3d425f46f20e0f36c25926c073c14363
+content_python_sha: 20db6f02d138b6514efcc15f648d55c78d7b936457d8b4dbbf3d1c8e6d3c6920
+content_csharp_sha: fe221654d9a3cbc3133b7c27bcd669b6bda3f7fd089ecfbaa95d88e69412cb68
+rust_sha: debe909cd1fab6ca4e850fa1181e16d1cfdd1507
+content_rust_sha: f5fc4865d8c90b3f1a2b6e08b94d7bbad9864b5b24bf4a7d45007018ba0c61d7
+reason: 'Issue #34647, fiche #34124 : un p_hat par graine, loi normale notee N(p,
+  sigma2), shrinkage presente comme piste a mesurer dans les trois langages ; aucun
+  code ni sortie change.'
+audit_kind: manual

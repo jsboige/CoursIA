@@ -1,0 +1,94 @@
+{
+  "model": "Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "hf_repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "license": "Apache-2.0",
+  "size": "1.7B",
+  "client": "bakeoff_large/clients/qwen3_tts_customvoice.py",
+  "bench": "bakeoff_large/banc_phase_a0.py",
+  "measured_at_utc": "2026-12-13",
+  "run_id": "run-20261213-084400",
+  "gdrive_path": "G:\\Mon Drive\\MyIA\\Projets\\BibliothequesSonores\\run-20261213-084400\\A0-bakeoff\\qwen3_tts_customvoice\\",
+  "machine": "myia-po-2023:CoursIA-2 -- RTX 3090 24 Go, device 1 force (CUDA_VISIBLE_DEVICES=1) : meme carte que la reference VoxCPM2, donc RTF comparable a celle de #31909 (le RTF de #31924 reste non comparable, etait sur RTX 3080 Ti Laptop)",
+  "variant_scope": "CustomVoice (9 voix premium prereglees, sans clonage) -- ce n'est pas le Qwen3-TTS-12Hz-1.7B VoiceDesign/clonage de la shortlist ; le client deja present sur main est le CustomVoice. Voix mesuree : serena.",
+  "speed_caveat": "flash-attn absent sur cette machine -> l'inference utilise le chemin PyTorch manuel ; le RTF (2,5-3,0) est donc une borne haute, pas la mesure de la carte. VoxCPM2 (#31909) : RTF 1,5-1,7 sur la meme carte.",
+  "whisper_model": "faster-whisper-tiny",
+  "prosody_organ": "scripts/tts_verification/verify_prosody.py --single <wav>",
+  "results": [
+    {
+      "extract": "A",
+      "wer": 0.5074626865671642,
+      "n_ref": 67,
+      "n_hyp": 73,
+      "edit_distance": 34,
+      "hyp_first200": "Pendant plusieurs jours de suite, délambot d'armée, en des routes avaient traversé la ville,  c'est n'était point de la troupe, mais des hors de débander.  Les hommes avaient la barbe longue et salle,",
+      "duration_s": 27.6,
+      "sample_rate": 24000,
+      "rtf": 2.9771431546280347,
+      "vram_peak_gb": 4.586306095123291,
+      "synth_wallclock_s": 82.16915106773376,
+      "speaker": "serena",
+      "language": "French",
+      "instruct": null,
+      "n_syll": 84,
+      "effective_notes": 11.1,
+      "melody_verdict": "EXPRESSIVE",
+      "melodic_span_st": 27.9,
+      "mean_abs_interval_st": 2.63,
+      "pct_flat_transitions": 28.9,
+      "global_range_st": 10.79,
+      "breath_verdict": "FADING",
+      "voice_verdict": "CONSISTENT",
+      "n_voice_clusters": 1,
+      "gate": "WARN",
+      "reasons": [
+        "ERRATIC"
+      ],
+      "reason_kinds": [
+        "finding"
+      ],
+      "erratic_axes": [
+        "span",
+        "motion"
+      ],
+      "prosody_interpreter": "D:/Dev/CoursIA-17586-qwen3tts/_runtime/venv-qwen3tts/Scripts/python.exe"
+    },
+    {
+      "extract": "B",
+      "wer": 0.23684210526315788,
+      "n_ref": 76,
+      "n_hyp": 75,
+      "edit_distance": 18,
+      "hyp_first200": "Qu'est-ce que vous voulez ?  Le compte pris la parole.  Nous désirons partir monsieur.  Non.  Osrage-vous demander la cause de ce refus ?  Parce que je ne veux pas.  Je vous ferai respectuusement obse",
+      "duration_s": 30.4,
+      "sample_rate": 24000,
+      "rtf": 2.5129502227431852,
+      "vram_peak_gb": 4.586450576782227,
+      "synth_wallclock_s": 76.39368677139282,
+      "speaker": "serena",
+      "language": "French",
+      "instruct": null,
+      "n_syll": 80,
+      "effective_notes": 9.8,
+      "melody_verdict": "EXPRESSIVE",
+      "melodic_span_st": 22.95,
+      "mean_abs_interval_st": 2.66,
+      "pct_flat_transitions": 22.8,
+      "global_range_st": 9.69,
+      "breath_verdict": "STEADY",
+      "voice_verdict": "CONSISTENT",
+      "n_voice_clusters": 1,
+      "gate": "WARN",
+      "reasons": [
+        "ERRATIC"
+      ],
+      "reason_kinds": [
+        "finding"
+      ],
+      "erratic_axes": [
+        "span",
+        "motion"
+      ],
+      "prosody_interpreter": "D:/Dev/CoursIA-17586-qwen3tts/_runtime/venv-qwen3tts/Scripts/python.exe"
+    }
+  ]
+}

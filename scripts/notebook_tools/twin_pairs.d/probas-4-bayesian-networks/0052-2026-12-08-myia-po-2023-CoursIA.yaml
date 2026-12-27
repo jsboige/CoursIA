@@ -1,0 +1,27 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: 61705e232ca949723577dc897eac2af59b7e1a0d
+csharp_sha: 1a6a0e71cb8b2fbdabe07bc3772bd02c5c556da0
+content_python_sha: fa44f74da5bddd1e874a380ae9d11c4342cb96462411cd8ef278ad85f0958a0e
+content_csharp_sha: d912e5011410a9731917231124f0a876509fe0345ca4ab662826cbbfac26cc17
+reason: 'Lecture des deux carnets a la tete de la PR. Cote Python seul (integration
+  de la PR etudiante #31006) : les trois exercices resolus (reseau Sprinkler, requete
+  conditionnelle, diagnostic medical) deviennent des exemples guides credites, chacun
+  suivi d''un exercice de remplacement laisse non resolu (stub sans erreur volontaire)
+  ; les trois cellules de guide deja publiees sont reecrites en place, chacune introduit
+  une verification exacte par enumeration (seize configurations pour le reseau Sprinkler,
+  huit pour le reseau medical), executee dans une cellule nouvelle et suivie de sa
+  lecture. 53 -> 65 cellules, 14 -> 20 cellules de code, execution_count 1..20, 0
+  erreur, carnet reexecute de bout en bout. Parmi les quatorze cellules de code d''origine,
+  trois stubs d''exercice recoivent les resolutions etudiantes et les onze autres
+  sont byte-identiques en source, sorties inchangees hors durees. Cote C# (Infer-04)
+  inchange : 74 cellules, 22 cellules de code ; il garde ses trois exercices non resolus
+  (collideur et explaining away, explaining away du diagnostic, extension BodyAche)
+  et son exemple guide de diagnostic a quatre variables (priors 0,02 et 0,01) ; il
+  n''a pas d''analogue des deux exemples Sprinkler (P(Cloudy) = 0,4 et requete conditionnelle).
+  Le reseau medical compte trois variables cote Python et quatre cote C# : cet ecart
+  existait deja sur main (enonce de l''exercice d''origine) et n''est pas cree par
+  cette PR. Le socle commun (reseau Wet Grass, explaining away, d-separation, observationnel
+  contre interventionnel) garde les memes valeurs de reference des deux cotes ; l''ecart
+  porte sur les exercices seulement.'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 0b1efafb3a064cd8c022b32c726b39d4730d71f8
+csharp_sha: de326b6b1f855d3e9c9d54fc71af474192bbb255
+content_python_sha: f2904b71dbfadb0873ce285e06122f8780a746865823daccc389c1981dd393e8
+content_csharp_sha: 6d7197fdb2f6034762a56867c8e2ad82f077f77606d0380918f0b1d9001ef8dc
+reason: Memes poids d Expected SARSA (somme 1), meme retour de -17 pour Expected SARSA
+  comme pour SARSA contre -13 pour Q-Learning, et meme chemin du bord de 13 pas. Le
+  n-step Python amorce desormais sur l action jouee comme le C#, les dispersions par
+  graine et le reglage FrozenLake restant propres a chaque carnet.
+audit_kind: manual

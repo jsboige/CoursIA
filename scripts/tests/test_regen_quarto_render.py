@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tests for scripts/regen_quarto_render.py.
+"""Tests for scripts/ci/regen_quarto_render.py.
 
 Covers:
 - ``replace_render_block``: pure string-in / string-out replacement of the
@@ -300,7 +300,10 @@ class TestExcludeMarkers:
 
 class TestLandingPages:
     def test_root_qmd_first(self):
-        assert rqr.LANDING_PAGES[0] == '*.qmd'
+        assert rqr.LANDING_PAGES[0] == 'index.qmd'
+        assert '*.qmd' not in rqr.LANDING_PAGES
+        assert 'MyIA.AI.Notebooks/SciencesCalcul/index.qmd' in rqr.LANDING_PAGES
+        assert 'docs/curriculum/veille.qmd' in rqr.LANDING_PAGES
 
     def test_contains_main_indexes(self):
         # Indexes for the 5 main families + docs
@@ -333,11 +336,122 @@ class TestReadmeLinkTargets:
         )
 
     def test_removes_current_directory_segments(self):
-        base = Path("MyIA.AI.Notebooks/RL")
+        base = Path("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement")
 
         assert rqr._normalise_readme_target(
             base, "./RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb"
-        ) == "MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb"
+        ) == "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb"
+
+    def test_decodes_percent_encoding_before_resolution(self):
+        """Un href percent-encode vise le fichier unicode reel (github.com decode).
+
+        Faux positif BROKEN fondateur : le README GenAI/SemanticKernel liençait
+        ``Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb`` vers le carnet
+        existant « Créateur de mail personnalisé.ipynb » -- la resolution
+        litterale le declarait absent.
+        """
+        base = Path("MyIA.AI.Notebooks/GenAI/SemanticKernel")
+
+        assert rqr._normalise_readme_target(
+            base, "Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb"
+        ) == (
+            "MyIA.AI.Notebooks/GenAI/SemanticKernel/"
+            "Créateur de mail personnalisé.ipynb"
+        )
+
+    def test_percent_encoded_link_to_existing_file_is_not_broken(
+        self, monkeypatch, tmp_path
+    ):
+        """Bout-en-bout : lien `%20`/`%C3%A9` vers carnet existant -> 0 violation."""
+        readme = tmp_path / "MyIA.AI.Notebooks" / "Search" / "README.md"
+        readme.parent.mkdir(parents=True)
+        readme.write_text(
+            "[S](Cr%C3%A9ateur%20de%20mail.ipynb)\n", encoding="utf-8"
+        )
+        (readme.parent / "Créateur de mail.ipynb").write_text(
+            "{}\n", encoding="utf-8"
+        )
+        monkeypatch.setattr(rqr, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(
+            rqr,
+            "git_tracked_readmes",
+            lambda: ["MyIA.AI.Notebooks/Search/README.md"],
+        )
+        monkeypatch.setattr(rqr, "git_tracked_notebooks", lambda: [])
+
+        assert rqr.readme_link_violations() == []
+
+    def test_fragment_is_stripped_before_resolution(self):
+        """``carnet.ipynb#section`` vise le carnet, pas un nom contenant ``#``."""
+        base = Path("MyIA.AI.Notebooks/Search")
+
+        assert rqr._normalise_readme_target(
+            base, "carnet.ipynb#une-section"
+        ) == "MyIA.AI.Notebooks/Search/carnet.ipynb"
+
+    def test_query_is_stripped_before_resolution(self):
+        """``carnet.ipynb?raw=1`` vise le carnet, pas un nom contenant ``?``."""
+        base = Path("MyIA.AI.Notebooks/Search")
+
+        assert rqr._normalise_readme_target(
+            base, "carnet.ipynb?raw=1"
+        ) == "MyIA.AI.Notebooks/Search/carnet.ipynb"
+
+    def test_percent_encoded_link_with_fragment_is_not_broken(
+        self, monkeypatch, tmp_path
+    ):
+        """Bout-en-bout : ancre sur un lien ``%20`` vers carnet existant.
+
+        Sans le retrait du fragment, la resolution cherchait un fichier
+        nomme ``Creat%C3%A9ateur de mail.ipynb#section`` et rendait un
+        BROKEN fantome de la meme famille que le faux positif fondateur.
+        """
+        readme = tmp_path / "MyIA.AI.Notebooks" / "Search" / "README.md"
+        readme.parent.mkdir(parents=True)
+        readme.write_text(
+            "[S](Cr%C3%A9ateur%20de%20mail.ipynb#section)\n", encoding="utf-8"
+        )
+        (readme.parent / "Créateur de mail.ipynb").write_text(
+            "{}\n", encoding="utf-8"
+        )
+        monkeypatch.setattr(rqr, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(
+            rqr,
+            "git_tracked_readmes",
+            lambda: ["MyIA.AI.Notebooks/Search/README.md"],
+        )
+        monkeypatch.setattr(rqr, "git_tracked_notebooks", lambda: [])
+
+        assert rqr.readme_link_violations() == []
+
+    def test_fragment_link_to_missing_notebook_is_still_broken(
+        self, monkeypatch, tmp_path
+    ):
+        """Le lien ancre est desormais VU, et un vrai mort reste signale.
+
+        Sans l'elargissement de ``_IPYNB_LINK_RE``, ``absent.ipynb#section`` ne
+        matchait pas du tout : la garde l'ignorait silencieusement. Ce temoin
+        prouve les deux moities du correctif — le lien entre dans le perimetre,
+        et le verdict BROKEN n'est pas perdu en chemin.
+        """
+        readme = tmp_path / "MyIA.AI.Notebooks" / "Search" / "README.md"
+        readme.parent.mkdir(parents=True)
+        readme.write_text("[S](absent.ipynb#section)\n", encoding="utf-8")
+        monkeypatch.setattr(rqr, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(
+            rqr,
+            "git_tracked_readmes",
+            lambda: ["MyIA.AI.Notebooks/Search/README.md"],
+        )
+        monkeypatch.setattr(rqr, "git_tracked_notebooks", lambda: [])
+
+        assert rqr.readme_link_violations() == [
+            (
+                "MyIA.AI.Notebooks/Search/README.md",
+                "BROKEN",
+                "absent.ipynb#section",
+            )
+        ]
 
     def test_flags_html_when_target_not_committed(self, monkeypatch, tmp_path):
         """Un lien `.html` dont la cible n'est pas committee = HTML_404 (#18911)."""
@@ -800,6 +914,71 @@ class TestDuplicateRenderEntries:
         assert rqr.duplicate_render_entries() == [("readmes", "a/README.md")]
 
 
+class TestEmissionDedup:
+    """`build_render_block` emet chaque chemin au plus une fois (#22274).
+
+    Un ``docs/**.README.md`` satisfait deux sections a la fois (motif
+    ``*README.md`` et motif ``docs/*.md``). Quarto ne rend le document qu'une
+    fois, mais la liste generee portait deux lignes : elle ne satisfaisait donc
+    pas son propre critere de fraicheur (« autant d'entrees que d'entrees
+    uniques »).
+
+    Le dedup porte sur l'**emission**. ``duplicate_render_entries`` garde son
+    role distinct -- signaler un index non resolu *intra*-section (#20055) -- et
+    ``main()`` refuse avant d'ecrire (cf. ``TestMainRefusesUnsafeInput``) : le
+    doublon d'index ne peut donc pas etre avale en silence par ce dedup.
+    """
+
+    P = "docs/reference/branch-cleanup-manifest.README.md"
+
+    @staticmethod
+    def _entries(block):
+        """Les lignes d'entree du bloc, sans indentation ni commentaire."""
+        return [ln.strip() for ln in block if ln.strip().startswith('- "')]
+
+    @staticmethod
+    def _sections(**over):
+        base = {"landing": [], "readmes": ["README.md"], "docs": [], "notebooks": []}
+        base.update(over)
+        return base
+
+    def test_cross_section_path_is_emitted_once(self):
+        entries = self._entries(rqr.build_render_block(
+            self._sections(readmes=["README.md", self.P], docs=[self.P])))
+        assert entries.count(f'- "{self.P}"') == 1
+
+    def test_first_section_wins(self):
+        """La section qui vient en premier dans l'ordre d'emission gagne, donc
+        l'entree reste dans le bloc READMEs et ne reapparait pas dans docs."""
+        entries = self._entries(rqr.build_render_block(
+            self._sections(readmes=["README.md", self.P],
+                           docs=[self.P, "docs/a.md"])))
+        entry = f'- "{self.P}"'
+        assert entries.count(entry) == 1
+        assert entries.index(entry) < entries.index('- "docs/a.md"')
+
+    def test_no_duplicate_entry_in_a_full_build(self):
+        """Le critere de l'issue, mesure sur une enumeration synthetique."""
+        block = rqr.build_render_block(self._sections(
+            landing=["*.qmd"],
+            readmes=["README.md", "docs/x.README.md"],
+            docs=["docs/x.README.md", "docs/y.md"],
+            notebooks=["a.ipynb", "b.ipynb"],
+        ))
+        entries = self._entries(block)
+        assert len(entries) == len(set(entries)), entries
+
+    def test_distinct_paths_are_all_kept(self):
+        """Le dedup ne supprime que les repetitions : aucune entree unique ne
+        disparait."""
+        entries = self._entries(rqr.build_render_block(self._sections(
+            readmes=["README.md", "a/README.md"],
+            docs=["docs/a.md"],
+        )))
+        for p in ("README.md", "a/README.md", "docs/a.md"):
+            assert f'- "{p}"' in entries
+
+
 class TestMainRefusesUnsafeInput:
     """`main()` : les deux refus sont branches avant toute ecriture."""
 
@@ -974,8 +1153,129 @@ class TestUncoveredNotebooks:
         assert rqr.hr_blocked_notebooks() == []
 
     def test_real_repo_has_no_uncovered_notebook(self):
-        """Sur l'arbre courant, le residu de couverture doit etre vide."""
-        assert rqr.uncovered_notebooks() == []
+        """Sur l'arbre courant, aucun trou de couverture INTRODUIT (#30669).
+
+        Sur ``main`` (et hors contexte de PR), c'est l'assertion pleine :
+        ``uncovered_notebooks()`` doit etre vide. En contexte de PR, seuls les
+        trous que la PR introduit font echouer le test --
+        ``uncovered(tete) - uncovered(merge-base)``. Un carnet fusionne sur
+        ``main`` sans regeneration de ``_quarto.yml`` faisait rougir TOUTE PR
+        jusqu'au passage du cron catalogue (mesure du 05/12 : #30528 a 16:55Z,
+        rouges herites sur #30647 et #30658 des 17:24Z). Un merge-base
+        introuvable retombe sur l'assertion pleine, jamais sur un vert par
+        vacuite.
+        """
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+        assert introduced == [], f"{reason} : {', '.join(introduced)}"
+
+
+class TestUncoveredAgainstMergeBase:
+    """#30669 -- herite de la base, introduit par la PR, ou base illisible.
+
+    Depots jouets : la decision de #19901 est qu'une PR de contenu n'a pas a
+    committer un regen, donc un trou de ``main`` ne doit pas la faire rougir ;
+    le cliquet reste entier pour les carnets de la PR.
+    """
+
+    @staticmethod
+    def _git(cwd, *args, check=True):
+        return subprocess.run(["git", *args], cwd=str(cwd), check=check,
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+
+    @staticmethod
+    def _write(root: Path, rel: str) -> None:
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("{}\n", encoding="utf-8")
+
+    def _repo(self, tmp_path: Path, *, branch: str = "main",
+              base=(), head=()) -> Path:
+        """Depot a deux commits : ``base`` sur ``branch``, ``head`` apres.
+
+        Avec ``branch="main"`` le second commit va sur une branche ``feature``
+        (la base est alors resolvable) ; avec un autre nom, les deux commits
+        restent sur la meme branche et aucune ref ``main`` n'existe.
+        """
+        ident = ("-c", "user.name=t", "-c", "user.email=t@t")
+        self._git(tmp_path, "init", "-q")
+        self._git(tmp_path, "symbolic-ref", "HEAD", f"refs/heads/{branch}")
+        (tmp_path / "README.md").write_text("# jouet\n", encoding="utf-8")
+        for rel in base:
+            self._write(tmp_path, rel)
+        self._git(tmp_path, *ident, "add", "-A")
+        self._git(tmp_path, *ident, "commit", "-qm", "base")
+        if branch == "main":
+            self._git(tmp_path, "checkout", "-qb", "feature")
+        for rel in head:
+            self._write(tmp_path, rel)
+        (tmp_path / "README.md").write_text("# jouet\n\nsuite\n", encoding="utf-8")
+        self._git(tmp_path, *ident, "add", "-A")
+        self._git(tmp_path, *ident, "commit", "-qm", "tete")
+        return tmp_path
+
+    @staticmethod
+    def _pr_context(monkeypatch, base_ref: str = "main") -> None:
+        monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+        monkeypatch.setenv("GITHUB_BASE_REF", base_ref)
+
+    def test_introduced_hole_is_reported(self, tmp_path, monkeypatch):
+        """Un carnet que la PR ajoute hors perimetre reste rouge."""
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, head=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        self._pr_context(monkeypatch)
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [hole], reason
+        assert "merge-base" in reason
+        assert "1 introduit" in reason
+
+    def test_inherited_hole_is_not_reported(self, tmp_path, monkeypatch):
+        """Le temoin de #30669 : un trou present des la base est herite.
+
+        C'est aussi le temoin de l'enumeration a une revision : si
+        ``_git_notebook_paths_at`` filtrait par pathspec (un joker de
+        ``ls-tree`` ne traverse pas les repertoires), le carnet serait declare
+        absent de la base et le trou rapporte comme introduit.
+        """
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, base=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        self._pr_context(monkeypatch)
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [], reason
+        assert "1 trou(s) herite(s)" in reason
+
+    def test_unresolvable_merge_base_falls_back_to_full_assertion(
+            self, tmp_path, monkeypatch):
+        """Sans ref de base ni ``origin/main``, le trou est rapporte quand meme."""
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, branch="feature", base=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        self._pr_context(monkeypatch)
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [hole], reason
+        assert "merge-base introuvable" in reason
+
+    def test_outside_pull_request_context_keeps_full_assertion(
+            self, tmp_path, monkeypatch):
+        """Sur ``main`` (push) ou en local, l'assertion pleine s'applique."""
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, base=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+        monkeypatch.setenv("GITHUB_BASE_REF", "")
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [hole], reason
+        assert "hors contexte de PR" in reason
 
 
 # ---------------------------------------------------------------------------
@@ -1105,8 +1405,8 @@ def _run_check_step(tmp_path, scanner_rc: int):
     de la machine.
     """
     script = _check_step_script()
-    (tmp_path / "scripts").mkdir()
-    (tmp_path / "scripts" / "regen_quarto_render.py").write_text(
+    (tmp_path / "scripts" / "ci").mkdir(parents=True)
+    (tmp_path / "scripts" / "ci" / "regen_quarto_render.py").write_text(
         "import sys\n"
         'print("::error::liste perimee (bouchon)")\n'
         "sys.exit({})\n".format(scanner_rc),

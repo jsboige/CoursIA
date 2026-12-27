@@ -1,0 +1,18 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 528bb42bf70fd07f6f16c80ce46a38e60f3180e6
+csharp_sha: cab8c50af9061c7df68148a0d6ebe091494afa3b
+content_python_sha: b281609e07ca534dda6c126f0bf46cbda52d04d7fd77758cee41aa993faae6cb
+content_csharp_sha: 35a6bdd5e138d6091485984a1c55341250258d812691a4c03a8684b517276dfd
+rust_sha: 720a4b6472321deed25ec40da1177ad4842e4865
+content_rust_sha: 4acba3f3841ab14b57f3aef309389d6b75094cd3759703e4a66c5df543d60526
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Z3-03-Tactics-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob a840e4eaf525, contenu identique au content_python_sha attesté a80d50b30b40
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 569e4d20d00f
+  non relu) / contenu a80d50b30b40 (attestation scripts/notebook_tools/twin_pairs.d/z3-python-03-tactics/0033-2026-12-13-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 9cfbfd02ce2653e16c30a74eb5ca5383075a3a8b
+csharp_sha: 57d9393619dcb18982e309322a9422fb43c194ee
+content_python_sha: baed96a657fcefc682f4080784a3c9b1207fbdb6ad08b69be0c8bcb63de1ee8f
+content_csharp_sha: 50cf0e2377aa714cc9297e479fc9f09c9ca2411c12d214780c8484ec0936b986
+rust_sha: be592989ad5dcfcffa92e1265b04df3d0271a078
+content_rust_sha: 01fa6aafea89c1538ce625279ff4416fdca55575a49c868eaf8c2f5285da68dd
+reason: 'Cote C# relu cellule par cellule (44 cellules, 15 avec echafaudage Verifier)
+  ; Python et Rust inchanges depuis l''audit du 2026-12-22 (mesure de l''organe :
+  python=inchange, rust=inchange, base=OK). Variation volontairement asymetrique :
+  retrait de l''echafaudage de verification cote C# seul (#31679), calculs et sorties
+  pedagogiques inchanges.'
+audit_kind: manual

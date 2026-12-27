@@ -1,0 +1,14 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: 8dd92891efeb91015973ccef65d72edac44be397
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: 1fb50d0b032881c96e2147f4c5baf1868a7caf4fde0fe0b75588cad5f463009e
+reason: 'Relu apres la modification. Cote C# : les 48 cellules, sources comparees
+  a la tete (seules 22, 34 et 39 different), sorties re-executees 21/21 sans erreur,
+  chaque assertion reconfrontee a l''unite de son propre imprimé. Cote Python : les
+  sites de tolerance des cellules de code et les enonces de precision des cellules
+  markdown ; le Python n''asserte pas a la precision d''affichage (bornes imprimees
+  a 1e-12/1e-9, valeurs a douze decimales), il n''y a donc rien a y modifier : seule
+  la tolerance du C# est ramenee a l''unite de son affichage.'
+audit_kind: manual

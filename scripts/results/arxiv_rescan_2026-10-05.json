@@ -116,7 +116,7 @@
     {
       "arxiv_id": "1603.06518",
       "replaces": "1603.04244",
-      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb",
       "cell_index": 23,
       "expected_citation": "*The sphere packing problem in dimension 24*, Annals **185** (2017) — [arXiv:1603.06518](https://arxiv.org/abs/1603.06518)",
       "registry_entry_added": true

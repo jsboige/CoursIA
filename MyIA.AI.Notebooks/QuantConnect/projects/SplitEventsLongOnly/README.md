@@ -94,7 +94,7 @@ Règle d'origine sur 2018-01-01 → 2024-04-01, statistiques QC (Sharpe avec tau
 | CAGR | 75,7 % | 52,4 % |
 | Pire baisse | 37,6 % | 42,2 % |
 
-La fenêtre exacte du chiffre publié n'est pas documentée ; la mesure n'atteint ici le seuil de 50 % de PSR sur aucune fenêtre. 89 % du résultat de cette reproduction vient de 2023 et du premier trimestre 2024. Le statut « robuste » du registre est retiré, et la description du modèle est corrigée dans [`qc-strategies-status.md`](../../../../docs/qc/qc-strategies-status.md) : le code n'utilise aucune donnée de résultats d'entreprise.
+La fenêtre exacte du chiffre publié n'est pas documentée ; la mesure n'atteint ici le seuil de 50 % de PSR, soit un Sharpe quotidien estimé de 1 ([lire le PSR](../../../../docs/qc/qc-comparative-backtests.md#lire-le-psr)), sur aucune fenêtre. 89 % du résultat de cette reproduction vient de 2023 et du premier trimestre 2024. Le statut « robuste » du registre est retiré, et la description du modèle est corrigée dans [`qc-strategies-status.md`](../../../../docs/qc/qc-strategies-status.md) : le code n'utilise aucune donnée de résultats d'entreprise.
 
 ### Suivi en ombre
 

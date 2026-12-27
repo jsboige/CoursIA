@@ -8,11 +8,49 @@
 > Ce mémo rapporte les mesures du **palier 4** : la queue supérieure
 > `Ψ(n) = P(|C_o| ≥ n)` sur tores finis en régime supercritique, confrontée
 > au théorème de *supercritical sharpness* de Diskin–Easo–Radhakrishnan–Sudakov–Tassion
-> (arXiv:2603.03257 §3.0).
+> (arXiv:2603.03257, théorème 1).
+
+## Correction du 23/12/2026 — les sections 3 à 7 sont remplacées
+
+La première version de ce mémo concluait que le palier était « non mesurable à L ≤ 512 ». Cette conclusion
+était fausse, pour trois raisons :
+
+1. **L'énoncé du théorème était mal recopié.** La borne ne contient ni `(p - p_c)^{d-1}` ni une exponentielle
+   en `n`. Elle est en `exp(-c · Φ(n))`, soit `exp(-c · √n)` en 2D (section 1, corrigée ci-dessous).
+2. **La quantité mesurée n'était pas celle du théorème.** `P(|C_o| ≥ n)` contient l'amas géant : elle tend vers
+   `θ(p) > 0` et ne décroît pas. Le théorème porte sur `P(n ≤ |C_o| < ∞)`, ce que le mémo de cadrage disait déjà.
+   La pente négative de `α` en `p - 1/2` venait du plateau `θ(p)`, qui monte avec `p`.
+3. **Une seule origine par configuration** donnait 32 valeurs par case. Le tore est invariant par translation :
+   ses `L²` sommets sont autant d'origines.
+
+Une fois ces trois points corrigés, avec les mêmes tailles, les mêmes densités et les mêmes graines, le balayage
+dure 12 s et la mesure est nette. `Ψ_fin(n)` est la part des sommets situés dans un amas d'au moins `n` sommets
+autre que le plus grand.
+
+**Taux de `log Ψ_fin(n) = a - α · √n`**, `L = 512`, fenêtre `Ψ_fin < 0.1` et au moins 30 amas :
+
+| p | 0.52 | 0.54 | 0.56 | 0.58 | 0.60 | 0.65 | 0.70 |
+|---|------|------|------|------|------|------|------|
+| α, carnet Python | 0.183 | 0.377 | 0.555 | 0.805 | 1.127 | 1.762 | 2.549 |
+| α, carnet C# (autres tirages) | 0.166 | 0.366 | 0.546 | 0.803 | 1.044 | 1.654 | 2.493 |
+| R² en `√n` (Python) | 0.988 | 0.990 | 0.987 | 0.989 | 0.996 | 0.997 | 0.996 |
+| R² en `n` (Python) | 0.891 | 0.906 | 0.899 | 0.908 | 0.941 | 0.957 | 0.956 |
+
+- `√n` décrit mieux la queue que `n` dans les 28 cas (4 tailles, 7 densités), en Python comme en C#.
+- `α` croît avec `p` et s'annule au seuil. Sa pente log-log en `p - 1/2` vaut de 1.15 à 1.32 selon la fenêtre
+  d'ajustement ; la loi d'échelle prédit `1/(2σ) = 91/72 ≈ 1.264`. Cette valeur vient de la théorie d'échelle,
+  pas du théorème.
+- Avec les exposants exacts et sans paramètre ajusté, `n^(5/91) · Ψ_fin(n)` en fonction de
+  `n · (p - 1/2)^(91/36)` ramène les cinq courbes `p = 0.52` à `0.60` sur une seule : l'écart maximal passe
+  d'un facteur 162 à un facteur 1.5.
+
+Les sections 2 à 7 restent ci-dessous comme trace de la première mesure. Leurs nombres sont exacts pour la
+quantité `P(|C_o| ≥ n)` ; leurs conclusions ne tiennent plus.
 
 ## Sections (7)
 
-1. **Cible théorique** — borne supérieure de la queue supérieure
+0. **Correction du 23/12/2026** — la mesure valide
+1. **Cible théorique** — le théorème, énoncé corrigé
 2. **Architecture** — sweep L × p × seeds
 3. **Mesures effectuées** — 1024 sims, 170 s
 4. **Verdict α(p) (8 p × 4 L)** — fit log-y sur `Ψ(n)`
@@ -24,23 +62,18 @@
 
 ## 1. Cible théorique
 
-**Théorème (Diskin–Easo–Radhakrishnan–Sudakov–Tassion, arXiv:2603.03257 §3.0, supercritical sharpness)** :
+**Théorème 1 (Diskin–Easo–Radhakrishnan–Sudakov–Tassion, arXiv:2603.03257)** — énoncé corrigé le 23/12/2026 :
 
-Pour la percolation de Bernoulli sur `ℤ^d` à `d ≥ 2`, la **queue supérieure** de la
-distribution de la taille de la composante connexe de l'origine satisfait une
-**inégalité de type raideur** :
+Sur un graphe transitif infini, pour tout `p > p_c`, il existe `c > 0` tel que pour tout `n ≥ 1` :
 
 ```
-P_p(|C_o| ≥ n) ≤ exp(-c · (p - p_c)^{d-1} · n)
+P_p(n ≤ |C_o| < ∞) ≤ exp(-c · Φ(n)),   Φ(n) = min{ |∂S| : n ≤ |S| < ∞ }
 ```
 
-pour `p > p_c` et `n ≥ 1`, avec `c = c(d) > 0` une constante explicite.
+`Φ` est la fonction isopérimétrique du graphe. Sur `ℤ^d` elle est de l'ordre de `n^((d-1)/d)`, donc de
+`√n` en 2D. La constante `c` dépend de `p`, et l'article ne donne pas cette dépendance.
 
-**En 2D** : `(p - p_c)^{d-1} = (p - 1/2)^1`. La borne prédit que la queue
-**s'épaissit** quand `p ↓ p_c` (l'exposant tend vers zéro) et devient
-**très raide** dès que `p - p_c = O(1)`.
-
-**Ce que mesure le palier 4** : la **pente empirique** `α(L, p)` de la décroissance
+**Ce que mesurait la première version du palier 4** : la **pente empirique** `α(L, p)` de la décroissance
 de `Ψ(n) = P(|C_o| ≥ n)` sur tores finis, et sa dépendance en `p - p_c`.
 
 ## 2. Architecture pipeline
@@ -59,7 +92,7 @@ de `Ψ(n) = P(|C_o| ≥ n)` sur tores finis, et sa dépendance en `p - p_c`.
 **Instrument** : `networkx.grid_2d_graph(L, L, periodic=True)` + BFS depuis `(0, 0)`
 pour identifier `|C_o|`, identique aux paliers 03/03b/03c (RÈGLE F SOTA-OK).
 
-## 3. Mesures effectuées
+## 3. Mesures effectuées — première mesure, remplacée
 
 **Wall-clock détaillé (per L, p)** :
 
@@ -101,7 +134,7 @@ pour identifier `|C_o|`, identique aux paliers 03/03b/03c (RÈGLE F SOTA-OK).
 Le fit log-y est dominé par la **transition initiale** (n = 1 → n = 2 : drop ~0.1)
 et non par la décroissance sharpness attendue.
 
-## 4. Verdict α(p) (4 L × 8 p)
+## 4. Verdict α(p) (4 L × 8 p) — première mesure, remplacée
 
 **Fit log-y** de `Ψ(n) ~ exp(-α · n)` sur les seuils `n ∈ {1, 2, 4, 8, 16, 32, 64, 128}` :
 
@@ -124,7 +157,7 @@ et non par la décroissance sharpness attendue.
 **Verdict** : `α` mesuré est **très petit** (10⁻⁴ à 10⁻³) et **R² est bas** (0.08-0.73).
 Le critère d'acceptance §8 (R² > 0.90 sur ≥ 75% cellules p ≥ 0.55) **n'est atteint pour aucune cellule**.
 
-## 5. Verdict `α ~ (p - 1/2)`
+## 5. Verdict `α ~ (p - 1/2)` — première mesure, remplacée
 
 **Régression log-log** de `α(p)` vs `p - p_c = p - 1/2` (en utilisant `p > 0.50` uniquement) :
 
@@ -145,7 +178,7 @@ seul voisin ouvert). Cette probabilité est ≈ `4p(1-p)^3` (voisin ouvert × 3 
 fermés), qui **décroît** avec p pour p > 0.25. C'est un effet de **petit n**,
 pas de la sharpness exponentielle sharpness qui exigerait `n ~ médiane du géant`.
 
-## 6. Verdict global — palier 4 non mesurable à L ≤ 512
+## 6. Verdict global — palier 4 non mesurable à L ≤ 512 — première mesure, remplacée
 
 **Constat** : la décroissance sharpness `Ψ(n) ~ exp(-α · n)` **n'est pas visible** dans
 la fenêtre `n ∈ {1, ..., 128}` à L ≤ 512. La transition initiale (n = 1 → n = 2)
@@ -166,7 +199,7 @@ fenêtre — c'est le résultat physique de l'étude. Les valeurs publiées
 (α entre 10⁻⁴ et 10⁻³, R² < 0.90 partout) sont **fidèles aux simulations** et
 n'ont pas été ajustées pour atteindre la cible.
 
-## 7. Perspectives
+## 7. Perspectives — première mesure, remplacée
 
 **Trois voies pour un palier 4b concluant** :
 

@@ -32,17 +32,26 @@ name: Source-Output Ratchet
 #   - github-actions[bot] author (catalog/automation commits)
 
 on:
-  pull_request:
-    branches: [ main ]
-    # #10600 tranche 2: the ratchet only has something to diff when a
-    # notebook changed -- a PR without .ipynb made it pay a full-history
-    # checkout + python setup to render "no changed notebooks". Script and
-    # workflow self-cover included.
-    paths:
-      - '**/*.ipynb'
-      - 'scripts/notebook_tools/check_source_output_ratchet.py'
-      - '.github/workflows/source-output-ratchet.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 58 du
+  # 2026-11-30) : le declencheur `pull_request` est retire et le garde est
+  # execute par `always-on-guards.yml` -> `scripts/ci/fast_lane.py --shadow`,
+  # dans le checkout partage (un checkout de moins, un `setup-python` de
+  # moins, un job self-hosted de moins par PR de carnet). Le `name:` du job
+  # est INCHANGE : il est byte-identique au `guard.name` du registre
+  # ("Source-output ratchet (advisory)"), et le mot `advisory` qu'il porte
+  # est ce que `pr_gate.py` lit pour classer un check non bloquant
+  # (cf #22216 du 26/10) -- le renommer changerait le traitement du check
+  # cote porte. Les `paths:` du declencheur retire sont reproduits dans
+  # `Guard.paths` (scripts/ci/fast_lane_registry.d/tranche58.yaml), verifies
+  # par `scripts/ci/check_absorbed_path_parity.py`. Le declencheur
+  # `workflow_dispatch` reste : la relance manuelle continue de fonctionner.
   workflow_dispatch:
+
+# Condition jointe a l'arbitrage #19426 (c.6300191475) : tout workflow
+# touche sans bloc concurrency en recoit un, cle sur la PR.
+concurrency:
+  group: source-output-ratchet-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -59,11 +68,16 @@ jobs:
     runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
 
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 2 derniers runs
+    # verts de ce job : max 0.55 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
     steps:
       - name: Checkout (full history)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -97,8 +111,15 @@ jobs:
           printf '%s' "$PR_BODY" > pr_body.txt
 
           set +e
+          # `--advisory` : the per-cell annotations are emitted as
+          # `::warning`, not `::error`. The check keeps its exit code (1 on a
+          # stale cell), but this job is report-only BY DESIGN (see the
+          # header) -- an `::error` on a job that is green on purpose reads
+          # as a failure that never happened. The workflow's own annotation
+          # for the SAME condition is already a `::warning`; the two must
+          # not contradict each other.
           python scripts/notebook_tools/check_source_output_ratchet.py \
-            "$BASE" --body-file pr_body.txt | tee ratchet_output.txt
+            "$BASE" --body-file pr_body.txt --advisory | tee ratchet_output.txt
           RC=${PIPESTATUS[0]}
           set -e
 

@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 57893afde0abc01f1b73a0fcf804057bd332e304
+csharp_sha: 6b10a7a0f4d54160bc9b07eb85a8cee6315c39c8
+content_python_sha: 7e224f7c958a1ec0f3c8c70c358cc28924fef7ca4005d1b20db1b0e58eb0e1ee
+content_csharp_sha: 394f6bac108587941fd4fcf31e400f017c1d73e67b5fb374ebe18879a3bf3c94
+rust_sha: baa45216fc7f765ec6274080f3f6ec8ed9919af3
+content_rust_sha: 966cc6b29e64ddaadb85c860a69b785d927f33843c06e2efc99c88bcdb6b844b
+reason: 'Reserves NanoClaw #31022 traitees : R1 249 noeuds sans predicats (parite
+  des 3 jumeaux, le 284 provenait du fait que le jumeau Rust comptait aussi les predicats),
+  R2 xsd:dateTime, R3 xsd:double, R5 encoding utf-8, R6 HTTP propre. Re-exec papermill
+  0 erreur, 289 triplets, 249 noeuds identiques des 3 moteurs ; known_differences
+  ''284'' retiree de la definition.'
+audit_kind: measured

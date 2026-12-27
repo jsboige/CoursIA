@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: ba8f5c1f09a3315c2066431626aa741f99fc00d9
+csharp_sha: e62dae8201ac9e9aa671338efca8c53b9d20f8a9
+content_python_sha: c14b2519064dfad5eb8d702b187e631343ffaca152d092d0e2e037927e5b3249
+content_csharp_sha: e2428eadba802c596a3d91ad5c75a972181644ce96739cdc52165f6854fa8252
+rust_sha: d0f4e05e6911ae250447ef3b9cea742395adbd62
+content_rust_sha: a1864479f9092e26c8bea06f7e4b7af4887cfe91997d5da4777f3fb914c5e594
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-09c-Stackelberg-SecurityGame-Rust.ipynb,
+  kernel evcxr, 26 cellules, 10 de code, execute de bout en bout (0 erreur). Le carnet
+  Python est la référence ; aucun tirage aléatoire n''est consommé (graines posées,
+  jamais utilisées), donc toutes les mesures sont à tolérance nulle. Neuf cellules
+  sont comparées en sortie entière ; seul le message d''initialisation diffère hors
+  motif commun, écart déclaré. Cote Python : seul le lien `jumeau Rust` de la navigation
+  est ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote
+  C# inchange.'
+audit_kind: measured

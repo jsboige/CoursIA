@@ -1,0 +1,9 @@
+adk=2.8.0 python=3.13.18
+A6 ProviderConfig champs: ['api_key', 'base_url', 'max_tokens', 'model', 'provider']
+A7 AdkRuntimeUnavailable accessible: True
+A1 build_agent params: ['name', 'description', 'instruction', 'tools', 'sub_agents', 'config'] | has temperature: False
+A2 RunConfig.max_llm_calls: True | run_agent_turn params: ['agent', 'prompt', 'app_name', 'user_id', 'session_id', 'timeout_seconds', 'max_reasoning_retries'] | has run_config: False
+A3 Agent has parent/peers flags: True
+A4 Agent has generate_content_config: True
+A5 App fields: ['name', 'root_agent', 'plugins', 'events_compaction_config', 'context_cache_config', 'resumability_config']
+A5 App has context_cache_config: True

@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 70683ae28c2130de28c58ff47bd2d65386f5929c
+content_python_sha: 463a7e9f3f2a925feea4e5b0478c7167aba12410b96d37e36078520217097f3e
+csharp_sha: 882c3ad99abd91b7cefcbc0e37a790565e1aed4b
+content_csharp_sha: 177337f38b3eca867f7283a98589b5be1d0f7138d525419fb971661531ffb4f6
+reason: Navigation de Metajeux-05-Temoins-Impossibilite-CSharp vers Metajeux-05-Temoins-Impossibilite-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 13 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

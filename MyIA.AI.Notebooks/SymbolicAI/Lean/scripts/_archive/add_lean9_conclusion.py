@@ -219,7 +219,7 @@ Ce notebook a demontre comment construire un systeme multi-agents pour le theore
 
 | Precedent | Index | Suivant |
 |-----------|-------|---------|
-| [Lean-8 (Agents Ad-Hoc)](Lean-8-Agentic-Proving.ipynb) | [Lean-1 (Setup)](Lean-1-Setup.ipynb) | [Lean-10 (LeanDojo)](Lean-10-LeanDojo.ipynb) |
+| [Lean-8 (Agents Ad-Hoc)](Lean-8-Agentic-Proving.ipynb) | [Lean-1 (Setup)](Lean-1-Setup.ipynb) | [Lean-10 (LeanDojo)](Lean-10-LeanDojo-Lean-Python.ipynb) |
 
 ---
 

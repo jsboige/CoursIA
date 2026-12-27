@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: 49069d64910649c4ed6f31f24189bc262a73c124
+csharp_sha: 88066197583084466eba85bbe0ab8f1675f03b21
+content_python_sha: f983554543505517f5ab68dfec8b90b18beb6b4740b61602769aa4cf6b1524d5
+content_csharp_sha: 5f8ba3273f1fff7ac14b3ea98a33226d64451420ce60228fb41a4d78b8bd2df6
+reason: 'Titres des deux jumeaux : citation des valeurs mesurees par la cellule de
+  controle (orthogonalite, determinant, ecart de norme) de chaque carnet ; markdown
+  seul, code et sorties inchanges'
+audit_kind: manual

@@ -1,6 +1,6 @@
 {
   "source_commit": "2992158eb4",
-  "regenerated_from": "outputs of cells 25 (d3623b0a) and 29 (3e1072db) of PT_11d_multiseed_qwen35_4x100.ipynb",
+  "regenerated_from": "outputs of cells 25 (d3623b0a) and 29 (3e1072db) of PT-11d-rlvr_multiseed-Python.ipynb",
   "original_run_commit": "68b51cda81",
   "reconstruction_rationale": "Le JSONL de run n'a pas ete commite (git ls-files | grep pt11b_per_seed_metrics.jsonl = vide). Les outputs des cellules 25 et 29 du notebook a origin/main preservent les metriques agregees (t_train, t_load, training_loss, n_groups, mean/std par seed). La serie exacte des 20 points par seed est reconstruite pour atteindre la moyenne observee (cf cellule 29), et le champ curve_source sur chaque record le declare. La reconstruction satisfait les contraintes agregees observables MAIS ne preserve pas : (a) les reward_curve point-par-point (LCG rebatit une serie compatible avec la moyenne), (b) l'informative_fraction / n_groups_informative (les rewards par groupe ne sont pas dans les outputs committes ; ces champs sont null dans le JSONL), (c) l'edge_sigma exact (21.54 mesure sur la reconstruction LCG, pas 21.42 declare initialement sur la source 68b51cda81).",
   "non_preserved_fields": {

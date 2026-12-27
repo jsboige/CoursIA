@@ -1,0 +1,16 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 11a2d93621c0a312998c504d921b19a10673fbda
+csharp_sha: 633028765713ffd817a4169097c61488bc419b04
+content_python_sha: bcbba7dcf964a309ca74e082a4b053c89ec912350e3e8a6d7b32dddb874468d6
+content_csharp_sha: fb775bc0ca5910063814452c23b3935f5e20d1bc896c55287ad55f45f48fe2f5
+rust_sha: 835694ed24e108b3c7de7b6c2c8705ad0d161fa8
+content_rust_sha: 4ff26473c0e6c1d3a9126c2c8efa7da8b030bf139cdeb74469d651f5e231c886
+reason: 'audit manuel cellule par cellule : point 2 de la revue 6509435886 sur #34777.
+  Dans le Python (cellule e381403e) et le C# (cellule f2087fefb883) du 06-JTMS, la
+  boucle de remontee vers argumentation_lib sort maintenant sans lever, avec la meme
+  ligne de commentaire ; le Rust ne porte ni cellule d''import du paquet ni garde
+  equivalente. Les deux carnets sont re-executes : 10 cellules de code chacun, 0 erreur,
+  sorties identiques en texte a l''attestation 0021. Tout le reste du contenu est
+  inchange depuis 0021.'
+audit_kind: manual

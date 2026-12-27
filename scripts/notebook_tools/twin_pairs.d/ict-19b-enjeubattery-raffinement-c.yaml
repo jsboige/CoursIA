@@ -1,0 +1,12 @@
+- name: "ICT-19b-EnjeuBattery-Raffinement C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pair solver-free by design: the ICT-19b notebook uses a hand-written Gray-Scott model and pedagogical S1/S3 dynamics on both sides; no external production engine is required or bypassed."
+  known_differences:
+    - "Declared pedagogical port: .NET Interactive cannot import the Python ict package, so the required measures and dynamics are implemented in standalone C# using only the BCL."
+    - "The Python notebook uses NumPy default_rng/PCG64; the C# port uses System.Random and Box-Muller. Random streams and trajectories are not bit-identical; the C# outputs are measured directly and assertions cover declared invariants rather than equality to PCG64-derived values."
+    - "S1 ports the SelfSortingArray bubble-cell activation rule, seeded shuffle, 100-step warmup, index-slice kick and 300-step stake_index horizon. S3 ports the six named strategies, payoff_pair rules, one stochastic 20-round match per ordered matrix cell and 500-step replicator trajectories. Because the PRNG differs, stochastic outputs may differ; the notebooks report both measured outputs without asserting equality."
+    - "The C# S4 initializer, ablation placement and Gray-Scott noise use System.Random/Box-Muller rather than NumPy PCG64; compare qualitative recovery properties, not exact stochastic trajectories."

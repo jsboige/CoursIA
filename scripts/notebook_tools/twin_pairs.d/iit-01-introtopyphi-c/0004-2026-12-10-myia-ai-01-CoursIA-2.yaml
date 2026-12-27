@@ -1,0 +1,17 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: b038f443cfe5a95f6eaf24bb90cc3742955b6af2
+csharp_sha: 242d21cdcc62f7f231daa0384a9c5171a6929a1f
+content_python_sha: 6862fc2238be9b5b2bb2c720265bb62dcb25399a5d9a0a116e34392af647da4d
+content_csharp_sha: 917fd46ef7c6b1d2e3e0ab004242d2589ea4c3bc9108a0275aef9bbc65ee1e66
+reason: 'Relecture des deux cotes : le cote Python n''a pas bouge (blob b038f443 inchange
+  depuis la premiere attestation). Le cote C# a bouge sur UNE seule cellule de code
+  (cellule 26, id 44bfe2c9) : le commentaire de cellule et les deux libelles d''assertion
+  du repertoire d''effet, dont les VALEURS etaient justes et les NOMS inverses (Rep.V[0]
+  est l''etat C = 0, comme l''affiche la sortie « (0) : 1.00 »). Aucune autre cellule
+  de code touchee : les 15 execution_count et les 99 sorties sont inchanges, verifie
+  cellule par cellule contre le blob atteste (la seule difference constatee etait
+  l''enveloppe de decouverte .NET de la cellule 4, ecartee par strip_probe_banner).
+  La parite de fond n''est pas rompue : les valeurs affichees par la source sont toujours
+  portees par les memes assertions executable du jumeau.'
+audit_kind: manual

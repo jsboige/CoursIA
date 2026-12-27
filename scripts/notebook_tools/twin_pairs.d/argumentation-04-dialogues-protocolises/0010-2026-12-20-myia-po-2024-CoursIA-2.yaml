@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: 2349f2c41e9614948d2f3c6d176f7b5136054306
+csharp_sha: a4b6f18c8e8ce8fc2730e931e0d10fa1f9ce7eb4
+content_python_sha: 17a1c62096f0e37722399efc28cc705e91d89bb3a9f543927018f6010334c54f
+content_csharp_sha: 6c496fa871885a9932b1a5647469ce43fc39ab48e799a1f851c38ec558b4dccf
+reason: 'Rebaseline apres merge de main dans la branche canon-rename : le jumeau Python
+  porte des changements markdown herites de main (lien jumeau Rust, commit 56b2e715)
+  et le C# suit ; les deux cotes bougent ensemble, aucune asymetrie. Attestation reecrite
+  sur l''etat fusionne.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA-2
+python_sha: ef46f59a014e87badb7f8f9bc86ee65811098e04
+csharp_sha: bdd2b0ed95f754c8ba0a21ffd817df81c20c5b29
+content_python_sha: 412dae3cd1f4ca8a4fb59ae2045e83f3cbe82966e497b73b2f8361fa43955910
+content_csharp_sha: c04e5d86fdd1f175fa0e93835cb130c2504ed83c0136f3377863a6bdb7a9e75d
+reason: 're-secellement apres update-branch : main (commit 8873cb1294, PR #31293)
+  a ajoute deux blocs markdown de fin au notebook Python apres le fork, ce qui orphelinait
+  l''attestation 0006 (python_sha enregistre = blob pre-merge) ; l''attestation rescelle
+  sur le blob merge ef46f59a ; divergence INTENTIONNELLE : le Python porte un lien
+  nav Suivant vers Sudoku-23 (tranche 1, cette PR) et le jumeau C# n''en porte pas
+  car il n''existe pas de jumeau C# de Sudoku-23 ; nav des deux cotes relue firsthand'
+audit_kind: manual

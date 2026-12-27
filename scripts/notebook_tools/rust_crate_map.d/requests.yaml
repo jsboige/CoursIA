@@ -1,0 +1,10 @@
+bibliotheque: requests
+cote: python
+cibles:
+  - type: crate
+    description: Requêtes HTTP bloquantes. La branche 3 de la crate change l'interface.
+    crate: ureq
+    version: 2.12.1
+    amorce: :dep ureq = "2"
+    preuve: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

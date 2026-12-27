@@ -8,7 +8,7 @@
 
 Audit of 4 non-canonical sources vs `projects/` (108 dirs, 99 with main.py):
 - `projects-imported/` : 8 dirs
-- `algorithms/python/` : 5 files
+- `algorithms/python/` : Python files
 - `ESGF-2026/examples/` : 8 dirs
 - `ESGF-2026/lean-workspace/` : 1 dir
 
@@ -33,7 +33,7 @@ Audit of 4 non-canonical sources vs `projects/` (108 dirs, 99 with main.py):
 - 6 SKIP directories to delete
 - 2 MERGE: port bug fix + guards to projects/ versions, then delete
 
-## 2. algorithms/python/ (5 files)
+## 2. algorithms/python/ (Python files)
 
 | # | Algorithm file | Match in projects/ | Verdict | Lines A/P | Unique |
 |---|---------------|-------------------|---------|-----------|--------|
@@ -44,7 +44,7 @@ Audit of 4 non-canonical sources vs `projects/` (108 dirs, 99 with main.py):
 | 5 | MovingAverageCrossover.py | EMA-Cross-Stocks | **SKIP** | 338/73 | Advanced variant with volume filter (marginal) |
 
 **Actions**:
-- 4-5 files to delete
+- SKIP files to delete
 - 1 MERGE: extract MultiFuturesTrendFollowing to new project (optional)
 - IronCondorStrategy: flag for future extraction (low priority)
 
@@ -90,7 +90,7 @@ Audit of 4 non-canonical sources vs `projects/` (108 dirs, 99 with main.py):
 
 ### Phase B — Cleanup SKIP directories
 - Delete `projects-imported/` (6 SKIP dirs, keep 2 MERGE for Phase C)
-- Delete `algorithms/python/` (all 5 files after extraction)
+- Delete `algorithms/python/` (all files after extraction)
 - Delete `ESGF-2026/examples/` (4 SKIP dirs)
 - Delete `ESGF-2026/lean-workspace/` after merging variant
 
@@ -113,4 +113,4 @@ Audit of 4 non-canonical sources vs `projects/` (108 dirs, 99 with main.py):
 ### Phase E — Post-cleanup
 - README.md QC section: regenerate maturity table
 - Convention: DRAFT/BETA/ALPHA entries need open issue or get deleted
-- Validator extension: `scripts/validate_qc_projects.py`
+- Validator extension: `scripts/quantconnect/validate_qc_projects.py`

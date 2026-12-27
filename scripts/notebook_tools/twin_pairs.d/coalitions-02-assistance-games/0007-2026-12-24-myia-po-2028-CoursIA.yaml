@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: a0b9f0c48b278b783e1c6eaef0463821b6a50317
+csharp_sha: b352d2ac8aeb4f0974c5a97d16a3677ce984394f
+content_python_sha: 7f076cfd2c05682a982a4c462bfe3e828cb37eb67ea53c3c783259ac83ad649e
+content_csharp_sha: 344689d8613f7166dc2a331bfcf43f9eb9f2c7b62078fc434a3659f71f3eef86
+rust_sha: b768de15c4a28cae75fb3d5107fed80fe306234e
+content_rust_sha: e0474c11c8a8577060389ef473052749f8c7d0bc2ad61c9f22366aae920cdb38
+reason: 'Jumeau C# seul modifie : deux retouches de prose demandees dans #26070 (provenance
+  du 0.95 ; phrase sur les sequences non recalculees). Aucun code ni sortie touche
+  ; les jumeaux Python et Rust ne portent pas ces phrases.'
+audit_kind: manual

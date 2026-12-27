@@ -22,6 +22,32 @@ classes observed:
   - Machine path leak: a fresh execution under a different temp dir
     injects new ``MACHINE_PATH`` strings (covered by
     check_output_failure_text.py, not this gate).
+  - Declared non-reproducible measurement (#29907): some cells print
+    values no correct re-execution can reproduce -- wall-clock timings
+    (``perf_counter``) and unseeded stochastic estimates. Their float
+    signature differs on every run by construction, so the ULP
+    comparison can never pass and a healthy notebook reddens every PR
+    that re-executes it (C.2 imposes the re-execution). The cell
+    declares itself in its own source::
+
+        # kernel-drift: machine -- temps d'horloge murale, non reproductible
+
+    Recognised classes: ``machine`` (wall-clock) and ``stochastic``
+    (unseeded estimate). For a declared cell the organ compares the
+    *shape* of the signature only -- number of arrays, arity of each,
+    real/complex pattern -- and never the values. The cell is reported
+    in ``non_reproducible_cells`` on every run (a declaration is never a
+    silent skip). A declared cell whose shape changes still blocks, and
+    a marker naming an unknown class exempts nothing: it is reported in
+    ``declaration_errors`` and the run FAILS, so the typo surfaces in the
+    PR that wrote it rather than at the next re-execution (fail-closed).
+  - Undeclared timing cells (#30675, option c): a cell whose source
+    times (``time.time()``, ``perf_counter``, ``%timeit``,
+    ``datetime.now()``) without carrying a ``# kernel-drift:`` marker
+    is listed in the non-blocking ``timing_warnings`` advisory, with
+    the notebook path, the cell id and code index, and the exact line
+    to add. The cell still reddens (its signature drifts by
+    construction); the advisory says why and gives the exact remedy.
 
 This gate compares each changed notebook's kernel/version metadata
 between base and HEAD, plus a sampled output signature for cells whose
@@ -60,8 +86,64 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+# Tranche T7 (#26364) : la COUCHE DE MESURE de la dérive sort dans un module
+# PUR, 'kernel_drift_measure' -- l'organe garde la LECTURE (blobs git, corps de
+# PR, artefact d'environnement) et les EFFETS (sortie, codes de sortie) ; le
+# module DÉCIDE.
+#
+# Les noms qui vivaient dans l'organe restent EXPOSÉS ici, à l'identique : le
+# contrat observable de l'organe (ce que les autres scripts et les tests
+# importent) ne change en rien. Le module est donc le SEUL endroit où la
+# décision vit, et l'organe en reste le seul point d'entrée.
+import kernel_drift_measure
+from kernel_drift_measure import (  # noqa: E402
+    NON_REPRODUCIBLE_CLASSES,
+    NON_REPRODUCIBLE_MARKER_RE,
+    _CLAUSE_RE,
+    _NUMPY_PIN_RE,
+    _REQUIRES_PYTHON_RE,
+    _SERIES_NUMPY_RE,
+    _SERIES_PIN_TABLE_RE,
+    _VERSION_HEAD_RE,
+    _array_shape,
+    _cell_output_text,
+    _cmp_pad,
+    _code_index_by_id,
+    _code_source_by_id,
+    _diff_signatures_ordinal_raw,
+    _diff_signatures_raw,
+    _output_text_survives,
+    _parse_array_values,
+    _partition_output_added,
+    _pinned_range_starts_above_base,
+    _requires_python_allows,
+    _signatures_equivalent,
+    _version_tuple,
+    _within_ulp,
+    declared_non_reproducible_cells,
+    signature_shape,
+)
+
 EXCLUDE_MARKERS = ("/.ipynb_checkpoints/", "/archive/", "/_output/",
                    "/research/")
+
+
+class GitFailure(RuntimeError):
+    """Echec d'une commande git — porte le stderr COMPLET.
+
+    Le message lisible reste tronque (200 caracteres), mais la recherche du
+    motif doit porter sur le stderr integral (#31333) : le message git
+    ``fatal: path '<chemin>' exists on disk, but not in '<ref>'`` place le
+    motif entre les offsets ``len(chemin) + 15`` et ``len(chemin) + 41`` —
+    il n'est donc present dans les 200 premiers caracteres que si
+    ``len(chemin) <= 159``, alors qu'un chemin de 160 caracteres est LEGAL
+    (garde ``scripts/ci/check_path_length.py`` : limite 160). Au-dela, le
+    verdict « absent » devenait un faux ``infrastructure_error``.
+    """
+
+    def __init__(self, message: str, stderr: str = ""):
+        super().__init__(message)
+        self.stderr = stderr
 
 
 def git(*args, cwd=None):
@@ -71,14 +153,16 @@ def git(*args, cwd=None):
     Empty stdout is a valid result and is returned as ''.
     """
     try:
-        out = subprocess.run(["git", *args], cwd=cwd, capture_output=True,
+        out = subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=cwd, capture_output=True,
                              encoding="utf-8", errors="replace", check=False)
     except OSError as e:
         raise RuntimeError(f"git subprocess failed: {e}") from e
     if out.returncode != 0:
-        raise RuntimeError(
+        stderr = out.stderr.strip() if out.stderr else ""
+        raise GitFailure(
             f"git {args!r} failed (rc={out.returncode}): "
-            f"{out.stderr.strip()[:200] if out.stderr else '<no stderr>'}"
+            f"{stderr[:200] if stderr else '<no stderr>'}",
+            stderr,
         )
     return out.stdout
 
@@ -198,7 +282,12 @@ def read_blob(commit_ref, nb_path, cwd=None):
     try:
         out = git("show", f"{commit_ref}:{nb_path}", cwd=cwd)
     except RuntimeError as e:
-        if "exists on disk, but not in" in str(e) or "does not exist" in str(e) or "bad revision" in str(e):
+        # Le motif se cherche dans le stderr COMPLET (#31333) : la copie
+        # tronquee a 200 caracteres masque le motif des que le chemin
+        # depasse 159 caracteres, et un chemin absent devenait un faux
+        # `infrastructure_error`.
+        detail = getattr(e, "stderr", "") or str(e)
+        if "exists on disk, but not in" in detail or "does not exist" in detail or "bad revision" in detail:
             return None
         raise _infrastructure_failure(f"show {commit_ref}:{nb_path}", e) from e
     if not out:
@@ -260,85 +349,86 @@ def float_signatures(nb):
     return tuple(sigs)
 
 
-def _parse_array_values(array_text):
-    """Parse one matched array string into a tuple of numbers.
 
-    Returns None when ANY token fails to parse (fail-closed: the caller
-    then falls back to textual comparison, never to a false equivalence).
-    Complex tokens (trailing ``j``) are parsed with ``complex()``.
+
+
+
+
+
+def _is_output_added(base_sig, head_sig):
+    """Vrai quand une sortie APPARAIT dans une cellule vide a la base.
+
+    #25413 (cas mesure, PR #22969, cellule 5bd816be) : la conversion
+    exercice -> exemple guide ajoute des sorties reelles a une cellule qui
+    n'en portait aucune a la base. Ce n'est PAS une derive de signature
+    (aucune valeur existante ne change de repr) : c'est une addition de
+    contenu. Le garde la classe en advisory ``output_added_cells``, jamais
+    en ``signature_drift_cells`` -- et n'emette pas le guess NumPy qui la
+    motivait a tort.
     """
-    inner = array_text.strip().lstrip("[(").rstrip("])")
-    values = []
-    for token in inner.split(","):
-        token = token.strip()
-        try:
-            values.append(complex(token) if token.endswith("j") else float(token))
-        except ValueError:
-            return None
-    return tuple(values)
+    return (not base_sig) and bool(head_sig)
 
 
-def _within_ulp(a, b, max_ulp=1):
-    """Vrai quand a et b sont egaux a ``max_ulp`` ULP pres (#19961).
 
-    Reels : marche ``nextafter`` bornee a ``max_ulp`` pas (exactitude de la
-    mesure, pas une approximation ``isclose``). Complexes : chaque partie
-    dans la meme tolerance. NaN == NaN est accepte (deux executions du meme
-    calcul non-branche produisent NaN toutes deux) ; infini exige l'egalite
-    exacte et le meme signe.
+
+
+
+
+
+# #30675 (option c, coordinator's arbitration 2026-12-05): the
+# declaration stays the ONLY exemption, the form control and the
+# fail-closed on unknown classes are untouched, and an undeclared
+# timing cell keeps reddening the run. What the gate lacked was the
+# CAUSE: the author discovered it case by case. The non-blocking
+# warning below lists, per changed notebook, the cells whose source
+# times without carrying a `# kernel-drift:` marker at all, with the
+# notebook path, the cell id and code index, and the exact line to
+# add. A cell that already carries a marker -- valid or not -- is out
+# of scope here: the valid one exempts, the invalid one is already
+# reported (and blocks) via ``declaration_errors``. The warning never
+# touches the verdict.
+
+TIMING_PATTERNS = (
+    ("time.time()", re.compile(r"time\.time\(\)")),
+    ("perf_counter", re.compile(r"perf_counter")),
+    ("%timeit", re.compile(r"%timeit")),
+    ("datetime.now()", re.compile(r"datetime\.now\(\)")),
+)
+
+#: The exact line to add: a valid marker of the wall-clock class.
+TIMING_ADD_LINE = "# kernel-drift: machine"
+
+
+def undeclared_timing_cells(nb):
+    """Code cells whose source times without any ``# kernel-drift:`` marker.
+
+    ``#30675`` (option c): non-blocking, advisory only. Returns a list of
+    ``{"cell", "index", "add_line", "patterns"}`` entries in code-cell
+    order (``index`` is the code ordinal, the same space
+    ``float_signatures`` consumes). A cell carrying a marker -- of a known
+    or of an unknown class -- is NOT listed: the known one exempts the
+    cell, the unknown one already fails the run via
+    ``declaration_errors``. The warning says why a cell will redden and
+    the exact line that stops it; it never changes the verdict itself.
     """
-    if isinstance(a, complex) or isinstance(b, complex):
-        try:
-            ar, ai = (a.real, a.imag) if isinstance(a, complex) else (a, 0.0)
-            br, bi = (b.real, b.imag) if isinstance(b, complex) else (b, 0.0)
-        except AttributeError:
-            return False
-        return (_within_ulp(ar, br, max_ulp) and _within_ulp(ai, bi, max_ulp))
-    if math.isnan(a) and math.isnan(b):
-        return True
-    if math.isnan(a) or math.isnan(b):
-        return False
-    if math.isinf(a) or math.isinf(b):
-        return a == b
-    if a == b:
-        return True
-    lo, hi = (a, b) if a < b else (b, a)
-    # La marche nextafter couvre aussi les sous-normaux depuis 0.0 :
-    # nextafter(0.0, inf) est le plus petit sous-normal, et chaque pas
-    # suivant avance d'un sous-normal -- pas de cas special.
-    current = lo
-    for _ in range(max_ulp):
-        current = math.nextafter(current, math.inf)
-        if current >= hi:
-            return True
-    return current >= hi
-
-
-def _signatures_equivalent(base_sig, head_sig, max_ulp=1):
-    """Compare deux signatures float au sens de la decision #19961.
-
-    Bruit assume : deux signatures dont les valeurs sont egales a 1 ULP pres
-    ne sont PAS un drift -- c'est l'extension a la signature float de la
-    doctrine #17371 (le drift de patch ne change pas la semantique, les
-    re-execs cross-machines de la flotte produisent des byte-repr differents
-    a 1 ULP pres, mesure #19961 : base 3.13.13 vs head 3.13.3 sur ICT-23).
-    Un token qui ne parse pas retombe sur l'egalite TEXTUELLE de la paire
-    (fail-closed) : on ne fabrique jamais une equivalence non mesuree.
-    """
-    if len(base_sig) != len(head_sig):
-        return False
-    for b_text, h_text in zip(base_sig, head_sig):
-        if b_text == h_text:
+    warnings = []
+    code_idx = 0
+    for cell in nb.get("cells", []):
+        if cell.get("cell_type") != "code":
             continue
-        b_vals = _parse_array_values(b_text)
-        h_vals = _parse_array_values(h_text)
-        if b_vals is None or h_vals is None:
-            return False
-        if len(b_vals) != len(h_vals):
-            return False
-        if not all(_within_ulp(b, h, max_ulp) for b, h in zip(b_vals, h_vals)):
-            return False
-    return True
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        hits = [name for name, rx in TIMING_PATTERNS if rx.search(source)]
+        if hits and not NON_REPRODUCIBLE_MARKER_RE.search(source):
+            warnings.append({
+                "cell": cell.get("id"),
+                "index": code_idx,
+                "add_line": TIMING_ADD_LINE,
+                "patterns": hits,
+            })
+        code_idx += 1
+    return warnings
 
 
 def kernel_info(nb):
@@ -403,6 +493,17 @@ def diff_kernel(base_info, head_info):
 #     (3.8.10, 3.9.0, 3.10.0, 3.10.11, 3.10.19, 3.11.0, 3.11.9, 3.11.14,
 #     3.11.15, 3.13.3, 3.13.7, 3.13.12, 3.13.14) ; 60 carnets ``python3`` + 2
 #     ``conda-torch``.
+#   - Python ``coursia-ml-training`` (serie 02-ML-Cours) : canon de serie
+#     declare CPython 3.13 par le requirements.txt de la serie (en-tete,
+#     #18331), mais les carnets committes historiques portent encore
+#     ``language_info`` 3.11.x -- la re-execution canonique derive donc
+#     3.11 -> 3.13 sous ce kernelspec (cas #22889, mesure 2026-10-27).
+#     Ce kernelspec est partage par une trentaine de carnets hors
+#     02-ML-Cours, qui n'ont pas de requirements.txt declarant 3.13 (reserve
+#     de revue sur #22979, mesuree) : la transition n'est donc PAS globale.
+#     Elle est nominative, dans ``CANONICAL_LANGUAGE_TRANSITIONS_SCOPED``,
+#     et ne vaut que pour le carnet qui la motive. Sous ce kernelspec,
+#     ``3.11 -> 3.13`` reste rouge globalement, comme l'inverse.
 #   - Decision duale sur le canon (coord. 2026-10-05T03:43:46Z, DM
 #     msg-20261005T034346-qyldsl) : **deux canons**, pas un seul --
 #     (a) **canon des algorithmes deployes sur QC Cloud = Python 3.11**,
@@ -459,10 +560,213 @@ CANONICAL_LANGUAGE_TRANSITIONS = {
 # hand-edit, ce que personne ne doit faire.
 CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     ("MyIA.AI.Notebooks/QuantConnect/Python/"
-     "QC-Py-16-Alternative-Data.ipynb",
+     "QC-Py-16-Alternative-Data-Python.ipynb",
      "python3", "3.8", "3.13"):
         "Python 3.8 -> 3.13 : re-execution selective du sous-ensemble local "
         "de QC-Py-16 (#19181, cas par cas)",
+    # SL-14 : son 3.9 etait un artefact de PACKAGING, pas une contrainte
+    # fonctionnelle. `pip install aifeynman` (sdist fige en 2021) est
+    # impossible sous 3.13 : son `setup.py` importe `numpy.distutils`,
+    # retire de NumPy 2, et NumPy 1.26 n'a pas de roue cp313 -- le carnet
+    # etait donc epingle au conteneur fondateur 3.9 par cette seule
+    # raison. La reconstruction des 7 extensions Fortran par le f2py de
+    # NumPy 2 (#23443) demontre que l'echantillon s'execute sous 3.13 :
+    # la contrainte tombe. L'entree reste NOMINATIVE (chemin exact) -- la
+    # direction 3.9 -> 3.13 demeure rouge partout ailleurs, ce que la
+    # reserve de revue sur la serie ICT (pyphi==1.2.0, requires-python
+    # >=3.9,<3.10) exige.
+    ("MyIA.AI.Notebooks/ML/ApprentissageSymbolique/"
+     "SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+     "python3", "3.9", "3.13"):
+        "Python 3.9 -> 3.13 : convergence vers le canon d'execution 3.13 ; "
+        "le 3.9 du carnet etait impose par le packaging de `aifeynman` "
+        "(numpy.distutils), leve par la reconstruction des extensions "
+        "Fortran sous 3.13 dans la meme PR (#23443)",
+    # 2.8c est le premier carnet dont la re-execution sous 3.13 est la
+    # convergence attendue vers le canon de SA serie. Le kernelspec
+    # ``coursia-ml-training`` est partage par 50 carnets hors 02-ML-Cours
+    # qui ne declarent pas 3.13 (54 au total ; mesure par lecture des
+    # metadonnees, commande et instantane consignes dans #23187) : une
+    # entree globale
+    # les aurait tous rendus verts sur cette direction (reserve de revue sur
+    # #22979). D'ou la portee par PREFIXE de repertoire ci-dessous, qui
+    # couvre la serie entiere sans elargir au kernelspec (#23187).
+    ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
+     "MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
+     "coursia-ml-training", "3.11", "3.13"):
+        "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie 02-ML-Cours, declare par son requirements.txt "
+        "en-tete (CPython 3.13, #18331/#18247) ; cas fondateur #22889 "
+        "(2.8c, base 3.11.15 -> tete 3.13.14, memes kernelspec base/tete)",
+    # Portee SERIE (#23187) : quatre carnets de 02-ML-Cours tournent sous ce
+    # kernelspec, releves le 2026-10-29 sur ``main`` -- 2.8c et 2.14b a
+    # ``language_info.version`` = 3.11.15, 2.9d et 2.9g a 3.10.19. Le canon
+    # de la serie est 3.13 pour les quatre (requirements.txt de la serie),
+    # d'ou DEUX directions : ``3.11 -> 3.13`` (2.14b, et 2.8c par son
+    # entree nominative) et ``3.10 -> 3.13`` (2.9d, 2.9g). Une seule
+    # direction aurait laisse la moitie de la serie rouge apres
+    # re-execution, en annoncant la couvrir (reserve de revue NanoClaw du
+    # 2026-10-29). Le prefixe -- un premier element termine par ``/`` --
+    # limite la tolerance a ce repertoire : les carnets hors serie qui
+    # partagent le kernelspec gardent la direction rouge, ce que la
+    # reserve #22979 exigeait (50 carnets hors
+    # 02-ML-Cours partagent ce kernelspec, contre 4 dans la serie --
+    # 54 au total ; mesure par lecture des METADONNEES de chaque carnet,
+    # commande et instantane consignes dans #23187). Un comptage par
+    # sous-chaine dans le fichier rend 67 : il additionne aussi les
+    # carnets dont le kernelspec est un autre mais dont une cellule cite
+    # le nom -- la population qui compte pour ce garde est celle des
+    # METADONNEES.
+    ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/",
+     "coursia-ml-training", "3.11", "3.13"):
+        "Python 3.11 -> 3.13 sous `coursia-ml-training` pour tout carnet de "
+        "la serie 02-ML-Cours : convergence vers le canon 3.13 declare par "
+        "le requirements.txt de la serie (#23187, suite de #22889)",
+    # ML-06 est le seul carnet Python de la serie ML.Net sous kernel NOMME :
+    # hors du census #23379 (kernel python3 uniquement), sa convergence exige
+    # sa propre entree scopee. Le kernelspec ``coursia-ml-training`` reste
+    # partage par une trentaine de carnets hors serie qui ne declarent pas
+    # 3.13 : l'entree reste nominative (reserve de revue #22979).
+    ("MyIA.AI.Notebooks/ML/ML.Net/ML-06-ONNX-Python.ipynb",
+     "coursia-ml-training", "3.12", "3.13"):
+        "Python 3.12 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie ML.Net, dont les quatre carnets kernel python3 "
+        "sont converges par #23379 (ML-04b #23382, ML-09 #23388, ML-07 "
+        "#23389, ML-05 #23424) ; ML-06 est le dernier hors canon, tous "
+        "kernels confondus (#23426)",
+    # 04_PCFG_CYK est le seul carnet de la serie NLP sous kernel NOMME :
+    # hors du census #23384 (kernel python3 uniquement), sa convergence
+    # exige sa propre entree scopee, comme ML-06 pour ML.Net. Le canon de
+    # la serie NLP est 3.13 (03 et 05-11 sous kernel python3 a 3.13.x,
+    # mesure main 2026-11-03) ; seuls 01-02 (3.11.x) et 04 (3.12.13)
+    # restent sous ``coursia-ml-training``. Le kernelspec reste partage
+    # par une trentaine de carnets hors serie qui ne declarent pas 3.13 :
+    # l'entree reste nominative (reserve de revue #22979).
+    ("MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb",
+     "coursia-ml-training", "3.12", "3.13"):
+        "Python 3.12 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie NLP, dont les carnets 03 et 05-11 tournent deja "
+        "sous kernel python3 a 3.13.x ; re-execution sous le venv canon "
+        "python3 3.13.16 (#23384)",
+    # 2.9d est le premier des deux derniers carnets de la serie restes a
+    # 3.10.19. Sa convergence est la voie 1 de #23292 (re-execution sous le
+    # venv canon `coursia-ml-training`, mesure a 3.13.15) : elle evite une
+    # seconde tolerance pour le repertoire, mais la direction `3.10 -> 3.13`
+    # n'existait dans AUCUNE des deux tables pour ce kernelspec -- mesure
+    # firsthand : `accepted_canonical_transition` rend False avec et sans
+    # chemin avant cette entree. Le scope reste nominatif (un carnet par
+    # entree) pour la meme raison que 2.8c : le kernelspec est partage par
+    # une trentaine de carnets hors serie (reserve de revue #22979).
+    ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
+     "2.9d-Features-Circulaires-Helice-Nombres.ipynb",
+     "coursia-ml-training", "3.10", "3.13"):
+        "Python 3.10 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie 02-ML-Cours par re-execution (#23292, voie 1) ; "
+        "venv du kernelspec mesure a 3.13.15, sorties re-executees",
+    # 2.9g est le DERNIER carnet de la serie reste a 3.10.19, et sa ligne
+    # suit la meme regle que celle de 2.9d : une entree accorde la permission
+    # de bouger la version d'un carnet, elle s'ajoute donc AVEC ses sorties
+    # re-executees, dans le meme diff. L'accorder avant la mesure laisserait
+    # passer un hand-edit sous couvert de convergence -- c'est le test
+    # ``test_canonical_transition_scoped_29g_still_refused`` qui gardait cette
+    # porte, il tombe avec sa tranche (voie 1 de #23292).
+    ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
+     "2.9g-Geometrie-de-la-Verite.ipynb",
+     "coursia-ml-training", "3.10", "3.13"):
+        "Python 3.10 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie 02-ML-Cours par re-execution (#23292, voie 1) ; "
+        "sorties re-executees sous un kernelspec du meme nom mesure a "
+        "3.13.14 (le venv canon de flotte est a 3.13.15)",
+    # NLP-01 et NLP-02 sont, avec NLP-04 (3.12.13, converge par la PR
+    # ouverte #24457), les derniers carnets de la serie NLP sous kernel
+    # NOMME hors canon -- hors du census #23384 (kernel python3
+    # uniquement), leur convergence exige une entree scopee nominative,
+    # comme ML-06 pour ML.Net. Le canon de la serie NLP est 3.13 (03 et
+    # 05-11 sous kernel python3 a 3.13.x, mesure main 2026-11-03) ; 01
+    # et 02 portent 3.11.15/3.11.16. Le kernelspec reste partage par
+    # une trentaine de carnets hors serie qui ne declarent pas 3.13 :
+    # l'entree reste nominative (reserve de revue #22979).
+    ("MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
+     "coursia-ml-training", "3.11", "3.13"):
+        "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie NLP, dont les carnets 03 et 05-11 tournent deja "
+        "sous kernel python3 a 3.13.x ; re-execution sous le venv canon "
+        "python3 3.13.16 (#23384)",
+    ("MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
+     "coursia-ml-training", "3.11", "3.13"):
+        "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon de la serie NLP, dont les carnets 03 et 05-11 tournent deja "
+        "sous kernel python3 a 3.13.x ; re-execution sous le venv canon "
+        "python3 3.13.16 (#23384)",
+    # RAG-04 converge vers le canon d'execution 3.13 sous son kernelspec
+    # nomme, comme NLP-01/02 et ML-06 : hors du census #23384 (kernel
+    # python3 uniquement), sa convergence exige une entree scopee
+    # nominative. La dependance qui motivait le kernel dedie -- ``transformers``
+    # pour la comparaison du tokenizer from-scratch -- est desormais
+    # disponible dans le venv nomme (5.22.1), la contrainte tombe. Le
+    # kernelspec reste partage par une trentaine de carnets hors serie qui
+    # ne declarent pas 3.13 : l'entree reste nominative (reserve de revue
+    # #22979).
+    ("MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/"
+     "RAG-04-Tokenisation-From-Scratch-Python.ipynb",
+     "coursia-ml-training", "3.11", "3.13"):
+        "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
+        "canon d'execution 3.13 de la serie RAG ; la dependance qui motivait "
+        "le kernel dedie (transformers, 5.22.1) est disponible dans le venv "
+        "nomme mesure a 3.13.15 ; sorties re-executees sous ce kernel "
+        "(#19451, tranche RAG-04)",
+    # Portee SERIE GameTheory (#23384). Le canon de la serie est 3.13 : sur
+    # les 142 carnets de MyIA.AI.Notebooks/GameTheory/ mesures le 2026-11-05,
+    # 92 tournent deja sous kernel ``python3`` en 3.13.x (36 en 3.13.14,
+    # 26 en 3.13.3, 12 en 3.13.15, 9 en 3.13.7, 8 en 3.13.16, 1 en 3.13.13).
+    # Sous le kernelspec PARTAGE ``coursia-ml-training``, la serie n'a que
+    # 4 carnets, dont 3 deja en 3.13.x (13e 3.13.14, 19b converge par #24836,
+    # plus 13b et 15c rejoues par cette PR) : la convergence ne fait aucune
+    # exception dans la serie.
+    # Les DEUX directions sont declarees parce que les deux sont mesurees
+    # sur main : 13b part de 3.12.15 et 15c de 3.11.16. N'en declarer qu'une
+    # laisserait l'autre rouge en annoncant la serie convergee (meme reserve
+    # que #23187 sur 02-ML-Cours).
+    # Le prefixe garde la tolerance DANS la serie : les carnets hors
+    # GameTheory qui partagent ``coursia-ml-training`` restent rouges sur ces
+    # directions (reserve #22979, ~30 carnets hors serie ne declarent pas
+    # 3.13), et les autres kernels de la serie -- ``gametheory-wsl``
+    # (1 carnet en 3.11.9), ``python3-wsl`` (1 en 3.12.3) -- ne sont pas
+    # couverts par ces cles, la cle exigeant le nom de kernel : leur
+    # direction reste rouge, ce qui est le comportement voulu.
+    ("MyIA.AI.Notebooks/GameTheory/",
+     "coursia-ml-training", "3.11", "3.13"):
+        "Python 3.11 -> 3.13 sous `coursia-ml-training` pour tout carnet de la "
+        "serie GameTheory : convergence vers le canon 3.13 de la serie (92 des "
+        "142 carnets y sont deja sous kernel python3 ; 3 des 4 carnets sous ce "
+        "kernelspec y sont aussi) ; re-execution complete a source inchangee "
+        "sous le venv canon 3.13.15 (#23384)",
+    ("MyIA.AI.Notebooks/GameTheory/",
+     "coursia-ml-training", "3.12", "3.13"):
+        "Python 3.12 -> 3.13 sous `coursia-ml-training` pour tout carnet de la "
+        "serie GameTheory : convergence vers le canon 3.13 de la serie ; "
+        "re-execution complete a source inchangee sous le venv canon 3.13.15 "
+        "(13b, base 3.12.15, #23384)",
+    # Version de runtime ABSENTE -> 13.0, cote .NET, porte SERIE GameTheory
+    # (#23384, c0345). Mesure au 2026-12-13 sur `origin/main` : la serie
+    # porte 97 carnets `.net-csharp`, dont 93 en 13.0 et 4 SANS version
+    # enregistree (02c, 13b, 13f, 16h). La base ne declarait donc RIEN --
+    # la derive mesuree va de "version absente" a 13.0, ce qui n'est ni une
+    # transition de version ni un noyau change : c'est la convergence meme
+    # (la tete declare le canon de la serie).
+    # La portee est la SERIE, pas le depot : 32 carnets `.net-csharp` du
+    # depot entier n'enregistrent pas de version, dont 29 hors GameTheory --
+    # leur re-execution sort de ce perimetre et reste donc rouge tant
+    # qu'elle n'est pas livree. La cle exige le nom de kernel : les autres
+    # kernels de la serie (python3, coursia-ml-training, gametheory-wsl)
+    # ne sont pas couverts par cette direction.
+    ("MyIA.AI.Notebooks/GameTheory/",
+     ".net-csharp", "", "13.0"):
+        "C# version de runtime absente -> 13.0 pour tout carnet de la serie "
+        "GameTheory : la base n'enregistrait aucune version, la re-execution "
+        "enregistre le canon .NET 13.0 de la serie (93 des 97 carnets "
+        "`.net-csharp` de la serie y sont deja) ; sources et sorties "
+        "inchangees a la re-execution (#23384)",
 }
 
 
@@ -474,16 +778,28 @@ def accepted_canonical_transition(base_info, head_info, nb_path=None):
     13.0`` est accepte, ``13.0 -> 12.0`` ne l'est pas.
 
     ``nb_path`` active en plus les transitions scopées (#19181) : une
-    entree nominative ne vaut que pour son chemin.
+    entree nominative ne vaut que pour son chemin. Deux portees coexistent,
+    distinguees par la forme du premier element de la cle : un chemin de
+    carnet (valeur exacte) et un **prefixe de repertoire** termine par ``/``
+    (toute la serie, #23187).
     """
     if base_info["kernelspec_name"] != head_info["kernelspec_name"]:
         return False
     key = (base_info["kernelspec_name"],
            _version_prefix(base_info["language_version"]),
            _version_prefix(head_info["language_version"]))
-    if nb_path is not None and (nb_path,) + key in (
-            CANONICAL_LANGUAGE_TRANSITIONS_SCOPED):
-        return True
+    if nb_path is not None:
+        # Les carnets sont adresses par git (slashes) : normaliser une
+        # eventuelle forme Windows pour que l'entree exacte et le prefixe
+        # comparent la meme chose.
+        norm = str(nb_path).replace("\\", "/")
+        if (norm,) + key in CANONICAL_LANGUAGE_TRANSITIONS_SCOPED:
+            return True
+        for entry in CANONICAL_LANGUAGE_TRANSITIONS_SCOPED:
+            scope = entry[0]
+            if (scope.endswith("/") and entry[1:] == key
+                    and norm.startswith(scope)):
+                return True
     return key in CANONICAL_LANGUAGE_TRANSITIONS
 
 
@@ -518,112 +834,57 @@ def body_has_derive_exemption(body):
     return bool(pattern.search(body))
 
 
-def _code_index_by_id(nb):
-    """Build a mapping cell_id -> ordinal index for code cells only.
 
-    PR #16466 review (NanoClaw, exact-head 637a64ca): the previous
-    ``_cell_index_by_id`` walked ALL cells (markdown + code), but
-    ``float_signatures`` only emits one tuple per code cell. Mixing
-    those two spaces produced two pathologies at once:
 
-      * Markdown cells appeared as drift entries because their ordinal
-        in ``_cell_index_by_id`` resolved to a code cell's signature in
-        ``float_signatures`` (false positive on markdown).
-      * Code cells with shifted ordinals (after a markdown insertion)
-        compared their base/head signatures against the wrong code cell
-        (true code drift missed, markdown phantom listed instead).
 
-    Fix: walk code cells only, build the id->code-index map in the same
-    order as ``float_signatures`` consumes them. New markdown cells
-    (markdown present in head but absent in base) are simply absent from
-    ``base_ids`` and never enter the diff set; only new code cells
-    (``head_ids - base_ids``) are reported as added cells.
 
-    Defect 2 (PR #16082 review) original ordinal-vs-id alignment is
-    preserved: when at least one notebook has any id, alignment is by
-    id within the code-cell space; when neither notebook carries ids,
-    we fall back to ordinal (``_diff_signatures_ordinal``).
-    """
-    result = {}
-    code_idx = 0
-    for cell in nb.get("cells", []):
-        if cell.get("cell_type") != "code":
-            continue
-        cid = cell.get("id") or None
-        if cid:
-            result[cid] = code_idx
-        code_idx += 1
-    return result
+
+
+
+
+
+
+
+
 
 
 def diff_signatures(base_sig, head_sig, base_nb=None, head_nb=None):
-    """Return a list of cell identifiers whose float signature changed.
-
-    Defect 2 fix: aligns by code-cell id when notebooks are provided
-    (stable under insertions of either markdown or new code cells);
-    falls back to ordinal otherwise (legacy). Returns a list of ids
-    (str) when aligned by id, or ints (legacy).
-
-    PR #16466 review (NanoClaw, exact-head 637a64ca): the id->index map
-    is built from CODE cells only (``_code_index_by_id``), so the
-    ordinals match ``float_signatures``' own code-only ordinals.
-    Markdown cells are invisible to this map: they neither drift
-    themselves nor shift code cells' indices.
-
-    #17232: added code cells are no longer reported unconditionally --
-    only those carrying a non-empty float signature are (see the loop in
-    the id-aligned branch below).
-    """
-    # If we have notebooks with cell ids, align by id
+    """Compare signatures; use actual outputs when notebooks are available."""
+    diffs = _diff_signatures_raw(base_sig, head_sig, base_nb, head_nb)
     if base_nb is not None and head_nb is not None:
-        base_ids = _code_index_by_id(base_nb)
-        head_ids = _code_index_by_id(head_nb)
-        # Only consider cells present in BOTH (intersection), plus
-        # report new code cells (in head but not base) as drifts.
-        common = set(base_ids.keys()) & set(head_ids.keys())
-        if not common:
-            # No common ids (either both legacy/no-id notebooks, or only
-            # one side has ids and the other has none) -> fall back to
-            # ordinal (legacy code cells). Fix c.681: cover the case
-            # where base_ids and head_ids are both empty (notebooks
-            # without any cell ids) -- jsboige CONCERNS d008d8b8fa.
-            return _diff_signatures_ordinal(base_sig, head_sig)
-        diffs = []
-        # Common code cells: compare signatures by code-ordinal
-        for cid in sorted(common):
-            b_idx = base_ids[cid]
-            h_idx = head_ids[cid]
-            b = base_sig[b_idx] if b_idx < len(base_sig) else ()
-            h = head_sig[h_idx] if h_idx < len(head_sig) else ()
-            if b != h and not _signatures_equivalent(b, h):
-                diffs.append(cid)
-        # Added code cells (only in head), reported ONLY when they actually
-        # carry a float-array signature (#17232). An added cell with no
-        # signature cannot be a float-repr drift, and reporting it
-        # unconditionally made papermill's `injected-parameters` cell look
-        # like one: papermill replaces that cell on every re-execution and
-        # nbformat 4.5 hands the replacement a fresh cell id, so the
-        # (one id removed, one id added) pair is the normal fingerprint of a
-        # re-execution -- measured on PR #17145, where the added cell had 0
-        # outputs and every common cell had an identical signature.
-        for cid in sorted(set(head_ids.keys()) - set(base_ids.keys())):
-            h_idx = head_ids[cid]
-            if h_idx < len(head_sig) and head_sig[h_idx]:
-                diffs.append(cid)
-        return diffs
-    return _diff_signatures_ordinal(base_sig, head_sig)
+        return _partition_output_added(diffs, base_nb, head_nb,
+                                       base_sig=base_sig)[0]
+    return [i for i in diffs if not (i < len(base_sig)
+            and _is_output_added(base_sig[i], head_sig[i] if i < len(head_sig) else ()))]
 
 
 def _diff_signatures_ordinal(base_sig, head_sig):
-    """Legacy ordinal alignment: returns int indices."""
-    diffs = []
-    n = max(len(base_sig), len(head_sig))
-    for i in range(n):
-        b = base_sig[i] if i < len(base_sig) else ()
+    return diff_signatures(base_sig, head_sig)
+
+
+def output_added_cells(base_sig, head_sig, base_nb=None, head_nb=None):
+    """Cellules dont une sortie APPARAIT (base vide -> tete avec sortie).
+
+    #25413 : addition de contenu (exercice -> exemple guide), raporte en
+    advisory non-bloquant, jamais en ``signature_drift_cells``. Meme
+    alignement (id, sinon ordinal) que ``diff_signatures``.
+    """
+    if base_nb is not None and head_nb is not None:
+        diffs = _diff_signatures_raw(base_sig, head_sig, base_nb, head_nb)
+        return _partition_output_added(diffs, base_nb, head_nb,
+                                       base_sig=base_sig)[1]
+    return _output_added_ordinal(base_sig, head_sig)
+
+
+def _output_added_ordinal(base_sig, head_sig):
+    """Ordinal : les cellules au-dela de la base sont NOUVELLES, pas des
+    additions -- seules les cellules presentes a la base et y vides comptent."""
+    added = []
+    for i in range(len(base_sig)):
         h = head_sig[i] if i < len(head_sig) else ()
-        if b != h and not _signatures_equivalent(b, h):
-            diffs.append(i)
-    return diffs
+        if _is_output_added(base_sig[i], h):
+            added.append(i)
+    return added
 
 
 # Artefacts qui portent un environnement EPINGLE pour une serie. pyproject.toml
@@ -636,8 +897,6 @@ _ENV_ARTIFACT_NAMES = ("pyproject.toml", "requirements.txt")
 # dire un chemin qui a l'apparence d'une reponse et n'en est pas une.
 _ENV_WALK_LEVELS = 3
 
-_REQUIRES_PYTHON_RE = re.compile(r"""requires-python\s*=\s*["']([^"']+)["']""")
-_NUMPY_PIN_RE = re.compile(r"numpy\s*([<>=!~][0-9A-Za-z.,<>=!~*]*)")
 
 
 def _git_show_head(rel, root):
@@ -679,25 +938,29 @@ def _git_show_head(rel, root):
     return shown.stdout
 
 
-def canonical_env_hint(nb_path, root="."):
-    """Nomme l'environnement epingle qui couvre ce notebook, s'il existe (#17185).
+def canonical_env_hint(nb_path, root=".", base_language_version=None):
+    """Nomme l'environnement épinglé qui couvre ce notebook, s'il existe (#17185).
 
-    Le garde nommait les CAUSES du drift (« un autre interpreteur, 3.11 ->
-    3.13 », « NumPy 1.x -> 2.x ») sans jamais dire OU est l'environnement a
-    rejouer. Pour une serie qui epingle le sien, le verdict renvoyait donc la
-    lane a sa propre introspection : elle re-executait avec son env local, ce
-    qui reproduisait exactement le drift signale. Le constat de #17185 impute
-    ce drift a une absence d'env canonique -- la serie ICT en a un, epingle et
-    documente (cf `IIT/ICT-Series/pyproject.toml`) ; ce qui manquait est le
-    POINTEUR vers lui au moment ou la lane lit le verdict.
+    Le garde nommait les CAUSES du drift (« un autre interpréteur, 3.11 ->
+    3.13 », « NumPy 1.x -> 2.x ») sans jamais dire OÙ est l'environnement à
+    rejouer. Pour une série qui épingle le sien, le verdict renvoyait donc la
+    lane à sa propre introspection : elle ré-exécutait avec son env local, ce
+    qui reproduisait exactement le drift signalé. Le constat de #17185 impute
+    ce drift à une absence d'env canonique -- la série ICT en a un, épinglé et
+    documenté (cf IIT/ICT-Series/pyproject.toml) ; ce qui manquait était le
+    POINTEUR vers lui au moment où la lane lit le verdict.
 
-    Rend un dict ``{artifact, requires_python?, numpy_pin?, from_object_store?}``,
-    ou None quand aucun artefact n'est trouve : l'absence est une information,
-    pas un silence a combler par un chemin suppose.
+    Rend un dict {artifact, requires_python?, numpy_pin?, from_object_store?},
+    ou None quand aucun artefact n'est trouvé : l'absence est une information,
+    pas un silence à combler par un chemin supposé.
 
-    `from_object_store=True` signale que le verdict vient de l'object store
-    (sparse-checkout, #20868), pour que le lecteur sache que le rendu depend
-    de la materialisation du fichier sur disque.
+    from_object_store=True signale que le verdict vient de l'object store
+    (sparse-checkout, #20868), pour que le lecteur sache que le rendu dépend
+    de la matérialisation du fichier sur disque.
+
+    Tranche T7 (#26364) : la LECTURE de l'artefact reste ici -- l'organe
+    MESURE (disque, puis object store) ; le cœur PUR, ce qu'on RETIRE du
+    texte de l'artefact, vit dans kernel_drift_measure (le module DÉCIDE).
     """
     parents = [p for p in Path(nb_path).parents if p.as_posix() != "."]
     for parent in parents[:_ENV_WALK_LEVELS]:
@@ -716,16 +979,10 @@ def canonical_env_hint(nb_path, root="."):
                 if text is None:
                     continue
                 from_object_store = True
-            hint = {"artifact": rel.as_posix()}
-            if from_object_store:
-                hint["from_object_store"] = True
-            requires_python = _REQUIRES_PYTHON_RE.search(text)
-            if requires_python:
-                hint["requires_python"] = requires_python.group(1)
-            numpy_pin = _NUMPY_PIN_RE.search(text)
-            if numpy_pin:
-                hint["numpy_pin"] = f"numpy{numpy_pin.group(1)}"
-            return hint
+            return kernel_drift_measure.env_hint_from_artifact(
+                rel.as_posix(), text,
+                base_language_version=base_language_version,
+                from_object_store=from_object_store)
     return None
 
 
@@ -750,7 +1007,16 @@ def _run(args_obj):
 
 
 def _measure(base, args_obj):
-    """Read the changed notebooks and measure drift against `base`."""
+    """Lit les carnets modifiés et mesure la dérive contre la base.
+
+    Tranche T7 (#26364) : l'organe MESURE (il lit les blobs git, le corps de
+    PR et l'artefact d'environnement) ; le module kernel_drift_measure
+    DÉCIDE (ce qui dérive, ce qui est déclaré non reproductible, quelle forme
+    de finding rendre). La branche --explain reste ici : elle est vérifiée
+    par lecture de la SOURCE de l'organe
+    (test_check_kernel_drift_env_hint.py), et elle nomme l'artefact
+    d'environnement que le module a décidé.
+    """
     notebooks = changed_notebooks(base)
 
     # Defect 1: read PR body for exemption
@@ -767,6 +1033,10 @@ def _measure(base, args_obj):
     body_exempts = body_has_derive_exemption(pr_body)
 
     findings = []
+    output_added = []
+    non_reproducible = []
+    declaration_errors_all = []
+    timing_warnings = []
     for nb_path in notebooks:
         base_nb = read_blob(base, nb_path)
         head_nb = read_blob("HEAD", nb_path)
@@ -787,44 +1057,53 @@ def _measure(base, args_obj):
         # Defect 2: pass notebooks for id-based alignment
         sig_diffs = diff_signatures(base_sig, head_sig,
                                      base_nb=base_nb, head_nb=head_nb)
+        added_cells = output_added_cells(base_sig, head_sig,
+                                         base_nb=base_nb, head_nb=head_nb)
+        if added_cells:
+            output_added.append({"notebook": nb_path, "cells": added_cells})
+        # #29907 : une cellule qui se declare non reproductible (temps
+        # d'horloge murale, estimation non semee) ne compare que la FORME de
+        # sa signature -- ses valeurs changent a chaque execution correcte.
+        declarations, declaration_errors = declared_non_reproducible_cells(
+            head_nb)
+        for err in declaration_errors:
+            err["notebook"] = nb_path
+            declaration_errors_all.append(err)
+        # #30675 (option c): non-blocking cause-of-red advisory -- the
+        # undeclared timing cell keeps failing the run below, the
+        # warning only names the exact remedy.
+        for warn in undeclared_timing_cells(head_nb):
+            entry = {"notebook": nb_path}
+            entry.update(warn)
+            timing_warnings.append(entry)
+        sig_diffs, declared_here, declared_shape_changed = (
+            kernel_drift_measure.apply_declaration_exemptions(
+                sig_diffs, declarations, base_nb, head_nb, base_sig, head_sig,
+                nb_path=nb_path))
+        non_reproducible.extend(declared_here)
         if kernel_diffs or sig_diffs:
-            finding = {
-                "notebook": nb_path,
-                "kernel_diffs": kernel_diffs,
-                "signature_drift_cells": sig_diffs,
-                "base_kernel": base_kernel,
-                "head_kernel": head_kernel,
-                "body_exemption": body_exempts,
-                "canonical_transition": canonical_transition,
-            }
-            # Defect 1: if body exempts and drift is documented, downgrade
-            if body_exempts and (kernel_diffs or sig_diffs):
-                finding["acknowledged"] = True
-                finding["acknowledgment_reason"] = (
-                    "PR body contains '## Diagnostic dérive' (C.4 exemption)"
-                )
+            finding = kernel_drift_measure.build_finding(
+                nb_path=nb_path,
+                base_kernel=base_kernel,
+                head_kernel=head_kernel,
+                kernel_diffs=kernel_diffs,
+                sig_diffs=sig_diffs,
+                added_cells=added_cells,
+                declared_here=declared_here,
+                declared_shape_changed=declared_shape_changed,
+                body_exempts=body_exempts,
+                canonical_transition=canonical_transition)
             if args_obj.explain:
-                causes = []
-                if kernel_diffs:
-                    causes.append(
-                        "kernel or language_version changed between base and "
-                        "HEAD; re-execution may have used a different Python "
-                        "interpreter (3.11 -> 3.13) which alters repr() for "
-                        "floating-point values"
-                    )
-                if sig_diffs:
-                    causes.append(
-                        f"{len(sig_diffs)} code cells show float-array repr "
-                        "drift consistent with a NumPy 1.x -> 2.x upgrade or "
-                        "a cmath precision change; values are within 1 ULP "
-                        "but byte-text differs"
-                    )
+                causes = kernel_drift_measure.base_probable_causes(
+                    kernel_diffs, sig_diffs)
                 # #17185 : les deux causes ci-dessus nomment le MECANISME du
                 # drift, aucune ne dit OU est l'environnement a rejouer. Une
                 # serie qui epingle le sien obtient ici le pointeur vers son
                 # artefact, pour que « aligner l'env » ne se lise pas comme une
                 # introspection a faire soi-meme.
-                env_hint = canonical_env_hint(nb_path)
+                env_hint = canonical_env_hint(
+                    nb_path,
+                    base_language_version=base_kernel["language_version"])
                 if env_hint:
                     detail = [f"the series pins a canonical environment at "
                               f"`{env_hint['artifact']}`"]
@@ -833,16 +1112,27 @@ def _measure(base, args_obj):
                             f"requires-python {env_hint['requires_python']}")
                     if env_hint.get("numpy_pin"):
                         detail.append(env_hint["numpy_pin"])
-                    causes.append(
-                        " / ".join(detail)
-                        + "; re-executing under that environment keeps the "
-                          "committed repr stable, whereas a local interpreter "
-                          "reproduces this drift"
-                    )
+                    if env_hint.get("version_conflict"):
+                        causes.append(
+                            " / ".join(detail) + "; "
+                            + env_hint["version_conflict"]
+                            + " -- rebuild an interpreter of the base's "
+                              "major.minor that reproduces the pinned numpy, "
+                              "or document the drift (C.4)")
+                    else:
+                        causes.append(
+                            " / ".join(detail)
+                            + "; re-executing under that environment keeps the "
+                              "committed repr stable, whereas a local interpreter "
+                              "reproduces this drift")
                 finding["probable_causes"] = causes
             findings.append(finding)
 
-    return {"findings": findings, "base": base, "body_exempts": body_exempts,
+    return {"findings": findings, "output_added": output_added,
+            "non_reproducible_cells": non_reproducible,
+            "declaration_errors": declaration_errors_all,
+            "timing_warnings": timing_warnings,
+            "base": base, "body_exempts": body_exempts,
             "changed_notebooks": len(notebooks)}
 
 
@@ -869,6 +1159,34 @@ def _infrastructure_rc(result, as_json):
     return 1
 
 
+def _report_declarations(result):
+    """Emit the advisories: #29907 declarations, malformed markers, and
+    the #30675 undeclared-timing warnings.
+
+    A declaration is never a silent skip: every run says which cells were
+    treated as non-reproducible and why. A marker that exempts nothing
+    (unknown class, cell without id) is named here; it also makes the run
+    fail, so a typo surfaces in the PR that wrote it instead of at the next
+    re-execution, where it would look like an unexplained drift. The
+    #30675 timing warnings are non-blocking: they name the cells whose
+    source times without a marker, with the exact line to add.
+    """
+    for item in result.get("non_reproducible_cells", []):
+        print(f"  (advisory) {item['notebook']} cell {item['cell']}: "
+              f"declared non-reproducible ({item['class']}); "
+              f"signature shape unchanged.")
+    for err in result.get("declaration_errors", []):
+        print(f"[WARN] {err.get('notebook')} cell {err.get('cell')}: "
+              f"kernel-drift marker ignored -- {err['reason']}",
+              file=sys.stderr)
+    for item in result.get("timing_warnings", []):
+        print(f"  (advisory) {item['notebook']} cell {item['cell']} "
+              f"(code index {item['index']}): source times "
+              f"({', '.join(item['patterns'])}) without a "
+              f"`# kernel-drift:` marker -- add the line "
+              f"`{item['add_line']}`; the cell stays red until declared.")
+
+
 def main():
     """Defect 3 fix: parse argv once, build args, call _run ONCE."""
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
@@ -883,28 +1201,59 @@ def main():
     infra_rc = _infrastructure_rc(result, args.json)
     if infra_rc is not None:
         return infra_rc
+    if not args.json:
+        _report_declarations(result)
     findings = result["findings"]
+    decl_errors = result.get("declaration_errors") or []
 
     if args.json:
         # Defect 3: emit a SINGLE JSON document
         print(json.dumps(result, indent=2))
+        if decl_errors:
+            return 1
         return 0 if not findings or all(f.get("acknowledged") for f in findings) else 1
     else:
+        if decl_errors:
+            print(f"FAIL: {len(decl_errors)} invalid kernel-drift "
+                  f"declaration(s) -- a marker that exempts nothing is a "
+                  f"defect in the source, see the [WARN] lines above.",
+                  file=sys.stderr)
+            return 1
         if not findings:
             print(f"OK: 0 kernel-drift regression across "
                   f"{result.get('changed_notebooks', 0)} changed notebooks "
                   f"(base={result['base']}).")
             return 0
-        print(f"FAIL: kernel-drift regression in {len(findings)} notebook(s):",
+        # L'exemption C.4 (`## Diagnostic dérive`) vaut sur les DEUX chemins :
+        # un finding acknowledge n'est pas un echec -- le mode `--json` le
+        # respecte deja (l.1359). Le chemin texte l'annonçait et l'ignorait :
+        # il affichait « acknowledged » et rendait quand meme rc 1.
+        bloquants = [f for f in findings if not f.get("acknowledged")]
+        acquittes = [f for f in findings if f.get("acknowledged")]
+        if not bloquants:
+            print(f"OK: {len(acquittes)} kernel-drift regression(s) "
+                  f"acknowledged via ## Diagnostic dérive (exemption C.4), "
+                  f"base={result['base']}.")
+            return 0
+        print(f"FAIL: kernel-drift regression in {len(bloquants)} notebook(s):",
               file=sys.stderr)
-        for f in findings:
-            tag = " [ACKNOWLEDGED via ## Diagnostic dérive]" if f.get("acknowledged") else ""
-            print(f"  {f['notebook']}{tag}", file=sys.stderr)
+        for f in bloquants:
+            print(f"  {f['notebook']}", file=sys.stderr)
             for k in f["kernel_diffs"]:
                 print(f"    - {k}", file=sys.stderr)
             if f["signature_drift_cells"]:
                 print(f"    - float-signature drift on cells: "
                       f"{f['signature_drift_cells']}", file=sys.stderr)
+            if f.get("output_added_cells"):
+                print(f"    - (advisory) output added on cells: "
+                      f"{f['output_added_cells']}", file=sys.stderr)
+            if f.get("declared_shape_changed_cells"):
+                print(f"    - declared non-reproducible cell whose signature "
+                      f"shape changed: "
+                      f"{f['declared_shape_changed_cells']}", file=sys.stderr)
+        for f in acquittes:
+            print(f"  {f['notebook']} [ACKNOWLEDGED via ## Diagnostic dérive]",
+                  file=sys.stderr)
         return 1
 
 
@@ -923,17 +1272,34 @@ def main_with_args(argv):
     infra_rc = _infrastructure_rc(result, args.json)
     if infra_rc is not None:
         return infra_rc
+    if not args.json:
+        _report_declarations(result)
     findings = result["findings"]
+    decl_errors = result.get("declaration_errors") or []
     if args.json:
         # Single JSON emission
         print(json.dumps(result, indent=2))
+        if decl_errors:
+            return 1
         return 0 if not findings or all(f.get("acknowledged") for f in findings) else 1
+    if decl_errors:
+        print(f"FAIL: {len(decl_errors)} invalid kernel-drift declaration(s) -- "
+              f"a marker that exempts nothing is a defect in the source, see "
+              f"the [WARN] lines above.", file=sys.stderr)
+        return 1
     if not findings:
         print(f"OK: 0 kernel-drift regression across "
               f"{result.get('changed_notebooks', 0)} changed notebooks "
               f"(base={result['base']}).")
         return 0
-    print(f"FAIL: {len(findings)} drift(s)", file=sys.stderr)
+    # Meme exemption C.4 que le chemin texte de `main` : un finding
+    # acknowledge ne fait pas echouer (alignement sur le mode `--json`).
+    bloquants = [f for f in findings if not f.get("acknowledged")]
+    if not bloquants:
+        print(f"OK: {len(findings)} drift(s) acknowledged via "
+              f"## Diagnostic dérive (exemption C.4).")
+        return 0
+    print(f"FAIL: {len(bloquants)} drift(s)", file=sys.stderr)
     return 1
 
 

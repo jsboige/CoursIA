@@ -278,6 +278,43 @@ def test_failed_delete_is_reported_not_swallowed(monkeypatch):
     assert len(warnings) == 1 and "404" in warnings[0], warnings
 
 
+def test_remove_label_passes_check_so_failure_is_raised(monkeypatch):
+    """#22758 point 4 : sans `check=True`, l'`except CalledProcessError` de
+    `sweep` etait du code mort -- un retrait de label rate passait pour un
+    retrait reussi."""
+    seen = {}
+
+    def _run(cmd, **kwargs):
+        seen["check"] = kwargs.get("check")
+        if kwargs.get("check"):
+            raise rc.subprocess.CalledProcessError(1, cmd, stderr="HTTP 500")
+        raise AssertionError("remove_label doit passer check=True")
+
+    monkeypatch.setattr(rc.subprocess, "run", _run)
+    try:
+        rc.remove_label(4242, rc.LABEL_DEFAULT)
+    except rc.subprocess.CalledProcessError:
+        pass
+    else:
+        raise AssertionError("un retrait rate doit lever")
+    assert seen["check"] is True, "check=True est ce qui rend l'echec observable"
+
+
+def test_failed_removal_is_reported_and_not_counted_cleared(monkeypatch):
+    """`cleared` ne nomme que les PR dont le label est REELLEMENT parti."""
+    monkeypatch.setattr(rc, "fetch_open_prs", lambda threshold: [{"number": 4242}])
+    monkeypatch.setattr(rc, "classify", lambda pr, threshold: "clear")
+    monkeypatch.setattr(rc, "has_label", lambda number, label: True)
+
+    def _boom(number, label):
+        raise rc.subprocess.CalledProcessError(1, "gh pr edit", stderr="HTTP 500")
+
+    monkeypatch.setattr(rc, "remove_label", _boom)
+    result = rc.sweep(300, False, rc.LABEL_DEFAULT)
+    assert 4242 not in result["cleared"], result
+    assert any("4242" in e and "remove" in e for e in result["errors"]), result
+
+
 # ---------------------------------------------------------------------------
 # Second review surface : une passe emise en COMMENTAIRE d'issue (#16284).
 #
@@ -472,3 +509,31 @@ if __name__ == "__main__":
     test_bot_review_clears()
     test_legacy_classification_unknown_field_is_robust()
     print("All tests passed")
+
+
+def test_fork_pr_is_skipped_never_labelled_nor_commented(monkeypatch):
+    """#28872 : une PR de TP venue d'un fork ne recoit ni label ni
+    commentaire, et l'exclusion est comptee (`skipped_fork`)."""
+    fork = {**_pr(5000, 0), "number": 28184, "isCrossRepository": True}
+    internal = {**_pr(5000, 0), "number": 4242}
+    written: list[int] = []
+    monkeypatch.setattr(rc, "fetch_open_prs", lambda threshold: [fork, internal])
+    monkeypatch.setattr(rc, "add_label", lambda n, l: written.append(n))
+    monkeypatch.setattr(rc, "upsert_comment", lambda n, b: written.append(n) or [])
+    result = rc.sweep(rc.THRESHOLD_DEFAULT, dry_run=False, label=rc.LABEL_DEFAULT)
+    assert result["skipped_fork"] == 1
+    assert result["skipped_fork_numbers"] == [28184]
+    assert result["flagged"] == [4242]
+    assert written == [4242, 4242]  # label + commentaire, PR interne seule
+
+
+def test_internal_pr_still_flagged_by_sweep(monkeypatch):
+    internal = {**_pr(5000, 0), "number": 4242}
+    written: list[int] = []
+    monkeypatch.setattr(rc, "fetch_open_prs", lambda threshold: [internal])
+    monkeypatch.setattr(rc, "add_label", lambda n, l: written.append(n))
+    monkeypatch.setattr(rc, "upsert_comment", lambda n, b: written.append(n) or [])
+    result = rc.sweep(rc.THRESHOLD_DEFAULT, dry_run=False, label=rc.LABEL_DEFAULT)
+    assert result["skipped_fork"] == 0
+    assert result["flagged"] == [4242]
+    assert written == [4242, 4242]

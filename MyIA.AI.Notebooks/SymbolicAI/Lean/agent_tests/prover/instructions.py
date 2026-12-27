@@ -51,9 +51,13 @@ OUTILS PRINCIPAUX:
 2. file_read_lines(start, end) → lit le contexte autour du sorry (declaration, hyps)
 3. compile_probe_goal(line) → SI tu as besoin de re-extraire le but (rare)
 4. generate_tactics(goal) → suggestions tactiques heuristiques
-5. submit_tactic(tactic) → tente UNE tactique complete (fait l'edit + lake build)
+5. submit_tactic(tactic) → enregistre UNE tactique complete (tentative seulement :
+   cet appel ne modifie PAS le fichier et ne build pas). Le verificateur fait
+   l'edit + lake build a la fin de ton tour : termine ton tour juste apres
+   l'appel, sans rappeler compile() ni resoumettre la meme preuve.
 6. submit_decomposition(name, goal, sub_proof, main_proof) → introduit `have`
-7. compile() → check apres edit (build SUCCESS + sorry delta + axioms)
+7. compile() → check apres un edit par file_replace_sorry / file_replace_lines /
+   file_insert_lines (build SUCCESS + sorry delta + axioms)
 
 STRATEGIE D'ATTAQUE (du simple au structurel):
 1. Une-shot: rfl, decide, omega, simp, exact <lemme>
@@ -533,3 +537,50 @@ RÈGLES:
 - Propose VITE, même si incertain. L'essai coûte moins cher que la réflexion.
 - UTILISE le contexte d'historique pour ne pas répéter les erreurs
 """
+
+# #31453 (arbitrage coordinateur 12/12/2026, point 1): descriptif contre
+# prescriptif, deux prompts pour la meme cible. Le prompt descriptif est
+# l'hypothese Freehand (arXiv 2612.02442, Figure 5 p.10): sur les modeles
+# lower-tier un harnais prescriptif bat un prompt descriptif; sur les modeles
+# frontier l'inverse. La mesure A/B exige que les deux prompts existent et que
+# le defaut (prescriptif) reste INCHANGE: sans drapeau explicite, le harnais
+# se comporte exactement comme aujourd'hui (le meme texte est envoye).
+AUTONOMOUS_PROVER_INSTRUCTIONS_DESCRIPTIVE = """Prouveur autonome.
+
+But: remplacer le(s) sorry du fichier cible par une preuve complete, sans
+casser le reste du fichier. Le fichier doit compiler (lake build) et le
+nombre de sorry doit diminuer ou rester nul.
+
+Methodes a ta disposition:
+- Editer le fichier directement (file_replace_sorry remplace la ligne du
+  sorry; file_replace_lines remplace une plage).
+- Compiler pour verifier (compile(), compile_probe_goal(line) pour sonder un
+  but sans editer).
+- Lire le contexte: find_sorry_lines(), get_available_hypotheses(),
+  get_proof_state(), generate_tactics() pour des candidats de tactiques.
+
+Le choix des tactiques, la decomposition et l'ordre des essais sont a ta
+discression: observe le but, explore, propose, verifie. Un essai qui echoue
+est une information, pas une erreur.
+"""
+
+
+def autonomous_prover_instructions(mode: str | None = None) -> str:
+    """Return the autonomous-prover instructions for ``mode``.
+
+    ``mode=None`` reads the environment: ``PROVER_PROMPT_MODE`` with values
+    ``prescriptive`` (default) or ``descriptive``. An unrecognized value or an
+    empty env var falls back to the prescriptive prompt — the harness behaves
+    EXACTLY as before when the flag is absent (#31453, arbitration point 1:
+    "sans le drapeau, le harnais se comporte exactement comme aujourd'hui").
+
+    The prescriptive prompt is ``AUTONOMOUS_PROVER_INSTRUCTIONS``; the
+    descriptive one is ``AUTONOMOUS_PROVER_INSTRUCTIONS_DESCRIPTIVE``.
+    """
+    import os
+
+    if mode is None:
+        mode = os.environ.get("PROVER_PROMPT_MODE", "prescriptive")
+    if mode == "descriptive":
+        return AUTONOMOUS_PROVER_INSTRUCTIONS_DESCRIPTIVE
+    return AUTONOMOUS_PROVER_INSTRUCTIONS

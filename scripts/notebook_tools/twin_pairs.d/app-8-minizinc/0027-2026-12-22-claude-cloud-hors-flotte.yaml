@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: dca99bcc86f3ad0fa74b0769a78a3979498e0cfb
+csharp_sha: 0601186aab84083f4471c6ae70aed7cf93a26c32
+content_python_sha: 1242ee8b08d566e5eeafa51b8576e70ad38bf448cb1c6c1b932c0282fc2c719b
+content_csharp_sha: 4eade5842767e16c4f62c2034e328425d95ea0e69e3a60533b7bfdd58d55b202
+reason: Exécutable depuis tout dossier de lancement et avec un MiniZinc qui explique
+  ses échecs ; réexécuté sous Linux
+audit_kind: manual

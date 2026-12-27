@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: e1a274313836454e2a181d7f637d45a564c5b14b
+csharp_sha: d1213134cff4f37e4ac949d47dc4c280a234e022
+content_python_sha: 0686b6c25d68e6da1e9c6dcd190b1d77f0163e670a4afb5e27e8f49468523031
+content_csharp_sha: 31e1c564d42a62cb77782f8d026ccf3c7d2019fc7090e8961e8df0a488d6167a
+reason: 'main e1c027efd6 (#34317, sweep #23530) a retire uniquement la banniere discovery
+  .NET cote C# : 115 suppressions, 0 ajout, sources et execution_count identiques
+  entre e1c027efd6^ et e1c027efd6 (18 cellules comparees) ; cote Python inchange ;
+  fusion de origin/main propre'
+audit_kind: manual

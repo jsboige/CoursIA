@@ -528,7 +528,7 @@ def test_scrub_outputs_posix_checkout_root(tmp_path):
     """
     raw = (
         "Projet Lean (WSL) : /mnt/c/dev/CoursIA-2/MyIA.AI.Notebooks/"
-        "SymbolicAI/Lean/conway_lean\n"
+        "SymbolicAI/Lean/JeuDeLaVie/conway_lean\n"
     )
     p = _write_nb_with_output(tmp_path / "nb.ipynb", "setup()", raw)
     before = p.read_text(encoding="utf-8")
@@ -543,7 +543,7 @@ def test_scrub_outputs_posix_checkout_root(tmp_path):
     assert "/mnt/c/dev/CoursIA-2" not in out_text
     # the label + repo-relative tail survive
     assert "Projet Lean (WSL)" in out_text
-    assert "SymbolicAI/Lean/conway_lean" in out_text
+    assert "SymbolicAI/Lean/JeuDeLaVie/conway_lean" in out_text
     # source cell byte-identical
     assert json.loads(after)["cells"][0]["source"] == ["setup()"]
 
@@ -616,6 +616,112 @@ def test_scrub_outputs_repo_regex_does_not_span_newlines(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# --outputs mode: machine-local paths inside data["text/html"] payloads.
+# .NET Interactive ranges its exception payloads as display_data with a
+# text/html body, so a checkout-root path can sit in a COMMITTED output
+# while every text/plain stays clean (issue #21735: Sudoku-15-Infer-CSharp
+# passed ``--scan --outputs`` with 0 finding while carrying
+# ``D:\\Dev\\CoursIA-19240-abis\\...`` twice in cell 51's html payload).
+# ---------------------------------------------------------------------------
+
+def _write_nb_with_html_output(path, source_line, html_text, plain_text=None):
+    """Write a 1-cell notebook whose display_data output carries `html_text`
+    in data["text/html"] (the .NET Interactive exception channel)."""
+    data = {"text/html": [html_text]}
+    if plain_text is not None:
+        data["text/plain"] = [plain_text]
+    nb = {
+        "cells": [
+            {
+                "cell_type": "code",
+                "source": [source_line],
+                "outputs": [
+                    {"output_type": "display_data", "data": data, "metadata": {}}
+                ],
+                "execution_count": 51,
+                "metadata": {},
+            }
+        ],
+        "metadata": {},
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+    path.write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_find_output_defects_counts_html_leak_with_clean_plain(tmp_path):
+    """A machine path in data["text/html"] is DETECTED even when text/plain
+    is clean -- the exact #21735 defect shape (base Sudoku-15-Infer-CSharp
+    passed the canonical scan with 0 finding because only text/plain was
+    inspected)."""
+    p = _write_nb_with_html_output(
+        tmp_path / "nb.ipynb",
+        "var solve = new SudokuSolver();",
+        '<table class="netisi-ErrorTable"><tr><td>Unhandled exception. '
+        "System.IO.FileNotFoundException: Could not load file or assembly. "
+        "Path: D:\\Dev\\CoursIA-19240-abis\\MyIA.AI.Notebooks\\Sudoku\\"
+        "CompiledModels\\SudokuSolve.dll</td></tr></table>",
+        plain_text="System.IO.FileNotFoundException: file not found",
+    )
+    assert find_output_path_defects(str(p)) == 1
+
+
+def test_scrub_outputs_anonymizes_html_exception_payload(tmp_path):
+    """--outputs --apply replaces the checkout-root path inside the html
+    payload with <repo> and touches NOTHING else: the table markup, the
+    exception type, the repo-relative tail and the source cell all survive."""
+    p = _write_nb_with_html_output(
+        tmp_path / "nb.ipynb",
+        "var solve = new SudokuSolver();",
+        '<table class="netisi-ErrorTable"><tr><td>Unhandled exception. '
+        "System.IO.FileNotFoundException: Could not load file or assembly. "
+        "Path: D:\\Dev\\CoursIA-19240-abis\\MyIA.AI.Notebooks\\Sudoku\\"
+        "CompiledModels\\SudokuSolve.dll</td></tr></table>",
+    )
+    before = p.read_text(encoding="utf-8")
+
+    found, fixed = scrub_output_paths(str(p), apply=True)
+    assert found == 1
+    assert fixed >= 1
+
+    after = p.read_text(encoding="utf-8")
+    # parsed html payload: machine-local checkout root gone, tail + markup kept
+    html_after = "".join(
+        json.loads(after)["cells"][0]["outputs"][0]["data"]["text/html"]
+    )
+    assert "D:\\Dev\\CoursIA-19240-abis" not in html_after
+    assert "<repo>MyIA.AI.Notebooks\\Sudoku\\CompiledModels\\SudokuSolve.dll" in html_after
+    assert '<table class="netisi-ErrorTable">' in html_after
+    assert "System.IO.FileNotFoundException" in html_after
+    # source cell byte-identical
+    assert json.loads(after)["cells"][0]["source"] == ["var solve = new SudokuSolver();"]
+    # the ONLY change on disk is the checkout-root substring (JSON-doubled
+    # backslashes) -> <repo>
+    assert before.replace("D:\\\\Dev\\\\CoursIA-19240-abis\\\\", "<repo>") == after
+
+
+def test_scrub_outputs_html_ignores_docs_and_program_files_urls(tmp_path):
+    """Legit .NET URLs inside an html payload must NOT be touched: the
+    patterns require a home segment (Users/home) or a CoursIA checkout
+    segment, so docs.microsoft.com links and file:///C:/Program Files/...
+    runtime paths survive byte-identical (#21735 acceptance: lock it)."""
+    html = (
+        '<div>See <a href="https://docs.microsoft.com/en-us/dotnet/api/'
+        'system.io.filenotfoundexception">the docs</a>. Runtime resolved to '
+        '<code>file:///C:/Program Files/dotnet/shared/Microsoft.NETCore.App/'
+        '8.0.11/System.Private.CoreLib.dll</code></div>'
+    )
+    p = _write_nb_with_html_output(tmp_path / "nb.ipynb", "show()", html)
+    before = p.read_text(encoding="utf-8")
+
+    found, fixed = scrub_output_paths(str(p), apply=True)
+    assert found == 0
+    assert fixed == 0
+    assert p.read_text(encoding="utf-8") == before
+
+
+# ---------------------------------------------------------------------------
 # CLI contract: --apply accepts a LIST of paths (the pre-commit-hook wiring).
 # pre-commit runs `... scrub_papermill_paths.py --apply <file1> <file2> ...`
 # with pass_filenames: true, so the tool must fix every staged notebook in a
@@ -685,3 +791,126 @@ def test_cli_apply_requires_at_least_one_path(tmp_path):
     )
     assert r.returncode != 0
     assert "at least one argument" in r.stderr
+
+
+# ---------------------------------------------------------------------------
+# --stale-renames mode: RELATIVE papermill paths whose basename no longer
+# matches the notebook's own basename (notebook renamed after its last
+# papermill execution; issue #28165, 05-History reorganization). Opt-in:
+# the default mode must stay byte-identical on relative metadata.
+# ---------------------------------------------------------------------------
+
+def test_find_defects_stale_renames_flags_relative_basename_mismatch(tmp_path):
+    p = _write_nb(tmp_path / "05-1-GANs-Portraits-Moment-NFT.ipynb", pm={
+        "input_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    # Default mode: relative paths are clean.
+    assert find_papermill_defects(str(p)) == []
+    # Opt-in mode: the pre-rename basename is reported.
+    defects = find_papermill_defects(str(p), stale_renames=True)
+    assert [k for k, _ in defects] == ["output_path", "input_path"]
+    assert all(v == "05-0d-GANs-Portraits-Moment-NFT.ipynb" for _, v in defects)
+
+
+def test_find_defects_stale_renames_ignores_matching_basename(tmp_path):
+    p = _write_nb(tmp_path / "nb.ipynb", pm={
+        "input_path": "old/dir/nb.ipynb",
+        "output_path": "nb.ipynb",
+    })
+    # A relative path in a DIFFERENT directory but same basename is fine.
+    assert find_papermill_defects(str(p), stale_renames=True) == []
+
+
+def test_scrub_stale_renames_replaces_with_basename(tmp_path):
+    name = "05-3-CLIPasso-Semantic-Sketching.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "05-2-CLIPasso-Semantic-Sketching.ipynb",
+        "output_path": "05-2-exec.ipynb",
+        "duration": 1.5,
+    })
+    before = p.read_text(encoding="utf-8")
+
+    defects, fixed = scrub_notebook(str(p), apply=True, stale_renames=True)
+    assert len(fixed) == 2
+    after = p.read_text(encoding="utf-8")
+    pm = json.loads(after)["metadata"]["papermill"]
+    assert pm["input_path"] == name
+    assert pm["output_path"] == name
+    # duration preserved (no float coercion)
+    assert pm["duration"] == 1.5
+    # the ONLY change is the two substrings
+    assert before.replace(
+        "05-2-CLIPasso-Semantic-Sketching.ipynb", name,
+    ).replace("05-2-exec.ipynb", name) == after
+
+
+def test_scrub_stale_renames_default_mode_is_noop(tmp_path):
+    """Without the flag, a stale relative path is left byte-identical."""
+    name = "05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "05-1-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb",
+        "output_path": "05-1-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb",
+    })
+    before = p.read_text(encoding="utf-8")
+    defects, fixed = scrub_notebook(str(p), apply=True)
+    assert defects == []
+    assert fixed == []
+    assert p.read_text(encoding="utf-8") == before
+
+
+def test_scrub_stale_renames_combined_with_absolute(tmp_path):
+    """Absolute and stale-relative defects are fixed in the same pass."""
+    name = "nb.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "C:/Users/jsboi/Temp/old.ipynb",
+        "output_path": "renamed-elsewhere.ipynb",
+    })
+    defects, fixed = scrub_notebook(str(p), apply=True, stale_renames=True)
+    assert len(fixed) == 2
+    pm = _pm(p)
+    assert pm["input_path"] == name
+    assert pm["output_path"] == name
+
+
+def test_cli_scan_stale_renames_check_exit_code(tmp_path):
+    """--scan --stale-renames --check exits 1 when a stale path is found."""
+    # The CLI scan-all walks the repo's MyIA.AI.Notebooks root; instead we
+    # exercise the flag plumbing through --scan on a single file (same code
+    # path, no repo dependency). --check is not limited to --scan-all.
+    name = "05-1-GANs-Portraits-Moment-NFT.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-0d-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    r = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p), "--stale-renames"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r.returncode == 0, r.stderr
+    assert "DEFECT" in r.stdout
+    # With --check the same defect must make the scan fail.
+    r_check = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p), "--stale-renames", "--check"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r_check.returncode == 1, r_check.stderr
+    assert "DEFECT" in r_check.stdout
+    # Without the flag the same file scans clean (default mode unchanged).
+    r2 = subprocess.run(
+        [sys.executable, _SCRIPT, "--scan", str(p)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert r2.returncode == 0, r2.stderr
+    assert "DEFECT" not in r2.stdout
+
+
+def test_stale_renames_backslash_relative_path(tmp_path):
+    """A stale relative path with Windows separators is still detected."""
+    name = "05-1-GANs-Portraits-Moment-NFT.ipynb"
+    p = _write_nb(tmp_path / name, pm={
+        "input_path": "MyIA.AI.Notebooks\\GenAI\\Image\\05-0d-GANs-Portraits-Moment-NFT.ipynb",
+        "output_path": "05-1-GANs-Portraits-Moment-NFT.ipynb",
+    })
+    defects = find_papermill_defects(str(p), stale_renames=True)
+    assert defects == [("input_path", "MyIA.AI.Notebooks\\GenAI\\Image\\05-0d-GANs-Portraits-Moment-NFT.ipynb")]

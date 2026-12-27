@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 002ecbe27a4cf2317571508c787989eb4cab3114
+csharp_sha: 5cd113e59729e3815a84d9176a85a3bbe07f8be5
+content_python_sha: cba7a726beb5264df63adb2846206a8e09e130ad21a73696024e6e5ba8401ba6
+content_csharp_sha: ac9ff6ebfa5b5ff088dbcbbaae65499b5ecd69d886f27e9f85cc3ff1047d6cae
+rust_sha: ed02579efd20d34aad8118c81e5e5616134aa3cc
+content_rust_sha: 462f25f0db9d909655454c9e787561eadd9fdcf446cdee90da1aaedddc6f845e
+reason: 'Revue de #34408 du 24/12 14:16Z : la phrase de la cellule 11 du jumeau Rust
+  est corrigee (une ligne nouvelle tombe dans l''espace engendre par les r precedentes
+  avec probabilite 2^{r-n}, ce n''est pas la probabilite d''independance). Markdown
+  seul, aucune cellule de code ni sortie touchee ; le jumeau Python portait deja la
+  formulation correcte. Attestation renouvelee en dernier geste.'
+audit_kind: manual

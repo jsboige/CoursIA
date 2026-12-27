@@ -1,0 +1,11 @@
+- name: "Lean-10b-LeanDojo-v2-Pantograph C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Port pedagogique solver-free par conception : la source Python appelle LeanDojo-v2 et Pantograph, tandis que le jumeau C# déclare explicitement citer leurs sorties et ne recalcule que des agrégats sur le vecteur cité. Le C# ne prétend pas effectuer ces appels ; aucune capacité réelle n'est remplacée par un faux résultat."
+  known_differences:
+    - "Copie pédagogique déclarée, motif : comparer les concepts de traçage LeanDojo-v2, d'états Pantograph et de pipeline de preuve entre Python et C#, tout en rendant visible la frontière entre sorties Python citées et calcul .NET autonome."
+    - "Python exécute LeanDojo-v2, Pantograph et la compilation Lean ; C# BCL ne clone aucun dépôt, n'exécute ni Lean ni Pantograph, ne lit aucun export et recalcule uniquement min/max/total du vecteur de tactiques copié. Les états et la compilation sont des citations, pas une parité d'exécution."
+    - "Le notebook Python compte 14 cellules de code et 3 exercices ; le jumeau C# compte 10 cellules de code et 3 exercices stubbés. Les deux sorties sont autonomes et les différences de mécanique sont intentionnelles."

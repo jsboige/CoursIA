@@ -4,7 +4,7 @@ paths: "scripts/results/**"
 
 # Artefacts de resultats — barre de poids et convention hors-depot
 
-**Source** : issue #15890 (2026-09-13) — `scripts/results/m16_har_asymmetric_debiased_7asset.json` entre sur main a 7 800 634 o, 40x le plus gros artefact precedent du repertoire (193 333 o), ~37x les quatre suivants reunis. Depot public forke par ~95 projets etudiants qui clonent l'historique entier : le poids des resultats ne doit pas depasser le poids du cours.
+**Source** : issue #15890 (2026-09-13) — `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m16_har_asymmetric_debiased_7asset.json` entre sur main a 7 800 634 o, 40x le plus gros artefact precedent du repertoire (193 333 o), ~37x les quatre suivants reunis. Depot public forke par ~95 projets etudiants qui clonent l'historique entier : le poids des resultats ne doit pas depasser le poids du cours.
 
 ## Regle HARD 1 — barre : 512 000 octets par artefact NOUVEAU dans `scripts/results/`
 

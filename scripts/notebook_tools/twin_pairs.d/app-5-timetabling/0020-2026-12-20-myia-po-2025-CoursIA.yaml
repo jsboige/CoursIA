@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2025:CoursIA
+python_sha: bec11a63cea5170748b5325daa21caa0fc79d173
+csharp_sha: c26801804aa8112f4c99de37df163d06e1851cc8
+content_python_sha: d37868f6da5c9fbeb83b58c82ada9a146820cbb86baa2d6e4c338f600ab3e4f7
+content_csharp_sha: d8f7e5d206ac8c1e4bac2f3af088b333097629238f2f89897bd84d8df111fe4e
+reason: 'C# : clarification Markdown du retour arrière borné, sans objectif, et de
+  son contraste avec CP-SAT. Python sur la base de #33049 : objectif distinct, inchangé
+  dans cette PR. Code et sorties C# identiques à la base ; rendu non réévalué.'
+audit_kind: manual

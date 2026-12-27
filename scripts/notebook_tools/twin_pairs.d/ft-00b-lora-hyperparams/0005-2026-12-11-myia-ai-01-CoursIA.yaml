@@ -1,0 +1,16 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: 42a93d1c4a9e79adb1cbf5149d5cb5589b2a8d6f
+csharp_sha: f4d8392cee405bc408bf08cea27e3bd6f83b5b69
+content_python_sha: 516cf5b7e1764597b167e2bf1699a0467b43368c8bac9cfa0d0799a61839a0a7
+content_csharp_sha: 4d22a02ada5e74d6b69355faf0864ea9110369648a5e8ed5c6bf14c45b813cff
+reason: 'Relecture firsthand des deux cotes (myia-ai-01:CoursIA, 11/12) : le jumeau
+  Python gagne un quatrieme exemple guide (contribution etudiante creditee, PR #31553)
+  et un Exercice 2 remplace sur l''axe des rangs ; les sections 1 a 6 (mecanisme LoRA,
+  mini-tache, ablation r x alpha, table, baselines) restent identiques en contenu
+  et en structure, les lectures y sont re-epinglees sur une execution reelle (derive
+  numerique materielle, non structurelle). Le jumeau C# n''a pas ete modifie : il
+  garde trois exemples guides et son Exercice 2 d''origine ; l''ecart de structure
+  est declare dans known_differences (famille FT-00b) et le port C# de l''exemple
+  4 reste a faire.'
+audit_kind: manual

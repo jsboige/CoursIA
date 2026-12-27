@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 528bb42bf70fd07f6f16c80ce46a38e60f3180e6
+csharp_sha: cab8c50af9061c7df68148a0d6ebe091494afa3b
+content_python_sha: b281609e07ca534dda6c126f0bf46cbda52d04d7fd77758cee41aa993faae6cb
+content_csharp_sha: 35a6bdd5e138d6091485984a1c55341250258d812691a4c03a8684b517276dfd
+rust_sha: 0d0a22a4c6523b6fce02995cca39cf1aa06021a2
+content_rust_sha: 36dfd2136be388b8c3b23d2a5a2edc3f16a0db42ef913b4bd89e2e0af2133e0d
+reason: 'Relecture de la PR #34354 : corrections de markdown et de commentaires de
+  code seulement dans le carnet Rust (idiomes Python des indices d''exercices traduits
+  en Rust, prose du benchmark accordee a la sortie imprimee, emplacement de l''archive
+  rendu relatif) ; aucune ligne de code executee ni aucune sortie modifiee, attestations
+  renouvelees sur les nouvelles empreintes.'
+audit_kind: manual

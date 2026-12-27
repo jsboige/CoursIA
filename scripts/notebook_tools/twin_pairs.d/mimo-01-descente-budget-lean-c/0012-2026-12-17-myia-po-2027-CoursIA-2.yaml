@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2027:CoursIA-2
+python_sha: ac7be29dfa62e28dbaa07d02bcb248311a7afd3d
+csharp_sha: f65abaae1856e029e4d6ff0766473a64b644cbad
+content_python_sha: a69408bac9ec4d5952a0fa6e3247f5071d0726c044ad539640f5621c6ebcab90
+content_csharp_sha: f9c5ab1686655a0d9d0e091b80dd2fe7ab31bccc56b0518f7075f0812caa7d7a
+reason: 'Tranche 2 du dossier #32231 : reecriture markdown VERIF/ -> Verif/ sur les
+  deux cotes (Python et C#) ; aucune cellule code, aucune sortie touchee, meme motif
+  de chemin des deux cotes.'
+audit_kind: manual

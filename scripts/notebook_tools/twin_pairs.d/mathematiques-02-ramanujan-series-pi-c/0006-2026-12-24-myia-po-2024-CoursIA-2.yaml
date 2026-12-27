@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-2
+python_sha: df05273adaa8ea2c05b4fe04045880e6a8f39b30
+csharp_sha: ebb0ffb660f5d3c8478afe8a42f4684fb329149e
+content_python_sha: 563910be33ae5125219b22473deba77bff946fb6b6b90e1ac8e989eff9119f44
+content_csharp_sha: 5ac1c448fd76593ac134cea87d248a5816f8266bb91589525bade5d4046bed5b
+reason: '#34342 reparation CHANGES_REQUESTED : garde inatteignable precisionTravail
+  != 60 retiree, re-execution 21/21 0 erreur, strip_probe_banner applique ; jumeau
+  Python inchange (diff 2d0f651..HEAD : seul le carnet C#)'
+audit_kind: manual

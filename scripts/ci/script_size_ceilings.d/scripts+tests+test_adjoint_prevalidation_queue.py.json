@@ -1,0 +1,5 @@
+{
+  "path": "scripts/tests/test_adjoint_prevalidation_queue.py",
+  "lines": 1193,
+  "note": "Tests de la COUCHE DE DECISION de la file et de sa porte pile : le module `scripts/ci/adjoint_prevalidation_queue.py` (voir `scripts+ci+adjoint_prevalidation_queue.py.json`) et l'organe `scripts/check_adjoint_prevalidation.py` (voir `scripts+check_adjoint_prevalidation.py.json`). Ce fichier est EINGLE parce que la tranche T7 du 12/12 y ajoute 42 tests -- ceux de la PORTE PILE : il passe alors le plafond des 800 lignes des scripts neufs, et le cliquet doit le faire BAISSER des qu'il baisse (modele : les autres fichiers de tests epingles du registre, `scripts+tests+test_pr_provenance.py.json`). Les tests y sont PURS : aucune sonde ne parle au reseau, a git ou a l'horloge ; les deux MESURES de la porte pile (le patch-id d'un commit, le lien d'ancetre entre deux refs) sont factices."
+}

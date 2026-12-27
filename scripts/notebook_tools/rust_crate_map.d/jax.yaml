@@ -1,0 +1,10 @@
+bibliotheque: jax
+cote: python
+cibles:
+  - type: réécriture
+    description: Adam sur un gradient écrit à la main (`std`). Convient quand le gradient a une forme
+      fermée ; un grand modèle demande une nouvelle qualification.
+    amorce: t[i] -= 0.02 * (m[i] / (1.0 - 0.9f64.powi(k))) / ((v[i] / (1.0 - 0.999f64.powi(k))).sqrt()
+      + 1e-8);
+    preuve: docs/reference/rust-ecosystem-amorces.md#inference
+    source: docs/reference/rust-ecosystem-map.md

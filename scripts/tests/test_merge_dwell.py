@@ -985,10 +985,71 @@ def test_q67_date_et_sha_suivent_la_meme_remontee():
     assert when.isoformat().startswith("2026-09-07T09:00:00")
 
 
+# --- 7 bis. commit vide du cote PR (#26899, 2026-11-16) ------------------------
+
+def _empty_fetch(files=(), parent_tree="7ee0", compare="ahead", head="v1de"):
+    """Tete `v1de` = commit vide (files=[]) au-dessus de `c0de`, dernier commit
+    de contenu (09:00). `files=None` retire la cle ; `compare=None` rend la
+    comparaison illisible."""
+    def fetch(path):
+        if path == "repos/o/r/commits/m3rg3":
+            return _commit("m3rg3", "2026-11-16T15:17:00Z", ["v1de", "ba5e"],
+                           tree="7ee0")
+        if path == "repos/o/r/commits/v1de":
+            payload = _commit("v1de", "2026-11-16T15:13:00Z", ["c0de"],
+                              tree="7ee0")
+            if files is not None:
+                payload["files"] = list(files)
+            return payload
+        if path == "repos/o/r/commits/c0de":
+            return _commit("c0de", "2026-11-16T09:00:00Z", ["r00t"],
+                           tree=parent_tree)
+        if path == "repos/o/r/compare/ba5e...c0de":
+            if compare is None:
+                raise merge_dwell.DwellError("compare muet")
+            return {"status": compare}
+        raise AssertionError("chemin inattendu: " + path)
+    return fetch, head
+
+
+def _walk(fetch_head):
+    fetch, head = fetch_head
+    return merge_dwell.last_authoritative_sha(
+        "o/r", head, "ba5e", fetch=fetch, run_git=_git_proving("7ee0"))
+
+
+def test_26899_commit_vide_ne_rearme_pas_le_plancher():
+    fetch, head = _empty_fetch()
+    assert _walk((fetch, head)) == "c0de"
+    when = merge_dwell.last_authoritative_committed_at(
+        "o/r", head, "ba5e", fetch=fetch, run_git=_git_proving("7ee0"))
+    assert when.isoformat().startswith("2026-11-16T09:00:00")
+
+
+def test_26899_rafraichissement_puis_commit_vide_comme_sur_la_pr():
+    # la forme exacte de #26899 : fusion de main au-dessus du commit vide
+    assert _walk(_empty_fetch(head="m3rg3")) == "c0de"
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"files": [{"filename": "a.py"}]},  # commit de contenu
+    {"files": None},                     # preuve absente
+    {"parent_tree": "d1ff"},             # arbre du parent different
+    {"compare": "behind"},               # parent sur la base : pas cote PR
+    {"compare": "identical"},
+    {"compare": None},                   # comparaison illisible
+])
+def test_26899_sans_les_trois_preuves_le_commit_se_mesure(kwargs):
+    assert _walk(_empty_fetch(**kwargs)) == "v1de"
+
+
 # --- 8. #18686 -- le label merge-dwell-waived ne joue que si main est rouge --
 
 def _pr_with_label_fetch(workflow_runs=None, red_read_fails=False,
-                          workflow_runs_by_yml=None):
+                          workflow_runs_by_yml=None, main_check_runs=None,
+                          head_check_runs=None, earlier_commits=None,
+                          earlier_check_runs=None, main_history=None,
+                          history_check_runs=None):
     """Fetch fake pour une PR JEUNE (tete a 11:55, NOW=12:00) portant le label.
 
     `workflow_runs` : liste de dict workflow-runs sur `main` pour le workflow
@@ -997,6 +1058,21 @@ def _pr_with_label_fetch(workflow_runs=None, red_read_fails=False,
 
     `red_read_fails` : la lecture de la couleur de main leve DwellError
     (API muette) pour le workflow canonique.
+
+    `main_check_runs` / `head_check_runs` (#22085) : check-runs de la tete de
+    `main` et de la tete de la PR. Defaut vide = aucune preuve de reparation,
+    donc la seconde voie reste fermee : les tests de #18686/#18790 gardent
+    exactement le verdict qu'ils mesuraient.
+
+    `earlier_commits` / `earlier_check_runs` (review 5622234166) : commits
+    anterieurs de la PR et leurs check-runs par sha -- la mesure reelle des
+    organes PR-only, qui n'ont AUCUN check-run sur main. Defaut vide.
+
+    `main_history` / `history_check_runs` (#32470) : l'historique de la
+    branche par defaut (les SHA, du plus recent au plus ancien) et les
+    check-runs de ces commits -- la lecture au GRAIN DU CHECK-RUN, celle de
+    la sentinelle `main-red`. Defaut vide = aucun commit juge, donc cette
+    lecture ne prouve rien.
     """
     by_yml = dict(workflow_runs_by_yml or {})
     if workflow_runs is not None and "scripts-tests.yml" not in by_yml:
@@ -1010,6 +1086,22 @@ def _pr_with_label_fetch(workflow_runs=None, red_read_fails=False,
             }
         if path == "repos/o/r/commits/abc":
             return {"commit": {"committer": {"date": "2026-09-07T11:55:00Z"}}}
+        if path == "repos/o/r/commits/main/check-runs?per_page=100":
+            return {"check_runs": list(main_check_runs or [])}
+        if path == "repos/o/r/commits/abc/check-runs?per_page=100":
+            return {"check_runs": list(head_check_runs or [])}
+        # #32470 : l'historique de la branche par defaut et les check-runs
+        # de ses commits (le grain de la sentinelle `main-red`).
+        if path == "repos/o/r/commits?sha=main&per_page=20":
+            return [{"sha": s} for s in (main_history or [])]
+        for sha, runs in (history_check_runs or {}).items():
+            if path == "repos/o/r/commits/{}/check-runs?per_page=100".format(sha):
+                return {"check_runs": list(runs)}
+        if path == "repos/o/r/pulls/42/commits?per_page=10":
+            return [{"sha": s} for s in (earlier_commits or [])]
+        for sha, runs in (earlier_check_runs or {}).items():
+            if path == "repos/o/r/commits/{}/check-runs?per_page=100".format(sha):
+                return {"check_runs": list(runs)}
         if path == "repos/o/r":
             if red_read_fails:
                 raise merge_dwell.DwellError("repos muet")
@@ -1244,6 +1336,12 @@ def test_18796_workflow_direct_run_success_ne_leve_pas():
             return {"commit": {"committer": {"date": head_at}}}
         if path == "repos/o/r":
             return {"default_branch": "main"}
+        if path == "repos/o/r/commits/main/check-runs?per_page=100":
+            return {"check_runs": []}
+        if path == "repos/o/r/commits/abc/check-runs?per_page=100":
+            return {"check_runs": []}
+        if path == "repos/o/r/pulls/42/commits?per_page=10":
+            return []
         if path == (
             "repos/o/r/actions/workflows/scripts-tests.yml/runs"
             "?branch=main&event=push&status=completed&per_page=10"
@@ -1273,3 +1371,1007 @@ def test_18796_workflow_direct_aucun_run_ne_leve_pas():
     )
     assert ok is False
     assert "condition non remplie" in msg
+
+
+# --- 9. #22085 -- la PR qui REPARE un rouge de main derive son plancher ----
+#
+# Le cas fondateur est #22018 : `Live-read freshness` rouge (organe qui ne
+# tourne que sur pull_request) bloquait toutes les PRs de carnet, et la PR qui
+# le reparait a quand meme du attendre 120 min -- `MAIN_RED_WORKFLOWS` ne le
+# couvrait pas.
+#
+# Review 5622234166 : un organe PR-only n'a AUCUN check-run a la tete de main
+# (12 push-organs mesures, aucun Live-read freshness). Les fixtures de main ne
+# portent donc QUE des organes push ; le rouge d'un organe PR-only se mesure
+# aux commits ANTERIEURS de la PR qui l'a repare.
+#
+# La seconde voie n'ouvre PAS la derogation au label seul : elle exige la
+# preuve, a la tete de la PR et POSTERIEURE au rouge.
+
+_MAIN_RED_PUSH = {
+    "id": 90001,
+    "name": "Build Quarto site",
+    "conclusion": "failure",
+    "started_at": "2026-10-22T08:20:00Z",
+}
+_HEAD_GREEN_PUSH = {
+    "id": 90002,
+    "name": "Build Quarto site",
+    "conclusion": "success",
+    "started_at": "2026-10-22T11:00:00Z",
+}
+_MAIN_RED_LIVE_READ = {
+    "id": 90051,
+    "name": "Live-read freshness",
+    "conclusion": "failure",
+    "started_at": "2026-10-22T08:20:00Z",
+}
+_HEAD_GREEN_LIVE_READ = {
+    "id": 90052,
+    "name": "Live-read freshness",
+    "conclusion": "success",
+    "started_at": "2026-10-22T11:00:00Z",
+}
+
+
+def test_22085_cas_22018_la_pr_qui_repare_le_rouge_est_derogee():
+    """Cas #22018 rejoue en forme REELLE (review 5622234166, point 1) : la
+    tete de main ne porte QUE des organes push, tous verts -- le rouge de
+    `Live-read freshness` (organe PR-only) se voit au commit ANTERIEUR de la
+    PR ; la tete le rend vert, posterieurement -> derogation acceptee."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[dict(_HEAD_GREEN_PUSH, id=90061)],
+            head_check_runs=[_HEAD_GREEN_LIVE_READ],
+            earlier_commits=["0ld5ha0"],
+            earlier_check_runs={"0ld5ha0": [_MAIN_RED_LIVE_READ]},
+        ),
+    )
+    assert ok is True, "la PR repare le rouge : le plancher doit lever"
+    assert "dwell leve par le label" in msg
+    assert "Live-read freshness" in msg, (
+        "le motif doit nommer l'organe repare, pas une couleur globale"
+    )
+    assert "commit anterieur de la PR" in msg, (
+        "la provenance du rouge doit etre nommee : organe PR-only, mesure "
+        "au passe de la PR -- pas une couleur de main inexistante"
+    )
+
+
+def test_22085_organe_push_rouge_sur_main_repare_a_la_tete():
+    """Segment push : un organe qui tourne sur `push` est bien rouge a la
+    tete de main (il y existe), la PR le rend vert posterieurement."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[_MAIN_RED_PUSH],
+            head_check_runs=[_HEAD_GREEN_PUSH],
+        ),
+    )
+    assert ok is True
+    assert "Build Quarto site" in msg
+    assert "tete de main" in msg
+
+
+def test_22085_vert_anterieur_au_rouge_ne_prouve_rien():
+    """Review 5622234166, point 2 : une PR dont la jambe a tourne AVANT le
+    rouge porte un success anterieur -- ce n'est pas une reparation."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[dict(_MAIN_RED_PUSH,
+                                  started_at="2026-10-22T11:30:00Z")],
+            head_check_runs=[dict(_HEAD_GREEN_PUSH,
+                                  started_at="2026-10-22T11:00:00Z")],
+        ),
+    )
+    assert ok is False, (
+        "le vert de la tete (11:00) est ANTERIEUR au rouge de main (11:30) : "
+        "la derogation ne doit pas s'ouvrir"
+    )
+    assert "condition non remplie" in msg
+
+
+def test_22085_rouge_pr_only_sans_vert_a_la_tete_refuse():
+    """Organe PR-only rouge au passe de la PR, mais la tete ne le rend pas
+    vert (encore rouge) -> plancher garde."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[],
+            head_check_runs=[dict(_MAIN_RED_LIVE_READ, id=90053,
+                                  started_at="2026-10-22T11:00:00Z")],
+            earlier_commits=["0ld5ha0"],
+            earlier_check_runs={"0ld5ha0": [_MAIN_RED_LIVE_READ]},
+        ),
+    )
+    assert ok is False
+    assert "condition non remplie" in msg
+
+
+def test_22085_pagination_le_nom_preuve_en_page_2_est_lu():
+    """Review 5622234166, point 3 : la tete d'une PR de carnets porte 129
+    check-runs ; sans pagination, le nom-preuve en page 2 fermait la voie
+    a tort, precisement sur la population visee."""
+    filler = [
+        {"id": 91000 + i, "name": "jambe-{}".format(i),
+         "conclusion": "success", "started_at": "2026-10-22T10:00:00Z"}
+        for i in range(128)
+    ]
+    pages = {
+        "repos/o/r/commits/abc/check-runs?per_page=100": {
+            "check_runs": filler[:100],
+        },
+        "repos/o/r/commits/abc/check-runs?per_page=100&page=2": {
+            "check_runs": filler[100:] + [_HEAD_GREEN_PUSH],
+        },
+        "repos/o/r/commits/main/check-runs?per_page=100": {
+            "check_runs": [_MAIN_RED_PUSH],
+        },
+    }
+
+    def fetch(path):
+        if path == "repos/o/r/pulls/42":
+            return {"labels": [{"name": merge_dwell.WAIVER_LABEL}],
+                    "base": {"sha": "ba5e0000"}}
+        if path == "repos/o/r/commits/abc":
+            return {"commit": {"committer": {"date": "2026-09-07T11:55:00Z"}}}
+        if path == "repos/o/r":
+            return {"default_branch": "main"}
+        if path == "repos/o/r/pulls/42/commits?per_page=10":
+            return []
+        if path in pages:
+            return pages[path]
+        if path == (
+            "repos/o/r/actions/workflows/scripts-tests.yml/runs"
+            "?branch=main&event=push&status=completed&per_page=10"
+        ):
+            return {"workflow_runs": []}
+        raise AssertionError("chemin inattendu: " + path)
+
+    ok, msg = merge_dwell.check("o/r", "abc", 42, 120.0, now=NOW, fetch=fetch)
+    assert ok is True, (
+        "le nom-preuve vit en page 2 (129e check-run) : la voie doit s'ouvrir"
+    )
+    assert "Build Quarto site" in msg
+
+
+def test_22085_temoin_negatif_pr_non_reparatrice_refusee():
+    """Meme label, meme main rouge, mais la PR ne repare rien (l'organe est
+    encore rouge a sa tete) -> plancher applique. C'est ce temoin qui
+    interdit d'ouvrir la derogation a n'importe quelle PR quand main est
+    rouge quelque part."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[_MAIN_RED_PUSH],
+            head_check_runs=[dict(_MAIN_RED_PUSH,
+                                  id=90003,
+                                  started_at="2026-10-22T11:00:00Z")],
+        ),
+    )
+    assert ok is False
+    assert "condition non remplie" in msg
+    assert msg.startswith("tete du 2026-09-07T11:55:00Z")
+
+
+def test_22085_organe_absent_a_la_tete_de_la_pr_ne_prouve_rien():
+    """Fail-closed : un organe rouge sur main qui n'a AUCUN check-run a la
+    tete de la PR (workflow path-filtre, PR qui ne le declenche pas) n'est
+    pas une preuve de reparation."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[_MAIN_RED_PUSH],
+            head_check_runs=[],
+        ),
+    )
+    assert ok is False
+    assert "condition non remplie" in msg
+
+
+def test_22085_main_vert_les_check_runs_ne_derogent_pas():
+    """Controle negatif : aucun organe rouge sur main -> la seconde voie ne
+    peut rien ouvrir, meme si la tete de la PR est entierement verte."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[dict(_MAIN_RED_PUSH, conclusion="success")],
+            head_check_runs=[_HEAD_GREEN_LIVE_READ],
+        ),
+    )
+    assert ok is False
+    assert "condition non remplie" in msg
+
+
+def test_22085_pli_latest_wins_sur_les_check_runs():
+    """Un rouge PERIME (supersede par un vert plus recent) sur la tete de la
+    PR ne doit pas fermer la derogation, et un rouge perime sur main ne doit
+    pas l'ouvrir : le pli se fait par `started_at`, comme #16765."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW,
+        fetch=_pr_with_label_fetch(
+            workflow_runs_by_yml={"scripts-tests.yml": []},
+            main_check_runs=[
+                dict(_MAIN_RED_PUSH, id=90010,
+                     started_at="2026-10-22T09:00:00Z"),
+                dict(_MAIN_RED_PUSH, id=90011,
+                     started_at="2026-10-22T07:00:00Z"),
+            ],
+            head_check_runs=[
+                dict(_HEAD_GREEN_PUSH, id=90020,
+                     started_at="2026-10-22T10:00:00Z"),
+                # tentative rouge SUPERSEDEE par le vert ci-dessus
+                dict(_MAIN_RED_PUSH, id=90021,
+                     started_at="2026-10-22T09:30:00Z"),
+            ],
+        ),
+    )
+    assert ok is True
+    assert "Build Quarto site" in msg
+
+
+def test_22085_couleur_illisible_ne_deroge_pas():
+    """Fail-closed conserve : une lecture de check-runs qui leve laisse le
+    plancher en place -- une couleur illisible ne vaut pas vert."""
+    def fetch(path):
+        if path == "repos/o/r/pulls/42":
+            return {"labels": [{"name": merge_dwell.WAIVER_LABEL}],
+                    "base": {"sha": "ba5e0000"}}
+        if path == "repos/o/r/commits/abc":
+            return {"commit": {"committer": {"date": "2026-09-07T11:55:00Z"}}}
+        if path == "repos/o/r":
+            return {"default_branch": "main"}
+        if path.startswith("repos/o/r/actions/workflows/"):
+            return {"workflow_runs": []}
+        raise merge_dwell.DwellError("check-runs muets")
+
+    ok, msg = merge_dwell.check("o/r", "abc", 42, 120.0, now=NOW,
+                                fetch=fetch)
+    assert ok is False
+    assert "condition non remplie" in msg
+
+
+# ---------------------------------------------------------------------------
+# #23089 -- un `fetch --depth=1` ne rend jamais superficiel un depot complet
+#
+# Le chemin est prove sur un clone REEL (bare origin local + clone), pas sur
+# un faux `run_git` : c'est le comportement de git qu'il faut epingler.
+# ---------------------------------------------------------------------------
+def _disposable_repo(tmp_path):
+    """(origin bare, clone complet, sha absent du clone).
+
+    Le clone est `--single-branch` : le commit du cote `side` n'y est pas,
+    donc `_ensure_commit_present` declenche vraiment un fetch.
+    """
+    origin = tmp_path / "origin.git"
+    work = tmp_path / "work"
+    _git_ok(_git(tmp_path, "init", "--bare", "-b", "main", str(origin)), "init bare")
+    work.mkdir()
+    _git_ok(_git(work, "init", "-b", "main"), "init work")
+    _git_ok(_git(work, "config", "user.email", "t@t.invalid"), "config email")
+    _git_ok(_git(work, "config", "user.name", "t"), "config name")
+    (work / "a.txt").write_text("1\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "a.txt"), "add a.txt")
+    _git_ok(_git(work, "commit", "-m", "c1"), "commit c1")
+    _git_ok(_git(work, "remote", "add", "origin", str(origin)), "remote add")
+    _git_ok(_git(work, "push", "-q", "origin", "main"), "push main")
+    _git_ok(_git(work, "checkout", "-q", "-b", "side"), "checkout side")
+    (work / "s.txt").write_text("s\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "s.txt"), "add s.txt")
+    _git_ok(_git(work, "commit", "-m", "side"), "commit side")
+    side = _git(work, "rev-parse", "HEAD").stdout.strip()
+    _git_ok(_git(work, "push", "-q", "origin", "side"), "push side")
+    _git_ok(_git(work, "checkout", "-q", "main"), "checkout main")
+    _git_ok(_git(work, "branch", "-q", "-D", "side"), "branch -D side")
+    clone = tmp_path / "clone"
+    _git_ok(
+        _git(
+            tmp_path, "clone", "-q", "--single-branch", "--branch", "main",
+            origin.as_uri(), str(clone),
+        ),
+        "clone complet",
+    )
+    _git_ok(_git(clone, "config", "user.email", "t@t.invalid"), "config email clone")
+    _git_ok(_git(clone, "config", "user.name", "t"), "config name clone")
+    return origin, clone, side
+
+
+def _spy(calls):
+    def run_git(args):
+        calls.append(list(args))
+        return merge_dwell._default_run_git(args)
+    return run_git
+
+
+def _fetches(calls):
+    return [c for c in calls if c and c[0] == "fetch"]
+
+
+def test_un_clone_complet_reste_complet_apres_ensure_commit_present(
+    tmp_path, monkeypatch
+):
+    """#23089, controle POSITIF : un clone complet ne doit jamais devenir
+    superficiel parce qu'un parent absent a ete ramene.
+
+    Le fetch `--depth=1` cree une borne : le depot passe shallow alors que
+    son historique etait complet, et les calculs `main..tete` voient alors des
+    commits deja merges comme « propres » (faux « stack top », #22244 et
+    #22252 rendues BLOCKED sur des squash deja merges le 2026-10-28).
+    """
+    _origin, clone, side = _disposable_repo(tmp_path)
+    monkeypatch.chdir(clone)
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "false"
+    calls: list[list[str]] = []
+    merge_dwell._ensure_commit_present(side, _spy(calls))
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "false"
+    fetches = _fetches(calls)
+    assert fetches, "le commit absent aurait du ete ramene"
+    assert "--depth" not in fetches[0], fetches[0]
+
+
+def test_un_clone_tronque_conserve_le_fetch_en_depth_1(tmp_path, monkeypatch):
+    """#23089 : le checkout du gate est shallow PAR CONSTRUCTION -- son
+    comportement ne change pas (le fetch reste en `--depth=1`, c'est la
+    seule maniere de ramener un commit sans telecharger son histoire)."""
+    origin, _clone, side = _disposable_repo(tmp_path)
+    shallow = tmp_path / "shallow-clone"
+    _git_ok(
+        _git(
+            tmp_path, "clone", "-q", "--depth=1", "--single-branch",
+            "--branch", "main", origin.as_uri(), str(shallow),
+        ),
+        "clone superficiel",
+    )
+    monkeypatch.chdir(shallow)
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+    calls: list[list[str]] = []
+    merge_dwell._ensure_commit_present(side, _spy(calls))
+    fetches = _fetches(calls)
+    assert fetches, "le commit absent aurait du ete ramene"
+    assert "--depth=1" in fetches[0], fetches[0]
+
+
+def test_des_bornes_etrangeres_ne_declenchent_pas_le_fetch_en_depth_1(
+    tmp_path, monkeypatch
+):
+    """#23089 (precision du coordinateur, mesuree sur ai-01) : un
+    `.git/shallow` qui ne porte que des bornes ETRANGERES a l'historique de
+    la base ne tronque PAS cet historique.
+
+    Le booleen `is-shallow-repository` reste `true` en permanence dans cet
+    etat -- une garde fondee sur ce booleen seul ne protegerait rien. Le
+    predicat mesure donc l'ANCESTRE de la base, pas le booleen.
+    """
+    _origin, clone, side = _disposable_repo(tmp_path)
+    monkeypatch.chdir(clone)
+    (clone / ".git" / "shallow").write_text(side + "\n", encoding="utf-8")
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+    assert merge_dwell.base_history_truncated() is False
+    calls: list[list[str]] = []
+    merge_dwell._ensure_commit_present(side, _spy(calls))
+    fetches = _fetches(calls)
+    assert fetches, "le commit absent aurait du ete ramene"
+    assert "--depth" not in fetches[0], fetches[0]
+
+
+def test_le_predicat_dit_tronque_quand_la_borne_tranche_la_base(
+    tmp_path, monkeypatch
+):
+    """Controle negatif du predicat : une borne qui EST un ancetre de la
+    base tronque reellement l'historique de la base -- c'est elle qui doit
+    etre vue, sinon la porte pile mesurerait sur une histoire incomplete."""
+    origin, _clone, side = _disposable_repo(tmp_path)
+    shallow = tmp_path / "shallow-clone"
+    _git(
+        tmp_path, "clone", "-q", "--depth=1", "--single-branch",
+        "--branch", "main", origin.as_uri(), str(shallow),
+    )
+    monkeypatch.chdir(shallow)
+    assert merge_dwell.base_history_truncated() is True
+    # la borne declaree n'est pas un ancetre de la base : le predicat dit
+    # non, meme avec un `.git/shallow` non vide.
+    (shallow / ".git" / "shallow").write_text(side + "\n", encoding="utf-8")
+    assert merge_dwell.base_history_truncated() is False
+
+
+def test_les_racines_shallow_mortes_sont_retirees(tmp_path, monkeypatch):
+    """#23089 : une racine shallow que aucune ref ne contient et dont le
+    parent est absent du depot ne masque rien -- elle rend pourtant le depot
+    "shallow" en permanence (le booleen `is-shallow-repository` reste
+    `true`), et toute garde fondee sur ce booleen croit l'historique tronque.
+
+    Le retrait ne change ni les refs ni l'historique de la base : seule la
+    reponse "shallow" du depot change.
+    """
+    origin, clone, _side = _disposable_repo(tmp_path)
+    # un commit etranger a l'historique de main, dont le parent n'existe pas
+    # dans le depot : c'est la signature d'un `fetch --depth=1` d'un SHA
+    # etranger (le defaut que #23089 corrige).
+    work = tmp_path / "work"
+    _git_ok(_git(work, "checkout", "-q", "-b", "orphan"), "checkout orphan")
+    _git_ok(_git(work, "checkout", "-q", "--orphan", "orpheline"), "orphan")
+    _git_ok(_git(work, "rm", "-rq", "--cached", "."), "rm cached")
+    (work / "o.txt").write_text("o\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o.txt"), "add o.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline"), "commit orpheline")
+    # un second commit : son parent (la racine orpheline) n'existe pas dans
+    # le clone, qui nefetchera que lui.
+    (work / "o2.txt").write_text("o2\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o2.txt"), "add o2.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline 2"), "commit orpheline 2")
+    _git_ok(_git(work, "push", "-q", "origin", "orpheline"), "push orpheline")
+    foreign = _git(work, "rev-parse", "HEAD").stdout.strip()
+    monkeypatch.chdir(clone)
+    _git_ok(_git(clone, "fetch", "--depth=1", "--quiet", "origin", foreign),
+            "fetch etranger")
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+    before = _git(clone, "for-each-ref", "--format=%(refname)").stdout
+    main_before = _git(clone, "rev-list", "--count",
+                       "refs/remotes/origin/main").stdout.strip()
+    dead = merge_dwell.prune_dead_shallow_roots()
+    assert dead == [foreign]
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "false"
+    after = _git(clone, "for-each-ref", "--format=%(refname)").stdout
+    assert after == before, "le retrait ne doit toucher aucune ref"
+    assert _git(clone, "rev-list", "--count",
+                "refs/remotes/origin/main").stdout.strip() == main_before
+
+
+def test_une_racine_shallow_vivante_n_est_pas_retiree(tmp_path, monkeypatch):
+    """Controle negatif : la racine d'un clone superficiel legitime (le tip
+    de `main`, contenu par `origin/main`) est VIVANTE -- elle tronque
+    reellement l'historique de la base. Le retrait ne la touche pas."""
+    origin, _clone, _side = _disposable_repo(tmp_path)
+    shallow = tmp_path / "shallow-clone"
+    _git_ok(
+        _git(
+            tmp_path, "clone", "-q", "--depth=1", "--single-branch",
+            "--branch", "main", origin.as_uri(), str(shallow),
+        ),
+        "clone superficiel",
+    )
+    monkeypatch.chdir(shallow)
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+    assert merge_dwell.prune_dead_shallow_roots() == []
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+
+
+def _foreign_shallow_boundary(tmp_path, origin, clone):
+    """Cree dans `clone` une racine shallow dont le parent est ABSENT, et
+    renvoie son sha.
+
+    C'est la signature d'un `fetch --depth=1 <sha>` d'un commit etranger a
+    l'historique local (#23089) : le parent du commit n'est pas dans le
+    depot, et aucune ref locale ne contient le commit (un fetch par sha
+    n'ecrit que `FETCH_HEAD`, que `for-each-ref` ne voit pas).
+    """
+    work = tmp_path / "work"
+    _git_ok(_git(work, "checkout", "-q", "--orphan", "orpheline"), "orphan")
+    _git_ok(_git(work, "rm", "-rq", "--cached", "."), "rm cached")
+    (work / "o.txt").write_text("o\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o.txt"), "add o.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline"), "commit orpheline")
+    (work / "o2.txt").write_text("o2\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o2.txt"), "add o2.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline 2"), "commit orpheline 2")
+    _git_ok(_git(work, "push", "-q", "origin", "orpheline"), "push orpheline")
+    foreign = _git(work, "rev-parse", "HEAD").stdout.strip()
+    _git_ok(
+        _git(clone, "fetch", "--depth=1", "--quiet", "origin", foreign),
+        "fetch etranger",
+    )
+    return foreign
+
+
+def test_une_borne_atteinte_par_un_head_detache_survit(tmp_path, monkeypatch):
+    """#23110 : une borne atteinte par un HEAD DETACHE, sans aucune ref ni
+    aucune entree de reflog, n'est PAS morte.
+
+    Le critere d'avant ne regardait que `for-each-ref` : il la declarait morte
+    et la retirait du `.git/shallow`, coupant le parcours d'historique que ce
+    HEAD porte encore. Le HEAD detache est le seul temoin laisse par le
+    scenario, donc c'est bien le critere elargi qui le sauve.
+    """
+    origin, clone, _side = _disposable_repo(tmp_path)
+    foreign = _foreign_shallow_boundary(tmp_path, origin, clone)
+    monkeypatch.chdir(clone)
+    _git_ok(_git(clone, "checkout", "-q", "--detach", foreign), "detach")
+    _git_ok(
+        _git(clone, "reflog", "expire", "--expire=now", "--all"),
+        "expire reflogs",
+    )
+    assert _git(
+        clone, "for-each-ref", "--contains", foreign, "--format=%(refname)"
+    ).stdout.strip() == ""
+    assert merge_dwell.prune_dead_shallow_roots() == []
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+
+
+def test_une_borne_atteinte_par_le_head_d_un_worktree_lie_survit(
+    tmp_path, monkeypatch
+):
+    """#23110 : une borne atteinte par le HEAD d'un worktree LIE survit.
+
+    Ni les refs, ni le HEAD du depot courant, ni les reflogs n'atteignent
+    cette borne : seul `git worktree list --porcelain` (et le `rev-parse HEAD`
+    du worktree) la voit. C'est le troisieme temoin demande par la reserve.
+    """
+    origin, clone, _side = _disposable_repo(tmp_path)
+    foreign = _foreign_shallow_boundary(tmp_path, origin, clone)
+    monkeypatch.chdir(clone)
+    linked = tmp_path / "linked"
+    _git_ok(
+        _git(clone, "worktree", "add", "--detach", str(linked), foreign),
+        "worktree add --detach",
+    )
+    _git_ok(
+        _git(clone, "reflog", "expire", "--expire=now", "--all"),
+        "expire reflogs",
+    )
+    # Le reflog du worktree lie vit dans son propre gitdir : il faut le
+    # retirer aussi pour que le HEAD du worktree soit le seul temoin.
+    for logs in (clone / ".git" / "worktrees").glob("*/logs"):
+        shutil.rmtree(logs)
+    assert _git(
+        clone, "for-each-ref", "--contains", foreign, "--format=%(refname)"
+    ).stdout.strip() == ""
+    assert _git(clone, "rev-parse", "HEAD").stdout.strip() != foreign
+    assert merge_dwell.prune_dead_shallow_roots() == []
+
+
+def test_une_frontiere_dont_l_ascendance_est_presente_est_retiree(
+    tmp_path, monkeypatch
+):
+    """#23089, option (a) du coordinateur, mesuree sur ai-01 le 2026-11-01 :
+    une frontiere shallow dont le parent EST present et dont l'ascendance
+    complete est lisible ne masque rien -- son retrait ne coupe aucun
+    parcours.
+
+    C'est la forme que prend un depot apres un `git fetch --unshallow` qui
+    laisse en place des frontieres ETRANGERES : le `.git/shallow` du clone du
+    coordinateur portait six frontieres de cette sorte, **toutes** avec leur
+    parent present. L'ancien critere les gardait donc toutes, `--prune-shallow`
+    rendait 0 et `is-shallow-repository` restait `true` pour toujours.
+    """
+    origin, clone, _side = _disposable_repo(tmp_path)
+    work = tmp_path / "work"
+    _git_ok(_git(work, "checkout", "-q", "--orphan", "orpheline"), "orphan")
+    _git_ok(_git(work, "rm", "-rq", "--cached", "."), "rm cached")
+    (work / "o.txt").write_text("o\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o.txt"), "add o.txt")
+    _git_ok(_git(work, "commit", "-m", "racine orpheline"), "commit racine")
+    (work / "o2.txt").write_text("o2\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o2.txt"), "add o2.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline 2"), "commit orpheline 2")
+    _git_ok(_git(work, "push", "-q", "origin", "orpheline"), "push orpheline")
+    tip = _git(work, "rev-parse", "HEAD").stdout.strip()
+    monkeypatch.chdir(clone)
+    # fetch COMPLET (aucun `--depth`) : le parent et toute l'ascendance
+    # arrivent dans la base d'objets. Un fetch par nom de branche n'ecrit que
+    # `FETCH_HEAD` dans un clone `--single-branch` : aucune ref ne contient le
+    # sommet, et aucun reflog ne l'atteint.
+    _git_ok(_git(clone, "fetch", "-q", "origin", "orpheline"), "fetch complet")
+    assert _git(clone, "cat-file", "-e", tip + "^^{commit}").returncode == 0, (
+        "le parent doit etre present : c'est la forme mesuree sur ai-01"
+    )
+    (clone / ".git" / "shallow").write_text(tip + "\n", encoding="utf-8")
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+    assert merge_dwell._ancestry_readable(tip, merge_dwell._default_run_git) is True
+    assert merge_dwell.prune_dead_shallow_roots() == [tip]
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "false"
+
+
+def test_un_parent_present_mais_une_ascendance_illisible_garde_la_frontiere(
+    tmp_path, monkeypatch
+):
+    """#23089, controle NEGATIF de l'option (a) : le parent est present, mais
+    l'ascendance au-dela ne l'est pas. La frontiere masque encore une histoire
+    tronquee -- elle est GARDEE.
+
+    Sans ce controle, la fonction retirerait toute frontiere dont le seul
+    premier parent est present, et exposerait un `git log` a un objet absent.
+    """
+    origin, clone, _side = _disposable_repo(tmp_path)
+    work = tmp_path / "work"
+    _git_ok(_git(work, "checkout", "-q", "--orphan", "orpheline"), "orphan")
+    _git_ok(_git(work, "rm", "-rq", "--cached", "."), "rm cached")
+    (work / "o0.txt").write_text("o0\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o0.txt"), "add o0.txt")
+    _git_ok(_git(work, "commit", "-m", "racine orpheline"), "commit racine")
+    (work / "o1.txt").write_text("o1\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o1.txt"), "add o1.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline 1"), "commit orpheline 1")
+    middle = _git(work, "rev-parse", "HEAD").stdout.strip()
+    (work / "o2.txt").write_text("o2\n", encoding="utf-8")
+    _git_ok(_git(work, "add", "o2.txt"), "add o2.txt")
+    _git_ok(_git(work, "commit", "-m", "orpheline 2"), "commit orpheline 2")
+    tip = _git(work, "rev-parse", "HEAD").stdout.strip()
+    _git_ok(_git(work, "push", "-q", "origin", "orpheline"), "push orpheline")
+    monkeypatch.chdir(clone)
+    # Deux fetches bornes : le sommet ET son parent arrivent, la racine de la
+    # chaine reste absente du depot.
+    _git_ok(
+        _git(clone, "fetch", "--depth=1", "--quiet", "origin", tip),
+        "fetch sommet",
+    )
+    _git_ok(
+        _git(clone, "fetch", "--depth=1", "--quiet", "origin", middle),
+        "fetch parent",
+    )
+    # la frontiere declaree ne porte QUE le sommet : son parent est present,
+    # la frontiere parente (que le fetch aurait ecrite) n'y est plus.
+    (clone / ".git" / "shallow").write_text(tip + "\n", encoding="utf-8")
+    # `tip^^` ne traverse pas un graft : le parent se lit dans l'OBJET commit.
+    raw_parents = merge_dwell._raw_parents(tip, merge_dwell._default_run_git)
+    assert raw_parents == [middle]
+    assert _git(clone, "cat-file", "-e", middle + "^{commit}").returncode == 0
+    assert merge_dwell._ancestry_readable(tip, merge_dwell._default_run_git) is False
+    assert merge_dwell.prune_dead_shallow_roots() == []
+    assert merge_dwell._default_run_git(
+        ["rev-parse", "--is-shallow-repository"]
+    )[1].strip() == "true"
+
+
+class _GrapheSimule:
+    """`run_git` simule : un graphe de commits + les frontieres de graft.
+
+    Permet d'encoder une topologie que git ne fabrique pas commodement --
+    une frontiere de FUSION dont un seul cote est complet, par exemple --
+    sans dependre de la forme que `git fetch --depth` veut bien produire.
+    `rev-list --max-parents=0` honore les grafts : il s'arrete sur une
+    frontiere et la rend comme racine, exactement comme le vrai git.
+    """
+
+    def __init__(self, parents, grafts):
+        self.parents = parents  # sha -> [parents bruts]
+        self.grafts = set(grafts)
+
+    def __call__(self, args):
+        if list(args[:2]) == ["cat-file", "commit"]:
+            sha = args[2]
+            if sha not in self.parents:
+                return 1, ""  # objet absent de la base
+            nl = chr(10)
+            body = "".join("parent %s%s" % (q, nl) for q in self.parents[sha])
+            return 0, "tree 0000%s%s%s" % (nl, body, nl)
+        if list(args[:2]) == ["rev-list", "--max-parents=0"]:
+            sommet = args[2]
+            vus, racines, pile = set(), [], [sommet]
+            while pile:
+                courant = pile.pop()
+                if courant in vus:
+                    continue
+                vus.add(courant)
+                if courant not in self.parents:
+                    return 128, ""  # objet absent : lecture refusee
+                if courant in self.grafts:
+                    racines.append(courant)  # le graft coupe ici
+                    continue
+                ps = self.parents[courant]
+                if not ps:
+                    racines.append(courant)
+                else:
+                    pile.extend(ps)
+            return 0, chr(10).join(racines) + chr(10)
+        return 1, ""
+
+
+def test_une_frontiere_de_fusion_a_un_seul_cote_tronque_est_gardee():
+    """#23089, review du coordinateur (2026-11-01) : le retour anticipe.
+
+    Une frontiere de FUSION `M` porte deux parents bruts, `P0` et `P1`.
+    `P1` remonte a une vraie racine ; `P0` s'appuie sur `G0`, dont le parent
+    n'est plus dans la base. La premiere version rendait `True` des que `P1`
+    atteignait sa racine, sans avoir parcouru `P0` -- donc en retirant une
+    frontiere dont l'ascendance est tronquee, c'est-a-dire le defaut meme que
+    `_raw_parents` avait ete ecrit pour couvrir.
+    """
+    graphe = _GrapheSimule(
+        {
+            "P1": ["R1"],
+            "R1": [],
+            "P0": ["G0"],
+            "G0": ["ABSENT"],
+            "M": ["P0", "P1"],
+        },
+        grafts={"M", "P0"},
+    )
+    assert merge_dwell._ancestry_readable("M", graphe) is False
+
+
+def test_un_lot_de_racines_dont_une_est_complete_est_garde():
+    """#23089, second cas du coordinateur : un LOT de racines heterogene.
+
+    Un seul bond rend `R` (vraie racine) et `S2` (frontiere dont le parent
+    manque). Rendre `True` parce que `R` est une vraie racine ignorerait
+    `S2` : la frontiere doit etre gardee.
+    """
+    graphe = _GrapheSimule(
+        {
+            "R": [],
+            "S2": ["ABSENT"],
+            "T": ["R", "S2"],
+        },
+        grafts={"S2"},
+    )
+    assert merge_dwell._ancestry_readable("T", graphe) is False
+
+
+def test_un_graphe_entierement_lisible_rend_vrai():
+    """Controle POSITIF des deux cas precedents : sans trou, la fonction rend
+    `True` et la frontiere est bien retiree. Sans lui, les deux tests
+    ci-dessus passeraient aussi sur une fonction qui rend toujours `False`.
+    """
+    graphe = _GrapheSimule(
+        {
+            "R1": [],
+            "R2": [],
+            "P0": ["R2"],
+            "P1": ["R1"],
+            "M": ["P0", "P1"],
+        },
+        grafts={"M"},
+    )
+    assert merge_dwell._ancestry_readable("M", graphe) is True
+
+
+# --- 10. #32470 -- la derogation lit `main` au grain du CHECK-RUN -----------
+
+#: Sequence REELLE du 16/12/2026 (#32470), rejouee telle quelle :
+#:
+#: - 10:16Z : la sentinelle `main-red` pose la retenue globale
+#:   `0 main-red-sentinel sha=b0584ae3fcc` -- elle lit le check-run
+#:   `Scripts Tests (CPU) (3)` en `failure`, un job TERMINE dans un run
+#:   encore `queued` (saturation des runners) ;
+#: - 10:23Z : la porte DWELL, au grain des RUNS, ne voit que des runs
+#:   `cancelled` (concurrence du workflow en passe de merge) -> couleur
+#:   ILLISIBLE -> derogation fermee, plancher applique a la PR qui reparait
+#:   `main` (#32460) ;
+#: - le commit de tete `58c7838` n'a pas encore de verdict.
+#:
+#: Le grain du check-run lit ce que la sentinelle lit : le verdict TERMINE
+#: d'une jambe, meme si le run qui la porte n'est pas conclu.
+_HEAD_SHA = "58c7838e1588a"
+_RED_SHA = "b0584ae3fcc4d"
+_GREEN_SHA = "0f1e2d3c4b5a"
+
+
+def _leg(name, conclusion, status="completed",
+         started_at="2026-12-16T10:12:00Z"):
+    """Un check-run de job en matrice (`Scripts Tests (CPU) (n)`)."""
+    return {"name": name, "conclusion": conclusion, "status": status,
+            "started_at": started_at, "id": 42}
+
+
+#: Les runs visibles au grain des runs : le run ROUGE n'y est pas (il etait
+#: encore `queued`, donc absent d'une lecture `status=completed`), et les
+#: suivants etaient `cancelled`.
+_CANCELLED_RUNS = [
+    {"id": 37225475490, "name": "Scripts & Notebook-Tools Tests",
+     "conclusion": "cancelled", "created_at": "2026-12-16T10:18:00Z",
+     "html_url": "https://github.com/o/r/actions/runs/37225475490"},
+    {"id": 37225454684, "name": "Scripts & Notebook-Tools Tests",
+     "conclusion": "cancelled", "created_at": "2026-12-16T10:17:00Z",
+     "html_url": "https://github.com/o/r/actions/runs/37225454684"},
+]
+
+
+def _sequence_32470_fetch():
+    """La sequence mesuree, servie par le stub labelle."""
+    return _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_HEAD_SHA, _RED_SHA],
+        history_check_runs={
+            _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "", status="in_progress")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+
+
+def test_32470_run_queued_avec_un_job_failure_ouvre_la_derogation():
+    """Le grain des runs ne rend aucune couleur ; le grain du check-run voit
+    le `failure` d'un job TERMINE dans un run encore `queued`."""
+    motif = merge_dwell._main_red_motif("o/r", fetch=_sequence_32470_fetch())
+    assert motif is not None
+    assert "Scripts Tests (CPU) (3)" in motif
+    assert _RED_SHA[:9] in motif
+
+
+def test_32470_temoin_avant_le_correctif_la_derogation_reste_fermee():
+    """Le TEMOIN : le grain des runs SEUL (le comportement d'avant) ne voit
+    rien sur la MEME sequence. C'est ce qui fait la preuve -- avant, la
+    derogation restait fermee ; apres, elle s'ouvre."""
+    assert merge_dwell._main_red_motif(
+        "o/r", fetch=_sequence_32470_fetch(), checkrun_grain=False
+    ) is None
+
+
+def test_32470_legende_verte_ferme_la_derogation():
+    """Controle NEGATIF : une jambe VERTE sur le commit juge ferme la
+    lecture -- le verdict le plus frais l'emporte, un rouge plus ancien
+    n'est pas un rouge de `main`."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_GREEN_SHA, _RED_SHA],
+        history_check_runs={
+            _GREEN_SHA: [_leg("Scripts Tests (CPU) (1)", "success")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32470_legende_cancelled_remonte_au_commit_precedent():
+    """Une jambe terminee SANS verdict de code est de l'INFRA : le verdict
+    remonte au commit precedent, comme dans la sentinelle."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_HEAD_SHA, _GREEN_SHA],
+        history_check_runs={
+            _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "cancelled")],
+            _GREEN_SHA: [_leg("Scripts Tests (CPU) (1)", "success")],
+        },
+    )
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32470_lecture_muette_ne_donne_pas_de_rouge():
+    """Fail-closed : une API muette ne prouve pas un rouge."""
+    def fetch(path):
+        if path == "repos/o/r":
+            return {"default_branch": "main"}
+        if "/actions/workflows/" in path:
+            return {"workflow_runs": []}
+        raise merge_dwell.DwellError("API muette")
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32470_le_grain_des_runs_prime_quand_il_voit_un_rouge():
+    """Le grain des runs garde la priorite : son message ne change pas."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=[
+            {"id": 37225392464, "name": "Scripts & Notebook-Tools Tests",
+             "conclusion": "failure", "created_at": "2026-12-16T10:00:00Z",
+             "html_url": "https://github.com/o/r/actions/runs/37225392464"},
+        ],
+        main_history=[_HEAD_SHA, _RED_SHA],
+        history_check_runs={
+            _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "", status="in_progress")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+    motif = merge_dwell._main_red_motif("o/r", fetch=fetch)
+    assert motif == (
+        "main rouge: workflow `Scripts & Notebook-Tools Tests` en echec "
+        "sur main (run 37225392464)"
+    )
+
+
+def test_32470_la_porte_leve_le_plancher_bout_en_bout():
+    """BOUT EN BOUT : la PR porte le label, `main` est rouge au grain du
+    check-run -> le plancher est leve, et le motif vit dans le message."""
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW, fetch=_sequence_32470_fetch(),
+    )
+    assert ok is True
+    assert "dwell leve par le label" in msg
+    assert "main rouge: check `Scripts Tests (CPU) (3)`" in msg
+
+
+def test_32470_bout_en_bout_main_vert_garde_le_plancher():
+    """Controle NEGATIF bout en bout : `main` vert au grain du check-run ->
+    le plancher reste applique (le label seul ne leve rien)."""
+    fetch = _pr_with_label_fetch(
+        workflow_runs=_CANCELLED_RUNS,
+        main_history=[_GREEN_SHA, _RED_SHA],
+        history_check_runs={
+            _GREEN_SHA: [_leg("Scripts Tests (CPU) (1)", "success")],
+            _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+        },
+    )
+    ok, msg = merge_dwell.check(
+        "o/r", "abc", 42, 120.0, now=NOW, fetch=fetch,
+    )
+    assert ok is False
+    assert "condition non remplie" in msg
+
+
+# --------------------------------------------------------------------------
+# #32479 -- les trois corrections de la revue du coordinateur du
+# 2026-12-17 07:32Z (reserve CHANGES_REQUESTED 6395883083 -> 6401xxxx).
+# --------------------------------------------------------------------------
+#: La MEME sequence reelle du 16/12, servie par un stub qui peut rendre
+#: la lecture d'un commit IMPOSSIBLE -- et une jambe dont la conclusion
+#: est posee sans que la jambe soit terminee.
+def _fetch_32479(check_runs_by_sha, unreadable_sha=None):
+    def fetch(path):
+        if path == "repos/o/r":
+            return {"default_branch": "main"}
+        if path == ("repos/o/r/actions/workflows/scripts-tests.yml/runs"
+                    "?branch=main&event=push&status=completed&per_page=10"):
+            return {"workflow_runs": list(_CANCELLED_RUNS)}
+        if path == "repos/o/r/commits?sha=main&per_page=20":
+            return [{"sha": sha} for sha in check_runs_by_sha]
+        for sha, runs in check_runs_by_sha.items():
+            if path == "repos/o/r/commits/{}/check-runs?per_page=100".format(sha):
+                if sha == unreadable_sha:
+                    raise merge_dwell.DwellError("lecture impossible")
+                return {"check_runs": list(runs)}
+        raise AssertionError("chemin inattendu: " + path)
+    return fetch
+
+
+def test_32479_une_legende_non_terminee_n_est_pas_rouge():
+    """Une jambe EN COURS ne porte pas de verdict : `conclusion: failure`
+    sans `status: completed` est un etat transitoire, pas un rouge. Avant
+    la correction, l'organe lisait ce payload comme un rouge de `main`.
+
+    Temoin : le meme payload rendait un motif AVANT (l'organe ne
+    regardait que `conclusion`) et n'en rend aucun APRES.
+    """
+    fetch = _fetch_32479({
+        _HEAD_SHA: [_leg("Scripts Tests (CPU) (1)", "failure", status="in_progress")],
+    })
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32479_lecture_impossible_du_commit_recent_ferme_la_derogation():
+    """Une lecture API IMPOSSIBLE sur le commit recent n'ouvre pas la
+    derogation : on ne remonte pas vers un commit plus ancien, sinon un
+    VIEUX rouge ouvrirait la porte sur une lecture perdue.
+
+    Temoin : avant la correction, l'organe remontait au commit rouge
+    suivant et rendait un motif ; apres, il n'en rend aucun.
+    """
+    fetch = _fetch_32479({
+        _HEAD_SHA: [],
+        _RED_SHA: [_leg("Scripts Tests (CPU) (3)", "failure")],
+    }, unreadable_sha=_HEAD_SHA)
+    assert merge_dwell._main_red_motif("o/r", fetch=fetch) is None
+
+
+def test_32479_le_motif_nomme_le_check_declare():
+    """Le motif du grain du check-run nomme le CHECK ; l'organe rend le nom
+    DECLARE du job, pour qu'un consommateur puisse propager le rouge a ce
+    check sans recopier le format du motif. Le motif du grain des RUNS ne
+    nomme pas de check : il rend None."""
+    motif = merge_dwell._main_red_motif("o/r", fetch=_sequence_32470_fetch())
+    assert motif is not None
+    assert merge_dwell.main_red_declared_check(motif) == "Scripts Tests (CPU)"
+    motif_runs = (
+        "main rouge: workflow `Scripts & Notebook-Tools Tests` en echec "
+        "sur main (run 37225392464)"
+    )
+    assert merge_dwell.main_red_declared_check(motif_runs) is None
+    assert merge_dwell.main_red_declared_check(None) is None

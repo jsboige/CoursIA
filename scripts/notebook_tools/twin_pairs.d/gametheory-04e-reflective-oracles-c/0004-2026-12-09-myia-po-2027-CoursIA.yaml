@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2027:CoursIA
+python_sha: 4142b486aa38b6bcef228593929d73f9a1f61e41
+csharp_sha: edc2ab4fe7cbc3e8c1c67717246cc0b10d219ee9
+content_python_sha: 20639911036ff98d7c07936599e6f56945c05d9974d3440b8a60f3ddb62cd869
+content_csharp_sha: 3d7ba2d7e051e8cdaaf3cd3c3d6eae6426ffb11ceb08fd26e259b283a9360c16
+reason: 'Enonce de l''exercice 3 corrige de facon symetrique sur les deux jumeaux
+  (Python et C#) : la fausse assertion 0.75 hors de [0,1] est remplacee par le seuil
+  mesure a = 2. Aucun code ni output modifie.'
+audit_kind: manual

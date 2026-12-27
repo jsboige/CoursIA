@@ -1,0 +1,12 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 97452eb552fde2baf3777d86765a41b5ac051bc6
+csharp_sha: 9ba551b61f17e9f0df2b35f43bc9a11ddbbddfff
+content_python_sha: 22bb607f14f002b1c497e67ba46ecb8a7863f5715a55f12766a434e0e60cf5ba
+content_csharp_sha: 0d6ba4dc7c290283ff919a085f7aad1a8c8c139b2bf202686962a1b52a840ff2
+reason: 'Asymetrie relue : seul le cote C# a bouge, cellule 0 (markdown, navigation)
+  — le lien « Version Python » pointe desormais vers Actuariat-01-Prime-Pure-Chargement-Python.ipynb,
+  nom renomme par la tranche 1b. Aucune cellule de code, aucune sortie, aucun execution_count
+  touche ; delta structurel nul des deux cotes (42 cellules chacun) ; aucune re-execution
+  due. Cet audit nomme la variation, il ne re-etablit pas la parite pedagogique.'
+audit_kind: manual

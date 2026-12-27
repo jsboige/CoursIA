@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: 599d5cd6650d733134a556406347da2b12d62543
+csharp_sha: f7c092ae3f8d89e7df6c2a2785d4d0e0cce01fc8
+content_python_sha: fff3271d94dafad5e038bd4e18d9e97ccc64a962dd1c69af7d441a95910f0541
+content_csharp_sha: 6e4c96c748bf22c99489264cb8fb3d88abbc17b7ad8a40484a88b32ddc7e33f1
+reason: 'Cellules 7, 12 et 14 de l''edition Python : prose realignee sur les sorties
+  commitees (26, 218, 1782, 220 ; max 0,749550 ; min 0,251968 ; montee 0,986701),
+  et part des etats sans signe rapportee a sa base (220 sur 1782 = 12,3 %, soit 11,0
+  % des 2000 tirees). Markdown seulement, aucun code ni sortie modifie. Edition C#
+  inchangee : elle cite deja ces comptes. Parite semantique maintenue.'
+audit_kind: manual

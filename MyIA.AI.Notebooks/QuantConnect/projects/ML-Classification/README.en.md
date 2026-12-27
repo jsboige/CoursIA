@@ -9,7 +9,7 @@ This strategy **requires a pre-trained model** stored in QC ObjectStore. It cann
 ### Setup Steps
 
 1. Open the QC Research environment
-2. Run `research_classification.ipynb` to train the model
+2. Run `QC-Py-Research-01-Classification-Python.ipynb` to train the model
 3. Save the model to ObjectStore using `qb.object_store.save_bytes()`
 4. Then run this algorithm as a backtest
 

@@ -1,0 +1,42 @@
+date: '2026-12-06'
+by: myia-po-2025:CoursIA
+python_sha: c19ae9f4795c0394ad8e7a2554313eda275da83c
+csharp_sha: c0d951fdddbb171c4ddb71f5b3221f2797784a4b
+content_python_sha: 8faf900ec712e48ee769fec58fc27d382fec50ea62a427a52a37f89772dfcf9c
+content_csharp_sha: 36c7cb0f8aafe20ea83fb9d25e6fd45492d9263b1b7a071758d537a7a07a8cbe
+reason: 'Tranche 4 de #30636 (PR #30845, myia-po-2025:CoursIA) : edition SYMETRIQUE
+  des deux jumeaux -- la section 7 « Exploiter la structure du graphe : composantes,
+  backjumping et coupe-cycle » est ajoutée des deux côtés (composantes connexes, retour
+  arrière dirigé par les conflits, coupe-cycle, CSP en arbre), avec sa cellule d''interprétation
+  après chaque cellule de code. Les DEUX carnets ont été ré-exécutés de bout en bout
+  après l''édition (Python : papermill, 103 cellules, 39 cellules de code, 0 erreur
+  ; C# : dotnet-interactive, 59 cellules, 23 cellules de code, 0 erreur). Les sorties
+  des quatre cellules de code de la section 7 sont identiques sur les trois côtés
+  (Python, C#, et le troisième jumeau Rust, registre de conformité check_rust_conformance.py
+  --entry csp-01-fundamentals : rc=0, 39 mesures conformes). PORTEE MESURÉE du diff
+  (HEAD~1 -> HEAD) : Python = 9 cellules INSÉRÉES à l''indice 79 (1 titre de section,
+  4 cellules de code alternées avec leurs 4 lectures) + 2 cellules markdown REÉCRITES
+  en place (le tableau récapitulatif des techniques, 3 lignes ajoutées ; le paragraphe
+  de clôture, une phrase ajoutée) ; C# = l''équivalent tient en 9 cellules insérées
+  à l''indice 41 (1 cellule de titre de section, puis 4 cellules de code aux indices
+  42, 44, 46 et 48, chacune suivie de sa lecture) + les 2 cellules markdown équivalentes
+  réécrites (les tableaux récapitulatifs, 6 lignes ajoutées ; le paragraphe de clôture,
+  une phrase ajoutée). Aucune cellule de code antérieure et aucun énoncé d''exercice
+  modifiés. Sorties antérieures : aucune perdue (diff sémantique cellule par cellule
+  contre HEAD~1) -- les écarts se limitent à des TIMINGS machine-dépendants (8 cellules
+  Python, 6 cellules C#, 7 cellules Rust), à la date de build de la DLL Choco côté
+  C# (2026-12-05 -> 2026-12-06), et à deux découpages de flux stdout côté Python (cellule
+  47 : le stdout passe de 1 à 2 flux, texte identique ; cellule 57 : deux flux fusionnent
+  en un, texte identique) ; côté Python, le text/plain de la figure de la cellule
+  47 passe de ''<Figure size 640x640 with 1 Axes>'' à vide (version matplotlib installée),
+  l''image PNG étant conservée. La bannière d''amorçage .NET Interactive produite
+  par l''exécution locale a été retirée par l''outil canonique strip_probe_banner.py
+  --variant discovery AVANT commit : les cellules C# concernées sont donc identiques
+  à main. Parité SÉMANTIQUE inchangée et étendue symétriquement : le socle commun
+  et la section Choco sont intacts ; les asymétries déjà déclarées (cadran de difficulté
+  côté Python seul, section 6bis, exercices différents par côté) ne sont ni réduites
+  ni aggravées. Témoin négatif : la cellule du CSP en arbre porte un contre-exemple
+  exécuté (descente sans la passe montante : arrêt sur NT). --update en DERNIÈRE opération
+  (cf #8957) : les carnets sont committés (26ba2ffca0a), aucune normalisation outillée
+  n''a été appliquée après le commit.'
+audit_kind: manual

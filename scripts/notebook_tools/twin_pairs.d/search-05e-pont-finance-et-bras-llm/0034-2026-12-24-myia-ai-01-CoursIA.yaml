@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 97a7c246685e95934a5178e4ba10f5fc99fd1891
+csharp_sha: 33f8ca71d1e3664c69cfdb94cfcf71c8df39682d
+content_python_sha: fb2582f6126be3cc3b72c8b9169b22997bb23eb5cbdf45973bc41f6fd84cc372
+content_csharp_sha: 5b90ca3bb39918356c0aa27bf29569efc1ae95fcb50133177e22dbc4a68f956e
+reason: 'Meme phrase de prose modifiee dans la cellule 20 des deux jumeaux (#34457),
+  re-attestee apres la fusion de #34437'
+audit_kind: manual

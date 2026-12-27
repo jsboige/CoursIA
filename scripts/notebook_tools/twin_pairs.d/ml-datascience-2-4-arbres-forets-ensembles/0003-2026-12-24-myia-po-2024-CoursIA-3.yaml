@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 94210b2701f89be7720d57f650537f3fbcc4c3a0
+content_python_sha: 0c41846a285ab5a37b48fdd9e87e91f3b58de4d7eef8cd8c9826734244abe1c9
+rust_sha: 22bb1aaa09e10ba9eba39210a0a8ec7b47c23789
+content_rust_sha: aee1ddb8e04c713b3ce396ab39fc9deb4b1c1a8612461a938fb186e6d33d5e7d
+reason: 'Relecture des deux côtés pour #34486 (See #17692), côté Rust inchangé. Python
+  cellule 29 : accord corrigé (« plus suspects » en « plus suspect »), forme que la
+  cellule 29 Rust portait déjà. Aucune sortie ni valeur modifiée.'
+audit_kind: manual

@@ -1,4 +1,9 @@
-"""Conformite du banc Mess3 canonique aux specs de Marzen & Crutchfield 2017.
+"""Conformite du banc Mess3 canonique a son contrat de geometrie de croyance.
+
+Ce banc n'est pas le Mess3 de Marzen & Crutchfield 2017 (transition
+cyclique orientee, emission depuis l'etat courant) : le generateur conforme
+au papier est :class:`ict.bench_factorise.Mess3Marzen`, teste dans
+``test_belief_dimension.py``.
 
 Le banc :class:`ict.bench_factorise.Mess3Canonical` doit repondre aux specs
 de la geometrie de croyance du papier 2405.15943 §2.2 :
@@ -83,7 +88,7 @@ class TestMess3CanonicalSampling:
     def test_sample_obs_is_not_always_state(self):
         """Avec emission_diag=0.5, la majorite des obs different des etats.
         Si toutes les obs etaient egales aux etats, le banc degenererait
-        en Dirac (H3 fail). Marzen & Crutchfield 2017 specifie un banc
+        en Dirac (H3 fail). Le contrat de ce banc exige des croyances
         non-Dirac."""
         m = Mess3Canonical(emission_diag=0.5)
         states, obs = m.sample(1000, seed=7)

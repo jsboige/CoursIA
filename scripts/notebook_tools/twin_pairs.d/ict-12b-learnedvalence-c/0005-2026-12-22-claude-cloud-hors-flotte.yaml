@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 2e3ab3ea5c7d37772f857c5f4f72be7cf18caefe
+csharp_sha: 7668a9b5e11e81110a9d2fd53fe9c2a73401f8eb
+content_python_sha: 434224e6d584bf821879a600308cec4834b97388d1784f06cb3e032af5f64ab0
+content_csharp_sha: a36486ad0b559e8bc67b4932928e1bf44528a964e677a3b0a1d2742198733301
+reason: 'Relecture des deux carnets et de leurs sorties. Seule la cellule d''import
+  du cote Python change de code : elle remonte jusqu''au paquet ict au lieu de supposer
+  le dossier de lancement, et affiche la racine trouvee. Le jumeau C# porte le module
+  dans ses cellules et ne lit aucun fichier : rien a y reporter. Toutes les valeurs
+  affichees restent identiques des deux cotes (transfert 0.9948, extinction 0.000,
+  G1 et G2 PASS sur les trois graines).'
+audit_kind: manual

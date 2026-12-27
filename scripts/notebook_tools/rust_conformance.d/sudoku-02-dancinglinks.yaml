@@ -1,0 +1,47 @@
+- name: "Sudoku-02 DancingLinks"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Rust.ipynb
+  known_differences:
+    - "Asymetrie de famille (triplet Sudoku-02 DancingLinks, declaree le 2026-12-07 par la PR #30673, lane myia-ai-01:CoursIA-2) : les trois cotes n'ont ni les memes sections, ni les memes exercices, ni les memes interpretations. Le Python implemente l'algorithme X de Knuth from scratch (liens et colonnes explicites ; exercices de matrice de couverture, de verification de solution, d'analyse de complexite et de comptage des solutions) ; le C# delegue a la lib DlxLib (sections environnement, configuration, implementation et analyse du solveur ; exercices de mesure des noeuds explores et de comparaison avec le backtracking classique) ; le Rust est un portage de la crate `dlx` (sections et exercices propres au portage, aucun bloc d'interpretation). Ces differences sont STRUCTURELLES : chaque cote organise sa demonstration autour de sa propre implementation. Elles ne portent pas sur l'algorithme enseigne, qui est identique des trois cotes (couverture exacte par Dancing Links appliquee au Sudoku). Les grandeurs reellement comparees entre les cotes restent celles du champ `measures` de cette entree, avec la tolerance declaree cote par cote."
+  measures:
+    - id: solution_grid
+      description: "Grille resolue du puzzle de reference (81 chiffres, ordre de lecture)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "Solution trouvee en [^\\n]*:\\n(.*?)Solution valide"
+          transform: digits
+        rust:
+          cell: 4
+          pattern: "((?:\\d{9}\\n){9})"
+          transform: digits
+        csharp:
+          absent: >-
+            Le jumeau C# ne materialise pas la grille dans ses sorties commitees
+            : il delega a DlxLib et importe `Sudoku-00-Environment-CSharp.ipynb`
+            (la resolution y est operee, pas affichee). Cote declare ABSENT,
+            pas mesure : la comparaison porte sur les deux cotes qui publient
+            la grandeur. La reprise du cote C# suppose une sortie qui affiche
+            la grille (re-execution C.2 du carnet C#) -- hors de ce portage.
+    - id: resolution_ok
+      description: "Le puzzle de reference est resolu et la solution verifiee"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 17
+          pattern: "Solution valide: (True|False)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "crate : resolu=(true|false)"
+          transform: text
+        csharp:
+          absent: >-
+            Meme raison que `solution_grid` : le cote C# affiche un statut de
+            benchmark (« Status: Success »), pas la validation de ce puzzle.

@@ -14,13 +14,24 @@ Service vLLM-omni exposant une API OpenAI-compatible pour la generation d'images
 
 ## Demarrage
 
+Le reseau `genai-network` est externe au compose : sur une machine neuve, le creer une
+fois avec `docker network create genai-network`.
+
+**Sous Linux**, avant le premier demarrage, creer les dossiers montes (sinon Docker les
+cree au nom de root) et les donner a l'uid 1000 du conteneur, depuis ce dossier :
+
+```bash
+mkdir -p ../../shared/cache/huggingface ../../shared/cache/flashinfer
+sudo chown 1000:1000 ../../shared/cache/huggingface ../../shared/cache/flashinfer
+```
+
 ```bash
 # Configuration
 cp .env.example .env
 # Editer .env avec votre HF_TOKEN
 
 # Demarrage
-docker-compose up -d
+docker compose up -d
 
 # Verification
 curl http://localhost:8001/health
@@ -74,7 +85,7 @@ Si les deux services ne peuvent coexister, utiliser des profils de deploiement m
 
 ```bash
 # Logs en temps reel
-docker-compose logs -f vllm-zimage
+docker compose logs -f vllm-zimage
 
 # Stats GPU
 nvidia-smi -l 1

@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: 607157e1a6383f1399d919b0fba1aff2891ca8aa
+csharp_sha: f4e395d855d2b1f074431ee48c94c5e81ef7c64c
+content_python_sha: edbebf3d3cc8e9779b36c52c851ee48cebb65a1cdc12ef413837ed31da5da5f0
+content_csharp_sha: 0674157f98b1c39d59158579a1bb8dbcd67b9ee6681405437ea3062128d94414
+reason: 'derive de contenu limitée au lien de navigation : la PR renomme les carnets
+  Security, la reference markdown du carnet Python SK08 pointe desormais le nom canonique
+  ; aucune cellule de code ni sortie n''est modifiee, le cote C# est inchange'
+audit_kind: manual

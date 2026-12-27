@@ -1,0 +1,11 @@
+date: '2026-12-05'
+by: myia-po-2023:CoursIA-2
+python_sha: 85475fd31eee42a5d024830b796f317a15dbce84
+csharp_sha: f2bc14f663d26048e0518143fe8ca965b73df800
+content_python_sha: 69a6905e7d260b354b9d7f4fe3275cce838413c3eb43700b8a1e08370aa1cfd6
+content_csharp_sha: e68d6c5eee7bc8ab12ddd68b460f4e03232fe9187384aeea629545719f7c6592
+reason: 'relu le delta C# apporte par le merge origin/main : les 3 blocs markdown
+  narratifs du commit a7c1a1465d #30262 (paragraphe ''Fil conducteur'' + intros des
+  sections 7 et 10) ; aucun code ni sortie touche ; le cote Python est inchange depuis
+  l''audit du 05/12 (myia-po-2024:CoursIA-2)'
+audit_kind: manual

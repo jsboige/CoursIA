@@ -64,7 +64,7 @@ Visualisez la taxonomie des arguments fallacieux disponible à ces adresses :
 
 - Identifiez les branches principales des familles de couleur.
 
-**Série du dépôt** : [`GenAI/FallacyDetection/`](../FallacyDetection/), jeu [Argumentum](../../SymbolicAI/Argument_Analysis/Argumentum/) (sous-module).
+**Série du dépôt** : [`GenAI/FallacyDetection/`](../FallacyDetection/), jeu [Argumentum](../../SymbolicAI/ArgumentAnalysis/Argumentum/) (sous-module).
 
 ## 4. Argumentum
 
@@ -72,7 +72,7 @@ On constitue des tables avec un membre de chaque équipe pour jouer à [Argument
 
 La partie se joue en 4 points gagnant. Chaque vainqueur remporte 5 points à son équipe.
 
-**Série du dépôt** : sous-module [`Argumentum`](../../SymbolicAI/Argument_Analysis/Argumentum/).
+**Série du dépôt** : sous-module [`Argumentum`](../../SymbolicAI/ArgumentAnalysis/Argumentum/).
 
 ## 5. Heuristiques de la planification
 
@@ -158,7 +158,7 @@ Considérez un aspirateur autonome évoluant dans un environnement simplifié re
 
 *(Les 4 images de politiques sont dans la version PDF du gisement Drive.)*
 
-**Série du dépôt** : [`RL/`](../../RL/) (processus de décision de Markov).
+**Série du dépôt** : [`RL/`](../../ML/ApprentissageParRenforcement/) (processus de décision de Markov).
 
 ## 9. Théorie des jeux : bataille des Sexes
 

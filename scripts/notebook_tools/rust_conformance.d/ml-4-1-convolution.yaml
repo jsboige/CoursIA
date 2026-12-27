@@ -1,0 +1,574 @@
+# Conformite differentielle du triplet ML-4.1 Convolution (portage Rust, issue #27134).
+#
+# Le carnet Rust CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb (39 cellules,
+# 10 de code, memes index que le jumeau Python) refait les demonstrations
+# du jumeau Python en Rust : implementation from scratch en `ndarray`
+# (conv2d valid, version vectorisee, gradient du filtre, multi-canal),
+# filtres artisanaux sur l'image figee, puis equivariance et pooling.
+# Le temoin framework est `candle_nn::Conv2d` (candle-core / candle-nn
+# 0.11.1), retenu apres arbitrage : une sonde burn 0.22.1 a mesure 575,4 s
+# de compilation a froid, au-dela du plafond de 300 s du gabarit ; la sonde
+# candle 0.11.1 a mesure 178 s, sous le budget. L'execution complete du
+# carnet a dure 268,8 s (10/10 cellules).
+#
+# Ecarts declares (detail dans le body de la PR et twins_pairs.d) :
+# - generateur aleatoire : `StdRng::seed_from_u64(42)` cote Rust contre
+#   `np.random.default_rng(42)` (PCG64) cote Python et le generateur du
+#   jumeau C#. Les valeurs absolues tirees different donc d'un cote a
+#   l'autre : les grandeurs comparees ici sont des invariants (formes,
+#   verdicts PASS, ordres de grandeur des ecarts, positions des maxima,
+#   empreinte de l'image, textes des stubs d'exercice), pas des tirages.
+#   La cellule 8 est une coincidence verifiee : les deux cotes affichent
+#   un ecart maximal qui s'arrondit a 8.88e-16 / 8.882e-016.
+# - redimensionnement de l'image : crate `image` (filtre CatmullRom) cote
+#   Rust, Pillow cote Python et C# (via Python.NET). Les pixels different
+#   legerement ; l'empreinte SHA-256 du fichier source, elle, est commune.
+# - figures : le Rust imprime des grilles textuelles (plotters non charge),
+#   pas des figures matplotlib/SVG.
+# - `transform: float` de l'organe ne lit que la mantisse (sans exposant) :
+#   les ecarts scientifiques sont compares par leur EXPOSANT (transformation
+#   `int` sur le chiffre apres le signe) et, pour la cellule 8, par la
+#   mantisse a 0,01 pres ; les verdicts PASS sont compares en texte.
+# - cote C# : le jumeau a 36 cellules (10 de code, memes index de code
+#   5, 8, 12, 16, 20, 23, 26, 28, 31, 34) mais des formats de sortie
+#   distincts ; chaque `absent` porte la cellule et le motif qui verifient
+#   la difference declaree (l'organe rend `confirmed`).
+- name: "ML-4.1 Convolution"
+  family: ML
+  python: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb
+  measures:
+    - id: conv_shape
+      description: "Formes X (8, 8), K (3, 3), Y (6, 6) de la convolution valide (chiffres concatenes : 883366)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(X \\(\\d+, \\d+\\), K \\(\\d+, \\d+\\) -> Y \\(\\d+, \\d+\\))"
+          transform: digits
+        csharp:
+          cell: 5
+          pattern: "(X \\d+×\\d+, K \\d+×\\d+ -> Y \\d+×\\d+)"
+          transform: digits
+        rust:
+          cell: 5
+          pattern: "(X \\(\\d+, \\d+\\), K \\(\\d+, \\d+\\) -> Y \\(\\d+, \\d+\\))"
+          transform: digits
+    - id: ecart_verification_nul
+      description: "Ecart entre Y[0,0] calcule par la boucle et la verification directe : zero sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "ecart = (0)\\.0+e"
+          transform: int
+        csharp:
+          cell: 5
+          pattern: "écart (0)\\.0+E"
+          transform: int
+        rust:
+          cell: 5
+          pattern: "ecart = (0)\\.0+e"
+          transform: int
+    - id: vec_shape
+      description: "Forme (6, 6) de la version vectorisee (chiffres concatenes : 66)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Vec shape: \\(([^)]*)\\)"
+          transform: digits
+        csharp:
+          cell: 8
+          pattern: "unfold \\+ matmul : (\\d+×\\d+)"
+          transform: digits
+        rust:
+          cell: 8
+          pattern: "Vec shape: \\(([^)]*)\\)"
+          transform: digits
+    - id: vec_allclose_vrai
+      description: "La version vectorisee passe allclose atol=1e-12 (True cote Python/Rust ; le C# publie PASS en fin de ligne, format different)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "allclose atol=1e-12 : (True)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "seuil 1e-12 ; (PASS)"
+          transform: text
+          absent: "le jumeau C# ecrit PASS au lieu du booleen True sur la ligne du seuil 1e-12 ; valeur extraite differente de la reference"
+        rust:
+          cell: 8
+          pattern: "allclose atol=1e-12 : (True)"
+          transform: text
+    - id: vec_egalite_bit_a_bit
+      description: "Egalite bit a bit entre boucle et version vectorisee : False (l'ordre des additions differe) cote Python et Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Egalite bit a bit : (True|False)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "Egalite bit a bit : (True|False)"
+          transform: text
+          absent: "le jumeau C# ne publie pas le test d'egalite bit a bit ; il publie seulement l'ecart maximal (motif absent de la cellule 8)"
+        rust:
+          cell: 8
+          pattern: "Egalite bit a bit : (True|False)"
+          transform: text
+    - id: vec_max_diff_exposant
+      description: "Exposant decimal (-16) de l'ecart absolu maximal boucle vs vectorisee, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Max abs diff: [0-9.]+e-0*(\\d+)"
+          transform: int
+        csharp:
+          cell: 8
+          pattern: "écart maximal [0-9.]+E-0*(\\d+)"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "Max abs diff: [0-9.]+e-0*(\\d+)"
+          transform: int
+    - id: vec_max_diff_mantisse
+      description: "Mantisse de l'ecart absolu maximal boucle vs vectorisee (8.88 / 8.882 / 8.88), comparee a 0,01 pres ; l'exposant est mesure par vec_max_diff_exposant"
+      tolerance: 0.01
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Max abs diff: ([0-9.]+)e"
+          transform: float
+        csharp:
+          cell: 8
+          pattern: "écart maximal ([0-9.]+)E"
+          transform: float
+        rust:
+          cell: 8
+          pattern: "Max abs diff: ([0-9.]+)e"
+          transform: float
+    - id: vec_contrats_pass
+      description: "Contrats NaN / filtre hors bornes : PASS cote Python et Rust (le contrat entiers est porte par le type f64)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Contrats entiers, NaN et formes : (PASS)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "Contrats entiers, NaN et formes : (PASS)"
+          transform: text
+          absent: "le jumeau C# ne publie pas la ligne des contrats d'entree (motif absent de la cellule 8)"
+        rust:
+          cell: 8
+          pattern: "Contrats entiers, NaN et formes : (PASS)"
+          transform: text
+    - id: gradient_abs_diff_exposant
+      description: "Exposant decimal (-9) de l'ecart absolu maximal entre gradient analytique et difference finie, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Max abs diff gradient: [0-9.]+e-0*(\\d+)"
+          transform: int
+        csharp:
+          cell: 12
+          pattern: "différences centrales absolue [0-9.]+E-0*(\\d+)"
+          transform: int
+        rust:
+          cell: 12
+          pattern: "Max abs diff gradient: [0-9.]+e-0*(\\d+)"
+          transform: int
+    - id: gradient_rel_exposant
+      description: "Exposant decimal de l'ecart relatif maximal du gradient : -10 cote Python/Rust ; le C# rapporte un ecart relatif d'ordre -9 (denominateur distinct)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Max rel diff gradient: [0-9.]+e-0*(\\d+)"
+          transform: int
+        csharp:
+          cell: 12
+          pattern: "relative [0-9.]+E-0*(\\d+)"
+          transform: int
+          absent: "le jumeau C# rapporte un ecart relatif d'ordre 1e-9 (exposant 9, extrait et compare) au lieu de 1e-10 cote Python/Rust"
+        rust:
+          cell: 12
+          pattern: "Max rel diff gradient: [0-9.]+e-0*(\\d+)"
+          transform: int
+    - id: gradient_verdict
+      description: "Verdict du controle de gradient par difference finie (seuil 1e-5) : PASS sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Verdict \\(seuil 1e-5\\): (PASS)"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "backward natif [0-9.E+-]+ ; (PASS)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "Verdict \\(seuil 1e-5\\): (PASS)"
+          transform: text
+    - id: multi_sortie_forme
+      description: "Forme de sortie de la convolution multi-canal (4, 10, 10) chiffres concatenes : 41010"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "-> Y \\(([^)]*)\\)"
+          transform: digits
+        csharp:
+          cell: 16
+          pattern: "sortie \\(1,([^)]*)\\)"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "-> Y \\(([^)]*)\\)"
+          transform: digits
+    - id: framework_sortie_forme
+      description: "Forme de sortie du temoin framework : Torch (1, 3, 12, 12) x (4, 3, 3, 3) cote Python, Candle idem cote Rust, Conv2d float32 cote C# -> (4, 10, 10)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Torch\\s+multi : X torch\\.Size\\(\\[1, 3, 12, 12\\]\\), K torch\\.Size\\(\\[4, 3, 3, 3\\]\\) -> Y \\(([^)]*)\\)"
+          transform: digits
+        csharp:
+          cell: 16
+          pattern: "sortie \\(1,([^)]*)\\)"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "Candle\\s+multi : X \\[1, 3, 12, 12\\], K \\[4, 3, 3, 3\\] -> Y \\(([^)]*)\\)"
+          transform: digits
+    - id: multi_f32_diff_exposant
+      description: "Exposant decimal (-6) de l'ecart absolu maximal NumPy/ndarray vs framework en float32, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Parite float32\\] Max abs diff NumPy vs torch: [0-9.]+e-0*(\\d+)"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "Float32 : [^\\n]*?écart [0-9.]+E-0*(\\d+)"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "Parite float32\\] Max abs diff NumPy vs candle: [0-9.]+e-0*(\\d+)"
+          transform: int
+    - id: multi_f64_diff_exposant
+      description: "Exposant decimal (-15) de l'ecart absolu maximal NumPy/ndarray vs framework en float64, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Parite float64\\] Max abs diff NumPy vs torch: [0-9.]+e-0*(\\d+)"
+          transform: int
+        csharp:
+          cell: 16
+          pattern: "Float64 : [^\\n]*?écart [0-9.]+E-0*(\\d+)"
+          transform: int
+        rust:
+          cell: 16
+          pattern: "Parite float64\\] Max abs diff NumPy vs candle: [0-9.]+e-0*(\\d+)"
+          transform: int
+    - id: multi_verdict_f32
+      description: "Verdict de parite multi-canal en float32 (seuil 1e-5) : PASS sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Verdict parite \\(seuil 1e-5, precision float32\\): (PASS)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "seuil 1E-005 ; (PASS)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "Verdict parite \\(seuil 1e-5, precision float32\\): (PASS)"
+          transform: text
+    - id: multi_verdict_f64
+      description: "Verdict de parite multi-canal en float64 (seuil 1e-10) : PASS sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "Verdict parite float64 \\(seuil 1e-10\\): (PASS)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "seuil 1E-010 ; (PASS)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "Verdict parite float64 \\(seuil 1e-10\\): (PASS)"
+          transform: text
+    - id: instantane_octets
+      description: "Taille en octets de l'instantane fige cat03-120px.jpg : 5309"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(\\d+) octets"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "(\\d+) octets"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "(\\d+) octets"
+          transform: int
+    - id: instantane_sha256_prefixe
+      description: "Les 16 premiers caracteres hexadecimaux du SHA-256 de l'instantane fige (b04b15ce638226f5), sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "sha256 ([0-9a-f]{16})\\.\\.\\."
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "sha256 ([0-9a-f]{16})"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "sha256 ([0-9a-f]{16})\\.\\.\\."
+          transform: text
+    - id: image_forme
+      description: "Forme de l'image chargee (96, 96), chiffres concatenes : 9696"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "Image chargee : \\(([^)]*)\\)"
+          transform: digits
+        csharp:
+          cell: 20
+          pattern: "pixels (\\d+×\\d+)"
+          transform: digits
+        rust:
+          cell: 20
+          pattern: "Image chargee : \\(([^)]*)\\)"
+          transform: digits
+    - id: translation_forme
+      description: "Forme (18, 18) de la carte de reponse Sobel sur l'image jouet, chiffres concatenes : 1818"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "Forme sortie : \\(([^)]*)\\)"
+          transform: digits
+        csharp:
+          cell: 26
+          pattern: "Cartes (\\d+×\\d+)"
+          transform: digits
+        rust:
+          cell: 26
+          pattern: "Forme sortie : \\(([^)]*)\\)"
+          transform: digits
+    - id: translation_max_col_orig
+      description: "Colonne du maximum de la carte Sobel avant translation (8) sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "Position du max dans Y_orig\\s*: \\(np\\.int64\\(\\d+\\), np\\.int64\\((\\d+)\\)\\)"
+          transform: int
+        csharp:
+          cell: 26
+          pattern: "max colonnes (\\d+) et \\d+"
+          transform: int
+        rust:
+          cell: 26
+          pattern: "Position du max dans Y_orig\\s*: \\(\\d+, (\\d+)\\)"
+          transform: int
+    - id: translation_max_col_shifted
+      description: "Colonne du maximum de la carte Sobel apres translation de 3 pixels (11) sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "Position du max dans Y_shifted\\s*: \\(np\\.int64\\(\\d+\\), np\\.int64\\((\\d+)\\)\\)"
+          transform: int
+        csharp:
+          cell: 26
+          pattern: "max colonnes \\d+ et (\\d+)"
+          transform: int
+        rust:
+          cell: 26
+          pattern: "Position du max dans Y_shifted\\s*: \\(\\d+, (\\d+)\\)"
+          transform: int
+    - id: translation_observee
+      description: "Translation observee du maximum : 3 pixels (ecart de colonne), sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "Translation observee : (\\d+) pixels"
+          transform: int
+        csharp:
+          cell: 26
+          pattern: "décalage (\\d+)"
+          transform: int
+        rust:
+          cell: 26
+          pattern: "Translation observee : (\\d+) pixels"
+          transform: int
+    - id: pooling_forme
+      description: "Forme (9, 9) apres max-pooling 2x2, chiffres concatenes : 99 (cote Python et Rust ; le C# ne publie pas la forme)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Forme apres pooling 2x2 : \\(([^)]*)\\)"
+          transform: digits
+        csharp:
+          cell: 28
+          pattern: "Forme apres pooling 2x2 : \\(([^)]*)\\)"
+          transform: digits
+          absent: "le jumeau C# publie seulement les colonnes des maxima et le nombre de cases differentes, pas la forme (motif absent de la cellule 28)"
+        rust:
+          cell: 28
+          pattern: "Forme apres pooling 2x2 : \\(([^)]*)\\)"
+          transform: digits
+    - id: pooling_max_col_orig
+      description: "Colonne du maximum apres pooling sans translation (4) sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Position du max dans Y_orig_pool\\s*: \\(np\\.int64\\(\\d+\\), np\\.int64\\((\\d+)\\)\\)"
+          transform: int
+        csharp:
+          cell: 28
+          pattern: "maxima colonnes (\\d+), \\d+"
+          transform: int
+        rust:
+          cell: 28
+          pattern: "Position du max dans Y_orig_pool\\s*: \\(\\d+, (\\d+)\\)"
+          transform: int
+    - id: pooling_max_col_shifted
+      description: "Colonne du maximum apres pooling avec translation de 1 pixel (4) sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Position du max dans Y_shifted_pool\\s*: \\(np\\.int64\\(\\d+\\), np\\.int64\\((\\d+)\\)\\)"
+          transform: int
+        csharp:
+          cell: 28
+          pattern: "maxima colonnes \\d+, (\\d+)"
+          transform: int
+        rust:
+          cell: 28
+          pattern: "Position du max dans Y_shifted_pool\\s*: \\(\\d+, (\\d+)\\)"
+          transform: int
+    - id: pooling_cartes_identiques
+      description: "Les cartes pooled apres translation de 1 pixel sont identiques : False (le C# publie 4 cases differentes au lieu du booleen)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "Cartes pooled identiques : (True|False)"
+          transform: text
+        csharp:
+          cell: 28
+          pattern: "Cartes pooled identiques : (True|False)"
+          transform: text
+          absent: "le jumeau C# publie le nombre de cases differentes (4) au lieu du booleen False (motif absent de la cellule 28)"
+        rust:
+          cell: 28
+          pattern: "Cartes pooled identiques : (True|False)"
+          transform: text
+    - id: exercice1_stub
+      description: "Stub de l'exercice 1 (Laplacien) non complete : Exercice 1 a completer, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Exercice 1 à compléter)"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "(Exercice 1 à compléter)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(Exercice 1 à compléter)"
+          transform: text
+    - id: exercice2_stub
+      description: "Stub de l'exercice 2 (huit filtres) non complete : Exercice 2 a completer, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(Exercice 2 à compléter)"
+          transform: text
+        csharp:
+          cell: 31
+          pattern: "(Exercice 2 à compléter)"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "(Exercice 2 à compléter)"
+          transform: text
+    - id: exercice3_stub
+      description: "Stub de l'exercice 3 (positions avant/apres pooling) non complete : Exercice 3 a completer, sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(Exercice 3 à compléter)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(Exercice 3 à compléter)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(Exercice 3 à compléter)"
+          transform: text

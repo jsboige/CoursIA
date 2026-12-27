@@ -1,0 +1,38 @@
+- name: "Constructeur-03 Effacement d'un bit"
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb
+  measures:
+    - id: images_logiques
+      description: "Nombre de sorties distinctes pour le retournement et la remise à zéro"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 1, pattern: 'Images distinctes : (2,\s*1)', transform: digits}
+        csharp: {cell: 1, pattern: 'Images distinctes : (2,\s*1)', transform: digits}
+        rust: {cell: 1, pattern: 'Images distinctes : (2,\s*1)', transform: digits}
+    - id: images_memoire
+      description: "Nombre de sorties distinctes avant et après oubli du registre auxiliaire"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 3, pattern: 'Images avec et sans mémoire : (4,\s*1)', transform: digits}
+        csharp: {cell: 3, pattern: 'Images avec et sans mémoire : (4,\s*1)', transform: digits}
+        rust: {cell: 3, pattern: 'Images avec et sans mémoire : (4,\s*1)', transform: digits}
+    - id: borne_uniforme_zeptojoules
+      description: "Borne moyenne à 300 K pour un bit uniforme, en zeptojoules"
+      reference: python
+      tolerance: 0.000001
+      sides:
+        python: {cell: 5, pattern: 'Borne uniforme à 300 K : ([0-9.]+) zJ', transform: float}
+        csharp: {cell: 5, pattern: 'Borne uniforme à 300 K : ([0-9.]+) zJ', transform: float}
+        rust: {cell: 5, pattern: 'Borne uniforme à 300 K : ([0-9.]+) zJ', transform: float}
+    - id: borne_biaisee_zeptojoules
+      description: "Borne moyenne à 300 K pour un bit de probabilité 0,1, en zeptojoules"
+      reference: python
+      tolerance: 0.000001
+      sides:
+        python: {cell: 5, pattern: 'Borne pour p=0,1 : ([0-9.]+) zJ', transform: float}
+        csharp: {cell: 5, pattern: 'Borne pour p=0,1 : ([0-9.]+) zJ', transform: float}
+        rust: {cell: 5, pattern: 'Borne pour p=0,1 : ([0-9.]+) zJ', transform: float}

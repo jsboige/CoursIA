@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 500 250" role="img" aria-labelledby="titre desc">
+<title id="titre">Chaine de Markov a deux etats : soleil et pluie</title>
+<desc id="desc">Deux etats, pluie a gauche et soleil a droite. Soleil vers soleil 0,9 ; soleil vers pluie 0,1 ; pluie vers soleil 0,3 ; pluie vers pluie 0,7.</desc>
+<defs><marker id="tete" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#2C3E50"/></marker></defs>
+<path d="M79.05,151.39 A33.94,33.94 0 1 1 46.61,105.05" fill="none" stroke="#2C3E50" stroke-width="2.2" marker-end="url(#tete)"/>
+<path d="M254.95,72.61 A33.94,33.94 0 1 1 287.39,118.95" fill="none" stroke="#2C3E50" stroke-width="2.2" marker-end="url(#tete)"/>
+<line x1="126" y1="105" x2="208" y2="105" stroke="#2C3E50" stroke-width="2.2" marker-end="url(#tete)"/>
+<line x1="208" y1="119" x2="126" y2="119" stroke="#2C3E50" stroke-width="2.2" marker-end="url(#tete)"/>
+<text x="167" y="94" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#2C3E50" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round">0,3</text>
+<text x="167" y="149" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#2C3E50" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round">0,1</text>
+<circle cx="86" cy="112" r="40" fill="#BFDCE2" stroke="#2C3E50" stroke-width="2.4"/>
+<text x="86" y="120" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#2C3E50" text-anchor="middle" >pluie</text>
+<circle cx="248" cy="112" r="40" fill="#F5C400" stroke="#2C3E50" stroke-width="2.4"/>
+<text x="248" y="120" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#2C3E50" text-anchor="middle" >soleil</text>
+<text x="48" y="208" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#2C3E50" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round">0,7</text>
+<text x="336" y="54" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="26" font-weight="normal" fill="#2C3E50" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round">0,9</text>
+<path d="M312,172 L292,140 L312,190 L312,242 L492,242 L492,160 L312,160 Z" fill="#ffffff" stroke="#8B1A1A" stroke-width="1.4"/>
+<text x="402" y="195" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#8B1A1A" text-anchor="middle" >distribution</text>
+<text x="402" y="221" font-family="Segoe UI, DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#8B1A1A" text-anchor="middle" >conditionnelle</text>
+</svg>

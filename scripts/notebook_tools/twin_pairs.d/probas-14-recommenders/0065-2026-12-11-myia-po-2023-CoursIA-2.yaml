@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: fc980b608409c7dd73b1bcd5cdc06a7ad6a177b8
+csharp_sha: eab7bd261c311bfe4f9af3d720bdac9ce5ec69ec
+content_python_sha: c8a2384e8114e5f57c8b70bbefe58a4c7be26280f932332be6cd4e35031268c2
+content_csharp_sha: d182e4e6bf66c7ce75e88552a6d29d18745a50af0d6cfa349598753908b317e6
+reason: 'Realignement markdown-only (sans re-execution) des 13 lectures de diagnostic
+  sur les sorties re-executees par la convergence PyTensor 3.3.7 / NumPy 2.5.2 de
+  la PR (review Hermes #31414, decision coordinateur : realigner ici, markdown seul).
+  Organe check_prose_output_numbers.py : 25 findings a la tete pre-realignement, 1
+  apres (la reference croisee vers le jumeau C# de la cellule 48, declaree en known_differences,
+  non une divergence locale). Sources de code, outputs et execution_count strictement
+  intacts (markdown-only, exception C.2). Cote C# byte-identique a main. Parite semantique
+  inchangee. --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

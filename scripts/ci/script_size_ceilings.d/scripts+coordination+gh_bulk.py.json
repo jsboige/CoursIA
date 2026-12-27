@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/gh_bulk.py",
+  "lines": 243,
+  "note": "Lectures groupees gh du tapis (#22983, tranche T1 de #26364) : la tranche T1 annonce un plafond de 230 lignes, verifie par un test -- il etait ecrit dans l'issue et mesure nulle part. Epingle ici a la taille mesuree le 04/12 (`wc -l` sur origin/main, tete 9dbcc4f355b) : 243 lignes, cible 230 que le cliquet doit faire BAISSER. Le module voisin `scripts/coordination/tapis_rapide.py` (495 lignes pour un plafond de 480) n'est PAS epingle dans cette PR : #30504 (`fix/30488-plafond-epic`) est ouverte sur ce fichier et le ramene a environ 493 lignes ; l'epingler a 495 des maintenant la rendrait rouge sur la regle de taille exacte. Celui qui fait atterrir #30504 epingle `tapis_rapide.py` a sa taille post-merge, puis les deux modules descendent sous 230 et 480."
+}

@@ -28,7 +28,7 @@ python genai.py auth audit    # token present + correct (Bearer comfyui / Basic 
 python genai.py gpu           # VRAM libre sur le GPU cible ?
 python genai.py quant summary # bonne quant chargee ?
 ```
-- comfyui-qwen : GPU0, Bearer (`COMFYUI_API_TOKEN` ou alias `COMFYUI_AUTH_TOKEN`). forge-turbo : GPU1, Basic (`FORGE_USER`/`FORGE_PASSWORD`). vllm-zimage : GPU1, no auth. VRAM idle = `docs/genai/genai-services.md`.
+- comfyui-qwen : GPU1 (RTX 3090), Bearer (`COMFYUI_API_TOKEN` ou alias `COMFYUI_AUTH_TOKEN`). forge-turbo : GPU0 (RTX 3080 Ti), Basic (`FORGE_USER`/`FORGE_PASSWORD`). vllm-zimage : GPU1, no auth. VRAM idle = `docs/genai/genai-services.md`. Convention #28423 : GPU0 = 3080 Ti, GPU1 = 3090 (`CUDA_DEVICE_ORDER=PCI_BUS_ID`) ; comfyui-qwen et comfyui-video sont exclusifs sur la 3090.
 
 ### Phase 2 — Quantization (arbitrage VRAM)
 - GPU 8GB => `genai.py quant apply qwen` (Nunchaku INT4 ~4GB) obligatoire.
@@ -46,7 +46,7 @@ python genai.py quant summary # bonne quant chargee ?
 - Pas d'URL placeholder `yourdomain.com` — vrai sous-domaine.
 
 ## FLAGS connus (inventaire 2026-05-23)
-- `02-5-Multi-Model-TTS-Gateway` 401.
+- `Audio-02-05-Multi-Model-TTS-Gateway-Python` 401.
 - Naming `COMFYUI_API_TOKEN` = `COMFYUI_AUTH_TOKEN` (alias canonique, deux noms pour le même secret — géré par `render_envs.py`). `COMFYUI_BEARER_TOKEN` n'est plus géré.
 
 ## Anti-patterns interdits

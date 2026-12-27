@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: 12faaa41a7e111b28b96befcaa3e41b0dccb33df
+csharp_sha: a9fd1821aab955bf3351cd470ad17a45908d0bac
+content_python_sha: 865a532bfe7ba90514cca0ea01eae3ad6450870a971c8b3cdc99586d6c4c92c8
+content_csharp_sha: d5249ff6f9da70e2e816fa8216450bb42cb9e08d0a21b97d7a0980d123bc1353
+reason: 'symetrique : relecture bibliography-hygiene des sources de la section 28/11/2026
+  (billet Kalai, rapport IBM RJ10414, Kalai-Kleitman 1992, Koltun 2006). python :
+  cells +0, markdown_cells +0, cellules 52/53/55 reecrites en markdown seul ; sections
+  ajoutees : aucune, sections reecrites : ce que le billet de gil kalai du 28112026
+  ajoute, les deux problemes polymath tombent le meme jour et lencadrement sans chaine
+  unique, la question du sink la borne sur le diametre nest pas une impossibilite
+  dalgorithme ; csharp : cellules 52/53/55 reecrites a lidentique ; parite byte mesuree
+  sur les trois cellules reecrites (sources identiques). Aucun code ni sortie touche.'
+audit_kind: measured

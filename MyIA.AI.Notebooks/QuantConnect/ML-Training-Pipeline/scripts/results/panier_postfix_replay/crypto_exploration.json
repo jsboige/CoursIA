@@ -1,0 +1,130 @@
+{
+ "issue": 33800,
+ "status": "exploratoire : écrit après lecture du résultat, aucune correction de Holm",
+ "per_symbol": {
+  "BTC-USD": {
+   "accuracy": {
+    "rf": 0.52975,
+    "xgb": 0.51076,
+    "retournement": 0.5132,
+    "majorite_entrainement": 0.49492,
+    "jamais_hausse": 0.50508
+   },
+   "agreement_with_reversal": {
+    "rf": 0.60132,
+    "xgb": 0.61665
+   },
+   "share_predicted_up": {
+    "rf": 0.48294,
+    "xgb": 0.49726
+   }
+  },
+  "ETH-USD": {
+   "accuracy": {
+    "rf": 0.5313,
+    "xgb": 0.51177,
+    "retournement": 0.53947,
+    "majorite_entrainement": 0.49446,
+    "jamais_hausse": 0.509
+   },
+   "agreement_with_reversal": {
+    "rf": 0.66934,
+    "xgb": 0.63765
+   },
+   "share_predicted_up": {
+    "rf": 0.38519,
+    "xgb": 0.47612
+   }
+  },
+  "LTC-USD": {
+   "accuracy": {
+    "rf": 0.53056,
+    "xgb": 0.52558,
+    "retournement": 0.5335,
+    "majorite_entrainement": 0.52081,
+    "jamais_hausse": 0.52081
+   },
+   "agreement_with_reversal": {
+    "rf": 0.68741,
+    "xgb": 0.68
+   },
+   "share_predicted_up": {
+    "rf": 0.31533,
+    "xgb": 0.39462
+   }
+  },
+  "XRP-USD": {
+   "accuracy": {
+    "rf": 0.54446,
+    "xgb": 0.51939,
+    "retournement": 0.54294,
+    "majorite_entrainement": 0.52216,
+    "jamais_hausse": 0.52216
+   },
+   "agreement_with_reversal": {
+    "rf": 0.68623,
+    "xgb": 0.6537
+   },
+   "share_predicted_up": {
+    "rf": 0.28429,
+    "xgb": 0.35917
+   }
+  }
+ },
+ "group": {
+  "retournement contre majorite_entrainement": {
+   "gain": 0.02439,
+   "p_value": 0.00509,
+   "std_error": 0.0087,
+   "min_detectable": 0.02437,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944
+  },
+  "rf contre jamais_hausse": {
+   "gain": 0.02496,
+   "p_value": 0.00107,
+   "std_error": 0.00762,
+   "min_detectable": 0.02134,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944
+  },
+  "xgb contre jamais_hausse": {
+   "gain": 0.00791,
+   "p_value": 0.31582,
+   "std_error": 0.00789,
+   "min_detectable": 0.0221,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944
+  },
+  "retournement contre jamais_hausse": {
+   "gain": 0.02267,
+   "p_value": 0.02707,
+   "std_error": 0.01025,
+   "min_detectable": 0.02871,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944
+  },
+  "rf contre retournement": {
+   "gain": 0.00229,
+   "p_value": 0.76892,
+   "std_error": 0.00778,
+   "min_detectable": 0.02181,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944
+  },
+  "xgb contre retournement": {
+   "gain": -0.01476,
+   "p_value": 0.04323,
+   "std_error": 0.00729,
+   "min_detectable": 0.02044,
+   "n_days": 2470,
+   "lag": 13,
+   "days_with_all": 944
+  }
+ }
+}

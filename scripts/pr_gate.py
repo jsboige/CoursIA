@@ -52,6 +52,26 @@ Waits for every other check on the head SHA to settle, then fails if any of
 them failed. One name to require; it covers whatever CI happens to exist,
 now and later, with no per-workflow wiring to maintain.
 
+## The decision layer (#26364, T7)
+
+This organ is the only one that talks to GitHub, to the clock, to the disk
+and to the log. What it DECIDES now lives in pure modules next door, each
+carrying its own tests:
+
+  * `scripts/ci/pr_gate_wait.py` -- the decisions of the WAIT (retry
+    bounds, the re-read at the deadline, the saturated queue);
+  * `scripts/ci/pr_gate_main.py` -- the decisions of the GATE itself
+    (verdict kinds, merge floor, self-cancellation, argument contract);
+  * `scripts/ci/pr_gate_verdict.py` -- the decisions of the VERDICT (the
+    classification of the checks -- rule 6 is RESOLVED here, #10435, #14976
+    -- and the final verdict -- #13510, #11751, #15693, #15905).
+
+The contract of the gate is unchanged: same arguments, same exit codes, same
+output on the same inputs. What is left here is the reading of the checks,
+the wait loop, the publication and the vocabulary of the verdict forms
+(`PASS -- `, `FAIL -- `, ...), which the stale sweep's selector re-reads in
+this file's SOURCE.
+
 ## Publication (#15693)
 
 A verdict this script computes is worthless if only the job log carries it:
@@ -99,7 +119,14 @@ exactly as before.
    failure) still exits 1 but cancels its own run, so the leg concludes
    CANCELLED -- the PR stays BLOCKED (never passes on unknown), yet the log
    does not claim a failure that never happened and the stale-sweep re-drives
-   it like any other cancelled gate leg (#11862).
+   it like any other cancelled gate leg (#11862). The INCONCLUSIVE quota
+   verdict (exit 3, #26542) gets the same rendering (#27768): unknown is not
+   false. `neutral` is deliberately NOT used for either -- the job's own
+   check-run takes its conclusion from the step's exit status (the runner
+   maps any non-zero exit to FAILURE; `continue-on-error` renders SUCCESS, a
+   false green), and our own readers count `neutral` as GREEN
+   (`check_run_state.GREEN`), so a neutral gate leg would merge PRs whose
+   checks were never read.
 2. **Latest run per workflow wins.** GitHub's concurrency groups cancel
    superseded runs, and re-runs leave the old attempt visible. Without
    de-duplication, one benign `cancelled` from a superseded run would block a
@@ -155,6 +182,7 @@ Run locally against any PR head:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -164,11 +192,60 @@ import sys
 try:
     import gh_identity
 except ImportError:  # charge via importlib dans les tests (hors scripts/)
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    # #13737 tranche 2 : gh_identity est reloge dans scripts/ci/.
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import gh_identity
+try:
+    # #29389 : un job en matrice (`Scripts Tests (CPU) (1)`) porte un nom
+    # qui n'est plus celui du job declare dans le YAML. `matrix_legs` resout
+    # l'observation vers son job declare, pour que l'annotation « a atteint
+    # son plafond declare » reste exacte sur une jambe de matrice.
+    from matrix_legs import (COORDINATEUR, CONTEXTE_DU_LOT, base_leg_name,
+                             sans_jambes_jugees_par_le_lot)
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    from matrix_legs import (COORDINATEUR, CONTEXTE_DU_LOT, base_leg_name,
+                             sans_jambes_jugees_par_le_lot)
+try:
+    # #26364 (T7) : la COUCHE DE DECISION de l'attente est un module voisin,
+    # `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
+    # horloge, epinglees par des tests sur fixtures enregistrees. L'organe
+    # garde le contrat de la CLI et reste le seul a parler au reseau.
+    import pr_gate_wait
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_wait
+try:
+    # #26364 (T7) : la COUCHE DE DECISION de la PORTE elle-meme est un
+    # module voisin, `scripts/ci/pr_gate_main.py` -- les verdicts, le
+    # plancher de merge, l'auto-annulation et le contrat des arguments, en
+    # fonctions pures. L'organe garde les effets (reseau, horloge, disque,
+    # journal) et la seule ligne de commande.
+    import pr_gate_main
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_main
+try:
+    # #26364 (T7) : la COUCHE DE DECISION du VERDICT est un module
+    # voisin, scripts/ci/pr_gate_verdict.py -- le classement des checks
+    # (regle 6, #10435, #14976) et le verdict final (#13510, #11751,
+    # #15693, #15905), en fonctions pures. L'organe garde la recuperation
+    # GitHub, la boucle d'attente et les effets.
+    import pr_gate_verdict
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_verdict
+try:
+    # #32688 : la DETECTION du marqueur de saut de CI est un module voisin,
+    # scripts/ci/pr_gate_skip_token.py -- des fonctions pures (chaine en,
+    # reponse out). Le canary de la regle 8 s'en sert pour NOMMER la cause
+    # quand le message du commit de tete la porte (sujet OU corps).
+    import pr_gate_skip_token
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_skip_token
 import time
 import traceback
-from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
@@ -208,7 +285,46 @@ DEFAULT_SELF_NAME = "PR gate"
 # convention already in use across `.github/workflows` -- e.g. "CJK residue
 # advisory (label, non-blocking)" -- so no separate registry has to be kept in
 # sync with the workflows.
+#
+# #15976 : ce marqueur et le predicat `is_advisory` plus bas sont EPINGLES --
+# un test compare leur AST a la copie INLINE que porte le selecteur du
+# balayage (.github/workflows/pr-gate-stale-sweep.yml, qui tourne sans
+# checkout et ne peut donc pas importer ce module). Ils restent POSES ici,
+# dans l'organe : le module de decision ne les redefinit pas.
 ADVISORY_MARKER = "advisory"
+
+# Les checks dont le verdict vit dans la **REVIEW**, pas dans le check-run.
+#
+# Mesure du 2026-12-15 (4 PRs nb_coder : #32186, #32207, #32256, #32259) :
+# le check `copilot-pull-request-reviewer` est en `failure` alors que son job
+# n'a jamais demarre -- annotation du job 152383184204 : "This Copilot code
+# review job could not start because its review request is no longer valid." ;
+# runner vide, aucun step. Un job qui n'a pas demarre n'est pas un verdict :
+# il rend le gate rouge sur un motif qui n'a aucun rapport avec le code de la
+# PR, et la PR ne peut pas etre corrigee (ni `gh run rerun` -- "This workflow
+# run cannot be retried" -- ni une nouvelle demande de revue).
+#
+# Le verdict de Copilot est porte par la **review** elle-meme, que B.0 lit
+# deja par ailleurs : le check-run n'en est que l'ombre. On le range donc dans
+# le seau consultatif (regle 6), au meme titre que les autres advisory : il
+# est imprime dans le log du gate et ne bloque rien.
+REVIEW_ONLY_CHECKS = frozenset({"copilot-pull-request-reviewer"})
+
+# The FORMS of the verdicts the gate renders. The stale sweep's selector
+# (`.github/workflows/pr-gate-stale-sweep.yml`) keeps ONLY those forms --
+# `grep -E '\[pr-gate\] (PASS|FAIL|STARVED|INCONCLUSIVE|DWELL) -- '` -- and
+# its filter is pinned against the SOURCE of the gate
+# (`scripts/tests/test_stale_sweep_verdict_title.py`) : the vocabulary stays
+# here, in the organ, even though the DECISION (the code, the detail) lives
+# now in `scripts/ci/pr_gate_main.py`. One definition, never two.
+VERDICT_FORMS = {
+    "pass": "PASS -- ",
+    "fail": "FAIL -- ",
+    "starved": "STARVED -- ",
+    "inconclusive": "INCONCLUSIVE -- ",
+    "dwell": "DWELL -- ",
+    "out_of_scope": "OUT OF SCOPE -- ",
+}
 
 
 def is_advisory(name: str, workflow_name: str = "") -> bool:
@@ -237,6 +353,23 @@ def is_advisory(name: str, workflow_name: str = "") -> bool:
     if ADVISORY_MARKER in low:
         return True
     return ADVISORY_MARKER in (workflow_name or "").lower()
+
+
+# #26364 (T7) : le PLI (le check-run le plus recent par nom) vit dans le
+# module de decision, scripts/ci/pr_gate_verdict.py. L'organe le RE-EXPOSE
+# sous son nom historique : pr_gate.dedupe_latest est appele par des organes
+# tiers (scripts/ci/check_cancelled_only_commits.py,
+# scripts/coordination/merge_ready.py), et la surface publique de l'organe
+# ne retrecit pas sans etre declaree.
+dedupe_latest = pr_gate_verdict.dedupe_latest
+
+# Les aides PRIVEES du module que les tests historiques de l'organe
+# appellent sous leur nom (scripts/tests/test_pr_gate.py) sont RE-EXPOSEES
+# ici, pour la meme raison : la surface de l'organe ne retrecit pas sans
+# etre declaree.
+_format_duration = pr_gate_verdict._format_duration
+_parse_bad_entry = pr_gate_verdict._parse_bad_entry
+_split_bad = pr_gate_verdict._split_bad
 
 
 # Where the always-on workflow jobs are derived from (rule 8 canary). Resolved
@@ -441,46 +574,6 @@ def derive_declared_timeouts(
     }
 
 
-def _parse_ts(value: object) -> datetime | None:
-    """Parse a check-run timestamp (ISO-8601, ``Z`` suffix), or None."""
-    if not isinstance(value, str) or not value:
-        return None
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
-def _check_duration(check: dict) -> float | None:
-    """Seconds between ``started_at`` and ``completed_at``, or None.
-
-    None when either stamp is missing or unparseable. The gate reports a
-    duration only when it can actually read one (#15905): a fabricated or
-    defaulted duration would be worse than none, because the whole point is to
-    let a reader compare it against the declared wall.
-    """
-    started = _parse_ts(check.get("started_at"))
-    finished = _parse_ts(check.get("completed_at"))
-    if started is None or finished is None:
-        return None
-    delta = (finished - started).total_seconds()
-    return delta if delta >= 0 else None
-
-
-def _format_duration(seconds: float) -> str:
-    """Human duration, e.g. ``20m21s`` / ``1h02m``.
-
-    Kept to the second: the margin #15905 is about is one to five minutes
-    against a 20-minute wall, which a coarse "20 minutes" would erase.
-    """
-    total = max(0, int(round(seconds)))
-    hours, rest = divmod(total, 3600)
-    minutes, secs = divmod(rest, 60)
-    if hours:
-        return f"{hours}h{minutes:02d}m"
-    return f"{minutes}m{secs:02d}s"
-
-
 def platform_delivered(checks: Sequence[dict], always_on_jobs: frozenset[str]) -> bool:
     """True when at least one always-on job is represented among observed checks.
 
@@ -497,8 +590,15 @@ def platform_delivered(checks: Sequence[dict], always_on_jobs: frozenset[str]) -
     A check matches an always-on job when the normalised names are equal, or when
     the observed name ends with " / <job>" (GitHub's "<workflow> / <job>"
     rendering for multi-job workflows).
+
+    #29389 : a job in a matrix is OBSERVED with its numeric suffix
+    (`Scripts Tests (CPU) (1)`) while the declared name carries none. Without
+    that tolerance, the matrix would silence the canary on the very job it
+    splits -- the canary would keep the other always-on jobs, but the one
+    being split would stop counting.
     """
     observed = {_norm(c.get("name") or "") for c in checks}
+    observed_bases = {base_leg_name(name) for name in observed}
     for job in always_on_jobs:
         target = _norm(job)
         if not target:
@@ -506,11 +606,37 @@ def platform_delivered(checks: Sequence[dict], always_on_jobs: frozenset[str]) -
         for name in observed:
             if name == target or name.endswith(" / " + target):
                 return True
+        for base in observed_bases:
+            if base == target or base.endswith(" / " + target):
+                return True
     return False
 
 
+def _head_commit_message(repo: str, sha: str) -> str:
+    """Message complet du commit de tete (sujet + corps), ou ``""`` si illisible.
+
+    #32688 : une SEULE lecture, faite uniquement quand le canary de la regle 8
+    tire -- le chemin nominal ne paie rien. Un echec de lecture ne change pas
+    le verdict : il rend ``""`` et le texte du canary reste celui d'aujourd'hui
+    (une cause non etablie ne se deduit pas d'un silence).
+    """
+    try:
+        payload = _gh_api(f"repos/{repo}/commits/{sha}")
+    except (GateError, OSError, ValueError, TypeError, KeyError):
+        return ""
+    if not isinstance(payload, dict):
+        return ""
+    commit = payload.get("commit")
+    if not isinstance(commit, dict):
+        return ""
+    message = commit.get("message")
+    return message if isinstance(message, str) else ""
+
+
 def _canary_verdict(
-    checks: Sequence[dict], always_on_jobs: frozenset[str]
+    checks: Sequence[dict],
+    always_on_jobs: frozenset[str],
+    head_message: str | None = None,
 ) -> tuple[int, str] | None:
     """Rule 8: refuse to PASS when the platform did not deliver.
 
@@ -519,6 +645,13 @@ def _canary_verdict(
     `wait_and_decide`, so it inherits the `settle_polls` grace period -- a
     freshly-opened PR has that many consecutive quiet polls worth of runway for
     Actions to create its check-runs before the canary draws a conclusion.
+
+    `head_message` (#32688) is the FULL commit message of the head, when the
+    caller managed to read it. When it carries a CI-skip marker -- in the
+    subject OR in the body -- the verdict NAMES that cause: without it, a
+    platform-side red reads like a defect of the PR itself. The addition is a
+    complement: the exit code and the PASS/FAIL semantics are untouched, and
+    with no message read the text is exactly the one of before.
     """
     if not always_on_jobs:
         return None
@@ -526,66 +659,63 @@ def _canary_verdict(
         return None
     sample = ", ".join(sorted(always_on_jobs)[:3])
     tail = " ..." if len(always_on_jobs) > 3 else ""
-    return 1, (
-        "FAIL -- platform did not deliver: no always-on check observed "
+    verdict = (
+        VERDICT_FORMS["fail"]
+        + "platform did not deliver: no always-on check observed "
         f"(expected one of: {sample}{tail}). A settled set with none of the "
         "always-on workflows means CI was never created for this PR (#9858)."
     )
+    verdict += pr_gate_skip_token.verdict_note(head_message or "")
+    return 1, verdict
 
 
 class GateError(RuntimeError):
     """Raised when the check state cannot be established. Always fatal."""
 
 
-# --- pure decision layer (no network; this is what the unit tests pin) -------
+# --- quota verdicts: INCONCLUSIVE, replayable (2026-11-14) ----------------
+#
+# The installation-quota 403 is a shared, server-side exhaustion with an
+# hourly reset: the check state is unreadable because the API refuses to
+# answer, NOT because the PR carries a defect. Rule 1 still forbids a PASS,
+# but the verdict must not READ like a content verdict, and the chain must
+# be able to REPLAY it instead of hunting a defect that does not exist.
+#
+# The exit code is the contract: 1 is FAIL (a content verdict, rule 1),
+# 3 is INCONCLUSIVE (the answer is unknown, replay me). The chainer reads
+# the code to tell "fix the PR" from "replay the job".
+# #26364 (T7) : la valeur est definie UNE fois, dans le module de decision ;
+# l'organe la re-expose sous son nom historique.
+QUOTA_INCONCLUSIVE_CODE = pr_gate_main.QUOTA_INCONCLUSIVE_CODE
 
 
-def dedupe_latest(checks: Sequence[dict]) -> list[dict]:
-    """Keep only the most recent entry per check name.
+class QuotaInconclusive(GateError):
+    """The installation-quota family at its bound: unreadable, replayable.
 
-    GitHub leaves superseded and re-run attempts visible on the same SHA. Judging
-    all of them makes a benign concurrency cancellation indistinguishable from a
-    real failure. Ordering key is `started_at` then `id`, both monotonic per name;
-    entries missing both keep their input order as a last resort.
+    A subclass of `GateError`, so every existing `except GateError` still
+    catches it; `main` handles it FIRST, because its verdict differs from
+    the generic unreadable state.
 
-    PREMISE -- the rendered check-run `name` identifies the job uniquely. This
-    premise is enforced by `scripts/ci/check_unique_check_run_names.py` and its
-    CI guard (workflow `unique-check-run-names-guard.yml`). When the premise
-    fails, the fold collapses two distinct workflows' verdicts onto the same
-    bucket and the most-recent wins regardless of consequence: a real FAIL
-    can be swallowed under a sibling SUCCESS that started later (#11869,
-    measured on `cf968dcf`: `notebook-papermill-ratchet` FAILed at 22:12:53Z
-    under two sibling successes at 22:08:46Z and 22:13:25Z -- PR gate
-    reported PASS). Do NOT extend this function to dedupe by (workflow, name)
-    as a substitute for fixing the name collision -- the unit of judgement
-    is the JOB, and the job's name must identify it on its own.
-
-    NOTE: the monotonicity premise holds at the check-run level
-    (`commits/<sha>/check-runs` — a rerun creates a fresh entry, larger id AND
-    started_at), NOT at the `actions/runs` level, where an attempt=2 of an old
-    run keeps a smaller id while starting later. dedupe_latest is only fed by
-    the former (#11416).
+    `family` names the bucket that was spent (`installation` or `user`).
+    The default keeps the historical bytes for every caller that does not
+    say otherwise; the emitter reads it so the text an operator reads
+    names the SAME bucket the machine `kind` names (#30383, revue du
+    05/12 : le verdict lisible disait « installation » meme quand c'etait
+    le seau de l'utilisateur).
     """
-    best: dict[str, tuple[tuple, dict]] = {}
-    for index, check in enumerate(checks):
-        name = check.get("name") or ""
-        key = (check.get("started_at") or "", check.get("id") or 0, index)
-        current = best.get(name)
-        if current is None or key >= current[0]:
-            best[name] = (key, check)
-    return [entry[1] for entry in best.values()]
+
+    def __init__(self, message: str = "", family: str = "installation") -> None:
+        super().__init__(message)
+        self.family = family
 
 
-def _pending_label(name: str, status: str, conclusion: str) -> str:
-    """Render a pending constituent with its observed status/conclusion couple.
-
-    #14976 acceptance 3: a STARVED message that names `X` without saying what X
-    actually reported is indistinguishable from a real wedge. The frozen record
-    that cost the 90-minute diagnosis on #14967 (`Detect notebook changes`
-    [`in_progress/success`]) looked identical to a slow-but-alive check until
-    the couple was printed.
-    """
-    return f"{name} [{status or 'none'}/{conclusion or 'none'}]"
+# --- la boucle d'attente et ses enveloppes -----------------------------------
+#
+# #26364 (T7) : la COUCHE DE DECISION (le classement des checks, le verdict)
+# vit dans le module voisin scripts/ci/pr_gate_verdict.py. Ce qui suit est
+# ce qui reste a l'organe : les predicats de l'attente, l'ecriture des
+# advisories, et les deux enveloppes (classify, verdict) qui rendent au
+# module la main.
 
 
 def _is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
@@ -596,7 +726,14 @@ def _is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
     when the job name alone does not match, the workflow-name roster. A second
     copy of this rule would eventually disagree with the first, and the
     disagreement would show up as an advisory check holding the gate open.
+
+    S'y ajoute `REVIEW_ONLY_CHECKS` : un check dont le verdict vit dans la
+    review (et non dans le check-run) n'est pas un code rouge a corriger --
+    il est range dans le meme seau consultatif, donc il ne bloque ni ne
+    tient le gate ouvert.
     """
+    if (name or "").strip().lower() in REVIEW_ONLY_CHECKS:
+        return True
     workflow_label = "advisory" if name in advisory_jobs else ""
     return bool(is_advisory(name, workflow_label) or workflow_label)
 
@@ -664,118 +801,57 @@ def pending_all_queued(
     return saw_pending
 
 
+def _advisory_names(
+    checks: Sequence[dict],
+    advisory_jobs: frozenset[str],
+) -> frozenset[str]:
+    """Les noms de checks que l'organe classe CONSULTATIFS (regle 6).
+
+    La REGLE -- le marqueur, le predicat `is_advisory` et la composition avec
+    le roster des jobs d'un workflow consultatif -- reste dans l'organe :
+    c'est elle que le selecteur du balayage relit dans sa SOURCE, et un
+    test l'epingle a sa source (#15976). Le module de decision ne redefinit
+    donc rien : il recoit le RESULTAT, une donnee.
+    """
+    return frozenset(
+        nom
+        for nom in (check.get("name") or "" for check in checks)
+        if _is_advisory_name(nom, advisory_jobs)
+    )
+
+
 def classify(
     checks: Sequence[dict],
     self_name: str = DEFAULT_SELF_NAME,
     advisory_jobs: frozenset[str] = frozenset(),
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """Split settled checks into (pending, bad, ok, advisory) name lists.
+    """Classement des checks en quatre seaux -- la DECISION est dans le module.
 
-    `self_name` is excluded so the gate never waits on itself. Matching is a
-    prefix test because GitHub renders a job inside a workflow as
-    "<workflow> / <job>", and the gate is required under its workflow name.
+    #26364 (T7) : le classement vit dans le module voisin
+    # scripts/ci/pr_gate_verdict.py -- une fonction PURE (ni reseau, ni
+    # horloge, ni disque, ni journal). Son docstring porte le recit des
+    # regles (regle 6, #10435, #14976, #15693, #15905) ; l'organe garde
+    # l'ecriture des advisories et la boucle d'attente.
 
-    Advisory checks (rule 6) are diverted into their own list -- annotated with
-    what they actually reported -- and never reach `pending` or `bad`. They are
-    kept separate rather than merged into `ok` so a caller can print "advisory
-    X failed" instead of silently rewriting a failure into a pass.
+    Le vocabulaire des conclusions (CONCLUSION_OK, CONCLUSION_BAD,
+    # CONCLUSION_UNCONCLUDED) reste pose par l'organe : le module
+    # l'APPLIQUE, il ne le redefinit pas. Une seule definition, jamais deux.
 
-    `bad` entries carry their conclusion as a suffix ("name (conclusion)",
-    #15693) so `verdict` can separate real reds from checks that never
-    concluded without re-reading the check set.
-
-    `advisory_jobs` is the roster of job names whose parent workflow carries
-    the advisory marker but the job itself does not (e.g.
-    ``machine-dep-timing`` -> ``machine-dep-timing-advisory``); the gate would
-    otherwise misclassify them as blocking on every PR. Derived from the
-    on-disk workflow YAMLs via ``derive_advisory_jobs``; tests that do not care
-    pass the empty frozenset, which is the historical behaviour.
-
-    Treatment of an IN_PROGRESS / QUEUED check (issue #10435, acceptance 2) --
-    a *required* check still in flight is treated exactly like an advisory in
-    flight: it lands in ``pending`` and the wait loop in ``wait_and_decide``
-    keeps polling until it reaches a terminal conclusion. The verdict returned
-    before the wait budget runs out is therefore "timed out waiting for
-    <name>", not "FAIL -- failing checks" (see ``verdict``). This choice --
-    bounded wait rather than re-queue or deferred verdict -- is what makes a
-    stale rollup recoverable by a plain ``gh run rerun``: the next run re-polls,
-    sees the now-terminal check, and settles. The defect #10435 documents is
-    NOT that classify mishandles in-flight checks (it waits on them correctly)
-    but that the *workflow trigger* never asks it to look again -- that trigger
-    fix lives in pr-gate.yml, not here.
-
-    #14976 nuance: `conclusion` is authoritative. A check-run can carry a
-    terminal conclusion while `status` is still `in_progress` (frozen record,
-    measured on #14967). Such a check is SETTLED by its conclusion -- never
-    held in `pending` because of a stale status. `status` only decides when
-    `conclusion` is null, and then the check is pending regardless (see
-    ``_pending_label`` for why the observed couple is carried into the wait
-    log and the starvation message).
+    Il en va de meme pour la REGLE consultative (regle 6) : le marqueur et
+    le predicat `is_advisory` sont EPINGLES a leur source (#15976 -- le
+    selecteur du balayage en porte une copie INLINE), ils restent donc dans
+    l'organe. L'organe RESOUT la decision (les noms consultatifs) et la
+    rend au module sous forme de DONNEES : le module ne reconnait aucun
+    marqueur, il range les checks dans les quatre seaux.
     """
-    pending: list[str] = []
-    bad: list[str] = []
-    ok: list[str] = []
-    advisory: list[str] = []
-
-    for check in dedupe_latest(checks):
-        name = check.get("name") or "<unnamed>"
-        if name == self_name or name.startswith(f"{self_name} /"):
-            continue
-
-        status = (check.get("status") or "").lower()
-        conclusion = (check.get("conclusion") or "").lower()
-
-        # `is_advisory` consults the job name (conventional path) AND, when the
-        # job name alone does not match, the workflow-name roster (recover the
-        # three workflows whose job name does not carry the marker even though
-        # the workflow does). Both signals are substring checks against the
-        # ADVISORY_MARKER -- case-insensitive.
-        if _is_advisory_name(name, advisory_jobs):
-            if conclusion not in CONCLUSION_OK:
-                state = conclusion or status or "no verdict"
-                advisory.append(f"{name} ({state})")
-            else:
-                ok.append(name)
-            continue
-
-        # #14976: conclusion is authoritative. A check-run can freeze at
-        # `status=in_progress` while already carrying a terminal conclusion --
-        # measured on #14967, `Detect notebook changes` sat at
-        # `in_progress/success` 90 min past its own job's `completed_at`,
-        # confirmed on two endpoints. The old status-first test (status
-        # pending OR no conclusion) polled that green job until the budget
-        # burned and verdicted STARVED on a PR where nothing was red. Status
-        # only speaks when conclusion is null -- and then the check is pending
-        # regardless of what `status` claims.
-        if not conclusion:
-            pending.append(_pending_label(name, status, conclusion))
-        elif conclusion in CONCLUSION_OK:
-            ok.append(name)
-        elif conclusion in CONCLUSION_BAD:
-            # #15693: carry the conclusion so `verdict` can separate real
-            # reds from checks that never concluded (same annotation style
-            # as the advisory list below -- the bare name loses exactly the
-            # information the published message needs).
-            #
-            # #15905: an unconcluded check also carries its OBSERVED DURATION
-            # when the two stamps are readable -- that is what lets `verdict`
-            # tell "hit its declared wall" from "no verdict, cause unknown".
-            # Real reds keep the bare conclusion: their repair does not depend
-            # on how long they ran.
-            annotation = f"{name} ({conclusion})"
-            if conclusion in CONCLUSION_UNCONCLUDED:
-                observed = _check_duration(check)
-                if observed is not None:
-                    annotation = (
-                        f"{name} ({conclusion}, {_format_duration(observed)})"
-                    )
-            bad.append(annotation)
-        else:
-            # Unknown conclusion: bias to fail (rule 1). A conclusion GitHub
-            # adds later must not silently become a pass.
-            bad.append(f"{name} (unknown conclusion '{conclusion}')")
-
-    return sorted(pending), sorted(bad), sorted(ok), sorted(advisory)
+    return pr_gate_verdict.classify(
+        checks,
+        self_name,
+        _advisory_names(checks, advisory_jobs),
+        ok_conclusions=CONCLUSION_OK,
+        bad_conclusions=CONCLUSION_BAD,
+        unconcluded_conclusions=CONCLUSION_UNCONCLUDED,
+    )
 
 
 def _report_advisory(advisory: Sequence[str]) -> None:
@@ -789,114 +865,13 @@ def _report_advisory(advisory: Sequence[str]) -> None:
         print(f"[pr-gate] advisory (not blocking): {entry}", flush=True)
 
 
-# Suffix added by `classify` to every CONCLUSION_BAD entry ("name
-# (conclusion)"). Used by `_split_bad` to route each entry to its clause
-# without re-reading the check set; anchored at end-of-string because the
-# annotation is always the LAST parenthesised group of the entry.
-_UNCONCLUDED_SUFFIX_RE = re.compile(
-    r" \((?:cancelled|timed_out|stale|startup_failure)"
-    r"(?:, (?:\d+m\d{2}s|\d+h\d{2}m))?\)$"
-)
-
-# Same annotation, with the optional duration CAPTURED (#15905). `verdict`
-# needs the observed duration to tell a wall hit from an unknown-cause
-# cancellation, and the annotation is the only carrier (`classify` returns
-# plain strings, by design -- see its docstring).
-_UNCONCLUDED_ENTRY_RE = re.compile(
-    r"^(?P<name>.+) \((?P<conclusion>cancelled|timed_out|stale|startup_failure)"
-    r"(?:, (?P<duration>\d+m\d{2}s|\d+h\d{2}m))?\)$"
-)
-
-
-def _parse_duration(text: str) -> int | None:
-    """Seconds from the human duration this module renders. None if malformed.
-
-    Round-trips ``_format_duration``. The `XhYYm` shape is minute-granular, so
-    a sub-minute remainder is lost for jobs past the hour -- irrelevant when
-    the comparison is against a wall declared in whole minutes.
-    """
-    match = re.fullmatch(r"(?:(\d+)h(\d{2})m|(\d+)m(\d{2})s)", text)
-    if match is None:
-        return None
-    if match.group(1) is not None:
-        return int(match.group(1)) * 3600 + int(match.group(2)) * 60
-    return int(match.group(3)) * 60 + int(match.group(4))
-
-
-def _parse_bad_entry(entry: str) -> tuple[str, str, int | None] | None:
-    """Split an unconcluded annotation into (name, conclusion, seconds).
-
-    None when the entry is not an unconcluded annotation at all (a bare name,
-    a real red, or an unknown conclusion) -- the caller treats those as the
-    real reds they are.
-    """
-    match = _UNCONCLUDED_ENTRY_RE.match(entry)
-    if match is None:
-        return None
-    raw_duration = match.group("duration")
-    seconds = _parse_duration(raw_duration) if raw_duration else None
-    return match.group("name"), match.group("conclusion"), seconds
-
-
-def _split_bad(bad: Sequence[str]) -> tuple[list[str], list[str]]:
-    """Split annotated `bad` entries into (real reds, never-concluded).
-
-    Real reds are `failure`/`action_required` (and unknown conclusions, which
-    rule 1 refuses) -- the lane has code work. Never-concluded are the four
-    CONCLUSION_UNCONCLUDED members -- nothing was measured about the code and
-    the repair is a rerun (#15693 three-state refinement).
-    """
-    failed: list[str] = []
-    unconcluded: list[str] = []
-    for entry in bad:
-        if _UNCONCLUDED_SUFFIX_RE.search(entry):
-            unconcluded.append(entry)
-        else:
-            failed.append(entry)
-    return failed, unconcluded
-
-
-def _split_timed_out(
-    unconcluded: Sequence[str],
-    declared_timeouts: "Mapping[str, int] | None",
-) -> tuple[list[str], list[str]]:
-    """Split unconcluded entries into (hit-its-declared-wall, cause unknown).
-
-    #15905: GitHub renders a ``timeout-minutes`` breach as ``conclusion:
-    cancelled``, so the conclusion alone cannot tell a job that ran into its
-    own wall from one killed by a runner famine. The discriminator is the pair
-    (observed duration, declared limit), both of which must be READ -- when
-    either is unavailable the entry stays in the unknown bucket. The gate
-    reports what it read and never guesses a cause.
-
-    The wall-hit entries come back with the limit appended, so the published
-    message names both numbers: an annotation carrying only a duration leaves
-    the reader to guess which wall it hit.
-    """
-    if not declared_timeouts:
-        return [], list(unconcluded)
-    timed_out: list[str] = []
-    unknown: list[str] = []
-    for entry in unconcluded:
-        parsed = _parse_bad_entry(entry)
-        if parsed is None:
-            unknown.append(entry)
-            continue
-        name, _conclusion, seconds = parsed
-        limit = declared_timeouts.get(name)
-        if seconds is not None and limit is not None and seconds >= limit * 60:
-            timed_out.append(f"{entry[:-1]}, declared timeout-minutes: {limit})")
-        else:
-            unknown.append(entry)
-    return timed_out, unknown
-
-
 def verdict(
     pending: Sequence[str],
     bad: Sequence[str],
     settled: bool,
     *,
     declared_timeouts: "Mapping[str, int] | None" = None,
+    note: str = "",
 ) -> tuple[int, str]:
     """Final decision. Returns (exit_code, human message).
 
@@ -933,64 +908,141 @@ def verdict(
     diagnostic message no longer prints `(none listed)` -- it now states the
     case explicitly, so a regression that re-introduces the phantom FAIL does
     not look like a benign display issue.
+
+    #26364 (T7) : la DECISION (le code, la nature du verdict, le detail
+    # du message) vit dans le module voisin
+    # scripts/ci/pr_gate_verdict.py ; l'organe garde la FORME du verdict
+    # (VERDICT_FORMS), qu'il est seul a poser -- c'est elle que le
+    # selecteur du balayage relit dans sa source. Le recit des regles
+    # (regle 1, #13510, #11751, #14976, #15693, #15905) est dans le
+    # module.
+
+    #30481 (C3) : `note` est la note de MESURE, calculee par
+    `pr_gate_verdict.skipped_only_note` : un agregat compose uniquement
+    de jobs SAUTES ne dit rien du code, et le PASS le dit au lieu de
+    se lire comme une mesure. La note ne touche qu'a la branche PASS.
     """
-    if bad:
-        # #15693: one FAIL prefix, clauses with OPPOSITE repairs. A real
-        # red names the check under "failing checks" (the historical phrase --
-        # greppable, and what the log annotation has carried since #15472).
-        # A check that never concluded is named separately with its repair
-        # gesture: "failing checks: X" on a cancelled X told #15548's lane
-        # its code was broken when the runner famine had eaten the verdict.
-        failed, unconcluded = _split_bad(bad)
-        # #15905: a third clause. A job that ran into its declared
-        # `timeout-minutes` is NOT a check that "never concluded" -- it
-        # concluded by hitting its own wall (six measured at 20m21s-20m25s
-        # against a 20m wall). It gets its own clause, its own repair, and it
-        # reports the duration and the limit instead of asserting a cause the
-        # gate cannot establish from a check-run alone.
-        timed_out, unconcluded = _split_timed_out(unconcluded, declared_timeouts)
-        parts = []
-        if failed:
-            parts.append("failing checks: " + ", ".join(failed))
-        if timed_out:
-            parts.append(
-                "checks that hit their declared timeout-minutes: "
-                + ", ".join(timed_out)
-                + " -- rerunning the gate re-reads the same frozen check-run:"
-                " rerun the CHILD run that owns the job (gh run rerun <id>),"
-                " never the gate (#15905)"
-            )
-        if unconcluded:
-            parts.append(
-                "checks that never concluded (rerun the CHILD run -- the cause"
-                " is not established from the check-run alone): "
-                + ", ".join(unconcluded)
-            )
-        return 1, "FAIL -- " + "; ".join(parts)
-    if not settled:
-        if pending:
-            return 1, (
-                "STARVED -- timed out waiting for: " + ", ".join(pending)
-                + " -- a constituent showing a terminal conclusion above is "
-                "wedged, not slow: rerun its CHILD run (gh run rerun <id>), "
-                "never the gate (#14976)"
-            )
-        return 1, (
-            "FAIL -- timed out with empty wait set (gate bug, see #11751)"
-        )
-    if pending:
-        return 1, "FAIL -- still pending at settle time: " + ", ".join(pending)
-    return 0, "PASS -- no failing checks"
+    outcome = pr_gate_verdict.verdict(
+        pending, bad, settled, declared_timeouts=declared_timeouts, note=note
+    )
+    return outcome.code, VERDICT_FORMS[outcome.kind] + outcome.detail
 
 
 # --- network layer ----------------------------------------------------------
+#
+# The shared installation token is capped at 1000 requests/hour (#25510), and
+# this gate is one of its largest consumers: `fetch_checks` polls `check-runs`
+# (one call per page) plus `/status` for every head every `--poll-sec` (30 s).
+# A 304 from the Checks API costs NO installation quota (measured: `remaining`
+# unchanged before and after a conditional re-read). So repeated reads of the
+# SAME path are made CONDITIONAL: the response's `Etag` is sent back as
+# `If-None-Match`, and a 304 re-uses the last body we read for that path.
+#
+# Two invariants from the #17262 / #15342 line stay intact:
+#   * a 304 is a SUCCESS -- it re-uses the last readable body;
+#   * an unreadable read -- a non-zero exit, OR a 200 whose body is not JSON --
+#     is a FAILURE (GateError), never a silent reuse of a stale body.
+# The two counters below make the per-run consumption measurable (T-I point 1)
+# instead of estimated; `_entry` prints them once at the end of every run.
+_GH_API_CALLS = 0
+_GH_API_304 = 0
+# path -> (etag, last readable body). Keyed by the FULL request path, so each
+# (sha, page) of `check-runs` and each `/status` / `actions/runs` is distinct:
+# a changed head is a new path and thus a fresh 200, never a stale 304.
+_GITHUB_READ_CACHE: dict[str, tuple[str, object]] = {}
+# #30383 -- the per-run total is not actionable on its own: "17 calls" says
+# nothing about WHERE they go, and the batchable class (N unit reads of one
+# listing) hides inside it. Each call is therefore tallied under a FAMILY
+# label -- ids, SHAs and pagination elided -- and `_print_api_quota_summary`
+# prints the breakdown, so the next reduction targets the real consumer
+# instead of the suspected one. Pure bookkeeping: no call is added, removed
+# or reordered by the tally itself.
+_GH_API_CALLS_BY_ENDPOINT: dict[str, int] = {}
+
+# Ordered: the first pattern that matches wins, so the deeper paths are
+# tested before their prefixes (`check-runs/<id>` PATCH before `check-runs`
+# POST, `actions/runs/<id>/jobs` before the bare runs listing).
+_ENDPOINT_FAMILIES: "tuple[tuple[re.Pattern[str], str], ...]" = (
+    (re.compile(r"/commits/[^/]+/check-runs"), "commits/check-runs"),
+    (re.compile(r"/commits/[^/]+/status"), "commits/status"),
+    (re.compile(r"/actions/runs/[^/]+/jobs"), "actions/runs/jobs"),
+    (re.compile(r"/actions/runs/[^/]+/cancel"), "actions/runs/cancel"),
+    (re.compile(r"/actions/runs"), "actions/runs"),
+    (re.compile(r"/actions/jobs/"), "actions/jobs (one per id)"),
+    (re.compile(r"/check-runs/\d+"), "check-runs/<id> (PATCH)"),
+    (re.compile(r"/check-runs$"), "check-runs (POST)"),
+)
+
+
+def _endpoint_family(path: str) -> str:
+    """Stable family label of a `gh api` path, for the quota breakdown.
+
+    Ids, SHAs and pagination are elided so one endpoint groups into one line;
+    an unknown path keeps its own bare form so a new consumer appears in the
+    tally instead of vanishing into an "other" bucket.
+    """
+    bare = path.split("?", 1)[0]
+    for pattern, label in _ENDPOINT_FAMILIES:
+        if pattern.search(bare):
+            return label
+    return bare
+
+
+def _gh_http_status(header_block: str) -> int:
+    """Status code from a `gh api -i` header block (line 1: `HTTP/2.0 200 OK`)."""
+    parts = header_block.splitlines()[0].split() if header_block else []
+    return int(parts[1]) if len(parts) >= 2 else 0
+
+
+def _gh_etag(header_block: str) -> str | None:
+    for line in header_block.splitlines():
+        if line.lower().startswith("etag:"):
+            return line.split(":", 1)[1].strip()
+    return None
+
+
+def _gh_ratelimit_reset(header_block: str) -> float | None:
+    """The `x-ratelimit-reset` instant of a failed read, in epoch seconds.
+
+    `None` when the header is absent or unparsable -- the waiter then
+    keeps its own escalating schedule (#17681). The value is a
+    GitHub-provided timestamp, never computed here.
+    """
+    for line in header_block.splitlines():
+        if line.lower().startswith("x-ratelimit-reset:"):
+            try:
+                return float(line.split(":", 1)[1].strip())
+            except ValueError:
+                return None
+    return None
 
 
 def _gh_api(path: str) -> object:
-    """Call `gh api <path>` and parse JSON. Any failure is fatal (rule 1)."""
+    """Call `gh api <path>` and parse JSON. Any failure is fatal (rule 1).
+
+    Repeated reads of the same path are conditional (#25510 T-I): a stored
+    `Etag` is sent as `If-None-Match`, and a 304 re-uses the last body we read
+    for that path (a 304 costs no installation quota). The HTTP status is read
+    from the `-i` header block BEFORE the returncode is judged, because
+    `gh api` exits 1 on a 304 (measured) -- a 304 with a cached body is a
+    success on any rc. Any OTHER non-zero exit, or a 200 whose body is not
+    JSON, is a GateError: an unreadable state is a failure, never a pass, and
+    never a silent reuse of a stale body.
+    """
+    global _GH_API_CALLS, _GH_API_304
+    _GH_API_CALLS += 1
+    family = _endpoint_family(path)
+
+    entry = _GITHUB_READ_CACHE.get(path)
+    etag = entry[0] if entry else None
+
     try:
+        cmd = ["gh", "api", "-i"]
+        if etag:
+            cmd += ["-H", f"If-None-Match: {etag}"]
+        cmd.append(path)
         completed = subprocess.run(
-            ["gh", "api", path],
+            cmd,
             capture_output=True,
             text=True, encoding="utf-8", errors="replace",
             check=False,
@@ -998,15 +1050,54 @@ def _gh_api(path: str) -> object:
     except FileNotFoundError as exc:  # pragma: no cover - environment problem
         raise GateError(f"gh CLI not available: {exc}") from exc
 
+    # `gh api -i` prints the status line + headers, a blank line, then body.
+    # The status is read from that header block BEFORE the returncode is judged:
+    # `gh api` exits 1 on a 304 (measured -- stdout `HTTP/2.0 304 Not Modified`,
+    # stderr `gh: HTTP 304`), so a 304 must be resolved as a success first.
+    header_block, _, body_text = completed.stdout.partition("\n\n")
+    status = _gh_http_status(header_block)
+
+    if status == 304:
+        # Unchanged since our stored Etag: re-use the last readable body, on
+        # any rc. (We only send If-None-Match when we have one, so `entry` is
+        # set here.) A deepcopy: the cache must not alias a caller's object.
+        _GH_API_304 += 1
+        if entry is None:
+            raise GateError(f"gh api {path} returned 304 with no cached body")
+        return copy.deepcopy(entry[1])
+
+    # A read that is NOT a 304 may consume quota: a 200, a 404 and a 403 all
+    # count against the rate limit. The 304 is served from the cache and
+    # costs nothing -- so the per-family tally, whose line is named
+    # « api-quota by endpoint », counts it nowhere (#30383, revue du 05/12 :
+    # le total etait incremente AVANT la requete, et une lecture gratuite
+    # paraissait bruler un seau). The 304 count stays on its own line.
+    _GH_API_CALLS_BY_ENDPOINT[family] = (
+        _GH_API_CALLS_BY_ENDPOINT.get(family, 0) + 1
+    )
+
+    # Any OTHER non-zero exit is an unreadable read: fatal, never a cache-reuse.
     if completed.returncode != 0:
-        raise GateError(
-            f"gh api {path} failed (exit {completed.returncode}): "
+        exc = GateError(
+            f"gh api {path} failed (exit {completed.returncode}, HTTP {status}): "
             f"{completed.stderr.strip()[:400]}"
         )
+        # The reset instant of the installation quota, when the API told
+        # us (the `x-ratelimit-reset` header). Absent on some failures:
+        # the waiter then falls back on its own backoff schedule.
+        exc.reset_epoch = _gh_ratelimit_reset(header_block)
+        raise exc
+
+    new_etag = _gh_etag(header_block)
     try:
-        return json.loads(completed.stdout)
+        body = json.loads(body_text)
     except json.JSONDecodeError as exc:
         raise GateError(f"gh api {path} returned non-JSON: {exc}") from exc
+    if new_etag:
+        # Store a copy so a caller mutating the returned body can't corrupt the
+        # cache that a later 304 would re-use.
+        _GITHUB_READ_CACHE[path] = (new_etag, copy.deepcopy(body))
+    return body
 
 
 # --- transient vs permanent API failures (#17262) ---------------------------
@@ -1050,11 +1141,13 @@ TRANSIENT_API_MARKERS = (
     "server error",
 )
 
-# Consecutive retries, not a total: the counter is reset by a successful read.
-# A single hiccup is what was measured -- all four PRs died on the first error.
-# A run of this many in a row is an exhausted quota rather than a hiccup, and
-# the gate should stop spending its budget on it.
-MAX_CONSECUTIVE_TRANSIENT_RETRIES = 5
+# #26364 (T7) : les bornes de la re-tentative sont DEFINIES dans le module
+# de decision (`scripts/ci/pr_gate_wait.py`), qui les consomme. Elles sont
+# reprises ici sous le nom de l'organe : la chaine et ses tests les lisent
+# par ce nom, et la surface publique de `pr_gate` ne retrecit pas.
+MAX_CONSECUTIVE_TRANSIENT_RETRIES = pr_gate_wait.MAX_CONSECUTIVE_TRANSIENT_RETRIES
+QUOTA_BACKOFF_SEC = pr_gate_wait.QUOTA_BACKOFF_SEC
+QUOTA_MAX_WAIT_SEC = pr_gate_wait.QUOTA_MAX_WAIT_SEC
 
 
 def _is_transient_api_error(exc: BaseException) -> bool:
@@ -1081,14 +1174,83 @@ def _is_transient_api_error(exc: BaseException) -> bool:
 # changes is the SPACING: an escalating schedule that rides out a minutes-long
 # burst inside the SAME absolute deadline, never extending `--timeout-min`.
 # Rule 1 is untouched -- a state still unreadable at the bound still ends in
-# FAIL naming the quota family, so an infrastructure outage is never hunted
-# as a content defect (and never flips to a pass).
+# the replayable INCONCLUSIVE naming the quota family (#26542), so an
+# infrastructure outage is never hunted as a content defect (and never flips
+# to a pass).
 INSTALLATION_QUOTA_MARKERS = (
     # Verbatim production signature, #17262/#17681:
     #   gh: API rate limit exceeded for installation. (HTTP 403)
     "rate limit exceeded for installation",
 )
-INSTALLATION_QUOTA_BACKOFF_SEC = (30.0, 120.0, 300.0, 600.0, 900.0)
+# #30383 -- the second bucket. The installation quota is the App's, shared by
+# every job on GITHUB_TOKEN; the USER quota is the token holder's own, shared
+# by every local lane that posted under the same login, and it was falling on
+# the generic transient path (5 x poll_sec, then a bare GateError) -- a state
+# indistinguishable from a red check once the gate concluded. Same posture as
+# the installation family (bounded wait, replayable INCONCLUSIVE, never a
+# pass), distinct NAME so the measurement tells the two buckets apart.
+# Verbatim signature: `gh: API rate limit exceeded for user ID 12345. (HTTP 403)`
+USER_QUOTA_MARKERS = ("rate limit exceeded for user",)
+QUOTA_FAMILY_MARKERS: "tuple[tuple[str, tuple[str, ...]], ...]" = (
+    ("installation", INSTALLATION_QUOTA_MARKERS),
+    ("user", USER_QUOTA_MARKERS),
+)
+# #30383 (revue du 05/12, R1) -- le texte que LIT l'operateur nomme le seau.
+# Le `kind` machine disait deja `quota-user` ; la prose du verdict, du resume
+# et du motif d'auto-annulation disait « installation » dans les deux cas. Une
+# seule table pour les trois emetteurs : le nom ne peut plus deriver.
+_QUOTA_BUCKET_PROSE = pr_gate_main.QUOTA_BUCKET_PROSE
+# Le resume d'etape dit « epuise » (sans e) : octets historiques conserves.
+_QUOTA_BUCKET_SUMMARY = {
+    "installation": "quota d'installation GitHub App epuise",
+    "user": "quota utilisateur epuise (jeton du titulaire)",
+}
+_QUOTA_CANCEL_REASON = pr_gate_main.QUOTA_CANCEL_REASON
+
+
+def quota_family(exc: BaseException) -> str | None:
+    """The exhausted-quota bucket behind a read failure, or None.
+
+    `"installation"` and `"user"` are both hourly, both shared, and both
+    reset server-side -- but they are DIFFERENT buckets with different
+    holders, and the gate used to answer only the first. Naming the second
+    (instead of letting it fall on the generic transient path) is what lets a
+    lane tell "the fleet's App quota is spent" from "this login's own quota is
+    spent" without reading a prose message.
+    """
+    text = str(exc).lower()
+    for family, markers in QUOTA_FAMILY_MARKERS:
+        if any(marker in text for marker in markers):
+            return family
+    return None
+
+
+def _is_quota_error(exc: BaseException) -> bool:
+    """True for any quota bucket the gate waits out and replays by name."""
+    return quota_family(exc) is not None
+
+
+# #26364 (T7) : la lecture d'un seau est definie UNE fois, dans le module de
+# decision ; l'alias garde le nom historique (`pr_gate._quota_bucket_prose`).
+_quota_bucket_prose = pr_gate_main.quota_bucket_prose
+
+
+def _quota_bucket_summary(family: str) -> str:
+    """Same discipline for the step summary: the bucket, or the historical bytes."""
+    return _QUOTA_BUCKET_SUMMARY.get(
+        family, _QUOTA_BUCKET_SUMMARY["installation"]
+    )
+
+
+def _quota_family_of(message: str) -> str:
+    """The bucket a RENDERED INCONCLUSIVE verdict names, from its own detail.
+
+    The detail carries `<family>-quota read failure(s)`; `parse_inconclusive_message`
+    is the single reader of that format, so the summary cannot name a bucket
+    the verdict did not.
+    """
+    kind = (parse_inconclusive_message(message) or {}).get("kind")
+    return "user" if kind == "quota-user" else "installation"
 
 
 def _is_installation_quota_error(exc: BaseException) -> bool:
@@ -1098,8 +1260,16 @@ def _is_installation_quota_error(exc: BaseException) -> bool:
     signature only: an unknown 403 stays on the generic transient path
     (5 x poll_sec) rather than inheriting the long backoff unearned.
     """
-    text = str(exc).lower()
-    return any(marker in text for marker in INSTALLATION_QUOTA_MARKERS)
+    return quota_family(exc) == "installation"
+
+
+# #26364 (T7) : le format du message de borne est defini UNE fois, dans le
+# module de decision (`scripts/ci/pr_gate_wait.py`), qui le rend lui-meme.
+# L'alias garde le nom historique -- `pr_gate._quota_inconclusive_message` est
+# lu par la chaine et par ses tests -- et garantit que les deux sorties de
+# la borne (le plafond lui-meme, la sortie sur reset lointain) rendent le
+# MEME texte.
+_quota_inconclusive_message = pr_gate_wait.quota_inconclusive_message
 
 
 def _gh_api_post(path: str, fields: dict[str, str]) -> dict:
@@ -1169,6 +1339,54 @@ def _gh_api_patch(path: str, fields: dict[str, str]) -> dict:
         raise GateError(f"gh api -X PATCH {path} returned non-JSON: {exc}") from exc
 
 
+# #30383 -- one listing, many readers. `own_job_id` (publication, twice per
+# run) and `_annotate_runner_deaths` (one red per check-run) both needed job
+# objects of the SAME runs, and each paid its own read: N unit reads where one
+# listing answers for the whole run. The cache lives for the process, keyed by
+# run id -- a run's job list only grows while the gate is what is being
+# measured, and a stale page can only LOSE an annotation, never flip a verdict.
+_JOBS_BY_RUN: dict[str, list[dict]] = {}
+
+
+def _jobs_of_run(repo: str, run_id: str, *, fetch=None) -> list[dict]:
+    """Every job of one workflow run (`actions/runs/<id>/jobs`, paginated).
+
+    Paginated for the reason #15749 measured: a run carrying more than 100
+    jobs leaves the tail off page 1, and a missed job silently degrades its
+    consumer (no verdict published, no runner-death annotation). `total_count`
+    is the authoritative stop condition; a partial page is the defensive
+    fallback that also terminates total_count-less payloads.
+
+    Cached per run id for the process lifetime -- the two consumers above read
+    the SAME listing once. A test-injected `fetch` bypasses the cache so every
+    fixture stays hermetic, and a failed read raises instead of caching.
+    """
+    if fetch is None and run_id in _JOBS_BY_RUN:
+        return _JOBS_BY_RUN[run_id]
+    api = fetch if fetch is not None else _gh_api
+    jobs: list[dict] = []
+    page = 1
+    while True:
+        payload = api(
+            f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}"
+        )
+        if not isinstance(payload, dict):
+            raise GateError(f"unexpected jobs payload for run {run_id}")
+        page_jobs = [
+            job for job in (payload.get("jobs") or []) if isinstance(job, dict)
+        ]
+        jobs.extend(page_jobs)
+        if len(page_jobs) < 100:
+            break
+        total = payload.get("total_count")
+        if total is not None and page * 100 >= total:
+            break
+        page += 1
+    if fetch is None:
+        _JOBS_BY_RUN[run_id] = jobs
+    return jobs
+
+
 def own_job_id(
     repo: str,
     run_id: str,
@@ -1191,34 +1409,11 @@ def own_job_id(
     first hundred (#15749). Exhausting the pages without a match still
     yields None -- the degradation is unchanged, never a verdict flip.
     """
-    api = fetch if fetch is not None else _gh_api
-    # Paginate the jobs listing (per_page=100 cap) with the same motif as
-    # fetch_checks below: a run carrying more than 100 jobs would leave our
-    # job off page 1 and the verdict motif would silently go unpublished
-    # again (#15749). total_count is the authoritative stop condition; a
-    # partial page (< 100 jobs) is the defensive fallback that also keeps
-    # total_count-less payloads terminating.
-    page = 1
-    while True:
-        payload = api(
-            f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}"
-        )
-        if not isinstance(payload, dict):
-            raise GateError(f"unexpected jobs payload for run {run_id}")
-        jobs = payload.get("jobs") or []
-        for job in jobs:
-            if not isinstance(job, dict):
-                continue
-            if run_attempt is not None and str(job.get("run_attempt")) != str(run_attempt):
-                continue
-            if job.get("name") == job_name:
-                return job.get("id")
-        if len(jobs) < 100:
-            break
-        total = payload.get("total_count")
-        if total is not None and page * 100 >= total:
-            break
-        page += 1
+    for job in _jobs_of_run(repo, run_id, fetch=fetch):
+        if run_attempt is not None and str(job.get("run_attempt")) != str(run_attempt):
+            continue
+        if job.get("name") == job_name:
+            return job.get("id")
     return None
 
 
@@ -1324,6 +1519,34 @@ def cancel_own_run(repo: str, run_id: str) -> bool:
     return True
 
 
+def _foreign_suite_detail(response: dict, name: str) -> str | None:
+    """#21505 : message d'avertissement quand un check-run porte a la creation
+    dans une suite ETRANGERE, sinon None.
+
+    L'endpoint `POST /repos/.../check-runs` ne porte AUCUN selecteur de suite :
+    GitHub rattache le run a la suite qu'il resout pour (app, commit). Mesure
+    sur #18985 : la jambe `PR gate` a atterri dans la suite CodeQL `dynamic`
+    (run non relancable) et le rouge n'a plus pu etre remplace. Le tell est la
+    `details_url` : une suite d'Actions workflow pointe vers
+    `/actions/runs/<id>/...` ; une URL qui n'en porte PAS le segment signale
+    une suite etrangere. On la signale AU MOMENT du POST (la creation fabrique
+    la condition en silence), en nommant `check_suite.id`.
+    """
+    if not isinstance(response, dict):
+        return None
+    details_url = response.get("details_url") or ""
+    if not details_url or "/actions/runs/" in details_url:
+        return None
+    suite = response.get("check_suite") or {}
+    suite_id = suite.get("id") if isinstance(suite, dict) else None
+    return (
+        f"[pr-gate] WARN -- check-run `{name}` poste dans une suite ETRANGERE "
+        f"(details_url hors /actions/runs/) : suite id={suite_id} ; une suite "
+        f"`dynamic`/etrangere n'est pas relancable, le rouge ne sera pas "
+        f"remplace par le sweep (#21505)."
+    )
+
+
 def post_check_run(
     repo: str,
     sha: str,
@@ -1358,7 +1581,52 @@ def post_check_run(
         "output[title]": f"{name}: {title}"[:255],
         "output[summary]": message or title,
     }
-    return poster(f"repos/{repo}/check-runs", fields)
+    response = poster(f"repos/{repo}/check-runs", fields)
+    warning = _foreign_suite_detail(response, name)
+    if warning:
+        print(warning, flush=True)
+    return response
+
+
+def _attribuer_le_statut_du_lot(checks: list[dict], repo: str, sha: str) -> None:
+    """Pose l'auteur du statut du lot sur les checks qui portent son contexte.
+
+    La liste `/statuses` est rendue du plus recent au plus ancien : le
+    PREMIER statut du contexte du lot pose par le COORDINATEUR est donc le
+    plus recent de ceux-la. Un statut du meme contexte pose par un AUTRE
+    jeton n'est pas celui du lot : il ne le masque pas, il est ecarte.
+
+    L'ETAT du lot est celui de CE statut-la -- c'est le meme controle que
+    `lot_reel.statut_du_lot` applique deja. La coherence est exigee : le
+    resume `/status` ne rend qu'un statut par contexte, le plus recent de
+    TOUS, et un tiers peut y poser le sien. Sans cette coherence, un tiers
+    ferait passer un lot ROUGE du coordinateur pour un lot VERT.
+
+    Fail-CLOSED : sans auteur attribuable (liste illisible, statut absent,
+    aucun statut du lot pose par le coordinateur, etat incoherent), le check
+    reste SANS auteur -- et `matrix_legs.lot_credible` ne le credite donc
+    pas : les jambes annulees restent bloquantes, ce qui est le sens d'une
+    porte (#33864, point 2).
+    """
+    statuts = _gh_api(f"repos/{repo}/commits/{sha}/statuses?per_page=100")
+    etat_du_lot = None
+    if isinstance(statuts, list):
+        for statut in statuts:
+            if not isinstance(statut, dict):
+                continue
+            if statut.get("context") != CONTEXTE_DU_LOT:
+                continue
+            createur = statut.get("creator")
+            if not isinstance(createur, dict):
+                continue
+            if createur.get("login") != COORDINATEUR:
+                continue
+            etat_du_lot = (statut.get("state") or "").lower()
+            break
+    for check in checks:
+        if check.get("name") == CONTEXTE_DU_LOT:
+            if etat_du_lot is not None and etat_du_lot == (check.get("conclusion") or "").lower():
+                check["auteur"] = COORDINATEUR
 
 
 def fetch_checks(repo: str, sha: str) -> list[dict]:
@@ -1432,6 +1700,16 @@ def fetch_checks(repo: str, sha: str) -> list[dict]:
                 }
             )
 
+    # #33864 (point 2) : la porte lisait le statut du lot SANS verifier qui
+    # l'avait pose. Tout jeton du depot peut poser un statut : un statut pose
+    # par un tiers blanchissait une jambe annulee, c'est-a-dire la porte
+    # acceptait qu'une suite lourde N'AVAIT PAS mesuree. Le resume `/status`
+    # ne nomme pas l'auteur -- la LISTE `/statuses` le nomme, c'est la surface
+    # que `lot_reel.statut_du_lot` lit deja. Cette lecture n'est payee que si
+    # un statut porte le contexte du lot : le chemin nominal ne paie rien.
+    if any(check.get("name") == CONTEXTE_DU_LOT for check in checks):
+        _attribuer_le_statut_du_lot(checks, repo, sha)
+
     # #17031: a `cancelled` conclusion is in CONCLUSION_BAD on the premise that
     # "after de-duplication it can no longer mean superseded". That premise has
     # one hole, and it is the whole of this fix: `dedupe_latest` compares
@@ -1452,7 +1730,7 @@ def fetch_checks(repo: str, sha: str) -> list[dict]:
     ):
         mark_inflight_successors(checks, _fetch_workflow_runs(repo, sha))
 
-    return checks
+    return sans_jambes_jugees_par_le_lot(checks, CONCLUSION_UNCONCLUDED)
 
 
 def _fetch_workflow_runs(repo: str, sha: str) -> list[dict]:
@@ -1479,6 +1757,80 @@ def _fetch_workflow_runs(repo: str, sha: str) -> list[dict]:
             break
         page += 1
     return runs
+
+
+def _repo_id(payload: Mapping, key: str = "repository") -> "int | None":
+    """L'id du depot porte par un bloc de payload (`repository`, `head_repository`).
+
+    `None` quand le bloc est absent ou ne porte pas d'id : l'absence se
+    dit par une absence, jamais par un 0.
+    """
+    block = payload.get(key)
+    if isinstance(block, Mapping):
+        value = block.get("id")
+        if isinstance(value, int):
+            return value
+    return None
+
+
+def _skipped_workflow_counts(
+    repo: str, sha: str
+) -> "tuple[int | None, int | None, str]":
+    """Combien de workflows ont ete SAUTES (UNE lecture).
+
+    #30481 (C1) : le court-circuit de fork doit nommer ce que la porte
+    n'a pas execute. La lecture est UNIQUE -- pas de boucle, pas de
+    `wait_and_decide` : le chemin de fork ne MESURE pas, il COMPTE.
+
+    La surface est `actions/runs?head_sha=` (le niveau WORKFLOW), pas les
+    check-runs (le niveau JOB) : la question portee par l'issue #30481
+    porte sur les workflows, et le niveau job compterait des jobs de
+    garde.
+
+    L'ATTRIBUTION. `actions/runs` ne porte ni le numero de PR (mesure :
+    `pull_requests` vide sur la tete de fork #30460) ni la branche
+    d'origine (le fork et l'amont partagent le nom de branche). Il porte
+    en revanche `head_repository.id` : un run d'un fork a un depot
+    d'origine DIFFERENT du depot qui l'execute. C'est cette difference
+    qui attribue un run a la PR de fork, meme apres que le meme commit a
+    ete pousse sur l'amont et rejoue (mesure sur #30460 : 14 runs du
+    fork `myia-po-2023/CoursIA` a 18:42, 14 runs de l'amont
+    `jsboige/CoursIA` a 19:15, sur la MEME tete de commit).
+
+    Sans cette attribution (bloc absent), le compte porte sur LA TETE --
+    et le message le dit ("on this head"), pour ne pas faire passer un
+    compte melange pour le compte du fork.
+
+    Une lecture impossible ne rend PAS la porte rouge : la politique
+    #10072 (une PR de fork reste mergeable) passe AVANT la mesure, et le
+    message dit alors que le compte est illisible. On ne fabrique
+    jamais un nombre (#10072 : admission, pas mesure).
+    """
+    try:
+        runs = _fetch_workflow_runs(repo, sha)
+    except Exception:  # noqa: BLE001 -- politique #10072 avant la mesure
+        return None, None, ""
+    concluded = [
+        run for run in runs
+        if str(run.get("conclusion") or "").strip().lower()
+    ]
+    if not concluded:
+        return None, None, ""
+    fork_runs = [
+        run for run in concluded
+        if _repo_id(run, "head_repository") is not None
+        and _repo_id(run) is not None
+        and _repo_id(run, "head_repository") != _repo_id(run)
+    ]
+    if fork_runs:
+        pool, scope = fork_runs, "of this fork"
+    else:
+        pool, scope = concluded, "on this head"
+    skipped = sum(
+        1 for run in pool
+        if str(run.get("conclusion") or "").strip().lower() == "skipped"
+    )
+    return skipped, len(pool), scope
 
 
 # `/actions/runs/<run_id>/job/<job_id>` -- the trailing `/job/<id>` is optional
@@ -1552,6 +1904,42 @@ _REAL_RED_ENTRY_RE = re.compile(r"^(?P<name>.+) \((?:failure|action_required)\)$
 _JOB_URL_RE = re.compile(r"/actions/runs/\d+/job/(\d+)")
 
 
+def _job_of_red(
+    repo: str,
+    job_url: str,
+    job_id: str,
+    fetch=None,
+    cache: "dict[str, list[dict]] | None" = None,
+) -> dict:
+    """The job object behind a real-red entry, read as cheaply as possible.
+
+    An Actions check-run names its job in `details_url`; the URL also carries
+    the run id, so the whole run's jobs are read ONCE and shared across every
+    red entry of that run (the gate used to spend one
+    ``actions/jobs/<id>`` call per red -- N unit reads where one listing
+    answers N questions, #30383). `cache`, when the caller owns one, makes
+    that sharing hold for any `fetch` (tests included); `fetch=None` is the
+    production path and goes through `_jobs_of_run`'s process-level
+    `_JOBS_BY_RUN`, which is also what `own_job_id` reads -- so a run listed
+    for publication is not listed again for annotation. A single-job fallback
+    keeps the old behaviour whenever the run id cannot be recovered from the
+    URL, or when the run listing does not carry the job (pruned attempts,
+    pagination edge).
+    """
+    run_id = _run_id_of({"details_url": job_url})
+    if run_id:
+        jobs = cache.get(run_id) if cache is not None else None
+        if jobs is None:
+            jobs = _jobs_of_run(repo, run_id, fetch=fetch)
+            if cache is not None:
+                cache[run_id] = jobs
+        for job in jobs:
+            if str(job.get("id")) == job_id:
+                return job
+    api = fetch if fetch is not None else _gh_api
+    return api(f"repos/{repo}/actions/jobs/{job_id}")
+
+
 def _annotate_runner_deaths(
     repo: str,
     bad: "Sequence[str]",
@@ -1577,7 +1965,10 @@ def _annotate_runner_deaths(
     Purely diagnostic: any failure to enrich (non-Actions check, fetch error,
     job without steps) leaves the entry unchanged. Never raises.
     """
-    fetch = fetch_job or _gh_api
+    # `fetch_job=None` is the production signal: it keeps `_job_of_red` on
+    # `_gh_api` / `_JOBS_BY_RUN`, so a run already listed by `own_job_id` is
+    # not listed a second time. An injected fetch keeps the caller-owned
+    # `run_jobs` cache below, which is what makes tests hermetic.
     # Name -> latest check-run, the same de-duplication classify applied, so
     # the job read is the one whose conclusion the entry carries (an older
     # same-name job would annotate from the wrong attempt).
@@ -1586,6 +1977,9 @@ def _annotate_runner_deaths(
         latest[check.get("name") or ""] = check
 
     annotated: list[str] = []
+    # #30383 -- one jobs listing per run for the whole pass, whatever `fetch`
+    # is: three reds of the same run cost one read, not three unit reads.
+    run_jobs: dict[str, list[dict]] = {}
     for entry in bad:
         match = _REAL_RED_ENTRY_RE.match(entry)
         check = latest.get(match.group("name")) if match else None
@@ -1595,7 +1989,9 @@ def _annotate_runner_deaths(
             annotated.append(entry)
             continue
         try:
-            job = fetch(f"repos/{repo}/actions/jobs/{job_match.group(1)}")
+            job = _job_of_red(
+                repo, job_url, job_match.group(1), fetch_job, run_jobs
+            )
         except Exception:
             # GateError (gh failure), JSON noise, anything: the verdict does
             # not depend on this enrichment. Report the unannotated red.
@@ -1628,9 +2024,11 @@ def wait_and_decide(
     sleep=time.sleep,
     fetch=fetch_checks,
     now=time.monotonic,
+    epoch_now=time.time,
     detail: "dict | None" = None,
     fetch_job=None,
     all_queued_polls: int = 0,
+    fetch_message=None,
 ) -> tuple[int, str]:
     """Poll until the check set is stable, then decide.
 
@@ -1664,6 +2062,31 @@ def wait_and_decide(
     streak only accumulates under real starvation. The message starts with
     "STARVED" so `main`'s self-cancel (#13510) and the stale sweep's
     cancelled-leg remedy apply unchanged.
+
+    Two clocks, each for its own use (#26869). `now` is MONOTONIC (seconds
+    since an arbitrary origin): it measures the gate's own budget, the
+    absolute `deadline`. `epoch_now` is EPOCH (seconds since 1970): it is
+    the only scale on which GitHub's `x-ratelimit-reset` header lives, hence
+    the only scale on which the announced reset can be compared to "now".
+    The two are NEVER subtracted from one another -- doing so measured a
+    duration of ~1,79e9 s for every reset (job 133062303546,
+    2026-11-16T02:57:47Z : `announced reset 1794790081s away`) and made the
+    "wait for a near reset" branch unreachable: every installation-quota 403
+    rendered INCONCLUSIVE at once, even when the reset was seconds away.
+
+    #26364 (T7) : les DECISIONS de cette boucle vivent dans le module voisin
+    `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
+    horloge. Cette fonction garde ce qui lui appartient : le reseau
+    (`fetch`), l'horloge (`sleep`, `now`, `epoch_now`) et le journal
+    (`print`). Le contrat de la porte -- arguments, codes de sortie,
+    verdicts -- est inchange.
+
+    `fetch_message` (#32688) is an OPTIONAL callable `(repo, sha) -> str`
+    returning the FULL commit message of the head. It is called ONLY when the
+    rule-8 delivery canary fires, so the nominal path pays nothing; when it
+    carries a CI-skip marker, the verdict names that cause instead of blaming
+    the PR. `None` (default) keeps the historical behaviour byte for byte --
+    which is what the unit tests exercise.
     """
     deadline = now() + timeout_min * 60.0
     quiet_streak = 0
@@ -1672,14 +2095,41 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
+
+    def _canary(check_set: Sequence[dict]) -> tuple[int, str] | None:
+        """Canary de la regle 8, complete par la cause quand elle est LISIBLE.
+
+        #32688 : le message du commit de tete est lu **seulement** quand le
+        canary tire (le chemin nominal ne paie aucune lecture). Une lecture
+        impossible rend un message vide : le texte du verdict reste alors
+        celui d'aujourd'hui -- une cause non etablie ne se deduit pas d'un
+        silence.
+        """
+        verdict = _canary_verdict(check_set, always_on_jobs or frozenset())
+        if verdict is None or fetch_message is None:
+            return verdict
+        try:
+            message = fetch_message(repo, sha) or ""
+        except (GateError, OSError, ValueError, TypeError, KeyError):
+            message = ""
+        return _canary_verdict(
+            check_set, always_on_jobs or frozenset(), message
+        )
+
+    # Cumulative no-reset installation-quota fallback sleep (s). Capped at
+    # QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold a runner through the
+    # full escalating backoff. A generic hiccup CARRIES it (it does not
+    # reset it): the accumulator is the runner's cumulative spend.
+    quota_fallback_sleeped = 0.0
     polls_seen = 0
     all_queued_streak = 0
 
     while True:
+        # -- ETAPE 1 : lire l'etat (RESEAU) ---------------------------
         try:
             checks = fetch(repo, sha)
         except GateError as exc:
-            # #17262 -- a transient hiccup must not cost the gate its remaining
+            # A transient hiccup must not cost the gate its remaining
             # budget. The retry is bounded by the SAME absolute deadline, so
             # `--timeout-min` is never extended, and by a consecutive-attempt
             # cap so a persistent outage cannot spend the whole window on
@@ -1690,68 +2140,68 @@ def wait_and_decide(
                 raise
             transient_reads += 1
             now_ts = now()
-            if (
-                transient_reads > MAX_CONSECUTIVE_TRANSIENT_RETRIES
-                or now_ts >= deadline
-            ):
-                # #17681 -- name the family so a quota-exhaustion FAIL is
-                # legible as infrastructure, never read as a check verdict.
-                # The verdict direction is unchanged: rule 1, never a pass.
-                family = (
-                    "installation-quota read failure"
-                    if _is_installation_quota_error(exc)
-                    else "transient read failure"
-                )
-                raise GateError(
-                    f"{exc} -- {transient_reads} {family}(s) in a row: "
-                    "the check state stayed unreadable (rule 1)"
-                ) from exc
-            if _is_installation_quota_error(exc):
-                # #17681 -- a shared hourly quota is not crossed by 30 s
-                # retries: escalate the spacing, but never sleep past the
-                # absolute deadline. An unreadable state at the deadline
-                # still fails rather than becoming a check verdict.
-                stage = min(
-                    transient_reads - 1,
-                    len(INSTALLATION_QUOTA_BACKOFF_SEC) - 1,
-                )
-                wait_sec = min(
-                    INSTALLATION_QUOTA_BACKOFF_SEC[stage],
-                    max(deadline - now_ts, 0.0),
-                )
-                print(
-                    f"[pr-gate] installation-quota 403 (GitHub App quota, "
-                    "shared, hourly reset -- not a check verdict), backoff "
-                    f"retry {transient_reads}/"
-                    f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in "
-                    f"{wait_sec:.0f}s: {exc}",
-                    flush=True,
+            # One classification for the whole retry: the bucket named here
+            # drives the wait, the message and the print label.
+            family = quota_family(exc)
+            bound = pr_gate_wait.transient_retry_bound(
+                exc, family, transient_reads, now_ts, deadline
+            )
+            if bound is not None:
+                if bound.log:
+                    print(bound.log, flush=True)
+                if bound.kind == "inconclusive":
+                    # An exhausted quota is not a content verdict: it is an
+                    # unreadable state with a KNOWN replay gesture. `main`
+                    # renders it INCONCLUSIVE.
+                    raise QuotaInconclusive(
+                        bound.raise_message, family=bound.family
+                    ) from exc
+                raise GateError(bound.raise_message) from exc
+            if family:
+                # A shared hourly quota is not crossed by 30 s retries: the
+                # spacing escalates, but never past the absolute deadline.
+                # The announced reset is an EPOCH instant (the
+                # `x-ratelimit-reset` header, seconds since 1970): it is
+                # compared to the EPOCH clock, never to the monotonic one.
+                retry = pr_gate_wait.quota_retry_timing(
+                    exc, family, transient_reads, now_ts, deadline,
+                    epoch_now(), quota_fallback_sleeped,
                 )
             else:
-                wait_sec = poll_sec
-                print(
-                    f"[pr-gate] transient API error, retry {transient_reads}/"
-                    f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in {poll_sec:.0f}s: {exc}",
-                    flush=True,
+                # The cumulative no-reset fallback sleep is CARRIED through a
+                # generic hiccup: the accumulator measures what the runner
+                # has already spent, and a 503 in the middle of a quota
+                # backoff must not hand the gate a fresh one (that reset
+                # let the cumulative cap be crossed without being reached).
+                retry = pr_gate_wait.generic_retry_timing(
+                    exc, transient_reads, poll_sec, quota_fallback_sleeped
                 )
-            sleep(wait_sec)
+            quota_fallback_sleeped = retry.quota_fallback_sleeped
+            if retry.log:
+                print(retry.log, flush=True)
+            if retry.kind != "retry":
+                raise QuotaInconclusive(
+                    retry.raise_message, family=retry.family
+                ) from exc
+            sleep(retry.wait_sec)
             # Deliberately NOT touching quiet_streak: a failed read is not a
             # quiet poll, and counting it as one would let an outage settle the
             # wait into a PASS -- the one direction rule 1 forbids.
             continue
         transient_reads = 0
-        # #13363: counts successful polls only -- a transient retry that
-        # `continue`d above never reaches here, so it cannot advance the
-        # settle floor the all-queued streak is gated on.
+        # Counts successful polls only -- a transient retry that `continue`d
+        # above never reaches here, so it cannot advance the settle floor the
+        # all-queued streak is gated on.
         polls_seen += 1
         pending, bad, ok, advisory = classify(checks, self_name, adv_jobs)
         if detail is not None:
             detail["advisory"] = list(advisory)
 
+        # -- ETAPE 2 : fail-fast sur un rouge reel --------------------
         if bad:
-            # #17031: the fail-fast premise -- "a failure cannot be undone by
-            # waiting longer" -- holds for a REAL red and fails for a check that
-            # never concluded. A supersession cancel is undone by waiting
+            # The fail-fast premise -- "a failure cannot be undone by
+            # waiting longer" -- holds for a REAL red and fails for a check
+            # that never concluded. A supersession cancel is undone by waiting
             # exactly as long as the replacement run needs to create its
             # check-run, and that is the one case where the successor is
             # provably already on its way (see `mark_inflight_successors`).
@@ -1774,36 +2224,40 @@ def wait_and_decide(
                     settled=True,
                     declared_timeouts=timeouts,
                 )
-            print(
-                f"[pr-gate] holding: {len(inflight)} cancelled check(s) whose "
-                "replacement run already exists -- waiting for its check-run: "
-                f"{', '.join(inflight[:6])}"
-                f"{' ...' if len(inflight) > 6 else ''}",
-                flush=True,
-            )
+            print(pr_gate_wait.holding_message(inflight), flush=True)
             # Join them to `pending` so the EXISTING settle/deadline machinery
             # treats them as "not yet decided" rather than as a verdict. No new
             # branch is introduced: this reuses the wait path verbatim.
-            pending = sorted(set(pending) | set(inflight))
+            pending = pr_gate_wait.join_pending(pending, inflight)
 
-        if pending:
-            quiet_streak = 0
-        else:
-            quiet_streak += 1
-            if quiet_streak >= settle_polls:
-                # Rule 8 canary: refuse to pass when the platform never
-                # delivered the always-on bouquet (#9858 partial-delivery hole).
-                # `checks` is the raw observation (names, pre-bucket) so advisory
-                # always-on jobs still count as delivered.
-                canary = _canary_verdict(checks, always_on_jobs or frozenset())
-                if canary is not None:
-                    _report_advisory(advisory)
-                    print(f"[pr-gate] {canary[1]}", flush=True)
-                    return canary
+        # -- ETAPE 3 : le silence se stabilise-t-il ? -----------------
+        quiet_streak, settled = pr_gate_wait.advance_quiet_streak(
+            pending, quiet_streak, settle_polls
+        )
+        if settled:
+            # Rule 8 canary: refuse to pass when the platform never
+            # delivered the always-on bouquet (#9858 partial-delivery hole).
+            # `checks` is the raw observation (names, pre-bucket) so advisory
+            # always-on jobs still count as delivered.
+            canary = _canary(checks)
+            if canary is not None:
                 _report_advisory(advisory)
-                print(f"[pr-gate] settled: {len(ok)} check(s) green", flush=True)
-                return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
+                print(f"[pr-gate] {canary[1]}", flush=True)
+                return canary
+            _report_advisory(advisory)
+            print(pr_gate_wait.settled_message(len(ok)), flush=True)
+            return verdict(
+                pending,
+                bad,
+                settled=True,
+                declared_timeouts=timeouts,
+                # #30481 (C3): un agregat compose uniquement de jobs SAUTES
+                # ne dit rien du code -- le PASS le dit au lieu de se lire
+                # comme une mesure.
+                note=pr_gate_verdict.skipped_only_note(checks, ok),
+            )
 
+        # -- ETAPE 4 : le deadline est atteint -----------------------
         if now() >= deadline:
             # Issue #11751 -- phantom FAIL when the deadline fires BETWEEN the
             # last poll and the last constituent's completion. The classic case:
@@ -1825,33 +2279,32 @@ def wait_and_decide(
             )
             if detail is not None:
                 detail["advisory"] = list(final_advisory)
+            canary = None
             if not final_pending and not final_bad:
-                # Everything settled in the gap: treat as a clean settle.
                 # Still consult the delivery canary (rule 8) so an empty
                 # bouquet is not silently flipped to PASS by the timeout itself.
-                final_canary = _canary_verdict(
-                    final_checks, always_on_jobs or frozenset()
-                )
-                if final_canary is not None:
-                    _report_advisory(final_advisory)
-                    print(f"[pr-gate] {final_canary[1]}", flush=True)
-                    return final_canary
-                _report_advisory(final_advisory)
-                print(
-                    f"[pr-gate] settled at deadline: {len(final_ok)} check(s) "
-                    "green (phantom-FAIL recovered, #11751)",
-                    flush=True,
-                )
+                canary = _canary(final_checks)
+            decision = pr_gate_wait.decide_deadline(
+                final_pending, final_bad, final_ok, canary
+            )
+            _report_advisory(final_advisory)
+            if decision.log:
+                print(decision.log, flush=True)
+            if decision.kind == "canary":
+                return decision.canary
+            if decision.kind == "settled":
+                # Everything settled in the gap: treat as a clean settle.
                 return verdict(
                     final_pending, final_bad, settled=True,
                     declared_timeouts=timeouts,
+                    # #30481 (C3): meme note que le chemin de settle.
+                    note=pr_gate_verdict.skipped_only_note(
+                        final_checks, final_ok
+                    ),
                 )
-            # Genuine still-pending (or a red we just observed): fail with a
-            # message that names the constituents. Empty list here would mean
-            # the rule-1 invariant broke -- say so explicitly instead of the
-            # former `(none listed)` placeholder that read like a degradation.
-            if final_bad:
-                _report_advisory(final_advisory)
+            if decision.kind == "red":
+                # A red we just observed: fail with a message that names the
+                # constituents.
                 return verdict(
                     final_pending,
                     _annotate_runner_deaths(
@@ -1860,27 +2313,22 @@ def wait_and_decide(
                     settled=True,
                     declared_timeouts=timeouts,
                 )
-            if not final_pending:
+            if decision.kind == "empty_wait_set":
                 # Defensive: settle_polls path did not fire (timeout) and the
                 # re-read is also empty -- this is unreachable under current
                 # `classify` (an empty set routes to `pending == []`), and we
                 # want a loud diagnostic if it ever stops being unreachable.
-                _report_advisory(final_advisory)
-                print(
-                    "[pr-gate] FAIL -- timed out with empty wait set (gate bug, "
-                    "see #11751): this should be unreachable; the constituent "
-                    "set is empty AND the deadline fired without settle.",
-                    flush=True,
-                )
-                return 1, (
-                    "FAIL -- timed out with empty wait set (gate bug, see #11751)"
-                )
-            _report_advisory(final_advisory)
+                return 1, decision.message
+            # Genuine still-pending: fail with a message that names the
+            # constituents. An empty list here would mean the rule-1 invariant
+            # broke -- the branch above says so explicitly instead of the
+            # former `(none listed)` placeholder that read like a degradation.
             return verdict(
                 final_pending, final_bad, settled=False,
                 declared_timeouts=timeouts,
             )
 
+        # -- ETAPE 5 : la file est-elle saturee ? ---------------------
         # #13363: pool-saturation early exit. A pending constituent at
         # status=queued has NO runner assigned: further polling cannot change
         # what it reports, because it has not started. When every pending
@@ -1888,44 +2336,27 @@ def wait_and_decide(
         # the settle_polls floor, the verdict is already decided by the queue,
         # and burning the remaining hosted budget polling it is the waste this
         # issue measures (waiters burning up to 45 hosted-minutes apiece under
-        # self-hosted saturation). The message deliberately starts with
-        # "STARVED" so `main`'s self-cancel (#13510) and the stale sweep's
-        # cancelled-leg remedy apply unchanged -- the same terminal state as
-        # the deadline STARVED, reached earlier. Fail-closed toward waiting: a
-        # single in_progress constituent (a runner picked the job up) resets
-        # the streak, and so does an empty pending set -- evidence older than
-        # the current poll never triggers the exit.
+        # self-hosted saturation). Fail-closed toward waiting: a single
+        # in_progress constituent (a runner picked the job up) resets the
+        # streak, and so does an empty pending set -- evidence older than the
+        # current poll never triggers the exit.
         if all_queued_polls:
-            if (
-                pending
+            all_queued_streak = pr_gate_wait.advance_all_queued_streak(
+                all_queued_streak,
+                bool(pending)
                 and polls_seen >= settle_polls
-                and pending_all_queued(checks, self_name, adv_jobs)
-            ):
-                all_queued_streak += 1
-            else:
-                all_queued_streak = 0
+                and pending_all_queued(checks, self_name, adv_jobs),
+            )
             if all_queued_streak >= all_queued_polls:
                 _report_advisory(advisory)
                 print(
-                    f"[pr-gate] every pending constituent queued with no "
-                    f"runner for {all_queued_streak} poll(s) -- early "
-                    "STARVED instead of polling a parked queue (#13363)",
+                    pr_gate_wait.starved_pool_message(all_queued_streak),
                     flush=True,
                 )
-                return 1, (
-                    "STARVED -- every pending constituent is queued with "
-                    "no runner (pool saturated): "
-                    + ", ".join(pending)
-                    + " -- waiting cannot change the verdict until a "
-                    "constituent starts; the stale sweep re-drives this "
-                    "gate when runners free up (#13363)"
-                )
+                return 1, pr_gate_wait.starved_pool_verdict(pending)
 
-        print(
-            f"[pr-gate] waiting on {len(pending)} check(s): "
-            f"{', '.join(pending[:6])}{' ...' if len(pending) > 6 else ''}",
-            flush=True,
-        )
+        # -- ETAPE 6 : on attend ------------------------------------
+        print(pr_gate_wait.waiting_message(pending), flush=True)
         sleep(poll_sec)
 
 
@@ -1954,6 +2385,18 @@ def verdict_body(message: str, advisory: Sequence[str] = ()) -> str:
     real one was already repaired 18 min earlier).
     """
     lines = [message]
+    if message.startswith("INCONCLUSIVE"):
+        lines += [
+            "",
+            "Panne d'infrastructure, pas un defaut de la PR : l'etat "
+            "des checks est INCONNU ({}). Rien a reparer dans le code, et "
+            "rien a chercher dans la PR. Rejouer la jambe apres le reset "
+            "horaire (`gh run rerun <run_id> --job <job_id>`) ou attendre le "
+            "balayage `pr-gate-stale-sweep` : la chaine ne doit pas "
+            "traquer un defaut qui n'existe pas.".format(
+                _quota_bucket_summary(_quota_family_of(message))
+            ),
+        ]
     if message.startswith("DWELL"):
         lines += [
             "",
@@ -2028,19 +2471,10 @@ def write_step_summary(
         print(f"[pr-gate] WARN -- step summary not written: {exc}", flush=True)
 
 
-def _optional_int(raw: str) -> "int | None":
-    """`--pr ""` vaut « pas de PR », pas une erreur d'argparse.
-
-    Le workflow passe `--pr "${{ github.event.pull_request.number }}"` sans
-    condition ; sur un `workflow_dispatch` cette expression rend la chaine
-    vide. Un `type=int` y leverait SystemExit et rendrait le gate rouge pour
-    une raison qui n'a rien a voir avec la PR -- exactement la classe de
-    defaut que l'ancien input `sha` de ce workflow avait deja produite.
-    """
-    text = (raw or "").strip()
-    if not text:
-        return None
-    return int(text)
+# #26364 (T7) : la lecture de `--pr` est definie UNE fois, dans le module
+# de decision ; l'alias garde le nom historique (`pr_gate._optional_int`),
+# que `argparse` imprime dans son message d'erreur.
+_optional_int = pr_gate_main._optional_int
 
 
 def main(argv: Iterable[str] | None = None) -> int:
@@ -2052,124 +2486,33 @@ def main(argv: Iterable[str] | None = None) -> int:
     except gh_identity.GhIdentityError as exc:
         print(f"GH-IDENTITY (WARN, poursuite sous compte actif): {exc}", file=sys.stderr)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--repo", required=True, help="owner/name")
-    parser.add_argument("--sha", required=True, help="head SHA of the PR")
-    parser.add_argument("--self-name", default=DEFAULT_SELF_NAME)
-    parser.add_argument("--timeout-min", type=float, default=90.0)
-    parser.add_argument("--poll-sec", type=float, default=30.0)
-    parser.add_argument("--settle-polls", type=int, default=2)
-    # #13363: early STARVED when every pending constituent sits queued with no
-    # runner for this many consecutive polls (0 disables -- historical
-    # behaviour; pr-gate.yml passes an explicit value so the behavior change
-    # is visible and revertable in one place).
-    parser.add_argument("--all-queued-polls", type=int, default=0)
-    # Issue #10072 -- fork PRs short-circuit to PASS. Student PRs come from a
-    # fork and have no internal convention to police; `enforce_admins: true` on
-    # main's required checks would otherwise deadlock their admin merge. This
-    # flag is the orchestrator's signal that "this PR is a fork; do not judge
-    # its CI, only produce a verdict". The script still reports PASS so GitHub
-    # can transition the check from pending to success (the workflow's own
-    # invariant: "verdict on every PR").
-    parser.add_argument(
-        "--is-fork",
-        action="store_true",
-        help="PR comes from a fork (student work). Short-circuit to PASS.",
-    )
-    parser.add_argument(
-        "--workflows-dir",
-        default=DEFAULT_WORKFLOWS_DIR,
-        help="Directory of GitHub workflow YAMLs for the rule-8 delivery canary.",
-    )
-    parser.add_argument(
-        "--no-canary",
-        action="store_true",
-        help="Disable the rule-8 delivery canary (escape hatch only).",
-    )
-    parser.add_argument(
-        "--post-check-run",
-        action="store_true",
-        help=(
-            "POST the verdict as a completed check-run onto --sha via the "
-            "Checks API. Used by the workflow_run re-aggregation job (#10433 "
-            "item-1): that job's auto check-run lands on the default-branch "
-            "commit, not the PR head, so without this POST the re-aggregated "
-            "verdict is invisible to the PR's mergeState."
-        ),
-    )
-    parser.add_argument(
-        "--run-id",
-        default=None,
-        help=(
-            "Workflow run id used to self-cancel on starvation (#13510) and "
-            "to locate our own check-run for publication (#15693); defaults "
-            "to $GITHUB_RUN_ID when the script runs inside Actions."
-        ),
-    )
-    parser.add_argument(
-        "--no-check-run-output",
-        action="store_true",
-        help=(
-            "Ne pas publier le verdict dans l'`output` de notre propre "
-            "check-run (#15693). Le resume du run (step summary) reste "
-            "ecrit. Utile si un leg doit rester muet sur cette surface."
-        ),
-    )
-    parser.add_argument(
-        "--pr",
-        type=_optional_int,
-        default=None,
-        help=(
-            "Numero de la PR agregee. Requis pour appliquer le plancher de "
-            "merge (--dwell-min) : sans lui le gate ne tourne pas dans un "
-            "contexte de PR et son verdict ne peut pas bouger de mergeState."
-        ),
-    )
-    parser.add_argument(
-        "--dwell-min",
-        type=float,
-        default=0.0,
-        help=(
-            "Plancher, en minutes, entre le dernier commit de tete et le "
-            "merge (mandat user 2026-09-07 : 120). 0 = desactive. Evalue "
-            "APRES que les constituants ont conclu verts, hors de la boucle "
-            "d'attente : aucun runner n'est tenu a dormir. Le rouge se leve "
-            "seul au balayage periodique de pr-gate-stale-sweep.yml "
-            "(cadence mesuree 2 h 33 - 5 h 18, pas horaire -- #15197), "
-            "ou en rejouant la jambe. Une lane n'attend jamais ce "
-            "balayage : elle enchaine un autre grain (#15726). Voir "
-            "scripts/ci/merge_dwell.py."
-        ),
-    )
-    parser.add_argument(
-        "--no-self-cancel",
-        action="store_true",
-        help=(
-            "On starvation, exit FAIL without cancelling the own run "
-            "(escape hatch; also the implicit behaviour when no run id "
-            "is resolvable, e.g. a local run)."
-        ),
-    )
+    # #26364 (T7) : le CONTRAT des arguments est une DONNEE, rendue par le
+    # module de decision ; `argparse` reste le seul a parler a la sortie
+    # d'erreur et a l'exit.
+    for argument in pr_gate_main.argument_spec(
+        self_name=DEFAULT_SELF_NAME,
+        workflows_dir=DEFAULT_WORKFLOWS_DIR,
+    ):
+        parser.add_argument(*argument.flags, **argument.kwargs)
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.is_fork:
-        # Rule 1 ("bias to fail") does not apply here: the workflow deliberately
-        # chose to opt out. Document the bypass in the log so a reader of the
-        # CI log sees why no aggregation happened.
-        print(
-            "[pr-gate] fork PR -- out of scope (issue #10072); "
-            "reporting PASS without polling.",
-            flush=True,
-        )
+        # Rule #10072 keeps student PRs mergeable without applying internal CI
+        # conventions. The success conclusion is an admission signal, not a
+        # measurement: say so on both surfaces instead of rendering a bare PASS.
+        # #30481 (C1): the message also COUNTS what the gate did not run.
+        skipped, total, scope = _skipped_workflow_counts(args.repo, args.sha)
+        outcome = pr_gate_main.fork_outcome(skipped, total, scope)
+        message = VERDICT_FORMS[outcome.kind] + outcome.detail
+        print(pr_gate_main.verdict_line(message), flush=True)
         # #15693: even the fork short-circuit publishes -- a student PR's
         # check-run should not be the only one whose summary stays null.
-        write_step_summary(0, "PASS -- fork PR short-circuit (issue #10072)")
+        write_step_summary(0, message)
         # The workflow_run re-aggregation path runs on the default branch, so it
         # cannot read the fork flag from the pull_request payload. It still POSTs
-        # here: a fork PR must surface `success` on its head SHA to match the
-        # --is-fork short-circuit (#10072), not a stale aggregated FAIL.
-        _maybe_post_check_run(
-            args, 0, "PASS -- fork PR short-circuit (issue #10072)"
-        )
+        # success on the head SHA to preserve #10072, with the same explicit
+        # non-measurement explanation.
+        _maybe_post_check_run(args, 0, message)
         return 0
 
     always_on_jobs: "frozenset[str] | None" = None
@@ -2195,6 +2538,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     declared_timeouts = derive_declared_timeouts(args.workflows_dir)
 
     detail: dict = {}
+    # The bucket an INCONCLUSIVE verdict names; only the except clause below
+    # overrides it, and the self-cancel motive reads it afterwards.
+    quota_bucket = "installation"
     try:
         code, message = wait_and_decide(
             args.repo,
@@ -2208,14 +2554,30 @@ def main(argv: Iterable[str] | None = None) -> int:
             declared_timeouts,
             detail=detail,
             all_queued_polls=args.all_queued_polls,
+            # #32688 : le message du commit de tete n'est lu que si le
+            # canary de la regle 8 tire (le chemin nominal ne paie rien).
+            fetch_message=_head_commit_message,
         )
+    except QuotaInconclusive as exc:
+        # A quota bucket is exhausted -- WHICH one is on the exception
+        # (`exc.family`): the state is UNKNOWN, not false. Rule 1 forbids a
+        # PASS; it does not forbid a verdict that says "unknown, replay me".
+        # The distinct exit code is the contract the chainer reads to replay
+        # the job instead of hunting a defect that does not exist. The text
+        # names the bucket the machine `kind` names (#30383, revue 05/12).
+        quota_bucket = exc.family
+        outcome = pr_gate_main.quota_inconclusive_outcome(exc.family, exc)
+        code = outcome.code
+        message = VERDICT_FORMS[outcome.kind] + outcome.detail
     except GateError as exc:
         # Rule 1: an unreadable state is a failure, never a pass. Fall
         # through to the single emission tail instead of returning here: the
         # old early return exited BEFORE the ::error:: point, leaving the
         # most opaque failure mode (API unreadable at all) mute in the UI
         # (#15472). Verdict semantics unchanged: code 1, same message.
-        code, message = 1, f"FAIL -- cannot establish check state: {exc}"
+        outcome = pr_gate_main.gate_error_outcome(exc)
+        code = outcome.code
+        message = VERDICT_FORMS[outcome.kind] + outcome.detail
 
     # --- plancher de merge (mandat user 2026-09-07) ---------------------
     #
@@ -2234,12 +2596,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             # Rule 1 ne s'applique pas a une capacite absente : le module
             # manquant n'est pas un etat de PR inconnu, c'est un depot mal
             # deploye. Le dire fort, et ne pas bloquer 100 % des PRs.
-            print(
-                "[pr-gate] plancher de merge demande mais "
-                "scripts/ci/merge_dwell.py est introuvable -- plancher NON "
-                "applique (ceci est un defaut de deploiement, pas un vert).",
-                flush=True,
-            )
+            print(pr_gate_main.dwell_module_missing_log(), flush=True)
         else:
             try:
                 dwell_ok, dwell_msg = _merge_dwell.check(
@@ -2248,14 +2605,22 @@ def main(argv: Iterable[str] | None = None) -> int:
             except _merge_dwell.DwellError as exc:
                 # Ici rule 1 s'applique : l'age de la tete est lisible en
                 # principe, donc ne pas l'avoir lu est un etat inconnu.
-                code, message = 1, (
-                    "FAIL -- plancher de merge illisible: {}".format(exc)
+                decision = pr_gate_main.dwell_unreadable_decision(exc)
+                code = decision.outcome.code
+                message = (
+                    VERDICT_FORMS[decision.outcome.kind]
+                    + decision.outcome.detail
                 )
             else:
-                if dwell_ok:
-                    print("[pr-gate] {}".format(dwell_msg), flush=True)
-                else:
-                    code, message = 1, "DWELL -- {}".format(dwell_msg)
+                decision = pr_gate_main.dwell_decision(dwell_ok, dwell_msg)
+                if decision.outcome is not None:
+                    code = decision.outcome.code
+                    message = (
+                        VERDICT_FORMS[decision.outcome.kind]
+                        + decision.outcome.detail
+                    )
+                if decision.log:
+                    print(decision.log, flush=True)
 
     # --- #15693: publish the verdict BEFORE the #13510 self-cancel --------
     #
@@ -2287,42 +2652,49 @@ def main(argv: Iterable[str] | None = None) -> int:
             os.environ.get("GITHUB_RUN_ATTEMPT"),
         )
 
-    # #13510: render a starvation as CANCELLED, not FAILURE. The PR stays
+    # #13510 / #27768: render a verdict with NO ANSWER as CANCELLED, not
+    # FAILURE. Two verdicts land here: a starvation (nothing red, constituents
+    # still pending) and the INCONCLUSIVE quota verdict (#26542). The PR stays
     # BLOCKED (a cancelled required check is not success), but the leg no
     # longer claims a failure that never happened, and pr-gate-stale-sweep
     # already treats a cancelled gate leg as a re-run candidate (#11862) --
-    # the same recovery channel as a supersession-cancel. Workflow-run mode
-    # only: --post-check-run runs on the default branch as an operator
-    # harness whose own run is NOT the PR's gate leg, so it keeps POSTing
-    # the verdict instead of cancelling itself.
+    # the same recovery channel as a supersession-cancel. A FAILED leg, by
+    # contrast, is not a sweep candidate: it waits for its lane.
+    #
+    # `neutral` would be the natural conclusion for "unknown", but the job's
+    # own check-run cannot carry it: the runner maps every non-zero exit to
+    # FAILURE, and `continue-on-error` renders SUCCESS -- a false green
+    # (#27768). CANCELLED is the only reachable non-green, non-failure
+    # conclusion on the required leg.
+    #
+    # Workflow-run mode only: --post-check-run runs on the default branch as
+    # an operator harness whose own run is NOT the PR's gate leg, so it keeps
+    # POSTing (or skipping, on INCONCLUSIVE) instead of cancelling itself.
+    cancel = pr_gate_main.decide_self_cancel(
+        code, message, quota_bucket, VERDICT_FORMS["starved"]
+    )
     if (
-        code == 1
-        and message.startswith("STARVED")
+        cancel.kind
         and not args.no_self_cancel
         and not args.post_check_run
     ):
         run_id = args.run_id or os.environ.get("GITHUB_RUN_ID")
         if run_id:
             print(
-                f"[pr-gate] STARVED -- constituents still pending, nothing "
-                f"red; cancelling own run {run_id} so the leg concludes "
-                "CANCELLED, not FAILURE (#13510). The PR stays blocked; "
-                "pr-gate-stale-sweep will re-aggregate.",
+                pr_gate_main.self_cancel_log(
+                    cancel.kind, cancel.reason, run_id
+                ),
                 flush=True,
             )
             if cancel_own_run(args.repo, run_id):
                 # Hold the step open so the cancel signal lands before we
-                # exit (see CANCEL_GRACE_SEC). Exit code stays 1: if the
-                # cancel lost the race, rule 1 still holds.
+                # exit (see CANCEL_GRACE_SEC). Exit code is unchanged: if
+                # the cancel lost the race, rule 1 still holds.
                 time.sleep(CANCEL_GRACE_SEC)
         else:
-            print(
-                "[pr-gate] STARVED but no run id resolvable (local run) -- "
-                "FAIL per rule 1",
-                flush=True,
-            )
+            print(pr_gate_main.self_cancel_no_run_log(cancel.kind), flush=True)
 
-    print(f"[pr-gate] {message}", flush=True)
+    print(pr_gate_main.verdict_line(message), flush=True)
     _maybe_post_check_run(args, code, message)
     if code != 0:
         # Le check-run derive du job ne porte qu'« Process completed with exit
@@ -2333,8 +2705,12 @@ def main(argv: Iterable[str] | None = None) -> int:
         # Le message peut porter %, CR ou LF (stderr gh multi-ligne) : un LF
         # brut tronque l'annotation, un % brut avale les octets suivants --
         # echappement protocolaire workflow-command, % EN PREMIER (#15472).
+        # An INCONCLUSIVE verdict is not a defect: it is rendered as a
+        # WARNING so the UI does not read it as a content failure. The
+        # step still exits non-zero -- the state is unknown (rule 1).
+        level = pr_gate_main.annotation_level(code)
         print(
-            f"::error::[pr-gate] {_workflow_command_escape(message)}",
+            f"::{level}::[pr-gate] {_workflow_command_escape(message)}",
             file=sys.stderr,
             flush=True,
         )
@@ -2349,8 +2725,32 @@ def _maybe_post_check_run(args, code: int, message: str) -> None:
     before #10433 item-1), never a false PASS. The exit code already reflects
     the verdict; this only concerns whether the fresh verdict *surfaces* on the
     PR head.
+
+    A DWELL verdict is a merge-floor timer, not a content failure -- POSTing it
+    as ``conclusion=failure`` lands an unliftable red on the PR head (#21543):
+    the POSTed check-run sits in a foreign suite (no workflow run behind it),
+    GitHub ANDs every same-named check, and neither re-run nor PATCH can lift
+    it.  The real ``PR gate`` job leg already surfaces the DWELL message, so
+    skipping the POST loses nothing.
     """
     if not args.post_check_run:
+        return
+    if code == QUOTA_INCONCLUSIVE_CODE:
+        # An INCONCLUSIVE verdict is a timer like DWELL, not a failure:
+        # POSTing it as `conclusion=failure` lands an unliftable red on
+        # the PR head (#21543). The job leg itself surfaces the message.
+        print(
+            "[pr-gate] INCONCLUSIVE verdict -- skipping check-run POST "
+            "(an unreadable state is not a failure; #21543)",
+            flush=True,
+        )
+        return
+    if message.startswith("DWELL"):
+        print(
+            "[pr-gate] DWELL verdict -- skipping check-run POST "
+            "(a timer is not a failure; #21543)",
+            flush=True,
+        )
         return
     try:
         post_check_run(args.repo, args.sha, args.self_name, code, message)
@@ -2365,6 +2765,45 @@ def _maybe_post_check_run(args, code: int, message: str) -> None:
         f"[pr-gate] posted check-run on {args.sha[:7]} (conclusion={conclusion})",
         flush=True,
     )
+
+
+def parse_inconclusive_message(message: str) -> dict | None:
+    """L'INVERSE de l'emetteur INCONCLUSIVE, expose pour ses consommateurs.
+
+    Meme discipline que `merge_dwell.parse_pending_message` : le FORMAT
+    appartient a l'emetteur (`QuotaInconclusive` -> le message construit
+    dans `main()`), jamais a celui qui le lit. Une copie locale deriverait
+    en silence des que l'emetteur change.
+
+    Rend None si le message n'est pas un verdict INCONCLUSIVE : un FAIL
+    nomme, un DWELL ou une annotation d'organe ne sont pas des etats
+    inconclusifs.
+
+    Contexte (#26551) : le verdict INCONCLUSIVE (quota d'installation
+    GitHub App epuisee) dit que l'etat des checks est **INCONNU, pas
+    faux**. Rendu comme un `::warning::`, il ne nomme aucun organe : un
+    consommateur qui ne sait pas le lire le confond avec un defaut de la
+    lane et envoie celle-ci chercher une cause qui n'existe pas.
+    """
+    if not isinstance(message, str):
+        return None
+    marker = VERDICT_FORMS["inconclusive"]
+    pos = message.find(marker)
+    if pos == -1:
+        return None
+    detail = message[pos + len(marker):].strip()
+    if not detail:
+        return None
+    # #30383 -- the detail names its bucket (`<family>-quota read failure`),
+    # so the consumer reads which quota was spent instead of assuming one.
+    # Absent the name (an older emitter, a matrix-leg marker), the historical
+    # kind is kept: the replay gesture is the same for both buckets.
+    kind = "quota-installation"
+    for family, _markers in QUOTA_FAMILY_MARKERS:
+        if f"{family}-quota" in detail:
+            kind = f"quota-{family}"
+            break
+    return {"kind": kind, "detail": detail}
 
 
 def _crash_fallback_publish(exc: BaseException) -> None:
@@ -2400,6 +2839,34 @@ def _crash_fallback_publish(exc: BaseException) -> None:
             f"[pr-gate] WARN -- crash fallback not published: {pub_exc!r}",
             flush=True,
         )
+
+
+def _print_api_quota_summary() -> None:
+    """(#25510 T-I) End-of-run tally of the gate's own `gh api` calls.
+
+    Printed once by `_entry`'s `finally`, so it lands no matter how the run
+    ends (success, GateError, crash, argparse exit). Pure reporting: it never
+    raises, so it cannot disturb the exit code. The second figure is the quota
+    saving made visible -- how many of the calls were served by a free 304.
+    """
+    try:
+        print(
+            f"[pr-gate] api-quota: {_GH_API_CALLS} gh api call(s), "
+            f"{_GH_API_304} served by a 304 (0 quota)",
+            flush=True,
+        )
+        if _GH_API_CALLS_BY_ENDPOINT:
+            breakdown = ", ".join(
+                f"{label}={count}"
+                for label, count in sorted(
+                    _GH_API_CALLS_BY_ENDPOINT.items(),
+                    key=lambda item: (-item[1], item[0]),
+                )
+            )
+            if breakdown:
+                print(f"[pr-gate] api-quota by endpoint: {breakdown}", flush=True)
+    except Exception:
+        pass
 
 
 def _entry(argv: "Iterable[str] | None" = None) -> int:
@@ -2452,6 +2919,9 @@ def _entry(argv: "Iterable[str] | None" = None) -> int:
             flush=True,
         )
         return 1
+    finally:
+        # (#25510 T-I) the per-run `gh api` tally, on every exit path.
+        _print_api_quota_summary()
 
 
 if __name__ == "__main__":

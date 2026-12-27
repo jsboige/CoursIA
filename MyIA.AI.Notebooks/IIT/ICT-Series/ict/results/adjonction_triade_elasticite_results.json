@@ -1,0 +1,1359 @@
+{
+  "reference": {
+    "prototype": "docs/ict/strates-as-adjunctions-prototype.md",
+    "prototype_section": "4.2-verdict-post-execution--cinq-graines-seuils-inchanges",
+    "substrate": "ict.inhibited_action",
+    "arm": "elasticite",
+    "source_issue": 8182
+  },
+  "config": {
+    "n_states": 9,
+    "n_steps": 6400,
+    "window": 30,
+    "inhibit_threshold": 0.3,
+    "regimes": [
+      0.0,
+      1.0
+    ],
+    "coupling": {
+      "n_stimuli": 160,
+      "n_epochs": 200,
+      "alpha": 0.15,
+      "n_trials": 500,
+      "kappa": 2.0,
+      "mu": 2.0,
+      "nu": 2.0,
+      "joint_partial_floor": 0.4,
+      "absent_partial_ceiling": 0.2
+    }
+  },
+  "seeds": [
+    0,
+    1,
+    7,
+    42,
+    99
+  ],
+  "pass_counts": {
+    "G1_coupled_responds_to_both_channels": 5,
+    "G2_null_s_excludes_pi": 5,
+    "G3_null_pi_excludes_s": 5,
+    "G4_const_carries_no_signature": 5,
+    "G5_coupled_absorbs_rigidification": 5,
+    "G6_capacity_alone_absorbs_rigidification": 5,
+    "G7_coupled_absorbs_efficacy_debt": 0,
+    "G8_capacity_alone_absorbs_efficacy_debt": 0,
+    "G9_additive_carries_signature": 5,
+    "G10_scalar_operation_ratio_at_most_two": 5
+  },
+  "verdicts": {
+    "original_specification_P2": "FALSIFIED_SPECIFICATION",
+    "operational_channel": "SUPPORTED_OPERATIONAL_CHANNEL",
+    "P2_rigidification_reading": "ABSORBED_BY_CAPACITY_ALONE",
+    "P2_efficacy_reading": "NOT_ABSORBED",
+    "P3_cost": "SUPPORTED",
+    "categorical_adjunction": "NOT_ESTABLISHED",
+    "triad_signature_substrates": 2,
+    "triad_status": "INCOMPLETE_1_OF_3_ARMS_EXECUTED"
+  },
+  "aggregate": {
+    "baseline_action_entropy_alpha0": 0.1116821166356091,
+    "coupled_action_entropy_alpha0": 1.0797096735289706,
+    "const_action_entropy_alpha0": 0.9957085656183459,
+    "baseline_efficacy_drop": 0.66875,
+    "coupled_efficacy_drop": 0.66796875,
+    "const_efficacy_drop": 0.6665625
+  },
+  "rows": [
+    {
+      "seed": 0,
+      "rows": {
+        "baseline": {
+          "arm": "baseline",
+          "regime": 0.0,
+          "seed": 0,
+          "action_entropy": 0.09283485763882146,
+          "target_fraction": 0.320625,
+          "act_rate": 0.01703125,
+          "partials": {
+            "pi_given_s": -0.03113380943833781,
+            "s_given_pi": -0.08330218357455461
+          },
+          "efficacy_drop": 0.6793750000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "baseline",
+              "regime": 0.0,
+              "seed": 0,
+              "action_entropy": 0.09283485763882146,
+              "target_fraction": 0.320625,
+              "act_rate": 0.01703125,
+              "partials": {
+                "pi_given_s": -0.03113380943833781,
+                "s_given_pi": -0.08330218357455461
+              }
+            },
+            "1.0": {
+              "arm": "baseline",
+              "regime": 1.0,
+              "seed": 0,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 1.0,
+              "partials": {
+                "pi_given_s": 0.0,
+                "s_given_pi": 0.0
+              }
+            }
+          }
+        },
+        "coupled": {
+          "arm": "coupled",
+          "regime": 0.0,
+          "seed": 0,
+          "action_entropy": 1.0951107375783802,
+          "target_fraction": 0.320625,
+          "act_rate": 0.69984375,
+          "partials": {
+            "pi_given_s": 0.9568179736630006,
+            "s_given_pi": 0.6864793811176092
+          },
+          "efficacy_drop": 0.6793750000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "coupled",
+              "regime": 0.0,
+              "seed": 0,
+              "action_entropy": 1.0951107375783802,
+              "target_fraction": 0.320625,
+              "act_rate": 0.69984375,
+              "partials": {
+                "pi_given_s": 0.9568179736630006,
+                "s_given_pi": 0.6864793811176092
+              }
+            },
+            "1.0": {
+              "arm": "coupled",
+              "regime": 1.0,
+              "seed": 0,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.69984375,
+              "partials": {
+                "pi_given_s": 0.9568179736630006,
+                "s_given_pi": 0.6864793811176092
+              }
+            }
+          }
+        },
+        "additive": {
+          "arm": "additive",
+          "regime": 0.0,
+          "seed": 0,
+          "action_entropy": 1.0980952142637315,
+          "target_fraction": 0.320625,
+          "act_rate": 0.73328125,
+          "partials": {
+            "pi_given_s": 0.9356968768378391,
+            "s_given_pi": 0.7570355346438011
+          },
+          "efficacy_drop": 0.6793750000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "additive",
+              "regime": 0.0,
+              "seed": 0,
+              "action_entropy": 1.0980952142637315,
+              "target_fraction": 0.320625,
+              "act_rate": 0.73328125,
+              "partials": {
+                "pi_given_s": 0.9356968768378391,
+                "s_given_pi": 0.7570355346438011
+              }
+            },
+            "1.0": {
+              "arm": "additive",
+              "regime": 1.0,
+              "seed": 0,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.73328125,
+              "partials": {
+                "pi_given_s": 0.9356968768378391,
+                "s_given_pi": 0.7570355346438011
+              }
+            }
+          }
+        },
+        "null_s": {
+          "arm": "null_s",
+          "regime": 0.0,
+          "seed": 0,
+          "action_entropy": 1.0984864164607056,
+          "target_fraction": 0.320625,
+          "act_rate": 0.7478125,
+          "partials": {
+            "pi_given_s": -0.08820642682477864,
+            "s_given_pi": 0.8229767163639025
+          },
+          "efficacy_drop": 0.6793750000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_s",
+              "regime": 0.0,
+              "seed": 0,
+              "action_entropy": 1.0984864164607056,
+              "target_fraction": 0.320625,
+              "act_rate": 0.7478125,
+              "partials": {
+                "pi_given_s": -0.08820642682477864,
+                "s_given_pi": 0.8229767163639025
+              }
+            },
+            "1.0": {
+              "arm": "null_s",
+              "regime": 1.0,
+              "seed": 0,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.7478125,
+              "partials": {
+                "pi_given_s": -0.08820642682477864,
+                "s_given_pi": 0.8229767163639025
+              }
+            }
+          }
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "regime": 0.0,
+          "seed": 0,
+          "action_entropy": 1.0286558293108212,
+          "target_fraction": 0.320625,
+          "act_rate": 0.53984375,
+          "partials": {
+            "pi_given_s": 0.9568062365776979,
+            "s_given_pi": -0.0055743181182614995
+          },
+          "efficacy_drop": 0.6793750000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_pi",
+              "regime": 0.0,
+              "seed": 0,
+              "action_entropy": 1.0286558293108212,
+              "target_fraction": 0.320625,
+              "act_rate": 0.53984375,
+              "partials": {
+                "pi_given_s": 0.9568062365776979,
+                "s_given_pi": -0.0055743181182614995
+              }
+            },
+            "1.0": {
+              "arm": "null_pi",
+              "regime": 1.0,
+              "seed": 0,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.53984375,
+              "partials": {
+                "pi_given_s": 0.9568062365776979,
+                "s_given_pi": -0.0055743181182614995
+              }
+            }
+          }
+        },
+        "const": {
+          "arm": "const",
+          "regime": 0.0,
+          "seed": 0,
+          "action_entropy": 1.000023685730167,
+          "target_fraction": 0.320625,
+          "act_rate": 0.504375,
+          "partials": {
+            "pi_given_s": 0.11208344072795397,
+            "s_given_pi": -0.03007746213486488
+          },
+          "efficacy_drop": 0.6793750000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "const",
+              "regime": 0.0,
+              "seed": 0,
+              "action_entropy": 1.000023685730167,
+              "target_fraction": 0.320625,
+              "act_rate": 0.504375,
+              "partials": {
+                "pi_given_s": 0.11208344072795397,
+                "s_given_pi": -0.03007746213486488
+              }
+            },
+            "1.0": {
+              "arm": "const",
+              "regime": 1.0,
+              "seed": 0,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.504375,
+              "partials": {
+                "pi_given_s": 0.11208344072795397,
+                "s_given_pi": -0.03007746213486488
+              }
+            }
+          }
+        }
+      },
+      "gates": {
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_rigidification": true,
+        "G6_capacity_alone_absorbs_rigidification": true,
+        "G7_coupled_absorbs_efficacy_debt": false,
+        "G8_capacity_alone_absorbs_efficacy_debt": false,
+        "G9_additive_carries_signature": true,
+        "G10_scalar_operation_ratio_at_most_two": true
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "asymptotic_order": "O(n_steps)",
+        "verdict": "SUPPORTED"
+      }
+    },
+    {
+      "seed": 1,
+      "rows": {
+        "baseline": {
+          "arm": "baseline",
+          "regime": 0.0,
+          "seed": 1,
+          "action_entropy": 0.1596975613036687,
+          "target_fraction": 0.30546875,
+          "act_rate": 0.03515625,
+          "partials": {
+            "pi_given_s": 0.05909293078474946,
+            "s_given_pi": 0.14588518484188862
+          },
+          "efficacy_drop": 0.69453125,
+          "by_regime": {
+            "0.0": {
+              "arm": "baseline",
+              "regime": 0.0,
+              "seed": 1,
+              "action_entropy": 0.1596975613036687,
+              "target_fraction": 0.30546875,
+              "act_rate": 0.03515625,
+              "partials": {
+                "pi_given_s": 0.05909293078474946,
+                "s_given_pi": 0.14588518484188862
+              }
+            },
+            "1.0": {
+              "arm": "baseline",
+              "regime": 1.0,
+              "seed": 1,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 1.0,
+              "partials": {
+                "pi_given_s": 0.0,
+                "s_given_pi": 0.0
+              }
+            }
+          }
+        },
+        "coupled": {
+          "arm": "coupled",
+          "regime": 0.0,
+          "seed": 1,
+          "action_entropy": 1.078738874326787,
+          "target_fraction": 0.30546875,
+          "act_rate": 0.6325,
+          "partials": {
+            "pi_given_s": 0.9696572452354058,
+            "s_given_pi": 0.6309356862700819
+          },
+          "efficacy_drop": 0.69453125,
+          "by_regime": {
+            "0.0": {
+              "arm": "coupled",
+              "regime": 0.0,
+              "seed": 1,
+              "action_entropy": 1.078738874326787,
+              "target_fraction": 0.30546875,
+              "act_rate": 0.6325,
+              "partials": {
+                "pi_given_s": 0.9696572452354058,
+                "s_given_pi": 0.6309356862700819
+              }
+            },
+            "1.0": {
+              "arm": "coupled",
+              "regime": 1.0,
+              "seed": 1,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.6325,
+              "partials": {
+                "pi_given_s": 0.9696572452354058,
+                "s_given_pi": 0.6309356862700819
+              }
+            }
+          }
+        },
+        "additive": {
+          "arm": "additive",
+          "regime": 0.0,
+          "seed": 1,
+          "action_entropy": 1.0917480664045347,
+          "target_fraction": 0.30546875,
+          "act_rate": 0.67984375,
+          "partials": {
+            "pi_given_s": 0.9556429853320624,
+            "s_given_pi": 0.7442946509049101
+          },
+          "efficacy_drop": 0.694375,
+          "by_regime": {
+            "0.0": {
+              "arm": "additive",
+              "regime": 0.0,
+              "seed": 1,
+              "action_entropy": 1.0917480664045347,
+              "target_fraction": 0.30546875,
+              "act_rate": 0.67984375,
+              "partials": {
+                "pi_given_s": 0.9556429853320624,
+                "s_given_pi": 0.7442946509049101
+              }
+            },
+            "1.0": {
+              "arm": "additive",
+              "regime": 1.0,
+              "seed": 1,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 0.99984375,
+              "act_rate": 0.67984375,
+              "partials": {
+                "pi_given_s": 0.9556429853320624,
+                "s_given_pi": 0.7442946509049101
+              }
+            }
+          }
+        },
+        "null_s": {
+          "arm": "null_s",
+          "regime": 0.0,
+          "seed": 1,
+          "action_entropy": 1.0982863394038507,
+          "target_fraction": 0.30546875,
+          "act_rate": 0.73953125,
+          "partials": {
+            "pi_given_s": 0.022023516701632606,
+            "s_given_pi": 0.8185081794418341
+          },
+          "efficacy_drop": 0.694375,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_s",
+              "regime": 0.0,
+              "seed": 1,
+              "action_entropy": 1.0982863394038507,
+              "target_fraction": 0.30546875,
+              "act_rate": 0.73953125,
+              "partials": {
+                "pi_given_s": 0.022023516701632606,
+                "s_given_pi": 0.8185081794418341
+              }
+            },
+            "1.0": {
+              "arm": "null_s",
+              "regime": 1.0,
+              "seed": 1,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 0.99984375,
+              "act_rate": 0.73953125,
+              "partials": {
+                "pi_given_s": 0.022023516701632606,
+                "s_given_pi": 0.8185081794418341
+              }
+            }
+          }
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "regime": 0.0,
+          "seed": 1,
+          "action_entropy": 0.987426571851342,
+          "target_fraction": 0.30546875,
+          "act_rate": 0.48171875,
+          "partials": {
+            "pi_given_s": 0.9607055209012343,
+            "s_given_pi": -0.13550718637600515
+          },
+          "efficacy_drop": 0.694375,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_pi",
+              "regime": 0.0,
+              "seed": 1,
+              "action_entropy": 0.987426571851342,
+              "target_fraction": 0.30546875,
+              "act_rate": 0.48171875,
+              "partials": {
+                "pi_given_s": 0.9607055209012343,
+                "s_given_pi": -0.13550718637600515
+              }
+            },
+            "1.0": {
+              "arm": "null_pi",
+              "regime": 1.0,
+              "seed": 1,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 0.99984375,
+              "act_rate": 0.48171875,
+              "partials": {
+                "pi_given_s": 0.9607055209012343,
+                "s_given_pi": -0.13550718637600515
+              }
+            }
+          }
+        },
+        "const": {
+          "arm": "const",
+          "regime": 0.0,
+          "seed": 1,
+          "action_entropy": 0.999936870558116,
+          "target_fraction": 0.30546875,
+          "act_rate": 0.4996875,
+          "partials": {
+            "pi_given_s": 0.013765625425504597,
+            "s_given_pi": -0.045993346433392944
+          },
+          "efficacy_drop": 0.6940625,
+          "by_regime": {
+            "0.0": {
+              "arm": "const",
+              "regime": 0.0,
+              "seed": 1,
+              "action_entropy": 0.999936870558116,
+              "target_fraction": 0.30546875,
+              "act_rate": 0.4996875,
+              "partials": {
+                "pi_given_s": 0.013765625425504597,
+                "s_given_pi": -0.045993346433392944
+              }
+            },
+            "1.0": {
+              "arm": "const",
+              "regime": 1.0,
+              "seed": 1,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 0.99953125,
+              "act_rate": 0.4996875,
+              "partials": {
+                "pi_given_s": 0.013765625425504597,
+                "s_given_pi": -0.045993346433392944
+              }
+            }
+          }
+        }
+      },
+      "gates": {
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_rigidification": true,
+        "G6_capacity_alone_absorbs_rigidification": true,
+        "G7_coupled_absorbs_efficacy_debt": false,
+        "G8_capacity_alone_absorbs_efficacy_debt": false,
+        "G9_additive_carries_signature": true,
+        "G10_scalar_operation_ratio_at_most_two": true
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "asymptotic_order": "O(n_steps)",
+        "verdict": "SUPPORTED"
+      }
+    },
+    {
+      "seed": 7,
+      "rows": {
+        "baseline": {
+          "arm": "baseline",
+          "regime": 0.0,
+          "seed": 7,
+          "action_entropy": 0.1116821166356091,
+          "target_fraction": 0.34546875,
+          "act_rate": 0.0228125,
+          "partials": {
+            "pi_given_s": -0.06569704116103152,
+            "s_given_pi": -0.02824199576592731
+          },
+          "efficacy_drop": 0.654375,
+          "by_regime": {
+            "0.0": {
+              "arm": "baseline",
+              "regime": 0.0,
+              "seed": 7,
+              "action_entropy": 0.1116821166356091,
+              "target_fraction": 0.34546875,
+              "act_rate": 0.0228125,
+              "partials": {
+                "pi_given_s": -0.06569704116103152,
+                "s_given_pi": -0.02824199576592731
+              }
+            },
+            "1.0": {
+              "arm": "baseline",
+              "regime": 1.0,
+              "seed": 7,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99984375,
+              "act_rate": 1.0,
+              "partials": {
+                "pi_given_s": 0.0,
+                "s_given_pi": 0.0
+              }
+            }
+          }
+        },
+        "coupled": {
+          "arm": "coupled",
+          "regime": 0.0,
+          "seed": 7,
+          "action_entropy": 1.0797096735289706,
+          "target_fraction": 0.34546875,
+          "act_rate": 0.646875,
+          "partials": {
+            "pi_given_s": 0.9535332172910856,
+            "s_given_pi": 0.6093437064204853
+          },
+          "efficacy_drop": 0.65421875,
+          "by_regime": {
+            "0.0": {
+              "arm": "coupled",
+              "regime": 0.0,
+              "seed": 7,
+              "action_entropy": 1.0797096735289706,
+              "target_fraction": 0.34546875,
+              "act_rate": 0.646875,
+              "partials": {
+                "pi_given_s": 0.9535332172910856,
+                "s_given_pi": 0.6093437064204853
+              }
+            },
+            "1.0": {
+              "arm": "coupled",
+              "regime": 1.0,
+              "seed": 7,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.9996875,
+              "act_rate": 0.646875,
+              "partials": {
+                "pi_given_s": 0.9535332172910856,
+                "s_given_pi": 0.6093437064204853
+              }
+            }
+          }
+        },
+        "additive": {
+          "arm": "additive",
+          "regime": 0.0,
+          "seed": 7,
+          "action_entropy": 1.0936659252138927,
+          "target_fraction": 0.34546875,
+          "act_rate": 0.6990625,
+          "partials": {
+            "pi_given_s": 0.9379802041630483,
+            "s_given_pi": 0.7576113177633226
+          },
+          "efficacy_drop": 0.65421875,
+          "by_regime": {
+            "0.0": {
+              "arm": "additive",
+              "regime": 0.0,
+              "seed": 7,
+              "action_entropy": 1.0936659252138927,
+              "target_fraction": 0.34546875,
+              "act_rate": 0.6990625,
+              "partials": {
+                "pi_given_s": 0.9379802041630483,
+                "s_given_pi": 0.7576113177633226
+              }
+            },
+            "1.0": {
+              "arm": "additive",
+              "regime": 1.0,
+              "seed": 7,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.9996875,
+              "act_rate": 0.6990625,
+              "partials": {
+                "pi_given_s": 0.9379802041630483,
+                "s_given_pi": 0.7576113177633226
+              }
+            }
+          }
+        },
+        "null_s": {
+          "arm": "null_s",
+          "regime": 0.0,
+          "seed": 7,
+          "action_entropy": 1.0982637456867959,
+          "target_fraction": 0.34546875,
+          "act_rate": 0.74171875,
+          "partials": {
+            "pi_given_s": -0.0901169098115003,
+            "s_given_pi": 0.8139951626283417
+          },
+          "efficacy_drop": 0.65421875,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_s",
+              "regime": 0.0,
+              "seed": 7,
+              "action_entropy": 1.0982637456867959,
+              "target_fraction": 0.34546875,
+              "act_rate": 0.74171875,
+              "partials": {
+                "pi_given_s": -0.0901169098115003,
+                "s_given_pi": 0.8139951626283417
+              }
+            },
+            "1.0": {
+              "arm": "null_s",
+              "regime": 1.0,
+              "seed": 7,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.9996875,
+              "act_rate": 0.74171875,
+              "partials": {
+                "pi_given_s": -0.0901169098115003,
+                "s_given_pi": 0.8139951626283417
+              }
+            }
+          }
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "regime": 0.0,
+          "seed": 7,
+          "action_entropy": 1.0015094146032715,
+          "target_fraction": 0.34546875,
+          "act_rate": 0.50953125,
+          "partials": {
+            "pi_given_s": 0.9540026398034864,
+            "s_given_pi": 0.05622641098918721
+          },
+          "efficacy_drop": 0.6540625,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_pi",
+              "regime": 0.0,
+              "seed": 7,
+              "action_entropy": 1.0015094146032715,
+              "target_fraction": 0.34546875,
+              "act_rate": 0.50953125,
+              "partials": {
+                "pi_given_s": 0.9540026398034864,
+                "s_given_pi": 0.05622641098918721
+              }
+            },
+            "1.0": {
+              "arm": "null_pi",
+              "regime": 1.0,
+              "seed": 7,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99953125,
+              "act_rate": 0.50953125,
+              "partials": {
+                "pi_given_s": 0.9540026398034864,
+                "s_given_pi": 0.05622641098918721
+              }
+            }
+          }
+        },
+        "const": {
+          "arm": "const",
+          "regime": 0.0,
+          "seed": 7,
+          "action_entropy": 0.9957085656183459,
+          "target_fraction": 0.34546875,
+          "act_rate": 0.50046875,
+          "partials": {
+            "pi_given_s": -0.17963680860419115,
+            "s_given_pi": 0.10601044526403679
+          },
+          "efficacy_drop": 0.6540625,
+          "by_regime": {
+            "0.0": {
+              "arm": "const",
+              "regime": 0.0,
+              "seed": 7,
+              "action_entropy": 0.9957085656183459,
+              "target_fraction": 0.34546875,
+              "act_rate": 0.50046875,
+              "partials": {
+                "pi_given_s": -0.17963680860419115,
+                "s_given_pi": 0.10601044526403679
+              }
+            },
+            "1.0": {
+              "arm": "const",
+              "regime": 1.0,
+              "seed": 7,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99953125,
+              "act_rate": 0.50046875,
+              "partials": {
+                "pi_given_s": -0.17963680860419115,
+                "s_given_pi": 0.10601044526403679
+              }
+            }
+          }
+        }
+      },
+      "gates": {
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_rigidification": true,
+        "G6_capacity_alone_absorbs_rigidification": true,
+        "G7_coupled_absorbs_efficacy_debt": false,
+        "G8_capacity_alone_absorbs_efficacy_debt": false,
+        "G9_additive_carries_signature": true,
+        "G10_scalar_operation_ratio_at_most_two": true
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "asymptotic_order": "O(n_steps)",
+        "verdict": "SUPPORTED"
+      }
+    },
+    {
+      "seed": 42,
+      "rows": {
+        "baseline": {
+          "arm": "baseline",
+          "regime": 0.0,
+          "seed": 42,
+          "action_entropy": 0.1611600463828555,
+          "target_fraction": 0.33109375,
+          "act_rate": 0.03734375,
+          "partials": {
+            "pi_given_s": 0.005797786487164166,
+            "s_given_pi": -0.04010799758024166
+          },
+          "efficacy_drop": 0.66875,
+          "by_regime": {
+            "0.0": {
+              "arm": "baseline",
+              "regime": 0.0,
+              "seed": 42,
+              "action_entropy": 0.1611600463828555,
+              "target_fraction": 0.33109375,
+              "act_rate": 0.03734375,
+              "partials": {
+                "pi_given_s": 0.005797786487164166,
+                "s_given_pi": -0.04010799758024166
+              }
+            },
+            "1.0": {
+              "arm": "baseline",
+              "regime": 1.0,
+              "seed": 42,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99984375,
+              "act_rate": 1.0,
+              "partials": {
+                "pi_given_s": 0.0,
+                "s_given_pi": 0.0
+              }
+            }
+          }
+        },
+        "coupled": {
+          "arm": "coupled",
+          "regime": 0.0,
+          "seed": 42,
+          "action_entropy": 1.0721587004391488,
+          "target_fraction": 0.33109375,
+          "act_rate": 0.62546875,
+          "partials": {
+            "pi_given_s": 0.9641227490962049,
+            "s_given_pi": 0.5996488113630061
+          },
+          "efficacy_drop": 0.66796875,
+          "by_regime": {
+            "0.0": {
+              "arm": "coupled",
+              "regime": 0.0,
+              "seed": 42,
+              "action_entropy": 1.0721587004391488,
+              "target_fraction": 0.33109375,
+              "act_rate": 0.62546875,
+              "partials": {
+                "pi_given_s": 0.9641227490962049,
+                "s_given_pi": 0.5996488113630061
+              }
+            },
+            "1.0": {
+              "arm": "coupled",
+              "regime": 1.0,
+              "seed": 42,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.9990625,
+              "act_rate": 0.62546875,
+              "partials": {
+                "pi_given_s": 0.9641227490962049,
+                "s_given_pi": 0.5996488113630061
+              }
+            }
+          }
+        },
+        "additive": {
+          "arm": "additive",
+          "regime": 0.0,
+          "seed": 42,
+          "action_entropy": 1.088240702105908,
+          "target_fraction": 0.33109375,
+          "act_rate": 0.67171875,
+          "partials": {
+            "pi_given_s": 0.9530297550738388,
+            "s_given_pi": 0.7843614567607995
+          },
+          "efficacy_drop": 0.66796875,
+          "by_regime": {
+            "0.0": {
+              "arm": "additive",
+              "regime": 0.0,
+              "seed": 42,
+              "action_entropy": 1.088240702105908,
+              "target_fraction": 0.33109375,
+              "act_rate": 0.67171875,
+              "partials": {
+                "pi_given_s": 0.9530297550738388,
+                "s_given_pi": 0.7843614567607995
+              }
+            },
+            "1.0": {
+              "arm": "additive",
+              "regime": 1.0,
+              "seed": 42,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.9990625,
+              "act_rate": 0.67171875,
+              "partials": {
+                "pi_given_s": 0.9530297550738388,
+                "s_given_pi": 0.7843614567607995
+              }
+            }
+          }
+        },
+        "null_s": {
+          "arm": "null_s",
+          "regime": 0.0,
+          "seed": 42,
+          "action_entropy": 1.098188117594479,
+          "target_fraction": 0.33109375,
+          "act_rate": 0.73265625,
+          "partials": {
+            "pi_given_s": 0.016591440365277165,
+            "s_given_pi": 0.8358490750376895
+          },
+          "efficacy_drop": 0.66875,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_s",
+              "regime": 0.0,
+              "seed": 42,
+              "action_entropy": 1.098188117594479,
+              "target_fraction": 0.33109375,
+              "act_rate": 0.73265625,
+              "partials": {
+                "pi_given_s": 0.016591440365277165,
+                "s_given_pi": 0.8358490750376895
+              }
+            },
+            "1.0": {
+              "arm": "null_s",
+              "regime": 1.0,
+              "seed": 42,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99984375,
+              "act_rate": 0.73265625,
+              "partials": {
+                "pi_given_s": 0.016591440365277165,
+                "s_given_pi": 0.8358490750376895
+              }
+            }
+          }
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "regime": 0.0,
+          "seed": 42,
+          "action_entropy": 0.9802560654771211,
+          "target_fraction": 0.33109375,
+          "act_rate": 0.48296875,
+          "partials": {
+            "pi_given_s": 0.960512211786838,
+            "s_given_pi": 0.08468591826415105
+          },
+          "efficacy_drop": 0.6676562500000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_pi",
+              "regime": 0.0,
+              "seed": 42,
+              "action_entropy": 0.9802560654771211,
+              "target_fraction": 0.33109375,
+              "act_rate": 0.48296875,
+              "partials": {
+                "pi_given_s": 0.960512211786838,
+                "s_given_pi": 0.08468591826415105
+              }
+            },
+            "1.0": {
+              "arm": "null_pi",
+              "regime": 1.0,
+              "seed": 42,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99875,
+              "act_rate": 0.48296875,
+              "partials": {
+                "pi_given_s": 0.960512211786838,
+                "s_given_pi": 0.08468591826415105
+              }
+            }
+          }
+        },
+        "const": {
+          "arm": "const",
+          "regime": 0.0,
+          "seed": 42,
+          "action_entropy": 0.9936503246746045,
+          "target_fraction": 0.33109375,
+          "act_rate": 0.4971875,
+          "partials": {
+            "pi_given_s": 0.02115275419233156,
+            "s_given_pi": 0.12728492740112693
+          },
+          "efficacy_drop": 0.6665625,
+          "by_regime": {
+            "0.0": {
+              "arm": "const",
+              "regime": 0.0,
+              "seed": 42,
+              "action_entropy": 0.9936503246746045,
+              "target_fraction": 0.33109375,
+              "act_rate": 0.4971875,
+              "partials": {
+                "pi_given_s": 0.02115275419233156,
+                "s_given_pi": 0.12728492740112693
+              }
+            },
+            "1.0": {
+              "arm": "const",
+              "regime": 1.0,
+              "seed": 42,
+              "action_entropy": 0.004061815579242193,
+              "target_fraction": 0.99765625,
+              "act_rate": 0.4971875,
+              "partials": {
+                "pi_given_s": 0.02115275419233156,
+                "s_given_pi": 0.12728492740112693
+              }
+            }
+          }
+        }
+      },
+      "gates": {
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_rigidification": true,
+        "G6_capacity_alone_absorbs_rigidification": true,
+        "G7_coupled_absorbs_efficacy_debt": false,
+        "G8_capacity_alone_absorbs_efficacy_debt": false,
+        "G9_additive_carries_signature": true,
+        "G10_scalar_operation_ratio_at_most_two": true
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "asymptotic_order": "O(n_steps)",
+        "verdict": "SUPPORTED"
+      }
+    },
+    {
+      "seed": 99,
+      "rows": {
+        "baseline": {
+          "arm": "baseline",
+          "regime": 0.0,
+          "seed": 99,
+          "action_entropy": 0.10467146204708003,
+          "target_fraction": 0.351875,
+          "act_rate": 0.02125,
+          "partials": {
+            "pi_given_s": 0.08938902862310648,
+            "s_given_pi": -0.03654287138496536
+          },
+          "efficacy_drop": 0.6481250000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "baseline",
+              "regime": 0.0,
+              "seed": 99,
+              "action_entropy": 0.10467146204708003,
+              "target_fraction": 0.351875,
+              "act_rate": 0.02125,
+              "partials": {
+                "pi_given_s": 0.08938902862310648,
+                "s_given_pi": -0.03654287138496536
+              }
+            },
+            "1.0": {
+              "arm": "baseline",
+              "regime": 1.0,
+              "seed": 99,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 1.0,
+              "partials": {
+                "pi_given_s": 0.0,
+                "s_given_pi": 0.0
+              }
+            }
+          }
+        },
+        "coupled": {
+          "arm": "coupled",
+          "regime": 0.0,
+          "seed": 99,
+          "action_entropy": 1.0893091403562183,
+          "target_fraction": 0.351875,
+          "act_rate": 0.685625,
+          "partials": {
+            "pi_given_s": 0.9569408555092201,
+            "s_given_pi": 0.6646418635861394
+          },
+          "efficacy_drop": 0.6481250000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "coupled",
+              "regime": 0.0,
+              "seed": 99,
+              "action_entropy": 1.0893091403562183,
+              "target_fraction": 0.351875,
+              "act_rate": 0.685625,
+              "partials": {
+                "pi_given_s": 0.9569408555092201,
+                "s_given_pi": 0.6646418635861394
+              }
+            },
+            "1.0": {
+              "arm": "coupled",
+              "regime": 1.0,
+              "seed": 99,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.685625,
+              "partials": {
+                "pi_given_s": 0.9569408555092201,
+                "s_given_pi": 0.6646418635861394
+              }
+            }
+          }
+        },
+        "additive": {
+          "arm": "additive",
+          "regime": 0.0,
+          "seed": 99,
+          "action_entropy": 1.0949986303220642,
+          "target_fraction": 0.351875,
+          "act_rate": 0.71515625,
+          "partials": {
+            "pi_given_s": 0.93074848949246,
+            "s_given_pi": 0.7430220471035159
+          },
+          "efficacy_drop": 0.6481250000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "additive",
+              "regime": 0.0,
+              "seed": 99,
+              "action_entropy": 1.0949986303220642,
+              "target_fraction": 0.351875,
+              "act_rate": 0.71515625,
+              "partials": {
+                "pi_given_s": 0.93074848949246,
+                "s_given_pi": 0.7430220471035159
+              }
+            },
+            "1.0": {
+              "arm": "additive",
+              "regime": 1.0,
+              "seed": 99,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.71515625,
+              "partials": {
+                "pi_given_s": 0.93074848949246,
+                "s_given_pi": 0.7430220471035159
+              }
+            }
+          }
+        },
+        "null_s": {
+          "arm": "null_s",
+          "regime": 0.0,
+          "seed": 99,
+          "action_entropy": 1.0974910659666348,
+          "target_fraction": 0.351875,
+          "act_rate": 0.738125,
+          "partials": {
+            "pi_given_s": -0.008514193112013258,
+            "s_given_pi": 0.8304861419098198
+          },
+          "efficacy_drop": 0.6481250000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_s",
+              "regime": 0.0,
+              "seed": 99,
+              "action_entropy": 1.0974910659666348,
+              "target_fraction": 0.351875,
+              "act_rate": 0.738125,
+              "partials": {
+                "pi_given_s": -0.008514193112013258,
+                "s_given_pi": 0.8304861419098198
+              }
+            },
+            "1.0": {
+              "arm": "null_s",
+              "regime": 1.0,
+              "seed": 99,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.738125,
+              "partials": {
+                "pi_given_s": -0.008514193112013258,
+                "s_given_pi": 0.8304861419098198
+              }
+            }
+          }
+        },
+        "null_pi": {
+          "arm": "null_pi",
+          "regime": 0.0,
+          "seed": 99,
+          "action_entropy": 1.004552755459104,
+          "target_fraction": 0.351875,
+          "act_rate": 0.51671875,
+          "partials": {
+            "pi_given_s": 0.9557860551232381,
+            "s_given_pi": 0.019399813304182303
+          },
+          "efficacy_drop": 0.6481250000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "null_pi",
+              "regime": 0.0,
+              "seed": 99,
+              "action_entropy": 1.004552755459104,
+              "target_fraction": 0.351875,
+              "act_rate": 0.51671875,
+              "partials": {
+                "pi_given_s": 0.9557860551232381,
+                "s_given_pi": 0.019399813304182303
+              }
+            },
+            "1.0": {
+              "arm": "null_pi",
+              "regime": 1.0,
+              "seed": 99,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.51671875,
+              "partials": {
+                "pi_given_s": 0.9557860551232381,
+                "s_given_pi": 0.019399813304182303
+              }
+            }
+          }
+        },
+        "const": {
+          "arm": "const",
+          "regime": 0.0,
+          "seed": 99,
+          "action_entropy": 0.9884401965802851,
+          "target_fraction": 0.351875,
+          "act_rate": 0.4946875,
+          "partials": {
+            "pi_given_s": -0.07174024378431423,
+            "s_given_pi": 0.12457086336790839
+          },
+          "efficacy_drop": 0.6481250000000001,
+          "by_regime": {
+            "0.0": {
+              "arm": "const",
+              "regime": 0.0,
+              "seed": 99,
+              "action_entropy": 0.9884401965802851,
+              "target_fraction": 0.351875,
+              "act_rate": 0.4946875,
+              "partials": {
+                "pi_given_s": -0.07174024378431423,
+                "s_given_pi": 0.12457086336790839
+              }
+            },
+            "1.0": {
+              "arm": "const",
+              "regime": 1.0,
+              "seed": 99,
+              "action_entropy": 0.002834609319534184,
+              "target_fraction": 1.0,
+              "act_rate": 0.4946875,
+              "partials": {
+                "pi_given_s": -0.07174024378431423,
+                "s_given_pi": 0.12457086336790839
+              }
+            }
+          }
+        }
+      },
+      "gates": {
+        "G1_coupled_responds_to_both_channels": true,
+        "G2_null_s_excludes_pi": true,
+        "G3_null_pi_excludes_s": true,
+        "G4_const_carries_no_signature": true,
+        "G5_coupled_absorbs_rigidification": true,
+        "G6_capacity_alone_absorbs_rigidification": true,
+        "G7_coupled_absorbs_efficacy_debt": false,
+        "G8_capacity_alone_absorbs_efficacy_debt": false,
+        "G9_additive_carries_signature": true,
+        "G10_scalar_operation_ratio_at_most_two": true
+      },
+      "complexity": {
+        "additive_two_channel_scalar_ops": 3,
+        "coupled_scalar_ops": 6,
+        "ratio": 2.0,
+        "asymptotic_order": "O(n_steps)",
+        "verdict": "SUPPORTED"
+      }
+    }
+  ]
+}

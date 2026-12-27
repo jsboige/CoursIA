@@ -1,0 +1,15 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: d5e625382f0121ac41e449b3b912b945da76bf41
+csharp_sha: 52736dce6f954ce8c2e9208d73b8ee55add9813d
+content_python_sha: 0dbfc8f138defafead97853a1f8535ecce70511ad04452a59b2afe68c7ba54ab
+content_csharp_sha: b2d2d7b99e0eaba13b11e4f3c3d213ddfae6bfcdc4271cb8ac1e2c2c6bf4db3f
+reason: 'Attestation finale de la paire le 2026-12-09 : relecture des deux cotes apres
+  le commentaire de provenance ajoute en cellule 5 du jumeau C# et sa re-execution
+  integrale (kernel .net-csharp, 10 cellules de code, 0 erreur, 0 avertissement).
+  Cote Python inchange hors le lien [Version C#] en cellule 0 ; cote C# : 29 cellules
+  / 10 de code, sorties des cellules 5/7/9/12/14/23/25/27 identiques a celles du jumeau
+  Python (fins de ligne normalisees), ecarts documentes en known_differences (format
+  de rapport forge-std, germe aleatoire du fuzzer) ; projet Foundry greffe4-vote consomme
+  des deux cotes.'
+audit_kind: manual

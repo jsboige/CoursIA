@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 29f50c6fd7ce14d791003a7150ca154352791ba4
+csharp_sha: dbe9e14e62e4afdbd6ee0784d1e237907487465b
+content_python_sha: f63d494715d16d57cd776d99d2128cf267461af1dd5451977c17e4b3bf097e86
+content_csharp_sha: abcdcfd4562cc5d26a16e01a179905bce12fb8f5bcfbfcd43ee97e09182c96ac
+rust_sha: e6804e5b3994639d49312327aee3237023e099ac
+content_rust_sha: c3ab1bf3dabbebf28db01660847edfd67e6686cd13091207867afdafe58e9c99
+reason: Bloc References deplace avant la derniere cellule (#33471), contenu des cellules
+  identique
+audit_kind: manual

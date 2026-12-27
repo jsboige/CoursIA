@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: b3926a0368bfea438e7a7e743a9891c8049067f7
+csharp_sha: ddc81dc46823611b7d84d1cec92e0e2b7f7c68e8
+content_python_sha: 1cd1e73565036a21a08967dc6a26f215d4d409be1857e4b70a35e043f4a5c5a3
+content_csharp_sha: 59a03e9b0ee318574036eb2c2da91cc22f4dbd20b5ccc34fb350cf5aa748bd96
+reason: '#34292 : promotion forme seule de la prose **Prerequis** en ### Prerequis
+  (Python et Rust, mots verbatim) ; lecture firsthand des trois cotes, check_twin_alignment
+  106->104, 0 nouvel ecart, rust_conformance 1 conforme 0 divergence.'
+audit_kind: manual

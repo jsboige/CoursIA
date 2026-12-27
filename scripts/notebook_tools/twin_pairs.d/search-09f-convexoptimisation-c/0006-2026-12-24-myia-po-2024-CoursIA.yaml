@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 096dd8709b37ecb419124ab76ac8ad36cc7635b3
+csharp_sha: 2f796d1b7fe43381f0e0024fa84af78a74ed5cc2
+content_python_sha: c593e732b2289660f9b3f0e1fd5d99e96be7efa4d8d1a1e6bcce8c8f8360cc65
+content_csharp_sha: 0333bc58dab049b2d9e5d9956d1a65b260a4b9502b949861994ae73bbdfd3bb8
+reason: 'Prose seule (issue #30720, lane myia-po-2024:CoursIA) : navigation vers la
+  branche discrepance (09e), prerequis Search-09 explicite (dualite section 5), retrait
+  de la renvoi errone aux conditions KKT. Aucune cellule de code ni sortie modifiee
+  ; parite pedagogique inchangee, le blob SHA se deplace.'
+audit_kind: manual

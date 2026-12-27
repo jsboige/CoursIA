@@ -677,7 +677,7 @@ docker exec comfyui-qwen ln -s /workspace/ComfyUI/models/diffusion_models /works
 python scripts/genai-auth/utils/test_generation_image_fp8_officiel.py
 
 # Vérifier qu'il n'y a plus d'erreurs de modèles manquants
-docker logs comfyui-qwen --tail 50 | grep -i "missing\|error"
+docker logs comfyui-qwen --tail 50 | grep -i "missing\\|error"
 ```
 
 ---

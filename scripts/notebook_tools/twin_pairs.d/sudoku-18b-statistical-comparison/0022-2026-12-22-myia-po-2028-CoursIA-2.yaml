@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: 94cf3b7acf1131775794f16362a3d90361048bc1
+csharp_sha: ec44b2561eadce762fb3bbbbcf133b007b350c5e
+content_python_sha: f99d9a48f45f4ca82aef7ddffe30e566a221379bc5a59a8470f284af84faff5a
+content_csharp_sha: 07d6856a4ca8d0cbd8417c555b7f88b880d4f63f185e802a3f26b7c489da9a35
+rust_sha: 306bb603863e5b50875ad04b5cda7a7e17280e58
+content_rust_sha: fab2a674811e5cbb08ba49f633f0280882a2985adff678f1465169c6bc853801
+reason: 'Manual review at the PR head: the C# notebook retains the paired eight-puzzle
+  protocol and the same solver/statistical methods; refreshed timing outputs remain
+  machine- and run-specific as recorded in known_differences. The pool-interval prose
+  now reports 28% from the saved C# output, and the duplicate explanation was removed;
+  this does not assert equality of realized measurements across languages.'
+audit_kind: manual

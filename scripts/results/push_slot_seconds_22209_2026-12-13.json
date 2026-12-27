@@ -1,0 +1,192 @@
+{
+  "collecte_le": [
+    "2026-12-13T12:15:07Z",
+    "2026-12-13T12:15:48Z",
+    "2026-12-13T12:16:13Z"
+  ],
+  "critere": 1,
+  "depot": "jsboige/CoursIA",
+  "issue": 22209,
+  "lane": "myia-ai-01:CoursIA-2",
+  "mesure_le": "2026-12-13T12:16:13Z",
+  "objet": "charge runner d'un push carnet type : jobs self-hosted et secondes-slot",
+  "organe": "scripts/ci/measure_push_slot_seconds.py",
+  "pushs": [
+    {
+      "fichiers_touches": 10,
+      "head_sha": "3f2c8bbc8dc5d95f1ef06e55987a374167b40eae",
+      "jobs_heberges": 131,
+      "jobs_self_hosted": 6,
+      "mesure_complete": true,
+      "par_workflow": {
+        "Mirror state advisory (PR)": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 8
+        },
+        "PR gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 64
+        },
+        "Pedagogy Density Advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 0
+        },
+        "Scripts & Notebook-Tools Tests": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 1599
+        },
+        "Validation Matrix": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 26
+        }
+      },
+      "pr": 31911,
+      "runs": 35,
+      "secondes_attente": 16,
+      "secondes_slot": 1697
+    },
+    {
+      "fichiers_touches": 2,
+      "head_sha": "732e123a4e6135973956aa3eb4ddb091026fca7e",
+      "jobs_heberges": 92,
+      "jobs_self_hosted": 31,
+      "mesure_complete": true,
+      "par_workflow": {
+        "Always-on commenters": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 110
+        },
+        "Always-on guards": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 641
+        },
+        "Always-on guards -- edited": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 73
+        },
+        "Catalog Drift Check": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 254
+        },
+        "Creation provenance advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 29
+        },
+        "Enrich-quality gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 17
+        },
+        "Flat directories census": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 36
+        },
+        "Local path waiver guard": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 13
+        },
+        "Mirror state advisory (PR)": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 9
+        },
+        "Notebook Exec Sequence Ratchet": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 22
+        },
+        "Notebook Execution Required": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 46
+        },
+        "Notebook Factor Graph Labels Ratchet": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 73
+        },
+        "Notebook Kernel Drift Guard": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 24
+        },
+        "Notebook Math Render": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 19
+        },
+        "Notebook Validation": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 17
+        },
+        "Notebook-ids gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 19
+        },
+        "PR gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 81
+        },
+        "Pedagogy Density Advisory": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 14
+        },
+        "Scripts & Notebook-Tools Tests": {
+          "jobs_self_hosted": 4,
+          "secondes_slot": 2159
+        },
+        "Secret Scan": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 15
+        },
+        "Twin Parity Check": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 575
+        },
+        "Twin alignment advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 29
+        },
+        "Validation Matrix": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 23
+        },
+        "pyodide-census-freshness": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 93
+        },
+        "quarto-render-list-freshness": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 81
+        }
+      },
+      "pr": 31925,
+      "runs": 27,
+      "secondes_attente": 5300,
+      "secondes_slot": 4472
+    },
+    {
+      "fichiers_touches": 1,
+      "head_sha": "90d1906761a19958a3b5704e249516a17f3fdd40",
+      "jobs_heberges": 114,
+      "jobs_self_hosted": 4,
+      "mesure_complete": true,
+      "par_workflow": {
+        "Mirror state advisory (PR)": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 11
+        },
+        "PR gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 129
+        },
+        "Pedagogy Density Advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 0
+        },
+        "Validation Matrix": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 31
+        }
+      },
+      "pr": 31913,
+      "runs": 26,
+      "secondes_attente": 10,
+      "secondes_slot": 171
+    }
+  ],
+  "rejouer": "python scripts/ci/measure_push_slot_seconds.py --repo jsboige/CoursIA --head-sha <sha> --markdown"
+}

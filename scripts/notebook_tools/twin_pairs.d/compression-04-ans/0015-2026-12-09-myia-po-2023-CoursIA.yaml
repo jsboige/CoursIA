@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: 9f8e25d0143dde153d598acfb8329cbbb71070ae
+csharp_sha: 629555ea84a6103729878221e69ae37c040e936a
+content_python_sha: 8361ee087b40e07f3e19ff18db2d63b8a28a8ddfa17fa3394ef9169044ac560e
+content_csharp_sha: 536b6e0ddfc3e75e612f24cd20a97d534294c5b2d65c464602475aaa8dd61032
+reason: 're-execution Papermill du jumeau C# au nouvel emplacement (descente sous
+  SciencesCalcul/Informatique, #31289), chemin du corpus reancré sur ../../../GenAI/Audio/04-Applications/datasets/
+  : 11/11 cellules, 0 erreur ; cote Python re-execute a 06:10Z, non modifie depuis
+  attestation 0014 (blob identique), meme SHA-256 248fb4ec de lextrait lu ; cote C#,
+  seuls les chronometrages (cellule 22) different'
+audit_kind: manual

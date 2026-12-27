@@ -562,6 +562,56 @@ class TestMain:
         # correspondant est JUSTIFIED -> pas bloquant -> rc=0.
         assert rc == 0, f"rc={rc}, expected 0 (justified)"
 
+    def test_explicit_pr_body_file_beats_env(self, tmp_path: Path, monkeypatch):
+        # Le job fast-lane exporte PLAN_LOSS_PR_BODY pour TOUTES ses jambes,
+        # y compris le pre-controle pytest de la jambe absorbee (#22209). Une
+        # option EXPLICITE doit donc primer sur l'env : sans ca, le
+        # pre-controle lit le body de la PR au lieu de sa fixture et rougit
+        # (#26254, mesure CI du 2026-11-13, test_justified_by_body_exits_zero).
+        import subprocess
+        p = tmp_path / "j.ipynb"
+        nb_base = _nb(_md("# Plan\n\n### Duree est longue\n\n"))
+        nb_head = _nb(_md("# Plan\n\n"))
+        _write_nb(p, nb_base)
+        subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "config", "user.email", "t@t.t"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "t"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "add", "j.ipynb"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "commit", "-m", "b", "-q"], check=True)
+        _write_nb(p, nb_head)
+
+        body_path = tmp_path / "pr_body.md"
+        body_path.write_text(
+            "plan-loss: section assumee -- j.ipynb section: Duree est longue : assumee\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setenv("PLAN_LOSS_PR_BODY", "## Un body de PR sans aucun marqueur\n")
+        rc = dpl.main([str(p), "--base", "HEAD", "--check", "--pr-body-file", str(body_path)])
+        assert rc == 0, f"rc={rc}, expected 0 (explicit --pr-body-file must beat the env)"
+
+    def test_env_body_still_used_without_cli_option(self, tmp_path: Path, monkeypatch):
+        # Contrepartie : sans option explicite, l'env reste le canal CI
+        # (le workflow passe le body par PLAN_LOSS_PR_BODY, jamais par un
+        # fichier). La correction de precedence ne doit pas debrancher ce canal.
+        import subprocess
+        p = tmp_path / "j.ipynb"
+        nb_base = _nb(_md("# Plan\n\n### Duree est longue\n\n"))
+        nb_head = _nb(_md("# Plan\n\n"))
+        _write_nb(p, nb_base)
+        subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "config", "user.email", "t@t.t"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "t"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "add", "j.ipynb"], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "commit", "-m", "b", "-q"], check=True)
+        _write_nb(p, nb_head)
+
+        monkeypatch.setenv(
+            "PLAN_LOSS_PR_BODY",
+            "plan-loss: section assumee -- j.ipynb section: Duree est longue : assumee\n",
+        )
+        rc = dpl.main([str(p), "--base", "HEAD", "--check"])
+        assert rc == 0, f"rc={rc}, expected 0 (env PLAN_LOSS_PR_BODY is the CI channel)"
+
     def test_pure_addition_exits_zero(self, tmp_path: Path, capsys):
         # Enrichissement qui AJOUTE une cellule markdown, aucun titre perdu
         # (cas #15403) : STRUCTURE_DRIFT informatif, rc=0.
@@ -645,3 +695,69 @@ class TestMain:
         assert result["stats"]["base_md_cells"] == 0
         assert result["stats"]["head_md_cells"] == 1
         assert result["stats"]["cell_count_stable"] is False
+
+
+@pytest.mark.parametrize("head_explicite", [False, True])
+@pytest.mark.parametrize("worktree_lie", [False, True])
+def test_base_de_fusion_et_perte_reelle(tmp_path, monkeypatch, capsys, head_explicite, worktree_lie):
+    """Une addition sur la base ne masque ni ne cree une perte sur la branche."""
+    import subprocess
+
+    depot = tmp_path / "depot"
+    depot.mkdir()
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(depot), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    git("init", "-q")
+    git("config", "user.email", "test@example.org")
+    git("config", "user.name", "Test")
+    p = depot / "plan.ipynb"
+    _write_nb(p, _nb(_md("# Plan\n\n## Duree estimee\n\nTexte initial.\n")))
+    git("add", "plan.ipynb")
+    git("commit", "-qm", "ancetre")
+    git("branch", "branche")
+    _write_nb(p, _nb(_md("# Plan\n\n## Duree estimee\n\nTexte initial.\n\n## Nouveaute principale\n")))
+    git("commit", "-qam", "ajout base")
+    base = git("rev-parse", "HEAD")
+    if worktree_lie:
+        branche = tmp_path / "lie"
+        git("worktree", "add", "-q", str(branche), "branche")
+        p = branche / "plan.ipynb"
+    else:
+        git("checkout", "-q", "branche")
+    _write_nb(p, _nb(_md("# Plan\n\n## Duree estimee\n\nTexte corrige.\n")))
+    subprocess.run(["git", "-C", str(p.parent), "commit", "-qam", "correction"], check=True)
+    options = [str(p), "--base", base, "--check"]
+    if head_explicite:
+        options += ["--head", "HEAD"]
+    # Temoin de perte reelle contre l'ancetre, avant le cas divergent.
+    monkeypatch.chdir(p.parent)
+    _write_nb(p, _nb(_md("# Plan\n\nTexte corrige.\n")))
+    assert dpl.main([str(p), "--base", "HEAD", "--check"]) == 1
+    assert "LOST_SECTION" in capsys.readouterr().out
+    _write_nb(p, _nb(_md("# Plan\n\n## Duree estimee\n\nTexte corrige.\n")))
+    monkeypatch.chdir(tmp_path)  # ni le depot ni le worktree lie
+    assert dpl.main(options) == 0
+    assert "LOST_SECTION" not in capsys.readouterr().out
+    _write_nb(p, _nb(_md("# Plan\n\nTexte corrige.\n")))
+    if head_explicite:
+        subprocess.run(["git", "-C", str(p.parent), "commit", "-qam", "suppression"], check=True)
+    assert dpl.main(options) == 1
+    assert "LOST_SECTION" in capsys.readouterr().out
+    # Une reference invalide reste une erreur, pas un nouveau carnet.
+    mauvaises_options = [str(p), "--base", "reference-inexistante", "--check"]
+    assert dpl.main(mauvaises_options) == 2
+    assert "base_ref" in capsys.readouterr().err
+
+    nouveau = p.parent / "nouveau.ipynb"
+    _write_nb(nouveau, _nb(_md("# Nouveau\n")))
+    if head_explicite:
+        subprocess.run(["git", "-C", str(p.parent), "add", "nouveau.ipynb"], check=True)
+        subprocess.run(["git", "-C", str(p.parent), "commit", "-qm", "nouveau"], check=True)
+    nouvelles_options = [str(nouveau), "--base", base, "--check", "--json"]
+    if head_explicite:
+        nouvelles_options += ["--head", "HEAD"]
+    assert dpl.main(nouvelles_options) == 0
+    assert json.loads(capsys.readouterr().out)["new_file"] is True

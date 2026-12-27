@@ -49,7 +49,7 @@ $kernelJson = @"
 }
 "@
 
-$kernelJson | Out-File -Encoding utf8 "$kernelPath\kernel.json"
+[System.IO.File]::WriteAllText("$kernelPath\kernel.json", $kernelJson, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "  Created: $kernelPath\kernel.json"
 
 # Verify installation
@@ -62,6 +62,6 @@ jupyter kernelspec list
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Cyan
 Write-Host "  1. Restart VSCode completely"
-Write-Host "  2. Open a GameTheory notebook (7, 12, or 15)"
+Write-Host "  2. Open GameTheory-13 or GameTheory-17 (Python versions)"
 Write-Host "  3. Select kernel: 'Python (GameTheory WSL + OpenSpiel)'"
 Write-Host ""

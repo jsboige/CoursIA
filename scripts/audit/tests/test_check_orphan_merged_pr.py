@@ -162,6 +162,21 @@ def test_content_missing_true_when_absent_false_when_identical(tmp_path):
     assert cls["lost"] == [] and cls["present"] == 1
 
 
+@pytest.mark.parametrize("quote_paths", ["true", "false"])
+def test_classify_paths_preserves_git_names(tmp_path, quote_paths):
+    mod = _load()
+    repo = _git_repo(tmp_path)
+    _g(repo, "config", "core.quotePath", quote_paths)
+    names = ["cours/Créateur de mail personnalisé.ipynb", "espace initial/ cours.md"]
+    if os.name == "posix":
+        names.extend([' "tab\tligne\r\nsuivante" ', os.fsdecode(b"nom-\xff")])
+    _commit(repo, "cours", dict.fromkeys(names, "contenu"))
+    old = "ancien/Créateur de mail personnalisé.ipynb"
+    absent = "absent/Été.ipynb"
+    result = mod.classify_delivered_paths(repo, "main", [*names, old, absent])
+    assert result == {"present": len(names), "renamed": {old: [names[0]]}, "lost": [absent]}
+
+
 # --------------------------------------------------------------------------- #
 # The founding scenario (#10972, real timestamps) -- criterion 1: must turn red
 # --------------------------------------------------------------------------- #
@@ -503,15 +518,15 @@ def test_unlabel_repaired_labeled_pr(monkeypatch, tmp_path):
     _g(repo, "checkout", "-q", "-b", "feature/base")
     _commit(repo, "base leg work", {"_quarto.yml": "cfg"})
     _g(repo, "checkout", "-q", "-b", "feature/site")
-    mc = _commit(repo, "PR work", {"CSP/CSP-5-Optimization.ipynb": "v1"})
+    mc = _commit(repo, "PR work", {"CSP/CSP-05-Optimization-Python.ipynb": "v1"})
     _g(repo, "checkout", "-q", "main")
     _commit(repo, "squash base leg", {"_quarto.yml": "cfg"})
-    _commit(repo, "relanded", {"CSP/CSP-5-Optimization.ipynb": "v1"})
-    _commit(repo, "evolved", {"CSP/CSP-5-Optimization.ipynb": "v9"})
+    _commit(repo, "relanded", {"CSP/CSP-05-Optimization-Python.ipynb": "v1"})
+    _commit(repo, "evolved", {"CSP/CSP-05-Optimization-Python.ipynb": "v9"})
 
     fake_pr = {"number": 11931, "baseRefName": "feature/base",
                "headRefName": "feature/site", "mergedAt": "2026-08-15T10:00:00Z",
-               "mergeCommit": {"oid": mc}, "files": [{"path": "CSP/CSP-5-Optimization.ipynb"}],
+               "mergeCommit": {"oid": mc}, "files": [{"path": "CSP/CSP-05-Optimization-Python.ipynb"}],
                "title": "T", "body": "See #11891"}
 
     def fake_gh(args):

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
+  <rect width="900" height="340" fill="white"/>
+  <text x="450" y="22" font-family="sans-serif" font-size="15" text-anchor="middle">Operateur water-filling : rabaisser au niveau f_1, creer une coordonnee f_1</text>
+  <text x="235" y="52" font-family="sans-serif" font-size="13" text-anchor="middle">x = (1/2, 2/5, 1/10)</text>
+  <line x1="40" y1="280" x2="430" y2="280" stroke="black" stroke-width="1"/>
+  <line x1="40" y1="80" x2="430" y2="80" stroke="#bbbbbb" stroke-width="1"/>
+  <rect x="107" y="113" width="60" height="167" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="137" y="107" font-family="sans-serif" font-size="11" text-anchor="middle">0.50</text>
+  <text x="137" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">1</text>
+  <rect x="205" y="147" width="60" height="133" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="235" y="141" font-family="sans-serif" font-size="11" text-anchor="middle">0.40</text>
+  <text x="235" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">2</text>
+  <rect x="302" y="247" width="60" height="33" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="332" y="241" font-family="sans-serif" font-size="11" text-anchor="middle">0.10</text>
+  <text x="332" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">3</text>
+  <line x1="40" y1="180" x2="430" y2="180" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="44" y="314" font-family="sans-serif" font-size="11">coordonnee</text>
+  <text x="32" y="180" font-family="sans-serif" font-size="11" text-anchor="middle" transform="rotate(-90 32 180)">masse</text>
+  <text x="665" y="52" font-family="sans-serif" font-size="13" text-anchor="middle">Phi(x) = (3/10, 3/10, 1/10, 3/10)</text>
+  <line x1="470" y1="280" x2="860" y2="280" stroke="black" stroke-width="1"/>
+  <line x1="470" y1="80" x2="860" y2="80" stroke="#bbbbbb" stroke-width="1"/>
+  <rect x="518" y="180" width="60" height="100" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="548" y="174" font-family="sans-serif" font-size="11" text-anchor="middle">0.30</text>
+  <text x="548" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">1</text>
+  <rect x="596" y="180" width="60" height="100" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="626" y="174" font-family="sans-serif" font-size="11" text-anchor="middle">0.30</text>
+  <text x="626" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">2</text>
+  <rect x="674" y="247" width="60" height="33" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="704" y="241" font-family="sans-serif" font-size="11" text-anchor="middle">0.10</text>
+  <text x="704" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">3</text>
+  <rect x="752" y="180" width="60" height="100" fill="#3b6fb6" stroke="black" stroke-width="1"/>
+  <text x="782" y="174" font-family="sans-serif" font-size="11" text-anchor="middle">0.30</text>
+  <text x="782" y="296" font-family="sans-serif" font-size="11" text-anchor="middle">4</text>
+  <line x1="470" y1="180" x2="860" y2="180" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="474" y="314" font-family="sans-serif" font-size="11">coordonnee</text>
+  <text x="450" y="336" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#c0392b">trait pointille : niveau f_1(x) = 0.30</text>
+</svg>

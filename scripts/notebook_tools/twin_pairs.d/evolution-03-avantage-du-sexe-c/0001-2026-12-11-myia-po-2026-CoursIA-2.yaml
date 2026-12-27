@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 64da9c0a4861c3d337eaa6dc5dd4469a9aa1da08
+csharp_sha: c2d49228a7252535dcd79cd5a1fbeae59fdd95a3
+content_python_sha: 9548964cca82e69e2203deb7570a68425e8e06db5ba6b3fea2e47c094d889d68
+content_csharp_sha: 47838ed48eae4f2a232d174e1fa8d50a625be3755c9df5570ba91c259f36291a
+reason: 'Audit firsthand de la paire nouvellement créée : lecture des deux carnets,
+  vérification de leur structure pédagogique, de leurs différences de moteurs et de
+  paramètres, exécution intégrale du C# avec 10 cellules réussies et zéro erreur ;
+  post-traitement des bannières et chemins par hooks pré-commit. Audit enregistré
+  après commit du notebook sur HEAD.'
+audit_kind: manual

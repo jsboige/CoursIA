@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA-2
+python_sha: ad71e51633d0e513cf065512df9e956b948ba884
+csharp_sha: 6a387bc067cd97725ead7aad42bc520d82f6dd97
+content_python_sha: aef8becec3c81078d84fee9bd58f953d756b3f8a50e4e3cca7d1e6d1b8d9dfa2
+content_csharp_sha: 5ca82f6f9ed60ecd9cece9b8919335f215a83661fa377894d0ad4b4afff5be66
+reason: 'Relecture firsthand des deux versions 07 : définition du produit scalaire
+  reliée aux calculs de cosinus et explication de Math.Log/ln ; modifications markdown
+  uniquement.'
+audit_kind: manual

@@ -3,10 +3,14 @@
 ## État des Services (actuel)
 
 ```
-forge-turbo    : UP   (GPU 1 - RTX 3090, port 17861)
-comfyui-qwen   : DOWN (GPU 0 - RTX 3080 Ti, port 8188)
-comfyui-video  : DOWN (GPU 0 - RTX 3080 Ti, port 8189)
+forge-turbo    : UP   (GPU 0 - RTX 3080 Ti, port 17861)
+comfyui-qwen   : DOWN (GPU 1 - RTX 3090, port 8188)
+comfyui-video  : DOWN (GPU 1 - RTX 3090, port 8189)
 ```
+
+> **Convention GPU** (arbitrage du 2026-12-21, #28423) : `GPU 0` = RTX 3080 Ti (16 Go), `GPU 1` = RTX 3090 (24 Go) ; l'ordre CUDA est figé par `CUDA_DEVICE_ORDER=PCI_BUS_ID`, donc les deux cartes ne sont pas interverties.
+> `comfyui-qwen` et `comfyui-video` partagent la 3090 : ils sont **exclusifs** et ne peuvent pas tourner ensemble (6-8 Go au repos pour l'un, 18-20 Go pour l'autre, sur 24 576 Mio).
+> `forge-turbo` occupe la 3080 Ti (6-10 Go) : il faut arrêter le serveur d'embeddings pour le démarrer (4 683 Mio libres relevés le 2026-12-21).
 
 ## Commandes Rapides
 
@@ -21,6 +25,9 @@ python scripts/genai-stack/genai.py gpu
 #### Série Image (01-1 à 04-3)
 ```bash
 # Démarrer les services Image
+# comfyui-qwen sur la 3090 (GPU 1), forge-turbo sur la 3080 Ti (GPU 0) :
+# ils peuvent tourner ensemble, mais forge exige la 3080 Ti libre
+# (arrêter le serveur d'embeddings).
 python scripts/genai-stack/genai.py docker start comfyui-qwen forge-turbo
 
 # Vérifier
@@ -35,10 +42,11 @@ python scripts/genai-stack/genai.py docker status
 
 #### Série Audio - GPU Local (01-4, 01-5, 02-1 à 02-4)
 ```bash
-# Libérer GPU 0 pour les kernels
-python scripts/genai-stack/genai.py docker stop comfyui-qwen comfyui-video
+# Libérer GPU 0 (RTX 3080 Ti) pour les kernels
+python scripts/genai-stack/genai.py docker stop forge-turbo tts-api
 
-# forge-turbo peut rester actif sur GPU 1
+# Libérer GPU 1 (RTX 3090) : comfyui-qwen et comfyui-video s'y trouvent
+python scripts/genai-stack/genai.py docker stop comfyui-qwen comfyui-video
 ```
 
 #### Série Video - API Only (01-1, 01-2, 04-3)
@@ -49,7 +57,8 @@ python scripts/genai-stack/genai.py docker stop comfyui-qwen comfyui-video
 
 #### Série Video - GPU Léger (01-4, 02-2, 02-3, 02-4)
 ```bash
-# Libérer GPU 0 et/ou GPU 1
+# Libérer GPU 0 (3080 Ti) et GPU 1 (3090)
+python scripts/genai-stack/genai.py docker stop forge-turbo tts-api
 python scripts/genai-stack/genai.py docker stop comfyui-qwen comfyui-video
 
 # LTX, Wan, SVD fonctionnent sur RTX 3080 Ti (8-10GB)
@@ -60,30 +69,33 @@ python scripts/genai-stack/genai.py docker stop comfyui-qwen comfyui-video
 # Arrêter TOUS les services
 python scripts/genai-stack/genai.py docker stop all
 
-# HunyuanVideo, Qwen-VL, AnimateDiff nécessitent 18-24GB (RTX 3090)
+# HunyuanVideo, Qwen-VL, AnimateDiff nécessitent 18-24GB (RTX 3090, GPU 1)
 ```
 
 #### Série Video - ComfyUI (03-3)
 ```bash
-# Démarrer ComfyUI Video
+# Démarrer ComfyUI Video (GPU 1 - RTX 3090)
 python scripts/genai-stack/genai.py docker start comfyui-video
 
-# Arrêter les autres services GPU 0
+# Arrêter comfyui-qwen : il partage la 3090, les deux sont exclusifs
 python scripts/genai-stack/genai.py docker stop comfyui-qwen
 ```
 
 ## Matrice de Compatibilité GPU
 
-| Série/Notebook | GPU 0 (3080 Ti 16GB) | GPU 1 (3090 24GB) | Services requis |
+| Série/Notebook | GPU 0 (3080 Ti 16 Go) | GPU 1 (3090 24 Go) | Services requis |
 |----------------|----------------------|-------------------|-----------------|
 | Image API      | -                    | -                 | Aucun           |
-| Image ComfyUI  | comfyui-qwen         | forge-turbo       | comfyui-qwen    |
+| Image ComfyUI  | forge-turbo          | comfyui-qwen      | comfyui-qwen    |
 | Audio API      | -                    | -                 | Aucun           |
-| Audio GPU      | kernel (10GB)        | forge-turbo       | Aucun           |
+| Audio GPU      | kernel (10 Go)       | -                 | Aucun           |
 | Video API      | -                    | -                 | Aucun           |
-| Video Léger    | kernel ou libre      | kernel (8GB)      | Aucun           |
-| Video Lourd    | -                    | kernel (18-24GB)  | Aucun           |
-| Video ComfyUI  | comfyui-video        | -                 | comfyui-video   |
+| Video Léger    | kernel (8-10 Go)     | -                 | Aucun           |
+| Video Lourd    | -                    | kernel (18-24 Go) | Aucun           |
+| Video ComfyUI  | -                    | comfyui-video     | comfyui-video   |
+
+Les services API audio (whisper-api, demucs-api, musicgen-api, funasr-api) et
+whisper-webui sont sur la 3090 ; tts-api est sur la 3080 Ti.
 
 ## En Cas de Problème
 

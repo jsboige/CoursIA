@@ -1,0 +1,14 @@
+date: '2026-12-06'
+by: myia-ai-01:CoursIA
+python_sha: 21c4f1a11050a2e8b504a083d0809d2fa379b184
+csharp_sha: 39d6f3d878d69e1f1b0b8c53d0e32dd19a7b0cc6
+content_python_sha: 34e963d5dbbd4f4235da43250a9c5cb6375b3351cb8752afc42d7bb47e38df6f
+content_csharp_sha: 91e1a380b1caa2a4de74161162f54acea5df6cda028dd5c1a65389e2a570bd50
+rust_sha: a0aed10dea7c3014a412926431a1d6f28311c12e
+content_rust_sha: e9de5f080a6551e0ca957930361bf2c2abee75f102b10c56ae7605d51ac05d12
+reason: 'Deplacement sous SciencesCalcul/Physique (#28764) : relu les trois cotes
+  par git diff -M contre main ; Python et C# ne changent que la profondeur des liens
+  relatifs (../../SymbolicAI -> ../../../SymbolicAI) et les chemins papermill ramenes
+  au basename ; Rust idem plus le chemin :dep myia_nb (../../../Config/rust/myia_nb),
+  reexecute par papermill, sorties identiques a celles de main hors horodatages.'
+audit_kind: manual

@@ -1,4 +1,4 @@
-# Requirements for Lean notebooks 7-8
+# Dependances des carnets Python de la serie Lean
 # Install with: pip install -r requirements.txt
 
 # Environment configuration
@@ -8,9 +8,32 @@ python-dotenv>=1.0.0
 openai>=1.0.0
 anthropic>=0.20.0
 
+# Calcul et donnees (Analyse, JeuDeLaVie, Noeuds, Lean-12, Lean-13)
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+networkx>=3.0
+mpmath>=1.3.0
+sympy>=1.12              # calcul symbolique (KNOTS-02, KNOTS-07, KNOTS-10)
+SetReplace>=0.2.0        # hypergraphes (GOL-12), module setreplace
+snappy>=3.2              # invariants de noeuds (Lean-17, KNOTS-02, 04 et 08)
+flipper>=0.15            # classes de mapping (KNOTS-08)
+jpype1>=1.4              # pont Java vers Tweety (Lean-03b) ; demande un JDK
+
+# Interaction avec Lean depuis Python (Lean-07, 07b, 08, 10)
+lean-interact>=0.11
+
+# LeanDojo v2 (Lean-10b) : pile lourde (torch, ray), Linux ou WSL, Python 3.11+.
+# A installer a part :
+#   pip install lean-dojo-v2==1.0.9
+
 # Visualization
 matplotlib>=3.7.0
 
 # Multi-agent orchestration (Lean-8, Lean-9)
 semantic-kernel>=1.39.0
 nest-asyncio>=1.6.0  # For async in Jupyter
+
+# PyTorch, a installer a part pour Lean-11b (le CPU suffit).
+# En commentaire : le declarer ici retirerait toute la serie de l'image Docker CPU.
+#   pip install "torch>=2.0"

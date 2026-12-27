@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 6c38e80f72046a66b32219438f99afa8e8c43e10
+csharp_sha: 11cf70716b00c3d9effccfae23f3fa78fcdb49f8
+content_python_sha: 34ab13ba0f0470d2b3f32fd7d3f944ac6eabc459744a6381c2d6d6f87f04b4fd
+content_csharp_sha: 33da6bf1685f055170ca82858be096062dee241a7303b3d33db9d52d2c3ecc49
+rust_sha: 441a852c9cac09f682670ad68ff4983ef9718f9d
+content_rust_sha: a3946a0e35b198e5e0aa18e3ad74800b9c602111c893fc3437cc91215bbf3052
+reason: 'Relecture de la PR #34354 (review du 24/12 07:13Z) : corrections de markdown
+  seulement dans le carnet Rust Z3-10 (les durees murales 54,7 ms et 21,4 ms retirees
+  de l''introduction et de ''Lecture du benchmark'', les durees renvoyees a la cellule
+  de code qui les mesure) et dans Z3-01b (l''indice de l''exercice 6 : la forme disjonctive
+  de l''implication devient t[2].ne(2) OR t[0].eq(3), equivalente a t[2].eq(2) =>
+  t[0].eq(3)) ; aucune ligne de code executee ni aucune sortie modifiee, attestations
+  renouvellees sur les nouvelles empreintes.'
+audit_kind: manual

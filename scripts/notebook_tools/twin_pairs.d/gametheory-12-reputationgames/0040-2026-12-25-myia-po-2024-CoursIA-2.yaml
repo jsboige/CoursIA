@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-2
+python_sha: 6dd884aa2cedf753aeba7c9ac7bf88c3585fb0ad
+csharp_sha: 590df96b8ae7723bec6d9e6f1f3f7a166eb4d99d
+content_python_sha: fc0c0bf603171eb47a400facf3ffa50563d3e84b9080b378af5b1083d747c2bc
+content_csharp_sha: cb95ed07cfc7757feadb31fb711778497744ffab030822c3fad3e512e33edb98
+reason: 'Relecture firsthand apres reparation #34614 : cellule 5 du jumeau C# corrigee
+  (seuil b >= 1/4 affiche et commentaire strict b < 1/(2n(n-1))), re-execution .net-csharp
+  complete (30 cellules, 0 erreur), strip_probe_banner --apply (9 bannieres retirees).
+  Valeurs du balayage recalees par le coordinateur (3,2,2,1 partitions ; 80,9/63,0/27,0/0
+  %).'
+audit_kind: manual

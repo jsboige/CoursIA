@@ -1,0 +1,10 @@
+bibliotheque: sympy
+cote: python
+cibles:
+  - type: réécriture
+    description: Dérivation écrite en Markdown, puis valeur numérique vérifiée dans la cellule.
+    amorce: 'fn theta_ferme(lam: f64) -> f64 {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: Aucune crate de calcul formel n'est retenue. Un carnet dont le calcul formel est le sujet reste
+  à qualifier.

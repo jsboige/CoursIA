@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: 0ebc6b55d4b28312a64cb9cd30a4c032f64d5c95
+csharp_sha: 1736bdb9d33c5cdec234c64d4ff869d1edf7ef96
+content_python_sha: e1faa78db1d7e5b1c3a8d11d253cc7692a884bc7ccf2d1449b619694a2b51b6b
+content_csharp_sha: 9f537c6c548adcd09d3281f44c4f506bc87ba93729ac349406614b1a452c0111
+reason: Vignette GameTheory ajoutee au cote Python (extraction image/png des sorties
+  commitees, sans re-execution) ; le jumeau C#/Rust ne porte aucune image/png dans
+  ses sorties, rien a y reprendre, carnet byte-identique a la base.
+audit_kind: manual

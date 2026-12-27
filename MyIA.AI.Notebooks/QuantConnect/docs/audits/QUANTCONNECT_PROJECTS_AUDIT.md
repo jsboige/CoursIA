@@ -9,8 +9,8 @@
 | Metric | Count |
 |--------|-------|
 | Total project directories | 95 |
-| Complete (3 files + cloud-id) | 0 |
-| Complete (3 files, no cloud-id) | 12 |
+| Complete (all files + cloud-id) | 0 |
+| Complete (all files, no cloud-id) | 12 |
 | Incomplete (missing 1+ files) | 83 |
 | Has cloud-id | 7 |
 | Has config.json | 12 |
@@ -41,7 +41,7 @@ These strategies reached their Sharpe ceiling and are documented in ARCHIVE.md.
 | SectorMomentum | ~0.56 | Dual momentum ceiling |
 | TurnOfMonth | ~0.13 | Calendar anomaly diluted in 2015-2026 bull |
 
-### COMPLETE — All 3 Files, No Cloud-id (12)
+### COMPLETE — All Files, No Cloud-id (12)
 
 Projects with main.py + research.ipynb + README.md but no cloud-id in config.
 

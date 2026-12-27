@@ -27,7 +27,7 @@ name: Base-not-main advisory
 on:
   workflow_dispatch:
     # #12773 tranche 1a + ai-01 decision 2026-08-27 : l'organe lit UNIQUEMENT
-    # l'API `gh pr` (cf scripts/base_not_main.py:143 -- baseRefName + title),
+    # l'API `gh pr` (cf scripts/ci/base_not_main.py:412 -- baseRefName + title),
     # pas l'arbre. Son verdict depend des METADONNEES de la PR, pas du DIFF.
     # Aucune surface de paths: ne le reduit sans le rendre muet sur tout PR
     # qui ne touche pas exactement ces 3 chemins. Surface nominale = toutes
@@ -53,6 +53,10 @@ jobs:
     # Skip the runner entirely for the ~95% of PRs whose base is main. The
     # event's OWN base ref drives the guard (not whatever main is at run time).
     if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && github.event.pull_request.base.ref != 'main'
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 1 derniers runs
+    # verts de ce job : max 0.85 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,4 +70,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/base_not_main.py --pr "${{ github.event.pull_request.number }}"
+          python scripts/ci/base_not_main.py --pr "${{ github.event.pull_request.number }}"

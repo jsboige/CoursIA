@@ -411,7 +411,7 @@ class TestHeuristicCarveOuts:
     def test_async_function_def_body_print_no_output_ok(self, tmp_path):
         """The Lab12e stub shape, verbatim -> OK.
 
-        Reproduces ``Lab12e-Session-Persistence.ipynb`` cell 21 in full: the
+        Reproduces ``OA-12e-Session-Persistence-Python.ipynb`` cell 21 in full: the
         indented ``print("Exercice a completer")`` inside the coroutine body
         AND the commented-out call site whose ``# print(resultats)`` sits at
         column 0. Both detail matter — an earlier version of this fixture left

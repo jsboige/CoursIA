@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 1dce7168fd4f832d1636f533bebff5d1b9ad9f7c
+content_python_sha: 89f90aca9a5f7b3d5d3acf439677b14e157e5e80a566d236aa8e2f4db30f75ff
+csharp_sha: 837aef991d64e31240bcf33ac8d5ee375e6a9354
+content_csharp_sha: ea98d701e2a9326088d0b380e0d2ca618e75584636482f2fc0f28367a6a96c4f
+rust_sha: 47c1cedc5bc7bc2f26e06d2670dd5c0de6e1b50d
+content_rust_sha: f8c53378f27cc639fbb028c489c0bfd212d3b1140c08624a7b08c1cedc7981a8
+reason: Navigation de GameTheory-03b-Chambres-Murs-Chemins-Lean-CSharp vers GameTheory-03b-Chambres-Murs-Chemins-Lean-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 26 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 303372113b6aa522ce89848eab31998eda02465f
+csharp_sha: 6974c20ff960205fcd84897c77c0783961cb3cee
+content_python_sha: 2e9eb2f70e9b3de88b489ba3e703e1beb30ac2de13ca22a032e24838e7fa29bc
+content_csharp_sha: 36bd92e84c1f6fcbf8fbe9742312a5ea784de7cbb64e836c664bb9028555bd9d
+reason: Realignement de l'orthographe « Domineering » sur main (cellule de titre,
+  markdown seul, aucune sortie touchee, aucune re-execution) apres la fusion de main.
+audit_kind: manual

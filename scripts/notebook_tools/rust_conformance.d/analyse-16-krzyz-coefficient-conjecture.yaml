@@ -1,0 +1,231 @@
+# Conformité différentielle de ANALYSE-16-Krzyz-Coefficient-Conjecture (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c8_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34613, Tolerances, cellule 8) : invariants, pas le commité
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c5_text : valeur non comparée, déclarée par la spec (#34613, Tolerances, cellule 5) : forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées -- 9 morceaux mesurés
+- name: "ANALYSE-16-Krzyz-Coefficient-Conjecture"
+  family: "SymbolicAI/Lean/Analyse"
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb
+  measures:
+    - id: c5_text_l1
+      description: "Sortie de la cellule 5, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(2/e\\ =\\ 0\\.7357588823)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(2/e\\ =\\ 0\\.7357588823)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l3
+      description: "Sortie de la cellule 5, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ n\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ a0\\ \\|\\ \\ a_n\\(extremal_brut\\)\\ \\|\\ \\ \\ \\ \\|a_n\\|\\ brut\\ \\|\\ a_n\\(modele_lean\\)\\ \\|\\ \\|a_n\\|\\ \\-\\ 2/e)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ n\\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ a0\\ \\|\\ \\ a_n\\(extremal_brut\\)\\ \\|\\ \\ \\ \\ \\|a_n\\|\\ brut\\ \\|\\ a_n\\(modele_lean\\)\\ \\|\\ \\|a_n\\|\\ \\-\\ 2/e)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l4
+      description: "Sortie de la cellule 5, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l5
+      description: "Sortie de la cellule 5, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ 1\\ \\|\\ \\ 0\\.3678794412\\ \\|\\ \\ \\ \\ \\ \\ \\ \\-0\\.7357588823\\ \\|\\ \\ 0\\.7357588823\\ \\|\\ \\ \\ \\ \\ 0\\.7357588823\\ \\|)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ 1\\ \\|\\ \\ 0\\.3678794412\\ \\|\\ \\ \\ \\ \\ \\ \\ \\-0\\.7357588823\\ \\|\\ \\ 0\\.7357588823\\ \\|\\ \\ \\ \\ \\ 0\\.7357588823\\ \\|)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l6
+      description: "Sortie de la cellule 5, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ 2\\ \\|\\ \\ 0\\.3678794412\\ \\|\\ \\ \\ \\ \\ \\ \\ \\-0\\.7357588823\\ \\|\\ \\ 0\\.7357588823\\ \\|\\ \\ \\ \\ \\ 0\\.7357588823\\ \\|)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ 2\\ \\|\\ \\ 0\\.3678794412\\ \\|\\ \\ \\ \\ \\ \\ \\ \\-0\\.7357588823\\ \\|\\ \\ 0\\.7357588823\\ \\|\\ \\ \\ \\ \\ 0\\.7357588823\\ \\|)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l7
+      description: "Sortie de la cellule 5, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\ 3\\ \\|\\ \\ 0\\.3678794412\\ \\|\\ \\ \\ \\ \\ \\ \\ \\-0\\.7357588823\\ \\|\\ \\ 0\\.7357588823\\ \\|\\ \\ \\ \\ \\ 0\\.7357588823\\ \\|)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\ 3\\ \\|\\ \\ 0\\.3678794412\\ \\|\\ \\ \\ \\ \\ \\ \\ \\-0\\.7357588823\\ \\|\\ \\ 0\\.7357588823\\ \\|\\ \\ \\ \\ \\ 0\\.7357588823\\ \\|)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l9
+      description: "Sortie de la cellule 5, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(rotation\\ d'entree\\ e\\^\\{i\\*pi/n\\}\\ :\\ extremal_brut\\(n,\\ e\\^\\{i\\*pi/n\\}\\ z\\)\\ ==\\ modele_lean\\(n,\\ z\\),\\ ecart\\ <\\ 1e\\-12\\ \\(n\\ =\\ 1,\\ 2,\\ 3\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(rotation\\ d'entree\\ e\\^\\{i\\*pi/n\\}\\ :\\ extremal_brut\\(n,\\ e\\^\\{i\\*pi/n\\}\\ z\\)\\ ==\\ modele_lean\\(n,\\ z\\),\\ ecart\\ <\\ 1e\\-12\\ \\(n\\ =\\ 1,\\ 2,\\ 3\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_l10
+      description: "Sortie de la cellule 5, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^(\\|a_n\\(extremal_brut\\)\\|\\ ==\\ 2/e\\ et\\ a0\\ ==\\ 1/e,\\ ecart\\ <\\ 1e\\-12\\ \\(n\\ =\\ 1,\\ 2,\\ 3\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^(\\|a_n\\(extremal_brut\\)\\|\\ ==\\ 2/e\\ et\\ a0\\ ==\\ 1/e,\\ ecart\\ <\\ 1e\\-12\\ \\(n\\ =\\ 1,\\ 2,\\ 3\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text_structure
+      description: "Sortie de la cellule 5 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*\\s*(2/e)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.7357588823[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*n[ \\t\\f\\v]+\\|[ \\t\\f\\v]+a0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+a_n\\(extremal_brut\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|a_n\\|[ \\t\\f\\v]+brut[ \\t\\f\\v]+\\|[ \\t\\f\\v]+a_n\\(modele_lean\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|a_n\\|[ \\t\\f\\v]+\\-[ \\t\\f\\v]+2/e[ \\t]*\\r?\\n[ \\t]*\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-[ \\t]*\\r?\\n[ \\t]*1[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3678794412[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\-0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3678794412[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\-0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3678794412[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\-0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*rotation[ \\t\\f\\v]+d'entree[ \\t\\f\\v]+e\\^\\{i\\*pi/n\\}[ \\t\\f\\v]+:[ \\t\\f\\v]+extremal_brut\\(n,[ \\t\\f\\v]+e\\^\\{i\\*pi/n\\}[ \\t\\f\\v]+z\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+modele_lean\\(n,[ \\t\\f\\v]+z\\),[ \\t\\f\\v]+ecart[ \\t\\f\\v]+<[ \\t\\f\\v]+1e\\-12[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+1,[ \\t\\f\\v]+2,[ \\t\\f\\v]+3\\)[ \\t]*\\r?\\n[ \\t]*\\|a_n\\(extremal_brut\\)\\|[ \\t\\f\\v]+==[ \\t\\f\\v]+2/e[ \\t\\f\\v]+et[ \\t\\f\\v]+a0[ \\t\\f\\v]+==[ \\t\\f\\v]+1/e,[ \\t\\f\\v]+ecart[ \\t\\f\\v]+<[ \\t\\f\\v]+1e\\-12[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+1,[ \\t\\f\\v]+2,[ \\t\\f\\v]+3\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*\\s*(2/e)[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.7357588823[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*n[ \\t\\f\\v]+\\|[ \\t\\f\\v]+a0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+a_n\\(extremal_brut\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|a_n\\|[ \\t\\f\\v]+brut[ \\t\\f\\v]+\\|[ \\t\\f\\v]+a_n\\(modele_lean\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\|a_n\\|[ \\t\\f\\v]+\\-[ \\t\\f\\v]+2/e[ \\t]*\\r?\\n[ \\t]*\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-\\-[ \\t]*\\r?\\n[ \\t]*1[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3678794412[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\-0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3678794412[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\-0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.3678794412[ \\t\\f\\v]+\\|[ \\t\\f\\v]+\\-0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.7357588823[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*rotation[ \\t\\f\\v]+d'entree[ \\t\\f\\v]+e\\^\\{i\\*pi/n\\}[ \\t\\f\\v]+:[ \\t\\f\\v]+extremal_brut\\(n,[ \\t\\f\\v]+e\\^\\{i\\*pi/n\\}[ \\t\\f\\v]+z\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+modele_lean\\(n,[ \\t\\f\\v]+z\\),[ \\t\\f\\v]+ecart[ \\t\\f\\v]+<[ \\t\\f\\v]+1e\\-12[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+1,[ \\t\\f\\v]+2,[ \\t\\f\\v]+3\\)[ \\t]*\\r?\\n[ \\t]*\\|a_n\\(extremal_brut\\)\\|[ \\t\\f\\v]+==[ \\t\\f\\v]+2/e[ \\t\\f\\v]+et[ \\t\\f\\v]+a0[ \\t\\f\\v]+==[ \\t\\f\\v]+1/e,[ \\t\\f\\v]+ecart[ \\t\\f\\v]+<[ \\t\\f\\v]+1e\\-12[ \\t\\f\\v]+\\(n[ \\t\\f\\v]+=[ \\t\\f\\v]+1,[ \\t\\f\\v]+2,[ \\t\\f\\v]+3\\)\\s*\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34613, Tolerances, cellule 8) : invariants, pas le commité"
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

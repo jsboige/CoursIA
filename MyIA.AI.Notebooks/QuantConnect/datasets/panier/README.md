@@ -40,21 +40,24 @@ Fichiers additionnels :
 
 ## Construction / rebuild
 
-```bash
-# Build complet (télécharge les 26 symboles via yfinance, ~10s en cache warm)
-python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01
+Depuis la racine du dépôt. La date de fin (`--end`) est exclue ; sans elle, le
+panier va jusqu'à aujourd'hui et les résultats des carnets changent.
 
-# Re-build rapide si déjà en cache
-python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01 --skip-download
+```bash
+# Carnets QCResearch-06, 07, 24 à 26 et QCPipeline-04 et 05 (données jusqu'au 2026-05-03)
+python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01 --end 2026-05-04
+
+# Carnets QCResearch-21 et 22 (données jusqu'au 2026-05-05)
+python scripts/datasets/build_panier_anti_bias.py --start 2015-01-01 --end 2026-05-06
 ```
 
-Cache yfinance : `scripts/datasets/yfinance_cache/` (Parquet, MD5-cache-key).
+Cache yfinance : `MyIA.AI.Notebooks/QuantConnect/datasets/yfinance_cache/` (Parquet, MD5-cache-key).
 Les CSVs sont gitignored (cf `.gitignore` ligne 94 `datasets/`) - ce README
 est forcé-tracké pour la reproductibilité fresh-clone.
 
 ## Utilisation dans les notebooks
 
-Le helper `scripts/datasets/panier_loader.py` (dans ML-Training-Pipeline/scripts/)
+Le helper `ML-Training-Pipeline/scripts/panier_loader.py` (dans ML-Training-Pipeline/scripts/)
 charge ce dataset avec `auto_fetch=False` (pas d'appel réseau) :
 
 ```python

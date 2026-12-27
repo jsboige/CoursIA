@@ -41,7 +41,9 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-RUNS_DIR = "D:/dev/pt18_runs"
+from pt_runs_dirs import pt18_runs_dir  # noqa: E402
+
+RUNS_DIR = pt18_runs_dir()
 ARMS = ["ce", "rl", "rl_ce"]
 SEEDS = [0, 1, 7, 42]
 PHASE_KEYS = ("before_T1", "after_T1", "after_Tfitted")

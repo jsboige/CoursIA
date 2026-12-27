@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: 1f55d8e3c3688053a1dd7db5912eead84520e954
+csharp_sha: 0ee8e6874188814f856f4421f6496e9f1eb62a2a
+content_python_sha: 0d144a3b2395b95e1473dd050ee1360588d556e27b69bcab37e14f5f6aa59f6c
+content_csharp_sha: 875621854b6529a3ff47a6b4d89e84a4dacc24965ec7fc872e8d8f900d6ba989
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-05-CountingHarder-Permanent-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,23) ; comparée exactement au
+  blob attesté 02e50c94379a / contenu 7f4e4d39f48f (attestation scripts/notebook_tools/twin_pairs.d/complexity-05-permanente/0015-2026-12-18-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

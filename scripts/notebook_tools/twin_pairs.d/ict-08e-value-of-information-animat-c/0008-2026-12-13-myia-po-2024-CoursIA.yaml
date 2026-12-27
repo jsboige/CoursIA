@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: d98bb56e2f59ccf7ac8c3b219c91e58a24669c7b
+csharp_sha: eb610751447b69a82fa3685653b5349e58975ce3
+content_python_sha: f8b194922a71832146b09aaa8bf6d8ce9ca2b4cec51f5171a65ae88752f9b50e
+content_csharp_sha: f90db668180210361a07c4cbe8b5104c38a3b09961f586c7ef24b8cee8e89422
+reason: 'Les deux cotes ont bouge sans changement de structure : renumerotation ICT-12
+  -> ICT-08 et ICT-13 -> ICT-09 de la prose, des libelles et d''une cellule de code
+  (cellule 20 cote Python), ancrage cwd papermill ajoute a la cellule 2 cote Python,
+  liens vers les jumeaux renommes -CSharp/-Python des deux cotes, sorties des cellules
+  2 et 20 regenerees. Delta structurel nul (28 cellules des deux cotes). Le mouvement
+  vient de main (#31638) et de la reecriture de referents de la tranche 1b.'
+audit_kind: manual

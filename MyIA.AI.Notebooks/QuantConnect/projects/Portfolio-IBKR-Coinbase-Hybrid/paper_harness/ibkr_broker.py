@@ -26,7 +26,10 @@ Five choices shape it:
    not planning. :attr:`IBKRBroker.price_sources` says which one was used.
 4. **Orders.** Marketable limit orders with a collar (``collar=0.005`` buys at
    most 0.5 % above the reference price), refused unless the account is a
-   paper account (``D`` prefix) and the connection is read-write. ``place``
+   paper account (``D`` prefix) and the connection is read-write. A buy is
+   refused when its worst case (the limit price plus the bounded commission,
+   :meth:`IBKRBroker.worst_cash_need`) exceeds the sleeve's cash; the planner
+   sizes the buys with the same bound (#29755). ``place``
    waits for the fills and books them before returning, so the sells of a cycle
    fund its buys. The limit price sits on the price ladder of the order route
    (its IBKR market rule), not on the contract's ``minTick``: a Xetra ETF
@@ -266,9 +269,19 @@ class IBKRBroker:
         fill_timeout: float = 60.0,
         snapshot_wait: float = 6.0,
         market_data_type: int = 3,
+        commission_rate: float = 0.0005,
+        commission_min: float = 3.0,
     ):
+        """``commission_rate`` and ``commission_min`` bound the commission of one
+        order (:meth:`commission_bound`). The defaults are the broker's public
+        fixed pricing for German ETFs (0.05 % of the value, 3 EUR minimum, read on
+        2026-10-02), which the paper account books as well: every commission of
+        the paper ledger equals ``max(3, 0.0005 * value)`` of its order.
+        """
         if not 0.0 < collar < 0.05:
             raise ValueError("collar must be in (0, 5 %)")
+        if commission_rate < 0 or commission_min < 0:
+            raise ValueError("commission_rate and commission_min must be non-negative")
         self.ib = ib
         self.lines = dict(lines)
         self.ledger = ledger
@@ -278,6 +291,8 @@ class IBKRBroker:
         self.fill_timeout = fill_timeout
         self.snapshot_wait = snapshot_wait
         self.market_data_type = market_data_type
+        self.commission_rate = commission_rate
+        self.commission_min = commission_min
         self.account = self._select_account(account)
         self.price_sources: dict[str, str] = {}
         self._contracts: dict[str, Any] = {}
@@ -488,10 +503,17 @@ class IBKRBroker:
         if quantity < 0 and -quantity > held + 1e-9:
             raise LedgerError(f"selling {-quantity} {symbol} exceeds the {held:g} the sleeve holds")
         reference = self.prices([symbol])[symbol]
-        if quantity > 0 and quantity * reference > self.ledger.cash:
-            raise LedgerError(f"buying {quantity} {symbol} exceeds the sleeve's cash")
         contract = self._contract(symbol)
         limit = self.limit_price(symbol, quantity, reference)
+        if quantity > 0:
+            # the worst case, not the value at the reference: the order may fill at
+            # its limit and pays a commission (#29755)
+            need = self.worst_cash_need(symbol, quantity, reference)
+            if need > self.ledger.cash + 1e-9:
+                raise LedgerError(
+                    f"buying {quantity} {symbol} exceeds the sleeve's cash: up to {need:.2f} "
+                    f"at the limit {limit} with its commission, {self.ledger.cash:.2f} available"
+                )
 
         from ib_insync import LimitOrder
 
@@ -532,6 +554,27 @@ class IBKRBroker:
         raw = reference * (1.0 + self.collar if quantity > 0 else 1.0 - self.collar)
         tick = self.tick(symbol, raw)
         return round(round(raw / tick) * tick, 10)
+
+    def commission_bound(self, value: float) -> float:
+        """Largest commission of one order worth ``value``: ``max(minimum, rate * value)``."""
+        return max(self.commission_min, self.commission_rate * abs(value))
+
+    def worst_cash_need(self, symbol: str, quantity: int, reference: float) -> float:
+        """Cash an order may consume in the worst case (``rebalance.CashNeed``).
+
+        A buy may fill at its limit price and pays its commission: it needs up to
+        ``quantity * limit + commission``. A sell may fill as low as its limit and
+        pays its commission too: it brings at least ``|quantity| * limit -
+        commission``, returned negative. The planner sizes the buys with it, and
+        :meth:`place` refuses a buy whose worst case exceeds the sleeve's cash, so
+        a plan sized with it is never refused on its last buy.
+        """
+        quantity = int(quantity)
+        if quantity == 0:
+            return 0.0
+        value = abs(quantity) * self.limit_price(symbol, quantity, reference)
+        commission = self.commission_bound(value)
+        return value + commission if quantity > 0 else -(value - commission)
 
 
 def _describe(order: Mapping[str, Any]) -> str:

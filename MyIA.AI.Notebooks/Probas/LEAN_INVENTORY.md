@@ -27,8 +27,8 @@ pédagogique. Historique : 5 sorry à la création, déchargés à **2** (baseli
 `lean-ci-matrix.yml` (clé `decisiontheory`) real-mode baseline 2). Les libs `Utility` et `Coherence` sont
 **0 sorry**.
 
-² Deux notebooks câblés sous `Probas/DecisionTheory/DecInfer/` : **DecInfer-02**
-(Lean Expected Utility) et **DecInfer-08b** (Lean Gittins — preuves en cellules Lean).
+² Deux notebooks câblés sous `Probas/DecisionTheory/DecInfer/` : **DecInfer-01b**
+(Lean Expected Utility) et **DecInfer-07b** (Lean Gittins — preuves en cellules Lean).
 La série Infer « Decision » (.NET Interactive) reste le companion conceptuel
 utilité/décision.
 
@@ -64,7 +64,7 @@ escompte géométrique).
 - **sorry (production)** : **2** (tous INTRINSIC dans Gittins, voir note ¹). CI verte sur
   main (`lean-ci-matrix.yml`, clé `decisiontheory`).
 
-#### `Utility/` (3 fichiers) — 0 sorry · PEDA/REF · #4049
+#### `Utility/` — 0 sorry · PEDA/REF · #4049
 
 Théorie de l'utilité espérée (von Neumann–Morgenstern). Axiomes de rationalité
 (`IsComplete`, `IsTransitive`, `IsIndependent`, `IsContinuous`) dans `Axioms.lean` ;
@@ -81,7 +81,7 @@ prouvés) ; théorèmes de représentation dans `Representation.lean`.
   l'en-tête du fichier, **pas** un `sorry`. La lib livre la direction sound entièrement
   sorry-free.
 
-#### `Coherence/` (4 fichiers) — 0 sorry · PEDA/REF · #4050
+#### `Coherence/` — 0 sorry · PEDA/REF · #4050
 
 Cohérence probabiliste au sens de de Finetti (Dutch Book). Indicateur nu
 `ind A ω := if ω ∈ A then 1 else 0` dans `Basic.lean` ; Dutch Book dans `DutchBook.lean` ;
@@ -109,7 +109,7 @@ lecture **actuariale** dans `Premium.lean` ; caractérisation **probabilité** d
   (dualité programmation linéaire sur livrets multi-tickets) — le cadre mono-livret fini
   est livré ci-dessus, pas un `sorry`.
 
-#### `Gittins/` (3 fichiers) — 2 sorry (INTRINSIC) · REF · #4039
+#### `Gittins/` — 2 sorry (INTRINSIC) · REF · #4039
 
 Index de Gittins pour les bandits manchots à escompte géométrique.
 

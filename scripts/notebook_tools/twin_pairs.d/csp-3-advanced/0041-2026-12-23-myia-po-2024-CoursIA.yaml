@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 12f6ad9bae89b8b537cbc5e3f71be971cda1a205
+csharp_sha: 37bd7322577d890a276d540160fb772db8c72248
+content_python_sha: 4bb7dde6c4db1b4b0684edca4253bab47d75143c1eb7768b9955886947d046ce
+content_csharp_sha: 0c0784fa1070160254f0ca08469761cc6b205a7b62b6d96fcc0b6533487caccf
+rust_sha: 66b29194dba2bafdf9c670e9c08c6ac9c885a919
+content_rust_sha: 624fb1cf5750141acf62488c31e7d4684663c956f4274e618bb37d434c130376
+reason: 'Section 9 departements ajoutee aux jumeaux Python et Rust (#30636 option
+  c) : 92 -> 106 cellules, memes cellules aux memes index, sorties de la section 9
+  identiques a l''octet (20 lignes, re-execution complete 39+39 cellules de code,
+  0 erreur) ; le jumeau C# (31 cellules) n''a pas la section (comme les regions).'
+audit_kind: manual

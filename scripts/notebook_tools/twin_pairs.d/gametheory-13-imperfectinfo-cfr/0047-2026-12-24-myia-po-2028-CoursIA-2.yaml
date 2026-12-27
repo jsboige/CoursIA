@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 8093b6519d2c90fb9100c2dcdf869d369446ea58
+csharp_sha: fcebc2f4ff09a01d1af49697c2bd67be245bfdb8
+content_python_sha: 64ed7e0cbbdced5ec4d66c1478f2edc792dafe05700d402f03309b3d8cb55de3
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: re-attestation apres merge origin/main (c0415 P0)
+audit_kind: measured

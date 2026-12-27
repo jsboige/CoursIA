@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: 2a09cef362ee2002d942d287c20a93fff7f1d291
+csharp_sha: 0becfc4659f7eaa11db38bf9baf5cab4b4ac9fda
+content_python_sha: 5fc11f4d20d70c8d6dd0c3f94dbe9ada302aed2647b4f8e4faba1d841036265a
+content_csharp_sha: 693da959e1b8b3f80afbdeacfe828c9afd29e1456bb879006443513f57c4659b
+reason: 'Re-attestation apres l''ajout de la barre de navigation (cellule 0) aux deux
+  moities de la paire : la meme ligne markdown, aux deux cotes, dans la meme cellule.
+  Variation symetrique et non structurelle (prose de navigation ; aucune cellule de
+  code, aucune sortie, aucun execution_count modifie).'
+audit_kind: manual

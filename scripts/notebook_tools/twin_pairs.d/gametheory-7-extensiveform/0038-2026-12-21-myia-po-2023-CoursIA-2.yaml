@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: 645a8431e7cb2a780ad8b3d57107e34fef6e1a39
+csharp_sha: 0664056b5d9b770986523b376529b4ca47ba621f
+content_python_sha: 9463d5d7a3e29a7457454ff83af4a85fdfcebd19a4f89b3d0626b3b7bdfbafbe
+content_csharp_sha: 88944c5f401e49648bfd3907708e87ca9a85f730361b2ac570840c4609ccb799
+reason: 'cote C# seul edite, markdown seul -- la premiere cellule du jumeau C# porte
+  desormais le socle et la duree de seance que son jumeau Python declare deja dans
+  sa premiere cellule (alignement du parcours .NET sur le parcours Python, aucune
+  divergence nouvelle) ; 0 cellule de code touchee, execution_count et sorties inchanges
+  (exception C.2 markdown-only, pas de re-execution due). Attestation refaite apres
+  le commit de contenu (cf #8957).'
+audit_kind: manual

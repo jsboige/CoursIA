@@ -3,7 +3,7 @@
 **Date**: 2026-05-23
 **Data source**: 90 JSONL trace files, 23,375 spans total
 **Targets analyzed**: 39 distinct proof targets across LATTICE, Basic, Voting, GaleShapley, and smoke tests
-**Modes**: `auto` (25 files, 14,325 spans) and `multi` (65 files, 9,050 spans)
+**Modes**: `auto` and `multi` (per-mode breakdown in §7 Mode Comparison)
 
 ---
 

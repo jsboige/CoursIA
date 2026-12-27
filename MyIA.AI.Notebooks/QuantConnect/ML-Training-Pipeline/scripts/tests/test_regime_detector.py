@@ -17,6 +17,7 @@ from regime_detector import (
     HMMRegimeResult,
     detect_regimes,
     detect_regimes_hmm,
+    detect_regimes_hmm_causal,
     detect_regimes_price,
 )
 
@@ -491,6 +492,87 @@ class TestGaussianHMM:
 
 
 # ---------------------------------------------------------------------------
+# Decoding causality tests (#21054 case 2): viterbi is retrospective,
+# mode="filter" is the causal forward-only decode for signal use.
+# ---------------------------------------------------------------------------
+
+
+class TestDecodeCausality:
+    @pytest.fixture
+    def hand_set_hmm(self):
+        """Two-state HMM with hand-set parameters (deterministic decode).
+
+        Emissions are weakly informative (sigma=4) so the globally most
+        likely path is driven by the sticky transition matrix, making the
+        end-backtracking sensitive to future observations.
+        """
+        hmm = GaussianHMM(n_states=2)
+        hmm.pi = np.array([0.5, 0.5])
+        hmm.A = np.array([[0.95, 0.05], [0.05, 0.95]])
+        hmm.mu = np.array([[0.0], [1.0]])
+        hmm.sig = np.array([[4.0], [4.0]])
+        return hmm
+
+    def test_filter_truncation_invariant_on_fitted(self):
+        """Filter decode of X[:t] equals the first t states of the decode
+        of X[:T] — the labels at t never depend on observations after t."""
+        rng = np.random.default_rng(42)
+        X = np.vstack([rng.normal(0.002, 0.01, (200, 2)),
+                       rng.normal(-0.003, 0.015, (200, 2))])
+        hmm = GaussianHMM(n_states=2, n_iter=50)
+        hmm.fit(X)
+        full = hmm.predict(X, mode="filter")
+        for t in (1, 2, 5, 50, 199, 350, 399):
+            truncated = hmm.predict(X[:t], mode="filter")
+            np.testing.assert_array_equal(truncated, full[:t])
+
+    def test_viterbi_label_depends_on_future_observation(self, hand_set_hmm):
+        """Witness of the look-ahead: appending one observation flips the
+        VITERBI label at t=0 (0 -> 1 via end-backtracking), while the
+        filter label at t=0 stays 0."""
+        X = np.array([[0.0], [1.2]])
+        # Truncated series: only x=0 observed, emission favors state 0.
+        assert hand_set_hmm.predict(X[:1])[0] == 0
+        # Full series: the future observation x=1.2 makes the sticky path
+        # ending in state 1 globally better, and the backtracking rewrites
+        # t=0 to state 1 — that label was NOT knowable at t=0.
+        assert hand_set_hmm.predict(X)[0] == 1
+        # Filter decode is unaffected by the appended observation.
+        assert hand_set_hmm.predict(X[:1], mode="filter")[0] == 0
+        assert hand_set_hmm.predict(X, mode="filter")[0] == 0
+
+    def test_filter_matches_argmax_forward(self, hand_set_hmm):
+        """Filter decode is exactly argmax of the forward probabilities."""
+        X = np.array([[0.0], [1.2], [0.4], [0.9], [0.1]])
+        log_emit = hand_set_hmm._log_emission(X)
+        alpha = hand_set_hmm._forward(log_emit)
+        expected = np.argmax(alpha, axis=1)
+        np.testing.assert_array_equal(hand_set_hmm.predict(X, mode="filter"), expected)
+
+    def test_predict_invalid_mode_raises(self, hand_set_hmm):
+        X = np.array([[0.0], [1.2]])
+        with pytest.raises(ValueError, match="mode"):
+            hand_set_hmm.predict(X, mode="smooth")
+
+    def test_detect_regimes_hmm_decode_mode_propagates(self):
+        rng = np.random.default_rng(42)
+        returns = rng.normal(0.0004, 0.01, 500)
+        prices = pd.Series(100 * np.cumprod(1 + returns))
+        default_result = detect_regimes_hmm(prices, n_states=3)
+        assert default_result.decode_mode == "viterbi"
+        filtered = detect_regimes_hmm(prices, n_states=3, decode_mode="filter")
+        assert filtered.decode_mode == "filter"
+        assert len(filtered.labels) == len(prices)
+
+    def test_detect_regimes_hmm_invalid_decode_mode_raises(self):
+        rng = np.random.default_rng(42)
+        returns = rng.normal(0.0004, 0.01, 500)
+        prices = pd.Series(100 * np.cumprod(1 + returns))
+        with pytest.raises(ValueError, match="mode"):
+            detect_regimes_hmm(prices, n_states=3, decode_mode="bogus")
+
+
+# ---------------------------------------------------------------------------
 # HMM regime detection (full pipeline) tests
 # ---------------------------------------------------------------------------
 
@@ -561,3 +643,92 @@ class TestDetectRegimes:
     def test_invalid_method_raises(self, prices):
         with pytest.raises(ValueError, match="Unknown method"):
             detect_regimes(prices, method="invalid")
+
+
+# ---------------------------------------------------------------------------
+# Causal regime detection (#21054) — the look-ahead witnesses
+# ---------------------------------------------------------------------------
+
+
+class TestDetectRegimesHmmCausal:
+    """The causal path must be a function of the past only.
+
+    The witness is the perturbation: a shock applied to the series *after*
+    a given day must not move the labels of the days before it. The legacy
+    path is checked in the same conditions to prove the fix is not a no-op.
+    """
+
+    @pytest.fixture
+    def prices(self):
+        rng = np.random.default_rng(7)
+        returns = rng.normal(0.0002, 0.009, 320)
+        return pd.Series(100 * np.cumprod(1 + returns))
+
+    def test_labels_length_and_decode_mode(self, prices):
+        result = detect_regimes_hmm_causal(prices, n_states=3)
+        assert len(result.labels) == len(prices)
+        assert result.decode_mode == "causal-expanding"
+
+    def test_regime_names_are_canonical(self, prices):
+        result = detect_regimes_hmm_causal(prices, n_states=3)
+        assert result.regime_names == ["bull", "neutral", "bear"]
+
+    def test_produces_labels(self, prices):
+        result = detect_regimes_hmm_causal(prices, n_states=3)
+        assert len(set(result.labels.tolist())) > 1
+
+    def test_label_convention_reserves_zero_for_warmup(self, prices):
+        """0 = "no regime yet"; the canonical slots are 1..n_states.
+
+        The pipeline consumers select the labelled rows with
+        ``labels > 0``; the convention must therefore leave slot 0 free.
+        """
+        result = detect_regimes_hmm_causal(prices, n_states=3)
+        observed = set(np.unique(result.labels).tolist())
+        assert observed <= {0, 1, 2, 3}
+        # The rows carrying a regime are a contiguous tail (the rows before
+        # the first training window have no regime and stay at 0).
+        labelled = np.flatnonzero(result.labels > 0)
+        assert len(labelled) > 0
+        assert labelled.max() == len(result.labels) - 1
+        assert labelled.min() > 0
+
+    def test_one_hot_leaves_warmup_rows_empty(self, prices):
+        """The one-hot frame must show "no regime" as an all-zero row."""
+        result = detect_regimes_hmm_causal(prices, n_states=3)
+        warmup = result.labels == 0
+        assert warmup.any()
+        for slot, name in enumerate(result.regime_names, start=1):
+            column = (result.labels == slot).astype(float)
+            assert column[warmup].sum() == 0
+
+    def test_future_shock_does_not_move_past_labels(self, prices):
+        cut = 200
+        shocked = prices.copy()
+        shocked.iloc[cut] = shocked.iloc[cut] * 1.5
+        base = detect_regimes_hmm_causal(prices, n_states=3)
+        after = detect_regimes_hmm_causal(shocked, n_states=3)
+        assert np.array_equal(base.labels[:cut], after.labels[:cut])
+
+    def test_tail_perturbation_does_not_move_past_labels(self, prices):
+        cut = int(len(prices) * 0.75)
+        shocked = prices.copy()
+        shocked.iloc[cut:] = shocked.iloc[cut:] * 1.25
+        base = detect_regimes_hmm_causal(prices, n_states=3)
+        after = detect_regimes_hmm_causal(shocked, n_states=3)
+        assert np.array_equal(base.labels[:cut], after.labels[:cut])
+
+    def test_legacy_path_is_still_retrospective(self, prices):
+        """Contrast: the legacy path moves its past labels (the leak we fix)."""
+        cut = 200
+        shocked = prices.copy()
+        shocked.iloc[cut : cut + 5] = shocked.iloc[cut : cut + 5] * 1.35
+        base = detect_regimes_hmm(prices, n_states=3)
+        after = detect_regimes_hmm(shocked, n_states=3)
+        assert not np.array_equal(base.labels[:cut], after.labels[:cut])
+
+    def test_insufficient_data(self):
+        prices = pd.Series([100, 101, 102])
+        result = detect_regimes_hmm_causal(prices, n_states=3, min_samples=80)
+        assert all(name == "unknown" for name in result.regime_names)
+        assert result.decode_mode == "causal-expanding"

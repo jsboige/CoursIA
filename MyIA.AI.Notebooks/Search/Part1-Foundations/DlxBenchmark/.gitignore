@@ -1,0 +1,4 @@
+# Artefacts de compilation du banc C#.
+bin/
+obj/
+build/

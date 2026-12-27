@@ -1,0 +1,9 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-3
+python_sha: 2309f0b02b368a30640dde59e792c84c24fc5752
+csharp_sha: 85acb170f86007917d0c200de13244617fcaf3d5
+content_python_sha: 6ee7dbf89ef2c6619b2b44882f3967322e8b45161984981ba91e5706be19618e
+content_csharp_sha: a36486ad0b559e8bc67b4932928e1bf44528a964e677a3b0a1d2742198733301
+reason: 'Lecture manuelle des cellules Markdown modifiées des deux jumeaux : les références
+  ICT-08a/c/d concordent ; aucune cellule de code ni sortie ne change.'
+audit_kind: manual

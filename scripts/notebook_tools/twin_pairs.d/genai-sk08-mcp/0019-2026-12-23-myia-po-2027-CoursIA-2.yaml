@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: 83fe39f0a8e9f1783b12ba2d35c863dc92c91256
+csharp_sha: 9e5e65837304b95d4256d8e3dcf92e6901dc14d0
+content_python_sha: c247170012decdd13da6d64096642f95772d082079a06a4b795834f34e048e11
+content_csharp_sha: a4c88750897ed29e8a697bc61d8e4e98bf2a76999486a9e827b069c77f58f18c
+reason: re-attestation suite credits etudiants par login (#31621 tranche 2, 4 lignes
+  Python, parite semantique intacte)
+audit_kind: manual

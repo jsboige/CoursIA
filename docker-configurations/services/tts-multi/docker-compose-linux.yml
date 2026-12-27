@@ -1,0 +1,10 @@
+# Surcharge pour Docker Engine (Linux), a ajouter a docker-compose.yml.
+#
+# Docker Desktop definit host.docker.internal dans chaque conteneur ; Docker
+# Engine non. La passerelle en a besoin pour la route /zonos3/*. Seule, cette
+# surcharge ne suffit pas : ../tts-zonos3 a la sienne, qui publie le port du
+# service sur l'adresse du pont Docker.
+
+services:
+  tts-gateway:
+    extra_hosts: ["host.docker.internal:host-gateway"]

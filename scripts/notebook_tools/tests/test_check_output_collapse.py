@@ -23,6 +23,7 @@ from check_output_collapse import (
     SIGNATURE_FACTOR,
     _apply_moved_content,
     _diagnostic_fraction,
+    _load_pr_body,
     _normalize,
     analyze,
 )
@@ -230,12 +231,12 @@ def test_parse_collapse_justification_hyphenated_cell_id():
     The nbformat ids of this repo are `cell-<nom>`; a capture that stopped
     at the hyphen named a cell that does not exist, and the finding stayed
     unaddressed on exactly the notebooks the bypass targets (measured on
-    `02-3-MusicGen-Generation.ipynb`, cell `cell-melody`).
+    `Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb`, cell `cell-melody`).
     """
     from check_output_collapse import (
         parse_collapse_justification, _unaddressed,
     )
-    nb = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/02-3-MusicGen-Generation.ipynb"
+    nb = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb"
     body = ("## Output-collapse justification\n"
             f"- {nb} cell cell-melody: allegement declare (sorties de progression)\n")
     j = parse_collapse_justification(body)
@@ -251,6 +252,27 @@ def test_parse_collapse_justification_hyphenated_cell_id():
          "base": 27566, "head": 1923},
     ]}]
     assert _unaddressed(bad, j) == []
+
+
+def test_justification_cellule_sans_id_et_delimiteurs():
+    from check_output_collapse import parse_collapse_justification, _unaddressed
+    from check_output_flood import _cell_key
+    key = _cell_key({}, 8)
+    bad = [{"notebook": "a/b.ipynb", "cells": [{"cell": key, "kind": "magnitude",
+            "factor": 10, "base": 1000, "head": 100}]}]
+    for ref in ("a/b.ipynb cell @8", "a/b.ipynb#@8"):
+        body = f"## Output-collapse justification\n- {ref}: allegement declare\n"
+        justifications = parse_collapse_justification(body)
+        assert _unaddressed(bad, justifications) == []
+        # Un autre carnet peut avoir lui aussi une cellule sans ID à la position 8.
+        autre_carnet = dict(bad[0], notebook="a/autre.ipynb")
+        reste = _unaddressed([*bad, autre_carnet], justifications)
+        assert [(f["notebook"], f["cell"]) for f in reste] == [("a/autre.ipynb", "@8")]
+        refused = f"## Output-collapse justification\n- {ref}: allegement declare, API key missing\n"
+        assert len(_unaddressed(bad, parse_collapse_justification(refused))) == 1
+    for invalid in ("@8oops", "@8-foo", "@abc", "@", "@8_foo", "@8.2", "@8/12", "@8@9"):
+        body = f"## Output-collapse justification\n- a/b.ipynb cell {invalid}: allegement declare\n"
+        assert len(_unaddressed(bad, parse_collapse_justification(body))) == 1
 
 
 def test_unaddressed_keeps_only_unjustified_cells():
@@ -410,9 +432,11 @@ def test_unaddressed_keeps_refused_justification():
     assert cells_unaddressed == ["b"], cells_unaddressed
 
 
-def test_history_yields_no_findings_on_clean_diff():
+def test_history_yields_no_findings_on_clean_diff(monkeypatch):
     """A diff that adds a notebook yields no finding (added == exempt)."""
+    import check_output_collapse as module
     from check_output_collapse import history
+    monkeypatch.setattr(module, "_git", lambda *args, **kwargs: "")
     # The 'added-notebook' case: pass an empty list of paths through the
     # helper. We assert only that the iterator returns a list (we don't
     # drive a real git walk in this unit test).
@@ -503,3 +527,215 @@ def test_magnitude_keeps_its_own_floor():
     # bien jugee : le plancher est la seule difference.
     got2 = analyze(base([("a", "x" * BASE_FLOOR)]), nb([("a", head)]))
     assert [c["kind"] for c in got2["cells"]] == ["magnitude"], got2["cells"]
+
+
+# --- #21552 : le body de la PR arrive par l'environnement, en memoire -----
+#
+# Le canal par-PR publie le corps en variable d'environnement (meme motif
+# que MD_CONTENT_LOSS_PR_BODY, #13491 : ecrire le corps dans un fichier
+# declenche le motif CodeQL actions/code-injection). Le lecteur traitait
+# cette valeur comme un CHEMIN : il ouvrait un fichier nomme comme le
+# corps, echouait, et rendait une chaine vide. L'echappatoire etait donc
+# injoignable et un MAGNITUDE justifie restait bloquant (#21552).
+
+
+def test_body_in_memory_from_env_is_read(monkeypatch):
+    body = ("## Output-collapse justification\n"
+            "- MyIA.AI.Notebooks/Search/Search-11-Metaheuristics-Python.ipynb"
+            " cellule 7a064277 -- allegement declare\n")
+    monkeypatch.setenv("COLLAPSE_PR_BODY", body)
+    assert _load_pr_body(None) == body
+
+
+def test_env_naming_an_existing_file_is_still_read_as_a_file(
+        tmp_path, monkeypatch):
+    """Un appelant dispatch qui materialise le corps garde son canal."""
+    path = tmp_path / "body.md"
+    path.write_text("## Output-collapse justification\n", encoding="utf-8")
+    monkeypatch.setenv("COLLAPSE_PR_BODY", str(path))
+    assert _load_pr_body(None) == "## Output-collapse justification\n"
+
+
+def test_body_file_flag_wins_over_the_env(tmp_path, monkeypatch):
+    flag = tmp_path / "flag.md"
+    flag.write_text("depuis le drapeau", encoding="utf-8")
+    monkeypatch.setenv("COLLAPSE_PR_BODY", "depuis l'environnement")
+    assert _load_pr_body(str(flag)) == "depuis le drapeau"
+
+
+def test_empty_body_stays_empty_and_justifies_nothing(monkeypatch):
+    monkeypatch.delenv("COLLAPSE_PR_BODY", raising=False)
+    assert _load_pr_body(None) == ""
+
+
+def test_history_rejects_missing_ref_and_accepts_empty_valid_history(tmp_path):
+    """Un échec Git ne doit pas devenir un zéro finding trompeur."""
+    import os
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                       capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.invalid")
+    (tmp_path / "a").write_text("initial")
+    git("add", "a")
+    git("commit", "-qm", "initial")
+    script = Path(__file__).resolve().parent.parent / "check_output_collapse.py"
+    command = [sys.executable, str(script), "--history", "--since", "2020-01-01", "--json"]
+    env = os.environ.copy()
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, env=env,
+                            encoding="utf-8", errors="replace")
+    assert result.returncode != 0
+    assert "origin/main" in result.stderr
+    assert "# findings: 0" not in result.stderr
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, env=env,
+                            encoding="utf-8", errors="replace")
+    assert result.returncode == 0, result.stderr
+    assert "# findings: 0" in result.stderr
+
+
+def test_history_diff_tree_failure_is_not_clean_zero(monkeypatch, capsys):
+    """Un échec de lecture d'un commit ne signifie pas une liste vide."""
+    import check_output_collapse as module
+
+    def broken_git(*args, **kwargs):
+        if args[0] == "log":
+            return "abc123 2026-11-11 example\n"
+        if args[0] == "diff-tree":
+            return None
+        raise AssertionError(args)
+
+    monkeypatch.setattr(module, "_git", broken_git)
+    assert module.main(["--history", "--json"]) == 1
+    captured = capsys.readouterr()
+    assert "abc123" in captured.err
+    assert "# findings: 0" not in captured.err
+
+
+def test_history_empty_diff_is_a_valid_zero(monkeypatch, capsys):
+    import check_output_collapse as module
+
+    def empty_git(*args, **kwargs):
+        if args[0] == "log":
+            return "abc123 2026-11-11 example\n"
+        if args[0] == "diff-tree":
+            return ""
+        raise AssertionError(args)
+
+    monkeypatch.setattr(module, "_git", empty_git)
+    assert module.main(["--history", "--json"]) == 0
+    assert "# findings: 0" in capsys.readouterr().err
+
+
+def test_history_preserves_good_finding_beside_corrupt_notebook(tmp_path):
+    """Un carnet invalide ne doit pas masquer les autres du même commit."""
+    import json
+    import subprocess
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout.strip()
+
+    def notebook(text):
+        return {"cells": [{"cell_type": "code", "id": "cell-a", "outputs": [
+            {"output_type": "stream", "name": "stdout", "text": [text]}
+        ]}]}
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.invalid")
+    bad = tmp_path / "a-bad.ipynb"
+    good = tmp_path / "z-good.ipynb"
+    bad.write_text(json.dumps(notebook("normal")), encoding="utf-8")
+    good.write_text(json.dumps(notebook("x" * 1000)), encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    bad.write_text(json.dumps({"cells": [None]}), encoding="utf-8")
+    good.write_text(json.dumps(notebook("skipped")), encoding="utf-8")
+    git("commit", "-qam", "two notebooks")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    script = Path(__file__).resolve().parent.parent / "check_output_collapse.py"
+    run = subprocess.run([sys.executable, str(script), "--history", "--since",
+                          "2000-01-01", "--json"], cwd=tmp_path,
+                         capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    assert run.returncode == 0, run.stderr
+    results = [json.loads(line) for line in run.stdout.splitlines()]
+    assert any(row["notebook"] == "z-good.ipynb" for row in results)
+    assert "a-bad.ipynb" in run.stderr
+
+
+def test_history_tolerant_compare_keeps_diff_scale_moved_exemption(monkeypatch, capsys):
+    import check_output_collapse as module
+    import pytest
+
+    data = {
+        ("base", "bad.ipynb"): {"cells": [None]},
+        ("head", "bad.ipynb"): {"cells": [None]},
+        ("base", "old.ipynb"): nb([("a", "x" * 1000)]),
+        ("head", "old.ipynb"): nb([("a", "x" * 10)]),
+        ("base", "new.ipynb"): None,
+        ("head", "new.ipynb"): nb([("b", "x" * 1000)]),
+    }
+    monkeypatch.setattr(module, "read_notebook_at", lambda ref, path, cwd=None: data[ref, path])
+    rows = module.compare("base", "head", ["bad.ipynb", "old.ipynb", "new.ipynb"],
+                          skip_invalid=True)
+    old = next(row for row in rows if row["notebook"] == "old.ipynb")
+    assert old["cells"][0]["kind"] == "exempt-moved"
+    assert not old["regressed"]
+    assert "bad.ipynb" in capsys.readouterr().err
+    with pytest.raises(AttributeError):
+        module.compare("base", "head", ["bad.ipynb"])
+
+
+class _RecordingStream:
+    """Stand-in for a Windows cp1252 console stream.
+
+    Records ``reconfigure`` calls and raises ``UnicodeEncodeError`` when
+    a non-cp1252 character (``Δ``) is written while the encoding is
+    still cp1252 — the crash measured on #21424 (first ``--history``
+    finding printed, line ~811).
+    """
+
+    def __init__(self):
+        self.encoding = "cp1252"
+        self.reconfigure_calls = []
+        self.written = []
+
+    def reconfigure(self, **kwargs):
+        self.reconfigure_calls.append(kwargs)
+        if "encoding" in kwargs:
+            self.encoding = kwargs["encoding"]
+
+    def write(self, text):
+        if self.encoding == "cp1252" and any(ord(ch) > 255 for ch in text):
+            raise UnicodeEncodeError("cp1252", text.encode("utf-8"), 0, 1,
+                                     "illegal multibyte sequence")
+        self.written.append(text)
+
+    def flush(self):
+        pass
+
+
+def test_main_reconfigure_stdout_stderr_utf8(monkeypatch):
+    """main() must reconfigure stdout/stderr to UTF-8 before printing.
+
+    Without it, the first ``--history --json`` finding carrying a Greek
+    or accented character crashes on a cp1252 Windows console. The
+    reconfigure must happen unconditionally at entry, before any print.
+    """
+    import check_output_collapse as module
+
+    out, err = _RecordingStream(), _RecordingStream()
+    monkeypatch.setattr(sys, "stdout", out)
+    monkeypatch.setattr(sys, "stderr", err)
+    assert module.main(["--self-test"]) == 0
+    assert out.reconfigure_calls == [{"encoding": "utf-8", "errors": "replace"}]
+    assert err.reconfigure_calls == [{"encoding": "utf-8", "errors": "replace"}]
+    assert out.encoding == "utf-8" and err.encoding == "utf-8"

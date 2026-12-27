@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-22
+
 # Registre datasets — open-courseware CoursIA
 
 > **Statut.** Document de cadrage, grade **B-méthodologique** (registre applicable, pas suggestion). V0 = pilote cycle c.795 (issue #8055 tranche 2, parent #4208).
@@ -7,7 +9,7 @@
 
 ## Pourquoi ce registre
 
-L'open-courseware CoursIA héberge **~25 datasets pédagogiques** (CSV, ZIP, binaires) répartis sur 9 familles thématiques : ML/ML.Net, ML/DataScienceWithAgents, Probas/Infer, Probas/PyMC, QuantConnect/datasets, SymbolicAI/Argument_Analysis, SemanticWeb, RL, CaseStudies. Sans registre structuré :
+L'open-courseware CoursIA héberge **~25 datasets pédagogiques** (CSV, ZIP, binaires) répartis sur 9 familles thématiques : ML/ML.Net, ML/DataScienceWithAgents, Probas/Infer, Probas/PyMC, QuantConnect/datasets, SymbolicAI/ArgumentAnalysis, SemanticWeb, RL, CaseStudies. Sans registre structuré :
 
 1. **L'étudiant fork le repo et reproduit en aveugle** → les données ont peut-être été modifiées depuis la dernière publication, le notebook calcule sur des chiffres divergents, le claim devient faux.
 2. **Le coordinateur ne peut pas vérifier** la cohérence disque ↔ checksum avant publication open-courseware — impossible de garantir la reproductibilité d'un exercice.
@@ -74,9 +76,9 @@ Chaque ligne du registre respecte le schéma :
 
 | Chemin | Taille (B) | SHA256 (16 hex) | Licence | Catégorie | Usage | Card |
 |--------|----------:|-----------------|---------|-----------|-------|------|
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track1-LangChain/Day1-Foundations/Labs/sales_data.csv` | 163 | `fdfddb0640d83ef1…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Track1 LangChain Day 1 foundations | — |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track1-LangChain/Day3-Data-Agents/Labs/Lab4-DataWrangling/transactions.csv` | 280 | `ac49b1635d071a89…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Track1 LangChain Lab4 DataWrangling | — |
-| `MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/Day4-Foundations/sales_data.csv` | 4 466 | `727a7ff0eface02…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Google ADK Day 4 foundations | — |
+| `MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/sales_data.csv` | 163 | `fdfddb0640d83ef1…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Track1 LangChain Day 1 foundations | — |
+| `MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/transactions.csv` | 280 | `ac49b1635d071a89…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Track1 LangChain Lab4 DataWrangling | — |
+| `MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/sales_data.csv` | 4 466 | `727a7ff0eface02…` | SYNTHETIQUE-COURS | pedagogique-synthetique | Google ADK Day 4 foundations | — |
 
 ### Probas / Infer.NET (5)
 
@@ -112,12 +114,12 @@ Chaque ligne du registre respecte le schéma :
 
 > **Note QC.** Le répertoire `QuantConnect/datasets/yfinance/crypto_panier/` contient les fichiers du panier (BTC, ETH, ADA, AVAX, DOT, LINK, LTC, MATIC, SOL, XRP). Tous sont **référencés** ci-dessus avec leur SHA256 vérifié firsthand (c.798, 2026-07-23) ; ils sont **isomorphes** (même format yfinance OHLCV), licence identique (CC-BY-4.0).
 
-### SymbolicAI / Argument_Analysis (2)
+### SymbolicAI / ArgumentAnalysis (2)
 
 | Chemin | Taille (B) | SHA256 (16 hex) | Licence | Catégorie | Usage | Card |
 |--------|----------:|-----------------|---------|-----------|-------|------|
-| `MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/data/argumentum_fallacies_taxonomy.csv` | 4 139 986 | `457ca19a40d5587…` | ODbL-1.0 | vocabulaire-ontologie | Taxonomie sophismes Argumentum | — |
-| `MyIA.AI.Notebooks/SymbolicAI/Argument_Analysis/data/argumentum_virtues_taxonomy.csv` | 921 641 | `fb3b0bbc5b1e3f2…` | ODbL-1.0 | vocabulaire-ontologie | Taxonomie vertus Argumentum | — |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/argumentum_fallacies_taxonomy.csv` | 4 139 986 | `457ca19a40d5587…` | ODbL-1.0 | vocabulaire-ontologie | Taxonomie sophismes Argumentum | — |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/argumentum_virtues_taxonomy.csv` | 921 641 | `fb3b0bbc5b1e3f2…` | ODbL-1.0 | vocabulaire-ontologie | Taxonomie vertus Argumentum | — |
 
 ### SymbolicAI / SemanticWeb (1)
 
@@ -138,14 +140,14 @@ Chaque ligne du registre respecte le schéma :
 
 | Chemin | Taille (B) | SHA256 (16 hex) | Licence | Catégorie | Usage | Card |
 |--------|----------:|-----------------|---------|-----------|-------|------|
-| `MyIA.AI.Notebooks/RL/ppo_cartpole.zip` | 141 463 | `20f3acb383b3b9e…` | SYNTHETIQUE-COURS | rl-model-weights | PPO CartPole weights | — |
+| `MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/ppo_cartpole.zip` | 141 463 | `20f3acb383b3b9e…` | SYNTHETIQUE-COURS | rl-model-weights | PPO CartPole weights | — |
 
 ### CaseStudies (2)
 
 | Chemin | Taille (B) | SHA256 (16 hex) | Licence | Catégorie | Usage | Card |
 |--------|----------:|-----------------|---------|-----------|-------|------|
 | `MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/data/patients.csv` | 808 | `66f816ef85d6428…` | SYNTHETIQUE-COURS | **sensible** | Cas diabétique pédagogique | [DATASET_CARD.md](./DATASET_CARD.md#patientscsv) |
-| `MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/data/patients_oncology.csv` | 5 124 | `211b298747c465a…` | SYNTHETIQUE-COURS | **sensible** | Cas oncologie pédagogique | [DATASET_CARD.md](./DATASET_CARD.md#patients_oncologycsv) |
+| `MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/data/patients_oncology.csv` | 5 124 | `211b298747c465a…` | SYNTHETIQUE-COURS | **sensible** | Cas oncologie pédagogique | [DATASET_CARD.md](./DATASET_CARD.md#patients_oncologycsv) |
 
 > **RGPD flag.** Les deux datasets `CaseStudies/*` portent des **noms explicites** (Alice/Bob, …) sur des **données médicales** (glycémie, HbA1c, tension). Bien que **fabriqués pour le cours** (SYNTHETIQUE-COURS), ils correspondent à la **catégorie sensible** : un étudiant qui fork et commit ailleurs peut involontairement créer une fausse impression de données réelles. La `DATASET_CARD.md` documente le caractère pédagogique et le périmètre RGPD.
 
@@ -153,7 +155,7 @@ Chaque ligne du registre respecte le schéma :
 
 | Famille | Datasets futurs | Cycle prévu |
 |---------|-----------------|-------------|
-| `ML/ML.Net/taxi-fare.csv` | **NON-TRACKED** dans `origin/main` (`git ls-tree origin/main MyIA.AI.Notebooks/ML/ML.Net/` ne le contient pas). Présent localement comme artefact 25 MB non commit, référencé par ML-2/ML-4 notebooks Python+dotnet mais **non-reproductible par fork**. → **HORS REGISTRE** (validateur rejetterait avec `MISSING CRITICAL` cf c.826). Issue à ouvrir : soit commit, soit supprimer la référence. | hors registre |
+| `ML/ML.Net/taxi-fare.csv` | **Non suivi dans CoursIA**, mais [disponible publiquement en amont](https://github.com/dotnet/csharp-notebooks/blob/main/machine-learning/data/taxi-fare.csv). ML-02 et ML-04 **C#** cherchent d’abord `data/taxi-fare.csv`, puis `taxi-fare.csv`, relativement au répertoire courant du noyau ; s’ils sont absents, le fichier est téléchargé dans ce répertoire courant. Hors ligne, y placer une copie auparavant. Les jumeaux Python utilisent des données synthétiques en mémoire. L’URL automatique pointe vers `main` : pour identifier une version fixe et vérifier son SHA-256, voir la [procédure ML.NET](../../MyIA.AI.Notebooks/ML/ML.Net/README.md#accéder-à-taxi-farecsv-ml-02-et-ml-04-c). Ce fichier externe reste hors des entrées suivies et contrôlées par le registre. | hors registre |
 | `QuantConnect/datasets/yfinance/` | 7 fichiers restants (ADA/AVAX/DOT/LINK/LTC/MATIC/XRP) | c.796+ |
 | `QuantConnect/ML-Training-Pipeline/results/` | résultats training (run-specific, pas dataset canonique) | hors registre |
 | `translations/*/*.csv` | traductions i18n (non-dataset) | hors registre |
@@ -205,6 +207,6 @@ Acceptance partiel (5/6 vérifiables firsthand maintenant, 1/6 attend rollout ca
 | Cycle | Cible |
 |-------|-------|
 | c.796 | Peuplement Probas/PyMC (datasets bayésiens additionnels) + 7 fichiers QC yfinance restants |
-| c.797 | Peuplement ML/DataScienceWithAgents complet (Track1-LangChain + Track2-GoogleADK) |
+| c.797 | Peuplement ML/DataScienceWithAgents complet (06-Agents-de-Donnees + 07-Orchestration-d-Agents) |
 | c.798 | Peuplement QuantConnect (datasets supplémentaires si matérialisés) + génération colonne `dataset` catalogue |
 | c.799+ | Roulement famille par famille jusqu'à ~80% de couverture des datasets référencés |

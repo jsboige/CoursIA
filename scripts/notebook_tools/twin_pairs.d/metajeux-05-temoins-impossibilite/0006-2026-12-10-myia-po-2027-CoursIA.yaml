@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA
+python_sha: 70683ae28c2130de28c58ff47bd2d65386f5929c
+csharp_sha: dddc7f4b943352a712a71fe47bc8ae3bccd23652
+content_python_sha: 463a7e9f3f2a925feea4e5b0478c7167aba12410b96d37e36078520217097f3e
+content_csharp_sha: c5a0d74a43c911646cd7e95bc24a1002a4f2f8ff8d1d789c6a38ce10f5ea1814
+reason: 'PR 31424 a edite la cellule exercice C des DEUX cotes (py 9e960407 / cs cell-027)
+  : ''4 chambres dans chaque strate'' (faux : les strates extremes n''ont que 1 et
+  3 membres) remplace par ''jusqu''a 4 chambres par strate (min(4, |strate|), soit
+  20 ordres au total)''. Texte pedagogique identique des deux cotes ; le cote C# porte
+  en plus sa phrase de scaffold declaree (ordres figes en litteral : random.sample
+  CPython non reproductible par System.Random).'
+audit_kind: manual

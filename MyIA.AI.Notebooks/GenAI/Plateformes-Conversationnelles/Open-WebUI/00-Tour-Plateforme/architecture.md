@@ -56,12 +56,12 @@ flowchart TB
     N --> LLM
 ```
 
-**Point clé — où est l'isolation ?** Chaque application ne « voit » que **sa**
-base de données. Deux tenants peuvent partager le moteur de base de données et la
-base vectorielle, mais leurs données restent séparées par des bases (ou des
-espaces) distincts. L'isolation est garantie au niveau applicatif **et** au
-niveau du stockage — c'est exactement ce point que le module 5 de la
-[série QA](../Playwright-OWUI/README.md) vérifie par des tests automatisés.
+**Où se situe l’isolation ?** Dans ce scénario, chaque application doit accéder
+à la base de son établissement. Lorsque le moteur de stockage ou la base
+vectorielle sont partagés, les données de chaque établissement doivent rester
+dans une base ou un espace distinct. Le schéma indique où vérifier la séparation.
+Le module 05 de la [série QA](../Playwright-OWUI/README.md) propose des contrôles
+entre deux instances de démonstration.
 
 ---
 
@@ -93,12 +93,11 @@ flowchart LR
   s'étend aux **dossiers** : partager un dossier avec un groupe, c'est créer un
   *access grant* du groupe vers ce dossier. Les membres accèdent alors aux
   conversations qu'il contient, toujours **dans les limites de leur tenant** —
-  l'isolation multi-tenant de la section 1 reste la frontière infranchissable.
-- **Configuration de l'authentification *(nouveau — v0.10)*.** Les réglages
-  d'identité (OAuth, LDAP, SAML, mode d'inscription) se pilotent désormais depuis
-  le **panneau d'administration** et non plus uniquement par variables
-  d'environnement au démarrage — d'où la branche `+ config authentification` sur
-  le nœud d'administration ci-dessus.
+  la séparation décrite en section 1 reste à vérifier entre établissements.
+- **Configuration de l'authentification *(nouveau — v0.10)*.** Le schéma
+  situe les réglages d’identité (OAuth, LDAP, SAML, mode d’inscription) du côté
+  de l’administration. Selon la version et le déploiement, une partie de ces
+  réglages peut relever du panneau et une autre de la configuration du serveur.
 
 ---
 
@@ -125,8 +124,8 @@ flowchart LR
 
 La qualité d'un assistant RAG dépend de chaque maillon : extraction fidèle,
 découpage pertinent, bon modèle d'embedding, et récupération qui ramène les *bons*
-passages. C'est l'objet de l'[exercice 2](README.md#exercice-2--créer-un-assistant-rag)
-du tour.
+passages. Dans l’[exercice 2 du tour](README.md#exercice-2--créer-un-assistant-rag),
+suivez le trajet des fiches de la sortie en mer et vérifiez les passages cités.
 
 ---
 

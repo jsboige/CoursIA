@@ -1,5 +1,7 @@
 # Tutoriel GitHub — soumettre une correction d'exercice pas à pas
 
+> REFERENCE — vivante — dernière révision 2026-12-22
+
 Ce tutoriel s'adresse à ceux qui n'ont **jamais utilisé GitHub** et doivent rendre une correction d'exercice d'un notebook de ce dépôt ([CoursIA](https://github.com/jsboige/CoursIA)). Il couvre tout le parcours : créer un compte, récupérer le notebook, le travailler, et ouvrir la Pull Request. Suivez les étapes dans l'ordre ; chacune prend quelques minutes. Le parcours de base est **100 % navigateur** : aucune ligne de commande, aucune installation de Git — seulement l'outil que vous utilisez déjà pour les notebooks (Jupyter ou Google Colab). Ceux qui préfèrent travailler dans **VS Code** (extensions Jupyter ou Polyglot Notebooks) trouveront en fin de page la [variante locale](#variante-vs-code--travailler-localement-avec-les-extensions-jupyter-ou-polyglot), elle aussi sans ligne de commande.
 
 Le flux général et les conventions du dépôt sont décrits dans [CONTRIBUTING.md](../CONTRIBUTING.md) ; ce tutoriel en est la version « clic par clic » pour débutants. Votre cours peut préciser des consignes supplémentaires (notebooks autorisés, échéance, travail en groupe) : suivez-les en priorité.
@@ -82,12 +84,54 @@ Puis :
 
 ### Les clés d'API
 
-Les notebooks GenAI lisent leurs clés dans un fichier `.env`, jamais dans le code. Le modèle est [`MyIA.AI.Notebooks/GenAI/.env.example`](../MyIA.AI.Notebooks/GenAI/.env.example) :
+Les notebooks GenAI ne contiennent jamais de clé : ils la lisent dans l'environnement. La façon de la leur fournir dépend de l'endroit où vous travaillez.
 
-- **en local** (Jupyter, VS Code) : copiez ce modèle sous le nom `.env` dans le dossier où vous ouvrez le notebook (ou un dossier parent), puis remplacez la valeur de la clé par celle fournie par l'enseignant ;
-- **dans Colab** : déposez ce même fichier `.env` dans l'espace *Fichiers* de la session (icône dossier, à gauche) avant d'exécuter.
+**En local (Jupyter, VS Code)** — un fichier `.env`. Le modèle est [`MyIA.AI.Notebooks/GenAI/.env.example`](../MyIA.AI.Notebooks/GenAI/.env.example) :
 
-N'écrivez **jamais** une clé dans une cellule : elle partirait avec le notebook dans votre commit, et le dépôt est public.
+1. copiez ce modèle sous le nom `.env` dans le dossier où vous ouvrez le notebook, ou dans un dossier parent ;
+2. remplacez-y la valeur de la clé par celle fournie par l'enseignant ;
+3. relancez la cellule de configuration.
+
+Le dépôt ignore les fichiers `.env` (ils ne partent pas dans un commit) ; ne les ajoutez pas non plus à la main sur votre branche.
+
+**Dans Google Colab** — les *Secrets* du carnet, **pas** un fichier. Un `.env` déposé dans l'espace *Fichiers* de la session disparaît à sa fermeture, et le refaire à chaque connexion est une source d'erreur ; Colab prévoit pour cela un coffre de secrets, que le notebook peut lire directement :
+
+1. dans la barre de gauche, cliquez sur l'icône en forme de **clé** (panneau *Secrets*) ;
+2. **Add new secret** : donnez-lui le nom `OPENROUTER_API_KEY` et pour valeur la clé remise par l'enseignant — c'est le nom que le module du cours essaie en premier après `OPENAI_API_KEY`, et la clé du cours est une clé OpenRouter. Si l'enseignant vous a remis une clé OpenAI directe, nommez le secret `OPENAI_API_KEY` : le code accepte les deux et essaie `OPENAI_API_KEY` d'abord, `OPENROUTER_API_KEY` ensuite ;
+3. basculez l'interrupteur **Notebook access** (*Accès au notebook*) sur **ON**. Sans lui, le secret existe mais reste illisible depuis le carnet : c'est la cause la plus fréquente d'un « clé absente » alors qu'elle est bien enregistrée ;
+4. relancez la cellule de configuration — il n'est pas nécessaire de redémarrer la session.
+
+Le secret n'apparaît alors dans aucune cellule et ne part donc jamais dans le fichier `.ipynb` que vous déposez.
+
+Les carnets qui s'appuient sur l'aide [`MyIA.AI.Notebooks/GenAI/shared/helpers/genai_helpers.py`](../MyIA.AI.Notebooks/GenAI/shared/helpers/genai_helpers.py) n'ont rien d'autre à faire : `resolve_openai_config()` lit l'environnement, puis les Secrets Colab, et lève un message explicite quand aucune clé n'est trouvée — ce message rappelle les deux procédures ci-dessus.
+
+**Un carnet plus ancien lit directement `os.getenv("OPENAI_API_KEY")`, et là le Secret Colab ne suffit pas** : `userdata.get()` rend la valeur au code qui l'appelle, il ne peuple **pas** `os.environ`. Tant que la clé n'est pas recopiée dans l'environnement, ce carnet croit qu'aucune clé n'existe. La recopie se fait une fois, dans une cellule de configuration, et n'imprime jamais la valeur :
+
+```python
+import os
+from google.colab import userdata
+
+def _secret(nom):
+    try:
+        return (userdata.get(nom) or "").strip() or None
+    except Exception:
+        return None
+
+# `userdata.get` ne peuple pas `os.environ` : recopie explicite, sans affichage.
+if not os.environ.get("OPENAI_API_KEY"):
+    cle_openrouter = _secret("OPENROUTER_API_KEY")
+    if cle_openrouter:
+        # La cle du cours est une cle OpenRouter : il lui faut aussi son
+        # adresse, sinon le client `openai` l'envoie a api.openai.com (401).
+        os.environ["OPENAI_API_KEY"] = cle_openrouter
+        os.environ.setdefault("OPENAI_BASE_URL", "https://openrouter.ai/api/v1")
+    else:
+        cle_openai = _secret("OPENAI_API_KEY")
+        if cle_openai:
+            os.environ["OPENAI_API_KEY"] = cle_openai
+```
+
+N'écrivez **jamais** une clé dans une cellule : elle partirait avec le notebook dans votre commit, et le dépôt est public. C'est vrai aussi d'un `.env` ouvert et affiché dans une sortie.
 
 La clé fournie pour le cours passe par OpenRouter : elle couvre la génération de **texte**, pas les services OpenAI natifs (images DALL-E, voix TTS, transcription Whisper). Si une cellule échoue faute de clé (`401 Unauthorized`, clé absente), ne restez pas bloqués : exécutez tout ce qui peut l'être, déposez le notebook tel quel et indiquez dans la description de la PR les cellules qui n'ont pas pu tourner. Les mainteneurs ré-exécutent le notebook avec les clés du cours au moment de l'intégration.
 
@@ -161,6 +205,40 @@ Pour éviter l'aller-retour téléchargement/dépôt à chaque review :
 
 À la première synchronisation, VS Code demande de vous identifier : suivez l'invite *Sign in with GitHub* (un clic).
 
+## Clone léger — facultatif, en ligne de commande (Git installé)
+
+Le dépôt est volumineux : l'arbre complet de `main` pèse **1 779 Mio, soit 1,74 Gio** (mesure du 21/12 : somme des tailles de blobs de `main` au commit `53998a9` ; 1 Mio = 1 048 576 octets) et l'historique hébergé plus de **5 Go** (champ `size` de l'API GitHub : 5 507 657 Ko le 21/12). Pour un TP qui ne porte que sur une série, tout télécharger est long et lourd. Git sait ne matérialiser qu'une partie du dépôt ; deux options s'additionnent.
+
+1. **Clone superficiel, sans les blobs** — on récupère l'état courant de `main` sans l'historique, et le contenu des fichiers est téléchargé au moment où on en a besoin :
+
+   ```bash
+   git clone --depth 1 --filter=blob:none --no-checkout https://github.com/votre-compte/CoursIA.git coursia
+   ```
+
+   Mesure du 21/12 sur ce dépôt, sous Windows : **0,9 Mio** transférés, dossier `.git` **1,0 Mio**. L'option `--no-checkout` est essentielle : sans elle, le clone écrit aussitôt tout l'arbre et télécharge tous les fichiers, ce qui annule le filtre `blob:none`. En contrepartie, `git log` ne remonte qu'un commit et l'historique n'est pas là.
+
+2. **Une seule série sur le disque** (`sparse-checkout`) — on ne garde que le répertoire de votre cours :
+
+   ```bash
+   cd coursia
+   git sparse-checkout set MyIA.AI.Notebooks/GameTheory
+   git checkout
+   ```
+
+   Mesure du 21/12 avec la série `GameTheory` : **71,41 Mio** sur le disque au total, contre 1 779 Mio pour l'arbre complet — soit environ **25 fois moins**. Le total surprend : même avec une seule série, `sparse-checkout` garde aussi les fichiers placés à la racine du dépôt et ceux placés directement dans les répertoires parents de la série. Le détail, qui additionne exactement :
+
+   | Partie | Taille sur le disque |
+   |---|---|
+   | dossier `.git` (historique superficiel et contenu compressé des fichiers retenus) | 20,51 Mio |
+   | série `MyIA.AI.Notebooks/GameTheory` | 40,04 Mio |
+   | fichiers à la racine du dépôt (surtout le catalogue des cours généré) | 10,73 Mio |
+   | fichiers directement dans `MyIA.AI.Notebooks/` | 0,13 Mio |
+   | **Total** | **71,41 Mio** |
+
+L'ordre compte : `sparse-checkout` s'applique à un clone déjà fait — avec `--no-checkout`, c'est l'étape 2 qui écrit les fichiers sur le disque. Remplacez `MyIA.AI.Notebooks/GameTheory` par le chemin de votre propre série : ouvrez le dossier `MyIA.AI.Notebooks/` du dépôt, chaque sous-dossier est une série.
+
+Deux conséquences à connaître : un clone superficiel ne se complète pas tout seul — pour retrouver l'historique : `git fetch --unshallow` ; et la commande `git sparse-checkout set` remplace la sélection précédente, donc on peut passer d'une série à l'autre sans tout re-télécharger.
+
 ## Pièges classiques
 
 | Symptôme | Cause probable | Que faire |
@@ -175,6 +253,7 @@ Pour éviter l'aller-retour téléchargement/dépôt à chaque review :
 | Deux contributions sur le même exercice | PRs ouvertes non vérifiées | Vérifier les PR ouvertes avant de choisir l'exercice |
 | *Select Kernel* ne propose rien (VS Code) | Interpréteur ou kernel non installé | Installer Python ou le SDK .NET, rouvrir VS Code (variante ci-dessus, point 3) |
 | Sorties absentes du fichier déposé | Notebook exécuté mais non sauvegardé | *Run All* puis **Ctrl+S** avant le dépôt |
+| « Clé absente » sous Colab alors que le secret est bien enregistré | Interrupteur *Accès au notebook* laissé sur **OFF** (la clé existe mais n'est pas lisible) | Le passer sur **ON**, puis relancer la cellule de configuration |
 
 ## Rappel sécurité
 

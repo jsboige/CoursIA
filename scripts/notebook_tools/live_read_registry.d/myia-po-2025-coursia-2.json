@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "comment": "Fragment du registre live-read de la lane myia-po-2025:CoursIA-2 (PR #23506, grain #23499, Part of #18205). L'agrégat live_read_registry.json est gelé (#30822) : les entrées se déposent ici, un fichier par lane, et check_live_read_freshness.load_registry lit l'union des deux.",
+  "cells": [
+    {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb",
+      "cell_id": "397a501c",
+      "source": "DifferentialGeometry/Topology/ThreeManifold/Poincare.lean",
+      "source_kind": "external",
+      "pin": "qinz1yang/differential-geometry@v0.1.3",
+      "sha256": "d4c8441788aa7e101fa2cafed792d08678f79ea6bc3ec53519a8a7e15f578ddc",
+      "note": "Lecture du module amont Poincare.lean epingle par qinz1yang/differential-geometry v0.1.3 ; la cellule imprime le SHA-256 de ses octets"
+    }
+  ]
+}

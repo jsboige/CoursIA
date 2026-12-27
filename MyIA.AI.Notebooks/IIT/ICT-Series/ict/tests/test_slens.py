@@ -292,6 +292,145 @@ def test_causal_verdict_does_not_label_an_absent_effect_as_global_damage():
         0.9, 0.1, 0.1, damaged)["verdict"] == "global_damage"
 
 
+def test_causal_verdict_refuses_a_sham_that_is_not_the_identity():
+    damage_ok = {"off_target_rel": 0.0}
+    broken = slens.location_causal_verdict(0.9, 0.06, 0.06, damage_ok,
+                                           sham_identity=0.2)
+    assert broken["verdict"] == "invalid_control"
+    valid = slens.location_causal_verdict(0.9, 0.06, 0.06, damage_ok,
+                                          sham_identity=1.0)
+    assert valid["verdict"] == "causal"
+
+
+def _poc():
+    """Charge ``scripts/slens_poc.py`` (torch), ou saute le test sans torch."""
+    pytest.importorskip("torch")
+    scripts = str(Path(__file__).resolve().parent.parent.parent / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import slens_poc
+
+    return slens_poc
+
+
+@pytest.mark.parametrize("task", ["copy_offset", "variable_binding"])
+@pytest.mark.parametrize("arch", ["rope", "abs", "none"])
+@pytest.mark.parametrize("layer", [0, 1])
+def test_self_patch_of_patch_experiment_is_the_exact_identity(task, arch, layer):
+    """L'auto-echange rend les memes logits que le modele intact, au bit pres."""
+    poc = _poc()
+    import torch
+
+    torch.manual_seed(0)
+    model = poc.MicroTransformer(
+        vocab_size=poc.task_config(task).vocab_size, d_model=16, n_heads=2,
+        n_layers=2, arch=arch,
+    ).eval()
+    forward = model.forward
+    calls = []
+
+    def spy(tokens, capture=False, patch=None):
+        out = forward(tokens, capture=capture, patch=patch)
+        calls.append((tokens, patch, out[0]))
+        return out
+
+    model.forward = spy
+    stats = poc.patch_experiment(model, task, 0, 32, layer, "cpu")
+
+    host, host_logits = next((t, lg) for t, p, lg in calls if p is None)
+    assert any(p is not None and torch.equal(t, host) and torch.equal(lg, host_logits)
+               for t, p, lg in calls)
+    assert stats["sham_identity"] == 1.0
+
+
+@pytest.mark.parametrize("task, identical", [("copy_offset", 0.0),
+                                             ("variable_binding", 1.0)])
+def test_identical_exchange_is_reported_as_not_tested(task, identical):
+    """Quand hote et donneur ne different pas au pivot, rien n'est teste."""
+    poc = _poc()
+    import torch
+
+    torch.manual_seed(0)
+    model = poc.MicroTransformer(
+        vocab_size=poc.task_config(task).vocab_size, d_model=16, n_heads=2,
+        n_layers=2, arch="rope",
+    ).eval()
+    stats = poc.patch_experiment(model, task, 0, 32, 0, "cpu")
+    assert stats["pivot_identical"] == identical
+    verdict = slens.location_causal_verdict(
+        stats["follow_donor"], stats["sham"], stats["random_target"], stats,
+        sham_identity=stats["sham_identity"],
+        pivot_identical=stats["pivot_identical"])
+    assert (verdict["verdict"] == "not_tested") is (identical == 1.0)
+
+
+def test_evidence_from_runs_notes_an_untested_secondary(monkeypatch):
+    fake = _seq_metrics([0.9] * 4)
+
+    def by_task(run, **_):
+        row = fake(run)
+        if row["task"] == "variable_binding":
+            row["causal"] = {"verdict": "not_tested"}
+        return row
+
+    monkeypatch.setattr(slens, "run_metrics", by_task)
+    ev, _ = slens.evidence_from_runs(
+        [_run("copy_offset")] * 2 + [_run("variable_binding")] * 2)
+    assert ev.second_task_causal == "not_tested"
+    assert any("non testee" in n for n in ev.notes)
+    assert slens.promotion_verdict(ev) == "SPECIALIZED_ONLY"
+
+
+def test_causal_verdict_is_reachable_through_patch_experiment():
+    """Un modele qui porte la REFERENCE au pivot doit obtenir ``causal``.
+
+    Modele jouet ecrit a la main : la couche 0 depose l'offset au pivot, la
+    lecture va chercher la valeur de l'hote a cet offset.
+    """
+    poc = _poc()
+    import torch
+
+    cfg = poc.task_config("copy_offset")
+    length, n_sym = cfg.seq_values, cfg.n_symbols
+
+    class Encode(torch.nn.Module):
+        def forward(self, h):
+            h = h.clone()
+            h[:, length, :] = h[:, length, :] - n_sym      # offset - 1
+            return h, []
+
+    class Reader(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.blocks = torch.nn.ModuleList([Encode()])
+
+        def forward(self, tokens, capture=False, patch=None):
+            h = tokens.float()[:, :, None]
+            entry = h
+            h, _ = self.blocks[0](h)
+            if patch is not None:
+                h = h.clone()
+                h[:, patch[1], :] = patch[2]
+            pos = (length - 1 - h[:, length, 0].long()).clamp(0, length - 1)
+            value = tokens[torch.arange(tokens.shape[0]), pos]
+            logits = torch.nn.functional.one_hot(value, cfg.vocab_size).float()
+            logits = logits[:, None, :].expand(-1, tokens.shape[1], -1)
+            caps = ({"L0": entry.numpy(), "post_stack": h.numpy()}
+                    if capture else None)
+            return logits, {} if capture else None, caps
+
+    stats = poc.patch_experiment(Reader(), "copy_offset", 0, 256, 0, "cpu")
+    assert stats["sham_identity"] == 1.0
+    assert stats["follow_donor"] == 1.0
+    assert stats["sham"] < 0.2
+    assert stats["random_target"] < 0.2
+    assert stats["random_target_reference"] == 1.0
+    verdict = slens.location_causal_verdict(
+        stats["follow_donor"], stats["sham"], stats["random_target"], stats,
+        sham_identity=stats["sham_identity"])
+    assert verdict["verdict"] == "causal"
+
+
 # --------------------------------------------------------------------------- #
 # 7. Gate de promotion
 # --------------------------------------------------------------------------- #
@@ -324,6 +463,18 @@ def test_promotion_requires_both_tasks_and_causal_leg():
     assert slens.promotion_verdict(
         _evidence(position_exact=0.35, position_exact_shuffle=0.30)
     ) == "INCONCLUSIVE"
+
+
+def test_promotion_counts_the_gap_to_the_untrained_model():
+    # au-dessus du shuffle mais pas du modele non entraine : rien d'appris
+    assert slens.promotion_verdict(
+        _evidence(position_exact_untrained=0.8)
+    ) == "INCONCLUSIVE"
+    assert slens.promotion_verdict(
+        _evidence(position_exact_untrained=0.3, second_task_untrained=0.65)
+    ) == "SPECIALIZED_ONLY"
+    assert slens.localisation_floor(0.3) == 0.3
+    assert slens.localisation_floor(0.3, 0.9) == 0.9
 
 
 # --------------------------------------------------------------------------- #
@@ -406,6 +557,23 @@ def test_run_metrics_selects_informative_unit_and_reads_causal(tmp_path):
     assert (m["task"], m["arch"], m["seed"]) == ("copy_offset", "rope", 3)
 
 
+def test_run_metrics_probes_post_stack_and_the_untrained_control(tmp_path):
+    """Le residuel final est sonde, et le temoin non entraine sur les memes unites."""
+    run = _synthetic_run(tmp_path, task="copy_offset", arch="rope", seed=3)
+    arrays = run["arrays"]
+    assert np.isnan(slens.run_metrics(run)["position_exact_untrained"])
+    informative = arrays["L0H0_q"]
+    arrays["L0H0_q"] = arrays["L0_q"]
+    arrays["post_stack_q"] = informative
+    for name in ("L0H0", "L0", "post_stack"):
+        arrays[f"init_{name}_q"] = arrays[f"{name}_q"]
+    m = slens.run_metrics(run)
+    assert m["best_unit"] == "post_stack"
+    assert m["position_exact_untrained"] == m["position_exact"]
+    _, rows = slens.evidence_from_runs([run])
+    assert rows[0]["best_unit_untrained"] == "post_stack"
+
+
 def _seq_metrics(position_exacts, shuffle_floor=0.10, causal="causal"):
     """Remplace ``run_metrics`` par une suite de localisations imposees.
 
@@ -453,6 +621,21 @@ def test_evidence_from_runs_requires_every_seed_above_its_floor(monkeypatch):
     ev2, _ = slens.evidence_from_runs([_run("copy_offset")] * 4)
     assert ev2.seeds_stable is False
     assert slens.promotion_verdict(ev2) == "INCONCLUSIVE"
+
+
+def test_evidence_from_runs_is_inconclusive_at_the_untrained_level(monkeypatch):
+    fake = _seq_metrics([0.9] * 4)
+
+    def at_init(run, **_):
+        return {**fake(run), "position_exact_untrained": 0.95}
+
+    monkeypatch.setattr(slens, "run_metrics", at_init)
+    ev, _ = slens.evidence_from_runs(
+        [_run("copy_offset")] * 2 + [_run("variable_binding")] * 2)
+    assert ev.seeds_stable is False
+    assert ev.position_exact_untrained == 0.95
+    assert slens.promotion_verdict(ev) == "INCONCLUSIVE"
+    assert any("non entraine" in n for n in ev.notes)
 
 
 def test_evidence_from_runs_without_secondary_stays_specialized(monkeypatch):

@@ -1,0 +1,613 @@
+{
+  "groups": [
+    {
+      "id": "ml-net",
+      "kind": "branches",
+      "prerequisites": [],
+      "notebooks": [
+        {
+          "path": "ML/ML.Net/ML-01-Introduction-CSharp.ipynb",
+          "title": "ML-01 : Introduction au Machine Learning avec ML.NET",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-02-Data-Features-CSharp.ipynb",
+          "title": "ML-02 : Préparation des données et ingénierie des features",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-03-Entrainement-AutoML-CSharp.ipynb",
+          "title": "ML-03 : Entraînement et AutoML",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-04-Evaluation-CSharp.ipynb",
+          "title": "ML-04 : Evaluation des modèles",
+          "duration_minutes": null,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-04b-ModelComparison-Validity-CSharp.ipynb",
+          "title": "ML-04b : validité statistique des comparaisons de modèles (C#)",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-05-TimeSeries-CSharp.ipynb",
+          "title": "ML-05 : Time Series Forecasting avec ML.NET",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-06-ONNX-CSharp.ipynb",
+          "title": "ML-06 : ONNX Model Integration avec ML.NET",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-07-Recommendation-CSharp.ipynb",
+          "title": "ML-07 : Systèmes de Recommandation avec ML.NET",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "ML/ML.Net/ML-08-Clustering-CSharp.ipynb",
+          "title": "ML-08 : Clustering non-supervise avec K-Means",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "infer-net",
+      "kind": "branches",
+      "prerequisites": [
+        "ml-net"
+      ],
+      "notebooks": [
+        {
+          "path": "Probas/Infer/Infer-01-Setup.ipynb",
+          "title": "Infer-01-Setup : Introduction et Installation",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "title": "Infer-1b : Introduction a Infer.NET",
+          "duration_minutes": 60,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+          "title": "Infer-02-Gaussian-Mixtures : Distributions Gaussiennes et Mélanges",
+          "duration_minutes": 60,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-03-Factor-Graphs.ipynb",
+          "title": "Infer-03-Factor-Graphs : Graphes de Facteurs et Inference Discrete",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
+          "title": "Infer-04-Bayesian-Networks : Réseaux Bayesiens Classiques",
+          "duration_minutes": 60,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-06-Skills-IRT.ipynb",
+          "title": "Infer-06-Skills-IRT : Évaluation de Competences et Psychometrie",
+          "duration_minutes": 60,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-08-Classification.ipynb",
+          "title": "Infer-08-Classification : Classification Bayesienne",
+          "duration_minutes": 60,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "Probas/Infer/Infer-14-Recommenders.ipynb",
+          "title": "Infer-14-Recommenders : systèmes de Recommandation",
+          "duration_minutes": 90,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "semantic-kernel-agents",
+      "kind": "branches",
+      "prerequisites": [
+        "ml-net"
+      ],
+      "notebooks": [
+        {
+          "path": "GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb",
+          "title": "SK-8-MCP : Model Context Protocol et Semantic Kernel en C#",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/SemanticKernel/SemanticKernel-18-Fleet-Claudish-Routing-CSharp.ipynb",
+          "title": "Semantic-fleet et claudish : une passerelle, plusieurs modeles reels",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/SemanticKernel/SemanticKernel-17-Fleet-MultiConnector-Routing-CSharp.ipynb",
+          "title": "Semantic-fleet MultiConnector : router les prompts entre modeles reels",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/SemanticKernel/SemanticKernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb",
+          "title": "Semantic-fleet : router les prompts par préfixe — le PromptMatcher radix-tree",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb",
+          "title": "GitHub Copilot SDK en C# : binding, streaming, Scrutor",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Orleans/Orleans-01-Grains-Agents-CSharp.ipynb",
+          "title": "Orleans : des acteurs stateful pour les workloads IA",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aspire-et-services",
+      "kind": "branches",
+      "prerequisites": [
+        "semantic-kernel-agents"
+      ],
+      "notebooks": [
+        {
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-01-Orchestration-GenAi-CSharp.ipynb",
+          "title": "Aspire : orchestrer notre pile GenAI en C#",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": true,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-02-GenAiStack-Reel-CSharp.ipynb",
+          "title": "Aspire : orchestrer la pile GenAI réelle du cluster",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": true,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-03-Observabilite-CSharp.ipynb",
+          "title": "Aspire 3 : Observabilite .NET moderne — Serilog, OpenTelemetry, ActivitySource",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-05-Tests-Integration-CSharp.ipynb",
+          "title": "Aspire : des tests d'intégration modernes — Testcontainers, TUnit, rollback transactionnel",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb",
+          "title": "Aspire : garde-fous du code d'agent — l'analyseur Roslyn vit DANS la compilation",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Aspire/Aspire-07-SemanticFleet-MultiConnector-CSharp.ipynb",
+          "title": "Aspire : le routeur MultiConnector — vetting en ligne, double file et traces",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/EFCore-01-Requetes-Compilees-CSharp.ipynb",
+          "title": "EF Core : des requêtes vérifiées à la compilation",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "GenAI/Integrations-DotNet/Scrutor/Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb",
+          "title": "Scrutor et minimal API : des endpoints par convention",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "solveurs",
+      "kind": "branches",
+      "prerequisites": [
+        "infer-net"
+      ],
+      "notebooks": [
+        {
+          "path": "SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb",
+          "title": "Z3 (C# / .NET) — Introduction au solveur SMT",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-CSharp.ipynb",
+          "title": "Z3 (C# / .NET) — Sudoku par contraintes",
+          "duration_minutes": 30,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb",
+          "title": "Z3 (C# / .NET) — Tactiques, théories BitVec et Array",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-CSharp.ipynb",
+          "title": "Z3-Python 06 -- Optimisation avancee (twin C#)",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb",
+          "title": "10. Cryptarithmes (SEND + MORE = MONEY) — jumeau C#",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
+          "title": "LINQ to Z3 - Résolution de Contraintes Déclarative",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
+          "title": "Sudoku : Théorème Explicite vs Modèle Implicite par Arrays",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        },
+        {
+          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
+          "title": "Notebook 11 — Ordonnancement d'atelier (Job Shop Scheduling) avec Z3.Linq",
+          "duration_minutes": 45,
+          "kernel": ".NET (C#)",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "detour-texte-python",
+      "kind": "accretions",
+      "prerequisites": [
+        "semantic-kernel-agents"
+      ],
+      "notebooks": [
+        {
+          "path": "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
+          "title": "SK-1-Fundamentals : Introduction a Semantic Kernel",
+          "duration_minutes": 30,
+          "kernel": "Python 3",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        },
+        {
+          "path": "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb",
+          "title": "SK-3-Agents : Agent Framework Semantic Kernel",
+          "duration_minutes": 15,
+          "kernel": "Python 3",
+          "execution_constraints": {
+            "requires_api": true,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "detour-recherche-python",
+      "kind": "accretions",
+      "prerequisites": [
+        "solveurs"
+      ],
+      "notebooks": [
+        {
+          "path": "Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
+          "title": "Search-03-Informed-Python : Algorithmes de Recherche Informée",
+          "duration_minutes": 60,
+          "kernel": "Python 3",
+          "execution_constraints": {
+            "requires_api": false,
+            "requires_gpu": false,
+            "requires_cloud": false,
+            "requires_wsl": false,
+            "executable_locally": true
+          }
+        }
+      ]
+    }
+  ],
+  "duration_minutes": null,
+  "known_duration_minutes": 1830
+}

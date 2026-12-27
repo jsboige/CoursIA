@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:vllm
+python_sha: e040e0030382d6ce0f7c5292b451a0282e11f1c0
+csharp_sha: 30a3ef9eb06e5d23853b47806d2f2b403815cfa0
+content_python_sha: cd2e530f4da22057584e07cfb950df5a6248e55f537b19a11218d74664c8cc9e
+content_csharp_sha: 7315c82c0129805f022a94b7390eb56e46af50ec8c247850dc26dfa1bd1c5c56
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Automata-02-ExpressionsRegulieres-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 18c5ddccfc26
+  / contenu b980f556922b (attestation scripts/notebook_tools/twin_pairs.d/automata-02-expressionsregulieres/0002-2026-11-27-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

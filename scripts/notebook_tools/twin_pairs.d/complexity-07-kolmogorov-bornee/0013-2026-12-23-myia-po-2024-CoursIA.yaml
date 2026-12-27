@@ -1,0 +1,15 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 93a6ca77c32e867d6e0bf0d4e0a8c57c2bd034af
+csharp_sha: 475b908984486911d41f45961481b2a458544d5d
+content_python_sha: 20347203f5505600a8acf15edae006aa2d642b6a2e63366f54e34c53396da1bf
+content_csharp_sha: 4f4824b273fcbcd5130bb8f7f01fb3db038c585f4d7a04098b1e79028def8d19
+rust_sha: 23c4e0c60e6bdb502d26e7c35241f06a6369af60
+content_rust_sha: 63cb763927ece857f120ada713c5cb48f512d96e7427d3ad8f29a04cb80f6f38
+reason: 'Fusion de main (#34087) dans la branche du pli 1 : les trois jumeaux Complexity-07
+  portent a la fois les reponses repliees de #34087 et la cellule markdown ''La question
+  predictive'' du pli 1 (index 32 Python/Rust, 35 C#, inchange apres la fusion) ;
+  texte identique des trois cotes apres normalisation de la langue du lien vers Compression-06c,
+  cellules de code et sorties inchangees (verifie contre origin/main). --update en
+  DERNIERE operation.'
+audit_kind: manual

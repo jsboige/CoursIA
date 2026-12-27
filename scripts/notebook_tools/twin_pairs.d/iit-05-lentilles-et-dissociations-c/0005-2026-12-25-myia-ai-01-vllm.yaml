@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: ac60d5dd4760ce71e72ff984f535b0f70ee3e8b6
+csharp_sha: 4751b7a7c53cd7aba46a1057fcc9f039c09fc002
+content_python_sha: a1dc817d1b89c726e420ad3a38ddf6b1ff679fb70aa140fad5c577e0fd9b429a
+content_csharp_sha: e1e423294b02776d833cacc7927bffe8364dfa560a691f4e814bf6bd54e8af17
+rust_sha: 79d4c646c97def77199831bf5bdb10687fadbb23
+content_rust_sha: bb98e9304437ba3eecb32da24c29b161c32118ebfd5d24ed66ba0ba42923c525
+reason: 'relu le carnet Rust : audit Hermes IIT-05 (phrase en triple retiree, mesure
+  PP du banc FEP nommee avec ses chiffres) ; Python et C# inchanges'
+audit_kind: manual

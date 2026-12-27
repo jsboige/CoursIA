@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 3279171a05f6d79817fb5cc9c306d5272397399d
+csharp_sha: 19f92c9f3bf2035d27ec49434acba4801967fbca
+content_python_sha: 4ff6e55b2f7ad007631a10af24c153853f3b68ef91852dc54413d369e5031a55
+content_csharp_sha: fd5d93344168a9ee4e015698b216f7277e5db39494d1483a64ea8e77e67be9cc
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [SL-02-KnowledgeBasedLearning-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-02-KnowledgeBasedLearning-Python.ipynb
+  (libellé « Twin Rust », cellules 0,45) ; comparée exactement au blob attesté 7ad709a707e1
+  / contenu a48d5f98caae (attestation scripts/notebook_tools/twin_pairs.d/sl-2-knowledgebasedlearning/0019-2026-12-12-myia-po-2024-CoursIA-3.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

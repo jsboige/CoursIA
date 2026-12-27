@@ -24,11 +24,24 @@ name: notebook-link-render-check
 # README de serie ; delta 0 = PR neutre.
 
 on:
-  pull_request:
-    paths:
-      - 'MyIA.AI.Notebooks/**/README.md'
-      - 'scripts/notebook_tools/check_notebook_link_render.py'
-      - '.github/workflows/notebook-link-render-check.yml'
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#22209, tranche 64) : ce
+  # declencheur est retire, et le garde tourne dans le checkout partage de
+  # `always-on-guards.yml` (`scripts/ci/fast_lane.py`), sous le meme nom de
+  # check-run -- byte-identique a `guard.name`, ne pas renommer l'un sans
+  # l'autre. Les `paths:` retires vivent dans
+  # `scripts/ci/fast_lane_registry.d/tranche64.yaml`.
+  # DELTA DECLARE : le LABEL `notebook-link-render-delta` n'est plus pose ni
+  # retire par la voie rapide (elle ne pose pas de label) ; le signal est le
+  # CORPS DU CHECK-RUN, qui porte le JSON de l'organe -- il contient les DEUX
+  # termes (`head_brut`, `base_brut`), dont le delta se deduit (le workflow
+  # d'origine le calculait dans le shell et le portait par un label signe).
+  # L'ancre reste la souche de la PR : le moteur fournit `{merge_base}` (le
+  # point de branchement), ce que le workflow d'origine calculait lui-meme
+  # (`MERGE_BASE=$(git merge-base origin/main HEAD)`) -- l'organe compare deux
+  # points, donc la tete de `main` y imputerait a la PR l'avance de `main`.
+  # Le rc 2 de l'organe (comparaison Git impossible) devient un `warn_rc` :
+  # l'instrument n'a pas mesure, donc neutre, jamais un echec.
+  # Reste ici : la relance manuelle (`workflow_dispatch`).
   workflow_dispatch: {}
 
 concurrency:
@@ -48,7 +61,21 @@ jobs:
     # pull_request_target en un seul predicat, et les forks PR se font
     # skipper proprement par le checker avant d'atteindre le runner.
     if: ${{ github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # 2026-10-27 (mesure ai-01) : migration vers `ubuntu-latest` par Q35 etape 2
+    # (#17397) -- `scripts/ci/audit_self_hosted_needs.py` certifie ce workflow
+    # comme n'ayant besoin de RIEN qui n'existe que sur le parc local, et le parc
+    # local etait sature PAR SES CHECKOUTS (mesure 00:45Z : 11 des 12 slots
+    # occupes dans `actions/checkout`, 614 runs en file). La garde anti-fork
+    # ci-dessous est CONSERVEE : aucun code de fork ne change de surface.
+    # 2026-10-27 (#22461, phase A) : forme hybride de debordement -- PR
+    # meme-depot ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ;
+    # tout le reste (variable absente ou fausse, forks, push/schedule/
+    # dispatch) retombe sur ubuntu-latest (l'etat du 27/10). Bascule :
+    # `gh variable set CI_OVERFLOW_LOCAL --body true|false --repo jsboige/CoursIA`.
+    # Retour arriere = variable a `false` ou supprimee : routage 100 %
+    # heberge, sans toucher ce fichier. Limite : runs-on se resout a la
+    # creation du job, les runs deja en file ne bougent pas.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     permissions:
       pull-requests: write
     timeout-minutes: 10
@@ -68,44 +95,15 @@ jobs:
         run: |
           set +e
           MERGE_BASE=$(git merge-base origin/main HEAD)
-          # Liste des READMEs de serie modifies par la PR (filtre paths du trigger).
-          mapfile -t PR_READMES < <(git diff --name-only --diff-filter=d "$MERGE_BASE" HEAD -- 'MyIA.AI.Notebooks/**/README.md' | sort -u)
-          n_readmes=${#PR_READMES[@]}
-          pr_brut=0; main_brut=0
-          pr_manque=0; main_manque=0
-          scan_errors=0
-          for readme in "${PR_READMES[@]}"; do
-            [ -z "$readme" ] && continue
-            # Le parent du README dans le repo (le checker a besoin du VRAI chemin
-            # pour resoudre les liens .ipynb relatifs -- le dump dans /tmp casse
-            # la resolution par defaut, d'ou --link-root).
-            readme_dir="$(dirname "$readme")"
-            # Un echec du checker ne compte PAS comme 0 lien : il incremente
-            # scan_errors, sinon le delta peut sous-estimer un +BRUT reel
-            # (#14435 rem. 1 -- zero fabrique par organe muet).
-            # Version PR (HEAD).
-            if git show "HEAD:$readme" > /tmp/_pr_readme.md 2>/dev/null; then
-              if line=$(cd /tmp && python "$GITHUB_WORKSPACE/scripts/notebook_tools/check_notebook_link_render.py" --tracked-only --json /tmp/_pr_readme.md --link-root "$GITHUB_WORKSPACE/$readme_dir" 2>/dev/null \
-                | python -c "import json,sys; t=json.load(sys.stdin)['summary']['totals']; print(t['BRUT'], t['MANQUE'])" 2>/dev/null) && [ -n "$line" ]; then
-                read -r p_brut p_manque <<< "$line"
-                pr_brut=$((pr_brut + p_brut))
-                pr_manque=$((pr_manque + p_manque))
-              else
-                scan_errors=$((scan_errors + 1))
-              fi
-            fi
-            # Version main (merge-base).
-            if git show "$MERGE_BASE:$readme" > /tmp/_main_readme.md 2>/dev/null; then
-              if line=$(cd /tmp && python "$GITHUB_WORKSPACE/scripts/notebook_tools/check_notebook_link_render.py" --tracked-only --json /tmp/_main_readme.md --link-root "$GITHUB_WORKSPACE/$readme_dir" 2>/dev/null \
-                | python -c "import json,sys; t=json.load(sys.stdin)['summary']['totals']; print(t['BRUT'], t['MANQUE'])" 2>/dev/null) && [ -n "$line" ]; then
-                read -r m_brut m_manque <<< "$line"
-                main_brut=$((main_brut + m_brut))
-                main_manque=$((main_manque + m_manque))
-              else
-                scan_errors=$((scan_errors + 1))
-              fi
-            fi
-          done
+          # Chaque inventaire et chaque README sont lus dans leur arbre Git ;
+          # les blobs des carnets eux-mêmes ne sont jamais chargés.
+          pr_brut=0; main_brut=0; pr_manque=0; main_manque=0; n_readmes=0; scan_errors=0
+          if [ -n "$MERGE_BASE" ] && line=$(python "$GITHUB_WORKSPACE/scripts/notebook_tools/check_notebook_link_render.py" --compare-base "$MERGE_BASE" --compare-head HEAD \
+            | python -c "import json,sys; x=json.load(sys.stdin); print(x['head_brut'], x['base_brut'], x['head_manque'], x['base_manque'], x['readmes'], x['scan_errors'])") && [ -n "$line" ]; then
+            read -r pr_brut main_brut pr_manque main_manque n_readmes scan_errors <<< "$line"
+          else
+            scan_errors=1
+          fi
           delta=$((pr_brut - main_brut))
           if [ "$delta" -gt 0 ]; then delta_sign="+"; else delta_sign=""; fi
           manque_delta=$((pr_manque - main_manque))

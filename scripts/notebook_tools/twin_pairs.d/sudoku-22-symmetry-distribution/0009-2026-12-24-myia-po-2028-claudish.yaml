@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: a0b3aeb6814779df3efd09adbf38e034fcd6f10f
+csharp_sha: 7603bed2ec56681b7e8e4876099367dbada01e0d
+content_python_sha: 7fb759ec8b1280ce840b9625bc7dc2f4320222941c93898879d0fb24a1211f66
+content_csharp_sha: 6748b4f3f6111dd5b12454ec6759c476a8b968dfac3c0affdc6e49b9a6ffca15
+reason: 'Relecture de la cellule de synthese des trois carnets contre la section 3
+  et la sortie de la cellule d''audit : huit axes mesures, « solution unique » manquait
+  aux trois enumerations et Python annoncait sept. Seule la cellule 30 change de chaque
+  cote depuis 0008 ; code, sorties et execution_count inchanges, sans nouvelle execution
+  des jumeaux Python et C#.'
+audit_kind: manual

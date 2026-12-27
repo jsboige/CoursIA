@@ -1,0 +1,1613 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/Integrales",
+      "decimal_path": "1.1.6",
+      "depth": 2,
+      "label_fr": "Intégrales — calculer une intégrale de Feynman, et dire ce qu'on a certifié"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/01",
+      "decimal_path": "1.1.6.1",
+      "depth": 3,
+      "label_fr": "L'intégrale triangle scalaire à une boucle — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/01-CSharp",
+      "decimal_path": "1.1.6.2",
+      "depth": 3,
+      "label_fr": "L'intégrale triangle scalaire à une boucle — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/01b",
+      "decimal_path": "1.1.6.3",
+      "depth": 3,
+      "label_fr": "Certifier l'intégrale triangle — arithmétique de boules — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/02",
+      "decimal_path": "1.1.6.4",
+      "depth": 3,
+      "label_fr": "Le diagramme sunrise à masses égales : la sortie des polylogarithmes — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/02-CSharp",
+      "decimal_path": "1.1.6.5",
+      "depth": 3,
+      "label_fr": "Le diagramme sunrise à masses égales : la sortie des polylogarithmes — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/03",
+      "decimal_path": "1.1.6.6",
+      "depth": 3,
+      "label_fr": "La bulle et la première divergence — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/03-CSharp",
+      "decimal_path": "1.1.6.7",
+      "depth": 3,
+      "label_fr": "La bulle et la première divergence — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/04",
+      "decimal_path": "1.1.6.8",
+      "depth": 3,
+      "label_fr": "Le rung elliptique du sunrise — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/Integrales/04-CSharp",
+      "decimal_path": "1.1.6.9",
+      "depth": 3,
+      "label_fr": "Le rung elliptique du sunrise — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+      "path": "sciencescalcul/triangle-scalaire",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "L'intégrale triangle scalaire à une boucle",
+      "label_en": "The one-loop scalar triangle integral",
+      "definition_fr": "Le carnet calcule une intégrale de Feynman, le triangle scalaire à une boucle en dimension 4 euclidienne, par trois voies de calcul contrôlées, puis identifie la forme fermée d'une famille isocèle sans inventer de constante : une certification numérique haute précision, qui n'est pas une preuve.",
+      "definition_en": "The notebook computes one Feynman integral, the one-loop scalar triangle in Euclidean dimension 4, by three checked computation routes, then identifies the closed form of an isosceles family without inventing a constant: a high-precision numerical certification, which is not a proof.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "834aa0d0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "e68885bf-4f4e-5ef8-aa90-5ffb993276be",
+      "path": "sciencescalcul/triangle-scalaire/triangle-cadre-parametrisation-feynman-delta",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Paramétrisation de Feynman du triangle scalaire",
+      "label_en": "Feynman parametrization of the scalar triangle",
+      "definition_fr": "Le carnet dérive la représentation paramétrique : C0 = J/(16π²), avec J l'intégrale sur le simplexe de 1/Δ, Δ = α x1 x2 + γ x1 x3 + β x2 x3, où α, β, γ sont les carrés des moments externes. Un triplet est réalisable si |√α − √β| ≤ √γ ≤ √α + √β ; l'intégrande ne diverge qu'aux trois coins, et reste intégrable.",
+      "definition_en": "The notebook derives the parametric representation: C0 = J/(16π²), with J the simplex integral of 1/Δ, Δ = α x1 x2 + γ x1 x3 + β x2 x3, where α, β, γ are the squared external momenta. A triple is realizable if |√α − √β| ≤ √γ ≤ √α + √β; the integrand diverges only at the three corners, and stays integrable.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "32d95fba"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "4439a42c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460"
+      ],
+      "matches": []
+    },
+    {
+      "id": "767f0378-68cb-5e0e-8198-9237f95a958a",
+      "path": "sciencescalcul/triangle-scalaire/triangle-voies-a-b-simplexe-rectangle",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Voies A et B : du simplexe au rectangle (u, v)",
+      "label_en": "Routes A and B: from the simplex to the (u, v) rectangle",
+      "definition_fr": "Voie A : deux quadratures imbriquées sur le simplexe, car mpmath refuse les bornes callables. Voie B : la substitution x2 = uv, x3 = u(1−v) (jacobien u) ramène le simplexe sur le carré unité, et le facteur (1−u) factorise la singularité du coin x1 → 0. Leçon : changer de coordonnées avant de régler l'algorithme.",
+      "definition_en": "Route A: two nested quadratures over the simplex, because mpmath rejects callable bounds. Route B: the substitution x2 = uv, x3 = u(1−v) (Jacobian u) maps the simplex to the unit square, and the factor (1−u) factorizes the corner singularity x1 → 0. Lesson: change coordinates before tuning the algorithm.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "6f86b164"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "45a2c77b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "e68885bf-4f4e-5ef8-aa90-5ffb993276be"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ff18349-e6f1-5069-a356-c7f1c298eccb",
+      "path": "sciencescalcul/triangle-scalaire/triangle-voie-c-integration-analytique-micro-controle",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Voie C : intégration analytique en v, micro-contrôle",
+      "label_en": "Route C: analytic integration in v, micro-check",
+      "definition_fr": "En (u, v), le dénominateur D(u, v) = C + Bv − Av² est une quadratique : ses racines r± encadrent [0, 1] et des éléments simples donnent l'intégrale en v, logarithmique ; une seule quadrature reste, en u. À u = 0,37, une quadrature directe en v contrôle cette formule, localement : pas pour tout u.",
+      "definition_en": "In the (u, v) frame the denominator D(u, v) = C + Bv − Av² is a quadratic: its roots r± bracket [0, 1], and partial fractions give the v-integral in logarithmic form, leaving a single quadrature, in u. At u = 0.37 a direct quadrature in v checks this formula locally: not for every u.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "746a06e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "39ccac19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-015"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "e68885bf-4f4e-5ef8-aa90-5ffb993276be",
+        "767f0378-68cb-5e0e-8198-9237f95a958a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f3e3c441-b677-514f-bc13-d6c263449a0d",
+      "path": "sciencescalcul/triangle-scalaire/triangle-independance-des-voies",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Indépendance des voies et portée de l'accord",
+      "label_en": "Independence of the routes and the scope of agreement",
+      "definition_fr": "Les voies A, B et C, parties de la même représentation de Feynman, ne sont pas indépendantes : leur accord détecte les erreurs de mise en œuvre, pas une erreur de paramétrisation commune. Le micro-contrôle et la reconnaissance de constantes portent sur l'objet ; la symétrie de J en (α, β, γ) est vérifiée.",
+      "definition_en": "Routes A, B and C start from the same Feynman representation and are therefore not independent: their agreement detects implementation errors, not a common parametrization error. The micro-check and the constant recognition bear on the object itself; the symmetry of J in (α, β, γ) is verified.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "cb0dbcc2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "317d0a14"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "767f0378-68cb-5e0e-8198-9237f95a958a",
+        "8ff18349-e6f1-5069-a356-c7f1c298eccb"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "6d71919c-0506-588a-90e2-898b2e273651",
+      "path": "sciencescalcul/triangle-scalaire/triangle-anneau-declare-forme-fermee-isocele",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Identification à anneau déclaré et forme fermée isocèle",
+      "label_en": "Identification in a declared ring and the isosceles closed form",
+      "definition_fr": "Avant la recherche, le carnet déclare l'anneau des constantes admises et valide l'outil de la fonction de Clausen, Cl2(ψ) = Σ sin(kψ)/k². Sur la famille isocèle α = β = 1, γ = 2 − 2 cos ψ, il identifie et certifie J = 2 Cl2(ψ)/sin ψ : ~38 chiffres sur six angles, cas exacts 2G à 90° et (4/√3) Cl2(π/3) à 60°.",
+      "definition_en": "The notebook declares beforehand the ring of constants and validates the tool computing the Clausen function Cl2(ψ) = Σ sin(kψ)/k². On the isosceles family α = β = 1, γ = 2 − 2 cos ψ, it identifies and certifies J = 2 Cl2(ψ)/sin ψ: ~38 digits on six angles, exact cases 2G at 90° and (4/√3) Cl2(π/3) at 60°.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "d6d67479"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "7f299c1a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-020"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "e68885bf-4f4e-5ef8-aa90-5ffb993276be",
+        "8ff18349-e6f1-5069-a356-c7f1c298eccb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ec0659c2-a7aa-5668-adc9-d118bd5e7ec2",
+      "path": "sciencescalcul/triangle-scalaire/triangle-controle-negatif-point-aveugle",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Contrôle négatif qui mord, et point aveugle",
+      "label_en": "A negative control that bites, and its blind spot",
+      "definition_fr": "Même formule, mauvais appariement γ = 2 + 2 cos ψ : le contrôle doit échouer, et il mord (écarts relatifs 1/3 et 1/2 aux angles non autoduaux). À 90°, les deux appariements coïncident : un contrôle à un seul point serait passé. Un contrôle positif doit prouver qu'il peut échouer, et sur plusieurs points.",
+      "definition_en": "The notebook applies the same formula to the wrong pairing γ = 2 + 2 cos ψ: the check must fail, and it bites (relative gaps 1/3 and 1/2 at the non-self-dual angles). At 90° the two pairings coincide: a single-point check would have passed. A positive check must prove it can fail, and at several points.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "63bc22c9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "7f299c1a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-024"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "13dc5975-ce0b-50b5-9543-f27a3e152a86",
+      "path": "sciencescalcul/triangle-scalaire/triangle-arithmetique-portee-certifie",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Portée de « certifié » et arithmétique du jumeau C#",
+      "label_en": "Scope of a certified result and the arithmetic of the C# twin",
+      "definition_fr": "« Certifié » signifie ici un accord inter-routes à la précision de travail et une identification stable, non des bornes rigoureuses : la forme fermée est identifiée, pas dérivée. Le jumeau C# calcule sur BigInteger à échelle fixe de 112 décimales, et son socle se contrôle lui-même avant usage.",
+      "definition_en": "Certified here means inter-route agreement at working precision and a stable identification, not rigorous bounds: the closed form is identified, not derived. The C# twin computes on BigInteger at a fixed scale of 112 decimals, and its base checks itself before use.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb",
+          "cell_id": "4401c884"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "g37-lecture-socle"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb",
+          "cell_id": "cell-025"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "f3e3c441-b677-514f-bc13-d6c263449a0d",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+      "path": "sciencescalcul/sunrise-masses-egales",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Le diagramme sunrise à masses égales",
+      "label_en": "The equal-mass sunrise diagram",
+      "definition_fr": "Le carnet étudie le diagramme sunrise : trois propagateurs de masse égale, deux boucles, en dimension d = 2 euclidienne où il est fini (en d = 4 il est divergent). C'est le plus petit graphe de Feynman qui voie les courbes elliptiques — l'exemple standard d'entrée dans le monde elliptique.",
+      "definition_en": "The notebook studies the sunrise diagram: three propagators of equal mass, two loops, in Euclidean dimension d = 2 where it is finite (in d = 4 it is divergent). It is the smallest Feynman graph to see elliptic curves, the standard example of entry into the elliptic world.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "507b2fd7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "8c6cd0ab"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "43f45667-a863-5e51-9537-8b8fb44862a1",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-representation-parametrique-symanzik",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Polynômes de Symanzik et représentation paramétrique",
+      "label_en": "Symanzik polynomials and the parametric representation",
+      "definition_fr": "Deux boucles, trois propagateurs : les polynômes de Symanzik sont U = x1 x2 + x1 x3 + x2 x3 et F = (x1 + x2 + x3) U + s x1 x2 x3, le même U que le triangle ; leurs degrés d'homogénéité sont contrôlés. En d = 2 les exposants valent 1 et 0 : I(s) est l'intégrale sur le simplexe de 1/(U + s x1 x2 x3).",
+      "definition_en": "Two loops, three propagators: the Symanzik polynomials are U = x1 x2 + x1 x3 + x2 x3 and F = (x1 + x2 + x3) U + s x1 x2 x3, the same U as the triangle; their homogeneity degrees are checked. In d = 2 the exponents equal 1 and 0: I(s) is the simplex integral of 1/(U + s x1 x2 x3).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "1d6458bd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "f7d69636"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "811f97be"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "e68885bf-4f4e-5ef8-aa90-5ffb993276be"
+      ],
+      "matches": []
+    },
+    {
+      "id": "89224dec-c08a-52bb-8666-e1f89eee9a6b",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-voies-a-b-quadratures",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Voies A et B : du simplexe au carré unité",
+      "label_en": "Routes A and B: from the simplex to the unit square",
+      "definition_fr": "Voie A : deux quadratures imbriquées sur le simplexe, la borne intérieure dépendant de x1. Voie B : la substitution x2 = uv, x3 = u(1−v) ramène le simplexe sur le carré unité, avec x1 x2 x3 = u²(1−u) v(1−v). En C#, une règle unique ne suffit pas : panneaux dyadiques et changement trigonométrique adoucissent les coins.",
+      "definition_en": "Route A: two nested quadratures over the simplex, the inner bound depending on x1. Route B: the substitution x2 = uv, x3 = u(1−v) maps the simplex to the unit square, with x1 x2 x3 = u²(1−u) v(1−v). In C#, a single rule does not suffice: dyadic panels and a trigonometric change soften the corners.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "6ad6f4ab"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "4d2acdf5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "0243d3b2"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "43f45667-a863-5e51-9537-8b8fb44862a1",
+        "767f0378-68cb-5e0e-8198-9237f95a958a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9f3f6aa5-178d-5ae5-9019-e83fbad4a4c5",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-ancre-s-zero-verite-plantee",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Ancre s = 0 : planted truth",
+      "label_en": "The s = 0 anchor: planted truth",
+      "definition_fr": "À s = 0, F = U : l'intégrale retombe sur le triangle du carnet 01, I(0) = J(1,1,1) = (4/√3) Cl2(π/3). Cette planted truth est connue avant toute quadrature ; l'ancre, indépendante, contrôle la paramétrisation commune aux quatre voies à s nul. Le terme en s y disparaît : l'accord Cheng–Wu / simplexe à s = 9 le contrôle.",
+      "definition_en": "At s = 0, F = U: the integral returns to the triangle of notebook 01, I(0) = J(1,1,1) = (4/√3) Cl2(π/3). This planted truth is known before any quadrature; the independent anchor controls the parametrization shared by the four routes at s = 0. The s-term vanishes there: the Cheng–Wu / simplex agreement at s = 9 controls it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "0bd41c8f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "6885efe2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "edb65c2a"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "43f45667-a863-5e51-9537-8b8fb44862a1",
+        "89224dec-c08a-52bb-8666-e1f89eee9a6b",
+        "a394c7f9-a41f-5d48-a92e-998c785fd7ca",
+        "e68885bf-4f4e-5ef8-aa90-5ffb993276be",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "a394c7f9-a41f-5d48-a92e-998c785fd7ca",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-theoreme-cheng-wu",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Théorème de Cheng–Wu",
+      "label_en": "The Cheng–Wu theorem",
+      "definition_fr": "Le théorème de Cheng–Wu fixe un paramètre de Feynman à 1 et intègre les autres sur [0, ∞), la valeur étant inchangée : avec x3 = 1, I(s) a des bornes constantes sur un domaine non borné — une paramétrisation différente. Le jumeau C# revient au carré unité par a = 1/(1+x1), b = 1/(1+x2) et deux triangles de Duffy.",
+      "definition_en": "The Cheng–Wu theorem fixes one Feynman parameter to 1 and integrates the others over [0, ∞), the value being unchanged: with x3 = 1, I(s) has constant bounds on an unbounded domain, a genuinely different parametrization. The C# twin returns to the unit square with a = 1/(1+x1), b = 1/(1+x2) and two Duffy triangles.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "e45527b4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "810dc38b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "f51d9fdd"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "43f45667-a863-5e51-9537-8b8fb44862a1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1d295fa4-ca32-55c2-ae9c-bc27a3f517fb",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-coordonnees-hyperboliques-facteur-deux",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Coordonnées hyperboliques et facteur 2",
+      "label_en": "Hyperbolic coordinates and the factor 2",
+      "definition_fr": "Dans la forme Cheng–Wu, x1 = r e^θ, x2 = r e^(−θ) (jacobien 2r) rendent F quadratique en cosh θ. Piège : θ ≥ 0 ne couvre que la moitié du domaine ; la symétrie x1 ↔ x2 autorise θ ∈ [0, ∞) avec facteur 2, ou θ ∈ R avec 2r. Un contrôle à un seul point aurait laissé passer un facteur 2 silencieux.",
+      "definition_en": "In the Cheng–Wu form, x1 = r e^θ, x2 = r e^(−θ) (Jacobian 2r) make F quadratic in cosh θ. Pitfall: θ ≥ 0 covers only half the domain; the symmetry x1 ↔ x2 allows θ ∈ [0, ∞) with a factor 2, or θ ∈ R with 2r. A single-point check would have let a silent factor 2 through.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "2f7d016c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "70384d36"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "5b1d5b6c"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "a394c7f9-a41f-5d48-a92e-998c785fd7ca",
+        "89224dec-c08a-52bb-8666-e1f89eee9a6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6b7e9eb8-414b-5cad-a66b-162d0595ce25",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-structure-elliptique-quartique",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Structure elliptique : la quartique en r",
+      "label_en": "Elliptic structure: the quartic in r",
+      "definition_fr": "t = cosh θ ramène l'intégrande à deux pôles (t − t1)(t − t2) sur √(t² − 1), que u = tanh(θ/2) rationalise : l'intégrale en θ est élémentaire. L'elliptique vit dans l'intégrale sur r, où les pôles se collent sur la quartique r⁴ − (4s + 2) r² + 1, courbe de genre 1 : le genre naît du nombre de boucles, pas des masses.",
+      "definition_en": "t = cosh θ brings the integrand to two poles (t − t1)(t − t2) over √(t² − 1), which u = tanh(θ/2) rationalizes: the θ-integral is elementary. The elliptic lives in the integral over r, where the poles collide on the quartic r⁴ − (4s + 2) r² + 1, a genus-1 curve: genus comes from the number of loops, not from masses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "f463ba43"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "11b68915"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "1d295fa4-ca32-55c2-ae9c-bc27a3f517fb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a7044e48-18e1-528c-b4a1-30ed8f753658",
+      "path": "sciencescalcul/sunrise-masses-egales/sunrise-masses-egales-refus-forme-fermee",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Famille I(s) : refus d'une forme fermée",
+      "label_en": "The I(s) family: refusal of a closed form",
+      "definition_fr": "I(s) est décroissante ; rien ne se passe à s = 9 sur la section euclidienne. Deux hypothèses sont testées : I(s) = A K(k(s)), à A constant, et I(s) ~ c s^(−1/3). A dérive, c ne converge pas — refus documenté : « pas de forme fermée identifiée ». La voie D a établi la nature elliptique, pas la valeur fermée.",
+      "definition_en": "I(s) is decreasing; nothing happens at s = 9 on the Euclidean section. Two hypotheses are tested: I(s) = A K(k(s)) with A constant, and I(s) ~ c s^(−1/3). A drifts, c does not converge — a documented refusal: no closed form identified. Route D established the elliptic nature, not the closed value.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "97b32dfc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "e8ffd65b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb",
+          "cell_id": "07ed90ed"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb",
+          "cell_id": "30af2727"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "89224dec-c08a-52bb-8666-e1f89eee9a6b",
+        "6b7e9eb8-414b-5cad-a66b-162d0595ce25",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "004a1423-8f20-5052-809c-bf965fb65d01",
+      "path": "sciencescalcul/bulle-premiere-divergence",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "La bulle et la première divergence",
+      "label_en": "The bubble and the first divergence",
+      "definition_fr": "La bulle à deux propagateurs en d = 4, B(Λ) = ∫_{|k|<Λ} d⁴k/(k²(k−p)²), est le plus petit graphe dont l'intégrale diverge. Le carnet mesure cette divergence — coefficient de ln Λ² et constante finie, chacun ancré dans une planted truth — puis la régularise par soustraction à une échelle µ.",
+      "definition_en": "The two-propagator bubble in d = 4, B(Λ) = ∫_{|k|<Λ} d⁴k/(k²(k−p)²), is the smallest graph whose integral diverges. The notebook measures this divergence — coefficient of ln Λ² and finite constant, each anchored in a planted truth — then regularises it by subtraction at a scale µ.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "b3c1fd7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "426224c9-81b0-5af3-801e-c1a1f40baa1e",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-comptage-puissances-premiere-divergence",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Comptage de puissances et première divergence",
+      "label_en": "Power counting and the first divergence",
+      "definition_fr": "En d = 4, le comptage de puissances vaut 4 − 2×3 = −2 au triangle, et −2 encore au sunrise en d = 2 ; à la bulle, à deux propagateurs, il passe à 4 − 2×2 = 0. L'intégrande décroît comme 1/k⁴, la dimension même du volume : l'intégrale croît comme ln Λ², et le comptage prédit B(Λ) = π²(ln Λ² + c) + O(1/Λ²).",
+      "definition_en": "In d = 4, power counting gives 4 − 2×3 = −2 for the triangle, and −2 again for the sunrise in d = 2; for the two-propagator bubble it reaches 4 − 2×2 = 0. The integrand decays like 1/k⁴, the very dimension of the volume: the integral grows like ln Λ², and power counting predicts B(Λ) = π²(ln Λ² + c) + O(1/Λ²).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "b3c1fd7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "54826a28"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ad05b8e-509f-5afa-9cbd-b574e030b334",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-mesure-sphere-s3",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Mesure de la sphère S³",
+      "label_en": "Measure of the sphere S³",
+      "definition_fr": "En quatre dimensions, d⁴k = k³ dk dΩ₃ et, la sphère unité étant paramétrée par l'angle ψ entre k et p, dΩ₃ = sin²ψ dψ dΩ₂ ; comme ∫dΩ₂ = 4π, l'aire de S³ vaut 4π∫₀^π sin²ψ dψ = 2π². Elle est vérifiée par quadrature avant tout usage : c'est la planted truth de la mesure, dont toute la suite dépend.",
+      "definition_en": "In four dimensions d⁴k = k³ dk dΩ₃ and, the unit sphere being parametrised by the angle ψ between k and p, dΩ₃ = sin²ψ dψ dΩ₂; since ∫dΩ₂ = 4π, the area of S³ is 4π∫₀^π sin²ψ dψ = 2π². It is checked by quadrature before any use: the planted truth of the measure, on which everything downstream depends.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "49df9b76"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "5fe4bdf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-001"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1f43981c-3691-52f6-a033-ab3771a8e4de",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-forme-fermee-feynman",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Forme fermée par paramètre de Feynman",
+      "label_en": "Closed form by Feynman parameter",
+      "definition_fr": "L'identité 1/(AB) = ∫₀¹ dx/(xA + (1−x)B)², avec A = k² et B = (k−p)², donne après complétion du carré 1/(k²(k−p)²) = ∫₀¹ dx/((k − (1−x)p)² + Δ)², où Δ = x(1−x)p². L'intégrale radiale est exacte : ∫₀^Λ k³dk/(k²+Δ)² = ½[ln((Λ²+Δ)/Δ) + Δ/(Λ²+Δ) − 1].",
+      "definition_en": "The identity 1/(AB) = ∫₀¹ dx/(xA + (1−x)B)², with A = k² and B = (k−p)², gives after completing the square 1/(k²(k−p)²) = ∫₀¹ dx/((k − (1−x)p)² + Δ)², where Δ = x(1−x)p². The radial integral is exact: ∫₀^Λ k³dk/(k²+Δ)² = ½[ln((Λ²+Δ)/Δ) + Δ/(Λ²+Δ) − 1].",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "fb811e2e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "e91e6b46"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "8ad05b8e-509f-5afa-9cbd-b574e030b334",
+        "e68885bf-4f4e-5ef8-aa90-5ffb993276be"
+      ],
+      "matches": []
+    },
+    {
+      "id": "21f645e8-f7cf-5297-8ad1-c74916195024",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-voie-directe-coin-kp",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Voie directe et quadrature sur le coin k = p",
+      "label_en": "Direct route and quadrature across the corner k = p",
+      "definition_fr": "La voie directe, sans paramètre de Feynman, intègre l'intégrande d'origine sur ψ puis sur k ; l'intégrande radial vaut 2π²k/max(k², p²), continu mais anguleux en k = p. Une quadrature qui enjambe ce point non lisse ne converge pas : il faut séparer le coin, dans la variable t = tan(ψ/2) où l'intégrande est fini. La note du jumeau C# nuance la phrase : un plateau dû au placement des nœuds n'exclut pas la convergence quand le pas tend vers zéro.",
+      "definition_en": "The direct route uses no Feynman parameter: it integrates the integrand over ψ then over k; the radial integrand is 2π²k/max(k², p²), continuous but kinked at k = p. A quadrature straddling this non-smooth point does not converge: the corner must be split, in the variable t = tan(ψ/2) where the integrand is finite. The C# twin's note qualifies that sentence: a plateau due to node placement does not rule out convergence as the step tends to zero.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "14ece6dc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "3a1c9f47"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "4a4cf048"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "8ad05b8e-509f-5afa-9cbd-b574e030b334"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b6c27b25-cafd-5bda-b0a2-04ebf5f500a8",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-divergence-mesuree-planted-truths",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Divergence mesurée : coefficient et constante finie",
+      "label_en": "Measured divergence: coefficient and finite constant",
+      "definition_fr": "La différence B(10Λ) − B(Λ), divisée par ln 100, isole le coefficient de ln Λ² sans connaissance de la constante : π². La constante finie vaut π², ancrée dans ∫₀¹ ln(1/(x(1−x))) dx = 2, une intégrale calculable à la main. L'anneau des constantes {π, ln 2, γ_E, ln 4π} est déclaré avant toute recherche de relation.",
+      "definition_en": "The difference B(10Λ) − B(Λ), divided by ln 100, isolates the coefficient of ln Λ² without knowledge of the constant: π². The finite constant is π² too, anchored in ∫₀¹ ln(1/(x(1−x))) dx = 2, an integral computable by hand. The ring of constants {π, ln 2, γ_E, ln 4π} is declared before any search.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "ae709d33"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "73faf22b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "64f1c2d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "a66c1585"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "f6a85049"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "426224c9-81b0-5af3-801e-c1a1f40baa1e",
+        "1f43981c-3691-52f6-a033-ab3771a8e4de",
+        "21f645e8-f7cf-5297-8ad1-c74916195024",
+        "6d71919c-0506-588a-90e2-898b2e273651",
+        "9f3f6aa5-178d-5ae5-9019-e83fbad4a4c5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "5dec3108-e81d-5196-be9b-882bea09a336",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-artefact-contre-residu-loi-echelle",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Artefact constant contre résidu en 1/Λ²",
+      "label_en": "Constant artefact versus 1/Λ² residual",
+      "definition_fr": "Une boule dure ne commute pas au décalage de la forme fermée : son résidu R(Λ) = B_fermé(Λ) − π²(ln Λ² + 1) décroît en 1/Λ², de coefficient π²/3 — deux contributions p²/(6Λ²), une par propagateur. L'artefact de quadrature du coin, du même ordre à Λ = 64, ne bouge pas avec Λ : leur loi d'échelle les sépare.",
+      "definition_en": "A hard ball does not commute with the shift of the closed form: its residual R(Λ) = B_fermé(Λ) − π²(ln Λ² + 1) decays as 1/Λ², with coefficient π²/3 — two contributions p²/(6Λ²), one per propagator. The corner's quadrature artefact, same order at Λ = 64, does not move with Λ: their scaling law separates them.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "fb811e2e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "73faf22b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "16493a2f"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "1f43981c-3691-52f6-a033-ab3771a8e4de",
+        "21f645e8-f7cf-5297-8ad1-c74916195024",
+        "b6c27b25-cafd-5bda-b0a2-04ebf5f500a8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7805aef9-93e2-5246-9b71-b9b0e9add5c5",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-regularisation-soustractive",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Régularisation soustractive et différence de schéma",
+      "label_en": "Subtractive regularisation and scheme difference",
+      "definition_fr": "On soustrait le divergent à une échelle µ : B_R(µ²) = lim_{Λ→∞} [B(Λ) − π² ln(Λ²/µ²)] = π²(1 + ln µ²), limite qui dépend de l'échelle — la première quantité qui « court ». La partie finie F = π² ne contient ni γ_E ni ln 4π, constantes de la régularisation dimensionnelle : différence de schéma, pas contradiction.",
+      "definition_en": "One subtracts the divergence at a scale µ: B_R(µ²) = lim_{Λ→∞} [B(Λ) − π² ln(Λ²/µ²)] = π²(1 + ln µ²), a limit that depends on the scale — the first quantity that « runs ». The finite part F = π² contains neither γ_E nor ln 4π, constants of dimensional regularisation: a scheme difference, not a contradiction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "bc5928cc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "73faf22b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-Python.ipynb",
+          "cell_id": "77609cb2"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "b6c27b25-cafd-5bda-b0a2-04ebf5f500a8",
+        "1f43981c-3691-52f6-a033-ab3771a8e4de"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d6f6fc5e-cd7a-5a12-bd45-c2cd7df656cd",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-csharp-quadrature-tanh-sinh",
+      "decimal_path": "3.8",
+      "depth": 1,
+      "label_fr": "Quadrature tanh–sinh en double (jumeau C#)",
+      "label_en": "tanh–sinh quadrature in double (C# twin)",
+      "definition_fr": "Le jumeau C# quadre par la règle tanh–sinh : u ∈ [−4, 4], 2m+1 nœuds ; f reçoit ses deux distances aux bords, gardées séparément pour que la petite ne disparaisse pas, et la somme est compensée. En double, ces quadratures sont comparées au seuil absolu déclaré de 10⁻¹⁰, sans assimilation à la précision de mpmath.",
+      "definition_en": "The C# twin integrates with the tanh–sinh rule: u ∈ [−4, 4], 2m+1 nodes; f receives its two distances to the ends, kept separately so that the small one does not vanish, and the sum is compensated. In double, they are compared with the declared absolute threshold 10⁻¹⁰, without assimilation to mpmath precision.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-029"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9a5ab571-bc33-58b2-be9f-a693ea93ad66",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-csharp-forme-fermee-echelle-fixe",
+      "decimal_path": "3.9",
+      "depth": 1,
+      "label_fr": "Forme fermée en BigInteger à échelle fixe (jumeau C#)",
+      "label_en": "Closed form in fixed-scale BigInteger (C# twin)",
+      "definition_fr": "Le jumeau C# évalue la forme fermée en BigInteger à échelle fixe 10^60 : π par la formule de Machin, ln par 2 atanh((y−1)/(y+1)), et la correction du crochet de Feynman développée en série, le moment de [x(1−x)]^n valant (n!)²/(2n+1)!. L'échelle sert au calcul ; elle ne garantit pas la précision des citations.",
+      "definition_en": "The C# twin evaluates the closed form in BigInteger at fixed scale 10^60: π by Machin's formula, ln by 2 atanh((y−1)/(y+1)), and the correction to the Feynman bracket expanded as a series, the moment of [x(1−x)]^n being (n!)²/(2n+1)!. The scale serves the computation and guarantees no precision of the quoted values.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-029"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "1f43981c-3691-52f6-a033-ab3771a8e4de",
+        "d6f6fc5e-cd7a-5a12-bd45-c2cd7df656cd"
+      ],
+      "matches": []
+    },
+    {
+      "id": "74bff57d-af49-570e-b76e-12c7d3a7486a",
+      "path": "sciencescalcul/bulle-premiere-divergence/bulle-csharp-attestation-parite",
+      "decimal_path": "3.10",
+      "depth": 1,
+      "label_fr": "Attestation de parité et raffinement du maillage (jumeau C#)",
+      "label_en": "Parity attestation and mesh refinement (C# twin)",
+      "definition_fr": "Les valeurs de référence du jumeau C# sont des citations de la sortie Python, jamais des résultats C# ; un seuil déclaré ne constitue pas une mesure. À précision double fixe, le contrôle se fait en divisant le pas par deux : la différence entre deux maillages mesure la sensibilité au raffinement.",
+      "definition_en": "The C# twin's reference values are quotations of the Python output, never C# results; a declared threshold is not a measurement. At fixed double precision the check is done by halving the step: the difference between two meshes measures the sensitivity to refinement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-029"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-03-Bulle-Premiere-Divergence-CSharp.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "004a1423-8f20-5052-809c-bf965fb65d01",
+        "21f645e8-f7cf-5297-8ad1-c74916195024"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+      "path": "sciencescalcul/sunrise-elliptique-rung",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "Le rung elliptique du sunrise",
+      "label_en": "The elliptic rung of the sunrise",
+      "definition_fr": "Le carnet revient au sunrise en d = 2 et exhibe sa courbe elliptique sans la recopier d'une référence : à un paramètre de Feynman fixé, l'intégrale interne se fait en fonctions élémentaires, et ce qui reste vit sur la racine d'une quartique y² = b(χ)c(χ). Le classement BootLoops y franchit son premier rang.",
+      "definition_en": "The notebook returns to the sunrise in d = 2 and exhibits its elliptic curve instead of copying it from a reference: at fixed Feynman parameter the inner integral is elementary, and what remains lives on the root of a quartic y² = b(χ)c(χ). The BootLoops classification there crosses its first rung.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "f7e35271"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "d7ebadf4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [
+        "3e09a30d-7ab5-5639-8bd8-083ef3cecbcb",
+        "43f45667-a863-5e51-9537-8b8fb44862a1",
+        "89224dec-c08a-52bb-8666-e1f89eee9a6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "77df3618-15a8-57c6-a641-0f63668631e4",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-voie-interne-artanh",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Voie interne : changement de variables et formule en artanh",
+      "label_en": "Inner route: change of variables and artanh formula",
+      "definition_fr": "Fixer x₃ = χ, x₁ = x(1−χ), x₂ = (1−x)(1−χ), de jacobien (1−χ) dx dχ, ramène le dénominateur à (1−χ)[χ + b(χ) x(1−x)], avec b(χ) = (1−χ)(1 + sχ) : le facteur (1−χ) s'annule et I(s) = ∫₀¹ dχ ∫₀¹ dx/(χ + b(χ) x(1−x)). Avec c = b + 4χ, l'intégrale interne vaut (4/√(bc)) artanh(√(b/c)).",
+      "definition_en": "Setting x₃ = χ, x₁ = x(1−χ), x₂ = (1−x)(1−χ), with Jacobian (1−χ) dx dχ, brings the denominator to (1−χ)[χ + b(χ) x(1−x)], with b(χ) = (1−χ)(1 + sχ): the factor (1−χ) cancels and I(s) = ∫₀¹ dχ ∫₀¹ dx/(χ + b(χ) x(1−x)). With c = b + 4χ, the inner integral equals (4/√(bc)) artanh(√(b/c)).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "80e8a9d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "fb8a9066"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "43f45667-a863-5e51-9537-8b8fb44862a1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "86354aff-612a-5237-b209-9309070898a0",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-courbe-quartique-genre-1",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "La courbe elliptique du sunrise : quartique de genre 1",
+      "label_en": "The elliptic curve of the sunrise: genus-1 quartic",
+      "definition_fr": "I(s) = ∫₀¹ 4 artanh(√(b/c)) dχ/y, avec y² = b(χ)c(χ) : une intégrale de log contre la différentielle de première espèce de la courbe. b a les racines 1 et −1/s, c les racines r± = ((3+s) ± √((s+1)(s+9)))/(2s) : quatre racines réelles distinctes pour s > 0, une quartique de genre 1, en forme de Jacobi.",
+      "definition_en": "I(s) = ∫₀¹ 4 artanh(√(b/c)) dχ/y, with y² = b(χ)c(χ): an integral of a log against the first-kind differential of the curve. b has roots 1 and −1/s, c the roots r± = ((3+s) ± √((s+1)(s+9)))/(2s): four distinct real roots for s > 0, a quartic of genus 1, in Jacobi form.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "80e8a9d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "2e75c8f1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "77df3618-15a8-57c6-a641-0f63668631e4"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b42d5909-575e-5b29-a9a6-8dc6255232b2",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-degenerescences-pointe",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Dégénérescences de la courbe : s → 0 et s → ∞",
+      "label_en": "Degenerations of the curve: s → 0 and s → ∞",
+      "definition_fr": "En s → 0, la racine −1/s s'échappe à l'infini, la quartique perd un facteur et le genre tombe à 0 : le monde elliptique se réduit au monde du dilogarithme, l'ancre I(0) y vit à la frontière. En s → ∞, les deux racines négatives se collisionnent en 0, d'un écart en 4/s² : la pointe (cusp) de la famille.",
+      "definition_en": "As s → 0, the root −1/s escapes to infinity, the quartic loses a factor and the genus drops to 0: the elliptic world reduces to the dilogarithm world, the anchor I(0) lives there on the border. As s → ∞, the two negative roots collide at 0, with a gap in 4/s²: the cusp of the family.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "2e75c8f1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "a71d37a8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-005"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "86354aff-612a-5237-b209-9309070898a0",
+        "9f3f6aa5-178d-5ae5-9019-e83fbad4a4c5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9ff70d58-953d-5507-8961-0fc4de4cd082",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-periodes-cycles-reels",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Périodes ψ₁ et ψ₂ des deux cycles réels",
+      "label_en": "Periods ψ₁ and ψ₂ of the two real cycles",
+      "definition_fr": "Avec les racines triées e₁ < e₂ < e₃ < e₄, les deux cycles réels se lisent là où bc garde un signe : ψ₁ = ∫_{e₂}^{e₃} dχ/√(bc), ψ₂ = ∫_{e₁}^{e₂} dχ/√(−bc). La substitution χ = m + h sin θ donne dχ/√((χ−lo)(hi−χ)) = dθ : la singularité 1/√ des bouts disparaît ; sans elle, la quadrature ne rend pas le bon rapport.",
+      "definition_en": "With the roots sorted e₁ < e₂ < e₃ < e₄, the two real cycles are read where bc keeps a sign: ψ₁ = ∫_{e₂}^{e₃} dχ/√(bc), ψ₂ = ∫_{e₁}^{e₂} dχ/√(−bc). The substitution χ = m + h sin θ gives dχ/√((χ−lo)(hi−χ)) = dθ: the 1/√ singularity at the ends disappears; without it, quadrature does not return the right ratio.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "c918dbf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "49dd144b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "86354aff-612a-5237-b209-9309070898a0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "993ac856-edd5-5488-87c5-a3f3f6918137",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-reduction-legendre-module",
+      "decimal_path": "4.5",
+      "depth": 1,
+      "label_fr": "Réduction de Legendre et module k² par birapport des racines",
+      "label_en": "Legendre reduction and modulus k² by cross-ratio of the roots",
+      "definition_fr": "La réduction de Legendre d'une quartique à quatre racines réelles relie les deux périodes au module k² = (e₄−e₃)(e₂−e₁)/((e₄−e₂)(e₃−e₁)) : ψ₁/ψ₂ = K(1−k²)/K(k²). Le module k² se mesure aussi directement par birapport des racines : deux voies indépendantes pour le même nombre.",
+      "definition_en": "The Legendre reduction of a quartic with four real roots relates the two periods through the modulus k² = (e₄−e₃)(e₂−e₁)/((e₄−e₂)(e₃−e₁)): ψ₁/ψ₂ = K(1−k²)/K(k²). The modulus k² is also measured directly by cross-ratio of the roots: two independent routes to the same number.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "c918dbf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "49dd144b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-007"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "9ff70d58-953d-5507-8961-0fc4de4cd082"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e3d01c35-61b4-57f2-a312-796ddf85d864",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-tau-module-naif",
+      "decimal_path": "4.6",
+      "depth": 1,
+      "label_fr": "Paramètre modulaire τ(s) non constant et module naïf du carnet 02",
+      "label_en": "Non-constant modular parameter τ(s) and the naive modulus of notebook 02",
+      "definition_fr": "Le rapport des périodes définit le paramètre modulaire τ(s) = i ψ₁/ψ₂ : la courbe dépend de s et τ(s) n'est constant nulle part — les périodes remplacent les constantes. Le module naïf du carnet 02, k² = (1 − √(1−9/s))/2, n'est pas celui de la quartique : deux familles différentes ; à la pointe, k² ~ 16/s³.",
+      "definition_en": "The ratio of the periods defines the modular parameter τ(s) = i ψ₁/ψ₂: the curve depends on s and τ(s) is nowhere constant — the periods replace the constants. The naive modulus of notebook 02, k² = (1 − √(1−9/s))/2, is not that of the quartic: two different families; at the cusp, k² ~ 16/s³.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "8d954c35"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "8d43208e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-010"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "9ff70d58-953d-5507-8961-0fc4de4cd082",
+        "993ac856-edd5-5488-87c5-a3f3f6918137",
+        "a7044e48-18e1-528c-b4a1-30ed8f753658"
+      ],
+      "matches": []
+    },
+    {
+      "id": "4b15fd6c-947c-5a6c-a3d2-f96a58fbb278",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-refus-documentes",
+      "decimal_path": "4.7",
+      "depth": 1,
+      "label_fr": "Refus documentés : aucune constante fermée pour I(s)",
+      "label_en": "Documented refusals: no closed constant for I(s)",
+      "definition_fr": "La forme fermée d'Adams–Bogner–Weinzierl est citée, pas reproduite (elle exigerait le bidilogarithme elliptique). Aucune constante fermée n'est identifiée pour I(s), s > 0 : les sorties sont des mesures, et chercher I(9) = αK(k) + β à coefficients « simples » sans dérivation serait fabriquer un résultat.",
+      "definition_en": "The closed form of Adams–Bogner–Weinzierl is quoted, not reproduced (it would require the elliptic bidilogarithm). No closed constant is identified for I(s), s > 0: the outputs are measurements, and looking for I(9) = αK(k) + β with « simple » coefficients and no derivation would be fabricating a result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "676b0a7c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "86354aff-612a-5237-b209-9309070898a0",
+        "e3d01c35-61b4-57f2-a312-796ddf85d864",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ab219215-59b1-591d-90af-e05c06a690d4",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-csharp-gauss-legendre",
+      "decimal_path": "4.8",
+      "depth": 1,
+      "label_fr": "Quadrature de Gauss–Legendre et coins du simplexe (jumeau C#)",
+      "label_en": "Gauss–Legendre quadrature and simplex corners (C# twin)",
+      "definition_fr": "Le jumeau C# quadre par Gauss–Legendre à 256 nœuds, strictement intérieurs ; sur le simplexe, le changement x₁ = sin²t, x₂ = cos²t sin²v, x₃ = cos²t cos²v adoucit les coins. Les références mpmath du jumeau Python sont distinctes des résultats en double : leurs écarts sont mesurés section par section.",
+      "definition_en": "The C# twin integrates with a 256-node Gauss–Legendre rule whose nodes are strictly interior; on the simplex, the change x₁ = sin²t, x₂ = cos²t sin²v, x₃ = cos²t cos²v softens the corners. The mpmath references of the Python twin are distinct from the results in double: their gaps are measured section by section.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-020"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "89224dec-c08a-52bb-8666-e1f89eee9a6b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3cd1ba3c-179f-5542-9f66-4ee7dc8ff42f",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-csharp-k-agm",
+      "decimal_path": "4.9",
+      "depth": 1,
+      "label_fr": "Intégrale elliptique K(m) par la moyenne arithmético-géométrique (jumeau C#)",
+      "label_en": "Elliptic integral K(m) by the arithmetic–geometric mean (C# twin)",
+      "definition_fr": "Le jumeau C# évalue lui-même K(m) = π/(2 AGM(1, √(1−m))) par la moyenne arithmético-géométrique : a ← (a + b)/2 et b ← √(ab), jusqu'à convergence. Le rapport de Legendre K(1−k²)/K(k²) est alors comparé au rapport mesuré des périodes : l'écart relatif entre les voies est au plus 4,3×10⁻¹⁵ en double précision.",
+      "definition_en": "The C# twin evaluates K(m) = π/(2 AGM(1, √(1−m))) itself by the arithmetic–geometric mean: a ← (a + b)/2 and b ← √(ab), until convergence. Legendre's ratio K(1−k²)/K(k²) is then compared with the measured ratio of the periods: the relative gap between the routes is at most 4.3×10⁻¹⁵ in double precision.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-018"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "993ac856-edd5-5488-87c5-a3f3f6918137"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a20db5e5-a97f-5781-977c-c52c3897ed20",
+      "path": "sciencescalcul/sunrise-elliptique-rung/sunrise-elliptique-csharp-rationalisation",
+      "decimal_path": "4.10",
+      "depth": 1,
+      "label_fr": "Formes rationalisées contre les annulations (jumeau C#)",
+      "label_en": "Rationalised forms against cancellation (C# twin)",
+      "definition_fr": "Le jumeau C# réécrit ses formules contre les annulations en double : la formule interne devient 2 ln((√c + √b)²/(4a))/√(bc), avec a = χ, (√c − √b) étant rationalisé par c − b = 4a ; la racine r₋ se calcule par le produit des deux racines de c, −1/s ; le module naïf prend la forme rationalisée (9/s)/(2(1 + √(1−9/s))).",
+      "definition_en": "The C# twin rewrites its formulas against cancellation in double precision: the inner formula becomes 2 ln((√c + √b)²/(4a))/√(bc), with a = χ, (√c − √b) being rationalised by c − b = 4a; the root r₋ comes from the product of the two roots of c, −1/s; the naive modulus takes the rationalised form (9/s)/(2(1 + √(1−9/s))).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb",
+          "cell_id": "80e8a9d6"
+        }
+      ],
+      "prerequisites": [
+        "7ee01a5e-d8e6-57fc-a38a-12973653b74b",
+        "77df3618-15a8-57c6-a641-0f63668631e4",
+        "86354aff-612a-5237-b209-9309070898a0",
+        "e3d01c35-61b4-57f2-a312-796ddf85d864"
+      ],
+      "matches": []
+    },
+    {
+      "id": "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Certifier l'intégrale triangle : arithmétique de boules",
+      "label_en": "Certifying the triangle integral: ball arithmetic",
+      "definition_fr": "Le carnet Integrales-01 calcule le triangle scalaire J(α, β, γ) par trois voies qui s'accordent à plus de vingt chiffres, et son §7 est précis sur la limite de ce résultat : précision n'est pas borne certifiée. Ce carnet franchit ce pas pour le même objet : chaque nombre y est accompagné d'un rayon d'erreur garanti, obtenu par une arithmétique de boules. Le parcours va de la boule [m ± r] à J muni de sa borne, queue de l'intégrale comprise, puis à la confrontation avec la formule des trois angles et à ce qu'un recouvrement de boules prouve, et ne prouve pas.",
+      "definition_en": "The Integrales-01 notebook computes the scalar triangle J(α, β, γ) along three routes that agree to more than twenty digits, and its §7 is precise about the limit of that result: precision is not a certified bound. This notebook takes that step for the same object: every number there comes with a guaranteed error radius, obtained by ball arithmetic. The path runs from the ball [m ± r] to J with its bound, the tail of the integral included, then to the comparison with the three-angle formula and to what an overlap of balls proves, and does not prove.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "2500da79"
+        }
+      ],
+      "prerequisites": [
+        "69e52ae0-a0de-5572-bfd8-92a64fd41460",
+        "8ff18349-e6f1-5069-a356-c7f1c298eccb",
+        "13dc5975-ce0b-50b5-9543-f27a3e152a86"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a541ca0b-e55b-56f0-bc3e-795b2e4474fb",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-une-boule-nombre-avec-sa-garantie",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Une boule : un nombre avec sa garantie",
+      "label_en": "A ball: a number with its guarantee",
+      "definition_fr": "L'arithmétique flottante rend un nombre sans dire combien de ses chiffres sont justes. Une arithmétique de boules manipule des paires [m ± r], un milieu et un rayon, et arrondit chaque opération vers l'extérieur : si les entrées exactes sont dans les boules d'entrée, le résultat exact est dans la boule produite. À 60 chiffres décimaux, la racine de 2 vient avec un rayon de 5,33e-61 et 1/3 avec un rayon de 3,60e-61. Le reste (racine de 2)² − 2 n'est pas affiché comme zéro : c'est une boule de rayon 1,07e-60 qui contient zéro. Le calcul ne sait pas que ce reste est exactement nul, il sait qu'il est plus petit que son rayon. Le rayon est une borne portée par le calcul lui-même, sous la seule hypothèse que la bibliothèque est correcte.",
+      "definition_en": "Floating-point arithmetic returns a number without saying how many of its digits are right. Ball arithmetic handles pairs [m ± r], a midpoint and a radius, and rounds every operation outward: if the exact inputs lie in the input balls, the exact result lies in the produced ball. At 60 decimal digits, the square root of 2 comes with a radius of 5.33e-61 and 1/3 with a radius of 3.60e-61. The remainder (square root of 2)² − 2 is not displayed as zero: it is a ball of radius 1.07e-60 that contains zero. The computation does not know that this remainder is exactly zero, it knows that it is smaller than its radius. The radius is a bound carried by the computation itself, under the sole hypothesis that the library is correct.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c003"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c004"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "879cbead-471e-5778-86f0-1dbc0e058a25",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-annulation-catastrophique-pres-de-u-zero",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Le piège silencieux : annulation catastrophique près de u = 0",
+      "label_en": "The silent trap: catastrophic cancellation near u = 0",
+      "definition_fr": "La voie C du carnet 01 intègre exactement en v en passant par les racines r± = (B ± √(B² + 4AC))/(2A), avec A = βu. Quand u → 0, A → 0 : une racine part à l'infini, l'autre reste finie, et pour celle-ci le numérateur est une différence de deux nombres presque égaux divisée par un 2A minuscule. Pour (α, β, γ) = (1, 2, 5/2), la double précision rend 0,6116608853944083 à u = 10⁻¹⁵, faux dès le troisième chiffre, sans erreur ni avertissement ; la boule à 20 chiffres rend [0,61086 ± 4,06e-6], celle à 60 chiffres [0,61086048791610386497 ± 2,44e-21]. Le mécanisme se chiffre : la somme B + √(B² + 4AC) vaut environ 6,7 × 10⁻¹⁵ alors que chacun de ses termes vaut 1,5 en valeur absolue. Sur la même formule, la boule à 20 chiffres ne ment pas : en dessous de u = 10⁻⁸, son rayon grandit à peu près comme 1/u. Monter à 60 chiffres répare ces points, pas la cause : pour u assez petit, toute précision fixée finit par être dépassée.",
+      "definition_en": "Route C of the 01 notebook integrates exactly in v through the roots r± = (B ± √(B² + 4AC))/(2A), with A = βu. As u → 0, A → 0: one root goes to infinity, the other stays finite, and for the latter the numerator is a difference of two nearly equal numbers divided by a tiny 2A. For (α, β, γ) = (1, 2, 5/2), double precision returns 0.6116608853944083 at u = 10⁻¹⁵, wrong from the third digit on, without error or warning; the 20-digit ball returns [0.61086 ± 4.06e-6], the 60-digit one [0.61086048791610386497 ± 2.44e-21]. The mechanism is quantified: the sum B + √(B² + 4AC) is about 6.7 × 10⁻¹⁵ while each of its terms is 1.5 in absolute value. On the same formula, the 20-digit ball does not lie: below u = 10⁻⁸, its radius grows roughly like 1/u. Raising to 60 digits repairs these points, not the cause: for u small enough, every fixed precision is eventually exceeded.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c007"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "a541ca0b-e55b-56f0-bc3e-795b2e4474fb",
+        "8ff18349-e6f1-5069-a356-c7f1c298eccb"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f47d4806-247d-5efb-b572-6577f53b8ab0",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-deux-ecritures-stables",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Récrire au lieu de pousser la précision : deux écritures stables",
+      "label_en": "Rewriting instead of raising precision: two stable forms",
+      "definition_fr": "Avec N = (1 − u)(α + γ) + βu, M = 2(1 − u)√(αγ) et s² = B² + 4βγ u(1 − u), l'identité N² − s² = M² fait disparaître les deux racines : I(u) = (2/s) ln((N + s)/M) = (2/N) ₂F₁(½, 1 ; 3/2 ; 1 − M²/N²). Plus de division par A, plus de différence de nombres voisins. À précision égale, 20 chiffres et u = 10⁻¹⁵, la forme récrite garde un rayon de 4,48e-20 là où la formule des racines en a un de 4,06e-6 : les chiffres étaient détruits par la formule, pas par la machine. Les deux écritures restent nécessaires : quand α = γ, par exemple sur le triangle équilatéral, la forme logarithmique est un 0/0 en u = 0 ; à l'autre extrémité, l'argument de la forme hypergéométrique tend vers 1, son point de branchement. À u = 0,7, leur écart est la boule [± 3,96e-59].",
+      "definition_en": "With N = (1 − u)(α + γ) + βu, M = 2(1 − u)√(αγ) and s² = B² + 4βγ u(1 − u), the identity N² − s² = M² removes both roots: I(u) = (2/s) ln((N + s)/M) = (2/N) ₂F₁(½, 1; 3/2; 1 − M²/N²). No more division by A, no more difference of neighbouring numbers. At equal precision, 20 digits and u = 10⁻¹⁵, the rewritten form keeps a radius of 4.48e-20 where the root formula has one of 4.06e-6: the digits were destroyed by the formula, not by the machine. Both forms remain necessary: when α = γ, for example on the equilateral triangle, the logarithmic form is a 0/0 at u = 0; at the other end, the argument of the hypergeometric form tends to 1, its branch point. At u = 0.7, their difference is the ball [± 3.96e-59].",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00a"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "879cbead-471e-5778-86f0-1dbc0e058a25"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bbe7a9c8-c684-53e4-8c92-86998cb7e3ba",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-quadrature-analyticite-et-queue",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "Intégrer avec une borne : quadrature, drapeau d'analyticité et queue",
+      "label_en": "Integrating with a bound: quadrature, analyticity flag and tail",
+      "definition_fr": "`acb.integral` applique l'algorithme de Petras, décrit par Johansson pour Arb : bissection adaptative, quadrature de Gauss sur chaque morceau, et borne d'erreur calculée à partir des valeurs de l'intégrande sur des ellipses complexes entourant le morceau. La borne n'est valide que si la fonction est holomorphe à l'intérieur de ces ellipses : c'est pourquoi l'intégrande reçoit un drapeau `analytic` et doit rendre `nan` quand il ne peut pas le garantir. Un drapeau malhonnête rendrait la borne fausse sans aucun signal ; c'est la seule hypothèse que nous fournissons à la bibliothèque. Reste l'extrémité u = 1, où I diverge logarithmiquement : on s'arrête à 1 − ε et on borne la queue à la main. Comme s ≤ N, l'intégrale de I sur [1 − ε, 1] est majorée par T = (2/s_min) ε (ln(C/ε) + 1), avec C = N_max/√(αγ) ; la queue appartient à [0, T] et s'ajoute au résultat comme la boule [T/2 ± T/2].",
+      "definition_en": "`acb.integral` applies the Petras algorithm, described by Johansson for Arb: adaptive bisection, Gauss quadrature on each piece, and an error bound computed from the values of the integrand on complex ellipses surrounding the piece. The bound is valid only if the function is holomorphic inside these ellipses: this is why the integrand receives an `analytic` flag and must return `nan` when it cannot guarantee it. A dishonest flag would make the bound false without any signal; it is the only hypothesis that we supply to the library. Remains the end u = 1, where I diverges logarithmically: the integration stops at 1 − ε and the tail is bounded by hand. Since s ≤ N, the integral of I over [1 − ε, 1] is bounded above by T = (2/s_min) ε (ln(C/ε) + 1), with C = N_max/√(αγ); the tail belongs to [0, T] and is added to the result as the ball [T/2 ± T/2].",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00c"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "f47d4806-247d-5efb-b572-6577f53b8ab0"
+      ],
+      "matches": []
+    },
+    {
+      "id": "83db0fae-b8d1-5d3c-b799-af8c9e891420",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-j-certifie-rayon-fixe-par-la-coupure",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "J certifié : un rayon fixé par la coupure",
+      "label_en": "Certified J: a radius set by the cutoff",
+      "definition_fr": "J(1, 2, 5/2) = [1,3427652838373602509493999785283837733803875244791 ± 6,68e-50], avec une queue majorée par 7,96e-50, en 0,5 s, pour une coupure ε = 2⁻¹⁷⁰. Le nombre affiché n'est plus une estimation : sous les hypothèses énoncées, J est dans la boule. Le rayon vaut la moitié de la borne de queue : la quadrature est plus fine que la coupure, et c'est k qu'il faut augmenter pour gagner des chiffres, à condition que la précision de travail suive. La borne se retrouve à la main : près de u = 1, s ≈ N ≈ β = 2 et C ≈ 1,26 ; avec ε ≈ 6,7 × 10⁻⁵², ln(C/ε) ≈ 118, d'où T ≈ 119 ε ≈ 8 × 10⁻⁵⁰. Dix bits de plus sur k divisent donc la queue par près de mille. L'exercice 2 fait mesurer le rayon et la borne de queue pour k = 60, 100, 170 et 260, puis sous une précision de travail de 90 chiffres.",
+      "definition_en": "J(1, 2, 5/2) = [1.3427652838373602509493999785283837733803875244791 ± 6.68e-50], with a tail bounded by 7.96e-50, in 0.5 s, for a cutoff ε = 2⁻¹⁷⁰. The displayed number is no longer an estimate: under the stated hypotheses, J lies in the ball. The radius is half the tail bound: the quadrature is finer than the cutoff, and it is k that must be increased to gain digits, provided the working precision follows. The bound is recovered by hand: near u = 1, s ≈ N ≈ β = 2 and C ≈ 1.26; with ε ≈ 6.7 × 10⁻⁵², ln(C/ε) ≈ 118, hence T ≈ 119 ε ≈ 8 × 10⁻⁵⁰. Ten more bits on k therefore divide the tail by nearly a thousand. Exercise 2 has the radius and the tail bound measured for k = 60, 100, 170 and 260, then under a working precision of 90 digits.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c020"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "bbe7a9c8-c684-53e4-8c92-86998cb7e3ba"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e9946e58-1fe1-53c2-8577-3b97160c1b18",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-controle-qui-peut-echouer",
+      "decimal_path": "5.6",
+      "depth": 1,
+      "label_fr": "Un contrôle qui ne peut pas échouer n'est pas un contrôle",
+      "label_en": "A control that cannot fail is not a control",
+      "definition_fr": "Le test naturel, « la différence des deux valeurs contient-elle zéro ? », a un angle mort : une boule non finie, ou de rayon énorme, contient zéro. Évaluée en u = 1 − 2⁻¹⁵⁰ à la précision de travail de soixante chiffres, l'écriture ₂F₁ rend `nan` : son argument 1 − M²/N² ne diffère de 1 que d'environ 2⁻³⁰⁰, alors que soixante chiffres décimaux ne font qu'à peu près 200 bits, et la boule de l'argument contient le point de branchement. Pourtant `(valeur − 1).contains(0)` répond vrai : il aurait « validé » l'égalité I(u) = 1. La fonction `certifie` exige en plus une valeur finie et un rayon sous la tolérance, 10⁻⁴⁰ ; c'est elle, et jamais `contains(0)` seul, qui sert dans la suite.",
+      "definition_en": "The natural test, “does the difference of the two values contain zero?”, has a blind spot: a non-finite ball, or one of huge radius, contains zero. Evaluated at u = 1 − 2⁻¹⁵⁰ at the working precision of sixty digits, the ₂F₁ form returns `nan`: its argument 1 − M²/N² differs from 1 by only about 2⁻³⁰⁰, whereas sixty decimal digits make only about 200 bits, and the ball of the argument contains the branch point. Yet `(valeur − 1).contains(0)` answers true: it would have “validated” the equality I(u) = 1. The function `certifie` additionally requires a finite value and a radius under the tolerance, 10⁻⁴⁰; it, and never `contains(0)` alone, is used afterwards.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c00f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c010"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "a541ca0b-e55b-56f0-bc3e-795b2e4474fb",
+        "f47d4806-247d-5efb-b572-6577f53b8ab0"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "71730c43-dfb8-52c5-a46a-ccbb07e89d75",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-formule-des-trois-angles",
+      "decimal_path": "5.7",
+      "depth": 1,
+      "label_fr": "Confronter à la formule des trois angles",
+      "label_en": "Comparing with the three-angle formula",
+      "definition_fr": "Davydychev et Delbourgo (1998, équation 1.2) expriment le triangle sans masse, dans le domaine λ = α² + β² + γ² − 2αβ − 2βγ − 2γα < 0, à l'aide des angles θ du triangle de côtés √α, √β, √γ, dont l'aire vaut √(−λ)/4. Ramenée à la normalisation de J du carnet : J = (2/√(−λ)) [Cl₂(2θ_α) + Cl₂(2θ_β) + Cl₂(2θ_γ)], avec Cl₂(φ) = Im Li₂(e^{iφ}). La formule couvre tout le domaine réalisable, pas seulement la famille isocèle du carnet 01. Le carnet ne la redémontre pas : il la confronte à la quadrature certifiée sur sept cinématiques, points non isocèles compris. Les deux calculs ne peuvent pas y être distingués : les écarts, certifiés, valent de 1,6e-49 à 5,3e-50, soit à chaque ligne la borne de queue de la cinématique. L'un intègre une fonction d'une variable, l'autre évalue des dilogarithmes en trois angles. L'exercice 1 fait certifier une cinématique nouvelle, (3, 5, 7).",
+      "definition_en": "Davydychev and Delbourgo (1998, equation 1.2) express the massless triangle, in the domain λ = α² + β² + γ² − 2αβ − 2βγ − 2γα < 0, using the angles θ of the triangle of sides √α, √β, √γ, whose area is √(−λ)/4. Brought to the normalization of J of the notebook: J = (2/√(−λ)) [Cl₂(2θ_α) + Cl₂(2θ_β) + Cl₂(2θ_γ)], with Cl₂(φ) = Im Li₂(e^{iφ}). The formula covers the whole realizable domain, not only the isosceles family of the 01 notebook. The notebook does not rederive it: it compares it with the certified quadrature on seven kinematics, non-isosceles points included. The two computations cannot be told apart there: the gaps, certified, range from 1.6e-49 to 5.3e-50, which is at each line the tail bound of the kinematics. One integrates a function of one variable, the other evaluates dilogarithms at three angles. Exercise 1 has a new kinematics certified, (3, 5, 7).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01e"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "83db0fae-b8d1-5d3c-b799-af8c9e891420"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "acca158a-8b3f-5dac-a0cd-0ea4e3cf3158",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-nombres-du-carnet-01-confirmes",
+      "decimal_path": "5.8",
+      "depth": 1,
+      "label_fr": "Les nombres du carnet 01 résistent à la certification",
+      "label_en": "The numbers of the 01 notebook withstand certification",
+      "definition_fr": "Le carnet 01 imprime des valeurs avec un nombre de décimales donné. Pour chacune des six cinématiques, l'écart à la boule certifiée reste sous une unité de la dernière décimale imprimée. Sur la famille isocèle, aux angles ψ de 30, 45, 120 et 150 degrés, sa forme fermée 2 Cl₂(ψ)/sin ψ s'accorde avec la quadrature certifiée. Ce contrôle pouvait échouer : les rayons sont de l'ordre de 10⁻⁴⁹, très en dessous de la dernière décimale imprimée (entre 10⁻²¹ et 10⁻²⁹), si bien qu'une erreur de deux unités sur ce dernier chiffre aurait été vue. Le carnet 01 avait établi ces nombres par accord entre méthodes flottantes ; ils portent maintenant une borne.",
+      "definition_en": "The 01 notebook prints values with a given number of decimals. For each of the six kinematics, the gap to the certified ball stays under one unit of the last printed digit. On the isosceles family, at the angles ψ of 30, 45, 120 and 150 degrees, its closed form 2 Cl₂(ψ)/sin ψ agrees with the certified quadrature. This control could have failed: the radii are of the order of 10⁻⁴⁹, far below the last printed digit (between 10⁻²¹ and 10⁻²⁹), so an error of two units on that last digit would have been seen. The 01 notebook had established these numbers by agreement between floating-point methods; they now carry a bound.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c016"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "83db0fae-b8d1-5d3c-b799-af8c9e891420",
+        "71730c43-dfb8-52c5-a46a-ccbb07e89d75",
+        "6d71919c-0506-588a-90e2-898b2e273651"
+      ],
+      "matches": []
+    },
+    {
+      "id": "187ad4b7-5a84-5878-b934-3a3dc7c55370",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-differences-prouvees-jamais-egalites",
+      "decimal_path": "5.9",
+      "depth": 1,
+      "label_fr": "Les boules prouvent des différences, jamais des égalités",
+      "label_en": "Balls prove differences, never equalities",
+      "definition_fr": "Deux boules qui se recouvrent signifient seulement « indiscernables à ce rayon » ; deux boules disjointes prouvent que les deux nombres diffèrent. Deux formules fausses sont testées sur (1, 1, 2) : l'oubli du facteur 2 dans l'argument de Cl₂ donne un écart [−1,0478 ± 2,13e-5], la bonne formule décalée de 10⁻⁴⁰ un écart [−1,0000e-40 ± 2e-49] ; les deux excluent zéro, les deux formules sont réfutées, y compris celle qui ne diffère qu'à la quarantième décimale. La résolution est fixée par le rayon, de l'ordre de 10⁻⁴⁹ ; un décalage de 10⁻⁵⁵, lui, serait passé inaperçu. Quand l'écart contient zéro, on sait que |J − F| est plus petit que le rayon, pas que J = F : l'égalité est un théorème, démontré dans l'article, et aucun nombre de décimales ne le remplace. L'exercice 3 fait tester une formule concurrente, G = (4/(3√(−λ))) [Cl₂(θ_α) + Cl₂(θ_β) + Cl₂(θ_γ)], sur (1, 1, 1) puis sur (1, 1, 2), et demande ce que conclure d'un accord certifié obtenu en un seul point.",
+      "definition_en": "Two overlapping balls mean only “indistinguishable at this radius”; two disjoint balls prove that the two numbers differ. Two wrong formulas are tested on (1, 1, 2): omitting the factor 2 in the argument of Cl₂ gives a gap [−1.0478 ± 2.13e-5], the right formula shifted by 10⁻⁴⁰ a gap [−1.0000e-40 ± 2e-49]; both exclude zero, both formulas are refuted, including the one that differs only at the fortieth decimal. The resolution is set by the radius, of the order of 10⁻⁴⁹; a shift of 10⁻⁵⁵, for its part, would have gone unnoticed. When the gap contains zero, one knows that |J − F| is smaller than the radius, not that J = F: the equality is a theorem, proved in the article, and no number of decimals replaces it. Exercise 3 has a competing formula, G = (4/(3√(−λ))) [Cl₂(θ_α) + Cl₂(θ_β) + Cl₂(θ_γ)], tested on (1, 1, 1) then on (1, 1, 2), and asks what to conclude from a certified agreement obtained at a single point.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c018"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c022"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "e9946e58-1fe1-53c2-8577-3b97160c1b18",
+        "71730c43-dfb8-52c5-a46a-ccbb07e89d75"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "f7429b1e-575f-5441-9222-24789c233293",
+      "path": "sciencescalcul/triangle-scalaire-certification-par-boules/certification-bord-du-domaine",
+      "decimal_path": "5.10",
+      "depth": 1,
+      "label_fr": "Au bord du domaine : la formule est plus étroite que l'objet",
+      "label_en": "At the edge of the domain: the formula is narrower than the object",
+      "definition_fr": "Quand √γ = √α + √β, le triangle est aplati : λ = 0, l'aire est nulle et la formule des trois angles prend la forme 0/0. Au-delà, aucun triplet de moments euclidiens ne réalise la cinématique ; l'intégrale, elle, reste définie tant que les trois coefficients sont positifs. Pour (1, 1, γ), à γ = 3,999999 les deux calculs répondent encore la même valeur. Sur le triangle aplati, γ = 4, la formule rend `nan`, ses angles valant 0, 0 et π, alors que la quadrature certifie une valeur qui s'accorde avec 2 ln 2, la limite annoncée par l'exercice 2 du carnet 01. À γ = 5, λ = 5 > 0 et l'un des cosinus vaut −3/2 : il n'y a plus d'angle réel, mais l'intégrale se calcule toujours. Le domaine de la formule est plus étroit que celui de l'objet qu'elle décrit.",
+      "definition_en": "When √γ = √α + √β, the triangle is flat: λ = 0, the area is zero and the three-angle formula takes the form 0/0. Beyond that, no triplet of Euclidean momenta realizes the kinematics; the integral, for its part, remains defined as long as the three coefficients are positive. For (1, 1, γ), at γ = 3.999999 the two computations still return the same value. On the flat triangle, γ = 4, the formula returns `nan`, its angles being 0, 0 and π, whereas the quadrature certifies a value that agrees with 2 ln 2, the limit announced by exercise 2 of the 01 notebook. At γ = 5, λ = 5 > 0 and one of the cosines is −3/2: there is no longer a real angle, but the integral can still be computed. The domain of the formula is narrower than that of the object it describes.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01b-Triangle-Certification-Boules-Python.ipynb",
+          "cell_id": "a1b0c01c"
+        }
+      ],
+      "prerequisites": [
+        "696bbb5e-c99a-53bd-bafe-9c298ac1c67a",
+        "71730c43-dfb8-52c5-a46a-ccbb07e89d75"
+      ],
+      "matches": []
+    }
+  ]
+}

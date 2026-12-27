@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-ai-01:CoursIA-2
+python_sha: 99e7538325905f762d22362921a05ea99dea9679
+csharp_sha: c5e68ed3ee2b2fbea1a3b2192754d6b577111f38
+content_python_sha: dcaba4bfa58e4a522219b43d2ce743c60b7373a3181651836c12c5008cb3ec6d
+content_csharp_sha: 72522d1904d838d62957e3bbc722e2a072a6dd40f911aaeb90d10eddf16f4065
+reason: 'Rebaseline apres l''ajout du renvoi croise dans la barre de navigation du
+  carnet Python 07b (markdown seul, sorties inchangees) : la lecture des deux cotes
+  reste verifiee (meme plan, 12 cellules de code, chiffres identiques, figures SVG
+  cote C#)'
+audit_kind: manual

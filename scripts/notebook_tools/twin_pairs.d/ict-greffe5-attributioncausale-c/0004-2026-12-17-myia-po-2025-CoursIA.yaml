@@ -1,0 +1,9 @@
+date: '2026-12-17'
+by: myia-po-2025:CoursIA
+python_sha: 5ae86c534f9e4b67243c988e7739e1fa275ce65d
+csharp_sha: 4649d742200341c8e80501139bddb3bac6571304
+content_python_sha: 8f1395e1f4dbb182598381762e2e15f11be45b9d0da5ce02892130f8e3660d63
+content_csharp_sha: b989c29653a4f0f5d1a47b31521d51b72eb94b961dc13e35d00ea0c1ed0490c8
+reason: 'Lecture des deux enonces et stubs : simulations distinctes, parametres et
+  question de biais alignes ; aucune cellule code modifiee dans cette correction.'
+audit_kind: manual

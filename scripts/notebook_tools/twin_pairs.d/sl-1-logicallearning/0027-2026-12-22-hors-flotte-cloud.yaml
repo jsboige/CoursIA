@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: 3a0441381396707762ffe28204b4b7621b2b68af
+csharp_sha: f9446287ce36bedb53fe93f07308a1f120fd4dfd
+content_python_sha: 630172f56ae9614a96154217ed5a8e857c6ecca631feb44b1a68e90201036101
+content_csharp_sha: 01ff611d4a7f7336abdf3abd86d20517732b366c1832acdd93bd6200608ac716
+reason: 'Cote C# : Candidate Elimination corrige (specialisation de G exigeant la
+  compatibilite avec S, retrait des elements non minimaux de S et non maximaux de
+  G, S0 traite comme le minimum du treillis) ; le carnet a ete re-execute en entier.
+  Frontieres comparees a une enumeration exhaustive de l''espace des versions (12
+  prefixes et 400 sous-suites des 12 exemples, aucun ecart) : sur les 12 exemples
+  |G| et |S| valent 0, apres 4 exemples 3 et 1, comme cote Python. Prose C# alignee
+  (sections 5, 6, exercices 2 et 3). Cote Python inchange. Asymetries conservees :
+  le C# n''a pas le temoin hors echantillon et son vote de section 6 reste approche
+  par les frontieres.'
+audit_kind: manual

@@ -20,7 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from learner_preflight import (
+from curriculum.learner_preflight import (
     Finding,
     Report,
     run_preflight,
@@ -58,11 +58,7 @@ def test_jupyter_missing():
 def test_kernels_all_present():
     fake_out = subprocess.CompletedProcess(
         args=[], returncode=0,
-        stdout="\n".join([
-            "Available kernels:",
-            "  python3    /usr/share/jupyter/kernels/python3",
-            "  .net-csharp   /home/x/.local/share/jupyter/kernels/.net-csharp",
-        ]),
+        stdout=json.dumps({"kernelspecs": {"python3": {}, ".net-csharp": {}}}),
         stderr="",
     )
     with mock.patch("subprocess.run", return_value=fake_out):
@@ -74,10 +70,7 @@ def test_kernels_all_present():
 def test_kernels_missing():
     fake_out = subprocess.CompletedProcess(
         args=[], returncode=0,
-        stdout="\n".join([
-            "Available kernels:",
-            "  python3    /usr/share/jupyter/kernels/python3",
-        ]),
+        stdout=json.dumps({"kernelspecs": {"python3": {"spec": {"argv": ["python3"]}}}}),
         stderr="",
     )
     with mock.patch("subprocess.run", return_value=fake_out):
@@ -112,7 +105,8 @@ def test_dotnet_sdk_present():
     assert "9.0.0" in f.detail
 
 
-def test_lean_present_no_wsl():
+@mock.patch("platform.system", return_value="Windows")
+def test_lean_present_no_wsl(_systeme):
     with mock.patch("shutil.which", return_value=None):
         f = _lean_present()
     assert not f.ok
@@ -189,10 +183,7 @@ def test_api_keys_empty_for_local():
 def test_run_preflight_local_runs_python_jupyter_kernels():
     fake_jout = subprocess.CompletedProcess(
         args=[], returncode=0,
-        stdout="\n".join([
-            "Available kernels:",
-            "  python3    /usr/share/jupyter/kernels/python3",
-        ]),
+        stdout=json.dumps({"kernelspecs": {"python3": {"spec": {"argv": ["python3"]}}}}),
         stderr="",
     )
     with mock.patch("subprocess.run", return_value=fake_jout):
@@ -203,14 +194,11 @@ def test_run_preflight_local_runs_python_jupyter_kernels():
     }
 
 
-def test_run_preflight_genai_runs_everything():
+@mock.patch("platform.system", return_value="Windows")
+def test_run_preflight_genai_runs_everything(_systeme):
     fake_jout = subprocess.CompletedProcess(
         args=[], returncode=0,
-        stdout="\n".join([
-            "Available kernels:",
-            "  python3    /usr/share/jupyter/kernels/python3",
-            "  .net-csharp   /home/x/.local/share/jupyter/kernels/.net-csharp",
-        ]),
+        stdout=json.dumps({"kernelspecs": {"python3": {}, ".net-csharp": {}}}),
         stderr="",
     )
     fake_dotnet = subprocess.CompletedProcess(
@@ -319,7 +307,8 @@ def test_dotnet_sdk_too_old_is_failure():
     assert "9.0" in f.detail
 
 
-def test_lean_wsl_rc_nonzero_is_failure():
+@mock.patch("platform.system", return_value="Windows")
+def test_lean_wsl_rc_nonzero_is_failure(_systeme):
     """Un `wsl --status` rc != 0 doit etre declare KO (et pas ok par defaut)."""
     fake_wsl = subprocess.CompletedProcess(
         args=[], returncode=1, stdout="",
@@ -332,7 +321,8 @@ def test_lean_wsl_rc_nonzero_is_failure():
     assert "rc=1" in f.detail
 
 
-def test_lean_lake_rc_nonzero_is_failure():
+@mock.patch("platform.system", return_value="Windows")
+def test_lean_lake_rc_nonzero_is_failure(_systeme):
     """Un `lake --version` rc != 0 doit etre declare KO."""
     fake_wsl = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
     fake_lake = subprocess.CompletedProcess(
@@ -416,11 +406,7 @@ def test_run_preflight_paliers_genai_stops_at_2_if_stage2_fail():
     """
     fake_jout = subprocess.CompletedProcess(
         args=[], returncode=0,
-        stdout="\n".join([
-            "Available kernels:",
-            "  python3    /usr/share/jupyter/kernels/python3",
-            "  .net-csharp   /home/x/.local/share/jupyter/kernels/.net-csharp",
-        ]),
+        stdout=json.dumps({"kernelspecs": {"python3": {}, ".net-csharp": {}}}),
         stderr="",
     )
     fake_dotnet = subprocess.CompletedProcess(
@@ -452,3 +438,193 @@ def test_report_stage_label_returns_palier_name():
     assert "dotnet" in report.stage_label().lower() or ".NET" in report.stage_label()
     report3 = Report(profile="genai", stage=3)
     assert "GenAI" in report3.stage_label() or "genai" in report3.stage_label().lower()
+
+def test_kernels_failed_command_never_reports_ready():
+    """Même si la sortie ressemble à une liste, un échec n'atteste rien."""
+    result = subprocess.CompletedProcess(
+        args=[], returncode=1,
+        stdout="Available kernels:\n  python3 /some/kernels/python3\n",
+        stderr="configuration impossible",
+    )
+    with mock.patch("subprocess.run", return_value=result):
+        finding = _kernels_present(("python3",))[0]
+    assert not finding.ok
+    assert "rc=1" in finding.detail
+
+
+def test_kernels_warning_on_stderr_is_not_a_kernel():
+    result = subprocess.CompletedProcess(
+        args=[], returncode=0, stdout=json.dumps({"kernelspecs": {}}),
+        stderr="python3 /some/kernels/python3 is invalid\n",
+    )
+    with mock.patch("subprocess.run", return_value=result):
+        finding = _kernels_present(("python3",))[0]
+    assert not finding.ok
+    assert "python3" in finding.detail
+
+
+def test_local_refuse_lanceur_absolu_supprime(tmp_path, capsys):
+    """L'inventaire existe, mais son exécutable a disparu : pas de faux prêt."""
+    from curriculum.learner_preflight import main
+
+    absent = str(tmp_path / "ancien environnement" / "bin" / "python")
+    inventaire = {"kernelspecs": {"python3": {"resource_dir": str(tmp_path),
+                  "spec": {"argv": [absent, "-m", "ipykernel_launcher", "-f", "{connection_file}"]}}}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0, stdout=json.dumps(inventaire), stderr="")
+    with mock.patch("shutil.which", side_effect=lambda nom, **kwargs: "/usr/bin/jupyter" if nom == "jupyter" else None), \
+         mock.patch("subprocess.run", return_value=sortie) as run:
+        assert main(["--parcours", "local", "--json"]) == 1
+    rapport = json.loads(capsys.readouterr().out)
+    kernel = next(f for f in rapport["findings"] if f["name"] == "kernels")
+    assert not kernel["ok"] and "python3" in kernel["detail"] and absent in kernel["detail"]
+    assert kernel["repair"]
+    assert run.call_args.args[0] == ["jupyter", "kernelspec", "list", "--json"]
+
+
+@pytest.mark.parametrize("lanceur", ["python", "python3", f"python{sys.version_info.major}.{sys.version_info.minor}"])
+def test_local_accepte_python_reecrit_par_kernel_manager(lanceur):
+    inventaire = {"kernelspecs": {"python3": {"spec": {"argv": [lanceur]}}}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0, stdout=json.dumps(inventaire), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie), mock.patch("shutil.which", return_value=None):
+        assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+
+
+def test_local_lanceur_sur_path_et_inventaire_invalide(tmp_path, monkeypatch):
+    executable = tmp_path / "mon lanceur"
+    executable.write_text("#!/bin/sh\n", encoding="utf-8")
+    executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    inventaire = {"kernelspecs": {"python3": {"spec": {"argv": [executable.name]}}}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0, stdout=json.dumps(inventaire), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie):
+        assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+        sortie.stdout = "pas du JSON"
+        assert not _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+
+
+def test_local_structure_et_substitution_resource_dir(tmp_path):
+    dossier = tmp_path / "dossier avec espaces"
+    dossier.mkdir()
+    lanceur = dossier / "lanceur"
+    lanceur.write_text("#!/bin/sh\n", encoding="utf-8")
+    lanceur.chmod(0o755)
+    spec = {"resource_dir": str(dossier), "spec": {"argv": ["{resource_dir}/lanceur"]}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0,
+        stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie):
+        assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+        lanceur.chmod(0o644)
+        assert not _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+        lanceur.unlink()
+        assert not _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+        spec["spec"]["argv"] = "python3"
+        sortie.stdout = json.dumps({"kernelspecs": {"python3": spec}})
+        assert not _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+
+
+@pytest.mark.parametrize("lanceur", ["{prefix}/bin/python", "python3.999"])
+def test_local_resolution_dependant_du_serveur_est_signalee(lanceur):
+    spec = {"resource_dir": "/tmp", "spec": {"argv": [lanceur]}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0,
+        stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie), mock.patch("shutil.which", return_value=None):
+        finding = _kernels_present(("python3",), verifier_lanceur=True)[0]
+    assert finding.ok
+    assert "vérifier côté serveur" in finding.detail
+
+
+def test_local_path_du_kernelspec_et_chemin_relatif(tmp_path, monkeypatch):
+    dossier = tmp_path / "outils supplémentaires"
+    dossier.mkdir()
+    lanceur = dossier / "wrapper"
+    lanceur.write_text("#!/bin/sh\n", encoding="utf-8")
+    lanceur.chmod(0o755)
+    monkeypatch.setenv("PATH", "/chemin/sans/commande")
+    spec = {"resource_dir": str(tmp_path), "spec": {"argv": ["wrapper"],
+            "env": {"PATH": f"{dossier}{__import__('os').pathsep}${{PATH}}"}}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0,
+        stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie):
+        assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+        spec["spec"]["argv"] = ["./wrapper"]
+        sortie.stdout = json.dumps({"kernelspecs": {"python3": spec}})
+        finding = _kernels_present(("python3",), verifier_lanceur=True)[0]
+        assert finding.ok and "vérifier côté serveur" in finding.detail
+
+
+def test_local_arguments_du_kernel_doivent_etre_des_chaines():
+    spec = {"spec": {"argv": ["python3", 42]}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0,
+        stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie):
+        finding = _kernels_present(("python3",), verifier_lanceur=True)[0]
+        assert not finding.ok and "invalide" in finding.detail
+        spec["spec"]["argv"][1] = ""
+        sortie.stdout = json.dumps({"kernelspecs": {"python3": spec}})
+        assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+
+
+def test_local_absolu_invalide_independant_du_path(tmp_path):
+    absent = str(tmp_path / "absent")
+    spec = {"spec": {"argv": [absent], "env": {"PATH": "${VARIABLE_INCONNUE}"}}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0,
+        stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie):
+        finding = _kernels_present(("python3",), verifier_lanceur=True)[0]
+    assert not finding.ok and absent in finding.detail
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="PATH distingue la casse sur POSIX")
+def test_local_path_minuscule_ne_remplace_pas_path_posix(tmp_path, monkeypatch):
+    dossier = tmp_path / "bin"
+    dossier.mkdir()
+    lanceur = dossier / "wrapper"
+    lanceur.write_text("#!/bin/sh\n", encoding="utf-8")
+    lanceur.chmod(0o755)
+    monkeypatch.setenv("PATH", str(dossier))
+    spec = {"spec": {"argv": ["wrapper"], "env": {"Path": "/absent"}}}
+    sortie = subprocess.CompletedProcess(args=[], returncode=0,
+        stdout=json.dumps({"kernelspecs": {"python3": spec}}), stderr="")
+    with mock.patch("subprocess.run", return_value=sortie):
+        assert _kernels_present(("python3",), verifier_lanceur=True)[0].ok
+
+
+# ---------- Branche hors Windows : lake natif -------------------------------
+
+
+@pytest.mark.parametrize("systeme", ["Linux", "Darwin"])
+def test_lean_natif_present(systeme):
+    sortie = subprocess.CompletedProcess(args=[], returncode=0, stdout="Lake version 5.0.0\n", stderr="")
+    with mock.patch("platform.system", return_value=systeme), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("subprocess.run", return_value=sortie) as run:
+        f = _lean_present()
+    assert f.ok, f.detail
+    assert f.name == "lean4_wsl"
+    assert "Lake version 5.0.0" in f.detail
+    assert run.call_count == 1
+    assert run.call_args.args[0] == ["bash", "-lc", "lake --version"]
+
+
+@pytest.mark.parametrize("code,erreur", [
+    (127, "bash: lake: command not found"),
+    (1, "error: no default toolchain configured"),
+])
+def test_lean_natif_absent_ou_en_echec(code, erreur):
+    sortie = subprocess.CompletedProcess(args=[], returncode=code, stdout="", stderr=erreur)
+    with mock.patch("platform.system", return_value="Linux"), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("subprocess.run", return_value=sortie):
+        f = _lean_present()
+    assert not f.ok
+    assert f"rc={code}" in f.detail and erreur in f.detail
+    assert "elan" in f.repair and "WSL" not in f.repair
+
+
+def test_lean_natif_timeout():
+    with mock.patch("platform.system", return_value="Linux"), \
+         mock.patch("shutil.which", return_value=None), \
+         mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("bash", 10)):
+        f = _lean_present()
+    assert not f.ok
+    assert "timeout" in f.detail and "wsl" not in f.detail

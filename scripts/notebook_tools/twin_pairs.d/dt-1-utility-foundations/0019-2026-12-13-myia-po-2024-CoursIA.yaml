@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 318faf8a143e92378ce4c71b4bdef8aeeea46f65
+csharp_sha: 6c8f8842edb28d530daa900d3d8c61816e9ac61f
+content_python_sha: 728004fcfaa8b1cf1f20d9203f597fa517a04489fb287c1fffec1fdadddd5bfb
+content_csharp_sha: c45e27fa8d73f6b128faa5c32ec3955576014732a1ff9c3e65f2afd65475d050
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp)
+  : python : aucun compteur bouge ; sections ajoutees : decpymc01utilityfoundationspython
+  axiomes et fondements ; sections retirees : decpymc01utilityfoundations axiomes
+  et fondements ; csharp : aucun compteur bouge ; sections ajoutees : decinfer01utilityfoundationscsharp
+  axiomes et fondements ; sections retirees : decinfer01utilityfoundations axiomes
+  et fondements. Parite structurelle plausible ; cette mesure est structurelle : elle
+  ne compare ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured

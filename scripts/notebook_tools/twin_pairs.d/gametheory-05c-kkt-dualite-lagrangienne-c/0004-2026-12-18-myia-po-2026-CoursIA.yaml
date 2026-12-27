@@ -1,0 +1,17 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 39ce93b9546f63292a0e7083da892d6c86e5a865
+csharp_sha: efe672be709f1d603f182086767965f2ad8fff42
+content_python_sha: b70e9db65ffffcc49a4a5c18d93ee060aebd3d38adf99f681ae4fde526b4f6a6
+content_csharp_sha: b086fd422eb7f53d21e1648f17f57a48dafd2ec2f2b728e94d8c29de43443797
+rust_sha: b730735a720e722d9626c71671075fb3aae0bb66
+content_rust_sha: 54f8b8a5d0caa91236d46ceb93f0a11310b1ca10ad01909bb96760028ed5a5b3
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c) : GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb,
+  kernel evcxr, 24 cellules, 9 de code, execute de bout en bout (0 erreur). Les sorties
+  déterministes des cellules 4, 7, 9, 12 (partie water-filling, prix d''ombre et KKT),
+  15, 18, 20 et 22 sont comparées à la référence Python ; le LP est résolu par le
+  même moteur HiGHS (crate highs). Les écarts sont la figure remplacée par un tableau
+  et le solveur numérique argmin NelderMead au lieu de SLSQP. Cote Python : seul le
+  lien `jumeau Rust` de la navigation est ajoute (markdown seul, 0 cellule de code,
+  0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

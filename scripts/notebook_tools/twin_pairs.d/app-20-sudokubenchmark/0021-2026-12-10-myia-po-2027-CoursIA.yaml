@@ -1,0 +1,11 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA
+python_sha: 86a51c59d5f389e531fbb65b790bc14579c16753
+csharp_sha: 523e0f76c8b1808cc10079504d0fa06e5db6a097
+content_python_sha: e3f40a415fdfef9ce3c9b05e32b32fa0d5598985bb7320f5347d60c0f937e235
+content_csharp_sha: 402ee11e00a75a6517c1087b32a3e654d2935307055347a3ff1777a9bbd2d9d0
+reason: 'PR 31408 retire la ligne marathon #4956 du cote C# (2fc6ad9c5164). Verifie
+  : le cote Python n''a jamais porte cette ligne (grep ''Marathon #4956'' absent a
+  la base) — retrait unilaterale legitime. Sujet de la PR (issue 31362 : attribution
+  dehors de la prose).'
+audit_kind: manual

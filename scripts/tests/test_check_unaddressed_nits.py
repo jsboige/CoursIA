@@ -1073,14 +1073,24 @@ def test_persona_alias_only_when_reserve_author_is_in_alias_set():
 
 
 def test_persona_alias_lift_override_logins_unchanged():
-    """#13609 controle structurel : `LIFT_OVERRIDE_LOGINS` reste inchange.
+    """#13609 controle structurel : `LIFT_OVERRIDE_LOGINS` reste borne au siege.
     L'alias de persona NE confere PAS un droit d'override coordinateur : un
     `[OVERRIDE] lane` sous jsboige ne leve pas (cf ligne de garde dans
     `_lift_eligible`). La composition des deux decisions #11145 (borne
     d'auteur) et #13316 (exclusion jsboige) tient, l'alias est strictement
-    une troisieme voie pour le dialogue Hermes <-> Hermes self-bot."""
+    une troisieme voie pour le dialogue Hermes <-> Hermes self-bot.
+
+    #17437/Q187 : la voix du siege est l'humain ``myia-ai-01`` PLUS l'App
+    PROPRE a la lane coordinatrice ``coursia-coord-ai01[bot]`` (App 5763709,
+    cle dediee, 2026-11-14). L'App ``coursia-lane-ai-01`` reste nommee par
+    MACHINE, et ai-01 porte deux lanes : sa cle privee, dans le clone
+    (``.secrets/github-apps/coursia-lane-ai-01.pem``), est lisible par la
+    lane worker soeur ``myia-ai-01:CoursIA-2``, qui forge donc le meme
+    jeton. Une App de machine ne peut pas porter la voix du coordinateur.
+    Aucun autre login ne s'ajoute : l'App d'une lane worker ne leve jamais."""
     assert "jsboige" not in mod.LIFT_OVERRIDE_LOGINS
-    assert mod.LIFT_OVERRIDE_LOGINS == {"myia-ai-01"}
+    assert mod.LIFT_OVERRIDE_LOGINS == {"myia-ai-01", "coursia-coord-ai01[bot]"}
+    assert "coursia-lane-ai-01[bot]" not in mod.LIFT_OVERRIDE_LOGINS
 
 
 # --- #11201 : le faux negatif « corrige X et je merge ». Le test LIFT_MARKERS
@@ -2792,7 +2802,18 @@ def test_16005_narration_en_titre_ne_pose_pas():
 def test_16005_emissions_reelles_restent_detectees():
     """#16005 contre-épreuve : la fenêtre pré-marqueur ne neutralise que la
     narration liée au nom par une courte proposition — les émissions réelles
-    (verdict gras, injonction nue, tenue du blocage) restent BLOCK."""
+    (verdict gras, injonction nue, mention en capitales) restent BLOCK.
+
+    #22245 — la ligne « Le blocage tient jusqu'au sign-off user. » a quitté ce
+    lot. Elle est en casse de phrase, comme les deux diagnostics de lane que
+    l'organe a classés BLOCK à tort (#15846 « Chronologie du blocage »,
+    c.6365851694 sur #21252 « Cause du blocage identifiee ») : aucune garde de
+    tournure ne sépare « le blocage tient » de « le blocage vient du pool »,
+    et la liste des tournures françaises n'est pas close. Le discriminant
+    retenu est donc la CASSE DE LA SOURCE, déjà utilisée pour HOLD dans ce
+    module : une tenue de blocage s'écrit `**BLOCAGE …**`, `[BLOCAGE] lane …`
+    ou en capitales. Le cas négatif est épinglé juste en dessous.
+    """
     assert mod.classify(
         "myia-ai-01", "**BLOCAGE MERGE (ai-01)** — defaut de chemin."
     ) == "BLOCK"
@@ -2804,10 +2825,22 @@ def test_16005_emissions_reelles_restent_detectees():
         "myia-ai-01", "## BLOCAGE — attente arbitrage, ne pas merger."
     ) == "BLOCK"
     assert mod.classify(
-        "myia-ai-01", "Le blocage tient jusqu'au sign-off user."
-    ) == "BLOCK"
-    assert mod.classify(
         "myia-ai-01", "Suite : BLOCAGE — ne pas merger."
+    ) == "BLOCK"
+    # #22245 — cas fondateur, mot ordinaire en casse de phrase : n'émet pas.
+    assert mod.classify(
+        "myia-ai-01", "Le blocage vient du pool de runners, pas du diff."
+    ) is None
+    assert mod.classify(
+        "jsboige", "Cause du blocage identifiee — et ce n'est pas reparable "
+        "par un rejeu."
+    ) is None
+    # … et sa forme verdict, elle, émet toujours.
+    assert mod.classify(
+        "myia-ai-01", "**Le blocage vient du pool de runners** — pas du diff."
+    ) is None, "le gras ne promeut pas une phrase en casse de phrase"
+    assert mod.classify(
+        "myia-ai-01", "**BLOCAGE** — le pool de runners, pas le diff."
     ) == "BLOCK"
 
 
@@ -4283,6 +4316,78 @@ def test_15973_artefact_rebase_ne_masque_pas_un_vrai_refus():
     assert res["rewind_artifacts"] == []
 
 
+# --- #20066 piste 2 complete : survie des symboles au-dela du blob ---------
+#
+# Instance fondatrice de l'issue : le commit rembobine introduit
+# `fetch_latest_claim_stamps_bulk` + ses tests, la PR CONTINUE de travailler
+# le meme fichier (blob differ), mais la substance citee par la levee est
+# intacte a la tete. La survie complete des symboles transforme le refus en
+# artefact non bloquant ; un symbole disparu garde le refus, NOMME.
+
+def test_20066_symboles_survivants_conservent_la_levee():
+    """Blob different (la PR a continue) mais tous les symboles introduits
+    par le commit rembobine existent a la tete : artefact symbols_survive,
+    levee conservée, non bloquant."""
+    res = run([USER_NIT, lift_citant_sha()],
+              commits=[{"oid": NIT_OID, "committedDate": at(19)}],
+              _absent_sha_messages={"2d6e4c3642": "fix(x,#0): typo"},
+              _absent_sha_trees={"2d6e4c3642": TREE_B},
+              _head_tree=TREE_A,
+              _absent_sha_files={
+                  "2d6e4c3642": [("scripts/pick_idle_grain.py",
+                                  BLOB_NB, "modified", "")]},
+              _head_blobs={"scripts/pick_idle_grain.py": BLOB_NB2},
+              _absent_sha_symbols={
+                  "2d6e4c3642": {"verdict": "all_survive", "checked": 4,
+                                 "files": 2}})
+    assert res["blocked"] is False
+    assert res["voided_lifts"] == []
+    assert [(a["sha"], a["reason"]) for a in res["rewind_artifacts"]] == \
+        [("2d6e4c3642", "symbols_survive")]
+
+
+def test_20066_symbole_disparu_garde_le_refus_en_le_nommant():
+    """Le commit rembobine a introduit un symbole qui n'existe plus a la
+    tete : le fond a VRAIMENT disparu, le refus reste et le resultat porte
+    le nom du symbole disparu."""
+    res = run([USER_NIT, lift_citant_sha()],
+              commits=[{"oid": NIT_OID, "committedDate": at(19)}],
+              _absent_sha_messages={"2d6e4c3642": "fix(x,#0): typo"},
+              _absent_sha_trees={"2d6e4c3642": TREE_B},
+              _head_tree=TREE_A,
+              _absent_sha_files={
+                  "2d6e4c3642": [("scripts/pick_idle_grain.py",
+                                  BLOB_NB, "modified", "")]},
+              _head_blobs={"scripts/pick_idle_grain.py": BLOB_NB2},
+              _absent_sha_symbols={
+                  "2d6e4c3642": {"verdict": "missing",
+                                 "missing": ["fetch_latest_claim_stamps_bulk"],
+                                 "checked": 4}})
+    assert res["blocked"] is True
+    assert [v["sha"] for v in res["voided_lifts"]] == ["2d6e4c3642"]
+    assert res["voided_lifts"][0]["symbols"]["missing"] == \
+        ["fetch_latest_claim_stamps_bulk"]
+    assert res["rewind_artifacts"] == []
+
+
+def test_20066_sans_carte_de_symboles_comportement_inchange():
+    """Compatibilite : sans `_absent_sha_symbols` (audit retro, resolution
+    impossible), le refus `differs` de la piste 1 reste exactement le
+    meme -- fail-closed, la piste 2 ne desserre rien par defaut."""
+    res = run([USER_NIT, lift_citant_sha()],
+              commits=[{"oid": NIT_OID, "committedDate": at(19)}],
+              _absent_sha_messages={"2d6e4c3642": "fix(x,#0): typo"},
+              _absent_sha_trees={"2d6e4c3642": TREE_B},
+              _head_tree=TREE_A,
+              _absent_sha_files={
+                  "2d6e4c3642": [("scripts/pick_idle_grain.py",
+                                  BLOB_NB, "modified", "")]},
+              _head_blobs={"scripts/pick_idle_grain.py": BLOB_NB2})
+    assert res["blocked"] is True
+    assert res["voided_lifts"][0]["blob_state"] == mod._BLOB_DIFFERS
+    assert res["voided_lifts"][0].get("symbols") is None
+
+
 def test_13641_ref_par_prefixe_ne_compte_pas():
     """NanoClaw c.702 sur #13641 : le substring check `any(f"#{n}" in message)`
     matchait `#13639` dans un message contenant `#136390` (ticket adjacent
@@ -4356,6 +4461,55 @@ def test_13635_negation_masculin_restaure_pas_levee():
 def test_13635_negation_apres_masculin_exclue():
     """Forme avec negation APRES le mot : 'levee non acquise' => 'levé non acquis'."""
     assert not mod.has_live_lift("Le concern est levé non acquis.")
+
+
+# --- Passe compose a la 1re personne (PR #32649, 2026-12-20) : l'auteur de la
+# reserve ecrit « Je confirme que j'ai levé ma réserve. » et l'organe rendait
+# AUCUNE-LEVEE, seul le present « je lève » etant connu.
+
+def test_passe_compose_premiere_personne_reconnu():
+    assert mod.has_live_lift("Je confirme que j'ai levé ma réserve.")
+    assert mod.has_live_lift("J'ai levé ma réserve.")
+    # apostrophe typographique et forme sans accent
+    assert mod.has_live_lift("Je confirme que j’ai levé ma réserve.")
+    assert mod.has_live_lift("j'ai leve mon concern")
+
+
+def test_passe_compose_negation_reste_exclue():
+    assert not mod.has_live_lift("Je n'ai pas levé ma réserve.")
+    assert not mod.has_live_lift("je n’ai pas encore levé ce point")
+
+
+def test_passe_compose_rescape_la_consequence_annoncee():
+    """Comme « Je lève ma réserve et je merge » (#12074) : une levee accomplie
+    qui precede « et je merge » n'est pas une condition."""
+    assert mod.has_live_lift("J'ai levé ma réserve et je merge.")
+
+
+def test_passe_compose_subordonne_ne_leve_pas():
+    """Revue soeur #33258 : conditionnelle et temporelle ne levent rien."""
+    assert not mod.has_live_lift("Si j'ai levé ma réserve, le merge peut partir.")
+    assert not mod.has_live_lift("Avant que j'ai levé ma réserve, rien ne part.")
+    assert not mod.has_live_lift("Quand j'ai levé ma réserve, prévenez-moi.")
+    # seconde revue soeur (issuecomment-7899429096) : hypothetique et temporelle
+    assert not mod.has_live_lift("Au cas où j'ai levé ma réserve, on merge.")
+    assert not mod.has_live_lift("Au cas ou j'ai leve ma reserve, on merge.")
+    assert not mod.has_live_lift("Depuis que j'ai levé ma réserve, la PR est verte.")
+    # la completive seule reste une levee (forme fondatrice, PR #32649)
+    assert mod.has_live_lift("Je confirme que j'ai levé ma réserve.")
+    assert mod.has_live_lift("Ainsi j'ai levé ma réserve.")
+
+
+def test_passe_compose_cite_entre_guillemets_ne_leve_pas():
+    """Revue soeur #33258 : l'exemple cite n'est pas une emission."""
+    assert not mod.has_live_lift('Exemple de phrase : "J\'ai levé ma réserve."')
+    assert not mod.has_live_lift("Ecrire 'j'ai levé ma réserve' quand c'est fait")
+    assert not mod.has_live_lift("La forme \u201cj'ai levé ma réserve\u201d suffit")
+    # guillemets francais et citation Markdown : deja neutralises en amont
+    assert not mod.has_live_lift("La forme « j'ai levé ma réserve » suffit")
+    assert not mod.has_live_lift("> J'ai levé ma réserve.")
+    # une citation fermee AVANT le hit ne le neutralise pas
+    assert mod.has_live_lift('Vu "le point 2" : j\'ai levé ma réserve.')
 
 
 def test_13635_conditionnel_feminin_nest_pas_annule_par_le_correctif():
@@ -5277,7 +5431,7 @@ def test_14199_fp1_qualifier_non_bloquant_neutralise():
     body = (
         "Concern (non bloquant) : mergeable_state=blocked au moment de la "
         "review — checks en cours sur une PR de 18:04Z, standard, à confirmer "
-        "[BEFORE-MERGE]. Ball merge : Emerjesse."
+        "[BEFORE-MERGE]. Ball merge : Jean-Sylvain."
     )
     assert mod.classify("jsboige", body) is None, (
         f"FP1 devrait etre neutralise (qualifier non bloquant), "
@@ -5461,7 +5615,7 @@ def test_14199_ce1_mutation_position_i_desactivee_fp1_rougit_bracketed():
     """Variante de couverture : la meme reserve portee par le marqueur canonique [BEFORE-MERGE]."""
     body = (
         "Concern (non bloquant) : mergeable_state=blocked, a confirmer "
-        "[BEFORE-MERGE]. Ball merge : Emerjesse."
+        "[BEFORE-MERGE]. Ball merge : Jean-Sylvain."
     )
     # Baseline : avec Position I, FP1 est neutralise
     assert mod.classify("jsboige", body) is None
@@ -5574,7 +5728,7 @@ def test_14199_remesure_3_fp_window_neutralise():
         ("13537", "clusterManager-Myia",
          "Concern (non bloquant) : mergeable_state=blocked au moment de "
          "la review — checks en cours sur une PR de 18:04Z, standard, a "
-         "confirmer [BEFORE-MERGE]. Ball merge : Emerjesse."),
+         "confirmer [BEFORE-MERGE]. Ball merge : Jean-Sylvain."),
         ("13498", "jsboige",
          "Passe de merge ai-01 — le concern NanoClaw est traite par la "
          "voie B.0 « issue de suivi ouverte et nommee AVANT LE MERGE ». "
@@ -5957,8 +6111,10 @@ def test_14216_ce1_mutation_scope_toujours_vrai_fp1_rougit(monkeypatch):
     """#14216 contrôle positif par mutation : désactiver le scope (retour
     inconditionnel True = sémantique par-PR d'avant le fix) rend la
     reproduction fp1 VERTE — la preuve que le test mord."""
+    # #27873 — la signature porte le corps de la reserve (discrimination
+    # persona/user) : le monkeypatch suit.
     monkeypatch.setattr(mod, "_override_scopes_reserve",
-                        lambda b, a: True)
+                        lambda b, a, nit_body=None: True)
     assert _pr_14216(UNSCOPED_OVERRIDE_14216)["blocked"] is False
 
 
@@ -5966,8 +6122,10 @@ def test_14216_ce2_mutation_scope_toujours_faux_vp1_rougit(monkeypatch):
     """#14216 contrôle négatif par mutation : un scope qui refuse tout
     (jamais de levée d'autrui, même nommée) fait rougir vp1 — la porte du
     scope explicite est bien portée par le détecteur testé."""
+    # #27873 — la signature porte le corps de la reserve (discrimination
+    # persona/user) : le monkeypatch suit.
     monkeypatch.setattr(mod, "_override_scopes_reserve",
-                        lambda b, a: False)
+                        lambda b, a, nit_body=None: False)
     assert _pr_14216(SCOPED_OVERRIDE_14216)["blocked"] is True
 
 
@@ -6630,8 +6788,10 @@ def test_analyse_pr_assemble_comme_gate(monkeypatch):
     monkeypatch.setattr(mod, "_resolve_absent_sha_state",
                         lambda data, cap=5: {"abc123": {"message": "corps du message",
                                                          "tree": None}})
-    monkeypatch.setattr(mod, "review_threads", lambda pr: [])
-    monkeypatch.setattr(mod, "improper_dismissals", lambda pr: [])
+    # strict kwarg : le bundle releve via review_threads(pr, strict=True)
+    monkeypatch.setattr(mod, "review_threads", lambda pr, strict=False: [])
+    # #22757 : analyse_pr joint le join dismissals via le parametre bundle.
+    monkeypatch.setattr(mod, "improper_dismissals", lambda pr, author_of=None: [])
 
     def fake_issue_info(n):
         return None
@@ -7311,3 +7471,163 @@ def test_19810_no_regression_on_existing_crlf_positive_verdict():
     court-circuite le CRLF proxy."""
     body = "**Verdict** : OK (post-rebase, 11/11 CI).\r\nDecision ai-01 REQUISE : merge."
     assert mod.classify("jsboige", body) is None
+
+
+def test_19810_crlf_bullet_path_list_not_human():
+    """Faux positif mesure le 2026-12-04 (tranches T1 de #21490, PR #30422,
+    #30429, #30433) : une LISTE DE CHEMINS en puces, postee par le CLI
+    Windows (CRLF), tombait dans HUMAN par la branche bullet. L'organe
+    bloquait alors chaque PR sur le commentaire que le bot de traduction
+    reclame lui-meme (« no override ... marker '[TRANSLATION-OVERRIDE]
+    <motif>' »). Le corps mesure : live_concern False, phrase-repere plainte
+    absente, seule la puce matchait. Une puce qui ne porte que du code
+    inline ou un chemin est un INVENTAIRE, pas une plainte."""
+    body = (
+        "[TRANSLATION-OVERRIDE] Rejeu mecanique T1 : l'override couvre "
+        "uniquement l'ecriture des colonnes pivot.\r\n"
+        "\r\n"
+        "Perimetre couvert :\r\n"
+        "\r\n"
+        "- `translations/casestudies/casestudies.csv`\r\n"
+        "- `translations/genai/finetuning.csv`\r\n"
+        "- `translations/probas/pymc.csv`"
+    )
+    assert mod.classify("myia-po-2023", body) is None
+
+
+def test_19810_crlf_bullet_bare_path_list_not_human():
+    """Meme inventaire, chemins SANS backticks : la discrimination ne doit
+    pas dependre du balisage markdown. Un chemin nu reste un chemin."""
+    body = (
+        "Perimetre couvert :\r\n"
+        "- translations/genai/video.csv\r\n"
+        "- translations/mlnet/mlnet.csv\r\n"
+        "- translations/planners/planners.csv"
+    )
+    assert mod.classify("myia-po-2023", body) is None
+
+
+def test_19810_crlf_bullet_with_prose_still_human():
+    """Controle positif du resserrement : une puce qui porte de la PROSE
+    reste une structure de plainte, donc HUMAN. C'est le corpus USER_NIT
+    reproduit a la main, isole du run() complet."""
+    body = (
+        "Attention 2 nits:\r\n"
+        "- il va falloir splitter\r\n"
+        "- l'attribution est fausse"
+    )
+    assert mod.classify("jsboige", body) == "HUMAN"
+
+
+def test_19810_crlf_mixed_bullets_still_human():
+    """Une liste MIXTE (chemins + une puce en prose) reste HUMAN : la
+    plainte n'est pas effacee par les puces techniques qui l'entourent."""
+    body = (
+        "Deux points a reprendre :\r\n"
+        "- `translations/genai/video.csv`\r\n"
+        "- la colonne hash_fr ne suit pas la cellule"
+    )
+    assert mod.classify("jsboige", body) == "HUMAN"
+
+
+# ---------------------------------------------------------------------------
+# #21882 (Option C) : budget de temps de passe nits
+# ---------------------------------------------------------------------------
+
+def test_21882_budget_arms_on_first_call():
+    """Premier appel : arme la deadline (now + budget), ne rend pas « exhauste ».
+    L'armement est idempotent (une deadline deja posee n'est pas sur-ecrite)."""
+    import time
+    mod._NITS_PASS_DEADLINE = None
+    try:
+        assert mod._nits_budget_exhausted() is False
+        assert mod._NITS_PASS_DEADLINE is not None
+        assert mod._NITS_PASS_DEADLINE >= time.monotonic()
+    finally:
+        mod._NITS_PASS_DEADLINE = None
+
+
+def test_21882_gh_json_raises_when_past_deadline(monkeypatch):
+    """Deadline forcee dans le passe : gh_json leve NitsBudgetExhausted AVANT
+    de lancer le sous-processus (aucun appel reseau)."""
+    import time
+    monkeypatch.setattr(mod, "_NITS_PASS_DEADLINE", time.monotonic() - 1.0)
+    with pytest.raises(mod.NitsBudgetExhausted):
+        mod.gh_json(["pr", "view", "1"])
+
+
+def test_21882_analyse_pr_rend_absent_quand_budget_depasse(monkeypatch):
+    """La PR non evaluee est rendue ABSENTE (non evaluee, #18829) : blocked faux,
+    aucun point. Le picker la lit comme absente (.get('blocking')/['blocked']).
+    Jamais un verdict « claire » fabrique a partir d'un budget depasse."""
+    import time
+    monkeypatch.setattr(mod, "_NITS_PASS_DEADLINE", time.monotonic() - 1.0)
+    res = mod.analyse_pr(4242)
+    assert res == {"pr": 4242, "blocked": False, "blocking": [],
+                   "unevaluated": [], "unevaluated_total": 0,
+                   "budget_exhausted": True}
+    # Contrat picker : absente, non bloquee.
+    assert (res.get("blocking") or []) == []
+    assert bool(res.get("blocked")) is False
+
+
+# --- #17315 : compteur REST/GraphQL et lecture REST des commits -------------
+
+
+def test_17315_classement_des_appels_gh(monkeypatch):
+    """`api graphql`, `pr view --json` et `pr list --json` paient le BUCKET
+    PARTAGE (GraphQL) ; les endpoints `api repos/...` paient le bucket core.
+
+    Compter les `--json` comme du REST sous-reportait la consommation du
+    bucket que le levier 4 cherche a reduire : le compte etait faux.
+    """
+    monkeypatch.setattr(mod, "API_USAGE", {"rest": 0, "graphql": 0})
+    for args in (
+        ["api", "graphql", "-f", "query={...}"],
+        ["pr", "view", "1", "--json", "state"],
+        ["pr", "list", "--json", "number"],
+        ["issue", "view", "1", "--json", "title"],
+    ):
+        mod._count_api_call(args)
+    for args in (
+        ["api", "repos/o/r/pulls/1"],
+        ["api", "repos/o/r/commits/deadbeef/check-runs"],
+    ):
+        mod._count_api_call(args)
+    assert mod.API_USAGE == {"rest": 2, "graphql": 4}
+
+
+def test_17315_commits_rest_normalises_a_la_forme_attendue(monkeypatch):
+    """La lecture REST des commits rend la forme que `analyse` attendait :
+    `oid` (sha) et `committedDate` (commit.committer.date).
+
+    L'equivalence avec la forme GraphQL (`gh pr view --json commits`) est
+    mesuree sur des commits reels : sur le commit dont l'heure d'auteur
+    differe de l'heure de commit, `committedDate` suit bien l'heure de
+    COMMIT, pas celle d'auteur.
+    """
+    page = [{
+        "sha": "aaaa1111",
+        "commit": {
+            "author": {"date": "2026-11-05T09:15:12Z"},
+            "committer": {"date": "2026-11-05T09:16:37Z"},
+        },
+    }]
+    monkeypatch.setattr(mod, "gh_json", lambda args: [page])
+    out = mod._pr_commits_rest(24803)
+    assert out == [{
+        "oid": "aaaa1111",
+        "committedDate": "2026-11-05T09:16:37Z",
+        "authoredDate": "2026-11-05T09:15:12Z",
+    }]
+
+
+def test_17315_commits_rest_aplati_les_pages(monkeypatch):
+    """`--paginate --slurp` rend une liste de pages : l'aplatissement garde
+    tous les commits, sans troncature silencieuse au-dela de 100."""
+    pages = [[{"sha": "a", "commit": {"committer": {"date": "1"}}},
+              {"sha": "b", "commit": {"committer": {"date": "2"}}}],
+             [{"sha": "c", "commit": {"committer": {"date": "3"}}}]]
+    monkeypatch.setattr(mod, "gh_json", lambda args: pages)
+    out = mod._pr_commits_rest(1)
+    assert [c["oid"] for c in out] == ["a", "b", "c"]

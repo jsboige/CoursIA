@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2026:CoursIA
+python_sha: 6187c80af29a4e98096bdd6652a5136f1824ceed
+csharp_sha: 6bc1bcce479751448264f282e4b7872cbb37bb64
+content_python_sha: 0f6f331a9c6d5531c84191697d3a6fa1e40ea07be726c3b2faa11a5141f0f7c8
+content_csharp_sha: 7581b763bc87dbd492ea8ed71302c9abb7f22559db7d095fba1823c1508262ee
+reason: 'Relecture des deux carnets apres retrait de la banniere discovery : comparaison
+  positionnelle des sorties, 54 lignes identiques sur 70 utiles, 16 differences declarees
+  (tirages 3a et 3b, stubs, imports, duree).'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA
+python_sha: 1d72c7120e82f5cc9a09235a6b7162d9d4a7be30
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: eaa06cdfda4399499b10f97887074a457061f07986d4ce0b61b9a37b2899fcbc
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+rust_sha: a38cce9f5d88d1609591ba0759cdfa4ac0171e00
+content_rust_sha: 9203faedb4ad45007ef5afe7d16fb9d4800184f0bbb24da2fcc47371e4768f52
+reason: 'Relecture du diff de la section 11 (6 cellules Python : trace_document +
+  rule_purity) ; jumeaux C# et Rust byte-identiques a main ; la cellule de couverture
+  est a l''index 65 cote Python ; spec rust_conformance c62_text alignee.'
+audit_kind: manual

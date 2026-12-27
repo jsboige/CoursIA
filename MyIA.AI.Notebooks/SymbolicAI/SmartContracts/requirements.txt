@@ -13,9 +13,13 @@
 # === Phase 0: Utilities ===
 matplotlib>=3.5            # Visualizations (timelines, graphs)
 tabulate>=0.9              # Pretty tables
+numpy>=1.24                # Calcul numerique (SC-08b)
+pandas>=2.0                # Tableaux (SC-02b, SC-20)
 
 # === Phase 1: Blockchain Core (SC-2 to SC-10, SC-18, SC-24 to SC-26) ===
 web3>=7.0                  # Ethereum interaction (deploy, call, events)
+eth-account>=0.13          # Comptes et signatures (SC-02b)
+eth-utils>=5.0             # Utilitaires Ethereum (SC-02b)
 eth-tester>=0.13.0b1       # In-memory EVM test provider used by SC-11
 py-evm>=0.12.1b1           # Full EVM backend for eth-tester (no mock backend)
 py-solc-x>=1.1             # Solidity compiler from Python
@@ -35,10 +39,11 @@ tenseal>=0.3               # Microsoft SEAL wrapper (CKKS/BFV)
 mpyc>=0.10                 # Secure multi-party computation
 # electionguard>=1.4       # Requires pydantic<2, conflicts with web3 - see requirements-optional.txt
 
-# === Phase 5: Alternative Chains (SC-18 to SC-20) ===
+# === Phase 5: Alternative Chains (SC-18 to SC-21) ===
 xrpl-py>=3.0               # Ripple XRP Ledger
 python-bitcoinlib>=0.12    # Bitcoin scripting & UTXO
 vyper>=0.4                 # Python-like EVM smart contracts
+pysui>=1.5.1               # Sui Python SDK (SC-21)
 
 # === Phase 6: LLM Integration (SC-11) ===
 openai>=1.0                # OpenAI API client; OPENAI_API_KEY required by SC-11

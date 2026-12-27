@@ -1,0 +1,19 @@
+- name: "Lean-10-LeanDojo-Lean C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: RECOVERABLE-LOCAL
+  bridge_verdict_reason: "RECOVERABLE-LOCAL : le pont lean_dojo / lean_interact pilote par pythonnet 3.1.0 n'est pas implemente dans le jumeau C#, qui cite explicitement les sorties du jumeau Python (tracing LeanDojo 2.2.0 et REPL lean_interact) et ne recalcule que les filtres, le formatage de prompt et les verdicts de tactiques rejoues. Le C# ne pretend pas tracer ni executer Lean ; l'issue #30968 reste ouverte pour le pont. La paire n'est pas declaree SOTA-OK."
+  engines:
+    python:
+      engine: "code du carnet (WSL)"
+      entry: "lean_dojo 2.2.0 + lean_interact (REPL), Python 3.12"
+    csharp:
+      engine: "code du carnet"
+      entry: "bibliotheque standard .NET seule (noyau .net-csharp), resultats LeanDojo/REPL cites"
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Copie pedagogique declaree, motif : comparer les concepts de tracing LeanDojo, de Dojo/REPL et de preuve automatique entre Python et C#, tout en rendant visible la frontiere entre sorties Python citees et calcul .NET autonome."
+    - "Python trace lean4-example (cache), extrait 2 theoremes et execute des tactiques via lean_interact ; C# BCL ne clone aucun depot, n'execute ni LeanDojo ni Lean, et rejoue les verdicts cites (apply h / exact hp, sequence intro..omega, extraction hello_world/foo)."
+    - "Les deux carnets comptent 26 cellules de code et 3 exercices ; les exercices du jumeau C# sont des stubs compiles avec consignes conservees."

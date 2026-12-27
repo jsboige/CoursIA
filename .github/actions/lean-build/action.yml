@@ -7,6 +7,14 @@ description: >
   reusable stays the caller of record for the 25 unrouted lakes until 2b.
 
 inputs:
+  # Amont epingle materialise avant le build (#27537). Chemin repo-relatif
+  # d'un script Python stdlib-only, execute en `python3 -I` depuis la racine
+  # du depot (mode isole : l'archive telechargee est une donnee non fiable,
+  # aucun import ne se resout contre son repertoire). Vide = aucun pas.
+  pre-build-script:
+    description: 'Repo-relative Python script run before `lake -R build`, materialising pinned upstream sources under .lake/ (empty = no step)'
+    required: false
+    default: ''
   project-path:
     description: 'Repo-relative path to the lake project root'
     required: true
@@ -23,11 +31,17 @@ inputs:
     description: 'Optional lake job-parallelism cap, applied as LEAN_NUM_THREADS. Empty = default (all cores). Lake 5.0.0 (Lean 4.32.1) has NO -j/--jobs CLI flag (`-J` is JSON output; jobs are BaseIO.asTask tasks on the Lean runtime pool, sized by LEAN_NUM_THREADS). `1` serialises elaboration when sibling modules peak together inside ONE job (knot_lean Conway/Conway_en, #14821).'
     required: false
     default: ''
+  lake-cache:
+    description: 'Politique de quota #27727 : "true" = ce lac demande son archive `.lake` au cache Actions (lecture ici, ecriture sur main par le job appelant) ; toute autre valeur = le lac ne la demande pas et se reconstruit a froid. Defaut "true" : un appelant qui ne pose pas cet input garde le comportement historique. La matrice passe la cle `lake-cache` du manifeste, vide pour un lac sans cache.'
+    required: false
+    default: 'true'
 
 outputs:
   lake-cache-hit:
     description: >
       'true' quand l'archive `.lake` a ete restauree depuis le cache Actions.
+      Vide quand la restauration est sautee par la politique `lake-cache` --
+      le job appelant ne doit alors rien sauvegarder non plus.
       La restauration seule vit dans le composite (#19658) ; le SAVE est un pas
       explicite du job appelant, apres son `Drop Mathlib oleans` -- un post-step
       interne au composite capturerait les oleans Mathlib (2,4 Go).
@@ -42,6 +56,19 @@ outputs:
       l'id n'existe que dans le job `ci` et dans ce composite (revue ai-01 sur
       #19668).
     value: ${{ steps.lake-cache.outputs.cache-primary-key }}
+  mathlib-src-cache-hit:
+    description: >
+      'true' quand la SOURCE Mathlib partagee (#27727 tranche 2, cle
+      `lake-mathlib-src-*`) a ete restauree dans $RUNNER_TEMP/mathlib-src.
+      Exposee pour que le SAVE de premier peuplement du job appelant, place
+      APRES son `Drop Mathlib oleans`, conditionne sur le miss.
+    value: ${{ steps.mathlib-src-cache.outputs.cache-hit }}
+  mathlib-src-cache-key:
+    description: >
+      Cle primaire du cache de source Mathlib partagee, telle que calculee
+      par la restauration du composite. Meme contrat que `lake-cache-key`
+      (exposee car l'id n'existe que dans ce composite).
+    value: ${{ steps.mathlib-src-cache.outputs.cache-primary-key }}
 
 runs:
   using: composite
@@ -146,42 +173,150 @@ runs:
         fi
         echo "OK: sorry count matches baseline exactly ($SORRY_TOTAL == $BASELINE)."
 
-    - name: Install elan
+    # #29945 : elan + la toolchain du lake passent par l'organe dedie
+    # `.github/actions/lean-elan` : la toolchain est servie par le cache
+    # Actions quand elle est deja peuplee, et son installation est retentee
+    # quand elle ne l'est pas (elan a un delai de connexion de 30 s et ne
+    # retente qu'une fois de lui-meme -- job 143384954094, PR #28804, 02/12).
+    - name: Install elan and Lean toolchain
+      uses: ./.github/actions/lean-elan
+      with:
+        project-path: ${{ inputs.project-path }}
+
+    # #27727 tranche 2 : cache PARTAGE de la SOURCE Mathlib. Chaque archive
+    # `.lake` portait sa propre copie de la meme source (~1.6 Go sur disque,
+    # ~600 Mo d'archive -- les 31 lakes ne tenaient pas dans le quota de
+    # 10 Go et s'evictaient mutuellement : 31/31 misses mesure le 2026-11-21
+    # a 10:12Z, 5/31 a 13:21Z). Une poignee d'entrees `lake-mathlib-src-*`
+    # sert tous les lakes ; c'est le jumeau CI des junctions #4362. Les oleans
+    # Mathlib ne sont PAS dans ce cache : `lake exe cache get` les telecharge
+    # du cache server Mathlib, hors quota (37 s, mesure #18185).
+    #
+    # CR ai-01 : la cle est la REV Mathlib pinnee par lake-manifest.json, pas
+    # le hash du lakefile du projet. Les 43 lakefiles de main sont 43 haches
+    # distincts -> une cle par lake, AUCUN dedup (le quota restait sature).
+    # La source ne depend que du pin : mesure main = 30 manifestes sur un rev,
+    # 5 autres revs, 6 lacs sans Mathlib -> 6 entrees au lieu de 31. Un bump
+    # manifest-only change le rev -> change la cle (vecteur "source faussee").
+    # Les lakefiles ecrivent `require mathlib from git .../mathlib4.git` SANS
+    # `@ rev` : le rev vit dans le manifeste, d'ou l'extraction jq.
+    - name: Resolve shared Mathlib rev
+      id: mathlib-rev
+      working-directory: ${{ inputs.project-path }}
       shell: bash
       run: |
-        curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
-        ./elan-init -y --default-toolchain none
-        echo "$HOME/.elan/bin" >> $GITHUB_PATH
+        REV=""
+        if [ -f lake-manifest.json ]; then
+          REV=$(jq -r '(.packages[]? | select(.name=="mathlib") | .rev) // empty' lake-manifest.json 2>/dev/null | head -n1 || true)
+        fi
+        if [ -n "$REV" ]; then
+          echo "rev=$REV" >> "$GITHUB_OUTPUT"
+          echo "Mathlib pin: $REV"
+        else
+          echo "rev=" >> "$GITHUB_OUTPUT"
+          echo "No Mathlib pin in lake-manifest.json -- skipping the shared source cache."
+        fi
+
+    - name: Restore shared Mathlib source
+      id: mathlib-src-cache
+      if: steps.mathlib-rev.outputs.rev != ''
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/mathlib-src
+        key: lake-mathlib-src-${{ runner.os }}-${{ steps.mathlib-rev.outputs.rev }}
 
     # RESTORE SEUL (restore-only, #19658) : le SAVE est un pas explicite du job
     # appelant, place APRES son etape `Drop Mathlib oleans` et conditionne a
     # `github.ref == refs/heads/main`. Avant, `actions/cache@v4` sauvegardait en
     # post-step sur TOUTE ref qui manquait la cle : mesure du 2026-10-07, la
     # famille `lake-*` comptait 8 entrees de ~650 Mo, 8/8 sur `refs/pull/*`
-    # et 0 sur `main` -- la meme cle dupliquee par PR, 5,2 Go du quota de 10 Go.
+    # et 0 sur `main` -- la meme cle dupliquee par PR, 5.2 Go du quota de 10 Go.
+    #
+    # #27727 : la restauration elle-meme depend de la politique de quota. Le
+    # quota Actions (10 Go) est plus petit que l'ensemble de travail des lacs :
+    # mesure du 2026-12-06, inventaire a 9,992 Go, 68 `Cache not found` sur
+    # 7 jours dont 57 par eviction, et 87 % du temps perdu sur 4 lacs. Un lac
+    # sans la cle `lake-cache` ne lit donc PAS le cache : sans cette condition
+    # il emettrait une ligne `Cache not found` a chaque run -- un lac qui n'a
+    # pas d'archive ne doit pas en demander une.
     - name: Restore Lake build artifacts
       id: lake-cache
+      if: inputs.lake-cache == 'true'
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.project-path }}/.lake
-        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path)) }}
+        # CLE PAR REV DE LA DEPENDANCE (#29465, acceptance 3) : le
+        # manifeste porte les revs epingles, son hash EST cette cle. Sans
+        # lui, un changement de pin ne changeait pas la cle : le cache
+        # `.lake` d'un ancien rev etait servi tel quel.
+        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path), format('{0}/lake-manifest.json', inputs.project-path)) }}
         restore-keys: lake-${{ inputs.display-name }}-${{ runner.os }}-
+
+    # #27727 tranche 2 : quand le cache partage a HIT, il est le PROVIDER de
+    # la source Mathlib : on ecarte la copie que l'archive `.lake` portait
+    # (periode de transition) et on branche le repertoir de staging par
+    # symlink. Les oleans telecharges par `lake exe cache get` atterrissent
+    # dans le staging A TRAVERS le lien et en sont retires avant le save
+    # partage (etape `Drop Mathlib oleans` du job appelant). Sur miss :
+    # comportement exact d'avant (le clone `lake update` fait la source).
+    - name: Use the shared Mathlib source
+      working-directory: ${{ inputs.project-path }}
+      shell: bash
+      run: |
+        # CR ai-01 / reserve Hermes : ne brancher le staging QUE si sa tete git
+        # correspond au rev pinne par le manifeste. Une restauration inconnue
+        # (staging incomplet, ou entree d'un autre rev) n'est pas servee : on
+        # retombe sur le clone per-lake `lake update`, qui refete le rev exact.
+        WANT_REV="${{ steps.mathlib-rev.outputs.rev }}"
+        if [ -n "$WANT_REV" ] \
+           && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" = "true" ] \
+           && [ -f "${RUNNER_TEMP}/mathlib-src/Mathlib.lean" ] \
+           && [ "$(git -C "${RUNNER_TEMP}/mathlib-src" rev-parse HEAD 2>/dev/null)" = "$WANT_REV" ]; then
+          # Sans cache de lac, `.lake/packages` n'existe pas encore : `ln`
+          # refuse de creer un lien dont le parent est absent (run 45497650138,
+          # job 138849963264). Le cache du lac ne se rechauffe que si le build
+          # passe -- sans ce `mkdir`, un lac froid est bloque a jamais.
+          mkdir -p .lake/packages
+          rm -rf .lake/packages/mathlib
+          ln -sfn "$RUNNER_TEMP/mathlib-src" .lake/packages/mathlib
+          echo "Mathlib source: shared cache (symlinked into .lake/packages, rev $WANT_REV verified)."
+        else
+          echo "Mathlib source: per-lake copy (shared cache miss, incomplete staging, or rev mismatch)."
+        fi
 
     # Hosted leg only (#14337 tranche 2a): the specialised Lean pool carries
     # its swap OUTSIDE the job (cgroup `--memory-swap 24g`, supervise.sh
     # cmd_lean) precisely because a job container has no sudo to fallocate.
-    # On github-hosted the 32 G swap stays the OOM guard for a cache-miss
+    # On github-hosted the swap (sized from free space, at most 32 G) stays the OOM guard for a cache-miss
     # elaboration peak (history: PR #9798/#9840, see the long note that used
     # to live in lean-build.yml — now in the reusable, same wording).
     - name: Add swap space (hosted only)
       if: runner.environment == 'github-hosted'
       shell: bash
       run: |
-        df -h /mnt
-        sudo fallocate -l 32G /mnt/lean-swap
-        sudo chmod 600 /mnt/lean-swap
-        sudo mkswap /mnt/lean-swap
-        sudo swapon /mnt/lean-swap
+        df -h /mnt / || true
+        # Size the swap from the free space really left on its filesystem.
+        # /mnt sits on /dev/root on hosted runners (145G, 84G free measured
+        # 2026-11-04): a fixed 32G fallocate starved runners with less room,
+        # which died "No space left on device" a minute in. Keep 30G for the
+        # toolchain, the Mathlib cache and the build; cap the swap at 32G.
+        avail_g=$(df --output=avail -BG /mnt 2>/dev/null | tail -n 1 | tr -dc '0-9' || true)
+        if [ -z "$avail_g" ]; then
+          echo "::warning title=Lean swap skipped::df could not read the free space on /mnt"
+        else
+          swap_g=$(( avail_g - 30 ))
+          if [ "$swap_g" -gt 32 ]; then swap_g=32; fi
+          if [ "$swap_g" -lt 4 ]; then
+            echo "::warning title=Lean swap skipped::${avail_g}G free on /mnt, under 34G (4G swap + 30G build reserve)"
+          elif sudo fallocate -l "${swap_g}G" /mnt/lean-swap; then
+            sudo chmod 600 /mnt/lean-swap
+            sudo mkswap /mnt/lean-swap
+            sudo swapon /mnt/lean-swap
+          else
+            sudo rm -f /mnt/lean-swap
+            echo "::warning title=Lean swap skipped::fallocate of ${swap_g}G failed on /mnt"
+          fi
+        fi
         free -h
 
     - name: Authenticate lake's git clones
@@ -194,6 +329,24 @@ runs:
         git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
         # Confirm the rewrite is in effect without ever printing the job token.
         git config --global --get-regexp 'url\..*\.insteadof' | sed -E 's#x-access-token:[^@]+@#x-access-token:***@#g'
+
+    # Materialisation d'un amont epingle AVANT `lake -R build` (#27537,
+    # lac nf_bb_lean). Opt-in par l'input `pre-build-script`, chemin
+    # repo-relatif ; vide (defaut) = le pas ne fait rien et les autres lacs
+    # gardent leur comportement exact. Le script ecrit sous `.lake/`
+    # (gitignore) les sources que la bibliotheque du consommateur compile :
+    # sans elles, le build du temoin est rouge, pas creux. Il tourne APRES
+    # le cache restore : une archive .lake restauree portant deja l'amont
+    # est reconnue conforme par son marqueur d'empreinte et rien n'est
+    # re-telecharge.
+    - name: Fetch pinned upstream
+      if: inputs.pre-build-script != ''
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        set -eu
+        echo "pre-build-script: ${{ inputs.pre-build-script }}"
+        python3 -I "${{ inputs.pre-build-script }}"
 
     - name: Lake build
       shell: bash

@@ -9,7 +9,9 @@ RUN pip install --no-cache-dir \
     httpx==0.25.1
 
 # Copy application
-COPY app.py .
+# `routing.py` est un fichier voisin de `app.py` : il porte la table de
+# routage et la politique des en-tetes, et il est importe par l'application.
+COPY app.py routing.py .
 
 # Create non-root user for security
 RUN groupadd -g 1000 appuser && \

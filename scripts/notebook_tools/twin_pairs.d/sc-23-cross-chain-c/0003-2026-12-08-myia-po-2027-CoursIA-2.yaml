@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA-2
+python_sha: dfdcfd8d042e2743e4946685a103c701fa21eeb3
+csharp_sha: 432ed580f206cfbdea01bac8c297cf35ee16b32e
+content_python_sha: 74bb3cccd1324bebfdf9ac34c2ad698613cfbd0a96f370fadc051333a6bc2845
+content_csharp_sha: cb04e69ea89273a7276bd9ae5888b0cf9cfeabd64e7f1701bba80b26f2e2388f
+reason: 'Relu diff C# (68133995a746) : 2 cellules markdown de nav (0 et 29), le lien
+  precedent SC-22 repointe du jumeau Python vers le jumeau C# SC-22-Solana-Anchor-CSharp
+  ; aucune cellule code/section/exercice/sortie touchee. Jumeau Python inchange (sa
+  nav pointe le SC-22 Python, sa propre serie). Divergence de nav par langage deliberate
+  et correcte ; parite de contenu intacte.'
+audit_kind: manual

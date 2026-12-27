@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 714906d8c0c0724883fe5a80547a15778b9950b4
+csharp_sha: 1cc21d73deec258b370ea61d1155d75b84cb202f
+content_python_sha: 1a35d17bb4e6c4255f7cc6c03ef86ba7199092bf1f2c84acedc8bea010151b8e
+content_csharp_sha: bf25bc400341fafe08dbe7c1f09b6ed68d891fa54e42dc01e38f77c5d3ea6a9a
+reason: 'Fix #31116: C# aligned to its real outputs (exo-1 verify on window values;
+  section 3/4 prose restated; zlib comment). Values unchanged, re-exec 8/8; C#-specific
+  prose + 1 code fix aligning C# with the Python twin.'
+audit_kind: measured

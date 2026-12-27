@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: fef194ec21900a3c803d79aee58660fa90365e20
+csharp_sha: 0715bfc204155c8d07df6810cfcaa3145ce6cd41
+content_python_sha: 65f8ec639f736a9e685a4582e124cc79e83952015f771d8e6bc8a8667c5aff5f
+content_csharp_sha: 8a81993cd1e09604a7afbe3ce1178e5de6d897ac563a83fb26c28aec4cab9d85
+rust_sha: ac4ede2d3815b6f4c3d85f3a5dabc8df3c47f5f8
+content_rust_sha: 09dd53966b9516630010fed41dac4c67180508703bd15c676daa6436bdce8699
+reason: 'Titres, liens et references du lot 3 (#33472) relus apres fusion de main
+  (#34490 et #34385 ont touche le carnet Python) ; code et sorties inchanges.'
+audit_kind: manual

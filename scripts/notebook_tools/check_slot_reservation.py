@@ -129,7 +129,7 @@ Ce que le smoke test a corrige
 Une cible qui porte le nom EXACT d'un fichier deja ecrit par une PR ouverte
 etait exemptee comme « rendu alternatif du meme item » (`same_item` compare le
 nom delangue, et un chemin identique est evidemment egal a lui-meme). Mesure :
-`--target MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb` rendait
+`--target MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb` rendait
 `taken_on_base` en passant sous silence #15610 et #15085, qui ecrivent
 precisement ce fichier. L'exemption de sibling ne vaut desormais que si le NOM
 DIFFERE : un chemin identique est la reservation la plus forte qui soit, jamais
@@ -165,6 +165,96 @@ sortie 2 (cf `main`) : l'accretion est calculee dans le meme bloc `try`, donc el
 ne peut pas « ne rien trouver » la ou elle n'a rien pu lire. Les trois constats se
 lisent sur des sources git ; aucun ne depend d'une entree fournie par l'auteur.
 
+UNE SEULE CLE DE SLOT (#21959)
+------------------------------
+Le module a longtemps porte DEUX cles : `slot_of()` (le verdict par PR) et
+`_scan_slot()` (le balayage de `main`). Elles ne voyaient pas le meme depot :
+`slot_of()` passe par `index_key()`, qui ne produit d'index que pour un stem
+COMMENCANT PAR UN CHIFFRE -- tous les carnets a prefixe de serie
+alphabetique (`Z3-19`, `GameTheory-04c`, `ICT-48`, `SL-12b`) sortaient donc
+`no_slot`, et deux PRs qui revendiquaient le meme numero de carnet ne se
+voyaient qu'au conflit de merge (#20664 contre #20922, sur `Z3-19`).
+
+La cle du module est desormais `_scan_slot()`, pour TOUT le chemin de verdict
+(`group_by_slot`, `pr_claims`, `verdict_for`) comme pour le balayage :
+`_scan_slot` ne rend plus `None` sur une serie alphabetique, et decompose les
+prefixes chiffre-lettres (`3D-01` != `3D-02`) que `index_key` confond sous
+`3d`. Pour les prefixes purement chiffres, la cle reste `index_key()` -- la
+normalisation du zero-pad (`04-2` = `4.2`) que la table publiee (`declared`)
+utilise comme convention.
+
+`slot_of()` reste inchange : c'est l'API historique du module, et les autres
+organes qui l'importent doivent continuer a lire la meme cle. Aucun chemin de
+verdict de ce module ne l'emploie plus -- la cle unique, c'est `_scan_slot`.
+
+DEUX FAUX REFUS MESURES (dispatch ai-01, 2026-11-16)
+----------------------------------------------------
+1. **L'artefact de squash** (a). `added_notebooks` lit le diff depuis le
+   MERGE-BASE (`base...head`). Une branche empilee dont la mere a ete
+   SQUASH-mergee voit donc remonter comme « ajout » un fichier dont le contenu
+   exact vit deja sur la base : la PR ne prend aucun numero, et le refuser
+   bloquait une pile entiere (mesure : #25027, `Chaines-04` byte-identique a
+   origin/main apres le squash de #25025). Un « ajout » dont le blob a la tete
+   EGALe celui de la base est maintenant ecarte des cibles en mode revision,
+   et dit. Le temoin negatif reste couvert : meme chemin au contenu DIFFERENT
+   sur la base = une reecriture, verdict `taken_on_base` conserve. Le mode
+   `--target` (preflight AVANT edition) n'est pas touche : y viser le nom exact
+   d'un fichier de la base reste une prise, byte-identique ou non -- c'est le
+   sens du preflight.
+
+2. **La regle d'anciennete des PR ouvertes** (b). Deux PRs ouvertes qui
+   revendiquent le meme numero se bloquaient MUTUELLEMENT : chaque examen
+   voyait l'autre comme occupant, aucune ne pouvait merger (mesure : #26585 du
+   14/11 contre #26710 du 15/11 sur `02-Advanced/02-11`). Une PR ouverte ne
+   reserve desormais son numero que contre une PR STRICTEMENT plus jeune
+   qu'elle -- l'ainnee garde la main, la plus jeune cede (c'est elle qui
+   renumerote). La cle d'anciennete est le NUMERO de PR : GitHub l'alloue
+   sequentiellement a la creation, l'ordre des numeros est donc l'ordre
+   d'ouverture, sans appel supplementaire et lisible hors ligne. La reference
+   est `--exclude-pr` (la PR examinee) : sans elle, tout claimant reserve,
+   comme avant.
+
+TROISIEME FAUX REFUS MESURE (#27576, 2026-11-20)
+-------------------------------------------------
+3. **La collision preexistante du slot** (c). Une PR qui ajoute le jumeau C#
+   d'un carnet deja sur `main` se voyait imputer les AUTRES occupants du slot
+   sur la base : App-02 porte `App-02-GraphColoring-CSharp` ET
+   `App-02-GraphColoring-Python` en plus du jumeau Python, SL-12b porte
+   `SL-12b-PavlovDLS-Reproduction` -- des doubles occupations LIVREES sur
+   `main`, AVANT la PR (mesure : #26603 et #26617 approuvees, ecartees en
+   `slot-collision-on-merge:taken_on_base`). Quand le jumeau de la cible
+   siege deja dans ce slot sur la base (relation `_twin_in_base`, §7), les
+   autres occupants de la base forment une collision PREEXISTANTE : etat
+   distinct `preexisting_on_base`, NON bloquant, imprime avec ses chemins.
+   La PR ajoute un rendu d'un item deja assis, sans introduire ni slot ni
+   lettre -- la collision ne lui est pas imputee. Les conflits des autres
+   sources (revision, PR ouverte, table declaree) restent bloquants, et un
+   item NEUF pose sur un slot occupe reste `taken_on_base`. Resoudre la
+   collision heritee (renumeroter `App-02-GraphColoring-*` et
+   `SL-12b-PavlovDLS-Reproduction`) est un grain de contenu separe, qui
+   demande un argument pedagogique ecrit.
+
+QUATRIEME FAUX REFUS MESURE (#29937, 2026-12-02)
+-----------------------------------------------
+4. **La serie numerotee sur deux niveaux** (d). Depuis #28393, trente carnets
+   Audio portent un prefixe de serie suivi d'un INDICE (`Audio-02-1-...`,
+   `Audio-04-13-...`). La cle les rangeait tous sous `<series>-<number>` : les
+   onze `Audio-02-N-...-Python` de `02-Advanced` tenaient UN slot, `Audio-02`.
+   Chaque paire d'indices distincts etait donc un « doublon » -- #29328, huit
+   renommages de titre sans un numero deplace, retenue en
+   `duplicate_within_revision` par `merge_ready`, et #28434 de meme sur vingt
+   cibles ; `--scan-main` declarait en plus cinq collisions Audio sur `main`
+   sans indice dedouble. La lecture attendue est celle du canon
+   (`naming_canon`) : le numero de serie est la CATEGORIE, l'indice qui le
+   suit est la position du carnet. La cle devient `<categorie>.<indice>`
+   (`2.1`), lue par `index_key` : la position du meme carnet ecrit sans
+   prefixe (`02-1-...` -> `2.1`), donc poser le prefixe ne deplace pas un
+   carnet. Une serie a un seul niveau (`Z3-19`, `SL-12b`) garde sa lecture.
+   Limites : un titre qui commence par un nombre dans une serie a un seul
+   niveau serait lu comme un second niveau (aucun cas hors d'Audio sur
+   `main` a cette date) ; la lettre d'accretion du second niveau
+   (`Audio-02-16a`) entre dans la cle, pas dans le constat d'accretion.
+
 Sortie : 0 = tous les slots examines sont libres (ou exempts) ; 1 = au moins un
 conflit ; 2 = erreur d'invocation, ou controle de self-test non satisfait (le
 detecteur est casse -- distinct d'une collision reelle, qui sort 1).
@@ -193,10 +283,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
-from dataclasses import dataclass, field
 from pathlib import Path
 
 # Grammaire de nom partagee (#5081) : `index_key` normalise le zero-pad et les
@@ -205,7 +293,9 @@ from pathlib import Path
 # expose le numero ET la lettre d'accretion d'un nom a prefixe de serie
 # (`Search-03g` -> number `03`, accr `g`) sans qu'un second motif soit ecrit
 # ici. Redefinir un motif rouvrirait le defaut 2 de #15489 : deux lectures du
-# meme nom.
+# meme nom. `LANG_SUFFIXES`, `_IPYNB_RE` et `parse_name` sont desormais lus par
+# le module de verdict, qui lit la MEME grammaire -- une seule lecture du nom,
+# jamais deux.
 _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
@@ -217,6 +307,50 @@ from naming_canon import (  # noqa: E402
     strip_lang,
 )
 
+# La COUCHE DE VERDICT est dans un module PUR (#26364, T7) : il reçoit des
+# structures déjà lues et rend des structures -- ni fichier, ni réseau, ni
+# horloge, ni journal. L'organe garde les EFFETS (la lecture des sources,
+# l'impression, le code de sortie) et rend la main au module pour tout ce qui
+# se DÉCIDE. Les noms ci-dessous sont RÉ-EXPORTÉS : l'espace de noms de
+# l'organe ne change pas (`csr.verdict_for`, `csr.pr_claims`,
+# `csr._scan_slot`... restent appelés sous leur nom historique).
+from slot_reservation_verdict import (  # noqa: E402,F401
+    ACCRETION_DEPTH,
+    ACCRETION_MAX_LETTER,
+    ACCRETION_NO_BASE,
+    ACCRETION_PENDING_TABLE,
+    PENDING_TABLE_KIND,
+    SCAN_MAIN_KIND_COLLISION,
+    SCAN_MAIN_KIND_EMPTY,
+    SOURCE_BASE,
+    SOURCE_DECLARED,
+    SOURCE_OPEN_PRS,
+    SOURCE_REVISION,
+    STATE_PREEXISTING_ON_BASE,
+    VERDICT_PRECEDENCE,
+    Occupant,
+    _KERNEL_SUFFIX_RE,
+    _KERNEL_TOKEN_RE,
+    _KERNEL_TOKENS,
+    _SCAN_SLOT_RE,
+    _accretion_of,
+    _finding,
+    _has_base,
+    _is_source_ipynb,
+    _same_item_scan,
+    _same_render,
+    _scan_slot,
+    _strip_all_lang,
+    _strip_kernel_middle,
+    _twin_in_base,
+    accretion_findings,
+    pending_tables,
+    pr_claims,
+    scan_main_collisions_in,
+    split_dir,
+    verdict_for,
+)
+
 # Reprise bornee sur la pression de fork (#16213) : sous `pytest-xdist -n 4`, le
 # spawn de `git` est refuse par intermittence (`EAGAIN`). Meme raison de
 # mutualiser que la grammaire de nom ci-dessus -- cinq gardes reecrivaient la
@@ -225,24 +359,9 @@ from fork_retry import run_with_fork_retry  # noqa: E402
 
 DEFAULT_RESERVATIONS = Path(__file__).resolve().parent / "slot_reservations.json"
 
-SOURCE_BASE = "base"
-SOURCE_REVISION = "revision"
-SOURCE_OPEN_PRS = "open_prs"
 SOURCE_OPEN_PRS_REMOVED = "open_prs_removed"
-SOURCE_DECLARED = "declared"
 SOURCE_ACCRETION = "accretion"
 
-# Precedence du verdict quand plusieurs sources se disputent le meme slot. Du
-# plus local au plus lointain : ce que la revision fait a elle-meme d'abord
-# (l'agent peut le corriger immediatement), puis ce qui est en vol cette minute,
-# puis l'etat statique de la base, puis une declaration publiee -- la plus
-# lente a corriger, et celle qui doit le plus rarement gagner.
-VERDICT_PRECEDENCE = (
-    "duplicate_within_revision",
-    "reserved_by_open_pr",
-    "taken_on_base",
-    "declared_reserved",
-)
 
 
 def _git(args):
@@ -255,7 +374,7 @@ def _git(args):
     pour attraper.
     """
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = run_with_fork_retry(["git"] + args, capture_output=True, text=True,
+    r = run_with_fork_retry(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                             encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
@@ -270,6 +389,38 @@ def added_notebooks(base, head):
     """Cibles de la revision : ajouts ET renames, vus comme des prises de slot."""
     return _ipynb(_git(["diff", "--no-renames", "--diff-filter=A", "--name-only",
                         "%s...%s" % (base, head)]).splitlines())
+
+
+def _blob_ids(ref, paths):
+    """{chemin: oid de blob} pour `paths` a `ref` -- absents s'ils n'y sont pas."""
+    out: dict[str, str] = {}
+    if not paths:
+        return out
+    for line in _git(["ls-tree", ref, "--"] + sorted(paths)).splitlines():
+        meta, _, path = line.partition("\t")
+        parts = meta.split()
+        if len(parts) == 3 and parts[1] == "blob":
+            out[path] = parts[2]
+    return out
+
+
+def squash_artifacts(base, head, added):
+    """Ajouts dont le blob a la tete EGALe celui de la base (fix a).
+
+    Un « ajout » byte-identique a la base n'est pas une prise de slot : c'est
+    l'artefact d'une branche empilee dont la mere a ete squash-mergee -- le
+    diff merge-base voit encore le fichier comme ajout, alors que son contenu
+    exact vit deja sur la base (mesure : #25027, `Chaines-04` apres le squash
+    de #25025). Le temoin negatif reste hors de cette fonction : un meme
+    chemin au contenu DIFFERENT sur la base est une REECRITURE, verdict
+    `taken_on_base` conserve par l'examen normal.
+    """
+    if not added:
+        return set()
+    ids_head = _blob_ids(head, added)
+    ids_base = _blob_ids(base, added)
+    return {p for p in added
+            if ids_head.get(p) is not None and ids_head.get(p) == ids_base.get(p)}
 
 
 def removed_notebooks(base, head):
@@ -299,16 +450,14 @@ def changed_readmes_at(base, head):
     return out
 
 
-def split_dir(path):
-    """(repertoire, basename) en separateur POSIX -- les chemins git ne connaissent que '/'."""
-    if "/" in path:
-        d, b = path.rsplit("/", 1)
-        return d, b
-    return "", path
-
-
 def slot_of(path):
-    """Slot d'un chemin : (repertoire, index normalise), ou None s'il ne porte pas d'index."""
+    """Slot d'un chemin : (repertoire, index normalise), ou None s'il ne porte pas d'index.
+
+    Cle SUPERFICIELLE, conservee telle quelle : c'est l'API historique du
+    module, et un carnet a prefixe de serie alphabetique (`Z3-19`) n'y porte
+    aucun index. Le chemin de VERDICT de ce module n'y passe plus -- il lit
+    `_scan_slot` (cf #21959 et la section « UNE SEULE CLE DE SLOT »).
+    """
     d, b = split_dir(path)
     key = index_key(b)
     if key is None:
@@ -317,55 +466,29 @@ def slot_of(path):
 
 
 def same_item(a, b):
-    """Deux rendus du meme item (suffixe de langue seul different) : pas concurrents."""
+    """Deux rendus du meme item (suffixe de langue seul different) : pas concurrents.
+
+    Regle du canon #5081, telle quelle : elle ne retire qu'UN suffixe de
+    langue. Le chemin de verdict lui prefere `_same_item_scan`, qui en retire
+    tous -- la forme composee (`-Python_en`) et le noyau en milieu de nom
+    (`-CSharp-RDFStar`) sont des faux positifs du canon que le verdict ne peut
+    pas se permettre depuis que les series alphabetiques ont un slot.
+    """
     return strip_lang(split_dir(a)[1]).lower() == strip_lang(split_dir(b)[1]).lower()
 
-
-@dataclass(frozen=True)
-class Occupant:
-    """Un chemin qui tient un slot, et d'ou il vient."""
-    path: str
-    source: str
-    detail: str = ""
-
-
 def group_by_slot(paths, source, detail=""):
-    """{slot: [Occupant, ...]} -- les chemins sans index sont ecartes (rien a reserver)."""
+    """{slot: [Occupant, ...]} -- les chemins sans position lisible sont ecartes.
+
+    La cle est `_scan_slot` (cf #21959) : un carnet a prefixe de serie
+    alphabetique (`Z3-19`) tient une position, il n'est plus ecarte.
+    """
     out: dict[tuple[str, str], list[Occupant]] = {}
     for p in paths:
-        slot = slot_of(p)
+        slot = _scan_slot(p)
         if slot is None:
             continue
         out.setdefault(slot, []).append(Occupant(p, source, detail))
     return out
-
-
-def pr_claims(prs, removed=None):
-    """Slots tenus par les PRs ouvertes.
-
-    `prs` = la charge rendue par ``gh pr list --json number,files``.
-    `removed` = ``{numero de PR: {chemins}}``, les chemins REELLEMENT retires --
-    la seule chose que `gh pr list --json files` ne sait pas dire (cf docstring).
-
-    Une entree n'est donc ecartee que si son chemin figure dans `removed`.
-    `additions == 0` n'est plus un motif d'exclusion : mesure, il recouvre aussi
-    la modification qui ne retire que des lignes et le rename byte-identique.
-    """
-    claims: dict[tuple[str, str], list[Occupant]] = {}
-    for pr in prs or []:
-        num = pr.get("number")
-        gone = (removed or {}).get(num) or set()
-        for f in pr.get("files") or []:
-            path = f.get("path") or ""
-            if not path.lower().endswith(".ipynb"):
-                continue
-            if path in gone:
-                continue          # suppression PURE : ce slot est libere
-            slot = slot_of(path)
-            if slot is None:
-                continue
-            claims.setdefault(slot, []).append(Occupant(path, SOURCE_OPEN_PRS, "#%s" % num))
-    return claims
 
 
 def ambiguous_pr_numbers(prs):
@@ -431,7 +554,18 @@ def load_removed_paths(numbers, repo, status):
 
 
 def declared_claims(doc):
-    """Slots declares reserves par une table publiee (`slot_reservations.json`)."""
+    """Slots declares reserves par une table publiee (`slot_reservations.json`).
+
+    L'index declare est compare SANS EGARD A LA CASSE, des deux cotes : la
+    convention de la table est l'index normalise de `naming_canon.index_key`
+    (zero-pad resorbe) pour un index numerique, et le nom de serie
+    (`GameTheory-04c`) pour une entree qui nomme une serie -- or la position
+    d'un carnet de serie conserve la casse de son nom de fichier (`SL-12b`).
+    Comparer une entree de table a un slot par egalite STRICTE rendait la
+    reservation invisible des que les deux graphies differeient : une table de
+    slots declares qui ne declare rien en silence. La forme ECRITE est
+    conservee dans le chemin de l'occupant affiche.
+    """
     claims: dict[tuple[str, str], list[Occupant]] = {}
     for entry in (doc or {}).get("reserved") or []:
         d = (entry.get("dir") or "").strip("/")
@@ -441,7 +575,7 @@ def declared_claims(doc):
         holder = (entry.get("holder") or "").strip() or "sans detenteur nomme"
         note = (entry.get("note") or "").strip()
         detail = "%s%s" % (holder, (" -- %s" % note) if note else "")
-        claims.setdefault((d, key.lower()), []).append(
+        claims.setdefault((d.casefold(), key.casefold()), []).append(
             Occupant("%s/%s" % (d, entry.get("index")), SOURCE_DECLARED, detail))
     return claims
 
@@ -454,203 +588,8 @@ def merge(*maps):
     return out
 
 
-def verdict_for(target, occupants, releases):
-    """Verdict d'une cible contre l'ensemble des occupants de son slot."""
-    slot = slot_of(target)
-    if slot is None:
-        return {"target": target, "slot": None, "state": "no_slot",
-                "verdict": "ok", "conflicts": []}
-
-    conflicts = []
-    exempt = False
-    t_base = split_dir(target)[1].lower()
-    for occ in occupants.get(slot, []):
-        # La cible se reconnait elle-meme UNIQUEMENT parmi les cibles de la
-        # revision : en mode revision les deux ensembles sont le meme, et se
-        # compter comme occupant de soi-meme ferait rougir chaque ligne. Un
-        # occupant de la BASE ou d'une PR OUVERTE qui porte exactement le meme
-        # chemin est au contraire la reservation la plus forte qui soit -- il ne
-        # doit jamais etre ecarte comme un « soi-meme ».
-        if occ.source == SOURCE_REVISION and occ.path == target:
-            continue
-        if occ.path in releases:
-            continue                      # libere par la revision examinee
-        # Rendu alternatif du meme item (`-Csharp`, `_en`) : legitime, mais
-        # SEULEMENT si le nom de fichier differe. Un chemin identique n'est pas
-        # un sibling, c'est le meme fichier -- etre passe sous silence ici etait
-        # le defaut revele par la mesure sur le pool vivant (target
-        # `01_OpenAI_Intro.ipynb` : la PR qui l'ecrit etait exemptee).
-        if same_item(occ.path, target) and split_dir(occ.path)[1].lower() != t_base:
-            exempt = True
-            continue
-        state = {
-            SOURCE_REVISION: "duplicate_within_revision",
-            SOURCE_OPEN_PRS: "reserved_by_open_pr",
-            SOURCE_BASE: "taken_on_base",
-            SOURCE_DECLARED: "declared_reserved",
-        }[occ.source]
-        conflicts.append({"state": state, "source": occ.source,
-                          "path": occ.path, "detail": occ.detail})
-
-    if not conflicts:
-        # Un slot tenu par un sibling n'est pas « libre » : la distinction est
-        # imprimee, jamais confondue -- c'est la meme discipline que les etats
-        # distincts du garde de suffixes.
-        return {"target": target, "slot": "%s%s" % (slot[0] + "/" if slot[0] else "", slot[1]),
-                "state": "exempt_sibling" if exempt else "free",
-                "verdict": "ok", "conflicts": []}
-
-    conflicts.sort(key=lambda c: VERDICT_PRECEDENCE.index(c["state"]))
-    return {"target": target, "slot": "%s%s" % (slot[0] + "/" if slot[0] else "", slot[1]),
-            "state": conflicts[0]["state"], "verdict": "conflict",
-            "conflicts": conflicts}
-
-
 def examine(targets, occupants, releases):
     return [verdict_for(t, occupants, releases) for t in targets]
-
-
-# --------------------------------------------------------------- accretion
-#
-# Les trois diagnostics d'accretion (#19144). Ils lisent la regle
-# `notebook-accretion-numbering.md` sur les notebooks AJOUTES par la revision et
-# rendent des **constats**, jamais un verdict : `main` ne lit pas cette liste pour
-# son code retour (cf docstring -- un constat mal fonde coute une phrase a
-# refuter, un constat tu coute la regle entiere).
-
-ACCRETION_DEPTH = "DEPTH"
-ACCRETION_NO_BASE = "NO_BASE"
-ACCRETION_PENDING_TABLE = "PENDING_TABLE"
-
-# Plafond de branche de la regle §4. C'est une LETTRE, pas un compte : `03f` est
-# la derniere accretion licite de la branche `03`, et la mesure fondatrice est
-# exactement `03g` puis `03h` ajoutes a une branche portant deja `03b`..`03f`.
-ACCRETION_MAX_LETTER = "f"
-
-# Marqueur d'une entree `declared` annoncant une table de renommage publiee et NON
-# appliquee (les deux sources citees par #19144 sont les tables de #16231 pour
-# Tweety et de #17802 pour Search). Une telle entree ne porte pas d'`index` : elle
-# ne reserve aucun slot, elle declare un ETAT de la serie. C'est pourquoi
-# `declared_claims` l'ignore, et pourquoi ce diagnostic la relit pour son compte
-# plutot que de lui inventer un index.
-PENDING_TABLE_KIND = "pending_table"
-
-
-def _accretion_of(path):
-    """(serie, numero, lettre) d'un chemin a prefixe de serie alphabetique, sinon None.
-
-    Passe par `parse_name` -- la grammaire #5081 partagee. Redefinir `Search-(\\d+)`
-    ici ferait deux lectures du meme nom, le defaut 2 de #15489.
-    """
-    name = parse_name(split_dir(path)[1])
-    if not name.series or not name.number:
-        return None
-    return (name.series, name.number, name.accr)
-
-
-def _same_render(a, b):
-    """Meme repertoire et meme stem delangue : deux rendus du MEME item (§7)."""
-    return (split_dir(a)[0] == split_dir(b)[0]
-            and strip_lang(split_dir(a)[1]).lower() == strip_lang(split_dir(b)[1]).lower())
-
-
-def _twin_in_base(path, base_files):
-    """Le rendu alternatif de cet item existait DEJA dans la base (§7).
-
-    Exiger la BASE -- et non l'ensemble base+revision -- est ce qui separe deux
-    situations que le nom seul confond : « j'ajoute le jumeau C# d'un carnet
-    Python existant » (ni lettre ni numero neufs : pas une accretion) et « j'ajoute
-    les deux rendus d'un item neuf » (la lettre et le numero sont bel et bien
-    introduits par cette PR, et l'exemption les taire tous les deux).
-    """
-    return any(_same_render(path, b) for b in base_files)
-
-
-def _has_base(d, series, number, everything):
-    """Un notebook sans lettre porte-t-il deja ce numero dans ce repertoire ? (§2)"""
-    for o in everything:
-        if split_dir(o)[0] != d:
-            continue
-        info = _accretion_of(o)
-        if info and info[0] == series and info[1] == number and info[2] is None:
-            return True
-    return False
-
-
-def pending_tables(doc):
-    """Repertoires dont une table de renommage est publiee et NON appliquee."""
-    out = []
-    for entry in (doc or {}).get("reserved") or []:
-        if (entry.get("kind") or "").strip().lower() != PENDING_TABLE_KIND:
-            continue
-        d = (entry.get("dir") or "").strip("/")
-        if d:
-            out.append((d, (entry.get("note") or "").strip()))
-    return out
-
-
-def _finding(kind, path, detail, slot=None, d=None):
-    return {"kind": kind, "path": path, "dir": d if d is not None else split_dir(path)[0],
-            "slot": slot, "detail": detail}
-
-
-def accretion_findings(added, base_files, readmes, doc):
-    """Les trois constats d'accretion sur les notebooks ajoutes/renommes (#19144).
-
-    `--no-renames` cote appelant (comme le garde de slot) : un rename arrive donc
-    ici comme un ajout, et c'est voulu -- la modification du nom est precisement ce
-    que la regle borne.
-    """
-    base_files = list(base_files or [])
-    added = list(added or [])
-    everything = base_files + [p for p in added if p not in base_files]
-    findings = []
-
-    # PENDING_TABLE -- le seul diagnostic qui porte sur le REPERTOIRE et non sur un
-    # slot. Une PR qui n'edite QUE le README d'une serie en renommage doit sortir
-    # autant qu'une PR qui y ajoute un carnet : le README est la seconde moitie de
-    # l'evenement (les liens qui pointent les noms neufs).
-    for d, note in pending_tables(doc):
-        touched = [p for p in added + list(readmes or []) if p == d or p.startswith(d + "/")]
-        if touched:
-            findings.append(_finding(
-                ACCRETION_PENDING_TABLE, touched[0], d=d,
-                detail=("serie en renommage publie et non applique (%s) : lire la table "
-                        "avant d'ajouter un nom ici" % (note or d))))
-
-    # Les constats par carnet, dedoublonnes par ITEM : deux rendus neufs du meme
-    # item ne disent pas deux fois la meme chose (`Search-03g-...-Python` et son
-    # jumeau `-CSharp` ne font qu'une accretion).
-    seen = set()
-    for p in added:
-        if _twin_in_base(p, base_files):
-            continue
-        info = _accretion_of(p)
-        if info is None:
-            continue
-        series, number, accr = info
-        d = split_dir(p)[0]
-        item = (d, strip_lang(split_dir(p)[1]).lower())
-        if item in seen:
-            continue
-        seen.add(item)
-        slot = "%s-%s%s" % (series, number, accr or "")
-
-        if accr and accr.lower() > ACCRETION_MAX_LETTER:
-            findings.append(_finding(
-                ACCRETION_DEPTH, p, slot=slot,
-                detail=("lettre `%s` au-dela du plafond `%s` (regle §4) : au-dela, la regle "
-                        "demande de FUSIONNER en notebooks plus lourds, pas d'allonger la branche"
-                        % (accr, ACCRETION_MAX_LETTER))))
-
-        if accr and not _has_base(d, series, number, everything):
-            findings.append(_finding(
-                ACCRETION_NO_BASE, p, slot=slot,
-                detail=("aucun `%s-%s-*.ipynb` sans lettre dans le repertoire : la base occupe "
-                        "le slot `a` (regle §2), une lettre sans base ouvre une branche fantome"
-                        % (series, number))))
-
-    return findings
 
 
 # ---------------------------------------------------------------- scan-main (#20774, tranche 2)
@@ -663,143 +602,11 @@ def accretion_findings(added, base_files, readmes, doc):
 # occupes par deux carnets de sujets differents dans une meme serie,
 # en excluant les jumeaux de la regle §7 (`-Python` / `-CSharp` /
 # `-Lean` / `-Lean-Python`) et les siblings i18n (`_en`, `-en`).
-
-SCAN_MAIN_KIND_COLLISION = "slot_collision_on_main"
-SCAN_MAIN_KIND_EMPTY = "empty"
-
-# Le balayage a besoin d'un cle de slot ROBUSTE : `slot_of(index_key)` est
-# insuffisant parce qu'il confond deux cas que la regle d'accretion
-# distingue -- (a) deux carnets a des numeros differents dans une serie
-# a prefixe chiffre (`3D-01-...` et `3D-02-...` bucket ensemble sous
-# `3d`), (b) deux carnets a prefixe alphabetique (`ICT-48-...`) qui ne
-# produisent AUCUN index. La cle ci-dessous utilise `parse_name` quand
-# le prefixe est une serie, et decompose manuellement le cas
-# chiffre-lettres (cf. tests `test_scan_main_...`). C'est local a ce
-# module parce que `slot_of` reste l'API canonique des autres gardes.
-_SCAN_SLOT_RE = re.compile(
-    r"^(\d+[A-Za-z]?)[-_.](\d+)([a-z]?)(?:[-_.]|$)"
-)
-
-# Jetons noyau qui apparaissent APRES le slot et AVANT le titre
-# (`SW-10-CSharp-RDFStar` : slot `SW-10`, kernel `CSharp`, titre
-# `RDFStar`). `strip_lang` ne les voit pas parce qu'ils sont en milieu
-# de nom, pas en suffixe. Le balayage les retire pour comparer deux
-# rendus du meme item. Les jetons correspondent aux suffixes noyau
-# reconnus par `KERNEL_LANG_SUFFIXES` ; on les cherche case-insensitive
-# pour neutraliser la variabilite observee (CSharp/csharp/CSHARP).
-_KERNEL_TOKENS = (
-    "lean-python",
-    "csharp",
-    "python",
-    "lean",
-)
-_KERNEL_TOKEN_RE = re.compile(
-    r"^(?P<prefix>.+?)[-_.](?P<kernel>" +
-    "|".join(re.escape(k) for k in _KERNEL_TOKENS) +
-    r")(?:[-_.](?P<rest>.+))?$",
-    re.IGNORECASE,
-)
-
-
-def _scan_slot(path: str) -> tuple[str, str] | None:
-    """Cle (repertoire, position) robuste pour le balayage main.
-
-    Pour les fichiers a prefixe de serie alphabetique (`ICT-48-...`,
-    `GameTheory-02c-...`, `SL-12b-...`) la position est
-    ``<series>-<number><accr>`` : c'est ce que `parse_name` rend et c'est
-    ce que le carnet designe dans sa serie.
-
-    Pour les fichiers a prefixe chiffre (`3D-01-...`, `04-2-...`) on
-    decompose en ``<prefix>-<num><accr>`` : `3D-01` et `3D-02` sont
-    alors DEUX positions distinctes, ce que `index_key` confond. La
-    decomposition est bornee a un segment chiffre apres le prefixe --
-    une suite plus longue (`04-2-3`) reste a la discretion de
-    `index_key` (cf. le cas documente dans la zone de fix mesurable).
-    """
-    d, basename = split_dir(path)
-    stem = _IPYNB_RE.sub("", basename)
-    name = parse_name(basename)
-    if name.series is not None:
-        slot = "%s-%s%s" % (name.series, name.number, name.accr or "")
-        return (d, slot)
-    m = _SCAN_SLOT_RE.match(stem)
-    if m:
-        prefix, num, accr = m.group(1), m.group(2), m.group(3)
-        return (d, "%s-%s%s" % (prefix, num, accr))
-    idx = index_key(basename)
-    if idx is None:
-        return None
-    return (d, idx)
-
-
-def _strip_all_lang(stem: str) -> str:
-    """Strip iteratif de TOUS les suffixes de langue reconnus.
-
-    `strip_lang` (canon #5081) ne retire qu'UN suffixe par appel, ce qui
-    rate les composes du genre `FT-01-...-Python_en` -- un carnet Python
-    ET sa version anglaise portent le suffixe `-Python` et `_en`, et un
-    seul strip laisse l'autre. Le balayage main doit considerer ces
-    paires comme le MEME item, sinon la moitie du depot remonte en
-    fausse collision. Local a ce module, parce que c'est un fix de
-    comparaison, pas une refonte de la grammaire #5081.
-    """
-    low = stem.lower()
-    while True:
-        for suf in LANG_SUFFIXES:
-            if low.endswith(suf):
-                stem = stem[: -len(suf)]
-                low = stem.lower()
-                break
-        else:
-            return stem
-
-
-def _strip_kernel_middle(stem: str) -> str:
-    """Strip un jeton noyau en milieu de nom (apres le slot, avant le titre).
-
-    Pour `SW-10-CSharp-RDFStar` la cle est `SW-10`, le noyau `CSharp`,
-    le titre `RDFStar`. La forme canonique « stem == prefix + '-' +
-    kernel + '-' + rest » est ce qu'on retrouve dans toutes les series
-    a jumeaux noyau (`SW-10/11/13`, `App-14`, `Tweety-03/04`). La
-    comparaison retient le `prefix-rest` pour neutraliser la difference
-    Python/CSharp. Echec du pattern (le token apres le slot n'est PAS un
-    noyau connu, ex. `App-14-ConnectFour-Adversarial`) : on rend le
-    stem inchange, et la collision est le SUJET different, pas un
-    jumeau a exclure.
-    """
-    m = _KERNEL_TOKEN_RE.match(stem)
-    if not m:
-        return stem
-    rest = m.group("rest")
-    if rest is None:
-        return m.group("prefix")
-    return "%s-%s" % (m.group("prefix"), rest)
-
-
-def _same_item_scan(a: str, b: str) -> bool:
-    """Meme item, suffixes de langue et de noyau tous retires (cf. §7)."""
-    d_a, b_a = split_dir(a)
-    d_b, b_b = split_dir(b)
-    if d_a != d_b:
-        return False
-    stem_a = _IPYNB_RE.sub("", b_a)
-    stem_b = _IPYNB_RE.sub("", b_b)
-    # 1. Lang suffix en fin de nom (composes inclus via strip iteratif).
-    sa = _strip_all_lang(stem_a)
-    sb = _strip_all_lang(stem_b)
-    # 2. Kernel en milieu de nom (apres le slot, avant le titre) :
-    #    le strip_lang ne le voit pas, on le retire a la main avant
-    #    la comparaison. Echec du pattern (le token n'est pas un noyau
-    #    connu) -> inchange, et la collision reste un vrai conflit de
-    #    sujet (ex. `App-14-ConnectFour-Adversarial` vs
-    #    `App-14-ConnectFour-CSharp` ne SONT PAS jumeaux).
-    sa = _strip_kernel_middle(sa)
-    sb = _strip_kernel_middle(sb)
-    return sa.lower() == sb.lower()
-
-
+# L'ORGANE MESURE, LE MODULE DÉCIDE : la lecture de l'arbre reste ici -- elle
+# parle à `git` -- et le regroupement comme la comparaison sont dans
+# `slot_reservation_verdict.py`, qui ne parle à personne.
 def scan_main_collisions(ref: str = "origin/main") -> list[dict]:
-    """Liste les numeros occupes par 2+ carnets de sujets differents sur ``ref``.
+    """Liste les numeros occupes par 2+ carnets de sujets differents sur `ref`.
 
     Sortie : liste de constats, un par collision. Chaque constat porte la
     serie, le slot, la liste des chemins en collision, et le detail
@@ -816,52 +623,8 @@ def scan_main_collisions(ref: str = "origin/main") -> list[dict]:
     ne sont pas un ITEM de la serie, c'est la sortie d'un carnet source.
     """
     raw = _git(["ls-tree", "-r", "--name-only", ref]).splitlines()
-    # Filtre les sorties papermill : `_output.ipynb` (variante underscore)
-    # ET `-output.ipynb` (variante par defaut de papermill, tiret). Les
-    # deux formes apparaissent dans le depot -- les ignorer toutes les
-    # deux sinon le slot de la source parait occupe par sa propre
-    # sortie executee.
-    def _is_source_ipynb(p: str) -> bool:
-        low = p.lower()
-        if not low.endswith(".ipynb"):
-            return False
-        if low.endswith("_output.ipynb") or low.endswith("-output.ipynb"):
-            return False
-        return True
-    notebooks = [p.strip() for p in raw if _is_source_ipynb(p)]
-    # Bucket par (repertoire, position) : on elimine tout ce qui ne porte
-    # pas de position lisible. La cle est `_scan_slot`, pas `slot_of` :
-    # la premiere decompose les prefixes chiffre-lettres (`3D-01` /
-    # `3D-02`) que la seconde confond, et la seconde ignore les series
-    # alphabetiques (`ICT-48`) que la premiere traite.
-    buckets: dict[tuple[str, str], list[str]] = {}
-    for p in notebooks:
-        slot = _scan_slot(p)
-        if slot is None:
-            continue
-        buckets.setdefault(slot, []).append(p)
-    findings: list[dict] = []
-    for (d, slot), paths in sorted(buckets.items()):
-        if len(paths) < 2:
-            continue
-        # Appariement pairwise : tous les occupants sont des rendus du meme
-        # item ? Si oui, pas de collision (jumeau / frere i18n, y compris
-        # les composes `-Python_en` que `same_item` peut rater -- cf.
-        # `_same_item_scan`).
-        first = paths[0]
-        if all(_same_item_scan(first, other) for other in paths[1:]):
-            continue
-        findings.append({
-            "kind": SCAN_MAIN_KIND_COLLISION,
-            "dir": d,
-            "slot": slot,
-            "paths": sorted(paths),
-            "ref": ref,
-            "detail": ("deux carnets (ou plus) au meme slot avec des sujets "
-                       "differents : collision cross-PR deja livree sur "
-                       "%s" % ref),
-        })
-    return findings
+    return scan_main_collisions_in(raw, ref)
+
 
 
 # ---------------------------------------------------------------- sources
@@ -894,7 +657,20 @@ def load_open_pr_claims(limit, repo, exclude_pr, offline, status):
     if exclude_pr:
         prs = [p for p in prs if p.get("number") != exclude_pr]
     status[SOURCE_OPEN_PRS] = {"status": "ok", "prs": len(prs)}
-    return pr_claims(prs, load_removed_paths(ambiguous_pr_numbers(prs), repo, status))
+    claims = pr_claims(prs, load_removed_paths(ambiguous_pr_numbers(prs), repo, status),
+                       examined_pr=exclude_pr)
+    # La regle d'anciennete (fix b) s'ECRIT, elle ne se devine pas : un lecteur
+    # du rapport doit voir que les PRs plus jeunes que l'examinee n'ont pas
+    # servi de reserve.
+    if exclude_pr:
+        younger = sum(1 for p in prs
+                      if isinstance(p.get("number"), int) and p["number"] > exclude_pr)
+        if younger:
+            status[SOURCE_OPEN_PRS]["age_rule"] = (
+                "%d PR(s) plus jeune(s) que #%d ignoree(s) : une PR ouverte ne "
+                "reserve son numero que contre une PR plus jeune qu'elle"
+                % (younger, exclude_pr))
+    return claims
 
 
 def read_declared_doc(path, status):
@@ -1039,9 +815,77 @@ def self_test():
         ("FAUX POSITIF  lettre d'accretion differente 2.8b vs 2.8c",
          ["m/02-ML/2.8c-Borne.ipynb"],
          merge(group_by_slot(["m/02-ML/2.8b-Theorie.ipynb"], SOURCE_BASE)), set(), ["free"]),
-        ("FAUX POSITIF  cible sans index (prefixe alphabetique)",
-         ["s/MGS-27-Forensic.ipynb"],
+        ("FAUX POSITIF  cible sans position (nom qui ne porte ni serie ni index)",
+         ["s/notes-Sans-Position.ipynb"],
          merge(group_by_slot(["s/MGS-26-Equilibrium.ipynb"], SOURCE_BASE)), set(), ["no_slot"]),
+        # --- les series a prefixe alphabetique : le trou ferme par #21959 ---
+        ("VRAI POSITIF  deux series au meme numero dans une revision",
+         ["z/Z3-19-Machine-de-Goedel-Python.ipynb", "z/Z3-19-Optimization-Lexicographic-Python.ipynb"],
+         merge(group_by_slot(["z/Z3-19-Machine-de-Goedel-Python.ipynb",
+                              "z/Z3-19-Optimization-Lexicographic-Python.ipynb"],
+                             SOURCE_REVISION)), set(),
+         ["duplicate_within_revision", "duplicate_within_revision"]),
+        ("VRAI POSITIF  serie a prefixe alphabetique tenue par la base",
+         ["z/Z3-19-Machine-de-Goedel-Python.ipynb"],
+         merge(group_by_slot(["z/Z3-19-Optimization-Lexicographic-Python.ipynb"], SOURCE_BASE)),
+         set(), ["taken_on_base"]),
+        ("VRAI POSITIF  serie a prefixe alphabetique reservee par une PR ouverte",
+         ["z/Z3-19-Machine-de-Goedel-Python.ipynb"],
+         pr_claims([{"number": 20664, "files": [
+             {"path": "z/Z3-19-Optimization-Lexicographic-Python.ipynb",
+              "additions": 4, "deletions": 0}]}]), set(), ["reserved_by_open_pr"]),
+        ("FAUX POSITIF  deux numeros distincts de la meme serie",
+         ["z/Z3-19-Machine-de-Goedel-Python.ipynb"],
+         merge(group_by_slot(["z/Z3-20-Autre-Sujet-Python.ipynb"], SOURCE_BASE)), set(), ["free"]),
+        ("FAUX POSITIF  3D-01 et 3D-02 ne buckettent pas ensemble",
+         ["d/3D-01-NeRF-From-Scratch.ipynb"],
+         merge(group_by_slot(["d/3D-02-NeRF-Critic.ipynb"], SOURCE_BASE)), set(), ["free"]),
+        ("FAUX POSITIF  jumeau de noyau d'une serie alphabetique : non concurrent",
+         ["z/GameTheory-04c-NashExistence-CSharp.ipynb"],
+         merge(group_by_slot(["z/GameTheory-04c-NashExistence-Python.ipynb"], SOURCE_BASE)),
+         set(), ["exempt_sibling"]),
+        # --- les series a numerotation sur deux niveaux : le quatrieme faux refus ---
+        # Mesure fondatrice : `GenAI/Audio/02-Advanced` porte onze carnets
+        # `Audio-02-N-...-Python` d'indices distincts ; ils tombaient tous dans le
+        # creneau `Audio-02`, et la PR #29328 (huit renommages a numero conserve)
+        # etait retenue en `duplicate_within_revision` sans aucun doublon.
+        ("VRAI POSITIF  deux carnets de la meme categorie au meme index",
+         ["a/Audio-02-1-Sujet-A-Python.ipynb", "a/Audio-02-1-Sujet-B-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-1-Sujet-A-Python.ipynb",
+                              "a/Audio-02-1-Sujet-B-Python.ipynb"], SOURCE_REVISION)),
+         set(), ["duplicate_within_revision", "duplicate_within_revision"]),
+        ("VRAI POSITIF  index d'une categorie tenu par la base",
+         ["a/Audio-02-1-Sujet-B-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-1-Sujet-A-Python.ipynb"], SOURCE_BASE)),
+         set(), ["taken_on_base"]),
+        ("VRAI POSITIF  index d'une categorie reserve par une PR ouverte",
+         ["a/Audio-02-1-Sujet-B-Python.ipynb"],
+         pr_claims([{"number": 28434, "files": [
+             {"path": "a/Audio-02-1-Sujet-A-Python.ipynb",
+              "additions": 4, "deletions": 0}]}]), set(), ["reserved_by_open_pr"]),
+        ("VRAI POSITIF  item NEUF sur l'index d'un carnet ecrit sans prefixe",
+         ["a/Audio-02-3-Autre-Sujet-Python.ipynb"],
+         merge(group_by_slot(["a/02-3-MusicGen-Generation.ipynb"], SOURCE_BASE)),
+         set(), ["taken_on_base"]),
+        ("FAUX POSITIF  deux indices distincts de la meme categorie (#29328)",
+         ["a/Audio-02-07-Generation-Chanson-Complete-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
+                              "a/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb",
+                              "a/Audio-02-06-MIDI-Generation-Python.ipynb",
+                              "a/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"],
+                             SOURCE_BASE)), set(), ["free"]),
+        ("FAUX POSITIF  prefixe de serie pose sur un carnet : meme position",
+         ["a/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb"],
+         merge(group_by_slot(["a/02-2-XTTS-Voice-Cloning.ipynb"], SOURCE_BASE)),
+         {"a/02-2-XTTS-Voice-Cloning.ipynb"}, ["free"]),
+        ("FAUX POSITIF  jumeau i18n d'un carnet a index a deux niveaux",
+         ["a/Audio-02-1-Sujet-A-Python_en.ipynb"],
+         merge(group_by_slot(["a/Audio-02-1-Sujet-A-Python.ipynb"], SOURCE_BASE)),
+         set(), ["exempt_sibling"]),
+        ("FAUX POSITIF  lettre d'accretion au second niveau : 2.16a contre 2.16",
+         ["a/Audio-02-16a-Variante-Python.ipynb"],
+         merge(group_by_slot(["a/Audio-02-16-Sujet-Python.ipynb"], SOURCE_BASE)),
+         set(), ["free"]),
         ("NEGATIF       slot reellement libre",
          [A], merge(group_by_slot(["MyIA.AI.Notebooks/X/04-1-Previous.ipynb"], SOURCE_BASE)),
          set(), ["free"]),
@@ -1070,6 +914,59 @@ def self_test():
         ("VRAI POSITIF  PR qui ECRIT un notebook reserve son slot",
          [A], pr_claims([{"number": 5, "files": [
              {"path": C, "additions": 8, "deletions": 2}]}], {5: set()}),
+         set(), ["reserved_by_open_pr"]),
+        # --- anciennete des PR ouvertes (fix b) : l'ainnee garde la main ---
+        # Mesure fondatrice : #26585 (ouverte le 14/11) contre #26710 (ouverte
+        # le 15/11) sur le meme slot -- chaque examen voyait l'autre comme
+        # occupant, aucune des deux ne pouvait merger.
+        ("VRAI POSITIF  PR plus ANCIENNE reserve contre l'examinee (b)",
+         [A], pr_claims([{"number": 2, "files": [
+             {"path": C, "additions": 8, "deletions": 2}]}], {2: set()},
+                        examined_pr=5),
+         set(), ["reserved_by_open_pr"]),
+        ("NEGATIF       PR plus JEUNE ne reserve pas contre l'ainnee (b)",
+         [A], pr_claims([{"number": 7, "files": [
+             {"path": C, "additions": 8, "deletions": 2}]}], {7: set()},
+                        examined_pr=5),
+         set(), ["free"]),
+        ("VRAI POSITIF  SANS PR examinee, tout claimant reserve (comme avant)",
+         [A], pr_claims([{"number": 7, "files": [
+             {"path": C, "additions": 8, "deletions": 2}]}], {7: set()}),
+         set(), ["reserved_by_open_pr"]),
+        ("NEGATIF       la PR examinee elle-meme ne s'auto-reserve pas (b)",
+         [A], pr_claims([{"number": 5, "files": [
+             {"path": C, "additions": 8, "deletions": 2}]}], {5: set()},
+                        examined_pr=5),
+         set(), ["free"]),
+        # --- collision preexistante de la base (#27576) : jumeau + herite ---
+        # Les deux cas REELS mesures : la PR ajoute le jumeau C# d'un item
+        # deja assis, et le slot porte sur la base des occupants d'AUTRES
+        # sujets (App-02 : deux GraphColoring ; SL-12b : PavlovDLS).
+        ("VRAI POSITIF  App-02 : jumeau C# d'un item assis, autres occupants herites",
+         ["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-Statistical-Validity-CSharp.ipynb"],
+         merge(group_by_slot(["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-Statistical-Validity-Python.ipynb",
+                              "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-CSharp.ipynb",
+                              "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-Python.ipynb"],
+                             SOURCE_BASE)),
+         set(), [STATE_PREEXISTING_ON_BASE]),
+        ("VRAI POSITIF  SL-12b : jumeau C# d'un item assis, autre sujet herite",
+         ["MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis-CSharp.ipynb"],
+         merge(group_by_slot(["MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-PavlovDLS-Reproduction.ipynb",
+                              "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12b-SpectralLogicSynthesis.ipynb"],
+                             SOURCE_BASE)),
+         set(), [STATE_PREEXISTING_ON_BASE]),
+        ("VRAI POSITIF  item NEUF sur slot occupe : toujours taken_on_base (#27576)",
+         ["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-NouveauSujet-CSharp.ipynb"],
+         merge(group_by_slot(["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-CSharp.ipynb"],
+                             SOURCE_BASE)),
+         set(), ["taken_on_base"]),
+        ("VRAI POSITIF  jumeau de la base + PR OUVERTE sur le slot : bloquant (#27576)",
+         ["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-Statistical-Validity-CSharp.ipynb"],
+         merge(group_by_slot(["MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-Statistical-Validity-Python.ipynb"],
+                             SOURCE_BASE),
+               {("MyIA.AI.Notebooks/Search/Part3-Cas-pratiques", "App-02"): [
+                   _occ("MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-02-GraphColoring-CSharp.ipynb",
+                        SOURCE_OPEN_PRS, "#27000")]}),
          set(), ["reserved_by_open_pr"]),
     ]
 
@@ -1135,7 +1032,9 @@ def main(argv=None):
     ap.add_argument("--offline", action="store_true",
                     help="ne pas interroger les PRs ouvertes (sources arbre + revision + declarees)")
     ap.add_argument("--exclude-pr", type=int, default=None,
-                    help="numero de PR a exclure de la source PR ouvertes (la sienne)")
+                    help="numero de PR a exclure de la source PR ouvertes (la sienne) ; "
+                         "sert aussi de reference d'anciennete : une PR ouverte plus "
+                         "JEUNE ne reserve pas contre elle (l'ainnee garde la main)")
     ap.add_argument("--limit", type=int, default=500,
                     help="plafond de PRs lues (defaut 500 ; le defaut de gh est 30)")
     ap.add_argument("--repo", default=None, help="override du depot pour gh")
@@ -1199,10 +1098,21 @@ def main(argv=None):
     mode = "target" if a.target else "revision"
     status: dict[str, dict] = {}
     try:
-        rev_added = added_notebooks(a.base, a.head)
+        raw_added = added_notebooks(a.base, a.head)
+        # Fix (a) : un « ajout » byte-identique a la base est un artefact de
+        # squash, pas une prise de slot -- il quitte les cibles AVANT tout
+        # verdict. Mode revision SEULEMENT : en mode --target, viser le nom
+        # exact d'un fichier de la base reste une prise (preflight avant
+        # edition), byte-identique ou non.
+        artifacts = sorted(squash_artifacts(a.base, a.head, raw_added))
+        # Une sortie papermill n'est pas un ITEM : elle ne prend aucun slot,
+        # ni comme cible, ni comme occupant (#28410). Le filtre est celui du
+        # balayage `--scan-main` -- une seule definition d'item.
+        rev_added = [p for p in raw_added
+                     if p not in set(artifacts) and _is_source_ipynb(p)]
         targets = list(a.target) if a.target else rev_added
         releases = set(removed_notebooks(a.base, a.head))
-        base_files = notebooks_at(a.base)
+        base_files = [p for p in notebooks_at(a.base) if _is_source_ipynb(p)]
     except RuntimeError as e:
         print("ERREUR git : %s" % e, file=sys.stderr)
         return 2
@@ -1215,7 +1125,8 @@ def main(argv=None):
     rev_occ = group_by_slot(rev_added, SOURCE_REVISION)
     status[SOURCE_REVISION] = {
         "status": "ok",
-        "added": len(rev_added),
+        "added": len(raw_added),
+        "squash_artifacts": len(artifacts),
         "examined": len(targets),
         "released": len(releases),
     }
@@ -1302,9 +1213,15 @@ def main(argv=None):
     print("  base      : %d notebooks (%s)" % (len(base_files), a.base))
     print("  revision  : %d cible(s) examinee(s), %d liberee(s)"
           % (len(targets), len(releases)))
+    if artifacts:
+        print("              %d artefact(s) de squash ecarte(s) -- blob identique "
+              "a la base, pas une prise de slot : %s"
+              % (len(artifacts), ", ".join(artifacts)))
     pr_status = status.get(SOURCE_OPEN_PRS, {})
     if pr_status.get("status") == "ok":
         print("  open_prs  : %d PR(s) ouverte(s)" % pr_status.get("prs", 0))
+        if pr_status.get("age_rule"):
+            print("    anciennete: %s" % pr_status["age_rule"])
         rem = status.get(SOURCE_OPEN_PRS_REMOVED, {})
         if rem.get("status") == "ok":
             print("    retraits  : %d PR(s) ambigue(s) (additions==0) lue(s), "
@@ -1359,7 +1276,10 @@ def main(argv=None):
     for v in verdicts:
         mark = {"free": "libre (free)",
                 "exempt_sibling": "exempt (exempt_sibling -- rendu alternatif du meme item)",
-                "no_slot": "sans slot (no_slot -- aucun index)"}.get(
+                "no_slot": "sans slot (no_slot -- aucun index)",
+                STATE_PREEXISTING_ON_BASE: "preexistante (preexisting_on_base -- "
+                                           "collision heritee de la base, non "
+                                           "imputee a la PR)"}.get(
                     v["state"], v["state"].upper())
         print("  %-58s slot=%-10s %s" % (v["target"], v["slot"] or "-", mark))
         for c in v["conflicts"]:

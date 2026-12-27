@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: bd9cc4c74716b5125158a06812e82d57dc751d10
+csharp_sha: c5e41413abd301ee9973e12148466d8a0a9bce6c
+content_python_sha: 99a738b73556c480181884983a75738595d4fca57779bbc6d0aa5496dff007da
+content_csharp_sha: 64525423f0ecd5729f0971d4fb94594872bb8f9f9be47fd048eedb3ab5491bea
+reason: 'Lecture firsthand des 2 carnets : la fournee 3 convertit les credits markdown-only
+  cote Python (noms reels Jerôme Desale et Mathis Gramaglia -> login GitHub mesure
+  jay07-beep, auteur de la PR etudiante creditee #22568, commit ac6f9e8f2f). Le jumeau
+  C# ne porte aucune ligne de credit (0 occurrence des noms reels verifiee) et est
+  inchange depuis l''audit du 2026-12-11. Aucun code ni aucune sortie touche.'
+audit_kind: manual

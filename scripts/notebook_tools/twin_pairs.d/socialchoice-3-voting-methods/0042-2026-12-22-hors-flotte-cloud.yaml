@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: f21bc5e8a852a52560969e5cbca200516374ea17
+csharp_sha: d5a85a414a70e74de262a21875859112bd883422
+content_python_sha: 0da0ba1e13805cbb1f0b421e48e02ff380b29b8dcb1362a7d6d3dd10308e1881
+content_csharp_sha: a394429c470e753f8cd735ecb1e8785ccba49c011dd6b2a716060e53d9f3b7ba
+rust_sha: 89a6252d284a098e30e3cc9f890a41552ea0dcad
+content_rust_sha: 0046eea1b272b095a1874a8011b39ae92981916489c2ef2bb4c67e6700bf2eef
+reason: 'Markdown seul, cellule 21 des carnets Rust et C# : enonce du theoreme d''Arrow
+  complete (au moins 3 alternatives, domaine universel, unanimite de Pareto, IIA,
+  non-dictature). Carnet Python inchange. Aucune cellule de code, sortie ni execution_count
+  modifie.'
+audit_kind: manual

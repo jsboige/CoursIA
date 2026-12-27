@@ -1,0 +1,17 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 6cf99221fe462b96d48e0736e12e79ccb035384e
+csharp_sha: da22006cbf108e14d5c3712c021823f3c5a6e526
+content_python_sha: 8a540d0097e7b7c4f6560c2a2e2903d0c127bad94f2b87b8bdc5cdd41bb0c63c
+content_csharp_sha: ec95de70541525ed2e17480fde4f715839da919e9ee19cfd8f23f812d1f2a817
+rust_sha: dd2f05b1e2e22a450f0a8ba7afed594820f80c6d
+content_rust_sha: 19c590103aae3b37204b7b4d7488e005903382b018a5f2a527539fa3f82c0a26
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Rust.ipynb] dans le
+  jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,40) ; comparée exactement au
+  blob attesté 361e712ba42e / contenu 455ad67a837e (attestation scripts/notebook_tools/twin_pairs.d/complexity-08-wolframrule30aleatoire-rule110universelle/0005-2026-12-23-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

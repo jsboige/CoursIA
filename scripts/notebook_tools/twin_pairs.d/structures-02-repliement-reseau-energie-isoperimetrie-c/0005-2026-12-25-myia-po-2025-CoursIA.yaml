@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: cd9f89173fc37aa5fd22ce21a8913ce140e7e7c5
+csharp_sha: 4b8f5bc982e50180049bbfef82751eb494cdd806
+content_python_sha: 5d9b26d723b894a5258ff3eb87b257f9a1f57fed1b37240d71f1047f5734508c
+content_csharp_sha: 8855a84206530daefc7441c941e27781bf5b9982aa1b56f1fbdaa8f42952220f
+rust_sha: 4e0475c650d7ff68f7de6f751ffaeebdb0924a32
+content_rust_sha: e4ce33436ca2a9df76cb00b28f38af515cbb10c5453e2bdcc5cc937c1907ca96
+reason: 'Reecriture de chemins de fichiers cites dans la prose ou les commentaires
+  (#34209) : aucune cellule de calcul ni sortie modifiee.'
+audit_kind: manual

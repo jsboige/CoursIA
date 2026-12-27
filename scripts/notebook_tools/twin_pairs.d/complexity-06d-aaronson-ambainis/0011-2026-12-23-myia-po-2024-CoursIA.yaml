@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 6b90cec089356730062b681d6074fdce11c7e468
+csharp_sha: f4902c621ba5f91f12498cc44ef9da695ce910a0
+content_python_sha: 6d5853cf579779364fd92e432d8e7d711916181a2cdb131e567dfd6dff98307d
+content_csharp_sha: 7385ea89fcd81bf75540a7775b060ffb2ef18850ef192fc1a98fdc38292fa2e5
+reason: 'Pli 1 #32932 : cellule markdown ''La question predictive'' inseree a l''index
+  43 des deux carnets, juste avant ''A retenir'' ; texte identique apres normalisation
+  de la langue du lien vers Compression-06c (lien Python cote Python, lien C# cote
+  C#). Aucune cellule de code ni sortie modifiee, verifie contre origin/main. --update
+  en DERNIERE operation.'
+audit_kind: manual

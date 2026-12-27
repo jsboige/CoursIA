@@ -1,0 +1,16 @@
+date: '2026-12-05'
+by: myia-po-2024:CoursIA
+python_sha: 0a4b2fa4b39f15a91ee5d60b35258a0d799b8b1b
+csharp_sha: d3624898d8d410f5f7671a179da08d0a53b16f9f
+content_python_sha: 45a03374624a0a8a3891c71140dd1bd257b916805e1aa234c47d684524309b4a
+content_csharp_sha: b5614654e1cd9bf69aab2a2d8a77c1d278b64c9c118c0a5b68f6084bca740ad6
+reason: 'Lecture firsthand des deux carnets (lecture des titres des deux cotes et
+  de la cellule d''introduction en entier, apres edition) : seul le cote C# bouge.
+  Sa ligne de prerequis en prose devient une section titree `## Prérequis`, au niveau
+  et a la position du jumeau Python, contenu repris mot pour mot ; aucune cellule
+  de code, aucune sortie. Le troisieme cote (Rust) a recu la meme promotion, et check_rust_conformance.py
+  rend 1 conforme, 0 divergence. Ecarts d''alignement non declares restants : rust_conformance.d
+  103 (90 section_absente, 10 exercice_absent, 3 interpretation_ecart) ; twin_pairs.d
+  44 (38 section_absente, 5 exercice_absent, 1 interpretation_ecart). Cette attestation
+  ne vaut pas relecture des sorties.'
+audit_kind: manual

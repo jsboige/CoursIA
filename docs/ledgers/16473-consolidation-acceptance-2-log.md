@@ -4,7 +4,7 @@
 >
 > **Acceptance 2 (verbatim)** : « chaque sous-grain listé en §A-F reçoit, dans les 14 jours suivant la création de cette Epic, soit (a) un `Part of #<chapeau>` + une inscription dans le body chapeau, soit (b) un refus motivé par écrit. Aucune issue A-F ne reste orpheline sans justification écrite. »
 >
-> **Origine** : `scripts/audit_consolidation_orphans.py --fetch` (organe livré par PR #16504, MERGED 2026-09-17). **Mesure live 2026-10-05** : 200 scannées (limitée, hors `--deep`) / 12 rattachées / 188 orphelines ; axes A=36, B=32, C=23, D=1, E=60, F=47, UNCLASSIFIED=68.
+> **Origine** : `scripts/audit/audit_consolidation_orphans.py --fetch` (organe livré par PR #16504, MERGED 2026-09-17). **Mesure live 2026-10-05** : 200 scannées (limitée, hors `--deep`) / 12 rattachées / 188 orphelines ; axes A=36, B=32, C=23, D=1, E=60, F=47, UNCLASSIFIED=68.
 >
 ## Note de réconciliation des compteurs
 
@@ -183,7 +183,7 @@ date_cycle | #issue | chaperon | axe | statut | preuve | note
 
 ## Suites à donner
 
-1. **Livré cycle 3** : extension `--suggest-rattachement` dans `scripts/audit_consolidation_orphans.py` (PR #19239, OPEN 2026-10-05). Mapping `AXIS_TO_CHAPERON` codifié en dur (A→#5081, B→#13737, C→#4362, D→#9535, E→#13737, F→#16473), 16/16 tests verts.
+1. **Livré cycle 3** : extension `--suggest-rattachement` dans `scripts/audit/audit_consolidation_orphans.py` (PR #19239, OPEN 2026-10-05). Mapping `AXIS_TO_CHAPERON` codifié en dur (A→#5081, B→#13737, C→#4362, D→#9535, E→#13737, F→#16473), 16/16 tests verts.
 2. **À faire après validation adjoint+coord** : commentaires nominatifs émis par les porteurs eux-mêmes, ou par l'adversaire après validation — pas par ma lane en mode worker.
 3. **Liaison #13906** : tracker l'organe `scripts/epic_body_staleness.py` ; réécrire ce ledger à chaque livraison de l'organe (cf EPIC #16473 §F).
 
@@ -195,8 +195,21 @@ date_cycle | #issue | chaperon | axe | statut | preuve | note
 - PR organe : #16504 (MERGED 2026-09-17) — acceptance 1
 - PR extension organe : #19239 (OPEN 2026-10-05) — `--suggest-rattachement` acceptance 2 lot 2
 - PR ledger : #19232 (OPEN 2026-10-05) — acceptance 2 lots 1+3+4+5+6
-- Audit dernier : `python scripts/audit_consolidation_orphans.py --fetch --format json --limit 200` au 2026-10-05T09:46:56Z → 200/12/188 ; axes : A=36, B=32, C=23, D=1, E=60, F=47, UNCLASSIFIED=68. Détail hors `--deep` : 188 orphelines bodies seulement.
+- Audit dernier : `python scripts/audit/audit_consolidation_orphans.py --fetch --format json --limit 200` au 2026-10-05T09:46:56Z → 200/12/188 ; axes : A=36, B=32, C=23, D=1, E=60, F=47, UNCLASSIFIED=68. Détail hors `--deep` : 188 orphelines bodies seulement.
 
 ***
 
-Co-Authored-By: Claude Haiku 4.5 (1M context) <noreply@anthropic.com>
+## Correctif du plafond de pool (2026-10-30, lane myia-po-2023:CoursIA)
+
+Réserve écrite du body #16473, verbatim : « l'organe s'arrête à `--limit 400` alors que le dépôt porte **599 issues ouvertes** — son verdict « orphelin » est donc un **minorant** tant que la limite n'est pas relevée ».
+
+L'organe ne se contente plus de relever le plafond (défaut 400 → 1000) : il **mesure** la saturation et la rend visible — bloc `pool {count, limit, truncated}` au JSON, avertissement explicite en markdown. Une capture hors-ligne antérieure à ce bloc ne rend jamais « complet » : elle n'en sait rien, et le rapport se taît plutôt que d'affirmer un scan qu'il ne peut pas prouver.
+
+Mesure live 2026-10-30 (deux exécutions, même code, même instant) :
+
+| Pool | scannées | rattachées (chaperon) | rattachées (parent) | orphelines |
+|---|---|---|---|---|
+| `--limit 400` (ancien défaut) | 400 | 50 | 74 | 276 |
+| défaut `--limit 1000` | 691 | 186 | 223 | 282 |
+
+Le compte net bouge peu (+6), mais la **composition** change du tout au tout : 128 orphelines n'apparaissaient qu'au-delà du plafond, et **122 des 276 « orphelines » mesurées à 400 (44 %) étaient fausses** — leur parent vivait hors de la fenêtre, donc `attached_specific`, résolu contre les issues du *même* fetch, ne pouvait pas les rattacher. C'est le second coût du plafond, et le plus grand : il ne masquait pas seulement le stock, il le **re-classait**. Les 122 se répartissent intégralement en `attached_specific` (0 résidu inexpliqué).

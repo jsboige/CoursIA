@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: 7dc25e9dc62b23930768c071581f15f558331716
+csharp_sha: 7d86580f4d2ecb41191f4bb68e4d67d32d190989
+content_python_sha: d7684b614c13cb5bfc9a002d1e6912cbe758b9f7edb31f68e6832041ddeef14c
+content_csharp_sha: db7f0d33fc67131b256397d21da8bf5e57d8c276457c507537d791917f1a7c8a
+reason: 'Cote C# seul : commit 0cacf78ed4, 13 remplacements markdown uniquement (prose
+  alignee sur les sorties re-executees, valeurs verifiees cellule par cellule) ; aucune
+  cellule de code ni sortie modifiee. Jumeaux Python et Rust inchanges.'
+audit_kind: manual

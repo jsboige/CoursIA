@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA
+python_sha: a8e461855309e75a39adcab3f8b7350607d192b1
+csharp_sha: f61c04000242d36c0713a9dcddf39edba580b52a
+content_python_sha: b7be97562cdd3590b104a16e4cdb1bd66e56efed34a0310204fcaaea177d751b
+content_csharp_sha: 48a4d201005018bdc5317d70f905e0b716d56dd59094d66d125bc767f0b0fa39
+reason: Les deux editions donnent les memes ordres de grandeur zlib et precisent leur
+  dependance au niveau et a la version ; exercice hybride conserve.
+audit_kind: manual

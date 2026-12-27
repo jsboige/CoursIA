@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 59aa7e757997bfab9721f2a9f74a62400da2e484
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: b1b8425a55f1f3382eed21ef468d35b750243c23e53628452cc488eba8bd0f2b
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+rust_sha: fb98790e3249002c258005faec7f71df02384d50
+content_rust_sha: 706450d87cf853e5faf3c8b11abf51f956a5e7cf42710a561a712c1264bba2a9
+reason: 'Fusion de main apres #34306 : le Python porte la regle sue_de_coq (33 regles)
+  ; le Rust garde les 32 regles precedentes, difference connue et declaree, port suivi
+  a part. Sorties du carnet Python reexecutees par #34306 et sorties Rust comparees
+  par la conformance differentielle : 1 conforme, 0 divergence. Les deux cotes relus
+  sur les cellules changees.'
+audit_kind: manual

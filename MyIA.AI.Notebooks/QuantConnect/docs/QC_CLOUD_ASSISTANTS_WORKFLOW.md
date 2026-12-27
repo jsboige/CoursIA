@@ -29,7 +29,7 @@ QC Cloud offre 8 assistants IA qui executent des recherches, backtests, et valid
 
 | Tâche | Méthode primaire | Fallback | Rationale |
 |-------|------------------|----------|-----------|
-| Notebooks QuantBook | **QC Research Assistant** | MCP `read_file` + local papermill | Assistant auto-débogue (NaN, colonnes, paramètres) |
+| Notebooks QuantBook | **QC Research Assistant** | Exécution directe dans l'IDE QC Cloud, ou LEAN Research local ([routes](../../../docs/qc/quantbook-execution-routes.md)) | Assistant auto-débogue (NaN, colonnes, paramètres) ; ses sorties n'ont pas été persistées le 2026-05-16 (#1177) |
 | Backtests | **MCP Docker** (`create_compile` -> `create_backtest`) | Backtest Assistant | MCP = gratuit, scriptable, repeatable |
 | Paper trading | MCP `create_live_algorithm` | Paper Testing Assistant | MCP pour automatisation |
 | Ideation strategies | LLM local (Qwen3.6) | Ideas Assistant | Gratuit, pas de coût QCC |
@@ -44,8 +44,8 @@ Avant de basculer le cluster vers les assistants de manière systématique, **me
 
 1. **Snapshot balance avant** : UI `Organization Settings > Billing > Credits`
 2. **3 deployments calibrage** :
-   - **Leger** : Research Assistant — re-executer 5-10 cells existantes (cible : QC-Py-* simple)
-   - **Moyen** : Research Assistant — reconstruction 15-25 cells avec feature engineering (cote : ML-* moyen)
+   - **Leger** : Research Assistant — re-executer les cells existantes (cible : QC-Py-* simple)
+   - **Moyen** : Research Assistant — reconstruction avec feature engineering (cote : ML-* moyen)
    - **Lourd** : Research Assistant — strategy from scratch (cf Portfolio Phase 1 = 105 features)
 3. **Snapshot balance après** : delta = coût
 4. **Reporter** : `catégorie | nb_cells | nb_features | balance_avant | balance_apres | delta_QCC | durée | quality`
@@ -106,13 +106,13 @@ L'assistant rapporte des Sharpes **inflationnes** car :
 3. Pointer vers le projet cible (ex: QC-Py-15)
 4. Donner des instructions claires (re-executer notebook, corriger erreurs, ajouter features)
 5. L'assistant débogue automatiquement (NaN, colonnes manquantes, paramètres)
-6. **Download le notebook result** depuis le deployment
-7. **Re-valider cluster-side** : Papermill local + verification multi-seed si ML
+6. **Récupérer le carnet** depuis le projet et vérifier qu'il porte ses sorties : `merge_executed_outputs.py` refuse un carnet dont une cellule de code n'a pas d'`execution_count`. Le 2026-05-16, l'assistant ne les avait pas persistées (#1177) : relire alors la source corrigée (MCP `read_file`) et l'exécuter par la route B de [quantbook-execution-routes.md](../../../docs/qc/quantbook-execution-routes.md)
+7. **Re-valider cluster-side** : vérification multi-seed si ML
 
 ## References
 
 - Issue #1195 : contexte + protocole + matrice delegation
 - `feedback_qc_assistants_preferred.md` : méthode préférée QC Cloud Assistants
 - `docs/qc/quantconnect.md` : configuration MCP Docker + règles QC
-- `docs/ml-trading-state.md` : 7 disciplines ML trading
+- `docs/archive/ml-trading-state.md` : 7 disciplines ML trading
 - Portfolio IBKR-Binance-Hybrid : validation Phase 1 (deployment A-8ad2fb)

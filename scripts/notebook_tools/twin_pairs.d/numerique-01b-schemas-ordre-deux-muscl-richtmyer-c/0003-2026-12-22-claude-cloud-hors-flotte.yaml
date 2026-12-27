@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: b44ade9edcaa865f9f20899257d51dfb057f5962
+csharp_sha: 0f3c64befc623738ac650964a2d9e17ea964d309
+content_python_sha: 74e2cfa4a01df4077b8953556a67a71abef213fbeea0173b1d38d01c1a736afd
+content_csharp_sha: 90e584b3c778531255a099f9240ae55199802f2dd9ec82f138552dcb40bcec84
+reason: 'Memes corrections des deux cotes : position du saut dans sa cellule, enonces
+  de Lax-Wendroff, de Godunov et sur la convergence des schemas monotones ; Markdown
+  seul'
+audit_kind: manual

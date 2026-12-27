@@ -1,0 +1,13 @@
+- name: "Sudoku-22 Symmetry Distribution"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-22-SymmetryDistribution-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le Python invoque l'organe de la serie `scripts/sudoku/core/symmetry.py` (groupe D4, classes d'equivalence, doublons exacts) et `corpus.py` ; le C# en porte le portage en BCL .NET, sans moteur externe a omettre ni wrapper Python. Les six corpus et les huit axes restent communs, et les quatre mesures d'acceptation (nombre de classes, plus grande classe, doublons exacts, part de grilles invariantes) se rejoignent chiffre pour chiffre."
+  known_differences:
+    - "Le C# ecrit en ASCII (sans accents) ; le Python porte le francais accentue. Les nombres, les ordrements et les libelles de colonnes sont identiques."
+    - "Le Python affiche la liste Python (`['rot90', ...]`) ; le C# affiche la liste .NET (`[rot90, ...]`). Meme contenu, meme ordre."
+    - "Le repertoire des corpus : le C# l'affiche relatif au depot (`MyIA.AI.Notebooks/Sudoku/Puzzles`), le Python affiche le `PUZZLE_DIR` de l'organe. Aucun des deux cotes ne porte le chemin machine du poste de travail."
+    - "La voie des matrices s'appelle `organe (via matrices)` cote Python et `portage (via matrices)` cote C# : la ligne nomme l'implementation reellement executee (l'organe d'un cote, son portage de l'autre)."
+    - "2026-12-09 (myia-po-2026:CoursIA, PR #31293, blocs de fin de la série #19297) : le pied « Pour aller plus loin » diverge par ses liens croisés, dans trois puces sur quatre — « Les mesures de difficulté », « Le corpus et son audit » et « Le jumeau » pointent chacune vers le carnet du même langage que celui qui les porte. Le texte des puces est identique hors la cible et la mention de langue de ces liens ; la puce « L'organe » et la cellule « Vérifiez votre compréhension » sont identiques dans les deux carnets. Markdown seul : aucune cellule de code ni sortie touchée, aucune ré-exécution due (doctrine #12933 : parité des identifiants, liberté des contenus)."

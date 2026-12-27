@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA-2
+python_sha: aebff518d187ced5995d132efd437761439a4334
+csharp_sha: c4438dc8b0a04b6eeff5e4b85cb62e83aac782b3
+content_python_sha: 110f70bea28a0dee93ca6f41c1f708bfdbda461a7f3a17d5ada8008ca9ad11a3
+content_csharp_sha: 7e864f3f062672e42b0a798ebea245069b3e91739a8f753f01e75d4897e760b9
+reason: 'Cote C#: plafond GC .NET-only du PR 32381 (markdown lanceur + re-execution
+  complete kernel .net-csharp, sorties reelles), puis strip_probe_banner --apply (9
+  lignes, rescan 0 bandeau, diff 9+/9-). Cote Python: byte-identique a origin/main
+  (diff 0 ligne, mesure git du 16/12). Asymetrie legitime: le plafond GC est specifique
+  .NET, le jumeau Python ne possede pas de GC. Relu: diff C# 349+/978-, yaml jumeau
+  sudoku-15-infer, sortie organ precedent (refus ASYMETRIQUE 2026-12-09).'
+audit_kind: manual

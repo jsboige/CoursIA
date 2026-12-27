@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: d23267b77ece3a5bb4ac6b8d615f1c9949f4575b
+csharp_sha: 103265c06abc0192b8c75d3841508befb52cef5c
+content_python_sha: e7f63366cec7a45faa77c4c8fe209045761cf38a9f3db4a6dc54f44a01929d11
+content_csharp_sha: 8b45cd9c11db5ff0a19186d634d64b007ed85c23c5de6c2946578504ee10aea7
+reason: 'Lecture des deux côtés avant attestation : le C# compare BFS from-scratch
+  et Fast Downward sur quatre instances, conserve les résultats et précise la portée
+  de l''observation ; le Python présente des interprétations de domaines et de plans
+  distinctes. Retrait du marqueur de fabrication sans modification des cellules exécutables,
+  sorties ou compteurs.'
+audit_kind: manual

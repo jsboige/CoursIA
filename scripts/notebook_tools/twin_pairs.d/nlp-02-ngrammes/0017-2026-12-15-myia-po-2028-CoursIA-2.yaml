@@ -1,0 +1,9 @@
+date: '2026-12-15'
+by: myia-po-2028:CoursIA-2
+python_sha: 1f585fb17e910f426a916bfe2b2c1611c740a03d
+csharp_sha: 7a136820a80d364189b2871454536b775d9e834d
+content_python_sha: 1cbfaf47ce3eb406622ff42a152710ddd730c02043e799a693bef355e8575db1
+content_csharp_sha: 7b1fc85ed19afb9352d0f7f5c00a847f763fe5545be552a1fdb0b54a19f8c7eb
+reason: 'Reordonnancement NLP 03-HMM/05-CRF (#31976) : cellules Navigation, Carnet
+  suivant et references recracees symetriquement dans les deux jumeaux'
+audit_kind: manual

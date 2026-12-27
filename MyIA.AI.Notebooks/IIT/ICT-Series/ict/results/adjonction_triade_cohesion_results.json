@@ -1,0 +1,1612 @@
+{
+  "aggregate": {
+    "main": {
+      "local": {
+        "executions": 5,
+        "extinguished_at": {
+          "max": null,
+          "min": null
+        },
+        "median_cv": 1.6034836209980938,
+        "median_mean_v": 0.06766494235075991,
+        "median_n_spots": 30.0,
+        "median_rho1": 0.941525776822682,
+        "signature": 5,
+        "states": {
+          "EXTINCT": 0,
+          "RESIDUAL": 0,
+          "SUSTAINED": 5
+        }
+      },
+      "mean_field": {
+        "executions": 5,
+        "extinguished_at": {
+          "max": 4,
+          "min": 4
+        },
+        "median_cv": null,
+        "median_mean_v": 0.009183802069082635,
+        "median_n_spots": null,
+        "median_rho1": null,
+        "signature": 0,
+        "states": {
+          "EXTINCT": 5,
+          "RESIDUAL": 0,
+          "SUSTAINED": 0
+        }
+      },
+      "rewired": {
+        "executions": 5,
+        "extinguished_at": {
+          "max": 6,
+          "min": 5
+        },
+        "median_cv": null,
+        "median_mean_v": 0.008406524141269273,
+        "median_n_spots": null,
+        "median_rho1": null,
+        "signature": 0,
+        "states": {
+          "EXTINCT": 5,
+          "RESIDUAL": 0,
+          "SUSTAINED": 0
+        }
+      },
+      "s1_uncoupled": {
+        "executions": 5,
+        "extinguished_at": {
+          "max": 72,
+          "min": 67
+        },
+        "median_cv": null,
+        "median_mean_v": 0.0009586763946612182,
+        "median_n_spots": null,
+        "median_rho1": null,
+        "signature": 0,
+        "states": {
+          "EXTINCT": 5,
+          "RESIDUAL": 0,
+          "SUSTAINED": 0
+        }
+      }
+    },
+    "sweep": {
+      "local": {
+        "12": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": null,
+            "min": null
+          },
+          "median_cv": 1.55389422332942,
+          "median_mean_v": 0.0707565652232523,
+          "median_n_spots": 30.5,
+          "median_rho1": 0.9407660087212097,
+          "signature": 2,
+          "states": {
+            "EXTINCT": 0,
+            "RESIDUAL": 0,
+            "SUSTAINED": 2
+          }
+        },
+        "32": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": null,
+            "min": null
+          },
+          "median_cv": 1.2893891710445229,
+          "median_mean_v": 0.09071000868435686,
+          "median_n_spots": 45.5,
+          "median_rho1": 0.9309908388773647,
+          "signature": 2,
+          "states": {
+            "EXTINCT": 0,
+            "RESIDUAL": 0,
+            "SUSTAINED": 2
+          }
+        },
+        "4": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": null,
+            "min": null
+          },
+          "median_cv": 2.1424089025861077,
+          "median_mean_v": 0.04352209468199371,
+          "median_n_spots": 20.0,
+          "median_rho1": 0.9497253113918771,
+          "signature": 2,
+          "states": {
+            "EXTINCT": 0,
+            "RESIDUAL": 0,
+            "SUSTAINED": 2
+          }
+        },
+        "64": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": null,
+            "min": null
+          },
+          "median_cv": 1.2403390456274281,
+          "median_mean_v": 0.09508475938183199,
+          "median_n_spots": 48.0,
+          "median_rho1": 0.9279363837697434,
+          "signature": 2,
+          "states": {
+            "EXTINCT": 0,
+            "RESIDUAL": 0,
+            "SUSTAINED": 2
+          }
+        },
+        "80": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": null,
+            "min": null
+          },
+          "median_cv": 1.3196471445583877,
+          "median_mean_v": 0.08797239796930845,
+          "median_n_spots": 42.5,
+          "median_rho1": 0.9321711284910486,
+          "signature": 2,
+          "states": {
+            "EXTINCT": 0,
+            "RESIDUAL": 0,
+            "SUSTAINED": 2
+          }
+        },
+        "96": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 63,
+            "min": 63
+          },
+          "median_cv": null,
+          "median_mean_v": 0.09432072226109628,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        }
+      },
+      "mean_field": {
+        "12": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 4,
+            "min": 4
+          },
+          "median_cv": null,
+          "median_mean_v": 0.00916805560299413,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "80": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 80,
+            "min": 80
+          },
+          "median_cv": null,
+          "median_mean_v": 0.09808427546803547,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "96": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 62,
+            "min": 62
+          },
+          "median_cv": null,
+          "median_mean_v": 0.09886325179448988,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        }
+      },
+      "rewired": {
+        "12": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 5,
+            "min": 5
+          },
+          "median_cv": null,
+          "median_mean_v": 0.008446895804517913,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "32": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 9,
+            "min": 8
+          },
+          "median_cv": null,
+          "median_mean_v": 0.023886082253418452,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "4": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 4,
+            "min": 4
+          },
+          "median_cv": null,
+          "median_mean_v": 0.005961275040846762,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "64": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 25,
+            "min": 24
+          },
+          "median_cv": null,
+          "median_mean_v": 0.08438677468105502,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "80": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 79,
+            "min": 79
+          },
+          "median_cv": null,
+          "median_mean_v": 0.10000260901024616,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "96": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 62,
+            "min": 62
+          },
+          "median_cv": null,
+          "median_mean_v": 0.09888260031699654,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        }
+      },
+      "s1_uncoupled": {
+        "12": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 72,
+            "min": 70
+          },
+          "median_cv": null,
+          "median_mean_v": 0.0008974907364507987,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "32": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 74,
+            "min": 72
+          },
+          "median_cv": null,
+          "median_mean_v": 0.005649951687733114,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "4": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 72,
+            "min": 66
+          },
+          "median_cv": null,
+          "median_mean_v": 0.0001223241774113542,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "64": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 74,
+            "min": 72
+          },
+          "median_cv": null,
+          "median_mean_v": 0.02260076181529271,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "80": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 74,
+            "min": 72
+          },
+          "median_cv": null,
+          "median_mean_v": 0.035307560818200634,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        },
+        "96": {
+          "executions": 2,
+          "extinguished_at": {
+            "max": 74,
+            "min": 72
+          },
+          "median_cv": null,
+          "median_mean_v": 0.05081192692629451,
+          "median_n_spots": null,
+          "median_rho1": null,
+          "signature": 0,
+          "states": {
+            "EXTINCT": 2,
+            "RESIDUAL": 0,
+            "SUSTAINED": 0
+          }
+        }
+      }
+    }
+  },
+  "config": {
+    "Du": 0.16,
+    "Dv": 0.08,
+    "F": 0.0367,
+    "block": 12,
+    "cv_min": 0.5,
+    "dt": 1.0,
+    "horizon": 6000,
+    "k": 0.0649,
+    "mean_field_sizes": [
+      12,
+      80,
+      96
+    ],
+    "n": 96,
+    "noise": 0.02,
+    "pin_steps": 200,
+    "rho1_min": 0.8,
+    "spot_min_area": 4,
+    "spots_max": 256,
+    "spots_min": 2,
+    "supercritical_sizes": [
+      80,
+      96
+    ],
+    "sustain_mean": 0.005,
+    "sweep_seeds": [
+      0,
+      42
+    ],
+    "sweep_sizes": [
+      4,
+      12,
+      32,
+      64,
+      80,
+      96
+    ]
+  },
+  "gates": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true,
+    "G5": true,
+    "G6": true,
+    "G7": true,
+    "G8": true
+  },
+  "pass_counts": {
+    "G2": {
+      "passed": 5,
+      "total": 5
+    },
+    "G3": {
+      "passed": 5,
+      "total": 5
+    },
+    "G4": {
+      "passed": 5,
+      "total": 5
+    },
+    "G5": {
+      "passed": 5,
+      "total": 5
+    },
+    "G6": {
+      "passed": 5,
+      "total": 5
+    },
+    "G7": {
+      "passed": 8,
+      "total": 8
+    }
+  },
+  "pins": {
+    "G1": {
+      "passed": true,
+      "steps": 200
+    },
+    "G8": {
+      "passed": true,
+      "steps": 6000
+    }
+  },
+  "reference": {
+    "artery_issue": 4588,
+    "observables": "ict.agency.structure / ict.agency.spatial_autocorrelation",
+    "prototype": "docs/ict/strates-as-adjunctions-prototype.md",
+    "seal": "docs/ict/adjonction-triade-cohesion-pre-enregistrement.md",
+    "sister_pr": 29214,
+    "source_issue": 8182,
+    "substrate": "ict.reaction_diffusion"
+  },
+  "rows": [
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.504304825660746,
+        "max_v": 0.40584433635169437,
+        "mean_v": 0.0738481880957447,
+        "n_spots": 30,
+        "rho1": 0.9400062406197376
+      },
+      "extinguished_at": null,
+      "seed": 0,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.07992190669306085,
+        "mean_v": 0.00841439995232616,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 5,
+      "seed": 0,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 5,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09151390440455318,
+        "mean_v": 0.009189993078911624,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 0,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.0008363050782403793,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 2.021083799390498,
+        "max_v": 0.39416092807531705,
+        "mean_v": 0.04767458329013579,
+        "n_spots": 22,
+        "rho1": 0.9494427976861145
+      },
+      "extinguished_at": null,
+      "seed": 1,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08469175933573778,
+        "mean_v": 0.0076823662879606,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 6,
+      "seed": 1,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 6,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09300636209169719,
+        "mean_v": 0.008944946263170078,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 1,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.10011264222595116,
+        "mean_v": 0.0011647477191664456,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 67,
+      "seed": 1,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 67,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.4920543629354215,
+        "max_v": 0.40160387328149044,
+        "mean_v": 0.07470275137349594,
+        "n_spots": 29,
+        "rho1": 0.9387829140568084
+      },
+      "extinguished_at": null,
+      "seed": 7,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09746702183670777,
+        "mean_v": 0.008406524141269273,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 5,
+      "seed": 7,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 5,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09111920988736458,
+        "mean_v": 0.009183802069082635,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 7,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09899760378469241,
+        "mean_v": 0.0008489506736756703,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 7,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.6034836209980938,
+        "max_v": 0.3981710532350579,
+        "mean_v": 0.06766494235075991,
+        "n_spots": 31,
+        "rho1": 0.941525776822682
+      },
+      "extinguished_at": null,
+      "seed": 42,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08749282670472319,
+        "mean_v": 0.008479391656709669,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 5,
+      "seed": 42,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 5,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09916322813374091,
+        "mean_v": 0.009146118127076636,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 42,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09965197574714388,
+        "mean_v": 0.0009586763946612182,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 70,
+      "seed": 42,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 70,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.6301522803672976,
+        "max_v": 0.4003213427880792,
+        "mean_v": 0.06607546985898333,
+        "n_spots": 30,
+        "rho1": 0.9431655341516719
+      },
+      "extinguished_at": null,
+      "seed": 99,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08527705649680634,
+        "mean_v": 0.008315869879442862,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 5,
+      "seed": 99,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 5,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09752497853564031,
+        "mean_v": 0.009196526411970688,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 99,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09929155966900798,
+        "mean_v": 0.0010412628107829948,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 69,
+      "seed": 99,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 69,
+      "structured": false
+    }
+  ],
+  "seeds": [
+    0,
+    1,
+    7,
+    42,
+    99
+  ],
+  "sweep": [
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 2.0641502909264458,
+        "max_v": 0.39459587975987714,
+        "mean_v": 0.04611271872140979,
+        "n_spots": 22,
+        "rho1": 0.9488556123727496
+      },
+      "extinguished_at": null,
+      "seed": 0,
+      "signature": true,
+      "size": 4,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08648340594680089,
+        "mean_v": 0.005996896860408846,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 0,
+      "signature": false,
+      "size": 4,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.00010316805258818852,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 4,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 2.2206675142457697,
+        "max_v": 0.40807514569284514,
+        "mean_v": 0.04093147064257763,
+        "n_spots": 18,
+        "rho1": 0.9505950104110046
+      },
+      "extinguished_at": null,
+      "seed": 42,
+      "signature": true,
+      "size": 4,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.0832443308160683,
+        "mean_v": 0.0059256532212846776,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 42,
+      "signature": false,
+      "size": 4,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.10128329544353325,
+        "mean_v": 0.00014148030223451986,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 66,
+      "seed": 42,
+      "signature": false,
+      "size": 4,
+      "state": "EXTINCT",
+      "steps_run": 66,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.504304825660746,
+        "max_v": 0.40584433635169437,
+        "mean_v": 0.0738481880957447,
+        "n_spots": 30,
+        "rho1": 0.9400062406197376
+      },
+      "extinguished_at": null,
+      "seed": 0,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.07992190669306085,
+        "mean_v": 0.00841439995232616,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 5,
+      "seed": 0,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 5,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09151390440455318,
+        "mean_v": 0.009189993078911624,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 0,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.0008363050782403793,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.6034836209980938,
+        "max_v": 0.3981710532350579,
+        "mean_v": 0.06766494235075991,
+        "n_spots": 31,
+        "rho1": 0.941525776822682
+      },
+      "extinguished_at": null,
+      "seed": 42,
+      "signature": true,
+      "size": 12,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08749282670472319,
+        "mean_v": 0.008479391656709669,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 5,
+      "seed": 42,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 5,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09916322813374091,
+        "mean_v": 0.009146118127076636,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 4,
+      "seed": 42,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 4,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09965197574714388,
+        "mean_v": 0.0009586763946612182,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 70,
+      "seed": 42,
+      "signature": false,
+      "size": 12,
+      "state": "EXTINCT",
+      "steps_run": 70,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.2795906308465512,
+        "max_v": 0.399038675044012,
+        "mean_v": 0.09156397168721019,
+        "n_spots": 46,
+        "rho1": 0.9305444971574005
+      },
+      "extinguished_at": null,
+      "seed": 0,
+      "signature": true,
+      "size": 32,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08680054204154151,
+        "mean_v": 0.024373545220795743,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 8,
+      "seed": 0,
+      "signature": false,
+      "size": 32,
+      "state": "EXTINCT",
+      "steps_run": 8,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.006047965846484011,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 32,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.2991877112424943,
+        "max_v": 0.3979417493963381,
+        "mean_v": 0.08985604568150352,
+        "n_spots": 45,
+        "rho1": 0.9314371805973289
+      },
+      "extinguished_at": null,
+      "seed": 42,
+      "signature": true,
+      "size": 32,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.08335660955566293,
+        "mean_v": 0.023398619286041162,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 9,
+      "seed": 42,
+      "signature": false,
+      "size": 32,
+      "state": "EXTINCT",
+      "steps_run": 9,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09872657655035723,
+        "mean_v": 0.005251937528982217,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 74,
+      "seed": 42,
+      "signature": false,
+      "size": 32,
+      "state": "EXTINCT",
+      "steps_run": 74,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.239140227664689,
+        "max_v": 0.40194368133736724,
+        "mean_v": 0.0951931756707978,
+        "n_spots": 47,
+        "rho1": 0.9278153888378926
+      },
+      "extinguished_at": null,
+      "seed": 0,
+      "signature": true,
+      "size": 64,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09781096009411279,
+        "mean_v": 0.08338849599827587,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 25,
+      "seed": 0,
+      "signature": false,
+      "size": 64,
+      "state": "EXTINCT",
+      "steps_run": 25,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.024108089600359876,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 64,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.2415378635901675,
+        "max_v": 0.4001172547747309,
+        "mean_v": 0.09497634309286618,
+        "n_spots": 49,
+        "rho1": 0.9280573787015942
+      },
+      "extinguished_at": null,
+      "seed": 42,
+      "signature": true,
+      "size": 64,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.10021881183839887,
+        "mean_v": 0.08538505336383416,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 24,
+      "seed": 42,
+      "signature": false,
+      "size": 64,
+      "state": "EXTINCT",
+      "steps_run": 24,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09872657655035723,
+        "mean_v": 0.021093434030225542,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 74,
+      "seed": 42,
+      "signature": false,
+      "size": 64,
+      "state": "EXTINCT",
+      "steps_run": 74,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.3252427317866118,
+        "max_v": 0.4010739073866366,
+        "mean_v": 0.08745478230568693,
+        "n_spots": 41,
+        "rho1": 0.93287168643194
+      },
+      "extinguished_at": null,
+      "seed": 0,
+      "signature": true,
+      "size": 80,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09937669138000244,
+        "mean_v": 0.09936561114926064,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 79,
+      "seed": 0,
+      "signature": false,
+      "size": 80,
+      "state": "EXTINCT",
+      "steps_run": 79,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09790820690882518,
+        "mean_v": 0.09790820689809504,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 80,
+      "seed": 0,
+      "signature": false,
+      "size": 80,
+      "state": "EXTINCT",
+      "steps_run": 80,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.037657695166036835,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 80,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": 1.3140515573301639,
+        "max_v": 0.4022170641145616,
+        "mean_v": 0.08849001363292996,
+        "n_spots": 44,
+        "rho1": 0.9314705705501571
+      },
+      "extinguished_at": null,
+      "seed": 42,
+      "signature": true,
+      "size": 80,
+      "state": "SUSTAINED",
+      "steps_run": 6000,
+      "structured": true
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.10065235828215652,
+        "mean_v": 0.10063960687123169,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 79,
+      "seed": 42,
+      "signature": false,
+      "size": 80,
+      "state": "EXTINCT",
+      "steps_run": 79,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09826034404975204,
+        "mean_v": 0.09826034403797589,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 80,
+      "seed": 42,
+      "signature": false,
+      "size": 80,
+      "state": "EXTINCT",
+      "steps_run": 80,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09872657655035723,
+        "mean_v": 0.03295742647036443,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 74,
+      "seed": 42,
+      "signature": false,
+      "size": 80,
+      "state": "EXTINCT",
+      "steps_run": 74,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09815435587027828,
+        "mean_v": 0.09427754604428557,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 63,
+      "seed": 0,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 63,
+      "structured": false
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09880331546915662,
+        "mean_v": 0.09879643869438132,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 62,
+      "seed": 0,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 62,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09881775422517725,
+        "mean_v": 0.09881775393817885,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 62,
+      "seed": 0,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 62,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09783362238014894,
+        "mean_v": 0.05416033556693705,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 72,
+      "seed": 0,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 72,
+      "structured": false
+    },
+    {
+      "arm": "local",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09804497590614306,
+        "mean_v": 0.094363898477907,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 63,
+      "seed": 42,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 63,
+      "structured": false
+    },
+    {
+      "arm": "rewired",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.0989762378952971,
+        "mean_v": 0.09896876193961177,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 62,
+      "seed": 42,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 62,
+      "structured": false
+    },
+    {
+      "arm": "mean_field",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09890874997168247,
+        "mean_v": 0.0989087496508009,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 62,
+      "seed": 42,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 62,
+      "structured": false
+    },
+    {
+      "arm": "s1_uncoupled",
+      "diagnostics": {
+        "cv": null,
+        "max_v": 0.09872657655035723,
+        "mean_v": 0.04746351828565196,
+        "n_spots": null,
+        "rho1": null
+      },
+      "extinguished_at": 74,
+      "seed": 42,
+      "signature": false,
+      "size": 96,
+      "state": "EXTINCT",
+      "steps_run": 74,
+      "structured": false
+    }
+  ],
+  "verdicts": {
+    "operational": "CARRIED_BY_COHESION",
+    "specification": "SUPPORTED_SPECIFICATION",
+    "triad": {
+      "arms_executed": 2,
+      "arms_total": 3,
+      "categorical_adjunction": "NOT_ESTABLISHED",
+      "elasticite_verdict": "NOT_READ_HERE_SEE_PR_29214",
+      "solidite": "NOT_EXECUTED",
+      "status": "INCOMPLETE_2_OF_3_ARMS_EXECUTED"
+    }
+  }
+}

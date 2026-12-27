@@ -1,0 +1,11 @@
+date: '2026-12-19'
+by: mcode-cloud-298:CoursIA
+python_sha: eb6e13217cc130100f908ebd2808ad7e3bbb315e
+csharp_sha: 3edd816f0b1098e9f8c1454be466a25f76b0154c
+content_python_sha: 7162065e5bb7bedead9f8c98e14f97ae429a8b1ddabb781a52674fd26e4a7084
+content_csharp_sha: 74b376ab7cfbda941af1b585abe8b3425063f8c45d7f1d6ec9ec54fa71068eb8
+reason: '§3g present cote Python (fusionne par #32319) ; §3g absent cote C# (portage
+  attendu dans #32318) ; divergence deja declaree dans known_differences. Carnets
+  relus : Python 58 cellules (3g : introduction 1cb51648, cellule de code 4fb147f9,
+  lecture 19e8585c), C# 51 cellules sans §3g.'
+audit_kind: manual

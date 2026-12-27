@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2027:CoursIA
+python_sha: 4cb5496754fa2e3ac5e4e4fa3b5e035b86e7660f
+csharp_sha: 01b2d45096013a9a73bdbbfa13e1a3141a66fb1c
+content_python_sha: 062494cef4095c4a2c10a60e571d8def8accbb61be5f2091f98d9b98185ff924
+content_csharp_sha: 1776fbf1bb6f48b1241ae9a8aac4dd3527d66e69a92c4866d4e2c80f7255d7ad
+reason: 'lecture des deux carnets le 2026-12-07 : trois titres different par les noms
+  d API (If contre MkITE, minimize contre MkMinimize), z3 contre Microsoft.Z3, exercices
+  1 a 3'
+audit_kind: manual

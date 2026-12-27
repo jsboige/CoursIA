@@ -1,0 +1,8 @@
+bibliotheque: Microsoft.CodeAnalysis
+cote: csharp
+cibles:
+  - type: sans objet
+    description: Il recompilait à la volée le modèle produit par Infer.NET ; une cellule Rust est déjà
+      compilée.
+    amorce: 'Aucune amorce : la cellule Rust est compilée directement.'
+    source: docs/reference/rust-ecosystem-map.md

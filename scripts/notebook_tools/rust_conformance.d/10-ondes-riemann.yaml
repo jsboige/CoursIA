@@ -1,0 +1,216 @@
+# Conformité différentielle de 10-ondes-riemann (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c4: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c30: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+- name: "10-ondes-riemann"
+  family: "SciencesCalcul/Mathematiques/Riemann200"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/10-ondes-riemann.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/10-ondes-riemann-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c4_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(t\\*\\ analytique\\ =\\ 0\\.397887\\ \\ \\(formule\\ \\-1/min\\ u0'\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(t\\*\\ analytique\\ =\\ 0\\.397887\\ \\ \\(formule\\ \\-1/min\\ u0'\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c4_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Fig\\.\\ 1\\ :\\ a\\ t\\ =\\ t\\*\\ la\\ pente\\ devient\\ verticale\\ ;\\ a\\ 1\\.45\\ t\\*\\ le\\ profil\\ se\\ retourne\\ \\(multi\\-valeur\\)\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Fig\\.\\ 1\\ :\\ a\\ t\\ =\\ t\\*\\ la\\ pente\\ devient\\ verticale\\ ;\\ a\\ 1\\.45\\ t\\*\\ le\\ profil\\ se\\ retourne\\ \\(multi\\-valeur\\)\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 30"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(masse\\ :\\ m\\(0\\)\\ =\\ 1\\.12500000000000\\ ;\\ m\\(t\\)\\ =\\ 1\\.12500000000000\\ ;\\ ecart\\ =\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(masse\\ :\\ m\\(0\\)\\ =\\ 1\\.12500000000000\\ ;\\ m\\(t\\)\\ =\\ 1\\.12500000000000\\ ;\\ ecart\\ =\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c30_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 30"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(symetrie\\ miroir\\ :\\ \\(rho\\*,\\ u\\*\\)\\ =\\ \\(0\\.345780127785,\\ \\-1\\.06e\\+00\\)\\ vs\\ attendu\\ \\(0\\.345780127785,\\ \\+1\\.06e\\+00\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(symetrie\\ miroir\\ :\\ \\(rho\\*,\\ u\\*\\)\\ =\\ \\(0\\.345780127785,\\ \\-1\\.06e\\+00\\)\\ vs\\ attendu\\ \\(0\\.345780127785,\\ \\+1\\.06e\\+00\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

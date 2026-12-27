@@ -78,10 +78,13 @@ class Tournament:
             raise ValueError(
                 f"repetitions must be positive, got {repetitions}"
             )
+        if not 0 <= noise <= 1:
+            raise ValueError(f"noise must be between 0 and 1, got {noise}")
         self.rounds_per_match = rounds_per_match
         self.repetitions = repetitions
         self.noise = noise
         self.results: Optional[TournamentResults] = None
+        self._self_play_scores: Dict[str, float] = {}
 
     def run(self) -> TournamentResults:
         """
@@ -96,6 +99,7 @@ class Tournament:
 
         # Track scores
         scores = {s.name: 0.0 for s in strategies}
+        self_play_scores: Dict[str, float] = {}
         match_results = []
 
         # Round-robin: each pair plays
@@ -116,7 +120,8 @@ class Tournament:
                     result = play_match(
                         strategies[i],
                         player2,
-                        rounds=self.rounds_per_match
+                        rounds=self.rounds_per_match,
+                        noise=self.noise,
                     )
                     total1 += result["score1"]
                     total2 += result["score2"]
@@ -126,7 +131,9 @@ class Tournament:
 
                 scores[strategies[i].name] += avg1
 
-                if i != j:  # Don't double-count self-play
+                if i == j:
+                    self_play_scores[strategies[i].name] = avg1
+                else:
                     match_results.append(MatchResult(
                         player1=strategies[i].name,
                         player2=strategies[j].name,
@@ -145,6 +152,7 @@ class Tournament:
             rankings=rankings
         )
 
+        self._self_play_scores = self_play_scores
         return self.results
 
     def get_payoff_matrix(self) -> np.ndarray:
@@ -161,6 +169,8 @@ class Tournament:
         matrix = np.zeros((n, n))
 
         name_to_idx = {name: i for i, name in enumerate(self.results.strategies)}
+        for name, score in self._self_play_scores.items():
+            matrix[name_to_idx[name], name_to_idx[name]] = score
 
         for match in self.results.match_results:
             i = name_to_idx[match.player1]
@@ -262,15 +272,19 @@ def ecological_simulation(
         total_fitness = sum(f * population[n] for n, f in fitness.items() if population[n] > 0)
 
         if total_fitness > 0:
-            new_population = {}
-            for name in population:
-                if population[name] > 0 and fitness[name] > 0:
-                    # Population grows proportionally to fitness
-                    share = (fitness[name] * population[name]) / total_fitness
-                    new_population[name] = max(0, int(total_pop * share))
-                else:
-                    new_population[name] = 0
-
+            # Largest-remainder apportionment preserves the population while
+            # assigning no offspring to extinct or zero-fitness strategies.
+            quotas = {
+                name: total_pop * fitness[name] * population[name] / total_fitness
+                for name in population
+            }
+            new_population = {name: int(quota) for name, quota in quotas.items()}
+            remaining = total_pop - sum(new_population.values())
+            eligible = [name for name in population if quotas[name] > 0]
+            eligible.sort(key=lambda name: quotas[name] - new_population[name],
+                          reverse=True)
+            for name in eligible[:remaining]:
+                new_population[name] += 1
             population = new_population
 
         history.append(population.copy())

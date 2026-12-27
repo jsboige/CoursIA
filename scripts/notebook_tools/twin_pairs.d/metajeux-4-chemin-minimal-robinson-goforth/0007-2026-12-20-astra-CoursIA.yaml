@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 2ff5167628cef8aee1ba246359a1332e105ab7a2
+content_python_sha: 75b4cedb5129d3b1172d75930a5d37b22d4622e62e12cd7b5786659d510c290f
+csharp_sha: 3221de11dff4ec34434e6b1a2e90d330ab0a53a4
+content_csharp_sha: d41d0e1bb0ad787c28c4d3ca289a1901cf2686d3b4dfc3305e41b7d814a2b0f6
+reason: Navigation de Metajeux-04-Chemin-Minimal-Robinson-Goforth-CSharp vers Metajeux-04-Chemin-Minimal-Robinson-Goforth-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 17 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

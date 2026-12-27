@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: 564c8b37d206342b5fb8110fc1b3d1d3f1fb6701
+csharp_sha: 5d1b0f347bff007a6a04b66dcb19d76c4a901d07
+content_python_sha: aab9a98f0fa4c136fa1487e7d45a580a4fb6f681649897b3c24a768c45386d4b
+content_csharp_sha: a23436d772db1d542df3c769c4c7ee7139f8cd2b17179f04a3940c8dd56fe60f
+rust_sha: 5c77a5bb82cdfd6f6b91f6d52be204072fb6769f
+content_rust_sha: 03d64105bb9041178741a95b2780465dd4689403323b7dbd77d218b21bc3aabb
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Complexity-08c-MachinesDeGoedel-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté acdf93e2af0c
+  / contenu b1ae275cfa5b (attestation scripts/notebook_tools/twin_pairs.d/complexity-08c-machinesdegoedel-c/0005-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

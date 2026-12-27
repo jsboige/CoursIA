@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: 504337b6514e84fd346f34dd003208991126718c
+csharp_sha: 95485bbc276a421800454612ad373720cb9f17fd
+content_python_sha: 6de9ce64697e7fa8d58355537776fc86e525f280c65004a981da13de57e7f554
+content_csharp_sha: 88094404958f33c1d7d93525769abbab5fb915531ac1bfeee2e0551fd041b991
+rust_sha: 2edf3611b616c11ab86f75f14abfa99586638283
+content_rust_sha: 6518870d1233742f91bde34d0a1abc07d9c0fc425f982d59264349addde2eb72
+reason: 'Convergence .NET 13.0 du cote C# : re-execution canonique, 0 erreur, 0 difference
+  de source, comptes d''appels identiques (122 / 490 304 / 12 625 368) et grilles
+  rendues identiques ; seuls les chronometres de paroi different (machine) et le bloc
+  markdown ''A retenir'' est realigne sur les valeurs mesurees. Cote Python inchange.'
+audit_kind: measured

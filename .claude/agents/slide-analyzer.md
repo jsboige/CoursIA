@@ -24,8 +24,10 @@ La baseline PPTX est VIVANTE sur `main` : **742 renders PNG** sous
 `slides/<deck>/pptx-reference/slide-NN.png` (12 decks ; seul
 `01-introduction` les porte sous `public/pptx-reference/`). Ce qui est nul :
 les fichiers `.pptx` binaires et les rendus `marp_renders`. Les 12 sources
-Marp legacy (`slides.marp.md`) restent dans l'arbre, non servies par les
-agents -- leur retrait est un grain separe (#19578).
+Marp legacy (`slides.marp.md`) ont ete retirees par #21318 (sauf
+`S4-trading-algorithmique/_archive/slides.marp.md` qui reste dans le
+repertoire `_archive/` avec header de disposition per la convention
+`_archive-convention.md`).
 
 ## Usage
 
@@ -44,9 +46,12 @@ slides/{deck_id}/
   pptx-reference/slide-NN.png      # Renders PPTX de reference (BASELINE) ;
                                    # 01-introduction : public/pptx-reference/
   extracted/
-    content.md                     # Texte original extrait, par <!-- Slide number: N -->
-    inventory.json                 # Metadonnees (layout, image_count)
-    animations.json
+    inventory.json                 # Metadonnees (layout, image_count) ;
+                                   # lu par slides/_tools/image_provenance.py
+                                   # et map_pptx.py -- ne pas retirer
+    content.md, animations.json    # Non commites (retires du depot le
+                                   # 2026-11-20, preuve d'absorption issue #11508) ;
+                                   # regenerables localement si le PPTX source est present
   analysis/                        # Rapports d'audit (sortie)
   images/, public/, style.css      # Ressources du deck selon serie
 ```
@@ -86,10 +91,15 @@ bloquant -- jamais de capture de substitution.
 
 ### 2. Pre-charger le contexte texte
 
-- Lire `slides/{deck_id}/extracted/content.md`, parser par
-  `<!-- Slide number: N -->` ; lire `extracted/inventory.json`.
+- Lire `extracted/inventory.json` (commite).
+- Si `slides/{deck_id}/extracted/content.md` existe, le parser par
+  `<!-- Slide number: N -->`. Il n'est plus commite depuis le 2026-11-20
+  (preuve d'absorption issue #11508) : il se regenere localement via
+  `slides/_tools/slide_tools.py`, seulement si le PPTX source est present
+  (le PPTX lui-meme n'est pas commite).
 - Stocker `slides_text = {1: "texte slide 1", ...}` (les prompts vision
-  citent le texte extrait, la vision n'a pas a le re-OCRiser).
+  citent le texte extrait, la vision n'a pas a le re-OCRiser). Sinon, passer
+  directement aux rendus -- `pptx-reference/` reste la baseline visuelle commitee.
 
 ### 3. Rendre les PNG (modes slidev et compare)
 

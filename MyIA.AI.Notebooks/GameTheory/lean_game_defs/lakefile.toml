@@ -2,6 +2,8 @@ name = "lean_game_defs"
 defaultTargets = ["LeanGameDefs"]
 
 # Self-contained lake project (core Lean only, zero dependency).
+# Dépendance Mathlib : AUCUNE, ni directe ni transitive (déclaré, #33461,
+# mesure du 2026-12-21). Zéro `[[require]]` : Lean core seul.
 # Added per ai-01 review on PR #2752: these shared definitions were shipped
 # in #2673 without any build harness, so compilation errors were invisible.
 # `lake build` here is the verification path (locally and in CI).

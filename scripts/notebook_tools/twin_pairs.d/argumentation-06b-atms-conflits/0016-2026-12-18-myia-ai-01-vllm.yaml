@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:vllm
+python_sha: 200671a770244a60f6b931120dfd5bfaf723d968
+csharp_sha: d52ca039b14a842d09787d3e0f3c2d1e72e1ba7b
+content_python_sha: 909648f0b4d8dff14b8b8b2edf9b4619e672a61a464c0c73c94e0dce4bd8f446
+content_csharp_sha: 6e98f626fef9d81c6f43290f9de736daaafd44f3aa1a70dafe5e133abce98eaf
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Argumentation-06b-ATMS-Conflits-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté dddf4f98dd4c
+  / contenu e9a4115460ff (attestation scripts/notebook_tools/twin_pairs.d/argumentation-06b-atms-conflits/0015-2026-12-14-myia-po-2026-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -33,6 +33,40 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools"))
 
 import check_pr_translation_drift as g  # noqa: E402
 
+# Rejeu memoise (#25510) : ``g.run`` est deterministe et en lecture seule pour
+# un triplet (base, head, racine) fixe. Le cas fondateur #15136 (378af0229)
+# est rejoue DEUX fois dans ce module -- par ``test_replay_documented_incidents``
+# (incident documente) et par le rejeu fondateur de ``g.self_test`` -- soit un
+# rejeu complet (un ``git show`` par CSV de ``translations/``) paye pour rien.
+# Le memo rend l'objet du premier appel ; chaque triplet distinct garde son
+# rejeu complet. Mesure du 2026-12-22 (#25510) sur machine partagee : ce
+# second rejeu valait 284,23 s sur 975,35 s de suite (7 passed).
+_REPLAY_RESULTS: dict[tuple, dict] = {}
+_RUN_ORIGINAL = g.run
+
+
+def _run_memoise(base_ref, head_ref=None, repo_root=None):
+    """Memo de ``g.run`` : meme triplet, meme verdict, calcule une seule fois."""
+    key = (base_ref, head_ref, str(Path(repo_root or Path.cwd()).resolve()))
+    if key not in _REPLAY_RESULTS:
+        _REPLAY_RESULTS[key] = _RUN_ORIGINAL(
+            base_ref, head_ref=head_ref, repo_root=repo_root)
+    return _REPLAY_RESULTS[key]
+
+
+@pytest.fixture
+def replay_memoise(monkeypatch):
+    """Sert a ``g.run`` et a ``g.self_test`` le memo de rejeu du module.
+
+    L'entree est immuable pendant la suite : l'historique Git ne change pas et
+    aucun test de ce fichier ne touche au depot. ``self_test`` continue
+    d'executer ses controles synthetiques et de confronter le resultat du
+    rejeu fondateur a ses cellules attendues.
+    """
+    monkeypatch.setattr(g, "run", _run_memoise)
+    return _run_memoise
+
+
 # Documented incidents (issue #15322 table), replayed at their landing
 # commits: (head sha, expected flagged cell ids).
 DOCUMENTED_INCIDENTS = [
@@ -106,7 +140,7 @@ def test_resynced_row_leaves_no_hot_anomaly(synthetic):
     assert ids == []
 
 
-def test_replay_documented_incidents():
+def test_replay_documented_incidents(replay_memoise):
     """Controle positif (acceptance 4) : les trois incidents documentes
     rejoues a leur atterrissage flaggent EXACTEMENT les cellules listees.
     Saute si l'historique est absent (clone shallow / hermetique)."""
@@ -124,7 +158,7 @@ def test_replay_documented_incidents():
         )
 
 
-def test_self_test_passes():
+def test_self_test_passes(replay_memoise):
     if not (REPO_ROOT / "translations").is_dir():
         pytest.skip("repo tree not present")
     assert g.self_test(cwd=REPO_ROOT) == 0

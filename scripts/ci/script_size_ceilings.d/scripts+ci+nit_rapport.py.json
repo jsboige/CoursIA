@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/nit_rapport.py",
+  "lines": 230,
+  "note": "Rapport de B.0 : ligne de verdict (#13512/#13779), bloc A RELIRE des commentaires non evalues, notes de preuve des levees rembobinees (#13639/#20066). Module NEUF extrait de `scripts/check_unaddressed_nits.py` dans #27874 : il porte son propre plafond (139 lignes) pour que le rapport puisse grossir sans faire grossir l'organe. La constante `_BLOB_UNCOMPARABLE` reste propriete de l'organe et est passee en argument. Releve du 04/12 dans cette PR (#30341) : +91 lignes (139 -> 230) -- la detection d'un diff COLLE dans un commentaire non evalue (`diff_payload_files`) et son bloc d'avertissement (`print_diff_warnings`). Le plafond monte ICI et non dans l'organe, par la meme raison qu'a l'extraction : l'organe B.0 est epingle a sa taille, et la regle de forme est ecrite par ses faux negatifs (mention en prose, fence d'un autre langage, fence dont la premiere ligne utile n'est pas `diff --git `) dans `scripts/tests/test_check_unaddressed_nits_diff_payload.py`."
+}

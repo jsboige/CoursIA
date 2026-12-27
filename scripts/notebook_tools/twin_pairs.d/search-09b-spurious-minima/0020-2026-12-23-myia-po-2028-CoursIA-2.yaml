@@ -1,0 +1,8 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 7f18b32a5dce6f668dffb6174bb4148ebf8f5b29
+csharp_sha: 6fd26eb91f9bf0ddb62783d0398bca848a48fa64
+content_python_sha: 2bd03f2ab8297e005c3db1070648680af4570e9675129f8733fad0f27c8151d5
+content_csharp_sha: 70468f1908bf3ed6ea0313d4f4e5223d8769999514b8b7b35bd604982e682c1f
+reason: rescellement apres reposage des 37 renommages Part4 sur main a jour (#33709)
+audit_kind: manual

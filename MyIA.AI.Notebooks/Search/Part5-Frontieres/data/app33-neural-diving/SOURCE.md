@@ -39,4 +39,4 @@ ne prédit pas l'effet, la cohérence avec les contraintes oui.
 
 | Fichier | Contenu |
 |---|---|
-| `diving_results.csv` | 25 lignes × 7 colonnes : seed, kA/k, nA/nB (branches), tA/tB (s), hint_conflicts — le CSV frais relu par la cellule de lecture |
+| `diving_results.csv` | schéma : seed, kA/k, nA/nB (branches), tA/tB (s), hint_conflicts — le CSV frais relu par la cellule de lecture |

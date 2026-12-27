@@ -22,7 +22,7 @@ import enrich_quality_ci  # noqa: E402
 
 NB_NAME = "RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb"
 MARKER = (
-    f"enrich-quality: reecriture assumee -- MyIA.AI.Notebooks/RL/{NB_NAME} : "
+    f"enrich-quality: reecriture assumee -- MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/{NB_NAME} : "
     "retrait de la chronologie Git (Epic #14442 D3), substance relue base et tete"
 )
 MD_REWRITE = (
@@ -40,7 +40,7 @@ MD_ANCHOR = ("MD_ANCHOR", "markdown cites output of code[2] but that cell has no
 class TestParsePrBodyMarkers:
     def _parse(self, body: str) -> bool:
         return enrich_quality_ci._parse_pr_body_markers(
-            body, Path(f"MyIA.AI.Notebooks/RL/{NB_NAME}")
+            body, Path(f"MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/{NB_NAME}")
         )
 
     def test_valid_marker_full_path(self):
@@ -62,7 +62,7 @@ class TestParsePrBodyMarkers:
             assert self._parse(f"enrich-quality: {token} -- {NB_NAME} : raison") is True
 
     def test_wrong_notebook_inert(self):
-        body = "enrich-quality: reecriture assumee -- MyIA.AI.Notebooks/RL/RL-06c-PPO-Depuis-Zero-Python.ipynb : autre notebook"
+        body = "enrich-quality: reecriture assumee -- MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb : autre notebook"
         assert self._parse(body) is False
 
     def test_missing_reason_inert(self):

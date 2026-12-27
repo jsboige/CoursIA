@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: f23704528e72d69adae7b1f7cff288c0d179ab02
+csharp_sha: dacd698986ec39e5ed2d8ce4089f9c0c2088d51b
+content_python_sha: 4a1fc4dcea51e3a8f5b4d2ccd7078ab8021a3e9c103f89ba1b06bf5a5c35a7de
+content_csharp_sha: 8ab42f18b21c6a65b12ee0e0714b1e9a5c05200a286dd28492a0b3c61961c6a7
+reason: 'Prose du carnet Python seul : versions affichées et lecture du temps de l''instance
+  la plus longue. Code, sorties et conclusions inchangés des deux côtés.'
+audit_kind: manual

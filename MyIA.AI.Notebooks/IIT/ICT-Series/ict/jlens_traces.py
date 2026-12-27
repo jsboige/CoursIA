@@ -6,10 +6,17 @@ workspace global d'un grand modele par le **jacobien des logits** (le "J-space")
 tandis que nos traces SAE (pipeline #5101, :mod:`ict.sae_traces`) operationalisent
 la meme question via les **features SAE**. Les deux lectures, longtemps paralleles,
 ne sont presque jamais confrontees **sur le meme substrat avec le meme appareil**.
-Qwen3.5-9B-Base est le SEUL modele pour lequel les DEUX appareils sont publies
+Qwen3.5-9B-Base est un modele pour lequel les DEUX appareils sont publies
 (SAE officiel Qwen-Scope + lens Jacobian-Lens ``jlens`` d'Anthropic) : le
 tete-a-tete y est donc reproductible, et c'est le substrat de la piste Track S de
 #5681.
+
+Correction (#8236) : le ``SEUL`` etait faux. Qwen3.5-27B publie lui aussi les
+deux appareils, **sur le meme checkpoint** ; ce qui distingue le 9B est que les
+deux axes y sont en outre **collectes** dans le depot (le 27B n'a pas de trace
+de fidelite SAE). La mesure multi-echelle, avec la distinction
+``variante de checkpoint`` (la lens du 8B est ajustee sur ``Qwen/Qwen3-8B``,
+son SAE sur ``Qwen/Qwen3-8B-Base``), vit dans :mod:`ict.jlens_scales`.
 
 Ce module outille le notebook **ICT-24 -- WorkspaceIgnition** (Epic #4588) pour
 cette piste : faire tourner la batterie d'emergence (:mod:`ict.workspace`,

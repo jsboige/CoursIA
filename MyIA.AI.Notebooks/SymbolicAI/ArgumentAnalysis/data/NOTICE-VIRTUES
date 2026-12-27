@@ -1,0 +1,201 @@
+NOTICE — CoursIA `data/argumentum_virtues_taxonomy.csv`
+==============================================================================
+
+Provenance vérifiée le 2026-12-11
+--------------------------------
+
+Le gitlink `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum` de
+CoursIA `main` au commit `9a858338bf167054b252dd43807da783435be439` pointe
+vers **`5176d786f02681b1f23f803a9552565a8556eeed`**. La copie CoursIA
+provient du commit amont **`a3ab8720d0bee75312be6b6242ca31e052d6003e`**
+(resynchronisation du 2026-11-03).
+[Arbre CoursIA contenant le gitlink](https://github.com/jsboige/CoursIA/tree/9a858338bf167054b252dd43807da783435be439/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis)
+
+Le tableau compare les blobs Git du CSV
+`Cards/Fallacies/Argumentum Virtues - Taxonomy.csv` et de la copie locale.
+
+| Source | Blob Git (SHA-1) | Octets |
+|---|---|---:|
+| [Copie CoursIA au 2026-12-11](https://github.com/jsboige/CoursIA/blob/9a858338bf167054b252dd43807da783435be439/MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/argumentum_virtues_taxonomy.csv) | `acc473937250cdfcf2c3f5f8e1792081750d1357` | 932 662 |
+| [Commit de copie du 2026-11-03](https://github.com/ArgumentumGames/Argumentum/blob/a3ab8720d0bee75312be6b6242ca31e052d6003e/Cards/Fallacies/Argumentum%20Virtues%20-%20Taxonomy.csv) | `acc473937250cdfcf2c3f5f8e1792081750d1357` | 932 662 |
+| [Gitlink du 2026-11-20](https://github.com/ArgumentumGames/Argumentum/blob/b56a546a116e61dd865305401473a86ca4ccd0fb/Cards/Fallacies/Argumentum%20Virtues%20-%20Taxonomy.csv) | `acc473937250cdfcf2c3f5f8e1792081750d1357` | 932 662 |
+| [Gitlink antérieur du 2026-10-26](https://github.com/ArgumentumGames/Argumentum/blob/dc42437ce959c4089629abc9abff6656ba651916/Cards/Fallacies/Argumentum%20Virtues%20-%20Taxonomy.csv) | `74c0bcc12e7c53ef58cb76f5c2b01f497eb27caf` | 932 656 |
+| [Gitlink de main vérifié le 2026-12-11](https://github.com/ArgumentumGames/Argumentum/blob/5176d786f02681b1f23f803a9552565a8556eeed/Cards/Fallacies/Argumentum%20Virtues%20-%20Taxonomy.csv) | `2cc113ee31414f9e32d725e8e6823b6e1c0ad6fd` | 932 254 |
+
+CoursIA conserve à l’octet près la copie du 3 novembre, également identique
+au fichier amont du 20 novembre. Au gitlink vérifié le 11 décembre, le CSV
+amont a le même en-tête (82 colonnes) et les mêmes 223 clés `pk` dans le
+même ordre. Son contenu diffère de la copie dans 105 cellules sur 46 lignes.
+
+Attribution et licences déclarées par Argumentum
+------------------------------------------------
+
+« Argumentum », projet ArgumentumGames, sous licence CC BY-SA 4.0. CoursIA
+redistribue sans modification la version du 2026-11-03.
+[Projet Argumentum](https://github.com/ArgumentumGames/Argumentum) ·
+[Texte de la licence CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.fr).
+
+Aux deux commits ci-dessous, le `LICENSE` à la racine d’Argumentum contient
+la GNU Lesser General Public License v3 (LGPL-3.0). Le §1 de
+`LICENSE-CONTENT.md` nomme explicitement le CSV de la taxonomie des vertus
+dans le corpus éditorial sous CC BY-SA 4.0. Le §2.a donne le crédit du projet
+et le §3 documente les titulaires et co-auteurs.
+[Attribution et titulaires au commit de copie](https://github.com/ArgumentumGames/Argumentum/blob/a3ab8720d0bee75312be6b6242ca31e052d6003e/LICENSE-CONTENT.md#L80-L108).
+
+| Révision d’Argumentum | Licence à la racine | Licence du contenu et entrée de la taxonomie |
+|---|---|---|
+| Commit de copie `a3ab8720` | [LICENSE](https://github.com/ArgumentumGames/Argumentum/blob/a3ab8720d0bee75312be6b6242ca31e052d6003e/LICENSE) | [LICENSE-CONTENT.md, §1](https://github.com/ArgumentumGames/Argumentum/blob/a3ab8720d0bee75312be6b6242ca31e052d6003e/LICENSE-CONTENT.md#L10-L18) |
+| Gitlink vérifié `5176d786` | [LICENSE](https://github.com/ArgumentumGames/Argumentum/blob/5176d786f02681b1f23f803a9552565a8556eeed/LICENSE) | [LICENSE-CONTENT.md, §1](https://github.com/ArgumentumGames/Argumentum/blob/5176d786f02681b1f23f803a9552565a8556eeed/LICENSE-CONTENT.md#L10-L18) |
+
+Historique du gitlink et des copies
+-----------------------------------
+
+**Rebase du 2026-10-29**
+
+Le rebase sur `main` a porté le gitlink à
+`d257443df0042e21c07098645ea6120ef91848f4`, 45 commits après `dc42437ce9`.
+L’API Git Trees a donné les mêmes blobs aux deux révisions.
+
+| upstream path | blob at `dc42437ce9` | blob at `d257443df` |
+|---|---|---|
+| `Cards/Fallacies/Argumentum Fallacies - Taxonomy.csv` | `f519331c` | `f519331c` |
+| `Cards/Fallacies/Argumentum Virtues - Taxonomy.csv` | `74c0bcc1` | `74c0bcc1` |
+| `docs/ontology/argumentum.owl` | `0ddd7042` | `0ddd7042` |
+| `docs/ontology/argumentum_virtues.owl` | `a9f5b7ec` | `a9f5b7ec` |
+
+La copie en place le 2026-10-29 était identique à l’amont au gitlink
+`d257443df`. Le script `scripts/fallacy_detection/regenerate_argumentum_snapshot.py`
+a régénéré `data/argumentum_snapshot.json` à ce gitlink le même jour.
+
+Resync 2026-11-03 (bump de pin #24499)
+----------------------------------------
+
+Le gitlink du sous-module est passé à **a3ab8720d0bee75312be6b6242ca31e052d6003e**
+(bump #24499, **85 commits devant `d257443df`** — l'écart de 8 commits est celui
+entre ce pin et la cible du bump `a57a5ec7c792`, qui porte le même blob de
+vertus). La taxonomie des vertus de l'amont
+porte le blob **`acc473937250cdfcf2c3f5f8e1792081750d1357`** à ce pin (contre
+`74c0bcc12e7c` à `d257443df`) : la copie en place était donc en retard depuis le
+bump #23749 (`a88947e5` → `9038690`), premier pin à porter `acc47393`.
+Re-copie verbatim depuis le pin `a3ab8720`. Delta mesuré vs la copie `74c0bcc1` :
+en-tête identique, forme inchangée (223 lignes de données × 82 colonnes, 8
+familles), **aucun ajout ni retrait de ligne**, **2 cellules modifiées** sur une
+seule ligne (pk 208, « Évaluation loyale de la position adverse ») : `remark_ar`
+(`يوجّه` → `يُوجَّه`) et `remark_es` (« no la persona » → « no a la persona ») — deux
+corrections de langue dans des champs de remark traduits. Le manifeste
+`data/argumentum_snapshot.json` a été régénéré **après** la recopie, au pin
+`a3ab8720`, le 2026-11-03, par son organ.
+
+Bump 2026-11-05 (fournée avec la resync #24508)
+------------------------------------------------
+
+Le gitlink avance de `a3ab8720` à **`4332d26aeceee66d49073f4936d3b6f47f14287c`**
+(23 commits amont : i18n DNN, docs du site, perf des gardes amont #2138) — le
+chemin passe par `a57a5ec7c792064cfbc0a6f5c539a00e59e7f45f`, le pin que `main`
+portait déjà (bump #24499, 8 commits amont), puis 15 commits de plus jusqu'à
+`4332d26aec`.
+Bump **pur** : les quatre blobs consommés de ce jeu de copies sont
+**inchangés** sur cet intervalle — les deux CSV `Cards/Fallacies/` et les deux
+ontologies `docs/ontology/` sont byte-identiques aux deux pins (mesuré par
+`git diff a3ab8720 4332d26aec -- <les 4 chemins>` = vide, et
+`git diff a57a5ec7 4332d26aec -- <les 4 chemins>` = vide) : vertus `acc47393`,
+sophismes `f519331c`, ontologies `0ddd7042` / `a9f5b7ec`. La copie a été conservée. Le manifeste
+`data/argumentum_snapshot.json` a été régénéré par son organ au nouveau pin,
+le 2026-11-05.
+
+**Gitlinks des 2026-11-14, 2026-11-19 et 2026-11-20** — Le blob des
+vertus est resté `acc47393` aux pins `1368d0eb`, `8b3e32214f7f` et
+`b56a546a116e`. Voir les trois entrées datées correspondantes de `data/NOTICE`.
+
+**Bump de pin 2026-10-26 (#21991)** : le gitlink du sous-module passe de
+`5cb4a759` à `dc42437ce9` (39 commits en amont). Le fichier amont
+`Cards/Fallacies/Argumentum Virtues - Taxonomy.csv` est **inchangé** entre
+les deux pins (blob `74c0bcc1` identique) : la copie en place restait
+byte-for-byte identique au fichier amont au nouveau pin, aucun octet n'a été
+touché. Le manifeste `data/argumentum_snapshot.json` a été régénéré **après**
+la recopie, au nouveau pin (`upstream_commit = dc42437ce9`).
+
+**Resync 2026-10-24 (#21849)** : re-copie verbatim depuis le pin du
+gitlink de `main` (5cb4a759), qui avait avancé de deux crans depuis la
+copie en place (6bc573f73, 2026-10-04). Delta mesuré vs la copie 6bc573f73 :
+en-tête identique, forme inchangée (223 lignes de données × 82 colonnes),
+**161 lignes de données modifiées** : **511 cellules** sur des renvois
+inter-cartes (`link_ar` 90, `link_fa` 77, `link_zh` 75, `link_fr` 74,
+`link_es` 63, `link_ru` 56) et **163 cellules** sur du contenu
+(`description_*`, `remark_*`, `title_*` — 21 colonnes touchées, dont 7
+libellés de sous-famille PT : « Fidelidade aos factos » → « Fidelidade aos
+fatos »). Au niveau ligne : 103 lignes ne portent que des renvois, 19 que
+du contenu, 39 les deux. Aucun ajout ni retrait de ligne. Le manifeste
+`data/argumentum_snapshot.json` a été régénéré
+**après** la recopie, au même pin.
+
+**Resync 2026-09-04 (#4960 Volet B, étape 1)** : re-copie verbatim depuis
+le pin ae84c91c du 2026-09-03 (bump #14418) après les pins intercalaires
+7e72f3e5 et 1c5231f6. Delta mesuré vs l'ancienne copie (ac33f607) : aucun ajout ni
+retrait de ligne (pas de doublon possible), mise à jour de contenu —
+lignes racine enrichies en amont (colonnes attaques `undermine`/
+`undercut`, AIF-node types, gaps déclarés #989 arbitrés) et schéma
+d'appel de signe (Argument from Sign).
+
+**Motif de l’import initial (EPIC #4960, volet B, étape 1)**
+
+- The upstream Vertues taxonomy complements the Fallacies taxonomy
+  (sister CSV living in the same `Cards/Fallacies/` directory upstream).
+  While the Fallacies taxonomy catalogs rhetorical defects (1,408 cards),
+  the Vertues taxonomy catalogs rhetorical virtues (222 cards) — together
+  they underpin Argumentum's bidirectional argumentation card dataset.
+- CoursIA had previously NOT vendored this CSV at all — the data file
+  was entirely absent from the `data/` directory, leaving the Vertues
+  half of the Argumentum dataset undocumented in CoursIA notebooks.
+- Importing verbatim is the "PAS de doublon" approach mandated by
+  EPIC #4960 Volet B (verbatim upstream copy, no CoursIA regeneration).
+
+Schema note — Vertues vs Fallacies
+----------------------------------
+
+La comparaison suivante décrit les deux schémas amont au gitlink
+`4332d26aec` du 2026-11-05.
+
+| Aspect | Fallacies | Vertues |
+|--------|-----------|---------|
+| Header naming | mixed (PascalCase `Family_en` + snake_case `link_en`) | snake_case unified (`family_en`, `link_en`) |
+| Card body fields | `text_/LTfr/Lfr115/example_fr/Lxfr145` (multi-field) | `title_/description_/remark_` (simplified 3-field) |
+| Multilingual | 8 langs FR/EN/RU/PT/AR/ES/ZH/FA | same 8 langs |
+| Cross-link columns | `crossLink_PredatesOn` ... `crossLink_IsRelatedTo` | same set |
+| AIF columns | `AIF_skosDirectRef/ExceptionRef/Other/MappingType` | same set |
+| Rows | 1,408 data rows (PK 0..1407) | 223 data rows (PK 0..222) |
+| Columns | 104 | 82 |
+
+Les deux CSV ont des schémas distincts dans le même répertoire amont
+(`Cards/Fallacies/`).
+
+Consumer-side BOM handling
+--------------------------
+
+La copie CoursIA conserve les 224 fins de ligne CRLF du fichier importé et
+sa marque d’ordre des octets UTF-8 (BOM, `0xEF 0xBB 0xBF` en tête).
+CoursIA consumers
+should read the file as `encoding="utf-8-sig"` (Python) or equivalent
+to strip the BOM transparently. Per ai-01 design-gate (msg
+`msg-20260703T110001-uqono0`, 2026-07-03), the BOM is part of the
+canonical content and must NOT be stripped from the source file.
+Any consumer-side compatibility fix belongs in the consumer code,
+not in the data file.
+
+See also
+--------
+
+- EPIC #4960 — `[EPIC] ArgumentAnalysis v3 — submodule Argumentum +
+  remontées moteur + landing essence multidimensionnelle EPITA-IS`
+- PR (this verbatim copy): see `See #4960` reference in PR body
+- Sister NOTICE: `data/NOTICE` (Fallacies verbatim copy, PR #5183)
+- Cards/Fallacies/Argumentum_Virtues_Face_fr.json (front face, FR)
+- Cards/Fallacies/Mindmaps/{en,fr,pt,ru}/Argumentum_Virtues_MindMap_*.*
+  (mindmap renderings in 4 languages)
+- Volet B étape 1 précédent: PR #5183 (Fallacies verbatim resync)
+
+Textes GNU présents dans ce répertoire
+-------------------------------------
+
+  - `LICENSE-LGPL-3.0.txt` — texte canonique gnu.org, sha256 e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118
+  - `LICENSE-GPL-3.0.txt`  — texte canonique gnu.org, sha256 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986

@@ -3,13 +3,13 @@
   ======================================================
 
   English mirror of `StableMarriage/GaleShapley.lean` (FR-first canonical).
-  Convention i18n Lean ratifiée par ai-01 (2026-07-04, #4980 comment-4881909354) :
-  fichiers `.lean` distincts FR + EN siblings dans le même lake, les deux compilent.
-  Drift-CI detectable : contenu non-docstring byte-identique entre siblings.
-  Namespace sibling : `StableMarriage_en` (le FR canonique reste `StableMarriage`).
-  Pas une traduction destructive : le fichier source EN historique est préservée ici
-  verbatim depuis `b80d2c7ba` (post-merge #5321 GSState i18n) ; seule la ligne
-  `namespace` diffère pour éviter la collision de declaration.
+  Lean i18n convention ratified by ai-01 (2026-07-04, #4980 comment-4881909354):
+  distinct `.lean` FR + EN sibling files in the same lake; both compile.
+  Drift-CI detectable: non-docstring content byte-identical between siblings.
+  Sibling namespace: `StableMarriage_en` (the FR canonical stays `StableMarriage`).
+  Not a destructive translation: the historical EN source file is preserved here
+  verbatim from `b80d2c7ba` (post-merge #5321 GSState i18n); only the `namespace`
+  line differs, to avoid a declaration collision.
 
   See #4980. Part of #4208 (axe E).
 
@@ -41,14 +41,14 @@
 
 import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic.Common
-import StableMarriage.Definitions
-import StableMarriage.Lemmas
-import StableMarriage.Lattice
+import StableMarriage.Definitions_en
+import StableMarriage.Lemmas_en
+import StableMarriage.Lattice_en
 
 namespace StableMarriage_en
 
 open Function Finset Classical
-open StableMarriage
+open StableMarriage_en
 
 variable {n : Nat} [NeZero n]
 
@@ -115,10 +115,12 @@ theorem gale_shapley_stable (prof : PrefProfile n) :
     fun m w => gsNoBlockingPairs prof hterm hcon hwp hdown hmp hbest m w⟩
 
 /--
-The Gale-Shapley matching is man-optimal: every man gets the best
+A man-optimal matching exists: every man obtains there the best
 partner he could obtain in any stable matching.
 
-This is the optimality theorem for the proposing side.
+The statement establishes the existence of such a matching, from a stable
+matching; it does not say that it is the matching produced by the
+Gale-Shapley algorithm.
 -/
 theorem gale_shapley_man_optimal (prof : PrefProfile n) :
     ∃ μ : Matching n, IsManOptimal prof μ :=

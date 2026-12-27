@@ -24,7 +24,7 @@ child grain; it is rolled out in the FR canonical header. Summary:
    Residual Learning for Image Recognition*, arXiv:1512.03385 (2015); the
    ensemble view: Veit, Wilber & Belongie, arXiv:1605.06431 (2016). The
    digested content is **our own notebook**
-   `DataScienceWithAgents/04-Vision/4.2-ConvNet-Profonde-Residuelles.ipynb`
+   `Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb`
    (§3: measured factor ≈ 0.4/block; §6: plain 43.1% vs prenorm 58.4%
    pairwise accuracy over 3 seeds).
 3. **Real novelty.** First module of the lake (and of the repo, empty grep)
@@ -52,7 +52,7 @@ child grain; it is rolled out in the FR canonical header. Summary:
    pre-norm/LayerNorm. The formalization captures survival by identity
    shortcut, **not** repair by normalization (the notebook distinguishes
    both; the lake covers only the first).
-9. **Corpus connection.** Notebook `4.2-ConvNet-Profonde-Residuelles`
+9. **Corpus connection.** Notebook `CV-02-ConvNet-Profonde-Residuelles-Python`
    (§3, §6); lake `learning_theory_lean` (siblings `Perceptron`,
    `PacLearning`); lake README updated.
 10. **Transmission.** FR docstrings (canonical) + EN siblings

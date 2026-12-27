@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: 9cfbfd02ce2653e16c30a74eb5ca5383075a3a8b
+csharp_sha: 196af0b129815ad90fcdbe1c69d2aaea62ee6813
+content_python_sha: baed96a657fcefc682f4080784a3c9b1207fbdb6ad08b69be0c8bcb63de1ee8f
+content_csharp_sha: 6db3e8c21f86320cd6a2dd293b153e350ee5446b7ae218963b245dc1b0a84ec4
+rust_sha: e59adedf6ccb923f8c2ee3c0cd21b594a7251dea
+content_rust_sha: 543802a2cdd51adc20f0223200181050034d81c0400a4e691e2b9b499f4753ac
+reason: Bannière probeAddresses retirée par strip_probe_banner.py, source et résultats
+  inchangés
+audit_kind: manual

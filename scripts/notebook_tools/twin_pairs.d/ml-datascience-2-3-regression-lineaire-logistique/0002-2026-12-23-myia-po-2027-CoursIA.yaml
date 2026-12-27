@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA
+python_sha: cdedc52cda9e56251bb6d3d6dc22373dc3894078
+content_python_sha: 6338c034d4922fcd6a3b536457b094f024ace5c6fafa8cfcd9ce784a52c5e124
+rust_sha: 7c3048efedcb1ed8099a9bedee19df772a1b19b4
+content_rust_sha: 4a1cf58cae75b0c2376881e4ec22d6c0e94530b35b1c8a3dee132244c95f5424
+reason: 'Reponse au CHANGES_REQUESTED ai-01 (23/12 03:09Z) : cellule markdown 40 corrigee
+  (plage classe 1 0,277 a 0,644 ; ordre P(classe 0)=0,457 / P(classe 1)=0,543) ; lien
+  Version Rust ajoute a la navigation du jumeau Python (orphan_entry nav-chain). Markdown
+  seul, aucune re-execution due, sorties inchangees.'
+audit_kind: manual

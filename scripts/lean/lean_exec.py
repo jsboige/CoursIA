@@ -76,8 +76,9 @@ T3 (cette tranche) epingle le backend d'execution par lake :
    commandement ``backends`` expose le registre et les sondes.
 
 Tout run passe par l'admission sous verrou machine-wide, impose un parallelisme
-borne aux enfants (``LEAN_NUM_THREADS``, ``-Kjobs=N`` pour ``lake build``) et
-publie ses metriques en JSON.
+borne aux enfants (``LEAN_NUM_THREADS`` — le seul levier mesure qui borne la
+concurrence reelle de Lake ; ``-Kjobs=N`` est **inerte**, cf.
+``bound_command`` et #26480) et publie ses metriques en JSON.
 
 Interface operateur (case 8 de #15666) — diagnostic, arret d'urgence et
 recuperation :
@@ -141,6 +142,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shlex
 import shutil
 import signal
@@ -148,15 +150,66 @@ import subprocess
 import sys
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
-EXIT_OK = 0
-EXIT_CHILD = 1
-EXIT_TIMEOUT = 124
+# Les DECISIONS d'un run sortent dans deux modules purs :
+# `lean_exec_command.py` (le choix du backend, la classe d'un refus
+# d'admission, le budget de threads, la forme des messages de la file) et
+# `lean_exec_terminaison.py` (quand et comment un run se termine, quel
+# verdict il rend, la forme du message). L'organe garde ce qui parle au
+# monde -- verrou, lease, registre, sondes, spawn, horloge, tuee -- et ces
+# modules ne lisent aucun etat (cliquet `script_size_ceilings.d`). Le journal
+# des runs (`lean_exec_journal.py`, ajout seul, #31773) ecrit hors de l'organe.
+try:
+    from lean_exec_command import (  # noqa: E402
+        CLASSE_REJOUABLE,
+        CLASSE_TERMINALE,
+        attente_possible,
+        classer_refus,
+        decider_backend,
+        message_attente_echouee,
+        message_file_pleine,
+        threads_effectifs,
+    )
+    import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
+    from guest_root import (  # noqa: E402
+        GuestRoot,
+        GuestRootError,
+        guest_lake_key,
+        normalize_guest_root,
+    )
+except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from lean_exec_command import (  # noqa: E402
+        CLASSE_REJOUABLE,
+        CLASSE_TERMINALE,
+        attente_possible,
+        classer_refus,
+        decider_backend,
+        message_attente_echouee,
+        message_file_pleine,
+        threads_effectifs,
+    )
+    import lean_exec_terminaison as term  # noqa: E402
+    import lean_exec_journal as journal  # noqa: E402
+    from guest_root import (  # noqa: E402
+        GuestRoot,
+        GuestRootError,
+        guest_lake_key,
+        normalize_guest_root,
+    )
+
+# Les codes de sortie d'un run ADMIS et termine sont decides par
+# `lean_exec_terminaison` ; ceux d'un run qui n'a jamais demarre restent ici.
+EXIT_OK = term.EXIT_OK
+EXIT_CHILD = term.EXIT_CHILD
+EXIT_TIMEOUT = term.EXIT_TIMEOUT
 EXIT_REFUSED = 125
-EXIT_ORPHANS = 126
+EXIT_ORPHANS = term.EXIT_ORPHANS
 EXIT_INTERNAL = 127
-EXIT_INTERRUPTED = 130
+EXIT_INTERRUPTED = term.EXIT_INTERRUPTED
 
 # winbase.h:416 -- CREATE_SUSPENDED n'est exporte ni par subprocess ni par
 # _winapi (mesure Hermes c.5649329240 sur Modules/_winapi.c v3.13.5 : les
@@ -169,6 +222,10 @@ EXIT_INTERRUPTED = 130
 CREATE_SUSPENDED = 0x00000004
 
 LEAN_PROC_NAMES = {"lean", "lean.exe", "lake", "lake.exe"}
+# Les COMPILATIONS, seules, portent le budget : `lake` est le scheduler et
+# ses aides, pas une compilation. Les compter decalait le seuil d'une unite
+# et rendait le budget inapplicable (#26480, mesure du 14/11).
+LEAN_WORKER_NAMES = {"lean", "lean.exe"}
 
 _STATE_SUBDIR_WIN = ("CoursIA", "lean_exec")
 _STATE_SUBDIR_POSIX = ("coursia", "lean_exec")
@@ -292,6 +349,25 @@ def _count_from_lines(lines: list[str]) -> int:
     return n
 
 
+def _count_live_posix_lines(lines: list[str]) -> int:
+    """Compte les processus Lean sauf les zombies, sans exclure les autres états."""
+    if not lines:
+        raise ValueError("sortie ps vide")
+    names = []
+    for line in lines:
+        fields = line.strip().split(maxsplit=1)
+        if len(fields) != 2:
+            raise ValueError("ligne ps sans état ou nom")
+        state, name = fields
+        # États Linux documentés et modificateurs de ps ; tout autre format
+        # refuse la mesure plutôt que de sous-compter silencieusement.
+        if not re.fullmatch(r"[RSDTtZXxKWPI][<NLsl+]*", state):
+            raise ValueError(f"état ps inconnu : {state!r}")
+        if not state.startswith("Z"):
+            names.append(name)
+    return _count_from_lines(names)
+
+
 def scan_native_population() -> tuple[int, str]:
     """Compte les lean/lake vivants cote natif. Echec = mesurable=false."""
     try:
@@ -308,11 +384,12 @@ def scan_native_population() -> tuple[int, str]:
             ]
             return _count_from_lines(names), "tasklist"
         out = subprocess.run(
-            ["ps", "-eo", "comm="], capture_output=True, text=True, timeout=15,
+            ["ps", "-eo", "stat=,comm="], capture_output=True, text=True, timeout=15,
             encoding="utf-8", errors="replace",
         )
-        return _count_from_lines(out.stdout.splitlines()), "ps"
-    except (OSError, subprocess.SubprocessError) as exc:
+        out.check_returncode()
+        return _count_live_posix_lines(out.stdout.splitlines()), "ps"
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
         return -1, f"unavailable: {exc}"
 
 
@@ -375,6 +452,7 @@ def sweep_stale_runs() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, run, "runs")
             except OSError:
                 pass
     return swept
@@ -798,9 +876,19 @@ def save_backends(registry: dict) -> None:
     tmp.replace(path)
 
 
-def _lake_key(lake_root: Path) -> str:
+def _lake_key(lake_root) -> str:
     """Cle stable d'un lake : chemin resolu normalise POSIX, casse-agnostique
-    (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage)."""
+    (C:/Dev/x et c:/dev/x sont le meme lake pour l'epinglage).
+
+    Une racine RESIDENTE dans l'invite (un `GuestRoot`) n'a pas de forme
+    hote : sa cle est sa forme POSIX, **casse preservee** et non resolue
+    (POSIX distingue la casse, contrairement au chemin hote). Sur l'hote
+    ou vit l'invite (Windows), une cle native commence par une lettre de
+    lecteur et une cle POSIX par `/` : les deux espaces de cles sont
+    disjoints, donc une racine invite n'est jamais en conflit
+    d'epinglage avec un lac natif (#32283)."""
+    if isinstance(lake_root, GuestRoot):
+        return guest_lake_key(lake_root.posix)
     return str(Path(lake_root).resolve()).replace("\\", "/").lower()
 
 
@@ -859,6 +947,23 @@ def forced_backends() -> list[str] | None:
     return [b for b in raw.split(",") if b in BACKENDS]
 
 
+def sole_backend() -> str | None:
+    """Backend UNIQUE offert par la machine, sinon None.
+
+    Sert le cas cache-d'origine-inconnue de resolve_backend : quand un
+    seul backend existe (runner CI posix : WSL off par construction, lake
+    natif installe par le workflow), l'auto-epinglage ne peut basculer
+    vers rien du tout — il n'y a pas d'ambiguite a refuser de trancher.
+    La surcharge LEAN_EXEC_FORCE_BACKENDS declare l'univers tel quel :
+    une entree unique = backend unique, deux entrees = ambiguite reelle.
+    Les sondes sont memoisees par processus : le second appel est gratuit."""
+    forced = forced_backends()
+    if forced is not None:
+        return forced[0] if len(forced) == 1 else None
+    available = [b for b in BACKENDS if _probe(b)[0]]
+    return available[0] if len(available) == 1 else None
+
+
 def preflight_backends(
     requested: str, lake_root: Path | None, pinned: str | None,
 ) -> list[str]:
@@ -891,7 +996,18 @@ def preflight_backends(
     return out
 
 
-def _cache_present(lake_root: Path) -> bool:
+def _cache_present(lake_root) -> bool:
+    """Le cache `.lake/build` est-il present ?
+
+    Une racine RESIDENTE dans l'invite n'est pas visible depuis l'hote :
+    le cache y est pourtant present (c'est la racine preparee). La
+    reponse est donc **conservatrice** -- `True` -- : c'est elle qui
+    empeche l'auto-epinglage de trancher a l'aveugle une bascule qui
+    couterait des heures de recompilation. Le decider reste fail-closed
+    (cf. `decider_backend`, palier « cache d'origine inconnue »).
+    """
+    if isinstance(lake_root, GuestRoot):
+        return True
     return (Path(lake_root) / ".lake" / "build").exists()
 
 
@@ -915,105 +1031,63 @@ def resolve_backend(
     - pas de lake englobant -> native, rien a epingler ;
     - pas d'epingle -> premier disponible de DEFAULT_BACKEND_ORDER, epingle
       posee (premier-ecrivain proprietaire) ;
+    - pas d'epingle + cache d'origine inconnue -> refus fail-closed, SAUF
+      machine a backend unique (runner CI posix) : rien a trancher, epingle
+      posee sur l'unique backend ;
     - epingle existante -> elle gagne, auto comme demande conforme ;
     - demande differente de l'epingle -> refus sauf --repin ET cache purge
       (.lake/build absent) : la bascule implicite coute 1-2 h de
       recompilation Mathlib (lean_server.py:86-89) et l'organe ne purge
-      JAMAIS un cache lui-meme."""
-    if lake_root is None:
-        return "native", "no lake root (pas de lakefile englobant)"
-    available = (
-        available if available is not None
-        else preflight_backends(requested, lake_root, None)
+      JAMAIS un cache lui-meme.
+
+    La DECISION elle-meme -- le choix du backend et la FORME de ses refus --
+    est dans `scripts/lean/lean_exec_command.py`. Ici restent les EFFETS :
+    la lecture du registre, la sonde du backend unique, l'ecriture de
+    l'epinglage."""
+    racine = lake_root is not None
+    if available is None:
+        available = (
+            preflight_backends(requested, lake_root, None) if racine else [])
+    registre: dict = {}
+    epingle: str | None = None
+    registre_erreur: str | None = None
+    if racine:
+        try:
+            registre = load_backends()
+        except (OSError, ValueError) as exc:
+            registre_erreur = str(exc)
+        else:
+            epingle = (registre.get(_lake_key(lake_root)) or {}).get(
+                "backend")
+    faits = dict(
+        racine_lake=racine,
+        demande=requested,
+        disponibles=available,
+        epingle=epingle,
+        repin=repin,
+        cache_present=_cache_present(lake_root) if racine else False,
+        registre_chemin=str(backends_registry_path()),
+        registre_erreur=registre_erreur,
+        dry=dry,
     )
-    key = _lake_key(lake_root)
-    try:
-        registry = load_backends()
-    except (OSError, ValueError) as exc:
-        return None, (
-            f"registre backends illisible ({backends_registry_path()}) : "
-            f"{exc} — aucun epinglage n'est decide ni reecrit tant que le "
-            "registre n'est pas repare (fail-closed, patron #16281)"
-        )
-    entry = registry.get(key) or {}
-    pinned = entry.get("backend")
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-    def _record(backend: str, origin: str) -> None:
-        """Unique point d'ecriture de l'epinglage premier-ecrivain. En
-        dry-run il ne fait rien : la decision reste intacte pour le run
-        reel qui suivra la previsualisation."""
-        if dry:
-            return
-        registry[key] = {"backend": backend, "pinned_at": now,
-                         "origin": origin}
-        save_backends(registry)
-
-    if requested == "auto":
-        if pinned:
-            if pinned not in available:
-                return None, (
-                    f"backend epingle={pinned} mais indisponible : "
-                    f"{available} — purgez le cache (.lake/build) et "
-                    f"--repin, ou retablissez le toolchain"
-                )
-            return pinned, f"epingle={pinned}"
-        if not available:
-            return None, (
-                "aucun backend lake disponible (wsl, native) : sondez "
-                "`lean_exec backends` pour le detail"
-            )
-        if _cache_present(lake_root):
-            # Cache d'origine INCONNUE (aucune epingle ne l'a enregistre) :
-            # l'auto-epinglage ne tranche pas a sa place. La bascule coute
-            # 1-2 h de recompilation Mathlib (lean_server.py:86-89) et
-            # l'organe ne purge JAMAIS un cache lui-meme.
-            return None, (
-                "cache .lake/build present sans epingle connue : origine "
-                "inconnue, l'auto-epinglage ne tranche pas — epinglez "
-                "explicitement --backend (assume la bascule) ou purgez le "
-                "cache avant l'auto-epinglage"
-            )
-        backend = available[0]
-        _record(backend, "default-policy")
-        return backend, (
-            f"default-policy -> {backend} (epingle posee)" if not dry
-            else f"default-policy -> {backend} (dry-run : NON epingle)")
-
-    if pinned and pinned != requested:
-        if not repin:
-            return None, (
-                f"backend epingle={pinned}, demande={requested} : changer "
-                "exige --repin ET un cache purge (rm -rf .lake/build) — "
-                "bascule implicite = 1-2 h de recompilation Mathlib "
-                "(lean_server.py:86-89, #15666 decision 2)"
-            )
-        if requested not in available:
-            return None, (
-                f"--repin vers {requested} mais ce backend est indisponible : "
-                f"{available}"
-            )
-        if _cache_present(lake_root):
-            return None, (
-                f"--repin ({pinned} -> {requested}) refuse : le cache "
-                ".lake/build existe encore — purgez-le d'abord, l'organe ne "
-                "purge JAMAIS lui-meme"
-            )
-        _record(requested, f"repin {pinned}->{requested} apres purge")
-        return requested, (
-            f"repin {pinned}->{requested} (cache purge verifie)" if not dry
-            else f"repin {pinned}->{requested} (dry-run : NON repose)")
-
-    if not pinned:
-        if requested not in available:
-            return None, (
-                f"backend {requested} demande mais indisponible : {available}"
-            )
-        _record(requested, "explicit-first-writer")
-        return requested, (
-            "explicit-first-writer (epingle posee)" if not dry
-            else "explicit-first-writer (dry-run : NON epingle)")
-    return pinned, f"epingle={pinned} (conforme a la demande)"
+    verdict = decider_backend(**faits)
+    if verdict.sonde_unique:
+        # La SONDE du backend unique est un effet : elle reste ici, et la
+        # decision est redonnee avec sa reponse.
+        verdict = decider_backend(
+            **faits, unique=sole_backend(), unique_sonde=True)
+    if verdict.epingle_a_poser is not None and not dry:
+        # Unique point d'ecriture de l'epinglage premier-ecrivain. En
+        # dry-run il ne fait rien : la decision reste intacte pour le run
+        # reel qui suivra la previsualisation.
+        backend, origine = verdict.epingle_a_poser
+        registre[_lake_key(lake_root)] = {
+            "backend": backend,
+            "pinned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "origin": origine,
+        }
+        save_backends(registre)
+    return verdict.backend, verdict.detail
 
 
 def wsl_path_of(win_path) -> str | None:
@@ -1049,21 +1123,40 @@ def _host_is_windows() -> bool:
 
 def backend_command(
     cmd: list[str], backend: str, env: dict,
+    cwd: str | None = None,
+    guest_cwd: str | None = None,
 ) -> tuple[list[str], dict]:
     """Traduit la commande pour son backend. WSL depuis Windows :
     ``wsl --cd <wslpath> -- bash -lc '<cmd>'`` — le PATH de login seul voit
     ~/.elan/bin (mesure po-2026) — et ``LEAN_NUM_THREADS`` passe par export
-    explicite dans le shell de login. Echec de traduction = OSError (le
+    explicite dans le shell de login. ``cwd`` explicite = repertoire de
+    travail demande par ``run --cwd`` (forme hote ; defaut : ``Path.cwd()``,
+    comportement historique). Echec de traduction = OSError (le
     demandeur refuse, pas de repli silencieux en natif qui viserait le cache
-    du mauvais backend)."""
-    if backend != "wsl" or not _host_is_windows():
-        return cmd, env
-    wsl_cwd = wsl_path_of(Path.cwd())
-    if not wsl_cwd:
-        raise OSError(
-            "wslpath a echoue : chemin WSL du cwd introuvable "
-            "(backend wsl epingle, refus plutot que repli natif)"
-        )
+    du mauvais backend).
+
+    ``guest_cwd`` = repertoire de travail d'un lac **resident dans
+    l'invite** : c'est deja une forme POSIX, elle est donc reprise
+    TELLE QUELLE par ``wsl --cd`` (aucune traduction : la traduire
+    donnerait `/mnt/...`, c'est-a-dire la forme longue que la racine
+    invite vient justement de remplacer)."""
+    if guest_cwd:
+        if backend != "wsl":
+            raise OSError(
+                "racine invite {} : le backend `{}` ne la rejoint pas -- "
+                "seul `wsl` partage une racine de l'invite".format(
+                    guest_cwd, backend)
+            )
+        wsl_cwd = guest_cwd
+    else:
+        if backend != "wsl" or not _host_is_windows():
+            return cmd, env
+        wsl_cwd = wsl_path_of(Path(cwd) if cwd else Path.cwd())
+        if not wsl_cwd:
+            raise OSError(
+                "wslpath a echoue : chemin WSL du cwd introuvable "
+                "(backend wsl epingle, refus plutot que repli natif)"
+            )
     joined = " ".join(shlex.quote(c) for c in cmd)
     threads = env.get("LEAN_NUM_THREADS")
     if threads:
@@ -1473,6 +1566,206 @@ def descendants_of(root_pid: int, table: dict[int, int] | None = None) -> set[in
     return found
 
 
+def count_lean_workers(root_pid: int,
+                       table: dict[int, int] | None = None) -> int:
+    """Nombre de COMPILATIONS lean vivantes sous `root_pid`.
+
+    Seuls les processus `lean` sont comptes : `lake` est le scheduler du
+    build (et ses aides), pas une compilation. Le budget de l'organe porte
+    sur les compilations concurrentes -- la grandeur que la parallélisme
+    accordee controle reellement. Compter le scheduler decalait le seuil
+    d'une unite : le run etait tue alors qu'il hebergeait exactement la
+    parallélisme qu'on lui avait accordee (#26480).
+
+    La fonction est **pure** (table de processus fournie) : elle se teste
+    sans Windows, sans Lake et sans toolchain.
+    """
+    table = table if table is not None else snapshot_processes()
+    return sum(
+        1 for p in descendants_of(root_pid, table)
+        if _proc_name(p, table) in LEAN_WORKER_NAMES
+    )
+
+
+#: La raison d'une violation du budget vit dans le module de terminaison
+#: (c'est lui qui decide de la tuee) ; l'alias garde le nom public.
+budget_violation_reason = term.budget_violation_reason
+
+
+def effective_granted(granted: int, budget: int) -> int:
+    """Parallélisme effectivement accordee a un run.
+
+    Le cap machine-wide compte des PROCESSUS (`native_pop + budget <= cap`) :
+    le budget est donc le nombre de compilations que le run peut heberger.
+    Une parallélisme accordee superieure au budget produirait un run CONCU
+    pour violer son propre budget (#26480). On aligne les deux grandeurs.
+    """
+    return max(0, min(granted, budget))
+
+
+def cap_memoire(avail_mb: int, mem_per_job_mb: int) -> int:
+    """Nombre de compilations Lean que la memoire restante peut heberger.
+
+    Le cap machine-wide compte des PROCESSUS ; la memoire se paie par
+    COMPILATION. La grandeur qui doit tenir est donc le **produit**
+    ``places x mem_per_job_mb``, pas le seul nombre de processus : a
+    6144 Mo libres et 2048 Mo par compilation, trois compilations tiennent,
+    quel que soit le cap de processus (#28840).
+    """
+    return max(0, int(avail_mb) // max(1, int(mem_per_job_mb)))
+
+
+def raison_depassement_memoire(
+    engaged: int, avail_mb: int, mem_per_job_mb: int
+) -> str | None:
+    """Raison nommee quand ``engaged`` compilations engagees depassent la
+    borne memoire, ou ``None``.
+
+    ``engaged`` est le produit des places demandees par la memoire d'une
+    compilation : c'est lui qui doit tenir, jamais le compte de processus.
+    Fonction **pure** : elle se teste sans Windows, sans Lake, sans
+    toolchain -- le temoin du defaut #28840.
+    """
+    borne = cap_memoire(avail_mb, mem_per_job_mb)
+    if engaged <= borne:
+        return None
+    return (
+        f"concurrence effective {engaged} compilations > borne memoire "
+        f"{borne} ({avail_mb} Mo disponibles / {mem_per_job_mb} Mo par "
+        f"compilation)"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Admission machine-wide (T2 #15666, decoupee de `run_command` en tranche T7
+# de #26364) — la decision est pure, les effets restent dans `_attempt`.
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AdmissionVerdict:
+    """Verdict nomme d'un passage d'admission.
+
+    ``kind`` vaut ``ok``, ou le nom du refus que ``_attempt`` renvoie :
+    ``telemetry`` (mesure impossible, fail-closed), ``insufficient`` (budget
+    nul), ``cap`` (cap machine-wide sur l'une des deux populations),
+    ``memory`` (borne memoire).
+    """
+    kind: str
+    reason: str | None = None
+    granted: int = 0
+    budgets: dict | None = None
+    population: int = 0
+    memory_transient: bool = False
+
+
+def evaluer_admission(
+    *,
+    native_pop: int,
+    population_source: str,
+    resources: dict,
+    registered: int,
+    jobs: int,
+    budget: int,
+    cap: int,
+    mem_per_job_mb: int,
+) -> AdmissionVerdict:
+    """Tranche l'admission machine-wide sur des mesures DEJA faites.
+
+    L'ordre des paliers est celui de l'organe depuis #15666 : comptage de
+    population (fail-closed), telemetrie (fail-closed), budget accorde, cap
+    sur la population native, cap sur les budgets enregistres, borne memoire
+    sur les deux populations. Le premier palier qui refuse gagne — l'ordre
+    est donc une regle, pas un detail : une telemetrie absente se nomme meme
+    quand le budget serait aussi insuffisant.
+
+    Les textes de refus sont ceux de l'ancien bloc inline, au caractere pres :
+    ce sont eux que lisent les runs refuses et leurs journaux, et
+    ``test_lean_exec_admission`` les epingle.
+
+    Fonction **pure** (aucune sonde, aucun verrou, aucune ecriture) : les
+    mesures sont fournies par l'appelant, qui garde les effets — verrou,
+    lease d'arbre, spawn, enregistrement. ``registered`` vient de
+    ``live_registered_budgets()``, une lecture seule.
+    """
+    if native_pop < 0:
+        # Fail-closed : impossible de compter = impossible de plafonner.
+        return AdmissionVerdict(
+            "telemetry", f"population unmeasurable ({population_source})")
+    missing = sorted(k for k, v in resources.items() if not v.get("ok"))
+    if missing:
+        return AdmissionVerdict(
+            "telemetry",
+            (
+                f"telemetry unavailable: {', '.join(missing)} "
+                f"(fail-closed, spec #15666 §2)"
+            ),
+            population=native_pop,
+        )
+    granted, budgets = compute_granted(jobs, resources, native_pop)
+    # Le cap machine-wide compte des PROCESSUS (`native_pop + budget <= cap`) :
+    # le budget est donc le nombre de compilations que ce run peut heberger.
+    # Une parallelisme accordee superieure au budget produirait un run CONCU
+    # pour violer son propre budget (#26480) : on aligne les deux grandeurs.
+    granted = effective_granted(granted, budget)
+    if granted < 1:
+        return AdmissionVerdict(
+            "insufficient",
+            (
+                f"insufficient budget (binding="
+                f"{budgets.get('binding')}): "
+                f"cpu={budgets['cpu']} ram={budgets['ram']} "
+                f"commit={budgets['commit']} "
+                f"disk_free={budgets['disk_free_gb']}GB"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    if native_pop + budget > cap:
+        return AdmissionVerdict(
+            "cap",
+            (
+                f"machine-wide cap {cap}: native population "
+                f"{native_pop} + requested budget {budget} > cap"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    if registered + budget > cap:
+        return AdmissionVerdict(
+            "cap",
+            (
+                f"machine-wide cap {cap}: live registered budgets "
+                f"{registered} + requested budget {budget} > cap"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    # La borne memoire se paie par COMPILATION : le produit
+    # `places engagees x mem_per_job_mb` doit tenir dans la memoire
+    # disponible ; sans cette regle, un run isole calcule sa propre borne RAM
+    # contre la memoire ENTIERE et chaque place simultanee la suppose libre
+    # (#28840).
+    avail_mb = int(resources["ram"].get("avail_mb") or 0)
+    for pop_name, pop in (("native population", native_pop),
+                          ("live registered budgets", registered)):
+        raison_memoire = raison_depassement_memoire(
+            pop + budget, avail_mb, mem_per_job_mb)
+        if raison_memoire is not None:
+            # Retentable seulement si la contention peut se liberer : le run
+            # tient dans la borne a lui seul, les autres runs occupent la
+            # memoire. Si son budget depasse la borne a lui seul, attendre ne
+            # changerait rien (refus structurel).
+            return AdmissionVerdict(
+                "memory",
+                (
+                    f"memory bound: {pop_name} {pop} + requested "
+                    f"budget {budget} -> {raison_memoire}"
+                ),
+                granted=granted, budgets=budgets, population=native_pop,
+                memory_transient=(
+                    budget <= cap_memoire(avail_mb, mem_per_job_mb)),
+            )
+    return AdmissionVerdict(
+        "ok", granted=granted, budgets=budgets, population=native_pop)
+
+
 def kill_pids(pids: list[int]) -> None:
     if os.name == "nt":
         k32 = ctypes.windll.kernel32
@@ -1525,7 +1818,25 @@ def config() -> dict:
 
 def bound_command(cmd: list[str], jobs: int) -> list[str]:
     """Parallelisme explicitement borne (regle interim de flotte #15666) :
-    ``-Kjobs=N`` insere pour ``lake build`` nu, le flag reste decidable."""
+    ``-Kjobs=N`` insere pour ``lake build`` nu, le flag reste decidable.
+
+    **Avertissement mesure (#26480, 14/11) : ce drapeau est INERTE.** Dans
+    Lake, ``-K`` est une CLE DE CONFIGURATION (``-K key[=value]``), pas le
+    nombre de jobs ; ni ``-j`` ni ``--jobs`` n'existent, et la source de
+    Lake 4.35 ne definit aucune option de configuration ``jobs``. Mesure :
+    4 modules independants de ~20 s, meme disque -- ``-Kjobs=1`` donne un
+    mural de 23,7 s / 18,4 s, ``-Kjobs=4`` un mural de 19,8 s / 24,3 s :
+    la concurrence reelle est la meme dans les deux bras.
+
+    Le seul levier mesure qui borne la concurrence reelle est
+    ``LEAN_NUM_THREADS`` (le nombre de heartbeats du runtime Lean, dont
+    depend le scheduler ``Task`` de Lake) : meme projet,
+    ``LEAN_NUM_THREADS=1`` -> mural 67,3 s / 77,1 s (modules serialises),
+    ``LEAN_NUM_THREADS=4`` -> mural 22,3 s / 21,4 s (modules paralleles).
+    C'est lui que l'organe pose (cf. `_attempt`). Le drapeau est conserve
+    parce qu'il est sans effet, pas parce qu'il bornerait quoi que ce soit :
+    le dire ici evite qu'un lecteur lui prête un pouvoir qu'il n'a pas.
+    """
     if (
         len(cmd) >= 2
         and cmd[0].rsplit("\\", 1)[-1].rsplit("/", 1)[-1].lower()
@@ -1561,19 +1872,63 @@ def _emit(result: dict, as_json: bool) -> int:
     (state_dir() / "last_run.json").write_text(
         json.dumps(result, indent=2), encoding="utf-8"
     )
+    journal.fin(state_dir(), result)  # verdict rendu : le run n'est pas mort
     if as_json:
         print(json.dumps(result, indent=2))
     else:
-        print(
-            f"[lean_exec] {result['status']} exit={result['exit_code']} "
-            f"duration={result.get('duration_s', 0):.1f}s "
-            f"orphans={len(result.get('orphans', []))}",
-            file=sys.stderr,
-        )
-        for key in ("child_exit_code", "reason", "budget_violation"):
-            if result.get(key) is not None:
-                print(f"[lean_exec] {key}: {result[key]}", file=sys.stderr)
+        # La FORME du message est decidee par `lean_exec_terminaison`.
+        for ligne in term.lignes_verdict(result):
+            print(ligne, file=sys.stderr)
     return result["exit_code"]
+
+
+def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
+                        confined: bool) -> list[int]:
+    """Tue l'arbre par tous les moyens, puis verifie la postcondition.
+
+    L'ordre des signaux et les delais de grace sont decides par le module
+    `lean_exec_terminaison` ; l'organe n'execute que le plan.
+    """
+    plan = term.plan_terminaison(
+        windows=os.name == "nt", confine=confined,
+        job_actif=job is not None and job.handle)
+    for action, delai_s in plan.actions:
+        if action == term.ACTION_ARBRE:
+            kill_pids(term.ordre_descendance(descendants_of(proc.pid)))
+        elif action == term.ACTION_JOB:
+            job.terminate()
+        elif action == term.ACTION_KILLPG:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        if delai_s:
+            time.sleep(delai_s)
+    orphans = []
+    for _ in range(plan.tours_balayage):
+        time.sleep(plan.delai_balayage_s)
+        orphans = find_orphans(proc.pid, job if confined else None)
+        if not orphans:
+            break
+        kill_pids(orphans)
+    return orphans
+
+
+def _horloge_murale() -> float:
+    """Horloge murale : pour les estampilles datees, et rien d'autre.
+
+    Elle peut reculer (NTP, VM hebergee suspendue) ou avancer d'une heure :
+    une duree mesuree avec elle peut donc devenir negative, et un
+    controle de timeout peut expirer un run sain (#31379)."""
+    return time.time()
+
+
+def _horloge_monotone() -> float:
+    """Horloge monotone : seule horloge admise pour une duree.
+
+    Elle ne recule jamais : une duree mesuree avec elle est toujours
+    positive et elle ne peut pas faire expirer un run sain (#31379)."""
+    return time.monotonic()
 
 
 def run_command(
@@ -1586,13 +1941,22 @@ def run_command(
     caller: str | None = None,
     backend: str = "auto",
     repin: bool = False,
+    cwd: str | None = None,
+    guest_cwd: str | None = None,
+    stdout_file: str | None = None,
+    stderr_file: str | None = None,
+    stdin_file: str | None = None,
 ) -> int:
     cfg = config()
     cap = cap_override if cap_override is not None else cfg["cap"]
     budget = budget_override if budget_override is not None else cfg["budget"]
     caller = caller or os.environ.get("LEAN_EXEC_CALLER") or "unknown"
     run_id = uuid.uuid4().hex[:12]
-    started = time.time()
+    # Deux prises de depart, deux horloges : `started` est l'estampille
+    # datee (affichee, ecrite), `started_mono` sert a mesurer (#31379).
+    started = _horloge_murale()
+    started_mono = _horloge_monotone()
+    journal.debut(state_dir(), run_id, caller, cmd, host_id())  # #31773
 
     result: dict = {
         "run_id": run_id,
@@ -1612,7 +1976,49 @@ def run_command(
         "population_before": None,
     }
 
-    lake_root = find_lake_root(Path.cwd())
+    # --cwd explicite (capacite #15666 case 1) : recherche du lakefile et
+    # travail de l'enfant depuis ce repertoire, pas depuis le cwd du
+    # processus appelant. L'appelant migre (lean_notebook_utils.run_lake)
+    # passe la forme HOTE — l'organe traduit lui-meme vers le dialecte WSL.
+    #
+    # --guest-cwd : le lac est RESIDENT dans l'invite. La racine est une
+    # forme POSIX : elle n'existe pas sur l'hote, `find_lake_root` n'a donc
+    # rien a chercher -- la racine EST le lac, par contrat. La cle
+    # d'epinglage est cette forme POSIX (cf. `_lake_key`), ce qui la
+    # distingue de tout epinglage natif : ni `--repin`, ni purge (#32283).
+    guest_root: GuestRoot | None = None
+    if guest_cwd and cwd:
+        result.update(status="refused", exit_code=EXIT_REFUSED,
+                      reason="--cwd et --guest-cwd se contredisent : "
+                             "l'un est une racine hote, l'autre une racine "
+                             "de l'invite")
+        return _emit(result, as_json)
+    if guest_cwd:
+        try:
+            guest_root = GuestRoot(guest_cwd)
+        except GuestRootError as exc:
+            result.update(status="refused", exit_code=EXIT_REFUSED,
+                          reason="racine invite refusee : {}".format(exc))
+            return _emit(result, as_json)
+        if backend not in ("wsl", "auto"):
+            result.update(status="refused", exit_code=EXIT_REFUSED,
+                          reason=("racine invite {} : le backend `{}` ne la "
+                                  "rejoint pas -- seul `wsl` partage une "
+                                  "racine de l'invite").format(
+                                      guest_root.posix, backend))
+            return _emit(result, as_json)
+        start_dir = None
+        lake_root = guest_root
+        cwd_effective = guest_root.posix
+        result["cwd"] = cwd_effective
+        result["guest_root"] = cwd_effective
+    else:
+        start_dir = Path(cwd).resolve() if cwd else Path.cwd()
+        cwd_effective = str(start_dir)
+        result["cwd"] = cwd_effective
+        lake_root = find_lake_root(start_dir)
+    if stdin_file is not None:
+        result["stdin_file"] = str(stdin_file)
     result["tree"] = str(lake_root) if lake_root else None
 
     # Preflight HORS verrou : les sondes de backend (wsl bash -lc, 10 s)
@@ -1634,20 +2040,24 @@ def run_command(
     tree_lease: Path | None = None
     granted = cfg["jobs"]
     budgets: dict = {}
+    child_out_fh = None
+    child_err_fh = None
+    child_in_fh = None
     queue_file: Path | None = None
     enqueued_at: float | None = None
     wait_deadline = (
-        time.monotonic() + wait_s if wait_s and wait_s > 0 else None
+        time.monotonic() + wait_s if attente_possible(wait_s) else None
     )
 
     # --- Admission machine-wide sous verrou (ferme count->spawn TOCTOU) ---
     def _attempt() -> str:
         """Un passage d'admission complet sous verrou : sweep, telemetrie,
-        budget, cap, backend epingle, lease d'arbre, spawn confine,
-        enregistrement. Rend 'ok', ou le kind du refus ('telemetry' |
-        'insufficient' | 'cap' | 'backend' | 'tree' | 'spawn' | 'internal')
-        pose dans result['reason']."""
+        budget, cap, borne memoire, backend epingle, lease d'arbre, spawn
+        confine, enregistrement. Rend 'ok', ou le kind du refus ('telemetry'
+        | 'insufficient' | 'cap' | 'memory' | 'backend' | 'tree' | 'spawn'
+        | 'internal') pose dans result['reason']."""
         nonlocal proc, job, confined, tree_lease, granted, budgets
+        nonlocal child_out_fh, child_err_fh, child_in_fh
         with AdmissionLock():
             sweep_stale_runs()
             # NB : pas de sweep des tree leases ici — acquire_tree_lease
@@ -1655,65 +2065,40 @@ def run_command(
             # TREE_LEASE_BROKEN (semantique tree_lock.py:148-150) ; un sweep
             # premature avalerait ce signal.
             native_pop, native_src = scan_native_population()
-            if native_pop < 0:
-                # Fail-closed : impossible de compter = impossible de plafonner.
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"population unmeasurable ({native_src})",
-                )
-                return "telemetry"
-            resources = measure_resources()
-            missing = sorted(
-                k for k, v in resources.items() if not v.get("ok")
+            # Les sondes de ressources et le registre ne se paient que si le
+            # comptage de population a abouti : le refus fail-closed de
+            # population reste rendu sans elles.
+            resources = measure_resources() if native_pop >= 0 else {}
+            registered = 0
+            if native_pop >= 0:
+                registered, _live = live_registered_budgets()
+            verdict = evaluer_admission(
+                native_pop=native_pop,
+                population_source=native_src,
+                resources=resources,
+                registered=registered,
+                jobs=cfg["jobs"],
+                budget=budget,
+                cap=cap,
+                mem_per_job_mb=cfg["mem_per_job_mb"],
             )
-            if missing:
+            if verdict.kind != "ok":
                 result.update(
                     status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"telemetry unavailable: {', '.join(missing)} "
-                        f"(fail-closed, spec #15666 §2)"
-                    ),
-                    population_before={"native": native_pop},
+                    reason=verdict.reason,
                 )
-                return "telemetry"
-            granted, budgets = compute_granted(
-                cfg["jobs"], resources, native_pop)
+                if verdict.budgets is not None:
+                    result["granted_jobs"] = verdict.granted
+                    result["budgets"] = verdict.budgets
+                if verdict.kind == "memory":
+                    result["memory_transient"] = verdict.memory_transient
+                if native_pop >= 0:
+                    result["population_before"] = {"native": native_pop}
+                return verdict.kind
+            granted = verdict.granted
+            budgets = verdict.budgets or {}
             result["granted_jobs"] = granted
             result["budgets"] = budgets
-            if granted < 1:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"insufficient budget (binding="
-                        f"{budgets.get('binding')}): "
-                        f"cpu={budgets['cpu']} ram={budgets['ram']} "
-                        f"commit={budgets['commit']} "
-                        f"disk_free={budgets['disk_free_gb']}GB"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "insufficient"
-            registered, _live = live_registered_budgets()
-            if native_pop + budget > cap:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"machine-wide cap {cap}: native population "
-                        f"{native_pop} + requested budget {budget} > cap"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "cap"
-            if registered + budget > cap:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"machine-wide cap {cap}: live registered budgets "
-                        f"{registered} + requested budget {budget} > cap"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "cap"
             lean_backend, backend_detail = resolve_backend(
                 lake_root, requested=backend, repin=repin,
                 available=available)
@@ -1741,15 +2126,21 @@ def run_command(
             env = os.environ.copy()
             # Jamais plus de threads declares que le budget accorde ; la
             # demande explicite de l'appelant reste respectee en dessous.
-            declared = env.get("LEAN_NUM_THREADS")
+            env["LEAN_NUM_THREADS"] = str(threads_effectifs(
+                env.get("LEAN_NUM_THREADS"), granted))
             try:
-                threads = min(int(declared), granted) if declared else granted
-            except ValueError:
-                threads = granted
-            env["LEAN_NUM_THREADS"] = str(threads)
-            try:
-                spawn_cmd, spawn_env = backend_command(
-                    bound_command(cmd, granted), lean_backend, env)
+                # La forme de l'appel reste celle d'avant pour un lac
+                # HOTE : le parametre `guest_cwd` n'est passe que pour une
+                # racine invite (les doublures d'organe -- `backend_command`
+                # simule dans les tests -- gardent leur signature).
+                _commande = bound_command(cmd, granted)
+                if guest_root is not None:
+                    spawn_cmd, spawn_env = backend_command(
+                        _commande, lean_backend, env,
+                        cwd=cwd_effective, guest_cwd=guest_root.posix)
+                else:
+                    spawn_cmd, spawn_env = backend_command(
+                        _commande, lean_backend, env, cwd=cwd_effective)
             except OSError as exc:
                 # backend_command leve OSError quand la traduction WSL
                 # echoue (wslpath, :950) : sans ce relai, l'OSError fuit
@@ -1768,6 +2159,41 @@ def run_command(
 
             job = None
             popen_kwargs: dict = {"env": spawn_env}
+            if cwd is not None and start_dir is not None:
+                # Natif : l'enfant travaille depuis start_dir. En WSL,
+                # ``wsl --cd`` prime et ce cwd hote ne sert que de point
+                # de lancement a wsl.exe (meme effect).
+                # Racine invite : le cwd est deja POSIX, il ne peut pas
+                # devenir un cwd de processus hote -- `wsl --cd` le porte.
+                popen_kwargs["cwd"] = str(start_dir)
+            # Capture par fichier (capacite #15666 case 1) : sous Windows,
+            # le petit-enfant spawn confine (CREATE_NO_WINDOW + job) n'herite
+            # PAS le stdout pipe du grand-parent — sa sortie etait perdue.
+            # Passer un handle fichier a Popen est le mecanisme garanti ;
+            # sous POSIX c'est uniforme aussi (l'enfant ecrit au meme
+            # endroit quelque soit l'OS). Le demandeur lit les fichiers.
+            if stdout_file is not None:
+                child_out_fh = open(stdout_file, "wb")
+                popen_kwargs["stdout"] = child_out_fh
+            if stderr_file is not None:
+                child_err_fh = open(stderr_file, "wb")
+                popen_kwargs["stderr"] = child_err_fh
+            # Entree standard par fichier (capacite stdin, #15666) : le
+            # mode ``lake env lean --stdin`` de lean_server lit un snippet
+            # — meme mecanisme de handle garanti que la capture par fichier
+            # (un pipe spawn confine herite mal sous Windows, un handle
+            # fichier jamais). Le fichier est lu en binaire et streame tel
+            # quel ; wsl.exe le forwarde vers l'enfant Linux si besoin.
+            if stdin_file is not None:
+                try:
+                    child_in_fh = open(stdin_file, "rb")
+                except OSError as exc:
+                    result.update(
+                        exit_code=EXIT_REFUSED, status="refused",
+                        reason=f"stdin_file illisible: {exc}",
+                    )
+                    return "spawn"
+                popen_kwargs["stdin"] = child_in_fh
             if os.name == "nt":
                 job = WindowsJob(cfg["mem_frac"], cfg["cpu_pct"])
                 # SUSPENDED -> assign -> resume : la racine est dans le job
@@ -1811,7 +2237,7 @@ def run_command(
                 "pid": proc.pid,
                 "host": host_id(),
                 "cmd": cmd,
-                "cwd": os.getcwd(),
+                "cwd": cwd_effective,
                 "tree": str(lake_root) if lake_root else None,
                 "caller": caller,
                 "budget": budget,
@@ -1843,13 +2269,14 @@ def run_command(
         if kind == "ok":
             queue_remove(queue_file)
             if enqueued_at is not None:
-                result["queue_wait_s"] = round(time.time() - enqueued_at, 2)
+                result["queue_wait_s"] = round(time.monotonic() - enqueued_at, 2)
             queue_file = None
             break
-        if kind in ("internal", "spawn", "backend"):
+        classe = classer_refus(
+            kind, bool(result.get("memory_transient")))
+        if classe == CLASSE_TERMINALE:
             return _emit(result, as_json)
-        retryable = kind in ("cap", "tree")
-        if wait_deadline is None or not retryable:
+        if wait_deadline is None or classe != CLASSE_REJOUABLE:
             queue_remove(queue_file)
             queue_file = None
             return _emit(result, as_json)
@@ -1866,99 +2293,100 @@ def run_command(
             if queue_file is None:
                 result.update(
                     status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"queue full: {qreason}",
+                    reason=message_file_pleine(qreason),
                 )
                 return _emit(result, as_json)
-            enqueued_at = time.time()
+            enqueued_at = time.monotonic()
         if time.monotonic() >= wait_deadline:
             queue_remove(queue_file)
             queue_file = None
             result.update(
                 status="refused", exit_code=EXIT_REFUSED,
-                reason=(
-                    f"wait timeout: {wait_s:.0f}s elapsed without admission "
-                    f"({kind})"
-                ),
+                reason=message_attente_echouee(wait_s, kind),
             )
             return _emit(result, as_json)
         time.sleep(0.5)
 
-    # --- Supervision : timeout / interruption / violation de budget ---
-    def terminate_tree() -> list[int]:
-        """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
-        if os.name == "nt":
-            if confined and job is not None and job.handle:
-                job.terminate()
-                time.sleep(1.0)
-            kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-        else:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except OSError:
-                pass
-            kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-        orphans = []
-        for _ in range(4):  # grace ~6 s, re-sonde
-            time.sleep(1.5)
-            orphans = find_orphans(proc.pid, job if confined else None)
-            if not orphans:
-                break
-            kill_pids(orphans)
-        return orphans
+    return _supervise_run(proc, job, confined, granted, budget, timeout_s,
+                          started, started_mono, result, child_out_fh,
+                          child_err_fh, child_in_fh, tree_lease, run_id,
+                          as_json)
 
-    status = "ok"
+
+def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
+                   confined: bool, granted: int, budget: int,
+                   timeout_s: float | None, started: float,
+                   started_mono: float, result: dict,
+                   child_out_fh, child_err_fh, child_in_fh, tree_lease,
+                   run_id: str, as_json: bool) -> int:
+    """Surveille le processus admis et rend son verdict ; les DECISIONS
+    sont dans `lean_exec_terminaison.py`, l'organe garde les EFFETS.
+    """
+    # --- Supervision : timeout / interruption / violation de budget ---
+    status = term.STATUT_OK
     child_exit = None
     killed = False
     orphans: list[int] = []
     try:
         while True:
             try:
-                child_exit = proc.wait(timeout=2.0)
+                child_exit = proc.wait(timeout=term.INTERVALLE_SUPERVISION_S)
                 break
             except subprocess.TimeoutExpired:
-                if timeout_s is not None and time.time() - started > timeout_s:
-                    status = "timeout"
-                    killed = True
-                    orphans = terminate_tree()
-                    break
+                expire = term.delai_depasse(
+                    timeout_s, _horloge_monotone() - started_mono)
+                workers = None
                 # Budget supervise : ce run ne doit jamais heberger plus de
-                # lean/lake vivants que son budget declare.
-                if confined and os.name == "nt" and job is not None:
-                    table = snapshot_processes()
-                    own = sum(
-                        1 for p in descendants_of(proc.pid, table)
-                        if _proc_name(p, table) in LEAN_PROC_NAMES
-                    )
-                    if own > budget:
-                        result["budget_violation"] = (
-                            f"{own} lean/lake descendants > budget {budget}"
-                        )
-                        status = "timeout"
-                        killed = True
-                        orphans = terminate_tree()
-                        break
+                # COMPILATIONS lean vivantes que la parallélisme accordee
+                # (qui est elle-meme bornee par les places reservees dans le
+                # cap machine). Le seuil n'est plus decale par les processus
+                # du scheduler `lake` (#26480).
+                if (not expire and confined and os.name == "nt"
+                        and job is not None):
+                    workers = count_lean_workers(proc.pid)
+                verdict = term.decider_supervision(
+                    expire=expire, workers=workers,
+                    granted=granted, budget=budget)
+                if not verdict.tuer:
+                    continue
+                if verdict.reason is not None:
+                    result["budget_violation"] = verdict.reason
+                status = verdict.status or status
+                killed = True
+                orphans = _terminate_run_tree(proc, job, confined)
+                break
     except KeyboardInterrupt:
-        status = "interrupted"
+        verdict = term.decider_interruption()
+        status = verdict.status or status
         killed = True
-        orphans = terminate_tree()
+        orphans = _terminate_run_tree(proc, job, confined)
 
     # --- Postcondition finale : zero descendant orphelin, echec visible ---
     if not killed:
-        for _ in range(2):
-            time.sleep(1.0)
+        plan = term.plan_postcondition()
+        for _ in range(plan.tours):
+            time.sleep(plan.delai_tour_s)
             orphans = find_orphans(proc.pid, job if confined else None)
             if not orphans:
                 break
             kill_pids(orphans)
-        time.sleep(1.0)
+        time.sleep(plan.delai_final_s)
         orphans = find_orphans(proc.pid, job if confined else None)
         if orphans:
             kill_pids(orphans)
-            time.sleep(1.5)
+            time.sleep(plan.delai_apres_tuee_s)
             orphans = find_orphans(proc.pid, job if confined else None)
 
     if job is not None:
         job.close()  # kill-on-close : dernier filet, meme sur chemin lent
+    # Handles de capture fermes avant le verdict : le contenu est visible
+    # pour le demandeur des la sortie de l'organe (flush + close).
+    for fh in (child_out_fh, child_err_fh, child_in_fh):
+        if fh is not None:
+            try:
+                fh.close()
+            except OSError:
+                pass
     release_tree_lease(tree_lease)
     _remove_run_record(run_id)
 
@@ -1968,20 +2396,10 @@ def run_command(
         "child_exit_code": child_exit,
         "killed": killed,
         "orphans": orphans,
-        "duration_s": round(time.time() - started, 2),
+        "duration_s": round(_horloge_monotone() - started_mono, 2),
     })
-    if orphans:
-        result["exit_code"] = EXIT_ORPHANS
-        result["reason"] = f"cleanup incomplete: survivors {orphans}"
-    elif status == "timeout":
-        result["exit_code"] = EXIT_TIMEOUT
-    elif status == "interrupted":
-        result["exit_code"] = EXIT_INTERRUPTED
-    elif child_exit is not None and child_exit != 0:
-        result["exit_code"] = EXIT_CHILD
-        result["status"] = "child_failed"
-    else:
-        result["exit_code"] = EXIT_OK
+    result.update(term.verdict_fin(
+        status=status, child_exit=child_exit, orphans=orphans).maj_resultat())
     return _emit(result, as_json)
 
 
@@ -2138,6 +2556,7 @@ def dry_run(
     budget: int | None = None,
     cap: int | None = None,
     cwd: str | None = None,
+    guest_cwd: str | None = None,
     as_json: bool = False,
 ) -> int:
     """Previsualisation d'un run : backend qui serait choisi, ressources
@@ -2158,7 +2577,17 @@ def dry_run(
     eff_cap = cfg["cap"] if cap is None else cap
     eff_budget = cfg["budget"] if budget is None else budget
     start_dir = Path(cwd) if cwd else Path.cwd()
-    root = find_lake_root(start_dir)
+    # Racine RESIDENTE dans l'invite : la forme POSIX remplace la
+    # recherche d'un lakefile sur l'hote (la racine EST le lac).
+    if guest_cwd:
+        try:
+            root = GuestRoot(guest_cwd)
+            start_dir = None
+        except GuestRootError as exc:
+            root = None
+            print("racine invite refusee : {}".format(exc), file=sys.stderr)
+    else:
+        root = find_lake_root(start_dir)
     try:
         registry = load_backends()
         registry_error: str | None = None
@@ -2214,7 +2643,7 @@ def dry_run(
     )
 
     payload = {
-        "start_dir": str(start_dir),
+        "start_dir": str(root) if guest_cwd else str(start_dir),
         "lake_root": str(root) if root else None,
         "backend": {
             "requested": requested,
@@ -2474,6 +2903,7 @@ def _sweep_stale_queue() -> list[str]:
             try:
                 path.unlink()
                 swept.append(path.stem)
+                journal.balaye(state_dir(), path.stem, entry, "queue")
             except OSError:
                 pass
     return swept
@@ -2683,6 +3113,32 @@ def main(argv: list[str] | None = None) -> int:
                             "JAMAIS lui-meme)")
     p_run.add_argument("--json", action="store_true",
                        help="Resultat JSON sur stdout")
+    p_run.add_argument("--cwd", default=None,
+                       help="Repertoire de travail de l'enfant et de "
+                            "recherche du lakefile (forme hote ; defaut: "
+                            "cwd du processus appelant). Capacite #15666 "
+                            "case 1, requise par la migration de "
+                            "lean_notebook_utils.run_lake.")
+    p_run.add_argument("--guest-cwd", default=None,
+                       help="Repertoire de travail d'un lac RESIDENT dans "
+                            "l'invite (forme POSIX, /home/<user>/<dir>). "
+                            "La cle d'epinglage est cette forme : elle ne "
+                            "confirme avec aucun lac natif, donc ni "
+                            "--repin ni purge (#32283). Impose le backend "
+                            "`wsl`.")
+    p_run.add_argument("--stdout-file", default=None,
+                       help="Fichier de capture du stdout de l'enfant. "
+                            "Sous Windows l'enfant confine (CREATE_NO_WINDOW"
+                            " + job) n'herite pas le stdout pipe du "
+                            "grand-parent : sans ce fichier, sa sortie est "
+                            "perdue (mesure #15666 case 1).")
+    p_run.add_argument("--stderr-file", default=None,
+                       help="Fichier de capture du stderr de l'enfant "
+                            "(memes raisons que --stdout-file).")
+    p_run.add_argument("--stdin-file", default=None,
+                       help="Fichier branche sur l'entree standard de "
+                            "l'enfant (mode stdin : 'lake env lean "
+                            "--stdin' de lean_server lit un snippet).")
     p_run.add_argument("cmd", nargs=argparse.REMAINDER,
                        help="commande apres --")
 
@@ -2709,6 +3165,10 @@ def main(argv: list[str] | None = None) -> int:
                        help="Cap machine-wide a simuler (defaut: config)")
     p_dry.add_argument("--cwd", default=None,
                        help="Repertoire depuis lequel chercher le lakefile")
+    p_dry.add_argument("--guest-cwd", default=None,
+                       help="Racine d'un lac resident dans l'invite "
+                            "(forme POSIX) : la cle d'epinglage est cette "
+                            "forme (#32283)")
     p_dry.add_argument("--json", action="store_true")
 
     p_doctor = sub.add_parser(
@@ -2749,7 +3209,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "dry-run":
             return dry_run(
                 requested=args.backend, repin=args.repin, budget=args.budget,
-                cap=args.cap, cwd=args.cwd, as_json=args.json,
+                cap=args.cap, cwd=args.cwd, guest_cwd=args.guest_cwd,
+                as_json=args.json,
             )
         if args.action == "doctor":
             return doctor(as_json=args.json)
@@ -2769,7 +3230,10 @@ def main(argv: list[str] | None = None) -> int:
                 cmd, timeout_s=args.timeout, cap_override=args.cap,
                 budget_override=args.budget, as_json=args.json,
                 wait_s=args.wait, caller=args.caller,
-                backend=args.backend, repin=args.repin,
+                backend=args.backend, repin=args.repin, cwd=args.cwd,
+                guest_cwd=args.guest_cwd,
+                stdout_file=args.stdout_file, stderr_file=args.stderr_file,
+                stdin_file=args.stdin_file,
             )
     except Exception as exc:  # l'organe echoue visiblement, jamais en trace
         print(f"[lean_exec] internal error: {exc}", file=sys.stderr)

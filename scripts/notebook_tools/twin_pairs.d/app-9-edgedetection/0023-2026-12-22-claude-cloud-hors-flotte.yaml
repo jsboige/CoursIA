@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: d8bb08d77a41c3d94a90be6524c4d28d0daa44a7
+csharp_sha: 738b87e583294d69bb70ca51a78ad86dacc53949
+content_python_sha: d1c8d953781c7750d0aa89b3c45f646eb3e14658c378da5f4eecf65a73bc1d6c
+content_csharp_sha: fd2366525dbb2d6c313d9cc3399d0a94235ed2e031bacca72caf9ac331e51e7d
+reason: Prerequis systeme d'Emgu CV sous Linux ajoute au texte de la cellule 1 du
+  carnet C# ; code et sorties inchanges, le jumeau Python n'utilise pas Emgu CV.
+audit_kind: manual

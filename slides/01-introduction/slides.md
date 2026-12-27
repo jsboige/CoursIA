@@ -156,7 +156,7 @@ layout: section
   - L'IA n'a pas de definition unique : elle recouvre des<br>approches très différentes
   - Concevoir un système intelligent n'implique pas de<br>comprendre l'intelligence
 - **Une definition qui evolue avec la technologie :**
-  - Automates → Calculateurs → Algorithmes →<br>Bases de connaissances → Systèmes experts →<br>Apprentissage profond → IA generative
+  - Automates → Calculateurs → Algorithmes →<br>Bases de connaissances → Systèmes experts →<br>Systèmes probabilistes → Apprentissage profond → IA generative
 
 ---
 
@@ -199,7 +199,7 @@ image: /images/img_004.png
 
 **Les debuts (1943-1970)**
 - **1943** : McCulloch & Pitts modelisent le cerveau<br>comme un circuit logique
-- **1950** : Turing pose la question "Can machines think?"
+- **1950** : Turing, "Computing Machinery and Intelligence", pose la question "Can machines think?"
 - **1956** : Conference de Dartmouth -- le terme<br>"Artificial Intelligence" est ne
 - **Annees 50** : premiers programmes capables d'apprendre
   - Samuel (jeu de dames), Newell & Simon (theoricien logique)
@@ -217,10 +217,12 @@ image: /images/img_004.png
 - **1980s** : l'IA devient une industrie (robotique, vision, systèmes experts)
 - **1986** : retour des reseaux de neurones grace a la retropropagation
 - **1990s** : l'IA se mathematise (probabilités, optimisation)
-- **2000s** : data mining, apprentissage bayesien, web sémantique
+- **1995** : l'émergence d'agents intelligents, diagnostic, GAs
+- **2000s** : data mining, reconnaissances, apprentissage bayesien, web sémantique
 
 **Renaissance et explosion (2010-aujourd'hui)**
 
+- **2010s** : big data, deep learning, chatbots, smart contracts, cloud, architectures hybrides
 - **2012** : deep learning domine ImageNet -- la revolution commence
 - **2017** : "Attention Is All You Need" -- naissance des Transformers
 - **2020s** : GPT, DALL-E, ChatGPT, Claude, Gemini, DeepSeek, agents autonomes
@@ -235,8 +237,9 @@ image: /images/img_005.jpg
 **L'IA bat les champions (1997-2019)**
 
 - **1997** : Deep Blue bat Kasparov aux echecs
+- **2007** : jeu de dames résolu, backgammon également
 - **2016** : AlphaGo bat Lee Sedol au Go (DeepMind)
-- **2017** : Libratus domine les pros du poker
+- **2017** : Libratus domine les pros du poker, puis Deep CRM
 - **2018** : AlphaZero apprend seul Go, echecs et shogi par renforcement
 - **2019** : StarCraft II, Pluribus (poker multi-joueurs)
 
@@ -261,8 +264,11 @@ image: /images/img_005.jpg
 
 - **2012** : deep learning domine ImageNet (reconnaissance d'images quasi humaine)
 - **2014** : GANs -- les reseaux de neurones deviennent creatifs
+- **TPUs** (Google, Nvidia etc.)
 - **2017** : Transformers (Google) -- revolution du traitement du langage
 - **2018-19** : GPT-2, BERT, Watson -- un nouveau paradigme d'interaction
+- **Raisonneurs et bases de connaissance** (IBM Watson, Maths etc.)
+- **Proverb** : expert en mots croisés, arg techs (techniques d'argumentation)
 
 **L'ere de l'IA generative (2020-2026)**
 
@@ -307,8 +313,8 @@ image: /images/img_005.jpg
 # L'IA dans la vie de tous les jours
 
 - **Poste** : reconnaissance des adresses manuscrites, tri automatique du courrier
-- **Banque et finance** : scoring de credit, detection de fraude, trading algorithmique
-- **Service client** : chatbots, reconnaissance vocale, routage intelligent
+- **Banque et finance** : scoring de credit, lecture des chèques et vérification des signatures, detection de fraude, trading algorithmique
+- **Service client** : chatbots, synthèse et reconnaissance vocale, routage intelligent
 - **Internet** : recommandation (Netflix, Spotify), detection de spam, publicite ciblee
 - **Securite** : reconnaissance faciale, detection de plaques, videosurveillance
 - **Transport** : navigation GPS, vehicules autonomes, optimisation logistique
@@ -340,6 +346,25 @@ image: /images/img_020.png
 <div style="font-size:0.78em; opacity:0.8; margin-top:6px;">
 
 *En pratique : Dnn + Portal Keeper -- plateforme web d'agents conversationnels*
+
+</div>
+
+---
+
+# Turing 1950 : la question qu'il remplace
+
+**« Can machines think? »** est jugée « trop dénuée de sens pour mériter<br>discussion » : Turing lui substitue un **protocole**, le *jeu d'imitation*.
+
+- **Le jeu** : A (homme), B (femme), C (interrogateur) décide entre A et B<br>par questions transcrites.
+- **La question effective** : « que se passe-t-il quand une machine prend le rôle de A ? »
+- **Une seule machine suffit** (universalité) : fixer C, puis lui donner stockage,<br>vitesse et programme.
+- **Sa prévision** : sous 50 ans, ~10⁹ chiffres binaires (~125 Mo) ; après 5 minutes,<br>l'interrogateur moyen n'identifie plus correctement que dans 70 % des cas.
+- **Neuf objections** réfutées : théologique, « têtes dans le sable », mathématique,<br>conscience, incapacités, Lady Lovelace, continuité nerveuse, informalité, perception extrasensorielle.
+- **La machine-enfant** : un programme d'enfant + éducation, plutôt qu'un adulte.
+
+<div style="font-size:0.78em; opacity:0.8; margin-top:6px;">
+
+*Repère d'entretien : 00:08:18-00:08:40 -- Gromov oppose les deux esprits mathématiques et nomme Turing pour la machine de Turing comme pour l'équation de Turing sur les motifs animaux (début du repère : https://youtu.be/010zB6EpJYQ?t=498). Source primaire : A. M. Turing, "Computing Machinery and Intelligence", Mind 59(236), 1950 (https://doi.org/10.1093/mind/LIX.236.433).*
 
 </div>
 
@@ -438,6 +463,7 @@ image: /images/img_021.png
   - L'agent explore pour completer ses connaissances
   - Il s'adapte par l'expérience (apprentissage)
   - Il est reactif *et* proactif
+  - **Interaction, Autonomie**
 
 ---
 
@@ -513,7 +539,7 @@ Chaque environnement de tâche possede des proprietes qui influencent la concept
 - **Episodique vs séquentiel**
   - Les decisions sont-elles independantes ou liees entre elles ?
 - **Statique vs dynamique**
-  - L'environnement change-t-il pendant que l'agent delibere ?
+  - L'environnement change-t-il pendant que l'agent delibere ? (score = semi-dynamique)
 
 ---
 
@@ -529,6 +555,7 @@ Chaque environnement de tâche possede des proprietes qui influencent la concept
 
 - **Agent simple vs multiagent**
   - L'agent est-il seul ou en interaction (cooperation, competition) ?
+  - Communication vs aléatoire
 
 </div>
 <div v-click="3">
@@ -579,6 +606,14 @@ Un agent naif pourrait stocker une table "percepts → action" :<br>la table ser
 
 </div>
 
+<div style="margin:6px 0 0 10%; max-width:52%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:4px 10px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">AgentSystems-01-Perception-Vers-Action.ipynb</code><br>
+→ <code style="color:#93c5fd;">AgentTriage.rejouer</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">def rejouer(self, segments):     # table apprise, sans re-inferer
+    return {seg.id: self.catalogue[signature(structure_interne(seg))]
+            for seg in segments}</pre>
+</div>
+
 ---
 
 # Agent réflexe
@@ -604,6 +639,16 @@ Un agent naif pourrait stocker une table "percepts → action" :<br>la table ser
 - Artificial Life
 - Cellular Automata
 
+</div>
+
+<div style="margin:6px 0 0 10%; max-width:50%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:4px 10px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">AgentSystems-01-Perception-Vers-Action.ipynb</code><br>
+→ <code style="color:#93c5fd;">CerveauDeterministe.inferer</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">def inferer(self, seg):            # regles conditions / actions
+    s = structure_interne(seg)     # la forme percue
+    forme = signature(s)
+    if forme == "json_obj":
+        return {"op": "decouper", "mode": "cles_json"}</pre>
 </div>
 
 <img src="/images/img_033.png" v-click="1" style="position:absolute; bottom:30px; left:30px; width:90px;" alt="A New Kind of Science - Wolfram" />
@@ -632,6 +677,15 @@ Un agent naif pourrait stocker une table "percepts → action" :<br>la table ser
 - Couches d'automates
 - Emergence
 
+</div>
+
+<div style="margin:6px 0 0 10%; max-width:50%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:4px 10px; font-size:0.56em; line-height:1.3;">
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">AgentSystems-01-Perception-Vers-Action.ipynb</code><br>
+→ <code style="color:#93c5fd;">AgentTriage.decouvrir</code>
+<pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">while file:                            # l'agent maintient son etat
+    seg = file.pop(0)
+    dec = self.cerveau.inferer(seg)      # historique des percepts
+    self.catalogue[signature(structure_interne(seg))] = dec</pre>
 </div>
 
 <img src="/images/img_036.png" v-click="1" style="position:absolute; bottom:30px; left:30px; width:90px;" alt="Robot Brooks" />
@@ -724,6 +778,8 @@ Trois niveaux de representation des etats, du plus simple au plus expressif :
   - La representation des etats (atomique, factorisee, structuree) conditionne les capacités
 
 ---
+layout: dense
+---
 
 # Plan du cours
 
@@ -741,41 +797,42 @@ Trois niveaux de representation des etats, du plus simple au plus expressif :
 Le plan du cours est ancré sur le corpus `MyIA.AI.Notebooks/` : chaque chapitre de la 2ᵉ partie ouvre sur une famille de notebooks de travaux pratiques. Le chapitre 2 (Résolution de problèmes) s'appuie sur la famille **Search** (exploration informée, CSP, Sudoku) ; le chapitre 3 (Logique) sur **SymbolicAI** (Z3 pour SMT, Tweety pour l'argumentation, Lean 4 pour la preuve, smart-contracts) ; le chapitre 4 (Probabilités) sur **Probas/Infer** (Infer.NET pour les modèles graphiques) ; le chapitre 5 (Jeux) sur **GameTheory** (OpenSpiel pour les équilibres et l'apprentissage par renforcement multi-agents) ; le chapitre 6 (Apprentissage) sur **ML** (ML.NET pour les pipelines C# et Python) ; le chapitre 7 (NLP) sur **GenAI/Texte** (intégrations OpenAI, Anthropic, Semantic Kernel). Les TP de chaque chapitre pointent vers les notebooks d'« Entrée » listés dans la slide suivante — c'est par eux que l'étudiant prend le corpus en main.
 
 ---
+layout: dense
+---
 
 # Pour aller plus loin : Notebooks
 
-Le corpus de travaux pratiques (`MyIA.AI.Notebooks/`, mesuré au commit `f13b9aa73e7a`) couvre 12 familles, 902 notebooks au total (exclusion : `_output.ipynb` et `_archive/`). Chaque famille est introduite par un notebook d'entrée, les autres notebooks de la famille déclinant les variantes et exercices :
+Le corpus de travaux pratiques (`MyIA.AI.Notebooks/`) couvre les familles listees ci-dessous (exclusion : `_output.ipynb` et `_archive/`). Chaque famille est introduite par un notebook d'entrée, les autres notebooks de la famille déclinant les variantes et exercices :
 
-- **Exploration** (chapitre 2) : `Search/Part1-Foundations/` (40 notebooks, exploration informée), `Search/Part2-CSP/` (18 notebooks, satisfaction de contraintes), `Search/Applications/CSP/` (31 notebooks, cas d'usage), `Sudoku/` (38 notebooks, contexte ludique). Entrée : [Search-01-StateSpace](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb)
-- **Logique** (chapitre 3) : `SymbolicAI/` (263 notebooks, Z3 + Tweety + Lean 4 + Argumentum + smart-contracts). Entrée : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb)
+- **Exploration** (chapitre 2) : `Search/Part1-Foundations/` (exploration informée), `Search/Part2-CSP/` (satisfaction de contraintes), `Search/Part3-Cas-pratiques/` (cas d'usage), `Sudoku/` (contexte ludique). Entrée : [Search-01-StateSpace-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb)
+- **Logique** (chapitre 3) : `SymbolicAI/` (Z3 + Tweety + Lean 4 + Argumentum + smart-contracts). Entrée : [Z3-Python-01-Introduction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb)
 - **Probabilités** (chapitre 4) : `Probas/Infer/` (inférence bayésienne, réseaux de décision, Infer.NET). Entrée : [Infer-01b-Premiers-Modeles](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb)
 - **Jeux** (chapitre 5) : `GameTheory/` (équilibres de Nash, jeux bayésiens, MARL, OpenSpiel). Entrée : [GameTheory-02-NormalForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb)
-- **Apprentissage** (chapitre 6) : `ML/` (81 notebooks, classification, régression, renforcement, ML.NET). Entrée : [ML-Cours-2.1-Workflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb)
-- **IA Générative** (chapitre 7) : `GenAI/` (20 Image + 31 Audio + 22 Video + 30 Texte = 103 notebooks, intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb)
-- **Trading** : `QuantConnect/` (211 notebooks, cours partenaire `partner-course-quant-trading/` + pipelines de recherche `ML-Training-Pipeline/`, stratégies backtestées via QC Cloud). Entrée : [research-ML-RandomForest](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb)
+- **Apprentissage** (chapitre 6) : `ML/` (classification, régression, renforcement, ML.NET). Entrée : [ML-Cours-2.1-Workflow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb)
+- **IA Générative** (chapitre 7) : `GenAI/` (sous-séries Image, Audio, Video et Texte ; intégrations OpenAI/Anthropic/Semantic Kernel/Qwen). Entrée : [Texte-01_OpenAI_Intro](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb)
+- **Trading** : `QuantConnect/` (cours partenaire `partner-course-quant-trading/` + pipelines de recherche `ML-Training-Pipeline/`, stratégies backtestées via QC Cloud). Entrée : [research-ML-RandomForest](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb)
 
 ---
 
-# Métriques du corpus au 2026-09-08
+# Familles du corpus et notebooks d'entrée
 
-Mesures `git ls-files` sur `main` à `f13b9aa73e7a` (commit de la PR #15051 amendée) — chiffres vérifiés, pas récités de mémoire :
+Le catalogue généré du dépôt (`COURSE_CATALOG.generated.*`) fait foi pour les comptes actualisés ; le tableau ci-dessous donne, pour chaque famille, son notebook d'entrée et ses domaines principaux :
 
-| Famille | Notebooks | Notebooks d'entrée | Domaines principaux |
-|---|---:|---|---|
-| Search/Part1-Foundations | 40 | Search-01-StateSpace | exploration informée/non informée |
-| Search/Part2-CSP | 18 | CSP-1-Fundamentals | satisfaction de contraintes |
-| Search/Applications/CSP | 31 | App-1-NQueens | cas d'usage (N-Queens, Send+More=Money, planification) |
-| Sudoku | 38 | Sudoku-01-Backtracking-Python | backtracking, propagation, OR-Tools |
-| SymbolicAI | 263 | Z3-Python-01-Introduction | SMT, argumentation, Lean 4, smart-contracts |
-| Probas/Infer | 21 | Infer-01b-Premiers-Modeles | inférence bayésienne, réseaux de décision |
-| GameTheory | 96 | GameTheory-02-NormalForm-Python | équilibres, MARL, OpenSpiel |
-| ML | 81 | ML-Cours-2.1-Workflow | classification, régression, RL, ML.NET |
-| GenAI/Image | 20 | GenAI-Image-01-Foundation | diffusion, ComfyUI, Qwen |
-| GenAI/Audio | 31 | GenAI-Audio-01-Foundation | TTS, narration, VoiceDesign |
-| GenAI/Video | 22 | GenAI-Video-01-Foundation | génération vidéo, animation |
-| GenAI/Texte | 30 | Texte-01_OpenAI_Intro | OpenAI, Anthropic, Semantic Kernel |
-| QuantConnect | 211 | research-ML-RandomForest | backtests QC Cloud, ML trading |
-| **Total** | **902** | — | — |
+| Famille | Notebook d'entrée | Domaines principaux |
+|---|---|---|
+| Search/Part1-Foundations | Search-01-StateSpace-Python | exploration informée/non informée |
+| Search/Part2-CSP | CSP-01-Fundamentals-Python | satisfaction de contraintes |
+| Search/Part3-Cas-pratiques | App-01-NQueens-Python | cas d'usage (N-Queens, Send+More=Money, planification) |
+| Sudoku | Sudoku-01-Backtracking-Python | backtracking, propagation, OR-Tools |
+| SymbolicAI | Z3-Python-01-Introduction | SMT, argumentation, Lean 4, smart-contracts |
+| Probas/Infer | Infer-01b-Premiers-Modeles | inférence bayésienne, réseaux de décision |
+| GameTheory | GameTheory-02-NormalForm-Python | équilibres, MARL, OpenSpiel |
+| ML | ML-Cours-2.1-Workflow | classification, régression, RL, ML.NET |
+| GenAI/Image | GenAI-Image-01-Foundation | diffusion, ComfyUI, Qwen |
+| GenAI/Audio | GenAI-Audio-01-Foundation | TTS, narration, VoiceDesign |
+| GenAI/Video | GenAI-Video-01-Foundation | génération vidéo, animation |
+| GenAI/Texte | Texte-01_OpenAI_Intro | OpenAI, Anthropic, Semantic Kernel |
+| QuantConnect | research-ML-RandomForest | backtests QC Cloud, ML trading |
 
 Le corpus n'est pas une collection passive : il porte des **mesures vérifiées** (sorties de cellules), des **académiques cités** (papiers SOTA, manuels de référence) et des **exercices étudiants** structurés autour de la règle `C.1` (pas d'erreur volontaire, stubs `pass`/`print`/`return None`). Chaque notebook est commité avec ses `outputs` (règle `C.2`) — la sortie n'est jamais inventée.
 

@@ -1,0 +1,13 @@
+date: '2026-12-17'
+by: myia-po-2028:CoursIA-2
+python_sha: ba4292b48d0e93e8fef2bacced7115b4f4cff284
+csharp_sha: 2a4c466689c6c4424e1019fc6958ffdb299a0ca8
+content_python_sha: ddf5b50f57757ffd6a9c93d46fb8629dee3e5b126c28b7e883191c920e05fb60
+content_csharp_sha: 9a236ea7d33099042ed267bc72ce076e05b5980d4cf21bbb871c3fc43d8aee24
+reason: 'Re-seal markdown-only (PR 32677, grain 31814, commit 7b0234e74e) : les deux
+  jumeaux SL-10 (Python et C#) suivent la mise a jour du lien inter-series de hmm_alpha_research.ipynb
+  vers QCPipeline-09-HMM-Alpha-Research-Python.ipynb. Variation symetrique : les deux
+  cotes bougent de facon equivalente, markdown seul, aucune cellule de code ni sortie
+  ni execution_count modifie (C.2, pas de re-execution due). Attestation 0015 (2026-12-12)
+  desuet suite a ce lien. Diff relu : markdown-only, parite inchangee.'
+audit_kind: manual

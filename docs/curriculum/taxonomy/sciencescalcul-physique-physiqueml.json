@@ -1,0 +1,1484 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/PhysiqueML",
+      "decimal_path": "1.1.8",
+      "depth": 2,
+      "label_fr": "PhysiqueML — apprendre avec les lois physiques"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/00",
+      "decimal_path": "1.1.8.1",
+      "depth": 3,
+      "label_fr": "Révision mathématique : SVD, moindres carrés, EDO, différences finies, FFT, conditionnement gaussien, autodiff",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/03",
+      "decimal_path": "1.1.8.2",
+      "depth": 3,
+      "label_fr": "SINDy : identifier une dynamique par régression parcimonieuse",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/06",
+      "decimal_path": "1.1.8.3",
+      "depth": 3,
+      "label_fr": "PINN direct : oscillateur amorti et Burgers visqueuse",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/07",
+      "decimal_path": "1.1.8.4",
+      "depth": 3,
+      "label_fr": "PINN inverse : identifier les coefficients de Burgers",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/10",
+      "decimal_path": "1.1.8.5",
+      "depth": 3,
+      "label_fr": "Filtre de Kalman et filtre de Kalman étendu (EKF)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/11",
+      "decimal_path": "1.1.8.6",
+      "depth": 3,
+      "label_fr": "Assimilation de données : Lorenz-96 et filtre de Kalman d'ensemble (EnKF)",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/PhysiqueML/13",
+      "decimal_path": "1.1.8.7",
+      "depth": 3,
+      "label_fr": "DeepXDE : chaleur, inversion et raffinement adaptatif",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "6d385d60-b723-53e2-8d87-458b711523e3",
+      "path": "sciencescalcul/revision-mathematique-sept-outils",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Révision mathématique : sept outils de la série",
+      "label_en": "Mathematical review: seven tools of the series",
+      "definition_fr": "Porte d'entrée de la série : sept outils — SVD, moindres carrés, EDO, différences finies, FFT, conditionnement gaussien, autodiff — sont exécutés sur des exemples jouets pour montrer ce que chacun calcule et ce qu'il ne prouve pas. Les résultats sont recalculés à chaque exécution et ne valent pas garantie pour un autre problème.",
+      "definition_en": "Gateway of the series: seven tools — SVD, least squares, ODEs, finite differences, FFT, Gaussian conditioning, autodiff — are run on toy examples to show what each computes and what it does not prove. The results are recomputed at every run and do not guarantee anything about another problem.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010001"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010027"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "86c7d7ca-f9b9-544d-9b69-dac89e5593e4",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/svd-directions-dominantes-rang-numerique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "SVD : directions dominantes et rang numérique",
+      "label_en": "SVD: dominant directions and numerical rank",
+      "definition_fr": "La décomposition en valeurs singulières écrit une matrice sous la forme UΣVᵀ ; les valeurs singulières non négatives sont ordonnées. Le carnet vérifie la reconstruction complète à l'erreur d'arrondi près et lit le rang numérique retenu ; tronquer les directions faibles serait une régularisation, qu'il ne choisit pas à la place du lecteur.",
+      "definition_en": "The singular value decomposition writes a matrix as UΣVᵀ; the non-negative singular values are ordered. The notebook checks the full reconstruction up to rounding error and reads the numerical rank it keeps; truncating the small directions would be a regularization that the notebook leaves to the reader.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010004"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010005"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010006"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "a4269db4-70fe-5c11-9a1a-25f357010d50",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/moindres-carres-ajustement-pas-verite",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Moindres carrés : un ajustement n'est pas une vérité",
+      "label_en": "Least squares: a fit is not a truth",
+      "definition_fr": "Pour y ≈ Xβ, les moindres carrés minimisent ‖Xβ − y‖₂². Sur un échantillon construit de six points, le carnet lit les deux coefficients, la somme des carrés résiduelle et le rang des colonnes ; une solution décrit cet échantillon seulement et ne prouve pas que le modèle est juste hors de lui.",
+      "definition_en": "For y ≈ Xβ, least squares minimize ‖Xβ − y‖₂². On a built six-point sample, the notebook reads the two coefficients, the residual sum of squares and the column rank; a solution describes this sample only and does not prove that the model holds beyond it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010009"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "d1710c3e-65c5-5bf4-9a7a-40339441ddd1",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/edo-derive-energie-schema-pas",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "EDO : la dérive d'énergie dépend du schéma et du pas",
+      "label_en": "ODEs: energy drift depends on the scheme and the step",
+      "definition_fr": "L'oscillateur u'' + ω²u = 0 est réécrit en système du premier ordre ; Euler explicite et Runge–Kutta d'ordre quatre avancent depuis les mêmes conditions initiales et leur dérive d'énergie est comparée sur un intervalle fini. Ce contrôle vaut pour cette configuration, pas comme preuve de stabilité pour tous les pas.",
+      "definition_en": "The oscillator u'' + ω²u = 0 is rewritten as a first-order system; explicit Euler and fourth-order Runge–Kutta advance from the same initial conditions and their energy drift is compared over a finite interval. The check holds for this setting only, not as a stability proof for every step.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010012"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "f8709d4a-ed84-5e4e-bfbc-3532a1b99c0c",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/differences-finies-centrees-ordre-deux",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Différences finies centrées : ordre deux, puis arrondi",
+      "label_en": "Centred finite differences: order two, then rounding",
+      "definition_fr": "La différence centrée (f(x+h) − f(x−h))/(2h) approche f'(x) avec une erreur de troncature d'ordre deux en h, avant que l'arrondi ne domine pour h trop petit. Le carnet confronte l'approximation à cos(x₀) sur quatre pas et lit la pente log-log face à l'ordre théorique, sans masquer les effets d'arrondi.",
+      "definition_en": "The centred difference (f(x+h) − f(x−h))/(2h) approximates f'(x) with a truncation error of order two in h, before rounding dominates for h too small. The notebook confronts the approximation with cos(x₀) on four steps and reads the log-log slope against the theoretical order, without hiding rounding effects.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010014"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010015"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "7c596678-dd6a-5699-b977-65d4443cc444",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/fft-frequences-grille-echantillonnage",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "FFT : fréquences observables d'un signal échantillonné",
+      "label_en": "FFT: observable frequencies of a sampled signal",
+      "definition_fr": "La transformée de Fourier discrète représente une séquence par ses composantes fréquentielles ; la fréquence observable dépend de la cadence d'échantillonnage et de la durée d'observation. Deux sinusoïdes posées exactement sur la grille FFT sont retrouvées et l'énergie est contrôlée par Parseval — un contrôle de l'implémentation, pas une absence de fuite ou de repliement.",
+      "definition_en": "The discrete Fourier transform represents a sequence by its frequency components; the observable frequency depends on the sampling rate and on the observation duration. Two sinusoids placed exactly on the FFT grid are recovered and the energy is checked through Parseval — a check of this implementation, not an absence of leakage or aliasing.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010016"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010018"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "bf958bad-03a5-54ec-b4ab-4e9c63a20a83",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/conditionnement-gaussien-actualisation-incertitude",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Conditionnement gaussien : actualiser une incertitude",
+      "label_en": "Gaussian conditioning: updating an uncertainty",
+      "definition_fr": "Pour un vecteur gaussien joint (X, Y), la loi de X sachant Y = y a une moyenne et une covariance calculées à partir des blocs de la covariance conjointe. La moyenne conditionnelle se déplace selon les covariances croisées et la valeur propre minimale contrôle la semi-définie-positivité ; la mise à jour dépend de la structure de corrélation supposée, et le modèle gaussien reste une hypothèse.",
+      "definition_en": "For a joint Gaussian vector (X, Y), the law of X given Y = y has a mean and a covariance computed from the blocks of the joint covariance. The conditional mean moves with the cross covariances and the smallest eigenvalue checks semi-definite positivity; the update depends on the assumed correlation structure, and the Gaussian model remains an assumption.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010021"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "f81ed3f7-8ac5-5033-88ca-e806d8d95e45",
+      "path": "sciencescalcul/revision-mathematique-sept-outils/autodiff-deriver-le-programme",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Autodiff : dériver le calcul exécuté",
+      "label_en": "Autodiff: differentiating the executed computation",
+      "definition_fr": "La différentiation automatique applique la règle de chaîne au graphe des opérations exécutées : elle différentie la fonction que le programme représente, à l'entrée choisie, et non une dérivée symbolique universelle. Le gradient PyTorch d'une fonction scalaire est comparé à la dérivée analytique et à une différence centrée ; une concordance ponctuelle ne valide pas toute une architecture.",
+      "definition_en": "Automatic differentiation applies the chain rule to the graph of executed operations: it differentiates the function the program represents, at the chosen input, not a universal symbolic derivative. The PyTorch gradient of a scalar function is compared with the analytic derivative and a centred difference; a single agreement does not validate an entire architecture.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010022"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010023"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-00-Revue-Mathematique-Python.ipynb",
+          "cell_id": "a0010024"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "81cdf6d9-cf1e-518b-83d3-c7f4105c19d1",
+      "path": "sciencescalcul/sindy-identification-dynamique-parcimonieuse",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "SINDy : identifier une dynamique par régression parcimonieuse",
+      "label_en": "SINDy: identifying a dynamics by sparse regression",
+      "definition_fr": "Le carnet identifie une dynamique de type Lotka–Volterra à partir de trajectoires simulées : bibliothèque de termes candidats, dérivées estimées par différences finies, seuillage successif des moindres carrés, choix du seuil sur une trajectoire séparée, puis test indépendant et contre-témoin privé du terme d'interaction. Il montre où la méthode sous-performe.",
+      "definition_en": "The notebook identifies a Lotka–Volterra-like dynamics from simulated trajectories: a library of candidate terms, derivatives estimated by finite differences, successive thresholding of least squares, threshold selection on a separate trajectory, then an independent test and a control stripped of the interaction term. It shows where the method underperforms.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "cef1fefe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "aec83e4d"
+        }
+      ],
+      "prerequisites": [
+        "a4269db4-70fe-5c11-9a1a-25f357010d50"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7585be63-2e30-52bd-b2f8-ed3980c57255",
+      "path": "sciencescalcul/sindy-identification-dynamique-parcimonieuse/sindy-donnees-separation-experiences",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Données et séparation des expériences",
+      "label_en": "Data and separation of experiments",
+      "definition_fr": "La référence simulée ẋ = 1,1x − 0,4xy, ẏ = 0,1xy − 0,4y n'est pas fournie à la régression : deux trajectoires servent à l'ajustement puis au seuil, une troisième, d'un autre état initial, est réservée au test. Les séries sont autocorrélées : le nombre de points n'est pas le nombre de trajectoires indépendantes, et le test ne vaut que pour ce nouvel état initial.",
+      "definition_en": "The simulated reference ẋ = 1.1x − 0.4xy, ẏ = 0.1xy − 0.4y is not given to the regression: two trajectories serve the fit and then the threshold, a third one, from another initial state, is reserved for the test. The series are autocorrelated: the number of points is not the number of independent trajectories, and the test holds only for this new initial state.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "6323eeee"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "bf77eb5f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "618d9aaa"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "e4397179-2b60-55f1-8fb6-76d3681c0b68",
+      "path": "sciencescalcul/sindy-identification-dynamique-parcimonieuse/sindy-bibliotheque-termes-seuillage",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Bibliothèque de termes candidats et seuillage",
+      "label_en": "Library of candidate terms and thresholding",
+      "definition_fr": "La bibliothèque complète contient 1, x, y et xy ; le contre-témoin linéaire l'exclut. Les moindres carrés seuillés successifs ajustent, suppriment les coefficients sous un seuil, puis réajustent sur les termes conservés — un seuil qui dépend des unités et de l'échelle des colonnes, fixé pour cette expérience et non optimisé sur le test.",
+      "definition_en": "The full library contains 1, x, y and xy; the linear control excludes the latter. Successive thresholded least squares fit, drop the coefficients below a threshold, then refit on the kept terms — a threshold that depends on units and column scales, fixed for this experiment and not optimised on the test.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "852347a5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "f097eb63"
+        }
+      ],
+      "prerequisites": [
+        "a4269db4-70fe-5c11-9a1a-25f357010d50"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b60db2ab-b06d-558f-bd90-29ef8d9ff750",
+      "path": "sciencescalcul/sindy-identification-dynamique-parcimonieuse/sindy-choix-seuil-trajectoire-separee",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Choisir le seuil sans consulter le test",
+      "label_en": "Choosing the threshold without consulting the test",
+      "definition_fr": "Sur une deuxième trajectoire, on retient le modèle le plus parcimonieux dont l'erreur sur les dérivées reste à moins de 5 % du minimum de la grille ; cette tolérance est une règle de décision déclarée, pas une garantie statistique. Appliquée avec et sans interaction, la règle sélectionne le seuil nul : le modèle retenu garde des termes faibles absents de l'équation simulée.",
+      "definition_en": "On a second trajectory, the most parsimonious model whose derivative error stays within 5% of the grid minimum is kept; this tolerance is a declared decision rule, not a statistical guarantee. Applied with and without interaction, the rule selects the zero threshold: the retained model keeps weak terms absent from the simulated equation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "428cc948"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "2c0a7819"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "634ccaf2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "104481c6"
+        }
+      ],
+      "prerequisites": [
+        "e4397179-2b60-55f1-8fb6-76d3681c0b68"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "438cdc1d-dc26-52aa-907a-c894b0fb5d10",
+      "path": "sciencescalcul/sindy-identification-dynamique-parcimonieuse/sindy-test-independant-contre-temoin",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Test indépendant et contre-témoin sans interaction",
+      "label_en": "Independent test and control without interaction",
+      "definition_fr": "L'erreur quadratique moyenne est mesurée sur la trajectoire de test contre le champ exact, accessible seulement parce que les données sont simulées ; le contre-témoin retire xy des candidats en conservant la même procédure de réglage. La bibliothèque réduite ne peut pas représenter la variation conjointe : l'écart de champ se traduit par une trajectoire intégrée qui s'écarte davantage de la référence.",
+      "definition_en": "The mean squared error is measured on the test trajectory against the exact field, accessible only because the data are simulated; the control removes xy from the candidates while keeping the same tuning procedure. The reduced library cannot represent the joint variation: the field gap shows up as an integrated trajectory that departs further from the reference.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "7fbfc153"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "43c7acc4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "64b25447"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "4102d59b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "e2b0c4f9"
+        }
+      ],
+      "prerequisites": [
+        "b60db2ab-b06d-558f-bd90-29ef8d9ff750"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "91dee5d8-9cc0-5795-a846-574576006b02",
+      "path": "sciencescalcul/sindy-identification-dynamique-parcimonieuse/sindy-limites-bibliotheque-unites",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Limites : bibliothèque, unités, excitation",
+      "label_en": "Limits: library, units, excitation",
+      "definition_fr": "L'identification dépend des termes candidats, du seuil, des unités, de la qualité des mesures et de l'excitation des variables. Données simulées, paramètres connus et conditions initiales précises rendent ce cas favorable : le carnet conclut sur l'endroit où la méthode sous-performe, jamais sur une validation générale.",
+      "definition_en": "Identification depends on the candidate terms, the threshold, the units, the measurement quality and the excitation of the variables. Simulated data, known parameters and precise initial conditions make this a favourable case: the notebook concludes on where the method underperforms, never on a general validation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "aec83e4d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb",
+          "cell_id": "618d9aaa"
+        }
+      ],
+      "prerequisites": [
+        "438cdc1d-dc26-52aa-907a-c894b0fb5d10"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "adc086d3-eea0-50b1-b7c6-406456f322e2",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "PINN direct : oscillateur amorti et Burgers visqueuse",
+      "label_en": "Forward PINN: damped oscillator and viscous Burgers",
+      "definition_fr": "Le carnet entraîne un réseau informé par la physique sur un oscillateur harmonique amorti puis sur l'équation de Burgers visqueuse. Pour Burgers, un témoin de Cole–Hopf et un solveur volumes finis Rusanov + BDF sont construits indépendamment ; sur ce budget CPU, le PINN sous-performe le solveur classique d'environ un ordre de grandeur.",
+      "definition_en": "The notebook trains a physics-informed network on a damped harmonic oscillator and then on the viscous Burgers equation. For Burgers, a Cole–Hopf witness and a Rusanov finite-volume solver with BDF are built independently; at this CPU budget, the PINN underperforms the classical solver by about one order of magnitude.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06head"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06end"
+        }
+      ],
+      "prerequisites": [
+        "f81ed3f7-8ac5-5033-88ca-e806d8d95e45"
+      ],
+      "matches": []
+    },
+    {
+      "id": "29c6ef91-37fb-5a40-8d04-d21f200af4f5",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse/pinn-oscillateur-amorti-temps-reduit",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Oscillateur amorti : temps réduit et règle de chaîne",
+      "label_en": "Damped oscillator: rescaled time and chain rule",
+      "definition_fr": "Le réseau reçoit le temps réduit τ = t/T : la règle de chaîne doit être appliquée deux fois pour construire y' et y'' par rapport au temps physique. La solution analytique sous-amortie sert de témoin, pas de cible d'entraînement ; une faible perte de résidu ne garantit pas à elle seule une faible erreur globale.",
+      "definition_en": "The network receives the rescaled time τ = t/T: the chain rule must be applied twice to build y' and y'' with respect to the physical time. The underdamped analytic solution serves as a witness, not as a training target; a low residual loss alone does not guarantee a low global error.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06oscintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06osctrain"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06oscinterp"
+        }
+      ],
+      "prerequisites": [
+        "f81ed3f7-8ac5-5033-88ca-e806d8d95e45"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c89d4823-f140-5ba8-8fe4-58094b26ed9c",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse/burgers-visqueuse-temoin-cole-hopf",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Burgers visqueuse : problème et témoin de Cole–Hopf",
+      "label_en": "Viscous Burgers: problem and Cole–Hopf witness",
+      "definition_fr": "On résout u_t + u u_x = ν u_xx sur [−1, 1] périodique avec u(x,0) = −sin(πx) et ν = 0,01/π. Le témoin utilise la transformation de Cole–Hopf et une convolution périodique du noyau de chaleur, calculée indépendamment du réseau et du solveur ; les carnets Numérique-01/01b, qui traitent la limite inviscide, ne sont pas son étalon.",
+      "definition_en": "One solves u_t + u u_x = ν u_xx on periodic [−1, 1] with u(x,0) = −sin(πx) and ν = 0.01/π. The witness uses the Cole–Hopf transformation and a periodic convolution with the heat kernel, computed independently of the network and of the solver; the Numérique-01/01b notebooks, which treat the inviscid limit, are not its yardstick.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06burgersintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06exact"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06exactinterp"
+        }
+      ],
+      "prerequisites": [],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "cebe091f-75ef-513d-a56d-40df82c90278",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse/solveur-volumes-finis-rusanov-bdf",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Solveur volumes finis Rusanov + BDF comme témoin classique",
+      "label_en": "Rusanov finite-volume plus BDF solver as classical witness",
+      "definition_fr": "Flux de Rusanov sur volumes finis pour la convection, terme diffusif centré pour conserver la même Burgers visqueuse, puis intégration temporelle BDF : ce solveur pédagogique déclaré adapte le schéma inviscide au problème visqueux. L'erreur RMS, le nombre d'évaluations et le temps sont mesurés sur cette seule grille.",
+      "definition_en": "Rusanov flux on finite volumes for convection, centred diffusive term to keep the same viscous Burgers equation, then BDF time integration: this declared pedagogical solver adapts the inviscid scheme to the viscous problem. The RMS error, the number of evaluations and the time are measured on this grid only.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06bdf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06bdfinterp"
+        }
+      ],
+      "prerequisites": [
+        "c89d4823-f140-5ba8-8fe4-58094b26ed9c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "484e9b91-a6f8-543f-8878-b98b7c752f4f",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse/pinn-direct-residu-perte",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "PINN direct : résidu, perte et collocation",
+      "label_en": "Forward PINN: residual, loss and collocation",
+      "definition_fr": "Le résidu r = u_t + u u_x − ν u_xx est évalué par différentiation automatique sur des points de collocation espace-temps tirés au hasard ; la perte combine ce résidu avec la condition initiale et la condition périodique. L'entraînement est volontairement borné et exécuté sur CPU : le budget ne garantit pas de résoudre la couche raide.",
+      "definition_en": "The residual r = u_t + u u_x − ν u_xx is evaluated by automatic differentiation at random space-time collocation points; the loss combines this residual with the initial condition and the periodic condition. Training is deliberately bounded and run on CPU: the budget does not guarantee solving the steep layer.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06pinnintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06pinn"
+        }
+      ],
+      "prerequisites": [
+        "c89d4823-f140-5ba8-8fe4-58094b26ed9c",
+        "f81ed3f7-8ac5-5033-88ca-e806d8d95e45"
+      ],
+      "matches": []
+    },
+    {
+      "id": "937c31c7-a323-5a02-bcda-562438e4266c",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse/pinn-sous-performe-solveur-classique",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Où le PINN sous-performe : l'erreur contre le solveur",
+      "label_en": "Where the PINN underperforms: error against the solver",
+      "definition_fr": "Dans cette exécution contrôlée, l'erreur RMS du PINN est environ douze fois celle du solveur volumes finis Rusanov + diffusion BDF, à résolution et budget comparables. Le résultat illustre une limite pratique à ce budget, pas un classement général des méthodes : maillage, discrétisation et budget devraient être variés pour conclure.",
+      "definition_en": "In this controlled run, the PINN RMS error is about twelve times that of the Rusanov + diffusion BDF finite-volume solver at comparable resolution and budget. The result illustrates a practical limit at this budget, not a general ranking of the methods: grid, discretisation and budget should be varied to conclude.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06pinninterp"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06end"
+        }
+      ],
+      "prerequisites": [
+        "484e9b91-a6f8-543f-8878-b98b7c752f4f",
+        "cebe091f-75ef-513d-a56d-40df82c90278"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "78bb2d3d-f063-507a-b7cf-e1a391d92f7a",
+      "path": "sciencescalcul/pinn-direct-oscillateur-burgers-visqueuse/comparaison-bornee-burgers-visqueuse-inviscide",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Comparaison bornée : Burgers visqueuse, pas la limite inviscide",
+      "label_en": "Bounded comparison: viscous Burgers, not the inviscid limit",
+      "definition_fr": "La comparaison valide porte sur la même Burgers visqueuse ; les carnets Numérique-01/01b traitent la limite inviscide et servent de contre-témoin, pas d'étalon d'erreur pour cette EDP. Les temps dépendent du matériel et du budget d'entraînement : les erreurs doivent être lues avec la résolution et les paramètres.",
+      "definition_en": "The valid comparison concerns the same viscous Burgers equation; the Numérique-01/01b notebooks treat the inviscid limit and serve as a counter-witness, not as an error yardstick for this PDE. Times depend on hardware and training budget: errors must be read together with the resolution and the parameters.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06end"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb",
+          "cell_id": "pml06burgersintro"
+        }
+      ],
+      "prerequisites": [
+        "937c31c7-a323-5a02-bcda-562438e4266c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d81651b9-8004-5622-b253-a92d0add90f1",
+      "path": "sciencescalcul/pinn-inverse-coefficients-burgers",
+      "decimal_path": "4",
+      "depth": 0,
+      "label_fr": "PINN inverse : identifier les coefficients de Burgers",
+      "label_en": "Inverse PINN: identifying Burgers coefficients",
+      "definition_fr": "Des observations synthétiques de u(x,t) sont produites par une solution de Cole–Hopf ; on cherche simultanément le coefficient convectif λ₁ et la viscosité λ₂ dans u_t + λ₁ u u_x = λ₂ u_xx. Trois régimes sont testés (mesures propres, bruit gaussien relatif de 1 %, sous-échantillon bruité de 512 points) : λ₁ se rapproche de sa valeur, λ₂ reste nettement surestimée.",
+      "definition_en": "Synthetic observations of u(x,t) are produced by a Cole–Hopf solution; one simultaneously seeks the convective coefficient λ₁ and the viscosity λ₂ in u_t + λ₁ u u_x = λ₂ u_xx. Three regimes are tested (clean data, 1% relative Gaussian noise, noisy 512-point subsample): λ₁ approaches its value, λ₂ remains clearly overestimated.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07head"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07end"
+        }
+      ],
+      "prerequisites": [
+        "484e9b91-a6f8-543f-8878-b98b7c752f4f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ae7b2854-0edf-5639-a36b-c5c9ac33ece1",
+      "path": "sciencescalcul/pinn-inverse-coefficients-burgers/pinn-inverse-observations-controlees",
+      "decimal_path": "4.1",
+      "depth": 1,
+      "label_fr": "Jeu d'observations contrôlé : trois régimes",
+      "label_en": "Controlled observation set: three regimes",
+      "definition_fr": "La référence vient de u(x,0) = −sin(πx) périodique, échantillonnée sur une grille espace-temps déterministe ; mesures propres, bruit gaussien d'amplitude relative 1 % et sous-échantillon bruité de 512 points sont des conditions d'expérience, pas des garanties de précision. La grille a une résolution finie : c'est un témoin synthétique, pas une solution exacte arithmétique.",
+      "definition_en": "The reference comes from periodic u(x,0) = −sin(πx), sampled on a deterministic space-time grid; clean data, 1% relative Gaussian noise and a noisy 512-point subsample are experimental conditions, not accuracy guarantees. The grid has a finite resolution: it is a synthetic witness, not an arithmetically exact solution.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07method"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07data"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07datainterp"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "21c037f6-e1e2-5b8f-a2af-610fb3fd25c6",
+      "path": "sciencescalcul/pinn-inverse-coefficients-burgers/pinn-inverse-coefficients-entrainables-softplus",
+      "decimal_path": "4.2",
+      "depth": 1,
+      "label_fr": "Deux coefficients entraînables, viscosité contrainte",
+      "label_en": "Two trainable coefficients, constrained viscosity",
+      "definition_fr": "λ₁ et λ₂ sont des paramètres entraînables ; une transformation softplus contraint la viscosité à être positive. La perte combine l'ajustement des observations, le résidu PDE, la condition initiale et l'égalité périodique des bords.",
+      "definition_en": "λ₁ and λ₂ are trainable parameters; a softplus transform constrains the viscosity to be positive. The loss combines the observation fit, the PDE residual, the initial condition and the periodic boundary equality.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07fitintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07fit"
+        }
+      ],
+      "prerequisites": [
+        "f81ed3f7-8ac5-5033-88ca-e806d8d95e45",
+        "ae7b2854-0edf-5639-a36b-c5c9ac33ece1"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ad84e5fc-b357-5f2f-b260-7b6d1042a593",
+      "path": "sciencescalcul/pinn-inverse-coefficients-burgers/pinn-inverse-viscosite-surestimee",
+      "decimal_path": "4.3",
+      "depth": 1,
+      "label_fr": "Ce que l'inversion récupère : λ₁ proche, λ₂ surestimée",
+      "label_en": "What the inversion recovers: λ₁ close, λ₂ overestimated",
+      "definition_fr": "Dans l'exécution, λ₁ se rapproche de la valeur injectée tandis que λ₂ reste nettement surestimée (environ cinq fois la viscosité vraie selon le régime). C'est ici que la méthode sous-performe : l'inversion n'a pas récupéré les deux paramètres avec une précision comparable, et l'écart se creuse dans le régime rare et bruité.",
+      "definition_en": "In the run, λ₁ approaches the injected value while λ₂ stays clearly overestimated (about five times the true viscosity depending on the regime). This is where the method underperforms: the inversion did not recover both parameters with comparable accuracy, and the gap widens in the sparse and noisy regime.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07interpret"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07end"
+        }
+      ],
+      "prerequisites": [
+        "21c037f6-e1e2-5b8f-a2af-610fb3fd25c6"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "b1020495-37cd-5a04-a1da-5d059b7f4a54",
+      "path": "sciencescalcul/pinn-inverse-coefficients-burgers/pinn-inverse-identifiabilite-graine",
+      "decimal_path": "4.4",
+      "depth": 1,
+      "label_fr": "Conditions d'expérience : bruit, rareté, dispersion",
+      "label_en": "Experimental conditions: noise, sparsity, dispersion",
+      "definition_fr": "Bruit et rareté des observations sont deux facteurs distincts, que comparer exige de tenir l'autre constant ; une estimation issue d'une seule optimisation ne démontre ni l'identifiabilité ni la précision générale. Les exercices font varier le bruit, le nombre d'observations et la graine d'entraînement pour lire la dispersion.",
+      "definition_en": "Noise and sparsity of the observations are two distinct factors, which comparing requires holding the other constant; an estimate from a single optimisation demonstrates neither identifiability nor general accuracy. The exercises vary the noise, the number of observations and the training seed to read the dispersion.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07exercise1md"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07exercise2md"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07exercise3md"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb",
+          "cell_id": "pml07end"
+        }
+      ],
+      "prerequisites": [
+        "ad84e5fc-b357-5f2f-b260-7b6d1042a593"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8e27a24b-6d66-5d65-be4f-6c1e5e1beb9c",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat",
+      "decimal_path": "5",
+      "depth": 0,
+      "label_fr": "Filtre de Kalman et EKF : estimer un état, annoncer son incertitude",
+      "label_en": "Kalman filter and EKF: estimating a state and announcing its uncertainty",
+      "definition_fr": "Le carnet construit un filtre de Kalman linéaire pour un suivi à vitesse constante, règle Q et R par couverture et NIS, étend le suivi à deux dimensions avec coupure GPS, puis passe au filtre étendu sur un pendule non linéaire : jacobiennes, état augmenté pour apprendre g, trois pannes types et contre-témoin MCMC.",
+      "definition_en": "The notebook builds a linear Kalman filter for a constant-velocity tracking, tunes Q and R through coverage and NIS, extends the tracking to two dimensions with a GPS outage, then moves to the extended filter on a nonlinear pendulum: Jacobians, augmented state to learn g, three typical failures and an MCMC counter-witness.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "27e369b0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "c855a60e"
+        }
+      ],
+      "prerequisites": [
+        "bf958bad-03a5-54ec-b4ab-4e9c63a20a83"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a738ab37-f199-5253-b89d-d657362b886b",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/kalman-suivi-vitesse-constante",
+      "decimal_path": "5.1",
+      "depth": 1,
+      "label_fr": "Suivi à vitesse constante : position mesurée, vitesse estimée",
+      "label_en": "Constant-velocity tracking: measured position, estimated velocity",
+      "definition_fr": "Un objet avance sur un axe ; seule sa position est mesurée (bruit d'écart-type 2) et l'on veut aussi sa vitesse, jamais mesurée. L'état (position, vitesse) suit un modèle à accélération aléatoire blanche de densité q ; le filtre lisse les mesures et reconstitue la vitesse par le modèle, sa bande à ±2σ disant ce qui reste incertain.",
+      "definition_en": "An object moves along an axis; only its position is measured (noise standard deviation 2) and its velocity, never measured, is also wanted. The state (position, velocity) follows a white-acceleration model of density q; the filter smooths the measurements and reconstructs the velocity through the model, its ±2σ band telling what remains uncertain.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "d2334492"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "f88d4b0d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "7510fe90"
+        }
+      ],
+      "prerequisites": [
+        "bf958bad-03a5-54ec-b4ab-4e9c63a20a83"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f79a91f9-6897-5131-910a-39b25fcbc8f3",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/kalman-reglage-q-r-couverture-nis",
+      "decimal_path": "5.2",
+      "depth": 1,
+      "label_fr": "Régler Q et R : couverture et NIS",
+      "label_en": "Tuning Q and R: coverage and NIS",
+      "definition_fr": "Le filtre annonce son incertitude Pᵃ : la couverture (fraction des pas où la vérité tombe dans ±2σ) et le NIS moyen contrôlent si Q et R décrivent les bruits réels. Avec q = 0,01 le filtre fait trop confiance au modèle (bande trop étroite, couverture effondrée) ; avec q = 100 il suit le bruit des mesures.",
+      "definition_en": "The filter announces its uncertainty Pᵃ: coverage (fraction of steps where the truth falls within ±2σ) and the mean NIS check whether Q and R describe the real noises. With q = 0.01 the filter trusts the model too much (band too narrow, coverage collapses); with q = 100 it follows the measurement noise.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "6053a2af"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "ff2f99f4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "39f302a6"
+        }
+      ],
+      "prerequisites": [
+        "a738ab37-f199-5253-b89d-d657362b886b"
+      ],
+      "matches": [
+        {
+          "concept": "7a70b3b3-9f17-5c25-9a50-9bc583bb8092",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "7c534b18-a034-5c6c-9d44-a4d66be2ad45",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/kalman-suivi-deux-dimensions-coupure-gps",
+      "decimal_path": "5.3",
+      "depth": 1,
+      "label_fr": "Suivi 2D et coupure GPS",
+      "label_en": "2D tracking and GPS outage",
+      "definition_fr": "L'état s'étend à (p_x, p_y, v_x, v_y) par produit de Kronecker du modèle à vitesse constante (F₂ = F ⊗ I₂, Q₂ = Q ⊗ I₂) et le GPS donne la position (H₂ = [I₂, 0], R₂ = I₂). Pendant une coupure de GPS, le filtre ne garde que son modèle : l'erreur grandit et l'écart-type annoncé croît à chaque pas.",
+      "definition_en": "The state extends to (p_x, p_y, v_x, v_y) through a Kronecker product of the constant-velocity model (F₂ = F ⊗ I₂, Q₂ = Q ⊗ I₂) and the GPS gives the position (H₂ = [I₂, 0], R₂ = I₂). During a GPS outage, the filter keeps only its model: the error grows and the announced standard deviation increases at each step.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "90e063af"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "5459e390"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "7ca17272"
+        }
+      ],
+      "prerequisites": [
+        "a738ab37-f199-5253-b89d-d657362b886b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "645a5f51-a1ae-526e-ab57-d3b0e67693a8",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/ekf-pendule-jacobiennes",
+      "decimal_path": "5.4",
+      "depth": 1,
+      "label_fr": "EKF sur un pendule : jacobiennes et linéarisation",
+      "label_en": "EKF on a pendulum: Jacobians and linearisation",
+      "definition_fr": "Le filtre exact exige un modèle linéaire ; un pendule (dθ/dt = ω, dω/dt = −g sin θ) mesuré par sin θ ne l'est pas. L'EKF linéarise autour de la trajectoire courante ; les jacobiennes analytiques coïncident avec les différences finies et le filtre rejoint la vérité là où la conversion directe arcsin(z) devient imprécise près de θ = π/2.",
+      "definition_en": "The exact filter requires a linear model; a pendulum (dθ/dt = ω, dω/dt = −g sin θ) measured through sin θ is not linear. The EKF linearises around the current trajectory; the analytic Jacobians match finite differences and the filter reaches the truth where the direct arcsin(z) conversion becomes inaccurate near θ = π/2.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "7653abff"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "e1efb65d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "491f0fa7"
+        }
+      ],
+      "prerequisites": [
+        "a738ab37-f199-5253-b89d-d657362b886b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a2a788e2-2877-535f-9fe6-58e10fcb667a",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/etat-augmente-apprendre-g",
+      "decimal_path": "5.5",
+      "depth": 1,
+      "label_fr": "État augmenté : apprendre un paramètre g",
+      "label_en": "Augmented state: learning a parameter g",
+      "definition_fr": "Quand g est mal connu, on le traite comme une composante de l'état : x = (θ, ω, g) avec une dynamique qui laisse g errer légèrement et un bruit de processus q_g. Parti de g = 5 avec une large incertitude, le filtre ramène son estimation vers la valeur vraie en quelques centaines de pas ; la convergence est progressive et la bande se resserre.",
+      "definition_en": "When g is poorly known, it is treated as a state component: x = (θ, ω, g) with a dynamics that lets g drift slightly and a process noise q_g. Starting from g = 5 with a wide uncertainty, the filter brings its estimate back toward the true value within a few hundred steps; convergence is progressive and the band tightens.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "fd0be52b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "9e4313d0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "021ce7a1"
+        }
+      ],
+      "prerequisites": [
+        "645a5f51-a1ae-526e-ab57-d3b0e67693a8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15d164f7-d064-540d-b11e-62608c900594",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/trois-pannes-ekf-faux-et-sur",
+      "decimal_path": "5.6",
+      "depth": 1,
+      "label_fr": "Trois pannes de l'EKF : faux et sûr de lui",
+      "label_en": "Three EKF failures: wrong and self-confident",
+      "definition_fr": "Trois situations mesurées par le même bilan (erreur sur θ, couverture à ±2σ, NIS moyen, écart-type annoncé) : initialisation ambiguë sur sin θ = sin(π − θ), qui laisse le filtre sur la mauvaise branche avec une couverture nulle ; bruit de mesure élevé ; modèle faux (g vrai = 12). Un filtre peut être faux et sûr de lui.",
+      "definition_en": "Three situations measured by the same report (error on θ, ±2σ coverage, mean NIS, announced standard deviation): ambiguous initialisation through sin θ = sin(π − θ), which leaves the filter on the wrong branch with zero coverage; high measurement noise; wrong model (true g = 12). A filter can be wrong and self-confident.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "63b5af62"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "e31d55ae"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "71779f51"
+        }
+      ],
+      "prerequisites": [
+        "645a5f51-a1ae-526e-ab57-d3b0e67693a8"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "dd193598-7c12-5ce3-94e8-c884b931ef36",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/contre-temoin-mcmc-nuts-kalman",
+      "decimal_path": "5.7",
+      "depth": 1,
+      "label_fr": "Contre-témoin MCMC : Kalman contre NUTS",
+      "label_en": "MCMC counter-witness: Kalman against NUTS",
+      "definition_fr": "Sur un modèle linéaire gaussien, le filtre de Kalman, le lissage et le conditionnement direct trouvent la même loi à la précision machine (écarts de l'ordre de 10⁻¹³) ; l'échantillonneur NUTS de PyMC, écrit comme modèle graphique joint, retrouve les mêmes moyennes à l'erreur Monte-Carlo près. Un filtre se vérifie mal sur un problème non linéaire où la loi a posteriori exacte est inconnue.",
+      "definition_en": "On a linear Gaussian model, the Kalman filter, smoothing and direct conditioning find the same law to machine precision (gaps of order 10⁻¹³); the PyMC NUTS sampler, written as a joint graphical model, recovers the same means up to Monte-Carlo error. A filter is hard to check on a nonlinear problem where the exact posterior is unknown.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "c8df7930"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "093ecad1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "d75dbb5e"
+        }
+      ],
+      "prerequisites": [
+        "a738ab37-f199-5253-b89d-d657362b886b"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "ab3cac77-0091-5d9c-92f7-f5a06d80e445",
+      "path": "sciencescalcul/kalman-ekf-filtrage-etat/bilan-quatre-methodes-compromis",
+      "decimal_path": "5.8",
+      "depth": 1,
+      "label_fr": "Bilan : quatre méthodes, quatre compromis",
+      "label_en": "Review: four methods, four compromises",
+      "definition_fr": "Le carnet compare quatre méthodes (filtre de Kalman, EKF, EnKF, échantillonneur MCMC) par le modèle qu'elles supposent, ce qu'il faut leur fournir, leur coût et leur mode d'échec : Q ou R mal réglés donnent la sur-confiance, la linéarisation de l'EKF trompe près des non-linéarités.",
+      "definition_en": "The notebook compares four methods (Kalman filter, EKF, EnKF, MCMC sampler) by the model they assume, what they must be given, their cost and how they fail: badly tuned Q or R gives over-confidence, the EKF linearisation misleads near nonlinearities.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb",
+          "cell_id": "c855a60e"
+        }
+      ],
+      "prerequisites": [
+        "f79a91f9-6897-5131-910a-39b25fcbc8f3",
+        "15d164f7-d064-540d-b11e-62608c900594",
+        "dd193598-7c12-5ce3-94e8-c884b931ef36"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e3d54c2e-cc11-5c73-864f-167737a1f397",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees",
+      "decimal_path": "6",
+      "depth": 0,
+      "label_fr": "Assimilation de données : Lorenz-96 et filtre de Kalman d'ensemble",
+      "label_en": "Data assimilation: Lorenz-96 and the ensemble Kalman filter",
+      "definition_fr": "Le carnet construit une expérience jumelle sur Lorenz-96 : vérité, observations partielles bruitées, prévision libre, puis filtre de Kalman d'ensemble (inflation, localisation de Gaspari–Cohn), erreur de modèle et état augmenté, filtre de Kalman étendu concurrent, et contre-témoin par la loi a posteriori exacte de PyMC. Il chiffre où les méthodes sous-performent.",
+      "definition_en": "The notebook builds a twin experiment on Lorenz-96: truth, noisy partial observations, free forecast, then an ensemble Kalman filter (inflation, Gaspari–Cohn localisation), model error and augmented state, a competing extended Kalman filter, and a counter-witness from PyMC's exact posterior. It quantifies where the methods underperform.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "80e8902b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "910b4c98"
+        }
+      ],
+      "prerequisites": [
+        "a738ab37-f199-5253-b89d-d657362b886b"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7b35cdfb-c595-5601-985b-5cc053a63a27",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/lorenz96-advection-forcage-chaos",
+      "decimal_path": "6.1",
+      "depth": 1,
+      "label_fr": "Lorenz-96 : advection, forçage et chaos",
+      "label_en": "Lorenz-96: advection, forcing and chaos",
+      "definition_fr": "Le modèle de Lorenz-96 représente N variables sur un cercle : dx_i/dt = (x_{i+1} − x_{i−2}) x_{i−1} − x_i + F, avec N = 40 et F = 8 en régime chaotique. Une perturbation émise à la variable 19 se propage aux variables voisines et deux trajectoires voisines s'écartent exponentiellement tant qu'elles restent petites.",
+      "definition_en": "The Lorenz-96 model represents N variables on a circle: dx_i/dt = (x_{i+1} − x_{i−2}) x_{i−1} − x_i + F, with N = 40 and F = 8 in a chaotic regime. A perturbation emitted at variable 19 propagates to its neighbours and two nearby trajectories diverge exponentially while they stay small.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "573ea3c2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "8148779e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "8f67502f"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "842c0a36-9d32-56fa-98cd-8391d3e39c8e",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/experience-jumelle-prevision-libre",
+      "decimal_path": "6.2",
+      "depth": 1,
+      "label_fr": "Expérience jumelle : vérité, observations, prévision libre",
+      "label_en": "Twin experiment: truth, observations, free forecast",
+      "definition_fr": "Protocole standard en assimilation de données : une vérité est une longue trajectoire du modèle à F = 8, on observe la moitié des variables (indices pairs) avec un bruit σ = 1, et la prévision libre part d'une erreur initiale de 0,01. La RMSE croît exponentiellement puis sature au niveau du climat : c'est l'horizon de prévisibilité.",
+      "definition_en": "Standard data assimilation protocol: a truth is a long model trajectory at F = 8, half of the variables (even indices) are observed with noise σ = 1, and the free forecast starts from an initial error of 0.01. The RMSE grows exponentially then saturates at the climate level: that is the predictability horizon.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "d4695d21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "1715723e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "2e964601"
+        }
+      ],
+      "prerequisites": [
+        "7b35cdfb-c595-5601-985b-5cc053a63a27"
+      ],
+      "matches": []
+    },
+    {
+      "id": "523f04b0-72f6-57e4-8e49-59dd3809d8bf",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/enkf-ensemble-inflation-localisation",
+      "decimal_path": "6.3",
+      "depth": 1,
+      "label_fr": "EnKF : ensemble, inflation, localisation",
+      "label_en": "EnKF: ensemble, inflation, localisation",
+      "definition_fr": "Le filtre d'ensemble propage M membres au lieu d'une covariance linéarisée ; l'inflation (1,05) et la localisation de Gaspari–Cohn (rayon 4) permettent à M = 20 de suivre aussi les variables non observées, reconstruites par la covariance d'échantillon qui relie chaque variable à ses voisines.",
+      "definition_en": "The ensemble filter propagates M members instead of a linearised covariance; inflation (1.05) and Gaspari–Cohn localisation (radius 4) allow M = 20 to track the unobserved variables too, reconstructed through the sample covariance that links each variable to its neighbours.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "39ce9cef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "044c43ec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "8073114c"
+        }
+      ],
+      "prerequisites": [
+        "842c0a36-9d32-56fa-98cd-8391d3e39c8e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "15c1853d-cde0-5173-a978-0862a4909ff3",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/en-kf-sans-localisation-rmse-climat",
+      "decimal_path": "6.4",
+      "depth": 1,
+      "label_fr": "Sans localisation, la RMSE reste au niveau du climat",
+      "label_en": "Without localisation, the RMSE stays at the climate level",
+      "definition_fr": "Pour M de 10 à 40, sans localisation la RMSE reste au niveau du climat ou au-dessus : les corrélations spurieuses entre variables éloignées empoisonnent l'analyse. Avec la localisation r = 4, la RMSE chute d'un ordre de grandeur pour toutes les tailles d'ensemble — l'expérience joue le rôle de contre-témoin de l'effet.",
+      "definition_en": "For M from 10 to 40, without localisation the RMSE stays at or above the climate level: spurious correlations between distant variables poison the analysis. With localisation r = 4, the RMSE drops by an order of magnitude for every ensemble size — the experiment acts as a counter-witness of the effect.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "f2ee86ed"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "ab84ac69"
+        }
+      ],
+      "prerequisites": [
+        "523f04b0-72f6-57e4-8e49-59dd3809d8bf"
+      ],
+      "matches": [
+        {
+          "concept": "8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "69879776-c12e-575a-a834-f274df4180f1",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/erreur-modele-etat-augmente-enkf",
+      "decimal_path": "6.5",
+      "depth": 1,
+      "label_fr": "Erreur de modèle et état augmenté",
+      "label_en": "Model error and augmented state",
+      "definition_fr": "Avec un modèle faux (F_model = 6 au lieu de 8), l'analyse est biaisée : ne rien faire laisse traîner l'analyse ; l'inflation 1,2 réduit l'erreur sans rejoindre l'état augmenté ; l'état augmenté, où F est estimé, ramène la RMSE au voisinage du modèle exact.",
+      "definition_en": "With a wrong model (F_model = 6 instead of 8), the analysis is biased: doing nothing leaves the analysis lagging; inflation 1.2 reduces the error without reaching the augmented state; the augmented state, where F is estimated, brings the RMSE back near the exact-model level.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "cd802adf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "56982855"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "fa3f978b"
+        }
+      ],
+      "prerequisites": [
+        "523f04b0-72f6-57e4-8e49-59dd3809d8bf",
+        "a2a788e2-2877-535f-9fe6-58e10fcb667a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d2300dd0-209a-5201-851e-8ba152724190",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/ekf-concurrent-lorenz96",
+      "decimal_path": "6.6",
+      "depth": 1,
+      "label_fr": "EKF concurrent sur Lorenz-96",
+      "label_en": "Competing EKF on Lorenz-96",
+      "definition_fr": "Sur le même problème (même vérité, mêmes observations, même ébauche), l'EKF propage une trajectoire et une matrice de covariance 40 × 40 via la jacobienne analytique de Lorenz-96. Avec le modèle exact il fait mieux que l'EnKF à 20 membres, pour un coût du même ordre en petite dimension ; le réglage de q compte.",
+      "definition_en": "On the same problem (same truth, same observations, same first guess), the EKF propagates one trajectory and a 40 × 40 covariance matrix through the analytic Jacobian of Lorenz-96. With the exact model it does better than the 20-member EnKF, for a cost of the same order in small dimension; the tuning of q matters.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "1d487dc2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "69b0b492"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "df95eab8"
+        }
+      ],
+      "prerequisites": [
+        "7b35cdfb-c595-5601-985b-5cc053a63a27",
+        "645a5f51-a1ae-526e-ab57-d3b0e67693a8"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a7bc5d33-8eb0-5205-baa3-718fea34f920",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/contre-temoin-pymc-enkf-covariance-echantillon",
+      "decimal_path": "6.7",
+      "depth": 1,
+      "label_fr": "Contre-témoin PyMC : l'EnKF n'est pas une autre méthode",
+      "label_en": "PyMC counter-witness: the EnKF is not another method",
+      "definition_fr": "Sur une fenêtre de 6 pas, l'EKF est indiscernable de la référence PyMC (loi a posteriori exacte) tandis que l'EnKF à M = 20 s'en écarte et est sur-confiant. Sur le modèle linéaire gaussien, l'écart entre EnKF et filtre exact décroît comme 1/√M : l'EnKF est le filtre de Kalman avec une covariance d'échantillon.",
+      "definition_en": "On a 6-step window, the EKF is indistinguishable from the PyMC reference (exact posterior) while the 20-member EnKF departs from it and is overconfident. On the linear Gaussian model, the gap between EnKF and the exact filter decreases as 1/√M: the EnKF is the Kalman filter with a sample covariance.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "5776d310"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "9e86d12f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "d9570dff"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "b643c7b6"
+        }
+      ],
+      "prerequisites": [
+        "523f04b0-72f6-57e4-8e49-59dd3809d8bf",
+        "dd193598-7c12-5ce3-94e8-c884b931ef36"
+      ],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "13e139a8-4537-5409-9d62-5136618a3f48",
+      "path": "sciencescalcul/enkf-lorenz96-assimilation-donnees/bilan-ou-les-methodes-sous-performent",
+      "decimal_path": "6.8",
+      "depth": 1,
+      "label_fr": "Où les méthodes sous-performent",
+      "label_en": "Where the methods underperform",
+      "definition_fr": "Tableau de bilan : petit ensemble sans localisation (EnKF, RMSE au niveau du climat), erreur de modèle (biais de l'analyse), linéarisation (EKF sur non-linéarité), etc. — pour chaque situation observée, la méthode en difficulté, le symptôme mesuré et le remède.",
+      "definition_en": "Summary table: small ensemble without localisation (EnKF, RMSE at climate level), model error (analysis bias), linearisation (EKF on nonlinearity), etc. — for each observed situation, the struggling method, the measured symptom and the remedy.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb",
+          "cell_id": "910b4c98"
+        }
+      ],
+      "prerequisites": [
+        "15c1853d-cde0-5173-a978-0862a4909ff3",
+        "69879776-c12e-575a-a834-f274df4180f1",
+        "d2300dd0-209a-5201-851e-8ba152724190",
+        "a7bc5d33-8eb0-5205-baa3-718fea34f920"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ec79718-f09d-5297-96b0-8aca178ebd1d",
+      "path": "sciencescalcul/deepxde-chaleur-inversion-raffinement",
+      "decimal_path": "7",
+      "depth": 0,
+      "label_fr": "DeepXDE : chaleur directe, inversion et raffinement adaptatif",
+      "label_en": "DeepXDE: forward heat equation, inversion and adaptive refinement",
+      "definition_fr": "Le carnet passe par une interface déclarative d'EDP : équation de la chaleur directe avec témoin analytique, conditions initiales et aux limites imposées par transformation de sortie, diffusivité apprise depuis cinq capteurs, puis Burgers visqueuse avec ajout adaptatif de points de collocation (RAR). Il note où la méthode sous-performe.",
+      "definition_en": "The notebook goes through a declarative PDE interface: forward heat equation with an analytic witness, initial and boundary conditions imposed by an output transform, diffusivity learned from five sensors, then viscous Burgers with adaptive addition of collocation points (RAR). It notes where the method underperforms.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13head"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13end"
+        }
+      ],
+      "prerequisites": [
+        "484e9b91-a6f8-543f-8878-b98b7c752f4f"
+      ],
+      "matches": []
+    },
+    {
+      "id": "613d5e4a-8618-54ca-bce2-76efc7040122",
+      "path": "sciencescalcul/deepxde-chaleur-inversion-raffinement/chaleur-directe-temoin-analytique",
+      "decimal_path": "7.1",
+      "depth": 1,
+      "label_fr": "Chaleur directe : témoin analytique indépendant",
+      "label_en": "Forward heat equation: independent analytic witness",
+      "definition_fr": "Sur [0, 1]² on résout u_t = α u_xx avec u(x,0) = sin(πx) et bords nuls ; la solution u = sin(πx) e^{−απ²t} fournit un témoin analytique indépendant. L'erreur imprimée porte sur une ligne d'évaluation à temps fixé, distincte des points de collocation, et ne constitue pas une étude de convergence.",
+      "definition_en": "On [0, 1]² one solves u_t = α u_xx with u(x,0) = sin(πx) and zero boundaries; the solution u = sin(πx) e^{−απ²t} provides an independent analytic witness. The printed error concerns a fixed-time evaluation line, distinct from the collocation points, and is not a convergence study.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13heatintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13heat"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13heatinterp"
+        }
+      ],
+      "prerequisites": [],
+      "matches": [
+        {
+          "concept": "4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "3d5c1ad0-cd60-558d-9f55-8b095a74f8b6",
+      "path": "sciencescalcul/deepxde-chaleur-inversion-raffinement/conditions-dures-transformation-sortie",
+      "decimal_path": "7.2",
+      "depth": 1,
+      "label_fr": "Conditions dures par transformation de sortie",
+      "label_en": "Hard constraints through an output transform",
+      "definition_fr": "La transformation u(x,t) = sin(πx) + t x(1−x) N_θ(x,t) satisfait exactement l'état initial et les deux bords pour tout réseau, ce qui retire ces contraintes de la perte ; elle ne garantit pas que l'EDP soit satisfaite à l'intérieur. Les écarts proches de la précision machine découlent de la transformation, pas d'un apprentissage réussi.",
+      "definition_en": "The transform u(x,t) = sin(πx) + t x(1−x) N_θ(x,t) exactly satisfies the initial state and both boundaries for any network, removing these constraints from the loss; it does not guarantee that the PDE holds inside. Gaps near machine precision come from the transform, not from successful learning.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13hardintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13hard"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13hardinterp"
+        }
+      ],
+      "prerequisites": [
+        "613d5e4a-8618-54ca-bce2-76efc7040122"
+      ],
+      "matches": []
+    },
+    {
+      "id": "d1a529df-caa2-50f4-90c8-c752b0aa9c88",
+      "path": "sciencescalcul/deepxde-chaleur-inversion-raffinement/inverse-diffusivite-cinq-capteurs",
+      "decimal_path": "7.3",
+      "depth": 1,
+      "label_fr": "Inverse : apprendre la diffusivité avec cinq capteurs",
+      "label_en": "Inverse: learning diffusivity from five sensors",
+      "definition_fr": "α devient une variable entraînable et cinq observations ponctuelles, espacées dans l'espace et le temps, complètent la perte. Avec cinq capteurs et un budget fixe, l'estimation affichée (0,3378) reste environ 16 % sous la valeur vraie (0,4) : c'est ici que la méthode sous-performe, et une proximité dans cette expérience ne prouve pas l'identifiabilité.",
+      "definition_en": "α becomes a trainable variable and five point observations, spread in space and time, complete the loss. With five sensors and a fixed budget, the displayed estimate (0.3378) stays about 16% below the true value (0.4): this is where the method underperforms, and proximity in this experiment does not prove identifiability.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13inverseintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13inverse"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13inverseinterp"
+        }
+      ],
+      "prerequisites": [
+        "613d5e4a-8618-54ca-bce2-76efc7040122"
+      ],
+      "matches": [
+        {
+          "concept": "c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "bb08764c-fadd-5dab-a151-fe61aa4e2294",
+      "path": "sciencescalcul/deepxde-chaleur-inversion-raffinement/burgers-visqueuse-raffinement-adaptatif-rar",
+      "decimal_path": "7.4",
+      "depth": 1,
+      "label_fr": "Burgers visqueuse : ajout adaptatif de points (RAR)",
+      "label_en": "Viscous Burgers: adaptive point addition (RAR)",
+      "definition_fr": "On entraîne sur un jeu initial, on évalue le résidu sur des candidats, puis on ajoute les points les plus difficiles ; la mesure avant/après utilise le même ensemble de candidats. Le maximum peut être dominé par une seule zone et RAR n'assure pas une diminution monotone du maximum à chaque exécution.",
+      "definition_en": "One trains on an initial set, evaluates the residual on candidates, then adds the hardest points; the before/after measurement uses the same candidate set. The maximum can be dominated by a single zone and RAR does not guarantee a monotone decrease of the maximum at every run.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13rarintro"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13rar"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13rarinterp"
+        }
+      ],
+      "prerequisites": [
+        "613d5e4a-8618-54ca-bce2-76efc7040122"
+      ],
+      "matches": []
+    },
+    {
+      "id": "629af83f-97f9-5784-a188-5690aeb70103",
+      "path": "sciencescalcul/deepxde-chaleur-inversion-raffinement/bibliotheque-declarative-limites",
+      "decimal_path": "7.5",
+      "depth": 1,
+      "label_fr": "Ce que la bibliothèque déclarative ne dispense pas de faire",
+      "label_en": "What the declarative library does not relieve you of",
+      "definition_fr": "Une bibliothèque déclarative réduit le code d'assemblage mais ne dispense pas de choisir domaine, contraintes, points et témoins ; la transformation de sortie n'impose que ce qu'elle construit et le RAR reste une démonstration contrôlée, à confronter à des budgets et des graines.",
+      "definition_en": "A declarative library reduces plumbing code but does not relieve you of choosing the domain, the constraints, the points and the witnesses; the output transform imposes only what it builds and RAR remains a controlled demonstration, to be confronted with budgets and seeds.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+          "cell_id": "pml13end"
+        }
+      ],
+      "prerequisites": [
+        "3d5c1ad0-cd60-558d-9f55-8b095a74f8b6",
+        "bb08764c-fadd-5dab-a151-fe61aa4e2294"
+      ],
+      "matches": []
+    }
+  ]
+}

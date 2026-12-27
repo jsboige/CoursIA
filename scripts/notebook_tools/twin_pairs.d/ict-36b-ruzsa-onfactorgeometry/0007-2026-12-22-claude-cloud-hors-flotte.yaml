@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 811b9611209888a55f9c1d5dbb292b3e0ddc50b2
+csharp_sha: ee7665aa9e4826ea9414eeab602a0a6bc04fb10d
+content_python_sha: 7199350ee4c44179c2ff9e0160e01dd0632690a79e30c276cab97f61452f39f7
+content_csharp_sha: 9b811b5e3ee65dd22d66f0ae9151c46b418055579b99cec376abb3c1965d2ec1
+reason: 'Prose du carnet C# seul : la valeur actuelle du jumeau Python, 0,066838,
+  est ajoutée à la liste des valeurs observées. Code et sorties inchangés ; la valeur
+  est relue dans la sortie du carnet Python.'
+audit_kind: manual

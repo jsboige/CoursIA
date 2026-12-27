@@ -1,0 +1,12 @@
+date: '2026-12-16'
+by: myia-po-2024:CoursIA-2
+python_sha: 53ca79b69da8a3ac131f5046b3c65e73a04e13b5
+csharp_sha: eed89f6917b557fdfb157cd3eb8f3dd4e4fe20f5
+content_python_sha: 87603d4abf8d5131958fe27e478f48d10df5e399c92d705601a82e8e50cb39bb
+content_csharp_sha: f8f625837bc6317e298d210c5ad9e7f465712f9c70c6552e2c4bd65cc7818501
+reason: 'Tranche A audit #32488 cote Python seul (markdown) : F1 nav >> vers Z3-02
+  (01b compagne, rattachement #17419 conserve), F2 bloc Source/gisement retire + section
+  References en fin, F6 intro bloc exemples/exercices, F7 rappel menuiserie section
+  1. Aucune cellule code touchee (14 cellules code, sorties C.2 inchangees, pas de
+  re-execution). Twin C# intact.'
+audit_kind: manual

@@ -52,6 +52,10 @@ jobs:
     # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
     # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
     runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
+    # verts de ce job : max 0.48 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -88,7 +92,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 60 && RC=0 || RC=$?
+          python scripts/coordination/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 60 && RC=0 || RC=$?
           echo "cli-exit=$RC"
           if [ "$RC" -eq 2 ]; then
             echo "SELF-TEST BROKEN: positive control #13050/#13051 missing"
@@ -104,7 +108,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python scripts/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 0 > blind.json 2> blind.err && RC=0 || RC=$?
+          python scripts/coordination/detect_duplicate_issues.py --self-test --limit 600 --window-seconds 0 > blind.json 2> blind.err && RC=0 || RC=$?
           echo "cli-exit=$RC"
           cat blind.err
           N_PAIRS=$(python -c "import json;print(json.load(open('blind.json'))['n_pairs'])")
