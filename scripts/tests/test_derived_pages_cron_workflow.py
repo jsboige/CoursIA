@@ -4,7 +4,7 @@
 Ce que ce fichier garde
 -----------------------
 `derived-pages-cron.yml` est le seul automate qui régénère les pages à
-propriétaire **sur `main`** (le census Pyodide et les quatre pages Lean
+propriétaire **sur `main`** (le census Pyodide et les pages Lean
 dérivées). Les deux gardes `pull_request` (`pyodide-census-freshness.yml`,
 `lean-derived-pages-gate.yml`) ne font que **détecter** la dérive : ils lisent
 la tête de la PR et ne voient jamais la fusion, donc ils ne peuvent pas
@@ -30,8 +30,8 @@ Les invariants, un par un :
 - **post-condition** — après la régénération, les deux organes doivent être
   interrogés : une PR régénérée que les organes refusent ne doit pas
   partir ;
-- **tous les artefacts** — les six fichiers régénérés sont bien ceux
-  qu'engendrent les cinq générateurs ;
+- **tous les artefacts** — les fichiers de ``ARTEFACTS`` sont bien ceux
+  qu'engendrent les générateurs de ``GENERATEURS`` ;
 - **toutes les pages de l'organe** — chaque paire `(générateur, page)` de
   `PAGES` (`scripts/lean/check_lean_derived_pages.py`) est régénérée et
   engagée par le cron : une page que la post-condition vérifie sans que le
@@ -61,6 +61,7 @@ ARTEFACTS = (
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+    "MyIA.AI.Notebooks/GameTheory/README.md",
 )
 
 GENERATEURS = (
@@ -69,6 +70,7 @@ GENERATEURS = (
     "scripts/lean/lean_material_map.py",
     "scripts/lean/lean_series_maturity.py",
     "scripts/lean/notebook_lake_map.py",
+    "scripts/lean/lean_gametheory_lakes.py",
 )
 
 ORGANES = (

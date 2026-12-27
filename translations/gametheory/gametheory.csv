@@ -42103,10 +42103,10 @@ La figure ci-dessus synthétise les **deux lectures complémentaires** de la con
 - **J (rouge) et K (vert) restent sous leur étoile** : le bluff du membre choisi (J) et le value bet systématique (K) sont des **mélanges et stratégies extrêmes** que CFR n'approche que lentement (cf. tableau précédent : J ≈ 0,22 vs 0,33, K ≈ 0,67 vs 1,0).
 
 **Pourquoi cela suffit néanmoins.** CFR n'a pas besoin d'atteindre une stratégie exacte pour être **exploitable à ε près** : la garantie porte sur la stratégie moyenne, avec un regret moyen en $O(1/\sqrt{T})$. La valeur du jeu est unique, mais la stratégie d'équilibre ne l'est pas — l'écart de J se lit comme un écart au membre $\alpha = 1/3$ choisi, pas comme un déficit de convergence. C'est ce mécanisme que les **variantes de CFR** (section suivante — CFR+, MCCFR) cherchent à accélérer.",,,,,,,,3cedfd5114553927,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-CSharp.ipynb,3da4ed0a,markdown,fr,03ac7c18f0f1301c,"## 7. Tranche 2 : verification croisee avec MathNet.Numerics (moteur SOTA .NET)
+MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-CSharp.ipynb,3da4ed0a,markdown,fr,99c5d875a8b735a1,"## 7. Tranche 2 : verification croisee avec MathNet.Numerics (moteur SOTA .NET)
 
 La tranche 1 a reimplemente tout from-scratch (BCL pur). Cette **tranche 2** branche le
-**moteur SOTA .NET `MathNet.Numerics`** (deja en service dans Infer-07-TrueSkill) pour
+**moteur SOTA .NET `MathNet.Numerics`** (deja en service dans Infer-07-TrueSkill-CSharp) pour
 verifier que nos integrations et optimisations from-scratch coincident avec une
 bibliotheque de production.
 
@@ -42124,7 +42124,7 @@ Deux experiences concretes du jumeau Python sont reprises :
 
 La comparaison **vecteur-a-vecteur** (pas des constantes attendues) est le gabarit exige
 pour tout nouveau pont SOTA (#11058) : elle reste valide quand le jeu n'a pas de formule
-close.",,,,,,,,03ac7c18f0f1301c,,,,,,,,,,,,,,,
+close.",,,,,,,,99c5d875a8b735a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-CSharp.ipynb,eeaf9aa5,code,fr,a23f68b00de491a7,"// --- Tranche 2 : integration ODE avec MathNet.Numerics (moteur SOTA) ---
 // Experience 1 : la dynamique fermee du jeu LQ en feedback Nash (cellule 11),
 // integree par MathNet RungeKutta.FourthOrder et comparee a notre RK4 from-scratch.

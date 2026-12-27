@@ -12,7 +12,7 @@ name: Markdown claims anchored to previous output (advisory)
 # the sibling detectors run as steps of THIS job rather than as their own
 # workflows -- same trigger, same markdown-vs-output join, so one checkout and
 # one report per detector instead of three self-hosted checkouts per PR:
-#   - scripts/check_factual_mislabel.py: a markdown entity count or tuple
+#   - scripts/ci/check_factual_mislabel.py: a markdown entity count or tuple
 #     formula CONTRADICTED by the committed stream of the adjacent code cell
 #     (typically copied from a twin notebook whose data differs).
 #   - scripts/check_listing_coherence.py (#23394): a markdown table that
@@ -234,7 +234,7 @@ jobs:
             echo "trunc_note=Couverture partielle: $TOTAL notebooks changed, only the first ${#CHANGED[@]} were scanned." >> "$GITHUB_OUTPUT"
             echo "::notice::factual-mislabel: $TOTAL notebooks changed, only the first ${#CHANGED[@]} were scanned (scan borne)." >> "$GITHUB_STEP_SUMMARY"
           fi
-          python scripts/check_factual_mislabel.py --json "${CHANGED[@]}" \
+          python scripts/ci/check_factual_mislabel.py --json "${CHANGED[@]}" \
             > /tmp/factual-mislabel.json 2> /tmp/factual-mislabel.err
           rc=$?
           echo "exit=$rc" >> "$GITHUB_OUTPUT"
@@ -273,7 +273,7 @@ jobs:
           ${{ steps.mislabel.outputs.trunc_note }}
 
           Scope = notebooks CHANGED in this PR, not the whole corpus. The `factual-mislabel-report` run artifact holds the structured JSON.
-          Rationale: pure ABSENCE of a claimed value is the sibling stale-claim detector's job; this one only reports CONTRADICTIONS between an adjacent code cell's stream and the markdown that describes it. See `python scripts/check_factual_mislabel.py --help`.
+          Rationale: pure ABSENCE of a claimed value is the sibling stale-claim detector's job; this one only reports CONTRADICTIONS between an adjacent code cell's stream and the markdown that describes it. See `python scripts/ci/check_factual_mislabel.py --help`.
           EOF
             python3 scripts/ci/advisory_sticky.py --pr "$PR" --organ factual-mislabel-advisory --body-file /tmp/advisory_body.md
           fi

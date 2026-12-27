@@ -33,7 +33,7 @@ les précédentes — le contrôle est le même, et il est vert.
 | `lean_game_defs_ext` | v4.35.0 | 0 | 29 (15 FR + 14 `_en`) | COMPLET |
 | `minimax_lean` | v4.33.0 | 0 | ZeroSum + Concavity + SionApplication (+ `_en`) | COMPLET |
 | `assignment_lean` | v4.33.0 | 0 | Definitions / Duality / KuhnMunkres / Optimality (+ `_en`) | COMPLET (#12598) |
-| `asymmetric_information_lean` | v4.33.0 | 0 | Lemons / Signaling / Screening / MiyazakiWilson / BayesianLink (+ `_en`) | COMPLET (Epic #12844) |
+| `asymmetric_information_lean` | v4.35.0 | 0 | Lemons / Signaling / Screening / MiyazakiWilson / BayesianLink (+ `_en`) | COMPLET (Epic #12844) |
 | `SocialChoice/social_choice_lean_peters` | v4.32.1 | 0 | PetersTour (+ `_en`) + ApprovalDefs/Core/Pareto/Quota/Consensus/Payment (14 `.lean` FR+EN) | Tour de référence + core d'approbation (#17988) |
 | `conway_cgt_lean` | v4.31.0-rc2 | 0 | CGTTour (+ `_en`) | Tour de référence |
 
@@ -353,7 +353,7 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 
 **Objectif** : formaliser les modèles fondateurs de l'asymétrie d'information — compagnon des notebooks GT-17. Epic #12844 (première livraison, portée bornée conforme à l'audit canonique c.475).
 
-**Toolchain** : v4.33.0 | **Dépendances** : Lean core + `lean_game_defs_ext.Bayesian` (sans dépendance Mathlib)
+**Toolchain** : v4.35.0 | **Dépendances** : Lean core + `lean_game_defs_ext.Bayesian` (sans dépendance Mathlib)
 
 | Fichier (FR + jumeau `_en`) | sorry | Description |
 |---------------------------|-------|-------------|

@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: 65b899a26efdd87bd8182fdb65eaf79a47f7b4f1
+csharp_sha: 39e5e480dd57dc9d4602d97c163c8ee796e910c3
+content_python_sha: 628adbe1f402139943fbc5393c133a8b84103b719eca6eaed2934519a399147e
+content_csharp_sha: afb480be7f7b4b2f09f86123df5fe7472d77de8eb71df7f24b6cf539d7d0246b
+reason: 'Relecture de la réponse C# et du carnet Python : correction de vocabulaire
+  et distinction pureté/purification, sans changement de code ni de sortie ; seule
+  l''édition C# a changé.'
+audit_kind: manual

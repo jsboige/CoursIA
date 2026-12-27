@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 3f72dd821a3c0c1392e7357970749c5ffd3dc979
+content_python_sha: 43309f599e1077539713449e1c388ec6135a7ff3fc0ab754d83d9a746987bf29
+rust_sha: c4b02b1227d84e0a560fdaa7a289addb9abd4cf2
+content_rust_sha: 9800b5468241d24f66a0afa3cad4b927fe321bc815869601c4a79b9646eb0872
+reason: Retouches de relecture côté Rust seul (cellules markdown 0, 14, 19, 28 et
+  29) ; code, sorties et carnet Python inchangés par ces retouches. Cellules modifiées
+  relues par la lane (agent), pas par un humain.
+audit_kind: manual

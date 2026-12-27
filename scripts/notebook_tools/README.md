@@ -319,8 +319,8 @@ la OU `detect_accent_stripping.py` est aveugle. Le registre #2876 a
 restaure les accents dans le texte mais la cure regex `\b(mot)\b`
 touche aussi les cibles de liens, ce qui casse silencieusement le
 lien resolu (exemple canonique : un lien markdown vers un notebook
-de la serie `Infer-09-Model-Selection.ipynb` perd son `e` majuscule
-en cure, devient `Infer-09-Model-sélection.ipynb`, et le lien ne
+de la serie `Infer-09-Model-Selection-CSharp.ipynb` perd son `e` majuscule
+en cure, devient `Infer-09-Model-sélection-CSharp.ipynb`, et le lien ne
 resout plus sur disque).
 
 Methode (deterministe, zero ML) :
@@ -856,6 +856,16 @@ ressource est requise, sans identifier un fournisseur ou une clé API. Les
 prérequis pédagogiques ne sont affichés que s'ils existent explicitement dans
 l'export ; l'absence de déclaration est rendue comme « non renseignée », pas
 comme un graphe complet sans prérequis.
+
+La durée est portée deux fois (#32111) : `cursus:estimatedDuration` reste le
+libellé français affiché (`15min`, `1h30`, …) et `cursus:estimatedDurationMinutes`
+en donne la valeur en minutes entières (`xsd:integer`, au moins 1) pour qu'un
+`ORDER BY` ou un filtre comparent des nombres — sur le libellé, `15min` se trie
+avant `1h`. Les formes SHACL lient les deux propriétés (`sh:xone`, #33370) : un
+carnet porte le libellé et les minutes, ou ni l'un ni l'autre. Le catalogue ne
+connaît pas de durée au-delà de `2h` : `2h+` y est une borne inférieure et
+s'exporte en `120` minutes — un carnet de plus de deux heures n'est donc pas
+distingué d'un carnet de deux heures exactement.
 
 Les deux axes de qualification du cursus suivent la même règle (#29007) :
 `difficulte` (`D1` à `D4`) et `recherche` (`R0` à `R3`) sont deux échelles

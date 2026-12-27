@@ -7,9 +7,10 @@ content_csharp_sha: 7a5bd71ee51454899a48fa5255cf671c1692a895664813978abd91abdfd1
 rust_sha: e6690ea6fd258b3e76ccce0ee0d5458ac6a6744c
 content_rust_sha: 216822677fdf4e98165e2e23a6a244900513b251f6fa97c4cbede8ec23f8d010
 reason: 'cote C# seul edite, markdown seul -- la premiere cellule du jumeau C# porte
-  desormais le socle et la duree de seance que son jumeau Python declare deja dans
-  sa premiere cellule (alignement du parcours .NET sur le parcours Python, aucune
-  divergence nouvelle) ; 0 cellule de code touchee, execution_count et sorties inchanges
+  desormais le socle (la duree etait deja declaree) ; alignement du parcours .NET
+  sur le parcours Python (le jumeau Python declare deja socle et duree dans sa
+  premiere cellule), aucune
+  divergence nouvelle ; 0 cellule de code touchee, execution_count et sorties inchanges
   (exception C.2 markdown-only, pas de re-execution due). Attestation refaite apres
   le commit de contenu (cf #8957).'
 audit_kind: manual

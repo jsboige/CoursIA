@@ -3,6 +3,10 @@
   python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb
   parity_level: native-both
+  engines:
+    python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+  implementation_independence: same-engine
   known_differences:
     - "Credit de la source 2026-12-12 (#19278, PR #31779, lane myia-po-2024:CoursIA-3) : cellules markdown seules, les deux cotes (Python, C#) : une section Source credite le livre-ancrage de la serie (Yurichev, SAT/SMT by Example, edition du 12 fevrier 2023, chapitres et pages cites, chemin de la copie archivee au gisement). Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges."
     - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 30 cellules de chaque cote dont 11 de code, 19 titres, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."

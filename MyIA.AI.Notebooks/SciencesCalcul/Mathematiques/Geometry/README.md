@@ -4,13 +4,13 @@ La série **Geometry** applique le raisonnement symbolique aux théorèmes de g�
 
 Le programme est **gradué** : chaque notebook principal ne suppose que ce qui le précède, un même théorème fil rouge (le milieu de l'hypoténuse équidistant des trois sommets) est traversé par les méthodes successives, et les résultats de recherche restent dans les accrétions `b` — le chemin principal se lit sans ouvrir de lettre. Cadre complet : Epic #17544.
 
-**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/).
+**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/) ; jumeau C# : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb).
 
 ## Le programme
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 00 | [Lean-38 — L'escalier d'entrée](Lean-38-Capstone-Geometry-Lean-Python.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
+| 00 | [Lean-38 — L'escalier d'entrée](Lean-38-Capstone-Geometry-Lean-Python.ipynb) · [jumeau C#](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
 | 01 | [Geometry-01-From-Figure-To-Equation-Python.ipynb](Geometry-01-From-Figure-To-Equation-Python.ipynb) | Coordonnées, hypothèses et conclusion en polynômes ; vérification numérique sur des figures aléatoires, ses limites comme preuve, Schwartz–Zippel et la preuve probabiliste. Livré. | Découverte | — |
 | 02 | [Geometry-02-From-Equation-To-Proof-Python.ipynb](Geometry-02-From-Equation-To-Proof-Python.ipynb) | Idéal engendré par les hypothèses, appartenance, bases de Gröbner (`sympy.groebner`) et conditions de non-dégénérescence. Livré (#17588). | Licence | [02b](#autour-de-02) |
 | 03 | [Geometry-03-Wu-Method-Python.ipynb](Geometry-03-Wu-Method-Python.ipynb) · [jumeau C# BCL-only](Geometry-03-Wu-Method-CSharp.ipynb) | Pseudo-division, ensemble caractéristique (basic-set de Chou), test de Wu, non-dégénérescences auto-générées ; vérification croisée Gröbner (Rabinowitsch), fil rouge (milieu de l'hypoténuse), Ceva et témoin négatif (un énoncé faux rejeté). Le jumeau C# réimplémente ces calculs avec rationnels exacts et polynômes creux BCL, puis exécute les mêmes assertions géométriques. Python livré (#17511) ; jumeau C# ajouté par #30817. | Licence | [03b](#autour-de-03) |
@@ -33,11 +33,11 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 
 ### Autour de 03
 
-[Geometry-03b-Ritt-Decomposition-Python.ipynb](Geometry-03b-Ritt-Decomposition-Python.ipynb) prolonge la méthode par le théorème du papillon : la conclusion est un quotient, scission de Ritt, bord dégénéré où l'énoncé est **muet** et non faux, contrôle sur 400 figures. Accrétion de 03, public Licence, livrée (#17511).
+[Geometry-03b-Ritt-Decomposition-Python.ipynb](Geometry-03b-Ritt-Decomposition-Python.ipynb) prolonge la méthode par le théorème du papillon : la conclusion est un quotient, scission de Ritt, bord dégénéré où l'énoncé est **muet** et non faux, contrôle sur 400 figures. Accrétion de 03, public Licence, livrée (#17511). [Version C#](Geometry-03b-Ritt-Decomposition-CSharp.ipynb) : pont Python.NET vers SymPy. Accrétion C# « from scratch », réécrite sans bibliothèque : [Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb](Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb).
 
 ### Autour de 04
 
-[Geometry-04b-IMO-AG-30-Python.ipynb](Geometry-04b-IMO-AG-30-Python.ipynb) confronte DD + AR au benchmark IMO-AG-30 (Sinha et al. 2024), puis prouve en entier **IMO 2008 P1 — un des deux problèmes que seul Wu résout** (six points, cercle centré au circoncentre, 0,3 s). Il réduit le littéral `CYCLIC` du benchmark par la même chaîne, mesure la frontière du langage DD, rejette trois fois un énoncé faux et démontre le proposeur neuronal à échelle de jouet. Accrétion de 04, public Recherche, livrée.
+[Geometry-04b-IMO-AG-30-Python.ipynb](Geometry-04b-IMO-AG-30-Python.ipynb) · [jumeau C# BCL-only](Geometry-04b-IMO-AG-30-CSharp.ipynb) confronte DD + AR au benchmark IMO-AG-30 (Sinha et al. 2024), puis prouve en entier **IMO 2008 P1 — un des deux problèmes que seul Wu résout** (six points, cercle centré au circoncentre, 0,3 s). Il réduit le littéral `CYCLIC` du benchmark par la même chaîne, mesure la frontière du langage DD, rejette trois fois un énoncé faux et démontre le proposeur neuronal à échelle de jouet. Accrétion de 04, public Recherche, livrée.
 
 ### Autour de 05
 

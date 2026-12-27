@@ -113,6 +113,27 @@ def _zone_vec(entry: dict, start: int, d_sae: int) -> np.ndarray:
     return v / ids.shape[0]
 
 
+def _trace_positions(prompts: dict, n: int, positions) -> list[int]:
+    """Rang, dans la trace, de chacune des ``n`` paires mesurees.
+
+    Une trace indexe ses prompts par le rang de la paire dans le banc complet.
+    Sans ``positions``, la liste des paires doit donc etre ce banc complet : un
+    sous-ensemble lirait les ``n`` premieres paires a la place des siennes.
+    """
+    n_trace = sum(1 for set_name, _ in prompts if set_name == "humour")
+    if positions is None:
+        if n != n_trace:
+            raise ValueError(
+                f"{n} paires pour une trace qui en porte {n_trace} : passer "
+                "positions= (le rang de chaque paire dans la trace)"
+            )
+        return list(range(n))
+    positions = [int(i) for i in positions]
+    if len(positions) != n:
+        raise ValueError(f"{len(positions)} positions pour {n} paires")
+    return positions
+
+
 def measure_humor_differential(
     traces_path: str | Path,
     pairs: list[dict[str, str]],
@@ -120,6 +141,7 @@ def measure_humor_differential(
     n_draws: int = 2048,
     seed: int = 42,
     with_null_max: bool = False,
+    positions: list[int] | None = None,
 ) -> dict[str, Any]:
     """Mesure pre-registree : delta_pair vs null croise + delta_ctrl + z features.
 
@@ -133,6 +155,9 @@ def measure_humor_differential(
     features au-dela de 3 sigma par tirage ; ``z_max_observed``). Elles ne
     consomment pas de tirage supplementaire : elles sont lues dans le tableau
     de null deja calcule. Le role est decrit dans ``summarize_global_max_null``.
+
+    ``positions`` donne le rang de chaque paire de ``pairs`` dans la trace ; il
+    est obligatoire des que ``pairs`` n'est pas le banc complet de la trace.
     """
     from .sae_traces import load_traces
 
@@ -140,7 +165,7 @@ def measure_humor_differential(
     d_sae = int(tr["meta"]["d_sae"])
     n = len(pairs)
     zones = {"humour": [], "unfun": [], "ctrl_edit": []}
-    for i in range(n):
+    for i in _trace_positions(tr["prompts"], n, positions):
         eh = tr["prompts"][("humour", i)]
         eu = tr["prompts"][("unfun", i)]
         ec = tr["prompts"][("ctrl_edit", i)]

@@ -3,7 +3,12 @@
 # Correspondance par index de cellule : le carnet Rust garde les 67 cellules
 # que portait le Python avant #34306 ; les cellules 64 à 66 ajoutées depuis
 # (règle sue_de_coq) suivent la dernière cellule comparée (62) et ne décalent
-# aucun index. Chaque cellule qui imprime est comparée en égalité
+# aucun index. Depuis #34696 (section 11 branchée sur trace_document et
+# rule_purity, Python seul), le Python insère 6 cellules : 3 après sa
+# cellule 61 et 3 après sa cellule 63 de main. Sa cellule de mesure de
+# couverture (62 côté Rust) est donc à l'index 65 côté Python ; les cellules
+# 64 à 66 de main passent à 70 à 72 côté Python et ne sont pas comparées.
+# Chaque cellule qui imprime est comparée en égalité
 # stricte du texte. Les cellules 29, 31 et 37 impriment des durées murales :
 # elles sont découpées, et les durées ne servent que d'ancres en présence.
 - name: "Sudoku-08-HumanStrategies"
@@ -613,12 +618,12 @@
         csharp:
           absent: "Le carnet C# (49 cellules) n'a pas la structure de cellules du jumeau Python (67) : aucune cellule alignée, côté déclaré absent ; la comparaison porte sur Python et Rust."
     - id: c62_text
-      description: "Sortie de la cellule 62, texte identique au jumeau Python"
+      description: "Sortie de la cellule 62 cote Rust (65 cote Python depuis #34696), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 62
+          cell: 65
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

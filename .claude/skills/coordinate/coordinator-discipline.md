@@ -21,7 +21,7 @@ Mandat user 2026-09-11. Section **nommee, pas numerotee** : R1-R6 sont reference
 Mesures 1-2 par l'organe — `exit 1` = ne pas armer :
 
 ```bash
-python scripts/check_coordinator_identity.py --expect coordinator
+python scripts/ci/check_coordinator_identity.py --expect coordinator
 ```
 
 **La 3 n'est pas automatisable** (`uniqueness_measured: false`) : un `exit 0` dit « la lane est la bonne », **jamais** « il est sur d'armer `/coordinate` ». L'organe **retrograde en worker** (fail-CLOSED) un clone jumeau mais ne tranche jamais l'unicite ([§2.6](../../../docs/reference/secrets-and-coord-detail.md#26-garde-didentite-de-lane--recit-arbitrage-et-pieges-2026-09-11)).

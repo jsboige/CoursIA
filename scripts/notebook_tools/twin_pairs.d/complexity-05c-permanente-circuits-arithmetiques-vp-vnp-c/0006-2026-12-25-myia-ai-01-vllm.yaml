@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: ded61253c1b6af7cbf1fc850b9616051dec95068
+csharp_sha: d1294b00d92e9195081f0b0cf193b40403ee29f8
+content_python_sha: 5310ef0e91296b2f2632e9759b0a3a4846b3e8528c928b4b88fc47e262a2c2fb
+content_csharp_sha: 8bc48ac803500d227b265a42d1bba6e35571c578ff5b0ad8c2bed4f746472c9e
+rust_sha: ea440f20ef7526c505cd0b16ba74850bf374469a
+content_rust_sha: 0d64d7127133ddcd93366b1d7d9c4bc208125a693c42055eb565cafdd9c6711f
+reason: 'relu les deux carnets : cellule 35, les pieges de signe se voient sur une
+  matrice 2x2 symetrique et l''identite 3x3 ; jumeau Rust inchange'
+audit_kind: manual

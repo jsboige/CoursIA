@@ -20,6 +20,7 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb"
   ],
@@ -135,8 +136,16 @@
     },
     {
       "level": "notebook",
-      "path": "SciencesCalcul/Mathematiques/Geometry/capstone-38",
+      "path": "SciencesCalcul/Mathematiques/Geometry/05b",
       "decimal_path": "1.2.3.12",
+      "depth": 3,
+      "label_fr": "La largeur moyenne : le prix d'un bit partagé devient une longueur — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Geometry/capstone-38",
+      "decimal_path": "1.2.3.13",
       "depth": 3,
       "label_fr": "Capstone Geometry — l'escalier d'entrée, de la figure au noyau — Python",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb"
@@ -144,7 +153,7 @@
     {
       "level": "notebook",
       "path": "SciencesCalcul/Mathematiques/Geometry/capstone-38-CSharp",
-      "decimal_path": "1.2.3.13",
+      "decimal_path": "1.2.3.14",
       "depth": 3,
       "label_fr": "Capstone Geometry — l'escalier d'entrée, de la figure au noyau — C#",
       "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-CSharp.ipynb"
@@ -2392,6 +2401,314 @@
           "kind": "close"
         }
       ]
+    },
+    {
+      "id": "5a49ef8a-25d2-578d-8d82-7f2ef0363384",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage",
+      "decimal_path": "10",
+      "depth": 0,
+      "label_fr": "La largeur moyenne : le prix d'un bit partagé devient une longueur",
+      "label_en": "Mean width: the price of a shared bit becomes a length",
+      "definition_fr": "Un point spectral attribue à un tenseur un nombre positif ; le preprint « Euclidean geometry in the asymptotic spectrum of tensors » (p. 25, théorème 5.3) énonce que le prix d'une étiquette binaire partagée par un ensemble de sites est la largeur moyenne de leur enveloppe convexe. Le carnet construit cette géométrie — sites, enveloppe exacte, fonction de support, trois routes vers la largeur moyenne, bornes, restriction et somme directe — et dit ce qu'il ne prouve pas.",
+      "definition_en": "A spectral point assigns a positive number to a tensor; the preprint \"Euclidean geometry in the asymptotic spectrum of tensors\" (p. 25, theorem 5.3) states that the price of a binary label shared by a set of sites is the mean width of their convex hull. The notebook builds that geometry — sites, exact hull, support function, three routes to the mean width, bounds, restriction and direct sum — and states what it does not prove.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "216ab3c7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "5890c2f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "61889f49"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "ec20f428"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "feb84deb"
+        }
+      ],
+      "prerequisites": [
+        "98a75e67-6092-5c33-a207-8535f1f4300a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "815e31c9-8b09-59aa-9d40-808fe27b7651",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/les-sites-sont-des-points",
+      "decimal_path": "10.1",
+      "depth": 1,
+      "label_fr": "Les sites sont des points : restriction et somme directe",
+      "label_en": "Sites are points: restriction and direct sum",
+      "definition_fr": "Le preprint place les indices d'un tenseur dans un espace euclidien : un site est un point, une famille de sites est un nuage. La restriction garde une partie des sites ; la somme directe juxtapose deux blocs — c'est F qui s'ajoute, F(X ⊕ Y) = F(X) + F(Y), donc le prix H = log₂ F s'ajoute sur le produit tensoriel et pas sur la somme directe. Deux familles servent ensuite : une à coordonnées entières (calcul exact) et un tirage semé.",
+      "definition_en": "The preprint places the indices of a tensor in a Euclidean space: a site is a point, a family of sites is a point cloud. Restriction keeps part of the sites; the direct sum juxtaposes two blocks — F adds, F(X ⊕ Y) = F(X) + F(Y), so the price H = log₂ F adds on the tensor product, not on the direct sum. Two families are then used: one with integer coordinates (exact computation) and a seeded draw.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "61889f49"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "7051beea"
+        }
+      ],
+      "prerequisites": [
+        "5a49ef8a-25d2-578d-8d82-7f2ef0363384"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e39e6f12-22d5-50c0-825f-9399bbb0b37d",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/enveloppe-convexe-arithmetique-exacte",
+      "decimal_path": "10.2",
+      "depth": 1,
+      "label_fr": "L'enveloppe convexe en arithmétique exacte",
+      "label_en": "The convex hull in exact arithmetic",
+      "definition_fr": "L'enveloppe convexe est le plus petit polygone convexe qui contient le nuage. La chaîne monotone la construit par tri et empilement, en testant l'orientation par un produit vectoriel en Fraction : un tri exact, sans arbitrage de précision. Les points colinéaires intermédiaires sont retirés, l'enveloppe garde les sommets extrêmes.",
+      "definition_en": "The convex hull is the smallest convex polygon containing the cloud. The monotone chain builds it by sorting and stacking, testing orientation with a cross product over Fraction: an exact test, with no floating-point tie-breaking. Intermediate collinear points are dropped, the hull keeps the extreme vertices.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "87e942dd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "6f0119a1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "f2b4edfd"
+        }
+      ],
+      "prerequisites": [
+        "815e31c9-8b09-59aa-9d40-808fe27b7651"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8d6536b0-d365-5326-9f30-12e05fba524e",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/fonction-de-support-et-largeur",
+      "decimal_path": "10.3",
+      "depth": 1,
+      "label_fr": "La fonction de support et la largeur d'un convexe",
+      "label_en": "The support function and the width of a convex body",
+      "definition_fr": "La fonction de support s_K(u) = max ⟨u, x⟩ sur K décrit un convexe plan ; sur un polygone, le maximum est atteint en un sommet et se calcule exactement. La largeur w_K(u) = s_K(u) + s_K(−u) est homogène de degré 1 et ne dépend de u que par sa direction. Deux propriétés servent ensuite : la monotonie pour l'inclusion, et le fait que s_K ne dépend que de l'enveloppe.",
+      "definition_en": "The support function s_K(u) = max ⟨u, x⟩ over K describes a planar convex body; on a polygon the maximum is attained at a vertex and is computed exactly. The width w_K(u) = s_K(u) + s_K(−u) is homogeneous of degree 1 and depends on u only through its direction. Two properties serve next: monotonicity under inclusion, and the fact that s_K depends only on the hull.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "56ca88ab"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "4c4b340b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "5712340a"
+        }
+      ],
+      "prerequisites": [
+        "e39e6f12-22d5-50c0-825f-9399bbb0b37d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "caeeab9b-e368-5f8b-ad52-030f3415661a",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/largeur-moyenne-cauchy-et-normalisation",
+      "decimal_path": "10.4",
+      "depth": 1,
+      "label_fr": "La largeur moyenne : formule de Cauchy et normalisation",
+      "label_en": "Mean width: Cauchy's formula and normalization",
+      "definition_fr": "Le preprint définit W(K) = √(2π) · E[s_K(G)] pour G gaussienne isotrope, avec une normalisation choisie pour qu'un segment ait pour largeur moyenne sa longueur. En dimension 2, la formule de Cauchy donne W(K) = ½ per(K) pour tout polygone convexe. La convention diffère de la largeur moyenne classique per(K)/π par un facteur π/2 : un disque de rayon r a pour W la valeur πr, et non 2r. Les trois contrôles (segment, triangle 3-4-5, disque) vérifient la convention.",
+      "definition_en": "The preprint defines W(K) = √(2π) · E[s_K(G)] for an isotropic Gaussian G, with a normalization chosen so that a segment has mean width equal to its length. In dimension 2, Cauchy's formula gives W(K) = ½ per(K) for every convex polygon. The convention differs from the classical mean width per(K)/π by a factor π/2: a disc of radius r has W = πr, not 2r. The three controls (segment, 3-4-5 triangle, disc) verify the convention.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "f188c293"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "0b53e6eb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "ad1d16ab"
+        }
+      ],
+      "prerequisites": [
+        "8d6536b0-d365-5326-9f30-12e05fba524e"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9f60536b-8bf4-5fc5-ac85-c31118575abc",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/trois-routes-independantes-vers-la-largeur",
+      "decimal_path": "10.5",
+      "depth": 1,
+      "label_fr": "Trois routes indépendantes vers la même largeur",
+      "label_en": "Three independent routes to the same width",
+      "definition_fr": "La largeur moyenne de la famille exacte est calculée par trois voies : le périmètre en arithmétique symbolique exacte (sympy) puis W = ½ per ; la quadrature de la fonction de support sur les directions ; l'estimateur gaussien du preprint. La voie exacte porte des radicaux (W = 4 + √5 + √2/2) ; les deux estimations numériques s'en approchent à moins de 10⁻² en relatif. L'accord des trois montre que la longueur est un invariant géométrique du nuage, pas un artefact du calcul spectral.",
+      "definition_en": "The mean width of the exact family is computed along three routes: the perimeter in exact symbolic arithmetic (sympy), then W = ½ per; quadrature of the support function over directions; the Gaussian estimator of the preprint. The exact route carries radicals (W = 4 + √5 + √2/2); the two numerical estimates come within 10⁻² relative. Their agreement shows the length is a geometric invariant of the cloud, not an artefact of the spectral computation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "9463699c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "775691a8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "518c1978"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "9c31c06e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "44efe141"
+        }
+      ],
+      "prerequisites": [
+        "caeeab9b-e368-5f8b-ad52-030f3415661a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "bd79780c-619b-55f0-b9a2-20ad3e0805d6",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/convergence-des-estimateurs",
+      "decimal_path": "10.6",
+      "depth": 1,
+      "label_fr": "Convergence des estimateurs : n^{-1/2} contre n^{-2}",
+      "label_en": "Estimator convergence: n^{-1/2} against n^{-2}",
+      "definition_fr": "L'estimateur gaussien converge au rythme d'un échantillonnage (pente mesurée −0,53 pour n^{-1/2} attendu), la quadrature déterministe beaucoup plus vite (pente −1,96 pour n^{-2} attendu). Les pentes sont ajustées sur des écarts moyennés sur dix graines : l'ordre de convergence est mesuré, pas le bruit d'un tirage.",
+      "definition_en": "The Gaussian estimator converges at the sampling rate (measured slope −0.53 against n^{-1/2} expected), the deterministic quadrature much faster (slope −1.96 against n^{-2} expected). Slopes are fitted on errors averaged over ten seeds: the order of convergence is measured, not the noise of one draw.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "0ea84e46"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "b1e352f3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "0de0e31b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "1dda2371"
+        }
+      ],
+      "prerequisites": [
+        "caeeab9b-e368-5f8b-ad52-030f3415661a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "c10143fa-c56e-5df4-b1e7-f61b478d8f93",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/theoreme-5-3-cite-et-bornes",
+      "decimal_path": "10.7",
+      "depth": 1,
+      "label_fr": "Le théorème 5.3 cité, et les bornes qui l'encadrent",
+      "label_en": "Cited theorem 5.3, and the bounds around it",
+      "definition_fr": "L'énoncé δ(V) = W(V) du théorème 5.3 (p. 25) est CITÉ sur la copie archivée, pas démontré ici. Deux conséquences se mesurent sans le théorème : la borne inférieure diam(S) ≤ δ(S) et la borne supérieure par la somme des distances sur un arbre couvrant. Sur les familles tirées, les deux bornes tiennent chaque fois ; l'égalité elle-même reste un énoncé lu.",
+      "definition_en": "The statement δ(V) = W(V) of theorem 5.3 (p. 25) is CITED from the archived copy, not proved here. Two consequences are measured without the theorem: the lower bound diam(S) ≤ δ(S) and the upper bound by the sum of distances over a spanning tree. On the drawn families both bounds hold every time; the equality itself remains a read statement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "ec20f428"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "43bcdb19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "b9bcf6f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "af2862c8"
+        }
+      ],
+      "prerequisites": [
+        "caeeab9b-e368-5f8b-ad52-030f3415661a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8b09ddb6-7a11-5432-82e5-d9478c383c32",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/restriction-site-interieur-et-somme-directe",
+      "decimal_path": "10.8",
+      "depth": 1,
+      "label_fr": "Restriction, site intérieur et somme directe : ce que la géométrie ne dit pas",
+      "label_en": "Restriction, interior site and direct sum: what the geometry does not say",
+      "definition_fr": "La restriction abaisse la largeur moyenne : l'enveloppe d'une sous-famille est contenue dans celle de la famille. Un site ajouté à l'intérieur de l'enveloppe ne change rien, la fonction de support ne dépend que de l'enveloppe. La somme directe ne se lit pas comme l'enveloppe de l'union : W(A) = W(B) = 6 et leur somme vaut 12, quand l'enveloppe de A ∪ B a pour largeur moyenne 106 — l'écart vient de la distance entre les blocs.",
+      "definition_en": "Restriction lowers the mean width: the hull of a subfamily is contained in that of the family. A site added inside the hull changes nothing, since the support function depends only on the hull. The direct sum does not read as the hull of the union: W(A) = W(B) = 6 and their sum is 12, while the hull of A ∪ B has mean width 106 — the gap comes from the distance between the blocks.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "7baf99c0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "d042691e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "1466482e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "e158a78d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "c540751b"
+        }
+      ],
+      "prerequisites": [
+        "caeeab9b-e368-5f8b-ad52-030f3415661a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "faa94c2d-5052-56a3-a283-9ebe2a9ee0e6",
+      "path": "sciencescalcul/largeur-moyenne-prix-dun-bit-partage/deux-capacites-homonymes",
+      "decimal_path": "10.9",
+      "depth": 1,
+      "label_fr": "Deux « capacités » homonymes : le défaut de croissance du lac Lean",
+      "label_en": "Two homonymous \"capacities\": the growth defect of the Lean lake",
+      "definition_fr": "Le mot capacité désigne deux objets distincts : dans le preprint, un nombre entre 1 et le rang tensoriel qui mesure la longueur d'une décomposition ; dans le lac Lean gkdim_lean (GKdim/Defect.lean), la capacité d'un sous-espace U est le plus petit défaut de croissance dim(S · W) − dim(W) parmi les W qui contiennent U. Le fichier source est lu directement ; les deux notions ne sont pas identifiées.",
+      "definition_en": "The word capacity names two distinct objects: in the preprint, a number between 1 and the tensor rank measuring the length of a decomposition; in the Lean lake gkdim_lean (GKdim/Defect.lean), the capacity of a subspace U is the least growth defect dim(S · W) − dim(W) over the W containing U. The source file is read directly; the two notions are not identified.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "d139a1f5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "bdcf8d9c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-05b-Largeur-Moyenne-Python.ipynb",
+          "cell_id": "c527f7ba"
+        }
+      ],
+      "prerequisites": [
+        "5a49ef8a-25d2-578d-8d82-7f2ef0363384"
+      ],
+      "matches": []
     }
   ]
 }

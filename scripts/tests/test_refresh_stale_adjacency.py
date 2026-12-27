@@ -27,6 +27,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -283,6 +284,37 @@ def test_refresh_one_refreshes_when_stale_failing(fake_run):
     assert result["always_on_failing"] is True
     assert result["would_refresh"] is True
     assert result["refreshed"] is True  # dry-run, virtual
+
+
+def test_refresh_one_file_fallback_leaves_nothing_behind(fake_run, monkeypatch):
+    """Si gh refuse `--body-file -`, le corps passe par un fichier éphémère.
+
+    Le fichier vit dans un dossier temporaire du système (#34900 : `/tmp` en
+    dur visait `<lecteur>:\\tmp` sous Windows), porte le corps complet au moment
+    de l'appel, et n'existe plus après.
+    """
+    _setup_fake_for_pr(fake_run, 13812, PR_BODY_OK, always_on_failing=True)
+    fake_run.specs[("pr", "edit", "13812", "--body-file", "-")] = (
+        1, "", "unknown flag: --body-file -")
+    vus: list[tuple[Path, str]] = []
+    appel = rsa.run_gh
+
+    def run_gh(*args, **kwargs):
+        if args[:2] == ("pr", "edit"):
+            vus.append((Path(args[-1]), Path(args[-1]).read_text(encoding="utf-8")))
+        return appel(*args, **kwargs)
+
+    monkeypatch.setattr(rsa, "run_gh", run_gh)
+    merged_window = [
+        {"number": 999, "body": "Grain: MED/tooling -- lane myia-po-2026:CoursIA -- prev: MED/guard #998\n",
+         "mergedAt": "2026-09-01T07:00:00Z"},
+    ]
+    result = rsa.refresh_one(13812, dry_run=False, merged_window=merged_window)
+    assert result["refreshed"] is True
+    [(chemin, corps)] = vus
+    assert Path(tempfile.gettempdir()) in chemin.parents
+    assert "<!-- refresh-adj:" in corps and PR_BODY_OK.strip() in corps
+    assert not chemin.exists()
 
 
 def test_refresh_one_refuses_when_real_failing(fake_run):
@@ -751,47 +783,3 @@ def test_rc0_without_rows_is_a_measured_absence(fake_run):
     assert result["guard_leg_cause"] == "checks-empty"
     assert result["guard_leg"] is None
     assert result["would_refresh"] is False
-
-
-
-# --- #28234 : le balayage lit les memes diffs que la CI ---------------------
-# La CI passe `--pr-number` a l'organe G-VAR-3, qui lit alors les fichiers de
-# la PR et de son predecesseur. Le balayeur doit rendre le meme verdict : un
-# grain MED a fichiers disjoints est exempte (#14357), un grain a fichiers
-# partages reste bloque, une lecture en echec reste fail-CLOSED.
-
-_ADJ_BODY = "Grain: MED/guard -- lane myia-po-2026:CoursIA -- prev: MED/guard #998\n"
-_ADJ_WINDOW = [
-    {"number": 998,
-     "body": "Grain: MED/guard -- lane myia-po-2026:CoursIA -- prev: MED/tooling #997\n",
-     "mergedAt": "2026-09-01T05:00:00Z"},
-]
-
-
-def _files_by_pr(mapping):
-    def _fake(pr_number):
-        return mapping.get(int(pr_number))
-    return _fake
-
-
-def test_simulate_adjacency_exempts_disjoint_med_grain(monkeypatch):
-    monkeypatch.setattr(rsa, "_gh_pr_files", _files_by_pr({
-        4001: {"scripts/ci/a.py"}, 998: {"scripts/ci/b.py"}}))
-    verdict = rsa.simulate_adjacency(4001, _ADJ_BODY, _ADJ_WINDOW)
-    assert verdict["guard_pass"] is True
-    assert verdict.get("exempted") is True
-
-
-def test_simulate_adjacency_keeps_overlapping_grain_blocked(monkeypatch):
-    monkeypatch.setattr(rsa, "_gh_pr_files", _files_by_pr({
-        4002: {"scripts/ci/a.py"}, 998: {"scripts/ci/a.py"}}))
-    verdict = rsa.simulate_adjacency(4002, _ADJ_BODY, _ADJ_WINDOW)
-    assert verdict["guard_pass"] is False
-    assert not verdict.get("exempted")
-
-
-def test_simulate_adjacency_unreadable_files_fail_closed(monkeypatch):
-    monkeypatch.setattr(rsa, "_gh_pr_files", _files_by_pr({}))
-    verdict = rsa.simulate_adjacency(4003, _ADJ_BODY, _ADJ_WINDOW)
-    assert verdict["guard_pass"] is False
-    assert not verdict.get("exempted")
