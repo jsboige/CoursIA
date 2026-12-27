@@ -1106,7 +1106,7 @@ class TestUncoveredNotebooks:
     """Le residu de couverture ne doit PAS contenir un carnet que le generateur
     ecarte par construction : `uncovered_notebooks` et `git_tracked_notebooks`
     doivent partager le meme predicat d'exclusion. Le 2026-10-10, un carnet
-    hr-bloque (`Lean-12-Sensitivity-Theorem.ipynb`) rapporté ici faisait rougir
+    hr-bloque (`Lean-12-Sensitivity-Theorem-Lean-Python.ipynb`) rapporté ici faisait rougir
     en permanence la jambe `Smoke test` de `quarto-render-list-freshness.yml`.
     """
 
@@ -1123,7 +1123,7 @@ class TestUncoveredNotebooks:
 
     def test_hr_blocked_notebook_is_not_a_coverage_hole(self, monkeypatch):
         """Un carnet ecarte par la garde `---` sort du residu de couverture."""
-        hr_nb = "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb"
+        hr_nb = "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb"
         monkeypatch.setattr(rqr, "all_tracked_notebooks", lambda: [hr_nb])
         monkeypatch.setattr(rqr, "git_tracked_notebooks", lambda: [])
         monkeypatch.setattr(rqr, "has_hr_separator", lambda p: p == hr_nb)

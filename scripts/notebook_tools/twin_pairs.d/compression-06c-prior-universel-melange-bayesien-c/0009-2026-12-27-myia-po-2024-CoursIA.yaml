@@ -1,0 +1,14 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: f306362b5bdf9a11d24d7a46e850356ced8cfd11
+csharp_sha: f252de88150ffd5effdee227867d7e0de83c2efd
+content_python_sha: 67e1ed26a8947fc59e98477e1c9d90d54653e9f9aca04e557875582e613769a0
+content_csharp_sha: 451c5dece5457fe7e0d4ed13552994176f2544d5bea049e2cc9a8c91d789ab03
+reason: 'Relecture de premiere main des deux cotes apres la revue Hermes 6518515676
+  (P3-2) : seul le cote C# change -- cellule 33, question 4 : une phrase dit que les
+  deux ecarts sont ceux du tirage de ce carnet, le generateur de .NET ne reproduisant
+  pas la suite de random.Random a meme graine, et que le jumeau Python ecrit 0,000390
+  pour le premier. Variation asymetrique assumee : elle documente un ecart de tirage
+  deja mesure (section 6, graine 0, T = 10000), sans toucher au code ni aux sorties
+  ; l''ecart est inscrit au registre de la paire (known_differences).'
+audit_kind: manual
