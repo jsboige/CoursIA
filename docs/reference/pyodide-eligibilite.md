@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1750** carnets Python, **727** eligibles, **1023** refuses.
+Census : **1753** carnets Python, **728** eligibles, **1025** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -95,11 +95,11 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Fondations | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Geographie | 6 | 1 | 5 | 0 | 0 | 5 | 4 | 0 |
 | HumorDetection | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ICT-Series | 114 | 88 | 26 | 9 | 1 | 3 | 1 | 20 |
+| ICT-Series | 115 | 88 | 27 | 10 | 1 | 3 | 1 | 21 |
 | Image | 36 | 5 | 31 | 7 | 22 | 23 | 4 | 27 |
 | Infer | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Informatique | 86 | 69 | 17 | 3 | 0 | 1 | 8 | 8 |
-| Lean | 78 | 51 | 27 | 1 | 6 | 6 | 16 | 18 |
+| Informatique | 96 | 75 | 21 | 3 | 0 | 3 | 11 | 12 |
+| Lean | 69 | 45 | 24 | 1 | 6 | 4 | 14 | 16 |
 | ML-Training-Pipeline | 18 | 11 | 7 | 0 | 0 | 0 | 1 | 7 |
 | ML.Net | 15 | 12 | 3 | 1 | 0 | 0 | 2 | 2 |
 | Mathematiques | 99 | 90 | 9 | 0 | 0 | 1 | 4 | 6 |
@@ -118,7 +118,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
-| Physique | 64 | 51 | 13 | 10 | 0 | 0 | 4 | 2 |
+| Physique | 65 | 52 | 13 | 10 | 0 | 0 | 4 | 2 |
 | Planification-Oncologie | 2 | 0 | 2 | 2 | 0 | 0 | 2 | 2 |
 | Planners | 16 | 3 | 13 | 1 | 2 | 4 | 4 | 10 |
 | Plateformes-Conversationnelles | 28 | 8 | 20 | 0 | 19 | 18 | 2 | 17 |
@@ -160,8 +160,8 @@ par classe :
 
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
-| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 20 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 46 |
+| `dependance_locale` | un module de la serie a une dependance absente de la distribution | 19 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 47 |
 | `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 192 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
@@ -171,7 +171,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 974 | 727 |
+| Carnets eligibles | 975 | 728 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -403,6 +403,12 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-03-AutomatesPile-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-04-MachinesDeTuring-Python.ipynb` | Informatique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-05-TransducteursPonderes-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-Python.ipynb` | Informatique | python3-lean | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb` | Informatique | python3 | pandas==3.0.2 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Python.ipynb` | Informatique | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-13-Metamathematique-Empirique-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, networkx==3.6.1, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02-P-NP-Reduction-Python.ipynb` | Informatique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-02b-SAT-PhaseTransition-Python.ipynb` | Informatique | python3 | matplotlib==3.10.8 | - |
@@ -484,12 +490,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb` | Lean | python3 | ipython==9.12.0, matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb` | Lean | python3-lean | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life-Python.ipynb` | Lean | python3-lean | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb` | Lean | python3 | numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb` | Lean | python3 | pandas==3.0.2 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Python.ipynb` | Lean | python3 | - | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-13-Metamathematique-Empirique-Python.ipynb` | Lean | python3 | matplotlib==3.10.8, networkx==3.6.1, pandas==3.0.2 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb` | Lean | python3-lean | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb` | Lean | python3-lean | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb` | Lean | python3-lean | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
@@ -597,8 +597,6 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/18-deux-annonces-familles-383-384.ipynb` | Mathematiques | python3 | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
@@ -607,6 +605,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-05-table-de-caracteres-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-06-bulles-minkowski-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8, numpy==2.4.6, scipy==1.18.0 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-12-formes-quadratiques-binaires-nombre-classes-Python.ipynb` | Mathematiques | python3 | - | - |
@@ -630,6 +629,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-28-inversion-mobius-phi-euler-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-29-reciprocite-quadratique-legendre-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb` | Metajeux | python3 | numpy==2.4.6 | - |
@@ -776,6 +776,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-07-Lois-Echelle-Exposants-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb` | Physique | python3 | matplotlib==3.10.8, numpy==2.4.6 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb` | Physique | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb` | Physique | python3 | numpy==2.4.6 | - |
@@ -941,7 +942,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | Geographie | import_absent, reseau | esda (1), folium (1), libpysal (1), mapclassify (1), ortools.linear_solver (1), ortools.sat.python (1) |
 | ICT-Series | cle, gpu, import_absent, reseau, suffisance | org.tweetyproject.arg.dung.reasoner (1) |
 | Image | cle, gpu, import_absent, reseau, suffisance | CLIP_.clip (1), calculate_metrics (1), clip (1), dnnlib (1), generate_images (1), guided_diffusion.script_util (1) |
-| Informatique | gpu, import_absent, reseau, suffisance | pywt (3), gqsat.models (2), OAI.NumberTheory.Transcendence.Schanuel.Proof (1), gqsat.agents (1), minisat.minisat.gym.MiniSATEnv (1), pulp (1) |
+| Informatique | gpu, import_absent, reseau, suffisance | pywt (3), gqsat.models (2), Conway.Life (1), Conway.Life.Oscillators (1), Conway.Life.RLE (1), Conway.Life.Spaceships (1) |
 | Lean | cle, gpu, import_absent, reseau, suffisance | lean_interact (4), lean_interact.interface (3), Actual (1), Analysis.Section_9_7 (1), Converse (1), Conway.Angel (1) |
 | ML-Training-Pipeline | import_absent, suffisance | hmmlearn (1) |
 | ML.Net | gpu, import_absent, suffisance | onnx (1), shap (1) |

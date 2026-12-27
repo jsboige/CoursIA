@@ -227,21 +227,21 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 61 | [GROTH-09 — Sites et topologies : du tag Stacks à la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) | BETA | Non |
 | 62 | [GROTH-10 — Tiges, faisceaux constants, gratte-ciel : du…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) | BETA | Non |
 | 63 | [GROTH-11 — Métamathématique empirique : le graphe de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
-| 64 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | BETA | Non |
-| 65 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly-Python.ipynb) | BETA | Non |
-| 66 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | BETA | Non |
-| 67 | [GOL-04 — Canons : le barreau 2 de l'échelle des témoins…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb) | BETA | Non |
-| 68 | [GOL-05 : la tournée des motifs du Jeu de la Vie —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour-Lean.ipynb) | BETA | Non |
-| 69 | [GOL-06 — Synthèse d'un translateur sur grille bornée](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life-Python.ipynb) | BETA | Non |
-| 70 | [GOL-07 : la preuve de correction Hashlife — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness-Lean.ipynb) | BETA | Non |
-| 71 | [GOL-08 — Loi II, seconde jambe : synthétiser un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | BETA | Non |
-| 72 | [GOL-08b : le certificat d'impossibilite du translateur,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) | BETA | Non |
-| 73 | [GOL-09 — Perplexité structurelle Hashlife : instrument,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | BETA | Non |
-| 74 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Python.ipynb) | BETA | Non |
-| 75 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Rust.ipynb) | BETA | Non |
-| 76 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb) | BETA | Non |
-| 77 | [GOL-12 — Le modèle de physique : hypergraphe, multiway…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique-Python.ipynb) | BETA | Non |
-| 78 | [GOL-13 — Métamathématique empirique : mesurer un réseau…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-13-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
+| 64 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | BETA | Non |
+| 65 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb) | BETA | Non |
+| 66 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-03-Vie-Lean.ipynb) | BETA | Non |
+| 67 | [GOL-04 — Canons : le barreau 2 de l'échelle des témoins…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-04-Canons-Python.ipynb) | BETA | Non |
+| 68 | [GOL-05 : la tournée des motifs du Jeu de la Vie —…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-05-Pattern-Tour-Lean.ipynb) | BETA | Non |
+| 69 | [GOL-06 — Synthèse d'un translateur sur grille bornée](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-Python.ipynb) | BETA | Non |
+| 70 | [GOL-07 : la preuve de correction Hashlife — compagnon…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-07-Hashlife-Correctness-Lean.ipynb) | BETA | Non |
+| 71 | [GOL-08 — Loi II, seconde jambe : synthétiser un…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | BETA | Non |
+| 72 | [GOL-08b : le certificat d'impossibilite du translateur,…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-08b-Certificat-Translateur-Lean.ipynb) | BETA | Non |
+| 73 | [GOL-09 — Perplexité structurelle Hashlife : instrument,…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | BETA | Non |
+| 74 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Python.ipynb) | BETA | Non |
+| 75 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Rust.ipynb) | BETA | Non |
+| 76 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Python.ipynb) | BETA | Non |
+| 77 | [GOL-12 — Le modèle de physique : hypergraphe, multiway…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-12-Hypergraphe-Physique-Python.ipynb) | BETA | Non |
+| 78 | [GOL-13 — Métamathématique empirique : mesurer un réseau…](../../MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-13-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
 | 79 | [Lean-00 — Entrer dans Lean par le jeu : le Natural…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) | BETA | Non |
 | 80 | [Lean 1 - Installation et configuration de Lean 4](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) | BETA | Non |
 | 81 | [Lean 2 - Types Dependants et Calcul des Constructions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb) | BETA | Non |
