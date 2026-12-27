@@ -1378,7 +1378,7 @@
     },
     {
       "test": "scripts/tests/test_regen_quarto_render.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb",
       "resolution": "racine"
     },
     {
