@@ -8,9 +8,7 @@ est une veille datée : elle ne présente aucun résultat comme établi, et ne
 promet aucun carnet.
 
 Source lue : [arXiv:2612.36019](https://arxiv.org/abs/2612.36019) —
-« The failure of the Ultimate-L conjecture », `math.LO`. Le préprint n'a pas
-été déposé au gisement bibliographique (provenance et droits non établis) ;
-seul l'URL arXiv est cité.
+« The failure of the Ultimate-L conjecture », `math.LO`.
 
 ## 1. La revendication, datée
 
@@ -41,8 +39,8 @@ Inner Model Program » (p. 16) : c'est le programme des modèles internes que
 le résultat déplacerait, si la preuve est validée. L'innovation technique
 revendiquée est le **Lemma 2.17** (fragments d'extensions génériques par la
 stationary tower récrits comme fragments d'extensions par un forcing assez
-fermé). La preuve elle-même n'a pas été lue par la flotte : ni ce lot ni la
-flotte ne sont qualifiés pour lire Lemma 2.17.
+fermé). La preuve elle-même n'a pas été vérifiée ici : Lemma 2.17 exige une
+lecture de théorie du forcing hors du périmètre de cette veille.
 
 Deux recherches web le 23/12 vers 20:23Z ne retournaient que l'article :
 aucune réaction indépendante trouvée à cette date. L'annuaire Open Logic
@@ -73,11 +71,11 @@ préprint : non validé par les pairs, v1.
   il ne dit rien sur la conjecture de Vaught ni sur son contre-exemple.
 
 Aucun artefact exécutable, aucune formalisation, aucune expérience n'est
-associée à l'article (mesure du lot : 0 occurrence de « Lean », « formaliz »,
-« computab » dans le texte extrait). Le dépôt n'a pas de
+associée à l'article (recherche dans le texte extrait : 0 occurrence de
+« Lean », « formaliz », « computab »). Le dépôt n'a pas de
 filière théorie des ensembles capable de porter tours stationnaires, HOD ou
 modèles internes : distiller 18 pages de théorie du forcing produirait de la
 paraphrase, pas un objet du cours.
 
 **Prochaine relecture** : quand une réaction indépendante ou une version 2
-du préprint existera (tampon de l'issue #34175 : 06/02/2027).
+du préprint existera (prochaine échéance de relecture : 06/02/2027).
