@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-26
+> REFERENCE — vivante — dernière révision 2026-12-27
 
 # QC Comparative Backtests — Strategy Catalog
 
