@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: c141417e070e7a564ae6639096466a98298c9c24
+csharp_sha: 84bbf46a83fbbfdbadee98f89ac0a145640c7b0f
+content_python_sha: e229f1c594d094fe279171e438d2d71ca5143ab59dab5a9fc3643e59b38b5306
+content_csharp_sha: 56f5aea9b5e155777fcca22373e157f608290ed67870c1a79c577287f5ebd290
+reason: 'Post-commit audit: les blobs C# sont maintenant fixes a HEAD. Comparaison
+  des sorties des 11 cellules apres normalisation virgule decimale -> point et retrait
+  du bandeau bootstrap: aucune difference residuelle. Jumeau Python inchange; changement
+  limite au formatage et aux metadonnees d execution.'
+audit_kind: manual
