@@ -127,7 +127,7 @@ attributions:
 
   # ===== Passe 5 — rescan du 2026-09-21 (PR #17296) =====
   - arxiv_id: "2301.05217"
-    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb"
+    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb"
     cell_index: 53
     expected_citation: "3. Nanda, N., Chan, L., et al. (2023). *Progress Measures for Grokking via Mechanistic Interpretability*. [arXiv:2301.05217](https://arxiv.org/abs/2301.05217)."
     source_pr: "#17296"

@@ -1,0 +1,14 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA
+python_sha: cd2ca908cad50b23a7d2866873d910bab087a076
+csharp_sha: 17ff72aca6048fc6e391f26daf05c5d12cde7770
+content_python_sha: 8a632c15ce407ae78d96d2b66fe26a1cfad91f1a8ffb7c5d4d79286c7accdbe7
+content_csharp_sha: 7b37baa52e7f2b3186b2c5e34873080399c18600b70d09c8a000c09aaa15c870
+rust_sha: 6001285f955ff00be2e4cc9249fbe1c9af71b86f
+content_rust_sha: ef03743f5a8be2c4b714da150afbbc255dfef661a374220933e7410194912508
+reason: 'Cote Python relue et reecrite contre les sorties du jumeau Rust (issue 34830)
+  : 23 cellules markdown et 13 cellules de code modifiees, re-execution papermill
+  integrale (21 cellules de code, 0 erreur), registre de conformite Rust a 62 mesures
+  conformes. Cote Rust inchangee. Cote C# : seule la cellule 0 change (lien de navigation
+  vers le jumeau Rust) ; ses textes n''ont pas ete alignes sur cette relecture.'
+audit_kind: manual

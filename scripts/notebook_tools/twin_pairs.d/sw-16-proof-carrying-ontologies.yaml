@@ -5,7 +5,7 @@
   rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Moteur de production nommé des deux cotes pour la jambe reelle : binaire open-ontologies epingle v1.4.0 (SHA256 verifie avant invocation), invoque par subprocess (Python) et System.Diagnostics.Process (C#)."
+  bridge_verdict_reason: "Moteur de production nommé des trois jambes pour la jambe reelle : binaire open-ontologies epingle v1.4.0 (SHA256 verifie avant invocation), invoque par subprocess (Python), System.Diagnostics.Process (C#) et std::process::Command (Rust)."
   known_differences:
     - "Le moteur Horn jouet et le checker (sections 2-5) sont des copies pedagogiques declarees, ecrites independamment de chaque cote (Python stdlib / C# BCL seule, zero NuGet) ; meme schema de certificat sw16-toy-cert/1, meme format oo-cert/1 relu cote TSV."
     - "La preuve mecanique du decouplage checker/moteur scanne co_names en Python et l'IL compile (opcodes call/callvirt resolus en noms de methodes) en C# ; meme assert (aucun appel a MatchMoteur/ForwardChain ni match/forward_chain)."

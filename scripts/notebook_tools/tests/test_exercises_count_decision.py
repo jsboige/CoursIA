@@ -692,7 +692,8 @@ def test_le_numero_compose_n_est_pas_tronque():
 def test_les_hits_portent_le_numero_de_leur_instance():
     """Les hits d'une cellule d'en-tete groupee ne sont plus indiscernables :
     chacun porte le numero de l'instance qu'il compte, et le hit de code
-    porte celui de son commentaire (#33822)."""
+    porte celui de son commentaire (#33822). Le constat pointe sur la
+    cellule d'enonce de code, non sur la cellule d'en-tête (#33822)."""
     cells = [
         _md("## 6. Exercices" + chr(10) + chr(10)
             + "### Exercice 1 : premier" + chr(10)
@@ -705,7 +706,8 @@ def test_les_hits_portent_le_numero_de_leur_instance():
     decision = ecd.decide_exercises(cells, set())
     assert len(decision.exercises) == 3
     assert [hit.number for hit in decision.exercises] == ["1", "2", "3"]
-    assert [hit.cell_index for hit in decision.exercises] == [0, 0, 0]
+    assert [hit.cell_index for hit in decision.exercises] == [1, 2, 3]
+    assert {hit.detected_by for hit in decision.exercises} == {"code_cell_comment"}
 
 
 def test_le_titre_de_section_ignore_les_separateurs():
