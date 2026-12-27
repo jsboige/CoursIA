@@ -63,7 +63,7 @@ def test_le_garde_est_declare_bloquant_et_borne_aux_carnets():
     assert "--scan" in GARDE.argv and "--check" in GARDE.argv
     assert "{changed_paths}" in GARDE.argv, (
         "le placeholder est ce qui borne le garde au carnet touche")
-    assert "scripts/notebook_tools/strip_machine_paths.py" in " ".join(GARDE.argv)
+    assert "scripts/notebook_tools/environnement/strip_machine_paths.py" in " ".join(GARDE.argv)
 
 
 def test_un_carnet_qui_porte_la_banniere_le_fait_echouer(tmp_path):

@@ -11,7 +11,7 @@ Sortie : une ligne par paire touchee (`name (family, parity_level)`),
          ou `<none>` si aucune.
 
 Usage :
-    python scripts/notebook_tools/_cron_extract_drift.py \
+    python scripts/notebook_tools/environnement/_cron_extract_drift.py \
         <path/to/twin_parity_cron.json>
 """
 from __future__ import annotations
