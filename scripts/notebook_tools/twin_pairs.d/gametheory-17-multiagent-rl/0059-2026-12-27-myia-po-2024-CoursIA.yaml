@@ -1,0 +1,15 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 09409379e3cda7747c55c31957a6f397203f7198
+csharp_sha: 073ccb43b665ffbedc02149dd50a634d1c462927
+content_python_sha: 351e5785c2bb07fb1a1ab7a4efae918720877a5df69a2241a10de7176bd5793e
+content_csharp_sha: e48572f941318239a34e6294220ca444c8ec84ee9200ffca08bf2d11ae96aa45
+rust_sha: c98ecdf0a13f37a889e197f14ef077228e7fcea7
+content_rust_sha: c45999088c138bc5dbb49134d1fb9a1b6148a25849cb44f419151817b54c9597
+reason: 'Cote Python seul edite (PR #35073, revue 6520978505) : paragraphe "Ou travailler"
+  ajoute a la cellule d''enonce 37 (markdown seul : aucune cellule de code ni sortie
+  touchee ; les sorties reexecutees restent celles du timbre 0058). Portee de la lecture
+  : cote Python, cellules d''exercice relues a cette revision (enonces, cellules de
+  travail, ordre de lecture) ; cotes jumeaux, blobs inchanges depuis le timbre precedent,
+  non relus a cette revision ; pas une relecture integrale des jumeaux.'
+audit_kind: manual

@@ -1,0 +1,17 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 9c1d49decfdbbbc7252cefee11ecbbdd4ead1b0f
+csharp_sha: d1e814df6599edef066c83f59985ad92b9cc174d
+content_python_sha: c85c7b5286c1facd1fe60b09c55bead266583abf046137d0fffd434758a92ecc
+content_csharp_sha: 07045f2c1ea37594d01688a6d8f33b2955947a889edc60b2c1e4561f31f419ed
+rust_sha: 2985a14a03a45d0d5b27adf239b439c78cd7fa88
+content_rust_sha: 46876435154cf5ce7b9bd2ab30cbb9dabac02925f2645588add3b8dfb0a7012d
+reason: 'Cote Python seul edite (PR #35073, revue 6520978505) : le commentaire de
+  la cellule 28 et l''Indice 1 de la cellule 31 ne renvoient plus aux numeros 8.1/8.2/8.3,
+  absents du carnet depuis le dedupliquage des enonces ; carnet reexecute de bout
+  en bout sous OpenSpiel 2.0.2 (15/15 cellules, 0 erreur ; sorties texte et numeros
+  d''execution identiques a main, deux figures reencodees). Portee de la lecture :
+  cote Python, cellules d''exercice relues a cette revision (enonces, cellules de
+  travail, ordre de lecture) ; cotes jumeaux, blobs inchanges depuis le timbre precedent,
+  non relus a cette revision ; pas une relecture integrale des jumeaux.'
+audit_kind: manual
