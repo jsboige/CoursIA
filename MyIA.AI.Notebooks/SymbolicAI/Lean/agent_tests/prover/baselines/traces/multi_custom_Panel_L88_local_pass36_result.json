@@ -1,0 +1,57 @@
+{
+  "name": "custom_Panel_L88",
+  "mode": "multi",
+  "provider": "local",
+  "coordinator_provider": "local",
+  "iterations": 10,
+  "actual_iterations": 7,
+  "original_sorry": 1,
+  "final_sorry": 1,
+  "sorry_delta": 0,
+  "sorry_reduction": 0,
+  "result_kind": "no_progress",
+  "calibration": false,
+  "elapsed_s": 408.3,
+  "result": {
+    "success": false,
+    "proof": null,
+    "iterations": 7,
+    "attempts": 0,
+    "total_s": 361.3,
+    "config": "multi-local",
+    "sorry_evolution": "1 -> 1",
+    "best_sorry": 0,
+    "structural_progress": false,
+    "provider_outage": false,
+    "provider_failures": 0,
+    "intractable": false,
+    "intractable_reason": null,
+    "heartbeat_budget_exceeded": false,
+    "decomposition_regression": false,
+    "regressed": false,
+    "reasoning_budget_exceeded": false,
+    "freeze_loop": false,
+    "freeze_loop_escalations": 3,
+    "structural_edits": 0,
+    "structural_proof": false,
+    "structural_proof_decision": {
+      "status": "NOT_EVALUATED",
+      "reason": null
+    },
+    "integrity_verdict": "NOT_EVALUATED",
+    "integrity_decision": {
+      "status": "NOT_EVALUATED",
+      "reason": null
+    },
+    "axiom_verdict": "NOT_EVALUATED",
+    "axioms": [],
+    "axiom_decision": {
+      "status": "NOT_EVALUATED",
+      "reason": null
+    },
+    "verified_tactic_count": 0,
+    "flag": "STMT_MUTATION_FALSE_SUCCESS"
+  },
+  "trace_file": "D:\\Dev\\CoursIA-35045-analyse10\\MyIA.AI.Notebooks\\SymbolicAI\\Lean\\agent_tests\\prover\\traces\\multi_custom_Panel_L88_local.json",
+  "timestamp": "2026-12-27T20:16:12Z"
+}

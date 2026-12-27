@@ -1,0 +1,38 @@
+Verification independante de la passe 36 -- lane myia-po-2026:CoursIA
+Sujet : RepeatedGames/Panel.lean:88 (panel_partial_coop_tendsto), arbre au 5ca8d193fa.
+
+Preuve recopiee sans edition depuis les spans de la passe
+(multi_custom_Panel_L88_local_1798402163.spans.jsonl, appel
+file_replace_sorry, tool id chatcmpl-tool-beda67d675f4d159) : 19 lignes, 763
+caracteres, re-indentees comme le fait replace_sorry_policy.rebase_replacement
+(indentation de l'ancre = 2 espaces).
+
+--- 1. Verification sur Panel.lean FR seul (copie de travail du siege, avant miroir _en) ---
+replacement lines: 19 | chars: 763
+lake build rc=0 in 2.9s | tail:
+    Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    ⚠ [3015/3020] Replayed RepeatedGames.Folk_en
+    warning: RepeatedGames/Folk_en.lean:531:8: declaration uses `sorry`
+    ⚠ [3017/3020] Replayed RepeatedGames.Panel_en
+    warning: RepeatedGames/Panel_en.lean:86:8: declaration uses `sorry`
+    Build completed successfully (3020 jobs).
+axiom check rc=0
+'RepeatedGames.panel_partial_coop_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+restored: True | bytes: 3930
+
+--- 2. Build du lake RepeatedGames apres miroir FR + EN (branche de la PR) ---
+⚠ [3015/3020] Replayed RepeatedGames.Folk_en
+warning: RepeatedGames/Folk_en.lean:531:8: declaration uses `sorry`
+✔ [3018/3020] Built RepeatedGames.Panel_en (14s)
+✔ [3019/3020] Built RepeatedGames.Panel (14s)
+Build completed successfully (3020 jobs).
+
+--- 3. #print axioms sur les deux jumeaux (branche de la PR) ---
+'RepeatedGames.panel_partial_coop_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RepeatedGames_en.panel_partial_coop_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--stderr--
+
+Verdict : lake build vert (3020 jobs), axiomes limites a [propext, Classical.choice, Quot.sound]
+sur RepeatedGames.panel_partial_coop_tendsto et RepeatedGames_en.panel_partial_coop_tendsto.
