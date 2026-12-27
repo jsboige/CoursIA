@@ -166,7 +166,7 @@ def test_eligibility_pin_par_carnet_vu_par_le_census_mais_pas_par_le_detecteur_n
     # Le depot a une convention par carnet (`<carnet>-requirements.txt`) que le
     # detecteur natif ne voit pas : sans cette lecture, le carnet passerait pour
     # actionnable alors que son pin interdit numpy 2.
-    serie = tmp_path / "MyIA.AI.Notebooks/Lean/Noeuds"
+    serie = tmp_path / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds"
     serie.mkdir(parents=True, exist_ok=True)
     (serie / "k-requirements.txt").write_text("numpy>=1.24,<2.0\n", encoding="utf-8")
     _write(serie / "k.ipynb", kernel="python3", version="3.12.3")

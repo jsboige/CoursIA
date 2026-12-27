@@ -67,8 +67,19 @@ exit 0
 SH
 chmod +x "$TEST_DIR/persist/coursia-waiters-start.sh"
 
-# Drop-in minimal (juste la presence compte).
+# Drop-in minimal (juste la presence compte). L'inventaire ai-01 de
+# install-coursia-units.sh porte les TROIS drop-ins de la leg d'execution
+# (10-sizing, 40-scale-14, 50-cap-10) : un fichier manquant ferait sortir
+# l'installateur en ABANDON avant meme la verification A3.
 cat > "$TEST_DIR/persist/ai-01/coursia-runner.service.d/10-sizing.conf" <<'CONF'
+[Service]
+CPUQuota=200%
+CONF
+cat > "$TEST_DIR/persist/ai-01/coursia-runner.service.d/40-scale-14.conf" <<'CONF'
+[Service]
+CPUQuota=200%
+CONF
+cat > "$TEST_DIR/persist/ai-01/coursia-runner.service.d/50-cap-10.conf" <<'CONF'
 [Service]
 CPUQuota=200%
 CONF

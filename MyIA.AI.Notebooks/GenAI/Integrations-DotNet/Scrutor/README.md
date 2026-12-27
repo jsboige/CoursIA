@@ -2,7 +2,7 @@
 
 [↑ Intégrations .NET](../README.md) · [Du routage à un agent Copilot →](../CopilotSDK/README.md)
 
-Scrutor permet d’enregistrer dans le conteneur de services .NET les classes qui répondent à une convention. Le [carnet sur la découverte des routes](01-Scrutor-Endpoints-Par-Convention.ipynb) exécute le projet ASP.NET Core `ScrutorLab/`, conservé à ses côtés dans ce dossier. Vous apprendrez comment `Scan()` sélectionne les classes qui implémentent `IEndpoint` et comment chacune déclare ses routes au démarrage.
+Scrutor permet d’enregistrer dans le conteneur de services .NET les classes qui répondent à une convention. Le [carnet sur la découverte des routes](Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb) exécute le projet ASP.NET Core `ScrutorLab/`, conservé à ses côtés dans ce dossier. Vous apprendrez comment `Scan()` sélectionne les classes qui implémentent `IEndpoint` et comment chacune déclare ses routes au démarrage.
 
 Ouvrez [le programme de démarrage](ScrutorLab/Program.cs) et cherchez la route `/echo`. Son nom n'y figure nulle part. Pourtant, une fois le serveur lancé, vous pouvez lui envoyer le mot `scrutor` et le recevoir en retour, accompagné de sa longueur. Comment le serveur a-t-il appris à répondre à cette adresse ?
 
@@ -16,7 +16,7 @@ Pour [choisir votre vitesse de lecture](https://github.com/jsboige/CoursIA#chois
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Des routes découvertes par convention](01-Scrutor-Endpoints-Par-Convention.ipynb) | Passer d'un enregistrement manuel de services à la découverte de classes, puis vérifier les routes sur un serveur local. | Licence | [Où vit le compteur ?](#la-mémoire-du-compteur) |
+| 01 | [Des routes découvertes par convention](Scrutor-01-Endpoints-Par-Convention-CSharp.ipynb) | Passer d'un enregistrement manuel de services à la découverte de classes, puis vérifier les routes sur un serveur local. | Licence | [Où vit le compteur ?](#la-mémoire-du-compteur) |
 
 Le carnet commence par deux services capables de fournir une citation. Quand on inscrit chaque service à la main, lire la liste des inscriptions suffit pour savoir lesquels seront disponibles. Dans [ScrutorLab](ScrutorLab/), le programme énonce plutôt une règle que vous pouvez examiner en deux temps.
 

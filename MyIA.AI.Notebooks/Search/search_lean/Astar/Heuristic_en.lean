@@ -16,14 +16,22 @@ is:
 
 - **admissible** if `h n ≤ hStar n` for every vertex `n`: it never overestimates the
   remaining optimal cost;
-- **consistent** (or monotone) if `h n ≤ edge n n' + h n'` for every arc `n → n'`:
-  this is the "relaxation" of the Bellman equation (dynamic programming). Consistency
-  implies admissibility (see `Optimality.lean`).
+- **consistent** (or monotone) if `h n ≤ cost n n' + h n'` for every **existing arc**
+  `n → n'`: this is the "relaxation" of the Bellman equation (dynamic programming).
+  Consistency implies admissibility (see `Consistency.lean`).
+
+**Existing arcs only** (#34880). An absent arc is not a zero-cost arc: the consistency
+inequality only bears on pairs joined by an arc (`G.HasArc n n'`). Between two vertices
+with no arc in either direction, nothing relates `h n` to `h n'`. Requiring the
+inequality for *all* pairs of vertices would on the contrary force `h n = h n'`
+(`unrestricted_consistency_eq`) and forbid every non-constant heuristic on a
+sparse-arc graph (witness `exHeuristic_consistent` in `Astar/Examples.lean`).
 
 `hStar` remains abstract here; its characteristic property of lower-bounding the cost
 of paths leading to the goal is stated in `Optimality.lean` (`IsTrueRemainingCost`).
-For a finite graph, `hStar` is built as the minimum cost over the simple paths
-reaching the goal (the minimum is attained, since simple paths are finite in number).
+The optimal cost itself — a lower bound **attained** by a path, under explicit
+hypotheses — is constructed in `OptimalCost.lean` (`optimalCost`,
+`exists_optimal_pathFrom`).
 -/
 
 namespace Astar_en
@@ -38,11 +46,10 @@ def Admissible (h hStar : V → NNReal) : Prop :=
   ∀ n : V, h n ≤ hStar n
 
 /-- **Consistent** (monotone) heuristic: relaxation of the Bellman equation along
-    each arc. Consistency implies admissibility (`consistent_implies_admissible_bound`, cf `Astar/Consistency_en.lean`),
-    and additionally guarantees that the function `f = g + h` is increasing along
-    paths, so A* never re-expands a node. -/
+    each **existing arc**. Consistency implies admissibility (`consistent_implies_admissible_bound`, cf `Astar/Consistency_en.lean`),
+    and makes the quantity `f = g + h` grow along a path (`consistent_prefix_bound`). -/
 def Consistent (h : V → NNReal) : Prop :=
-  ∀ n n' : V, h n ≤ G.edge n n' + h n'
+  ∀ n n' : V, G.HasArc n n' → h n ≤ G.cost n n' + h n'
 
 /-! ## Basic properties of the `Admissible` / `Consistent` predicates
 
@@ -79,8 +86,22 @@ theorem zero_admissible (hStar : V → NNReal) : Admissible (fun _ => (0 : NNRea
   fun _ => zero_le
 
 /-- **Connection to Dijkstra (consistency).** The zero heuristic `h ≡ 0` is consistent
-    (`0 ≤ edge + 0` everywhere, trivial in `NNReal`). The companion of `zero_admissible`. -/
+    (`0 ≤ cost + 0` on each arc, trivial in `NNReal`). The companion of `zero_admissible`. -/
 theorem zero_consistent : Consistent G (fun _ => (0 : NNReal)) :=
-  fun _ _ => zero_le
+  fun _ _ _ => zero_le
+
+/-- **Unrestricted consistency forbids any variation between non-adjacent vertices.**
+    If the inequality `h n ≤ cost n n' + h n'` were required for *all* pairs of vertices,
+    two vertices with no arc in either direction would have equal values: this is why
+    `Consistent` quantifies over existing arcs. -/
+theorem unrestricted_consistency_eq {h : V → NNReal}
+    (hall : ∀ n n' : V, h n ≤ G.cost n n' + h n') {a b : V}
+    (hab : ¬ G.HasArc a b) (hba : ¬ G.HasArc b a) : h a = h b := by
+  have h₁ := hall a b
+  have h₂ := hall b a
+  rw [cost_eq_zero_of_not_hasArc hab] at h₁
+  rw [cost_eq_zero_of_not_hasArc hba] at h₂
+  simp only [zero_add] at h₁ h₂
+  exact le_antisymm h₁ h₂
 
 end Astar_en

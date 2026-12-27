@@ -3,7 +3,7 @@
 #
 # IMPORTANT: Tweety requires a Java Runtime (JRE 11+) and JPype bridge.
 # The notebooks use 35+ JAR modules from the TweetyProject.
-# See Tweety-1-Setup notebook for full environment setup.
+# See Tweety-01-Setup notebook for full environment setup.
 
 # Java bridge
 jpype1>=1.4                   # Java-Python bridge for Tweety JARs

@@ -36,7 +36,7 @@ from typing import Any
 
 import numpy as np
 
-from .humor_pairs import _common_prefix_len, _zone_vec, load_typology
+from .humor_pairs import _common_prefix_len, _trace_positions, _zone_vec, load_typology
 
 _typology = load_typology()
 
@@ -86,7 +86,7 @@ def zone_matrices(
     tr = load_traces(traces_path)
     d_sae = int(tr["meta"]["d_sae"])
     zones = {"humour": [], "unfun": [], "ctrl_edit": []}
-    for i in range(len(pairs)):
+    for i in _trace_positions(tr["prompts"], len(pairs), None):
         eh = tr["prompts"][("humour", i)]
         eu = tr["prompts"][("unfun", i)]
         ec = tr["prompts"][("ctrl_edit", i)]

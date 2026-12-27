@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: a4a44dca1ca29fe3afbe22489e67c7d663aa87c6
+csharp_sha: 29a92e41bced727d220a1e87d812c658d2995f95
+content_python_sha: 75cb3cce17dc91f7f6427bcefa0cbf3bdd77c8167656ffaa6a78be81a01d221e
+content_csharp_sha: 0ea9505c96826f54b08e12918149f8a089b94e3b585a25c07db0ce4ffab772b7
+reason: 'Re-audit firsthand apres la correction de la PR #34907 : le jumeau C# a recu
+  metadata.coursia.id (nb-d39c616757, cliquet des identifiants) et un unique H1 titre
+  (derive MULTI-H1 levee) ; aucune cellule de code ni sortie modifiee. Relu les deux
+  cotes : 20 cellules de code de chaque cote, 20 avec sorties, 0 erreur, execution_count
+  renseigne partout, titre H1 identique des deux cotes.'
+audit_kind: manual

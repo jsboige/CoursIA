@@ -91,7 +91,7 @@ _TITLE_EXERCISE_START_RE = re.compile(
 
 #: Un enonce porte la mention « resolu » / « corrige » : c'est la VERSION
 #: RESOLUE d'un exercice deja annonce, pas une nouvelle declaration
-#: (mesure : 03-Aspire-Observabilite, ou le meme exercice 4 est repris en
+#: (mesure : Aspire-03-Observabilite-CSharp, ou le meme exercice 4 est repris en
 #: version resolue apres le stub).
 _RESOLVED_MARKER_RE = re.compile(
     r"\b(resolu|resolue|resolus|resolues|corrige|corrigee|corriges|corrigees)\b",
@@ -400,7 +400,7 @@ def _walk_cells(cells: list[dict]) -> _CellWalk:
                 walk.group_title_at_cell[idx] = text
         # Un titre en GRAS (« **Exemple 1** ») marque un exemple, il
         # n'ouvre pas un groupe de concept : c'est une mise en forme, pas
-        # un plan (mesure : 03-Aspire-Observabilite, ou « **Important** :
+        # un plan (mesure : Aspire-03-Observabilite-CSharp, ou « **Important** :
         # ... » ouvrait un groupe fantome).
         for text in bold:
             if text and _is_example_title(text):
