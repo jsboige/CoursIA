@@ -29,6 +29,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -54,6 +55,42 @@ def core_dir() -> Path:
     return Path(__file__).resolve().parent
 
 
+def check_core_cell(notebook: Path) -> List[str]:
+    """Verifie que le carnet porte une cellule de coeur definissant
+    ``solve_request`` et que sa source compile.
+
+    Le coeur vit dans le carnet depuis la tranche 2 de #35056 : un carnet
+    dont la cellule de coeur a disparu ou ne compile plus demarre un
+    service qui repond 200 sans jamais repondre sur ``/sudoku/solve``.
+    """
+    problems: List[str] = []
+    try:
+        data = json.loads(notebook.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [f"carnet de service illisible : {notebook} ({exc})"]
+    core_sources = []
+    for cell in data.get("cells", []):
+        if cell.get("cell_type") != "code":
+            continue
+        source = "".join(cell.get("source", []))
+        if "def solve_request" in source:
+            core_sources.append(source)
+    if not core_sources:
+        problems.append(
+            f"cellule de coeur absente : aucune cellule code du carnet "
+            f"{notebook} ne definit solve_request"
+        )
+        return problems
+    for source in core_sources:
+        try:
+            compile(source, str(notebook), "exec")
+        except SyntaxError as exc:
+            problems.append(
+                f"cellule de coeur non compilable : {notebook} ({exc})"
+            )
+    return problems
+
+
 def preflight(directory: Path) -> List[str]:
     """Verifie que le service peut demarrer. Rend la liste des problemes.
 
@@ -68,6 +105,8 @@ def preflight(directory: Path) -> List[str]:
 
     if not notebook.is_file():
         problems.append(f"carnet de service absent : {notebook}")
+    else:
+        problems.extend(check_core_cell(notebook))
 
     try:
         import kernel_gateway  # noqa: F401

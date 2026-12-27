@@ -9,6 +9,7 @@ Cables dans ``.github/workflows/scripts-tests.yml``.
 
 Execution locale : ``python test_run_gateway.py`` ou ``python -m pytest``.
 """
+import json
 import os
 import sys
 import tempfile
@@ -101,6 +102,48 @@ class TestCommandLine(unittest.TestCase):
     def test_check_only_returns_zero_on_the_real_directory(self):
         """`--check-only` sort 0 : c'est la sonde utilisable en CI."""
         self.assertEqual(main(["--check-only"]), 0)
+
+    def test_check_core_cell_accepts_the_real_notebook(self):
+        """Le carnet reel porte une cellule de coeur compilable."""
+        self.assertEqual(
+            run_gateway.check_core_cell(
+                core_dir() / run_gateway.SERVICE_NOTEBOOK
+            ),
+            [],
+        )
+
+    def test_check_core_cell_rejects_a_notebook_without_solve_request(self):
+        """Un carnet sans cellule de coeur est refuse par le preflight."""
+        with tempfile.TemporaryDirectory() as vide:
+            notebook = Path(vide) / "Z3-02-Sudoku-Python.ipynb"
+            notebook.write_text(
+                json.dumps(
+                    {"cells": [{"cell_type": "code", "source": ["x = 1\n"]}]}
+                ),
+                encoding="utf-8",
+            )
+            problems = run_gateway.check_core_cell(notebook)
+        self.assertTrue(any("solve_request" in p for p in problems))
+
+    def test_check_core_cell_rejects_uncompilable_core(self):
+        """Une cellule de coeur qui ne compile pas est refusee."""
+        with tempfile.TemporaryDirectory() as vide:
+            notebook = Path(vide) / "Z3-02-Sudoku-Python.ipynb"
+            notebook.write_text(
+                json.dumps(
+                    {
+                        "cells": [
+                            {
+                                "cell_type": "code",
+                                "source": ["def solve_request(:\n"],
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            problems = run_gateway.check_core_cell(notebook)
+        self.assertTrue(any("non compilable" in p for p in problems))
 
     def test_check_only_fails_fast_when_the_notebook_is_missing(self):
         """Un carnet absent sort 2 immediatement, sans demarrer le gateway."""
