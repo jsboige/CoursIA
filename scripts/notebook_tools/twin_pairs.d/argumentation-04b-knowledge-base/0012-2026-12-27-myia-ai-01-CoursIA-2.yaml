@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: 9193094a72d0679cdbcf77f1742cba95a854052d
+csharp_sha: 33abea9d49de3483a1eb23d02c9a2b2dfebf530b
+content_python_sha: a34bb891dd380a988809f6a2411e89f3a2a1fbe40bcb66f75bdf2c773a794ce2
+content_csharp_sha: fadff3fd667634f58d6e0d5378f0b005f50dfd23eb6fc48b6f85f978f3f549ce
+rust_sha: e8d2bf867643ce38ccd9219e65c1f746b0868290
+content_rust_sha: 45d2827ddc261d5ca02ff27da96c5ec96a871dfeb9197402b39577535662fd47
+reason: 'Lecture directe des versions Python, C# et Rust : les ajouts Python sont
+  du Markdown de prérequis; les implémentations et sorties des jumeaux sont inchangées.'
+audit_kind: manual

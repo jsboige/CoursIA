@@ -132,8 +132,8 @@
       ],
       "notebooks": [
         {
-          "path": "Probas/Infer/Infer-01-Setup.ipynb",
-          "title": "Infer-01-Setup : Introduction et Installation",
+          "path": "Probas/Infer/Infer-01-Setup-CSharp.ipynb",
+          "title": "Infer-01-Setup-CSharp : Introduction et Installation",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
           "execution_constraints": {
@@ -145,7 +145,7 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
+          "path": "Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
           "title": "Infer-1b : Introduction a Infer.NET",
           "duration_minutes": 60,
           "kernel": ".NET (C#)",
@@ -158,8 +158,8 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
-          "title": "Infer-02-Gaussian-Mixtures : Distributions Gaussiennes et Mélanges",
+          "path": "Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
+          "title": "Infer-02-Gaussian-Mixtures-CSharp : Distributions Gaussiennes et Mélanges",
           "duration_minutes": 60,
           "kernel": ".NET (C#)",
           "execution_constraints": {
@@ -171,8 +171,8 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-03-Factor-Graphs.ipynb",
-          "title": "Infer-03-Factor-Graphs : Graphes de Facteurs et Inference Discrete",
+          "path": "Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
+          "title": "Infer-03-Factor-Graphs-CSharp : Graphes de Facteurs et Inference Discrete",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
           "execution_constraints": {
@@ -184,8 +184,8 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
-          "title": "Infer-04-Bayesian-Networks : Réseaux Bayesiens Classiques",
+          "path": "Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
+          "title": "Infer-04-Bayesian-Networks-CSharp : Réseaux Bayesiens Classiques",
           "duration_minutes": 60,
           "kernel": ".NET (C#)",
           "execution_constraints": {
@@ -197,8 +197,8 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-06-Skills-IRT.ipynb",
-          "title": "Infer-06-Skills-IRT : Évaluation de Competences et Psychometrie",
+          "path": "Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb",
+          "title": "Infer-06-Skills-IRT-CSharp : Évaluation de Competences et Psychometrie",
           "duration_minutes": 60,
           "kernel": ".NET (C#)",
           "execution_constraints": {
@@ -210,8 +210,8 @@
           }
         },
         {
-          "path": "Probas/Infer/Infer-08-Classification.ipynb",
-          "title": "Infer-08-Classification : Classification Bayesienne",
+          "path": "Probas/Infer/Infer-08-Classification-CSharp.ipynb",
+          "title": "Infer-08-Classification-CSharp : Classification Bayesienne",
           "duration_minutes": 60,
           "kernel": ".NET (C#)",
           "execution_constraints": {

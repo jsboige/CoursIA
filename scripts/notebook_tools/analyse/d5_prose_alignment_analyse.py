@@ -941,7 +941,7 @@ def _detect_prose_enumeration(text: str) -> list[float] | None:
     sentence = re.sub(r"\b\d{1,4}\s*[-–—]\s*\d{1,4}\b", " ", sentence)
     # #24294 -- meme classe pour le range mot-a-mot francais : « 11 a 25 min »
     # est une borne de domaine, pas une enumeration de niveaux output. Cas
-    # mesure Infer-02-Gaussian-Mixtures cell[41] : le mot-cle « Les 9
+    # mesure Infer-02-Gaussian-Mixtures-CSharp cell[41] : le mot-cle « Les 9
     # observations » engageait le detecteur sur la phrase « incluent des
     # extremes (11 a 25 min) », la paire [11, 25] passait pour une
     # enumeration de 2 niveaux et orphelinisait ensuite les vraies sorties
