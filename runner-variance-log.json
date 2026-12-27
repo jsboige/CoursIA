@@ -1,43 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-26T03:20:58.318204Z",
-   "runners": {
-    "myia-po-2023-linux-docker-1": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.38,
-       "pool_median_minutes": 0.55,
-       "ratio": 4.33,
-       "conclusion": "success",
-       "run_id": 51888763082,
-       "job_id": 160425208731,
-       "started_at": "2026-12-26T03:13:22Z",
-       "completed_at": "2026-12-26T03:15:45Z"
-      }
-     ]
-    },
-    "myia-po-2028-linux-docker-1": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.4,
-       "pool_median_minutes": 0.55,
-       "ratio": 4.36,
-       "conclusion": "success",
-       "run_id": 51889119306,
-       "job_id": 160426276532,
-       "started_at": "2026-12-26T03:16:24Z",
-       "completed_at": "2026-12-26T03:18:48Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-26T10:35:51.750131Z",
    "runners": {
     "myia-po-2028-linux-docker-1": {
@@ -141,10 +104,13 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-27T07:45:08.681788Z",
+   "runners": {}
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-1": 2,
   "myia-po-2028-linux-docker-2": 2,
   "myia-po-2028-linux-docker-3": 2
  }
