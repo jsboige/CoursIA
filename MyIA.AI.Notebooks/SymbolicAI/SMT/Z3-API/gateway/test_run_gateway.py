@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """Tests du lanceur du service Kernel Gateway Z3 Sudoku (issue #22439).
 
-Cables dans ``.github/workflows/scripts-tests.yml`` a cote de
-``test_z3_sudoku_core.py``.
+Le coeur vit dans le carnet phare (tranche 2 de #35056) : le preflight
+verifie le carnet et les dependances ``kernel_gateway`` / ``z3``, plus
+aucun module a localiser.
+
+Cables dans ``.github/workflows/scripts-tests.yml``.
 
 Execution locale : ``python test_run_gateway.py`` ou ``python -m pytest``.
 """
@@ -48,8 +51,8 @@ class TestPreflight(unittest.TestCase):
         """Le dossier livre passe le preflight sans aucun probleme."""
         self.assertEqual(preflight(core_dir()), [])
 
-    def test_empty_directory_reports_missing_core_and_notebook(self):
-        """Sans coeur ni carnet, les deux manques sont nommes, pas devines.
+    def test_empty_directory_reports_missing_notebook(self):
+        """Sans carnet, le manque est nomme, pas devine.
 
         Le nom du carnet est neutralise le temps du test : le vrai vit un
         niveau au-dessus du dossier servi, et un ``../`` depuis un dossier
@@ -62,25 +65,9 @@ class TestPreflight(unittest.TestCase):
                 problems = preflight(Path(vide))
         finally:
             run_gateway.SERVICE_NOTEBOOK = original
-        joined = " | ".join(problems)
-        self.assertTrue(any("coeur absent" in p for p in problems), joined)
-        self.assertTrue(any("carnet de service absent" in p for p in problems), joined)
-
-    def test_broken_core_is_refused_before_starting(self):
-        """Un coeur syntaxiquement casse est refuse, avec le motif."""
-        with tempfile.TemporaryDirectory() as dossier:
-            base = Path(dossier)
-            (base / "z3_sudoku_core.py").write_text("def solve_request(:\n", encoding="utf-8")
-            problems = preflight(base)
-        self.assertTrue(any("coeur non importable" in p for p in problems), problems)
-
-    def test_core_without_solve_request_is_refused(self):
-        """Un coeur importable mais muet sur solve_request est refuse."""
-        with tempfile.TemporaryDirectory() as dossier:
-            base = Path(dossier)
-            (base / "z3_sudoku_core.py").write_text("VALEUR = 1\n", encoding="utf-8")
-            problems = preflight(base)
-        self.assertTrue(any("solve_request" in p for p in problems), problems)
+        self.assertTrue(
+            any("carnet de service absent" in p for p in problems), problems
+        )
 
     def test_service_notebook_is_the_flagship_notebook(self):
         """Le carnet servi est le carnet phare : un seul fichier, deux usages."""
@@ -91,6 +78,8 @@ class TestPreflight(unittest.TestCase):
         # L'ancien carnet de service dedie est retire : sa fonction est portee
         # par les cellules de la section 4 du carnet phare.
         self.assertFalse((core_dir() / "z3-sudoku-service.ipynb").exists())
+        # Et le coeur ne vit plus dans un module du dossier gateway/.
+        self.assertFalse((core_dir() / "z3_sudoku_core.py").exists())
 
 
 class TestCommandLine(unittest.TestCase):
@@ -113,8 +102,8 @@ class TestCommandLine(unittest.TestCase):
         """`--check-only` sort 0 : c'est la sonde utilisable en CI."""
         self.assertEqual(main(["--check-only"]), 0)
 
-    def test_check_only_fails_fast_when_the_core_is_missing(self):
-        """Un coeur absent sort 2 immediatement, sans demarrer le gateway."""
+    def test_check_only_fails_fast_when_the_notebook_is_missing(self):
+        """Un carnet absent sort 2 immediatement, sans demarrer le gateway."""
         previous = os.getcwd()
         with tempfile.TemporaryDirectory() as vide:
             original = run_gateway.core_dir

@@ -1,23 +1,24 @@
 # -*- coding: utf-8 -*-
 """Lanceur du service Kernel Gateway Z3 Sudoku (issue #22439).
 
-Deux defauts mesures sur le demarrage documente par #21100 :
+Defauts mesures sur le demarrage documente par #21100 :
 
 1. **Le kernel demarre dans le repertoire du processus, pas dans celui du
    carnet.** Lance depuis un autre dossier avec un ``seed_uri`` absolu, le
-   kernel meurt au seed sur ``ModuleNotFoundError: No module named
-   'z3_sudoku_core'`` (la cellule de preparation fait
-   ``sys.path.insert(0, os.getcwd())``).
+   kernel meurt au seed. Ce lanceur se place donc dans son propre dossier
+   (celui du carnet servi) avant de demarrer le gateway.
 2. **Un seed rate ne fait pas tomber le serveur, il le fige.** La ressource
    ``/sudoku/solve`` est enregistree, ``/_api/spec/swagger.json`` continue de
    rendre 200, mais ``POST /sudoku/solve`` ne repond jamais : le client expire
    sans pouvoir distinguer une panne d'un calcul lent.
 
-Ce lanceur traite les deux : il se place dans son propre dossier (celui du
-carnet et du coeur), publie ce dossier dans ``Z3_GATEWAY_CORE_DIR`` pour la
-cellule de preparation, et **verifie le coeur avant de demarrer le gateway**.
-Un coeur absent ou non importable sort immediatement avec un code retour non
-nul et un message lisible, au lieu d'un service qui pend.
+Ce lanceur traite les deux : il **verifie le carnet et les dependances avant
+de demarrer le gateway** (notebook present, ``kernel_gateway`` et ``z3``
+importables). Un preflight en echec sort immediatement avec un code retour
+non nul et un message lisible, au lieu d'un service qui pend. Le coeur du
+service vit dans le carnet lui-meme (section 4 de ``Z3-02-Sudoku-Python``,
+tranche 2 de #35056) : il n'y a plus de module ``z3_sudoku_core`` a
+localiser.
 
 Usage :
     python run_gateway.py                    # port 8899
@@ -28,27 +29,24 @@ Usage :
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import os
 import subprocess
 import sys
 from pathlib import Path
 from typing import List, Sequence
 
-CORE_MODULE = "z3_sudoku_core.py"
 # Le carnet servi est le carnet phare de la serie (acceptation v2 de #21100) :
 # il porte le cours, les exercices et la cellule annotee ``# POST /sudoku/solve``.
 # Le chemin est relatif au dossier du lanceur, qui est aussi le dossier de
 # travail du gateway (voir ``main``), d'ou le ``../``.
 SERVICE_NOTEBOOK = "../Z3-02-Sudoku-Python.ipynb"
 DEFAULT_PORT = 8899
-CORE_DIR_ENV = "Z3_GATEWAY_CORE_DIR"
 
 EXIT_PREFLIGHT = 2
 
 
 def core_dir() -> Path:
-    """Dossier du lanceur, donc celui du carnet et du coeur.
+    """Dossier du lanceur, donc celui du carnet servi.
 
     Resolu depuis ``__file__`` : le resultat ne depend pas du repertoire
     courant, ce qui est precisement le defaut corrige ici.
@@ -64,13 +62,10 @@ def preflight(directory: Path) -> List[str]:
     """
     problems: List[str] = []
 
-    core = Path(directory) / CORE_MODULE
     # ``resolve()`` : le carnet servi vit un niveau au-dessus du lanceur, et le
     # message d'erreur doit nommer un chemin reel, pas ``gateway/../...``.
     notebook = (Path(directory) / SERVICE_NOTEBOOK).resolve()
 
-    if not core.is_file():
-        problems.append(f"coeur absent : {core}")
     if not notebook.is_file():
         problems.append(f"carnet de service absent : {notebook}")
 
@@ -83,23 +78,12 @@ def preflight(directory: Path) -> List[str]:
             "mais son module s'importe kernel_gateway)"
         )
 
-    if core.is_file():
-        try:
-            spec = importlib.util.spec_from_file_location("z3_sudoku_core_preflight", core)
-            if spec is None or spec.loader is None:
-                problems.append(f"coeur illisible comme module Python : {core}")
-            else:
-                module = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(module)
-                if not hasattr(module, "solve_request"):
-                    problems.append("coeur importable mais sans fonction solve_request")
-        except ImportError as exc:
-            problems.append(
-                f"coeur non importable, dependance manquante : {exc} "
-                "(pip install -r requirements.txt)"
-            )
-        except Exception as exc:  # noqa: BLE001 - tout echec de seed doit tomber ici
-            problems.append(f"coeur non importable : {exc!r}")
+    try:
+        import z3  # noqa: F401
+    except ImportError:
+        problems.append(
+            "dependance manquante : z3 (pip install -r requirements.txt)"
+        )
 
     return problems
 
@@ -158,7 +142,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     extra = [a for a in args.gateway_args if a != "--"]
-    os.environ[CORE_DIR_ENV] = str(directory)
     os.chdir(directory)
 
     command = build_arguments(directory, args.port, extra)
