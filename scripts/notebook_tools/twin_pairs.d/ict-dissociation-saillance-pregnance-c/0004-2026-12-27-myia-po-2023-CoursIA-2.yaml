@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: fbe9c372a3e8453209ece5716ca33fcec4f5308d
+csharp_sha: 752b211d5a480d40c9008a5e7a27dfb2a4bbe682
+content_python_sha: 5cd7da3706afc7da5d23c6234fbafae13cd7d67bd9aa385aed1a5aad567c2921
+content_csharp_sha: a61211e769e33c8a5ec0e38e2ceca7e38c46059e83a4cc4c94bccf60deaf3650
+reason: Cote Python inchangee depuis l'audit ; cote C# limitee a la cellule 12 (commentaire
+  graine, re-executee, sorties identiques) et a la cellule 35 (mot tronque, markdown
+  seul)
+audit_kind: manual
