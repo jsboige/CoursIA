@@ -94,6 +94,13 @@ DERIVED_EXACT_PATHS = frozenset({
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    # Le manifeste de dependances (#35058) : regenere par la tache planifiee
+    # (`dependency_manifest_cli.py --write`) et non a la main ; une branche ne
+    # l'aligne pas sur un renommage de carnet. Mesure dispatch c0437 :
+    # `Extraction orphans` rouge sur #35106/#35108/#35111 par des citations du
+    # manifeste encore en retard sur la branche.
+    "docs/curriculum/manifeste-dependances.json",
+    "docs/curriculum/manifeste-dependances.md",
 })
 
 

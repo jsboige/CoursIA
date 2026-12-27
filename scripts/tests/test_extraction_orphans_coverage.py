@@ -370,6 +370,8 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    "docs/curriculum/manifeste-dependances.json",
+    "docs/curriculum/manifeste-dependances.md",
 ], ids=[
     "prefixe-repertoire", "prefixe-basename-catalogue", "prefixe-basename-curriculum",
     "basename-exact-quarto", "chemin-exact-genai", "chemin-exact-ia-classique",
@@ -377,6 +379,7 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "census-pyodide-md", "census-pyodide-tsv",
     "page-lean-theorem-duplicates", "page-lean-material-map",
     "page-lean-notebook-lake-map",
+    "manifeste-dependances-json", "manifeste-dependances-md",
 ])
 def test_un_artefact_derive_est_exclu(chemin):
     """Les artefacts regeneres par l'automatisation au merge ne sont pas des
@@ -390,9 +393,10 @@ def test_un_artefact_derive_est_exclu(chemin):
     "docs/reference/rename-ledger.tsv",
     "scripts/results/arxiv_rescan_2026-09-27.json",
     "docs/reference/lean-material-map-notes.md",
+    "docs/curriculum/manifeste-dependances-notes.md",
 ], ids=[
     "page-voisine", "reference-voisine", "rename-ledger", "artefact-date",
-    "page-lean-voisine",
+    "page-lean-voisine", "manifeste-voisine",
 ])
 def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     """TEMOIN NEGATIF : l'exclusion des derives ne deborde pas sur les
