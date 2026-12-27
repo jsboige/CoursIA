@@ -6,7 +6,7 @@ Comment transformer un texte en objets que l'on peut analyser, comparer ou class
 
 Le parcours s'adresse aux étudiants et enseignants connaissant Python et les probabilités élémentaires. Le calcul matriciel et les gradients deviennent utiles pour les représentations et les modèles appris ; les carnets en explicitent les opérations. Les expériences fonctionnent sur CPU, sans clé d'API. Le [support de cours TAL](../../slides/09-traitement-automatique-langues/slides.md) situe ces fondations dans le passage aux modèles de langage modernes.
 
-**Un parcours principal numéroté, avec un compagnon de service.** Les carnets 01 à 12 vivent à la racine et tracent l’arc pédagogique du mot aux modèles de langue. Le dossier [gateway](gateway/README.md) contient un carnet distinct, hmm-viterbi-service.ipynb : il expose par HTTP le décodage Viterbi et l’algorithme avant du carnet 03, sans ajouter une étape au parcours étudiant. Ce service suit le motif des passerelles expérimentales d’autres séries ; il ne remplace ni le carnet pédagogique ni son jumeau C#.
+**Un parcours principal numéroté.** Les carnets 01 à 12 vivent à la racine et tracent l’arc pédagogique du mot aux modèles de langue. Le service `POST /nlp/viterbi` habite désormais le carnet 03 (section 10) : le dossier [gateway](gateway/README.md) ne garde que le lancement Kernel Gateway et les tests du contrat porté par le carnet, sans étape supplémentaire au parcours étudiant.
 
 ## Comment lire ce README — Découverte
 
