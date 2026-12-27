@@ -193,11 +193,11 @@ def _touched_pairs(repo: Path, base: str, head: str) -> list[str]:
         parts = path.split("/")
         if parts[:3] != prefix:
             return None
-        if len(parts) >= 5:
-            return parts[3]
-        if len(parts) == 4 and parts[3].endswith(".yaml"):
-            return parts[3][: -len(".yaml")]
-        return None
+        if len(parts) < 4 or not parts[-1].endswith(".yaml"):
+            return None
+        if len(parts) >= 5 and re.match(r"^\d{1,4}-20\d{2}-", parts[-1]):
+            return parts[-2]
+        return parts[-1][: -len(".yaml")]
 
     for row in out.splitlines():
         fields = row.split("\t")
@@ -361,6 +361,23 @@ def _content_sha_of_tree(repo: Path, tree: str, path: str) -> str | None:
         return None
 
 
+def _pair_paths_in_tree(blobs: dict[str, str], pair: str) -> tuple[str | None, list[str]]:
+    """Resout la fiche et ses attestations dans l'arbre plat ou miroir."""
+    fiche = None
+    audits = []
+    prefix = REGISTRY.rstrip("/") + "/"
+    for path in blobs:
+        if not path.startswith(prefix) or not path.endswith(".yaml"):
+            continue
+        parts = path.split("/")
+        parent = "/".join(parts[:-1])
+        if parts[-1] == f"{pair}.yaml" and f"{parent}.yaml" not in blobs:
+            fiche = path
+        elif len(parts) >= 2 and parts[-2] == pair and f"{parent}.yaml" in blobs:
+            audits.append(path)
+    return fiche, sorted(audits)
+
+
 def _remedy(bad: list[dict]) -> str:
     """Le geste qui rend chaque paire fusionnable ; vide sans ecart de blob.
 
@@ -416,16 +433,15 @@ def check(repo: Path, base: str, head: str) -> dict:
     # le tri lexicographique des noms est donc l'ordre chronologique.
     wanted: list[str] = []
     attestations: dict[str, str] = {}
+    descriptors: dict[str, str | None] = {}
     for pair in pairs:
-        prefix = f"{REGISTRY}/{pair}/"
-        names = sorted(
-            path for path in blobs
-            if path.startswith(prefix) and path.endswith(".yaml")
-        )
+        fiche, names = _pair_paths_in_tree(blobs, pair)
+        descriptors[pair] = fiche
         if names:
             attestations[pair] = names[-1]
             wanted.append(names[-1])
-        wanted.append(f"{REGISTRY}/{pair}.yaml")
+        if fiche:
+            wanted.append(fiche)
     contents = _cat_files(repo, tree, wanted)
 
     entries: list[dict] = []
@@ -433,11 +449,13 @@ def check(repo: Path, base: str, head: str) -> dict:
         entry = {"pair": pair, "verdict": "OK",
                  "attestation": attestations.get(pair), "details": [],
                  "diverged": [], "meta_only": []}
-        paths = _descriptor_paths(contents.get(f"{REGISTRY}/{pair}.yaml"))
+        descriptor = descriptors.get(pair)
+        paths = _descriptor_paths(contents.get(descriptor) if descriptor else None)
         if not paths:
             entry["verdict"] = "NODESC"
             entry["details"].append(
-                f"descripteur {REGISTRY}/{pair}.yaml illisible dans l'arbre de fusion"
+                f"descripteur {descriptor or REGISTRY + '/' + pair + '.yaml'} "
+                "illisible dans l'arbre de fusion"
             )
             entries.append(entry)
             continue
