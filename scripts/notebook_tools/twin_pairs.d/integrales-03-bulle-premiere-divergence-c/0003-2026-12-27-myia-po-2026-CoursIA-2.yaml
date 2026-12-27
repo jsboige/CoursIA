@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: d7a7737763d50a8f044b69e55fd958d0d79086e1
+csharp_sha: 4598426655674ee28cb6a7b8a89abb8b3bb19ec5
+content_python_sha: fbaa8af9128e855f9cc98a54e1f1e9e8c8de3d08e3b5b190f5a5c38bcfa14e1e
+content_csharp_sha: 447240fadd7e264302a27fc83dcf8eb412d33a86ced2e4386774d5e81379425e
+rust_sha: 67dbdddf44b81d107cca9d1526ecfece0a770607
+content_rust_sha: 562a86a6d46340230f71e9ae341c8fcbe1fe82a985ebe82d6965485ff93747a5
+reason: maillons README/navigation vers le jumeau Rust (c0436)
+audit_kind: manual
