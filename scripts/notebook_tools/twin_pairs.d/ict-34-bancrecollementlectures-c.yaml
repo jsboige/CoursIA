@@ -3,6 +3,7 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb
   rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb
+  numbering_exception: "Les côtés Python et C# ont été renumérotés ICT-11b ; le côté Rust ajouté dans #34186 conserve son nom historique ICT-34. La fiche de parité documente le même banc à trois côtés."
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le banc rejoue un corpus borne (N=60, graine 42) et calcule a la main couvertures, matrice de compatibilite, regles de decision R1/R2/R3, temoins et sensibilites. Python utilise numpy (default_rng, sommes flottantes) ; C# la BCL pure ; Rust la bibliotheque standard seule (evcxr), avec le generateur PCG64 XSL-RR de NumPy reproduit (NpRng) et les sommes pairwise/Neumaier reproduites, d'ou les memes valeurs a l'octet près. Aucun moteur externe canonique a bridger."
