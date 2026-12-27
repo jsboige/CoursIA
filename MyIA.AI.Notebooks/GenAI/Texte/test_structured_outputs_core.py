@@ -518,3 +518,39 @@ def test_notebook_gateway_uses_its_own_core_and_preserves_contract(
     test_loopback_http_request_reaches_endpoint()
     with monkeypatch.context() as client_patch:
         test_loopback_reuses_and_closes_one_configured_client(client_patch)
+
+
+def test_example_model_override_does_not_change_gateway_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Le choix Papermill concerne les exemples, pas le contrat HTTP."""
+    cells = [
+        "".join(cell["source"]) for cell in _notebook["cells"]
+        if cell["cell_type"] == "code"
+    ]
+    selections = [source for source in cells if 'globals().get("EXECUTION_MODEL")' in source]
+    assert len(selections) == 1
+    for override, expected in ((None, "modele-configure"), ("modele-exemples", "modele-exemples")):
+        namespace = {"DEFAULT_MODEL": "modele-configure", "EXECUTION_MODEL": override}
+        exec(compile(selections[0], str(_notebook_path), "exec"), namespace)
+        assert namespace["DEFAULT_MODEL"] == expected
+
+    monkeypatch.setenv("OPENAI_MODEL", "modele-configure")
+    import io
+    from contextlib import redirect_stdout
+
+    client = FakeClient()
+    endpoint = next(source for source in cells if source.startswith("# POST /texte/extract"))
+    scope = dict(
+        structured_outputs_service.__dict__,
+        DEFAULT_MODEL="modele-exemples",
+        client=client,
+        REQUEST={"body": {"prompt": "Évalue.", "schema": SCHEMA}},
+    )
+    output = io.StringIO()
+    with redirect_stdout(output):
+        exec(compile(endpoint, str(_notebook_path), "exec"), scope)
+    assert json.loads(output.getvalue())["status"] == "ok"
+    assert scope["_http_status"] == 200
+    assert client.request is not None
+    assert client.request["model"] == "modele-configure"
