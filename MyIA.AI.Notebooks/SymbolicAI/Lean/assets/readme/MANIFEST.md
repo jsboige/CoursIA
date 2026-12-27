@@ -53,10 +53,10 @@ Provenance de chaque figure (convention d'indexation **all-cells** du module `ex
 - **Description** : Self-replicator Gemini (Andrew Wade, 2010) — automate cellulaire Game of Life qui se duplique, modélisé formellement en Lean.
 - **Contenu réel vérifié** : Figure 884×499, **2 panneaux empilés verticalement** :
   - **Panneau haut** : **vue d'ensemble** du ruban oblique Gemini — motif diagonal en escalier s'étendant sur 4.3 millions de cellules (échelle très large, pixels visibles individuellement comme un fin damier bleu/blanc).
-  - **Panneau bas** : **zoom sur le moteur** de la réplication — 37 245 cellules actives (zone dense rectangulaire sombre avec quelques pixels allumés), montrant la structure interne qui s'auto-copie.
+  - **Panneau bas** : **zoom sur le moteur** de la réplication — une zone dense rectangulaire sombre de cellules actives (quelques pixels allumés), montrant la structure interne qui s'auto-copie.
 
   **Verdict** : Figure **fidèle à l'alt-text** (self-replicator Gemini) ; pourrait préciser davantage la structure bi-panel (ruban + zoom moteur), mais l'essentiel — Andrew Wade 2010 + Acte III du cours sur Conway — est correct.
-- **Note** : le zoom 4.3M cellules → 37 245 cellules moteur illustre visuellement la **densité d'information** du patron auto-réplicatif, choix pertinent pour la formalisation Lean (le coût de la preuve = celui de la certification structurelle).
+- **Note** : le zoom du ruban vers son moteur illustre visuellement la **densité d'information** du patron auto-réplicatif, choix pertinent pour la formalisation Lean (le coût de la preuve = celui de la certification structurelle).
 
 ### lean-knot-conway.png
 
