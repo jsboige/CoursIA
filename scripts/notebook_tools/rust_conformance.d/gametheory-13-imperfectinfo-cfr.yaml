@@ -18,6 +18,10 @@
 # la cellule 9 (figure) par rapport a la generation initiale ; le cote Rust
 # (71 cellules) est inchange.
 #
+# Troisième insertion côté Python : une cellule de travail en index 64 (#35053).
+# La seule mesure qu'elle décale est `c63_text`, qui lit maintenant la cellule
+# Python d'index 66 ; le côté Rust est inchangé.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8_text: la cellule 9 (index Python 9) ne porte plus que la classe et sa démo ; l'extension Python-only « regret contrefactuel » (PR #33856) est découplée en cellule 10, mesurée par `c10_text` (lignes `beta=...` et repr `<Figure size 1350x400 with 3 Axes>`, déclarées absentes des jumeaux Rust et C#) ; la valeur comparée de c8_text reste le bloc commun de cinq lignes
 #   - c10_text: cellule 10 Python (index 10), extension Python-only « regret contrefactuel » (PR #33856) : lignes `beta=...` et repr de la figure ; déclarée absente des jumeaux Rust et C#
@@ -424,12 +428,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 61 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c63_text
-      description: "Sortie de la cellule 64, texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 63 (Python : cellule 66), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 65
+          cell: 66
 
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

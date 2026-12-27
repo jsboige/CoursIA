@@ -25,6 +25,9 @@
 # Cellule non comparée : c38 (index brut 39 côté Python depuis la vignette, #33150 ;
 # aucun flux texte des deux côtés — figure seule, SVG plotters côté Rust contre PNG
 # matplotlib côté Python).
+# Depuis l'ajout d'une cellule de travail côté Python, en index 46 (#35053), les
+# mesures qui lisaient une cellule Python située après elle lisent un rang plus
+# loin : `c47_l01` la cellule Python d'index 48 et `c49_l01` celle d'index 50.
 # Page de spécification : issue #33074 (station 3b), qui porte le registre complet.
 - name: GameTheory-14 DifferentialGames
   family: GameTheory
@@ -666,11 +669,11 @@
       sides:
         python:
           cell: 32
-          pattern: '(SLSQP\s+:\s+success=True,\s+nit=57)'
+          pattern: '(SLSQP\s+:\s+success=True,\s+nit=58)'
         rust:
           cell: 31
           absent: >-
-            optimiseur propre au portage : montee de gradient projetee (nit=3000) au lieu de SLSQP (nit=57) ; l'optimum, la rampe et t90 sont identiques (mesures a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+            optimiseur propre au portage : montee de gradient projetee (nit=3000) au lieu de SLSQP (nit=58) ; l'optimum, la rampe et t90 sont identiques (mesures a part). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
     - id: c32_l09
       tolerance: 0
       reference: python
@@ -895,7 +898,7 @@
       reference: python
       sides:
         python:
-          cell: 47
+          cell: 48
           pattern: '(Exercice\s+a\s+completer)'
         rust:
           cell: 46
@@ -905,7 +908,7 @@
       reference: python
       sides:
         python:
-          cell: 49
+          cell: 50
           pattern: '(Exercice\s+a\s+completer\s+:\s+Duopole\s+dynamique\s+LQ\s+\(equations\s+differentielles\))'
         rust:
           cell: 48
