@@ -96,10 +96,10 @@ def test_fichier_cite_absent_vient_neuf(catalog):
     creer : le fichier n'existe pas dans le depot -> creation."""
     verdict, why = cb.classify_delivery(
         issue(title="Add(nlp,#22704): carnet 08 — word2vec from scratch",
-              body="Livrable : `MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb`"),
+              body="Livrable : `MyIA.AI.Notebooks/NLP/NLP-99-Carnet-Nouveau-Python.ipynb`"),
         catalog)
     assert verdict == cb.DELIVERY_NEW
-    assert "08-Word2Vec-CBOW-SkipGram.ipynb" in why
+    assert "NLP-99-Carnet-Nouveau-Python.ipynb" in why
 
 
 def test_fichier_cite_absent_sans_intention_de_creation_nest_pas_saute(catalog):
