@@ -1,0 +1,16 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 2ba6714dccd4f01c79162900d7c3c72f14dbb8cb
+csharp_sha: ed4ffb56d0995bccbb999c393331ca745d33c365
+content_python_sha: 786258058b0064566051f0d57228d80039c56ffd24ae47994a699a1dd9bec561
+content_csharp_sha: d74f5cdd05f748699aceb72abcde1bb965fabc2d894a97c71f8494ad6d88991c
+rust_sha: c08aa3ac0be379e0d118e98f51514487f55c6aa0
+content_rust_sha: 9627a248416ab719683590f3bca25b29e34b36fd209b83bd4dfb3bfbc942b7a4
+reason: 'Troisieme cote ajoutee a la paire (#27134) : MLC-02-Descente-de-gradient-Rust.ipynb,
+  kernel evcxr, 43 cellules, 17 de code, execute de bout en bout (0 erreur). Conformite
+  : 21 mesures a tolerance 0 (Python contre Rust, dont trois aussi contre le jumeau
+  C# ; trois lignes propres au Rust controlees par absence cote Python). Figures :
+  quatre SVG plotters aux dimensions de la source, lus dans la PR. Cote Python : seul
+  le lien `Version Rust` de la navigation est ajoute (markdown seul, 0 cellule de
+  code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

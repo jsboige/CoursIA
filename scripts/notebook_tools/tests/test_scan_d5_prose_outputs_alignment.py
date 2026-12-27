@@ -569,7 +569,7 @@ class TestDetectProseEnumeration:
     def test_french_word_range_not_enumeration(self):
         # #24294 : le range mot-a-mot francais « X a Y » est une borne de
         # domaine, pas une enumeration de niveaux output. Cas mesure
-        # Infer-02-Gaussian-Mixtures cell[41] : le mot-cle « Les 9
+        # Infer-02-Gaussian-Mixtures-CSharp cell[41] : le mot-cle « Les 9
         # observations » engageait le detecteur, la paire [11, 25] passait
         # pour une enumeration de 2 niveaux, et orphelinisait ensuite les
         # vraies sorties (Gaussian(16,04, 17,11), 4.14, 0.68 -- tous

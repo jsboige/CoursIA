@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: 76680bfe96aee8d3998ef8e5a1aeba9286a76205
+csharp_sha: fc00a5dc06bf263302491e873b986aeed91d45fd
+content_python_sha: 13630b6f6f7309cabe1fc149e969441b3726b3369d5e46408d55b8b6585ae36e
+content_csharp_sha: 0faab55931bd086f63fbb02c25bc177e67eda1fd673133548e2497589d8e6521
+reason: 'Attestation 0006 generee depuis un autre checkout : C# content drift 037faf2b
+  -> 0faab559 sur la tete de la branche apres update-branch ; audit firsthand : aucune
+  cellule source modifiee depuis d150f1fa7e (outputs seuls), parite preservee'
+audit_kind: manual

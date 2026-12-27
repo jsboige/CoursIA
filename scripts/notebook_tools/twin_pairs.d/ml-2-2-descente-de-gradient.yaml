@@ -2,9 +2,11 @@
   family: ML
   python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb
   csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Descente et gradients manuels dans les deux langages ; le twin C# appelle les vraies API scikit-learn pour les données, le solveur et StandardScaler via Python.NET."
   known_differences:
     - "Python utilise NumPy et Matplotlib ; C# calcule la descente en tableaux .NET et affiche des SVG statiques."
     - "Le twin C# appelle scikit-learn via Python.NET ; les exercices restent ouverts et vérifiés dans les deux versions."
+    - "Un jumeau Rust existe (2026-12-27, `MLC-02-Descente-de-gradient-Rust.ipynb` : descente de gradient écrite à la main, régression de référence par `linfa` 0.9.0, figures par `plotters`, générateur de données `make_regression` rejoué par la crate du dépôt `myia_nb`, sans pont Python) ; sa parité avec le carnet Python est portée par le registre de conformité différentielle (`rust_conformance.d/ml-datascience-2-2-descente-de-gradient.yaml`). Les figures sont des SVG aux dimensions de la source, et trois lignes imprimées sont propres au jumeau Rust (dernière perte de chacun des trois régimes de la section 5)."

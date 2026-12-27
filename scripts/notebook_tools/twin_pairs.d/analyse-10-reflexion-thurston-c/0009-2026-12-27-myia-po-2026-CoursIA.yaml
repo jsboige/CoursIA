@@ -1,0 +1,15 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: f7e0fcd0992ca42f02bc64868161c8b804d05192
+csharp_sha: 62fb459bbf9aaffc005bc7f53d1abb0b63d6f069
+content_python_sha: f94379305a16dc3ac8f893499fefb6d8f11422bca3c152980ce6b1c4b0781faa
+content_csharp_sha: cbfb99dbff7c2c1f02d8720ff24cfc9a2079c808649b7c85c94c20f84c864d9a
+reason: 'Reserve du secretaire (myia-po-2028:CoursIA-3) sur #35045 : la cellule 9
+  du Python tirait du ratio caracteres / LOC (123.2x) une affirmation sur l effort
+  (le mathematicien a depense plus d effort a expliquer la preuve qu a la formaliser).
+  Alignement de portee sur le jumeau C# (cellule 9) : le ratio est presente comme
+  le nombre de caracteres de la digestion (carnet ANALYSE-05) rapporte au nombre de
+  lignes du code Lean (123.2x, sortie du Code 3.1) ; il illustre la place de l explication
+  par rapport a la formalisation, sans mesurer le temps ni l effort. Markdown seul,
+  sorties inchangees ; le C# n est pas modifie.'
+audit_kind: manual
