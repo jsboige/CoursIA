@@ -4,7 +4,7 @@
 
 La série [« AI Engine par son API »](../03-Functional/README.md) mesure le plugin par ses interfaces machine : l'API d'administration, la route des visiteurs, le serveur MCP. Toutes ces sondes partagent un angle mort : aucune ne charge l'application d'administration que le navigateur exécute. Or cette application n'est pas un afficheur passif, elle écrit. Ce dossier enseigne ce qu'un test d'interface constate et qu'un test d'API ne peut pas voir : une valeur posée par l'API peut être défaite par le seul fait qu'une personne ouvre une page de réglages, sans cliquer sur quoi que ce soit.
 
-Il s'adresse à qui écrit ou relit des tests automatisés sur une plateforme dont l'interface vit sa propre vie, et à qui administre un site en s'appuyant sur des scripts. Il faut savoir lire du Python et avoir suivi le premier carnet de la chaîne, [Présenter AI Engine par son API](../03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb) ; aucune pratique préalable de Playwright n'est supposée.
+Il s'adresse à qui écrit ou relit des tests automatisés sur une plateforme dont l'interface vit sa propre vie, et à qui administre un site en s'appuyant sur des scripts. Il faut savoir lire du Python et avoir suivi le premier carnet de la chaîne, [Présenter AI Engine par son API](../03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb) ; aucune pratique préalable de Playwright n'est supposée.
 
 ## Comment lire ce README
 
@@ -20,7 +20,7 @@ Les séries du dépôt se lisent à plusieurs vitesses, selon le principe décri
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 1 | [Parcours QA — ce que l'API ne voit pas](00-Parcours-QA-AI-Engine.ipynb) | Suivre un indicateur témoin, `module_workspace`, sur un escalier où chaque palier ajoute un acteur : lire l'état par l'API ; l'écrire par l'API et obtenir une relecture concordante ; ouvrir une page de réglages dans un vrai navigateur sans rien toucher, et écouter ce qu'elle envoie ; relire ce que le serveur a gardé. Rejouer la manipulation, compter, puis dater les requêtes pour comprendre ce qui décide de l'issue. | Testeur, intégrateur, administrateur | [Auditer la conformité visuelle](../06-Securite-et-Methode/auditer-la-conformite-visuelle.ipynb) |
+| 1 | [Parcours QA — ce que l'API ne voit pas](AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb) | Suivre un indicateur témoin, `module_workspace`, sur un escalier où chaque palier ajoute un acteur : lire l'état par l'API ; l'écrire par l'API et obtenir une relecture concordante ; ouvrir une page de réglages dans un vrai navigateur sans rien toucher, et écouter ce qu'elle envoie ; relire ce que le serveur a gardé. Rejouer la manipulation, compter, puis dater les requêtes pour comprendre ce qui décide de l'issue. | Testeur, intégrateur, administrateur | [Auditer la conformité visuelle](../06-Securite-et-Methode/AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb) |
 
 Les paliers du carnet, et ce que chacun établit :
 
@@ -47,7 +47,7 @@ Trois constats en découlent.
 
 Le carnet se termine en rendant l'instance à son état de référence, et sur une observation : plusieurs des modules que le script d'installation [`seed-valmont.php`](../instance-jetable/seed-valmont.php) déclare actifs figurent dans la liste que l'application rabat. L'état documenté de l'instance n'est donc pas un état stable : il suffit de consulter les réglages pour qu'il commence à s'en écarter.
 
-Prérequis en plus : aucun au-delà de ceux du carnet ; la lecture gagne à avoir vu, dans [Brancher plusieurs providers](../03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb), que la route `settings/update` remplace l'ensemble des réglages au lieu de le mettre à jour.
+Prérequis en plus : aucun au-delà de ceux du carnet ; la lecture gagne à avoir vu, dans [Brancher plusieurs providers](../03-Functional/03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb), que la route `settings/update` remplace l'ensemble des réglages au lieu de le mettre à jour.
 
 ## Installation et prérequis
 
@@ -60,7 +60,7 @@ Prérequis en plus : aucun au-delà de ceux du carnet ; la lecture gagne à avoi
 Depuis ce dossier, le carnet s'exécute en place par :
 
 ```bash
-python -m nbconvert --execute --to notebook --inplace 00-Parcours-QA-AI-Engine.ipynb
+python -m nbconvert --execute --to notebook --inplace AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb
 ```
 
 Le carnet pilote un vrai processus navigateur. Un noyau Jupyter tourne déjà dans une boucle asynchrone ; le pilotage est donc confié à un fil dédié par la fonction `en_arriere_plan()` de la cellule de configuration, qui rétablit le réglage d'origine en sortant.
@@ -76,7 +76,7 @@ Ce dossier vit dans un dépôt public. La cible est unique : l'instance jetable 
 git check-ignore -v ../instance-jetable/.env
 
 # aucune valeur sensible dans le notebook
-grep -nE "Bearer |password|localhost:80(8|9)[0-9]" 00-Parcours-QA-AI-Engine.ipynb
+grep -nE "Bearer |password|localhost:80(8|9)[0-9]" AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb
 ```
 
 ## Pour aller plus loin
@@ -86,7 +86,7 @@ grep -nE "Bearer |password|localhost:80(8|9)[0-9]" 00-Parcours-QA-AI-Engine.ipyn
 - **À partir de combien de tours un taux devient-il une mesure ?** Le premier exercice du carnet demande de rendre le taux observé avec de quoi juger sa fiabilité, par un intervalle de confiance.
 - **Quelles pages d'administration écrivent ?** Le deuxième exercice cartographie les pages qui émettent ces écritures au chargement.
 - **Écrire la sonde qu'on aurait voulu avoir** : le troisième exercice demande un test qui échoue de façon fiable sur un défaut qui ne se montre pas à chaque fois, le point dur de tout test de concurrence.
-- **D'autres vérifications vertes sur un système qui ne l'est pas** : l'étude de cas [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) en catalogue les classes ; le carnet [Auditer la conformité visuelle](../06-Securite-et-Methode/auditer-la-conformite-visuelle.ipynb) traite celle du rendu que personne ne regarde.
+- **D'autres vérifications vertes sur un système qui ne l'est pas** : l'étude de cas [Quand la vérification est verte et le système est cassé](../../../../../docs/reference/verification-verte-systeme-casse.md) en catalogue les classes ; le carnet [Auditer la conformité visuelle](../06-Securite-et-Methode/AIEngine-14-Auditer-la-conformite-visuelle-Python.ipynb) traite celle du rendu que personne ne regarde.
 
 ## Ressources
 

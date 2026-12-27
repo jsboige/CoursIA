@@ -26,7 +26,7 @@ Il réalise le « coefficient q de Δ » du grain 5 de l'Epic Langlands
   de ce lake : le noyau vérifie ici ce que la théorie prédit.
 
 **Ponts vers les notebooks** : τ et la lacunarité des puissances de η
-sont calculées dans `SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb` ;
+sont calculées dans `SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb` ;
 le parcours formes modulaires → Hecke → Moonshine vit dans
 `SciencesCalcul/Mathematiques/Langlands/` (01 et 02). Ce module en est le versant
 formel : mêmes nombres, preuve par le noyau.
