@@ -1,0 +1,294 @@
+# Paire ML 2.2 : carnet Python, jumeau C# et portage Rust (issue #27134).
+# Les trois carnets ont la meme structure : 43 cellules, 17 cellules de code aux
+# memes indices (1, 3, 5, 7, 9, 11, 13, 15, 18, 20, 23, 25, 28, 30, 33, 36, 38) ;
+# les cotes se correspondent donc par index de cellule. Chaque mesure lit une
+# sortie executee (tolerance 0) ; les lignes propres au jumeau Rust ont
+# reference: rust et sont declarees absentes du cote Python.
+- name: "ML 2.2 Descente de gradient"
+  family: "ML/DataScienceWithAgents/02-ML-Cours"
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb
+  measures:
+    - id: c1_banniere
+      description: "Banniere de configuration : prefixe commun (cellule 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Configuration 2\\.2 :)"
+          transform: "text_lf"
+        rust:
+          cell: 1
+          pattern: "(Configuration 2\\.2 :)"
+          transform: "text_lf"
+    - id: c1_graine
+      description: "Graine du jeu de donnees, ligne propre au Rust (cellule 1)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "ligne propre au jumeau Rust"
+          cell: 1
+        rust:
+          cell: 1
+          pattern: "(Graine : 42)"
+          transform: "text_lf"
+    - id: c1_sonde_ols
+      description: "Sonde OLS de controle sur quatre points, ligne propre au Rust (cellule 1)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "ligne propre au jumeau Rust"
+          cell: 1
+        rust:
+          cell: 1
+          pattern: "(Sonde OLS \\(4 points\\) : [^\\n]*)"
+          transform: "text_lf"
+    - id: c3_dispositif
+      description: "Dispositif d'auto-evaluation formative (cellule 3)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+    - id: c5_diagnostic
+      description: "Question de diagnostic : enonce et trois options (cellule 5)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+        rust:
+          cell: 5
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+    - id: c9_point_depart
+      description: "Cout et gradient au point de depart (cellule 9)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+    - id: c11_exercice_1
+      description: "Ligne de sortie du stub de l'exercice 1 (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        csharp:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+    - id: c13_descente
+      description: "Coefficients et cout final de la descente (cellule 13)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        rust:
+          cell: 13
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+    - id: c18_verification_1
+      description: "Verification 1 : enonce et trois options (cellule 18)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+    - id: c20_conditionnement
+      description: "Plus grande courbure du cout et seuil de convergence (cellule 20)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?s)\\A(.*?lambda_max : [^\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?s)\\A(.*?lambda_max : [^\\n]*)"
+          transform: "text_lf"
+    - id: c20_trois_taux
+      description: "Derniere perte de chacun des trois regimes, lignes propres au Rust (cellule 20)"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "ligne propre au jumeau Rust"
+          cell: 20
+        rust:
+          cell: 20
+          pattern: "(?s)(trop petit[^\\n]*\\nbon[^\\n]*\\ntrop grand[^\\n]*)"
+          transform: "text_lf"
+    - id: c23_exercice_2
+      description: "Ligne de sortie du stub de l'exercice 2 (cellule 23)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        csharp:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+    - id: c25_ols
+      description: "Coefficients de la regression de reference (cellule 25)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A[^:\\n]+(: w = [0-9.]+, b = [0-9.]+)"
+          transform: "text_lf"
+        rust:
+          cell: 25
+          pattern: "\\A[^:\\n]+(: w = [0-9.]+, b = [0-9.]+)"
+          transform: "text_lf"
+    - id: c25_gd
+      description: "Coefficients de la descente (cellule 25)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(GD\\s+: w = [0-9.]+, b = [0-9.]+)"
+          transform: "text_lf"
+        rust:
+          cell: 25
+          pattern: "(GD\\s+: w = [0-9.]+, b = [0-9.]+)"
+          transform: "text_lf"
+    - id: c25_ecarts
+      description: "Ecarts absolus entre descente et OLS (cellule 25)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(Ecart absolu : \\|dw\\| = [0-9.]+, \\|db\\| = [0-9.]+)"
+          transform: "text_lf"
+        rust:
+          cell: 25
+          pattern: "(Ecart absolu : \\|dw\\| = [0-9.]+, \\|db\\| = [0-9.]+)"
+          transform: "text_lf"
+    - id: c28_verification_2
+      description: "Verification 2 : enonce et trois options (cellule 28)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+    - id: c33_seuil_50
+      description: "Comptes au seuil inatteignable (cellule 33)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?s)\\A(Seuil 50\\.0[^\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 33
+          pattern: "(?s)\\A(Seuil 50\\.0[^\\n]*)"
+          transform: "text_lf"
+    - id: c33_minimum_atteignable
+      description: "Cout minimal numerique et seuil inatteignable (cellule 33)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?s)\\A[^)]*\\)( : 460\\.1 -> seuil de 50\\.0 inatteignable)"
+          transform: "text_lf"
+        rust:
+          cell: 33
+          pattern: "(?s)\\A[^)]*\\)( : 460\\.1 -> seuil de 50\\.0 inatteignable)"
+          transform: "text_lf"
+    - id: c33_pertes_et_comptes
+      description: "Meilleures pertes en 200 iterations et comptes au seuil atteignable (cellule 33)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "(?s)(Meilleures pertes.*)"
+          transform: "text_lf"
+        rust:
+          cell: 33
+          pattern: "(?s)(Meilleures pertes.*)"
+          transform: "text_lf"
+    - id: c36_exercice_3
+      description: "Ligne de sortie du stub de l'exercice 3 (cellule 36)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        csharp:
+          cell: 36
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+        rust:
+          cell: 36
+          pattern: "(?s)^(.*)"
+          transform: "text_lf"
+    - id: c38_transfert
+      description: "Question de transfert : enonce et trois options (cellule 38)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"
+        rust:
+          cell: 38
+          pattern: "(?s)\\A(.*?\\n\\s*\\n)(?=Réponse non donnée)"
+          transform: "text_lf"

@@ -6,6 +6,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Calcul manuel MathNet comparé à la vraie autograd TorchSharp ; les données et la baseline scikit-learn sont appelées via Python.NET."
   known_differences:
+    - "2026-12-25 (myia-po-2024:CoursIA, PR #27170 renommage tranche 6) : EDITION SYMETRIQUE des deux cotes, markdown seulement -- substitution mecanique du chemin du carnet 2.9 (2.9-Grokking-Generalisation.ipynb vers MLC-09-Grokking-Generalisation-Python.ipynb) dans la seule ligne de navigation de chacun des deux carnets ; une ligne par carnet, aucune cellule de code, aucune sortie ni execution_count touches. Parite semantique inchangee."
     - "Python utilise NumPy, PyTorch et scikit-learn directement ; C# utilise MathNet et TorchSharp, avec scikit-learn via Python.NET."
     - "Les générateurs aléatoires Python et C# diffèrent ; les deux bras comparés dans chaque carnet partent exactement des mêmes paramètres."
     - "Matplotlib produit les figures Python ; le twin C# utilise trois SVG statiques."

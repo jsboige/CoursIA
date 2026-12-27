@@ -68,7 +68,7 @@ separate from the discovery path, and both are readable here.
 
 ### Connections within the series
 
-- `Lean-13-Kochen-Specker.ipynb`: another obstruction to classical agreement,
+- `Lean-13-Kochen-Specker-Lean-Python.ipynb`: another obstruction to classical agreement,
   but combinatorial in nature (vector colorability) rather than analytic like
   Tsirelson's bound.
 - `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb`: the Conway-Kochen free will
