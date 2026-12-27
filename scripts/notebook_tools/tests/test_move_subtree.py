@@ -73,6 +73,14 @@ def _base_files() -> dict[str, str]:
             '"""python move_subtree.py MyIA.AI.Notebooks/Physique ..."""\n'),
         "scripts/notebook_tools/tests/test_move_subtree.py": (
             'SRC = "MyIA.AI.Notebooks/Physique"\n'),
+        "docs/curriculum/manifeste-dependances.md": (
+            "MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb\n"),
+        "docs/curriculum/manifeste-dependances.json": (
+            '{"path": "MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb"}\n'),
+        "docker-configurations/notebook-runner/requirements-learning.txt": (
+            "# MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb\n"),
+        "docker-configurations/notebook-runner/requirements-learning.lock.txt": (
+            "# MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb\n"),
     }
 
 
@@ -115,6 +123,14 @@ def test_plan_rewrites_and_exclusions(tmp_path):
     assert "_quarto.yml" not in olds
     assert "scripts/notebook_tools/move_subtree.py" not in olds
     assert "scripts/notebook_tools/tests/test_move_subtree.py" not in olds
+    manifest_outputs = {
+        "docs/curriculum/manifeste-dependances.md",
+        "docs/curriculum/manifeste-dependances.json",
+        "docker-configurations/notebook-runner/requirements-learning.txt",
+        "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+    }
+    assert manifest_outputs.isdisjoint(olds)
+    assert all(ms.is_excluded(path) for path in manifest_outputs)
     assert f"{SRC}/Jauge/Jauge-02.ipynb" not in olds
     assert not plan.refused
 
