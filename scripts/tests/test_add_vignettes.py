@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
-import add_vignettes as mod  # noqa: E402
+from prose import add_vignettes as mod  # noqa: E402
 
 # 1x1 PNG valide
 PNG_B64 = (

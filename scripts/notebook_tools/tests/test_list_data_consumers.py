@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/list_data_consumers.py.
+"""Tests for scripts/notebook_tools/dependances/list_data_consumers.py.
 
 The organ answers one question: when a vendored taxonomy file changes, which
 notebooks read it, and which of those are absent from the same change set?
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import list_data_consumers as organ
+from dependances import list_data_consumers as organ
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from _markdown_headings import (  # noqa: E402
+from prose._markdown_headings import (  # noqa: E402
     first_attribution_title_line,
     first_title_line,
 )

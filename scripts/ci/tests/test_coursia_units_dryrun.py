@@ -42,8 +42,8 @@ def test_two_nonprivileged_modes() -> None:
     assert proc.returncode == 0, (
         f"harness rc={proc.returncode}\n{proc.stdout}\n{proc.stderr}"
     )
-    # Le harnais affiche son propre compte de contrôles réussis.
-    assert "6 PASS / 0 FAIL" in proc.stdout, proc.stdout
+    # Two new (c) checks cover rejecting numeric ExecStart and naming that cause.
+    assert "8 PASS / 0 FAIL" in proc.stdout, proc.stdout
 
 
 def test_write_guard_organ_green_on_shipped_script() -> None:

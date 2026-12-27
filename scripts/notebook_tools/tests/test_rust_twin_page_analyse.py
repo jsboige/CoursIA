@@ -510,6 +510,44 @@ def test_patch_readme_choisit_la_ligne_du_carnet():
     assert "TestPage-Rust.ipynb" not in lines[3]
 
 
+def test_patch_readme_puce_de_liste():
+    # forme 03-Deep-Learning (#34872) : la puce porte le lien Python en premier,
+    # le lien Rust est insere apres lui, meme forme ` · [Rust](...)` que le tableau.
+    raw = ("- **3.0c** — [3.0c-Le-Neurone-Formel](3.0c-Le-Neurone-Formel-Python.ipynb) — le neurone formel.\n"
+           "- **3.1** — [Autre](Autre-Python.ipynb) — suivant.\n").encode("utf-8")
+    out = analyse.patch_readme(raw, "3.0c-Le-Neurone-Formel", "Rust").decode("utf-8")
+    lines = out.split("\n")
+    assert "[Rust](3.0c-Le-Neurone-Formel-Rust.ipynb)" in lines[0]
+    assert lines[0].index("3.0c-Le-Neurone-Formel-Python.ipynb)") < lines[0].index("3.0c-Le-Neurone-Formel-Rust.ipynb)")
+    assert lines[1] == "- **3.1** — [Autre](Autre-Python.ipynb) — suivant."  # reste du README intact
+    assert out.count("3.0c-Le-Neurone-Formel-Rust.ipynb") == 1
+
+
+def test_patch_readme_puce_indentee_etoile():
+    raw = "  * [TestPage](TestPage-Python.ipynb) — description.\n".encode("utf-8")
+    out = analyse.patch_readme(raw, "TestPage", "Rust").decode("utf-8")
+    assert out == "  * [TestPage](TestPage-Python.ipynb) · [Rust](TestPage-Rust.ipynb) — description.\n"
+
+
+def test_patch_readme_puce_citation_ne_pas_patrotee():
+    # une puce qui ne fait que citer le carnet ne recoit pas le lien Rust.
+    raw = ("- [TestPage](TestPage-Python.ipynb) — le carnet.\n"
+           "- voir aussi [TestPage](TestPage-Python.ipynb) en description.\n").encode("utf-8")
+    lines = analyse.patch_readme(raw, "TestPage", "Rust").decode("utf-8").split("\n")
+    assert "[Rust](TestPage-Rust.ipynb)" in lines[0]
+    assert "TestPage-Rust.ipynb" not in lines[1]
+
+
+def test_patch_readme_refuse_ligne_de_prose_et_rejeu():
+    # une ligne de prose (ni tableau, ni puce) n'est pas une ligne de carnet.
+    with pytest.raises(AssertionError):
+        analyse.patch_readme("[TestPage](TestPage-Python.ipynb) en prose.\n".encode("utf-8"), "TestPage", "Rust")
+    # rejeu : le lien Rust deja present est refuse, jamais insere deux fois.
+    raw = "- [TestPage](TestPage-Python.ipynb) — le carnet.\n".encode("utf-8")
+    with pytest.raises(AssertionError):
+        analyse.patch_readme(analyse.patch_readme(raw, "TestPage", "Rust"), "TestPage", "Rust")
+
+
 def test_add_known_difference_cree_le_bloc_et_refuse_un_flux_non_vide():
     lines = ["- name: T C#", "  python: S/T-Python.ipynb", "  rust: S/T-Rust.ipynb"]
     out = analyse._add_known_difference(lines, "une difference").decode("utf-8")

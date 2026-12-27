@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 3426089e3b6c755e4a57705b024c5671800206a6
+csharp_sha: 73a0108fc2a859f9540aebcb4036b691a3137ef8
+content_python_sha: 795be0c5e68db8f55274825d7a3392af4d20ca375bae10f7ecfc9c833d518ac8
+content_csharp_sha: 8f68d4a5d150b0dc01c23f7eb4a39fe668e127ee216ecfce28d277e11f0f7a36
+rust_sha: 08ac5ed0ea418abd577652c9b7d16e23a333e7d3
+content_rust_sha: c01e45ba11cab6723f0dd0bf64fd0f3ec459ec00fbbebc993ac7cb647dfc290e
+reason: 'relu les deux carnets : vingt-deux corrections de la fiche #34081 (pire cas,
+  identite marginale, Boruvka irregulier, seul Kruskal trie, deux comparaisons, Ackermann),
+  commentaires Python re-executes sur copie ; jumeau Rust inchange'
+audit_kind: manual

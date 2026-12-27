@@ -1,6 +1,6 @@
 # Verrou d'exigences de l'image d'apprentissage — la chaine `semantic-kernel -> openapi-core -> werkzeug`
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 **Issue d'origine** : [#31519](https://github.com/jsboige/CoursIA/issues/31519) (montee `werkzeug` 3.1.1 -> 3.1.9 proposee par dependabot #27673).
 **Second axe** : [#32215](https://github.com/jsboige/CoursIA/issues/32215) (derive du verrou par rapport a ses sources).
@@ -192,7 +192,7 @@ La regenereation ne se fait **jamais** a la main (recipe du manifeste consolide,
 Depuis la **racine du depot** (les chemins de l'emetteur sont absolus, seul `--uv-input` depend du repertoire courant) :
 
 ```bash
-python scripts/notebook_tools/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
+python scripts/notebook_tools/curriculum/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
 uv pip compile .tmp/req-uv.txt \
   --python-platform linux --python-version 3.12 --prerelease=allow \
   --extra-index-url https://download.pytorch.org/whl/cpu \
@@ -201,7 +201,7 @@ uv pip compile .tmp/req-uv.txt \
 
 Les quatre options `uv` (`linux`, `3.12`, `--prerelease=allow`, index CPU torch + `unsafe-best-match`) ne sont pas negociables : elles sont celles du verrou versionne.
 
-L'en-tete du **verrou** versionne cite la meme commande vue de son propre dossier (`docker-configurations/notebook-runner/`) : le chemin à y écrire est `../../scripts/notebook_tools/emit_learning_requirements.py` (et non `../../../`, qui resoudrait hors du depot). Ce chemin n'est pas verifie par l'organe (R5 compare les **empreintes**, pas la ligne de commande) : c'est une regle de lisibilite, a tenir a la main.
+L'en-tete du **verrou** versionne cite la meme commande vue de son propre dossier (`docker-configurations/notebook-runner/`) : le chemin à y écrire est `../../scripts/notebook_tools/curriculum/emit_learning_requirements.py` (et non `../../../`, qui resoudrait hors du depot). Ce chemin n'est pas verifie par l'organe (R5 compare les **empreintes**, pas la ligne de commande) : c'est une regle de lisibilite, a tenir a la main.
 
 ## 8. Comment re-mesurer la matrice
 

@@ -2,7 +2,7 @@
 
 [↑ Intégrations .NET](../README.md) · [Retrouver un état avec Orleans →](../Orleans/README.md)
 
-Le [carnet de modification à chaud](CSharpRepl-Live-Patching.ipynb) utilise CSharpRepl pour interroger et modifier `LiveOrderApp` pendant son exécution. Vous apprenez à remplacer une méthode avec `#replace`, à l’envelopper avec `#wrap`, à examiner les interventions avec `#patches` puis à les retirer avec `#revert`. Le carnet compare ces opérations au débogage avec `pdb` et au rechargement par `%autoreload` dans IPython.
+Le [carnet de modification à chaud](CSharpRepl-01-Live-Patching-CSharp.ipynb) utilise CSharpRepl pour interroger et modifier `LiveOrderApp` pendant son exécution. Vous apprenez à remplacer une méthode avec `#replace`, à l’envelopper avec `#wrap`, à examiner les interventions avec `#patches` puis à les retirer avec `#revert`. Le carnet compare ces opérations au débogage avec `pdb` et au rechargement par `%autoreload` dans IPython.
 
 Toutes les demi-secondes, une petite application de commandes recalcule le prix de trois articles à dix euros. La quantité reste la même, le prix unitaire aussi. Pourtant, à partir d'une certaine ligne du journal, le total passe de 30 à 24 euros. Le numéro de ligne, lui, poursuit sa course.
 
@@ -16,7 +16,7 @@ Pour [choisir votre vitesse de lecture](https://github.com/jsboige/CoursIA#chois
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Observer et modifier une application .NET en cours d'exécution](CSharpRepl-Live-Patching.ipynb) | Interroger le processus de démonstration, changer le calcul d'une remise et retrouver l'historique des interventions. | Licence | [Que reste-t-il après l'annulation ?](#les-effets-de-lannulation) |
+| 01 | [Observer et modifier une application .NET en cours d'exécution](CSharpRepl-01-Live-Patching-CSharp.ipynb) | Interroger le processus de démonstration, changer le calcul d'une remise et retrouver l'historique des interventions. | Licence | [Que reste-t-il après l'annulation ?](#les-effets-de-lannulation) |
 
 Lisez d'abord [la boucle de LiveOrderApp](csharprepl-demo/Program.cs). La variable `tick` numérote les lignes. Le champ `ComputeCount` compte les passages dans le corps initial de `CalculatePrice`. Ces deux compteurs ont toutes les raisons de progresser ensemble, jusqu'à ce qu'une autre source d'appels entre en jeu.
 

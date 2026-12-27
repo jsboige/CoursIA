@@ -3,7 +3,7 @@
 L'oracle de proprietes (#14058) : EPITA dit CE QUI DOIT TENIR, le runtime
 ADK dit si c'est porte. Ces tests mesurent les trois premiers contrats du
 corpus EPITA -- isolation d'etat par session, round-trip d'outil, budget de
-tour -- sur le VRAI ADK 2.8 (Runner, InMemorySessionService,
+tour -- sur le VRAI ADK 2.17 (Runner, InMemorySessionService,
 auto-function-calling, execution de l'outil reel ``dataset_profile``).
 Seul le modele est scripte : le contrat teste la mecanique du runtime,
 pas les reponses d'un LLM.
@@ -261,7 +261,7 @@ def test_c3_turn_budget_raises_recoverable_local_on_timeout():
 
 
 def test_c3_llm_call_budget_is_a_real_adk_mechanic():
-    # Mesure d'existence : ADK 2.8 porte une limite dure d'appels LLM par
+    # Mesure d'existence : ADK 2.17 porte une limite dure d'appels LLM par
     # invocation (LlmCallsLimitExceededError, plafond par defaut 500) --
     # observee firsthand au developpement de ces tests (un script bouclant
     # sur un appel d'outil est coupe par le runtime, pas par le test).
@@ -484,7 +484,7 @@ def test_c4_orchestrated_chains_isolate_sessions():
 def test_c5_sub_agents_wire_handoff_and_it_is_observable():
     # C5 (handoff : transfert observable entre agents) -- PORTE (#14686),
     # inverse du test de non-portage. build_agent accepte desormais
-    # sub_agents : ADK 2.8 injecte alors nativement l'outil
+    # sub_agents : ADK 2.17 injecte alors nativement l'outil
     # transfer_to_agent (enum sur les noms des sous-agents), et le VRAI
     # Runner execute le transfert -- le LLM scripte decide du handoff,
     # comme un LLM reel le deciderait en cours de tour.
@@ -734,7 +734,7 @@ def test_c7_roles_are_declared_and_required():
 # la main rendue au sous-agent au tour N survit-elle au tour N+1 ?
 #
 # Manifeste pre-enregistre (dispatch sxuy01, acceptance bornee) :
-#   Hypothese  : ConversationRunner + sub_agents ADK 2.8 portent la
+#   Hypothese  : ConversationRunner + sub_agents ADK 2.17 portent la
 #                persistance de main courante -- le sous-agent repond
 #                directement au tour N+1 sans nouveau transfer_to_agent.
 #   Signe      : result_t2.final_agent == "verifier_agent" et aucun

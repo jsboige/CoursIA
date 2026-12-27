@@ -176,5 +176,22 @@
       ]
     }
   ],
-  "allowlist": []
+  "allowlist": [
+    {
+      "library": "dotnet-runtime",
+      "version": "10.0.16",
+      "notebooks": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb"
+      ],
+      "reason": "Cause a (environnement), PR #34861 : carnet execute hors du poste de reference, .NET 10.0.16 au lieu de 10.0.14. Sorties comparees a la version precedente, cellule par cellule : aucun resultat de calcul ne change ; seuls different la banniere, le chronometrage du banc de debit et l'avertissement CS8632 que la PR retire. A retirer quand le carnet sera re-execute sur le poste de reference."
+    },
+    {
+      "library": "numpy",
+      "version": "2.5.3",
+      "notebooks": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb"
+      ],
+      "reason": "Cause a (environnement), PR #34861 : carnet execute hors du poste de reference, NumPy 2.5.3 au lieu de 2.5.2. Sorties comparees a la version precedente, cellule par cellule : aucun resultat de calcul ne change ; seuls different la banniere, le chronometrage du banc de debit et l'avertissement CS8632 que la PR retire. A retirer quand le carnet sera re-execute sur le poste de reference."
+    }
+  ]
 }

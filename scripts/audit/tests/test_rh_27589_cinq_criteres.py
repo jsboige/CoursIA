@@ -71,7 +71,7 @@ def test_les_statuts_locaux_suivent_la_mesure():
 
 def test_mesure_lac_ignore_sorry_dans_un_commentaire(tmp_path):
     racine = tmp_path
-    lac = racine / "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean"
+    lac = racine / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean"
     lac.mkdir(parents=True)
     (lac / "Commentaire.lean").write_text(
         "-- Le mot sorry dans ce commentaire ne signale pas de preuve admise.\\n"
@@ -236,7 +236,7 @@ def test_une_ligne_pathologique_ne_declenche_pas_de_backtracking():
 def test_l_organe_nomme_l_axiome_attribue(tmp_path):
     """Le temoin passe par le CHEMIN REEL : la mesure du lac trouve
     l'axiome d'une declaration attribuee et modifiee."""
-    lac = tmp_path / "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean"
+    lac = tmp_path / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean"
     lac.mkdir(parents=True)
     (lac / "Axiomes.lean").write_text(
         "@[simp] private axiom foo : True\n"

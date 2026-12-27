@@ -1,0 +1,413 @@
+# Grandeurs comparees : sorties deterministes (valeurs, actions, comptes de noeuds).
+# Les durees, les speedups et la profondeur atteinte sous budget de temps dependent de
+# la machine et ne sont pas comparees. Le jumeau C# n'est pas compare (autre decoupage).
+- name: Search-06 AdversarialSearch
+  family: Search/Part1-Foundations
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Rust.ipynb
+  measures:
+  - id: c04_methodes
+    description: Nombre de methodes du contrat de jeu
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 4
+        pattern: (\d+) m.thodes
+        transform: int
+      rust:
+        cell: 4
+        pattern: (\d+) m.thodes
+        transform: int
+  - id: c06_joueur
+    description: Joueur au trait sur la position initiale
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 6
+        pattern: '(?m)^Joueur actuel: ([^\r\n]*)$'
+        transform: text
+      rust:
+        cell: 6
+        pattern: '(?m)^Joueur actuel: ([^\r\n]*)$'
+        transform: text
+  - id: c06_actions
+    description: Actions legales sur la position initiale
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 6
+        pattern: '(?m)^Actions possibles: ([^\r\n]*)$'
+        transform: text
+      rust:
+        cell: 6
+        pattern: '(?m)^Actions possibles: ([^\r\n]*)$'
+        transform: text
+  - id: c09_valeur
+    description: Valeur minimax de la position initiale
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 9
+        pattern: '(?m)^Valeur Minimax depuis l''.tat initial: ([^\r\n]*)$'
+        transform: text
+      rust:
+        cell: 9
+        pattern: '(?m)^Valeur Minimax depuis l''.tat initial: ([^\r\n]*)$'
+        transform: text
+  - id: c09_action
+    description: Meilleure action minimax
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 9
+        pattern: '(?m)^Meilleure action: ([^\r\n]*)$'
+        transform: text
+      rust:
+        cell: 9
+        pattern: '(?m)^Meilleure action: ([^\r\n]*)$'
+        transform: text
+  - id: c12_valeur_minimax
+    description: Valeur rendue par minimax
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 12
+        pattern: 'Minimax: valeur=(-?\d+),'
+        transform: int
+      rust:
+        cell: 12
+        pattern: 'Minimax: valeur=(-?\d+),'
+        transform: int
+  - id: c12_valeur_alphabeta
+    description: Valeur rendue par alpha-beta
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 12
+        pattern: 'Alpha-Beta: valeur=(-?\d+),'
+        transform: int
+      rust:
+        cell: 12
+        pattern: 'Alpha-Beta: valeur=(-?\d+),'
+        transform: int
+  - id: c15_valeur
+    description: Valeur de l'approfondissement iteratif
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 15
+        pattern: 'Iterative Deepening: valeur=(-?\d+\.\d+),'
+        transform: text
+      rust:
+        cell: 15
+        pattern: 'Iterative Deepening: valeur=(-?\d+\.\d+),'
+        transform: text
+  - id: c15_action
+    description: Action de l'approfondissement iteratif (la profondeur atteinte depend de la machine)
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 15
+        pattern: action=(\d+),
+        transform: int
+      rust:
+        cell: 15
+        pattern: action=(\d+),
+        transform: int
+  - id: c18_valeur
+    description: Valeur alpha-beta avec table de transposition
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 18
+        pattern: 'Alpha-Beta \+ Transposition: valeur=(-?\d+),'
+        transform: int
+      rust:
+        cell: 18
+        pattern: 'Alpha-Beta \+ Transposition: valeur=(-?\d+),'
+        transform: int
+  - id: c18_hits
+    description: Reponses servies par la table
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 18
+        pattern: 'Cache: (\d+) hits'
+        transform: int
+      rust:
+        cell: 18
+        pattern: 'Cache: (\d+) hits'
+        transform: int
+  - id: c18_misses
+    description: Consultations sans reponse directe
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 18
+        pattern: (\d+) misses
+        transform: int
+      rust:
+        cell: 18
+        pattern: (\d+) misses
+        transform: int
+  - id: c18_temoin_max
+    description: 'Temoin MAX : borne, reference et cache elargi'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 18
+        pattern: '(?m)^MAX : ([^\r\n]*)$'
+        transform: digits
+      rust:
+        cell: 18
+        pattern: '(?m)^MAX : ([^\r\n]*)$'
+        transform: digits
+  - id: c18_temoin_min
+    description: 'Temoin MIN : borne, reference et cache elargi'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 18
+        pattern: '(?m)^MIN : ([^\r\n]*)$'
+        transform: digits
+      rust:
+        cell: 18
+        pattern: '(?m)^MIN : ([^\r\n]*)$'
+        transform: digits
+  - id: c24_minimax
+    description: Noeuds visites par minimax
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: Minimax\s+:\s+([\d,]+)
+        transform: digits
+      rust:
+        cell: 24
+        pattern: Minimax\s+:\s+([\d,]+)
+        transform: digits
+  - id: c24_alphabeta
+    description: Noeuds visites par alpha-beta
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: '  Alpha-Beta\s+:\s+([\d,]+)'
+        transform: digits
+      rust:
+        cell: 24
+        pattern: '  Alpha-Beta\s+:\s+([\d,]+)'
+        transform: digits
+  - id: c24_alphabeta_ratio
+    description: Reduction alpha-beta face a minimax
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: '  Alpha-Beta\s+:[^\r\n]*\(x(\d+\.\d+)'
+        transform: text
+      rust:
+        cell: 24
+        pattern: '  Alpha-Beta\s+:[^\r\n]*\(x(\d+\.\d+)'
+        transform: text
+  - id: c24_tt_developpes
+    description: Misses avec table
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: Transpo\.\s+:\s+([\d,]+)
+        transform: digits
+      rust:
+        cell: 24
+        pattern: Transpo\.\s+:\s+([\d,]+)
+        transform: digits
+  - id: c24_tt_caches
+    description: Hits avec table
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: \+ ([\d,]+) caches
+        transform: digits
+      rust:
+        cell: 24
+        pattern: \+ ([\d,]+) caches
+        transform: digits
+  - id: c24_tt_ratio
+    description: Rapport misses avec table face a minimax
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: caches\s+\(x(\d+\.\d+)
+        transform: text
+      rust:
+        cell: 24
+        pattern: caches\s+\(x(\d+\.\d+)
+        transform: text
+  - id: c24_valeurs
+    description: Les trois recherches rendent la meme valeur
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 24
+        pattern: (minimax=[^\r\n]*)
+        transform: text
+      rust:
+        cell: 24
+        pattern: (minimax=[^\r\n]*)
+        transform: text
+  - id: c27_profondeur_3
+    description: 'Jeu 5x5 aligner 4, profondeur 3 : noeuds des trois variantes et les deux gains'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 27
+        pattern: (?m)^\s+3 \|([^\r\n]*)$
+        transform: digits
+      rust:
+        cell: 27
+        pattern: (?m)^\s+3 \|([^\r\n]*)$
+        transform: digits
+  - id: c27_profondeur_4
+    description: 'Jeu 5x5 aligner 4, profondeur 4 : noeuds des trois variantes et les deux gains'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 27
+        pattern: (?m)^\s+4 \|([^\r\n]*)$
+        transform: digits
+      rust:
+        cell: 27
+        pattern: (?m)^\s+4 \|([^\r\n]*)$
+        transform: digits
+  - id: c27_profondeur_5
+    description: 'Jeu 5x5 aligner 4, profondeur 5 : noeuds des trois variantes et les deux gains'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 27
+        pattern: (?m)^\s+5 \|([^\r\n]*)$
+        transform: digits
+      rust:
+        cell: 27
+        pattern: (?m)^\s+5 \|([^\r\n]*)$
+        transform: digits
+  - id: c31_joueur_actions
+    description: 'Puissance 4 : joueur et colonnes jouables au depart'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 31
+        pattern: '(?m)^Joueur : ([^\r\n]*)$'
+        transform: text
+      rust:
+        cell: 31
+        pattern: '(?m)^Joueur : ([^\r\n]*)$'
+        transform: text
+  - id: c31_grille_finale
+    description: 'Puissance 4 : grille apres la victoire verticale'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 31
+        pattern: (\|X\| \| \| \| \| \| \|\r?\n\|X\|O\|.*? 0 1 2 3 4 5 6)
+        transform: text_lf
+      rust:
+        cell: 31
+        pattern: (\|X\| \| \| \| \| \| \|\r?\n\|X\|O\|.*? 0 1 2 3 4 5 6)
+        transform: text_lf
+  - id: c31_terminal
+    description: 'Puissance 4 : position terminale'
+    tolerance: 0
+    reference: python
+    case_insensitive: true
+    sides:
+      python:
+        cell: 31
+        pattern: 'Terminal : (\w+) \|'
+        transform: text
+      rust:
+        cell: 31
+        pattern: 'Terminal : (\w+) \|'
+        transform: text
+  - id: c31_utilite
+    description: 'Puissance 4 : utilite de MAX'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 31
+        pattern: 'MAX : (-?\d+)'
+        transform: int
+      rust:
+        cell: 31
+        pattern: 'MAX : (-?\d+)'
+        transform: int
+  - id: c35_ordre
+    description: Ordre des colonnes par distance au centre
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 35
+        pattern: '(?m)^Ordre des coups : ([^\r\n]*)$'
+        transform: text
+      rust:
+        cell: 35
+        pattern: '(?m)^Ordre des coups : ([^\r\n]*)$'
+        transform: text
+  - id: c35_sans_tri
+    description: 'Profondeur 5 sans tri : valeur, action, noeuds'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 35
+        pattern: 'Sans tri : (.*?), temps='
+        transform: text
+      rust:
+        cell: 35
+        pattern: 'Sans tri : (.*?), temps='
+        transform: text
+  - id: c35_avec_tri
+    description: 'Profondeur 5 avec tri : valeur, action, noeuds'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 35
+        pattern: 'Avec tri : (.*?), temps='
+        transform: text
+      rust:
+        cell: 35
+        pattern: 'Avec tri : (.*?), temps='
+        transform: text

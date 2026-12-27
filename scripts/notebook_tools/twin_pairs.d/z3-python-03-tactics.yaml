@@ -6,6 +6,11 @@
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Z3 EST le moteur SOTA, branche NATIVEMENT des cotes Python et C# : Microsoft.Z3 (NuGet officiel) et pyz3 sont les deux bindings de la meme lib C++ Z3 sous-jacente (pas un pont intermediaire type IKVM/PythonNet). Parite firsthand sur Tactic('simplify') cellule 1 des notebooks Python et C# : meme output SMT-LIB canonique — C# '(not (<= x 0))' == Python 'Not(x <= 0)' et C# '(= y (+ 5 x))' == Python 'y == 1 + x'. Aucune asymetrie de machinerie a corriger. Côté Rust (evcxr) : crates z3, z3-sys."
+  engines:
+    python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+    rust: {engine: "Z3", entry: "crate `z3`, liaisons libz3"}
+  implementation_independence: same-engine
   known_differences:
     - "Credit de la source 2026-12-12 (#19278, PR #31779, lane myia-po-2024:CoursIA-3) : cellules markdown seules, cote C# : une section Source credite le livre-ancrage de la serie (Yurichev, SAT/SMT by Example, edition du 12 fevrier 2023, chapitres et pages cites, chemin de la copie archivee au gisement). Cote Python (review 6320128106 de myia-ai-01, 13/12) : cellule 0 seule, les etiquettes (Tactic, p. 469) et (BitVec, p. 132) sont retirees et la ligne Source reprend la formulation du jumeau C# (sections 16.1, 16.2, 5.1, 5.1.1 ; API de tactiques absente des deux chapitres, rattachement thematique), folios 132 et 469 verifies sur la copie archivee. Aucune cellule de code ni sortie modifiee ; arc pedagogique et exercices inchanges."
     - "2026-11-30 (myia-ai-01:CoursIA), CO-CREDIT RENDU TP (#29617, suivi #28872) : cote Python seul, markdown seul. Les en-tetes des exemples guides 1 a 3 deja convertis sur main sont credits au login paulineroux15 (groupe de trois), PR #25642 ; co-credit de la PR #28505, code non duplique. Prenoms remplaces par le login pour respecter la confidentialite. Verifie firsthand : aucune cellule de code, aucune sortie, aucun execution_count touche ; cote C# byte-identique a main. Parite inchangee : attestation, pas reparation."

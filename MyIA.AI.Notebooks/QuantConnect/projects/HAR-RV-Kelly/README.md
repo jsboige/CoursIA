@@ -4,7 +4,7 @@
 
 Le lundi, deux modèles se prononcent sur le risque d’un fonds. Le premier suggère d’y placer 45 % du portefeuille, le second 80 %. Sur le relevé des ordres, impossible de savoir lequel a servi. Les deux propositions ont rencontré la même limite de **30 % par ligne**.
 
-À quelle fréquence perd-on ainsi l’information que l’on vient de calculer ? Dans la simulation sur six fonds, **1 213 des 1 215 poids positifs** atteignent cette limite. Le projet permet de remonter du relevé des ordres à la prévision et de découvrir à quel endroit les deux modèles deviennent indiscernables.
+À quelle fréquence perd-on ainsi l’information que l’on vient de calculer ? Dans la simulation sur six fonds, **1 182 des 1 216 poids positifs** atteignent cette limite, alors même que la variance est corrigée. Le projet permet de remonter du relevé des ordres à la prévision et de découvrir à quel endroit les deux modèles deviennent indiscernables.
 
 ## Comment lire ce README — Découverte
 
@@ -22,28 +22,47 @@ La direction vient des rendements. Une somme sur cinq jours négative ou nulle �
 
 | Point d’entrée | Ce qu’on y apprend |
 |---|---|
-| [Carnet de recherche](research.ipynb) | Lire les coefficients de la régression puis retrouver la prévision et le poids dans la dernière table. |
-| [Algorithme](main.py) | Relier `_fit_har` et `_har_forecast` à `rebalance`, qui décide des ordres le lundi, trente minutes après l’ouverture. |
+| [Carnet de recherche](research.ipynb) | Lire les coefficients de la régression, comparer les prévisions hors échantillon et voir qui, de la variance ou du plafond, décide du poids. |
+| [Prévision de variance](har_variance.py) | Comparer les calculs `legacy` et `corrected`. La stratégie et le carnet utilisent ce même module. |
+| [Algorithme](main.py) | Relier `_har_fit` et `_annual_variance` à `rebalance`, qui décide des ordres le lundi, trente minutes après l’ouverture. |
 | [Protections](risk_kernel.py) | Situer le second plafond, celui du portefeuille, après la normalisation des lignes. Le fichier est une copie identique de `RiskKernel/risk_kernel.py`, le module commun. |
 | [Configuration](config.json) et [identifiant distant](cloud-id) | Distinguer l’identifiant local 230839018 du projet distant 31456164. |
 
-**Ce que conserve le carnet.** Le chargement affiche 5 032 observations. Les tables visibles ne couvrent que SPY et EEM. Les deux régressions affichent les mêmes coefficients et un R² de −48,0000. Les prévisions et les poids s’affichent à zéro. Ces sorties ne confirment ni la plage de R² de 0,30 à 0,50 annoncée en conclusion, ni la prépondérance du terme mensuel. Avant d’interpréter un coefficient, il faut vérifier les séries réellement fournies à la régression.
+**Ce que montre le carnet.** Les six fonds couvrent les mêmes 2 516 séances, de janvier 2015 à fin décembre 2024. Sur les 500 dernières, la régression explique moins de 4 % de la variance du logarithme. Hors échantillon, le calcul d’origine prévoit environ 4 % de la variance réalisée et le calcul corrigé 92 %. Un test de Diebold-Mariano ne sépare pas le modèle d’une moyenne sur 22 séances (p = 0,50).
 
 ### Exécution sur les mêmes dates
 
-Dans un espace [LEAN configuré](../../GETTING-STARTED.md), lancez `lean backtest "HAR-RV-Kelly"` depuis le dossier des projets. Sur QuantConnect Cloud, ouvrez le projet, compilez-le, puis lancez le backtest. Gardez `kernel=off` et comparez `mode=strategy` à `mode=naivevol` sur les mêmes dates. Puis fixez `mode=strategy` pour étudier les protections : le code refuse un noyau actif sur un portefeuille de référence. Le préchauffage dure 250 jours. Le programme démarre avec 100 000 le 1er janvier 2015 et fixe la fin au 1er juillet 2026. Une ligne n’est négociée qu’une fois qu’elle compte 500 variances réalisées, si bien que le premier ordre tombe en janvier 2016.
+Dans un espace [LEAN configuré](../../GETTING-STARTED.md), lancez `lean backtest "HAR-RV-Kelly"` depuis le dossier des projets. Sur QuantConnect Cloud, ouvrez le projet, compilez-le, puis lancez le backtest. Gardez `kernel=off` et comparez `mode=strategy` à `mode=naivevol` sur les mêmes dates. Puis fixez `mode=strategy` pour étudier les protections : le code refuse un noyau actif sur un portefeuille de référence. Le préchauffage dure 250 jours. Le programme démarre avec 100 000 le 1er janvier 2015 et fixe la fin au 1er juillet 2026. Une ligne n’est négociée qu’une fois qu’elle compte 500 variances réalisées, si bien que le premier ordre tombe en janvier 2016. Le paramètre `variance` choisit le calcul de la variance prévue : `corrected` par défaut, `legacy` pour rejouer les mesures d’origine.
 
 ## Approfondissements — Licence et Master
 
 ### Une moyenne quotidienne dans une formule de cumul
 
-L’horizon annoncé est de cinq jours. Dans `_har_forecast`, le premier calcul `log_rv_pred` reste hors de l’historique. La boucle y ajoute quatre valeurs et le retour prend l’exponentielle de leur moyenne. On obtient une moyenne géométrique de variances journalières. L’annualisation dans `rebalance` multiplie pourtant cette valeur par 252/5. Pour une même variance quotidienne, le dénominateur du critère de Kelly est donc cinq fois plus petit qu’avec le facteur 252. Le plafond devient d’autant plus facile à atteindre.
+L’horizon annoncé est de cinq jours. Le calcul d’origine, que `variance=legacy` rejoue, avait trois défauts. Il annualisait une variance journalière par 252/5 au lieu de 252, soit un facteur 5. Il prenait l’exponentielle de la moyenne des logarithmes prévus, une moyenne géométrique que rien ne corrigeait. Il itérait la régression sur quatre jours au lieu de cinq. Le dénominateur du critère de Kelly était donc très inférieur à la variance réalisée, et le plafond d’autant plus facile à atteindre.
 
-Le défaut d’échelle relevé dans #26329 n’est pas corrigé dans ce code : la variance annuelle est sous-estimée d’un facteur 5 et le noyau de risque est mesuré sur ce calcul tel qu’il est. Pour mesurer l’effet propre de cette convention, il faudrait changer le facteur, conserver les autres règles et recompter les poids plafonnés. Les simulations ci-dessous décrivent le calcul d’origine.
+Le calcul par défaut, `variance=corrected`, prend la moyenne arithmétique sur cinq jours, applique le facteur de *smearing* (la moyenne des exponentielles des résidus de la régression) et annualise par 252. La section suivante mesure ce que ce changement déplace.
+
+### Résultats — corriger la variance (#34558)
+
+Cinq simulations du 25 décembre 2026 couvrent la passe continue du 1er janvier 2015 au 1er juillet 2026. *Prévue / réalisée* rapporte, dans l’algorithme, la variance prévue à la moyenne des carrés des rendements des cinq séances suivantes. `voltarget` donne à chaque ligne un poids inverse de la volatilité prévue, pour une cible de 10 %, sans rendement moyen ni filtre de tendance ; `voltargetnaive` fait de même avec la moyenne des 22 dernières variances.
+
+| `mode` / `variance` | Sharpe (QC) | CAGR | Drawdown max | Prévue / réalisée | Poids au plafond 0,30 |
+|---|---|---|---|---|---|
+| `strategy` / `legacy` | 0,152 | 4,698 % | 15,7 % | 0,040 | 1214/1216 |
+| `strategy` / `corrected` | 0,162 | 4,794 % | 14,5 % | 0,906 | 1182/1216 |
+| `naivevol` / `corrected` | 0,167 | 4,837 % | 14,7 % | 1,005 | 1184/1216 |
+| `voltarget` / `corrected` | 0,197 | 4,833 % | 12,1 % | 0,906 | 2/2952 |
+| `voltargetnaive` / `corrected` | 0,223 | 5,083 % | 11,3 % | 1,005 | 19/2952 |
+
+La variance est maintenant au bon niveau, mais la règle de Kelly bouge à peine : le plafond décide toujours. Le ciblage de volatilité laisse la prévision dimensionner les lignes et réduit le drawdown. **Verdict : NO BEATS** pour les cinq simulations, toutes sous le Sharpe de 0,557 de SPY détenu. La moyenne sur 22 séances fait aussi bien ou mieux que HAR. Aucun test apparié n’a été lancé sur ces cinq simulations : leurs écarts sont des Sharpe ponctuels.
+
+Des [cinq prédictions écrites avant les runs](https://github.com/jsboige/CoursIA/issues/34558#issuecomment-8052267726), la première est **réfutée** par son propre critère, qui excluait tout écart avec la mesure de #26329 : `legacy` rend 1 639 ordres, un Sharpe de 0,152 et un CAGR de 4,698 %, contre 1 642, 0,153 et 4,706 % ; 1 214 des 1 216 poids sont au plafond, contre 1 213 des 1 215. L’écart est petit et sa cause n’est pas établie. Les quatre autres sont tenues. Les identifiants des simulations figurent dans le [README anglais](README.en.md#variance-defect-fixed-34558).
 
 ### Résultats — remplacer la prévision
 
-Le témoin `naivevol` substitue au HAR la moyenne géométrique des 22 dernières variances. Les deux simulations rapportent les mêmes 1 642 ordres et les mêmes frais. Aucune des 2 889 séances comparées ne sépare leurs traces. Le modèle HAR n’entre donc jamais dans le dimensionnement : gonflé par le défaut d’échelle, le Kelly dépasse le plafond sur presque tous les poids, puis la renormalisation rend le portefeuille équipondéré entre les lignes dont le momentum sur cinq jours est positif. La corrélation avec `ew6`, la plus haute des bancs (0,50 sur F1, 0,68 sur F2), confirme cette lecture. Corriger l’échelle est la seule voie pour que la prévision compte. Ce constat porte sur les décisions. Il laisse ouverte la question de la précision respective des prévisions.
+Les mesures de cette section et de la suivante datent du calcul d’origine (`variance=legacy`) : une relance avec la valeur par défaut ne les reproduit pas.
+
+Le témoin `naivevol` substitue au HAR la moyenne géométrique des 22 dernières variances. Les deux simulations rapportent les mêmes 1 642 ordres et les mêmes frais. Aucune des 2 889 séances comparées ne sépare leurs traces. Le modèle HAR n’entre donc jamais dans le dimensionnement : gonflé par le défaut d’échelle, le Kelly dépasse le plafond sur presque tous les poids, puis la renormalisation rend le portefeuille équipondéré entre les lignes dont le momentum sur cinq jours est positif. La corrélation avec `ew6`, la plus haute des bancs (0,50 sur F1, 0,68 sur F2), confirme cette lecture. La mesure de la section précédente montre que corriger la variance ne suffit pas : la règle de taille doit changer elle aussi. Ce constat porte sur les décisions. Il laisse ouverte la question de la précision respective des prévisions.
 
 La passe continue du 14 novembre 2026, du 1er janvier 2015 au 1er juillet 2026, suit le protocole de la ligue (#26329, protocole #21594, gabarit #22828) : les cinq modes sont choisis par le paramètre `mode` d’un seul code. Elle sépare les clôtures de 2015 à 2024 (F1, 2 516 séances, la période codée lors des mesures du noyau) de celles de janvier 2025 à juin 2026 (F2, 373 séances, hors de cette période). Dans chaque fenêtre, le Sharpe des traces est calculé à taux sans risque nul sur une base de 252 séances. `spy` détient SPY, `6040` associe SPY à BND et `ew6` donne le même poids aux six fonds. Les graphiques `shadow` puis `shadow2` répartissent les clôtures sur cinq séries, de `e0` à `e4` ; le second reprend à `e0` pour les séances de F2. La stratégie reste causale : sa trace F1 dans la passe continue est celle d’une passe arrêtée fin 2024, et l’année initiale en liquidités, avant l’accumulation de 500 variances réalisées, entre dans la mesure telle que le code la vit.
 
@@ -101,7 +120,7 @@ La mesure situe au 4 janvier 2016 le premier lundi où un fonds dispose de 500 v
 
 **Traces et panier.** Dépôt : `G:\Mon Drive\MyIA\IA\QC-traces\26329-har-rv-kelly-held-references\` — un dossier par run (`backtest.json` relecture verbatim, `backtest_id.txt`, `chart.json` trace F1, `chart-f2.json` trace F2, `plan.json` avec empreinte du `main.py` mesuré), le témoin nu dans `control/`, `significance-f1/f2.json` (sorties de l’organe), `innocuite.txt` et les journaux d’ordres (`orders-nu.json`, `orders-strategy.json`).
 
-Suites possibles, non mesurées : corriger le défaut d’échelle (autre issue, autre stratégie), refaire l’ablation du noyau une fois corrigé, tester un stop plus large ou une re-entrée dans la semaine.
+Suites possibles, non mesurées : refaire l’ablation du noyau avec la variance corrigée, tester un stop plus large ou une ré-entrée dans la semaine.
 
 </details>
 

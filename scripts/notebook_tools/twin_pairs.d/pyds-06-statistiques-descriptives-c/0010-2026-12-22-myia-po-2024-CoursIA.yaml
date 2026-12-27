@@ -1,7 +1,7 @@
 date: '2026-12-22'
 by: myia-po-2024:CoursIA
 python_sha: c9ffff2a4a699d74c521af23fc0d27806e81ecc9
-csharp_sha: 977aec97c05e9d1ebaf83c06e9425ace647c4e4e
+csharp_sha: 04900370b17be63d198550d67862dec839416d55
 content_python_sha: 470f639e56f56fa4aa528cd94f1de92569d2a7a3999624c0d87c8e152fc2590a
 content_csharp_sha: ad370d9ab92b54ead0926d847df459604728dc0b78f8821c002e6911bb303370
 reason: 'Geste C de #17417 : deplacement de la paire vers ML/PythonDonnees/notebooks

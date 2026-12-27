@@ -6,7 +6,7 @@ A "solution leak" is an exercise cell (labeled "Exercice N") that contains
 complete working code instead of a stub (pass, print("Exercice a completer"),
 return None, # TODO, // TODO).
 
-The DETECTION layer lives in scripts/notebook_tools/solution_leaks_detect.py:
+The DETECTION layer lives in scripts/notebook_tools/curriculum/solution_leaks_detect.py:
 this file keeps what is impure (reading a notebook from the disk, decoding its
 JSON, printing the results) and re-exports the historical names so that the
 public surface of the organ does not shrink.
@@ -35,12 +35,25 @@ from pathlib import Path
 # organ's own directory put on ``sys.path``, and only then: an insertion at every
 # load would let a neighbour of this directory shadow an already-importable
 # module. Same shim as scripts/check_pr_perimeter.py (#26364, T7).
+# Import par chemin complet : `from curriculum import solution_leaks_detect`
+# emprunterait l'attribut resté sur le paquet meme si le sous-module a ete
+# decharge de sys.modules, et masquerait un __path__ de namespace perime
+# (#32982 fournee 1, scripts/curriculum est un autre paquet homonyme).
 try:
-    import solution_leaks_detect  # noqa: F401
+    import curriculum.solution_leaks_detect as _sld  # noqa: F401
 except ImportError:
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import importlib
 
-from solution_leaks_detect import (  # noqa: E402
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    # Le paquet `curriculum` est un namespace package : son __path__ deja
+    # calcule garde le sys.path d'avant l'insertion. On decharge le
+    # namespace et on invalide les caches avant de re-importer.
+    sys.modules.pop("curriculum", None)
+    sys.modules.pop("curriculum.solution_leaks_detect", None)
+    importlib.invalidate_caches()
+    import curriculum.solution_leaks_detect as _sld  # noqa: F401
+
+from curriculum.solution_leaks_detect import (  # noqa: E402
     COMMENTED_DEFINITION_RE,
     COMMENTED_PROOF_TACTIC_RE,
     EXAMPLE_CODE_COMMENT_RE,

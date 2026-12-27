@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_lane_claim
 import delivery_grammar
-from coordination.tapis_marqueurs import _JAMAIS, _dt, OUVRE, evenements
+from coordination.tapis_marqueurs import _JAMAIS, _dt, FERME, OUVRE, evenements
 
 
 def ligne(ev) -> str:
@@ -48,12 +48,17 @@ def pr_designee(marqueur: str) -> int | None:
 
 def ouverture_par_lane(evts) -> dict[str, object]:
     """Le dernier marqueur d'ouverture de chaque lane : un amend remplace le
-    perimetre precedent."""
+    perimetre precedent, un retrait sans livraison le supprime."""
     par_lane: dict[str, object] = {}
+    depuis: dict[str, set[str]] = {}
     for e in evts:
         if e.marque in OUVRE and e.lane:
-            par_lane[e.lane] = e
-    return par_lane
+            par_lane[e.lane], depuis[e.lane] = e, set()
+        elif e.lane in depuis:
+            depuis[e.lane].add(e.marque)
+    # `DONE` dit le travail fait, pas retire ; apres livraison, rien ne l'efface.
+    return {lane: e for lane, e in par_lane.items() if "DELIVERED" in depuis[lane]
+            or not depuis[lane] & (FERME - {"DELIVERED", "DONE"})}
 
 
 def lanes_sans_perimetre(evts) -> list[str]:

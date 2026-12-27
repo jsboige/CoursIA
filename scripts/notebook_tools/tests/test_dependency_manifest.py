@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import dependency_manifest as dm
+from dependances import dependency_manifest as dm
 
 
 def test_norm_name_unifies_separators():
@@ -158,7 +158,7 @@ def fake_repo(tmp_path: Path) -> Path:
     (repo / "scripts/notebook_tools").mkdir(parents=True)
     _write(
         repo / dm.POLICY_RELPATH,
-        (Path(dm.__file__).resolve().parent / "dependency_manifest_policy.json")
+        (Path(dm.__file__).resolve().parent.parent / "dependency_manifest_policy.json")
         .read_text(encoding="utf-8"),
     )
     _write(repo / "MyIA.AI.Notebooks/Search/requirements.txt", "numpy>=1.24\n")
@@ -259,7 +259,7 @@ def test_render_markdown_mentions_origine_des_motifs(fake_repo: Path):
     ],
 )
 def test_is_dependency_file_reads_both_naming_conventions(name: str, seen: bool):
-    path = f"MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/{name}"
+    path = f"MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/{name}"
     assert dm.is_dependency_file(path) is seen
 
 

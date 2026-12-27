@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 4aa7e5592e519c815f1599e48e9f4d7fb662d3e9
+csharp_sha: 7f4b80bca7a4e295c35051370a53cc66bbc5459a
+content_python_sha: 5a78e8820ac9fce080aae625ece40bc1029d318197e036b35264b356de83a0a0
+content_csharp_sha: b6c47e5c38d2972c6879f19f749977c88355fcf22534e97418b9ae758c327faf
+reason: 'Les deux carnets relus : cote Python inchange depuis l''audit du 2026-12-26
+  ; cote C# limite aux cellules 0 (bandeau du 25/12 retire) et 19 (I_stake recalcules
+  par le pont, valeurs identiques aux sorties commitees : 0.9999/-0.5083/-0.4651)
+  ; parite structurelle conservee, aucune valeur de sortie modifiee.'
+audit_kind: manual

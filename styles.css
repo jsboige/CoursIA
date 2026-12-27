@@ -179,7 +179,7 @@
 
 /* Boutons de lancement des pages de carnet (#27551, pli 2.3 de l'Epic #27543).
    Le bloc est insere dans le HTML rendu par la passe post-rendu
-   scripts/notebook_tools/launch_buttons.py ; la classe sert d'ancre de
+   scripts/notebook_tools/curriculum/launch_buttons.py ; la classe sert d'ancre de
    style et le marqueur data-coursia-launch-buttons rend la passe idempotente. */
 .coursia-launch-buttons {
   display: flex;

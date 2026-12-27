@@ -20,7 +20,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from learner_preflight import (
+from curriculum.learner_preflight import (
     Finding,
     Report,
     run_preflight,
@@ -465,7 +465,7 @@ def test_kernels_warning_on_stderr_is_not_a_kernel():
 
 def test_local_refuse_lanceur_absolu_supprime(tmp_path, capsys):
     """L'inventaire existe, mais son exécutable a disparu : pas de faux prêt."""
-    from learner_preflight import main
+    from curriculum.learner_preflight import main
 
     absent = str(tmp_path / "ancien environnement" / "bin" / "python")
     inventaire = {"kernelspecs": {"python3": {"resource_dir": str(tmp_path),

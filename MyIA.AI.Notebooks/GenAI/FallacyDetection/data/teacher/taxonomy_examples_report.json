@@ -1,0 +1,667 @@
+{
+ "title": "Détection de sophismes hors invite : exemples de la taxonomie",
+ "scope": "hors invite : les exemples ne figurent pas dans l'invite",
+ "beats_verdict": null,
+ "beats_verdict_reason": "aucun verdict BEATS : le rappel seul ne discrimine pas, et la mesure n'a ni référence apprise sur le même corpus ni réplication",
+ "instructions": {
+  "fr": "Le texte placé après la liste contient-il un sophisme ? Si oui, réponds par la lettre de sa famille ; sinon, par la lettre de « Aucun sophisme ». Réponds uniquement par la lettre.",
+  "en": "Does the text after the list contain a fallacy? If so, reply with the letter of its family; if not, with the letter of \"No fallacy\". Reply with the letter only."
+ },
+ "taxonomy": {
+  "fr": {
+   "expected": 1400,
+   "completed": 1400,
+   "unparseable": 0,
+   "answered_no_fallacy": 547,
+   "detection_recall": {
+    "n": 1400,
+    "k": 853,
+    "value": 0.6092857142857143,
+    "ci95": [
+     0.5835714285714285,
+     0.635
+    ],
+    "ci95_wilson": [
+     0.5834620619695485,
+     0.6345112697605582
+    ]
+   },
+   "family_accuracy": {
+    "n": 1400,
+    "k": 278,
+    "value": 0.19857142857142857,
+    "ci95": [
+     0.17785714285714285,
+     0.21928571428571428
+    ],
+    "ci95_wilson": [
+     0.1785120072673311,
+     0.2202805026012636
+    ]
+   },
+   "macro_f1": 0.23219181905733216,
+   "macro_f1_ci95_stratified": [
+    0.2052945084552502,
+    0.25895478188547444
+   ],
+   "baselines": {
+    "majority_family": "Influence",
+    "majority_family_accuracy": 0.29928571428571427,
+    "majority_macro_f1": 0.06581324118432419,
+    "chance_family_accuracy": 0.125,
+    "chance_macro_f1": 0.12062737627548122,
+    "chance_detection_recall": 0.875,
+    "always_fallacy_detection_recall": 1.0
+   },
+   "families": {
+    "Cheating": {
+     "expected": 393,
+     "detection_recall": {
+      "n": 393,
+      "k": 185,
+      "value": 0.4707379134860051,
+      "ci95": [
+       0.4198473282442748,
+       0.5216284987277354
+      ],
+      "ci95_wilson": [
+       0.42191096447727217,
+       0.520131381429958
+      ]
+     },
+     "family_accuracy": {
+      "n": 393,
+      "k": 7,
+      "value": 0.017811704834605598,
+      "ci95": [
+       0.007633587786259542,
+       0.03307888040712468
+      ],
+      "ci95_wilson": [
+       0.008654190200241172,
+       0.03630446627107141
+      ]
+     }
+    },
+    "Faulty reasoning": {
+     "expected": 101,
+     "detection_recall": {
+      "n": 101,
+      "k": 85,
+      "value": 0.8415841584158416,
+      "ci95": [
+       0.7623762376237624,
+       0.9108910891089109
+      ],
+      "ci95_wilson": [
+       0.7580641570944454,
+       0.9000724310086231
+      ]
+     },
+     "family_accuracy": {
+      "n": 101,
+      "k": 61,
+      "value": 0.6039603960396039,
+      "ci95": [
+       0.5148514851485149,
+       0.693069306930693
+      ],
+      "ci95_wilson": [
+       0.5064566738465976,
+       0.6938457660108579
+      ]
+     }
+    },
+    "Influence": {
+     "expected": 419,
+     "detection_recall": {
+      "n": 419,
+      "k": 195,
+      "value": 0.46539379474940334,
+      "ci95": [
+       0.41766109785202865,
+       0.513126491646778
+      ],
+      "ci95_wilson": [
+       0.41816414596717155,
+       0.5132522291421164
+      ]
+     },
+     "family_accuracy": {
+      "n": 419,
+      "k": 119,
+      "value": 0.2840095465393795,
+      "ci95": [
+       0.24343675417661098,
+       0.324582338902148
+      ],
+      "ci95_wilson": [
+       0.24294573801112224,
+       0.3289978445675364
+      ]
+     }
+    },
+    "Insufficiency": {
+     "expected": 173,
+     "detection_recall": {
+      "n": 173,
+      "k": 157,
+      "value": 0.9075144508670521,
+      "ci95": [
+       0.861271676300578,
+       0.9479768786127167
+      ],
+      "ci95_wilson": [
+       0.855055007958445,
+       0.9422693352147525
+      ]
+     },
+     "family_accuracy": {
+      "n": 173,
+      "k": 33,
+      "value": 0.1907514450867052,
+      "ci95": [
+       0.1329479768786127,
+       0.2543352601156069
+      ],
+      "ci95_wilson": [
+       0.13917379886159348,
+       0.2557644655388878
+      ]
+     }
+    },
+    "Mathematical error": {
+     "expected": 101,
+     "detection_recall": {
+      "n": 101,
+      "k": 82,
+      "value": 0.8118811881188119,
+      "ci95": [
+       0.7326732673267327,
+       0.8811881188118812
+      ],
+      "ci95_wilson": [
+       0.7247785721409385,
+       0.8761287474314285
+      ]
+     },
+     "family_accuracy": {
+      "n": 101,
+      "k": 8,
+      "value": 0.07920792079207921,
+      "ci95": [
+       0.0297029702970297,
+       0.13861386138613863
+      ],
+      "ci95_wilson": [
+       0.040680973320730465,
+       0.14857105582766328
+      ]
+     }
+    },
+    "Misleading language": {
+     "expected": 88,
+     "detection_recall": {
+      "n": 88,
+      "k": 46,
+      "value": 0.5227272727272727,
+      "ci95": [
+       0.42045454545454547,
+       0.625
+      ],
+      "ci95_wilson": [
+       0.41961959494387296,
+       0.6239337202077226
+      ]
+     },
+     "family_accuracy": {
+      "n": 88,
+      "k": 15,
+      "value": 0.17045454545454544,
+      "ci95": [
+       0.09090909090909091,
+       0.25
+      ],
+      "ci95_wilson": [
+       0.1061082211563272,
+       0.26236870914553356
+      ]
+     }
+    },
+    "Obstruction": {
+     "expected": 125,
+     "detection_recall": {
+      "n": 125,
+      "k": 103,
+      "value": 0.824,
+      "ci95": [
+       0.76,
+       0.888
+      ],
+      "ci95_wilson": [
+       0.7478772900602502,
+       0.8808023348167542
+      ]
+     },
+     "family_accuracy": {
+      "n": 125,
+      "k": 35,
+      "value": 0.28,
+      "ci95": [
+       0.2,
+       0.36
+      ],
+      "ci95_wilson": [
+       0.2087531598446115,
+       0.3643656133870522
+      ]
+     }
+    }
+   }
+  },
+  "en": {
+   "expected": 1400,
+   "completed": 1400,
+   "unparseable": 0,
+   "answered_no_fallacy": 572,
+   "detection_recall": {
+    "n": 1400,
+    "k": 828,
+    "value": 0.5914285714285714,
+    "ci95": [
+     0.565,
+     0.6185714285714285
+    ],
+    "ci95_wilson": [
+     0.5654628997060495,
+     0.6168938745518174
+    ]
+   },
+   "family_accuracy": {
+    "n": 1400,
+    "k": 214,
+    "value": 0.15285714285714286,
+    "ci95": [
+     0.13428571428571429,
+     0.17214285714285715
+    ],
+    "ci95_wilson": [
+     0.1349591805086863,
+     0.17265494223097497
+    ]
+   },
+   "macro_f1": 0.17821209456974585,
+   "macro_f1_ci95_stratified": [
+    0.15297418635171556,
+    0.20346771849474796
+   ],
+   "baselines": {
+    "majority_family": "Influence",
+    "majority_family_accuracy": 0.29928571428571427,
+    "majority_macro_f1": 0.06581324118432419,
+    "chance_family_accuracy": 0.125,
+    "chance_macro_f1": 0.12062737627548122,
+    "chance_detection_recall": 0.875,
+    "always_fallacy_detection_recall": 1.0
+   },
+   "families": {
+    "Cheating": {
+     "expected": 393,
+     "detection_recall": {
+      "n": 393,
+      "k": 194,
+      "value": 0.49363867684478374,
+      "ci95": [
+       0.44274809160305345,
+       0.5419847328244275
+      ],
+      "ci95_wilson": [
+       0.4445104879941433,
+       0.5428900219856895
+      ]
+     },
+     "family_accuracy": {
+      "n": 393,
+      "k": 6,
+      "value": 0.015267175572519083,
+      "ci95": [
+       0.005089058524173028,
+       0.027989821882951654
+      ],
+      "ci95_wilson": [
+       0.007015377401983179,
+       0.03290348306126245
+      ]
+     }
+    },
+    "Faulty reasoning": {
+     "expected": 101,
+     "detection_recall": {
+      "n": 101,
+      "k": 86,
+      "value": 0.8514851485148515,
+      "ci95": [
+       0.7821782178217822,
+       0.9108910891089109
+      ],
+      "ci95_wilson": [
+       0.7693290251176347,
+       0.9078839858290012
+      ]
+     },
+     "family_accuracy": {
+      "n": 101,
+      "k": 69,
+      "value": 0.6831683168316832,
+      "ci95": [
+       0.594059405940594,
+       0.7722772277227723
+      ],
+      "ci95_wilson": [
+       0.587149085722759,
+       0.7657647368832343
+      ]
+     }
+    },
+    "Influence": {
+     "expected": 419,
+     "detection_recall": {
+      "n": 419,
+      "k": 173,
+      "value": 0.4128878281622912,
+      "ci95": [
+       0.36515513126491644,
+       0.4630071599045346
+      ],
+      "ci95_wilson": [
+       0.3667441424786451,
+       0.4606143190033554
+      ]
+     },
+     "family_accuracy": {
+      "n": 419,
+      "k": 83,
+      "value": 0.19809069212410502,
+      "ci95": [
+       0.162291169451074,
+       0.23627684964200477
+      ],
+      "ci95_wilson": [
+       0.16274595108217405,
+       0.2389210455609233
+      ]
+     }
+    },
+    "Insufficiency": {
+     "expected": 173,
+     "detection_recall": {
+      "n": 173,
+      "k": 156,
+      "value": 0.9017341040462428,
+      "ci95": [
+       0.8554913294797688,
+       0.9479768786127167
+      ],
+      "ci95_wilson": [
+       0.8482749610592719,
+       0.9377398169625326
+      ]
+     },
+     "family_accuracy": {
+      "n": 173,
+      "k": 20,
+      "value": 0.11560693641618497,
+      "ci95": [
+       0.06936416184971098,
+       0.16184971098265896
+      ],
+      "ci95_wilson": [
+       0.07609584902733091,
+       0.17181806840504307
+      ]
+     }
+    },
+    "Mathematical error": {
+     "expected": 101,
+     "detection_recall": {
+      "n": 101,
+      "k": 84,
+      "value": 0.8316831683168316,
+      "ci95": [
+       0.7524752475247525,
+       0.900990099009901
+      ],
+      "ci95_wilson": [
+       0.7468879108136176,
+       0.8921722544458838
+      ]
+     },
+     "family_accuracy": {
+      "n": 101,
+      "k": 9,
+      "value": 0.0891089108910891,
+      "ci95": [
+       0.039603960396039604,
+       0.1485148514851485
+      ],
+      "ci95_wilson": [
+       0.04758923777198751,
+       0.16073921421997342
+      ]
+     }
+    },
+    "Misleading language": {
+     "expected": 88,
+     "detection_recall": {
+      "n": 88,
+      "k": 43,
+      "value": 0.48863636363636365,
+      "ci95": [
+       0.38636363636363635,
+       0.5909090909090909
+      ],
+      "ci95_wilson": [
+       0.3868786464057155,
+       0.5913446960184866
+      ]
+     },
+     "family_accuracy": {
+      "n": 88,
+      "k": 13,
+      "value": 0.14772727272727273,
+      "ci95": [
+       0.07954545454545454,
+       0.22727272727272727
+      ],
+      "ci95_wilson": [
+       0.08841251043157244,
+       0.23651110471869252
+      ]
+     }
+    },
+    "Obstruction": {
+     "expected": 125,
+     "detection_recall": {
+      "n": 125,
+      "k": 92,
+      "value": 0.736,
+      "ci95": [
+       0.656,
+       0.816
+      ],
+      "ci95_wilson": [
+       0.6525256076191854,
+       0.8054015265504846
+      ]
+     },
+     "family_accuracy": {
+      "n": 125,
+      "k": 14,
+      "value": 0.112,
+      "ci95": [
+       0.056,
+       0.168
+      ],
+      "ci95_wilson": [
+       0.06789838942002796,
+       0.1792383560976334
+      ]
+     }
+    }
+   }
+  }
+ },
+ "paired_fr": {
+  "pairs_expected": 55,
+  "pairs_completed": 55,
+  "label_limitation": "Le bras négatif rejette le sophisme cible selon un vote du modèle ; l'absence de tout sophisme et son attribution ne sont pas vérifiées. Fausse alarme et accuracy équilibrée sont conditionnelles à cette étiquette.",
+  "unparseable": 0,
+  "recall_with_fallacy": {
+   "n": 55,
+   "k": 45,
+   "value": 0.8181818181818182,
+   "ci95": [
+    0.7090909090909091,
+    0.9090909090909091
+   ],
+   "ci95_wilson": [
+    0.6966954036336236,
+    0.8981232956555033
+   ]
+  },
+  "false_alarm_rate_sound": {
+   "n": 55,
+   "k": 9,
+   "value": 0.16363636363636364,
+   "ci95": [
+    0.07272727272727272,
+    0.2727272727272727
+   ],
+   "ci95_wilson": [
+    0.08855420336092283,
+    0.2826374573905716
+   ]
+  },
+  "family_accuracy_with_fallacy": {
+   "n": 55,
+   "k": 15,
+   "value": 0.2727272727272727,
+   "ci95": [
+    0.16363636363636364,
+    0.38181818181818183
+   ],
+   "ci95_wilson": [
+    0.17280751939105832,
+    0.40232198111670814
+   ]
+  },
+  "recall_minus_false_alarm": {
+   "value": 0.6545454545454545,
+   "ci95_paired_bootstrap": [
+    0.4909090909090909,
+    0.8
+   ]
+  },
+  "balanced_accuracy": 0.8272727272727273,
+  "discordant_pairs": {
+   "alarm_on_fallacy_only": 39,
+   "alarm_on_sound_only": 3,
+   "mcnemar_exact_p": 5.631591193377972e-09
+  },
+  "baselines": {
+   "always_fallacy": {
+    "recall": 1.0,
+    "false_alarm_rate": 1.0
+   },
+   "uniform_over_options": {
+    "recall": 0.875,
+    "false_alarm_rate": 0.875
+   }
+  }
+ },
+ "example_overlap": {
+  "matched_examples": 0,
+  "examined_examples": 2800,
+  "matched_by_lang": {
+   "fr": 0,
+   "en": 0
+  },
+  "corpus_rows": 280,
+  "corpus_languages": [
+   "fr"
+  ],
+  "method": "exemple entier en sous-chaîne d'un texte du corpus (NFKC, casse, espaces)",
+  "matches": []
+ },
+ "duplicate_examples": {
+  "fr": {
+   "examples": 1400,
+   "distinct_texts": 1354,
+   "texts_with_conflicting_families": 42,
+   "examples_in_conflict": 87,
+   "accuracy_ceiling_for_text_only_classifier": 0.9678571428571429
+  },
+  "en": {
+   "examples": 1400,
+   "distinct_texts": 1377,
+   "texts_with_conflicting_families": 21,
+   "examples_in_conflict": 44,
+   "accuracy_ceiling_for_text_only_classifier": 0.9835714285714285
+  }
+ },
+ "calls": {
+  "expected": 2910,
+  "answered": 2910,
+  "missing": 0,
+  "unparseable": 0
+ },
+ "predictions": {
+  "legend": {
+   "0": "Cheating",
+   "1": "Faulty reasoning",
+   "2": "Influence",
+   "3": "Insufficiency",
+   "4": "Mathematical error",
+   "5": "Misleading language",
+   "6": "Obstruction",
+   "n": "aucun sophisme",
+   "?": "réponse illisible",
+   "-": "non mesuré"
+  },
+  "vectors": {
+   "taxonomy_fr": "111313633333312312112111n122431612n31332n23222222n21211261323230n12n2211220200132202322312n21n12101223132211211632321221212132211n111533333n1n1n51n32n01n1262202022316615n11321n606n111nnnn2nnn2n5n5nnnn52nnnnnnnn53n22nnnn5561n5n2nn5nn1nnnnn1n22nn2nnnn5nnnnnnnnnnn5nnn3nnnnnn2nnn56nnnn5n6nn2nnnnnn6nnn2n23222226n22n222222213222322222062620122622n220n2n2222n21nn3nnnnn32222n2nn22nnn2n2nnn0n66nnnnnnn22233200nn222n13nn0226nn2n2n22n2n22n2n2nn21222221nn22nn320206662n2262221212n21n122n2212nnnnn6nnn32222nn3n26n632226nnnnnnnnnnnnnn2n6n2nnnnnnnnnnnnnn2nnnnnnnnn2n2nnnn2nnnnnnnnn2n2nnnnn2nnnnnnnnnn2nnn323333333131333n33335511n13333103n41311111333331n412nn113111n14n111nn6n1nn0236nn11113244n131nn41n445213135n141n11213n11nn131111n11511111111133nn11111111n1531n11nn331231nn111122333n310111n1111111111111515515n15nn113n551n11353nn5nn1n11n21n1nnn51111133nnnn155nnnnn11n5n5n553nnn1nnn3nn3nnn0nnnn026n2211202nn6nn36n2n3nn2n662302321nnnnn1222nnnnn2n6nn2n2653222nn331n21n621633n33622n63n131n136606333136nnnnnn31n5n6nnnn2n1nn31nn3n0212nnnnnnnnnnnnnnnnn2nnnnnn2nnn2nnn6nnnnnnnnnn222n2nn1nnnnnnnnn1131n11n233n1n1n3nn5nn11nnnnn3n1n11n213n31nnn3nnnnnnnnnn2nn3nnnnnnn1n11nnnnnnn31nn21601n1nnn2323nnnnn302121133n31211n33n2222n2152n222nnnnnnnnnnnnn21n22n2nnnnnnn123nn5nnn3n31nnnn22nnnnn1n3nn2112n13nn6133n66n11326n1n31nn22nn033235366666666n121n12nnn616626nn61566666n33n330516661666011011n102161n11151222362n662216222206nn2226",
+   "taxonomy_en": "113n13133113111210112211n11211n312n31332n22221222n2113113312101011312n011221001122213n3012n211111552211312111116n1110126232112221n11151121111n13n1n12n31n1001110212311111n1112n55510151nnnn0nn121nnnnnnn52nn5nnnn0515n2nn3n551115nnnnnnn1nnnn11n21nn2nnnnnnnnnnnnnnnnnnnn3nnnnnnn5nnn3nnnn5nnnnnn1nn5n6nn55n2122n226n22nn22222211212322n2066n1n311222112011n22n23n21nnnnnnnnn222212nnnnnnn2n2nn20n66nn1nnnnn2211352nn222nnnnnn53n2n2n3222n2n12n2nnn5n122n6n1nn22n5n22nnn1n2n22122220n2n2nn322n221nnnnnn6nnn32122n11n10n21122nn2nnnnnnnnnnnnnn6nnnnnnnnnnnnnnn2nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn2nnnnnnnnnnnnnnn2nnn333133311111333333131011n133n1131n111111111313113412nn313111n1113141nnn15n15311n1n111144n4n6nn44n445121111n111n113131001n111111n115111111n1111n11111113131n11n11nn131111nnn11120033n111111n111111111113153553nn15nn116nn111111n5nn5n5nn11n2n111nnn1111110nnnn155n5nnn115nnnn551nnn1nnnnnn3nnnn5nnn326n121n00nnn6nn36n323n52n2n22n5331nnn3n111nnnn5n2n6n02n55n1221nn311n21n121n31133112n06n111n13101n213131nnnnnn1115nnnn0nnn1nn31n3311312nn1nnnnnnnnnn1nnn2n2nnnn2nnnnn2n1nnnnnnnnnnn22n1nn11nnnnnnnnn131111n233n111n33nnnn13n1nnn1nnn11n311n33nnn3nnnnnnnn1n1nnnnnnnn3n1n11nnnnnnn315n21111n11nn2111n31nn36111111nnn1211n11n1121n11533151nnn1nnnnnnnnn2nn11n2nnnnn1nn1nnn1nn13n11nnnn12nnnnn1n1nn2312111nn6113nn2n11316n14334n31nn13123n3n666n061n12nn12n3n3n66nnn6nn5nnn03n03n3n1101661610100011n1011213111n1012060n0n1011122106nn1101",
+   "paired_fr": "nnnn1n3n2n5n222n6nn2651n122n1n5nnnn22n3n2n3n2n226n2n2n3n3n1nn21n4n1n1nnn2n1n2n1n3n1nnn2n5n5n0nnn1nnn2n522n126n"
+  }
+ },
+ "complete": true,
+ "provenance": {
+  "taxonomy_sha256": "56e03044d5ecde08dfd192514403c0a3ddab44955ad1d8b17cb269d3c1b83521",
+  "corpus_sha256": "b64ec9dc756d51f926901e84f47752ecad176150e5ef75f08f86f0d1e1da6d44",
+  "paired_sha256": "112f68e26b42217beaf9acb4a03840d8749190c4391a6190547d419b77294ba1",
+  "model": "qwen3.6-35b-a3b",
+  "seed": 42,
+  "max_tokens": 1024,
+  "protocol": 5,
+  "reasoning_effort": "low"
+ },
+ "model": {
+  "requested": "qwen3.6-35b-a3b",
+  "served_weights": "GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-vLLM@27363bc1cb8edc7c5d9714588c00487a20b4c7c3",
+  "announced_aliases": [
+   "muse-glimmer-15-30b",
+   "qwen3.6-35b-a3b",
+   "qwen4-35b-a3b",
+   "swift-1.5-27b"
+  ],
+  "response_aliases": [
+   "qwen4-35b-a3b"
+  ],
+  "temperature": 0,
+  "enable_thinking_requested": false,
+  "reasoning_effort_requested": "low"
+ },
+ "measured_on": [
+  "2026-12-25"
+ ]
+}

@@ -11,10 +11,15 @@ une heuristique **admissible** garantit que A* renvoie un chemin de coût optima
 sur graphe à coût uniforme, où l'heuristique ne discrimine pas).
 
 Approche : **lemme d'optimalité abstrait** (sans modéliser la file de priorité
-complète), comme suggéré par #4048. Modèle : graphe pondéré à arêtes non-négatives
-(`NNReal`), chemins comme listes de sommets, heuristique admissible/consistante,
-`hStar` = « vrai coût optimal restant » (borne inférieure sur le coût des chemins
-menant au but).
+complète), comme suggéré par #4048. Modèle : graphe pondéré dont les arcs sont
+explicites (`edge : V → V → Option NNReal` : `some w` = arc existant de poids `w`,
+éventuellement nul ; `none` = pas d'arc — #34880), chemins comme listes de sommets,
+chemins valides (`IsValidPath`, `PathFrom`), heuristique admissible/consistante
+(restreinte aux arcs existants), coût optimal `optimalCost` construit sur les chemins
+valides et atteint sur type de sommets fini (`Astar/OptimalCost.lean`), `hStar` =
+« vrai coût optimal restant » (borne inférieure sur le coût des chemins menant au but).
+Les énoncés portent sur les chemins et le coût optimal, non sur l'algorithme de A*
+(ni file de priorité, ni sommets fermés, ni condition d'arrêt ne sont modélisés).
 
 Notebooks compagnons (`Search-2-Uninformed.ipynb` + `Search-3-Informed.ipynb`,
 série Search, sous-série Part1-Foundations) : présentation pédagogique +

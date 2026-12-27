@@ -66,7 +66,7 @@ name: Markdown table syntax advisory
 #     paths: ['**/*.ipynb', '**/*.md', '**/*README*',
 #             '.github/workflows/markdown-table-guard.yml',
 #             'scripts/notebook_tools/scan_md_table_syntax.py',
-#             'scripts/notebook_tools/md_table_sweep_comment.py']
+#             'scripts/notebook_tools/prose/md_table_sweep_comment.py']
 
 on:
   schedule:
@@ -335,7 +335,7 @@ jobs:
             if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.apply }}" = "true" ]; then
               EXTRA="--apply"
             fi
-            python scripts/notebook_tools/md_table_sweep_comment.py \
+            python scripts/notebook_tools/prose/md_table_sweep_comment.py \
               --payload payload.json --window "$WINDOW_DESC" \
               --issue 13660 $EXTRA || true
           fi

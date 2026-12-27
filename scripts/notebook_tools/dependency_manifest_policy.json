@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Politique de l'organe manifeste des dependances (scripts/notebook_tools/dependency_manifest.py, #27544). Chaque regle y est classee par ORIGINE : « mesure » = le verdict se deduit d'une lecture du depot ; « declaration » = le verdict repose sur une regadme ecrite ici, que le lecteur peut contester. La table du manifeste distingue les deux.",
+  "description": "Politique de l'organe manifeste des dependances (scripts/notebook_tools/dependances/dependency_manifest.py, #27544). Chaque regle y est classee par ORIGINE : « mesure » = le verdict se deduit d'une lecture du depot ; « declaration » = le verdict repose sur une regadme ecrite ici, que le lecteur peut contester. La table du manifeste distingue les deux.",
   "gpu": {
     "origin": "declaration",
     "source": "Marqueurs CUDA/Deep-Learning mesures sur la source des cellules ; la liste ci-dessous est la regle de detection, sa presence dans un carnet est une MESURE.",

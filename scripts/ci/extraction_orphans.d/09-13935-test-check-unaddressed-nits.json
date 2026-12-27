@@ -1,0 +1,14 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [
+    {
+      "consumer": "scripts/tests/test_check_unaddressed_nits.py",
+      "form": "tail",
+      "tokens": [
+        "_research/e2e_quant_validation.ipynb"
+      ],
+      "reason": "Citation mot pour mot de la review de #13935 : elle garde l'ancien nom."
+    }
+  ],
+  "reallocation_plans": []
+}

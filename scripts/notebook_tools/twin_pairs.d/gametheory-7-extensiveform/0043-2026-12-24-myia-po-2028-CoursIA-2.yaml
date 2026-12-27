@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 8649cc02ed77517b722a9ab827084efd38e12d26
+csharp_sha: 3bdf54dffe4b11a9af2cfd98d62ac9d6d98a804a
+content_python_sha: 679d86a3f52071f8ac04611591e544b75d516155e9fc18e77d43cb5cf0e25161
+content_csharp_sha: 5e34bb6fdd815a9e3517d2ab2b4d5494541569d598ed3edf6baf656e6711ebe7
+rust_sha: 2985a14a03a45d0d5b27adf239b439c78cd7fa88
+content_rust_sha: 46876435154cf5ce7b9bd2ab30cbb9dabac02925f2645588add3b8dfb0a7012d
+reason: '33472 lot 2: G8/G7 fixes 04-07'
+audit_kind: measured

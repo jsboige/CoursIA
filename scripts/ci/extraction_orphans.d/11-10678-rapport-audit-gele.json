@@ -1,0 +1,10 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [],
+  "reallocation_plans": [
+    {
+      "path": "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+      "reason": "Deux classes de registres d'historique mesurees sur la tranche Geometry de #29533 (tete 9019c037e03 de #30518), 13 constats que la branche ne pouvait pas lever honnetement : - le PLAN DE REALLOCATION (livrable de la PR 1 de #29533 ; chemin exact, voir REALLOCATION_PLANS) est une table « ancien chemin, destination, motif ». Sa premiere colonne est PAR DEFINITION l'ancien chemin : la reecrire vers la destination ferait mentir le plan sur ce qu'il ordonne d'executer -- c'est le rename-ledger sous un autre nom ; - l'ARTEFACT DE RESULTAT DATE (`scripts/results/*_<AAAA-MM-JJ>.json`) est une mesure d'un jour donne : un `rescan_date` decrit le depot tel qu'il etait cette date. Re-ecrire les chemins qu'il a lus a la date du scan falsifie la mesure (regle 6 : jamais hand-editer une sortie). Les deux gardes restent etroites : un autre document de la serie (un README qui liste un arbre) reste un consommateur vivant, et un fichier de results SANS date reste un consommateur vivant. Bornage (revue #30557, R1 et R3) : - le plan de reallocation et le rapport d'audit gele sont exemptes par CHEMIN EXACT : ils gardent les chemins tels qu'observes et ne sont pas des consommateurs vivants. Un document vivant au meme suffixe ne doit pas echapper silencieusement a la garde ; - la date d'un artefact de resultat doit etre une date de CALENDRIER valide et pas dans le futur : `x_2026-13-99.json` n'est pas une mesure d'un jour donne."
+    }
+  ]
+}

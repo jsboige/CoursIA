@@ -1,0 +1,144 @@
+- name: "Complexity-03m-Stoquastique"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03m-Stoquastique-Rust.ipynb
+  measures:
+    - id: c4_chaine_avant_valeurs_propres
+      description: "Cellule 4a, premiere ligne (chaine -1) jusqu'aux valeurs propres exclues : verdicts et produit de boucle."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(chaine -1 [^\\n]*?valeurs propres=)\\["
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(chaine -1 [^\\n]*?valeurs propres=)\\["
+          transform: "text_lf"
+    - id: c4_chaine_valeurs_propres_chiffres
+      description: "Cellule 4a, valeurs propres de la chaine -1 : chiffres seuls. Le signe n'est pas compare : la valeur du milieu est un zero, affiche -0. en Python (LAPACK) et 0. en Rust (Jacobi)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*chaine -1 [^\\n]*?valeurs propres=\\[([^\\]\\n]*)\\]"
+          transform: "digits"
+        rust:
+          cell: 4
+          pattern: "\\A\\s*chaine -1 [^\\n]*?valeurs propres=\\[([^\\]\\n]*)\\]"
+          transform: "digits"
+    - id: c4_reste
+      description: "Cellule 4a, tout sauf la premiere ligne : triangle, boucle, cousin, etats fondamentaux, seuil en epsilon."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A[^\\n]*\\n(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "\\A[^\\n]*\\n(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: c6_entier
+      description: "Cellule 4a bis, sortie entiere : motifs de K_4, comptages des 2000 matrices tirees, ecarts d'energie."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: c9_entier
+      description: "Exercice 3, sortie entiere du stub : quatre lignes K_n a None, sur 2^(n(n-1)/2) motifs."
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        csharp:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: c11_hors_bruit
+      description: "Cellule 4b, tout jusqu'au compte au-dessus de 3/4 inclus : trois prouveurs, 200 unitaires de Haar."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?au-dessus de 3/4 : 0) ; ecart max"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?au-dessus de 3/4 : 0) ; ecart max"
+          transform: "text_lf"
+    - id: c11_ecart_formule_exposant
+      description: "Cellule 4b, ecart max circuit/formule : bruit d'arrondi, seul l'exposant decimal est compare, a 1 pres (6.1e-16 en Python, 4.4e-16 en Rust)."
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "ecart max circuit/formule = \\d\\.\\de-(\\d+)"
+          transform: "int"
+        rust:
+          cell: 11
+          pattern: "ecart max circuit/formule = \\d\\.\\de-(\\d+)"
+          transform: "int"
+    - id: c11_ecart_forme_fermee_exposant
+      description: "Cellule 4b, ecart max circuit/forme fermee : bruit d'arrondi, seul l'exposant decimal est compare, a 1 pres (6.7e-16 en Python, 4.4e-16 en Rust)."
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "ecart max circuit/forme fermee = \\d\\.\\de-(\\d+)"
+          transform: "int"
+        rust:
+          cell: 11
+          pattern: "ecart max circuit/forme fermee = \\d\\.\\de-(\\d+)"
+          transform: "int"
+    - id: c13_ligne1
+      description: "Cellule 4b bis, premiere ligne : huit matrices monomiales, huit unitaires, deux a entrees positives."
+      tolerance: 0
+      reference: csharp
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*([^\\n]*?)\\s*(?:\\n|\\Z)"
+          transform: "text_lf"
+        csharp:
+          cell: 13
+          pattern: "\\A\\s*([^\\n]*?)\\s*(?:\\n|\\Z)"
+          transform: "text_lf"
+        rust:
+          cell: 13
+          pattern: "\\A\\s*([^\\n]*?)\\s*(?:\\n|\\Z)"
+          transform: "text_lf"
+    - id: c13_entier
+      description: "Cellule 4b bis, sortie entiere : etats purs positifs, 200 melanges, 200 etats produits sans la marge."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 13
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"

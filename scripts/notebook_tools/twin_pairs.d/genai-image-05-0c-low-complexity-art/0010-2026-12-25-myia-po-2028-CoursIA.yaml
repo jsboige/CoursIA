@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: f5d2b024172b6ee3a1daec97457e31e54d7ec8b2
+csharp_sha: beb28fff38ac499d46ccb59ff9f92eaac4e5051f
+content_python_sha: 23f92d3aea18d6411c38b8b378c791b746545e651fab51e285c90dfad4d11f5b
+content_csharp_sha: a6a1bea60925d067a6adcac121c67ca7c29a29f8e6cdaa7643b35b876eedb0a7
+reason: 'Renommage #31805 (prefixe Image-). Source : liens markdown vers les carnets
+  renommes (cellules 0 et 37 Python, 0 et 43 C#), et cote C# la constante Carnet de
+  la cellule 3 ; memes nombres de cellules (38 Python, 44 C#). C# re-execute : aucune
+  sortie texte ne change. Parite semantique conservee.'
+audit_kind: manual
