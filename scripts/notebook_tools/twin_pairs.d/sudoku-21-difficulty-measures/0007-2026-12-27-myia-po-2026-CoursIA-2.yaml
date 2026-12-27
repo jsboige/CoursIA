@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: f3d06344623eb96044cb3167d91b103753f122de
+csharp_sha: de5eec940b7a90dbf90a7e0eb772a4178647be8b
+content_python_sha: 2ca7c3759c0cbc39878b9d5568c160fb8ec415b5458937cd4dc5d7a0b1e5258b
+content_csharp_sha: d19a1edc0ce2e6fbd9f54ab4a53ddc63d85eb7df0c7d724bd8ed58de24e33c6a
+rust_sha: efd7ac8b599f75e535d2b7f2ae6519d69226738b
+content_rust_sha: ba7fae974752523398944d0b02eb3e633afb75e479bfc518e27073464068157b
+reason: Jumeau Rust ajoute sur les memes 30 cellules et 9 cellules de code ; noyau
+  Norvig a masques binaires et moteur Dancing Links reimplementes en std-only, conformance
+  24/24.
+audit_kind: manual
