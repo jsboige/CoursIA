@@ -120,6 +120,14 @@ def test_pivot_mathlib_au_manifeste_divergent_est_refuse(tmp_path):
 
     result = attest.resolve_cache_pivot(lake, [pivot])
 
-    assert result["ok"] is True
-    assert attest.check_cache_compatibility(lake, pivot)["ok"] is False
-    assert "rev different" in attest.check_cache_compatibility(lake, pivot)["reason"]
+    compatibility = attest.check_cache_compatibility(lake, pivot)
+
+    assert compatibility["ok"] is False
+    assert "rev different" in compatibility["reason"]
+    assert result["ok"] is False
+    assert result["reason"] == "no-compatible-warm-cache"
+    assert result["toolchain"] == "leanprover/lean4:v4.35.0"
+    assert "rev different" in result["detail"]
+    assert result["rejects"] == [
+        "pivot ecarte : {}".format(compatibility["reason"])
+    ]

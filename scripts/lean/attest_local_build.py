@@ -181,8 +181,10 @@ LEAN_EXEC = LEAN_DIR / "lean_exec.py"
 # commande de prechauffage.
 # --------------------------------------------------------------------------
 
-#: Motif distinct rendu quand la toolchain du lake n'a aucun cache chaud.
+#: Motif distinct quand la toolchain du lake n'a aucun cache chaud.
 NO_WARM_CACHE = "no-warm-cache-for-toolchain"
+#: Motif distinct quand les caches chauds existent mais sont incompatibles.
+NO_COMPATIBLE_WARM_CACHE = "no-compatible-warm-cache"
 LAKE_NOT_IN_CLONE = "lake-absent-du-clone"
 
 #: Sous-dossier qui porte le checkout Mathlib chaud (cible de la junction).
@@ -1190,9 +1192,9 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
 
     Un pivot vaut si sa toolchain est la MEME que celle du lake ET si son
     `.lake/packages` est chaud **et complet** dans le clone courant. La
-    comparaison de GRAPHE (#25370) reste faite ensuite, par
-    `check_cache_compatibility` : la toolchain est une condition
-    NECESSAIRE, pas suffisante.
+    comparaison du GRAPHE (#25370) est aussi faite ici par
+    `check_cache_compatibility` : la toolchain et le graphe doivent tous
+    deux correspondre pour qu'un candidat soit retenu.
 
     « Chaud » se MESURE : un `.lake/packages` vide ou partiel passe pour
     un cache chaud, et lake va alors re-resoudre les paquets manquants --
@@ -1200,9 +1202,10 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
     principal a travers la junction (incident mesure le 14/11 sur ai-01).
     Un candidat incomplet est donc ECARTE, avec son motif.
 
-    Un lake sans pivot applicable n'est pas un echec de build : le motif
-    distinct `no-warm-cache-for-toolchain` est rendu, avec la commande de
-    prechauffage (#26630).
+    Un lake sans pivot applicable n'est pas un echec de build : un cache
+    absent produit `no-warm-cache-for-toolchain`, tandis que des caches
+    chauds incompatibles produisent `no-compatible-warm-cache`. Dans les
+    deux cas, l'appelant propose un prechauffage (#26630).
     """
     toolchain = _toolchain_of(lake_dir)
     if not toolchain:
@@ -1239,24 +1242,34 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
             ),
             "rejects": rejects,
         }
-    # Parmi les pivots chauds de la meme toolchain, celui de MEME GRAPHE
-    # passe en tete. Retenir le premier chaud dans l'ordre du manifeste
-    # faisait echouer un lake des qu'un pivot plus haut dans la liste
-    # portait un paquet de plus : mesure du 22/11 sur ai-01, `knot` resolu
-    # sur `discrepancy_lean` (qui sert `learning_theory_lean`) alors que
-    # `game_theory_lean` et `hecke_lean`, chauds et de meme graphe, etaient
-    # la -- deux PRs Knots refusees. Le verdict reste celui de
-    # `check_cache_compatibility` : sans pivot compatible, l'ordre ne change
-    # pas, et le motif d'incompatibilite du premier est rendu comme avant.
-    compatibles = [
-        p for p in warm if check_cache_compatibility(lake_dir, p).get("ok")
-    ]
-    ordered = compatibles + [p for p in warm if p not in compatibles]
+    # Parmi les pivots chauds de la meme toolchain, ne retenir que ceux
+    # dont le graphe correspond au lake cible. Un cache chaud mais
+    # incompatible ne peut pas servir de pivot.
+    compatibility = {
+        p: check_cache_compatibility(lake_dir, p) for p in warm
+    }
+    compatibles = [p for p in warm if compatibility[p].get("ok")]
+    if not compatibles:
+        incompatibilities = [
+            "{} ecarte : {}".format(
+                p.name, compatibility[p].get("reason", "incompatible")
+            )
+            for p in warm
+        ]
+        return {
+            "ok": False,
+            "reason": NO_COMPATIBLE_WARM_CACHE,
+            "toolchain": toolchain,
+            "detail": "aucun cache chaud compatible avec le graphe du lake : {}".format(
+                " | ".join(incompatibilities)
+            ),
+            "rejects": rejects + incompatibilities,
+        }
     return {
         "ok": True,
-        "pivot": str(ordered[0]),
+        "pivot": str(compatibles[0]),
         "toolchain": toolchain,
-        "pivots": [str(p) for p in ordered],
+        "pivots": [str(p) for p in compatibles],
         "rejects": rejects,
     }
 
@@ -2459,7 +2472,11 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     "reason": reason,
                     "checks": [],
                 }
-                if reason == NO_WARM_CACHE:
+                if pivot.get("detail"):
+                    entry["detail"] = pivot["detail"]
+                if pivot.get("rejects"):
+                    entry["rejects"] = pivot["rejects"]
+                if reason in (NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE):
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
                         lake, head=head, timeout=lake_timeout(lake, timeout),
@@ -2506,15 +2523,21 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             result["ok"] = False
             sans_cache = [
                 c for c in mauvais
-                if c.get("reason") in (NO_WARM_CACHE, LAKE_NOT_IN_CLONE)
+                if c.get("reason") in (
+                    NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE, LAKE_NOT_IN_CLONE
+                )
             ]
             if sans_cache:
-                # Motif DISTINCT : la toolchain du lake n'a aucun cache chaud.
+                # Aucun cache chaud applicable : absence ou graphe incompatible.
                 # L'organe ne conclut pas, il donne la commande de
                 # prechauffage (#26630).
-                result["reason"] = "cache chaud indisponible pour la toolchain : {}".format(
+                result["reason"] = "cache chaud utilisable indisponible : {}".format(
                     ", ".join(
-                        "{} ({})".format(c["lake"], c.get("toolchain") or "?")
+                        "{} ({}){}".format(
+                            c["lake"],
+                            c.get("toolchain") or "?",
+                            ": {}".format(c["detail"]) if c.get("detail") else "",
+                        )
                         for c in sans_cache
                     )
                 )
@@ -2630,7 +2653,11 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
                     "reason": pivot.get("reason", ""),
                     "errors": [],
                 }
-                if pivot.get("reason") == NO_WARM_CACHE:
+                if pivot.get("detail"):
+                    entry["detail"] = pivot["detail"]
+                if pivot.get("rejects"):
+                    entry["rejects"] = pivot["rejects"]
+                if pivot.get("reason") in (NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE):
                     entry["toolchain"] = pivot.get("toolchain", "")
                     entry["prewarm"] = prewarm_plan(
                         lake, head=head, timeout=lake_timeout(lake, timeout),
@@ -2690,15 +2717,21 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
             failed = blocking
             sans_cache = [
                 b for b in failed
-                if b.get("reason") in (NO_WARM_CACHE, LAKE_NOT_IN_CLONE)
+                if b.get("reason") in (
+                    NO_WARM_CACHE, NO_COMPATIBLE_WARM_CACHE, LAKE_NOT_IN_CLONE
+                )
             ]
             if sans_cache:
-                # Ce n'est pas un echec de build : la toolchain du lake n'a
-                # aucun cache chaud. L'organe ne conclut pas, il nomme la
-                # commande de prechauffage (#26630).
-                result["reason"] = "cache chaud indisponible pour la toolchain : {}".format(
+                # Aucun cache chaud applicable : absence ou graphe incompatible.
+                # L'organe ne conclut pas, il nomme la commande de prechauffage
+                # (#26630).
+                result["reason"] = "cache chaud utilisable indisponible : {}".format(
                     ", ".join(
-                        "{} ({})".format(b.get("lake"), b.get("toolchain") or "?")
+                        "{} ({}){}".format(
+                            b.get("lake"),
+                            b.get("toolchain") or "?",
+                            ": {}".format(b["detail"]) if b.get("detail") else "",
+                        )
                         for b in sans_cache
                     )
                 )
