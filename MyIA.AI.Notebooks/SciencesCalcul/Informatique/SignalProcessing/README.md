@@ -105,7 +105,7 @@ python -m pip install jupyterlab ipykernel numpy matplotlib PyWavelets scipy sci
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel-Python.ipynb
 ```
 
-Pour les variantes C# de 01 à 06, choisissez le noyau `.net-csharp` de .NET Interactive avec .NET 9 ou ultérieur. Elles utilisent la bibliothèque standard. Les carnets 01 à 06 ont aussi un jumeau Rust, ainsi que 05b et 06b, avec le noyau `rust`. On peut ainsi lire l’algorithme de transformation en C# ou en Rust et confronter ses sorties à celles de `numpy.fft`. Les [commandes de référence](../../../../docs/reference/common-commands.md) détaillent la mise en place de Jupyter.
+Pour les variantes C# de 01 à 06, choisissez le noyau `.net-csharp` de .NET Interactive avec .NET 9 ou ultérieur ; les sorties enregistrées du carnet 06 affichent `Microsoft.NET 10.0.16`. Elles utilisent la bibliothèque standard. Les carnets 01 à 06 ont aussi un jumeau Rust, ainsi que 05b et 06b, avec le noyau `rust`. On peut ainsi lire l’algorithme de transformation en C# ou en Rust et confronter ses sorties à celles de `numpy.fft`. Les [commandes de référence](../../../../docs/reference/common-commands.md) détaillent la mise en place de Jupyter.
 
 ## Pour aller plus loin — Recherche
 
