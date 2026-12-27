@@ -1,0 +1,19 @@
+date: '2026-12-27'
+by: myia-ai-01:vllm
+python_sha: 0793956d9982074643e64b72578d29a22591816b
+csharp_sha: e5a0a4b70d76e2ec4151b54acc92104ec24afac7
+content_python_sha: 15a595386c5122e64d77feca36f1acf77670219f78a41e7ea31771e401a4a93d
+content_csharp_sha: c485f1330b7dae640bcef139ba1410652712a7e281b87d9f9754b41df96ba213
+rust_sha: 15a81846aba7837ea29b7c28d86f2519b95bc430
+content_rust_sha: 34581a87f71b36e5b4c76597aec7d75021fe2bc87293ce55f58fd2932de4186e
+reason: 'Troisieme cote ajoute a la fiche (issue #34984) apres le portage C# MLC-04b-AdaBoost-From-Scratch-CSharp
+  : la fiche porte desormais `csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb`
+  et l''attestation enregistre csharp_sha et content_csharp_sha. Le jumeau Python a
+  change dans le meme commit de portage (fe8ae01982) : seule la cellule 0 (markdown)
+  gagne le lien ` | [Version C#](...)` en fin de ligne Navigation — 19 cellules de
+  code et leurs sorties inchangees, d''ou nouveaux python_sha et content_python_sha.
+  Cote Rust inchange (blob 15a81846aba7). Jumeau C# revise le 2026-12-27 (figures
+  des cellules 25 et 32) puis re-execute en entier sous le noyau .net-csharp : sorties
+  texte identiques, seules les deux sorties SVG different. Mesure par la lane le
+  2026-12-27 ; le filtre automatique du harnais ne couvre que les portages Rust.'
+audit_kind: manual
