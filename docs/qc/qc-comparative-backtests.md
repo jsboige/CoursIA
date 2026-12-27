@@ -362,7 +362,7 @@ Standardized backtest results from QC Cloud via MCP qc-mcp-lite. Period: 2018-01
 | MeanReversion v5.2 | 30776121 | 2015-2024 | **0.810** | 10.040 | 7.5 | 46.8 | `b2c5b08f` | Promoted Tier 2→1. Calmar 1.34 (best risk-adj). PSR 46.8% |
 | AdaptiveAssetAllocation | 28693649 | 2008-2024 | 0.509 | 8.008 | 18.9 | 10.6 | `89e8aaef` | Promoted Tier 4→1. Min-var + momentum |
 | Cloud-MeanReversion-Sectors (v1) | 33211207 | 2018-2025 | 0.067 | 3.793 | 41.7 | 1.0 | `85bcef2b` | RSI(14) mean-rev 11 sector ETFs, IBKR. v1 default (no regime filter). Near-zero aligned, PSR 1.0%, MaxDD 42% (no regime filter exits bears). Promoted Tier 4→2. v2/v3 (regime filter + stop-loss) variants untested |
-| PairsTrading | 41588496 | 2015-2024 | -0.323 | 1.234 | 11.300 | 0.0 | `774046a8` | Code livré du dépôt, QC Cloud : 496 ordres ; gain net +13,058 % (+$15,019.88) malgré le Sharpe négatif. `main.py` fixe le capital initial à $100,000 (`set_cash`), mais le rapport MCP ne fournit pas de champ distinct de capital initial ; aucune valeur n'est déduite des montants arrondis. Les anciens runs `a743cb3f` (-0,361) et `1ed0de9d` (-0,280) viennent du v2 non livré, projet 28693651. |
+| PairsTrading | 41588496 | 2015-2024 | -0.323 | 1.2 | 11.3 | 0.0 | `774046a8` | Code livré du dépôt, QC Cloud : 496 ordres ; rendement net rapporté +13,1 % malgré le Sharpe négatif. `main.py` fixe le capital initial à $100,000 (`set_cash`). Le rapport retourne aussi `netProfitAbsolute` ($15,019.88), qui ne se raccorde pas au rendement net rapporté ; seul le pourcentage est donc présenté comme rendement. Les anciens runs `a743cb3f` (-0,361) et `1ed0de9d` (-0,280) viennent du v2 non livré, projet 28693651. |
 | AssetClassMomentum-QC | 33209767 | 2018-2025 | 0.22 | 6.644 | 28.1 | 3.8 | `6746f155` | 5-ETF momentum top-3 (SPY/EFA/BND/VNQ/GSG, 252d), IBKR. Weak aligned, PSR 3.8%. Promoted Tier 4→2 |
 | Cloud-RiskParity-Composite | 30820857 | 2018-2025 | 0.027 | 3.504 | 24.4 | 1.2 | `b184b13e` | 6-asset rotation (SPY/TLT/GLD/EFA/EEM/DBC, SMA200+6m mom, eq-wt, IBKR). Near-flat aligned, PSR 1.2%. Promoted Tier 4→2. totalOrders=0 = wrapper extraction artifact (CAGR 3.5% ⇒ real trades) |
 | Cloud-SectorRotation-Momentum | 30821748 | 2018-2025 | -0.029 | 2.125 | 42.7 | 0.5 | `58fb0a94` | 5-ETF momentum-weighted rotation (QQQ/SPY/EFA/GLD/IWM+SHY, SMA200+6m), IBKR. First Tier-3 backbone (negative), momentum-weighting underperformed equal-weight #79. Promoted Tier 4→3 |
@@ -539,7 +539,7 @@ ou `Sigma` est la **matrice de covariance** complete (correlations incluses). R�
 
 20. **AdaptiveAssetAllocation: confirmed robuste**: Sharpe 0.509, CAGR 8.0%, MaxDD 18.9% (2008-2024, 16 years). Min-var + momentum approach produces steady returns. PSR 10.6%.
 
-21. **PairsTrading: le code livré s'exécute, mais son Sharpe est négatif** : QC Cloud 2015-01-01 → 2024-12-31, projet 41588496, run `774046a8` : Sharpe -0,323, CAGR +1,234 %, MaxDD 11,300 %, gain net +13,058 % (+$15,019.88), PSR 0,000 %, 496 ordres. Le gain absolu est positif ; il ne rend pas le Sharpe positif. Les anciens -0,361 et -0,280 décrivent le v2 non livré, pas ce code. La stratégie reste un contre-exemple pédagogique ; voir #34708.
+21. **PairsTrading: le code livré s'exécute, mais son Sharpe est négatif** : QC Cloud 2015-01-01 → 2024-12-31, projet 41588496, run `774046a8` : Sharpe -0,323, CAGR +1,2 %, MaxDD 11,3 %, rendement net rapporté +13,1 %, PSR 0,0 %, 496 ordres. Le rendement net rapporté est positif ; il ne rend pas le Sharpe positif. Le rapport MCP retourne aussi `netProfitAbsolute` ($15,019.88), qui ne se raccorde pas au rendement net rapporté ; seul le pourcentage est présenté comme rendement. Les anciens -0,361 et -0,280 décrivent le v2 non livré, pas ce code. La stratégie reste un contre-exemple pédagogique ; voir #34708.
 
 ### Première vague de backbones no-ML, 2026-06-22 (#22-#28)
 
@@ -721,7 +721,7 @@ The table makes the family hierarchy explicit: the regime switch (#26) is the di
 | HighBookToMarketFScore-QC | 2.09 | 0.411 | -1.679 | 2.09 = Sharpe OOS 1 an de la fiche, autre fenêtre (#25264) ; MaxDD 60% |
 | MeanReversion | 0.29 (old) | **0.810** (v5.2) | +0.520 | v5.2 IBKR dramatically better. Calmar 1.34 |
 | AdaptiveAssetAllocation | untested | 0.509 | +0.509 | First aligned baseline. Min-var + momentum |
-| PairsTrading | -0.361 (v2, 2010-2026) | -0.280 (v2, 2015-2024) | n/a | Deux runs historiques du projet 28693651 portent sur un code v2 non livré ; fenêtres différentes, donc delta non comparable. Mesure séparée du code livré : -0.323 (2015-2024), projet 41588496, run `774046a8` ; voir #34708. |
+| PairsTrading | — | — | n/a | Les runs historiques du projet 28693651 portent sur un code v2 non livré et des fenêtres différentes ; ils ne sont pas comparables au code livré et ne sont donc pas reportés dans les colonnes de Sharpe. Mesure séparée du code livré : -0.323 (2015-2024), projet 41588496, run `774046a8` ; voir #34708. |
 
 ***
 
