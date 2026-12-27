@@ -8621,7 +8621,7 @@ La preuve complète suit exactement l'argument de la section 5 :
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,1fef2433,markdown,fr,7b476881da12acbe,"## 7. Vérification : état pré-build + comptage des `sorry`
 
 Verifions que le module compile avec 0 sorry (Pilier 1 Prouvé) et que le théorème de libre arbitre (Pilier 2) est également vérifié.",,,,,,,,7b476881da12acbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,f6a2c926,code,fr,4187a25102ffc163,"import json
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,f6a2c926,code,fr,a9e41d75f86e19c8,"import json
 import subprocess
 import sys
 from pathlib import Path
@@ -8691,7 +8691,7 @@ def etiquette(chemin):
     return str(chemin)
 
 
-lake_du_carnet = find_lean_project('JeuDeLaVie/conway_lean')
+lake_du_carnet = find_lean_project('conway_lean')
 racines = [repo_root] if main_root == repo_root else [repo_root, main_root]
 
 commande = [sys.executable, str(organ), 'resolve', '--json', '--project', str(lake_du_carnet)]
@@ -8760,7 +8760,7 @@ else:
     print(f'  python {etiquette(organ)} stamp --project {etiquette(lake_du_carnet)} --module Conway.FreeWillTheorem')
     print()
     print('Sentinelle : ETAT_ABSENT — aucun checkout pre-build a consommer.')
-    print(""(Pas de code de sortie de process ici : rien n'a ete execute.)"")",,,,,,,,4187a25102ffc163,,,,,,,,,,,,,,,
+    print(""(Pas de code de sortie de process ici : rien n'a ete execute.)"")",,,,,,,,a9e41d75f86e19c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,c25f3de2,markdown,fr,e3a217b46c8c3690,"### Interprétation : état de compilation vérifié
 
 La cellule ne reconstruit pas le lac. Elle lit l'**état pré-build des deux piliers KS/FWT** et compare l'empreinte sha256 du lac au stamp. Ici, `Conway.FreeWillTheorem` et sa dépendance `Conway.KochenSpecker` ont compilé ; le témoin FWT est `MATCH`.
@@ -8996,7 +8996,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,f1173
 
 print(""Exercice a completer"")
 ",,,,,,,,d8a89f05fb2296d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,7e3c6ace,markdown,fr,4f6806cc86a29ab0,"## Resume
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,7e3c6ace,markdown,fr,7c279606646f8f07,"## Resume
 
 ### Concepts cles
 
@@ -9027,8 +9027,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,7e3c6
 
 ### Prochaine étape
 
-Pour explorer d'autres résultats de John Conway formalises en Lean, voir [JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb). Pour la robustesse des reseaux de neurones, voir [Lean-11-TorchLean-Lean](Lean-11-TorchLean-Lean.ipynb).",,,,,,,,4f6806cc86a29ab0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,ab8d7f98,markdown,fr,7c0491e521503f0d,"## 10. Pour aller plus loin
+Pour explorer d'autres résultats de John Conway formalises en Lean, voir [JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb). Pour la robustesse des reseaux de neurones, voir [Lean-11-TorchLean-Lean](Lean-11-TorchLean-Lean.ipynb).",,,,,,,,7c279606646f8f07,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb,ab8d7f98,markdown,fr,2bfe33b59bc35440,"## 10. Pour aller plus loin
 
 ### References historiques
 
@@ -9059,7 +9059,7 @@ Le théorème KS et sa generalisation au théorème de libre arbitre demolissent
 
 - [Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) : autre théorème combinatoire avec preuve Lean compacte (Huang 2019)
 - [Lean-13b CHSH-Tsirelson](Lean-13b-CHSH-Tsirelson-Lean.ipynb) : la borne 2 sqrt(2) que la section 9 recouvre comme cas d = 2
-- [GOL-01 Conway Tribute](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : hommage Conway, Game of Life
+- [GOL-01 Conway Tribute](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) : hommage Conway, Game of Life
 - [Lean-11 TorchLean](Lean-11-TorchLean-Lean.ipynb) : vérification formelle pour ML
 
 ### Exercices
@@ -9071,7 +9071,7 @@ Le théorème KS et sa generalisation au théorème de libre arbitre demolissent
 
 ***
 
-**Navigation** : [<< Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) | [Index](README.md) | [Lean-13b CHSH-Tsirelson natif >>](Lean-13b-CHSH-Tsirelson-Lean.ipynb)",,,,,,,,7c0491e521503f0d,,,,,,,,,,,,,,,
+**Navigation** : [<< Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) | [Index](README.md) | [Lean-13b CHSH-Tsirelson natif >>](Lean-13b-CHSH-Tsirelson-Lean.ipynb)",,,,,,,,2bfe33b59bc35440,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,abb4bf69,markdown,fr,39ae68e51865c42a,"# Lean-14 — Dérivées symboliques de Brzozowski : la finitude qui garantit le *matching* linéaire
 
 **Série SymbolicAI/Lean** — Pont vers *le Sudoku comme regex symbolique*. Voir la note d'homonymie Conway ci-dessous.
@@ -9192,7 +9192,7 @@ Trois résultats de ce programme se répondent, et la finitude des dérivées en
 | **Décomposition monadique** (Veanes et al., CAV'14) | quand une contrainte multi-variable s'éclate en prédicats **mono-variable** | gouverne l'émission côté *resolution* (cf Sudoku-13 section 6b) |
 
 > **Le même fil, trois notebooks.** La finitude (*Prouver*, ici) garantit que la reconnaissance non-backtracking de RE# (*Vérifier*) termine en temps linéaire ; la décomposition monadique décide quand Z3 (*Résoudre*) atterrit la grille sans saturer. Les mêmes auteurs (Veanes, Ebner) signent la formalisation Lean **et** la théorie des automates symboliques : la preuve de ce notebook et le moteur du [Sudoku-13](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) sont deux faces d'un seul programme.",,,,,,,,9ee72f50be677b30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,a1fe6bb8,markdown,fr,f53495b81d49c5be,"## 6. Le pont vers le programme Conway
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,a1fe6bb8,markdown,fr,6660f2e1ed568c65,"## 6. Le pont vers le programme Conway
 
 Ce notebook est le **troisième pilier** du triptyque *le Sudoku comme regex symbolique* :
 
@@ -9206,7 +9206,7 @@ Les trois opérations distinctes du paysage regex symbolique : **résoudre ≠ v
 
 Et le clin d'œil final : le héros de notre Epic Lean `conway_lean` — la formalisation du *Game of Life* de **John Horton Conway** — « croise » ici le *sudoku en regex* de **Damian Conway**. Deux Conway, deux génies, une même série SymbolicAI/Lean.
 
-Voir [`conway_lean`](JeuDeLaVie/conway_lean/) (preuve de correction Hashlife) et le notebook [`Lean-16-Conway-Homme-et-Oeuvre-Lean-Python`](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb).",,,,,,,,f53495b81d49c5be,,,,,,,,,,,,,,,
+Voir [`conway_lean`](../../SciencesCalcul/Informatique/Automata/conway_lean/) (preuve de correction Hashlife) et le notebook [`Lean-16-Conway-Homme-et-Oeuvre-Lean-Python`](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb).",,,,,,,,6660f2e1ed568c65,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,f0ac26b6,markdown,fr,0ee4fa96b40820ed,"## Exercices
 
 Cette section compte deux familles d'exercices. Les **trois exercices Lean** ci-dessous se complètent dans le fichier `Finiteness/Basic.lean` du mini-projet, puis se valident par `lake build Finiteness` (cellule ci-dessus). Les **trois exercices Python** qui les suivent (`nullable`, `derivative`, `matches`) se résolvent directement dans leurs cellules : ils ne passent ni par `Basic.lean` ni par `lake build`, et se vérifient par les tests commentés dans chaque énoncé.
@@ -9339,15 +9339,15 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipy
 # assert matches(('#char', 'a'), 'b') is False
 # print('Exercice 3 : OK')
 ",,,,,,,,2f71795dbd4c9fad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-title,markdown,fr,be39c6b11a8f6bad,"# GROTH-02 : Hommage a Alexandre Grothendieck -- Le langage grothendieckien dans Mathlib 4
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-title,markdown,fr,c0b80b568d976de9,"# GROTH-02 : Hommage a Alexandre Grothendieck -- Le langage grothendieckien dans Mathlib 4
 
-**Navigation** : [<< Lean-14 Finiteness-Derivatives](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb) | [GOL-01 Conway Tribute >>](../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)
+**Navigation** : [<< Lean-14 Finiteness-Derivatives](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb) | [GOL-01 Conway Tribute >>](../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)
 
 **Kernel** : Python 3 (Mathlib excerpts shown via `subprocess` -> WSL `lean`)
 
 ***
 
-> *On peut tout faire pourvu qu'on prenne le temps de comprendre les choses.* -- A. Grothendieck",,,,,,,,be39c6b11a8f6bad,,,,,,,,,,,,,,,
+> *On peut tout faire pourvu qu'on prenne le temps de comprendre les choses.* -- A. Grothendieck",,,,,,,,c0b80b568d976de9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-intro-bio,markdown,fr,60be396516f170c5,"## Introduction : pourquoi Grothendieck dans une serie Lean ?
 
 Alexandre Grothendieck (1928-2014) a refonde la geometrie algébrique entre 1958 et 1970 autour de l'IHES (Bures-sur-Yvette), en collaboration avec Jean Dieudonne et un nombre considerable d'eleves. Son langage -- catégories, foncteurs, foncteurs derives, sites, faisceaux, schemas, topos -- a transforme l'ensemble des mathematiques. Les milliers de pages des **EGA** (Éléments de Geometrie Algébrique) et **SGA** (Seminaire de Geometrie Algébrique du Bois-Marie) sont la trace ecrite de ce programme.
@@ -9940,7 +9940,7 @@ print(""Lecture : CategoryTheory.yoneda est le plongement de Yoneda C -> preshea
       ""depuis un foncteur representable aux elements du foncteur cible ; c'est l'outil ""
       ""fondateur des foncteurs representables en geometrie algebrique."")
 ",,,,,,,,81df7bed47bcc7d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-section8,markdown,fr,7765cac45f8aa22f,"## 9. Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb,lean13-section8,markdown,fr,9c6d15ddcfbbfc98,"## 9. Pour aller plus loin
 
 ### References historiques
 
@@ -9963,9 +9963,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Pyth
 - [Lean-6 Mathlib Essentials](../../../SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb) : tour des principales structures Mathlib
 - [Lean-10 LeanDojo](../../../SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb) : agents de preuve sur Mathlib
 - [Lean-12 Sensitivity](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) : un théorème combinatoire avec preuve compacte Lean (Huang 2019)
-- [GOL-01 Conway Tribute](../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : hommage Conway, Game of Life
+- [GOL-01 Conway Tribute](../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) : hommage Conway, Game of Life
 - [Lean-13 Kochen-Specker](../../../SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb) : théorème KS, même pattern (Python kernel + subprocess WSL Lean)
-- [JeuDeLaVie/conway_lean/](../../../SymbolicAI/Lean/JeuDeLaVie/conway_lean/) : modules Lean Conway (Doomsday, Life, Kochen-Specker)
+- [JeuDeLaVie/conway_lean/](../../Informatique/Automata/conway_lean/) : modules Lean Conway (Doomsday, Life, Kochen-Specker)
 - [grothendieck_lean/](grothendieck_lean/) : modules Lean accompagne ce notebook (Catégories, Sites, Schemes, Zariski, MathlibMap, Calibration + modules avances)
 
 **Note de scope (PR / Epic)**
@@ -10000,12 +10000,12 @@ Pour aller plus loin que les 3 exercices de la section 8 :
 
 ***
 
-**Navigation** : [<< Lean-14 Finiteness-Derivatives](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb) | [GOL-01 Conway Tribute >>](../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)
+**Navigation** : [<< Lean-14 Finiteness-Derivatives](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb) | [GOL-01 Conway Tribute >>](../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)
 
-> *« Do you know what a Grothendieck prime is? »* -- R. Borcherds [2:43:37] -- l'anecdote du « nombre premier de Grothendieck » (57), rappelée avec tendresse : même l'architecte du langage calculait parfois de tête, et se trompait.",,,,,,,,7765cac45f8aa22f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb,lean13b-title,markdown,fr,26ea516ecf95b84d,"# GROTH-03 : Grothendieck en Lean -- Atelier pratique
+> *« Do you know what a Grothendieck prime is? »* -- R. Borcherds [2:43:37] -- l'anecdote du « nombre premier de Grothendieck » (57), rappelée avec tendresse : même l'architecte du langage calculait parfois de tête, et se trompait.",,,,,,,,9c6d15ddcfbbfc98,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb,lean13b-title,markdown,fr,9d6ae1f4b98f24cb,"# GROTH-03 : Grothendieck en Lean -- Atelier pratique
 
-**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)
+**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)
 
 **Kernel** : Python 3 (sources Lean lues depuis `grothendieck_lean/` + exécution de snippets via subprocess, natif sous Linux et macOS, via WSL sous Windows)
 
@@ -10040,7 +10040,7 @@ A la fin de ce notebook, vous saurez :
 
 Ce notebook utilise un kernel **Python 3**. Les sources Lean sont lues directement depuis le projet `grothendieck_lean/` (acces fichier direct). Les snippets interactifs sont executes via `subprocess` -> `bash -lc` -> `lake env lean` (natif sous Linux et macOS, via WSL sous Windows). Ce pattern est emprunte aux notebooks Lean-13/15/16 de la serie.
 
-**Important** : les cellules `run_lean()` executent du code dans l'environnement Lake du projet. Le premier appel peut etre long (chargement Mathlib). Les cellules `display_lean_module()` fonctionnent immediatement (lecture fichier uniquement).",,,,,,,,26ea516ecf95b84d,,,,,,,,,,,,,,,
+**Important** : les cellules `run_lean()` executent du code dans l'environnement Lake du projet. Le premier appel peut etre long (chargement Mathlib). Les cellules `display_lean_module()` fonctionnent immediatement (lecture fichier uniquement).",,,,,,,,9d6ae1f4b98f24cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb,lean13b-setup,code,fr,fa5d9aec1cea2484,"import subprocess
 import tempfile
 import textwrap
@@ -10780,7 +10780,7 @@ theorem pushforward_le_iff {C : Type*} [Category C] {X Y : C} (f : X ⟶ Y)
 
 resultat_ex3 = None  # TODO etudiant : remplacer par run_lean(snippet_ex3, timeout_s=300)
 print(""Exercice 3 a completer"")",,,,,,,,e56425d58ed4c0b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb,458d0444,markdown,fr,1a3394b173366071,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb,458d0444,markdown,fr,71572551c43ffeea,"## À retenir
 
 Ce bloc tient lieu de **conclusion** du carnet : ce que la lecture directe des sources et la compilation ont effectivement établi.
 
@@ -10809,7 +10809,7 @@ Ce bloc tient lieu de **conclusion** du carnet : ce que la lecture directe des s
 ### Pour aller plus loin
 
 - [GROTH-02 (Hommage Grothendieck)](GROTH-02-Tribut-Python.ipynb) : le contexte biographique et mathematique.
-- [GOL-01 (Conway Tribute)](../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : un autre hommage, même pattern Python + Lean.
+- [GOL-01 (Conway Tribute)](../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) : un autre hommage, même pattern Python + Lean.
 - [Lean-6 (Mathlib Essentials)](../../../SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb) : tour des structures Mathlib.
 - [grothendieck_lean/](grothendieck_lean/) : les sources Lean completes.
 
@@ -10823,10 +10823,10 @@ Ce bloc tient lieu de **conclusion** du carnet : ce que la lecture directe des s
 
 ***
 
-**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)",,,,,,,,1a3394b173366071,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,6b836eaa,markdown,fr,7a499b7b4b1903dd,"# Lean-16 - Conway, l'homme et l'oeuvre
+**Navigation** : [<< GROTH-02 Tribute](GROTH-02-Tribut-Python.ipynb) | [GROTH-04 Companion formel](GROTH-04-Companion-Lean.ipynb) | [GOL-01 Conway Tribute >>](../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md)",,,,,,,,71572551c43ffeea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,6b836eaa,markdown,fr,d334bb8d303376ff,"# Lean-16 - Conway, l'homme et l'oeuvre
 
-**Navigation** : [<< GROTH-02 Tribute](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](README.md) | [Jumeau C# →](Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | [GOL-01 Game of Life >>](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Lean-39-Capstone-GOL-Python](Lean-39-Capstone-GOL-Python.ipynb)
+**Navigation** : [<< GROTH-02 Tribute](../../SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) | [Index](README.md) | [Jumeau C# →](Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | [GOL-01 Game of Life >>](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | [Lean-39-Capstone-GOL-Python](Lean-39-Capstone-GOL-Python.ipynb)
 
 > *""Conway n'aimait pas qu'on le reduise a ce qu'il avait de plus connu comme le Game of Life,
 > alors qu'il a des résultats beaucoup plus profonds.""*
@@ -10869,7 +10869,7 @@ en lisant et en compilant les fichiers `.lean` du depot (single source of truth)
 | Notebook | Thème | Statut |
 |----------|-------|--------|
 | **Lean-16** (ce notebook) | Conway, l'homme et l'oeuvre — panorama + premières noix crackees | profondeur |
-| [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | Game of Life comme modèle de calcul (Hashlife, RLE, spaceships) | approfondissement GOL |
+| [GOL-01](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | Game of Life comme modèle de calcul (Hashlife, RLE, spaceships) | approfondissement GOL |
 | [Lean-13](Lean-13-Kochen-Specker-Lean-Python.ipynb) | Théorème de Kochen-Specker (contextualite quantique) | prerequis du FWT |
 | [Lean-13e](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) | Théorème du libre arbitre (Conway-Kochen, 2006) | libre arbitre |
 
@@ -10881,7 +10881,7 @@ en lisant et en compilant les fichiers `.lean` du depot (single source of truth)
    - 2.4 Noeuds | 2.4b Pavages (critere + orbifold) | 2.5 Doomsday | 2.6 Look-and-Say
    - 2.7 FRACTRAN | 2.7b 15-théorème | 2.8 Ange | 2.9 Sprouts et libre arbitre
 3. Premières noix crackees : exécution des `.lean` réels (Doomsday, Look-and-Say, Nim, Ange, Life, CGT)
-4. Trois exercices",,,,,,,,7a499b7b4b1903dd,,,,,,,,,,,,,,,
+4. Trois exercices",,,,,,,,d334bb8d303376ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,b698abc9,markdown,fr,48c112f21939d247,"## 1. Biographie et style singulier
 
 Ne a Liverpool le 26 decembre 1937, John Horton Conway etudie a **Cambridge** (Gonville & Caius
@@ -11171,7 +11171,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipy
   [Lean-13](Lean-13-Kochen-Specker-Lean-Python.ipynb), et debouche sur le **théorème du libre arbitre** proprement
   dit, formalise dans [Lean-13e](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb).
 ",,,,,,,,461fb58a0b003efe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,3c2008ea,markdown,fr,16f4f7490d8eb6eb,"## 3. Premières noix crackees : les preuves Lean réelles
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,3c2008ea,markdown,fr,148c8c9324882497,"## 3. Premières noix crackees : les preuves Lean réelles
 
 On passe maintenant a la **formalisation**. Le projet `conway_lean/` du depot contient des preuves
 **Lean 4** (sur Mathlib) de plusieurs résultats de Conway, **toutes a 0 sorry** (aucun trou de preuve).
@@ -11195,10 +11195,10 @@ et presente les résultats centraux de Conway en théorie des jeux :
 |-------|---------|---------|
 | CGT Tour | `CGTTour.lean` | 13 `#check` (jeux, surreels, nimbers) depuis vihdzp/combinatorial-games |
 
-Le pattern d'exécution repose sur **WSL + Lake** (cf. [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) et
+Le pattern d'exécution repose sur **WSL + Lake** (cf. [GOL-01](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) et
 [Lean-12](Lean-12-Sensitivity-Theorem-Lean-Python.ipynb)). La **detection de chemin** rend le notebook portable :
-il tourne sur n'importe quelle machine (lettre de lecteur `c:`, `d:`...) sans hardcode `/mnt/c/`.",,,,,,,,16f4f7490d8eb6eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,25c66a78,code,fr,4fa66f6b66c62cf0,"# Setup : detection de chemin portable + helper WSL/Lake (single source of truth)
+il tourne sur n'importe quelle machine (lettre de lecteur `c:`, `d:`...) sans hardcode `/mnt/c/`.",,,,,,,,148c8c9324882497,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,25c66a78,code,fr,98b897706d8bb8cb,"# Setup : detection de chemin portable + helper WSL/Lake (single source of truth)
 import sys
 import re
 from pathlib import Path
@@ -11211,8 +11211,8 @@ from lean_notebook_utils import (
 )
 
 # Backward-compatible aliases for cells later in this notebook
-WIN_LEAN_PROJECT = find_lean_project('JeuDeLaVie/conway_lean')
-LEAN_PROJECT = get_lean_project_path('JeuDeLaVie/conway_lean')
+WIN_LEAN_PROJECT = find_lean_project('conway_lean')
+LEAN_PROJECT = get_lean_project_path('conway_lean')
 
 def wsl(cmd, timeout=60):
     """"""Exécute une commande bash dans WSL Ubuntu (backward-compatible wrapper).""""""
@@ -11234,7 +11234,7 @@ def wsl(cmd, timeout=60):
 print(f""Projet Lean (Windows) : {WIN_LEAN_PROJECT.name}"")
 print(f""Projet Lean (WSL)     : {Path(LEAN_PROJECT).name}"")
 print(f""Toolchain             : {(WIN_LEAN_PROJECT / 'lean-toolchain').read_text(encoding='utf-8').strip()}"")
-assert (WIN_LEAN_PROJECT / 'lakefile.lean').exists(), 'conway_lean/lakefile.lean introuvable'",,,,,,,,4fa66f6b66c62cf0,,,,,,,,,,,,,,,
+assert (WIN_LEAN_PROJECT / 'lakefile.lean').exists(), 'conway_lean/lakefile.lean introuvable'",,,,,,,,98b897706d8bb8cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,ffe03c0f,code,fr,b511fad370de2a54,"# Helpers de lecture single-source-of-truth des .lean (lecture directe du depot)
 DECL_RE = re.compile(r""^\s*(theorem|lemma|def|abbrev|instance)\s+([\w'À-ſ]+)"")
 
@@ -11295,12 +11295,12 @@ On formalise la combinatoire du **moveset** de l'Ange : un Ange de puissance $k$
 $(2k+1)^2 - 1$ cases d'arrivee. Pour $k=1$ (le ""roi""), cela fait 8 cases ; pour $k=2$, 24 cases.
 Le théorème général `angelMoves_card` etablit la formule pour tout $k$.",,,,,,,,f4576e12ec94d4d4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,ca8e8772,code,fr,49d448743cdedf56,show_lean('Conway/Angel.lean'),,,,,,,,49d448743cdedf56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,1be7b8c0,markdown,fr,fafaa7ac9c39463a,"### 3.5 Game of Life - Phase 1 : `Conway/Life.lean`
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,1be7b8c0,markdown,fr,93b1da7560b77cf0,"### 3.5 Game of Life - Phase 1 : `Conway/Life.lean`
 
 Pour completude, les **micro-preuves** fondatrices du Jeu de la Vie : stabilite du *block* et de la
 *ruche* (still lifes), période 2 du *blinker* / *toad* / *beacon* (oscillateurs), et deplacement du
 *glider* (spaceship). L'approfondissement (Hashlife, RLE, computation universelle) est l'objet du
-notebook [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb).",,,,,,,,fafaa7ac9c39463a,,,,,,,,,,,,,,,
+notebook [GOL-01](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb).",,,,,,,,93b1da7560b77cf0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,75608618,code,fr,0e41e51e80cd4074,show_lean('Conway/Life.lean'),,,,,,,,0e41e51e80cd4074,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,17e6d8cd,markdown,fr,5c400f273d9fbd7d,"### 3.6 On compile tout : `lake build Conway`
 
@@ -11599,7 +11599,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipy
 for k in (1, 2, 3):
     print(f""Exercice 3 a completer : angel_moves_card({k}) = {angel_moves_card(k)}"")
 ",,,,,,,,213f83a1173387a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,7d2c357f,markdown,fr,5814df165b5d6f99,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb,7d2c357f,markdown,fr,9a2b98f5f6071350,"## Conclusion
 
 Conway laisse une oeuvre dont la **profondeur** dépasse de loin sa vitrine grand public. Des nombres surreels aux groupes sporadiques, du reseau de Leech au Monstrous Moonshine, de la théorie des noeuds (le noeud qui porte son nom, tranche en 2020) a l'empilement de spheres, du **15-théorème** en théorie des nombres aux **pavages** (critere de Conway et notation orbifold), son genie a consiste a voir de la structure mathematique serieuse la ou les autres ne voyaient que des jeux.
 
@@ -11607,7 +11607,7 @@ Ce notebook a parcouru ce panorama puis **exécute les preuves Lean réelles** d
 
 ### Pour aller plus loin
 
-- [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : le Jeu de la Vie comme **modèle de calcul** (Hashlife, RLE, spaceships, computation universelle).
+- [GOL-01](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) : le Jeu de la Vie comme **modèle de calcul** (Hashlife, RLE, spaceships, computation universelle).
 - [Lean-13 - Kochen-Specker](Lean-13-Kochen-Specker-Lean-Python.ipynb) : la **contextualite quantique** et le théorème de Kochen-Specker.
 - [Lean-13e - Free Will Theorem](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) : le **théorème du libre arbitre** Conway-Kochen.
 
@@ -11623,7 +11623,7 @@ Ce notebook a parcouru ce panorama puis **exécute les preuves Lean réelles** d
 - D. Knuth, *Surreal Numbers*, 1974.
 - L. Piccirillo, ""The Conway knot is not slice"", *Annals of Mathematics*, 2020.
 - S. Roberts, *Genius at Play: The Curious Mind of John Horton Conway*, 2015.
-- V. Hernandez Palacios, [`vihdzp/combinatorial-games`](https://github.com/vihdzp/combinatorial-games), 2025-2026.",,,,,,,,5814df165b5d6f99,,,,,,,,,,,,,,,
+- V. Hernandez Palacios, [`vihdzp/combinatorial-games`](https://github.com/vihdzp/combinatorial-games), 2025-2026.",,,,,,,,9a2b98f5f6071350,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb,intro-title,markdown,fr,1e5e049b55d6f96b,"# GOL-01 : Hommage a John Conway — Game of Life as Computation
 
 **Navigation** : [<< Lean-16 Conway, l'homme et l'oeuvre](../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | [Index](../README.md) | [GOL-02 Compagnon Golly >>](GOL-02-Golly-Python.ipynb)
@@ -14294,14 +14294,14 @@ Pour la formalisation complète (Hashlife, macro-cellules, universalité), voir 
 
 **Suite logique** : [Lean-13 Kochen-Specker](../Lean-13-Kochen-Specker-Lean-Python.ipynb) — un autre résultat de Conway (le théorème du libre arbitre), cette fois-ci **entièrement prouvé** (sans `sorry`).
 ",,,,,,,,73687a613586250d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb,d36c7de9,markdown,fr,64403e14b46d1ea8,"# Lean-16b : FRACTRAN, la machine universelle de Conway, sur kernel Lean natif
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb,d36c7de9,markdown,fr,c84c60040bc4fff9,"# Lean-16b : FRACTRAN, la machine universelle de Conway, sur kernel Lean natif
 
-**Navigation** : [<< GOL-03 GOL natif](JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | [Index](README.md) | [compagnon Python : GOL-10 FRACTRAN](JeuDeLaVie/GOL-10-Fractran-Python.ipynb) | [Lean-13e Libre arbitre >>](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb)
+**Navigation** : [<< GOL-03 GOL natif](../../SciencesCalcul/Informatique/Automata/GOL-03-Vie-Lean.ipynb) | [Index](README.md) | [compagnon Python : GOL-10 FRACTRAN](../../SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Python.ipynb) | [Lean-13e Libre arbitre >>](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb)
 
 **Kernel** : **Lean 4 (WSL) natif** — chaque cellule de code est du Lean 4 exécuté directement, sans intermédiaire Python.
 
-> Suite de [GOL-03](JeuDeLaVie/GOL-03-Vie-Lean.ipynb) qui faisait *vivre* le **Game of Life** (automate cellulaire) sur le kernel natif. Ici, un **autre** modèle de calcul universel de Conway : **FRACTRAN**, une machine étonnamment simple — une liste de fractions — que Conway a prouvée Turing-complète. Comme pour le GOL, [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) présente FRACTRAN derrière des appels Python ; le carnet compagnon en Python est [GOL-10](JeuDeLaVie/GOL-10-Fractran-Python.ipynb) — celui-ci le manipule **directement en Lean**.
-",,,,,,,,64403e14b46d1ea8,,,,,,,,,,,,,,,
+> Suite de [GOL-03](../../SciencesCalcul/Informatique/Automata/GOL-03-Vie-Lean.ipynb) qui faisait *vivre* le **Game of Life** (automate cellulaire) sur le kernel natif. Ici, un **autre** modèle de calcul universel de Conway : **FRACTRAN**, une machine étonnamment simple — une liste de fractions — que Conway a prouvée Turing-complète. Comme pour le GOL, [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) présente FRACTRAN derrière des appels Python ; le carnet compagnon en Python est [GOL-10](../../SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Python.ipynb) — celui-ci le manipule **directement en Lean**.
+",,,,,,,,c84c60040bc4fff9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb,90cf6c94,markdown,fr,256a85f8575b549c,"## 1. FRACTRAN en une phrase
 
 Un programme FRACTRAN est une **liste de fractions positives**. Étant donné un entier $N$ :
@@ -14466,16 +14466,16 @@ def stepsToHalt (prog : List Frac) (start : Nat) (maxSteps : Nat) : Nat :=
 -- halver partant de 8 s'arrête après 3 pas (8 → 4 → 2 → 1)
 #eval stepsToHalt halver 8 10
 ",,,,,,,,93fab3d0c212507a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb,d665dff2,markdown,fr,a2dc1349ca1349d2,"
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb,d665dff2,markdown,fr,97ec15f0b7beebf0,"
 ## Conclusion
 
 Sur le kernel Lean natif, l'étudiant a : (1) **défini** FRACTRAN (type `Frac` avec preuve de non-nullité, moteur `fracMulNat`/`fractranStep`/`fractranRun`) en pur Lean 4 sans Mathlib ; (2) **exécuté** des programmes simples (doubler, diviser) et le célèbre **générateur de nombres premiers** de Conway ; (3) **certifié** des faits locaux par `decide` sans axiome `sorry`.
 
-FRACTRAN et le Game of Life ([GOL-03](JeuDeLaVie/GOL-03-Vie-Lean.ipynb)) illustrent le même génie de Conway : deux modèles de calcul universel d'une simplicité trompeuse. La formalisation complète vit dans le projet [`conway_lean/`](https://github.com/jsboige/CoursIA) (module `Conway.Fractran`, 0 sorry).
+FRACTRAN et le Game of Life ([GOL-03](../../SciencesCalcul/Informatique/Automata/GOL-03-Vie-Lean.ipynb)) illustrent le même génie de Conway : deux modèles de calcul universel d'une simplicité trompeuse. La formalisation complète vit dans le projet [`conway_lean/`](https://github.com/jsboige/CoursIA) (module `Conway.Fractran`, 0 sorry).
 
 **Suite logique** : [Lean-13e Libre Arbitre](Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) — le théorème du libre arbitre de Conway-Kochen, entièrement prouvé (0 sorry).
-",,,,,,,,a2dc1349ca1349d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,48e8b04b,markdown,fr,c3b8c8c0957a778f,"# Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen)
+",,,,,,,,97ec15f0b7beebf0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,48e8b04b,markdown,fr,b0576183929f81fc,"# Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen)
 
 **Navigation** : [<< Lean-16b FRACTRAN](Lean-16b-Conway-FRACTRAN-Lean.ipynb) | [Index](README.md) | [Lean-13f Correlation Bell du vide >>](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb)
 
@@ -14503,7 +14503,7 @@ moderne. Son enonce, volontairement provocateur :
 
 Ce notebook est le **troisieme volet** de l'hommage a Conway dans cette serie (après
 [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), l'homme et l'oeuvre, et
-[GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb), le Game of Life). La ou
+[GOL-01](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb), le Game of Life). La ou
 [Lean-13](Lean-13-Kochen-Specker-Lean-Python.ipynb) etablit le **noyau combinatoire** (le théorème de
 Kochen-Specker, table Cabello a 18 vecteurs), ce notebook se concentre **en profondeur** sur le
 théorème de libre arbitre lui-même :
@@ -14520,7 +14520,7 @@ théorème de libre arbitre lui-même :
 - Notions d'algebre linéaire (bases orthogonales) et de mecanique quantique élémentaire (spin, intrication)
 - Notebooks Lean-1 a Lean-7 pour les aspects formels
 
-### Duree estimée : 60 minutes",,,,,,,,c3b8c8c0957a778f,,,,,,,,,,,,,,,
+### Duree estimée : 60 minutes",,,,,,,,b0576183929f81fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,2a96b075,markdown,fr,ef62010a078a70c0,"## Plan
 
 1. [Du théorème de Kochen-Specker au libre arbitre](#1)
@@ -14563,7 +14563,7 @@ mathematique précis, elle est ""libre"".
 
 Le reste du notebook deroule cet argument rigoureusement, puis l'adosse au port Lean 4.
 ",,,,,,,,212400b3a868f9c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,f431bbb3,code,fr,25cdf0c4f56192e2,"import subprocess
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,f431bbb3,code,fr,d62a143634713580,"import subprocess
 from pathlib import Path
 from lean_notebook_utils import (
     find_lean_project, get_lean_project_path,
@@ -14571,8 +14571,8 @@ from lean_notebook_utils import (
 )
 
 # Cross-platform: native path on Linux/macOS, WSL path on Windows
-LEAN_PROJECT = get_lean_project_path(""JeuDeLaVie/conway_lean"")
-WIN_LEAN_PROJECT = find_lean_project(""JeuDeLaVie/conway_lean"")
+LEAN_PROJECT = get_lean_project_path(""conway_lean"")
+WIN_LEAN_PROJECT = find_lean_project(""conway_lean"")
 WSL_LEAN_PROJECT = LEAN_PROJECT  # Already WSL-formatted on Windows
 
 assert (WIN_LEAN_PROJECT / ""lakefile.lean"").exists(), ""conway_lean/lakefile.lean introuvable""
@@ -14585,7 +14585,7 @@ print(""  modules cibles    : Conway.KochenSpecker, Conway.FreeWillTheorem"")
 plat = ""native"" if is_native_platform() else ""WSL""
 print(f""  plateforme        : {plat}"")
 print(""Setup OK : projet conway_lean accessible"")
-",,,,,,,,25cdf0c4f56192e2,,,,,,,,,,,,,,,
+",,,,,,,,d62a143634713580,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,a37ddb64,markdown,fr,612ddeb27d0bb9c1,"<a id=""2""></a>
 ## 2. Les Trois Axiomes : SPIN, TWIN, MIN
 
@@ -15163,7 +15163,7 @@ print(""Réponses respectant SPIN :"", nb_valides)                         # 0 (
 # - C'est le théorème de Kochen-Specker. La parité l'explique : 9 est impair, 2 × (nombre de 1) est pair.
 # - Avec TWIN (Alice et Bob ont la même réponse), le déterminisme est donc impossible.
 ",,,,,,,,f4b8a8a61b9d69a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,ff3a8ee8,markdown,fr,027d0faf7d96ef5b,"## Resume
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,ff3a8ee8,markdown,fr,b0ad29cff90d7714,"## Resume
 
 ### Concepts cles
 
@@ -15202,12 +15202,12 @@ libre arbitre humain ou la conscience.
 ### Liens
 
 - [Lean-13 Kochen-Specker](Lean-13-Kochen-Specker-Lean-Python.ipynb) : le noyau combinatoire (table Cabello, argument de parite)
-- [GOL-01 Conway Tribute](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) : le Game of Life formel
+- [GOL-01 Conway Tribute](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) : le Game of Life formel
 - [Lean-16 Conway, l'homme et l'oeuvre](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) : biographie et panorama
 
 ***
 
-**Navigation** : [<< Lean-16b FRACTRAN](Lean-16b-Conway-FRACTRAN-Lean.ipynb) | [Index](README.md) | [Lean-13f Correlation Bell du vide >>](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb)",,,,,,,,027d0faf7d96ef5b,,,,,,,,,,,,,,,
+**Navigation** : [<< Lean-16b FRACTRAN](Lean-16b-Conway-FRACTRAN-Lean.ipynb) | [Index](README.md) | [Lean-13f Correlation Bell du vide >>](Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb)",,,,,,,,b0ad29cff90d7714,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,chsh-md-intro,markdown,fr,c8b56ba9e7b65a89,"<a id=""6""></a>
 ## 6. La Non-Localite Quantitative : la Frontiere CHSH
 
@@ -48002,14 +48002,14 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Py
 resultat = None  # TODO etudiant
 print('Exercice a completer')
 ",,,,,,,,6dd15f39a5576275,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,d0454e84,markdown,fr,9fb9bf2a44e6a517,"# Lean-17 : le pont Conway — du Game of Life (16) à la théorie des nœuds (KNOTS-01/02/03)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,d0454e84,markdown,fr,0694a64bea6e381f,"# Lean-17 : le pont Conway — du Game of Life (16) à la théorie des nœuds (KNOTS-01/02/03)
 
-**Navigation** : [Version C#](Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) · [<< GOL-09 Perplexité](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) · [Lean-39 Capstone GOL](Lean-39-Capstone-GOL-Python.ipynb) · [Lean-17a Nœuds et preuve de Piccirillo](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) · [Lean-17b Invariants](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) · [Lean-17c Companion formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) · [Lean-19 Détection MIMO >>](Lean-19-Detection-MIMO-Index-Python.ipynb) · [Sommaire série](README.md)
+**Navigation** : [Version C#](Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb) · [<< GOL-09 Perplexité](../../SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) · [Lean-39 Capstone GOL](Lean-39-Capstone-GOL-Python.ipynb) · [Lean-17a Nœuds et preuve de Piccirillo](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) · [Lean-17b Invariants](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) · [Lean-17c Companion formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) · [Lean-19 Détection MIMO >>](Lean-19-Detection-MIMO-Index-Python.ipynb) · [Sommaire série](README.md)
 
 > **Ce carnet est l'escalier.** Après la descente KNOTS (#19572, prévu : `17a/b/c` -> `KNOTS-01/02/03` dans `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`), un lecteur qui parcourt la série principale dans l'ordre saute de **GOL-07** à **Lean-20** sans rencontrer ni le Game of Life de Conway ni la théorie des nœuds. Ce carnet occupe le trou, et indique le chemin vers `Noeuds/`.
 
 **Pourquoi ce carnet existe.** La série 16 honore Conway par le Game of Life et ses canons, FRACTRAN, le théorème du libre arbitre, et la preuve de correction Hashlife. La série 17a/b/c — bientôt `KNOTS-01/02/03` — honore Conway par le **nœud de Conway** (11n34) que Lisa Piccirillo a montré ne pas être slice. Les deux, en apparence éloignés, mais le même Conway relie les deux par une **opération de mutation** qui, du Game of Life aux nœuds, garde la même signature : *échange d'une moitié par son image miroir*. Cette copie par moitié ne préserve aucune statistique globale — sur le planeur, la population passe de 5 à 8 (§2) —, à la différence de la symétrie axiale complète, qui conserve la population.
-",,,,,,,,9fb9bf2a44e6a517,,,,,,,,,,,,,,,
+",,,,,,,,0694a64bea6e381f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb,1d7cf97f,markdown,fr,d17bf5559389b9f9,"## 1. Les deux Conway
 
 **John Horton Conway** (1937–2020) a laissé une empreinte dans des domaines apparemment éloignés. La série 16 célèbre le **Conway automate cellulaire** : le Game of Life, sa règle B3/S23, le bloc, le planeur, le Gemini de Wade, et la preuve de correction de l'algorithme de Gosper (Hashlife). La série 17a/b/c célèbre un autre Conway : le **nœud de Conway** K11n34 — un mutant du **Kinoshita–Terasaka** K11n42, et un invariant homologique (le **polynôme d'Alexander**) qui, dans ce cas, ne les distingue pas.
@@ -56551,38 +56551,38 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-00,markd
 **Série** : [SymbolicAI/Lean](README.md) — carnet d'escalier de la marche GOL (le Jeu de la Vie), après [Lean-38](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb).
 
 **Navigation** : [<< Lean-38 Capstone Geometry](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | [Index](README.md) | [Lean-17 Pont vers les Nœuds >>](Lean-17-Conway-Bridge-to-Knots-Python.ipynb)",,,,,,,,879f9dc1c39e6c04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-01,markdown,fr,0f6ad17e323a4444,"## 1. Le geste
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-01,markdown,fr,73a35e5d6ef79805,"## 1. Le geste
 
-La série Lean rend hommage à Conway depuis [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb). La sous-série GOL — dix carnets, de [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) à [GOL-09](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb), [GOL-08b](JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) inclus — fait gravir au Jeu de la Vie ce que nous appelons **l'échelle des témoins** :
+La série Lean rend hommage à Conway depuis [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb). La sous-série GOL — dix carnets, de [GOL-01](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) à [GOL-09](../../SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb), [GOL-08b](../../SciencesCalcul/Informatique/Automata/GOL-08b-Certificat-Translateur-Lean.ipynb) inclus — fait gravir au Jeu de la Vie ce que nous appelons **l'échelle des témoins** :
 
 1. **la règle** — B3/S23, formalisée et prouvée en Lean (GOL-01, GOL-03) ;
 2. **la mémoire** — canons et oscillateurs : des motifs qui reviennent, ou qui produisent indéfiniment (GOL-04, GOL-05) ;
 3. **le calcul** — le translateur qui fait de Life une machine universelle (GOL-06, GOL-08), jusqu'à la correction de l'algorithme Hashlife comme théorème Lean (GOL-07) et à sa mesure par la perplexité structurelle (GOL-09).
 
-Le geste de la sous-série tient en une contrainte : **chaque barreau est exécutable**. Pas de rendu de substitution — quand un carnet parle de Golly, il pilote Golly ; quand il parle de Hashlife, il charge le moteur de référence du lake. Ce capstone survole la marche, mesure sa surface, et renvoie à chaque carnet pour la descente.",,,,,,,,0f6ad17e323a4444,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-02,markdown,fr,440219f3f9614a64,"## 2. Où entrer : les dix carnets
+Le geste de la sous-série tient en une contrainte : **chaque barreau est exécutable**. Pas de rendu de substitution — quand un carnet parle de Golly, il pilote Golly ; quand il parle de Hashlife, il charge le moteur de référence du lake. Ce capstone survole la marche, mesure sa surface, et renvoie à chaque carnet pour la descente.",,,,,,,,73a35e5d6ef79805,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-02,markdown,fr,772e253d1d6658fa,"## 2. Où entrer : les dix carnets
 
-La table détaillée — liens, outils, conventions — vit dans le [README de la sous-série](JeuDeLaVie/README.md) ; on n'en retient ici que les points d'entrée :
+La table détaillée — liens, outils, conventions — vit dans le [README de la sous-série](../../SciencesCalcul/Informatique/Automata/README.md) ; on n'en retient ici que les points d'entrée :
 
 | # | Carnet | Point d'entrée |
 |---|--------|----------------|
-| GOL-01 | [Regles-Vie-Lean-Python](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23, sa formalisation Lean |
-| GOL-02 | [Golly](JeuDeLaVie/GOL-02-Golly-Python.ipynb) | Compagnon Golly : RLE et exploration libre |
-| GOL-03 | [Vie-Native](JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | Life calculé par le noyau Lean |
-| GOL-04 | [Canons](JeuDeLaVie/GOL-04-Canons-Python.ipynb) | Le barreau 2 : des motifs qui produisent |
-| GOL-05 | [Pattern-Tour](JeuDeLaVie/GOL-05-Pattern-Tour-Lean.ipynb) | La tournée des motifs du lake |
-| GOL-06 | [Translateur-Life](JeuDeLaVie/GOL-06-Translateur-Life-Python.ipynb) | Le barreau 3 : Life machine universelle |
-| GOL-07 | [Hashlife-Correctness](JeuDeLaVie/GOL-07-Hashlife-Correctness-Lean.ipynb) | La correction de Hashlife comme théorème |
-| GOL-08 | [Loi-II-Translateur-Life](JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | La Loi II : synthétiser un translateur, ou certifier l'échec |
-| GOL-08b | [Certificat-Translateur-Lean](JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) | Le certificat du translateur, poussé jusqu'à la preuve |
-| GOL-09 | [Perplexite-Structurelle-Hashlife](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | Capstone T12 : la perplexité structurelle comme mesure |
+| GOL-01 | [Regles-Vie-Lean-Python](../../SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23, sa formalisation Lean |
+| GOL-02 | [Golly](../../SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb) | Compagnon Golly : RLE et exploration libre |
+| GOL-03 | [Vie-Native](../../SciencesCalcul/Informatique/Automata/GOL-03-Vie-Lean.ipynb) | Life calculé par le noyau Lean |
+| GOL-04 | [Canons](../../SciencesCalcul/Informatique/Automata/GOL-04-Canons-Python.ipynb) | Le barreau 2 : des motifs qui produisent |
+| GOL-05 | [Pattern-Tour](../../SciencesCalcul/Informatique/Automata/GOL-05-Pattern-Tour-Lean.ipynb) | La tournée des motifs du lake |
+| GOL-06 | [Translateur-Life](../../SciencesCalcul/Informatique/Automata/GOL-06-Translateur-Life-Python.ipynb) | Le barreau 3 : Life machine universelle |
+| GOL-07 | [Hashlife-Correctness](../../SciencesCalcul/Informatique/Automata/GOL-07-Hashlife-Correctness-Lean.ipynb) | La correction de Hashlife comme théorème |
+| GOL-08 | [Loi-II-Translateur-Life](../../SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | La Loi II : synthétiser un translateur, ou certifier l'échec |
+| GOL-08b | [Certificat-Translateur-Lean](../../SciencesCalcul/Informatique/Automata/GOL-08b-Certificat-Translateur-Lean.ipynb) | Le certificat du translateur, poussé jusqu'à la preuve |
+| GOL-09 | [Perplexite-Structurelle-Hashlife](../../SciencesCalcul/Informatique/Automata/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | Capstone T12 : la perplexité structurelle comme mesure |
 
-Trois lectures possibles : **la ligne droite** GOL-01 → GOL-09 dans l'ordre ; **la ligne preuves** GOL-01 → GOL-03 → GOL-07 si l'on vient de la série Lean ; **la ligne calcul** GOL-02 → GOL-06 si c'est la machine universelle qui intéresse. Venant de [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), commencer par GOL-01 : la règle d'abord, les témoins ensuite.",,,,,,,,440219f3f9614a64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-03,markdown,fr,1c5eb13c3a6822ca,"## 3. Le versant preuves : le lake `conway_lean`
+Trois lectures possibles : **la ligne droite** GOL-01 → GOL-09 dans l'ordre ; **la ligne preuves** GOL-01 → GOL-03 → GOL-07 si l'on vient de la série Lean ; **la ligne calcul** GOL-02 → GOL-06 si c'est la machine universelle qui intéresse. Venant de [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), commencer par GOL-01 : la règle d'abord, les témoins ensuite.",,,,,,,,772e253d1d6658fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-03,markdown,fr,13271df437fae233,"## 3. Le versant preuves : le lake `conway_lean`
 
-Les carnets ne portent pas les preuves — ils les **invoquent**. Le lake [`conway_lean`](JeuDeLaVie/conway_lean/), voisin de la sous-série, expose dans `Conway/Life/` l'échelle complète : `RLE.lean` (le format), `Oscillators.lean` et `Spaceships.lean` (les témoins du barreau 2), `MacroCell.lean` et `Hashlife.lean` (l'algorithme), jusqu'à `HashlifeCorrectness.lean` (le théorème). La convention i18n de la série (#4980) s'y lit directement : la plupart des modules FR vivent aux côtés de leur sibling `_en`.
+Les carnets ne portent pas les preuves — ils les **invoquent**. Le lake [`conway_lean`](../../SciencesCalcul/Informatique/Automata/conway_lean/), voisin de la sous-série, expose dans `Conway/Life/` l'échelle complète : `RLE.lean` (le format), `Oscillators.lean` et `Spaceships.lean` (les témoins du barreau 2), `MacroCell.lean` et `Hashlife.lean` (l'algorithme), jusqu'à `HashlifeCorrectness.lean` (le théorème). La convention i18n de la série (#4980) s'y lit directement : la plupart des modules FR vivent aux côtés de leur sibling `_en`.
 
-Le lake porte aussi les **artefacts d'exécution** : `scripts/hashlife.py`, le moteur de référence Hashlife en Python pur, `scripts/novelty_probe.py` et `scripts/axis_orthogonality_probe.py`, et trois patterns RLE dans `patterns/` — dont `turingmachine.rle`, le témoin du barreau 3 s'il en est. GOL-02 charge ce moteur et ces patterns ; le capstone en fait autant plus bas.",,,,,,,,1c5eb13c3a6822ca,,,,,,,,,,,,,,,
+Le lake porte aussi les **artefacts d'exécution** : `scripts/hashlife.py`, le moteur de référence Hashlife en Python pur, `scripts/novelty_probe.py` et `scripts/axis_orthogonality_probe.py`, et trois patterns RLE dans `patterns/` — dont `turingmachine.rle`, le témoin du barreau 3 s'il en est. GOL-02 charge ce moteur et ces patterns ; le capstone en fait autant plus bas.",,,,,,,,13271df437fae233,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-04,markdown,fr,ae2ff7140b55e3d5,"## 4. Ce que la sous-série suppose
 
 - **[Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb)** lu : l'homme, l'œuvre, et pourquoi B3/S23.
@@ -56592,7 +56592,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-04,markd
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-05,markdown,fr,974e1b63f4b0e006,"## 5. Mesurer la surface de la sous-série
 
 Même geste que le capstone [Lean-37](Lean-37-Capstone-Serre100-Python.ipynb) : on ne déclare pas la surface, on la **mesure**. Trois questions : quels kernels tournent les dix carnets, et que dit `ast` de leurs dépendances ; combien de modules le lake consacre à Life, et comment se répartissent les paires i18n FR/`_en` ; quels artefacts d'exécution le lake expose. La cellule suivante lit les carnets, le lake et les artefacts — elle ne suppose rien.",,,,,,,,974e1b63f4b0e006,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-c00,code,fr,11ebae8e7608f9eb,"# Dependances de la sous-serie : on lit les carnets, le lake et les
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-c00,code,fr,94b5b7962c66bc6f,"# Dependances de la sous-serie : on lit les carnets, le lake et les
 # artefacts, on ne suppose rien.
 import ast
 import glob
@@ -56600,15 +56600,13 @@ import json
 import os
 import sys
 
+# La sous-serie GOL a quitte Lean/ (#29533) : elle vit sous SciencesCalcul/Informatique/Automata/.
 NB_DIR = os.getcwd()
-if not os.path.isdir(os.path.join(NB_DIR, ""JeuDeLaVie"")):
-    # Execution hors Lean/ : on remonte jusqu'au dossier qui porte JeuDeLaVie/
-    # et conway_lean/ (le carnet vit dans Lean/).
-    for _ in range(4):
-        NB_DIR = os.path.dirname(NB_DIR)
-        if os.path.isdir(os.path.join(NB_DIR, ""JeuDeLaVie"")):
-            break
-assert os.path.isdir(os.path.join(NB_DIR, ""JeuDeLaVie"")), ""dossier JeuDeLaVie introuvable""
+while not os.path.isdir(os.path.join(NB_DIR, ""MyIA.AI.Notebooks"")) and os.path.dirname(NB_DIR) != NB_DIR:
+    # Le carnet vit dans Lean/ : on remonte jusqu'a la racine du depot.
+    NB_DIR = os.path.dirname(NB_DIR)
+GOL_DIR = os.path.join(NB_DIR, ""MyIA.AI.Notebooks"", ""SciencesCalcul"", ""Informatique"", ""Automata"")
+assert os.path.isdir(GOL_DIR), ""dossier Automata introuvable""
 
 STDLIB = set(sys.stdlib_module_names)
 
@@ -56643,7 +56641,7 @@ def importations(notebook):
     return trouves, illisibles
 
 
-carnets = sorted(glob.glob(os.path.join(NB_DIR, ""JeuDeLaVie"", ""GOL-0*.ipynb"")))
+carnets = sorted(glob.glob(os.path.join(GOL_DIR, ""GOL-0*.ipynb"")))
 print(""Surface notebooks : %d carnets"" % len(carnets))
 for chemin in carnets:
     with open(chemin, encoding=""utf-8"") as f:
@@ -56653,13 +56651,13 @@ for chemin in carnets:
     print(""  %-32s kernel %-13s illisibles %2d  hors-stdlib %s""
           % (os.path.basename(chemin), kernel(nb), illisibles, hors_stdlib))
 
-lake = sorted(glob.glob(os.path.join(NB_DIR, ""JeuDeLaVie"", ""conway_lean"", ""Conway"", ""Life"", ""*.lean"")))
+lake = sorted(glob.glob(os.path.join(GOL_DIR, ""conway_lean"", ""Conway"", ""Life"", ""*.lean"")))
 fr = [l for l in lake if not l.endswith(""_en.lean"")]
 print(""Lake conway_lean/Conway/Life : %d modules .lean (%d FR, %d siblings _en)""
       % (len(lake), len(fr), len(lake) - len(fr)))
 for artefact in (""scripts"", ""patterns""):
-    n = glob.glob(os.path.join(NB_DIR, ""JeuDeLaVie"", ""conway_lean"", artefact, ""*""))
-    print(""Artefacts conway_lean/%s : %d fichiers"" % (artefact, len(n)))",,,,,,,,11ebae8e7608f9eb,,,,,,,,,,,,,,,
+    n = glob.glob(os.path.join(GOL_DIR, ""conway_lean"", artefact, ""*""))
+    print(""Artefacts conway_lean/%s : %d fichiers"" % (artefact, len(n)))",,,,,,,,94b5b7962c66bc6f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-06,markdown,fr,ed645c00b5fdab4e,"La mesure confirme la marchabilité de la sous-série et **précise** ce que la table du README annonce :
 
 - **Dix carnets, trois kernels** : `lean4-wsl` pour GOL-03, GOL-05, GOL-07 et GOL-08b — et ce sont exactement les quatre qui n'exposent **aucune** importation Python : leurs cellules illisibles par `ast` (10, 9, 16 et 11) sont du Lean. Le compteur d'illisibles est ce qui rend ce « aucune » lisible comme du Lean, et non comme une absence de dépendance — la leçon du carnet 08 de Serre 100 vaut ici mot pour mot.
@@ -56677,14 +56675,14 @@ Un motif Life est **périodique** s'il retrouve sa forme après k générations.
 **Étapes** : (1) normaliser un monde en *forme canonique* — translater les cellules vivantes pour que min-x = min-y = 0 ; (2) chercher le plus petit k tel que la forme de `advance(monde, k)` égale celle du monde initial ; (3) rendre les périodes du blinker et du glider.
 
 **Indice** : un `frozenset` de points translatés se compare en un seul test d'égalité. Attendu — blinker : 2, glider : 4.",,,,,,,,1965fe15f95cda66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-c01,code,fr,d50de3e0cdc17e52,"# Exercice 1 : periode d'un oscillateur (blinker) et d'un vaisseau (glider).
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-c01,code,fr,60b00a57c7794e84,"# Exercice 1 : periode d'un oscillateur (blinker) et d'un vaisseau (glider).
 import os
 import sys
 
 NB_DIR = os.getcwd()
-if not os.path.isdir(os.path.join(NB_DIR, ""JeuDeLaVie"", ""conway_lean"")):
+while not os.path.isdir(os.path.join(NB_DIR, ""MyIA.AI.Notebooks"")) and os.path.dirname(NB_DIR) != NB_DIR:
     NB_DIR = os.path.dirname(NB_DIR)
-sys.path.insert(0, os.path.join(NB_DIR, ""JeuDeLaVie"", ""conway_lean"", ""scripts""))
+sys.path.insert(0, os.path.join(NB_DIR, ""MyIA.AI.Notebooks"", ""SciencesCalcul"", ""Informatique"", ""Automata"", ""conway_lean"", ""scripts""))
 
 from hashlife import advance, centre, construct, expand, pad
 
@@ -56704,7 +56702,7 @@ def periode(monde, borne=8):
 blinker = centre(pad(centre(pad(construct([(0, 0), (1, 0), (2, 0)])))))
 glider = centre(pad(centre(pad(construct([(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)])))))
 print(""Exercice 1 a completer — blinker :"", periode(blinker))
-print(""Exercice 1 a completer — glider :"", periode(glider))",,,,,,,,d50de3e0cdc17e52,,,,,,,,,,,,,,,
+print(""Exercice 1 a completer — glider :"", periode(glider))",,,,,,,,60b00a57c7794e84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-09,markdown,fr,521d333ede9cac4a,"### Exercice 2 — le canon : un témoin qui produit indéfiniment
 
 Le barreau 2 de l'échelle, ce sont des motifs qui **reviennent** (oscillateurs) ou qui **produisent** (canons). Le canon de Gosper émet un glider toutes les 30 générations : sa population croît de cinq cellules par cycle — 36, 41, 46, 51... Le vérifier, c'est mesurer la mémoire de Life.
@@ -56735,14 +56733,14 @@ def populations_canon(rle, generations=(0, 30, 60, 90)):
 
 
 print(""Exercice 2 a completer — populations :"", populations_canon(GOSPER_RLE))",,,,,,,,a8c6d578b4a2a12c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-10,markdown,fr,86f7492cb4340e05,"### Exercice 3 — la table des marches ne doit pas dériver
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-10,markdown,fr,97b40b20125e847f,"### Exercice 3 — la table des marches ne doit pas dériver
 
-Le [README de la sous-série](JeuDeLaVie/README.md) annonce dix carnets avec leurs kernels. Une doc qui dérive du réel est pire qu'une absence de doc. L'exercice : relire la table du README depuis le carnet, et vérifier chaque ligne — le lien pointe vers un fichier existant, et le kernel annoncé est bien celui du carnet lié.
+Le [README de la sous-série](../../SciencesCalcul/Informatique/Automata/README.md) annonce dix carnets avec leurs kernels. Une doc qui dérive du réel est pire qu'une absence de doc. L'exercice : relire la table du README depuis le carnet, et vérifier chaque ligne — le lien pointe vers un fichier existant, et le kernel annoncé est bien celui du carnet lié.
 
 **Étapes** : (1) extraire du README les lignes de table qui commencent par `| GOL-0`, en capturant la cible du lien `.ipynb` et le kernel annoncé dans la colonne Outil ; (2) pour chaque cible, charger le carnet et lire `metadata.kernelspec.name` ; (3) rendre la liste des désaccords — vide si tout concorde.
 
-**Indice** : l'expression régulière des liens markdown donne les couples (texte, cible) ; le kernel annoncé est le code entre accents graves de la même ligne de table ; et la cible se relativise au dossier du README.",,,,,,,,86f7492cb4340e05,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-c03,code,fr,0726a87778f6feb9,"# Exercice 3 : le README de la sous-serie et les carnets reels concordent-ils ?
+**Indice** : l'expression régulière des liens markdown donne les couples (texte, cible) ; le kernel annoncé est le code entre accents graves de la même ligne de table ; et la cible se relativise au dossier du README.",,,,,,,,97b40b20125e847f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-c03,code,fr,b8cb6194233c4e23,"# Exercice 3 : le README de la sous-serie et les carnets reels concordent-ils ?
 import json
 import os
 import re
@@ -56762,8 +56760,8 @@ def verifie(chemin_readme):
     return None
 
 
-readme = os.path.join(""JeuDeLaVie"", ""README.md"")
-print(""Exercice 3 a completer — desaccords :"", verifie(readme))",,,,,,,,0726a87778f6feb9,,,,,,,,,,,,,,,
+readme = os.path.join("".."", "".."", ""SciencesCalcul"", ""Informatique"", ""Automata"", ""README.md"")
+print(""Exercice 3 a completer — desaccords :"", verifie(readme))",,,,,,,,b8cb6194233c4e23,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb,c39-11,markdown,fr,0ac712b6bb1c6b87,"## 7. Conclusion
 
 L'échelle est gravie : de la règle formalisée au théorème de correction, chaque barreau de la sous-série GOL s'est appuyé sur le précédent, et le capstone a pu mesurer l'ensemble depuis le sommet — dix carnets, trois kernels, quarante-sept modules de preuves, un moteur de référence.
@@ -62250,9 +62248,9 @@ def n_minimal(f, eps, budget=20000):
 for f in (f_carre, f_sin, thomae):
     print(getattr(f, ""__name__"", str(f)), [n_minimal(f, eps) for eps in (1e-1, 1e-2, 1e-3, 1e-4)])
 print(""Exercice a completer"")",,,,,,,,82940f4b4cccf699,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb,ffc40a9d,markdown,fr,22dc3324c3d3b875,"## 5. Ce que Mathlib sait de tout ça (grounding vérifié)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb,ffc40a9d,markdown,fr,9bd5f7f33bad5fb5,"## 5. Ce que Mathlib sait de tout ça (grounding vérifié)
 
-Mesuré le 2026-10-12 sur le Mathlib du lac `conway_lean` (paquet `mathlib` ancré par `lake-manifest.json`, arborescence `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/.lake/packages/mathlib`), par `find` et `grep` — pas de mémoire.
+Mesuré le 2026-10-12 sur le Mathlib du lac `conway_lean` (paquet `mathlib` ancré par `lake-manifest.json`, arborescence `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/.lake/packages/mathlib`), par `find` et `grep` — pas de mémoire.
 
 **Ce qui existe :**
 
@@ -62272,7 +62270,7 @@ Mesuré le 2026-10-12 sur le Mathlib du lac `conway_lean` (paquet `mathlib` ancr
 
 **Le piège de vocabulaire, à ne pas confondre** : le fichier `Mathlib/Analysis/Calculus/Darboux.lean` existe bien — mais c'est le **théorème de Darboux sur les dérivées** (toute dérivée possède la propriété des valeurs intermédiaires, auteur Yury Kudryashov), et il n'a **rien à voir** avec les sommes de Darboux de ce carnet. Deux objets, un même nom.
 
-**Verdict de grounding** : le contenu de ce carnet (sommes de Darboux, critère de fermeture, témoins de Dirichlet et de Thomae) est **hors du périmètre actuel de Mathlib**. Il n'y a donc pas de démonstration Lean à aligner ici, et ce carnet assume le calcul comme seule preuve — dit tel quel plutôt que maquillé en « formalisable plus tard ».",,,,,,,,22dc3324c3d3b875,,,,,,,,,,,,,,,
+**Verdict de grounding** : le contenu de ce carnet (sommes de Darboux, critère de fermeture, témoins de Dirichlet et de Thomae) est **hors du périmètre actuel de Mathlib**. Il n'y a donc pas de démonstration Lean à aligner ici, et ce carnet assume le calcul comme seule preuve — dit tel quel plutôt que maquillé en « formalisable plus tard ».",,,,,,,,9bd5f7f33bad5fb5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb,32236e67,markdown,fr,70de7dbec93c1f80,"## Limites et bilan honnête
 
 Trois choses que ce carnet **ne** fait pas, et qui doivent être dites :
@@ -62362,7 +62360,7 @@ for z in (0.3 + 0.7j, 2 - 1j, 1j):
     P2 = stereo(-1 / z.conjugate())
     somme = tuple(p + q for p, q in zip(P1, P2))
     print(""z = %-12s  P(z) + P(-1/conj(z)) = %s"" % (z, tuple(round(s, 12) for s in somme)))",,,,,,,,e1b59b0326bb8c61,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,307292f7,markdown,fr,974b8325e3d69fc0,"**Lecture.** Chaque fait annoncé par la formule est tenu au chiffre : la sphère reçoit bien des points de norme 1 ($|P| = 1$ à $10^{-12}$), l'équateur est le cercle unité ($Z = 0$ exactement), et $|z| = 1000$ est déjà à $2\cdot10^{-6}$ du pôle nord. Le fait le moins intuitif est le dernier : sur la sphère, l'antipode de $z$ n'est **pas** $-z$ mais $-1/\bar{z}$ — le point où l'on « retombe de l'autre côté » en passant par $\infty$. L'antipodie échange l'intérieur et l'extérieur du cercle unité : $0$ et $\infty$ sont antipodes.",,,,,,,,974b8325e3d69fc0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,307292f7,markdown,fr,a72ea8aff9a80f83,"**Lecture.** Chaque fait annoncé par la formule est tenu au chiffre : la sphère reçoit bien des points de norme 1 ($|P| = 1$ à $10^{-12}$), l'équateur est le cercle unité ($Z = 0$ exactement), et $|z| = 1000$ est déjà à $2\cdot10^{-6}$ sous le pôle nord, à $2\cdot10^{-3}$ du pôle. Le fait le moins intuitif est le dernier : sur la sphère, l'antipode de $z$ n'est **pas** $-z$ mais $-1/\bar{z}$ — le point où l'on « retombe de l'autre côté » en passant par $\infty$. L'antipodie échange l'intérieur et l'extérieur du cercle unité : $0$ et $\infty$ sont antipodes.",,,,,,,,a72ea8aff9a80f83,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,8c662c0f,markdown,fr,292299a9f7185606,"### La conformité — le théorème structural de la thèse de 1851
 
 Riemann fonde sa théorie des fonctions sur une propriété géométrique : la projection stéréographique est **conforme** — elle préserve les angles. C'est ce qui permet de dire que la sphère porte *la même* structure de plan complexe que le plan lui-même : deux courbes qui se coupent en $z$ sous un angle $\theta$ ont des images sur la sphère qui se coupent sous le **même** angle $\theta$.
@@ -62433,7 +62431,7 @@ for coefs, nom in ECHANTILLON:
         verdict = ""attractif"" if abs(lam) < 1 else (""repulsif"" if abs(lam) > 1 else ""indifferent"")
         print(""    z* = %-22s lambda = %-20s |lambda| = %.6f  (%s)"" % (str(cround(zf, 6)), str(cround(lam, 6)), abs(lam), verdict))
     print()",,,,,,,,8c420abeb0a0523d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,4e698e05,markdown,fr,7cbd42a3ddec9f1c,"**Lecture.** La grille de lecture se vérifie ligne par ligne. La rotation d'un huitième de tour : point fixe $0$, $|\lambda| = 1$ exactement — indifférent, l'orbite tourne sans s'approcher. La dilatation $z \mapsto 2z$ : $0$ répulsif ($|\lambda| = 2$), et son autre point fixe est $\infty$, attractif — le seul cas de l'échantillon où le second fixe est invisible dans le plan. La **translation** n'a aucun point fixe fini : son unique fixe est $\infty$, avec multiplicateur $1$ — le cas **parabolique**. L'inversion $z \mapsto 1/z$ fixe $\pm 1$ avec $\lambda = -1$ : indifférente aussi, d'ordre deux ($M \circ M = \mathrm{id}$). Et la loxodromique générique montre le régime riche : deux fixes distincts, un attractif, un répulsif.",,,,,,,,7cbd42a3ddec9f1c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,4e698e05,markdown,fr,2fa8f68782351d54,"**Lecture.** La grille de lecture se vérifie ligne par ligne. La rotation d'un huitième de tour : point fixe $0$, $|\lambda| = 1$ exactement — indifférent, l'orbite tourne sans s'approcher. La dilatation $z \mapsto 2z$ : $0$ répulsif ($|\lambda| = 2$), et son autre point fixe est $\infty$, attractif — comme pour la rotation, dont le second point fixe est aussi $\infty$. La **translation** n'a aucun point fixe fini : son unique fixe est $\infty$, avec multiplicateur $1$ — le cas **parabolique**. L'inversion $z \mapsto 1/z$ fixe $\pm 1$ avec $\lambda = -1$ : indifférente aussi, d'ordre deux ($M \circ M = \mathrm{id}$). Et la loxodromique générique montre le régime riche : deux fixes distincts, un attractif, un répulsif.",,,,,,,,2fa8f68782351d54,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,8346a765,code,fr,bc75076ee96caf66,"# Figure 1 : un paysage de droites et de cercles, et ce que la loxodromique en fait.
 M_COEFS = (2 + 1j, 0.5, 0.3, 1)
 POLE = -M_COEFS[3] / M_COEFS[2]           # le point qui part a l'infini : -d/c
@@ -62611,9 +62609,9 @@ if classification(CIBLES[""dilatation z -> 2z""]) is None:
 else:
     for nom, coefs in CIBLES.items():
         print(""%-28s -> %s"" % (nom, classification(coefs)))",,,,,,,,2366d6e1db585744,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,2907405b,markdown,fr,3ec2cf2bf3294863,"## 5. Ce que Mathlib sait de tout ça (grounding vérifié)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,2907405b,markdown,fr,8bd0adcb71d48323,"## 5. Ce que Mathlib sait de tout ça (grounding vérifié)
 
-Mesuré le 2026-10-14 sur le Mathlib vendorisé du dépôt (`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/.lake/packages/mathlib` — même lake que le carnet 04), par `find` et `grep` — pas de mémoire. Re-mesuré le 2026-10-17, relevé brut ci-dessous.
+Mesuré le 2026-10-14 sur le Mathlib vendorisé du dépôt (`MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/.lake/packages/mathlib` — même lake que le carnet 04), par `find` et `grep` — pas de mémoire. Re-mesuré le 2026-10-17, relevé brut ci-dessous.
 
 **Ce qui existe :**
 
@@ -62646,7 +62644,7 @@ $ grep -rn ""Möbius"" Mathlib/Analysis/ Mathlib/Geometry/
 Mathlib/Analysis/Complex/Schwarz.lean:51:* Prove that any diffeomorphism of the unit disk to itself is a Möbius map.
 ```
 
-**Verdict de grounding** : un éventuel volet Lean de ce carnet doit partir de `OnePoint/Sphere.lean` et de `stereographic`, et **construire les homographies à la main** — Mathlib offre le siège (la sphère compactifiée), pas les transformations qui s'y promènent.",,,,,,,,3ec2cf2bf3294863,,,,,,,,,,,,,,,
+**Verdict de grounding** : un éventuel volet Lean de ce carnet doit partir de `OnePoint/Sphere.lean` et de `stereographic`, et **construire les homographies à la main** — Mathlib offre le siège (la sphère compactifiée), pas les transformations qui s'y promènent.",,,,,,,,8bd0adcb71d48323,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,22e791ba,markdown,fr,5f35d570180c7191,"## Limites et bilan honnête
 
 Trois choses que ce carnet **ne** fait pas, et qui doivent être dites :
@@ -73288,12 +73286,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.i
 4. Le quotient à h = 1e-5 (13,7354) est proche de R_120'(0,5) = 14,081, celui à h = 1e-1 (0,1877) en est très loin : l'instabilité vient de h, pas seulement de N. Le contrôle de troncature (N = 30, 120, 480) ne stabilise pas davantage la valeur (-2,876 pour N = 480). À N fixé, R_N est une somme finie et admet la dérivée exacte Σ cos(n²x) ; pour la série infinie, cette série des dérivées diverge puisque ses termes ne tendent pas vers 0, donc la dérivation terme à terme n'a pas de sens ici. Gerver (1970) tranche la dérivabilité de R : elle existe exactement aux x = pπ/q avec p et q impairs, un ensemble dénombrable de mesure nulle -- presque nulle part, donc. En particulier, R n'est pas dérivable en 0,5 = π/2, où q = 2 est pair.
 
 </details>",,,,,,,,0c78a1ed9283444d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb,a3ad0935,markdown,fr,6397126c297547ed,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb,a3ad0935,markdown,fr,61642ba6a15894aa,"## Pour aller plus loin
 
 - **Carnet suivant** : [05-sphere-mobius — La sphère de Riemann et Möbius](05-sphere-mobius.ipynb) — la thèse de 1851 : un point à l'infini pour voir le plan entier, et les transformations qui préservent les angles.
+- **Jumeau Rust** → [04-integrale-riemann-Rust](04-integrale-riemann-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [03-series-rearrangement — Séries de Riemann et réarrangement](03-series-rearrangement.ipynb) — l'autre objet du mémoire de 1854 sur les séries trigonométriques ; [09-riemann-lebesgue-fourier — Riemann-Lebesgue et Fourier](09-riemann-lebesgue-fourier.ipynb) — le versant trigonométrique de ces mêmes séries.
 - **Carnet voisin d'une autre série** : [ANALYSE-02 — Tao](../../../SymbolicAI/Lean/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) — l'intégrale de Riemann côté analyse : ce carnet fait pont, il ne fait pas doublon, ses objets propres sont les sommes de Darboux et les témoins de non-intégrabilité.
-- **Frontière Lean** : les sommes de Darboux n'ont pas de versant formel dans le lake : [`Riemann200/Memoire1859.lean`](riemann200_lean/Riemann200/Memoire1859.lean) déclare `pole_en_s_un`, `euler_inverses_premiers` et `harmonique_partielle_ge_un`, et rien de l'intégrale.",,,,,,,,6397126c297547ed,,,,,,,,,,,,,,,
+- **Frontière Lean** : les sommes de Darboux n'ont pas de versant formel dans le lake : [`Riemann200/Memoire1859.lean`](riemann200_lean/Riemann200/Memoire1859.lean) déclare `pole_en_s_un`, `euler_inverses_premiers` et `harmonique_partielle_ge_un`, et rien de l'intégrale.",,,,,,,,61642ba6a15894aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,f5e365e7,markdown,fr,8e083c81358e4efc,"## À retenir
 
 1. **La projection stéréographique envoie le plan sur la sphère unité privée du pôle nord, en conservant les angles — pas les normes.** |P| = 1,000000000000 pour z = 0 (point (0,0000, 0,0000, −1,0000)), z = 1, z = i et z = 2 (point (0,8000, 0,0000, 0,6000)) : ces normes sont celles des images sur la sphère unité, non celles des points du plan.
@@ -73316,12 +73315,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb
 4. Sur la loxodromique étudiée, les mesures confirment H1 : le taux des itérées tend vers le module du multiplicateur du point fixe attractif, avec 0,404948016 mesuré contre 0,405018890 théorique. La preuve générale reste ouverte : le carnet mesure dix itérées pour une seule transformation et ne démontre ni la formule générale de conjugaison ni les autres classes (rotation, parabolique). Les cinq familles affichées sont des exemples de points fixes et de multiplicateurs, pas une validation dynamique de chaque classe.
 
 </details>",,,,,,,,6c6c3160eb203759,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,d71c108d,markdown,fr,df85dfb5947c941c,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/05-sphere-mobius.ipynb,d71c108d,markdown,fr,3c823b5664cee10a,"## Pour aller plus loin
 
 - **Carnet suivant** : [06-surface-riemann — Surfaces de Riemann](06-surface-riemann.ipynb) — le point à l'infini ne suffit pas : cette fois, on suit la racine et le logarithme le long d'un chemin, et la monodromie apparaît.
+- **Jumeau Rust** → [05-sphere-mobius-Rust](05-sphere-mobius-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [04-integrale-riemann — L'intégrale de Riemann](04-integrale-riemann.ipynb) — l'autre volet de la thèse d'habilitation de 1854 ; [07-geometrie-riemannienne — Géométrie riemannienne](07-geometrie-riemannienne.ipynb) — la métrique elle-même, et ses géodésiques.
 - **Carnet voisin d'une autre série** : [Serre 100-11 — Corps quadratiques et réciprocité quadratique](../Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb) — les automorphismes d'un corps de nombres, un écho arithmétique aux transformations de Möbius étudiées ici, par analogie de vocabulaire et non par un résultat démontré dans ces carnets.
-- **Frontière Lean** : le module de la série [`Riemann200/Memoire1859.lean`](riemann200_lean/Riemann200/Memoire1859.lean) ne contient pas de versant formel de cette sphère ou de ces transformations ; il déclare `pole_en_s_un`, `euler_inverses_premiers` et `harmonique_partielle_ge_un`, consacrés au mémoire de 1859. Le grounding du carnet relève en revanche `stereographic` et `onePointEquivSphereOfFinrankEq` dans Mathlib, mais aucun objet nommé `RiemannSphere`.",,,,,,,,df85dfb5947c941c,,,,,,,,,,,,,,,
+- **Frontière Lean** : le module de la série [`Riemann200/Memoire1859.lean`](riemann200_lean/Riemann200/Memoire1859.lean) ne contient pas de versant formel de cette sphère ou de ces transformations ; il déclare `pole_en_s_un`, `euler_inverses_premiers` et `harmonique_partielle_ge_un`, consacrés au mémoire de 1859. Le grounding du carnet relève en revanche `stereographic` et `onePointEquivSphereOfFinrankEq` dans Mathlib, mais aucun objet nommé `RiemannSphere`.",,,,,,,,3c823b5664cee10a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/07-geometrie-riemannienne.ipynb,97afeac0,markdown,fr,c0dda77b9f8d3370,"## À retenir
 
 1. **La métrique varie selon la direction : le rapport des longueurs est cos(lat), celui des coefficients de la métrique est cos²(lat).** Sur R = 6371 km, un arc d'un degré de longitude mesure 111,19 km à l'équateur et 96,30 km à 30,0000° N : le rapport des longueurs vaut 96,30/111,19 = 0,8660 = cos(30°). La sortie affiche séparément g_phi/g_theta = cos²(lat) = 0,7500 à cette latitude. À 48,8566° N, l'arc mesure 73,16 km : 73,16/111,19 = 0,6580, tandis que le rapport des coefficients vaut 0,4329.

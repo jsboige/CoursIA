@@ -363,10 +363,10 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb	Lean
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb	Lean	import_absent,suffisance	import_absent=lean_interact,lean_interact.interface;suffisance=absent_distribution:lean_dojo : absent de la distribution;dependance_locale:lean_runner -> anthropic : absent de la distribution;dependance_locale:lean_runner -> dotenv : absent de la distribution;dependance_locale:lean_runner -> lean_dojo : absent de la distribution
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb	Lean	cle,import_absent,suffisance	cle=1;import_absent=pantograph.server;suffisance=absent_distribution:lean_dojo_v2 : absent de la distribution;absent_distribution:lean_dojo_v2.database : absent de la distribution;absent_distribution:loguru : absent de la distribution
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11b-TorchLean-Python.ipynb	Lean	gpu	gpu=torch,torch.nn,usage CUDA explicite
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb	Lean	suffisance	suffisance=hors_serie:count_code_sorry : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb	Lean	suffisance	suffisance=hors_serie:count_code_sorry : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb	Lean	import_absent	import_absent=Conway.Angel
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb	Lean	import_absent	import_absent=snappy
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb	Lean	suffisance	suffisance=hors_serie:hashlife : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb	Lean	suffisance	suffisance=hors_serie:hashlife : module hors serie non livre par le bundle
 MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb	Lean	import_absent,suffisance	import_absent=Converse,Lmmse;suffisance=absent_distribution:Objective : absent de la distribution
 MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb	Lean	reseau,suffisance	reseau=api.github.com;suffisance=absent_distribution:dotenv : absent de la distribution
 MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python.ipynb	Lean	cle,import_absent,reseau,suffisance	cle=1;reseau=192.168.0.47:5002,localhost:3000;import_absent=prompts.prompt_builder,verify_ground_truth;suffisance=hors_serie:config.paths : module hors serie non livre par le bundle;hors_serie:core.lean_interface : module hors serie non livre par le bundle;hors_serie:utils.utils : module hors serie non livre par le bundle
@@ -423,9 +423,9 @@ MyIA.AI.Notebooks/IIT/IIT-04-Le-Probleme-de-Frontiere-Python.ipynb	MyIA.AI.Noteb
 MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb	MyIA.AI.Notebooks/IIT	suffisance	suffisance=absent_distribution:pyphi : absent de la distribution
 MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=hmmlearn,hmmlearn.hmm
+MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=spacy
 MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent,suffisance	import_absent=seqeval.metrics;suffisance=absent_distribution:sklearn_crfsuite : absent de la distribution
 MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb	MyIA.AI.Notebooks/NLP	gpu,import_absent	gpu=torch;import_absent=joint_diffusion
-MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb	MyIA.AI.Notebooks/NLP	import_absent	import_absent=spacy
 MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb	MyIA.AI.Notebooks/Probas	suffisance	suffisance=absent_distribution:arviz : absent de la distribution;absent_distribution:pymc : absent de la distribution
 MyIA.AI.Notebooks/Sudoku/Sudoku-03-Genetic-Python.ipynb	MyIA.AI.Notebooks/Sudoku	suffisance	suffisance=absent_distribution:pygad : absent de la distribution
 MyIA.AI.Notebooks/Sudoku/Sudoku-04-SimulatedAnnealing-Python.ipynb	MyIA.AI.Notebooks/Sudoku	suffisance	suffisance=absent_distribution:simanneal : absent de la distribution
