@@ -84,6 +84,8 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Bur
 
 Maxwell demande en plus un accès réseau et un compilateur C. Le carnet recherche `cc`, `gcc` ou `clang`, puis GCC sous WSL Ubuntu sur Windows. Il télécharge une révision précise du fichier C, vérifie son empreinte SHA-256 et compile dans un répertoire temporaire le pilote avec la source intacte. Le chemin du répertoire est indiqué pendant l’exécution.
 
+Les carnets Python sont déterministes : aucune graine, chaque exécution rejoue les mêmes nombres. L’environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
+
 ## Pour aller plus loin — Recherche
 
 **Que faudrait-il démontrer ?** Pour Burgers, la solution continue, la mise à jour des moyennes de cellule et le programme en arithmétique flottante posent trois problèmes distincts. La dernière partie de 01 propose de classer les résultats selon l’objet auquel ils s’appliquent. On peut reprendre cet examen en demandant à quelles conditions le schéma discret sélectionne la solution qui satisfait la condition d’entropie.

@@ -33,7 +33,17 @@ Le palier 01b prolonge le carnet 01 par des bornes d’erreur certifiées. Les a
 |---|---|---|---|
 | 01b | [Intégrales-01b — Certifier l'intégrale triangle : arithmétique de boules](Integrales-01b-Triangle-Certification-Boules-Python.ipynb) | Le même $J$, cette fois avec un rayon d'erreur garanti. La formule des racines du carnet 01 est fausse dès le troisième chiffre en double précision près de $u = 0$, sans aucun avertissement ; une récriture exacte supprime l'annulation. La quadrature certifiée de FLINT/Arb, complétée par une borne de queue démontrée, est ensuite confrontée à la formule des trois angles de Davydychev et Delbourgo, hors de la famille isocèle comprise. Des formules fausses sont réfutées, jusqu'à un décalage de $10^{-40}$, et le carnet montre un test « contient zéro » qui ne peut pas échouer. | Master : le carnet 01. Outil : python-flint. |
 
-Les exercices du palier demandent de certifier une cinématique nouvelle, de mesurer ce qui limite le rayon (coupure ou précision de travail) et de réfuter une formule juste en un seul point.
+### Exercices des carnets
+
+Chaque carnet Python porte une section « Exercices » de trois énoncés, à compléter.
+
+- **Intégrales-01** : l'inégalité de Cauchy–Schwarz et les cinématiques réalisables, les deux limites dégénérées de la famille isocèle, le protocole complet d'identification sur la constante 2.
+- **Intégrales-01b** : certifier une cinématique nouvelle, mesurer ce qui limite le rayon (coupure ou précision de travail), réfuter une formule juste en un seul point.
+- **Intégrales-02** : les exposants paramétriques en dimension 4, la monotonie de $I(s)$, le facteur 2 de la voie hyperbolique.
+- **Intégrales-03** : la dépendance en $p^2$, la bulle en dimension 3, la forme radiale retrouvée par différences finies.
+- **Intégrales-04** : la formule interne sur d'autres paramètres, la réduction à $K$ pour $s = 36$, les racines pour $s = 10^8$.
+
+Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas complétées.
 
 ### Autour de 01 — Choisir un angle
 
@@ -93,6 +103,8 @@ dotnet tool install --global Microsoft.dotnet-interactive
 dotnet interactive jupyter install
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
 ```
+
+Les carnets sont déterministes : aucun tirage aléatoire. L’environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
 
 ## Pour aller plus loin — Recherche
 
