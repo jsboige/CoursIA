@@ -1,27 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-26T10:35:51.750131Z",
-   "runners": {
-    "myia-po-2028-linux-docker-1": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.78,
-       "pool_median_minutes": 0.62,
-       "ratio": 4.51,
-       "conclusion": "success",
-       "run_id": 51933186791,
-       "job_id": 160566910144,
-       "started_at": "2026-12-26T10:19:57Z",
-       "completed_at": "2026-12-26T10:22:44Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-26T16:57:55.037509Z",
    "runners": {
     "myia-po-2028-linux-docker-2": {
@@ -108,10 +87,42 @@
   {
    "ts": "2026-12-27T07:45:08.681788Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-27T16:36:45.626348Z",
+   "runners": {
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
+       "duration_minutes": 8.15,
+       "pool_median_minutes": 1.6,
+       "ratio": 5.09,
+       "conclusion": "success",
+       "run_id": 52134584223,
+       "job_id": 161209061138,
+       "started_at": "2026-12-27T16:03:33Z",
+       "completed_at": "2026-12-27T16:11:42Z"
+      },
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 2.78,
+       "pool_median_minutes": 0.82,
+       "ratio": 3.41,
+       "conclusion": "success",
+       "run_id": 52133245504,
+       "job_id": 161204923843,
+       "started_at": "2026-12-27T15:53:00Z",
+       "completed_at": "2026-12-27T15:55:47Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-2": 2,
+  "myia-po-2028-linux-docker-2": 3,
   "myia-po-2028-linux-docker-3": 2
  }
 }
