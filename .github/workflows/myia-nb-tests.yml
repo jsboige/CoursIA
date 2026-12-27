@@ -1,0 +1,34 @@
+name: myia_nb Rust tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'MyIA.AI.Notebooks/Config/rust/myia_nb/**'
+      - '.github/workflows/myia-nb-tests.yml'
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'MyIA.AI.Notebooks/Config/rust/myia_nb/**'
+      - '.github/workflows/myia-nb-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: myia-nb-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  myia-nb-tests:
+    name: myia_nb cargo test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Version documentée dans docs/reference/kernels-runtime.md, § Rust.
+      - name: Installer la toolchain Rust
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Exécuter les tests de la crate
+        run: cargo +1.100.0 test --offline --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
