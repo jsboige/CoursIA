@@ -2,7 +2,7 @@
 
 Le carnet d'origine est maintenant la source de vérité : le cœur et l'endpoint
 sont extraits de ses cellules annotées, puis exécutés tels quels dans un espace
-de noms frais. Les 18 cas de l'ancien test_automata_core.py sont conservés ;
+de noms frais. Les 18 cas des anciens tests unitaires sont conservés ;
 les deux tests de transport visent désormais le vrai code d'endpoint du carnet
 au lieu du frontend FastAPI retiré.
 """
