@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: a32a721cc2c0941ef2b3801d5a4da998904dd545
+csharp_sha: 8a13030aea549edda45c6c84ac4e9f6df5c2e990
+content_python_sha: 16edcf1e2e7a11c1ca6d025d64ff4d7cf19d8b6a4d1374a20bcd2b6fa4e9d1b4
+content_csharp_sha: 8f72f3c7f021c22457c23570e06044b508f916c9bc3ba1ef6534df1c70336cba
+reason: 'Lecture directe des versions Python et C# : les changements Python sont des
+  liens Markdown de navigation; la sémantique de l''ontologie et les cellules de calcul
+  sont inchangées.'
+audit_kind: manual
