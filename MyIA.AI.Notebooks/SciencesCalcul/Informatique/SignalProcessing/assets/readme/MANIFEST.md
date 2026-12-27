@@ -14,11 +14,11 @@ Les figures reproduisent les sorties des carnets à l’identique. La numérotat
 - **Source** : notebook `SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb` (cellule 9, output 1)
 - **Alt-text (FR)** : Le spectrogramme situe la note de 50 Hz vers 0,3 seconde, puis celle de 200 Hz vers 1,3 seconde.
 - **Description visuelle** : Deux segments clairs apparaissent sur fond sombre. Le premier est en bas à gauche, le second plus haut et plus tard.
-- **Poids** : 22.7 KB (PNG original)
+- **Poids** : 26.5 KB (PNG original)
 
 ## bords.png
 
 - **Source** : notebook `SignalProcessing-06-Le-Signal-Multidimensionnel-Image-Python.ipynb` (cellule 14, output 1)
 - **Alt-text (FR)** : Un petit carré et une marche verticale, puis leurs bords verticaux et horizontaux isolés par les deux composantes du gradient.
 - **Description visuelle** : Le panneau central conserve la grande verticale et les côtés gauche et droit du carré. Celui de droite ne garde que le haut et le bas du carré.
-- **Poids** : 11.9 KB (PNG original)
+- **Poids** : 13.3 KB (PNG original)

@@ -11,10 +11,10 @@ Les figures reproduisent les sorties des carnets à l’identique. La numérotat
 
 ## ordre.png
 
-- **Source** : notebook `Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb` (cellule 23, output 15)
+- **Source** : notebook `Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb` (cellule 23, output 17)
 - **Alt-text (FR)** : À t = 0,15, pour N = 400, les profils de Godunov, MUSCL et Richtmyer suivent de près la référence lisse de Burgers.
 - **Description visuelle** : Les points des trois schémas sont presque confondus avec le tracé noir obtenu par point fixe avant la formation du choc.
-- **Poids** : 32.6 KB (PNG original)
+- **Poids** : 35.7 KB (PNG original)
 
 ## champ.png
 
