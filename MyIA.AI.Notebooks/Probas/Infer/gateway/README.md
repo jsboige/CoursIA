@@ -1,6 +1,6 @@
 # TrueSkill — Retrouver dans une réponse HTTP le calcul du carnet
 
-[↑ Inférence probabiliste](../README.md) · [Le modèle](../Infer-07-TrueSkill.ipynb) · [Les formules en C#](../Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) · [Le service en Python](../Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb)
+[↑ Inférence probabiliste](../README.md) · [Le modèle](../Infer-07-TrueSkill-CSharp.ipynb) · [Les formules en C#](../Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) · [Le service en Python](../Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb)
 
 Deux joueurs commencent à égalité. A bat B. Après cette unique partie, la moyenne de A passe de 25 à 29,2052 et celle de B descend à 20,7948. Pourquoi l’incertitude diminue-t-elle autant pour le perdant que pour le gagnant ?
 
@@ -18,7 +18,7 @@ Le carnet Python calcule d’abord cette mise à jour pas à pas. Sa dernière c
 
 | Étape | Support | Ce qu'on y apprend | Résultat à observer |
 |---|---|---|---|
-| Modéliser une victoire | [Infer 07](../Infer-07-TrueSkill.ipynb) | Distinguer le niveau latent d’un joueur de sa performance du jour. | Une distribution après observation du résultat. |
+| Modéliser une victoire | [Infer 07](../Infer-07-TrueSkill-CSharp.ipynb) | Distinguer le niveau latent d’un joueur de sa performance du jour. | Une distribution après observation du résultat. |
 | Refaire le calcul | [Infer 07b en C#](../Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) | Relier la différence des performances à la correction de chaque moyenne. | Deux déplacements opposés. |
 | Vérifier le résultat local | [Infer 07b en Python](../Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb) | Comparer les formules du cours à la réponse de la cellule de service. | Pour chacun, un écart-type de 7,1945. |
 | Appeler le service | [Lanceur](run_gateway.py) et [calcul Python](trueskill_core.py) | Envoyer les équipes et leurs rangs par HTTP. | Une entrée par joueur dans `data.players`. |

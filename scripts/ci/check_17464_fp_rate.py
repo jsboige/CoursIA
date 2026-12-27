@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,16 +42,16 @@ def show_file(sha, path):
 
 
 def run_diff(head_text, base_text, label):
-    scratch = Path("/tmp")
-    base_p = scratch / f"fp_base_{label}.ipynb"
-    head_p = scratch / f"fp_head_{label}.ipynb"
-    base_p.write_text(base_text, encoding="utf-8")
-    head_p.write_text(head_text, encoding="utf-8")
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), str(head_p), "--base", str(base_p), "--json"],
-        cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
-    )
+    with tempfile.TemporaryDirectory(prefix="fp_rate_17464_") as scratch:
+        base_p = Path(scratch) / f"fp_base_{label}.ipynb"
+        head_p = Path(scratch) / f"fp_head_{label}.ipynb"
+        base_p.write_text(base_text, encoding="utf-8")
+        head_p.write_text(head_text, encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), str(head_p), "--base", str(base_p), "--json"],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
+        )
     if proc.returncode not in (0, 2):
         return ["ERROR", proc.stderr[:200]]
     try:
