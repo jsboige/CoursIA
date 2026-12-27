@@ -162,7 +162,7 @@ def main() -> int:
         print(
             f"\n{len(introduced)} carnet(s) introduisent un chemin machine dans "
             "metadata.papermill.\nRemede (metadata seul, aucune re-execution due, C.2) :\n"
-            "  python scripts/notebook_tools/scrub_papermill_paths.py --apply <carnet>"
+            "  python scripts/notebook_tools/environnement/scrub_papermill_paths.py --apply <carnet>"
         )
         return 1
 

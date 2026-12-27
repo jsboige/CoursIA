@@ -368,7 +368,14 @@ def sandbox(tmp_path_factory) -> _Sandbox:
     tools.mkdir(parents=True)
     real_tools = _repo_root() / "scripts" / "notebook_tools"
     for name in _TOOLCHAIN:
-        (tools / name).write_bytes((real_tools / name).read_bytes())
+        if name == "naming_canon.py":
+            # Depuis la fournee 2 de #32982, le canon vit dans le sous-package
+            # `nommage/` : la copie a plat cassait `from nommage.naming_canon`.
+            dest = tools / "nommage" / name
+            dest.parent.mkdir()
+            dest.write_bytes((real_tools / "nommage" / name).read_bytes())
+        else:
+            (tools / name).write_bytes((real_tools / name).read_bytes())
     # `inventory_names_strict.py` lit la liste des langues dans ce module.
     perimetre = Path("scripts") / "translation" / "check_perimeter.py"
     (build / perimetre).parent.mkdir()

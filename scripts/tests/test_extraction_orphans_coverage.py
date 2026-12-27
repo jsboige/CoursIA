@@ -370,13 +370,17 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    "scripts/notebook_tools/pedagogy_density_baseline.json",
+    "docs/curriculum/manifeste-dependances.json",
+    "docs/curriculum/manifeste-dependances.md",
 ], ids=[
     "prefixe-repertoire", "prefixe-basename-catalogue", "prefixe-basename-curriculum",
     "basename-exact-quarto", "chemin-exact-genai", "chemin-exact-ia-classique",
     "chemin-exact-ia-symbolique", "chemin-exact-recherche", "chemin-exact-trading",
     "census-pyodide-md", "census-pyodide-tsv",
     "page-lean-theorem-duplicates", "page-lean-material-map",
-    "page-lean-notebook-lake-map",
+    "page-lean-notebook-lake-map", "agregat-density-gele-30822",
+    "manifeste-dependances-json", "manifeste-dependances-md",
 ])
 def test_un_artefact_derive_est_exclu(chemin):
     """Les artefacts regeneres par l'automatisation au merge ne sont pas des
@@ -416,7 +420,7 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
-    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/nommage/migrate_dsa_mlpython.py",
     "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",

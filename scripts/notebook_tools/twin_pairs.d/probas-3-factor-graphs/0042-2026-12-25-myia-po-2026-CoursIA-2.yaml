@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA-2
+python_sha: 2cb4229a00e6656b95e7f3da72a25cfe93070dad
+csharp_sha: 7659fce340f2b1a4fd469978c956c72cf4302248
+content_python_sha: 653231ff8292aba324fb4d1cdf069c963b435a1a941384b8e0afcdb9584a3037
+content_csharp_sha: 0798567788862ce0c8a3a4f0bee5e0f57c6539d88ee181a8beca3ea778791b41
+reason: 'Re-execution Infer-03 avec Graphviz sur le PATH (#34567 P1-1) : rendus SVG
+  reels a la place des erreurs DOT ; cote Python inchange'
+audit_kind: manual

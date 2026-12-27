@@ -33,13 +33,13 @@
 | Notebook | Runtime | Hint | Ambiguous | Frozen |
 |---|---|---|---|---|
 | `Sudoku-13-SymbolicAutomata-CSharp.ipynb` | 0 | 5 | 18 | 5 |
-| `Infer-02-Gaussian-Mixtures.ipynb` | 0 | 0 | 19 | 26 |
+| `Infer-02-Gaussian-Mixtures-CSharp.ipynb` | 0 | 0 | 19 | 26 |
 | `Sudoku-03-Genetic-Python.ipynb` | 3 | 0 | 6 | 4 |
 | `Audio-04-01-Educational-Audio-Content-Python.ipynb` | 7 | 0 | 0 | 1 |
 | `Audio-04-06-Audiobook-Pipeline-Python.ipynb` | 6 | 0 | 0 | 2 |
 | `Sudoku-18-Comparison-CSharp.ipynb` | 2 | 0 | 3 | 0 |
 | `Sudoku-18-Comparison-Python.ipynb` | 1 | 2 | 2 | 0 |
-| `Infer-01b-Premiers-Modeles.ipynb` | 0 | 0 | 4 | 10 |
+| `Infer-01b-Premiers-Modeles-CSharp.ipynb` | 0 | 0 | 4 | 10 |
 | `QC-Py-26-LLM-Trading-Signals-Python.ipynb` | 0 | 0 | 4 | 0 |
 | `Sudoku-10-ORTools-CSharp.ipynb` | 0 | 0 | 4 | 0 |
 | `App-02-GraphColoring-CSharp.ipynb` | 0 | 0 | 3 | 0 |
