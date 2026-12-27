@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -74,7 +74,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité jusqu’à n=4 ; stubs aux cellules 18, 28, 38."
 
-- notebook_path: NLP/05_CRF_Etiquetage_Sequentiel.ipynb
+- notebook_path: NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : décodage marginal, balayage d’hyperparamètres et feature gazetteer ; stubs aux cellules 45, 47, 49."
 
@@ -106,7 +106,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : variante Bernoulli, explication d’une prédiction et mesure après retrait des mots vides ; stubs aux cellules 10, 15, 20."
 
-- notebook_path: NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb
+- notebook_path: NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : mini-lots, banc déséquilibré et bigrammes avec régularisation ; stubs aux cellules 14, 19, 24."
 
@@ -142,7 +142,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : Bernoulli, contributions lexicales et mots vides ; stubs aux cellules 10, 15, 20."
 
-- notebook_path: NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb
+- notebook_path: NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : mini-lots, banc déséquilibré et bigrammes ; stubs aux cellules 14, 19, 24."
 
