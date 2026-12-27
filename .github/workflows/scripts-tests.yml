@@ -173,8 +173,8 @@ on:
       # ressort de la baseline : c'est un fichier genere, dont le generateur
       # est deja dans le filtre (remarque de #32460).
       - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
-      - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
-      - 'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de
@@ -211,6 +211,8 @@ on:
       # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
       - 'MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/**'
       - 'MyIA.AI.Notebooks/Probas/Infer/gateway/**'
+      # Le service vit dans le carnet : ses tests l'executent (#35056).
+      - 'MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb'
       # Cible dossier ArgumentAnalysis : seul son fichier de test racine
       # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
@@ -1099,7 +1101,7 @@ jobs:
             MyIA.AI.Notebooks/SymbolicAI/Lean/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
-            MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
+            MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
@@ -1109,9 +1111,8 @@ jobs:
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \
             scripts/tts_verification/test_mos_protocol.py \
-            MyIA.AI.Notebooks/Probas/Infer/gateway/test_trueskill_core.py \
+            MyIA.AI.Notebooks/Probas/Infer/gateway/test_trueskill_notebook_endpoint.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py \
-            MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
             MyIA.AI.Notebooks/ML/PythonDonnees/tests \
             MyIA.AI.Notebooks/ML/Vision/tests \
