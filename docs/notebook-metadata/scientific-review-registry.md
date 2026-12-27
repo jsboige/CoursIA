@@ -392,7 +392,7 @@ fera se périmer dès que le code de la série bougera.
   review_date: "2026-09-21"
   evidence_pr: "#14831"
   notes: "Recherche active — appréciation posée au sign-off du schéma."
-- notebook_path: IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb
+- notebook_path: IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb
   confidence: research
   reviewed_code_sha: 19af91ab897c3cbb9e12dcd23147a3b1359503657b8a44f41ff555a850b7ebe9
   review_date: "2026-09-21"
