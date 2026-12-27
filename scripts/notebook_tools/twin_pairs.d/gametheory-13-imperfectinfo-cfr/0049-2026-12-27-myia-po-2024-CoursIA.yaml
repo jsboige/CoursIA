@@ -1,0 +1,14 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: a96f93d312fe6db145d5c5d842112c021602f1bd
+csharp_sha: f148b33a56a1cb1cb07e4f97970766347bc0f9f4
+content_python_sha: 1b4f89df17edda3757348da425915674663742a3dc1bc036848b701ca99c8435
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: 'cote Python seul modifie (issue #35053) ; jumeaux inchanges depuis leur dernier
+  audit (mesure --fingerprint) ; lecture par la lane des sections d exercices de chaque
+  cote et releve de toutes leurs cellules d exercice, pas une relecture integrale
+  des jumeaux. Python : cellule de travail ajoutee (index 64) pour les exercices 6,
+  7 et 8 ; reexecution WSL 29/29 cellules, 0 erreur. C# : trois exercices propres
+  (Leduc, exploitabilite, external sampling MCCFR), chacun avec son enonce et sa cellule
+  de travail (cellules 21 a 26).'
+audit_kind: manual
