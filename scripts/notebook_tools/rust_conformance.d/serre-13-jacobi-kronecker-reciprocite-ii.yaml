@@ -100,11 +100,11 @@
       sides:
         python:
           cell: 17
-          pattern: "\\A\\s*(.*?)\\s*(?m:^sym\\ =\\ 0,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)"
+          pattern: "\\A\\s*(.*?)\\s*(?m:^sym\\ =\\ 1,\\ iters\\ =\\ 45,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)"
           transform: text
         rust:
           cell: 17
-          pattern: "\\A\\s*(.*?)\\s*(?m:^sym\\ =\\ 0,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)"
+          pattern: "\\A\\s*(.*?)\\s*(?m:^sym\\ =\\ 1,\\ iters\\ =\\ 45,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)"
           transform: text
     - id: c17_seg2
       description: "Sortie de la cellule 17, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
@@ -113,9 +113,9 @@
       sides:
         python:
           cell: 17
-          pattern: "\\A(?:.*?)(?m:^sym\\ =\\ 0,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)\\s*(.*?)\\s*(?m:^k\\ =\\ \\ \\ 1,\\ log2\\(n\\)\\ =\\ 1,\\ elapsed\\ =\\ +\\d+(?:[.,]\\d+)?\\ us\\r?$)"
+          pattern: "\\A(?:.*?)(?m:^sym\\ =\\ 1,\\ iters\\ =\\ 45,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)\\s*(.*?)\\s*(?m:^k\\ =\\ \\ 10\\ :\\ n\\ =\\ 2\\^k\\+1,\\ iters\\ =\\ \\ \\ 3,\\ elapsed\\ =\\ +\\d+(?:[.,]\\d+)?\\ us\\r?$)"
           transform: text
         rust:
           cell: 17
-          pattern: "\\A(?:.*?)(?m:^sym\\ =\\ 0,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)\\s*(.*?)\\s*(?m:^k\\ =\\ \\ \\ 1,\\ log2\\(n\\)\\ =\\ 1,\\ elapsed\\ =\\ +\\d+(?:[.,]\\d+)?\\ us\\r?$)"
+          pattern: "\\A(?:.*?)(?m:^sym\\ =\\ 1,\\ iters\\ =\\ 45,\\ elapsed\\ =\\ \\d+(?:[.,]\\d+)?\\ us\\r?$)\\s*(.*?)\\s*(?m:^k\\ =\\ \\ 10\\ :\\ n\\ =\\ 2\\^k\\+1,\\ iters\\ =\\ \\ \\ 3,\\ elapsed\\ =\\ +\\d+(?:[.,]\\d+)?\\ us\\r?$)"
           transform: text
