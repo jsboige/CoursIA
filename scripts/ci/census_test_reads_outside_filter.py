@@ -25,6 +25,11 @@ construit dynamiquement passe donc sous le cliquet -- l'angle mort le plus
 silencieux reste donc celui que la CI laisse passer. Le ratchet garantit
 que la dette **mesuree** ne grossit pas, pas que la dette est nulle.
 
+Exclusion mesuree (#34920) : un litteral a droite du `==` d'un `assert`
+est une valeur ATTENDUE (fixture sous `tmp_path`), pas une lecture --
+`_expected_rhs_ranges` le soustrait. Le membre gauche d'un `assert` et
+les comparaisons hors `assert` restent mesures.
+
 Mesure sans checkout : `git ls-tree` + `git grep` sur un tree-ish (le ref
 par defaut est `HEAD`).
 
@@ -231,6 +236,99 @@ def _resolve(literal: str, test_path: str, known: set[str]) -> list[tuple[str, s
     return out
 
 
+def _first_equals_outside_string(line: str) -> int | None:
+    """Indice du premier `==` hors chaine, ou None."""
+    quote: str | None = None
+    i = 0
+    while i < len(line):
+        ch = line[i]
+        if quote is not None:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+        elif ch == "=" and line[i : i + 2] == "==":
+            return i
+        i += 1
+    return None
+
+
+def _scan_expected_rhs(line: str, start: int, depth: int) -> tuple[int, int]:
+    """Suit l'equilibrage des crochets depuis `start`.
+
+    Renvoie (fin, profondeur) : `fin` est l'indice ou la plage de valeur
+    attendue s'arrete (premier retour de la profondeur a <= 0, ou fin de
+    ligne) et `profondeur` la profondeur residuelle en fin de ligne.
+    Les chaines entre guillemets sont sautees au comptage.
+    """
+    quote: str | None = None
+    i = start
+    while i < len(line):
+        ch = line[i]
+        if quote is not None:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+        elif ch in "[({":
+            depth += 1
+        elif ch in "])}":
+            depth -= 1
+            if depth <= 0:
+                return i, depth
+        i += 1
+    return len(line), depth
+
+
+def _expected_rhs_ranges(lines: list[str]) -> list[list[tuple[int, int]]]:
+    """Plages des valeurs attendues a droite d'un `==` dans un `assert`.
+
+    Un litteral de chemin a droite du `==` d'une assertion est une valeur
+    ATTENDUE (fixture sous `tmp_path`, arbre synthetique) : le test le
+    compare, il ne le lit pas. Le signaler comme angle mort est un faux
+    positif -- mesure #34920 / #34750 : `test_un_generateur_declare_...`
+    dans `test_check_python_orphans.py` comparait les chemins d'un arbre
+    synthetique ; contourne par une f-string, au lieu d'etre corrige ici.
+
+    Renvoie, par ligne, les intervalles `[debut, fin)` a ignorer. La
+    poursuite sur les lignes suivantes suit l'equilibrage des crochets
+    ouverts apres le `==`. Hors d'un `assert`, rien n'est ignore : une
+    lecture sur le membre gauche (`assert Path("x").exists()`) reste
+    mesuree, comme une comparaison `if chemin == "..."`.
+    """
+    ranges: list[list[tuple[int, int]]] = [[] for _ in lines]
+    in_expected = False
+    depth = 0
+    for idx, line in enumerate(lines):
+        if in_expected:
+            end, depth = _scan_expected_rhs(line, 0, depth)
+            ranges[idx].append((0, end))
+            if depth <= 0:
+                in_expected = False
+                depth = 0
+            continue
+        if not line.lstrip().startswith("assert"):
+            continue
+        eq = _first_equals_outside_string(line)
+        if eq is None:
+            continue
+        end, depth = _scan_expected_rhs(line, eq + 2, 0)
+        ranges[idx].append((eq + 2, end))
+        if depth > 0:
+            in_expected = True
+    return ranges
+
+
 def census(repo_root: Path, ref: str = "HEAD") -> dict:
     """La mesure : angles morts (test, fichier lu) hors filtre."""
     workflow_text = _run_git(repo_root, "show", f"{ref}:{WORKFLOW}")
@@ -259,20 +357,40 @@ def census(repo_root: Path, ref: str = "HEAD") -> dict:
             ref, "--", *grep_paths,
         )
 
-    reads: dict[str, set[tuple[str, str]]] = {}
+    # Lignes candidates, groupees par fichier : les plages de valeurs
+    # attendues (droite d'un `==` d'assert) se mesurent sur le fichier
+    # complet, pas ligne par ligne -- une comparaison multi-lignes ne
+    # tient que par l'equilibrage des crochets entre ses lignes.
+    hits: dict[str, list[tuple[int, str]]] = {}
     for line in raw.splitlines():
         try:
             _, rest = line.split(":", 1)
-            fpath, _lno, content = rest.split(":", 2)
+            fpath, lno, content = rest.split(":", 2)
+            lno = int(lno)
         except ValueError:
             continue
         if fpath.startswith(ref + ":"):
             fpath = fpath[len(ref) + 1:]
         if not _is_test_file(fpath):
             continue
-        for m in LITERAL_RE.finditer(content):
-            for path, resolution in _resolve(m.group(1), fpath, known):
-                reads.setdefault(fpath, set()).add((path, resolution))
+        hits.setdefault(fpath, []).append((lno, content))
+
+    reads: dict[str, set[tuple[str, str]]] = {}
+    for fpath, file_hits in hits.items():
+        try:
+            source_lines = _run_git(repo_root, "show", f"{ref}:{fpath}").splitlines()
+        except RuntimeError:
+            source_lines = []
+        ranges_by_line = _expected_rhs_ranges(source_lines)
+        for lno, content in file_hits:
+            ignored: list[tuple[int, int]] = []
+            if 1 <= lno <= len(source_lines) and source_lines[lno - 1] == content:
+                ignored = ranges_by_line[lno - 1]
+            for m in LITERAL_RE.finditer(content):
+                if any(start <= m.start() < end for start, end in ignored):
+                    continue
+                for path, resolution in _resolve(m.group(1), fpath, known):
+                    reads.setdefault(fpath, set()).add((path, resolution))
 
     blind = []
     for test, items in sorted(reads.items()):
