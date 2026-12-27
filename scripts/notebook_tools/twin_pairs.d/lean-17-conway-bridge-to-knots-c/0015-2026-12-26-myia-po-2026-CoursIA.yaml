@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: d0d902a8be3f72d1dad3654804df6411902307ff
+csharp_sha: fb915990e10da5f758986e08f38b4f2f075d56d5
+content_python_sha: fdd58c2a628f4db951b32c4092533a2dff3535c52ca693af8360f760084256f1
+content_csharp_sha: 3c4983fa522f1893bf2b796e8d50c3adc2ef7a7a122eae327e77c1acacaf6fe0
+reason: 'renommage canonique #31803 tranche B : liens de navigation reecrits vers
+  les nouveaux noms (Lean-39-Capstone-GOL-Python) et fusion de origin/main 609f62c308
+  (ligne de navigation vers Noeuds) ; aucune cellule de code ni sortie modifiee'
+audit_kind: measured

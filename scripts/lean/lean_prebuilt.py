@@ -3,7 +3,7 @@
 
 Pourquoi cet outil existe
 -------------------------
-Le carnet `Lean-13-Kochen-Specker.ipynb` execute `lake build Conway` dans sa
+Le carnet `Lean-13-Kochen-Specker-Lean-Python.ipynb` execute `lake build Conway` dans sa
 cellule 24. Sur le lac `conway_lean` (3043 modules) le build complet coute
 ~8 h 51 en sequentiel et depasse 15 min en parallele : mesure sur deux sieges
 independants, voie 1 et voie 3 refutees (#21410). Le build ne peut donc pas
