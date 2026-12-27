@@ -1,0 +1,16 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: b368b916e541b128037f9f4b8fe7bd9216d538a6
+csharp_sha: ce9c715ca263560a7bd8f8062d26a757cbd20580
+content_python_sha: 0cee89b6721190e126a63045247315d72563e82e7ebf9c552be8ace66d0570bf
+content_csharp_sha: 5b957a91bb2668246e069524c90c37b1bfb1d5f23505e4035ce5752e49068038
+reason: 'Fusion d''origin/main 609f62c308 dans la branche du demenagement Noeuds (commit
+  de fusion afbcb6fcbc). #32517 a deplace la serie vers SciencesCalcul/Mathematiques/Noeuds
+  : conflits resolus en prenant les deux carnets KNOTS-09 au nouveau chemin depuis
+  origin/main, en retirant l''ancien chemin SymbolicAI/Lean/Noeuds et en reappliquant
+  la source de la branche (loi de Sol, orbifoldes) cellule par cellule. Python re-execute
+  13/13 cellules 0 erreur (kernel python3 3.13.13) ; C# re-execute 13/13 cellules
+  0 erreur (.NET 10.0.12), provenance recalculee (197 caracteres, SHA-1 tronque c7f95958).
+  Descripteur : main + la ligne known_differences de la branche (cell-009/cell-024
+  en List<string>, cliquet Output-flood). Relus cote a cote, atteste manuellement.'
+audit_kind: manual

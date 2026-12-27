@@ -1211,9 +1211,10 @@ class TestGroupedSiblingStubs:
         assert result.count == 3, (
             "un en-tête groupé de 3 instances sur 3 stubs séparés doit compter 3"
         )
-        assert not [
-            h for h in result.exercises if h.detected_by == "code_cell_comment"
-        ], "chaque stub frère est absorbé par son instance d'en-tête"
+        # (#33822) Chaque instance est absorbée par son stub frère, et le
+        # constat pointe sur la cellule d'enonce, non sur l'en-tête (cellule 0).
+        assert [h.cell_index for h in result.exercises] == [1, 3, 5]
+        assert {h.detected_by for h in result.exercises} == {"code_cell_comment"}
 
     def test_tweety_shape_plural_section_and_subsection_counts_n(self, tmp_path):
         """Forme Tweety-07a : `## 8. Exercices` au pluriel sur quatre instances, le
@@ -1282,6 +1283,33 @@ class TestGroupedSiblingStubs:
         assert result.count == 3, (
             "le second stub numéroté 2 ne doit pas être absorbé par la même instance"
         )
+
+
+class TestJsonEvidenceNumbers:
+    """(#33822) La sortie JSON porte le numero de chaque exercice dans
+    `evidence`, et le constat pointe sur la cellule d'enonce."""
+
+    def test_run_json_evidence_carries_number_and_statement_cell(self, tmp_path, capsys):
+        nb = _write_nb(
+            tmp_path / "json_numbers.ipynb",
+            [
+                _md(
+                    "## 6. Exercices\n\n"
+                    "### Exercice 1 : premier\n\n"
+                    "### Exercice 2 : second\n\n"
+                    "### Exercice 3 : troisieme"
+                ),
+                _code("# Exercice 1 : premier\n# TODO etudiant\npass"),
+                _code("# Exercice 2 : second\n# TODO etudiant\npass"),
+                _code("# Exercice 3 : troisieme\n# TODO etudiant\npass"),
+            ],
+        )
+        rc = count_exercises._run_json([nb], threshold=3, root=tmp_path)
+        assert rc == 0
+        payload = json.loads(capsys.readouterr().out)
+        evidence = payload["notebooks"][0]["evidence"]
+        assert [e["number"] for e in evidence] == ["1", "2", "3"]
+        assert [e["cell_index"] for e in evidence] == [1, 2, 3]
 
 
 class TestCorpusScope:

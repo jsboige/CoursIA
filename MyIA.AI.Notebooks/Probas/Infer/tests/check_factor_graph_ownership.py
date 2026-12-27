@@ -52,9 +52,9 @@ FRAMEWORK_LABELS = frozenset(
 )
 
 DEFAULT_NOTEBOOKS = (
-    "Infer-02-Gaussian-Mixtures.ipynb",
-    "Infer-05-Causal-Inference.ipynb",
-    "Infer-10-Topic-Models.ipynb",
+    "Infer-02-Gaussian-Mixtures-CSharp.ipynb",
+    "Infer-05-Causal-Inference-CSharp.ipynb",
+    "Infer-10-Topic-Models-CSharp.ipynb",
     "Infer-14-Recommenders.ipynb",
     "Infer-15-Sparse-Gaussian-Process.ipynb",
 )

@@ -34346,9 +34346,9 @@ c'est choisir son budget d'erreur — un compromis honnête, quantitatif, et qui
 > à « garantir une qualité calculable » — justo avant que la Partie 4 n'abandonne toute
 > garantie.
 ",,,,,,,,366b22446cc3b623,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,153addc9,markdown,fr,31ec0285d26ff369,"# Search-03e : A* et l'optimalité sous heuristique admissible — visite formelle de `search_lean`
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,153addc9,markdown,fr,b8234e5f09927147,"# Search-03e : A* et l'optimalité sous heuristique admissible — visite formelle de `search_lean`
 
-**Navigation** : [<< Lean-17b Knots Invariants](../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) | [Index](README.md) | [Search-03f — réparer localement →](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)
+**Navigation** : [<< Lean-17b Knots Invariants](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | [Index](README.md) | [Search-03f — réparer localement →](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)
 
 **Kernel** : Python 3 (extraits Mathlib/search_lean exhibés via `subprocess` -> WSL `lean`)
 
@@ -34363,7 +34363,7 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Pyth
 
 ***
 
-**Le pont** : Search-03e ↔ Lean-6 (Mathlib / `NNReal`, `List`, `linarith`) ↔ Lean-12b (cérémonie `#check` / `#print axioms`, c.8256) ↔ Search-03-Informed-Python (A* heuristique en Python, vue empirique). Search-03e est la version *formelle* de Search-3 : on calcule les chemins en Python sur des cas concrets, on prouve l'optimalité en Lean.",,,,,,,,31ec0285d26ff369,,,,,,,,,,,,,,,
+**Le pont** : Search-03e ↔ Lean-6 (Mathlib / `NNReal`, `List`, `linarith`) ↔ Lean-12b (cérémonie `#check` / `#print axioms`, c.8256) ↔ Search-03-Informed-Python (A* heuristique en Python, vue empirique). Search-03e est la version *formelle* de Search-3 : on calcule les chemins en Python sur des cas concrets, on prouve l'optimalité en Lean.",,,,,,,,b8234e5f09927147,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,54d2b874,markdown,fr,ad154ccd63bad347,"## Introduction : pourquoi formaliser l'optimalité de A\* ?
 
 L'algorithme **A\*** (Hart, Nilsson & Raphael, 1968) déploie le nœud de fonction
@@ -34990,7 +34990,7 @@ print(""--- Exercice 3 (contre-exemple a construire) ---"")
 print(snippet_ex3)
 print(""--- fin ---"")
 ",,,,,,,,8c324f842752f1ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,1259861b,markdown,fr,7e742f8e45ad2219,"## À retenir
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb,1259861b,markdown,fr,99c1b0627a28eb68,"## À retenir
 
 - **Le modèle** (`Graph`) : un graphe pondéré à valeurs dans `ℝ≥0` avec des arcs
   **explicites** (`edge : V → V → Option NNReal`) : un arc absent (`none`) n'est
@@ -35074,12 +35074,12 @@ l'algorithme complet.
 - **Série** : les autres lakes #4038 (`sensitivity_lean`, `finiteness_lean`…) et
   leurs compagnons Lean-N.
 
-**Navigation** : [<< Lean-17b Knots Invariants](../../SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) | [Index](README.md) | [Search-03f — réparer localement →](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)
+**Navigation** : [<< Lean-17b Knots Invariants](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | [Index](README.md) | [Search-03f — réparer localement →](Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb)
 
 
 ***
 
-**Le pont** : Search-03e ↔ Lean-12b (cérémonie commune) ↔ Lean-6 (Mathlib / primitives `List`, `NNReal`, `linarith`) ↔ Search-03-Informed-Python (vue empirique Python du même sujet). Search-03e ferme la boucle : on a maintenant la version *formelle* et la version *empirique* de l'optimalité A*, comparables et complémentaires. Lean-13 (Kochen-Specker) et Lean-14 (Finiteness) poursuivent la série Lean avec d'autres théorèmes.",,,,,,,,7e742f8e45ad2219,,,,,,,,,,,,,,,
+**Le pont** : Search-03e ↔ Lean-12b (cérémonie commune) ↔ Lean-6 (Mathlib / primitives `List`, `NNReal`, `linarith`) ↔ Search-03-Informed-Python (vue empirique Python du même sujet). Search-03e ferme la boucle : on a maintenant la version *formelle* et la version *empirique* de l'optimalité A*, comparables et complémentaires. Lean-13 (Kochen-Specker) et Lean-14 (Finiteness) poursuivent la série Lean avec d'autres théorèmes.",,,,,,,,99c1b0627a28eb68,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb,op6-titre,markdown,fr,522f368fb17ce011,"# Search-03f · Réparer localement sous garantie : la recherche incrémentale LPA*
 
 Ce carnet approfondit [Search-03 (recherche informée et A*)](Search-03-Informed-Python.ipynb) : A\* calcule un plan optimal **une fois pour toutes** — mais le monde, lui, bouge. Une route se bloque, une cellule se révèle infranchissable, et le plan optimal d'hier traverse un mur. La question de ce carnet est celle de l'**opération 6** :

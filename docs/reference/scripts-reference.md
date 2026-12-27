@@ -1,6 +1,6 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
-> REFERENCE — vivante — dernière révision 2026-12-26
+> REFERENCE — vivante — dernière révision 2026-12-27
 
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
@@ -398,7 +398,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | `scripts/notebook_tools/series_progress_manager.py` | Suivi de progression des séries |
 | `scripts/quantconnect/validate_qc_projects.py` | Validation projets QuantConnect |
 | `scripts/qc-mcp-lite/qc_measure.py` | **Mesure générique de stratégies QC Cloud** : CLI `plan`/`run`/`status`/`read` — plan de passes nommées, exécution idempotente et reprenable (projet retrouvé par nom, backtest adopté par son nom, `state.json` écrit à chaque étape), lecture refusée tant que le backtest n'est pas terminé (champ `completed`), normalisation des clés de statistiques (`statistics`/`runtimeStatistics`/camelCase), tableau Markdown ou `--json` ; cadenceur 6 appels/min (plafond flotte 10), sondage ≥ 20 s ; réutilise le client REST de `scripts/qc-mcp-lite/server.py` par import — usage : [README qc-mcp-lite](../../scripts/qc-mcp-lite/README.md) |
-| `scripts/update_navigation.py` | Mise à jour navigation README |
+| `scripts/notebook_tools/update_navigation.py` | Mise à jour navigation README |
 | `scripts/notebook_tools/extract_pptx_titles.py`, `scripts/slides/extract_slidev_titles.py` | Extraction titres slides (PPTX / Slidev) |
 | `scripts/notebook_tools/execute_with_env.py`, `scripts/notebook_tools/execute_dotnet_notebook.py`, `scripts/notebook_tools/execute_sudoku_python.py` | Wrappers d'exécution avec env |
 | `scripts/slides/post_bake_slides.py` | **Post-bake Slidev Windows** : rend la sortie `slidev build` machine-indépendante (chemin cwd injecté dans HTML/JS/CSS/`_redirects`, URL-encodage des espaces) — à passer après chaque build local de deck destiné à la CI (T3-b #25366, census #26009) |
@@ -423,7 +423,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | **slides/** | 2 | slides/post_bake_slides.py, slides/check_slidev_structure.py |
 | **ml/** | 1 | garch_baseline |
 | **quantconnect/** | 3 | validate_qc_projects, check_quantconnect_notebook_freshness, relabel_qc_exercises |
-| **autres (top-level + misc)** | 21 | check_docs_links, render_envs (secrets), scan_student_forks, update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
+| **autres (top-level + misc)** | 20 | check_docs_links, render_envs (secrets), update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
 
 Lancer la suite : `python -m pytest scripts/tests/ -v` (depuis la racine du repo).
 

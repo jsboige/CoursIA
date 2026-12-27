@@ -42,7 +42,7 @@ def _make_loader(n_samples, batch_size=4):
 
 
 class TestTrainRRNBasic:
-    def test_returns_tuple(self):
+    def test_returns_tuple(self, tmp_path):
         """train_rrn returns (model, history)."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -52,13 +52,13 @@ class TestTrainRRNBasic:
 
         model_out, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert isinstance(model_out, SudokuRRN)
         assert isinstance(history, list)
 
-    def test_history_has_expected_keys(self):
+    def test_history_has_expected_keys(self, tmp_path):
         """Each history entry has train/val metrics."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -68,7 +68,7 @@ class TestTrainRRNBasic:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         for entry in history:
@@ -79,7 +79,7 @@ class TestTrainRRNBasic:
             assert 'val_acc' in entry
             assert 'lr' in entry
 
-    def test_history_length_matches_epochs(self):
+    def test_history_length_matches_epochs(self, tmp_path):
         """History length equals number of epochs run."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -89,12 +89,12 @@ class TestTrainRRNBasic:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=2, patience=5, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=2, patience=5, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert len(history) == 2
 
-    def test_model_is_on_device(self):
+    def test_model_is_on_device(self, tmp_path):
         """Returned model parameters are on CUDA."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -104,13 +104,13 @@ class TestTrainRRNBasic:
 
         model_out, _ = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         for p in model_out.parameters():
             assert p.device.type == 'cuda'
 
-    def test_train_loss_finite(self):
+    def test_train_loss_finite(self, tmp_path):
         """Training loss is a finite number."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -120,13 +120,13 @@ class TestTrainRRNBasic:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert history[0]['train_loss'] > 0
         assert torch.isfinite(torch.tensor(history[0]['train_loss']))
 
-    def test_val_loss_finite(self):
+    def test_val_loss_finite(self, tmp_path):
         """Validation loss is a finite number."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -136,13 +136,13 @@ class TestTrainRRNBasic:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert history[0]['val_loss'] > 0
         assert torch.isfinite(torch.tensor(history[0]['val_loss']))
 
-    def test_accuracy_in_range(self):
+    def test_accuracy_in_range(self, tmp_path):
         """Accuracy values are between 0 and 1."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -152,13 +152,13 @@ class TestTrainRRNBasic:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert 0.0 <= history[0]['train_acc'] <= 1.0
         assert 0.0 <= history[0]['val_acc'] <= 1.0
 
-    def test_lr_positive(self):
+    def test_lr_positive(self, tmp_path):
         """Learning rate is positive."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -168,7 +168,7 @@ class TestTrainRRNBasic:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=1, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=1, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert history[0]['lr'] > 0
@@ -178,7 +178,7 @@ class TestTrainRRNBasic:
 
 
 class TestEarlyStopping:
-    def test_early_stop_triggers(self):
+    def test_early_stop_triggers(self, tmp_path):
         """Training stops before n_epochs when val_loss doesn't improve."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -188,7 +188,7 @@ class TestEarlyStopping:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=50, patience=2, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=50, patience=2, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         # With small dataset, model may keep improving.
@@ -196,7 +196,7 @@ class TestEarlyStopping:
         # The key invariant: history length <= n_epochs
         assert len(history) <= 50
 
-    def test_patience_one_stops_quickly(self):
+    def test_patience_one_stops_quickly(self, tmp_path):
         """patience=1 should stop after 2 epochs minimum."""
         device = torch.device('cuda')
         model = SudokuRRN(hidden_dim=16, msg_dim=16, n_steps=2).to(device)
@@ -206,7 +206,7 @@ class TestEarlyStopping:
 
         _, history = train_rrn(
             model, train_loader, val_loader, edges, device,
-            n_epochs=20, patience=1, lr=1e-3, save_path='/tmp/test_rrn_best.pt',
+            n_epochs=20, patience=1, lr=1e-3, save_path=str(tmp_path / 'test_rrn_best.pt'),
         )
 
         assert len(history) >= 2  # at least 1 + 1 patience

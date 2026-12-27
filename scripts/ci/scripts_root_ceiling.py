@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Garde le nombre de scripts Python de premier niveau sous le plafond T3.
 
-Le plafond T3 de #25366 est fixé à 44, mesure de `scripts/*.py` sur la série
+Le plafond T3 de #25366 est fixé à 43, mesure de `scripts/*.py` sur la série
 #13737 (six déplacements vers scripts/ci/, scripts/audit/ et
+scripts/notebook_tools/, puis sortie de `update_navigation.py` vers
 scripts/notebook_tools/) le 2026-12-26. La garde est exécutée par la voie
 rapide lorsqu'un script racine ou l'un de ses fichiers de contrôle change.
 """
@@ -14,7 +15,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = REPO_ROOT / "scripts"
-MAX_ROOT_SCRIPTS = 44
+MAX_ROOT_SCRIPTS = 43
 
 
 def root_python_scripts(scripts_dir: Path) -> list[Path]:

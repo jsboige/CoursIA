@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2025:CoursIA
+python_sha: c14ff55897bba545cef1f3f56018c80d3ffc11c6
+csharp_sha: 4397409c29871d05c1bd0d180c93d35abe815d11
+content_python_sha: 2a8e2769be3714dff072e48c93945a20ec9cf39948e16dbd2db94282fbf4b657
+content_csharp_sha: 76edea104b2764e89cd8a515a4b687b053f89ab520b07fb585febe32c63adf07
+rust_sha: a043661a5498f5ff0c9deee9eeed95f716854f7a
+content_rust_sha: cc7210efa64447c6cf3a34e4743fb92eb6e140dcc525aaaa33f4e69090cd31ed
+reason: 'Relecture du calcul et des trois cellules markdown : seule la description
+  de l alea est corrigee, les sources de code et sorties restent inchangees.'
+audit_kind: manual
