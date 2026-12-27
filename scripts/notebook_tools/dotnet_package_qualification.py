@@ -95,6 +95,11 @@ class Mesure:
 # --------------------------------------------------------------------------- IO
 
 
+class NonMesurable(Exception):
+    """Le registre n'a pas rendu une reponse exploitable (delai depasse ou
+    charge non JSON) : la mesure n'a pas eu lieu, ce n'est pas un paquet absent."""
+
+
 def _http(url: str) -> bytes:
     """Recupere une URL du registre NuGet (public, sans jeton)."""
     requete = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -103,13 +108,19 @@ def _http(url: str) -> bytes:
 
 
 def http_json(url: str) -> dict[str, Any]:
-    """Retourne la charge JSON d'une URL ; une charge vide si l'URL repond 404."""
+    """Retourne la charge JSON d'une URL ; une charge vide si l'URL repond 404.
+
+    Un delai depasse ou une charge non JSON leve `NonMesurable` : le registre
+    a repondu sans que la mesure soit possible, sans erreur Python brute.
+    """
     try:
         return json.loads(_http(url).decode("utf-8"))
     except urllib.error.HTTPError as erreur:
         if erreur.code == 404:
             return {}
         raise
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as erreur:
+        raise NonMesurable(f"reponse non mesurable pour {url} : {erreur}") from erreur
 
 
 def http_texte(url: str) -> str:
@@ -120,6 +131,8 @@ def http_texte(url: str) -> str:
         if erreur.code == 404:
             return ""
         raise
+    except (urllib.error.URLError, TimeoutError) as erreur:
+        raise NonMesurable(f"reponse non mesurable pour {url} : {erreur}") from erreur
 
 
 # ------------------------------------------------------------ fonctions pures
@@ -516,6 +529,11 @@ def main(argv: list[str] | None = None) -> int:
         # mesure. Message d'une ligne et code distinct de celui d'une
         # mesure faite (0) ou d'une demande vide (2).
         print(f"registre NuGet injoignable : {erreur}", file=sys.stderr)
+        return 3
+    except NonMesurable as erreur:
+        # Delai depasse ou reponse non JSON : la mesure n'a pas eu lieu.
+        # Meme code 3, message distinct : ce n'est pas un registre absent.
+        print(f"mesure non mesurable : {erreur}", file=sys.stderr)
         return 3
     if args.json:
         print(json.dumps([mesure_json(m) for m in mesures], indent=2, ensure_ascii=False))

@@ -1,0 +1,9 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: 613e1c8a35fc5f1684dee1a130ee7bc342477ac1
+csharp_sha: 4a943c2135a1b19a91d0cdb25b101eb902b9d550
+content_python_sha: 8e39d3323bba9b2d9fbefaed6a5b810f1caee015171f8b956448fe2484fda64c
+content_csharp_sha: ae2bfa7bc1f7094372128a61e2ff5ee0178b79816e15ea13c78cc3c6213a0318
+reason: 'Lecture directe des versions Python et C# : seule la navigation Markdown
+  a changé; aucune cellule de calcul ni sémantique du jumeau n''a changé.'
+audit_kind: manual

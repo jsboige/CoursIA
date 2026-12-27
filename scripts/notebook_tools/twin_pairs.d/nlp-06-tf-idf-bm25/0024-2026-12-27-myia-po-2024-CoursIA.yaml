@@ -1,0 +1,16 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 3fd6290f52699c242fd93ead9c7df1f4e1189178
+csharp_sha: 16a3aa4a5de8b5d7e8dc2eebb098a63b1d3a4d46
+content_python_sha: a90a47bc2679243b8465d027706c0380069ed95d5d800d0977db388bd2abed93
+content_csharp_sha: 68774238cca5754c203d45ff1d361cfcc774610ff8d0c7edd95d08ee7c0b366b
+reason: 'Apres fusion de origin/main 9b79709d8f7 (commit 30c626db9e86) dans la tranche
+  3 de renommage : le cote C# a recu sur main la re-execution de la PR #34882 (formateur
+  PlotSvg inscrit en image/svg+xml et text/html, culture invariante, horodatages papermill,
+  fins de ligne CRLF des flux) ; le cote Python n''a pas change sur main depuis la
+  base de fusion. La branche ne touche que le markdown des references renommees, sans
+  aucune source de code. Cotes : cellule 0 de chaque cote. Lecture de premiere main
+  des deux cotes fusionnes, cellule par cellule : l''arbre fusionne porte exactement
+  les changements de main et ceux de la branche ; aucune divergence nouvelle entre
+  les deux cotes.'
+audit_kind: manual

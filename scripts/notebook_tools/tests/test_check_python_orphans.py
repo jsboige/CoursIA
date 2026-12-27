@@ -725,11 +725,12 @@ def test_un_generateur_declare_dont_la_sortie_est_lue_est_du_support(tmp_path):
     rapport = _oversight(
         tmp_path, 'open("oversight-nim-llm-cache.json")', "Oversight")
     assert rapport["orphelins_total"] == 0
-    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt.
-    dossier = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt :
+    # valeurs attendues d'une comparaison, pas des lectures du dépôt
+    # (la garde census_test_reads_outside_filter ne les signale plus, #34920).
     assert rapport["supports_declares"] == [
-        f"{dossier}/cles.py",
-        f"{dossier}/oversight_llm_cachegen.py",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/cles.py",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/oversight_llm_cachegen.py",
     ]
 
 

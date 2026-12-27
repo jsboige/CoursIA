@@ -49,7 +49,7 @@ Deux limites doivent être sues d'entrée : un détecteur signale des passages �
 
 ## Parcours principal — découverte, puis licence
 
-**Découverte.** Une ligne par numéro nu. Les jumeaux Python, C# et Rust d'un même numéro partagent la ligne et se lisent indépendamment ; les lettres du palier n'apparaissent que comme liens courts dans la dernière colonne. L'ordre des numéros est un ordre de lecture, pas une chaîne d'exécution obligatoire : 01, 03 et 04 sont des fondations autonomes, le fil du pipeline passe par 00, 02, 05, 07 et 08, et 06 suppose 05 pour la logique et 08 pour l'état partagé.
+**Découverte.** Une ligne par numéro nu. Les jumeaux Python, C# et Rust d'un même numéro partagent la ligne et se lisent indépendamment ; les lettres du palier n'apparaissent que comme liens courts dans la dernière colonne. L'ordre des numéros est un ordre de lecture, pas une chaîne d'exécution obligatoire : 01, 03 et 04 sont des fondations autonomes ; 05 s'appuie sur le cadre de Dung du 03, et 07 suppose 02 et 05. Le fil principal passe par 00, 02, 03, 05, 07 et 08. Le carnet 06 suppose 05 pour le raisonnement non monotone ; sa section 7 donne un avant-goût de l'état partagé introduit en 07 et utilisé en 08, sans exiger d'exécuter ces deux carnets au préalable.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
@@ -60,22 +60,22 @@ Deux limites doivent être sues d'entrée : un détecteur signale des passages �
 | 04 | Dialogues protocolisés : [Python](Argumentation-04-Dialogues-Protocolises-Python.ipynb) · [C#](Argumentation-04-Dialogues-Protocolises-CSharp.ipynb) · [Rust](Argumentation-04-Dialogues-Protocolises-Rust.ipynb) | Lire les protocoles inquiry et persuasion de Walton et Krabbe comme des machines à états sur neuf actes de parole ; confronter les verdicts du moteur à une fixture partagée et mesurer ses propriétés (traces, terminaison, légalité) | Licence | [04b](Argumentation-04b-Knowledge-Base-Python.ipynb) |
 | 05 | [Vérification formelle](Argumentation-05-Formal-Verification-Python.ipynb) | Démarrer la JVM Tweety et interroger le vrai raisonneur en logique propositionnelle, du premier ordre (signature déclarée) et modale ; faire proposer les formules par un modèle et laisser le seul solveur décider ; calculer l'extension grounded d'un cadre de Dung | Licence | [05b](Argumentation-05b-Multi-Backend-Routing-Python.ipynb) · [05c](Argumentation-05c-Formal-Richness-Matrix-Python.ipynb) · [05d](Argumentation-05d-Quatre-Bras-LLM-Solveur-Python.ipynb) |
 | 06 | JTMS : [Python](Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) · [C#](Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb) · [Rust](Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb) | Construire un moteur de maintien de vérité : justifications, étiquettes IN et OUT, rétractation en cascade et détection des boucles impaires ; appliquer la trace à un appel à l'autorité et propager la rétractation d'un sophisme | Licence | [06b](Argumentation-06-JTMS/Argumentation-06b-ATMS-Conflits-Python.ipynb) · [06c](Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb) · [06d](Argumentation-06-JTMS/Argumentation-06d-Complaisance-Auditee-Python.ipynb) · sous-série [06](Argumentation-06-JTMS/README.md) |
-| 07 | [Orchestration](Argumentation-07-Orchestration-Python.ipynb) | Composer les briques précédentes en pipeline déterministe (tri topologique) et en orchestrateur conversationnel dirigé par l'état, puis comparer les deux paradigmes ; après 02 | Licence | [07b](Argumentation-07b-Communication-Channels-Python.ipynb) · [07c](Argumentation-07c-Orchestration-Modes-Python.ipynb) |
+| 07 | [Orchestration](Argumentation-07-Orchestration-Python.ipynb) | Composer les briques précédentes en pipeline déterministe (tri topologique) et en orchestrateur conversationnel dirigé par l'état, puis comparer les deux paradigmes ; après 02 et 05 | Licence | [07b](Argumentation-07b-Communication-Channels-Python.ipynb) · [07c](Argumentation-07c-Orchestration-Modes-Python.ipynb) |
 | 08 | [Capstone d'intégration](Argumentation-08-Capstone-Python.ipynb) | Comparer une baseline où le modèle répond seul au pipeline complet sur un même texte : lectures à déclencheurs disjoints, verdicts convergents et value-gates qui vérifient que la synthèse cite les artefacts sur lesquels elle s'appuie ; après 02 et 07 | Licence | [08b](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) · [08c](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb) · [08d](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) · [08e](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08e-Argument-Profile-Python.ipynb) · [08f](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08f-Synthese-Multidimensionnelle-Python.ipynb) |
 | 09 | [Garde-fous AI Shield](Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Python.ipynb) · [jumeau Rust](Argumentation-08-ExecutionRestitutionSurete/Argumentation-09-Guardrails-AI-Shield-Rust.ipynb) | Distinguer les couches d'un garde-fou (heuristique, filtre de sortie, validation par modèle) ; choisir explicitement entre fail-open et fail-closed quand la validation échoue, et ne jamais confondre « aucune menace » avec « pas analysé » | Licence | — |
 | 10 | [Export privé](Argumentation-08-ExecutionRestitutionSurete/Argumentation-10-Privacy-Export-Python.ipynb) | Opacifier les identifiants, assainir un état avant export et ne conserver que des motifs agrégés ; mesurer ce que la protection garantit et ce qu'elle ne garantit pas | Recherche | — |
 | 11 | [Débat et sécurité](Argumentation-08-ExecutionRestitutionSurete/Argumentation-11-Debate-Protocol-Safety-Python.ipynb) | Rejouer l'expérience d'Irving, Christiano et Amodei : deux agents révèlent tour à tour les pixels d'un chiffre MNIST devant un juge faible ; comparer au papier, retirer un ingrédient à la fois, écrire le tournoi des étiquettes comme un cadre de Dung ; mesurer ce qui reste quand les agents s'entendent, puis quand un petit modèle de langage juge deux modèles plus grands | Recherche | — |
 
-Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu. Les deux premiers s'exécutent hors ligne ; le 11 aussi, sauf sa section 2, qui interroge deux modèles de langage. Les détails d'exécution de chaque carnet sont dans [Installation](#installation--pratique-tous-niveaux).
+Les carnets 09 et 10 n'ont aucun prérequis de contenu ; 11 s'appuie sur le cadre de Dung (03) et les ADF (03d). Les deux premiers s'exécutent hors ligne ; 11 aussi, sauf sa section 2, qui interroge deux modèles de langage. Les détails d'exécution de chaque carnet sont dans [Installation](#installation--pratique-tous-niveaux).
 
 ```text
 00 ──→ 02 ──→ 05 ──→ 07 ──→ 08
-                 │            │
-                 └────→ 06 ←──┘
+       03 ─────┘
 
+06 : après 05 ; sa section 7 donne un avant-goût de l'état partagé introduit en 07 et utilisé en 08
 03 : racine indépendante, qui éclaire 05 ; ses prolongements lettrés et le travail ASPIC+ s'y rattachent
 01, 04 : racines autonomes, complétées par leurs approfondissements
-09, 10, 11 : aucun prérequis de contenu
+09, 10 : aucun prérequis de contenu ; 11 s'appuie sur 03 et 03d
 ```
 
 ## Approfondissements — approfondissement
@@ -113,7 +113,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu. Les deux premiers s'
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 04b | Base de connaissances : [Python](Argumentation-04b-Knowledge-Base-Python.ipynb) · [C#](Argumentation-04b-Knowledge-Base-CSharp.ipynb) · [Rust](Argumentation-04b-Knowledge-Base-Rust.ipynb) | Conserver la mémoire d'un débat (propositions, arguments, conflits), peupler transitivement les propositions et requêter support et attaque ; mesurer aussi ce que cette mémoire ne fait pas — elle ne transforme pas une contradiction en inférence arbitraire | Actes et dialogues du 04 ; le module `knowledge_base.py` | Approfondissement |
+| 04b | Base de connaissances : [Python](Argumentation-04b-Knowledge-Base-Python.ipynb) · [C#](Argumentation-04b-Knowledge-Base-CSharp.ipynb) · [Rust](Argumentation-04b-Knowledge-Base-Rust.ipynb) | Conserver la mémoire d'un débat (propositions, arguments, conflits), peupler transitivement les propositions et requêter support et attaque ; mesurer aussi ce que cette mémoire ne fait pas — elle ne transforme pas une contradiction en inférence arbitraire | 01 (structure d'un argument), 01b (schémas de Walton) et 04 (dialogues) ; le module `knowledge_base.py` | Approfondissement |
 
 ### Autour de 05 — choisir et évaluer un solveur
 
@@ -146,7 +146,7 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu. Les deux premiers s'
 
 | Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 08b | [Exécuteur](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | Lancer l'analyse collaborative complète, en lot (Papermill ou MCP) ou en mode interactif, configurée par `.env` : chargement de l'environnement, de l'interface, des définitions d'agents et de l'orchestration asynchrone, avec budget de tours par phase et rapport de validation | 00 et 07 ; runtime Tweety, dépendances de `requirements.txt` et service de modèle configurés | Approfondissement |
+| 08b | [Exécuteur](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb) | Lancer l'analyse collaborative complète, en lot (Papermill ou MCP) ou en mode interactif, configurée par `.env` : chargement de l'environnement, de l'interface, des définitions d'agents et de l'orchestration asynchrone, avec budget de tours par phase et rapport de validation | 00 et 07 ; 08c en mode interactif ; runtime Tweety (JDK 17 et JARs), dépendances de `requirements.txt` et service de modèle configurés | Approfondissement |
 | 08c | [Interface de configuration](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08c-UI-Configuration-Python.ipynb) | Préparer le texte à analyser (source prédéfinie, URL, fichier local, texte direct), extraction via Jina ou Tika, marqueurs d'extrait, cache chiffré et persistance de la configuration — avec ipywidgets, sans que l'interface soit obligatoire | Palier 08 ; `ipywidgets`, `jupyter_ui_poll`, `cryptography`, `requests` | Approfondissement |
 | 08d | [Restitution en trois actes](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08d-Restitution-3-Actes-Python.ipynb) | Transformer le résultat dimensionnel d'une analyse en récit lisible : scaffold déterministe (contrat des trois actes, bande de verdict conditionnée à la couverture réelle, extraction de preuves, règle de tissage, rendu fail-loud) et narration par un modèle conduit, sans jamais lui laisser décider de l'honnêteté du rapport | État d'analyse du 08 ; le SDK `openai` et une clé dans `.env` pour la narration réelle — sans clé, repli explicite | Approfondissement |
 | 08e | [Profil d'argument](Argumentation-08-ExecutionRestitutionSurete/Argumentation-08e-Argument-Profile-Python.ipynb) | Réunir les dimensions de l'analyse (sophismes, qualité, contre-arguments, croyances JTMS, résultats formels) dans une fiche par argument : baseline remplie à la main, puis même travail par les agents, et comparaison dimension par dimension | 02 et 06 ; un service compatible OpenAI (`VLLM_BASE_URL`, `VLLM_MODEL_ID`, `VLLM_API_KEY`) pour la partie agentique | Approfondissement |
@@ -162,7 +162,7 @@ L'Observatoire des formes relationnelles construit un instrument de mesure sur c
 
 | Carnet | Ce qu'il apporte | Prérequis en plus | Public |
 |---|---|---|---|
-| [Obs-01 — Graphes datés](Argumentation-Obs-01-Graphes-Dates-Python.ipynb) | Transformer un corpus daté en graphe AIF puis en cadre de Dung ; comparer structure et extensions entre deux dates avec un plancher de bruit comme contrôle négatif et un changement connu par construction comme contrôle positif | Cadre de Dung du 03 ; `rdflib` pour la sérialisation AIF | Recherche |
+| [Obs-01 — Graphes datés](Argumentation-Obs-01-Graphes-Dates-Python.ipynb) | Transformer un corpus daté en graphe AIF puis en cadre de Dung ; comparer structure et extensions entre deux dates avec un plancher de bruit comme contrôle négatif et un changement connu par construction comme contrôle positif | Cadre de Dung du 03, classement du 03c et taxonomie AIF d'Onto-01 ; `rdflib` pour la sérialisation AIF | Recherche |
 | [Obs-02 — Initiation](Argumentation-Obs-02-Initiation-Python.ipynb) | Réutiliser l'instrument dans une étude empirique pré-inscrite (politique d'initiation d'une application de rencontre, différence de différences imparfaite sur avis datés) : engagement de corpus stratifié, extraction épinglée, verdict et plafond de preuve | Obs-01 et son module `_dated_graphs_mod.py` ; `pandas` ; aucun corpus brut n'est committé, seuls les agrégats | Recherche |
 | [Obs-03 — Récollement des lectures](Argumentation-Obs-03-Recollement-Lectures-Python.ipynb) | Confronter deux lectures spécialistes de la taxonomie Argumentum (OWL2/XML par parseur regex tolérant, CSV canonique par pandas), mesurer leur incompatibilité deux à deux et matérialiser le graphe de transformations | Onto-01 et Onto-02 ; `pandas` | Recherche |
 | [Obs-04 — Récollement sur lectures hétérogènes](Argumentation-Obs-04-Recollement-Strate6-Python.ipynb) | Poursuivre le recollement sur quatre lectures réellement distinctes (RDF via `rdflib`, lexique TF-IDF avec régression logistique, structure de l'appareil matériel, propagation sur graphe de similarité), avec discipline de fuite, décodeur, règles de fusion et verdict global | Obs-03 ; `rdflib`, `scikit-learn`, `networkx`, `numpy`, `pandas` | Recherche |
@@ -179,7 +179,7 @@ Les deux représentations se lisent par un pont exact : dans l'OWL du dépôt, c
 
 | Carnet | Ce qu'il apporte | Prérequis en plus | Public |
 |---|---|---|---|
-| [Onto-01 — AIF et OWL2](Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Lire `ontologies/argumentum_fallacies.owl` sans moteur RDF strict : classes, propriétés, annotations, schémas de Walton, relations transverses et attaques AIF, avec un parseur regex tolérant. Jumeau C# ([Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb](Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb)) : même parcours et mêmes valeurs attestées, parseur regex tolérant maison puis graphe RDF et requêtes SPARQL via dotNetRDF 3.5.2, figures SVG inline | Taxonomie du 02 ; l'ontologie du dossier `ontologies/` | Recherche |
+| [Onto-01 — AIF et OWL2](Argumentation-Onto-01-AIF-OWL2-Python.ipynb) | Lire `ontologies/argumentum_fallacies.owl` sans moteur RDF strict : classes, propriétés, annotations, schémas de Walton, relations transverses et attaques AIF, avec un parseur regex tolérant. Jumeau C# ([Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb](Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb)) : même parcours et mêmes valeurs attestées, parseur regex tolérant maison puis graphe RDF et requêtes SPARQL via dotNetRDF 3.5.2, figures SVG inline | Taxonomie du 02 ; l'ontologie du dossier `ontologies/` ; sous-module `Argumentum` initialisé pour la carte de la section 5.2 | Recherche |
 | [Onto-02 — CrossLinks et CSV](Argumentation-Onto-02-CrossLinks-CSV-Python.ipynb) | Explorer le CSV canonique (familles, couverture multilingue, correspondances AIF vers les schémas de Walton, relations `crossLink_*`) et le confronter à l'OWL du dépôt | Onto-01 ; `pandas`, la copie versionnée de `data/` | Recherche |
 | [Onto-03 — Vertus et SKOS](Argumentation-Onto-03-Vertus-SKOS-Python.ipynb) | Explorer le thésaurus SKOS des vertus argumentatives, pôle positif de la taxonomie : hiérarchie, thésaurus bilingue, pont AIF `goodTenorOf` vers les schémas de Walton | Onto-01 ; `rdflib`, `owlready2`, `networkx` pour un exercice | Recherche |
 
@@ -247,7 +247,7 @@ cp .env.example .env
 # Éditer .env : OPENAI_API_KEY, GLOBAL_LLM_SERVICE ; BATCH_MODE=true pour l'exécution en lot
 
 # 3. Ouvrir le premier carnet
-jupyter notebook Argumentation-00-Setup-Tweety-Python.ipynb
+jupyter notebook MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb
 ```
 
 - **Python** : les carnets Python de la série déclarent le noyau `coursia-argumentanalysis` (env conda dédié de la série, cf. § « Installation » ci-dessus) — le créer au préalable, ou sélectionner le vôtre si vous ne l'avez pas ; l'exécuteur 08b déclare en outre un noyau dédié `coursia-py313-argu`. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision`, `numba` et MNIST en local.
@@ -266,17 +266,17 @@ Ces tables sont dérivées des déclarations de prérequis et des liens de navig
 |--------|----------------------|-----------------------|
 | `00` | Point d'entrée | Python 3.12+ (environnement dédié : 3.13), JPype, JDK 17 portable |
 | `02` | `00` pour la configuration | `pandas` ; `semantic_kernel`, `python-dotenv` et une clé API pour l'entonnoir agentique |
-| `05` | `00`, bases de logique formelle | JPype et JVM Tweety |
-| `07` | `02` pour l'orchestration par état | Bibliothèque standard Python |
+| `05` | `00`, cadre de Dung du `03`, bases de logique formelle | JPype et JVM Tweety |
+| `07` | `02` pour la détection et `05` pour la frontière LLM/solveur | Bibliothèque standard Python |
 | `08` | `02`, `07` | Python intermédiaire |
-| `06` | `05` pour la logique propositionnelle, `08` pour le pipeline | Bibliothèque standard Python |
+| `06` | `05` pour le raisonnement non monotone ; la section 7 anticipe l'état partagé de `07`/`08` sans en exiger l'exécution | Bibliothèque standard et module `argumentation_lib` du dépôt |
 | `06b` | `06` : justifications, étiquettes et cascade de rétractation | Bibliothèque standard Python, ni LLM ni JVM |
 | `06c` | `05` pour Tweety, `06` pour le raisonnement non monotone | JVM Tweety et JPype, ni clé ni LLM |
 | `06f` | `05` pour Tweety, `06` et `06c` pour le JTMS et la révision AGM | JVM Tweety et JPype, moteur `up-fast-downward` local, ni clé ni LLM |
 | `06g` | `06`, `06b` et `06c` pour situer le positionnement | Bibliothèque standard Python, ni clé, ni LLM, ni JVM |
 | `09` | Aucun | Bibliothèque standard Python, aucun appel réseau ni clé d'API |
 | `10` | Aucun ; la navigation le présente après `08f` | Bibliothèque standard Python, aucun réseau, clé ou JVM |
-| `11` | Aucun ; la navigation le présente après `10` | `torch` et `numba` (CPU), MNIST local, sans JVM ; la section 2 interroge deux modèles servis à distance, les autres se passent de réseau |
+| `11` | Cadre de Dung du `03` et ADF du `03d` (références conceptuelles) | `torch` et `numba` (CPU), MNIST local, sans JVM ; la section 2 interroge deux modèles servis à distance, les autres se passent de réseau |
 
 #### Fondations théoriques et études associées
 
