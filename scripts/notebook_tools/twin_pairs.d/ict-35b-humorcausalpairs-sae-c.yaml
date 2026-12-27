@@ -52,8 +52,8 @@
       (graine 42), le second ne fait que rejouer le premier.
     - >-
       La source ne trace aucune figure : elle n'affiche que des nombres et des
-      tableaux (aucun appel matplotlib). Le jumeau C# ne les affiche pas :
-      il les rejoue a travers le pont et les verifie par assertions
+      tableaux (aucun appel matplotlib). Le jumeau C# affiche les memes
+      nombres : il les rejoue a travers le pont et les verifie par assertions
       executables (tolerance = demi-unite d'affichage de la source).
     - >-
       Les trois exercices (delta par paire, zone reduite au dernier token,
