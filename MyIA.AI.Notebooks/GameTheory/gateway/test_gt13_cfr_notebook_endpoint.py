@@ -8,8 +8,8 @@ verifient les trois parties du contrat :
 
 1. **Structure** : le carnet porte exactement une annotation HTTP, et la
    cellule de coeur qui la precede definit ``solve_cfr`` dans le carnet
-   (aucun import de ``openspiel_cfr_core``) ;
-2. **Coeur** : les cas de ``test_openspiel_cfr_core.py`` (module retire)
+   (aucun import d'un module ``*_cfr_core``) ;
+2. **Coeur** : les cas du module de coeur retire (tranche 3 de #35056)
    sont rejoues contre les fonctions extraites du carnet ;
 3. **Endpoint** : cette cellule, executee telle quelle avec les formes de
    ``REQUEST`` que Kernel Gateway injecte (chaine JSON, dict, absence),
@@ -97,13 +97,12 @@ class TestEndpointStructure(unittest.TestCase):
         index = endpoint_indices(self.cells)[0][0]
         core = core_cell_source(self.cells, index)
         self.assertIn("def solve_cfr(", core)
-        self.assertNotIn("from openspiel_cfr_core import", core)
-        self.assertNotIn("import openspiel_cfr_core", core)
+        self.assertNotIn("cfr_core", core)
 
     def test_no_module_core_remains(self):
         """Le module retire par la tranche 3 ne doit pas revenir."""
-        self.assertFalse((GATEWAY_DIR / "openspiel_cfr_core.py").exists())
-        self.assertFalse((GATEWAY_DIR / "openspiel-cfr-service.ipynb").exists())
+        self.assertEqual(list(GATEWAY_DIR.glob("*_cfr_core.py")), [])
+        self.assertEqual(list(GATEWAY_DIR.glob("*-cfr-service.ipynb")), [])
 
 
 def _exec_core():
