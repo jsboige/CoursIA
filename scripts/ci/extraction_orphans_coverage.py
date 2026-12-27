@@ -103,6 +103,13 @@ DERIVED_EXACT_PATHS = frozenset({
     # la cle `gateway/openspiel-cfr-service.ipynb` y subsistait apres
     # suppression du carnet de service.
     "scripts/notebook_tools/pedagogy_density_baseline.json",
+    # Le manifeste des dependances (#35058) : regenere sur main par la tache
+    # planifiee, pas a la main ; une branche qui retire un module ne l'aligne
+    # pas (meme regle que le census Pyodide). Mesure 27/12 sur #35106 :
+    # `manifeste-dependances.json` citait encore `gateway/hmm_viterbi_core.py`
+    # (1 constat, forme path+tail) alors que la PR retire le module.
+    "docs/curriculum/manifeste-dependances.json",
+    "docs/curriculum/manifeste-dependances.md",
 })
 
 
