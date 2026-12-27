@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 3d97b3dfdc26e777506a46f185405551e5a5cfe4
+csharp_sha: 1b6970f7a352b61ea6dc8d5adbd1158a1becff1d
+content_python_sha: 205f8bc0977efa37964aba63471bab8c5e027e2b09374a718c6274779a86567c
+content_csharp_sha: b71ede031cd8e223f7789a8fcb294d93ce2f443825ff5df4ffb1dedf25cd9abf
+rust_sha: e7efc4d8fb5c77c318999643f5240a7018523fc1
+content_rust_sha: 781d95481ce72fe3f1d22d1692b52add4426310d1fa85b6c096c55f5fd13f2a2
+reason: 'Fournee F2 : blocs de fin canoniques (A retenir, Verifiez votre comprehension)
+  sur les trois cotes ; markdown seul, sorties inchangees'
+audit_kind: manual
