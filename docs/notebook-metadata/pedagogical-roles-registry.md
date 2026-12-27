@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-27
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -152,7 +152,7 @@ Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parc
 
 ## 3b. Parcours principal ECE — GameTheory, paliers 01 à 17, côté Python — rôles relus firsthand (2026-12-27)
 
-Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés par #29556 (fille #35050), lus firsthand : titres d’exercices, corps des cellules d’exercice et sorties de garde. Tous portent des exercices ouverts — l’étudiant a un travail à produire — d’où `open_subject`. Les index de cellules cités sont comptés à partir de 0 sur toutes les cellules du carnet à cette date. Une même cellule peut regrouper plusieurs exercices ; quatorze énoncés, répartis dans cinq carnets, n’ont pas de stub propre — le défaut est l’absence de support, pas l’absence de sujet. Les exemples guidés crédités à un auteur (04, 06, 08) sont des résolutions, lues comme telles et non comptées comme exercices ouverts.
+Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés par #29556 (fille #35050), lus firsthand : titres d’exercices, corps des cellules d’exercice et sorties de garde. Dix-huit entrées couvrent les paliers 01 à 17, le palier 02 en deux volets (une suite Part2 et le palier principal). Tous portent des exercices ouverts — l’étudiant a un travail à produire — d’où `open_subject`. Les index de cellules cités sont comptés à partir de 0 sur toutes les cellules du carnet à cette date. Une même cellule peut regrouper plusieurs exercices ; quatorze énoncés, répartis dans cinq carnets, n’ont pas de stub propre — le défaut est l’absence de support, pas l’absence de sujet. Les exemples guidés crédités à un auteur (04, 06, 08) sont des résolutions, lues comme telles et non comptées comme exercices ouverts.
 
 ```yaml
 - notebook_path: GameTheory/GameTheory-01-Setup-Python.ipynb
