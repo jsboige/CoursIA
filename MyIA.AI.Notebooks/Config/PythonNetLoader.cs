@@ -33,8 +33,10 @@ using System.Text.Json;
 public static class PythonNetLoader
 {
     // Ce que l'interpreteur retenu transmet a pythonnet. Home et SysPath sont nuls quand la
-    // bibliotheque vient de PYTHONNET_PYDLL : pythonnet les deduit alors lui-meme.
-    public sealed record PythonRuntimeInfo(string Dll, string? Home, IReadOnlyList<string>? SysPath, string Source);
+    // bibliotheque vient de PYTHONNET_PYDLL : pythonnet les deduit alors lui-meme. Version
+    // est nulle dans ce cas (l'interpreteur n'a pas ete sonde) ; les cellules pont
+    // l'affichent a la place du chemin de la bibliotheque, qui est propre a la machine.
+    public sealed record PythonRuntimeInfo(string Dll, string? Home, IReadOnlyList<string>? SysPath, string Source, Version? Version = null);
 
     // Execute par l'interpreteur candidat : importe le module, puis decrit sa version, sa
     // bibliotheque partagee, son prefixe et son sys.path. Le Python de conda n'annonce que
@@ -69,7 +71,7 @@ public static class PythonNetLoader
             if (probe == null) continue;
             var (info, version) = probe.Value;
             var supported = (bool)isSupported.Invoke(null, new object[] { version })!;
-            if (supported && info.Dll.Length > 0) return info;
+            if (supported && info.Dll.Length > 0) return info with { Version = version };
             if (supported) withoutLibrary.Add(DescribeMissingLibrary(interpreter, version));
             else rejected.Add($"{interpreter} ({version})");
         }
