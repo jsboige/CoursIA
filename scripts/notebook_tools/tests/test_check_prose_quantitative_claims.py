@@ -252,8 +252,9 @@ def test_artifact_exemptions_cover_the_named_lean_occurrences(path, line):
 
     « cellules vivantes » / « cellules » d'un canon du Jeu de la Vie comptent
     des cellules de l'automate ; « 248 818 lignes » mesure un run sur un depot
-    externe pine ; les « 36 cellules » de `conway_lean/scripts/README.md » sont
-    la population d'une transcription FABRIQUEE du canon, citee comme temoin
+    externe pine ; les « 36 cellules » de
+    `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md`
+    sont la population d'une transcription FABRIQUEE du canon, citee comme temoin
     d'echec du self-check — un nombre du recit de l'incident, pas un etat du
     depot. Supprimer ces nombres reecrirait le propos."""
     assert cqc._findings_in_text(line, path, {"artifact"}) == []
@@ -314,8 +315,9 @@ def test_artifact_exemption_is_a_span_not_a_file_blanket():
 
 def test_artifact_exemption_on_incident_narrative_is_a_span_not_a_blanket():
     """Temoin positif du 5e faux positif (#23111) : dans le MEME fichier
-    `conway_lean/scripts/README.md`, le nombre du recit d'incident est exempte
-    mais un vrai compte de carnet reste flague.
+    `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md`,
+    le nombre du recit d'incident est exempte mais un vrai compte de carnet reste
+    flague.
 
     Sans ce temoin, l'exemption pourrait se transformer en couperet par fichier
     sans qu'aucun test ne rougisse."""
