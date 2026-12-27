@@ -120,11 +120,13 @@ Plusieurs tirages d'un même modèle ne sont pas indépendants : ces chiffres so
 
 Dans cet ordre, fixé dans `analyser` :
 
-1. moins de 16 paires principales retenues → **non concluant** ;
+1. moins de 16 paires principales retenues, ou moins de 6 témoins → **non concluant** ;
 2. médiane « tombe » avant inversion sous 0,5 → **non concluant** ;
 3. B sous le seuil sous l'une des formulations, ou pas strictement au-dessus des mots seuls → **réfuté** ;
-4. moins de 6 témoins, ou témoins au-delà du bruit → **non concluant** ;
+4. témoins au-delà du bruit → **non concluant** ;
 5. sinon → **le jugement suit le type**, sur ces dialogues et ces lecteurs.
+
+Sous l'un des deux planchers (16 paires principales, 6 témoins), le verdict est « non concluant », jamais « réfuté » : trop peu de cas ne prouve rien, ni dans un sens ni dans l'autre.
 
 Une réfutation s'écrit dans la fiche de résultat avec le même soin qu'un succès.
 

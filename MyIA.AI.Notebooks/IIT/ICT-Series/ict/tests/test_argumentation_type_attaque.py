@@ -156,6 +156,23 @@ def test_des_temoins_qui_bougent_bloquent_la_conclusion() -> None:
     assert res["temoins"]["ecart_moyen"] > res["temoins"]["p95_bruit"]
 
 
+@pytest.mark.parametrize(
+    "gardees",
+    [
+        lambda p: not p.startswith("T") or p in {f"T{i}" for i in range(5)},
+        lambda p: p.startswith("T") or int(p[2:]) < 7,
+    ],
+    ids=["5_temoins", "14_paires_principales"],
+)
+def test_sous_un_plancher_on_ne_refute_pas(gardees) -> None:
+    """Effet à l'envers mais cas trop peu nombreux : jamais un verdict négatif."""
+    inverse = lambda p, m: 2 if p.startswith("T") else (1 if m == _predit(p) else 6)
+    cas = [p for p in _cas() if gardees(p["paire"])]
+    res = analyser(_lectures(inverse), cas, _mots(_mots_au_hasard), n_reechantillons=500)
+    assert res["verdict"] == "NON_CONCLUANT", res["raison"]
+    assert "au moins" in res["raison"]
+
+
 def test_un_temoin_qui_ne_departage_pas_ne_compte_dans_aucun_sens() -> None:
     res = analyser(
         _lectures(_effet_net), _cas(), _mots(lambda p: "egal"), n_reechantillons=500

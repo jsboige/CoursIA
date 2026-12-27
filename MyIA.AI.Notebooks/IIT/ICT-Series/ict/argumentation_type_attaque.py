@@ -403,6 +403,9 @@ def analyser(
     mediane = float(np.median(tombe_avant)) if tombe_avant else 0.0
     if n < PAIRES_MIN or k is None:
         verdict, raison = "NON_CONCLUANT", f"{n} paires principales, {PAIRES_MIN} au moins"
+    elif len(temoins) < TEMOINS_MIN:
+        # Sous un plancher, le verdict n'est jamais négatif : ce test précède la réfutation.
+        verdict, raison = "NON_CONCLUANT", f"{len(temoins)} témoins, {TEMOINS_MIN} au moins"
     elif mediane < 0.5:
         verdict, raison = "NON_CONCLUANT", "la thèse ne tombe pas avant l'inversion"
     elif any(v["B"] < k or v["B"] <= v["mots_seuls"] for v in par_formulation.values()):
