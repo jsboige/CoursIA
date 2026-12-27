@@ -140,7 +140,7 @@ ModuleNotFoundError: No module named 'train_classification'
 | SyntaxError | `Research-Executor/runner.ipynb` cell 0 | f-string unmatched `(` (generated code) |
 | NotFittedError | `research/QC-Py-Research-01-Classification-Python.ipynb` cell 32 | RandomForest not fitted (empty data cascade) |
 | TypeError | `Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb` cell 4 | `MemoizingEnumerable` not subscriptable |
-| TypeError | `03-Framework-Composite/research.ipynb` cells 8, 10 | dtype comparison object vs datetime64 |
+| TypeError | `03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb` cells 8, 10 | dtype comparison object vs datetime64 |
 
 ---
 
