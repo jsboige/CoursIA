@@ -22,7 +22,7 @@
 #   - cellule 13 : le jumeau Python porte une figure `image/png` avec un texte
 #     `text/plain` `<Figure ...>` en tête de sortie, non reproduite côté Rust ; la
 #     mesure capture à partir de `escalier W :` sur les trois côtés.
-#   - cellule 29 : le jumeau C# ajoute après `Total : 16 / 16` une « Attestation de
+#   - cellule 31 : le jumeau C# ajoute après `Total : 16 / 16` une « Attestation de
 #     parité » (93 comparaisons) absente des jumeaux Python et Rust ; la mesure
 #     capture jusqu'à `Total : 16 / 16`.
 - name: "Chaines-15-Theoreme-D-Ordre"
@@ -236,19 +236,19 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
     - id: c29_text
-      description: "Cellule 29 : les 16 contrôles du relevé final et Total : 16 / 16 (l'attestation C# postérieure n'est pas comparée)"
+      description: "Cellule 31 : les 16 contrôles du relevé final et Total : 16 / 16 (l'attestation C# postérieure n'est pas comparée)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 31
           pattern: '(?s)\A\s*(.*?Total : 16 / 16)'
           transform: text_lf
         csharp:
-          cell: 29
+          cell: 31
           pattern: '(?s)\A\s*(.*?Total : 16 / 16)'
           transform: text_lf
         rust:
-          cell: 29
+          cell: 31
           pattern: '(?s)\A\s*(.*?Total : 16 / 16)'
           transform: text_lf

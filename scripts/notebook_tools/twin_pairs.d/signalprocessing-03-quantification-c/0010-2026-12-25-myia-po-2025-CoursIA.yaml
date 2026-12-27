@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: 58ef175910d4188769088b3184958257b221a558
+csharp_sha: 452d3ea700a50b65e0c87b5b90c3c1ebad0f8e68
+content_python_sha: 1ac70a6f5492cc393a04a84fc1193fbadc41008f76d3d3387caefdb21b878323
+content_csharp_sha: cb5792602d7e7a0d41fe4ef39a56f32ab8a027d9bba75761f849bf4a9d367ff8
+rust_sha: 348f3b792da433efbb3ac38f06c0dae1781625c5
+content_rust_sha: db63c405b7f12f3f70d765da583573bb2b12f339232003dc77e482e9d0b0e363
+reason: 'Carnet Rust seul : les liens de navigation des cellules 0 et 3 pointent vers
+  les jumeaux Rust des carnets 01, 02 et 04 au lieu des carnets Python. Markdown seul
+  (diff de 4 lignes mesuré contre le blob attesté), code et sorties inchangés ; côtés
+  Python et C# inchangés.'
+audit_kind: measured

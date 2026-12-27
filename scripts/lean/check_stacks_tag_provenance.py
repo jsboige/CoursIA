@@ -19,7 +19,10 @@ from lean_material_map import DECLARATION_RE
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-LEAN_ROOT = REPO_ROOT / "MyIA.AI.Notebooks/SymbolicAI/Lean"
+# L'ilot GROTH a ete deplace de SymbolicAI/Lean vers SciencesCalcul/Mathematiques
+# (renommage #34659) ; les defauts suivent le nouveau parent, les noms GROTH /
+# Grothendieck restent ceux de l'ilot.
+LEAN_ROOT = REPO_ROOT / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques"
 FIXTURE = REPO_ROOT / "scripts/lean/fixtures/stacks_adjoint_tags_excerpt.txt"
 UPSTREAM_ENTRY_RE = re.compile(
     r"^\s*add_to_stacks\s+(?P<tag>[A-Z0-9]{4})\s+"

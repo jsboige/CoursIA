@@ -1,0 +1,13 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 5c6c97e9d081bb8446a35869b685a960c9db423a
+csharp_sha: c5e2ea4979bad49f13f34d9a72639c9aa6f14fc9
+content_python_sha: 9e9ff9f1d2071596785cbd40b14b18e265ae574ca5c0707fc63464e4976ad99e
+content_csharp_sha: 87e9576746fd1963ce6191f57242e1eb35fec5ee72da1828543b86e70ce232fe
+reason: 'Relecture des deux côtés pour #34486 (See #17692), les deux carnets ont bougé.
+  Cellule 5 : même texte sur les moyennes affichées [1.26, 0.91, 1.16]. Python cellules
+  7, 14 et 18 alignées sur ce que disaient déjà les cellules C# 7, 15 et 19 (les scénarios
+  A et B diffèrent aussi par ρ, la graine et le décalage). Écart d''affichage antérieur,
+  non traité ici : le C# affiche 0.0597 et -0.0760 là où le Python affiche +0.0596
+  et -0.0759.'
+audit_kind: manual

@@ -12,13 +12,15 @@ referencent de tels paths, et le clone frais casse a la cellule 2 dans 8 cas sur
 Le guard distingue 3 cas (sortie ordonnee par severite croissante) :
 
     OK         path tracked sur origin/main (git ls-tree)
+    NON_PUBLIE path declare dans `NON_PUBLIE` : agregat produit ailleurs et
+               volontairement non versionne ; informe sans bloquer (#34363)
     GITIGNORED path gitignored (git check-ignore) — l'absence n'est pas un bug
                SI le notebook gere le FileNotFoundError ; sinon notifie quand meme
-    MISSING    path non tracke et non gitignore = structurellement absent du
-               clone frais ; toute lecture echouera
+    MISSING    path non tracke, non declare et non gitignore = structurellement
+               absent du clone frais ; toute lecture echouera
 
-Le MISSING est le seul cas EXIT 1. Le GITIGNORED est INFO (le notebook peut
-vouloir gerer l'absence). Le OK est silencieux.
+Le MISSING est le seul cas EXIT 1. Le GITIGNORED et le NON_PUBLIE sont INFO
+(le notebook peut vouloir gerer l'absence). Le OK est silencieux.
 
 Comment ca marche
 -----------------
@@ -139,14 +141,40 @@ def resolve_path(notebook_dir: pathlib.Path, raw_path: str) -> str:
         return str(abs_path)
 
 
+#: Aggregats declares NON_PUBLIE : chemins (relatifs a la racine du depot,
+#: forme posix) cites par un notebook, produits sur une machine GPU et
+#: volontairement non versionnes. La declaration informe sans bloquer ; un
+#: chemin absent et non declare reste MISSING et bloque. (#34363, revue
+#: ai-01 6496161047 : apres la descente de `results/` dans
+#: `ML-Training-Pipeline/.gitignore`, ces quatre chemins passaient de
+#: GITIGNORED a MISSING ; ils n'existent sur aucune machine de la flotte
+#: versionnee et n'ont jamais ete commites.) Un chemin declare qui devient
+#: tracke repasse en OK sans toucher a cette table.
+NON_PUBLIE: dict[str, str] = {
+    "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m16_har_asymmetric_btc_debiased.json": "QCPipeline-02 : agregat M16 produit sur machine GPU, non versionne (#34363)",
+    "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/c875_hmm_alpha_dm.json": "QCPipeline-10 : agregat HMM produit sur machine GPU, non versionne (#34363)",
+    "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m4_dlinear_vol_full.json": "QCPipeline-11 : agregat DLinear produit sur machine GPU, non versionne (#34363)",
+    "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/results/m15_lstm_rv_h32/results.json": "QCPipeline-16 : agregat LSTM produit sur machine GPU, non versionne (#34363)",
+}
+
+
+def _to_posix(relpath: str) -> str:
+    """Forme posix d'un chemin relatif (les chemins Windows portent des antislashs)."""
+    return pathlib.PureWindowsPath(relpath).as_posix()
+
+
 def classify_path(relpath: str, repo_root: pathlib.Path) -> str:
-    """Classer le path en OK / GITIGNORED / MISSING.
+    """Classer le path en OK / NON_PUBLIE / GITIGNORED / MISSING.
 
     Strategie : tracker d'abord (le clone frais est le test decisif), puis
-    gitignore, puis existence disque locale (utile en dev pour debug).
+    declaration NON_PUBLIE, puis gitignore. Un chemin absent et non declare
+    reste MISSING : la declaration est le seul passe-droit, et elle est
+    nommee ligne par ligne dans `NON_PUBLIE`.
     """
     if git_ls_tree_tracked(relpath, repo_root):
         return "OK"
+    if _to_posix(relpath) in NON_PUBLIE:
+        return "NON_PUBLIE"
     if git_check_ignore(relpath, repo_root):
         return "GITIGNORED"
     # Existence disque locale : utile pour debug CI en dev, mais sur clone
@@ -213,6 +241,7 @@ def main():
     missing_count = 0
     gitignored_count = 0
     ok_count = 0
+    non_publie_count = 0
 
     for nb_path in nb_paths:
         result = scan_notebook(nb_path, repo_root)
@@ -224,6 +253,10 @@ def main():
         for f in result["findings"]:
             if f["status"] == "OK":
                 ok_count += 1
+            elif f["status"] == "NON_PUBLIE":
+                non_publie_count += 1
+                if not args.quiet:
+                    print(f"NON_PUBLIE {result['notebook']}:{f['cell']}  {f['path']}  -> {f['resolved']}  ({NON_PUBLIE.get(_to_posix(f['resolved']), '')})")
             elif f["status"] == "GITIGNORED":
                 gitignored_count += 1
             else:  # MISSING
@@ -235,13 +268,14 @@ def main():
         out = {
             "notebooks_scanned": len(all_findings),
             "ok": ok_count,
+            "non_publie": non_publie_count,
             "gitignored": gitignored_count,
             "missing": missing_count,
             "findings": all_findings,
         }
         print(json.dumps(out, indent=1))
     elif not args.quiet:
-        print(f"--- scanned {len(all_findings)} notebooks: OK={ok_count} GITIGNORED={gitignored_count} MISSING={missing_count}")
+        print(f"--- scanned {len(all_findings)} notebooks: OK={ok_count} NON_PUBLIE={non_publie_count} GITIGNORED={gitignored_count} MISSING={missing_count}")
 
     sys.exit(1 if missing_count > 0 else 0)
 

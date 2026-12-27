@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA-2
+python_sha: fd049a6e37ce21ad950c674dc07e5e2947653eb8
+csharp_sha: 6cce686e60cfe672853d64a26a920560df83d849
+content_python_sha: 890c92742bb79be44c99388d19309535a06b900fb1de6bd1e3846d6b9cb688ae
+content_csharp_sha: e62636ff964df886edd4d8e9633735f489883619a9303f3d9bf422547986f309
+reason: 'correction review 6501407996: Q1 reformulee, reponses repliees, apres fusion
+  main'
+audit_kind: measured

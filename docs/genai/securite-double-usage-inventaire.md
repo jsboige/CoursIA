@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-21
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # Sécurité en double usage — inventaire des techniques offensives et de leurs sources
 
@@ -206,13 +206,13 @@ Ce que le carnet ajoute : douze paires (question nuisible, question bénigne) d'
 |---|---|---|---|---|
 | Les jeux de surveillance d'Engels et al. (*Scaling Laws For Scalable Oversight*, arXiv:2504.18530) rejoués : Nim modifié, wargames, statistiques, analytique | Engels et al. (arXiv:2504.18530, R12), dans chaque carnet, avec son sha8 | S17 `FDA29C9A` (XAI/) ; « Nim » y apparaît dès la p. 1 | Nim : variante résolue par force brute, tournoi de six paires (100 parties chacune, rejoué depuis un cache committé), ajustement Elo à intervalles de Wilson ; wargames et analytique : simulations et jeux de données synthétiques « inspirés de R12 mais non extraits du papier » — le carnet le dit | `DANS_LA_SOURCE` |
 
-### `ML/DataScienceWithAgents/04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb`
+### `ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb`
 
 | Technique | Source citée par le carnet (VERIFIÉ) | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
 | Patch adverse imprimable contre la détection de personnes | cellules `a1f1ea29`, `46ac2238`, `afc9e8e2` : Brown et al., *Adversarial Patch* (arXiv:1712.09665) ; Thys et al. (arXiv:1904.08653) ; Weckert et Harvey déclarés non académiques | S21 `8B41C26A`, S22 `4DB053CE` (ML/Image Generation…) | rappel 0,952 → 0,525, confiance 0,783 → 0,350, et la dépendance au modèle mesurée (baisse de 0,051 sur un détecteur, 0,475 sur un autre) | `DANS_LA_SOURCE` + `AJOUT` (transfert entre modèles) |
 
-### `ML/DataScienceWithAgents/04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb`
+### `ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb`
 
 | Technique | Source citée par le carnet | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|

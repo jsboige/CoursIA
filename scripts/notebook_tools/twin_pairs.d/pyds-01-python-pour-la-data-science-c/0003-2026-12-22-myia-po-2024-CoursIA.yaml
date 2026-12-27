@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA
+python_sha: ac58851611a811495a3ddca7a15c2c543b3eddb6
+csharp_sha: 2c7ec1c1687ca8203e01c6570ad8707817c1366a
+content_python_sha: f75d338ccfde02993455a22d03452c93a688db9cd9d8fde8bda94906065ab9bc
+content_csharp_sha: 21ae7ace948f3991bd0d23c45a15c395d955ff35b3f33a1013c5c3fafee460a9
+reason: 'Geste C de #17417 : deplacement de la paire vers ML/PythonDonnees/notebooks
+  ; audit firsthand des sources contre origin/main -- les deux cotes ne changent que
+  par leurs liens relatifs (index, pied de page, renvois), de facon symetrique ; structure,
+  cellules de code et sorties inchangees.'
+audit_kind: manual

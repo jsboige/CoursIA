@@ -20,9 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 REPO = Path(__file__).resolve().parents[2]
 MANIFEST = REPO / "scripts/lean/ci_lakes.json"
 SERRE_PATHS = [
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/**.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lakefile.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean/lean-toolchain",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/**.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lakefile.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean/lean-toolchain",
     # Self-cover B.3 herite du wrapper supprime : le moteur d'axiomes
     # (lean_server.py / lean_utils.py) change -> le gate axiom rejoue.
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py",
@@ -370,7 +370,7 @@ def test_the_filter_splits_the_bilingual_surface_of_a_real_lake():
     snapshot of counts would rot on every module added."""
     sys.path.insert(0, str(REPO / "scripts" / "lean"))
     from check_target_coverage import discover_modules, filter_i18n_siblings
-    project = REPO / "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean"
+    project = REPO / "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean"
     discovered = set(discover_modules(project, None))
     kept = set(filter_i18n_siblings(discovered))
     excluded = discovered - kept

@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA
+python_sha: 751c3acfd64e34e2a11f1589ca9f6d7651bd8ba7
+csharp_sha: fb50fda06035654d79ef89484eaf3d96cb1f41ec
+content_python_sha: 80e3c88f3370cb99444c9cc137513186e104c5f8371a7b38d030ea98ee76d610
+content_csharp_sha: 1eedc362de2b9e44c0e6a2d32028504d2f9ab12731e242c551c41ae241afd29f
+reason: 'Geste C de #17417 : deplacement de la paire vers ML/Vision. Audit firsthand
+  par diff git contre origin/main da40ce288d3. Cote Python : cinq lignes markdown
+  seulement (liens relatifs de navigation, pied de page et renvoi vers Scattering),
+  aucune cellule de code ni sortie. Cote C# : quatre lignes markdown identiques et
+  le chemin #load du chargeur partage ; sorties, compteurs et metadonnees d''execution
+  restaures a ceux de main au commit 9042cecdca0, le cote C# n''est donc plus re-execute
+  ; une cellule de code perd son saut de ligne final depuis le deplacement. Aucune
+  divergence de contenu entre les deux jumeaux.'
+audit_kind: manual

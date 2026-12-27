@@ -80,7 +80,7 @@ check_render_volume_delta.py -- l'organe frere : volume relatif par famille
     conserve, declares en texte
 Issue #11754 -- cahier des charges + mesure du cas fondateur
 PR #11443 commit 66e2a429bb -- la fixture vivante (controle positif)
-h1_hygiene_scan.py -- la stance frozen-inheritance dont cet organe herite
+prose/h1_hygiene_scan.py -- la stance frozen-inheritance dont cet organe herite
 """
 from __future__ import annotations
 

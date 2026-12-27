@@ -8,6 +8,7 @@ import html
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -166,7 +167,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('apply', 'check', 'restore'))
     parser.add_argument('--root', type=Path, default=Path('.'))
-    parser.add_argument('--backup', type=Path, default=Path('/tmp/quarto-readme-titles.json'))
+    parser.add_argument('--backup', type=Path,
+                        default=Path(tempfile.gettempdir(), 'quarto-readme-titles.json'))
     parser.add_argument('--config', type=Path)
     args = parser.parse_args()
     try:

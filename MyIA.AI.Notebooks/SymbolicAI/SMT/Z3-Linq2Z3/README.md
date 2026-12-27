@@ -53,6 +53,8 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Les numéros donnent l'ordre de lecture conseillé. La colonne « Public et prérequis » reprend la rubrique de prérequis du carnet quand il en porte une. La dernière colonne renvoie à la section d'approfondissement et, quand il existe, au carnet de la série Z3-API qui traite le même sujet en Python. Les valeurs citées sont lues dans les sorties enregistrées.
 
+**07 sans fichier local.** Le carnet 07 du parcours est le jumeau C# de Z3-API 16b (préparation des données réelles, sans solveur) : il n'existe pas de `Linq2Z3-07-*.ipynb`, et aucun ne sera créé — la préparation des données est indépendante du solveur et la série sœur la porte déjà. Les prérequis « carnet 07 » renvoient à ce jumeau, et les carnets 08 et 09 lisent le cache qu'il écrit.
+
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|----------|--------------------|---------------------|------------------|
 | 01 | [Premiers théorèmes](Linq2Z3-01-Intro-CSharp.ipynb) | Écrire un système de contraintes comme un `Theorem<T>`, le résoudre avec `Solve()`, reconnaître un système insatisfiable. Sur l'énigme des missionnaires et des cannibales, `Solve()` rend un trajet valide mais long ; `Optimize` rend le plus court, de longueur 12. | Découverte. Bases de LINQ en C#. | [Autour de 01 à 05](#autour-de-01-à-05) · en Python : [Z3-API 01b](../Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb) |
@@ -161,6 +163,8 @@ git submodule update --init --recursive MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
 | Carnet 07 | Les données brutes Ciqual et RecipeML, Python et un accès réseau | Trop volumineuses pour le dépôt, elles sont téléchargées par `python download_meal_data.py --areas Ciqual RecipeML`, que le carnet lance au besoin. |
 
 Les scripts [`z3-build-deploy`](../../../../scripts/environment/z3-build-deploy.ps1) et [`automata-build-deploy`](../../../../scripts/environment/automata-build-deploy.ps1) (variantes [`.sh`](../../../../scripts/environment/automata-build-deploy.sh) pour Linux et macOS) recompilent la bibliothèque et reconstituent le dossier `.deploy/` quand il manque ou qu'il est incomplet.
+
+Quand `.deploy/` est déjà en place, `z3-build-deploy` vérifie aussi que `libz3` correspond à la version épinglée et que le sous-module est au commit enregistré par le dépôt : une bibliothèque périmée est remplacée, un autre commit arrête le script avec la commande `git submodule update` à lancer, et ce qui n'a pas pu être vérifié est annoncé.
 
 | Symptôme | Cause probable | Remède |
 |----------|----------------|--------|

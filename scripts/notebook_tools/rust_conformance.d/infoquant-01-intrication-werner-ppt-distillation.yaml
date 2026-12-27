@@ -1,0 +1,751 @@
+# Conformité différentielle de InfoQuant-01-Intrication-Werner-PPT-Distillation (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: ligne d'environnement (versions) en tête, non mesurée (1 côté Python, 0 côté Rust)
+#   - c9_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34517, Tolerances, cellule 9) : invariants, pas le committé
+#   - c9_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34517, Tolerances, cellule 9) : invariants, pas le committé
+#   - c9_seg3: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34517, Tolerances, cellule 9) : invariants, pas le committé
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c2_text : lignes déclarées par la spec (#34517, Tolerances, cellule 2) : réconciliation de séquences -- absent côté Rust : « numpy 2.4.2 » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : « Socle Rust : bibliothèque standard seule (noyau evcxr) » (1 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absente côté Rust ; propre à Rust -- 1 mesure de séquence
+#   - c14_text : valeur non comparée, déclarée par la spec (#34517, Tolerances, cellule 14) : **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus -- 8 morceaux mesurés
+#   - c25_text : valeur non comparée, déclarée par la spec (#34517, Tolerances, cellule 25) : **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus -- 9 morceaux mesurés
+- name: "InfoQuant-01-Intrication-Werner-PPT-Distillation"
+  family: "SciencesCalcul/Physique/InformationQuantique"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#34517, Tolerances, cellule 2))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\Anumpy\\ 2\\.4\\.2[ \\t]*(?:\\r\\n|\\r|\\n)(\\|psi\\->\\ =\\ \\[\\ 0\\.\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.70710678\\ \\-0\\.70710678\\ \\ 0\\.\\ \\ \\ \\ \\ \\ \\ \\ \\])[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\ASocle\\ Rust\\ :\\ bibliothèque\\ standard\\ seule\\ \\(noyau\\ evcxr\\)[ \\t]*(?:\\r\\n|\\r|\\n)(\\|psi\\->\\ =\\ \\[\\ 0\\.\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 0\\.70710678\\ \\-0\\.70710678\\ \\ 0\\.\\ \\ \\ \\ \\ \\ \\ \\ \\])[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c2_psi
+      description: "« |psi-> = » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^\\|psi\\->\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^\\|psi\\->\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^\\|psi\\->\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_trace_rho
+      description: "« trace(rho)        = » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^trace\\(rho\\)\\ \\ \\ \\ \\ \\ \\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^trace\\(rho\\)\\ \\ \\ \\ \\ \\ \\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^trace\\(rho\\)\\ \\ \\ \\ \\ \\ \\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_valeurs_propres
+      description: "« valeurs propres   = » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^valeurs\\ propres\\ \\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^valeurs\\ propres\\ \\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^valeurs\\ propres\\ \\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_purete_tr_rho_2
+      description: "« purete tr(rho^2)  = » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^purete\\ tr\\(rho\\^2\\)\\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^purete\\ tr\\(rho\\^2\\)\\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^purete\\ tr\\(rho\\^2\\)\\ \\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_purete_du_singulet
+      description: "« purete du singulet = » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^purete\\ du\\ singulet\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^purete\\ du\\ singulet\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^purete\\ du\\ singulet\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_tr_r_psi_psi_rho
+      description: "« tr_R(|Psi><Psi|) == rho : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^tr_R\\(\\|Psi><Psi\\|\\)\\ ==\\ rho\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^tr_R\\(\\|Psi><Psi\\|\\)\\ ==\\ rho\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^tr_R\\(\\|Psi><Psi\\|\\)\\ ==\\ rho\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_tr_rho_reduit_2
+      description: "« tr(rho_reduit^2) = » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^tr\\(rho_reduit\\^2\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^tr\\(rho_reduit\\^2\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^tr\\(rho_reduit\\^2\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_seg1
+      description: "Sortie de la cellule 9, texte identique au jumeau Python (segment 1/3 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A(?:.*?)(?m:^\\|01>\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[1\\.\\ 0\\.\\]\\r?$)\\s*(.*?)\\s*(?m:^\\(\\|00>\\+\\|11>\\)/sqrt\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.707107\\ 0\\.707107\\]\\r?$)"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34517, Tolerances, cellule 9) : invariants, pas le committé"
+        csharp:
+          cell: 9
+          pattern: "\\A(?:.*?)(?m:^\\|01>\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[1\\.\\ 0\\.\\]\\r?$)\\s*(.*?)\\s*(?m:^\\(\\|00>\\+\\|11>\\)/sqrt\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.707107\\ 0\\.707107\\]\\r?$)"
+          transform: text
+    - id: c9_seg2
+      description: "Sortie de la cellule 9, texte identique au jumeau Python (segment 2/3 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A(?:.*?)(?m:^\\|01>\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[1\\.\\ 0\\.\\]\\r?$)(?:.*?)(?m:^\\(\\|00>\\+\\|11>\\)/sqrt\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.707107\\ 0\\.707107\\]\\r?$)\\s*(.*?)\\s*(?m:^etat\\ pur\\ aleatoire\\ \\(2\\ x\\ 4\\)\\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.864907\\ 0\\.501932\\]\\r?$)"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34517, Tolerances, cellule 9) : invariants, pas le committé"
+        csharp:
+          cell: 9
+          pattern: "\\A(?:.*?)(?m:^\\|01>\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[1\\.\\ 0\\.\\]\\r?$)(?:.*?)(?m:^\\(\\|00>\\+\\|11>\\)/sqrt\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.707107\\ 0\\.707107\\]\\r?$)\\s*(.*?)\\s*(?m:^etat\\ pur\\ aleatoire\\ \\(2\\ x\\ 4\\)\\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.864907\\ 0\\.501932\\]\\r?$)"
+          transform: text
+    - id: c9_seg3
+      description: "Sortie de la cellule 9, texte identique au jumeau Python (segment 3/3 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A(?:.*?)(?m:^\\|01>\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[1\\.\\ 0\\.\\]\\r?$)(?:.*?)(?m:^\\(\\|00>\\+\\|11>\\)/sqrt\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.707107\\ 0\\.707107\\]\\r?$)(?:.*?)(?m:^etat\\ pur\\ aleatoire\\ \\(2\\ x\\ 4\\)\\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.864907\\ 0\\.501932\\]\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#34517, Tolerances, cellule 9) : invariants, pas le committé"
+        csharp:
+          cell: 9
+          pattern: "\\A(?:.*?)(?m:^\\|01>\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[1\\.\\ 0\\.\\]\\r?$)(?:.*?)(?m:^\\(\\|00>\\+\\|11>\\)/sqrt\\(2\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.707107\\ 0\\.707107\\]\\r?$)(?:.*?)(?m:^etat\\ pur\\ aleatoire\\ \\(2\\ x\\ 4\\)\\ \\ \\ \\ rang\\ Schmidt\\ =\\ \\d+(?:[.,]\\d+)?\\ \\ s\\ =\\ \\[0\\.864907\\ 0\\.501932\\]\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_seuil_peres_p
+      description: "« seuil Peres p = » de la cellule 12, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^seuil\\ Peres\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^seuil\\ Peres\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "(?m:^seuil\\ Peres\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l1
+      description: "Sortie de la cellule 14, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(d=2\\ :\\ W\\(0\\.25\\)\\ ==\\ rho\\(\\(4\\*0\\.25\\-1\\)/3\\)\\ \\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(d=2\\ :\\ W\\(0\\.25\\)\\ ==\\ rho\\(\\(4\\*0\\.25\\-1\\)/3\\)\\ \\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(d=2\\ :\\ W\\(0\\.25\\)\\ ==\\ rho\\(\\(4\\*0\\.25\\-1\\)/3\\)\\ \\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l2
+      description: "Sortie de la cellule 14, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(d=2\\ :\\ W\\(0\\.75\\)\\ ==\\ rho\\(\\(4\\*0\\.75\\-1\\)/3\\)\\ \\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(d=2\\ :\\ W\\(0\\.75\\)\\ ==\\ rho\\(\\(4\\*0\\.75\\-1\\)/3\\)\\ \\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(d=2\\ :\\ W\\(0\\.75\\)\\ ==\\ rho\\(\\(4\\*0\\.75\\-1\\)/3\\)\\ \\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l4
+      description: "Sortie de la cellule 14, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(d=3\\ :\\ lambda\\ \\ \\ vp\\(W\\)\\ minimale\\ \\ \\ vp\\(W\\^G_B\\)\\ minimale)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(d=3\\ :\\ lambda\\ \\ \\ vp\\(W\\)\\ minimale\\ \\ \\ vp\\(W\\^G_B\\)\\ minimale)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(d=3\\ :\\ lambda\\ \\ \\ vp\\(W\\)\\ minimale\\ \\ \\ vp\\(W\\^G_B\\)\\ minimale)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l5
+      description: "Sortie de la cellule 14, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.40\\ \\ \\ \\ \\ \\ \\+0\\.100000\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.066667)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.40\\ \\ \\ \\ \\ \\ \\+0\\.100000\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.066667)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.40\\ \\ \\ \\ \\ \\ \\+0\\.100000\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.066667)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l6
+      description: "Sortie de la cellule 14, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.50\\ \\ \\ \\ \\ \\ \\+0\\.083333)[ \\t\\f\\v]+(?:(?:\\+0\\.000000|\\-0\\.000000))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.50\\ \\ \\ \\ \\ \\ \\+0\\.083333)[ \\t\\f\\v]+(?:(?:\\+0\\.000000|\\-0\\.000000))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.50\\ \\ \\ \\ \\ \\ \\+0\\.083333)[ \\t\\f\\v]+(?:(?:\\+0\\.000000|\\-0\\.000000))[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l7
+      description: "Sortie de la cellule 14, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.60\\ \\ \\ \\ \\ \\ \\+0\\.066667\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.066667)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.60\\ \\ \\ \\ \\ \\ \\+0\\.066667\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.066667)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.60\\ \\ \\ \\ \\ \\ \\+0\\.066667\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.066667)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l8
+      description: "Sortie de la cellule 14, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.80\\ \\ \\ \\ \\ \\ \\+0\\.033333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.200000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.80\\ \\ \\ \\ \\ \\ \\+0\\.033333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.200000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(\\ \\ \\ \\ \\ 0\\.80\\ \\ \\ \\ \\ \\ \\+0\\.033333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.200000)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_structure
+      description: "Sortie de la cellule 14 : ordre des lignes et des jetons identique au jumeau Python (tolérance « **écart déclaré** : `-0.000000` côté source, `+0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 14) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*\\s*(d=2)[ \\t\\f\\v]+:[ \\t\\f\\v]+W\\(0\\.25\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+rho\\(\\(4\\*0\\.25\\-1\\)/3\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*d=2[ \\t\\f\\v]+:[ \\t\\f\\v]+W\\(0\\.75\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+rho\\(\\(4\\*0\\.75\\-1\\)/3\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*d=3[ \\t\\f\\v]+:[ \\t\\f\\v]+lambda[ \\t\\f\\v]+vp\\(W\\)[ \\t\\f\\v]+minimale[ \\t\\f\\v]+vp\\(W\\^G_B\\)[ \\t\\f\\v]+minimale[ \\t]*\\r?\\n[ \\t]*0\\.40[ \\t\\f\\v]+\\+0\\.100000[ \\t\\f\\v]+\\+0\\.066667[ \\t]*\\r?\\n[ \\t]*0\\.50[ \\t\\f\\v]+\\+0\\.083333[ \\t\\f\\v]+(?:(?:\\+0\\.000000|\\-0\\.000000))[ \\t]*\\r?\\n[ \\t]*0\\.60[ \\t\\f\\v]+\\+0\\.066667[ \\t\\f\\v]+\\-0\\.066667[ \\t]*\\r?\\n[ \\t]*0\\.80[ \\t\\f\\v]+\\+0\\.033333[ \\t\\f\\v]+\\-0\\.200000\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*\\s*(d=2)[ \\t\\f\\v]+:[ \\t\\f\\v]+W\\(0\\.25\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+rho\\(\\(4\\*0\\.25\\-1\\)/3\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*d=2[ \\t\\f\\v]+:[ \\t\\f\\v]+W\\(0\\.75\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+rho\\(\\(4\\*0\\.75\\-1\\)/3\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*d=3[ \\t\\f\\v]+:[ \\t\\f\\v]+lambda[ \\t\\f\\v]+vp\\(W\\)[ \\t\\f\\v]+minimale[ \\t\\f\\v]+vp\\(W\\^G_B\\)[ \\t\\f\\v]+minimale[ \\t]*\\r?\\n[ \\t]*0\\.40[ \\t\\f\\v]+\\+0\\.100000[ \\t\\f\\v]+\\+0\\.066667[ \\t]*\\r?\\n[ \\t]*0\\.50[ \\t\\f\\v]+\\+0\\.083333[ \\t\\f\\v]+(?:(?:\\+0\\.000000|\\-0\\.000000))[ \\t]*\\r?\\n[ \\t]*0\\.60[ \\t\\f\\v]+\\+0\\.066667[ \\t\\f\\v]+\\-0\\.066667[ \\t]*\\r?\\n[ \\t]*0\\.80[ \\t\\f\\v]+\\+0\\.033333[ \\t\\f\\v]+\\-0\\.200000\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "\\A\\s*\\s*(d=2)[ \\t\\f\\v]+:[ \\t\\f\\v]+W\\(0\\.25\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+rho\\(\\(4\\*0\\.25\\-1\\)/3\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*d=2[ \\t\\f\\v]+:[ \\t\\f\\v]+W\\(0\\.75\\)[ \\t\\f\\v]+==[ \\t\\f\\v]+rho\\(\\(4\\*0\\.75\\-1\\)/3\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*d=3[ \\t\\f\\v]+:[ \\t\\f\\v]+lambda[ \\t\\f\\v]+vp\\(W\\)[ \\t\\f\\v]+minimale[ \\t\\f\\v]+vp\\(W\\^G_B\\)[ \\t\\f\\v]+minimale[ \\t]*\\r?\\n[ \\t]*0\\.40[ \\t\\f\\v]+\\+0\\.100000[ \\t\\f\\v]+\\+0\\.066667[ \\t]*\\r?\\n[ \\t]*0\\.50[ \\t\\f\\v]+\\+0\\.083333[ \\t\\f\\v]+(?:(?:\\+0\\.000000|\\-0\\.000000))[ \\t]*\\r?\\n[ \\t]*0\\.60[ \\t\\f\\v]+\\+0\\.066667[ \\t\\f\\v]+\\-0\\.066667[ \\t]*\\r?\\n[ \\t]*0\\.80[ \\t\\f\\v]+\\+0\\.033333[ \\t\\f\\v]+\\-0\\.200000\\s*\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 3 : « …333 : vp(sigma) = [0 0.333333 0.333333 0.333333]  attendu = … » contre « …333 : vp(sigma) = [0.       0.333333 0.333333 0.333333]  att… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_exemple_1_eq_7
+      description: "« Exemple 1 (eq. 7) : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Exemple\\ 1\\ \\(eq\\.\\ 7\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Exemple\\ 1\\ \\(eq\\.\\ 7\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Exemple\\ 1\\ \\(eq\\.\\ 7\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_exemple_3_eq_15
+      description: "« Exemple 3 (eq. 15) : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Exemple\\ 3\\ \\(eq\\.\\ 15\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Exemple\\ 3\\ \\(eq\\.\\ 15\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Exemple\\ 3\\ \\(eq\\.\\ 15\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 10 : « …3333        +0.020833              +0.020833   pas de temoin… » contre « …3333        +0.020834              +0.020833   pas de temoin… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_a_d_2
+      description: "« (a) d=2 : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^\\(a\\)\\ d=2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^\\(a\\)\\ d=2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^\\(a\\)\\ d=2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_b_d_3
+      description: "« (b) d=3 : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^\\(b\\)\\ d=3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^\\(b\\)\\ d=3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^\\(b\\)\\ d=3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 8 : « 6     0.500000 » contre « 6     0.499999 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_lambda_1
+      description: "« lambda_1 = » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^lambda_1\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^lambda_1\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^lambda_1\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_propriete_duer_et_al_sur_les_n_calcules
+      description: "« Propriete (Duer et al.) sur les N calcules : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^Propriete\\ \\(Duer\\ et\\ al\\.\\)\\ sur\\ les\\ N\\ calcules\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^Propriete\\ \\(Duer\\ et\\ al\\.\\)\\ sur\\ les\\ N\\ calcules\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^Propriete\\ \\(Duer\\ et\\ al\\.\\)\\ sur\\ les\\ N\\ calcules\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_max_observe_lambda_n
+      description: "« (max observe lambda_N = » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^\\(max\\ observe\\ lambda_N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^\\(max\\ observe\\ lambda_N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^\\(max\\ observe\\ lambda_N\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l1
+      description: "Sortie de la cellule 25, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(d\\ \\ \\ p\\ \\ \\ \\ \\ \\ \\ \\ F=<Psi\\|C\\|Psi>\\ \\ \\ vp\\(C\\^G_B\\)\\ min\\ \\ \\ seuils\\ :\\ p\\ >=\\ d/\\(d\\+1\\)\\ et\\ F\\ <=\\ 1/d)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(d\\ \\ \\ p\\ \\ \\ \\ \\ \\ \\ \\ F=<Psi\\|C\\|Psi>\\ \\ \\ vp\\(C\\^G_B\\)\\ min\\ \\ \\ seuils\\ :\\ p\\ >=\\ d/\\(d\\+1\\)\\ et\\ F\\ <=\\ 1/d)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^(d\\ \\ \\ p\\ \\ \\ \\ \\ \\ \\ \\ F=<Psi\\|C\\|Psi>\\ \\ \\ vp\\(C\\^G_B\\)\\ min\\ \\ \\ seuils\\ :\\ p\\ >=\\ d/\\(d\\+1\\)\\ et\\ F\\ <=\\ 1/d)[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l2
+      description: "Sortie de la cellule 25, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.6167\\ \\ \\ 0\\.537500\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.037500\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.6167\\ \\ \\ 0\\.537500\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.037500\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.6167\\ \\ \\ 0\\.537500\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.037500\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l3
+      description: "Sortie de la cellule 25, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.6667\\ \\ \\ 0\\.500000\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.6667\\ \\ \\ 0\\.500000\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 25 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c25_text_l4
+      description: "Sortie de la cellule 25, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.7167\\ \\ \\ 0\\.462500\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.037500\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.7167\\ \\ \\ 0\\.462500\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.037500\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^(2\\ \\ \\ 0\\.7167\\ \\ \\ 0\\.462500\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.037500\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.6667,\\ 0\\.5000\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l5
+      description: "Sortie de la cellule 25, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.7000\\ \\ \\ 0\\.377778\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.022222\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.7000\\ \\ \\ 0\\.377778\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.022222\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.7000\\ \\ \\ 0\\.377778\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.022222\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l6p1
+      description: "Sortie de la cellule 25, ligne 6, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.7500)[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+\\(0\\.7500,\\ 0\\.3333\\)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.7500)[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+\\(0\\.7500,\\ 0\\.3333\\)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.7500)[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+\\(0\\.7500,\\ 0\\.3333\\)[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l6p2
+      description: "Sortie de la cellule 25, ligne 6, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^3\\ \\ \\ 0\\.7500[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+(\\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^3\\ \\ \\ 0\\.7500[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+(\\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^3\\ \\ \\ 0\\.7500[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+(\\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_l7
+      description: "Sortie de la cellule 25, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.8000\\ \\ \\ 0\\.288889\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.022222\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.8000\\ \\ \\ 0\\.288889\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.022222\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^(3\\ \\ \\ 0\\.8000\\ \\ \\ 0\\.288889\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.022222\\ \\ \\ \\ \\ \\ \\ \\ \\(0\\.7500,\\ 0\\.3333\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c25_text_structure
+      description: "Sortie de la cellule 25 : ordre des lignes et des jetons identique au jumeau Python (tolérance « **écart déclaré** : `0.333333 -0.000000` côté source, `0.333333 +0.000000` côté Rust, une seule ligne concernée ; résidu d'arrondi, voir « Signe d'un zéro » ci-dessus » (#34517, Tolerances, cellule 25) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*\\s*(d)[ \\t\\f\\v]+p[ \\t\\f\\v]+F=<Psi\\|C\\|Psi>[ \\t\\f\\v]+vp\\(C\\^G_B\\)[ \\t\\f\\v]+min[ \\t\\f\\v]+seuils[ \\t\\f\\v]+:[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+d/\\(d\\+1\\)[ \\t\\f\\v]+et[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1/d[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+0\\.6167[ \\t\\f\\v]+0\\.537500[ \\t\\f\\v]+\\-0\\.037500[ \\t\\f\\v]+\\(0\\.6667,[ \\t\\f\\v]+0\\.5000\\)[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+0\\.6667[ \\t\\f\\v]+0\\.500000[ \\t\\f\\v]+\\-0\\.000000[ \\t\\f\\v]+\\(0\\.6667,[ \\t\\f\\v]+0\\.5000\\)[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+0\\.7167[ \\t\\f\\v]+0\\.462500[ \\t\\f\\v]+\\+0\\.037500[ \\t\\f\\v]+\\(0\\.6667,[ \\t\\f\\v]+0\\.5000\\)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+0\\.7000[ \\t\\f\\v]+0\\.377778[ \\t\\f\\v]+\\-0\\.022222[ \\t\\f\\v]+\\(0\\.7500,[ \\t\\f\\v]+0\\.3333\\)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+0\\.7500[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+\\(0\\.7500,[ \\t\\f\\v]+0\\.3333\\)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+0\\.8000[ \\t\\f\\v]+0\\.288889[ \\t\\f\\v]+\\+0\\.022222[ \\t\\f\\v]+\\(0\\.7500,[ \\t\\f\\v]+0\\.3333\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*\\s*(d)[ \\t\\f\\v]+p[ \\t\\f\\v]+F=<Psi\\|C\\|Psi>[ \\t\\f\\v]+vp\\(C\\^G_B\\)[ \\t\\f\\v]+min[ \\t\\f\\v]+seuils[ \\t\\f\\v]+:[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+d/\\(d\\+1\\)[ \\t\\f\\v]+et[ \\t\\f\\v]+F[ \\t\\f\\v]+<=[ \\t\\f\\v]+1/d[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+0\\.6167[ \\t\\f\\v]+0\\.537500[ \\t\\f\\v]+\\-0\\.037500[ \\t\\f\\v]+\\(0\\.6667,[ \\t\\f\\v]+0\\.5000\\)[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+0\\.6667[ \\t\\f\\v]+0\\.500000[ \\t\\f\\v]+\\-0\\.000000[ \\t\\f\\v]+\\(0\\.6667,[ \\t\\f\\v]+0\\.5000\\)[ \\t]*\\r?\\n[ \\t]*2[ \\t\\f\\v]+0\\.7167[ \\t\\f\\v]+0\\.462500[ \\t\\f\\v]+\\+0\\.037500[ \\t\\f\\v]+\\(0\\.6667,[ \\t\\f\\v]+0\\.5000\\)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+0\\.7000[ \\t\\f\\v]+0\\.377778[ \\t\\f\\v]+\\-0\\.022222[ \\t\\f\\v]+\\(0\\.7500,[ \\t\\f\\v]+0\\.3333\\)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+0\\.7500[ \\t\\f\\v]+(?:(?:0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\+0\\.000000|0\\.333333\\ \\ \\ \\ \\ \\ \\ \\ \\-0\\.000000))[ \\t\\f\\v]+\\(0\\.7500,[ \\t\\f\\v]+0\\.3333\\)[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+0\\.8000[ \\t\\f\\v]+0\\.288889[ \\t\\f\\v]+\\+0\\.022222[ \\t\\f\\v]+\\(0\\.7500,[ \\t\\f\\v]+0\\.3333\\)\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 25 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c25_d_p_f_psi_c_psi_vp_c_g_b_min_seuils
+      description: "« d   p        F=<Psi|C|Psi>   vp(C^G_B) min   seuils : » de la cellule 25, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?m:^d\\ \\ \\ p\\ \\ \\ \\ \\ \\ \\ \\ F=<Psi\\|C\\|Psi>\\ \\ \\ vp\\(C\\^G_B\\)\\ min\\ \\ \\ seuils\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "(?m:^d\\ \\ \\ p\\ \\ \\ \\ \\ \\ \\ \\ F=<Psi\\|C\\|Psi>\\ \\ \\ vp\\(C\\^G_B\\)\\ min\\ \\ \\ seuils\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "(?m:^d\\ \\ \\ p\\ \\ \\ \\ \\ \\ \\ \\ F=<Psi\\|C\\|Psi>\\ \\ \\ vp\\(C\\^G_B\\)\\ min\\ \\ \\ seuils\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 diffère du texte Python (ligne 1 : « d   p      indice EB par puissances exactes » contre « d   p      n direct (plus petit n tel que (1-p)^n <= 1/(d+1)… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

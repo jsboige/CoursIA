@@ -1,6 +1,6 @@
 # Lane claim protocol — détail (référencé depuis `.claude/rules/lane-claim-protocol.md`)
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 Documentation détaillée du protocole de claim cross-lane. Le **règle succincte** vit dans [`.claude/rules/lane-claim-protocol.md`](../../.claude/rules/lane-claim-protocol.md) ; ce fichier porte le **contexte, les incidents, les déviations sémantiques et le tie-break**.
 
@@ -49,7 +49,7 @@ Conséquence mesurée (#16334, lane `myia-po-2023:CoursIA`, c.2360) : trois marq
 | `[DELIVERED]` (PR ouverte) | oui | **`null`** | `epic_wide_on_umbrella: true`, umbrella relockée |
 | `[RELEASED]` | oui | liste peuplée | `epic_wide_on_umbrella: false` |
 
-Le défaut était d'autant plus trompeur que la sémantique v2 (`_resolve_delivered_v2`) **re-marque** le `[DELIVERED]` en occupation active tant que sa PR est **OPEN** ou **MERGED** : une livraison bornée devenait donc une occupation **épic-wide** — le geste prescrit par la règle produisait l'effet inverse de celui qu'il cherche. Sur la branche **CLOSED** (PR fermée sans merge), la lane est retirée de l'état et la clause reste informative, comme sur `[RELEASED]`.
+Le défaut était d'autant plus trompeur que la sémantique v2 (`_resolve_delivered_v2`) **re-marque** le `[DELIVERED]` en occupation active tant que sa PR est **OPEN** : une livraison bornée devenait donc une occupation **épic-wide** — le geste prescrit par la règle produisait l'effet inverse de celui qu'il cherche. Une PR **MERGED** ne conserve le verrou que si son body porte une référence de fermeture vers l'issue (`Closes #N` / `Fixes #N` / `Resolves #N`) ; une référence faible (`See #N`, `Part of #N`) décrit une tranche partielle et libère la lane, et un body illisible conserve le verrou (fail-CLOSED) — règle #24883 du 2026-12-24, `scripts/coordination/lane_claim_closing_ref.py`. Sur la branche **CLOSED** (PR fermée sans merge), la lane est retirée de l'état et la clause reste informative, comme sur `[RELEASED]`.
 
 Contournement qui n'a plus lieu d'être : poster un `[RELEASED]` borné juste après le `[DELIVERED]`. Le correctif le rend inutile ; il reste utile à connaître pour lire un fil antérieur au 2026-10-25.
 

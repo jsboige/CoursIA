@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 2474782cecc91ba4f1dd726e72bb78f4dc46b683
+csharp_sha: 20076f1188da8872ff277d4e74b316fcf796ca9c
+content_python_sha: 09707b96ced6337ba0cc4736b46cb6796c6ea62b75bb76bc8c4d8cf4a31c05d0
+content_csharp_sha: 76afc449f8d10bfbeb4d9ad980de23eaaf1bb835f728c762b7f754c8f337a2e1
+rust_sha: fea0eec7ce9191ec9796059d58c594bb7e64b214
+content_rust_sha: a0353c85ac0454c48d583077e5f4c73e22b9cbe9d14ddaa49cd77adcf2e00cd1
+reason: 'Portage Rust de GameTheory-15 : meme plan que le Python, sorties executees
+  relues, liens de navigation seuls cote Python et CSharp'
+audit_kind: manual

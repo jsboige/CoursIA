@@ -1,4 +1,4 @@
-"""Tests for scripts/notebook_tools/restore_accents_canonical.py — cure canonique #2876.
+"""Tests for scripts/notebook_tools/prose/restore_accents_canonical.py — cure canonique #2876.
 
 Verifie les 4 bright-lines defense-by-construction du registre #2876 (markdown-only
 STRICT, adjudication ai-01 17/07 + raffinement link-target 18/07) :
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import restore_accents_canonical as rac  # noqa: E402
+from prose import restore_accents_canonical as rac  # noqa: E402
 
 
 def _nb(cells):
@@ -67,9 +67,9 @@ class TestMarkdownOnly:
 class TestLinkTargetProtection:
     def test_link_target_not_accented(self):
         # la cible du lien doit matcher le fichier reel sur disque (sans accent).
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, n = rac._cure_line(line)
-        assert "](Infer-09-Model-Selection.ipynb)" in cured  # cible intacte
+        assert "](Infer-09-Model-Selection-CSharp.ipynb)" in cured  # cible intacte
         assert "sélection.ipynb" not in cured  # cible NON accentuee
         assert "modèle" in cured  # prose accented
 
@@ -97,31 +97,31 @@ class TestLinkTargetProtection:
     def test_filename_label_not_accented(self):
         # #17222 : un libelle qui NOMME le fichier cible reste byte-identique
         # au fichier. Mesure : la serie PyMC rendait
-        # [PyMC-09-Model-Sélection](PyMC-09-Model-Selection.ipynb).
-        line = "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)"
+        # [PyMC-09-Model-Sélection](PyMC-09-Model-Selection-Python.ipynb).
+        line = "[PyMC-09-Model-Selection-Python](PyMC-09-Model-Selection-Python.ipynb)"
         cured, n = rac._cure_line(line)
         assert cured == line
         assert n == 0
         assert "Sélection" not in cured
 
     def test_filename_label_not_accented_in_puce(self):
-        line = "- Theme connexe : [PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb) (selection bayesienne)."
+        line = "- Theme connexe : [PyMC-09-Model-Selection-Python](PyMC-09-Model-Selection-Python.ipynb) (selection bayesienne)."
         cured, n = rac._cure_line(line)
-        assert "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)" in cured
+        assert "[PyMC-09-Model-Selection-Python](PyMC-09-Model-Selection-Python.ipynb)" in cured
         assert "Sélection" not in cured
 
     def test_partial_reference_label_not_accented(self):
         # libelle abrege du meme fichier : sous-chaine de la cible
-        line = "Voir [PyMC-09](PyMC-09-Model-Selection.ipynb) pour la selection."
+        line = "Voir [PyMC-09](PyMC-09-Model-Selection-Python.ipynb) pour la selection."
         cured, n = rac._cure_line(line)
-        assert "[PyMC-09](PyMC-09-Model-Selection.ipynb)" in cured
+        assert "[PyMC-09](PyMC-09-Model-Selection-Python.ipynb)" in cured
 
     def test_prose_label_still_cured(self):
         # contre-temoin : un libelle de PROSE garde sa cure, la cible reste intacte
-        line = "Voir [les modeles](PyMC-09-Model-Selection.ipynb)."
+        line = "Voir [les modeles](PyMC-09-Model-Selection-Python.ipynb)."
         cured, n = rac._cure_line(line)
         assert "modèles" in cured
-        assert "](PyMC-09-Model-Selection.ipynb)" in cured
+        assert "](PyMC-09-Model-Selection-Python.ipynb)" in cured
 
     def test_name_span_label_keeps_target_protected(self):
         # #31363 : un libelle en forme de NOM (`[Version C#]` : deux capitales,
@@ -1124,7 +1124,7 @@ class Test30354NameAndIdentifierGuards:
         assert "./QC-Py-05-Universe-Selection.ipynb" in cured
 
     def test_prose_label_still_cured(self):
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, _ = rac._cure_line(line, fr_context=True)
         assert "modèle" in cured
         assert "sélection" in cured
@@ -1174,7 +1174,7 @@ class Test30354NameAndIdentifierGuards:
 
     def test_french_link_label_still_cured_g4(self):
         # Contre-exemple de G4 : un mot-outil FR dans le libelle -> prose FR.
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, _ = rac._cure_line(line, fr_context=True)
         assert "modèle" in cured
 

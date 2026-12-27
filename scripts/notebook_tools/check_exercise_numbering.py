@@ -131,7 +131,7 @@ from count_exercises import (  # noqa: E402
     classify_notebook,
     count_exercises_in_notebook,
 )
-from exercise_numbering_statements import (  # noqa: E402
+from curriculum.exercise_numbering_statements import (  # noqa: E402
     ADVISORY,
     ERROR,
     ExerciseRecord,

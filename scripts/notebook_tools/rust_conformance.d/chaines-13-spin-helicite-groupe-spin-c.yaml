@@ -822,253 +822,253 @@
         csharp:
           absent: "La cellule C# 34 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c44_seg1
-      description: "Sortie de la cellule 44, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 46, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "\\A\\s*(.*?)\\s*(?m:^signe\\ d'echange\\ =\\ \\(\\-1\\)\\^\\(\\d+(?:[.,]\\d+)?s\\)\\ aux\\ trois\\ classes\\ \\->\\ True\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "\\A\\s*(.*?)\\s*(?m:^signe\\ d'echange\\ =\\ \\(\\-1\\)\\^\\(\\d+(?:[.,]\\d+)?s\\)\\ aux\\ trois\\ classes\\ \\->\\ True\\r?$)"
           transform: text
         csharp:
-          absent: "La cellule C# 44 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 46 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c44_seg2
-      description: "Sortie de la cellule 44, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      description: "Sortie de la cellule 46, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "\\A(?:.*?)(?m:^signe\\ d'echange\\ =\\ \\(\\-1\\)\\^\\(\\d+(?:[.,]\\d+)?s\\)\\ aux\\ trois\\ classes\\ \\->\\ True\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "\\A(?:.*?)(?m:^signe\\ d'echange\\ =\\ \\(\\-1\\)\\^\\(\\d+(?:[.,]\\d+)?s\\)\\ aux\\ trois\\ classes\\ \\->\\ True\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 44 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 46 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c44_eq_86
-      description: "« eq.86 : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« eq.86 : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.86\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.86\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.86\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_eq_87
-      description: "« eq.87 : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« eq.87 : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.87\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.87\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.87\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_helicite
-      description: "« helicite : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« helicite : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^helicite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^helicite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^helicite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_eq_88
-      description: "« eq.88 : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« eq.88 : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.88\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.88\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.88\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_application_de_lie
-      description: "« application de Lie : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« application de Lie : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^application\\ de\\ Lie\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^application\\ de\\ Lie\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^application\\ de\\ Lie\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_eq_89
-      description: "« eq.89 : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« eq.89 : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.89\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.89\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^eq\\.89\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_action_non_reduite_de_i_i_1
-      description: "« action non reduite de (-I,-I,-1) = » de la cellule 44, même valeur sur les trois côtés"
+      description: "« action non reduite de (-I,-I,-1) = » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^action\\ non\\ reduite\\ de\\ \\(\\-I,\\-I,\\-1\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^action\\ non\\ reduite\\ de\\ \\(\\-I,\\-I,\\-1\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^action\\ non\\ reduite\\ de\\ \\(\\-I,\\-I,\\-1\\)\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_boosts_compacts
-      description: "« boosts compacts = » de la cellule 44, même valeur sur les trois côtés"
+      description: "« boosts compacts = » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^boosts\\ compacts\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^boosts\\ compacts\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^boosts\\ compacts\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_g_rot_2
-      description: "« G_rot^2 = » de la cellule 44, même valeur sur les trois côtés"
+      description: "« G_rot^2 = » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^G_rot\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^G_rot\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^G_rot\\^2\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_clifford
-      description: "« Clifford : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« Clifford : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^Clifford\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^Clifford\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^Clifford\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_masse_induite
-      description: "« masse induite : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« masse induite : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^masse\\ induite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^masse\\ induite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^masse\\ induite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_commutant_du_clifford_entier
-      description: "« commutant du Clifford entier : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« commutant du Clifford entier : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^commutant\\ du\\ Clifford\\ entier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^commutant\\ du\\ Clifford\\ entier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^commutant\\ du\\ Clifford\\ entier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c44_total
-      description: "« Total : » de la cellule 44, même valeur sur les trois côtés"
+      description: "« Total : » de la cellule 46, même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 44
+          cell: 46
           pattern: "(?m:^Total\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 44
+          cell: 46
           pattern: "(?m:^Total\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 44
+          cell: 46
           pattern: "(?m:^Total\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text

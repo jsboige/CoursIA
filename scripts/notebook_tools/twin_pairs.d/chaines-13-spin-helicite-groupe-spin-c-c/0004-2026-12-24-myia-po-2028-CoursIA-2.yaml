@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 508ab3dd2a96056d154ddb661c28c4cb731353b1
+csharp_sha: fee8749b69b73c43a367fc8292e2bb5e52edca7a
+content_python_sha: 7fccbe98e7ca71ebca24d86842079e3aef38c6ac572161e4ebc94b773ed080ea
+content_csharp_sha: 8d77d81304719509685be68ba7181b5b37075ff2b2e981beccdf07e913ed7460
+reason: 'relecture #34531 : registre Rust 44->46 + reponses repliees, reprise de main'
+audit_kind: measured

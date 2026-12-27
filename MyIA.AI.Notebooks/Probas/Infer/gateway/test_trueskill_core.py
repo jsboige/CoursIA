@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """Tests du coeur TrueSkill (pli 0 v2, Epic #19571 / issue #27217).
 
-Trois familles de controles :
+Quatre familles de controles :
   1. valeurs publiees d'Infer-07 / Infer-07b-CSharp (posterior 2 joueurs egaux,
      online WinnerUpdate) ;
   2. verification INDEPENDANTE contre la bibliotheque ``trueskill``
      (Heungsub Lee) — reference communautaire, jamais appelee par le coeur ;
-  3. contrat REST : statuts ok/invalid/error, aucune exception qui fuit.
+  3. contrat REST : statuts ok/invalid/error, aucune exception qui fuit ;
+  4. troncature bilaterale du nul : bande, marge nulle, conformite a une
+     reference mpmath a 400 chiffres.
 
 Le coeur implemente les formes fermees EP (Herbrich-Minka-Graepel) ; il ne
 depend que de ``math``. Ce test importe ``trueskill`` uniquement pour
@@ -17,6 +19,7 @@ from __future__ import annotations
 import math
 import os
 import sys
+from itertools import pairwise
 
 import pytest
 
@@ -28,6 +31,8 @@ from trueskill_core import (  # noqa: E402
     DEFAULT_BETA,
     V,
     W,
+    V_draw,
+    W_draw,
     match_update,
     solve_request,
 )
@@ -242,3 +247,120 @@ def test_multi_joueurs_free_for_all():
     players = out["data"]["players"]
     assert set(players) == {"A", "B", "C"}
     assert players["A"]["mu"] > players["C"]["mu"]
+
+
+# --------------------------------------------------------------------------
+# 4. Troncature bilaterale du nul : bande, marge nulle, reference mpmath
+# --------------------------------------------------------------------------
+#
+# Reference INDEPENDANTE : mpmath a 400 chiffres (mp.mp.dps = 400), qui calcule
+# les moments de la loi normale centree reduite tronquee a la bande
+# [-|d| - marge, -|d| + marge] (cas "bande a gauche de zero") ; pour la bande
+# qui chevauche zero, la meme formule reste valide (elle separe les deux
+# signes). Aucune fonction du coeur n'y est appelee.
+
+# (diff, marge, V_draw, W_draw) — valeurs de reference mpmath.
+ORACLE_MPMATH = [
+    (9.0, 1.0, -8.1213680880238469037, 0.98567516435788620736),
+    (40.0, 1.0, -39.025607419930108456, 0.9993451172297067157),
+    (8.0, 1.0, -7.1375454394180379352, 0.98173843028099365565),
+    (1.0, 1.0, -0.72278975224523076872, 0.74868372240079882989),
+    (0.5, 1.0, -0.35627288417705975939, 0.71975184984877490204),
+    (0.0, 1.0, 0.0, 0.70887490522720678881),
+    (3.0, 0.5, -2.7866014377285059619, 0.94464990160263185637),
+    (2.0, 0.5, -1.8480833160858640235, 0.93254461330487224956),
+    (2.5, 0.25, -2.4496269493455317958, 0.98083677563261270695),
+    (0.25, 2.0, -0.057546401739537670076, 0.23798045290358083023),
+]
+
+
+def test_W_draw_marge_nulle_vaut_un():
+    """Marge nulle : la bande se reduit au point, donc W = 1 (et non 0).
+
+    Avant le correctif, ``W_draw`` renvoyait 0.0 des que la marge valait
+    zero (denominateur nul) : le facteur de reduction de variance du nul
+    disparaissait au lieu de valoir 1.
+    """
+    for diff in (0.0, 0.5, 1.0, 2.5, 9.0):
+        assert W_draw(diff, 0.0) == 1.0
+
+
+def test_V_draw_marge_nulle_limite():
+    """Marge nulle : ``V`` vaut la limite ``-diff`` (la bande est un point)."""
+    for diff in (0.0, 0.5, 1.0, 2.5, 9.0):
+        assert V_draw(diff, 0.0) == pytest.approx(-diff, abs=1e-12)
+
+
+def test_W_draw_continuite_vers_marge_nulle():
+    """Une marge qui tend vers zero donne ``W -> 1`` et ``V -> -diff``."""
+    for marge in (1e-12, 1e-9, 1e-6):
+        assert W_draw(1.0, marge) == pytest.approx(1.0, abs=1e-5)
+        assert V_draw(1.0, marge) == pytest.approx(-1.0, abs=1e-5)
+
+
+def test_V_draw_W_draw_symetrie():
+    """La troncature est symetrique en ``diff`` : ``V`` change de signe, ``W`` non."""
+    for diff in (0.25, 1.0, 3.0, 9.0):
+        for marge in (0.5, 1.0, 2.0):
+            assert V_draw(-diff, marge) == pytest.approx(-V_draw(diff, marge), abs=1e-12)
+            assert W_draw(-diff, marge) == pytest.approx(W_draw(diff, marge), abs=1e-12)
+
+
+@pytest.mark.parametrize("diff,marge,v_ref,w_ref", ORACLE_MPMATH)
+def test_V_draw_W_draw_conformes_mpmath(diff, marge, v_ref, w_ref):
+    """Les moments de la bande coincident avec la reference mpmath."""
+    assert V_draw(diff, marge) == pytest.approx(v_ref, rel=1e-9, abs=1e-12)
+    assert W_draw(diff, marge) == pytest.approx(w_ref, rel=1e-9, abs=1e-12)
+
+
+def test_W_draw_proprietes():
+    """``W`` dans ]0, 1], croissant en |diff| ; ``V`` non positif et decroissant."""
+    for marge in (0.25, 1.0, 2.0):
+        diffs = (0.0, 0.5, 1.0, 2.0, 5.0, 9.0, 20.0)
+        for diff in diffs:
+            assert 0.0 < W_draw(diff, marge) <= 1.0
+            assert V_draw(diff, marge) <= 0.0
+        ws = [W_draw(d, marge) for d in diffs]
+        assert all(a <= b for a, b in pairwise(ws))
+        vs = [V_draw(d, marge) for d in diffs]
+        assert all(a >= b for a, b in pairwise(vs))
+
+
+def test_match_nul_marge_nulle_service():
+    """Nul a priors egaux, sans probabilite de nul : la variance baisse.
+
+    La marge de nul est nulle : le nul est l'observation exacte de l'egalite
+    des performances, la bande de troncature se reduit a un point, donc
+    ``W = 1`` et la variance devient ``v0 * (1 - v0 / (2 v0 + 2 beta^2))``.
+    """
+    payload = {"games": [{"teams": [["A"], ["B"]], "ranks": [1, 1]}]}
+    out = solve_request(payload)
+    assert out["status"] == "ok"
+    players = out["data"]["players"]
+    v0 = DEFAULT_SIGMA ** 2
+    beta2 = DEFAULT_BETA ** 2
+    sigma_attendu = math.sqrt(v0 * (1.0 - v0 / (2.0 * v0 + 2.0 * beta2)))
+    assert players["A"]["sigma"] == pytest.approx(sigma_attendu, abs=1e-3)
+    assert players["B"]["sigma"] == pytest.approx(sigma_attendu, abs=1e-3)
+    # Les moyennes ne bougent pas : l'egalite observee ne deplace pas la moyenne.
+    assert players["A"]["mu"] == pytest.approx(DEFAULT_MU, abs=1e-6)
+    assert players["B"]["mu"] == pytest.approx(DEFAULT_MU, abs=1e-6)
+
+
+def test_victoire_puis_nul_marge_nulle_service():
+    """Victoire puis nul a marge nulle : le nul rapproche et resserre.
+
+    Reference mpmath (400 chiffres) du service, avec ``draw_probability``
+    absent : apres la victoire (mu 29,2052 / 20,7948, sigma 7,1945), le nul
+    ramene a 26,0562 / 23,9438 avec sigma 5,6904.
+    """
+    out = solve_request({"games": [
+        {"teams": [["A"], ["B"]], "ranks": [1, 2]},
+        {"teams": [["A"], ["B"]], "ranks": [1, 1]},
+    ]})
+    assert out["status"] == "ok"
+    players = out["data"]["players"]
+    assert players["A"]["mu"] == pytest.approx(26.056214405895546587, abs=1e-3)
+    assert players["B"]["mu"] == pytest.approx(23.943785594104453413, abs=1e-3)
+    assert players["A"]["sigma"] == pytest.approx(5.6903922446078691398, abs=1e-3)
+    assert players["B"]["sigma"] == pytest.approx(5.6903922446078691398, abs=1e-3)

@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 7a65fc28afb73d8c922be818ac6bae4b2a2f7b04
+csharp_sha: ed4ffb56d0995bccbb999c393331ca745d33c365
+content_python_sha: 93d482286b4bcdc5f02cd90b2ebdb6f93ffafad63cb1ef2e1053ffab0fd2cef8
+content_csharp_sha: d74f5cdd05f748699aceb72abcde1bb965fabc2d894a97c71f8494ad6d88991c
+reason: 'Relecture des deux côtés pour #34486 (See #17692), côté C# inchangé. Python
+  cellules 20-21 : la plus grande courbure du coût est calculée et affichée (2,097,
+  seuil 0,954) ; la cellule 21 C# énonçait déjà la même règle (lr < 2 / λmax, borne
+  de l''ordre de ~1,0) sans afficher la valeur. Cellule 41 : renvoi StandardScaler
+  vers la section 7, comme en C#. Aucune contradiction entre les deux côtés.'
+audit_kind: manual

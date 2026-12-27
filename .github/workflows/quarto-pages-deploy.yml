@@ -36,6 +36,7 @@ on:
       - "scripts/ci/quarto_csharp_kernel_fix.py"
       - "scripts/ci/quarto_render_scope.py"
       - "scripts/ci/quarto_navigation.py"
+      - "scripts/ci/quarto_css_delta.py"
       - "scripts/ci/regen_quarto_render.py"
       - "scripts/ci/quarto_incremental_render.py"
       - "scripts/ci/compare_quarto_sites.py"
@@ -76,6 +77,7 @@ on:
       - "scripts/ci/quarto_csharp_kernel_fix.py"
       - "scripts/ci/quarto_render_scope.py"
       - "scripts/ci/quarto_navigation.py"
+      - "scripts/ci/quarto_css_delta.py"
       - "scripts/ci/regen_quarto_render.py"
       - "scripts/ci/quarto_incremental_render.py"
       - "scripts/ci/compare_quarto_sites.py"
@@ -841,7 +843,7 @@ jobs:
         id: boutons
         continue-on-error: true
         run: |
-          python3 scripts/notebook_tools/launch_buttons.py \
+          python3 scripts/notebook_tools/curriculum/launch_buttons.py \
             --site-dir _site \
             --repo-root . \
             --rapport "$RUNNER_TEMP/launch-buttons.json"

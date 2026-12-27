@@ -49,13 +49,13 @@ import re
 # output as the banner (verified on .NET notebooks produced by
 # dotnet-interactive 1.0.x — also covers ``probingAddresses`` and the
 # ``loadDotnetInteractiveApi`` bootstrap helper the script calls).
-# NB : la variante « discovery » du bootstrap (fetch `${rootUrl}discovery` +
-# require.js, sans aucun des trois tokens) existe, mais son div porteur
-# ``dotnet-interactive-this-cell`` figure deja dans ~176 carnets committes :
-# l'ajouter ici ferait rougir le garde --scan-all sur un residu herite, pas
-# sur la PR. Couvrir cette variante exige un sweep dedie (voir issue), pas
-# un elargissement de signature.
-BANNER_SIGNATURES = ("probeAddresses", "probingAddresses", "loadDotnetInteractiveApi")
+# This is the PROBE-ONLY set: the probe stripper in ``strip_probe_banner``
+# restricts itself to these tokens, because the discovery bootstrap occupies
+# a WHOLE output and dropping only its signature-bearing line would leave a
+# broken bootstrap remnant. The guard-facing detection set is
+# ``BANNER_SIGNATURES`` (defined below, after the discovery set), which now
+# includes the discovery token too — see the widening note there (#23530).
+PROBE_SIGNATURES = ("probeAddresses", "probingAddresses", "loadDotnetInteractiveApi")
 
 
 # The .NET Interactive kernel emits TWO distinct bootstrap banners:
@@ -68,14 +68,21 @@ BANNER_SIGNATURES = ("probeAddresses", "probingAddresses", "loadDotnetInteractiv
 #    of the three signatures above: it is a different banner, not a variant
 #    of the same text, hence its own detection set.
 #
-# Why the set stays DISJOINT from ``BANNER_SIGNATURES`` instead of simply
-# being appended to it: ``BANNER_SIGNATURES`` is the detection set of the
-# repo-wide banner guard (``scripts/ci/fast_lane_registry.py`` ->
-# ``--scan-all --check``). That guard is calibrated against the COMMITTED
-# corpus, so appending the discovery signature makes it report the
-# INHERITED residue as defects -- 177 grandfathered notebooks measured on
-# 2026-10-30 -- which is exactly the widening that was measured and
-# reverted on #22728. The guard may only widen AFTER the residue is swept.
+# The two sets were kept DISJOINT until the residue was swept: ``BANNER_SIGNATURES``
+# is the detection set of the repo-wide banner guard
+# (``scripts/ci/fast_lane_registry.py`` -> ``--scan-all --check``), calibrated
+# against the COMMITTED corpus, so appending the discovery signature reported
+# the INHERITED residue as defects -- 177 grandfathered notebooks measured on
+# 2026-10-30 -- which is exactly the widening that was measured and reverted
+# on #22728. The sweep (#23530) stripped the last 24 carriers on 2026-12-24
+# (scan --variant discovery --check: 0 notebooks), so the guard may now
+# widen: ``BANNER_SIGNATURES`` is the union, and the default
+# ``--scan-all --check`` flags a future discovery output as well.
+# ``DISCOVERY_VARIANT_SIGNATURES`` stays the named discovery set for
+# ``has_discovery_variant`` and the output-level discovery stripper; the
+# probe stripper keeps using ``PROBE_SIGNATURES`` alone (dropping only the
+# signature-bearing line of a discovery output would leave a broken
+# bootstrap behind, which the discovery stripper then refuses).
 #
 # Measured shape of the discovery banner (origin/main, 2026-10-30): one
 # output per notebook, its ``data`` keys exactly ``["text/html"]``, and no
@@ -83,12 +90,15 @@ BANNER_SIGNATURES = ("probeAddresses", "probingAddresses", "loadDotnetInteractiv
 # strip is therefore the OUTPUT, not a line inside it.
 DISCOVERY_VARIANT_SIGNATURES = ("dotnet-interactive-this-cell",)
 
+# Guard-facing detection set: both banners. ``has_banner`` defaults to this.
+BANNER_SIGNATURES = PROBE_SIGNATURES + DISCOVERY_VARIANT_SIGNATURES
+
 # Named detection sets, selected by ``--variant``. ``probe`` is the default
 # and keeps the behaviour of the repo-wide guard byte-identical.
 VARIANTS = {
     "probe": BANNER_SIGNATURES,
     "discovery": DISCOVERY_VARIANT_SIGNATURES,
-    "both": BANNER_SIGNATURES + DISCOVERY_VARIANT_SIGNATURES,
+    "both": PROBE_SIGNATURES + DISCOVERY_VARIANT_SIGNATURES,
 }
 
 

@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 51d34d2beab117dc5054b12004f38174577d7309
+csharp_sha: b176463bf19edf9cd5578cacacd56246e28c95c7
+content_python_sha: fd56371a1e843620c887adecbbaa88c618f8641c2254ea82685e88561bd408b5
+content_csharp_sha: 9bb9f069cddd29c2bb864d07043ba369df90978a1f5efb8864e3805ce4930347
+reason: 'Apres la fusion de main (#33135 a modifie les deux cotes symetriquement,
+  14 lignes chacune) : 44 cellules, 17 cellules de code, 0 erreur de chaque cote,
+  sequence des types identique ; 20 cellules markdown identiques, 7 differentes par
+  des lignes propres au jumeau (titre, phrase noyau, noms de fonctions d exercice,
+  phrase de la figure Python) ; 18 liens .ipynb de chaque cote, identiques hors le
+  lien croise vers le jumeau.'
+audit_kind: manual

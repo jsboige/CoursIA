@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: 0ab8677619c3a94041c55f0c83363d94a9fc8b55
+csharp_sha: 85f8979250652c782a9fb8ee1930e54dece08e89
+content_python_sha: 0e52021fb1185d449154e5c9b14674c51b81c8178d1aa6516ec12af2e9a72e80
+content_csharp_sha: 683e8f37c86201ef325c63d3e94585a68a4372cbf03f4aeb45dcc7422d53129e
+reason: '#34292 : prerequis donnes en section chez le jumeau C# ; une cellule markdown,
+  code et sorties inchanges, relue contre le jumeau'
+audit_kind: manual

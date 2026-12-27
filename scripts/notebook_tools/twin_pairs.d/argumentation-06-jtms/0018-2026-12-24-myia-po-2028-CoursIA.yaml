@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA
+python_sha: 302518e4768b5ade0a3e76b69d50a2778166892b
+csharp_sha: 081dbc64365d806c25d81ffbe818f51fd90ada15
+content_python_sha: ecf45bcd4189770ae6378ec6880962c7ce558964677e7e697e28e7453f2b90b0
+content_csharp_sha: 0819ff9d0602b76484396ee635a72c9ec2e657e71e4e5b413c013fb5c8d19fbc
+rust_sha: 6c675d9367bfcd54da04aad8d517702e7b7f0069
+content_rust_sha: c312f72c4cc65edaf72dada6020da7de157bc7a95c7d8f343d2153b0deb9b3f3
+reason: Synthese des six sorties Python inseree dans les trois editions ; section
+  Rust adaptee avec liens et limites, cellules code inchangees.
+audit_kind: manual

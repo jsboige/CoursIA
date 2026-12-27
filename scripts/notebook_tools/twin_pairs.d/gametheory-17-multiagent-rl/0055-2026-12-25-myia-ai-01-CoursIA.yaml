@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: e8e05cb7aa6241bbca0c5fc669eb8ebf434f42f1
+csharp_sha: 75b9cb19ad7fc0aaefda6bba9baa4745f01c5aa0
+content_python_sha: cce6ff8939cbd3f80cdb51c9e300635b6d15608ecfb1a9b8da5bb1cf8d92e0fe
+content_csharp_sha: 75e65406af540d58bd4f7e2c87fe5196b25f15f8025a458d84f63155091bdfcf
+rust_sha: 9bd16b6c7721f511ae2167bdbc0bf165450ebdf6
+content_rust_sha: 0778874df9eaba1af87d94f9b49d12b01da264e9c50c47cd109df085dc6bb308
+reason: 'Reprise de l''attestation 0053 apres la fusion de main : seul le blob C#
+  avait bouge (navigation, PR #34329) ; le jumeau Rust de la PR #34407 et la ligne
+  de navigation Python sont inchanges.'
+audit_kind: manual

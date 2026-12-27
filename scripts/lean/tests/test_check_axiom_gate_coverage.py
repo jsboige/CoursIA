@@ -616,11 +616,11 @@ class TestCompositeAxiomCoverage:
         `relocated` (pas `lost`) un dispatcher supprime dont elle reprend
         les project-paths."""
         cov = composite_axiom_coverage(
-            self.BODIES, {"MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean"})
+            self.BODIES, {"MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean"})
         gated = {p for jobs in cov.values() for ps in jobs.values() for p in ps}
         d = {"dispatcher": "lean-serre.yml", "deleted_by": "52b248a3e0",
              "had_gate": True,
-             "gated_paths": ["MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean"]}
+             "gated_paths": ["MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/serre100_lean"]}
         r = classify_deleted([d], gated)
         assert r["lost"] == []
         assert [e["dispatcher"] for e in r["relocated"]] == ["lean-serre.yml"]

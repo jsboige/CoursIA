@@ -51,7 +51,7 @@ python test_notebooks.py
 ### Test a specific notebook
 
 ```bash
-python test_notebooks.py -n Infer-01-Setup.ipynb -v
+python test_notebooks.py -n Infer-01-Setup-CSharp.ipynb -v
 ```
 
 ### Options

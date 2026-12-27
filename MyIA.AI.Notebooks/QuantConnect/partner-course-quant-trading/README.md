@@ -245,7 +245,7 @@ Il imite son teacher momentum sans le dépasser : l'approche par actions ne bat 
 | Projet QC Cloud | Cloud ID | Modèle source | Description |
 |-----------------|----------|-------------|-------------|
 | **HAR-RV-Kelly** | 31456164 | M12 HAR-RV-J | Prévision de vol -> sizing Kelly 1/4 sur SPY/EFA/EEM/TLT/GLD/DBC |
-| **Vol-GARCH-Target** | 31456084 | GARCH(1,1) baseline | Vol-targeting 15 % annualisé (référence pour M12) |
+| **Vol-GARCH-Target** | 31456084 | GARCH(1,1) baseline | Vol-targeting 10 % annualisé (référence pour M12) |
 | **Vol-Ensemble-Conservative** | 31456204 | Ensemble M12+M15 | Pondération inverse-vol + cap de levier |
 
 Ces projets sont disponibles dans `../projects/`. Ils reprennent des modèles retirés depuis

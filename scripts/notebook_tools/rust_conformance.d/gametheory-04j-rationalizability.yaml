@@ -9,11 +9,11 @@
       reference: python
       sides:
         python:
-          cell: 2
+          cell: 1
           pattern: "(numpy 2\\.5\\.4 \\| nashpy 0\\.0\\.43)"
           transform: "text"
         rust:
-          cell: 2
+          cell: 1
           absent: "numpy 2.5.4"
     - id: rust_runtime
       description: "Cellule 2 : dépendance HiGHS affichée ; absence correspondante côté Python"
@@ -21,10 +21,10 @@
       reference: rust
       sides:
         python:
-          cell: 2
+          cell: 1
           absent: "HiGHS 2.4.0"
         rust:
-          cell: 2
+          cell: 1
           pattern: "(HiGHS 2\\.4\\.0)"
           transform: "text"
     - id: ecart_a_ligne
@@ -33,11 +33,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: "A - B \\(ecart par colonne\\) : \\[(-?\\d+\\.)"
           transform: "float"
         rust:
-          cell: 4
+          cell: 3
           pattern: "A - B \\(ecart par colonne\\) : \\[(-?\\d+\\.0)"
           transform: "float"
     - id: ecart_a_colonne
@@ -46,11 +46,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: "A - B \\(ecart par colonne\\) : \\[-?\\d+\\.\\s*(-?\\d+\\.)"
           transform: "float"
         rust:
-          cell: 4
+          cell: 3
           pattern: "A - B \\(ecart par colonne\\) : \\[-?\\d+\\.0, (-?\\d+\\.0)"
           transform: "float"
     - id: ecart_c_ligne
@@ -59,11 +59,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: "C - B \\(ecart par colonne\\) : \\[\\s*(-?\\d+\\.)"
           transform: "float"
         rust:
-          cell: 4
+          cell: 3
           pattern: "C - B \\(ecart par colonne\\) : \\[(-?\\d+\\.0)"
           transform: "float"
     - id: ecart_c_colonne
@@ -72,11 +72,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: "C - B \\(ecart par colonne\\) : \\[\\s*-?\\d+\\.\\s*(-?\\d+\\.)"
           transform: "float"
         rust:
-          cell: 4
+          cell: 3
           pattern: "C - B \\(ecart par colonne\\) : \\[-?\\d+\\.0, (-?\\d+\\.0)"
           transform: "float"
     - id: marge_table58
@@ -85,11 +85,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: "marge minimale sur B : ([\\d.]+)"
           transform: "float"
         rust:
-          cell: 4
+          cell: 3
           pattern: "marge minimale sur B : ([\\d.]+)"
           transform: "float"
     - id: pearce_a_best_response
@@ -98,11 +98,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*A\\s+\\|\\s+([-\\d.]+)\\s+\\|"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*A\\s+\\|\\s+([-\\d.]+)\\s+\\|"
           transform: "float"
     - id: pearce_a_mixed_dominance
@@ -111,11 +111,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*A\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*A\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
           transform: "float"
     - id: pearce_b_best_response
@@ -124,11 +124,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*B\\s+\\|\\s+([-\\d.]+)\\s+\\|"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*B\\s+\\|\\s+([-\\d.]+)\\s+\\|"
           transform: "float"
     - id: pearce_b_mixed_dominance
@@ -137,11 +137,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*B\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*B\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
           transform: "float"
     - id: pearce_c_best_response
@@ -150,11 +150,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*C\\s+\\|\\s+([-\\d.]+)\\s+\\|"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*C\\s+\\|\\s+([-\\d.]+)\\s+\\|"
           transform: "float"
     - id: pearce_c_mixed_dominance
@@ -163,11 +163,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*C\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "(?m)^\\s*C\\s+\\|\\s+[-\\d.]+\\s+\\|\\s+(?:False|True|false|true)\\s+\\|\\s+([-\\d.]+)"
           transform: "float"
     - id: pearce_witness_1
@@ -176,11 +176,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "\\[([\\d.]+)"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "\\[([\\d.]+)"
           transform: "float"
     - id: pearce_witness_2
@@ -189,11 +189,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "\\[\\d+\\.\\d*\\s+([\\d.]+)"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "\\[\\d+\\.\\d*\\s+([\\d.]+)"
           transform: "float"
     - id: pearce_witness_3
@@ -202,11 +202,11 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: "\\[\\d+\\.\\d*\\s+\\d+\\.\\d*\\s+([\\d.]+)"
           transform: "float"
         rust:
-          cell: 7
+          cell: 6
           pattern: "\\[\\d+\\.\\d*\\s+\\d+\\.\\d*\\s+([\\d.]+)"
           transform: "float"
     - id: idsds_trace
@@ -215,11 +215,11 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 9
           pattern: "\\A(.*?)(?:<Figure size|\\Z)"
           transform: "text"
         rust:
-          cell: 10
+          cell: 9
           pattern: "\\A(.*?)(?:<Figure size|\\Z)"
           transform: "text"
     - id: nash_profile
@@ -228,11 +228,11 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: "\\((A, D)\\)"
           transform: "text"
         rust:
-          cell: 12
+          cell: 11
           pattern: "\\((A, D)\\)"
           transform: "text"
     - id: exercise1
@@ -241,11 +241,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 14
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?s)^(.*)"
           transform: "text"
     - id: prisoners_dilemma
@@ -254,11 +254,11 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 16
           pattern: "(purge -> singleton = equilibre)"
           transform: "text"
         rust:
-          cell: 17
+          cell: 16
           pattern: "(purge -> singleton = equilibre)"
           transform: "text"
     - id: inclusion_battle_of_the_sexes
@@ -267,11 +267,11 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 16
           pattern: "(?m)^\\s*Battle of the Sexes\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
           transform: "text"
         rust:
-          cell: 17
+          cell: 16
           pattern: "(?m)^\\s*Battle of the Sexes\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
           transform: "text"
     - id: inclusion_chasse_au_cerf
@@ -280,11 +280,11 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 16
           pattern: "(?m)^\\s*Chasse au cerf\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
           transform: "text"
         rust:
-          cell: 17
+          cell: 16
           pattern: "(?m)^\\s*Chasse au cerf\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
           transform: "text"
     - id: inclusion_matching_pennies
@@ -293,11 +293,11 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 16
           pattern: "(?m)^\\s*Matching Pennies\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
           transform: "text"
         rust:
-          cell: 17
+          cell: 16
           pattern: "(?m)^\\s*Matching Pennies\\s+\\|[^\\n]*\\| ([^\\n]*inclusion stricte)"
           transform: "text"
     - id: exercise2
@@ -306,11 +306,11 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 19
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
-          cell: 20
+          cell: 19
           pattern: "(?s)^(.*)"
           transform: "text"
     - id: exercise3
@@ -319,10 +319,10 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 22
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
-          cell: 23
+          cell: 22
           pattern: "(?s)^(.*)"
           transform: "text"

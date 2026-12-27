@@ -184,6 +184,33 @@ else
   ko "controle positif : la copie mutee PASSE le dry-run (rc=0) -- regression NON detectee"
 fi
 
+# (c) controle final : une SOURCE portant un ExecStart NUMERIQUE doit faire
+# ECHOUER le dry-run. C'est le refus qui protege la pose : un ExecStart
+# numerique pose demarre l'unite avec un effectif que le wrapper refuse
+# (unite failed, 0 slot), ou -- avec un wrapper ancien -- sans plafond.
+# Fixture dediee : la meme, avec l'unite du runner qui porte `... start.sh 8`.
+mkdir -p "$TEST_DIR/persist_numeric"
+cp -r "$TEST_DIR/persist/." "$TEST_DIR/persist_numeric/"
+sed -i 's#^ExecStart=/bin/true$#ExecStart=/usr/local/bin/coursia-runner-start.sh 8#' \
+  "$TEST_DIR/persist_numeric/coursia-runner.service"
+DEPO_FAKE_NUM="$TEST_DIR/depo_numeric"
+mkdir -p "$DEPO_FAKE_NUM/scripts/ci/docker/linux-runner"
+ln -s "$TEST_DIR/persist_numeric" "$DEPO_FAKE_NUM/scripts/ci/docker/linux-runner/persist"
+
+rc_c="$(COURSIA_REPO_DIR="$DEPO_FAKE_NUM" run_case "$TEST_DIR/iso.sh" "$TEST_DIR/case_c" \
+  --machine po-2024 --dry-run)"
+if [ "$rc_c" != "0" ]; then
+  ok "(c) controle final : le dry-run REFUSE une source portant un ExecStart numerique (rc=$rc_c)"
+else
+  ko "(c) controle final : le dry-run a ACCEPTE la source numerique (rc=0) -- le controle ne mord pas"
+fi
+if grep -q 'ExecStart numerique' "$TEST_DIR/case_c.err"; then
+  ok "(c) le refus nomme la cause (ExecStart numerique)"
+else
+  ko "(c) le refus ne nomme pas la cause"
+  sed 's/^/      /' "$TEST_DIR/case_c.err"
+fi
+
 echo ""
 echo "==="
 PASS_COUNT="$(grep -c '^PASS' "$RESULTS" 2>/dev/null | tr -d '[:space:]')"

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 3b3f38df6fca660476d8d3b33a54db778c6c7727
+csharp_sha: 5987d5d8a564c8329b99adfd45c28c7712b3eaf2
+content_python_sha: 3daa242c328f203d7331a46169d6bffb82b4bc839b76500cf911e8c931d10a0c
+content_csharp_sha: 496c683968a6347af3506420d96a6fa037488dbea49e9caa3139347dde7bf17c
+reason: 'Renommage canonique #16231 des deux cotes (MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-{Python,CSharp}.ipynb)
+  et reecriture des referents par surface : deplacement symetrique, algorithmes, exercices
+  et sorties inchanges ; aucun contenu de cellule modifie.'
+audit_kind: manual

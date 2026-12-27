@@ -35,9 +35,9 @@
 #   la difference declaree (l'organe rend `confirmed`).
 - name: "ML-4.1 Convolution"
   family: ML
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb
+  python: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb
   measures:
     - id: conv_shape
       description: "Formes X (8, 8), K (3, 3), Y (6, 6) de la convolution valide (chiffres concatenes : 883366)"

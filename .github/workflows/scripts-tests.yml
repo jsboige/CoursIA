@@ -96,7 +96,7 @@ on:
       # #15058 ADK contracts (mirror of the push path above).
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/**'
       # #25201 : le refactor ADK a déplacé une suite de contrat hors Track2.
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/**'
+      - 'MyIA.AI.Notebooks/ML/OrchestrationAgents/**'
       # #17580 fallacy-detection snapshot guard (mirror of the push path above).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/data/**'
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/ontologies/**'
@@ -121,10 +121,10 @@ on:
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/app/fairness.py'
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
       - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
+      - 'MyIA.AI.Notebooks/ML/PythonDonnees/tests/**'
       # #32352 : temoins des lectures ancrees des sorties d'amont de la serie
       # 04-Vision (module partage dswa_amont.py).
-      - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests/**'
+      - 'MyIA.AI.Notebooks/ML/Vision/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GameTheory/gateway/**'
@@ -173,8 +173,8 @@ on:
       # ressort de la baseline : c'est un fichier genere, dont le generateur
       # est deja dans le filtre (remarque de #32460).
       - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
-      - 'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb'
-      - 'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de
@@ -203,6 +203,9 @@ on:
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/**'
       - 'MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/**'
+      - 'MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/**'
       - 'MyIA.AI.Notebooks/Probas/Causalite/**'
       # Le dossier gateway a quitte RL/ pour ML/ApprentissageParRenforcement/ :
       # le motif RL/gateway/** ne matchait plus rien (cibles 6 et 7).
@@ -1086,6 +1089,10 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/InvestmentPayoff-MidCaps/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Correlation/tests \
+            MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
             MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
@@ -1106,8 +1113,8 @@ jobs:
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
-            MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests \
-            MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/tests \
+            MyIA.AI.Notebooks/ML/PythonDonnees/tests \
+            MyIA.AI.Notebooks/ML/Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \
@@ -1467,7 +1474,7 @@ jobs:
 
   adk-contracts:
     name: ADK runtime contracts (18)
-    # #15058: #13572 makes 07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py
+    # #15058: #13572 makes ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py
     # (C1-C7, REAL ADK 2.8 runtime with a scripted LLM -- offline, no key, no
     # network) its measuring organ, but no CI job ran it: portage was
     # established by declaration, exactly what #13572's clause wanted to
@@ -1508,7 +1515,7 @@ jobs:
       # de pins (litellm, openai, google-adk, pydantic).
 
       - name: Install dependencies
-        # Exact pin chain of 07-Orchestration-d-Agents/requirements.txt (the verified
+        # Exact pin chain of ML/OrchestrationAgents/requirements.txt (the verified
         # compatibility chain, #13948): litellm 1.93.2 + openai 2.24.0 +
         # google-adk 2.8.0 + pydantic 2.12.5. Measured firsthand on a clean
         # venv with exactly these pins: 16/16 green in ~10 s, no conflicts.
@@ -1522,7 +1529,7 @@ jobs:
 
       - name: Run ADK runtime contracts
         run: |
-          pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py" --tb=short -q
+          pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py" --tb=short -q
 
       - name: Contracts collection floor (18)
         # Same two-signal semantics as the audit (455) / secrets (148) /
@@ -1534,14 +1541,14 @@ jobs:
         env:
           ADK_CONTRACTS_FLOOR: 18
         run: |
-          N=$(python -m pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/test_adk_runtime_contracts.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
+          N=$(python -m pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/utils/test_adk_runtime_contracts.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
           if [ -z "$N" ] || [ "$N" -eq 0 ]; then echo "::error::--collect-only returned no tests — the collection crashed (distinct from a coverage drop)."; exit 1; fi
           if [ "$N" -lt "$ADK_CONTRACTS_FLOOR" ]; then echo "::error::Coverage regression: $N tests collected, floor=$ADK_CONTRACTS_FLOOR. Removing a contract test is a contract change, not housekeeping."; exit 1; fi
           echo "OK: $N tests collected (floor=$ADK_CONTRACTS_FLOOR)."
 
       - name: Run provider default contracts
         # #20002: config/test_providers.py was run by NO CI leg -- the trigger
-        # above already fired on 07-Orchestration-d-Agents/**, so the surface existed
+        # above already fired on ML/OrchestrationAgents/**, so the surface existed
         # while the collection was silently missing. Host is this job, not the
         # shared scripts-tests list: test_providers.py imports only pytest +
         # pathlib + importlib.util, and config/providers.py only pydantic +
@@ -1555,7 +1562,7 @@ jobs:
         # compared the two (get_provider_config resolves `settings.<p>_model or
         # defaults["model"]`, and the fallback only shows on an empty env var).
         run: |
-          pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/config/test_providers.py" --tb=short -q
+          pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/config/test_providers.py" --tb=short -q
 
       - name: Providers collection floor (30)
         # Two-signal semantics, same as the contracts (18) floor above: 0
@@ -1571,10 +1578,33 @@ jobs:
         env:
           ADK_PROVIDERS_FLOOR: 30
         run: |
-          N=$(python -m pytest "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/config/test_providers.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
+          N=$(python -m pytest "MyIA.AI.Notebooks/ML/OrchestrationAgents/config/test_providers.py" --collect-only -q 2>/dev/null | tail -1 | grep -oE '[0-9]+ tests collected' | grep -oE '^[0-9]+')
           if [ -z "$N" ] || [ "$N" -eq 0 ]; then echo "::error::--collect-only returned no tests — the collection crashed (distinct from a coverage drop)."; exit 1; fi
           if [ "$N" -lt "$ADK_PROVIDERS_FLOOR" ]; then echo "::error::Coverage regression: $N tests collected, floor=$ADK_PROVIDERS_FLOOR."; exit 1; fi
           echo "OK: $N tests collected (floor=$ADK_PROVIDERS_FLOOR)."
+
+  # #34944 : attribution tests must still run when the shared CPU suite is
+  # delegated to lot/* branches. The audited hybrid route keeps GitHub-hosted
+  # execution by default and uses the ephemeral Linux pool only when the
+  # same-repository overflow switch is enabled.
+  lot-attribution-tests:
+    name: Lot attribution tests
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base != null) && vars.CI_HEAVY_IN_LOT == 'true'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check 'pytest>=8.0.0' 'PyYAML>=6.0.2'
+      - name: Run attribution and lot integration tests
+        run: >-
+          python -m pytest
+          scripts/ci/tests/test_lot_arbre.py
+          scripts/ci/tests/test_lot_reel.py
+          -q
 
   # #25510 : un lot rouge doit nommer SA PR. Ce job rejoue les seules
   # verifications rouges sur `main` seul, puis sur `main` + chaque PR du lot,

@@ -118,9 +118,11 @@ def test_une_entree_qui_n_est_ni_liste_ni_chaine_est_refusee():
         assert pbd.has_banner(blob) is False
 
 
-def test_le_jeu_du_garde_reste_aveugle_au_bootstrap_decouverte():
-    """Le bootstrap découverte n'porte AUCUNE signature du garde."""
-    assert pbd.has_banner(DECOUVERTE_LIGNES) is False
+def test_le_jeu_du_garde_flague_le_bootstrap_decouverte_apres_le_sweep():
+    """Apres le sweep #23530 (residu = 0), le jeu du garde couvre la
+    decouverte ; seul le jeu PROBE du stripper reste aveugle a celui-ci."""
+    assert pbd.has_banner(DECOUVERTE_LIGNES) is True
+    assert pbd.has_banner(DECOUVERTE_LIGNES, pbd.PROBE_SIGNATURES) is False
     assert pbd.has_discovery_variant(DECOUVERTE_LIGNES) is True
 
 
@@ -143,15 +145,19 @@ def test_has_banner_accepte_un_jeu_de_signatures_explicite():
     assert pbd.has_banner(blob, ("marqueur-maison",)) is True
 
 
-def test_les_ensembles_de_signatures_sont_disjoints():
-    """Le jeu du garde et celui de la découverte ne se recoupent pas."""
-    assert pbd.BANNER_SIGNATURES == ("probeAddresses", "probingAddresses",
-                                     "loadDotnetInteractiveApi")
+def test_le_jeu_du_garde_est_l_union_des_deux_variantes():
+    """Apres le sweep #23530 (residu discovery = 0), le garde couvre les deux
+    variantes ; le stripper probe seul garde son jeu restreint."""
+    assert pbd.PROBE_SIGNATURES == ("probeAddresses", "probingAddresses",
+                                    "loadDotnetInteractiveApi")
     assert pbd.DISCOVERY_VARIANT_SIGNATURES == ("dotnet-interactive-this-cell",)
-    assert not set(pbd.BANNER_SIGNATURES) & set(pbd.DISCOVERY_VARIANT_SIGNATURES)
+    assert not set(pbd.PROBE_SIGNATURES) & set(pbd.DISCOVERY_VARIANT_SIGNATURES)
+    assert pbd.BANNER_SIGNATURES == (
+        pbd.PROBE_SIGNATURES + pbd.DISCOVERY_VARIANT_SIGNATURES)
     assert pbd.VARIANTS["probe"] == pbd.BANNER_SIGNATURES
     assert pbd.VARIANTS["discovery"] == pbd.DISCOVERY_VARIANT_SIGNATURES
-    assert pbd.VARIANTS["both"] == pbd.BANNER_SIGNATURES + pbd.DISCOVERY_VARIANT_SIGNATURES
+    assert pbd.VARIANTS["both"] == (
+        pbd.PROBE_SIGNATURES + pbd.DISCOVERY_VARIANT_SIGNATURES)
 
 
 # --- La TABLE des variantes — `variant_steps`
@@ -574,7 +580,8 @@ def test_l_organe_expose_les_noms_extraits():
     """Les noms historiques restent accessibles depuis l'organe."""
     for nom in NOMS_DEPLACES:
         assert hasattr(spb, nom), nom
-    for nom in ("BANNER_SIGNATURES", "DISCOVERY_VARIANT_SIGNATURES", "VARIANTS"):
+    for nom in ("BANNER_SIGNATURES", "DISCOVERY_VARIANT_SIGNATURES",
+                "PROBE_SIGNATURES", "VARIANTS"):
         assert hasattr(spb, nom), nom
 
 
@@ -584,6 +591,7 @@ def test_l_organe_expose_les_memes_objets_que_le_module():
         assert getattr(spb, nom) is getattr(pbd, nom), nom
     assert spb.BANNER_SIGNATURES is pbd.BANNER_SIGNATURES
     assert spb.DISCOVERY_VARIANT_SIGNATURES is pbd.DISCOVERY_VARIANT_SIGNATURES
+    assert spb.PROBE_SIGNATURES is pbd.PROBE_SIGNATURES
     assert spb.VARIANTS is pbd.VARIANTS
     assert spb.variant_steps is pbd.variant_steps
 
@@ -607,7 +615,8 @@ def test_l_organe_ne_redefinit_plus_les_constantes_deplacees():
             for cible in n.targets:
                 if isinstance(cible, ast.Name):
                     assignes.add(cible.id)
-    for nom in ("BANNER_SIGNATURES", "DISCOVERY_VARIANT_SIGNATURES", "VARIANTS"):
+    for nom in ("BANNER_SIGNATURES", "DISCOVERY_VARIANT_SIGNATURES",
+                "PROBE_SIGNATURES", "VARIANTS"):
         assert nom not in assignes, nom
 
 

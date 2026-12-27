@@ -2397,8 +2397,9 @@ def _seat_manifest(
     languages: list[str] | None = None,
     libraries: list[dict] | None = None,
     allowlist: list[dict] | None = None,
+    series: str | list[str] = SEAT_SERIES,
 ) -> clv.Manifest:
-    seat: dict = {"id": "siege-demo", "series": SEAT_SERIES, "facts": facts}
+    seat: dict = {"id": "siege-demo", "series": series, "facts": facts}
     if languages is not None:
         seat["languages"] = languages
     path = tmp_path / "manifest.json"
@@ -2595,6 +2596,33 @@ def test_le_siege_sans_langage_couvre_la_serie_entiere_mais_jamais_une_autre(tmp
     assert clv.seat_advisories(other, _csharp([]), manifest) == []
 
 
+def test_un_siege_a_plusieurs_series_couvre_chacune_d_elles(tmp_path):
+    """Un siege .NET commun a des sous-series disjointes (#17417).
+
+    `series` en liste couvre chaque prefixe a la frontiere d'un segment ;
+    un carnet hors de toutes les series listees reste hors du siege.
+    """
+    series = ["ML/Vision", "ML/PythonDonnees"]
+    manifest = _seat_manifest(
+        tmp_path, facts=_runtime_facts(), languages=["C#"], series=series,
+    )
+    assert manifest.seats[0].series == ("ML/Vision", "ML/PythonDonnees")
+    for covered in (
+        "MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-CSharp.ipynb",
+    ):
+        assert clv.seats_for_notebook(manifest, covered, _csharp([BANNER])) == manifest.seats
+    for uncovered in (
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06-DQN-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/VisionPlus/CV-01-Conv-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-CSharp.ipynb",
+    ):
+        assert clv.seats_for_notebook(manifest, uncovered, _csharp([BANNER])) == []
+    # La sonde du siege (resolution des canoniques) reste un carnet fictif
+    # de la premiere serie declaree.
+    assert clv._seat_probe(manifest.seats[0]) == "ML/Vision/__siege__.ipynb"
+
+
 def test_sur_le_corpus_le_siege_couvre_exactement_les_carnets_csharp_de_sa_serie():
     """L'invariant qui fond la borne de langage, mesure sur le depot."""
     manifest = clv.load_manifest(MANIFEST_PATH)
@@ -2602,7 +2630,7 @@ def test_sur_le_corpus_le_siege_couvre_exactement_les_carnets_csharp_de_sa_serie
     covered, csharp = [], []
     for notebook in clv.tracked_notebooks(REPO_ROOT):
         relative = clv._relative_to_repo(notebook, REPO_ROOT)
-        if not clv._series_covers(seat.series, relative):
+        if not clv._seat_covers(seat, relative):
             continue
         payload = clv.payload_from_file(notebook)
         if payload is None:
@@ -3071,7 +3099,7 @@ def test_un_expected_qui_n_est_pas_une_version_est_refuse(tmp_path):
 
 def test_un_siege_sans_fait_ni_serie_n_est_pas_un_verrou(tmp_path):
     manifest = _seat_manifest(tmp_path, facts=[])
-    manifest.seats[0].series = ""
+    manifest.seats[0].series = ()
     errors = clv.seat_errors(manifest, clv.CanonicalResolver(manifest, tmp_path))
     assert any("aucune `series` declaree" in item for item in errors)
     assert any("aucun fait declare" in item for item in errors)
@@ -3085,6 +3113,15 @@ def test_une_section_seats_mal_formee_est_une_erreur_nommee(tmp_path):
             {"seats": [{"id": "x", "series": "ML", "languages": "C#", "facts": []}]},
             "`languages` est une liste",
         ),
+        (
+            {"seats": [{"id": "x", "series": ["ML", 3], "facts": []}]},
+            "`series` est une chaine ou une liste",
+        ),
+        (
+            {"seats": [{"id": "x", "series": ["ML", "  "], "facts": []}]},
+            "`series` est une chaine ou une liste",
+        ),
+        ({"seats": [{"id": "x", "series": 3, "facts": []}]}, "`series` est une chaine ou une liste"),
     ):
         path = tmp_path / "manifest.json"
         path.write_text(
@@ -3110,7 +3147,14 @@ def test_le_manifeste_livre_verrouille_le_poste_dotnet_des_carnets_ml():
     """L'acceptance 1 de #29157 : un manifeste versionne des versions attendues."""
     manifest = clv.load_manifest(MANIFEST_PATH)
     seat = next(item for item in manifest.seats if item.id == "ml-datascience-dotnet")
-    assert seat.series == "ML/DataScienceWithAgents"
+    # #17417 : l'eclatement de DataScienceWithAgents a disperse la serie en
+    # sous-series qui partagent le meme poste .NET -- le siege declare
+    # plusieurs prefixes de serie, le hub restant couvert jusqu'a sa
+    # disparition (chapitres 02/03 reportes en PR fille).
+    assert seat.series == (
+        "ML/PythonDonnees", "ML/Vision", "ML/AgentsDonnees",
+        "ML/OrchestrationAgents", "ML/DataScienceWithAgents",
+    )
     # La serie compte des carnets Python executes sur un autre poste : le
     # siege ne juge que les carnets de kernel C#.
     assert seat.languages == ["C#"]

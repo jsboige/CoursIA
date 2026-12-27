@@ -1,0 +1,180 @@
+# Conformité différentielle de SignalProcessing-03-Quantification (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c1: bannière d'environnement (versions) côté Python, non mesurée
+#   - c4: figure côté Python, aucune ligne chiffrée à comparer
+#   - c7: figure côté Python, aucune ligne chiffrée à comparer
+#   - c13: figure côté Python, 6 ligne(s) de son texte mesurée(s)
+- name: "SignalProcessing-03-Quantification"
+  family: "SciencesCalcul/Informatique/SignalProcessing"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-Rust.ipynb
+  measures:
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_n
+      description: "« n = » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^n\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n\\ \\|\\ SNR\\ mesuré\\ \\|\\ SNR\\ théorique\\ \\(6\\.02n\\+1\\.76\\)\\ \\|\\ écart)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n\\ \\|\\ SNR\\ mesuré\\ \\|\\ SNR\\ théorique\\ \\(6\\.02n\\+1\\.76\\)\\ \\|\\ écart)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(n\\ \\|\\ SNR\\ mesuré\\ \\|\\ SNR\\ théorique\\ \\(6\\.02n\\+1\\.76\\)\\ \\|\\ écart)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\|\\ \\ \\ \\ 24\\.19\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 25\\.84\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-1\\.65\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(4\\ \\|\\ \\ \\ \\ 24\\.19\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 25\\.84\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-1\\.65\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c13_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\|\\ \\ \\ \\ 29\\.53\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 31\\.86\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-2\\.33\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(5\\ \\|\\ \\ \\ \\ 29\\.53\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 31\\.86\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-2\\.33\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c13_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\|\\ \\ \\ \\ 35\\.68\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 37\\.88\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-2\\.20\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(6\\ \\|\\ \\ \\ \\ 35\\.68\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 37\\.88\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-2\\.20\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c13_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\|\\ \\ \\ \\ 47\\.30\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 49\\.92\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-2\\.62\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(8\\ \\|\\ \\ \\ \\ 47\\.30\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 49\\.92\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\-2\\.62\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c13_fig6
+      description: "Ligne 6 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\|\\ \\ \\ \\ 63\\.40\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 61\\.96\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\+1\\.44\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(10\\ \\|\\ \\ \\ \\ 63\\.40\\ \\ \\|\\ \\ \\ \\ \\ \\ \\ \\ \\ 61\\.96\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ \\ \\+1\\.44\\ dB)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 13 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_la_tension
+      description: "« La tension : » de la cellule 16, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^La\\ tension\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^La\\ tension\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^La\\ tension\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text

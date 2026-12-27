@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: 0d510f2ab5e2ec144c8bfb5b3cdd97e8d8da272d
+content_python_sha: 8d247a50cefa530ded7e25f06b55f1c89ab066dc3768b027bfe81113b6db54be
+rust_sha: 15a81846aba7837ea29b7c28d86f2519b95bc430
+content_rust_sha: 34581a87f71b36e5b4c76597aec7d75021fe2bc87293ce55f58fd2932de4186e
+reason: 'Relecture des deux côtés pour #34486 (See #17692), les deux carnets ont bougé.
+  Python : les tours 11 à 50 et le plus grand multiplicateur de poids (61,7) sont
+  affichés, le texte suit ces sorties ; l''aire des points croît comme la racine du
+  multiplicateur. Rust : la fenêtre lue devient 0,26-0,29 jusqu''au tour 10, dernier
+  affiché ; la question de vérification ne cite plus de nombre, ce carnet ne calculant
+  pas de multiplicateur maximal. Valeurs différentes d''un côté à l''autre : découpages
+  différents, déjà déclaré.'
+audit_kind: manual

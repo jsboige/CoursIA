@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 263985d75bcf62ee1ed4fb50e3af07a452055c82
+csharp_sha: fb50fda06035654d79ef89484eaf3d96cb1f41ec
+content_python_sha: 5efc71ee9268168cf3fe41fd1ad601e54928e441007d783bc77a7adea180b627
+content_csharp_sha: 1eedc362de2b9e44c0e6a2d32028504d2f9ab12731e242c551c41ae241afd29f
+rust_sha: e6bf549e0354a1dac5983c310fe9738383b90ee2
+content_rust_sha: e00fb7175ce071d9cb5c67bf9984306b046f296147707961d8d1f3c156d3b553
+reason: 'Fusion de main dans #33726 (geste C, #17417) : la paire passe de DataScienceWithAgents/04-Vision
+  a ML/Vision. Seuls des liens relatifs changent dans les trois carnets (famille parente,
+  prerequis 03-Deep-Learning, renvoi Scattering), plus le chemin du chargeur partage
+  cote C# ; formules, code et sorties numeriques inchanges.'
+audit_kind: manual

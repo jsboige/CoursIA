@@ -104,6 +104,7 @@ class ProofAgentGroupChat:
         self.state = state
         self.use_sk = use_sk and SK_AVAILABLE
         self.history = []
+        self.proof_candidate = None  # Texte extrait, encore non vérifié par Lean.
         self._proof_tactics_found = []  # Track tactics found across iterations
 
     def run(self, initial_message: str, verbose: bool = True) -> str:
@@ -115,9 +116,9 @@ class ProofAgentGroupChat:
             nest_asyncio.apply()
             try:
                 loop = asyncio.get_event_loop()
-                return loop.run_until_complete(self._run_sk(initial_message, verbose))
             except RuntimeError:
                 return asyncio.run(self._run_sk(initial_message, verbose))
+            return loop.run_until_complete(self._run_sk(initial_message, verbose))
         else:
             # Mode simulation - sync
             return self._run_fallback(initial_message, verbose)
@@ -145,12 +146,12 @@ class ProofAgentGroupChat:
         chat_history = ChatHistory()
         chat_history.add_user_message(initial_message)
         failed_turns = 0
+        attempted_turns = 0
 
         current_message = initial_message
         agent_order = ["SearchAgent", "TacticAgent", "VerifierAgent", "CriticAgent", "CoordinatorAgent"]
 
         for i in range(self.state.max_iterations):
-            self.state.iteration = i + 1
             self.state.increment_iteration()
             iter_start = datetime.now()
 
@@ -172,6 +173,7 @@ class ProofAgentGroupChat:
                 print(f"{'─' * 70}")
 
             # Invoquer l'agent SK de maniere asynchrone
+            attempted_turns += 1
             try:
                 response_text = ""
 
@@ -185,6 +187,12 @@ class ProofAgentGroupChat:
                             if hasattr(item, 'text'):
                                 response_text += item.text
 
+                # La facade peut transmettre cette erreur sous forme de texte,
+                # plutot que lever une exception. Ne pas l'ajouter au dialogue.
+                if response_text.strip().startswith(
+                    "[Error: The model returned an empty response"
+                ):
+                    raise RuntimeError(response_text.strip())
                 if not response_text:
                     response_text = f"[{agent_name}] Pas de reponse"
 
@@ -237,12 +245,11 @@ class ProofAgentGroupChat:
 
             current_message = response_text
 
-        # Un fournisseur qui refuse chaque tour (cle desactivee, quota epuise) ne
-        # doit pas se lire comme une session terminee : la cellule echoue.
-        if failed_turns == self.state.iteration_count:
+        # Une session dont tous les appels ont echoue ne doit pas se lire
+        # comme une conversation achevee, meme si aucun diagnostic n'a ete affiche.
+        if attempted_turns and failed_turns == attempted_turns:
             raise RuntimeError(
-                f"aucun tour n'a repondu : le fournisseur LLM a refuse les {failed_turns} appels "
-                "(voir la premiere trace ci-dessus)"
+                f"aucun tour n'a repondu : les {failed_turns} appels de l'agent ont echoue"
             )
         if verbose:
             print("\n" + "=" * 70)
@@ -285,16 +292,11 @@ class ProofAgentGroupChat:
                     self._proof_tactics_found.append(tactic_name)
                     self.state.tactics_history.append(response[:100])
 
-        # Detection de preuve complète (audit #17357, constats 1-3) :
-        # ANTI-ARTEFACT -- une preuve n'est déclarée complète que si
-        # l'extraction retient un énoncé COMPLET : "theorem ... := by
-        # <tactique>" avec au moins un token après by, ou une forme terminale
-        # ":= <tactique>" (ex. rfl). Les signaux verbaux ("verified", "preuve
-        # réussie"...), un bloc tronqué à ":= by" ou un nom de tactique isolé
-        # ("rfl", "exact") ne suffisent plus : jamais de faux "Success: True"
-        # sur un artefact de parsing.
+        # Extraction d'une proposition de preuve : la forme syntaxique seule
+        # ne permet pas de conclure que Lean l'accepte. Les signaux verbaux et
+        # les blocs tronqués à ":= by" ne constituent même pas une proposition.
 
-        # Extraction validée : parcourir TOUS les blocs de code de la réponse
+        # Extraction syntaxique : parcourir TOUS les blocs de code de la réponse
         # (le modèle énonce souvent le théorème dans un premier bloc et la
         # preuve complète dans un second) et retenir le premier énoncé complet.
         validated_proof = None
@@ -322,10 +324,10 @@ class ProofAgentGroupChat:
                         break
 
         if validated_proof is not None:
-            self.state.phase = ProofPhase.COMPLETE
-            self.state.final_proof = validated_proof
-        # Sinon : signaux insuffisants -- la boucle multi-agents continue,
-        # l'echec d'extraction n'est jamais maquille en succes.
+            # Une extraction syntaxique ne démontre ni la validité Lean ni
+            # l'identité avec le théorème demandé : conserver la proposition
+            # sans modifier l'état de vérification ou la preuve finale.
+            self.proof_candidate = validated_proof
 
         # Detection de delegation
         delegate_patterns = [

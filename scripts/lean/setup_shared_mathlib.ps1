@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Mutualise les checkouts Mathlib des projets Lean du depot via NTFS junctions.
 
@@ -953,7 +953,10 @@ function Invoke-Verify {
         $base = $baselineMap[$m.RelPath]
         $cur  = $currentMap[$m.RelPath]
         if ($null -eq $base) {
-            Write-Host ("  {0,-70} {1} -> {2}  (lac absent de la baseline, skip)" -f $m.RelPath, '?', ($cur ?? '?'))
+            # Pas de `??` ici : le fichier doit rester lisible par l'analyseur de
+            # Windows PowerShell 5.1 (#33050), meme s'il s'execute sous PowerShell 7.
+            $shown = if ($null -eq $cur) { '?' } else { $cur }
+            Write-Host ("  {0,-70} {1} -> {2}  (lac absent de la baseline, skip)" -f $m.RelPath, '?', $shown)
             continue
         }
         if ($null -eq $cur) {

@@ -22,7 +22,7 @@ grille à 10 points ; elle est déroulée ici.
    lecture ensembliste : Veit, Wilber & Belongie, *Residual Networks Behave
    Like Ensembles of Relatively Shallow Networks*, arXiv:1605.06431 (2016).
    Le contenu digéré est **notre propre notebook**
-   `DataScienceWithAgents/04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb`
+   `Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb`
    (§3 : mesure du facteur ≈ 0,4/bloc ; §6 : plain 43,1 % vs prenorm 58,4 %
    d'accuracy pairwise sur 3 graines).
 3. **Nouveauté réelle.** Premier module du lake (et du dépôt, grep vain) à

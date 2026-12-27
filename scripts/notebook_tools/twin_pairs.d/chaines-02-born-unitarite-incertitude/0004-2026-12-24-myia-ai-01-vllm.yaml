@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-ai-01:vllm
+python_sha: a3fa4ff7df797bde4033d5048d63ae6cb4244673
+csharp_sha: c253739ed02c29ce6092e06da6e2e16506a5031f
+content_python_sha: 07be60bc58267404d56012a85614e2e966c2ed5a8609b7d7211f58cf1dbc9645
+content_csharp_sha: 3021a57bf840626009b68877a52e15d70e3652a17c4ee490015fc7a83f9d0b5d
+rust_sha: 7b0cb00bdfc3512127f3d6d744cef194115c881c
+content_rust_sha: d03191a6876f6008a483ab4642e00d0405298a3090c266e22aa6ac0038eb6369
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Chaines-02-Born-Unitarite-Incertitude-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 6581fbcf3263
+  / contenu 186d012b478b (attestation scripts/notebook_tools/twin_pairs.d/chaines-02-born-unitarite-incertitude/0003-2026-12-23-myia-po-2027-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

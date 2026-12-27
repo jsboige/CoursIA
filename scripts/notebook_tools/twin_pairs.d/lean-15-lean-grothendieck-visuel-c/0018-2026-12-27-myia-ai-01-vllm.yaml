@@ -1,0 +1,16 @@
+date: '2026-12-27'
+by: myia-ai-01:vllm
+python_sha: 9520cce21a4510e281c7a3f0adb4d6caae9771ed
+csharp_sha: eef3762e61bfb837e647e457ac4fa4aacf715ce4
+content_python_sha: cede0919c42266db5dd36ac42e342e8a4f9c5a798f47efe6f5a2fba3ea904ae5
+content_csharp_sha: 845ad863231ed61fe47e36ee6f0ee1d9b12575d8888d3ca9c35be9eb86a9d6ee
+reason: 'Attestation ecrite apres le commit de fusion 690499edba1 (origin/main 86795e24ec1
+  dans la branche du lot 14). Cotes Python et C#, cellule 36 (tableau de la section
+  9) : ligne du mouvement 4 inchangee depuis 0016 (renvoi Serre100/09 renomme, lot
+  14 de #34916) ; lignes des mouvements 2 et 3 recues de main (dossier Grothendieck
+  devenu SciencesCalcul/Mathematiques/Grothendieck), comme les cellules 0, 40 et 43.
+  Fusion au niveau JSON depuis les etapes base, ours et theirs de l index : chaque
+  ligne prend le cote qui l a modifiee, les 9 autres lignes sont identiques des trois
+  cotes, 0 cellule de code changee, sorties non touchees. Texte de la cellule 36 identique
+  des deux cotes ; tous les liens de la cellule resolvent a HEAD.'
+audit_kind: manual

@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: 68cb1166fc4df2ff3cb9fbce88337f4a2332f064
+content_python_sha: 9bd152d5f4064c10ec38c966ef41467e44f0ee85b7211d52b1d123ba25bf9dc0
+rust_sha: 81d90db738088c21aec4f50cb03ce26d81d7d08b
+content_rust_sha: 0ebd58741adc0182e7f700f9fcfd93776c9a841b3857c3ea2a896daac0e66e6c
+reason: 'cote Python : cellules 0 et 49 ; cote Rust : cellule 49 ; markdown seuls,
+  renvois vers SERRE-27-pell-fermat-Python.ipynb et SERRE-28-inversion-mobius-phi-euler-Python.ipynb
+  repointes ; la cellule 0 du cote Rust ne portait pas le renvoi Serre 27 sur origin/main
+  (asymetrie de navigation preexistante, non touchee) ; derive deja presente sur origin/main
+  cote Python, non modifiee. Tranche Serre100 (#29533) : SymbolicAI/Lean/Serre100
+  -> SciencesCalcul/Mathematiques/Serre100. Les deux cotes relus cellule par cellule
+  contre origin/main (af45ff5028) : 0 cellule de code changee, sorties, execution_count,
+  metadonnees et autres cellules identiques a origin/main ; chaque renvoi repointe
+  resout a HEAD.'
+audit_kind: manual

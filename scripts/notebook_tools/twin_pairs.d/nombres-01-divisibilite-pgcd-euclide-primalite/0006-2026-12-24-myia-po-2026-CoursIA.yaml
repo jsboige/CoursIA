@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: e6d2d11a8aa8707c5b0555f76177d4469b775e60
+content_python_sha: 7c56cfa850e92053304dcadb858f4f261cd231f96d79c3f0b722af560073aa31
+rust_sha: 72e52253252b3ea4573bf2bd30e996b2e8d6e89c
+content_rust_sha: 742c664c9b5af91e9992e0ccca52b292d297fe81272d2fe27ca73906f026a321
+reason: 'cotes Python et Rust : cellules 0 et 40 seules changees, markdown, un renvoi
+  vers SERRE-28-inversion-mobius-phi-euler-Python.ipynb repointe dans chacune ; derive
+  deja presente sur origin/main, non modifiee. Tranche Serre100 (#29533) : SymbolicAI/Lean/Serre100
+  -> SciencesCalcul/Mathematiques/Serre100. Les deux cotes relus cellule par cellule
+  contre origin/main (af45ff5028) : 0 cellule de code changee, sorties, execution_count,
+  metadonnees et autres cellules identiques a origin/main ; chaque renvoi repointe
+  resout a HEAD.'
+audit_kind: manual

@@ -34,4 +34,4 @@ Un appariement automatique n'est pas équitable parce qu'il est automatique : il
 
 - [Audit d'équité — FAIRNESS.md](../../MyIA.AI.Notebooks/cross-series/matching-cv/docs/FAIRNESS.md) : la spécification du module `app.fairness`.
 - [Parcours — Le décideur face à un système d'IA](decideur.md) (pli P1) : que doit avoir mesuré celui qui signe.
-- [2.5c-Équité-Sous-Groupes](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb) : les remèdes d'équité (seuils par groupe, reweighting) et leurs coûts.
+- [MLC-05c-Équité-Sous-Groupes](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) : les remèdes d'équité (seuils par groupe, reweighting) et leurs coûts.

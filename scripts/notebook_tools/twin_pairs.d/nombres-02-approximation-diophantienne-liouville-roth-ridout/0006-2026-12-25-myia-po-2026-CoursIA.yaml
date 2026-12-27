@@ -1,0 +1,31 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA
+python_sha: 68cb1166fc4df2ff3cb9fbce88337f4a2332f064
+content_python_sha: 9bd152d5f4064c10ec38c966ef41467e44f0ee85b7211d52b1d123ba25bf9dc0
+rust_sha: 81d90db738088c21aec4f50cb03ce26d81d7d08b
+content_rust_sha: 0ebd58741adc0182e7f700f9fcfd93776c9a841b3857c3ea2a896daac0e66e6c
+reason: 'Re-attestation apres audit manuel de la derive de contenu causee sur main
+  par #34489 (commit 9dc80397785 : corrections du carnet Python), reprise par la fusion
+  de origin/main 68cdb6405c. SHAs identiques a l''attestation 0005 du 24/12, ecrite
+  apres la fusion de be3478535a qui contient deja #34489 ; cette entree apporte la
+  lecture des cellules corrigees, que la raison de 0005 ne decrit pas. Cote Python
+  : les 22 cellules changees par 9dc80397785 relues avant et apres (1, 2, 5, 6, 7,
+  11, 13, 14, 17, 21, 23, 24, 25, 27, 31, 32, 33, 36, 43, 46, 47, 49) ; le blob Python
+  de HEAD differe de celui de 9dc80397785 par les seuls renvois des cellules 0 et
+  49 (deplacement Serre100). Cote Rust : blob inchange par #34489 (dernier commit
+  56dafdf6bf, #34383), les 50 cellules relues. Les corrections de #34489 portent sur
+  des textes que le cote Rust portait deja : (a) 6.1, condition ln y >= B avec B =
+  2^E (1 + ln 3), colonne B / ln(10), 2^E jamais construit ; (b) paliers de E, e =
+  2 et e = 3 differents a n = 2 (6 et 9 de part et d''autre de 8) ; (c) quotients
+  partiels et quotient complet ; (d) records a la borne 10 000 reduites, 10946/6765
+  au rang k = 19 et 144/89 au rang k = 10, reduite intermediaire 311/99 ; (e) exposants
+  non bornes, q_n = 10^(n!) fraction deja irreductible, q_n^(n+1-d) < 2/c, troncature
+  1.99996 ; (f) fraction irreductible si pgcd(p, q) = 1 ; (g) t ne fixe pas la taille
+  de S. Ecarts de redaction entre les deux cotes, sans effet sur le sens, non touches
+  : renvoi NOMBRES-01 de la cellule Pour aller plus loin, section 4 en Python (modifie
+  par #34489) et section 5 en Rust, les deux exacts (irreductibilite demontree en
+  section 4, pgcd du balayage en section 5) ; cellule 31 Rust sans la phrase Posons
+  B ajoutee en Python ; cellule 36 Rust ecart maximal inferieur a 0.5 ; cellule 24
+  Rust affiche un () final. Registre entier a HEAD avant cette entree : 626 paires,
+  626 OK.'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 8c11597e5fd68a088409c98736f7d960687fc8b8
+csharp_sha: 68ef4497ac42a847a247e9741e1331bf9d724c1b
+content_python_sha: ec7a382456cfa89086892d80110945866a603c5bb8613e6330591b721bd63ead
+content_csharp_sha: cc57aa17e9020b9f72948bc4fad8494a6ff729cf6348cd8d6a3a0e7c9d2c3d90
+rust_sha: ce9c73714c163bab89ab05848fb3ae709183fdda
+content_rust_sha: 8a589af175884c4363f6fa58de832cc4a21263541f199a2ad69d1c32f8df7d0d
+reason: 'Fusion de main dans #33726 (geste C, #17417) : les memes renvois markdown
+  sont ajoutes aux jumeaux Python et C# (accretions 05b, 06b, 06c et sous-serie Scattering
+  de ML/Vision) ; code et sorties inchanges.'
+audit_kind: manual

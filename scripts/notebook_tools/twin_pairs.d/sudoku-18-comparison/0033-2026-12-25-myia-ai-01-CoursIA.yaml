@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: d47714110f4e62cdfc5714e41dbc65fabfc63449
+csharp_sha: 342fde5c85241dd7de0f6094230a912363d68260
+content_python_sha: 791c89d3ab2ce239b4a6eb4653b5ef902607717f2fbc7057b7e85cd301fc1bc4
+content_csharp_sha: 28f14e9529f1eced70d00d19e0c6ce174b6c7c06cf242e5f90b5595a09c0ee17
+reason: Les deux cotes perdent la meme phrase (OR-Tools presente comme le plus concis
+  et le plus performant), contredite par les temps mesures ; la phrase de remplacement
+  est identique des deux cotes, aucun code ni sortie ne change.
+audit_kind: manual

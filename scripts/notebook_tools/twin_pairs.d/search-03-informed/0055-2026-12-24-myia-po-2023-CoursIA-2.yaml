@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: 279973a8be100d78686520ed83481f33e75d6e26
+csharp_sha: 58067e4501110b9f426d8871a454caea9370712d
+content_python_sha: 0546846796d3fd26af6a97c2875d3ee66ada226f1dc8d61689a5fdfd20645252
+content_csharp_sha: 18779f91de962d82cb2a74660998d3814373a497bc0d38e44f4d83e844f34dd2
+rust_sha: 215cf8f28ab2969a2874820ec2c62155dc90f02b
+content_rust_sha: 83e1fe4abd9d43261348da5314490279f71b63118be58e512ac810ea1a66e39c
+reason: 'Re-attestation apres rebase sur origin/main : strip discovery reapplique
+  sur la nouvelle tete (sources et execution_count identiques, un seul output retire
+  cote C#, Rust inchange)'
+audit_kind: manual

@@ -38,14 +38,14 @@ papermill runner.ipynb output.ipynb
 | `main.py` | Research executor algorithm that runs embedded notebooks via MockQB |
 | `runner.ipynb` | Jupyter notebook runner for the research executor |
 | `research.ipynb` | Index des notebooks de recherche |
-| `research_asset_class_momentum.ipynb` | Asset class momentum research notebook |
-| `research_commodity_term_structure.ipynb` | Commodity term structure research notebook |
-| `research_defensive_etf_rotation.ipynb` | Defensive ETF rotation research notebook |
-| `research_long_short_harvest.ipynb` | Notebook de recherche long-short harvest |
-| `research_macro_factor_rotation.ipynb` | Macro factor rotation research notebook |
-| `research_piotroski_fscore.ipynb` | Piotroski F-score research notebook |
-| `research_puppies_of_dow.ipynb` | Puppies of the Dow research notebook |
-| `research_volatility_regime_ml.ipynb` | Volatility regime ML research notebook |
+| `QCExecutor-01-Asset-Class-Momentum-Python.ipynb` | Asset class momentum research notebook |
+| `QCExecutor-02-Commodity-Term-Structure-Python.ipynb` | Commodity term structure research notebook |
+| `QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb` | Defensive ETF rotation research notebook |
+| `QCExecutor-04-Long-Short-Harvest-Python.ipynb` | Notebook de recherche long-short harvest |
+| `QCExecutor-05-Macro-Factor-Rotation-Python.ipynb` | Macro factor rotation research notebook |
+| `QCExecutor-06-Piotroski-FScore-Python.ipynb` | Piotroski F-score research notebook |
+| `QCExecutor-07-Puppies-of-Dow-Python.ipynb` | Puppies of the Dow research notebook |
+| `QCExecutor-08-Volatility-Regime-ML-Python.ipynb` | Volatility regime ML research notebook |
 
 ## References
 
