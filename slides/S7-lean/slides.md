@@ -379,7 +379,7 @@ theorem sensitivity_theorem (f : BoolFunc n) (C : Circuit n) :
 - Resout une **conjecture ouverte depuis 30 ans**
 - Première preuve formelle en Lean 4 dans ce repo
 
-> **Notebook** : `Lean-12-Sensitivity-Theorem.ipynb` — 60 min
+> **Notebook** : `Lean-12-Sensitivity-Theorem-Lean-Python.ipynb` — 60 min
 
 ---
 layout: section

@@ -470,7 +470,7 @@ def format_report(results: list[dict]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# gh wiring for --apply (label + comment), mirrors scripts/base_not_main.py
+# gh wiring for --apply (label + comment), mirrors scripts/ci/base_not_main.py
 # ---------------------------------------------------------------------------
 
 def _gh_json(args: list[str]) -> object:

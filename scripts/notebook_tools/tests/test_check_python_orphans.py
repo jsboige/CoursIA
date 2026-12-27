@@ -725,11 +725,12 @@ def test_un_generateur_declare_dont_la_sortie_est_lue_est_du_support(tmp_path):
     rapport = _oversight(
         tmp_path, 'open("oversight-nim-llm-cache.json")', "Oversight")
     assert rapport["orphelins_total"] == 0
-    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt.
-    dossier = "MyIA.AI.Notebooks/GenAI/Security/Oversight"
+    # Ces chemins désignent l'arbre synthétique sous tmp_path, pas le dépôt :
+    # valeurs attendues d'une comparaison, pas des lectures du dépôt
+    # (la garde census_test_reads_outside_filter ne les signale plus, #34920).
     assert rapport["supports_declares"] == [
-        f"{dossier}/cles.py",
-        f"{dossier}/oversight_llm_cachegen.py",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/cles.py",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/oversight_llm_cachegen.py",
     ]
 
 
@@ -765,6 +766,19 @@ def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
         f"{projet}/main.py", f"{projet}/scripts/fairness_report.py"
     ]
     assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []
+
+
+def test_prevol_colab_documente_est_une_entree(tmp_path):
+    racine = _arbre(tmp_path)
+    dossier = "MyIA.AI.Notebooks/GenAI/shared/helpers"
+    _ecrire(racine, f"{dossier}/colab_preflight.py", "import genai_helpers")
+    _ecrire(racine, f"{dossier}/genai_helpers.py", "pass")
+    _ecrire(racine, f"{dossier}/autre.py", "pass")
+
+    rapport = cpo.analyser(racine, "GenAI")
+    assert f"{dossier}/colab_preflight.py" in rapport["entrees_applicatives"]
+    assert f"{dossier}/genai_helpers.py" in rapport["exposes"]
+    assert f"{dossier}/autre.py" in rapport["orphelins_non_couverts"]
 
 
 def test_lanceur_prover_documente_est_une_entree(tmp_path):

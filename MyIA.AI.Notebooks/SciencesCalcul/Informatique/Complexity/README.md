@@ -241,7 +241,7 @@ chez ses auteurs (`Conjecture.lean`, dépôt `physical-superintelligence/aaronso
 même pin Lean et Mathlib v4.33.0 que nos lacs) ; le carnet la lit, en mesure
 chaque maillon sur des fonctions jouets et la confronte au théorème de Huang
 du lac [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/), que développent
-[Lean-12](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb) et
+[Lean-12](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) et
 [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) :
 deux théorèmes miroirs sur le même cube. Aucun `lake build` n'est lancé.
 

@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2025:CoursIA
+python_sha: fc1a7f3fd80464a40a38b8b12bc592e03ea097b4
+csharp_sha: 5831ed7a517f7c592f0376eec94722af4080060d
+content_python_sha: 53b29622aa1e9a29142c580497c403c951fb09a8e2657631ec909bcc619b9359
+content_csharp_sha: 05622b417c8652613ee89d296f259843ebf1c6c3d3f78f2197533ca1666d5f37
+reason: 'Cote Python seul : liens et navigation markdown repointes vers InfoQuant-04
+  apres le deplacement du carnet voisin (#28905) ; aucune cellule de code ni sortie
+  modifiee, rien a porter cote C#.'
+audit_kind: manual

@@ -52,6 +52,7 @@ try:  # la grammaire de nom #5081 est UNIQUE et partagée : l'organe et ce
         LANG_SUFFIXES,
         _IPYNB_RE,
         index_key,
+        is_from_scratch_accretion,
         parse_name,
         strip_lang,
     )
@@ -60,6 +61,7 @@ except ImportError:  # pragma: no cover - même repli que l'organe
         LANG_SUFFIXES,
         _IPYNB_RE,
         index_key,
+        is_from_scratch_accretion,
         parse_name,
         strip_lang,
     )
@@ -283,11 +285,17 @@ def _strip_kernel_middle(stem: str) -> str:
 
 
 def _same_item_scan(a: str, b: str) -> bool:
-    """Meme item, suffixes de langue et de noyau tous retires (cf. §7)."""
+    """Meme item, suffixes de langue et de noyau tous retires (cf. §7).
+
+    L'accretion C# « from scratch » d'un carnet (`<parent>-From-Scratch-CSharp`,
+    #34786) compte pour son parent : elle partage sa position par construction.
+    """
     d_a, b_a = split_dir(a)
     d_b, b_b = split_dir(b)
     if d_a != d_b:
         return False
+    if is_from_scratch_accretion(b_a, b_b):
+        return True
     stem_a = _IPYNB_RE.sub("", b_a)
     stem_b = _IPYNB_RE.sub("", b_b)
     # 1. Lang suffix en fin de nom (composes inclus via strip iteratif).
@@ -503,9 +511,14 @@ def _accretion_of(path):
 
 
 def _same_render(a, b):
-    """Meme repertoire et meme stem delangue : deux rendus du MEME item (§7)."""
-    return (split_dir(a)[0] == split_dir(b)[0]
-            and strip_lang(split_dir(a)[1]).lower() == strip_lang(split_dir(b)[1]).lower())
+    """Meme repertoire et meme stem delangue : deux rendus du MEME item (§7).
+
+    L'accretion C# « from scratch » d'un carnet deja assis n'introduit ni lettre
+    ni numero : elle est lue comme son parent (#34786).
+    """
+    (d_a, b_a), (d_b, b_b) = split_dir(a), split_dir(b)
+    return d_a == d_b and (strip_lang(b_a).lower() == strip_lang(b_b).lower()
+                           or is_from_scratch_accretion(b_a, b_b))
 
 
 def _twin_in_base(path, base_files):

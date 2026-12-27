@@ -10,13 +10,13 @@
   ],
   "notebooks": [
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/06-operateurs-de-hecke-natif.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb"
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb"
   ],
   "notebook_tree": [
     {
@@ -54,7 +54,7 @@
       "decimal_path": "1.2.8.2",
       "depth": 3,
       "label_fr": "Monstrous Moonshine : l'invariant j et le monstre",
-      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -102,7 +102,7 @@
       "decimal_path": "1.2.8.8",
       "depth": 3,
       "label_fr": "BSD : le rang et le coefficient directeur",
-      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb"
     }
   ],
   "concepts": [
@@ -382,11 +382,11 @@
       "definition_en": "The notebook presents the j-invariant j = E₄³/Δ = q⁻¹ + 744 + 196884 q + … as a computed object and the Monster group through its irreducible representation dimensions; it confronts the coefficient 196884 with 196883 + 1. The historical story (Conway–Norton 1979, Borcherds) is quoted; the computations bear on truncated series and published dimension tables.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "61f4b77d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "db874e13"
         }
       ],
@@ -406,23 +406,23 @@
       "definition_en": "j = E₄³/Δ is holomorphic away from the cusp, with a simple pole at infinity: q⁻¹ + 744 + c₁q + c₂q² + … ; the constant 744 is a normalisation convention. The notebook builds j as the exact quotient of the Eisenstein series and the discriminant, inside the truncation setting.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "cf7fbe8c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "25e8a25f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "0b0a2539"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "5340bd6b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "ca9de1b5"
         }
       ],
@@ -443,15 +443,15 @@
       "definition_en": "The first coefficients of j decompose into positive integer combinations of irreducible Monster representation dimensions: 196884 = 196883 + 1, then 21493760 = 21296876 + 196883 + 1. The notebook enumerates these decompositions for c₁…c₃ and observes that c₄ resists; the general statement (Monstrous Moonshine, Borcherds 1992) is quoted, not proved.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "15aabfc8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "f53fd878"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "9e02e1b7"
         }
       ],
@@ -471,15 +471,15 @@
       "definition_en": "The coefficients c_n of j grow like e^{4π√n}: Rademacher (1938) gives an exact asymptotic equivalent. The notebook compares this growth with that of τ(n), which is polynomial (|τ(n)| ≤ d(n) n^{11/2}), and reads the ratio log c_n / n → 0: subexponential but much faster than τ.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "8a8900d9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "a1add3c1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "f7d4554a"
         }
       ],
@@ -499,19 +499,19 @@
       "definition_en": "Computed special values: j(i) = 1728 (zero of E₆ at the fixed point of S), the expression j = 256(1 − λ + λ²)³ / (λ²(1 − λ)²) through the λ function, and Ramanujan's near-integer e^{π√163} (Heegner). The computations use arbitrary-precision arithmetic; the near-integer property is observed at working precision, not explained.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "ea9f9581"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "519df839"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "9dfa55c5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/02-monstrous-moonshine-invariant-j.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
           "cell_id": "55340346"
         }
       ],
@@ -1633,15 +1633,15 @@
       "definition_en": "The notebook computes the elementary side of Birch–Swinnerton-Dyer for the curves 11a1 and 37a1: a_p = p + 1 − #E(𝔽_p), the Hasse bound, the affine points and the Euler partial product ∏_{p≤x} #E(𝔽_p)/p. It quotes theorem 1.1 of the openai/math family 386 manuscripts (19/12/2026, « raw research data », not peer-reviewed) and the « weak BSD » comparator; the notebook illustrates, it does not prove BSD.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "8b4fafd5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "b6f1a027"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "174d1f59"
         }
       ],
@@ -1661,11 +1661,11 @@
       "definition_en": "a_p = p + 1 − #E(𝔽_p) is computed for 11a1 (y² + y = x³ − x² − 10x − 20, discriminant −11⁵) and 37a1 (y² + y = x³ − x) by double histogram; the first prime of bad reduction is missing from the sequence. The observed sequences: 11a1 gives −2, −1, 1, −2, 4, −2, 0, −1, 0 on 2, 3, 5, 7, 13, 17, 19, 23, 29.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "78a7ab56"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "bc1eb259"
         }
       ],
@@ -1685,11 +1685,11 @@
       "definition_en": "The Hasse bound |a_p| ≤ 2√p is written integrally as a_p² ≤ 4p and gives zero violation on 429 good primes ≤ 3000 and 668 ≤ 5000 for both curves; the observed maxima of |a_p|/√p are 1.966 (11a1) and 1.993 (37a1). The theorem is quoted; the test is an exact check without floating point.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "5a92b6aa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "4c48c6ae"
         }
       ],
@@ -1709,11 +1709,11 @@
       "definition_en": "In the window |x| ≤ 10, |y| ≤ 20, 11a1 gives 2 affine points and 37a1 gives 10; the equation y² + y = f(x) is invariant under y ↦ −y − 1, so the points come in pairs. The notebook compares these counts and reads the symmetry.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "0f6d4515"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "98c0f3dd"
         }
       ],
@@ -1733,11 +1733,11 @@
       "definition_en": "The Euler partial product P(x) = ∏_{p≤x} #E(𝔽_p)/p is computed at x = 100, 1000, 3000: for 11a1, P(x)/log x ≈ 1.4 → 0.83 → 0.84; for 37a1 it stays near 6.6. These values illustrate the quoted ranks (0 and 1); they do not establish them.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "26a4341f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "9df48559"
         }
       ],
@@ -1757,11 +1757,11 @@
       "definition_en": "Theorem 1.1 of manuscript A states rank E(ℚ) = ord_{s=1} L(E,s); the « weak BSD » comparator names exactly the part proved — equality of orders, without the leading coefficient. The notebook restates both and what remains open.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "dadb9ba7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "6962f517"
         }
       ],
@@ -1781,15 +1781,15 @@
       "definition_en": "The Lean scope of the family 386 manuscripts is described in five items (rank, Sha, Sha for abelian varieties, …) with two exclusions; the notebook gives the file-by-file attribution and the resonance measured in the repository (no notebook addresses BSD before this one).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "172627b3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "8ce31967"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "5c0dfd2d"
         }
       ],
@@ -1809,11 +1809,11 @@
       "definition_en": "The conclusion keeps what the notebook computes (a_p, Hasse bound without violation, partial product), what it quotes (the 386 manuscripts and the weak BSD comparator) and points to neighbouring notebooks (Riemann200/17, 06 Hecke, 02 Moonshine).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "89cb8690"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/08-bsd-rang-et-coefficient-directeur.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-08-bsd-rang-et-coefficient-directeur-Python.ipynb",
           "cell_id": "b8a94d0d"
         }
       ],

@@ -7,10 +7,10 @@
 | Métrique | Valeur |
 |----------|--------|
 | Sharpe Ratio | **-0.323** |
-| CAGR | 1.234 % |
-| Max Drawdown | 11.300 % |
-| Gain net | +13.058 % (+15 019,88 $) |
-| PSR | 0.000 % |
+| CAGR | 1,2 % |
+| Max Drawdown | 11,3 % |
+| Rendement net rapporté | +13,1 % |
+| PSR | 0,0 % |
 | Ordres | 496 |
 | Jours tradables | 2 516 |
 | Période | 2015-01-01 → 2024-12-31 |
@@ -18,7 +18,9 @@
 Provenance : backtest QC Cloud, projet `41588496`, run
 `774046a861d016e219fff9211c4e5b7c`, exécuté sur une copie exacte du
 `main.py` de ce dépôt. La fenêtre fait partie de la mesure : un chiffre
-sans son code ni sa fenêtre ne vaut rien.
+sans son code ni sa fenêtre ne vaut rien. Le rapport MCP retourne aussi
+`netProfitAbsolute` ($15,019.88), qui ne se raccorde pas au rendement net
+rapporté ; seul le pourcentage est présenté comme rendement.
 
 ## Le code livré, sans embellissement
 

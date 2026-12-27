@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: 8a5c0ba943817fbc7fb7aada6c33d7252ab677b4
+csharp_sha: e206b70f4b9e7c4ef47cce0384375c9eb4a5edab
+content_python_sha: 4ded8924fb849287d22331861467ec4157bc0561d76afab3e771e209a3c4ea4d
+content_csharp_sha: 8e4f9e8c2a5baba4b691d5a6fab42d3efe195adb720006dde17ecfa1970c20fe
+reason: Attestation finale apres le commit de conservation du fichier notebook. L
+  unique changement pedagogique depuis l audit precedent est le marqueur Navigation
+  autour du lien existant vers le jumeau C#; les cellules de calcul et les sorties
+  des deux cotes restent inchangees (16 cellules de code executees chacune, zero erreur).
+  Aucun calcul ni resultat pedagogique ne change.
+audit_kind: manual

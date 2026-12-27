@@ -459,7 +459,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
           "title": "2.9 — Grokking : la généralisation qui arrive en retard",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -472,7 +472,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb",
           "title": "2.9c — Grokking : le diagramme de phases",
           "duration_minutes": 30,
           "kernel": "Python 3",

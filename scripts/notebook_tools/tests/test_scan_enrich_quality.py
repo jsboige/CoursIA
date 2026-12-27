@@ -411,6 +411,23 @@ class TestSolutionLeak:
         f = scan_solution_leak(cells)
         assert _cats(f) == {"SOLUTION_LEAK"} and f[0]["severity"] == "HIGH"
 
+    def test_python_raw_string_with_escaped_quote_does_not_hide_solution_leak(self):
+        src = r'''pattern = r"\""
+s = "x"
+exo1_self_zero = None
+theorem = exo1_self_zero
+sorry
+'''
+        compile(src, "<raw-string-scan-counterexample>", "exec")
+        cells = [
+            _md("### Exercice 1\n```lean\ntheorem exo1_self_zero : True := by\n"
+                "  exact True.intro\n```"),
+            _code(src),
+        ]
+        findings = scan_solution_leak(cells)
+        assert _cats(findings) == {"SOLUTION_LEAK"}
+        assert findings[0]["severity"] == "HIGH"
+
 
 # ---------------------------------------------------------------------------
 # Class (d): arithmetic

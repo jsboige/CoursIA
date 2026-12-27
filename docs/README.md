@@ -448,6 +448,7 @@ Preuves visuelles attachées à un chantier : elles ne vivent pas dans `transien
 | [captures/24171-point3/README.md](captures/24171-point3/README.md) | Relevé de composition **après correction** du deck `06-apprentissage` (point 3 de #24171) — 7 diapositives corrigées, 0 élément hors canvas sur 124, marges sous canvas mesurées, et le résidu à douze diapositives que la compression ne peut plus lever |
 | [captures/27751/README.md](captures/27751/README.md) | Preuve **visuelle** de la correction CSS qui retire le cadre vide de 150 px des vignettes de listing sans image (#10921, PR #27751) — deux copies du même site rendu servies en HTTP (avant/après), captures navigateur de la page de listing `Search` : 56 placeholders visibles sur 56 avant, **0** après, 56 cartes et leurs titres intacts dans les deux cas |
 | [captures/31407-vignettes-sudoku/README.md](captures/31407-vignettes-sudoku/README.md) | Ce que les vignettes de carte Sudoku livrées par #31407 sont réellement : la **première figure committée** de chaque carnet, grille ou non (2 grilles sur 7, les autres des courbes et des barres) ; capture de la page de listing Quarto rendue en témoin, et explication du décalage d'index de la citation arXiv du carnet Sudoku-16 |
+| [captures/29869/README.md](captures/29869/README.md) | Quatre captures exactes des sorties committées du carnet GROTH-07b ; les figures 1 et 2 varient entre exécutions malgré un code inchangé (#29869) |
 
 ## Audit sémantique cross-famille (docs/audit/)
 

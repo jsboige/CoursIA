@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "check_factual_mislabel.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "ci" / "check_factual_mislabel.py"
 
 
 def _nb(cells):

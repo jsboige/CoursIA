@@ -11,6 +11,8 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# base_not_main.py vit dans scripts/ci/ (#13737, tranche 9).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
 
 from base_not_main import build_comment, MARKER_START, MARKER_END  # noqa: E402
 
@@ -372,3 +374,17 @@ def test_main_behavior_unchanged_when_base_is_not_main(monkeypatch):
     assert MARKER_START in body
     assert "stack legitime" in body  # 1 PR ouverte sur la base
     assert "OUTDATED" not in body
+
+
+def test_default_workflows_dir_exists():
+    """La valeur par defaut de REPO_ROOT designe la racine du depot (#13737).
+
+    Depuis scripts/ci/, parents[1] visait scripts/ et WORKFLOWS_DIR devenait
+    scripts/.github/workflows (inexistant) : l'avis perdait en silence la
+    liste des workflows. parents[2] designe la racine.
+    """
+    import base_not_main as m
+
+    assert m.WORKFLOWS_DIR.is_dir()
+    assert m.WORKFLOWS_DIR.name == "workflows"
+    assert (m.REPO_ROOT / ".git").exists() or (m.REPO_ROOT / ".github").is_dir()
