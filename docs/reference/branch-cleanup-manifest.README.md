@@ -1,8 +1,10 @@
-# Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 9)
+# Manifeste de préservation des branches distantes — issue #14238 (tranches 1 à 10)
 
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 > **Statut v11 (2026-12-15, lane `myia-po-2025:CoursIA`) : tranche 9 — 54 branches `superseded`/`delivered` des tranches 7 et 8 SUPPRIMÉES du remote, sous bundle publié avant le geste ; 30 autres rendues à l'arbitrage.** Étape 3 du GO `c0208` d'ai-01. Les **85** entrées `superseded`/`delivered` des tranches 7 (classe E) et 8 (classe C) ont été **re-mesurées avant le geste** contre `main` `c2ee8648` : 84 encore sur le remote au même sha (1 déjà absente). **54** confirment leur jeton (50 `superseded`, 4 `delivered`) et sont supprimées, 0 échec, **2 154 → 2 100** têtes distantes. Les **30** autres **ne confirment plus** : leur contenu était sur `main` au 05/12 (ratio ≥ 0,99), `main` l'a réécrit ou retiré depuis (ratio 0 à 0,99 aujourd'hui). Elles ne sont pas touchées et portent `arbitration_pending_2026-12-15_tranche9`. Bundle `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8d…6de89e`, `git bundle verify` rc=0. Détail en [« v11 — la tranche 9 »](#v11--la-tranche-9--54-suppressions-sous-re-mesure-30-rendues-à-larbitrage-2026-12-15).
+
+> **Statut v12 (2026-12-25, lane `myia-po-2024:CoursIA`) : tranche 10 — 21 branches au delta vide SUPPRIMÉES du remote, sous bundle publié avant le geste.** Suite de l'arbitrage d'ai-01 du 19/12 (GO de retrait sur C1, C2, T9-C et E3). Population : les **21** entrées du manifeste dont la note porte `arbitration_pending` **et** « aucun changement significatif » — le delta livré par ces branches est **vide**, donc rien de ce qu'elles portaient n'est perdu. Les **21** ont été **re-mesurées avant le geste** contre `main` `7862fc0` par `scripts/ci/measure_branch_cleanup_l576.py` (bloc `remesure_l576_avant_suppression_2026-12-25_tranche10`) : **21/21** tête distante égale au sha du manifeste au contrôle juste avant, **21/21** jeton `arbitration_pending`, 0 erreur de lecture. Bundle `bundle-14238-lot-deltavide-20261225.bundle` (3 071 834 718 octets), sha256 `d0b36067…a0483`, `git bundle verify` rc=0, **21** refs — **publié sur l'issue à 13:43:58Z** (commentaire `8067802890`) **avant la première suppression**. Suppression : **21/21** en porcelain `[deleted]`, **0 échec**, contrôle après à 13:50:43Z : **0 des 21** encore présente ; stock distant **4 284 → 4 266** têtes (l'écart de 3 vient de 3 branches créées concurremment par d'autres lanes, mesuré par la jointure ligne à ligne des deux `ls-remote`). Le manifeste conserve ses **17 212** entrées, colonnes 1 à 5 inchangées, **21** notes versées en `deleted_2026-12-25_tranche10`. Détail en [« v12 — la tranche 10 »](#v12--la-tranche-10--21-suppressions-au-delta-vide-sous-re-mesure-2026-12-25).
 
 > **Statut v10 (2026-12-05, lane `myia-po-2026:CoursIA`) : tranche 8 — les lignes de classe C (`closed_unmerged`) portent un jeton MESURÉ, avec sa preuve, versé au manifeste ; AUCUNE suppression.** La v9 annonçait cette tranche (« même organe, sans changement de code ») ; la population mesurée est de **508** entrées (le chiffre de 416 était figé au plateau du 2026-11-29), **508/508 encore sur le remote**, **0 erreur REST**. Jetons : **433 `arbitration_pending`**, **73 `superseded`**, **1 `delivered`**, **1 `keep`**. La lecture a révélé **un défaut de l'organe** — un gitlink lu comme un blob, qui refusait la lecture entière au 306ᵉ/508 — corrigé, testé (57 passed) et documenté ci-dessous. Détail en [« v10 — la tranche 8 »](#v10--la-tranche-8--lecture-l576-des-lignes-de-classe-c-2026-12-05).
 
@@ -1076,6 +1078,122 @@ gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
   ligne supprimée cite le jeton lu (`lu superseded_2026-12-05_tranche8`), qui
   reste la trace de la décision de lecture.
 
+## v12 — la tranche 10 : 21 suppressions au delta vide, sous re-mesure (2026-12-25)
+
+### Pourquoi cette tranche
+
+L'arbitrage d'ai-01 du 19/12 (commentaire du 2026-12-19T12:07Z sur l'issue)
+autorise le retrait des lignes de classe C1, C2, T9-C et E3. Ces lignes sont
+toutes en `arbitration_pending` : leur lecture des 04-05/12 constatait un delta
+non livré, et l'arbitrage en a tiré la conséquence — un delta non livré n'a
+rien à perdre, la branche peut être supprimée.
+
+Cette tranche prend la **lecture la plus sûre** de cet arbitrage : les lignes
+dont la note porte **« aucun changement significatif »**, c'est-à-dire un delta
+**vide** — aucune ligne significative. Le contenu qu'elles portaient est déjà sur
+`main` ou n'a jamais existé ; rien n'y peut être perdu, et le bundle les garde
+par ailleurs.
+
+Population : les **21** entrées du manifeste `origin/main` (**17 212**
+entrées) dont la note contient `arbitration_pending` **et**
+`aucun changement significatif` : **15** de classe C, **6** de classe E.
+
+### La re-mesure avant le geste
+
+- `git ls-remote --heads origin` du 2026-12-25 à 13:39Z : **4 284** têtes
+  distantes ; `git ls-remote origin 'refs/pull/*/head'` : **26 880** refs de PR.
+- Jointure manifeste × remote sur les 21 entrées : **21/21** tête distante
+  **égale** au sha de la ligne (aucune tête n'a bougé depuis la lecture).
+- **15/15** entrées de classe C : la ref `refs/pull/<N>/head` de la PR fermée est
+  vivante et porte **exactement** le sha du manifeste — le contenu reste
+  joignable par cette ref après la suppression.
+- **6/6** entrées de classe E : la PR nommée par la note (#27683, #28801,
+  #29831, #27616, #27880, #26685) est fusionnée à une autre tête ; le delta est
+  vide et le sha reste dans le bundle.
+- Relecture par le même organe (`scripts/ci/measure_branch_cleanup_l576.py`,
+  `--filtre-note "aucun changement significatif"`, `--heads-file` issu du
+  `ls-remote` du même tour) : **21/21** jeton `arbitration_pending`, ancres PR
+  mesurées 21/21, 0 erreur REST, base `main` `7862fc00730`. Les 21 mesures
+  chiffrées sont dans `branch-cleanup-manifest.verdicts.json`, bloc
+  `remesure_l576_avant_suppression_2026-12-25_tranche10`.
+- **Mandat du 23/12** (une branche des tables de #34019 ne se supprime
+  qu'après verdict écrit là-bas) : **aucune des 21 branches n'apparaît dans les
+  62 commentaires de #34019** — le mandat ne bloque rien de ce lot.
+- Classes E1, E4, E7, E8 : **non touchées** par ce lot.
+
+### Le geste
+
+1. **Bundle avant tout** : `git bundle create` sur les 21 têtes, rangées sous
+   `refs/preserv/14238/deltavide/<branche>`. Fichier
+   `D:\CoursIA-preservation\14238\bundle-14238-lot-deltavide-20261225.bundle`,
+   **3 071 834 718 octets** ; `git bundle verify` rc=0 (« The bundle records a
+   complete history », « is okay ») ; `git bundle list-heads` rend **21** refs,
+   toutes au sha de leur ligne ; sha256
+   `d0b36067d8655414a9129ed09bf7457ecfacf551e5172f129b69c986f24a0483`.
+2. **Publication sur l'issue avant la première suppression** : commentaire
+   `[BUNDLE]` du 2026-12-25 à 13:43:58Z
+   ([#14238](https://github.com/jsboige/CoursIA/issues/14238#issuecomment-8067802890)),
+   avec le sha256 et les 21 branches.
+3. **Contrôle juste avant** : les 21 suppressions par
+   `--force-with-lease=<branche>:<sha>` — une tête qui aurait bougé entre la
+   mesure et le geste aurait été refusée, pas écrasée. Porcelain : `[deleted]`
+   21, **0 échec** ; lot terminé à 13:50:31Z.
+4. **Contrôle après** : `git ls-remote --heads origin` à 13:50:43Z — **0 des 21**
+   encore présente ; stock **4 284 → 4 266** têtes. L'écart de 3 vient de **3
+   branches créées concurremment** par d'autres lanes
+   (`feature/30968-lean10-leandojo-csharp`, `feature/31806-ai-engine-canon`,
+   `fix/27130-15d-retouches`) : la jointure ligne à ligne des deux `ls-remote`
+   montre **exactement 21 disparues, toutes du lot**, et 3 apparues hors lot.
+
+### Restaurer une branche de ce lot
+
+```bash
+git bundle verify D:/CoursIA-preservation/14238/bundle-14238-lot-deltavide-20261225.bundle
+git fetch D:/CoursIA-preservation/14238/bundle-14238-lot-deltavide-20261225.bundle \
+  "refs/preserv/14238/deltavide/<branche>:refs/heads/<branche>"
+```
+
+Le sha de chaque ligne reste l'ancre de restauration (`git push origin
+<sha>:refs/heads/<branche>`).
+
+### Ce qui est versé au manifeste
+
+- Les **21** supprimées : `deleted_2026-12-25_tranche10 -- lu <jeton
+  précédent> ; re-mesure du 2026-12-25 avant le geste : arbitration_pending
+  (preuve : bloc remesure_l576_avant_suppression_2026-12-25_tranche10) ;
+  suppression effective le 2026-12-25T13:50:31Z, tête distante = sha du
+  manifeste au contrôle juste avant (13:50:43Z : 0 des 21 encore présente) ;
+  restauration : bundle-14238-lot-deltavide-20261225.bundle (sha256
+  d0b36067…a0483, ref refs/preserv/14238/deltavide/<branche>), publié sur #14238
+  (commentaire 8067802890) ; <preuve d'origine conservée>`.
+- Les **21** entrées portent à la fois l'identifiant `deleted_2026-12-25_tranche10`
+  et la preuve du bundle ; le reste du fichier est **intact**.
+
+### Vérification
+
+- Manifeste : même nombre d'entrées avant et après (17 212), en-tête identique,
+  **colonnes 1 à 5 identiques sur 17 212/17 212**, exactement **21** notes
+  modifiées, arité 6 partout, gzip à `mtime=0`.
+- JSON de verdicts : bloc `remesure_l576_avant_suppression_2026-12-25_tranche10`
+  **créé**, 21 branches, le reste du fichier inchangé.
+
+```bash
+# Compter les jetons de la tranche 10 (doit rendre 21 deleted) :
+gunzip -c docs/reference/branch-cleanup-manifest.tsv.gz \
+  | awk -F'\t' 'NR>1{split($6,a," -- "); c[a[1]]++} END{for(k in c) print c[k], k}' \
+  | grep -E 'tranche10'
+```
+
+### Ce que cette tranche ne fait pas
+
+- Elle ne **touche pas** les lignes `arbitration_pending` dont le delta n'est pas
+  vide : elles restent à l'arbitrage d'ai-01.
+- Elle ne supprime **aucune** ligne de jeton `keep`, ni `main`, ni les classes A
+  et P.
+- Elle ne **réécrit pas** les jetons antérieurs : la note de chaque ligne
+  supprimée cite le jeton lu (`lu arbitration_pending_2026-12-05_tranche8`),
+  qui reste la trace de la décision de lecture.
+
 ## Pourquoi versionner ce manifeste
 
 **CLAUDE.md global §"Consolider != Archiver"** : aucune suppression sans preuve de préservation. Sans manifeste, une branche supprimée par erreur devient irrécupérable dès le GC GitHub. Avec, elle se restaure par :
@@ -1213,3 +1331,11 @@ echo "présentes: $(comm -12 /tmp/e.txt /tmp/heads.txt | wc -l)"; echo "absentes
 - Bundle : `bundle-14238-tranche9-20261215.bundle`, sha256 `dad94a8ded9b105cbb7470301f0a017654eadb16966bcb8ced4a969f306de89e`, publié sur l'issue à 19:52:08Z (commentaire `7747808535`) avant la première suppression
 - Stock distant : 2 154 -> 2 100 têtes ; 0 échec ; manifeste : union des clés (branche, sha) inchangée
 - Branche de travail : `chore/14238-tranche9-suppression`
+
+### v12 du manifeste (2026-12-25) — 21 suppressions au delta vide, sous re-mesure
+- Lane : `myia-po-2024:CoursIA`
+- Ordre : arbitrage d'ai-01 du 19/12 (GO de retrait sur C1, C2, T9-C, E3) ; mandat du 23/12 sur #34019 (aucune des 21 branches n'y figure)
+- Re-mesure : `scripts/ci/measure_branch_cleanup_l576.py` contre `main` `7862fc00730`, 21 entrées, bloc `remesure_l576_avant_suppression_2026-12-25_tranche10`
+- Bundle : `bundle-14238-lot-deltavide-20261225.bundle`, sha256 `d0b36067d8655414a9129ed09bf7457ecfacf551e5172f129b69c986f24a0483`, publié sur l'issue à 13:43:58Z (commentaire `8067802890`) avant la première suppression
+- Stock distant : 4 284 -> 4 266 têtes (3 branches créées concurremment par d'autres lanes) ; 0 échec ; manifeste : union des clés (branche, sha) inchangée
+- Branche de travail : `feature/14238-tranche10-lot-deltavide`

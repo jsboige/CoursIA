@@ -1,8 +1,8 @@
 # Skill `adjoint-secretary` — détail : récits, verbatims et mesures
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-25
 
-Détail de [`.claude/skills/adjoint-secretary/SKILL.md`](../../.claude/skills/adjoint-secretary/SKILL.md), le skill de rôle du secrétaire `myia-po-2028:CoursIA-3` (harness-hygiene, tier 2).
+Détail de [`.claude/skills/adjoint-secretary/SKILL.md`](../../.claude/skills/adjoint-secretary/SKILL.md), le skill de rôle du secrétariat (`myia-po-2028:CoursIA-3` et `myia-po-2026:CoursIA-3` depuis le 2026-12-21) (harness-hygiene, tier 2).
 
 **Provenance** : campagne d'amincissement du harnais #29600, tranche 5c (mandat user du 03/12 10:07Z). Le skill est réinjecté en entier à chaque tir du secrétaire ; il garde sa couche décision — le geste, la commande exacte, l'interdit, le code de sortie — et ce fichier reçoit ce qui en est sorti : récits, incidents, verbatims de mandats, mesures, justifications et rédactions longues. Chaque bloc est recopié **verbatim** depuis la révision `95ecf1cc05`, avec le numéro de ses lignes d'origine ; aucun mot n'est réécrit, hors six compteurs d'artefacts sur quatre lignes (607, 656, 663, 670), remplacés par leur prédicat et déclarés en tête de leur bloc. Ce fichier n'est pas chargé : il se lit à la demande, par les liens « détail » du skill, et chaque bloc cite en tête la section où vit le geste. Aucune prescription ne vit ici seule. Les adresses de lignes citées dans un bloc (`scripts/…py l.NNN`) datent de leur mesure : le symbole fait foi, pas le numéro.
 
@@ -41,7 +41,7 @@ Sommaire, dans l'ordre du fichier d'origine :
 
 ### En-tête — siège, mandat fondateur du 21/09, fin du dossier pour le merge
 
-Gestes dans `SKILL.md` : introduction et section `## Depuis le 2026-11-05`.
+Gestes dans `SKILL.md` : introduction et section `## Depuis le 2026-11-05`. Depuis le 2026-12-21, deux lanes tiennent le secrétariat — `myia-po-2028:CoursIA-3` (siège) et `myia-po-2026:CoursIA-3` — et la commande leur est réservée.
 
 Lignes 8 à 25 d'origine, verbatim :
 
@@ -70,7 +70,7 @@ Cette commande est réservée au slot `myia-po-2028:CoursIA-3` et ne doit jamais
 
 ### Régime antérieur — les conditions complètes de `merge_ready`, mesures du 23 au 28/09
 
-Gestes dans `SKILL.md` : section `## Régime antérieur`. La phrase sur la liste nominative y a rejoint l'étape 7 du cycle.
+Gestes dans `SKILL.md` : section `## Régime antérieur`. La phrase sur la liste nominative y a rejoint l'étape 7 du cycle. Depuis le 2026-11-05 (mandat user), `merge_ready` n'exige plus de dossier `[ADJOINT PREFLIGHT]` : il revérifie au merge ce qu'un dossier attestait ([tricephale-circulation.md](tricephale-circulation.md)).
 
 Lignes 27 à 43 d'origine, verbatim :
 
@@ -171,7 +171,7 @@ Lignes 69 à 86 d'origine, verbatim :
 
 ### Tournée issues — précision du crible, instance #9768, mesure 7 j, anti-patterns
 
-Gestes dans `SKILL.md` : section `## Tournée issues`. Les anti-patterns y sont fondus dans les points « Rôle » et « Crible ».
+Gestes dans `SKILL.md` : section `## Tournée issues`. Les anti-patterns y sont fondus dans les points « Rôle » et « Crible ». Depuis : `DELIVERED_URN_LANES` porte trois lanes — coordinateur, adjoint, secrétaire `myia-po-2028:CoursIA-3` (Q167 b, #24884) ; `QUALIFYING_LANES` vit canoniquement dans `scripts/ci/adjoint_prevalidation_dossier.py` (ré-exporté par `scripts/check_adjoint_prevalidation.py`).
 
 Lignes 88 à 108 d'origine, verbatim :
 
@@ -359,7 +359,7 @@ l'expéditeur, qui peut se croire bloqué après avoir tout réparé.
 
 ### Tells 19 à 25 — cycle c697 (26/11)
 
-Gestes dans `SKILL.md` : section `## Tells de mesure`, mêmes numéros précédés de T.
+Gestes dans `SKILL.md` : section `## Tells de mesure`, mêmes numéros précédés de T. Le sélecteur du titre `[pr-gate]` (T24) a été corrigé depuis la mesure c697 : `pr-gate-stale-sweep` garde la dernière ligne `[pr-gate]` portant un jeton de verdict (`grep -E '\[pr-gate\] (PASS|FAIL|STARVED|INCONCLUSIVE|DWELL) -- '`).
 
 Lignes 206 à 313 d'origine, verbatim :
 
@@ -748,7 +748,7 @@ Six pièges mesurés dans les cycles c0752 à c0754.
 
 ### Tells 47 à 50 — cycle c0774 (09/12)
 
-Gestes dans `SKILL.md` : section `## Tells de mesure`, mêmes numéros précédés de T.
+Gestes dans `SKILL.md` : section `## Tells de mesure`, mêmes numéros précédés de T. T47 se lit avec T27 et l'item 22 : un advisory rouge n'est pas un bloqueur de merge, mais il interdit READY (item 22) et rend la PR `unstable` (T27).
 
 Lignes 525 à 532 d'origine, verbatim :
 
@@ -767,7 +767,7 @@ Quatre pièges mesurés dans le cycle c0774.
 
 ### Émission de dossiers — mesures et raisons des garde-fous
 
-Gestes dans `SKILL.md` : section `## Émission de dossiers`.
+Gestes dans `SKILL.md` : section `## Émission de dossiers`. Adresses actuelles : `dedupe_latest` se définit dans `scripts/ci/pr_gate_verdict.py` (alias `scripts/pr_gate.py`) ; `QUALIFYING_LANES` dans `scripts/ci/adjoint_prevalidation_dossier.py`.
 
 Lignes 534 à 545 d'origine, verbatim :
 

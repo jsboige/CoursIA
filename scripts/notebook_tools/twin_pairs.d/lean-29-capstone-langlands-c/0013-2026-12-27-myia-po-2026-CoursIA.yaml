@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: 836c3db7a867554511a2855f36d6b7c4ac6234a7
+csharp_sha: 5e98bc3009c06b7eaa6477c83a159c6ecda8aabc
+content_python_sha: e8a9cf973acdd8416454f23e24c798ec55cc274fef1805fa6d99df8054242984
+content_csharp_sha: fa6bcffdf6611c8220c59de1095adc54f8448ccc0444aec791bd92681358864b
+reason: 'Fusion de main (566010798a puis 5885f6bc65) dans la tranche B : l''attestation
+  0012 heritee de main decrit les anciens noms de Lean-29 ; parite mesuree par l''organe
+  sur les noms canoniques de la tete fusionnee, check_twin_alignment : 0 ecart.'
+audit_kind: measured

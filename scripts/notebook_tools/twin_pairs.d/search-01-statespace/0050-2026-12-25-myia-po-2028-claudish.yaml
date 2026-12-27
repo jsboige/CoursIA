@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:claudish
+python_sha: 71792e9c8a2d8ed1d9bfba92d4f1f782c242b89b
+csharp_sha: 18b9244852e816e484e0a129fb2d9a790f98584b
+content_python_sha: 43ccb805558da582d34c0d5ed8df2cbabc642fc1f5fe9b1d0b04a34741763709
+content_csharp_sha: d873c196624d5220e1ff00c12a9630b8a1807e5ffb40abc2b711588393f77a9c
+rust_sha: 0e4033c1ad53da6b050cb52b2196ff0bddfc51f5
+content_rust_sha: 2d0b5c649483adc95b059ddcbdc01fe5162ce27dbbfcb06883a8f20045be0321
+reason: 'Markdown seul (#34292) : ligne de prose Prerequis passee en section ### Prerequis,
+  memes mots, aucune cellule ajoutee ou retiree, code et sorties inchanges ; diff
+  relu cellule par cellule contre la base.'
+audit_kind: manual

@@ -350,6 +350,55 @@ def test_l_attribution_globale_nomme_la_lane_a_amender():
 
 
 # ======================================================================
+# #30839 -- un claim RENDU sans livraison n'attribue plus rien a l'issue.
+# ======================================================================
+
+#: La forme mesuree sur #30839 : une autre lane claime avec un glob, puis rend
+#: la main sans avoir rien ecrit.
+CLAIM_AUTRE = ("[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
+               "scripts/coordination/tapis_diff.py, scripts/coordination/ict-46-*.yaml")
+RENDU_AUTRE = "[RELEASED] lane myia-po-2025:CoursIA -- aucun fichier ecrit"
+RENDU_LIVREUSE = "[RELEASED] lane myia-ai-01:CoursIA-2 -- PR #27242 fusionnee"
+
+
+def test_un_claim_rendu_sans_livraison_ne_retient_plus_l_issue():
+    comments = _issue(CLAIM_AUTRE, autres=[
+        RENDU_AUTRE, ATTRIBUTION_EGALE, MARQUEUR])["comments"]
+    assert tp.attribution(evenements(comments)) == PERIMETRE_ATTRIBUE
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+
+
+def test_un_claim_qui_n_est_pas_rendu_reste_ouvert():
+    """Controle negatif : sans `[RELEASED]`, le perimetre de l'autre lane
+    reste attribue et la livraison ne le couvre pas."""
+    comments = _issue(CLAIM_AUTRE,
+                      autres=[ATTRIBUTION_EGALE, MARQUEUR])["comments"]
+    assert "scripts/coordination/ict-46-*.yaml" in tp.attribution(
+        evenements(comments))
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+
+
+def test_le_retrait_qui_suit_une_livraison_garde_le_perimetre_livre():
+    """Rendre la main apres avoir livre n'efface pas ce que le diff couvre :
+    sinon l'issue livree reviendrait en rotation, attribution inconnue."""
+    comments = _issue(ATTRIBUTION_EGALE,
+                      autres=[MARQUEUR, RENDU_LIVREUSE])["comments"]
+    assert tp.attribution(evenements(comments)) == PERIMETRE_ATTRIBUE
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+
+
+def test_un_nouveau_claim_apres_un_retrait_rouvre_le_perimetre():
+    comments = _issue(CLAIM_AUTRE,
+                      autres=[RENDU_AUTRE, CLAIM_AUTRE])["comments"]
+    assert tp.attribution(evenements(comments)) == [
+        "scripts/coordination/tapis_diff.py",
+        "scripts/coordination/ict-46-*.yaml"]
+
+
+# ======================================================================
 # #32138 -- un reste nomme par le MARQUEUR DE LIVRAISON ne livre pas
 # l'issue : l'ecart LIVREE degrade en tranche, l'issue reste en rotation.
 # ======================================================================

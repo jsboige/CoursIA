@@ -101,7 +101,7 @@ remains open and declared.
    (with `CHSH`, `CHSHRandomized`, `CHSHQuantum`); notebook pointers:
    `Lean-13b-CHSH-Tsirelson-Lean` (native execution of the series under
    the `lean4-wsl-conway` kernel — a future tranche may execute this
-   module's statements there), `Lean-13-Kochen-Specker`,
+   module's statements there), `Lean-13-Kochen-Specker-Lean-Python`,
    `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python`.
 10. **Transmission**: each lemma carries a docstring separating what the
     computation's output shows from what it suggests; the status table is

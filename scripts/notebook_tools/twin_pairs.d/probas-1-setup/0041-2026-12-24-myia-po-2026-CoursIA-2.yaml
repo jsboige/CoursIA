@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA-2
+python_sha: a3a70bde3da179b9fa844339d30e1a7e431fe75f
+csharp_sha: 9993ccb3f08c7cf63267b4c625b5b2f78ea883ee
+content_python_sha: 855a4d52b9c93a1822ec2699b5830f84cf34a32e4ffa7865cb7985ac5b9bbf42
+content_csharp_sha: 5a58b96a4a4bacbaa1c078794834607a53c8360ed4f0a4a89d6e76bb56a6c6ea
+reason: 'Relecture firsthand des deux cotes : changements = renommage canonique Infer
+  -> -CSharp (#31809) + re-execution dotnet_executor des carnets 02/03/05/07, aucun
+  contenu pedagogique modifie'
+audit_kind: manual

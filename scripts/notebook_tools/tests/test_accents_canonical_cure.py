@@ -254,14 +254,14 @@ class TestCureLine:
         assert cured == "Paramètre general"
 
     def test_cible_de_lien_intacte(self):
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, _ = acc._cure_line(line, False)
-        assert "](Infer-09-Model-Selection.ipynb)" in cured
+        assert "](Infer-09-Model-Selection-CSharp.ipynb)" in cured
         assert "sélection.ipynb" not in cured
         assert "modèle" in cured
 
     def test_libelle_qui_nomme_le_fichier_intact(self):
-        line = "[PyMC-09-Model-Selection](PyMC-09-Model-Selection.ipynb)"
+        line = "[PyMC-09-Model-Selection-Python](PyMC-09-Model-Selection-Python.ipynb)"
         cured, n = acc._cure_line(line, False)
         assert cured == line
         assert n == 0

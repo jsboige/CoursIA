@@ -81,11 +81,34 @@ def _selecteur_de_noyau(source: str) -> bool:
     return False
 
 
-def _imports_table_dynamique(arbre: ast.Module) -> list[_Import]:
-    """Repere une table litterale parcourue pour appeler importlib.import_module.
+def _lie_nom(noeud: ast.AST, nom: str) -> bool:
+    """Détecte les formes usuelles de liaison d'un nom dans un sous-arbre."""
+    for element in ast.walk(noeud):
+        if isinstance(element, ast.Name) and element.id == nom and isinstance(
+            element.ctx, (ast.Store, ast.Del)
+        ):
+            return True
+        if isinstance(element, ast.arg) and element.arg == nom:
+            return True
+        if isinstance(element, ast.alias) and (
+            element.asname or element.name.split(".")[0]
+        ) == nom:
+            return True
+        if (isinstance(element, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                and element.name == nom):
+            return True
+        if isinstance(element, ast.ExceptHandler) and element.name == nom:
+            return True
+    return False
 
-    Seule la colonne effectivement passee a l'appel est retenue : les alias
-    et les chaines qui ne sont pas chargees ne sont pas des imports.
+
+def _imports_table_dynamique(arbre: ast.Module) -> list[_Import]:
+    """Repère une table littérale parcourue pour appeler importlib.import_module.
+
+    Seul ``import importlib`` au niveau du module est reconnu. Seule la colonne
+    effectivement passée à l'appel est retenue. Une boucle est écartée si une
+    fonction englobante lie le nom de la table, y compris dans une fonction
+    imbriquée : cette approximation privilégie la prudence.
     """
     if not any(isinstance(n, ast.Import) and any(
             a.name == "importlib" and a.asname is None for a in n.names)
@@ -98,6 +121,8 @@ def _imports_table_dynamique(arbre: ast.Module) -> list[_Import]:
         elif isinstance(noeud, ast.Assign) and len(noeud.targets) == 1:
             if isinstance(noeud.targets[0], ast.Name):
                 tables[noeud.targets[0].id] = noeud.value
+    parents = {enfant: parent for parent in ast.walk(arbre)
+               for enfant in ast.iter_child_nodes(parent)}
     imports = []
     for boucle in ast.walk(arbre):
         if not (isinstance(boucle, ast.For) and isinstance(boucle.iter, ast.Name)
@@ -105,6 +130,16 @@ def _imports_table_dynamique(arbre: ast.Module) -> list[_Import]:
             continue
         table = tables.get(boucle.iter.id)
         if not isinstance(table, (ast.List, ast.Tuple)):
+            continue
+        parent = parents.get(boucle)
+        masquee = False
+        while parent is not None:
+            if isinstance(parent, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+                if _lie_nom(parent, boucle.iter.id):
+                    masquee = True
+                    break
+            parent = parents.get(parent)
+        if masquee:
             continue
         for appel in ast.walk(boucle):
             if not (isinstance(appel, ast.Call) and isinstance(appel.func, ast.Attribute)
@@ -118,9 +153,7 @@ def _imports_table_dynamique(arbre: ast.Module) -> list[_Import]:
                     continue
                 # Une variable rebinde dans le corps ne porte plus forcement
                 # la valeur de la table au moment de l'appel.
-                if any(isinstance(n, ast.Name) and n.id == cible.id
-                       and isinstance(n.ctx, (ast.Store, ast.Del))
-                       for instruction in boucle.body for n in ast.walk(instruction)):
+                if any(_lie_nom(instruction, cible.id) for instruction in boucle.body):
                     continue
                 for ligne in table.elts:
                     if (isinstance(ligne, (ast.Tuple, ast.List))

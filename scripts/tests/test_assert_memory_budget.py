@@ -12,9 +12,13 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "tests"))
 
 from assert_memory_budget import (  # type: ignore  # noqa: E402
+    DEFAULT_RUNNER_SLOTS,
     PO2024_VM_RAM_GIB,
+    SLOTS_ENV_BY_LEG,
     BudgetSnapshot,
     CompositionFamily,
+    _deployed_unit_text,
+    _execstart_instances,
     assert_memory_budget,
     lookup_slice,
     lookup_vm_ram_gib,
@@ -513,11 +517,90 @@ def test_from_deployed_units_missing_unit_raises(tmp_path):
 
 
 def test_from_deployed_units_missing_execstart_raises(tmp_path):
-    """Unite presente mais ExecStart illisible : refus, pas d'effectif invente."""
+    """Unite presente mais ExecStart illisible : refus, pas d'effectif invente.
+
+    Seules les jambes SANS source de repli (waiters, lean) sont dans ce cas :
+    la jambe `start` a un repli declare -- le defaut du wrapper (1) -- et
+    l'absence de nombre n'y est plus une illisibilite.
+    """
     for unit in ("coursia-runner.service", "coursia-waiters.service", "coursia-lean.service"):
         (tmp_path / unit).write_text("[Service]\nDescription=vide\n", encoding="utf-8")
     with pytest.raises(FileNotFoundError):
         BudgetSnapshot.from_deployed_units("po-2024", tmp_path)
+
+
+# --- Effectif de la jambe `start` : la source du wrapper, pas l'ExecStart ------
+# L'unite d'ai-01 ne porte plus de nombre dans son ExecStart depuis le
+# 2026-12-25 : le wrapper resout N par argument, sinon COURSIA_RUNNER_SLOTS,
+# sinon 1. L'organe doit lire LA MEME source, sinon la jambe `start` d'ai-01
+# sort en 2 (unite « illisible ») au lieu de rendre un verdict.
+
+
+def test_execstart_slots_reads_environment_when_no_number():
+    """Sans nombre dans l'ExecStart, l'effectif vient de COURSIA_RUNNER_SLOTS."""
+    text = (
+        "[Service]\n"
+        "ExecStart=/usr/local/bin/coursia-runner-start.sh\n"
+        "Environment=COURSIA_RUNNER_SLOTS=2\n"
+    )
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") == 2
+
+
+def test_execstart_slots_default_is_one_without_environment():
+    """Ni nombre ni variable : le defaut du wrapper (1), pas un refus."""
+    text = "[Service]\nExecStart=/usr/local/bin/coursia-runner-start.sh\n"
+    assert (
+        _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS")
+        == DEFAULT_RUNNER_SLOTS
+    )
+
+
+def test_execstart_slots_argument_wins_over_environment():
+    """L'argument de l'ExecStart reste prioritaire -- ordre du wrapper."""
+    text = (
+        "[Service]\n"
+        "ExecStart=/usr/local/bin/coursia-runner-start.sh 1\n"
+        "Environment=COURSIA_RUNNER_SLOTS=2\n"
+    )
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") == 1
+
+
+def test_execstart_slots_illisible_environment_is_refused():
+    """Une variable declaree mais illisible rend None : pas d'effectif invente."""
+    text = (
+        "[Service]\n"
+        "ExecStart=/usr/local/bin/coursia-runner-start.sh\n"
+        "Environment=COURSIA_RUNNER_SLOTS=beaucoup\n"
+    )
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") is None
+
+
+def test_execstart_legacy_number_still_read():
+    """Le nombre historique de l'ExecStart reste lu (autres sieges)."""
+    text = "[Service]\nExecStart=/usr/local/bin/coursia-runner-start.sh start 8\n"
+    assert _execstart_instances(text, "coursia-runner-start.sh", "COURSIA_RUNNER_SLOTS") == 8
+
+
+def test_execstart_leg_without_repli_stays_illisible():
+    """Une jambe sans variable de repli garde l'ancien comportement : refus."""
+    text = "[Service]\nExecStart=/usr/local/bin/coursia-waiters-start.sh\n"
+    assert _execstart_instances(text, "coursia-waiters-start.sh", None) is None
+
+
+def test_ai01_deployed_start_leg_reads_one_slot():
+    """Sur les fichiers REELS d'ai-01, la jambe `start` vaut 1 slot.
+
+    Le controle est sur le depot lui-meme, pas sur une fixture : c'est la
+    configuration reellement deposee que l'organe doit lire.
+    """
+    from assert_memory_budget import PERSIST_DIR
+
+    text, files = _deployed_unit_text("ai-01", "coursia-runner.service", PERSIST_DIR)
+    assert files, "l'unite deposee d'ai-01 est introuvable"
+    assert (
+        _execstart_instances(text, "coursia-runner-start.sh", SLOTS_ENV_BY_LEG["start"])
+        == DEFAULT_RUNNER_SLOTS
+    )
 
 
 def test_cli_default_reads_deployed_units_not_snapshot():

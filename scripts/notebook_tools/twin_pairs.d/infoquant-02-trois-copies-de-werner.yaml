@@ -4,5 +4,6 @@
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb
   parity_level: semantic
   known_differences:
+    - "2026-12-27 (myia-po-2024:CoursIA-2) : ajout de la barre README « Parcours principal » dans les cellules-titres préexistantes, simultanément aux côtés Python/C#. Ré-audit sémantique firsthand ; aucun code, index ni contenu de calcul modifié. See #35027."
     - "Le C# calcule les contractions et la normalisation en arithmétique rationnelle exacte, sans diagonalisation numérique. Un opérateur complexe commun contrôle les huit contractions contre le Python."
     - "Les campagnes échantillonnées partagent la grille et les budgets, mais pas les facteurs : gaussiens complexes en Python, entiers complexes en C#. Les minima observés ne coïncident pas."

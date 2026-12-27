@@ -2,6 +2,14 @@
 
 Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesurait **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que le palier suivant compte déjà les facteurs premiers d'un entier pour définir la fonction de Möbius. Le dossier porte aussi, au palier P2, le carnet [NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) sur l'approximation diophantienne et son [jumeau Rust](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Rust.ipynb).
 
+## Comment lire ce README — Découverte
+
+Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) permet de choisir son parcours.
+
+- **Vous découvrez** : commencez par les objectifs et le palier P0 de l'escalier, puis ouvrez NOMBRES-01.
+- **Vous approfondissez** : les sections consacrées aux paliers P0 et P2 détaillent les calculs, les exercices et les différences entre les versions Python et Rust.
+- **Vous poursuivez la branche** : l'escalier renvoie aux carnets de Serre100 ; la carte des théories situe ces paliers parmi les autres branches.
+
 ## Objectifs
 
 À la fin du palier P0, un lecteur sait :
@@ -23,7 +31,11 @@ Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P
 
 Le contenu de chaque palier est celui que la [carte des théories](../../README.md) lui donne, section 5 ; ce dossier ouvre le palier P0 (NOMBRES-01, en Python et en Rust) et un carnet du palier P2 (NOMBRES-02, en Python et en Rust). Selon la carte, le chaînement de la branche est : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions de divisibilité, de congruences et de caractères, puis divergent.
 
-## Les carnets du palier P0
+## Approfondissements — parcours et comparaison des langages
+
+Les sections ci-dessous détaillent les deux paliers proposés dans ce dossier. Le palier P0 construit les bases de l'arithmétique ; le palier P2 aborde l'approximation diophantienne. Les paliers intermédiaires et les prolongements figurent dans l'escalier ci-dessus.
+
+### Les carnets du palier P0
 
 La version Python, [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb), construit quatre opérations élémentaires, et les **mesure** au lieu de les affirmer :
 
@@ -36,7 +48,7 @@ La version Python, [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-P
 
 Prérequis : Python 3 et `sympy`, arithmétique élémentaire. Durée : environ 60 à 75 minutes, exercices compris.
 
-### Le jumeau Rust
+#### Le jumeau Rust
 
 [La version Rust](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb) suit la même structure, section par section, et mesure les mêmes quantités : mêmes restes, mêmes comptes de divisions, même tableau des témoins négatifs. Elle n'est pas une traduction littérale : la bibliothèque standard de Rust n'a ni fonction pgcd ni bibliothèque de calcul formel, et le carnet n'utilise aucune dépendance. Les témoins que la version Python empruntait sont donc écrits sur place ou remplacés :
 
@@ -49,7 +61,7 @@ S'y lisent des mesures propres au langage : le reste de `%` suit le signe du div
 
 Prérequis : le noyau Jupyter `rust` (evcxr) ; aucune dépendance hors de la bibliothèque standard. Durée : environ 60 à 75 minutes, exercices compris.
 
-## Les carnets du palier P2
+### Les carnets du palier P2
 
 La version Python, [NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb) (noyau `python3`, `sympy`), suit une seule question — comment mesurer la qualité d'une approximation rationnelle d'un irrationnel — et la déroule en six sections :
 
@@ -64,7 +76,7 @@ La version Python, [NOMBRES-02](NOMBRES-02-Approximation-Diophantienne-Liouville
 
 Quatre exercices à compléter (`# TODO etudiant`) : le développement de `√3`, la constante explicite pour `X^3 - 2`, l'inégalité ultramétrique, le seuil de Roth pour `X^3 - 2`. Prérequis : NOMBRES-01, ou arithmétique élémentaire et Python 3 avec `sympy`. Durée : environ 75 à 90 minutes, exercices compris.
 
-### Le jumeau Rust de NOMBRES-02
+#### Le jumeau Rust de NOMBRES-02
 
 [La version Rust](NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Rust.ipynb) (noyau evcxr `rust`, dépendances `num-bigint`, `num-rational`, `num-integer`, `num-traits` et le module `myia_nb` du dépôt) suit la même structure section par section et mesure les mêmes quantités. Sans `sympy`, les témoins externes sont remplacés :
 

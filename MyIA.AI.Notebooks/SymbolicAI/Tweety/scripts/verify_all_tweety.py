@@ -63,6 +63,9 @@ TWEETY_NOTEBOOKS = [
     "Tweety-07b-Ranking-Probabilistic-Python.ipynb",
     "Tweety-08-Agent-Dialogues-Python.ipynb",
     "Tweety-09-Preferences-Python.ipynb",
+    "Tweety-10-MLN-Python.ipynb",
+    "Tweety-11-Causal-Python.ipynb",
+    "Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
 ]
 
 # Expected support directories and files

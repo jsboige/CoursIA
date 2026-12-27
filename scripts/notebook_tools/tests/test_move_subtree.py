@@ -152,6 +152,24 @@ def test_notebook_refused_when_code_would_change(tmp_path):
     assert plan.refused == [f"{SRC}/Jauge/Jauge-03.ipynb"]
 
 
+def test_citation_figee_notebook_is_skipped_not_refused(tmp_path):
+    """Une citation figee -- sortie enregistree d'un carnet jumeau, epinglee
+    par empreinte -- garde l'ancien chemin : ce carnet n'est ni reecrit ni
+    refuse (ANALYSE-10 C#, delestage #29533)."""
+    p = ("MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/"
+         "ANALYSE-10-Reflexion-Thurston-CSharp.ipynb")
+    assert p in ms.CITATION_FIGEE_FILES
+    files = _base_files()
+    files[p] = _nb(
+        "texte",
+        code='var chemin = "MyIA.AI.Notebooks/Physique/Jauge/Jauge-01.ipynb";')
+    repo = _repo(tmp_path, files)
+    plan = ms.build_plan(repo, SRC, DST)
+    assert p not in plan.refused
+    assert p not in {old for old, _o, _n in plan.rewrites.values()}
+    assert (repo / p).read_text(encoding="utf-8") == files[p]
+
+
 def _sorted_registry() -> dict:
     # Une cle du sous-arbre renommee sur place passerait devant `Probas/` :
     # `SciencesCalcul/...` se trie apres `Probas/...`, `Physique/...` avant.
@@ -265,12 +283,92 @@ def test_apply_two_commits_shape(tmp_path, monkeypatch):
     assert not (repo / SRC).exists()
 
 
-def test_refuses_occupied_destination(tmp_path, monkeypatch):
+def test_refuses_occupied_destination(tmp_path, monkeypatch, capsys):
     files = _base_files()
     files[f"{DST}/README.md"] = "deja la\n"
     repo = _repo(tmp_path, files)
     monkeypatch.chdir(repo)
     assert ms.main([SRC, DST]) == 1
+    # le refus nomme le fichier en cause : c'est lui qu'on reprend, pas le lot
+    err = capsys.readouterr().err
+    assert "nom deja pris a la destination (1)" in err
+    assert f"   {DST}/README.md" in err
+    assert (repo / f"{SRC}/README.md").exists()
+    assert (repo / f"{DST}/README.md").read_text(encoding="utf-8") == "deja la\n"
+
+
+def test_refuses_intermediate_component_taken_by_a_file(tmp_path, monkeypatch, capsys):
+    """Un fichier a la place d'un dossier intermediaire de la destination : les
+    noms finaux ne le montrent pas (`exists()` est faux sous un fichier) ;
+    l'organe refuse avant le premier renommage, l'index reste intact (#35048)."""
+    files = _base_files()
+    files[f"{SRC}/Zeta/note.md"] = "note\n"
+    files[f"{DST}/Serie-01.ipynb"] = _nb("texte")
+    files[f"{DST}/Zeta"] = "un fichier, pas un dossier\n"
+    repo = _repo(tmp_path, files)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    monkeypatch.chdir(repo)
+    assert ms.main([SRC, DST, "--apply"]) == 1
+    err = capsys.readouterr().err
+    assert "composant intermediaire de la destination deja pris par un fichier (1)" in err
+    assert f"   {DST}/Zeta (necessaire a {DST}/Zeta/note.md)" in err
+    assert (repo / f"{DST}/Zeta").read_text(encoding="utf-8") == "un fichier, pas un dossier\n"
+    # le refus precede le premier renommage : l'index n'est pas partiellement modifie
+    staged = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--cached",
+                             "--name-status"], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", check=True).stdout
+    assert staged == ""
+    assert (repo / f"{SRC}/Zeta/note.md").exists()
+    assert (repo / f"{SRC}/Jauge/Jauge-01.ipynb").exists()
+
+
+def test_apply_into_existing_destination_moves_files_flat(tmp_path, monkeypatch):
+    """Un dossier de serie deja en place recoit une sous-serie (#34916) : les
+    fichiers suivis sont renommes a plat -- jamais ranges sous un sous-dossier
+    portant le nom de la source -- et l'hote ne bouge pas."""
+    files = _base_files()
+    host = f"{DST}/Serie-01.ipynb"
+    files[host] = _nb("texte")
+    repo = _repo(tmp_path, files)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    monkeypatch.chdir(repo)
+    assert ms.main([SRC, DST, "--apply"]) == 0
+    assert not (repo / SRC).exists()
+    assert not (repo / DST / "Physique").exists()
+    assert (repo / f"{DST}/Jauge/Jauge-02.ipynb").exists()
+    assert (repo / host).read_text(encoding="utf-8") == files[host]
+    staged = subprocess.run(["git", "-c", "core.quotePath=false", "diff",
+                             "--cached", "--name-status", "-M"],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", check=True).stdout.splitlines()
+    assert len(staged) == 4 and all(line.startswith("R100") for line in staged), staged
+    assert host not in staged
+    # les referents sont reecrits comme pour une destination neuve (non indexes)
+    assert "(MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)" in \
+        (repo / "README.md").read_text(encoding="utf-8")
+
+
+def test_apply_flat_leaves_untracked_files_and_says_so(tmp_path, monkeypatch, capsys):
+    """Un renommage pur ne deplace que les fichiers suivis : un cache non suivi
+    reste a la source (une jonction de lac ne se traverse pas) et l'organe le
+    dit."""
+    files = _base_files()
+    files[f"{DST}/Serie-01.ipynb"] = _nb("texte")
+    repo = _repo(tmp_path, files)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    cache = repo / SRC / "Jauge" / ".lake" / "cache.olean"
+    cache.parent.mkdir(parents=True)
+    cache.write_bytes(b"\x00")
+    monkeypatch.chdir(repo)
+    assert ms.main([SRC, DST, "--apply"]) == 0
+    assert cache.exists()
+    assert not (repo / DST / "Jauge" / ".lake").exists()
+    out = capsys.readouterr().out
+    assert "renommage(s) a plat" in out
+    assert f"non deplace(s), reste(nt) sous {SRC} : Jauge" in out
 
 
 @pytest.mark.parametrize("src,dst", [(SRC, f"{SRC}/X"), (f"{SRC}/X", SRC)])
@@ -300,10 +398,12 @@ def test_code_paths_after_apply_and_cli(tmp_path):
                     "commit", "-qm", "fixture"], cwd=repo, check=True)
     script = Path(ms.__file__).resolve()
     dry = subprocess.run([sys.executable, str(script), SRC, DST], cwd=repo,
-                         text=True, capture_output=True, check=True)
+                         text=True, encoding="utf-8", errors="replace",
+                         capture_output=True, check=True)
     assert 'chemins relatifs explicites du code' not in dry.stdout
     run = subprocess.run([sys.executable, str(script), SRC, DST, '--apply'],
-                         cwd=repo, text=True, capture_output=True, check=True)
+                         cwd=repo, text=True, encoding="utf-8", errors="replace",
+                         capture_output=True, check=True)
     assert 'devenus non resolus : 3' in run.stdout
     for name in ('a.cs', 'b.py', 'c.txt'):
         assert f'cellule 2 : ../../outside/{name}' in run.stdout
@@ -344,7 +444,8 @@ def test_fragmented_source_and_incomplete_apply(tmp_path):
                             f"{SRC}/bad.ipynb": '{"cells": [42]}',
                             "MyIA.AI.Notebooks/out/file.cs": "x"})
     run = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()),
-                          SRC, DST, '--apply'], cwd=repo, text=True, capture_output=True)
+                          SRC, DST, '--apply'], cwd=repo, text=True, encoding="utf-8",
+                          errors="replace", capture_output=True)
     assert run.returncode == 0
     assert 'cellule 2 : ../../out/file.cs' in run.stdout
     assert 'controle incomplet' in run.stdout
@@ -377,7 +478,8 @@ def test_direct_paths_and_resolution_errors_in_both_phases(tmp_path):
         except (OSError, RuntimeError, ValueError):
             errors.append(target)
     run = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()), SRC, DST,
-                          '--apply'], cwd=repo, text=True, capture_output=True)
+                          '--apply'], cwd=repo, text=True, encoding="utf-8",
+                          errors="replace", capture_output=True)
     assert run.returncode == 0, run.stderr
     assert ('controle incomplet' in run.stdout) == bool(errors)
     assert 'cellule 2 : ../direct.cs' in run.stdout
@@ -421,7 +523,7 @@ def test_moved_literal_components_in_code_and_scanner(tmp_path):
 
     moved = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()),
                             SRC, DST, '--apply'], cwd=repo, capture_output=True,
-                           text=True, check=True)
+                           text=True, encoding="utf-8", errors="replace", check=True)
     assert moved.stdout.count(f'{DST}/{book} : cellule 2 : {target}') == 1
     assert (repo / DST / book).read_text(encoding='utf-8') == nb
     assert [(t.source, t.target) for t in ms.cited.scan(repo).non_resolus] == [

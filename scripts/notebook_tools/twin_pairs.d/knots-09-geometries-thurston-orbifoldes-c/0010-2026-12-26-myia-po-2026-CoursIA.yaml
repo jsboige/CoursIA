@@ -1,0 +1,17 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: be15f89221355258eee7efd9060d895a9ecfbe13
+csharp_sha: 334ca01bcc19c7b9b4c9a24b1e79d92402f4847b
+content_python_sha: 0b68c05e79140d290e6a5eca4cceea2c94234308ebfc8c73ed7ee1551d8787a5
+content_csharp_sha: 853b8204df68f8e826179231811f67efefd82a554c082d4ce92b7d01c5f6f746
+reason: 'Fusion d''origin/main 6c8246164f dans la branche du demenagement Noeuds (commit
+  de fusion 9721872105). Par rapport a la tete precedente 5ccafb7b42, dans le dossier
+  Noeuds, la fusion n''apporte dans le C# de la paire qu''une ligne de la section
+  References (entree [A98], cellule 39, reprise de main par #34678) : aucune cellule
+  de code ne change (sources de code, sorties et execution_count identiques ; la seule
+  difference est cette ligne de markdown), et le jumeau Python de la paire est inchange
+  par la fusion. Par rapport a main, les deux carnets de la paire different par la
+  PR elle-meme : deplacement SymbolicAI/Lean/Noeuds vers SciencesCalcul/Mathematiques/Noeuds
+  et re-execution des deux carnets (chemin attendu cote C#, inventaire du lac). Relus
+  cote a cote apres la fusion, atteste manuellement.'
+audit_kind: manual

@@ -1,0 +1,21 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: 8c77564e6ffce02b7202b7f3c8ce6e6ca3728e40
+csharp_sha: 62fb459bbf9aaffc005bc7f53d1abb0b63d6f069
+content_python_sha: 064c302ae12b1098dca43400a90db3b373356f724e91b848053e4f055ffbdf54
+content_csharp_sha: cbfb99dbff7c2c1f02d8720ff24cfc9a2079c808649b7c85c94c20f84c864d9a
+reason: 'Volet ANALYSE-10 de #35008 (residuels de l ancien dossier SymbolicAI/Lean/Noeuds)
+  : la paire est resynchronisee sur l instantane courant. Cellule 8 Python : le lake
+  knot_lean est relu sous SciencesCalcul/Mathematiques/Noeuds (dossier deplace par
+  le delestage #29533), chemin de nouveau present dans le depot. Re-execution reelle
+  des deux jumeaux (Python 6/6, C# 6/6, 0 erreur) ; les cinq lignes publiees et les
+  cinq agregats sont ceux de l execution Python citee, chaque ecart mesure / cite
+  est nul (kls_lean 288, carnet 35487, ratio 123.2x ; knot_lean 44460, KNOTS-01 61570,
+  KNOTS-02 79923, KNOTS-03 35802, total 177295, ratio 4.0x). Cellule 2 C# : l assertion
+  de zone heritee de l instantane du 13/11 (totalLakes == totalPortes) est remplacee
+  par l assertion de la zone elle-meme (zone non portee vide) et par le compte derive
+  des lakes sans consommateur et sans dette (26). Prose des cellules 3, 9 et 16 des
+  deux carnets relue sur ces sorties. Ecart jumeau mesure firsthand : la section Attestation
+  de parite reste portee par le C# seul (difference declaree) ; les memes sections
+  sont portees des deux cotes ; aucune divergence de concepts.'
+audit_kind: manual

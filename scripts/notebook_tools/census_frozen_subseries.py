@@ -239,7 +239,7 @@ def family_of(rel_path: Path) -> Family | None:
 
     Deux formes, dans l'ordre :
 
-    - le nom porte un **prefixe de serie** (``Lean-13-Kochen-Specker``,
+    - le nom porte un **prefixe de serie** (``Lean-13-Kochen-Specker-Lean-Python``,
       ``ICT-12b-LearnedValence``) : la famille est ce prefixe et ce numero.
       Le nom canonique le donne par `naming_canon.parse_name`, qui lit
       `series`, `number` et `accr` -- l'accretion etant une lettre
