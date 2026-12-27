@@ -1,43 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-25T22:10:33.190096Z",
-   "runners": {
-    "myia-po-2023-linux-docker-3": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
-       "duration_minutes": 3.47,
-       "pool_median_minutes": 0.98,
-       "ratio": 3.53,
-       "conclusion": "success",
-       "run_id": 51851335420,
-       "job_id": 160305327372,
-       "started_at": "2026-12-25T21:37:31Z",
-       "completed_at": "2026-12-25T21:40:59Z"
-      }
-     ]
-    },
-    "myia-po-2023-linux-docker-1": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
-       "duration_minutes": 3.35,
-       "pool_median_minutes": 0.98,
-       "ratio": 3.41,
-       "conclusion": "success",
-       "run_id": 51852896299,
-       "job_id": 160311865159,
-       "started_at": "2026-12-25T21:56:39Z",
-       "completed_at": "2026-12-25T22:00:00Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-26T03:20:58.318204Z",
    "runners": {
     "myia-po-2023-linux-docker-1": {
@@ -119,9 +82,70 @@
   {
    "ts": "2026-12-26T21:04:07.934928Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-27T01:00:56.590896Z",
+   "runners": {
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
+       "duration_minutes": 2.13,
+       "pool_median_minutes": 0.63,
+       "ratio": 3.37,
+       "conclusion": "success",
+       "run_id": 52029057822,
+       "job_id": 160870818840,
+       "started_at": "2026-12-27T00:05:25Z",
+       "completed_at": "2026-12-27T00:07:33Z"
+      },
+      {
+       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
+       "duration_minutes": 2.03,
+       "pool_median_minutes": 0.63,
+       "ratio": 3.21,
+       "conclusion": "success",
+       "run_id": 52030161263,
+       "job_id": 160874425625,
+       "started_at": "2026-12-27T00:15:26Z",
+       "completed_at": "2026-12-27T00:17:28Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
+       "duration_minutes": 1.93,
+       "pool_median_minutes": 0.63,
+       "ratio": 3.05,
+       "conclusion": "success",
+       "run_id": 52034984228,
+       "job_id": 160890181935,
+       "started_at": "2026-12-27T00:59:42Z",
+       "completed_at": "2026-12-27T01:01:38Z"
+      },
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 2.38,
+       "pool_median_minutes": 0.67,
+       "ratio": 3.57,
+       "conclusion": "success",
+       "run_id": 52034082632,
+       "job_id": 160887216313,
+       "started_at": "2026-12-27T00:51:14Z",
+       "completed_at": "2026-12-27T00:53:37Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-1": 2
+  "myia-po-2028-linux-docker-1": 2,
+  "myia-po-2028-linux-docker-2": 2,
+  "myia-po-2028-linux-docker-3": 2
  }
 }
