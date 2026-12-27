@@ -5,12 +5,12 @@ import Gittins.Basic
 import Gittins.Discount
 
 /-!
-# Panel de terrains du programme prover (#1453) — `sorry` documentés
+# Panel de terrains du programme prover (#1453) — trois terrains prouvés
 
-Terrains d'entraînement du programme prover (EPIC #1453, dispatch c2770 du
-2026-11-04) : des théorèmes qu'on s'était interdit d'ajouter, posés ici comme
-cibles fraîches avec un `sorry` **documenté** dans la preuve — jamais dans
-l'énoncé (leçon #24705 : un énoncé honnête d'abord). Chacun a été **sondé dans
+Ces terrains d'entraînement du programme prover (EPIC #1453, dispatch c2770 du
+2026-11-04) avaient été posés comme cibles avec un `sorry` **documenté** dans
+la preuve — jamais dans l'énoncé (leçon #24705 : un énoncé honnête d'abord).
+Les trois preuves ont depuis été établies par #26766, #26755 et #26775. Chacun a été **sondé dans
 Lean au pin** (`db584cd6d46c` : `#check` des candidats, `exact?`/`apply?` sur
 l'énoncé — jamais par grep : un nom généré par `to_additive`, un `alias` ou un
 `@[simps]` est invisible au grep) avant la pose du `sorry`. Leçon fondatrice de
