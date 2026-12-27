@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 5a1cd49e639f5d968be21a4a5354a5a222d4c3af
+csharp_sha: 8c403a1a658dd8d949561592f2bcc1d4d0b7fa55
+content_python_sha: c9d3f38adadddc1398f5d3eeda05a7faab619880db4aad772fb59f30af795944
+content_csharp_sha: 7440cf994a144291f53985b855ce5e5d3f10200343aed7c240a1f783c2616159
+rust_sha: 33f612ca213e9f57fdd52761b1590bf9cbb9777e
+content_rust_sha: 6daa8fabfe0f8540bfc2851daf6fb6414cd9c3633e8091cc9797ff4b3ae20c09
+reason: 'Jumeau Rust d''Integrales-01 (dispatch c0431 point 4) : nouveau cote rust,
+  attestation initiale.'
+audit_kind: manual
