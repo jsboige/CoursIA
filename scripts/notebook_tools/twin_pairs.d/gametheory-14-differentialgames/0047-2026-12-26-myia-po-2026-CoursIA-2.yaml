@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: 5a39299ec6917639aee83b14372d5885a620992b
+csharp_sha: ad113be7c86164e1cb823a29790acb5345d16a3c
+content_python_sha: 9c6d850147331ce1a9ba686b20136f0c9432666e4d8ea3cb80f4e4b57e565cce
+content_csharp_sha: 981b427839dbd65d9a9f548d1be71193e1f326d807f7c57755ede96b596f8ef8
+rust_sha: 168f1c8de4732ab8ba04dc43939924c8b924ecef
+content_rust_sha: fa14ea65ca22555113f4336ebfaa8b1adedfc9a4a32b2ff6ab99ded0e49c3007
+reason: 'Attestation stale apres fusion main : cellule 22 markdown du C# deplacee
+  par #33436 (socle/duree en tete), Python inchange ; audit firsthand cellule par
+  cellule vs attestation 1f31af4bb0'
+audit_kind: manual
