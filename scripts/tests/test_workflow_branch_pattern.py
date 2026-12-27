@@ -369,7 +369,7 @@ def test_prepare_step_does_not_rebase(
 # ---------------------------------------------------------------------------
 
 REGENERATE_STEP_RE = re.compile(
-    r"(?P<header>- name: Regenerate catalog [^\n]*\n\s+run:\s*\|\s*\n)"
+    r"(?P<header>- name: Regenerate catalog [^\n]*\n(?:\s+id:[^\n]*\n)?\s+run:\s*\|\s*\n)"
     r"(?P<body>(?:\s+.*\n?)+)",
     re.MULTILINE,
 )
