@@ -3,7 +3,7 @@
 **Statut épistémique, en tête.** Revendication en circulation, **aucune validation
 par les pairs à ce jour**. Préprint **v1**, auteur unique (Alejandro Poveda,
 Departamento de Matemáticas, CUNEF Universidad, Madrid — affiliation portée par
-l'article), 18 pages, déposé le **21/12/2026**, sans DOI ni journal. Cette note
+l'article), 18 pages, déposé le **21/12/2026**, sans DOI de revue ni journal. Cette note
 est une veille datée : elle ne présente aucun résultat comme établi, et ne
 promet aucun carnet.
 
@@ -74,7 +74,7 @@ préprint : non validé par les pairs, v1.
 
 Aucun artefact exécutable, aucune formalisation, aucune expérience n'est
 associée à l'article (mesure du lot : 0 occurrence de « Lean », « formaliz »,
-« computab » sur les 813 lignes de texte extrait). Le dépôt n'a pas de
+« computab » dans le texte extrait). Le dépôt n'a pas de
 filière théorie des ensembles capable de porter tours stationnaires, HOD ou
 modèles internes : distiller 18 pages de théorie du forcing produirait de la
 paraphrase, pas un objet du cours.
