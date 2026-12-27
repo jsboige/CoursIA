@@ -3787,7 +3787,7 @@ MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,fin-loin-nl
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing*, ch. « N-gram Language Models » (lissage et perplexité, jusqu'au Kneser-Ney interpolé) ; Manning & Schütze, *Foundations of Statistical Natural Language Processing*, ch. 6.
 - **Dans le dépôt** : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (lemmatiser avant d'estimer : moins de types, moins de zéros) ; la série `RAG-et-Memoire-Semantique`, pour prolonger l'étude des modèles de recherche.",,,,,,,,cb7913273eb688d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb,nav39635fec,markdown,fr,0b6173a2289a7255,"**Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](NLP-04-PCFG_CYK_Parsing-Python.ipynb) | [04 — version C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Approfondissement — 05b. Génération jointe en diffusion discrète](NLP-05b-Joint-Discrete-Diffusion-Python.ipynb) | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)",,,,,,,,0b6173a2289a7255,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb,nav39635fec,markdown,fr,a80f5ad68f2d3306,"**Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](NLP-04-PCFG_CYK_Parsing-Python.ipynb) | [04 — version C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Approfondissement — 05b. Génération jointe en diffusion discrète](NLP-05b-Joint-Discrete-Diffusion-Python.ipynb) | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb)",,,,,,,,a80f5ad68f2d3306,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb,fin-verif-nlp-0,markdown,fr,ba113d083fa1838e,"## Vérifiez votre compréhension
 
 1. Avant tout entraînement, le CRF from scratch est « prouvé avant d'être utilisé » : quelles sont les deux vérifications instrumentaires ?
@@ -7987,15 +7987,15 @@ MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12
 - **Les mots hors vocabulaire** : [09-FastText-Subword-Vectors.ipynb](09-FastText-Subword-Vectors.ipynb) construit un vecteur pour un mot absent du corpus à partir de ses sous-chaînes : la réponse distributionnelle à *aboie* ou *felin*.
 - **Hiérarchies explicites** : la série [SemanticWeb](../SymbolicAI/SemanticWeb/README.md) (`SW-06` RDFS, `SW-07` OWL) organise des classes par `subClassOf`, comme l'hyperonymie organise ici des sens.
 - **Documentation** : les docstrings des méthodes `*_similarity` de `nltk.corpus.reader.wordnet` décrivent chaque mesure et ses paramètres (`simulate_root`, `use_min_depth`).",,,,,,,,b30ee6d522d39018,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-intro,markdown,fr,d0646b247ee286ec,"# CRF et génération jointe en diffusion discrète
+MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-intro,markdown,fr,8dc84313a5f84623,"# CRF et génération jointe en diffusion discrète
 
-**Navigation** : [<< Précédent — 05. CRF et étiquetage séquentiel](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) | [Index de la série](README.md) | **05b (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)
+**Navigation** : [<< Précédent — 05. CRF et étiquetage séquentiel](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) | [Index de la série](README.md) | **05b (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb)
 
 **Objectifs** : distinguer marginales et distribution jointe ; mesurer la perte d'information quand on ne révèle que certains jetons ; comprendre pourquoi une factorisation de rang faible rend une chaîne sur un grand vocabulaire plus abordable.
 
 > **Statut des résultats.** Les calculs binaires et le témoin de bibliothèque ci-dessous sont exécutés ici sur CPU. Les auteurs décrivent des théorèmes formalisés en Lean pour l'inférence et l'atténuation ; nous ne compilons pas leur preuve. Les performances sur modèles de langue sont rapportées par l'article, non reproduites ici.
 
-Source : Bjerregaard et Winther, [*Joint Discrete Diffusion*](https://arxiv.org/abs/2612.29437) (2026), pages 1–4. Dépendances : `numpy`, `matplotlib`, `torch`, `joint-diffusion==1.0.2`. Installer ces paquets dans l'environnement du noyau avant exécution.",,,,,,,,d0646b247ee286ec,,,,,,,,,,,,,,,
+Source : Bjerregaard et Winther, [*Joint Discrete Diffusion*](https://arxiv.org/abs/2612.29437) (2026), pages 1–4. Dépendances : `numpy`, `matplotlib`, `torch`, `joint-diffusion==1.0.2`. Installer ces paquets dans l'environnement du noyau avant exécution.",,,,,,,,8dc84313a5f84623,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-bridge,markdown,fr,9bb43686b965aa03,"## Du CRF d'étiquetage au CRF génératif
 
 Dans le carnet CRF préalable, la chaîne porte des étiquettes pour une phrase observée : l'algorithme avant calcule une normalisation et Viterbi recherche une séquence de score maximal. Ici, les états sont les jetons manquants eux-mêmes. La même programmation dynamique somme les chemins ; un échantillonnage arrière peut ensuite produire une séquence jointe au lieu de choisir indépendamment chaque position.
@@ -8155,7 +8155,7 @@ MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-exercis
 1. Modifier la corrélation du jouet en conservant des probabilités strictement positives : quelles tables différentes ont les mêmes marginales ?
 2. Étendre l'énumération des masques à trois positions binaires. Construire deux lois strictement positives, calculer la contribution de chacun des huit masques et expliquer quelles dépendances restent visibles selon les positions révélées.
 3. Comparer les multiplications par une matrice dense et par ses deux facteurs sur un petit vocabulaire ; vérifier les résultats numériques avant de mesurer le temps.",,,,,,,,bc0a7763a2b09666,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-limits,markdown,fr,864ef46e47baaed9,"## Limites et suite
+MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-limits,markdown,fr,8f347187d9c8e650,"## Limites et suite
 
 Le papier rapporte des gains de débit et des évaluations humaines sur plusieurs dorsales ; nous ne les reproduisons pas. Sur une tête iLLaDA ajustée et 256 documents, il rapporte aussi une information mutuelle de 1,00 bit entre jetons voisins et d'environ 0,007 bit à une distance de trois jetons (section 3.3) ; cette mesure ne vient pas du jouet ci-dessus.
 
@@ -8165,7 +8165,7 @@ Le papier rapporte des gains de débit et des évaluations humaines sur plusieur
 
 Le réordonnancement de la série est suivi dans [#31964](https://github.com/jsboige/CoursIA/issues/31964) ; le socle est le carnet [CRF d'étiquetage séquentiel](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb).
 
-**Carnet suivant** : [Recherche d'information : TF-IDF et BM25](06-Recherche-Information-TFIDF-BM25.ipynb).",,,,,,,,864ef46e47baaed9,,,,,,,,,,,,,,,
+**Carnet suivant** : [Recherche d'information : TF-IDF et BM25](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb).",,,,,,,,8f347187d9c8e650,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb,129176d8,markdown,fr,19d9bafec4ef2654,"## À retenir
 
 - Viterbi choisit une trajectoire d’états complète. Pour `promenade`, `magasin`, `nettoyage`, le cœur renvoie `EnSoleil → EnSoleil → Pluie`.
