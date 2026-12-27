@@ -135,6 +135,155 @@ def test_seul_un_fichier_de_test_est_une_lecture():
     assert not organ._is_test_file("scripts/tests/fixtures/data.yaml")
 
 
+def test_les_valeurs_attendues_d_un_assert_ne_sont_pas_des_lectures():
+    """#34920 : la droite d'un `==` d'assert est une valeur attendue.
+
+    La comparaison multi-lignes suit l'equilibrage des crochets ; le
+    membre gauche d'un assert et les comparaisons hors assert restent
+    mesures.
+    """
+    lignes = [
+        '    rapport = _oversight(tmp_path, "x", "Oversight")',
+        '    assert rapport["orphelins_total"] == 0',
+        '    assert rapport["supports_declares"] == [',
+        '        "MyIA.AI.Notebooks/Serie/attendu-un.py",',
+        '        "MyIA.AI.Notebooks/Serie/attendu-deux.py",',
+        "    ]",
+        '    assert Path("docs/lu-par-l-assert.md").exists()',
+        '    if chemin == "docs/lu-par-un-if.md":',
+        "        pass",
+        '    assert rapport["cles"] == ["a[b", "docs/lu-apres-bracket.md"]',
+    ]
+    ranges = organ._expected_rhs_ranges(lignes)
+    # ligne 2 (index 1) : 0 a droite du ==, pas de litteral de chemin
+    # (etendue exacte du litteral, mesuree par l'AST -- l'ancien balayage
+    # positionnel couvrait jusqu'a la fin de ligne)
+    assert ranges[1] == [(41, 42)]
+    # lignes 2-5 : toute la liste attendue est ignoree
+    # (debut exact du `[`, mesure AST -- l'ancien balayage partait de
+    # l'espace qui suit le `==`)
+    assert ranges[2] == [(43, 44)]
+    assert ranges[3] == [(0, len(lignes[3]))]
+    assert ranges[4] == [(0, len(lignes[4]))]
+    assert ranges[5] == [(0, 5)]
+    # membre gauche d'un assert : rien n'est ignore
+    assert ranges[6] == []
+    # comparaison hors assert : rien n'est ignore
+    assert ranges[7] == []
+    assert ranges[8] == []
+    # crochet dans une chaine attendue : la plage couvre jusqu'a la
+    # fermeture de la liste (fin exclusive = indice du `]`)
+    assert ranges[9] == [(30, 65)]
+
+
+def test_une_lecture_a_droite_du_egal_egal_reste_mesuree():
+    """P2-1 de la review de #35033 : la position a droite du `==` ne dit
+    pas si c'est une lecture. Un appel, un nom ou un acces a droite du
+    `==` n'est PAS une valeur attendue : rien n'est soustrait.
+    """
+    lignes = [
+        '    assert attendu == json.load(open("docs/lu-a.md"))',
+        '    assert attendu == Path("docs/lu-b.md").read_text()',
+        '    assert attendu == CHEMIN_ESPER',
+        '    assert attendu == (',
+        '        json.load(open("docs/lu-c.md"))',
+        '    )',
+        '    assert attendu == ["docs/attendu.md"]',
+        '    assert attendu == -3',
+    ]
+    ranges = organ._expected_rhs_ranges(lignes)
+    # appels et nom a droite du == : aucune plage ignoree
+    assert ranges[0] == []
+    assert ranges[1] == []
+    assert ranges[2] == []
+    assert ranges[3] == []
+    assert ranges[4] == []
+    assert ranges[5] == []
+    # litteraux purs : soustraits
+    assert ranges[6] != []
+    assert ranges[7] != []
+
+
+def test_un_crochet_orphelin_dans_un_commentaire_ne_aveugle_pas_la_suite():
+    """P2-2 de la review de #35033 : un `(` non ferme dans un commentaire
+    laissait l'ancien balayage en mode « valeur attendue » pour le reste
+    du fichier. L'AST ignore les commentaires par construction.
+    """
+    lignes = [
+        '    assert attendus == [',
+        '        "docs/attendu-c.md",  # cas 3 (',
+        '    ]',
+        '    assert Path("docs/lu-c.md").exists()',
+        '    assert Path("docs/lu-c2.md").exists()',
+        '    x = lire("docs/lu-c3.md")',
+    ]
+    ranges = organ._expected_rhs_ranges(lignes)
+    assert ranges[0] != []
+    assert ranges[1] != []
+    assert ranges[2] != []
+    assert ranges[3] == []
+    assert ranges[4] == []
+    assert ranges[5] == []
+
+
+def test_le_recensement_exclut_les_valeurs_attendues_sans_cacher_les_lectures(
+        tmp_path):
+    """Temoignage de bout en bout (#34920 / #34750).
+
+    Un depot temporaire : un test compare une liste de chemins attendus
+    (fixture synthetique) et lit un fichier sur le membre gauche d'un
+    assert. Seule la lecture est un angle mort.
+    """
+    depot = tmp_path / "depot"
+    depot.mkdir()
+    (depot / ".github" / "workflows").mkdir(parents=True)
+    (depot / "scripts" / "tests").mkdir(parents=True)
+    (depot / "docs").mkdir(parents=True)
+    (depot / "docs" / "lu-par-l-assert.md").write_text("x\n", encoding="utf-8")
+    (depot / "docs" / "attendu.md").write_text("x\n", encoding="utf-8")
+
+    (depot / ".github" / "workflows" / "scripts-tests.yml").write_text(
+        "name: t\n"
+        "on:\n"
+        "  pull_request:\n"
+        "    paths:\n"
+        "      - 'scripts/**'\n"
+        "jobs:\n"
+        "  t:\n"
+        "    steps:\n"
+        "      - run: |\n"
+        "          pytest \\\n"
+        "            scripts/tests \\\n",
+        encoding="utf-8",
+    )
+    (depot / "scripts" / "tests" / "test_attentes.py").write_text(
+        "from pathlib import Path\n"
+        "\n"
+        "def test_attentes():\n"
+        '    assert rapport() == [\n'
+        '        "docs/attendu.md",\n'
+        "    ]\n"
+        '    assert Path("docs/lu-par-l-assert.md").exists()\n',
+        encoding="utf-8",
+    )
+
+    def _git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(depot), *args], check=True,
+                       capture_output=True, text=True, encoding="utf-8")
+
+    _git("init", "-q")
+    _git("config", "user.email", "t@t.t")
+    _git("config", "user.name", "t")
+    _git("add", "-A")
+    _git("commit", "-q", "-m", "init")
+
+    rapport = organ.census(depot, "HEAD")
+    paires = {(b["test"], b["path"]) for b in rapport["blind_spots"]}
+    assert ("scripts/tests/test_attentes.py", "docs/lu-par-l-assert.md") in paires
+    assert ("scripts/tests/test_attentes.py", "docs/attendu.md") not in paires
+    assert rapport["blind_count"] == 1
+
+
 def test_le_workflow_reel_expose_le_filtre_et_les_cipes():
     """Le filtre reel et les cibles reelles sont lus (garde de derive)."""
     texte = (REPO_ROOT / ".github" / "workflows" / "scripts-tests.yml").read_text(
