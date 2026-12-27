@@ -4,7 +4,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Auteurs | Projet étudiant EPITA 2026 (`iliaskalalou`, PR source #30) |
+| Auteurs | Projet étudiant EPITA 2026 (`iliaskalalou`, `kaelag`, PR source #30) |
 | Dépôt | [Dépôt EPITA 2026](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique) |
 | Projet | [Projet T1 — Pouvoir des coalitions](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/T1-PouvoirCoalition-IliasKalalou-KaelanGrall) |
 | PR source | [#30](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/30) |
