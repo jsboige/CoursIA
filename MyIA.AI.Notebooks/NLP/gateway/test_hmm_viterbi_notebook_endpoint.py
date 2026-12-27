@@ -2,7 +2,7 @@
 
 Le carnet d'origine est maintenant la source de verite : le coeur et
 l'endpoint sont extraits de ses cellules, puis executes tels quels dans un
-espace de noms frais. Les 18 cas de l'ancien test_hmm_viterbi_core.py sont
+espace de noms frais. Les 18 cas de l'ancien test du module de service sont
 conserves ; trois cas de transport visent desormais le vrai code d'endpoint
 du carnet au lieu de l'ancien carnet de service.
 """
