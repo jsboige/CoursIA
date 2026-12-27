@@ -94,6 +94,15 @@ DERIVED_EXACT_PATHS = frozenset({
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    # Agregat de densite PEDAGOGIQUE gele (#30822, voie 1) : ne s'ecrit plus
+    # a la main, les entrees vont dans pedagogy_density_baseline.d/ (union
+    # gele + fragments, garde check_frozen_aggregates.py). Une PR qui
+    # supprime un carnet ne peut donc pas y effacer sa cle perimee ; son
+    # instrument propre est `pedagogy_density.py --check-orphans`
+    # (ORPHAN_KEY / LOST_KEY), pas cet organe. Mesure tranche 3 de #35056 :
+    # la cle `gateway/openspiel-cfr-service.ipynb` y subsistait apres
+    # suppression du carnet de service.
+    "scripts/notebook_tools/pedagogy_density_baseline.json",
 })
 
 

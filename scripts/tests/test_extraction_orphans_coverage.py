@@ -370,13 +370,14 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    "scripts/notebook_tools/pedagogy_density_baseline.json",
 ], ids=[
     "prefixe-repertoire", "prefixe-basename-catalogue", "prefixe-basename-curriculum",
     "basename-exact-quarto", "chemin-exact-genai", "chemin-exact-ia-classique",
     "chemin-exact-ia-symbolique", "chemin-exact-recherche", "chemin-exact-trading",
     "census-pyodide-md", "census-pyodide-tsv",
     "page-lean-theorem-duplicates", "page-lean-material-map",
-    "page-lean-notebook-lake-map",
+    "page-lean-notebook-lake-map", "agregat-density-gele-30822",
 ])
 def test_un_artefact_derive_est_exclu(chemin):
     """Les artefacts regeneres par l'automatisation au merge ne sont pas des
