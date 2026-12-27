@@ -94,6 +94,13 @@ DERIVED_EXACT_PATHS = frozenset({
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    # Le manifeste des dependances (#35058) : regenere sur main par la tache
+    # planifiee, pas a la main ; une branche qui retire un module ne l'aligne
+    # pas (meme regle que le census Pyodide). Mesure 27/12 sur #35106 :
+    # `manifeste-dependances.json` citait encore `gateway/hmm_viterbi_core.py`
+    # (1 constat, forme path+tail) alors que la PR retire le module.
+    "docs/curriculum/manifeste-dependances.json",
+    "docs/curriculum/manifeste-dependances.md",
 })
 
 
