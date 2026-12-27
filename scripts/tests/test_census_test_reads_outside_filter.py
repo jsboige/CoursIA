@@ -156,12 +156,16 @@ def test_les_valeurs_attendues_d_un_assert_ne_sont_pas_des_lectures():
     ]
     ranges = organ._expected_rhs_ranges(lignes)
     # ligne 2 (index 1) : 0 a droite du ==, pas de litteral de chemin
-    assert ranges[1] == [(40, 42)]
+    # (etendue exacte du litteral, mesuree par l'AST -- l'ancien balayage
+    # positionnel couvrait jusqu'a la fin de ligne)
+    assert ranges[1] == [(41, 42)]
     # lignes 2-5 : toute la liste attendue est ignoree
-    assert ranges[2] == [(42, 44)]
+    # (debut exact du `[`, mesure AST -- l'ancien balayage partait de
+    # l'espace qui suit le `==`)
+    assert ranges[2] == [(43, 44)]
     assert ranges[3] == [(0, len(lignes[3]))]
     assert ranges[4] == [(0, len(lignes[4]))]
-    assert ranges[5] == [(0, 4)]
+    assert ranges[5] == [(0, 5)]
     # membre gauche d'un assert : rien n'est ignore
     assert ranges[6] == []
     # comparaison hors assert : rien n'est ignore
@@ -169,7 +173,57 @@ def test_les_valeurs_attendues_d_un_assert_ne_sont_pas_des_lectures():
     assert ranges[8] == []
     # crochet dans une chaine attendue : la plage couvre jusqu'a la
     # fermeture de la liste (fin exclusive = indice du `]`)
-    assert ranges[9] == [(29, 64)]
+    assert ranges[9] == [(30, 65)]
+
+
+def test_une_lecture_a_droite_du_egal_egal_reste_mesuree():
+    """P2-1 de la review de #35033 : la position a droite du `==` ne dit
+    pas si c'est une lecture. Un appel, un nom ou un acces a droite du
+    `==` n'est PAS une valeur attendue : rien n'est soustrait.
+    """
+    lignes = [
+        '    assert attendu == json.load(open("docs/lu-a.md"))',
+        '    assert attendu == Path("docs/lu-b.md").read_text()',
+        '    assert attendu == CHEMIN_ESPER',
+        '    assert attendu == (',
+        '        json.load(open("docs/lu-c.md"))',
+        '    )',
+        '    assert attendu == ["docs/attendu.md"]',
+        '    assert attendu == -3',
+    ]
+    ranges = organ._expected_rhs_ranges(lignes)
+    # appels et nom a droite du == : aucune plage ignoree
+    assert ranges[0] == []
+    assert ranges[1] == []
+    assert ranges[2] == []
+    assert ranges[3] == []
+    assert ranges[4] == []
+    assert ranges[5] == []
+    # litteraux purs : soustraits
+    assert ranges[6] != []
+    assert ranges[7] != []
+
+
+def test_un_crochet_orphelin_dans_un_commentaire_ne_aveugle_pas_la_suite():
+    """P2-2 de la review de #35033 : un `(` non ferme dans un commentaire
+    laissait l'ancien balayage en mode « valeur attendue » pour le reste
+    du fichier. L'AST ignore les commentaires par construction.
+    """
+    lignes = [
+        '    assert attendus == [',
+        '        "docs/attendu-c.md",  # cas 3 (',
+        '    ]',
+        '    assert Path("docs/lu-c.md").exists()',
+        '    assert Path("docs/lu-c2.md").exists()',
+        '    x = lire("docs/lu-c3.md")',
+    ]
+    ranges = organ._expected_rhs_ranges(lignes)
+    assert ranges[0] != []
+    assert ranges[1] != []
+    assert ranges[2] != []
+    assert ranges[3] == []
+    assert ranges[4] == []
+    assert ranges[5] == []
 
 
 def test_le_recensement_exclut_les_valeurs_attendues_sans_cacher_les_lectures(

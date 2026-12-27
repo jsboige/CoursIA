@@ -25,10 +25,12 @@ construit dynamiquement passe donc sous le cliquet -- l'angle mort le plus
 silencieux reste donc celui que la CI laisse passer. Le ratchet garantit
 que la dette **mesuree** ne grossit pas, pas que la dette est nulle.
 
-Exclusion mesuree (#34920) : un litteral a droite du `==` d'un `assert`
-est une valeur ATTENDUE (fixture sous `tmp_path`), pas une lecture --
-`_expected_rhs_ranges` le soustrait. Le membre gauche d'un `assert` et
-les comparaisons hors `assert` restent mesures.
+Exclusion mesuree (#34920) : un membre droit **purement litteral** d'un
+`==` d'`assert` est une valeur ATTENDUE (fixture sous `tmp_path`), pas
+une lecture -- `_expected_rhs_ranges` le soustrait (decision AST : un
+appel, un nom ou un acces a droite du `==` reste une lecture mesuree).
+Le membre gauche d'un `assert` et les comparaisons hors `assert`
+restent mesures.
 
 Mesure sans checkout : `git ls-tree` + `git grep` sur un tree-ish (le ref
 par defaut est `HEAD`).
@@ -41,6 +43,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import subprocess
@@ -236,58 +239,37 @@ def _resolve(literal: str, test_path: str, known: set[str]) -> list[tuple[str, s
     return out
 
 
-def _first_equals_outside_string(line: str) -> int | None:
-    """Indice du premier `==` hors chaine, ou None."""
-    quote: str | None = None
-    i = 0
-    while i < len(line):
-        ch = line[i]
-        if quote is not None:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == quote:
-                quote = None
-            i += 1
-            continue
-        if ch in "'\"":
-            quote = ch
-        elif ch == "=" and line[i : i + 2] == "==":
-            return i
-        i += 1
-    return None
+def _is_pure_literal(node: ast.AST) -> bool:
+    """Vrai si le noeud ne depend d'aucune valeur lue ni appelee.
 
-
-def _scan_expected_rhs(line: str, start: int, depth: int) -> tuple[int, int]:
-    """Suit l'equilibrage des crochets depuis `start`.
-
-    Renvoie (fin, profondeur) : `fin` est l'indice ou la plage de valeur
-    attendue s'arrete (premier retour de la profondeur a <= 0, ou fin de
-    ligne) et `profondeur` la profondeur residuelle en fin de ligne.
-    Les chaines entre guillemets sont sautees au comptage.
+    Seuls les litteraux nus et leurs compositions (conteneurs, operations
+    unaires/binaires sur litteraux) comptent : un `ast.Call`, un `ast.Name`,
+    un `ast.Attribute` ou un `ast.Subscript` a droite du `==` est une
+    lecture ou une evaluation, jamais une valeur attendue. C'est la
+    frontiere qui empeche `assert attendu == json.load(open("docs/x.md"))`
+    de faire disparaitre la lecture (P2-1 de la review de #35033).
     """
-    quote: str | None = None
-    i = start
-    while i < len(line):
-        ch = line[i]
-        if quote is not None:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == quote:
-                quote = None
-            i += 1
-            continue
-        if ch in "'\"":
-            quote = ch
-        elif ch in "[({":
-            depth += 1
-        elif ch in "])}":
-            depth -= 1
-            if depth <= 0:
-                return i, depth
-        i += 1
-    return len(line), depth
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return all(_is_pure_literal(elt) for elt in node.elts)
+    if isinstance(node, ast.Dict):
+        return all(
+            (key is None or _is_pure_literal(key)) and _is_pure_literal(value)
+            for key, value in zip(node.keys, node.values)
+        )
+    if isinstance(node, ast.UnaryOp) and isinstance(
+        node.op, (ast.USub, ast.UAdd, ast.Not, ast.Invert)
+    ):
+        return _is_pure_literal(node.operand)
+    if isinstance(node, ast.BinOp):
+        return _is_pure_literal(node.left) and _is_pure_literal(node.right)
+    return False
+
+
+def _char_offset(line: str, byte_offset: int) -> int:
+    """Decale un offset octet (ast) en offset de caractere sur la ligne."""
+    return len(line.encode("utf-8")[:byte_offset].decode("utf-8", errors="ignore"))
 
 
 def _expected_rhs_ranges(lines: list[str]) -> list[list[tuple[int, int]]]:
@@ -300,32 +282,54 @@ def _expected_rhs_ranges(lines: list[str]) -> list[list[tuple[int, int]]]:
     dans `test_check_python_orphans.py` comparait les chemins d'un arbre
     synthetique ; contourne par une f-string, au lieu d'etre corrige ici.
 
-    Renvoie, par ligne, les intervalles `[debut, fin)` a ignorer. La
-    poursuite sur les lignes suivantes suit l'equilibrage des crochets
-    ouverts apres le `==`. Hors d'un `assert`, rien n'est ignore : une
-    lecture sur le membre gauche (`assert Path("x").exists()`) reste
-    mesuree, comme une comparaison `if chemin == "..."`.
+    La decision est structurelle (AST), pas positionnelle : seul un membre
+    droit **purement litteral** est soustrait. Un appel, un nom ou un
+    acces a droite du `==` (`assert attendu == Path("x").read_text()`)
+    reste mesure, comme le membre gauche d'un `assert` et les
+    comparaisons hors `assert`. Les crochets dans les chaines ou les
+    commentaires ne comptent plus : l'AST les ignore par construction.
+
+    Renvoie, par ligne, les intervalles `[debut, fin)` a ignorer. Source
+    non parsable : rien n'est ignore (repli du cote de la detection).
     """
     ranges: list[list[tuple[int, int]]] = [[] for _ in lines]
-    in_expected = False
-    depth = 0
-    for idx, line in enumerate(lines):
-        if in_expected:
-            end, depth = _scan_expected_rhs(line, 0, depth)
-            ranges[idx].append((0, end))
-            if depth <= 0:
-                in_expected = False
-                depth = 0
+    # Les lignes d'un test sont indentées (corps de fonction) : on retire
+    # le préfixe d'indentation commun (calculé ici, pas `textwrap.dedent`)
+    # avant de parser, puis on le ré-ajoute aux offsets AST -- `dedent`
+    # décale les colonnes par rapport aux lignes d'origine.
+    indent = min(
+        (len(line) - len(line.lstrip()) for line in lines if line.strip()),
+        default=0,
+    )
+    stripped = [line[indent:] for line in lines]
+    try:
+        tree = ast.parse("\n".join(stripped))
+    except (SyntaxError, ValueError):
+        return ranges
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assert):
             continue
-        if not line.lstrip().startswith("assert"):
+        test = node.test
+        if not isinstance(test, ast.Compare):
             continue
-        eq = _first_equals_outside_string(line)
-        if eq is None:
-            continue
-        end, depth = _scan_expected_rhs(line, eq + 2, 0)
-        ranges[idx].append((eq + 2, end))
-        if depth > 0:
-            in_expected = True
+        for op, comparator in zip(test.ops, test.comparators):
+            if not isinstance(op, ast.Eq) or not _is_pure_literal(comparator):
+                continue
+            start_line = comparator.lineno - 1
+            end_line = comparator.end_lineno - 1
+            if start_line == end_line:
+                ranges[start_line].append((
+                    _char_offset(stripped[start_line], comparator.col_offset) + indent,
+                    _char_offset(stripped[end_line], comparator.end_col_offset) + indent,
+                ))
+            else:
+                ranges[start_line].append(
+                    (_char_offset(stripped[start_line], comparator.col_offset) + indent,
+                     len(lines[start_line])))
+                for middle in range(start_line + 1, end_line):
+                    ranges[middle].append((0, len(lines[middle])))
+                ranges[end_line].append(
+                    (0, _char_offset(stripped[end_line], comparator.end_col_offset) + indent))
     return ranges
 
 
