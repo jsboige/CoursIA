@@ -1,31 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-26T16:57:55.037509Z",
-   "runners": {
-    "myia-po-2028-linux-docker-2": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
-       "duration_minutes": 3.18,
-       "pool_median_minutes": 1.01,
-       "ratio": 3.16,
-       "conclusion": "success",
-       "run_id": 51973951805,
-       "job_id": 160694948670,
-       "started_at": "2026-12-26T16:16:34Z",
-       "completed_at": "2026-12-26T16:19:45Z"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "ts": "2026-12-26T21:04:07.934928Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-27T01:00:56.590896Z",
    "runners": {
     "myia-po-2028-linux-docker-3": {
@@ -119,10 +94,31 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-27T21:34:46.375027Z",
+   "runners": {
+    "myia-ai-01-wsl-1": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
+       "duration_minutes": 4.3,
+       "pool_median_minutes": 1.23,
+       "ratio": 3.49,
+       "conclusion": "success",
+       "run_id": 52169817870,
+       "job_id": 161322048465,
+       "started_at": "2026-12-27T20:52:25Z",
+       "completed_at": "2026-12-27T20:56:43Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {
-  "myia-po-2028-linux-docker-2": 3,
+  "myia-po-2028-linux-docker-2": 2,
   "myia-po-2028-linux-docker-3": 2
  }
 }
