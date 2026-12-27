@@ -123,6 +123,12 @@ MOTIFS_ENTREE: tuple[str, ...] = (
     # `heritee` au lieu de `causee`. Les deux motifs sont necessaires.
     "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb",
+    # La table des lakes GameTheory (`lean_gametheory_lakes.py`) lit les
+    # carnets de la serie et l'inventaire des `lean_lib`.
+    "MyIA.AI.Notebooks/GameTheory/README.md",
+    "MyIA.AI.Notebooks/GameTheory/**/*.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/*.ipynb",
+    "scripts/lean/check_lean_inventory.py",
     "scripts/lean/ci_lakes.json",
     "scripts/lean/lean_births.json",
 )
@@ -139,6 +145,8 @@ PAGES: tuple[tuple[str, str], ...] = (
      "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
     ("scripts/lean/notebook_lake_map.py",
      "docs/reference/lean-notebook-lake-map.md"),
+    ("scripts/lean/lean_gametheory_lakes.py",
+     "MyIA.AI.Notebooks/GameTheory/README.md"),
 )
 
 # Les generateurs qui lisent l'HISTORIQUE (`git log`, `rev-list`, `blame`), par
@@ -164,11 +172,22 @@ READS_HISTORY: frozenset[str] = frozenset({
 PROPRIETAIRE = ("bot de regeneration (workflow `derived-pages-cron.yml`, PR de "
                 "livraison `chore/derived-pages-refresh-pending`)")
 
-# La page MIXTE : le generateur n'y reecrit QU'UNE SECTION (la table « Statut
-# de maturite », `lean_series_maturity.py`) d'un README que les humains
-# editeent aussi -- un carnet neuf y ajoute sa ligne de navigation. Dire de
-# cette page « retirez-la de la branche » jetterait cette ligne avec la table.
-PAGE_MIXTE = "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"
+# Les pages MIXTES : le generateur n'y reecrit qu'une partie d'un README que
+# les humains editent aussi. Dire d'une telle page « retirez-la de la branche »
+# jetterait leurs lignes avec la table. Chaque valeur dit ce qui est genere et
+# quoi remettre a l'etat de la base.
+PAGES_MIXTES: dict[str, str] = {
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md": (
+        "la table « Statut de maturite » y est generee par "
+        "scripts/lean/lean_series_maturity.py et appartient au %s. Ne la "
+        "regenerez pas sur la branche : remettez cette section a l'etat de la "
+        "base." % PROPRIETAIRE),
+    "MyIA.AI.Notebooks/GameTheory/README.md": (
+        "la colonne « Carnets » de la table « Formalisations Lean » y est "
+        "generee par scripts/lean/lean_gametheory_lakes.py et appartient au "
+        "%s. Ne la recalculez pas sur la branche ; les textes rediges a la "
+        "main des autres colonnes restent les votres." % PROPRIETAIRE),
+}
 
 # Les generateurs et l'organe lui-meme. Une PR qui les touche est la seule
 # pour laquelle interroger la page sur une branche apprend quelque chose :
@@ -182,6 +201,7 @@ MOTIFS_GENERATEURS: tuple[str, ...] = (
     "scripts/lean/lean_*.py",
     "scripts/lean/notebook_lake_map.py",
     "scripts/lean/notebook_lake_map_tree.py",
+    "scripts/lean/check_lean_inventory.py",
     "scripts/lean/check_lean_derived_pages.py",
 )
 
@@ -451,16 +471,13 @@ def notices_advisory(results: list[dict] | None,
     annotations: list[tuple[str, str, str]] = []
 
     for page in pages_ecrites(fichiers):
-        if page == PAGE_MIXTE:
+        if page in PAGES_MIXTES:
             annotations.append((
                 "warning",
                 "Pages Lean derivees -- table regeneree sur la branche",
                 "Cette PR ecrit aussi %s. Ce README est un fichier MIXTE : vos "
-                "modifications hors table restent les bienvenues, mais la table "
-                "« Statut de maturite » y est generee par "
-                "scripts/lean/lean_series_maturity.py et appartient au %s. Ne la "
-                "regenerez pas sur la branche : remettez cette section a l'etat "
-                "de la base." % (page, PROPRIETAIRE)))
+                "modifications hors table restent les bienvenues, mais %s"
+                % (page, PAGES_MIXTES[page])))
         else:
             annotations.append((
                 "warning",
