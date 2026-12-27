@@ -66,6 +66,17 @@ def test_v_w_queue_negative_contre_mpmath(t):
         assert 0.0 < W(t) <= 1.0
 
 
+def test_w_pres_du_seuil_erfcx_contre_mpmath():
+    """La precision de W est moins bonne avant le changement de branche erfcx."""
+    import mpmath as mp
+
+    with mp.workdps(400):
+        x = mp.mpf("-36.06")
+        v_ref = mp.exp(-x * x / 2) / (mp.sqrt(2 * mp.pi) * mp.erfc(-x / mp.sqrt(2)) / 2)
+        w_ref = v_ref * (v_ref + x)
+        assert W(float(x)) == pytest.approx(float(w_ref), rel=1e-10)
+
+
 @pytest.mark.parametrize("t", [-1e4, -1e6, -1e8])
 def test_match_update_refuse_facteur_invalide_en_queue_extreme(t):
     """Une troncature mal conditionnee ne doit pas produire une variance invalide."""
