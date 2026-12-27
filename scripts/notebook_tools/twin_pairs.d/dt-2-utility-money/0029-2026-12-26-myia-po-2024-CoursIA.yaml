@@ -1,0 +1,18 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 720b67a20361406829015b4693230f9f021f5885
+csharp_sha: 03ab71a2f06f2f65600aebd4f00c83008fd571ef
+content_python_sha: 1367c9e28e7e7093ce4afca96f289328c93d29068290619204c87e1eedb6e6b3
+content_csharp_sha: c29cea8dc5240161e329c3816ae0b2e9fa032f14279793b1a7ca9e2d05acaf72
+reason: 'Lot 3 de #34076 : les deux cotes changees par la meme PR, parite relue cote
+  a cote. C# DecInfer-02, cellule 26 : la ligne de recapitulatif de l''agent typique
+  (rho = 2) est desormais calculee sur la ligne du tableau (1 506 EUR, 15,1 %) au
+  lieu d''etre recopiee a la main (~1500 EUR, 15 %) ; carnet reexecute, 25 cellules,
+  0 erreur ; seule autre sortie changee, le graphe de facteurs (cellule 21), qui prend
+  le cadre titre et legende que dessine FactorGraphHelper.cs depuis #33256. Python
+  DecPyMC-02, cellule 64 (markdown seul) : l''intervalle [2.30 ; 5.89] est nomme HDI
+  et le tableau de diagnostics est annonce comme un intervalle a queues egales. Cette
+  precision n''a pas de contrepartie cote C#, dont le seul intervalle de credibilite
+  reste l''approximation normale a 95 % annoncee comme telle (difference deja connue,
+  2026-12-08).'
+audit_kind: manual

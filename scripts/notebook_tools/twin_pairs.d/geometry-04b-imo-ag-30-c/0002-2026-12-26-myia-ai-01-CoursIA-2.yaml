@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: 518db2a793b02373405e266ab4d2a060d435f72d
+csharp_sha: e206b70f4b9e7c4ef47cce0384375c9eb4a5edab
+content_python_sha: a09d4d5c2ff8b149693a76d7a3615829b3bced4f7cf55a56e79232321fda77bf
+content_csharp_sha: 8e4f9e8c2a5baba4b691d5a6fab42d3efe195adb720006dde17ecfa1970c20fe
+reason: Re-attestation apres ajout du marqueur « Navigation » devant le lien existant
+  [Version C#] dans le markdown Python. Le diff confirme une modification de cette
+  seule ligne de navigation; les cellules de calcul et leurs sorties des deux cotes
+  sont inchangees (16 cellules de code executees chacune, zero erreur dans l attestation
+  precedente). Aucun calcul ni resultat pedagogique ne change.
+audit_kind: manual

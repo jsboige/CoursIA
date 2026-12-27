@@ -1,0 +1,17 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: 52594bc92c35e77f1016c875527dd4e4592cb2e9
+csharp_sha: f44b3efa358358370e6c665658081553568bec17
+content_python_sha: 4ab5a602adfe5bddecaf6c3d46e477db2a995019784086a05a5bc93fe24c15f0
+content_csharp_sha: 7723c239d4d52d7e4377fc07372abdb110dc6c35e15e2e0fc8c4890d62cdafb6
+rust_sha: 2a889e87fa72c3f8b2105dad2f6abfd0e73ffff2
+content_rust_sha: 5f3f3282ca062778b1c3fdd0f81385df0063c4e1b5b04a2bfc8c9182116f4df4
+reason: 'Troisieme cote ajoute a la fiche (issue #34947) apres le portage C# QC-Py-Cloud-06-PCA-StatArb-CSharp
+  : la fiche porte desormais `csharp: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-06-PCA-StatArb-CSharp.ipynb`
+  et l''attestation enregistre csharp_sha et content_csharp_sha. Dans le jumeau Python,
+  seule la cellule 0 (markdown) a change — le lien ` | [jumeau C#](QC-Py-Cloud-06-PCA-StatArb-CSharp.ipynb)`
+  ajoute en fin de barre de navigation etendue (ligne 0) ; 24 cellules comparees en
+  JSON entre le point commun b515e62ff94e et la tete 58dfb23d44. Cote Rust inchange
+  (blob 2a889e87fa72). Mesure par la lane le 2026-12-26 ; le filtre automatique du
+  harnais ne couvre que les portages Rust.'
+audit_kind: manual

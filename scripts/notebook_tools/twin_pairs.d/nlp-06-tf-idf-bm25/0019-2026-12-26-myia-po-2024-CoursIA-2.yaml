@@ -1,0 +1,21 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: 6767d3c81fcfc4b4572073f36cb15c25c6cdefce
+csharp_sha: 129d494ad3fac88b185b5f7a4ae0189412b9a77a
+content_python_sha: 4f39f0b1cc2b1cca119fd4ad5a9738080795b01c695db613877d194f1c60e7c0
+content_csharp_sha: 240c32a93f4d181518f57f644009ac193caac78ab7d153f624d2733efe23b00f
+reason: 'Re-attestation apres la reparation des rouges CI de la PR #34882 (commit
+  522c3292e8373) : bandeau probeAddresses retire des sorties (strip_probe_banner.py
+  --variant both --apply) et carnet re-execute (0 erreur). Cote C# : la cellule 1
+  recoit des commentaires explicites et la cellule 43 encadre chaque interpolation
+  SVG par System.FormattableString.Invariant, de sorte que les memes nombres soient
+  ecrits avec un point decimal au lieu d''une virgule sur une machine reglee en fr-FR
+  (detect_svg_decimal_commas.py --check : exit 0 sur les sept carnets, sortie commitee
+  336.0 / 0.889 / 192.7 sans forme virgule). Le comportement calcule est inchange.
+  Audit numerique firsthand avant/apres (extraction des nombres des sorties texte,
+  virgule normalisee en point) : aucune valeur calculee ne change sur le cote C# ;
+  les seules valeurs disparues sont celles du bandeau de sonde (fragments d''adresses
+  IPv6, version de require.js, durees en ms variables d''une execution a l''autre).
+  Cote Python : inchange, blob identique. La parite semantique avec le jumeau Python
+  est donc preservee. --update en derniere operation (cf #8957).'
+audit_kind: manual

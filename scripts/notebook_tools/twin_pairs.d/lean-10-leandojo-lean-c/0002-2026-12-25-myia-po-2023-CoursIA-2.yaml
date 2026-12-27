@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: e1396bbe50fb46714993cf0b6d4a4870582f7cfa
+csharp_sha: f6ac524a1bb51b30e2c132bc56bb8cee5888f8c4
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: 5020910e908aff66022fdc5e4d39636d854ed2cdbd09ed3bf1809cde6a1e0c6d
+reason: 'correction review 6508912152 : blocs Python rewrites en C#, prose citee,
+  re-execution 26/26'
+audit_kind: manual
