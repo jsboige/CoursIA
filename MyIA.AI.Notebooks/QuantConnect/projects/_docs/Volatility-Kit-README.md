@@ -23,7 +23,7 @@ After extensive testing across M5/M6/M7/M8 and T21.26 MoE experiments:
 
 **Parameters**: 500-day training window, refit every 22 days, weekly Monday rebalancing
 
-**Measurement that makes foi**: the aligned 2018-2025 backtest `a0f7a5b5` (Sharpe 0.325, MaxDD 10.8%) on cloud project 33245149, in the project README; the 2015-2025 results below come from the original window on project 31456084. The GARCH forecast does not decide the weights (#34690).
+**La mesure qui fait foi** : the aligned 2018-2025 backtest `a0f7a5b5` (Sharpe 0.325, MaxDD 10.8%) on cloud project 33245149, in the project README; the 2015-2025 results below come from the original window on project 31456084. The GARCH forecast does not decide the weights (#34690).
 
 **Backtest Results (2015-2025)**:
 

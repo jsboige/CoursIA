@@ -24,13 +24,13 @@
         "ml-net"
       ],
       "notebooks": [
-        "Probas/Infer/Infer-01-Setup.ipynb",
-        "Probas/Infer/Infer-01b-Premiers-Modeles.ipynb",
-        "Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
-        "Probas/Infer/Infer-03-Factor-Graphs.ipynb",
-        "Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
-        "Probas/Infer/Infer-06-Skills-IRT.ipynb",
-        "Probas/Infer/Infer-08-Classification.ipynb",
+        "Probas/Infer/Infer-01-Setup-CSharp.ipynb",
+        "Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb",
+        "Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
+        "Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb",
+        "Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
+        "Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb",
+        "Probas/Infer/Infer-08-Classification-CSharp.ipynb",
         "Probas/Infer/Infer-14-Recommenders.ipynb"
       ]
     },

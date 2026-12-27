@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: fc7b7ac0f5e071f3d1718191671a4bdce66c44af
+csharp_sha: 20798da2470b33814a76c3a1fe9ee52e9a214fd8
+content_python_sha: 81f5c692022d39dfdd3045ad46545acb8a45f8c3cc4a6bbc2d9ee77558fffbe6
+content_csharp_sha: baeb3a509b681a0e2dfa99baf5da93675d0b537f574e76a8a984cd07024646ce
+reason: 'Fusion de main (9b79709d8f, lot 14 Serre100) dans la tranche B : la resolution
+  du conflit de la cellule 36 unionne les deux renommages (Langlands 02 cote branche,
+  Serre-09 cote main), cellules markdown seules, aucun code ni sortie touches. Parite
+  mesuree par l organe sur la tete fusionnee : check_twin_alignment 0 ecart.'
+audit_kind: measured
