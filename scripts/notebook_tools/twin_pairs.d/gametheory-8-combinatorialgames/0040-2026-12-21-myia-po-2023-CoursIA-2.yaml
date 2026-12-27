@@ -5,7 +5,7 @@ csharp_sha: 6974c20ff960205fcd84897c77c0783961cb3cee
 content_python_sha: 17b73ed163186996203e4e4b122415b07d6076e1ff6f6bb019ebd5515027af25
 content_csharp_sha: 36bd92e84c1f6fcbf8fbe9742312a5ea784de7cbb64e836c664bb9028555bd9d
 reason: 'Tranche T4 #33472 (classe forme), prose des deux cotes : phrases de transition
-  d une ligne apres un titre de section (cellules 13 et 31 du Python, 16 et 31 du
+  d une ligne apres un titre de section (cellules 0, 13 et 31 du Python, 16 et 31 du
   C#) et numerotation des exercices dans l ordre du document (Python : les deux exercices
   d application rencontres en cours de section passent a 1 et 2, le bloc d exemples
   guides de la section 6 a 3/4/5, l exercice de synthese a 6 ; le C# est deja numerote
