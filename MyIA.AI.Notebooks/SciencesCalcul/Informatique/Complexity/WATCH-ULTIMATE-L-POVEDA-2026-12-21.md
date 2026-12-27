@@ -66,9 +66,10 @@ préprint : non validé par les pairs, v1.
 - **`MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb`**,
   cellule 1, distingue ce qui tombe sous l'hypothèse du continu et sans elle
   (formulation cardinale contre formulation « ensemble parfait » de la
-  conjecture de Vaught). L'article, s'il est validé, impliquerait CH — ce
-  qui rendrait ces deux formulations équivalentes *dans ce monde-là* — mais
-  il ne dit rien sur la conjecture de Vaught ni sur son contre-exemple.
+  conjecture de Vaught). C'est l'axiome V = Ultimate-L qui implique CH, pas
+  l'article : dans un univers qui vérifie cet axiome, les deux formulations
+  seraient équivalentes. L'article ne dit rien sur la conjecture de Vaught
+  ni sur son contre-exemple.
 
 Aucun artefact exécutable, aucune formalisation, aucune expérience n'est
 associée à l'article (recherche dans le texte extrait : 0 occurrence de
