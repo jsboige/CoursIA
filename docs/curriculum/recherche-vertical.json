@@ -121,9 +121,9 @@
       "description": "Le detour .NET de la probabilite : reseaux bayesiens, TrueSkill et filtrage de Kalman en Infer.NET. Une autre tradition de programmation probabiliste, pour l'apprenant qui vit en C#.",
       "branch": "valider-une-experience",
       "notebooks": [
-        "Probas/Infer/Infer-04-Bayesian-Networks.ipynb",
-        "Probas/Infer/Infer-07-TrueSkill.ipynb",
-        "Probas/Infer/Infer-16-Kalman-Filter.ipynb"
+        "Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb",
+        "Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb",
+        "Probas/Infer/Infer-16-Kalman-Filter-CSharp.ipynb"
       ]
     }
   ]

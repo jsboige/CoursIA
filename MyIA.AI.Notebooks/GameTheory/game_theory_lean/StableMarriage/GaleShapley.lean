@@ -34,10 +34,11 @@
   Propriétés clés :
   - L'algorithme termine (au plus n^2 propositions).
   - Le résultat est un mariage stable.
-  - Le résultat est man-optimal (la meilleure partenaire possible pour chaque
-    homme parmi tous les mariages stables).
-  - Dualement, il est woman-pessimal (la pire partenaire possible pour chaque
-    femme parmi tous les mariages stables).
+  - Il existe un mariage man-optimal (la meilleure partenaire possible pour
+    chaque homme parmi tous les mariages stables) ; l'énoncé d'existence ne
+    dit pas que c'est le mariage rendu par l'algorithme.
+  - Dualement, tout mariage man-optimal est woman-pessimal (la pire
+    partenaire possible pour chaque femme parmi tous les mariages stables).
 
   Référence : Gale & Shapley (1962), « College Admissions and the Stability
   of Marriage ».
@@ -140,8 +141,10 @@ theorem stable_matching_exists (prof : PrefProfile n) :
   exact gale_shapley_stable prof
 
 /--
-Pessimalité-femme de Gale-Shapley version « les hommes proposent » :
-chaque femme obtient la pire partenaire possible parmi tous les mariages stables.
+Pessimalité-femme d'un mariage man-optimal : pour tout mariage stable μ',
+chaque femme obtient dans μ une partenaire au moins aussi mauvaise que dans
+μ'. L'hypothèse `h_opt : IsManOptimal prof μ` est essentielle ; l'énoncé ne
+caractérise pas le mariage rendu par l'algorithme.
 
 Dual de la man-optimalité.
 -/

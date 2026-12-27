@@ -498,6 +498,7 @@ def _run_json(
                     "cell_index": h.cell_index,
                     "cell_type": h.cell_type,
                     "detected_by": h.detected_by,
+                    "number": h.number,
                     "preview": h.preview,
                 }
                 for h in cnt.exercises
