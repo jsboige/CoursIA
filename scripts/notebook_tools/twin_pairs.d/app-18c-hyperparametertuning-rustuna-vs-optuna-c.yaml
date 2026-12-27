@@ -5,7 +5,7 @@
   parity_level: semantic
   engines:
     python: {engine: "optuna + rustuna", entry: "optuna (TPESampler) et rustuna (portage Rust officiel Optuna) ; terrain k-NN CV en numpy"}
-    csharp: {engine: "optuna + rustuna via Python.NET", entry: "TPESampler des deux bibliotheques Python ; objectif k-NN et harnais en C#"}
+    csharp: {engine: "optuna + rustuna", entry: "TPESampler des deux bibliotheques via Python.NET ; objectif k-NN et harnais en C#"}
   implementation_independence: same-engine
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux notebooks invoquent Optuna et Rustuna ; le C# utilise Python.NET et les appels ask/suggest/tell des bibliotheques reelles. Le temps C# inclut le pont Python.NET et l'objectif C#, et ne mesure pas le moteur Rust isole."
