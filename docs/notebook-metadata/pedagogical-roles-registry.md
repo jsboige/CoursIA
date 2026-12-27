@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-26
+> REFERENCE — vivante — dernière révision 2026-12-27
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -149,6 +149,86 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
 ```
 
 Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le carnet `NLP/gateway/hmm-viterbi-service.ipynb` est un compagnon de service distinct, hors de ces 20 entrées : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n’est inféré pour ce carnet hors périmètre.
+
+## 3b. Parcours principal ECE — GameTheory, paliers 01 à 17, côté Python — rôles relus firsthand (2026-12-27)
+
+Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés par #29556 (fille #35050), lus firsthand : titres d’exercices, corps des cellules d’exercice et sorties de garde. Dix-huit entrées couvrent les paliers 01 à 17, le palier 02 en deux volets (une suite Part2 et le palier principal). Tous portent des exercices ouverts — l’étudiant a un travail à produire — d’où `open_subject`. Les index de cellules cités sont comptés à partir de 0 sur toutes les cellules du carnet à cette date. Une même cellule peut regrouper plusieurs exercices ; quatorze énoncés, répartis dans cinq carnets, n’ont pas de stub propre — le défaut est l’absence de support, pas l’absence de sujet. Les exemples guidés crédités à un auteur (04, 06, 08) sont des résolutions, lues comme telles et non comptées comme exercices ouverts.
+
+```yaml
+- notebook_path: GameTheory/GameTheory-01-Setup-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : stratégie strictement dominée et élimination d’actions, équilibre mixte résolu à la main, vérification d’un équilibre par les meilleures réponses ; stubs aux cellules 60, 68 et 73."
+
+- notebook_path: GameTheory/GameTheory-02-NormalForm-Part2-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : trois équilibres de la bataille des sexes, matrice 5x5 de Pierre-Feuille-Ciseaux-Lézard-Spock et complexité de l’énumération des supports ; stubs aux cellules 31, 33 et 35."
+
+- notebook_path: GameTheory/GameTheory-02-NormalForm-Python.ipynb
+  role: open_subject
+  justification: "Section 9, exercices 1-4 : variante à trois actions du dilemme du prisonnier, matching pennies à trois faces, coordination avec communication et élimination itérée des stratégies faiblement dominées ; stubs aux cellules 39, 41, 43 et 45."
+
+- notebook_path: GameTheory/GameTheory-03-Topology2x2-Python.ipynb
+  role: open_subject
+  justification: "Exercices 11.1 et 11.2 (voisins de swap), 9.8 (lemme de Burnside, cartographie de quatre jeux célèbres, commutation du renommage et des swaps) et 11.3 (recensement des jeux 2x2 par structure de Nash) ; stubs aux cellules 17, 43, 72, 74, 76 et 80."
+
+- notebook_path: GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-5 : élimination itérée des stratégies dominées, seuil de dégénérescence du RPS biaisé, équilibre mixte du jeu du poulet, jeu 3x3 à équilibre unique par élimination et chasse au cerf quand varie le gain du lièvre ; stubs aux cellules 9, 37, 47, 51 et 55 ; les exemples guidés de la section 10 sont des résolutions de TP créditées à leur auteur."
+
+- notebook_path: GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-4 : frontière du théorème minimax, Colonel Blotto à cinq soldats et deux champs de bataille, vérification du théorème minimax et détection d’un point-selle en stratégies pures ; stubs aux cellules 33, 43, 45 et 47."
+
+- notebook_path: GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1 et 2 (écart d’exploitabilité entre deux panels, seuil de coopération selon l’horizon) et exercices bonus de bruit uniforme et de Generous TitForTat ; stubs aux cellules 29, 53, 74 et 76 ; les exemples guidés 2 à 4 sont des résolutions créditées (PR #28609)."
+
+- notebook_path: GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 (section 8) : équilibre parfait en sous-jeux de l’ultimatum par induction arrière, arbre d’un jeu séquentiel à trois joueurs et vérification d’un profil candidat ; stubs aux cellules 28, 30 et 32."
+
+- notebook_path: GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : classification P/N d’un jeu de soustraction, théorème de Sprague-Grundy sur une somme de jeux et coup gagnant par la table de Grundy ; stubs aux cellules 6, 23 et 35 ; les exemples guidés de la section 6 sont des résolutions créditées à leur auteur."
+
+- notebook_path: GameTheory/GameTheory-09-BackwardInduction-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-5 : ultimatum à trois tours, duel, duopole de Stackelberg (trois constructeurs stubbés dans une même cellule), induction arrière sur un jeu séquentiel et jeu de Take-Away ; stubs aux cellules 40, 42 et 44."
+
+- notebook_path: GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-5 : jeu Beer-Quiche, négociation avec option extérieure, engagement séquentiel, entrée avec signal de prix et identification des équilibres parfaits en sous-jeux ; stubs aux cellules 34, 36 et 38."
+
+- notebook_path: GameTheory/GameTheory-11-BayesianGames-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-4 : enchère tout-payer bayésienne, enchère de Vickrey, sélection adverse et enchère au premier prix comme équilibre bayésien de Nash ; stubs aux cellules 49, 51, 53 et 55."
+
+- notebook_path: GameTheory/GameTheory-12-ReputationGames-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1, 4 et 5 : jeu Beer-Quiche, paradoxe de la chaîne de magasins avec réputation et dilemme du prisonnier répété ; stubs aux cellules 28, 30 et 32 ; les exercices 2 et 3 sont énoncés sans stub propre."
+
+- notebook_path: GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-5 et 9 : distance L1 à l’équilibre de Nash, transformation affine, décomposition produit à quatre actions, composabilité du circuit CFR, CFR sur pierre-feuille-ciseaux et Kuhn poker ; stubs aux cellules 30, 55, 57, 59, 63 et 65 ; les exercices 6 à 8 sont énoncés sans stub propre."
+
+- notebook_path: GameTheory/GameTheory-14-DifferentialGames-Python.ipynb
+  role: open_subject
+  justification: "Exercices 3, 5 et 6 : valeur de l’engagement (Stackelberg contre Cournot), jeu de poursuite-évasion et duopole dynamique linéaire-quadratique ; stubs aux cellules 45, 47 et 49 ; les exercices 1, 2 et 4 sont énoncés sans stub propre."
+
+- notebook_path: GameTheory/GameTheory-15-CooperativeGames-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-4 : vote au Conseil de l’UE, noyau d’un partage d’héritage, contribution marginale dans un jeu de vote et programmation de la valeur de Shapley ; stubs aux cellules 59, 61, 63 et 65."
+
+- notebook_path: GameTheory/GameTheory-16-MechanismDesign-Python.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : enchère tout-payer (en section 3, puis reprise en section 7) et comptage des paires bloquantes d’un matching ; stubs aux cellules 15, 41 et 53 ; les exercices 4 à 6 sont énoncés sans stub propre."
+
+- notebook_path: GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb
+  role: open_subject
+  justification: "Calcul d’exploitabilité, convergence du fictitious play sur matching pennies et PSRO appliqué à matching pennies (exercice 2 de la section 8) ; stubs aux cellules 14, 19 et 38 ; les exercices 1, 3 et 4 de la section 8 sont énoncés sans stub propre."
+```
+
+Ces entrées couvrent le seul parcours principal ECE en Python ; tout autre carnet de la série GameTheory reste hors du registre, son champ vide étant l’état honnête par défaut (§4). La difficulté ne se déclare pas ici : elle vient du manifeste de qualification (fille #35050, point 2).
 
 ## 4. Extension du registre
 
