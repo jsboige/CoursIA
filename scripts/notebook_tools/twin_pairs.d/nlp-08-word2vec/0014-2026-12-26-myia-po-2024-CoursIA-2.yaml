@@ -1,0 +1,17 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA-2
+python_sha: 5a2444fab23738d7d7358e4fac38f2ab66634dc9
+csharp_sha: 711d91aba3d6af4e60ec6cc71552c445120b21d8
+content_python_sha: 48792a42568c0dd52c515c3f837520fc531c438b1eb018ad19ef118f2a7b1638
+content_csharp_sha: e59499637cd1f72820d46b1444d6c648d36221f2998df16d4899e9cc42fe1064
+reason: 'Re-attestation apres la reparation des rouges CI de la PR #34882 (commit
+  522c3292e8373) : bandeau probeAddresses retire des sorties (strip_probe_banner.py
+  --variant both --apply) et carnet re-execute (0 erreur). Cote C# : la cellule 2
+  recoit des commentaires explicites ; aucune cellule de code n''est modifiee dans
+  son comportement. Audit numerique firsthand avant/apres (extraction des nombres
+  des sorties texte, virgule normalisee en point) : aucune valeur calculee ne change
+  sur le cote C# ; les seules valeurs disparues sont celles du bandeau de sonde (fragments
+  d''adresses IPv6, version de require.js, durees en ms variables d''une execution
+  a l''autre). Cote Python : inchange, blob identique. La parite semantique avec le
+  jumeau Python est donc preservee. --update en derniere operation (cf #8957).'
+audit_kind: manual

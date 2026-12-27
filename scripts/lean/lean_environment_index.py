@@ -42,7 +42,7 @@ illisible ou d'une autre clé = pas d'oracle, donc pas de refus.
 ## Construction
 
     python scripts/lean/lean_environment_index.py \
-        --lake-root MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean
+        --lake-root MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean
 
 L'écriture passe par `scripts/lean/lean_exec.py` (#15666) : l'appelant nouveau
 n'épingle pas un lac dans son dos (l'organe y répond, `--backend auto` lit

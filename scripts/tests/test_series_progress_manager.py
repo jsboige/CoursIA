@@ -1,4 +1,4 @@
-"""Tests for scripts/series_progress_manager.py — series improvement session tracker."""
+"""Tests for scripts/notebook_tools/series_progress_manager.py — series improvement session tracker."""
 
 import json
 import sys
@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "notebook_tools"))
 import series_progress_manager as spm
 
 

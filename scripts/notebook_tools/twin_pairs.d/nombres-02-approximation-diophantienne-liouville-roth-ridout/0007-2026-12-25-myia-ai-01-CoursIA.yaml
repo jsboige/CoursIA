@@ -1,0 +1,24 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: ce2d5839a0060d812fd416289151740c3f75676e
+content_python_sha: 1ff8586648f343e4da932a18726134da00ea25761ea799b2a15ec3e348626345
+rust_sha: 81d90db738088c21aec4f50cb03ce26d81d7d08b
+content_rust_sha: 0ebd58741adc0182e7f700f9fcfd93776c9a841b3857c3ea2a896daac0e66e6c
+reason: 'Reprise sur main de la branche #34279 (tete ccbbec1289) : apres fusion de
+  origin/main, le carnet Python ne garde que les cinq apports de la branche, relus
+  cellule par cellule contre le jumeau Rust. Cote Python, cellules 7, 13, 33, 34 et
+  42 modifiees : cellule 7, les lignes qui mesurent le rang du record du nombre d''or
+  (10946/6765 au rang k = 19, reduite 144/89 a la ligne k = 10) ; cellule 13, le paragraphe
+  ''Un grand quotient ameliore la reduite precedente'' avec q_2 = 15 x 7 + 1 = 106
+  et q_4 = 292 x 113 + 106 = 33102, plus une phrase de contraste sur sqrt(2) et le
+  nombre d''or dont les quotients restent petits (valeurs recalculees en fractions
+  exactes hors depot) ; cellule 33, la clause ''la condition sur le denominateur est
+  ln y >= B, avec B = 2^E (1 + ln 3)'' et la plage d''exposants 2.0144 a 3.5431 ;
+  cellule 34, ''Multiplier l''erreur par ce produit la diminue ou la laisse inchangee''
+  ; cellule 42, ''count est une somme ponderee''. Cote Rust : aucune cellule modifiee,
+  blob 81d90db738088c21aec4f50cb03ce26d81d7d08b inchange depuis l''attestation 0006,
+  les 50 cellules relues sur les memes points ; les onze marqueurs du portage (rang
+  19, q_2 = 106, q_4 = 33102, commande par le denominateur, 2.0144, 3.5431, laisse
+  inchangee, somme ponderee) sont desormais presents des deux cotes. Carnet Python
+  reexecute en entier avant cette attestation : 18 cellules de code, 0 erreur.'
+audit_kind: manual

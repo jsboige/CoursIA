@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: 76680bfe96aee8d3998ef8e5a1aeba9286a76205
+csharp_sha: 4f400265138d1e652a963dc22cb00aaf2c1b604d
+content_python_sha: 13630b6f6f7309cabe1fc149e969441b3726b3369d5e46408d55b8b6585ae36e
+content_csharp_sha: 037faf2b4baef4f490eb63407174bab3c6b3d28dd8b690e9bed775488cb0124e
+reason: 'SHA enregistre stale sur main : python_sha 6e99fe8d14c5 vs calcule 76680bfe96ae
+  ; parite de contenu OK (--per-pair verdict OK base et head, --check 608/608 sur
+  la tete 0e4011ced3)'
+audit_kind: manual

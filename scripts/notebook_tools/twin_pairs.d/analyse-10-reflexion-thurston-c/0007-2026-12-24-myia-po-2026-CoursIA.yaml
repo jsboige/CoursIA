@@ -1,0 +1,16 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: 5d7c1318e55dd04c05e9b6a28741f67dca1b38af
+csharp_sha: 4198b15a85d4e55285cf472cb796cda924f0b90a
+content_python_sha: 0dfea2ecbf777b65ab330f28eb07fd65472c77a1729ae133b6fc8ed696909a3e
+content_csharp_sha: ce5b8de703df9fcfb0054b53928b1a9b16351f12ce01bcd86f20572ee972aaea
+reason: 'Tranche Noeuds (#29533) : deplacement SymbolicAI/Lean/Noeuds -> SciencesCalcul/Mathematiques/Noeuds.
+  Ecart jumeau mesure firsthand (twin_delta, origin/main 58109e3560 -> tete) : la
+  seule difference de fond est le chemin Noeuds deplace dans le C# (commentaire +
+  constante dossierNoeuds + sorties re-executees : LOC knot_lean 43696->44460, KNOTS-01
+  54816->54877, total digestion 170541->170593, ratio 3.9x->3.8x), plus les liens
+  markdown recalcules. Les sorties sont celles de la re-execution C# du 16/12, coherentes
+  avec les sources. Aucune divergence de concepts : les memes sections sont portees
+  des deux cotes ; les differences declarees (section Attestation C# seule) restent
+  valables.'
+audit_kind: manual

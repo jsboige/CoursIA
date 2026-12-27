@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: f55a794861ed4e03ee4504e291c594ba8a0fff49
+csharp_sha: 90ddf15a96efe6fe7a33ced20cfe93bbf70feb51
+content_python_sha: de996e0726bbe2158dd0898ca3321085b2cb307e4065e7b9a72fdad58f0ee1a6
+content_csharp_sha: abbc827d979503256964c097ca76d5d4a8a307f994099d95ed77954e43f7d933
+reason: Relecture cote a cote apres le correctif Output-flood du cote C# (cell-009
+  et cell-024 rassemblent leurs lignes dans une List<string> et les ecrivent en un
+  seul Console.WriteLine ; texte imprime identique ; cote C# re-execute 13/13 cellules,
+  0 erreur ; jumeau Python inchange). Derive de contenu unilaterale, atteste manuellement.
+audit_kind: manual

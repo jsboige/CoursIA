@@ -191,6 +191,7 @@ from naming_canon import (  # noqa: E402
     SERIES_NUM_RE,
     SERIES_PREFIX_PATTERN,
     index_key,
+    is_from_scratch_accretion,
     strip_lang,
 )
 
@@ -265,10 +266,14 @@ def _same_item(a: str, b: str) -> bool:
     `-output`). Oui aussi si l'un est une PARTIE de l'autre : numeros de partie
     differents, et la tete de l'un prolonge celle de l'autre
     (`...-ArbreCouvrant-Part2-...` continue `...-ArbreCouvrantLineaireDeterministe`).
+    Oui enfin si l'un est l'accretion C# « from scratch » de l'autre
+    (`<parent>-From-Scratch-CSharp`, #34786) : elle se range derriere son parent.
     Deux noms qui portent le MEME numero de partie sous des titres differents ne
     sont pas la suite l'un de l'autre : ils se disputent la position.
     """
     if render_stem(a).lower() == render_stem(b).lower():
+        return True
+    if is_from_scratch_accretion(a, b):
         return True
     head_a, part_a = _item(a)
     head_b, part_b = _item(b)
@@ -583,6 +588,13 @@ _SCENARIOS = [
     ("FAUX POSITIF  deux ajouts prefixes, jumeaux de langue",
      ["s/Serie-10-Alpha-Python.ipynb", "s/Serie-10-Alpha-Rust.ipynb"],
      ["s/Serie-09-Dung-CSharp.ipynb"], 0),
+    # Accretion C# « from scratch » (#34786) ; autres controles : test_from_scratch_accretion.py
+    ("FAUX POSITIF  jumeau C# et accretion from scratch ajoutes ensemble",
+     ["s/Serie-11-Donnees-CSharp.ipynb", "s/Serie-11-Donnees-From-Scratch-CSharp.ipynb"],
+     ["s/Serie-11-Donnees-Python.ipynb"], 0),
+    ("VRAI POSITIF  accretion from scratch d'un AUTRE sujet",
+     ["s/Serie-11-Autre-From-Scratch-CSharp.ipynb"],
+     ["s/Serie-11-Donnees-Python.ipynb"], 1),
     # Limite DITE, pas couverte : l'index de ces deux noms n'est pas lisible, ils
     # restent hors portee et le perimetre imprime les compte comme tels.
     ("HORS PORTEE   prefixe d'index illisible, meme position",

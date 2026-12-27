@@ -1,6 +1,6 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-25
 
 ## De quoi parle ce document
 
@@ -14,7 +14,7 @@ Il y a trois familles (la troisième sans jambe de cron) :
 | Famille | Artefacts | Générateur | Garde (détecteur) |
 | --- | --- | --- | --- |
 | Census Pyodide | `docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv` | `scripts/notebook_tools/pyodide_eligibility.py` | `scripts/ci/check_pyodide_census_fresh.py` |
-| Pages Lean dérivées | `docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`, `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md` | `scripts/lean/lean_theorem_duplicates.py`, `scripts/lean/lean_material_map.py`, `scripts/lean/lean_series_maturity.py`, `scripts/lean/notebook_lake_map.py` | `scripts/lean/check_lean_derived_pages.py` |
+| Pages Lean dérivées | `docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`, `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md`, `MyIA.AI.Notebooks/GameTheory/README.md` | `scripts/lean/lean_theorem_duplicates.py`, `scripts/lean/lean_material_map.py`, `scripts/lean/lean_series_maturity.py`, `scripts/lean/notebook_lake_map.py`, `scripts/lean/lean_gametheory_lakes.py` | `scripts/lean/check_lean_derived_pages.py` |
 | CSV de synchro SymbolicAI/Lean | `translations/symbolicai-lean/symbolicai-lean.csv` | `scripts/translation/extract_cells_to_csv.py` | `scripts/translation/check_translation_sync.py --check` (détecteur advisory par PR, `#30822` tranche 1 ; pas encore de jambe dans ce cron, ni d'attribution `--base`) |
 
 Les gardes ci-dessus ne **détectent** que : elles lisent la tête de la PR et
@@ -89,11 +89,14 @@ que c'est le seul cas où mesurer sur une branche apprend quelque chose.
 Deux différences avec le census, qui sont des différences de **nature**, pas
 de doctrine :
 
-- la **page MIXTE** — `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` : le
-  générateur n'y réécrit que la table « Statut de maturité », le reste du
-  README est édité à la main (un carnet neuf y ajoute sa ligne de
-  navigation). L'instruction n'y est donc pas « retirez la page » mais
-  « remettez *cette table* à l'état de la base » ;
+- les **pages MIXTES** : un générateur n'y réécrit qu'une partie d'un README
+  que les humains éditent aussi. Dans
+  `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, c'est la table « Statut de
+  maturité » (un carnet neuf y ajoute en plus sa ligne de navigation). Dans
+  `MyIA.AI.Notebooks/GameTheory/README.md`, c'est la colonne « Carnets » de la
+  table des lakes (les trois autres colonnes sont rédigées à la main).
+  L'instruction n'y est donc pas « retirez la page » mais « remettez *la partie
+  générée* à l'état de la base » ;
 - le **coût de la mesure** — `lean_material_map.py --check` dépasse les
   397 s (621,8 s mesurés le 30/11 sur une autre lane) parce qu'il lit
   l'historique. Le détecteur de PR n'interroge donc les générateurs que
@@ -138,7 +141,7 @@ Le cron est un job planifie (`.github/workflows/derived-pages-cron.yml`,
 
 1. **mesure** la derive avant de regenerer (la preuve quotee par la PR de
    livraison) ;
-2. **regenere** les six artefacts ;
+2. **regenere** les sept artefacts ;
 3. **verifie** avec les deux organes de detection — la post-condition est que
    les deux rendent exit 0 sur l'arbre regenere. Un arbre regenere que les
    organes refusent fait echouer le job bruyamment, au lieu d'etre installe ;
@@ -189,6 +192,7 @@ python scripts/lean/lean_theorem_duplicates.py --write
 python scripts/lean/lean_material_map.py --write
 python scripts/lean/lean_series_maturity.py --write
 python scripts/lean/notebook_lake_map.py --write
+python scripts/lean/lean_gametheory_lakes.py --write
 ```
 
 Le geste a executer **quand la jambe de fraicheur rougit** depend de la
@@ -198,9 +202,10 @@ famille :
   plus (#30822). **Ne régénérez pas sur la branche de la PR** : si la branche
   porte une page régénérée, remettez-la à l'état de la base
   (`git restore --source=origin/main -- docs/reference/lean-material-map.md`)
-  — et pour le README de la série, remettez seulement la table « Statut de
-  maturité » à l'état de la base, le reste de vos modifications reste le
-  bienvenu. C'est le cron qui régénère sur `main` ;
+  — et pour un README mixte, remettez seulement la partie générée à l'état de
+  la base (table « Statut de maturité » côté SymbolicAI/Lean, colonne
+  « Carnets » de la table des lakes côté GameTheory), le reste de vos
+  modifications reste le bienvenu. C'est le cron qui régénère sur `main` ;
 - **census Pyodide** : la garde ne bloque plus et le census n'appartient pas a
   la PR. **Ne regenerez pas** : c'est le cron qui le regenere sur `main` (et
   la branche de la PR ne doit pas porter les deux fichiers du census — la
@@ -222,8 +227,8 @@ un budget deja serre (`lean_material_map.py --check` : 397 s, mesure du
 2026-11-16 sur ai-01 ; **621,8 s** mesuree firsthand sur cette lane le
 2026-11-30, historique complet).
 
-`lean_material_map.py` est le seul des quatre generateurs a lire l'historique
-(`READS_HISTORY` dans `check_lean_derived_pages.py`) ; les trois autres lisent
+`lean_material_map.py` est le seul des cinq generateurs a lire l'historique
+(`READS_HISTORY` dans `check_lean_derived_pages.py`) ; les quatre autres lisent
 l'arbre seul et seraient insensibles a la troncature.
 
 ### La duree du job
@@ -234,13 +239,21 @@ job est de 120 min — meme valeur que celle du cron du catalogue apres que le
 run `46262343793` eut ete tue a exactement 50 min **au milieu du checkout**
 (la limite porte sur le runner, pas sur la regeneration).
 
-### `lean_series_maturity.py --write` touche un README
+### Deux générateurs `--write` touchent un README
 
-La table de maturite des series vit dans
-`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, un fichier que les humains
-editent aussi. C'est la meme exposition que porte deja le cron du catalogue
-avec les marqueurs `CATALOG-STATUS` des README : le conflit se resout dans la
-PR de livraison, pas dans le workflow.
+`lean_series_maturity.py` écrit la table de maturité des séries dans
+`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` ; `lean_gametheory_lakes.py`
+écrit la table des lakes dans `MyIA.AI.Notebooks/GameTheory/README.md`. Les
+humains éditent aussi ces deux fichiers. C'est la même exposition que porte déjà
+le cron du catalogue avec les marqueurs `CATALOG-STATUS` des README : le
+conflit se résout dans la PR de livraison, pas dans le workflow.
+
+La table des lakes ne supprime jamais une ligne : un lake disparu est marqué
+« périmée » dans la colonne « Carnets » et un lake nouveau reçoit une ligne
+`*(à rédiger)*`. Les deux marques sont à traiter à la main. Dans « Carnets »,
+un renvoi déjà inscrit pour un carnet qui ne cite le lake qu'en prose est
+conservé ; un renvoi dont le carnet n'existe plus ou ne cite plus le lake est
+retiré, et la sortie de l'organe le nomme.
 
 ## Les invariants gardes
 

@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2028:CoursIA-2
+python_sha: f7a03e539b63068ddabb13594ef975c7e92ecbff
+csharp_sha: f8937dff8b628077aa6072edb9f945236dcf08b5
+content_python_sha: 45538f6cdb615a5dddebee81eaceb01898c91b982d94570059bfb72d19480263
+content_csharp_sha: 415a82d53b6baa19e21bcc2cc7ad508ba4776c4794e04cd389f47ac9f602e7a1
+rust_sha: 90ad2cc2ee4eb9321948ded8de37a8171d89af8d
+content_rust_sha: a5c379c20e38abdfe39261753397d2fe8190c13841b1612d7206469800decaea
+reason: 'Re-attestation apres fusion de main (reserve coordinateur 2026-12-26T10:08Z
+  sur #34466) : enregistrement du 25/12 perime par la fusion. --update en dernier
+  geste, aucun carnet touche apres.'
+audit_kind: measured

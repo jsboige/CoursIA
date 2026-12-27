@@ -82,6 +82,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -658,7 +659,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # entree) pour la meme raison que 2.8c : le kernelspec est partage par
     # une trentaine de carnets hors serie (reserve de revue #22979).
     ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-     "2.9d-Features-Circulaires-Helice-Nombres.ipynb",
+     "MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
      "coursia-ml-training", "3.10", "3.13"):
         "Python 3.10 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie 02-ML-Cours par re-execution (#23292, voie 1) ; "
@@ -671,7 +672,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # ``test_canonical_transition_scoped_29g_still_refused`` qui gardait cette
     # porte, il tombe avec sa tranche (voie 1 de #23292).
     ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-     "2.9g-Geometrie-de-la-Verite.ipynb",
+     "MLC-09g-Geometrie-de-la-Verite-Python.ipynb",
      "coursia-ml-training", "3.10", "3.13"):
         "Python 3.10 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie 02-ML-Cours par re-execution (#23292, voie 1) ; "
@@ -1024,7 +1025,11 @@ def _measure(base, args_obj):
     try:
         from pathlib import Path
         # Path is taken from env var or .git/PR_BODY
-        pr_body_path = Path(os.environ.get("PR_BODY_FILE", "/tmp/pr_body"))
+        pr_body_path = Path(
+            os.environ.get(
+                "PR_BODY_FILE", os.path.join(tempfile.gettempdir(), "pr_body")
+            )
+        )
         if pr_body_path.exists():
             pr_body = pr_body_path.read_text(encoding="utf-8", errors="replace")
     except (ImportError, OSError):
