@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 403b0a54630b010092746fafac5f5c7786634690
+csharp_sha: dd9e22bcc6328792fc4d358acc7967cd3083f1c5
+content_python_sha: 2c560a42392ff2893d7b25f030ac6177e11fdb97a359870e8a9f185958aad392
+content_csharp_sha: 0d4e72dc345444d349d306e0869c59aa5fdb87f693bde2a9185ca0e0a43d4478
+reason: 'Tranche 1 de #35056 : le code du service Python entre dans le carnet (V par
+  erfcx en queue negative). Lecture des deux carnets : noyau commun inchange, A bat
+  B rend 29,2052 / 20,7948 / 7,1945 cote Python a la re-execution et 29,21 / 20,79
+  / 7,19 cote C# (sorties committees, carnet C# non modifie). Les divergences declarees
+  (equipes, nul, service) restent cote Python.'
+audit_kind: manual
