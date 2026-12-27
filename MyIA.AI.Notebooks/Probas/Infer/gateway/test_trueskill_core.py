@@ -55,7 +55,8 @@ def test_V_W_proprietes():
 @pytest.mark.parametrize("t", [-3.0, -5.0, -6.0, -7.0, -8.0, -8.5, -9.0, -10.0, -40.0])
 def test_v_w_queue_negative_contre_mpmath(t):
     """Reference haute precision, independante du calcul du coeur."""
-    mp = pytest.importorskip("mpmath")
+    import mpmath as mp
+
     with mp.workdps(400):
         x = mp.mpf(t)
         v_ref = mp.exp(-x * x / 2) / (mp.sqrt(2 * mp.pi) * mp.erfc(-x / mp.sqrt(2)) / 2)
