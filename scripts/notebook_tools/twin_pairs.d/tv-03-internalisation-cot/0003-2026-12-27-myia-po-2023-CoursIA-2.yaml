@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: ae9eb75979c62101c631bdf231fb68403c97fd00
+csharp_sha: 217e809e9774a6230ed01f2c42cc263410f9c7fe
+content_python_sha: ca3727181a292bf6867a23c2c9873ffa5a5144db031791fdaa64ad755c6956e7
+content_csharp_sha: bfee016f5201353a5b6a2d54f4e1fb00d2f910b2a680c8a41452a9309ccde247
+reason: 'Lecture firsthand de la cellule 35 (section 13) du jumeau C# et de la fiche
+  tv-03 apres correction prose seule : le jumeau Python inchange, le C# ne change
+  que par le premier paragraphe de la section 13 (cause non isolee), aucune sortie
+  touchee.'
+audit_kind: manual

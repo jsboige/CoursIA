@@ -12,7 +12,7 @@
 # d'une PR suit les révisions du carnet).
 - name: "auditer-un-formulaire-conditionnel"
   family: "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-2-Forms"
-  python: MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-2-Forms/auditer-un-formulaire-conditionnel.ipynb
+  python: MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-2-Forms/AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb
   rust: MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-2-Forms/auditer-un-formulaire-conditionnel-Rust.ipynb
   measures:
     - id: c6_text

@@ -179,6 +179,7 @@ except ImportError:  # pragma: no cover
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jumeaux.twin_open_claims import GhError as OpenClaimsError  # noqa: E402
 from jumeaux.twin_open_claims import collect_open_claims, repo_slug  # noqa: E402
+from jumeaux.twin_pairs_layout import AUDIT_NAME_RE  # noqa: E402
 
 # Tranche T7 (#26364) : la couche CLI et les corps de modes de `_main`
 # vivent dans des modules freres, charges par le meme sys.path que
@@ -393,7 +394,9 @@ def _slug(name: str) -> str:
 
 def _pair_file(registry_dir: Path, name: str) -> Path:
     """Chemin du fichier d'une paire dans le registre file-per-entry."""
-    return registry_dir / f"{_slug(name)}.yaml"
+    slug = _slug(name)
+    return twin_parity_base.descriptor_map(registry_dir).get(
+        slug, registry_dir / f"{slug}.yaml")
 
 
 def _audit_dir(registry_dir: Path, slug: str) -> Path:
@@ -403,7 +406,8 @@ def _audit_dir(registry_dir: Path, slug: str) -> Path:
     (`<date>-<lane>.yaml`). Retourne le chemin, meme si le repertoire n'existe
     pas encore (la migration avance a la volee).
     """
-    return registry_dir / slug
+    fiche = twin_parity_base.descriptor_map(registry_dir).get(slug)
+    return fiche.parent / slug if fiche is not None else registry_dir / slug
 
 
 # Windows MAX_PATH = 260 : le prefixe fixe (repo + twin_pairs.d/<pair-slug>/ +
@@ -464,11 +468,12 @@ def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     repertoire n'existe pas, retourne [] (le `audits:`/`last_audit:` du fichier
     de paire est alors la source, comme avant).
     """
-    d = _audit_dir(registry_dir, slug)
-    if not d.is_dir():
-        return []
     audits: list[dict] = []
-    for f in sorted(d.glob("*.yaml")):
+    files = {
+        f for d in twin_parity_base.audit_dirs_for(registry_dir, slug)
+        if d.is_dir() for f in d.glob("*.yaml") if AUDIT_NAME_RE.match(f.name)
+    }
+    for f in sorted(files, key=lambda p: (p.name, p.as_posix())):
         data = _lire_yaml(f.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             audits.append(data)
@@ -774,22 +779,20 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
     )
     entries: list = []
     if r_ls.returncode == 0 and r_ls.stdout.strip():
-        # Separe les fichiers de paire (profondeur 1 : `<reg_rel>/<slug>.yaml`)
-        # des fichiers d'audit (profondeur 2 : `<reg_rel>/<slug>/<date>-<lane>.yaml`,
-        # nouvelle forme #14911). La liste `git ls-tree -r` aplatit les deux ;
-        # sans cette separation, un fichier d'audit serait lu comme une "paire".
+        # Distingue les audits par leur nom ordinal-date, quelle que soit la
+        # profondeur de la fiche en disposition plate ou miroir.
         pair_lines: list[tuple[str, str]] = []   # (slug, ligne git)
         audit_lines: dict[str, list[str]] = {}   # slug -> [lignes git]
         prefix = f"{reg_rel}/"
         for line in r_ls.stdout.splitlines():
             sub = line[len(prefix):] if line.startswith(prefix) else line
             parts = sub.split("/")
-            if len(parts) == 1:
-                fname = parts[0]
-                if fname.endswith(".yaml") and not fname.startswith("_"):
-                    pair_lines.append((fname[:-5], line))
-            elif len(parts) == 2 and parts[1].endswith(".yaml"):
-                audit_lines.setdefault(parts[0], []).append(line)
+            if not parts[-1].endswith(".yaml") or parts[-1].startswith("_"):
+                continue
+            if len(parts) >= 2 and AUDIT_NAME_RE.match(parts[-1]):
+                audit_lines.setdefault(parts[-2], []).append(line)
+            else:
+                pair_lines.append((parts[-1][:-5], line))
         # Filtre AVANT lecture (#21972) : avec un selecteur, ne `git show` que
         # les fichiers de paire des noms demandes (+ leurs audits), pas les 2374
         # fichiers du registre. Le slug d'un fichier de paire EST `_slug(name)`
@@ -912,9 +915,7 @@ def load_registry(path: Path) -> list:
         raise SystemExit("Erreur : PyYAML requis (pip install pyyaml).")
     if path.is_dir():
         entries: list = []
-        for f in sorted(path.glob("*.yaml")):
-            if f.name.startswith("_"):
-                continue
+        for f in twin_parity_base.discover_fiches(path):
             data = _lire_yaml(f.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 # Nouvelle forme file-per-audit (#14911) : si un sous-repertoire
@@ -1745,7 +1746,7 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
     try:
         r = _run_git(
             ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--",
-             f"{reg_rel}/{slug}/"],
+             f"{reg_rel}/"],
             cwd=str(repo_root),
         )
     except GitTimeoutError:
@@ -1756,7 +1757,10 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
         return set()
     out: set[int] = set()
     for line in (r.stdout or "").splitlines():
-        idx = audit_index(line.rsplit("/", 1)[-1])
+        parts = line.split("/")
+        if len(parts) < 2 or parts[-2] != slug:
+            continue
+        idx = audit_index(parts[-1])
         if idx.isdigit():
             out.add(int(idx))
     return out
@@ -1871,9 +1875,7 @@ def migrate_registry_files_per_audit(registry_dir: Path,
         raise SystemExit("PyYAML requis pour --migrate-audits.")
     migrated = 0
     audits_moved = 0
-    for f in sorted(registry_dir.glob("*.yaml")):
-        if f.name.startswith("_"):
-            continue
+    for f in twin_parity_base.discover_fiches(registry_dir):
         raw = f.read_text(encoding="utf-8")
         data = _lire_yaml(raw)
         # Les fichiers de paire sont soit un dict, soit une liste d'un dict
