@@ -201,6 +201,11 @@ def match_update(
     c = math.sqrt(vw + vl + beta2)
     t = (mw - ml) / c
     vt, wt = V(t), W(t)
+    # En queue negative extreme, la soustraction dans W peut perdre ses chiffres
+    # significatifs : refuser une mise a jour plutot que rendre une variance invalide.
+    if (not math.isfinite(vt) or not math.isfinite(wt) or wt < 0.0
+            or wt > 1.0 or (t < 0.0 and wt == 0.0)):
+        raise ArithmeticError("facteur de troncature numeriquement invalide")
     mu_w = mw + vw / c * vt
     var_w = vw * (1.0 - vw / (c * c) * wt)
     mu_l = ml - vl / c * vt

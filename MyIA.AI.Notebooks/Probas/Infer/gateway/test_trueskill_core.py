@@ -65,6 +65,30 @@ def test_v_w_queue_negative_contre_mpmath(t):
         assert 0.0 < W(t) <= 1.0
 
 
+@pytest.mark.parametrize("t", [-1e4, -1e6, -1e8])
+def test_match_update_refuse_facteur_invalide_en_queue_extreme(t):
+    """Une troncature mal conditionnee ne doit pas produire une variance invalide."""
+    c = math.sqrt(1.0 + 2e-8)
+    with pytest.raises(ArithmeticError, match="troncature"):
+        match_update((t * c, 1.0), (0.0, 1e-8), 1e-8)
+
+
+def test_solve_request_signale_facteur_invalide(monkeypatch):
+    """Le contrat REST transforme le refus numerique en statut error."""
+    monkeypatch.setattr("trueskill_core.W", lambda _t: 1.01)
+    payload = {"games": [{"teams": [["A"], ["B"]], "ranks": [1, 2]}]}
+    result = solve_request(payload)
+    assert result["status"] == "error"
+    assert "troncature" in result["error"]
+
+
+def test_match_update_accepte_queue_positive_sous_flux():
+    """Un facteur nul par sous-flux positif n'est pas une variance negative."""
+    winner, loser = match_update((100.0, 1.0), (0.0, 1.0), 1.0)
+    assert winner[1] > 0.0
+    assert loser[1] > 0.0
+
+
 def test_match_update_1v1_priors_egaux():
     """Match 1v1 a priors egaux : gagnant monte, perdant descend, sigma baisse.
 
