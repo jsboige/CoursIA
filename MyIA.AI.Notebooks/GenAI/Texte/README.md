@@ -202,11 +202,9 @@ Le carnet **24** descend d'un cran dans l'échelle après le service du tier 8 :
 2. Ajouter votre clé API OpenAI : `OPENAI_API_KEY=sk-...`
 3. Les paramètres d'échantillonnage ne sont pas universels : `gpt-5-mini` refuse `temperature` (HTTP 400) quand `gpt-4o-mini` l'accepte. La table mesurée [docs/genai/parametres-par-modele.md](../../../docs/genai/parametres-par-modele.md) dit, par modèle utilisé dans les carnets, ce que chaque paramètre devient — et la garde `param_guard` (série 00-GenAI-Environment) le signale dans le carnet plutôt que de perdre le paramètre en silence.
 
-### Service REST local Structured Outputs
+### Route Structured Outputs par Kernel Gateway
 
-Le cœur de la §5 du [carnet 3](Texte-03-Structured_Outputs-Python.ipynb) accepte un JSON Schema racine objet ou une classe Pydantic v2, prépare le schéma pour le mode strict, appelle un endpoint OpenAI-compatible puis valide la réponse contre le schéma strict envoyé avant de la retourner. Le mode strict rend obligatoires toutes les propriétés déclarées, même celles qui étaient optionnelles dans le schéma d'origine ; si une propriété peut être absente, déclarez-la nullable et attendez une valeur `null`. Les références `$ref` externes sont rejetées pour que la validation reste autonome. Le service [`structured_outputs_service.py`](structured_outputs_service.py) expose ce même cœur sur `POST /texte/extract`.
-
-Le carnet expose également `POST /texte/extract` par Kernel Gateway. Depuis la racine du dépôt, installez les dépendances du carnet et le kernel Python, puis lancez le service sur la boucle locale :
+Le cœur de la §5 du [carnet 3](Texte-03-Structured_Outputs-Python.ipynb) accepte un JSON Schema racine objet ou une classe Pydantic v2, prépare le schéma pour le mode strict, appelle un endpoint OpenAI-compatible puis valide la réponse contre le schéma strict envoyé avant de la retourner. Le mode strict rend obligatoires toutes les propriétés déclarées, même celles qui étaient optionnelles dans le schéma d'origine ; si une propriété peut être absente, déclarez-la nullable et attendez une valeur `null`. Les références `$ref` externes sont rejetées pour que la validation reste autonome. Le carnet expose ce cœur sur `POST /texte/extract` par Kernel Gateway. Depuis la racine du dépôt, installez les dépendances du carnet et le kernel Python, puis lancez le service sur la boucle locale :
 
 ```bash
 python -m pip install -r MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt jupyter_kernel_gateway ipykernel python-dotenv
@@ -219,18 +217,7 @@ python scripts/notebook_tools/kernel_gateway_service.py MyIA.AI.Notebooks/GenAI/
 
 La passerelle exécute le carnet au démarrage ; ses exemples contactent le fournisseur configuré. Le modèle des exemples est choisi, par ordre de priorité, par la variable d'environnement `EXECUTION_MODEL`, le paramètre Papermill homonyme enregistré dans le carnet, puis `OPENAI_MODEL`. Le paramètre enregistré vaut `gpt-5.4-mini` : définissez la variable d'environnement comme ci-dessus si ce modèle n'est pas disponible chez votre fournisseur. Pour les requêtes HTTP, le champ `model` prime ; à défaut, le cœur utilise `OPENAI_MODEL`. Le lanceur écoute par défaut sur `127.0.0.1:8899`. Configurez explicitement l'authentification de Kernel Gateway avant toute exposition au-delà de la machine locale.
 
-Le service FastAPI historique reste disponible pendant la migration. Depuis le répertoire `MyIA.AI.Notebooks/GenAI/Texte`, installez ses dépendances, puis démarrez-le sur la boucle locale :
-
-```bash
-python -m pip install -r requirements-structured-outputs.txt
-export OPENAI_API_KEY='…'
-# Optionnel : endpoint local/OpenAI-compatible et modèle servi.
-export OPENAI_BASE_URL='http://127.0.0.1:5002/v1'
-export OPENAI_MODEL='nom-du-modele'
-uvicorn structured_outputs_service:app --host 127.0.0.1 --port 8000
-```
-
-`OPENAI_BASE_URL` et `OPENAI_MODEL` sont facultatifs. En leur absence, le SDK OpenAI utilise son URL par défaut et le cœur choisit `gpt-5-mini` ; ce modèle a toutefois été refusé comme retiré lors de la validation du 27 décembre 2026. Configurez donc un modèle effectivement disponible auprès de votre fournisseur. Une valeur présente mais invalide pour la clé, l'URL ou le modèle provoque une erreur ; aucune clé ne doit figurer dans le corps HTTP. Le serveur d'exemple écoute sur `127.0.0.1` ; choisissez explicitement un contrôle d'accès avant tout bind sur une interface réseau.
+`OPENAI_BASE_URL` et `OPENAI_MODEL` sont facultatifs. En leur absence, le SDK OpenAI utilise son URL par défaut et le cœur choisit `gpt-5.4-mini`, le modèle enregistré dans le carnet. Une valeur présente mais invalide pour la clé, l'URL ou le modèle provoque une erreur ; aucune clé ne doit figurer dans le corps HTTP.
 
 Contrat de la requête :
 
