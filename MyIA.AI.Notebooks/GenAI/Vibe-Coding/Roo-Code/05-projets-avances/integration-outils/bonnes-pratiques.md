@@ -448,7 +448,7 @@ Regroupez les opérations similaires pour réduire le nombre d'appels aux servic
 ```javascript
 // Traitement par lots
 async function batchProcessFiles(filePaths, operation) {
-  // Regroupement par lots de 10 fichiers
+  // Regroupement par lots de fichiers
   const batches = [];
   for (let i = 0; i < filePaths.length; i += 10) {
     batches.push(filePaths.slice(i, i + 10));

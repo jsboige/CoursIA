@@ -23,12 +23,12 @@
   - Changement de mode `architect` vers `code` pour contourner les restrictions de fichiers
   - Copie complète de tous les assets :
     - 5 pages HTML (index, about, services, portfolio, contact)
-    - 1 fichier CSS (2,120 lignes)
-    - 3 fichiers JavaScript (1,077 lignes total)
+    - Le fichier CSS
+    - Les fichiers JavaScript
     - 12 illustrations SVG
-    - Fichier trace complet (37,261 lignes)
+    - Fichier trace complet
     - README original
-  - Création d'une documentation pédagogique détaillée de 156 lignes
+  - Création d'une documentation pédagogique détaillée
 
 ### Phase 3 : Validation Sémantique ✅
 - **Objectif** : Vérifier la découvrabilité du corrigé dans la base de connaissances
@@ -53,7 +53,7 @@ La recherche sémantique finale a retourné des résultats avec des scores élev
   - Utilisation pédagogique
 
 ### Valeur ajoutée documentée
-- **156 lignes de documentation** pédagogique approfondie
+- **Documentation pédagogique** approfondie
 - **Analyse complète** du processus d'orchestration dirigée
 - **Guide d'utilisation** pour étudiants et enseignants
 - **Métriques détaillées** du projet sauvegardé
@@ -75,11 +75,11 @@ La recherche sémantique finale a retourné des résultats avec des scores élev
 ## 📊 MÉTRIQUES FINALES
 
 ### Fichiers sauvegardés
-- **Pages HTML** : 5 fichiers complets
-- **CSS** : 2,120 lignes de style professionnel
-- **JavaScript** : 1,077 lignes de code fonctionnel
+- **Pages HTML** : ensemble complet
+- **CSS** : style professionnel
+- **JavaScript** : code fonctionnel
 - **Images** : 12 illustrations SVG optimisées
-- **Documentation** : 37,261 lignes de trace + 156 lignes d'analyse
+- **Documentation** : trace complète et analyse
 
 ### Temps d'exécution
 - **Phase 1** : Grounding efficace
