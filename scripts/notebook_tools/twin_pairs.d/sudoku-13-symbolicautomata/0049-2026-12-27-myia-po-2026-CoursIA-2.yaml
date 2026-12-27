@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: b30ef2def03223e9856d055b17111b723c5afbf9
+csharp_sha: b9151345f2d0799154187f0e3f68497f358643a1
+content_python_sha: 43257010e69f653524a85a4dc6ca1acd2bb4cfafd439db2d6bc7ad52b6664828
+content_csharp_sha: fa2d1467c59f090f82979dac31927bc0c0944dcbf4f09ac2a534d55adb408599
+rust_sha: 74e7ff8233ce348b3cd5e14faeb057b49863bff5
+content_rust_sha: 21ccf26bd19915a89a78da4ba6ff2956b5c8475754fe2dfbee525ff842e2555e
+reason: 'jumeau Rust ajoute (#32244) : crate z3 0.24.0, presence explicite a la place
+  des lookaheads, BDD ecrit a la main (29 noeuds contre 90 pour dd)'
+audit_kind: manual
