@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: 9ed360445a0b83a452d2d073ff503db3909f4e02
+csharp_sha: afae9374aa7f09bf073e0152d8649570796c5085
+content_python_sha: 65b735e182ebf86a7383147b753ade4ed72aab2ed372790a58c22ba9d8fd41bb
+content_csharp_sha: a504e9dd7c5627fccb72c40dc8009ebc2e69410f7d8c9be5886a54e800454b7f
+reason: 'Relecture de premiere main des deux cotes apres la revue Hermes 6518515676
+  (P3-1 et P3-3) : deux cellules markdown changent de facon symetrique -- cellule
+  30 (A retenir : la portee du contre-temoin est nommee), cellule 32 (Pour aller plus
+  loin : la table de statut est nommee comme la section 7 du carnet vers lequel 04d
+  renvoie). Aucune source de code, aucune sortie, aucun execution_count, aucune metadonnee
+  ne change.'
+audit_kind: manual
