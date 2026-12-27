@@ -82,7 +82,7 @@ python -m pip install jupyterlab ipykernel numpy matplotlib
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
 ```
 
-Pour les deux jumeaux de Burgers, installez le SDK .NET et enregistrez une fois le noyau `.net-csharp`. Les carnets emploient la bibliothèque de base et contrôlent par des assertions les écarts aux références choisies. Le jumeau de 01 y remplace les figures par des sorties texte.
+Pour les deux jumeaux de Burgers, installez le SDK .NET et enregistrez une fois le noyau `.net-csharp`. Les carnets emploient la bibliothèque de base, sans paquet NuGet ni accès réseau, et contrôlent par des assertions les écarts aux références choisies. Le jumeau de 01 y remplace les figures par des sorties texte.
 
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive
