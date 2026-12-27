@@ -209,24 +209,24 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 43 | [ANALYSE-17 : digérer une preuve générée par IA — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb) | BETA | Non |
 | 44 | [ANALYSE-17 : digérer une preuve générée par IA — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Rust.ipynb) | BETA | Non |
 | 45 | [ANALYSE-18 : Schwarz en dimension 3 — une positivité…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb) | BETA | Non |
-| 46 | [GROTH-01 : théorie des catégories en Mathlib — la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb) | BETA | Non |
-| 47 | [GROTH-02 : Hommage a Alexandre Grothendieck -- Le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-02-Tribut-Python.ipynb) | BETA | Non |
-| 48 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-CSharp.ipynb) | BETA | Non |
-| 49 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-03-Atelier-Python.ipynb) | BETA | Non |
-| 50 | [GROTH-04 : le lake Grothendieck par ses énoncés…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb) | BETA | Non |
-| 51 | [GROTH-05 : séries formelles multivariées en Mathlib —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb) | BETA | Non |
-| 52 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-CSharp.ipynb) | BETA | Non |
-| 53 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb) | BETA | Non |
-| 54 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-05b-GelfandKirillov-Rust.ipynb) | BETA | Non |
-| 55 | [GROTH-06 : groupes formels multivariés — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | BETA | Non |
-| 56 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-CSharp.ipynb) | BETA | Non |
-| 57 | [GROTH-07 Lean : les bornes de croissance — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Lean.ipynb) | BETA | Non |
-| 58 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07-Capacity-Python.ipynb) | BETA | Non |
-| 59 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-CSharp.ipynb) | BETA | Non |
-| 60 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb) | BETA | Non |
-| 61 | [GROTH-09 — Sites et topologies : du tag Stacks à la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) | BETA | Non |
-| 62 | [GROTH-10 — Tiges, faisceaux constants, gratte-ciel : du…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) | BETA | Non |
-| 63 | [GROTH-11 — Métamathématique empirique : le graphe de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
+| 46 | [GROTH-01 : théorie des catégories en Mathlib — la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-01-Categories-Mathlib-Lean.ipynb) | BETA | Non |
+| 47 | [GROTH-02 : Hommage a Alexandre Grothendieck -- Le…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb) | BETA | Non |
+| 48 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-CSharp.ipynb) | BETA | Non |
+| 49 | [GROTH-03 : Grothendieck en Lean -- Atelier pratique](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-03-Atelier-Python.ipynb) | BETA | Non |
+| 50 | [GROTH-04 : le lake Grothendieck par ses énoncés…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-04-Companion-Lean.ipynb) | BETA | Non |
+| 51 | [GROTH-05 : séries formelles multivariées en Mathlib —…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05-MvPowerSeries-Lean.ipynb) | BETA | Non |
+| 52 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-CSharp.ipynb) | BETA | Non |
+| 53 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-Python.ipynb) | BETA | Non |
+| 54 | [GROTH-05b : croissance des algèbres et dimension de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-05b-GelfandKirillov-Rust.ipynb) | BETA | Non |
+| 55 | [GROTH-06 : groupes formels multivariés — compagnon…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | BETA | Non |
+| 56 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-CSharp.ipynb) | BETA | Non |
+| 57 | [GROTH-07 Lean : les bornes de croissance — compagnon…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Lean.ipynb) | BETA | Non |
+| 58 | [GROTH-07 : la capacité — le cœur de la preuve formelle…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb) | BETA | Non |
+| 59 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07b-Capacity-Relief-CSharp.ipynb) | BETA | Non |
+| 60 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb) | BETA | Non |
+| 61 | [GROTH-09 — Sites et topologies : du tag Stacks à la…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) | BETA | Non |
+| 62 | [GROTH-10 — Tiges, faisceaux constants, gratte-ciel : du…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb) | BETA | Non |
+| 63 | [GROTH-11 — Métamathématique empirique : le graphe de…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb) | BETA | Non |
 | 64 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | BETA | Non |
 | 65 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly-Python.ipynb) | BETA | Non |
 | 66 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | BETA | Non |
@@ -318,20 +318,20 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 152 | [MIMO-03 : le lake mimo_lean par ses énoncés — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb) | BETA | Non |
 | 153 | [MIMO-04 : Capstone — digérer la détection MIMO par…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-CSharp.ipynb) | BETA | Non |
 | 154 | [MIMO-04 : Capstone — digérer la détection MIMO par…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | BETA | Non |
-| 155 | [KNOTS-01 — Conway, les Nœuds et la Preuve de Piccirillo](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | BETA | Non |
-| 156 | [KNOTS-02 — Invariants de Nœuds : Calcul et Vérification](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python.ipynb) | ALPHA | Non |
-| 157 | [KNOTS-03 — Le lake knot_lean par ses déclarations…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | BETA | Non |
-| 158 | [KNOTS-04 — Géométrie hyperbolique : tétraèdres idéaux,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-CSharp.ipynb) | BETA | Non |
-| 159 | [KNOTS-04 — Géométrie hyperbolique : tétraèdres idéaux,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb) | BETA | Non |
-| 160 | [KNOTS-05 — Dynamique des tresses : action d'Artin,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-CSharp.ipynb) | BETA | Non |
-| 161 | [KNOTS-05 — Dynamique des tresses : action d'Artin,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb) | BETA | Non |
-| 162 | [KNOTS-06 — Empilements de cercles :…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-06-Empilements-Cercles-CSharp.ipynb) | BETA | Non |
-| 163 | [KNOTS-06 — Empilements de cercles :…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-06-Empilements-Cercles-Python.ipynb) | BETA | Non |
-| 164 | [KNOTS-07 — Feuilletages : la classe de Godbillon–Vey,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb) | BETA | Non |
-| 165 | [KNOTS-08 — Les trois alternatives de Thurston : ce que…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb) | BETA | Non |
-| 166 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb) | BETA | Non |
-| 167 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | BETA | Non |
-| 168 | [KNOTS-10 — Le monoïde de somme connexe des sphères…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb) | BETA | Non |
+| 155 | [KNOTS-01 — Conway, les Nœuds et la Preuve de Piccirillo](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb) | BETA | Non |
+| 156 | [KNOTS-02 — Invariants de Nœuds : Calcul et Vérification](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb) | ALPHA | Non |
+| 157 | [KNOTS-03 — Le lake knot_lean par ses déclarations…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | BETA | Non |
+| 158 | [KNOTS-04 — Géométrie hyperbolique : tétraèdres idéaux,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-CSharp.ipynb) | BETA | Non |
+| 159 | [KNOTS-04 — Géométrie hyperbolique : tétraèdres idéaux,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python.ipynb) | BETA | Non |
+| 160 | [KNOTS-05 — Dynamique des tresses : action d'Artin,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-CSharp.ipynb) | BETA | Non |
+| 161 | [KNOTS-05 — Dynamique des tresses : action d'Artin,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb) | BETA | Non |
+| 162 | [KNOTS-06 — Empilements de cercles :…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-CSharp.ipynb) | BETA | Non |
+| 163 | [KNOTS-06 — Empilements de cercles :…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-06-Empilements-Cercles-Python.ipynb) | BETA | Non |
+| 164 | [KNOTS-07 — Feuilletages : la classe de Godbillon–Vey,…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb) | BETA | Non |
+| 165 | [KNOTS-08 — Les trois alternatives de Thurston : ce que…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python.ipynb) | BETA | Non |
+| 166 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb) | BETA | Non |
+| 167 | [KNOTS-09 — Les huit géométries de Thurston et les…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb) | BETA | Non |
+| 168 | [KNOTS-10 — Le monoïde de somme connexe des sphères…](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-10-Monoide-Somme-Connexe-Python.ipynb) | BETA | Non |
 | 169 | [VERIF-01 : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01-Confiance-Preuves-Lean.ipynb) | BETA | Non |
 | 170 | [VERIF-01b : Vero — un banc où l'agent écrit le code et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb) | BETA | Non |
 | 171 | [VERIF-01c : VeriSoftBench — ce que le noyau accepte, ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python.ipynb) | BETA | Non |

@@ -1,5 +1,5 @@
 {
-  "ref": "HEAD",
+  "ref": "79a1e5f540c509857411f7e52d16c8c30f3de000",
   "blind_spots": [
     {
       "test": "scripts/audit/tests/test_build_editorial_review_card.py",
@@ -123,12 +123,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_knots_extracts.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_knots_extracts.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Lidman.lean",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Lidman.lean",
       "resolution": "racine"
     },
     {

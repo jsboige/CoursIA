@@ -1,0 +1,13 @@
+date: '2026-12-26'
+by: myia-po-2028:CoursIA-2
+python_sha: 452a18544161f67c9ee06c404c065ce278dc768f
+csharp_sha: 7aba57b3b891107d69b270f849784752ce682f75
+content_python_sha: eb7551b5e3a6cc5fd21970d0e8f97b2bd358dacb5bd9fb147fa301ba7192984e
+content_csharp_sha: 4f5dc894d97a4ae1ac84f4da9e4ae69db5cf9d29b6bc6727e5388bac1db0bfea
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: 'Re-attestation apres fusion de main (reserve coordinateur 2026-12-26T10:08Z
+  sur #34466) : enregistrement du 25/12 perime par la fusion ; GameTheory-06 re-execute
+  par Papermill end-to-end pour unifier sorties et metadata.papermill. --update en
+  dernier geste, aucun carnet touche apres.'
+audit_kind: measured

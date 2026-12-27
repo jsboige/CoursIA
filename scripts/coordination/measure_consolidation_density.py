@@ -38,6 +38,8 @@ from typing import Any
 UTC = timezone.utc
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# audit_consolidation_orphans.py vit dans scripts/audit/ (#13737, tranche 8).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))
 
 from audit_consolidation_orphans import classify_axes
 from grain_tag import parse_grain_tag
