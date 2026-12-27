@@ -597,8 +597,8 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb` | Mathematiques | python3 | mpmath==1.4.1 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/18-deux-annonces-familles-383-384.ipynb` | Mathematiques | python3 | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb` | Mathematiques | python3 | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb` | Mathematiques | python3 | matplotlib==3.10.8 | - |
@@ -801,7 +801,7 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb` | Planners | python3 | matplotlib==3.10.8, networkx==3.6.1, numpy==2.4.6 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb` | Planners | python3 | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic/Planners-11-Unified-Planning-Python.ipynb` | Planners | python3 | - | unified_planning |
-| `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-2-Forms/auditer-un-formulaire-conditionnel.ipynb` | Plateformes-Conversationnelles | python3 | - | - |
+| `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-2-Forms/AIEngine-03b-Auditer-un-formulaire-conditionnel-Python.ipynb` | Plateformes-Conversationnelles | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/OWUI-01-Decouverte-QA-Python.ipynb` | Plateformes-Conversationnelles | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/02-navigation-authentification/OWUI-02-Navigation-Auth-QA-Python.ipynb` | Plateformes-Conversationnelles | python3 | - | - |
 | `MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb` | Plateformes-Conversationnelles | python3 | - | - |

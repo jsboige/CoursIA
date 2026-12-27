@@ -12,8 +12,8 @@
 # d'une PR suit les révisions du carnet).
 - name: "30b-identites-rogers-ramanujan"
   family: "SciencesCalcul/Mathematiques/Serre100"
-  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/30b-identites-rogers-ramanujan-Python.ipynb
-  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/30b-identites-rogers-ramanujan-Rust.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Rust.ipynb
   measures:
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"
