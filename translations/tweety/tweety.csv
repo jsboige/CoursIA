@@ -1509,15 +1509,15 @@ Le moteur causal de Tweety est **qualitatif** (booléen) : il ne calcule pas de 
 ***
 
 *Notebook 11/12 de la série TweetyProject — capstone de synthèse sur le raisonnement causal (le pont Python/Tweety ⇄ Lean de Tweety-12 prolonge la série).*",,,,,,,,370ef44973f66859,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,56ee2b24,markdown,fr,d50ca49e520ebe56,"## 7. Aller plus loin — le même do-calculus, d'autres paradigmes
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb,56ee2b24,markdown,fr,87fad2d740f6fa5a,"## 7. Aller plus loin — le même do-calculus, d'autres paradigmes
 
 Tweety traite la causalité en **logique propositionnelle** : `do(X)` y est *qualitatif* — un atome forcé, un SCM réécrit, une réponse vrai/faux. C'est idéal pour *voir* la différence entre `observe` et `do` sans se noyer dans les nombres, mais Tweety **ne chiffre pas** un effet causal (« de combien la probabilité de pluie change-t-elle ? ») ni ne lève quantitativement un paradoxe de Simpson. Les séries probabilistes du dépôt reprennent **exactement ce notebook** avec des distributions :
 
-- **[Infer-5 — Inférence Causale](../../Probas/Infer/Infer-05-Causal-Inference.ipynb)** : le jumeau **distributionnel par message passing**. `P(Y|do(X))` calculé par mutilation de graphe en Infer.NET (inférence par propagation de messages — EP/VMP par défaut, Gibbs aussi disponible), ajustements **backdoor** et **front-door**, paradoxe de Simpson résolu numériquement.
-- **[PyMC-5 — Inférence Causale](../../Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb)** : la version **MCMC**, avec l'opérateur natif `pm.do(model, {X:x})` et le **contrefactuel par abduction** (postérieur sur les variables exogènes).
+- **[Infer-5 — Inférence Causale](../../Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb)** : le jumeau **distributionnel par message passing**. `P(Y|do(X))` calculé par mutilation de graphe en Infer.NET (inférence par propagation de messages — EP/VMP par défaut, Gibbs aussi disponible), ajustements **backdoor** et **front-door**, paradoxe de Simpson résolu numériquement.
+- **[PyMC-5 — Inférence Causale](../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb)** : la version **MCMC**, avec l'opérateur natif `pm.do(model, {X:x})` et le **contrefactuel par abduction** (postérieur sur les variables exogènes).
 - **[ICT-04 — Émergence Causale](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)** : le même `do` monte d'un cran — la distribution d'intervention uniforme `p(C)` *est* `do(X_t = x)` appliqué à tout le micro-état, et mesure à **quelle échelle** un système réalise le plus de travail causal (émergence).
 
-> **Vue d'ensemble des quatre paradigmes** : la section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes » du [README IIT](../../IIT/README.md) cartographie comment le symbolique (ce notebook), le bayésien par message passing, le MCMC et la théorie de l'information instancient le même opérateur `do(·)`.",,,,,,,,d50ca49e520ebe56,,,,,,,,,,,,,,,
+> **Vue d'ensemble des quatre paradigmes** : la section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes » du [README IIT](../../IIT/README.md) cartographie comment le symbolique (ce notebook), le bayésien par message passing, le MCMC et la théorie de l'information instancient le même opérateur `do(·)`.",,,,,,,,87fad2d740f6fa5a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb,22185c95,markdown,fr,8a3717d560fa2930,"# Tweety-11 — Inférence causale & do-calculus (twin C# from-scratch)
 **Navigation** : [<< Tweety-10 MLN (C#)](Tweety-10-MLN-CSharp.ipynb) | [Tweety-11 Python](Tweety-11-Causal-Python.ipynb) | [Index](README.md)
 
@@ -30087,12 +30087,12 @@ Le moteur causal de Tweety est **qualitatif** (booléen) : il ne calcule pas de 
 ***
 
 *Notebook 11/12 de la série TweetyProject — capstone de synthèse sur le raisonnement causal (le pont Python/Tweety ⇄ Lean de Tweety-12 prolonge la série).*",,,,,,,,370ef44973f66859,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Rust.ipynb,cell-041,markdown,fr,d50ca49e520ebe56,"## 7. Aller plus loin — le même do-calculus, d'autres paradigmes
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Rust.ipynb,cell-041,markdown,fr,87fad2d740f6fa5a,"## 7. Aller plus loin — le même do-calculus, d'autres paradigmes
 
 Tweety traite la causalité en **logique propositionnelle** : `do(X)` y est *qualitatif* — un atome forcé, un SCM réécrit, une réponse vrai/faux. C'est idéal pour *voir* la différence entre `observe` et `do` sans se noyer dans les nombres, mais Tweety **ne chiffre pas** un effet causal (« de combien la probabilité de pluie change-t-elle ? ») ni ne lève quantitativement un paradoxe de Simpson. Les séries probabilistes du dépôt reprennent **exactement ce notebook** avec des distributions :
 
-- **[Infer-5 — Inférence Causale](../../Probas/Infer/Infer-05-Causal-Inference.ipynb)** : le jumeau **distributionnel par message passing**. `P(Y|do(X))` calculé par mutilation de graphe en Infer.NET (inférence par propagation de messages — EP/VMP par défaut, Gibbs aussi disponible), ajustements **backdoor** et **front-door**, paradoxe de Simpson résolu numériquement.
-- **[PyMC-5 — Inférence Causale](../../Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb)** : la version **MCMC**, avec l'opérateur natif `pm.do(model, {X:x})` et le **contrefactuel par abduction** (postérieur sur les variables exogènes).
+- **[Infer-5 — Inférence Causale](../../Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb)** : le jumeau **distributionnel par message passing**. `P(Y|do(X))` calculé par mutilation de graphe en Infer.NET (inférence par propagation de messages — EP/VMP par défaut, Gibbs aussi disponible), ajustements **backdoor** et **front-door**, paradoxe de Simpson résolu numériquement.
+- **[PyMC-5 — Inférence Causale](../../Probas/PyMC/PyMC-05-Causal-Inference.ipynb)** : la version **MCMC**, avec l'opérateur natif `pm.do(model, {X:x})` et le **contrefactuel par abduction** (postérieur sur les variables exogènes).
 - **[ICT-04 — Émergence Causale](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)** : le même `do` monte d'un cran — la distribution d'intervention uniforme `p(C)` *est* `do(X_t = x)` appliqué à tout le micro-état, et mesure à **quelle échelle** un système réalise le plus de travail causal (émergence).
 
-> **Vue d'ensemble des quatre paradigmes** : la section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes » du [README IIT](../../IIT/README.md) cartographie comment le symbolique (ce notebook), le bayésien par message passing, le MCMC et la théorie de l'information instancient le même opérateur `do(·)`.",,,,,,,,d50ca49e520ebe56,,,,,,,,,,,,,,,
+> **Vue d'ensemble des quatre paradigmes** : la section « Ponts causaux : le do-calculus de Pearl à travers les paradigmes » du [README IIT](../../IIT/README.md) cartographie comment le symbolique (ce notebook), le bayésien par message passing, le MCMC et la théorie de l'information instancient le même opérateur `do(·)`.",,,,,,,,87fad2d740f6fa5a,,,,,,,,,,,,,,,

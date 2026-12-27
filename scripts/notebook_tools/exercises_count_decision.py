@@ -1466,9 +1466,10 @@ class ExerciseHit:
     detected_by: str  # 'markdown_header' | 'code_cell_comment' | 'reading_header' | 'external_header'
     #: Numero de l'enonce porte par CE hit (``'1'``, ``'3b'``, ``'1.1'``), None
     #: pour une reference sans numero. Sans lui, une cellule d'en-tete groupee
-    #: (``## 6. Exercices`` + Exercice 1/2/3) rendait N hits indiscernables,
-    #: tous pointant sur la meme cellule : la liste de hits n'etait pas une
-    #: suite de numeros exploitable (#33822).
+    #: (``## 6. Exercices`` + Exercice 1/2/3) rendait N hits indiscernables :
+    #: la liste de hits n'etait pas une suite de numeros exploitable (#33822).
+    #: Le constat d'une instance appariee a son stub pointe sur la cellule
+    #: d'enonce de code, non sur la cellule d'en-tête (#33822).
     number: str | None = None
 
     @property
@@ -1913,14 +1914,22 @@ def decide_exercises(
     # section). Au plus un stub par numéro d'instance. Cette passe s'exécute après
     # toutes les décisions d'en-tête : elle ne retire que des hits de la deuxième
     # passe et ne change jamais un appariement, donc le compte ne peut que baisser.
+    #: (#33822) En-tête groupé -> numero d'instance -> cellule d'enonce
+    #: (stub de code portant le numero). Rempli par cette passe de
+    #: revendication ; les hits de l'en-tête sont ensuite repointés sur la
+    #: cellule d'enonce, et non pas laissés sur la cellule d'en-tête.
+    statement_by_header: dict[int, dict[str, int]] = {}
     for idx, anchors in grouped_commits:
         numbers = header_instance_numbers[idx]
         covered: set[str] = set()
+        statements: dict[str, int] = {}
         for a in anchors:
             if a in paired_code_indices:
                 anchor_num = exercise_number("".join(cells[a].get("source", [])))
                 if anchor_num in numbers:
                     covered.add(anchor_num)
+                    statements.setdefault(anchor_num, a)
+        statement_by_header[idx] = statements
         header_level = header_title_levels[idx]
         for j in range(idx + 1, len(cells)):
             if covered == numbers:
@@ -1949,6 +1958,29 @@ def decide_exercises(
                 continue
             paired_code_indices.add(j)
             covered.add(jnum)
+            statements.setdefault(jnum, j)
+
+    # Repointage des hits groupes (#33822) : un en-tête groupé qui nomme N
+    # instances sur N stubs de code separes rendait N hits `markdown_header`
+    # tous pointant sur la cellule d'en-tête (Causalite-01 cellules 40-42,
+    # RL-06 cellules 32-34). Chaque instance appariee a son stub de code
+    # porte desormais le constat sur la cellule d'enonce, comme un hit de
+    # seconde passe. Les instances sans stub apparie restent sur l'en-tête.
+    for header_idx, by_number in statement_by_header.items():
+        for pos, hit in enumerate(exercises):
+            if (
+                hit.cell_index == header_idx
+                and hit.detected_by == "markdown_header"
+                and hit.number in by_number
+            ):
+                stmt_idx = by_number[hit.number]
+                exercises[pos] = ExerciseHit(
+                    cell_index=stmt_idx,
+                    cell_type="code",
+                    source="".join(cells[stmt_idx].get("source", [])),
+                    detected_by="code_cell_comment",
+                    number=hit.number,
+                )
 
     # Second pass: code-cell exercises with NO preceding markdown header.
     #
