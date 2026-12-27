@@ -767,6 +767,19 @@ def test_les_entrees_applicatives_declarees_sont_des_racines(tmp_path):
     assert cpo.analyser(racine, "autre")["entrees_applicatives"] == []
 
 
+def test_prevol_colab_documente_est_une_entree(tmp_path):
+    racine = _arbre(tmp_path)
+    dossier = "MyIA.AI.Notebooks/GenAI/shared/helpers"
+    _ecrire(racine, f"{dossier}/colab_preflight.py", "import genai_helpers")
+    _ecrire(racine, f"{dossier}/genai_helpers.py", "pass")
+    _ecrire(racine, f"{dossier}/autre.py", "pass")
+
+    rapport = cpo.analyser(racine, "GenAI")
+    assert f"{dossier}/colab_preflight.py" in rapport["entrees_applicatives"]
+    assert f"{dossier}/genai_helpers.py" in rapport["exposes"]
+    assert f"{dossier}/autre.py" in rapport["orphelins_non_couverts"]
+
+
 def test_lanceur_prover_documente_est_une_entree(tmp_path):
     racine = _arbre(tmp_path)
     projet = "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
