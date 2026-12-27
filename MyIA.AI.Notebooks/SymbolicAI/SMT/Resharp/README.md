@@ -52,7 +52,7 @@ Le carnet associe les bibliothèques `net8.0` à `FSharp.Core` de version d’as
 
 ### Carnet d’accueil et dépendances
 
-Un carnet d’accueil consacré aux constructions de RE-sharp reste à écrire ; son langage et son nom ne sont pas encore arrêtés. Il devra notamment montrer le paquet compilé sur un exemple de reconnaissance par expression régulière étendue. Le parcours Sudoku ci-dessus ne le remplace pas. Le [README parent](../README.md#re-sharp-point-darrivée-de-larc) présente cet état et les consommateurs des bibliothèques. En particulier, le carnet C# référence directement les trois DLL : les retirer sans adapter ces références casserait son chargement. Les mentions de `ReSharper` dans les fichiers `Config/` sont des commentaires d'un autre outil, et ne démontrent pas une dépendance aux DLL RE-sharp.
+Un carnet d’accueil consacré aux constructions de RE-sharp reste à écrire ; son langage et son nom ne sont pas encore arrêtés. Le nom `Resharp-01-Introduction-Python.ipynb` avait été proposé à titre indicatif : ce fichier n'existe pas et la proposition ne tranche pas le choix du langage. Le futur carnet devra notamment montrer le paquet compilé sur un exemple de reconnaissance par expression régulière étendue. Le parcours Sudoku ci-dessus ne le remplace pas. Le [README parent](../README.md#re-sharp-point-darrivée-de-larc) présente cet état et les consommateurs des bibliothèques. En particulier, le carnet C# référence directement les trois DLL : les retirer sans adapter ces références casserait son chargement. Les mentions de `ReSharper` dans les fichiers `Config/` sont des commentaires d'un autre outil, et ne démontrent pas une dépendance aux DLL RE-sharp.
 
 ## Ressources — Recherche
 

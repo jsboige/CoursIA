@@ -166,7 +166,7 @@ On peut tester cette formule pour plusieurs tailles, la déduire du dénombremen
 
 ## Installation — pratique, tous niveaux
 
-Les carnets Python s'exécutent sur CPU. Depuis la racine du dépôt, dans un terminal Bash, créez un environnement et enregistrez son noyau.
+Les carnets Python s'exécutent sur CPU. Les étapes ne comportent pas de tirage aléatoire : à environnement et données inchangés, deux exécutions doivent redonner les mêmes résultats. Depuis la racine du dépôt, dans un terminal Bash, créez un environnement et enregistrez son noyau. La liste nomme explicitement `mpmath`, utilisée dans la comparaison des cibles numériques du carnet 07 ; l'ancienne commande ne la nommait pas.
 
 ```bash
 python -m venv .venv-sympy

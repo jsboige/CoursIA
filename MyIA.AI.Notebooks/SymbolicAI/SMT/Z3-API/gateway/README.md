@@ -138,11 +138,19 @@ Lisez aussi la fin de `solve_grid`. Le code extrait une grille uniquement pour `
 
 Le lanceur prend pour point de départ son propre dossier, le communique au noyau par `Z3_GATEWAY_CORE_DIR` et démarre Jupyter Kernel Gateway en mode `notebook-http`. Il peut être appelé depuis un autre répertoire en indiquant le chemin de `run_gateway.py` ; les instructions de démarrage ci-dessus se placent dans son dossier pour simplifier les commandes. Le paquet installé s’appelle `jupyter_kernel_gateway` et le module Python `kernel_gateway`.
 
+Pour vérifier aussi l'appel depuis la racine du dépôt, sans démarrer le service :
+
+```bash
+python MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/run_gateway.py --check-only
+```
+
+Le code de sortie attendu est `0` si le pré-contrôle réussit, `2` s'il refuse le démarrage. Après lancement du service, le puzzle ci-dessus doit recevoir `sat` ; la réponse `error` présentée plus haut illustre séparément le cas historique où le noyau survit sans son cœur. Ces indications ne sont pas un nouveau rejeu.
+
 La cellule de préparation cherche d’abord le cœur dans le dossier indiqué par la variable, puis dans le répertoire courant et à partir des répertoires parents, sur huit niveaux. Si la variable désigne un emplacement inutilisable, la recherche se poursuit ; lorsqu’un autre cœur est retenu, un avertissement le signale. Pour un lancement manuel depuis un dossier sans rapport avec le dépôt, placez-vous dans le dossier de la passerelle ou définissez explicitement `Z3_GATEWAY_CORE_DIR` ; le chemin du carnet fourni à `seed_uri` doit lui aussi être résolu depuis le dossier courant. En cas d’échec de chargement, la cellule peut encore transmettre un diagnostic au client si le noyau fonctionne.
 
 Le descripteur Swagger est disponible sur `/_api/spec/swagger.json`. Il indique que la route est enregistrée. Un noyau qui échoue pendant l’exécution initiale peut laisser ce document accessible sans traiter les grilles. Envoyez le puzzle d’exemple avec un délai maximal, puis consultez le journal du serveur si le client expire.
 
-Pour reproduire le lancement à la main depuis ce dossier, sur le même environnement, utilisez la commande ci-dessous après avoir arrêté le lanceur. Elle laisse de côté ses contrôles préalables.
+Pour reproduire le lancement à la main depuis ce dossier, sur le même environnement, utilisez la commande ci-dessous après avoir arrêté le lanceur. Elle laisse de côté ses contrôles préalables. Contrairement à l'ancienne commande manuelle, elle fixe explicitement l'écoute à `127.0.0.1` : elle ne rend pas le service accessible depuis une autre machine.
 
 ```bash
 python -m kernel_gateway \
@@ -167,4 +175,4 @@ python test_run_gateway.py
 python test_flagship_endpoint.py
 ```
 
-Les [tests du cœur](test_z3_sudoku_core.py) couvrent la lecture des cases, les contradictions et le respect des indices. Les [tests du lanceur](test_run_gateway.py) contrôlent le choix du fichier et le refus d’un cœur absent ou défectueux. Les [tests de la cellule](test_flagship_endpoint.py) exécutent son code avec plusieurs formes de `REQUEST`, notamment un dictionnaire, du JSON sérialisé ou un corps enveloppé une fois de trop. L’essai HTTP complète ces contrôles en faisant réellement circuler la grille jusqu’au noyau.
+Les [tests du cœur](test_z3_sudoku_core.py) couvrent la lecture des cases, les contradictions et le respect des indices. Les [tests du lanceur](test_run_gateway.py) contrôlent le choix du fichier et le refus d’un cœur absent ou défectueux. Les [tests de la cellule](test_flagship_endpoint.py) exécutent son code avec plusieurs formes de `REQUEST`, notamment un dictionnaire, du JSON sérialisé ou un corps enveloppé une fois de trop. L’essai HTTP complète ces contrôles en faisant réellement circuler la grille jusqu’au noyau. Les trois fichiers sont également exécutés dans [le workflow de tests des scripts](../../../../../.github/workflows/scripts-tests.yml).
