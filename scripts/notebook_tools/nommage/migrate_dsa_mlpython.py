@@ -16,9 +16,9 @@ hub entier a ete retire : il ne se levait jamais, la flotte n'etant pas freinee.
 Ce script se livre en mode dry-run par defaut : il construit le plan complet,
 execute toutes les verifications fail-closed, et n'ecrit rien.
 
-    python scripts/notebook_tools/migrate_dsa_mlpython.py                # dry-run complet
-    python scripts/notebook_tools/migrate_dsa_mlpython.py --report-gating  # + fichiers retenus, par PR (gh)
-    python scripts/notebook_tools/migrate_dsa_mlpython.py --apply        # execute (saute les fichiers tenus)
+    python scripts/notebook_tools/nommage/migrate_dsa_mlpython.py                # dry-run complet
+    python scripts/notebook_tools/nommage/migrate_dsa_mlpython.py --report-gating  # + fichiers retenus, par PR (gh)
+    python scripts/notebook_tools/nommage/migrate_dsa_mlpython.py --apply        # execute (saute les fichiers tenus)
 
 Modes inspires de la convention check_* du depot : sortie lisible par defaut,
 --json pour la machine. Le dry-run sort 0 si toutes les verifications passent,
@@ -33,7 +33,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 HUB_OLD = "MyIA.AI.Notebooks/ML/DataScienceWithAgents"
 HUB_NEW = "MyIA.AI.Notebooks/ML/ML.Python"
 

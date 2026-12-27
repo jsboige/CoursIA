@@ -1,41 +1,94 @@
 # -*- coding: utf-8 -*-
-"""Tests du coeur TrueSkill (pli 0 v2, Epic #19571 / issue #27217).
+"""Tests du service TrueSkill porte par le carnet (Epic #19571, issues #27217 et #35056).
 
-Quatre familles de controles :
-  1. valeurs publiees d'Infer-07 / Infer-07b-CSharp (posterior 2 joueurs egaux,
-     online WinnerUpdate) ;
-  2. verification INDEPENDANTE contre la bibliotheque ``trueskill``
-     (Heungsub Lee) — reference communautaire, jamais appelee par le coeur ;
-  3. contrat REST : statuts ok/invalid/error, aucune exception qui fuit ;
-  4. troncature bilaterale du nul : bande, marge nulle, conformite a une
-     reference mpmath a 400 chiffres.
+Le service n'a ni module de calcul ni carnet dedie : les formules, le contrat
+REST et la cellule annotee ``# POST /probas/trueskill`` vivent dans
+``../Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb``, celui du cours. Ces
+tests executent ses cellules de code dans un espace de noms neuf, comme le
+kernel au demarrage du gateway, puis verifient :
 
-Le coeur implemente les formes fermees EP (Herbrich-Minka-Graepel) ; il ne
-depend que de ``math``. Ce test importe ``trueskill`` uniquement pour
-confronter, conformement a la regle organ-first (question 5).
+  1. les valeurs publiees d'Infer-07 / Infer-07b-CSharp (posterior 2 joueurs egaux) ;
+  2. la precision en queue negative, contre une reference mpmath a 400 chiffres ;
+  3. la concordance avec la bibliotheque independante ``trueskill`` (Heungsub Lee),
+     jamais appelee par le carnet pour calculer ;
+  4. le contrat REST : statuts ok/invalid/error, aucune exception qui fuit ;
+  5. la troncature bilaterale du nul : bande, marge nulle, reference mpmath ;
+  6. la structure du carnet et la cellule d'endpoint, sous les formes de
+     ``REQUEST`` que Kernel Gateway injecte.
+
+Aucun reseau, aucun service a demarrer.
 """
 from __future__ import annotations
 
+import io
+import json
 import math
-import os
-import sys
+import unittest
+from contextlib import redirect_stdout
 from itertools import pairwise
+from pathlib import Path
+from unittest import mock
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+GATEWAY_DIR = Path(__file__).resolve().parent
+NOTEBOOK = (GATEWAY_DIR / ".." / "Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb").resolve()
 
-from trueskill_core import (  # noqa: E402
-    DEFAULT_MU,
-    DEFAULT_SIGMA,
-    DEFAULT_BETA,
-    V,
-    W,
-    V_draw,
-    W_draw,
-    match_update,
-    solve_request,
-)
+ANNOTATION = "# POST /probas/trueskill"
+# Match 1v1 : A bat B, au prior. Le posterior publie (Infer-07 section 3) est
+# mu_A ~29.21, mu_B ~20.79, sigma ~7.19.
+MATCH_1V1 = {"games": [{"teams": [["A"], ["B"]], "ranks": [1, 2]}]}
+
+
+def load_cells():
+    """Cellules du carnet, dans l'ordre."""
+    with NOTEBOOK.open(encoding="utf-8") as handle:
+        return json.load(handle)["cells"]
+
+
+def source_of(cell):
+    return "".join(cell["source"])
+
+
+def endpoint_indices(cells):
+    """Indices des cellules dont la PREMIERE ligne est une annotation HTTP.
+
+    C'est la regle exacte de Kernel Gateway en mode ``notebook-http`` : une
+    annotation ailleurs qu'en premiere ligne n'enregistre aucune ressource.
+    """
+    found = []
+    for index, cell in enumerate(cells):
+        if cell["cell_type"] != "code":
+            continue
+        first = source_of(cell).splitlines()[0].strip() if source_of(cell).strip() else ""
+        if first.startswith("# GET ") or first.startswith("# POST "):
+            found.append((index, first))
+    return found
+
+
+def charger_carnet():
+    """Execute les cellules de code qui precedent l'endpoint, comme au demarrage."""
+    cells = load_cells()
+    index = endpoint_indices(cells)[0][0]
+    namespace = {}
+    with redirect_stdout(io.StringIO()):
+        for numero, cell in enumerate(cells[:index]):
+            if cell["cell_type"] == "code":
+                exec(compile(source_of(cell), f"<cellule {numero}>", "exec"), namespace)
+    return namespace
+
+
+CARNET = charger_carnet()
+
+DEFAULT_MU = CARNET["MU0"]
+DEFAULT_SIGMA = CARNET["SIGMA0"]
+DEFAULT_BETA = CARNET["BETA"]
+V = CARNET["V"]
+W = CARNET["W"]
+V_draw = CARNET["V_draw"]
+W_draw = CARNET["W_draw"]
+match_update = CARNET["match_update"]
+solve_request = CARNET["solve_request"]
 
 
 # --------------------------------------------------------------------------
@@ -52,11 +105,70 @@ def test_V_W_proprietes():
     assert W(3.0) < W(1.0)
 
 
+@pytest.mark.parametrize("t", [-3.0, -5.0, -6.0, -7.0, -8.0, -8.5, -9.0, -10.0, -40.0])
+def test_v_w_queue_negative_contre_mpmath(t):
+    """Reference haute precision, independante du calcul du carnet."""
+    import mpmath as mp
+
+    with mp.workdps(400):
+        x = mp.mpf(t)
+        v_ref = mp.exp(-x * x / 2) / (mp.sqrt(2 * mp.pi) * mp.erfc(-x / mp.sqrt(2)) / 2)
+        w_ref = v_ref * (v_ref + x)
+        assert V(t) == pytest.approx(float(v_ref), rel=1e-12)
+        assert W(t) == pytest.approx(float(w_ref), rel=1e-11)
+        assert 0.0 < W(t) <= 1.0
+
+
+def test_w_pres_du_seuil_erfcx_contre_mpmath():
+    """La precision de W est moins bonne avant le changement de branche erfcx."""
+    import mpmath as mp
+
+    with mp.workdps(400):
+        x = mp.mpf("-36.06")
+        v_ref = mp.exp(-x * x / 2) / (mp.sqrt(2 * mp.pi) * mp.erfc(-x / mp.sqrt(2)) / 2)
+        w_ref = v_ref * (v_ref + x)
+        assert W(float(x)) == pytest.approx(float(w_ref), rel=1e-10)
+
+
+def test_forme_directe_echoue_en_queue_negative():
+    """Controle negatif : phi/Phi sort de son domaine la ou V et W tiennent."""
+    phi, Phi = CARNET["phi"], CARNET["Phi"]
+    directe = phi(-8.0) / Phi(-8.0)
+    assert abs(directe - V(-8.0)) > 0.01 * V(-8.0)
+    assert not 0.0 < directe * (directe - 8.0) <= 1.0
+    assert Phi(-8.5) == 0.0
+    assert 0.0 < W(-8.0) <= 1.0
+    assert 0.0 < W(-8.5) <= 1.0
+
+
+@pytest.mark.parametrize("t", [-1e4, -1e6, -1e8])
+def test_match_update_refuse_facteur_invalide_en_queue_extreme(t):
+    """Une troncature mal conditionnee ne doit pas produire une variance invalide."""
+    c = math.sqrt(1.0 + 2e-8)
+    with pytest.raises(ArithmeticError, match="troncature"):
+        match_update((t * c, 1.0), (0.0, 1e-8), 1e-8)
+
+
+def test_solve_request_signale_facteur_invalide(monkeypatch):
+    """Le contrat REST transforme le refus numerique en statut error."""
+    monkeypatch.setitem(CARNET, "W", lambda _t: 1.01)
+    result = solve_request(MATCH_1V1)
+    assert result["status"] == "error"
+    assert "troncature" in result["error"]
+
+
+def test_match_update_accepte_queue_positive_sous_flux():
+    """Un facteur nul par sous-flux positif n'est pas une variance negative."""
+    winner, loser = match_update((100.0, 1.0), (0.0, 1.0), 1.0)
+    assert winner[1] > 0.0
+    assert loser[1] > 0.0
+
+
 def test_match_update_1v1_priors_egaux():
     """Match 1v1 a priors egaux : gagnant monte, perdant descend, sigma baisse.
 
     Valeurs de reference = posterior exact d'Infer-07 section 3 / Infer-07b
-    cellule 3 (A bat B, mu0=25, sigma0=25/3, beta=sigma0/2).
+    (A bat B, mu0=25, sigma0=25/3, beta=sigma0/2).
     """
     mu0, sigma0 = DEFAULT_MU, DEFAULT_SIGMA
     v0 = sigma0 * sigma0
@@ -69,7 +181,7 @@ def test_match_update_1v1_priors_egaux():
     # Variance reduite, et egale des deux cotes (priors symetriques).
     assert vw == pytest.approx(vl, abs=1e-12)
     assert vw < v0
-    # Valeurs publices Infer-07 (posterior 2 joueurs) : mu ~29.21 / 20.79,
+    # Valeurs publiees Infer-07 (posterior 2 joueurs) : mu ~29.21 / 20.79,
     # sigma ~7.19.
     assert mw == pytest.approx(29.21, abs=0.05)
     assert ml == pytest.approx(20.79, abs=0.05)
@@ -78,8 +190,7 @@ def test_match_update_1v1_priors_egaux():
 
 def test_solve_request_1v1_simple():
     """Contrat ok sur un match 1v1 : players A et B, statut ok."""
-    payload = {"games": [{"teams": [["A"], ["B"]], "ranks": [1, 2]}]}
-    out = solve_request(payload)
+    out = solve_request(MATCH_1V1)
     assert out["status"] == "ok"
     players = out["data"]["players"]
     assert set(players) == {"A", "B"}
@@ -95,7 +206,7 @@ def _ref_trueskill_online(games, mu=DEFAULT_MU, sigma=DEFAULT_SIGMA):
     """Reference independante : trueskill (Heungsub Lee), une passe en ligne.
 
     On configure la bibliotheque avec les memes parametres et on joue les
-    parties sequentiellement (rate_1v1 pour les matchs simples), comme le coeur.
+    parties sequentiellement (rate_1v1 pour les matchs simples), comme le carnet.
     """
     ts = pytest.importorskip("trueskill")
     env = ts.TrueSkill(mu=mu, sigma=sigma, beta=sigma / 2.0, draw_probability=0.0)
@@ -109,7 +220,7 @@ def _ref_trueskill_online(games, mu=DEFAULT_MU, sigma=DEFAULT_SIGMA):
     for teams, ranks in games:
         # La bibliotheque exige des tuples de groupes (pas des listes).
         groupes = tuple({p: r(p) for p in team} for team in teams)
-        # min_delta grand = une SEULE passe EP, pour matcher le coeur en ligne
+        # min_delta grand = une SEULE passe EP, pour matcher le calcul en ligne
         # (production TrueSkill) plutot que la convergence iteree du graphe.
         res = env.rate(groupes, ranks=list(ranks), min_delta=1e9)
         for groupe in res:
@@ -119,9 +230,8 @@ def _ref_trueskill_online(games, mu=DEFAULT_MU, sigma=DEFAULT_SIGMA):
 
 
 def test_coeur_vs_reference_trueskill_1v1():
-    """Le coeur egale la reference independante sur un 1v1 a priors egaux."""
-    payload = {"games": [{"teams": [["A"], ["B"]], "ranks": [1, 2]}]}
-    out = solve_request(payload)
+    """Le calcul egale la reference independante sur un 1v1 a priors egaux."""
+    out = solve_request(MATCH_1V1)
     assert out["status"] == "ok"
     # Format reference : liste de (teams, ranks), teams = liste de joueurs/equipe.
     ref = _ref_trueskill_online([((["A"], ["B"]), [1, 2])])
@@ -132,23 +242,19 @@ def test_coeur_vs_reference_trueskill_1v1():
 
 
 def test_coeur_vs_reference_trueskill_2v2():
-    """Equipes 2v2 : mu egale la reference ; sigma diverge (online vs EP itere).
+    """Equipes 2v2 : mu egale la reference ; sigma n'est pas encore conforme.
 
-    Le coeur est la forme online en une passe du jumeau C# : il concorde avec
-    la reference ``trueskill`` en mu (27.97), mais reduit davantage la variance
-    individuelle en une passe qu'a convergence sur le graphe complet. On verifie
-    donc mu contre la reference, et on documente l'ecart de sigma.
+    La repartition de la variance d'equipe au prorata des variances la reduit
+    trop (7.19 contre 7.78 pour la reference) : defaut suivi par #35128. On
+    verifie ici mu contre la reference et le domaine de sigma.
     """
     payload = {"games": [{"teams": [["A", "B"], ["C", "D"]], "ranks": [1, 2]}]}
     out = solve_request(payload)
     assert out["status"] == "ok"
     ref = _ref_trueskill_online([((["A", "B"], ["C", "D"]), [1, 2])])
     for name in ("A", "B", "C", "D"):
-        mu_ref, sigma_ref = ref[name]
-        # mu concorde avec la reference independante.
+        mu_ref, _ = ref[name]
         assert out["data"]["players"][name]["mu"] == pytest.approx(mu_ref, abs=1e-2)
-        # sigma : reduction en une passe, inferieure a la reference iteree,
-        # mais strictement inferieure au prior et positive.
         assert 0 < out["data"]["players"][name]["sigma"] < DEFAULT_SIGMA
 
 
@@ -193,7 +299,7 @@ def test_invalid(payload, motif):
     """Entrees incoherentes -> statut invalid, motif present, pas d'exception."""
     out = solve_request(payload)
     assert out["status"] == "invalid"
-    assert "error" in out
+    assert motif in out["error"]
 
 
 def test_match_nul_priors_egaux():
@@ -215,12 +321,7 @@ def test_match_nul_priors_egaux():
 
 
 def test_match_nul_rapproche():
-    """Match nul entre competences differentes : le moins bon monte."""
-    # A part d'un niveau superieur ; un nul le fait descendre, B monter.
-    payload = {"games": [{"teams": [["A"], ["B"]], "ranks": [1, 1]}],
-               "initial": {"mu": 25.0, "sigma": 8.333},
-               "draw_probability": 0.1}
-    # On simule d'abord une victoire de A pour creer un ecart, puis un nul.
+    """Match nul apres une victoire : l'ecart reste positif et se resserre."""
     seq = {"games": [
         {"teams": [["A"], ["B"]], "ranks": [1, 2]},
         {"teams": [["A"], ["B"]], "ranks": [1, 1]},
@@ -228,8 +329,6 @@ def test_match_nul_rapproche():
     out = solve_request(seq)
     assert out["status"] == "ok"
     players = out["data"]["players"]
-    # Apres victoire de A puis nul, A reste au-dessus de B mais l'ecart se
-    # resserre par rapport a une double victoire.
     ref = solve_request({"games": [
         {"teams": [["A"], ["B"]], "ranks": [1, 2]},
         {"teams": [["A"], ["B"]], "ranks": [1, 2]},
@@ -257,7 +356,7 @@ def test_multi_joueurs_free_for_all():
 # les moments de la loi normale centree reduite tronquee a la bande
 # [-|d| - marge, -|d| + marge] (cas "bande a gauche de zero") ; pour la bande
 # qui chevauche zero, la meme formule reste valide (elle separe les deux
-# signes). Aucune fonction du coeur n'y est appelee.
+# signes). Aucune fonction du carnet n'y est appelee.
 
 # (diff, marge, V_draw, W_draw) — valeurs de reference mpmath.
 ORACLE_MPMATH = [
@@ -275,12 +374,7 @@ ORACLE_MPMATH = [
 
 
 def test_W_draw_marge_nulle_vaut_un():
-    """Marge nulle : la bande se reduit au point, donc W = 1 (et non 0).
-
-    Avant le correctif, ``W_draw`` renvoyait 0.0 des que la marge valait
-    zero (denominateur nul) : le facteur de reduction de variance du nul
-    disparaissait au lieu de valoir 1.
-    """
+    """Marge nulle : la bande se reduit au point, donc W = 1 (et non 0)."""
     for diff in (0.0, 0.5, 1.0, 2.5, 9.0):
         assert W_draw(diff, 0.0) == 1.0
 
@@ -364,3 +458,143 @@ def test_victoire_puis_nul_marge_nulle_service():
     assert players["B"]["mu"] == pytest.approx(23.943785594104453413, abs=1e-3)
     assert players["A"]["sigma"] == pytest.approx(5.6903922446078691398, abs=1e-3)
     assert players["B"]["sigma"] == pytest.approx(5.6903922446078691398, abs=1e-3)
+
+
+# --------------------------------------------------------------------------
+# 5. Structure du carnet et cellule d'endpoint
+# --------------------------------------------------------------------------
+
+class TestEndpointStructure(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cells = load_cells()
+
+    def test_flagship_notebook_exists(self):
+        self.assertTrue(NOTEBOOK.is_file(), NOTEBOOK)
+
+    def test_exactly_one_http_annotation_and_it_is_the_trueskill_endpoint(self):
+        annotations = endpoint_indices(self.cells)
+        self.assertEqual(
+            [first for _, first in annotations],
+            [ANNOTATION],
+            "le carnet doit porter exactement une annotation HTTP : %s" % (annotations,),
+        )
+
+    def test_endpoint_precedes_the_summary(self):
+        """La section service est pedagogiquement placee avant le recapitulatif."""
+        index = endpoint_indices(self.cells)[0][0]
+        rest = [source_of(c).lstrip() for c in self.cells[index + 1 :]]
+        self.assertTrue(
+            any(s.startswith("## Recapitulatif") for s in rest),
+            "le recapitulatif doit rester la derniere section du carnet",
+        )
+
+    def test_preparation_cell_precedes_the_endpoint(self):
+        """Le contrat REST est defini avant la premiere requete."""
+        index = endpoint_indices(self.cells)[0][0]
+        preparations = [
+            source_of(c)
+            for c in self.cells[:index]
+            if c["cell_type"] == "code" and "def solve_request(" in source_of(c)
+        ]
+        self.assertEqual(len(preparations), 1, "cellule de preparation introuvable")
+
+    def test_service_code_lives_in_the_notebook(self):
+        """Aucun module local a charger : le carnet est le service (#35056)."""
+        for cell in self.cells:
+            if cell["cell_type"] != "code":
+                continue
+            source = source_of(cell)
+            self.assertNotIn("trueskill_core", source)
+            self.assertNotIn("sys.path", source)
+
+
+class TestEndpointBehaviour(unittest.TestCase):
+    """Execute reellement la cellule d'endpoint, sans reseau ni service."""
+
+    @classmethod
+    def setUpClass(cls):
+        cells = load_cells()
+        cls.endpoint_source = source_of(cells[endpoint_indices(cells)[0][0]])
+
+    def run_endpoint(self, request, extra=None):
+        """Execute la cellule d'endpoint avec la forme de REQUEST demandee.
+
+        ``extra`` remplace des globales laissees par le demarrage du kernel
+        (par exemple ``mu_a``, calculee en section 2).
+        """
+        namespace = dict(CARNET)
+        namespace.update(extra or {})
+        namespace["REQUEST"] = request
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            exec(compile(self.endpoint_source, "<endpoint>", "exec"), namespace)
+        lines = [line for line in buffer.getvalue().splitlines() if line.strip()]
+        self.assertTrue(lines, "l'endpoint n'a rien ecrit sur la sortie standard")
+        return json.loads(lines[0]), lines
+
+    def assert_ok_1v1(self, response):
+        self.assertEqual(response["status"], "ok", response)
+        players = response["data"]["players"]
+        self.assertEqual(set(players), {"A", "B"}, response)
+        self.assertGreater(players["A"]["mu"], players["B"]["mu"], response)
+        # Posterior publie Infer-07 section 3 : mu_A ~29.21, mu_B ~20.79.
+        self.assertAlmostEqual(players["A"]["mu"], 29.21, delta=0.05)
+        self.assertAlmostEqual(players["B"]["mu"], 20.79, delta=0.05)
+        self.assertAlmostEqual(players["A"]["sigma"], 7.19, delta=0.05)
+
+    def test_local_mode_runs_the_demo_and_checks_the_course_solver(self):
+        """Hors gateway (REQUEST absent), la cellule sert de demonstration.
+
+        Le noyau a deja execute tout le carnet au demarrage : ``mu_a``
+        (section 2) est donc presente, et la cellule doit confronter la reponse
+        du service au resultat du calcul du cours.
+        """
+        response, lines = self.run_endpoint(None, {"mu_a": 29.2052})
+        self.assert_ok_1v1(response)
+        self.assertTrue(
+            any("Verification locale" in line for line in lines),
+            "le mode local doit confronter le service au calcul du carnet : %s" % (lines,),
+        )
+        self.assertTrue(
+            any("identique" in line for line in lines),
+            "le service et le calcul du carnet doivent rendre le meme mu : %s" % (lines,),
+        )
+
+    def test_gateway_json_string_form(self):
+        """Forme mesuree sur gateway 3.x : REQUEST est une chaine JSON."""
+        response, _ = self.run_endpoint(json.dumps({"body": MATCH_1V1}))
+        self.assert_ok_1v1(response)
+
+    def test_gateway_dict_form(self):
+        """Les versions qui injectent un dict direct restent acceptees."""
+        response, _ = self.run_endpoint({"body": MATCH_1V1})
+        self.assert_ok_1v1(response)
+
+    def test_body_received_as_raw_json_string(self):
+        """Corps non parse par la gateway : chaine JSON brute dans ``body``."""
+        response, _ = self.run_endpoint({"body": json.dumps(MATCH_1V1)})
+        self.assert_ok_1v1(response)
+
+    def test_one_too_many_envelope_is_unwrapped(self):
+        """Client qui enveloppe son payload une fois de trop (review #22555)."""
+        response, _ = self.run_endpoint(
+            json.dumps({"body": {"body": json.dumps(MATCH_1V1)}})
+        )
+        self.assert_ok_1v1(response)
+
+    def test_invalid_input_is_reported_not_swallowed(self):
+        response, _ = self.run_endpoint({"body": {"games": []}})
+        self.assertEqual(response["status"], "invalid", response)
+        self.assertIn("error", response)
+
+    def test_internal_defect_returns_a_structured_error(self):
+        """Un defaut de calcul ne laisse pas le client sans reponse (#22439)."""
+        with mock.patch.dict(CARNET, {"W": lambda _t: 1.01}):
+            response, _ = self.run_endpoint({"body": MATCH_1V1})
+        self.assertEqual(response["status"], "error", response)
+        self.assertIn("troncature", response["error"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

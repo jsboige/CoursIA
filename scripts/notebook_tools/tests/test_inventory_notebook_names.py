@@ -711,7 +711,7 @@ def test_l_instrument_publie_son_identite():
     assert inst["path"] == "scripts/notebook_tools/inventory_notebook_names.py"
     assert inst["commit"], "aucun commit d'identite porte"
     assert inst["blob"], "aucune empreinte de contenu portee"
-    assert inst["grammar"]["path"] == "scripts/notebook_tools/naming_canon.py"
+    assert inst["grammar"]["path"] == "scripts/notebook_tools/nommage/naming_canon.py"
     if inst["dirty"]:
         assert inst["identity"] is None, \
             "un instrument modifie non commite ne peut pas porter d'identite"
