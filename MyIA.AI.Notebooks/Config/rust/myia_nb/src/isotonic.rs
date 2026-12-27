@@ -14,11 +14,17 @@
 /// longueur que `y` et est croissant (au sens de la moyenne ponderee).
 pub fn pava(y: &[f64], w: &[f64]) -> Vec<f64> {
     assert_eq!(y.len(), w.len(), "pava : y et w de longueurs differentes");
+    let sommes: Vec<f64> = y.iter().zip(w).map(|(niveau, poids)| niveau * poids).collect();
+    pava_sommes(&sommes, w)
+}
+
+// Le regroupement des scores dispose deja des sommes ponderees exactes.
+fn pava_sommes(y: &[f64], w: &[f64]) -> Vec<f64> {
     let mut sum_y: Vec<f64> = Vec::new();
     let mut sum_w: Vec<f64> = Vec::new();
     let mut sizes: Vec<usize> = Vec::new();
     for i in 0..y.len() {
-        sum_y.push(y[i] * w[i]);
+        sum_y.push(y[i]);
         sum_w.push(w[i]);
         sizes.push(1);
         while sum_y.len() > 1 {
@@ -80,8 +86,7 @@ impl Isotonic {
                 }
             }
         }
-        let means: Vec<f64> = sum_y.iter().zip(&sum_w).map(|(y, w)| y / w).collect();
-        let fitted = pava(&means, &sum_w);
+        let fitted = pava_sommes(&sum_y, &sum_w);
         let n = ux.len();
         let mut x = Vec::new();
         let mut y = Vec::new();
