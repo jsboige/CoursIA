@@ -1,0 +1,120 @@
+id: integrales-02-sunrise-masses-egales-c
+name: Integrales-02-Sunrise-Masses-Egales C#
+description: Mesures numériques du sunrise à masses égales en d=2 sur les trois implémentations.
+reference: python
+python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb
+csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb
+rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Rust.ipynb
+measures:
+  - id: i0_voies
+    description: Valeur I(0) par la quadrature simplex voie A.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 5, pattern: 'I\(0\)\s*=\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 5, pattern: 'I\(0\)\s*=\s*(\d+[.,]\d+)', transform: float}
+      rust: {cell: 5, pattern: 'I\(0\)\s*=\s*(\d+\.\d+)', transform: float}
+  - id: i9_voies
+    description: Valeur I(9) par la quadrature simplex voie A.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 5, pattern: 'I\(9\)\s*=\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 5, pattern: 'I\(9\)\s*=\s*(\d+[.,]\d+)', transform: float}
+      rust: {cell: 5, pattern: 'I\(9\)\s*=\s*(\d+\.\d+)', transform: float}
+  - id: ancre_i0
+    description: Ancre Clausen I(0) = 4/sqrt(3) Cl2(pi/3).
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 7, pattern: '\nancre[^\n]*=\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 7, pattern: '\nancre[^\n]*=\s*(\d+[.,]\d+)', transform: float}
+      rust: {cell: 7, pattern: '\nancre[^\n]*=\s*(\d+\.\d+)', transform: float}
+  - id: voie_b_i0
+    description: Voie B indépendante pour s=0.
+    tolerance: 2.0e-9
+    sides:
+      python: {cell: 10, pattern: '\n\s*0\s*\|\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 10, pattern: '\n\s*0\s*\|\s*(\d+[.,]\d+)', transform: float}
+      rust: {cell: 10, pattern: '\n\s*0\s*\|\s*(\d+\.\d+)', transform: float}
+  - id: voie_b_i9
+    description: Voie B indépendante pour s=9.
+    tolerance: 2.0e-9
+    sides:
+      python: {cell: 10, pattern: '\n\s*9\s*\|\s*(\d+\.\d+)', transform: float}
+      csharp: {cell: 10, pattern: '\n\s*9\s*\|\s*(\d+[.,]\d+)', transform: float}
+      rust: {cell: 10, pattern: '\n\s*9\s*\|\s*(\d+\.\d+)', transform: float}
+  - id: cheng_wu_i0
+    description: Transformation de Cheng-Wu à s=0.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 12, pattern: 's=0: CW=([\d.]+)', transform: float}
+      csharp: {cell: 12, pattern: 's=0: CW=([\d.,]+)', transform: float}
+      rust: {cell: 12, pattern: 's=0: CW=([\d.]+)', transform: float}
+  - id: cheng_wu_i9
+    description: Transformation de Cheng-Wu à s=9.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 12, pattern: 's=9: CW=([\d.]+)', transform: float}
+      csharp: {cell: 12, pattern: 's=9: CW=([\d.,]+)', transform: float}
+      rust: {cell: 12, pattern: 's=9: CW=([\d.]+)', transform: float}
+  - id: demi_d_ratio
+    description: Le domaine theta positif seul rend la moitié de I(16).
+    tolerance: 1.0e-8
+    sides:
+      python: {cell: 14, pattern: 'rapport\s*=\s*([\d.]+)', transform: float}
+      csharp: {cell: 14, pattern: 'rapport\s*=\s*([\d.,]+)', transform: float}
+      rust: {cell: 14, pattern: 'rapport\s*=\s*([\d.]+)', transform: float}
+  - id: voie_d_i0
+    description: Voie hyperbolique complète à s=0.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 16, pattern: 's=0: D=([\d.]+)', transform: float}
+      csharp: {cell: 16, pattern: 's=0: D=([\d.,]+)', transform: float}
+      rust: {cell: 16, pattern: 's=0: D=([\d.]+)', transform: float}
+  - id: voie_d_i4
+    description: Voie hyperbolique complète à s=4.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 16, pattern: 's=4: D=([\d.]+)', transform: float}
+      csharp: {cell: 16, pattern: 's=4: D=([\d.,]+)', transform: float}
+      rust: {cell: 16, pattern: 's=4: D=([\d.]+)', transform: float}
+  - id: voie_d_i16
+    description: Voie hyperbolique complète à s=16.
+    tolerance: 1.0e-9
+    sides:
+      python: {cell: 16, pattern: 's=16: D=([\d.]+)', transform: float}
+      csharp: {cell: 16, pattern: 's=16: D=([\d.,]+)', transform: float}
+      rust: {cell: 16, pattern: 's=16: D=([\d.]+)', transform: float}
+  - id: i16_elliptique_candidate
+    description: Le candidat elliptique naïf dérive entre s=16 et 100.
+    tolerance: 0.02
+    sides:
+      python: {cell: 21, pattern: 's=\s*16:\s*A\s*=\s*([\d.]+)', transform: float}
+      csharp: {cell: 21, pattern: 's=\s*16:\s*A\s*=\s*([\d.,]+)', transform: float}
+      rust: {cell: 21, pattern: 's=\s*16:\s*A\s*=\s*([\d.]+)', transform: float}
+  - id: c100_asymptotic_candidate
+    description: Valeur du candidat asymptotique c(s) à s=100.
+    tolerance: 0.02
+    sides:
+      python: {cell: 22, pattern: 's=\s*100:\s*c\s*=\s*([\d.]+)', transform: float}
+      csharp: {cell: 22, pattern: 's=\s*100:\s*c\s*=\s*([\d.,]+)', transform: float}
+      rust: {cell: 22, pattern: 's=\s*100:\s*c\s*=\s*([\d.]+)', transform: float}
+  - id: stub_exercice_1
+    description: Le premier exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 26, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 26, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 26, pattern: 'Exercice a completer', transform: text}
+  - id: stub_exercice_2
+    description: Le deuxième exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 27, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 27, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 27, pattern: 'Exercice a completer', transform: text}
+  - id: stub_exercice_3
+    description: Le troisième exercice reste un stub exécutable.
+    tolerance: 0.0
+    sides:
+      python: {cell: 28, pattern: 'Exercice a completer', transform: text}
+      csharp: {cell: 28, pattern: 'Exercice a completer', transform: text}
+      rust: {cell: 28, pattern: 'Exercice a completer', transform: text}
