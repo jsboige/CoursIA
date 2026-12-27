@@ -530,8 +530,18 @@ def test_example_model_override_does_not_change_gateway_default(
     ]
     selections = [source for source in cells if 'globals().get("EXECUTION_MODEL")' in source]
     assert len(selections) == 1
-    for override, expected in ((None, "modele-configure"), ("modele-exemples", "modele-exemples")):
-        namespace = {"DEFAULT_MODEL": "modele-configure", "EXECUTION_MODEL": override}
+    import os
+
+    for environment, override, expected in (
+        (None, None, "modele-configure"),
+        (None, "modele-exemples", "modele-exemples"),
+        ("modele-environnement", "modele-exemples", "modele-environnement"),
+    ):
+        if environment is None:
+            monkeypatch.delenv("EXECUTION_MODEL", raising=False)
+        else:
+            monkeypatch.setenv("EXECUTION_MODEL", environment)
+        namespace = {"os": os, "DEFAULT_MODEL": "modele-configure", "EXECUTION_MODEL": override}
         exec(compile(selections[0], str(_notebook_path), "exec"), namespace)
         assert namespace["DEFAULT_MODEL"] == expected
 
