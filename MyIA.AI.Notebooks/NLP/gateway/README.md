@@ -31,7 +31,7 @@ curl -s -X POST http://127.0.0.1:8991/nlp/viterbi \
              "Pluie":    {"promenade": 0.1, "magasin": 0.4, "nettoyage": 0.6}}}'
 ```
 
-Le contrat complet (champs, normalisation, plancher `EPS`, réponses
+Le contrat complet (champs, normalisation, plancher `HMM_EPS`, réponses
 `ok` / `invalid`) est documenté dans la section 10 du carnet. Les tests du
 contrat, extraits du carnet et exécutés tels quels :
 

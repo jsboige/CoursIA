@@ -144,10 +144,28 @@ def test_single_state_model(service_runtime):
 
 
 def test_unknown_observation_symbol_is_floored_not_error(service_runtime):
-    # 'tempeste' absent de B : le decodage reste defini (floor EPS), pas d'erreur.
+    # 'tempeste' absent de B : le decodage reste defini (floor HMM_EPS), pas d'erreur.
     r = run(weather(["promenade", "tempeste", "nettoyage"]), service_runtime)
     assert r["status"] == "ok"
     assert len(r["best_path"]) == 3
+
+
+def test_floor_value_is_pinned_to_hmm_eps(service_runtime):
+    # HMM_EPS = 1e-9 : un symbole absent de B contribue log(1e-9), pas une
+    # autre valeur du plancher (avec 1e-3, la log-probabilite differerait).
+    import math
+
+    p = {
+        "states": ["S"],
+        "observations": ["x", "tempeste"],
+        "pi": [1.0],
+        "A": [[1.0]],
+        "B": {"S": {"x": 0.5}},
+    }
+    r = run(p, service_runtime)
+    assert r["status"] == "ok"
+    assert r["best_path"] == ["S", "S"]
+    assert r["best_path_log_prob"] == pytest.approx(math.log(0.5) + math.log(1e-9))
 
 
 def test_strongly_informative_model_picks_obvious_path(service_runtime):
