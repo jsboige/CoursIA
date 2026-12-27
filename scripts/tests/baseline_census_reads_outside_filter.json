@@ -1128,6 +1128,16 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/curriculum/manifeste-dependances.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/recherche.md",
       "resolution": "racine"
     },
