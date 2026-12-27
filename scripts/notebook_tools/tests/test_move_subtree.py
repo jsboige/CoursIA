@@ -297,6 +297,32 @@ def test_refuses_occupied_destination(tmp_path, monkeypatch, capsys):
     assert (repo / f"{DST}/README.md").read_text(encoding="utf-8") == "deja la\n"
 
 
+def test_refuses_intermediate_component_taken_by_a_file(tmp_path, monkeypatch, capsys):
+    """Un fichier a la place d'un dossier intermediaire de la destination : les
+    noms finaux ne le montrent pas (`exists()` est faux sous un fichier) ;
+    l'organe refuse avant le premier renommage, l'index reste intact (#35048)."""
+    files = _base_files()
+    files[f"{SRC}/Zeta/note.md"] = "note\n"
+    files[f"{DST}/Serie-01.ipynb"] = _nb("texte")
+    files[f"{DST}/Zeta"] = "un fichier, pas un dossier\n"
+    repo = _repo(tmp_path, files)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c",
+                    "user.email=t@t", "commit", "-qm", "base"], check=True)
+    monkeypatch.chdir(repo)
+    assert ms.main([SRC, DST, "--apply"]) == 1
+    err = capsys.readouterr().err
+    assert "composant intermediaire de la destination deja pris par un fichier (1)" in err
+    assert f"   {DST}/Zeta (necessaire a {DST}/Zeta/note.md)" in err
+    assert (repo / f"{DST}/Zeta").read_text(encoding="utf-8") == "un fichier, pas un dossier\n"
+    # le refus precede le premier renommage : l'index n'est pas partiellement modifie
+    staged = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--cached",
+                             "--name-status"], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", check=True).stdout
+    assert staged == ""
+    assert (repo / f"{SRC}/Zeta/note.md").exists()
+    assert (repo / f"{SRC}/Jauge/Jauge-01.ipynb").exists()
+
+
 def test_apply_into_existing_destination_moves_files_flat(tmp_path, monkeypatch):
     """Un dossier de serie deja en place recoit une sous-serie (#34916) : les
     fichiers suivis sont renommes a plat -- jamais ranges sous un sous-dossier

@@ -134,7 +134,7 @@ puis [Lean-17](../../../SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ip
 Côté GameTheory, le chemin minimal (escalier Metajeux) précède GOL-08 :
 [Metajeux-04](../../../GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb).
 Le carnet d'escalier qui survole la sous-série est
-[Lean-39-Capstone-GOL](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb).
+[Lean-39-Capstone-GOL-Python](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb).
 
 ### Autour de GOL-08 — formaliser le certificat
 
@@ -250,7 +250,7 @@ et GOL-03 ; GOL-08 et GOL-08b se lisent ensemble.
   [Lean-16b](../../../SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb),
   [Lean-13e](../../../SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb),
   [Lean-17](../../../SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb),
-  [Lean-39 — capstone GOL](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb) : les carnets
+  [Lean-39 — capstone GOL](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb) : les carnets
   Lean voisins de la sous-série GOL (l'homme et l'œuvre, FRACTRAN sur kernel Lean, libre
   arbitre, pont vers les nœuds, escalier de survol).
 - [Metajeux-04](../../../GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) :

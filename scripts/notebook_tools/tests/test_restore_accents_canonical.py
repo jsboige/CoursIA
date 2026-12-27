@@ -67,9 +67,9 @@ class TestMarkdownOnly:
 class TestLinkTargetProtection:
     def test_link_target_not_accented(self):
         # la cible du lien doit matcher le fichier reel sur disque (sans accent).
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, n = rac._cure_line(line)
-        assert "](Infer-09-Model-Selection.ipynb)" in cured  # cible intacte
+        assert "](Infer-09-Model-Selection-CSharp.ipynb)" in cured  # cible intacte
         assert "sélection.ipynb" not in cured  # cible NON accentuee
         assert "modèle" in cured  # prose accented
 
@@ -1124,7 +1124,7 @@ class Test30354NameAndIdentifierGuards:
         assert "./QC-Py-05-Universe-Selection.ipynb" in cured
 
     def test_prose_label_still_cured(self):
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, _ = rac._cure_line(line, fr_context=True)
         assert "modèle" in cured
         assert "sélection" in cured
@@ -1174,7 +1174,7 @@ class Test30354NameAndIdentifierGuards:
 
     def test_french_link_label_still_cured_g4(self):
         # Contre-exemple de G4 : un mot-outil FR dans le libelle -> prose FR.
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, _ = rac._cure_line(line, fr_context=True)
         assert "modèle" in cured
 

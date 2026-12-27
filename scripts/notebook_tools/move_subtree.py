@@ -42,7 +42,10 @@ INVARIANTS
       Destination deja presente (un dossier de serie qui recoit une sous-serie,
       #34916) : un `git mv` du dossier entier rangerait la source SOUS elle. Les
       fichiers suivis sont alors renommes un a un, a plat ; tout nom deja pris
-      a la destination reste un refus, nomme fichier par fichier. Les fichiers
+      a la destination reste un refus, nomme fichier par fichier. Un composant
+      intermediaire de la destination deja occupe par un fichier est refuse de
+      meme, avant le premier renommage : sans ce controle, `mkdir(parents=True)`
+      echouait en pleine boucle, l'index deja partiellement renomme. Les fichiers
       non suivis de la source (cache d'un lac, p. ex.) ne bougent pas et sont
       signales.
 
@@ -478,6 +481,29 @@ def leftovers(repo: Path, src: str) -> list[str]:
     return sorted(e.name for e in os.scandir(repo / src)) if (repo / src).is_dir() else []
 
 
+def blocking_ancestors(repo: Path, plan: Plan) -> list[tuple[str, str]]:
+    """Composants intermediaires de la destination deja occupes par un fichier.
+
+    Le controle des noms finaux (`occupied`, main) ne les voit pas : sous un
+    fichier, `Path.exists()` rend False. S'ils restent, `mkdir(parents=True)`
+    echoue en pleine boucle de renommages, l'index deja partiellement renomme.
+    Chaque ancetre est donc lu avant le premier `git mv`.
+    """
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for _old, new in plan.moves:
+        parts = new.split("/")
+        for depth in range(1, len(parts)):
+            ancestor = "/".join(parts[:depth])
+            if ancestor in seen:
+                continue
+            seen.add(ancestor)
+            target = repo / ancestor
+            if (target.exists() or target.is_symlink()) and not target.is_dir():
+                found.append((ancestor, new))
+    return found
+
+
 def apply(repo: Path, plan: Plan, src: str, dst: str) -> None:
     _git_mv(repo, plan, src, dst)
     for new_path, (_old, out, _n) in plan.rewrites.items():
@@ -564,6 +590,14 @@ def main(argv: list[str] | None = None) -> int:
               "ou choisir un autre nom, avant le deplacement", file=sys.stderr)
         for new in occupied:
             print(f"   {new}", file=sys.stderr)
+        return 1
+    blocked = blocking_ancestors(repo, plan)
+    if blocked:
+        print(f"composant intermediaire de la destination deja pris par un fichier "
+              f"({len(blocked)}) : renommer ou retirer ce fichier, ou choisir une "
+              "autre destination, avant le deplacement", file=sys.stderr)
+        for ancestor, new in blocked:
+            print(f"   {ancestor} (necessaire a {new})", file=sys.stderr)
         return 1
     flat = (repo / dst).is_dir()
     report(plan, src, dst)
