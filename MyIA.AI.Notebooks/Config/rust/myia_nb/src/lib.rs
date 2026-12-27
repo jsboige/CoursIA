@@ -28,10 +28,12 @@
 //!
 //! # Modules de modelisation
 //!
-//! Les carnets de la serie ML-Cours (jumeaux Rust) n'importent aucune crate
-//! externe : leurs moteurs vivent ici, portes depuis les implementations de
-//! reference (scikit-learn 1.8.0 pour la foret et la standardisation, L-BFGS-B
-//! et MINPACK pour la regression logistique).
+//! Plusieurs carnets de la serie ML-Cours (jumeaux Rust) tirent de cette crate
+//! leurs moteurs, portes depuis les implementations de reference
+//! (scikit-learn 1.8.0 pour la foret, la standardisation et le generateur de
+//! regression, L-BFGS-B et MINPACK pour la regression logistique) ; ceux qui
+//! recourent aussi a une crate externe (`linfa`, `smartcore`) le disent dans
+//! leur en-tete et prennent ici ce que la crate fournit en plus.
 //!
 //! - [`skforest`] : generateur MT19937, arbre CART et foret aleatoire en `f32`,
 //!   decoupage stratifie et validation croisee stratifiee ;
@@ -39,7 +41,8 @@
 //!   L-BFGS-B (More-Thuente), fonction `expit` ;
 //! - [`isotonic`] : regression isotonique (PAVA, interpolation lineaire) ;
 //! - [`sha256`] : SHA-256 en Rust standard, pour les empreintes d'exercice ;
-//! - [`skdata`] : jeux de donnees embarques dans la crate.
+//! - [`skdata`] : jeux de donnees embarques dans la crate, et generateur
+//!   `make_regression`, qui rejoue celui de scikit-learn ;
 //! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
 //!   `init_by_array`), pour rejouer les tirages seedes des carnets Python.
 

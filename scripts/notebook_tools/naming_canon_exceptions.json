@@ -132,6 +132,14 @@
     {
       "path_glob": "MyIA.AI.Notebooks/SymbolicAI/_archive/*",
       "note": "Archive de l'IA symbolique : le README du dossier inscrit Tweety.ipynb comme « OBSOLETE le 2026-01-23, cours reparti par themes », avec pour successeur la serie Tweety (MyIA.AI.Notebooks/SymbolicAI/_archive/README.md, tableau « Registre »). Le carnet est conserve comme temoin historique, hors parcours actif. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/Search/_archive/*",
+      "note": "Archive de la serie Search : les deux carnets (CSPs_Intro, Exploration_non_informee_et_informee_intro) sont les anciennes versions racine du plan C201 (#5081) : CSPs_Intro a ete remplace par la sous-serie Part2-CSP et Exploration_non_informee_et_informee_intro par Part1-Foundations (MyIA.AI.Notebooks/Search/_archive/README.md, section « Fichiers archivés »). Temoin historique hors parcours actif : ni prefixe de serie ni suffixe de noyau n'y ont de sens. Table de #31808."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/*",
+      "note": "Archive de la serie ApprentissageSymbolique : les deux carnets EML-NAND-* sont les deux etapes d'une enquete precurseur du lot archivé le 4 juillet 2026, conservees comme temoins devant la serie actuelle (SL-12) (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/README.md, « Lot archivé le 4 juillet 2026 »). Hors parcours numerote : ni prefixe de serie ni suffixe de noyau n'y ont de sens. Table de #31812."
     }
   ]
 }
