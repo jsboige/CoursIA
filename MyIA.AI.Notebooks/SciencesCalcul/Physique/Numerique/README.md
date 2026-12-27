@@ -35,7 +35,7 @@ Pour le flux $f(u)=u^2/2$, on obtient la vitesse moyenne des deux états, $s=(u_
 
 ![À t = 0,5, les profils de Godunov et de Rusanov passent de 1,2 à 0,4 au voisinage de x = 0,4.](assets/readme/choc.png)
 
-Après 89 pas, l’erreur en norme $L^1$, qui cumule les écarts absolus sur le domaine, vaut 0,004156 pour Godunov et 0,005131 pour Rusanov. Si $N$ désigne le nombre de cellules, les essais de $N=100$ à $N=1\,600$ donnent pour les deux schémas un ordre mesuré de 0,99. Diviser la largeur d’une cellule par deux divise donc à peu près l’erreur par deux.
+Après 89 pas, l’erreur en norme $L^1$, qui cumule les écarts absolus sur le domaine, vaut 0,004156 pour Godunov et 0,005131 pour Rusanov. Si $N$ désigne le nombre de cellules, les essais de $N=100$ à $N=1\,600$ donnent pour les deux schémas un ordre mesuré de 0,99. Diviser la largeur d’une cellule par deux divise donc à peu près l’erreur par deux. Les deux schémas avancent sous une condition CFL et se comparent à la solution exacte du problème de Riemann.
 
 Inversez les états. Les caractéristiques s’écartent et la solution s’ouvre en éventail. Sur cette raréfaction, les ordres mesurés tombent à 0,75 et 0,79. La perte se retrouve jusque dans la partie linéaire de l’éventail. Pour explorer une autre facette du choc, un exercice propose d’en mesurer la largeur en nombre de cellules.
 
@@ -43,7 +43,7 @@ Inversez les états. Les caractéristiques s’écartent et la solution s’ouvr
 
 Le prolongement [en Python](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) et [en C#](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) suppose 01 lu. Il ajoute à Godunov deux schémas d’ordre deux, MUSCL-Hancock avec le limiteur `minmod` et Richtmyer.
 
-Que compare-t-on dans une cellule traversée par le choc ? Le solveur en conserve une moyenne. Prendre pour référence la valeur exacte au centre ferait disparaître toute une partie de la cellule. Le carnet calcule donc les moyennes exactes à l’aide d’une primitive et contrôle le bilan de masse en tenant compte des flux aux bords. Une primitive volontairement fausse produit le défaut prévu de −0,04. On vérifie ensuite sur une advection lisse que la mesure sait distinguer les ordres un et deux.
+Que compare-t-on dans une cellule traversée par le choc ? Le solveur en conserve une moyenne. Prendre pour référence la valeur exacte au centre ferait disparaître toute une partie de la cellule. Le carnet calcule donc les moyennes exactes à l’aide d’une primitive et contrôle le bilan de masse en tenant compte des flux aux bords. Une primitive volontairement fausse produit le défaut prévu de −0,04. On vérifie ensuite que la mesure sait produire un ordre : l’étalon est l’advection linéaire, d’ordre théorique 1 pour le schéma amont et 2 pour les deux autres.
 
 **Sur le choc**, les trois ordres restent proches de un. La variation totale, somme des écarts absolus entre voisins, révèle ce que cette pente cache. Pour MUSCL, elle reste à 0,8 sur les grilles essayées. Pour Richtmyer, elle dépasse sa valeur initiale et le profil oscille au-delà du maximum exact.
 
@@ -51,7 +51,7 @@ Que compare-t-on dans une cellule traversée par le choc ? Le solveur en conserv
 
 ![À t = 0,15, pour N = 400, les profils de Godunov, MUSCL et Richtmyer suivent de près la référence lisse de Burgers.](assets/readme/ordre.png)
 
-**Avant la formation du choc**, la solution issue d’une sinusoïde fournit ce cas. À $t=0{,}15$, les tracés se confondent presque. Le raffinement de la grille les départage. Les ordres mesurés sont de 0,989 pour Godunov, 1,901 pour MUSCL et 1,998 pour Richtmyer. La référence elle-même est calculée par point fixe. Au temps théorique de formation du choc $t_*=1/\pi$, le résidu de cette itération atteint environ 0,0384. Un exercice invite à mesurer le coût de la convergence à l’approche de cet instant.
+**Avant la formation du choc**, la solution issue d’une sinusoïde fournit ce cas. À $t=0{,}15$, les tracés se confondent presque. Le raffinement de la grille les départage. Les ordres mesurés sont de 0,989 pour Godunov, 1,901 pour MUSCL et 1,998 pour Richtmyer. La référence elle-même est calculée par point fixe. Au temps théorique de formation du choc $t_*=1/\pi$, le résidu de cette itération atteint environ 0,0384 : le point fixe refuse de servir au-delà. Le carnet 01 mesure ce temps directement sur les caractéristiques, avec un écart relatif de $1{,}64\times10^{-6}$ à la prédiction. Un exercice invite à mesurer le coût de la convergence à l’approche de cet instant.
 
 ### Autour de 02 — Suivre une impulsion sur un cercle
 
@@ -65,6 +65,14 @@ Pour comprendre le rôle du flux de Lax–Friedrichs, examinez le calcul des vit
 
 Il reste un piège de mesure. Inverser le signe de $B_z$ fait bien partir l’onde vers la gauche à la vitesse −1. Mais en laissant l’onde **droite** parcourir plus d’un demi-tour, on lit aussi une vitesse négative, proche de −0,249. Sur un cercle de longueur un, avancer de 0,801 et reculer de 0,199 conduit au même endroit. L’exercice final demande comment lever cette ambiguïté en suivant la phase au fil du temps.
 
+### Exercices des carnets
+
+Numérique-01 et Numérique-02 portent une section « Vérifiez votre compréhension », et Numérique-01b place ses exercices au fil des parties. Chaque squelette s’exécute sans erreur et imprime un message d’attente.
+
+- **Numérique-01** : Lax-Wendroff sur l’advection linéaire, un solveur de Riemann pour le flux $f(u)=u^3/3$, la largeur du choc de Godunov, la décroissance de l’entropie discrète.
+- **Numérique-01b** : un limiteur plus raide que `minmod`, la variation totale de Richtmyer en fonction du CFL, le coût du point fixe quand $t$ approche $t^*$.
+- **Numérique-02** : la limite de Courant du schéma, la sous-résolution de l’impulsion à $N=64$, la mesure de vitesse quand le déphasage dépasse un demi-tour.
+
 ## Installation — tous niveaux
 
 Depuis la racine du dépôt, dans un environnement Python dédié, ouvrez le premier carnet avec le noyau `python3`. NumPy et Matplotlib suffisent pour Burgers et son approfondissement.
@@ -74,7 +82,7 @@ python -m pip install jupyterlab ipykernel numpy matplotlib
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
 ```
 
-Pour les deux jumeaux de Burgers, installez le SDK .NET et enregistrez une fois le noyau `.net-csharp`. Les carnets emploient la bibliothèque de base et contrôlent par des assertions les écarts aux références choisies.
+Pour les deux jumeaux de Burgers, installez le SDK .NET et enregistrez une fois le noyau `.net-csharp`. Les carnets emploient la bibliothèque de base et contrôlent par des assertions les écarts aux références choisies. Le jumeau de 01 y remplace les figures par des sorties texte.
 
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive

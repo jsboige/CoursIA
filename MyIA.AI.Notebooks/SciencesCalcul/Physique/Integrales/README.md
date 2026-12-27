@@ -8,6 +8,8 @@ Cette question accompagne le calcul des intégrales qui apparaissent dans les co
 
 Des intégrales multiples et des changements de variables suffisent pour entrer dans la série. Le premier carnet construit la représentation de Feynman sans supposer de cours préalable de théorie quantique des champs. Python permet de régler la précision du calcul. Les carnets numérotés de 01 à 04 ont chacun un jumeau C# qui n’utilise que la bibliothèque de base .NET. Selon les étapes, il calcule avec des entiers `BigInteger` à échelle fixe ou en double précision : l’occasion de repérer où le choix de l’arithmétique devient décisif.
 
+L’enjeu est autant la méthode que le résultat. Les carnets pratiquent trois règles. Un outil se valide contre une valeur connue avant de servir : c’est la « vérité plantée ». Une constante ne se cherche que dans un ensemble déclaré à l’avance, et un échec s’écrit « pas de forme fermée identifiée ». Un contrôle doit prouver qu’il sait échouer.
+
 ## Comment lire ce README — Découverte
 
 [Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Le tableau suit les intégrales. Les approfondissements détaillent les contrôles.
@@ -57,7 +59,7 @@ Le carnet ajoute alors des contrôles d’une autre nature. La famille isocèle 
 
 $$J(1,1,2-2\cos\psi)=2\,\mathrm{Cl}_2(\psi)/\sin\psi$$
 
-À 90°, le membre de droite vaut $2G$. Remplacer le signe moins par un plus à gauche laisse ce test intact puisque le cosinus s’annule. À 60°, la même erreur change le dernier argument de 1 en 3. L’écart relatif atteint alors 33,33 %. Le carnet C# reprend ce test avec des entiers `BigInteger` à échelle fixe de 112 décimales. L’exercice sur les limites de la famille isocèle permet de poursuivre l’enquête aux angles extrêmes.
+À 90°, le membre de droite vaut $2G$ ; à 60°, il vaut $\frac{4}{\sqrt 3}\mathrm{Cl}_2(\pi/3)$. Remplacer le signe moins par un plus à gauche laisse ce test intact puisque le cosinus s’annule. À 60°, la même erreur change le dernier argument de 1 en 3. L’écart relatif atteint alors 33,33 %. Le carnet C# reprend ce test avec des entiers `BigInteger` à échelle fixe de 112 décimales. L’exercice sur les limites de la famille isocèle permet de poursuivre l’enquête aux angles extrêmes.
 
 La section 7 du carnet fixe la portée du mot « certifié ». La précision arbitraire n’est pas une arithmétique à bornes d’erreur garanties : c’est le pas que franchit le palier 01b. La forme fermée est identifiée numériquement ; sa dérivation analytique n’est pas donnée.
 
@@ -71,19 +73,19 @@ Peut-on maintenant reconnaître $I(s)$ ? Le coefficient qui devrait multiplier u
 
 ### Autour de 03 — Déplacer la coupure
 
-En dimension quatre, la bulle croît comme $\pi^2\ln\Lambda^2$ quand le rayon de coupure $\Lambda$ augmente. Avant de soustraire cette divergence, il faut comprendre pourquoi les calculs diffèrent.
+En dimension quatre, la bulle croît comme $\pi^2\ln\Lambda^2$ quand le rayon de coupure $\Lambda$ augmente ; le coefficient $\pi^2$ est mesuré avec un écart relatif de l’ordre de $7\times10^{-14}$. Le carnet vérifie aussi la mesure de la sphère avant de s’en servir. Avant de soustraire cette divergence, il faut comprendre pourquoi les calculs diffèrent.
 
 **L’écart de quadrature.** Après intégration angulaire, la fonction radiale présente un coin en $k=p$. Si la quadrature l’enjambe, une erreur d’environ `0.0002077` persiste dans les deux variables angulaires testées. Découper en $k=p$ expose une division par zéro dans la variable d’origine. Avec la substitution $t=\tan(\psi/2)$ et le découpage, la sortie affiche enfin un écart nul.
 
 **L’effet de la coupure.** Compléter le carré déplace l’origine des moments. Imposer ensuite la même limite au rayon revient à intégrer sur une boule décalée. L’écart entre les deux prescriptions passe d’environ 3,3 % à $\Lambda=2$ à 0,10 % à $\Lambda=8$. Le carnet vérifie que le terme dominant de la différence vaut $\pi^2p^2/(3\Lambda^2)$.
 
-Pour $p^2=1$, soustraire $\pi^2\ln(\Lambda^2/\mu^2)$ laisse à la limite $B_R(\mu^2)=\pi^2(1+\ln\mu^2)$. À $\mu^2=1$ et $\Lambda=10^{12}$, l’écart relatif à la limite est encore mesurable, environ $3{,}33\times10^{-25}$. En C#, le calcul à échelle fixe de la forme fermée permet de le voir. La quadrature en double perd cette résolution. L’exercice qui réintroduit $p^2$ permet de suivre le rôle de chaque échelle.
+Pour $p^2=1$, soustraire $\pi^2\ln(\Lambda^2/\mu^2)$ laisse à la limite $B_R(\mu^2)=\pi^2(1+\ln\mu^2)$. À $\mu^2=1$ et $\Lambda=10^{12}$, l’écart relatif à la limite est encore mesurable, environ $3{,}33\times10^{-25}$. La constante finie vaut aussi $\pi^2$. Elle est rattachée à une intégrale calculable à la main, $\int_0^1\ln\frac{1}{x(1-x)}\,dx=2$, et ne contient ni la constante d’Euler ni $\ln 4\pi$, qui appartiennent à un autre schéma de régularisation. En C#, le calcul à échelle fixe de la forme fermée permet de le voir. Le jumeau compare ses quadratures en double à un seuil absolu déclaré : un test en double ne mesure pas un écart de l’ordre de $10^{-29}$, et le seuil de cette taille porte sur l’ancre analytique exacte. L’exercice qui réintroduit $p^2$ permet de suivre le rôle de chaque échelle.
 
 ### Autour de 04 — Suivre les racines
 
 Dans le sunrise, l’intégration intérieure se fait en fonctions élémentaires. Sous la racine qui subsiste, un polynôme de degré quatre définit la courbe elliptique. On peut en mesurer deux périodes par quadrature et calculer leur rapport d’une seconde manière, à l’aide de l’intégrale elliptique complète $K$.
 
-À $s=9$, les racines donnent **le carré du module** $k^2\simeq 0{,}00806504495005$. Le candidat essayé en 02 donnait 0,5. Ce module n’était qu’une hypothèse sans dérivation : les deux familles ne dégénèrent pas pour les mêmes valeurs de $s$. Avec le paramètre de la quartique, le rapport des périodes vaut environ 2,415577. L’écart relatif entre les deux voies vaut $6{,}61\times10^{-18}$ en Python et $1{,}10\times10^{-15}$ en C#.
+À $s=9$, les racines donnent **le carré du module** $k^2\simeq 0{,}00806504495005$. Le candidat essayé en 02 donnait 0,5. Ce module n’était qu’une hypothèse sans dérivation : les deux familles ne dégénèrent pas pour les mêmes valeurs de $s$. Avec le paramètre de la quartique, le rapport des périodes vaut environ 2,415577. L’écart relatif entre les deux voies vaut $6{,}61\times10^{-18}$ en Python et $1{,}10\times10^{-15}$ en C#. Le jumeau prévient que ses références `mpmath` sont distinctes de ses résultats en double : leur comparaison n’est pas une égalité à tous les chiffres affichés par le carnet Python.
 
 Quand $s$ tend vers 0, deux racines partent à l’infini et l’intégrale rejoint la valeur d’ancrage du carnet 01 : le triangle réapparaît. À l’autre extrémité, deux racines se rapprochent et $k^2$ se comporte comme $16/s^3$. À $s=10^4$, l’écart absolu du rapport calculé en double à la référence atteint déjà $2{,}76\times10^{-4}$. Pour examiner cette perte de précision, reprenez l’exercice sur les racines à $s=10^8$.
 
@@ -104,6 +106,8 @@ dotnet interactive jupyter install
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
 ```
 
+Chaque jumeau termine par une attestation de parité. Celles des carnets 01, 03 et 04 relèvent les écarts mesurés aux références du carnet Python, section par section ; celle du carnet 02 décrit le portage et déclare ses références.
+
 Les carnets sont déterministes : aucun tirage aléatoire. L’environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
 
 ## Pour aller plus loin — Recherche
@@ -111,6 +115,8 @@ Les carnets sont déterministes : aucun tirage aléatoire. L’environnement com
 **De l’accord à la preuve.** La forme fermée du triangle isocèle est vérifiée numériquement, avec des bornes au palier 01b. Sa dérivation analytique reste ouverte dans les carnets : le carnet 01 consigne une tentative par substitution trigonométrique, qui réussit à 60° et échoue ailleurs. Ces bornes valent pour le triangle seul. Les accords des autres carnets restent des accords sans bornes d’erreur : certifier le sunrise et la bulle reste un prolongement.
 
 **Des périodes à l’intégrale.** Le rapport des périodes décrit la courbe sous-jacente. Exprimer le sunrise entier en dilogarithmes elliptiques est une étape supplémentaire, traitée dans les références ci-dessous. Le passage au régime de type temps et l’étude de ses seuils prolongeraient le calcul.
+
+**L’étage suivant.** Le classement dont ces intégrales sont tirées va des polylogarithmes aux courbes elliptiques, puis aux surfaces K3 et aux variétés de Calabi–Yau. Ces deux derniers étages demandent des graphes à trois boucles ; la série s’arrête à l’étage elliptique.
 
 **Changer d’objet en gardant la méthode.** [Marches-01](../../../Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb) retrouve une fonction de Green sur un réseau discret. [Numérique](../Numerique/README.md) examine la fiabilité d’une référence quand un choc se forme. [Jauge-01](../Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) relie les symétries aux quantités conservées.
 
