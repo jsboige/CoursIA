@@ -19,7 +19,7 @@ L’application permet de séparer trois questions. Comment mesure-t-on la proxi
 | B et X | SQL, Python | 2 | B aurait pu occuper X si A avait pris Y. |
 | B et Y | Aucune | 0 | Le programme écarte ce couple. |
 
-Ce tableau reproduit l'exemple de l'énoncé de l'atelier initial : les deux postes X et Y et les deux profils A et B de la présentation en tête de page.
+Ce tableau détaille l'exemple présenté en tête de cette page : les deux postes X et Y et les deux profils A et B.
 
 Le [calcul simple](app/simple_matching.py) sépare les compétences sur les virgules, retire les espaces aux extrémités et passe en minuscules. Il compte les éléments communs aux deux ensembles. Il n’apprend aucun poids et ne reconnaît aucun synonyme.
 
