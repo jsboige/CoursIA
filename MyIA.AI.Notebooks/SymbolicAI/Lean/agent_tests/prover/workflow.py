@@ -1238,10 +1238,10 @@ class VerifyExecutor(Executor):
         # (multi_custom_Panel_L88_local): the compile of the Tactic turn
         # that ended at 226 s already reported 0 sorry; four more Tactic
         # turns followed, each of the three forced coordinator routings was
-        # followed by a Tactic receive within 64 ms, and only the delta0
-        # hard cap stopped the loop, at 408 s. The trace does not log the
-        # routing itself: this branch is the one the code offers a message
-        # that carries no tactic.
+        # followed within 64 ms by a Tactic event (two receives, then the
+        # delta0 yield), and only the delta0 hard cap stopped the loop, at
+        # 408 s. The trace does not log the routing itself: this branch is
+        # the one the code offers a message that carries no tactic.
         if (not msg.proof_found
                 and zero_sorry_reached(self._tactic_tools, self._state)):
             if self._trace:

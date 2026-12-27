@@ -1052,10 +1052,11 @@ class TacticTools:
         # session returns ZERO sorry (compile() and the edit build checks all
         # record there). Mirrored to ProofState.zero_sorry_reached; the
         # multi-agent workflow yields on it at the next verify hop. In that
-        # trace the compile of 185 s already reported 0 sorry (delta0 streak
-        # 1: the edit's own build check had recorded it first), the Tactic
-        # turn ended at 226 s, and the loop then ran four more Tactic turns
-        # on the complete file until the delta0 hard cap yielded, at 408 s.
+        # trace the compile of 185 s already reported 0 sorry with a delta0
+        # streak of 1 -- by the code, the edit's own build check records
+        # the count first -- the Tactic turn ended at 226 s, and the loop
+        # then ran four more Tactic turns on the complete file until the
+        # delta0 hard cap yielded, at 408 s.
         self._zero_sorry_reached: bool = False
         self._consecutive_delta0: int = 0
         self._stagnation_threshold: int = 3
