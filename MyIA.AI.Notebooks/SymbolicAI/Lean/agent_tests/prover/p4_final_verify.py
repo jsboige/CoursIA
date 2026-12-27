@@ -811,7 +811,9 @@ def _structural_proof_eligible(final_sorry: int, original_sorry_count: int,
     FX-6 reads a sorry drop with zero build-verified tactic as a mutated
     statement. That reading presupposes the drop came from nowhere. When the
     run made build-verified STRUCTURAL edits (file_replace_lines /
-    file_insert_lines whose own build check passed, FX-12), the drop has a
+    file_insert_lines whose own build check passed, FX-12; since passe 36
+    also a file_replace_sorry whose build check reached a new sorry-count
+    low, #1453), the drop has a
     candidate author -- which still has to prove itself in
     ``_structural_proof_decision``. This predicate only says the question is
     worth asking.

@@ -1026,7 +1026,9 @@ class TacticTools:
         self._best_sorry_count: int = 999
         self._original_sorry_count: int = 999
         # FX-12 (#6790 pathology 3): count build-verified *structural* edits
-        # (file_replace_lines / file_insert_lines whose build_check passed).
+        # (file_replace_lines / file_insert_lines whose build_check passed;
+        # since passe 36 also a file_replace_sorry whose build check records a
+        # new sorry-count low -- see the increment in file_replace_sorry).
         # These are real proof progress (e.g. a monolithic sorry decomposed into
         # N compiling sub-sorries) but are INVISIBLE to the iterations/attempts
         # metrics in the result dict — ``iterations`` counts tactic-submission
@@ -1045,6 +1047,16 @@ class TacticTools:
         # makes *different* edits that each build OK but never lower the sorry
         # count. See compile() for the guard rationale.
         self._min_compile_sorry_count: Optional[int] = None
+        # Passe 36 (#1453, trace multi_custom_Panel_L88_local, 2026-12-27):
+        # latched by _record_sorry_count the first time a build of this
+        # session returns ZERO sorry (compile() and the edit build checks all
+        # record there). Mirrored to ProofState.zero_sorry_reached; the
+        # multi-agent workflow yields on it at the next verify hop. In that
+        # trace the compile of 185 s already reported 0 sorry (delta0 streak
+        # 1: the edit's own build check had recorded it first), the Tactic
+        # turn ended at 226 s, and the loop then ran four more Tactic turns
+        # on the complete file until the delta0 hard cap yielded, at 408 s.
+        self._zero_sorry_reached: bool = False
         self._consecutive_delta0: int = 0
         self._stagnation_threshold: int = 3
         # P3 (#1453 forensic): oscillation detector. Tracks consecutive
@@ -1615,7 +1627,8 @@ class TacticTools:
         Records the sorry count after a successful build-check, updates the
         consecutive delta0 streak, and mirrors into shared state. Also tracks
         P3 oscillation: consecutive compiles where sorry regressed above the
-        session minimum.
+        session minimum. Latches ``_zero_sorry_reached`` on the first count of
+        zero (passe 36, #1453).
         """
         self._reset_search_budget()
         if self._min_compile_sorry_count is None:
@@ -1631,6 +1644,24 @@ class TacticTools:
                 self._consecutive_regressions += 1
             else:
                 self._consecutive_regressions = 0  # same as min, not a regression
+        # Passe 36 (#1453): zero sorry = the file is complete. Latched once
+        # and never cleared -- the end-of-session block commits
+        # ``_best_content``, which holds that state -- and mirrored to the
+        # shared state when taken, so the workflow can yield. Both writes
+        # stay inside the latch: a later count never rewrites either one.
+        if (sorry_count <= 0 and self._original_sorry_count > 0
+                and not self._zero_sorry_reached):
+            self._zero_sorry_reached = True
+            if self._trace:
+                self._trace.log(
+                    agent="TacticTools", role="zero_sorry_reached",
+                    content=(f"a build returned 0 sorry (session started with "
+                             f"{self._original_sorry_count}): nothing is left "
+                             f"to prove in this session"),
+                    duration_s=0.0,
+                )
+            if self._state is not None:
+                self._state.zero_sorry_reached = True
         if self._state is not None:
             self._state.consecutive_delta0_compiles = self._consecutive_delta0
             self._state.consecutive_compile_fail = self._consecutive_compile_fail  # P4 (c.317b)
@@ -2417,10 +2448,30 @@ class TacticTools:
             # the build was actually verified. See that method for the full
             # iter 2 false positive context.
             if build_check:
+                # Passe 36 (#1453): the low watermark BEFORE this edit's build
+                # check, which records the new count. With no recorded low yet
+                # the file as it stands is the reference state.
+                low_before = self._min_compile_sorry_count
+                if low_before is None:
+                    low_before = count_real_sorries(content)
                 build_err = self._build_check_or_revert(content, "file_replace_sorry")
                 if build_err is not None:
                     return replace_sorry_policy.build_failure_result(
                         build_err, old_line.strip())
+
+                # FX-12 / passe 36 (#1453): this edit passed its build check
+                # AND reached a new sorry-count low -- it authored real proof
+                # progress without a tactic submission, exactly like the
+                # file_replace_lines / file_insert_lines increments. Pass 36
+                # (Panel.lean L88): file_replace_sorry proved the last sorry,
+                # the counter stayed at 0, FX-13 never ran and FX-6 restored a
+                # complete file as a "statement mutation". Only a new low
+                # counts: a lower-than-before edit that stays above the
+                # session minimum is churn between states already seen, and
+                # the organ must have recorded the count for one to exist.
+                if (self._min_compile_sorry_count is not None
+                        and self._min_compile_sorry_count < low_before):
+                    self._structural_edits_verified += 1
 
                 self._last_build_ok_content = new_content
                 self._last_build_ok_sorry_count = sorry_count

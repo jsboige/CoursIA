@@ -122,6 +122,14 @@ class ProofState:
     # agent workflow path can read the same counter and yield on a stuck storm
     # the same way it yields on a stuck-stagnation loop (#5869 #1453).
     consecutive_compile_fail: int = 0
+    # Passe 36 (#1453): mirrored from TacticTools._record_sorry_count() -- a
+    # build of this session already returned ZERO sorry. The multi-agent
+    # workflow yields on it at the next verify hop: nothing is left to prove.
+    # Pass-36 trace (Panel.lean L88, 2026-12-27): four more Tactic turns
+    # followed the one that had compiled at 0 sorry, and each of the three
+    # forced coordinator routings was followed by a Tactic receive within
+    # 64 ms.
+    zero_sorry_reached: bool = False
 
     # B.3: Explicit attack plan set by CoordinatorAgent
     plan: List[str] = field(default_factory=list)
