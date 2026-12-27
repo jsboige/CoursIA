@@ -400,7 +400,7 @@ la zone 0,10.
 | 0,20 | non franchi | 0,35 | 0,35 | 0,35 |
 
 Calcul : `MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_trois_mesures.py`. Données :
-`scripts/results/strate6_s1_trois_mesures.jsonl` (80 lignes) et agrégat
+`scripts/results/strate6_s1_trois_mesures.jsonl` et agrégat
 `scripts/results/strate6_s1_trois_mesures_aggregate.json`.
 
 ### 6.2 J2 — substrat S2 : arrêté avant run, verdict `NON_DISCRIMINANT`
