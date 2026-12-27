@@ -150,7 +150,7 @@ jamais de composite renommage + contenu.
 > `-CSharp`) sont donc **écartés**.
 >
 > - **B — paire `2b`** : lecture (ii) retenue. Les sous-titres restent
->   (`Infer-02b-Debugging-Bonnes-Pratiques` / `PyMC-02b-Debugging-Python`) et la paire est
+>   (`Infer-02b-Debugging-Bonnes-Pratiques-CSharp` / `PyMC-02b-Debugging-Python`) et la paire est
 >   documentée comme **extension partiellement distincte** — ici et dans le README de la série
 >   Infer ; son entrée de registre (`Probas-2b Debugging`) est inchangée.
 > - **C — paire `07b`** : les deux suffixes restent. Le jumeau Python
@@ -160,7 +160,7 @@ jamais de composite renommage + contenu.
 >   (`twin_pairs.d/probas-7b-trueskill-formules-fermees.yaml`, parité `semantic`),
 >   **compagnon déclaré de la paire `Probas-7 TrueSkill`** — et non une extension
 >   unilatérale.
-> - **D — `01b`** : `Infer-01b-Premiers-Modeles` reste une **extension unilatérale C#,
+> - **D — `01b`** : `Infer-01b-Premiers-Modeles-CSharp` reste une **extension unilatérale C#,
 >   documentée comme telle** dans le README de la série Infer. Pas de `PyMC-01b`, aucun port
 >   de jumeau.
 >

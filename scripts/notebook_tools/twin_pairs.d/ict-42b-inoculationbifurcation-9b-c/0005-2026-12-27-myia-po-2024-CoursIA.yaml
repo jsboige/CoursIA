@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: bf54c2de70433c208c841d5ceba7522fa2b4b988
+csharp_sha: 53391d0ccb703e978c3fb0576424c41614a8e164
+content_python_sha: 44e804989499c7b1d80ebf09778ae53b8babbc7d6f463a1b2d318ac85952bafb
+content_csharp_sha: fe7d7a8b865dc4cb862bd28172fceadd4338b418f2c9d3e071962ac04dc9d618
+reason: 'Cinquieme fusion de main dans la PR #34623 (renommage tranche 6) : le lien
+  de navigation vers 2.9g suivi vers son nouveau nom MLC-09g est rejoue par rename_notebooks.rewrite_file
+  dans les deux jumeaux, version de main par ailleurs ; une ligne markdown par carnet,
+  aucune cellule de code, aucune sortie ni execution_count touche. Parite semantique
+  inchangee. Cette attestation succede a la 0003 de myia-ai-01:CoursIA (2026-12-26),
+  devenue orpheline apres la fusion.'
+audit_kind: manual

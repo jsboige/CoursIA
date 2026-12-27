@@ -84,17 +84,17 @@ def test_manifeste_livre_est_valide():
 _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb',
     'MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb',
-    'MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })
 def _csharp_companion(path):
     """Companion C# d'un carnet source Python.
@@ -165,7 +165,7 @@ def test_pilote_refuse_orphelin_et_doublon(extra_path):
 
 def test_champ_difficulte_expose_pour_le_generateur():
     manifest = cq.load_manifest()
-    path = "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb"
+    path = "MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb"
     found = cq.qualification_for(manifest, path)
     assert found is not None
     assert found["difficulte"] == "D3"

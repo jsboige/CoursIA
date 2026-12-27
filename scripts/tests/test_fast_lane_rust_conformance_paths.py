@@ -94,7 +94,7 @@ def test_chaque_cote_declare_selectionne_le_garde():
 def test_un_carnet_hors_registre_ne_selectionne_pas_le_garde():
     """La macro elargit au registre, pas a tous les carnets : un carnet
     Python que le registre ne declare pas laisse le garde au repos."""
-    outsider = "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb"
+    outsider = "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb"
     assert outsider not in rust_conformance_twin_paths()
     assert not fast_lane.guard_applies(_guard(), [outsider])
 
