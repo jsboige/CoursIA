@@ -5,26 +5,29 @@
       "consumer": "scripts/notebook_tools/twin_pairs.d/gametheory-8-combinatorialgames.yaml",
       "form": "tail",
       "tokens": [
-        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean"
+        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean",
+        "../SymbolicAI/Lean/conway_lean/Conway/Nim.lean"
       ],
-      "reason": "#29533 tranche JeuDeLaVie : la note datee du 2026-11-03 (#24166) raconte la reecriture du lien Lean du carnet, sous la forme 'ancien chemin -> chemin de l'epoque'. Le chemin y est un ETAT DATE de la branche de ce jour-la, pas une reference vivante : le reecrire vers SciencesCalcul/Informatique/Automata/ ferait mentir le recit de ce que #24166 a fait. Le registre de jumeaux a des valeurs relatives a la racine des carnets, donc la couverture par queue vivante ne s'y applique pas (un lac qui demenage tout entier laisse exacte une designation relative au lac) : d'ou la declaration, etroite a ce consommateur, cette forme et ce jeton."
+      "reason": "#29533 tranche JeuDeLaVie : la note datee du 2026-11-03 (#24166) raconte la reecriture du lien Lean du carnet, sous la forme 'ancien chemin -> chemin de l'epoque'. Les deux chemins y sont des ETATS DATES de la branche de ce jour-la (cote gauche : avant #24166 ; cote droit : apres), pas des references vivantes : les reecrire vers SciencesCalcul/Informatique/Automata/ ferait mentir le recit de ce que #24166 a fait. Le registre de jumeaux a des valeurs relatives a la racine des carnets, donc la couverture par queue vivante ne s'y applique pas (un lac qui demenage tout entier laisse exacte une designation relative au lac) : d'ou la declaration, etroite a ce consommateur, cette forme et ces deux jetons."
     },
     {
       "consumer": "scripts/notebook_tools/twin_pairs.d/gametheory-8c-combinatorialgames.yaml",
       "form": "tail",
       "tokens": [
-        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean"
+        "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean",
+        "../SymbolicAI/Lean/conway_lean/Conway/Nim.lean"
       ],
-      "reason": "#29533 tranche JeuDeLaVie : deux notes datees (2026-11-15, #26381 ; 2026-11-03, #24166) racontent la reecriture du lien Lean des jumeaux, sous la forme 'ancien chemin -> chemin de l'epoque'. Ce sont des ETATS DATES, pas des references vivantes : les reecrire vers SciencesCalcul/Informatique/Automata/ falsifierait le recit des deux PR. La note du 2026-11-15 y porte deja le meme chemin des deux cotes de la fleche (substitution en bloc de #26381, degradation constatee et signalee, non reproduite ici). Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration."
+      "reason": "#29533 tranche JeuDeLaVie : deux notes datees (2026-11-15, #26381 ; 2026-11-03, #24166) racontent la reecriture du lien Lean des jumeaux, sous la forme 'ancien chemin -> chemin de l'epoque'. Ce sont des ETATS DATES, pas des references vivantes : les reecrire vers SciencesCalcul/Informatique/Automata/ falsifierait le recit des deux PR. La note du 2026-11-15 y porte deja le meme chemin des deux cotes de la fleche (substitution en bloc de #26381, degradation constatee et signalee, non reproduite ici). Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration des deux jetons."
     },
     {
       "consumer": "scripts/notebook_tools/twin_pairs.d/gametheory-9-backwardinduction.yaml",
       "form": "tail",
       "tokens": [
         "../SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Nim.lean",
+        "../SymbolicAI/Lean/conway_lean/Conway/Nim.lean",
         "Conway/Nim.lean"
       ],
-      "reason": "#29533 tranche JeuDeLaVie : (1) deux notes datees (2026-11-15, #26381 ; 2026-11-03, #24166) racontent la reecriture du lien Lean du carnet ('ancien chemin -> chemin de l'epoque') : des ETATS DATES, que toute reecriture vers SciencesCalcul/Informatique/Automata/ falsifierait ; (2) la note du 2026-11-01 nomme le module RELATIVEMENT AU LAC ('Conway/Nim.lean ne portant que le nim-sum'), designation qui reste exacte quand le lac demenage tout entier. Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration des deux jetons."
+      "reason": "#29533 tranche JeuDeLaVie : (1) deux notes datees (2026-11-15, #26381 ; 2026-11-03, #24166) racontent la reecriture du lien Lean du carnet ('ancien chemin -> chemin de l'epoque') : des ETATS DATES, que toute reecriture vers SciencesCalcul/Informatique/Automata/ falsifierait ; (2) la note du 2026-11-01 nomme le module RELATIVEMENT AU LAC ('Conway/Nim.lean ne portant que le nim-sum'), designation qui reste exacte quand le lac demenage tout entier. Registre a valeurs relatives a la racine des carnets : pas de couverture par queue vivante, d'ou la declaration des trois jetons."
     },
     {
       "consumer": "scripts/notebook_tools/twin_pairs.d/lean-16-conway-homme-et-oeuvre-lean-c.yaml",
