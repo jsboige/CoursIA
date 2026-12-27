@@ -204,6 +204,12 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `JeuDeLaVie/GOL-10-Fractran-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : FRACTRAN : calculer avec des fractions | `conway_lean` (dir.) | 5 | — |
 | `JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Vie dans la vie — l'émergence mesurée du Jeu de la Vie | `conway_lean` (dir.) | 2 | #29507 |
 
+> Etat mesure au 2026-12-27 (lane myia-po-2026:CoursIA) : la tranche JeuDeLaVie est livree --
+> deplacement `git mv` des carnets et du lac `conway_lean` sous
+> `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/`, referents et surfaces de CI
+> reecrits, baseline `distinct_code_sorry` du lac `conway_lean` inchangee (1 avant, 1 apres,
+> `count_code_sorry.py --json`). La PR et sa discussion sont reliees sur #29533.
+
 ### `LINEAR` — 2 carnets
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
