@@ -78,8 +78,8 @@ class TestPreflight(unittest.TestCase):
         # L'ancien carnet de service dedie est retire : sa fonction est portee
         # par les cellules de la section 4 du carnet phare.
         self.assertFalse((core_dir() / "z3-sudoku-service.ipynb").exists())
-        # Et le coeur ne vit plus dans un module du dossier gateway/.
-        self.assertFalse((core_dir() / "z3_sudoku_core.py").exists())
+        # Et le coeur ne vit plus dans un module *_core.py du dossier gateway/.
+        self.assertEqual(list(core_dir().glob("*_core.py")), [])
 
 
 class TestCommandLine(unittest.TestCase):
