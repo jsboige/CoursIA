@@ -29,9 +29,9 @@
 
 **Affected notebooks** (sample):
 - `partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` (multiple cells)
-- `partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb` (cells 5, 8, 9)
-- `partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb` (cells 6, 14, 15)
-- `partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb` (cells 4, 8, 10)
+- `partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb` (cells 5, 8, 9)
+- `partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb` (cells 6, 14, 15)
+- `partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb` (cells 4, 8, 10)
 - `projects/ML-HeadShoulders-CNN/research.ipynb` (cell 4)
 
 **Example error**:

@@ -93,7 +93,7 @@ Les deux carnets `QCPartner-01-Research-Archive-Python*.ipynb` sont des **archiv
 
 > Mise à jour 2026-12-21 : les deux carnets archivés portent désormais le nom canon `QCPartner-01-Research-Archive-Python*.ipynb` (canon de la série 4/4 des compagnons QCPartner/QCProjet). Leur **contenu est inchangé** (renommage pur) ; l'entrée d'allowlist qui porte l'arbitrage a suivi le chemin et continue d'indexer le carnet archivé par son chemin courant.
 
-> Mise à jour 2026-12-26 : le notebook de recherche `research.ipynb` porte désormais le nom canon `QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb`, avec son jumeau anglais `QCPartner-02-Research-Canaux-Multi-Echelles-Python_en.ipynb`. Leur **contenu est inchangé** (renommage pur).
+> Mise à jour 2026-12-26 : le notebook de recherche porte désormais le nom canon `QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb`, avec son jumeau anglais `QCPartner-02-Research-Canaux-Multi-Echelles-Python_en.ipynb`. Leur **contenu est inchangé** (renommage pur).
 
 ## Concepts pédagogiques
 
