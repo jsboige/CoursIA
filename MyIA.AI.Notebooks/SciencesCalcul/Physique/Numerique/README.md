@@ -21,7 +21,7 @@ Le parcours s’adresse aux étudiants qui connaissent les dérivées partielles
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 01 | Burgers et volumes finis · [Python](Numerique-01-Burgers-Volumes-Finis-Python.ipynb) · [C#](Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb) | Prédire la vitesse d’un choc par un bilan de flux. Comparer les schémas de Godunov et de Rusanov sur un choc et une raréfaction. | Licence | [01b en Python](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) · [01b en C#](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) |
-| 02 | Maxwell relativiste · [C piloté par Python](Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb) | Suivre une impulsion en espace-temps plat. Mesurer séparément le déplacement, la conservation et la diffusion numérique. | Licence avancée | [La phase de l’onde](#autour-de-02--suivre-une-impulsion-sur-un-cercle) |
+| 02 | Maxwell relativiste · [C piloté par Python](Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb) | Suivre une impulsion en espace-temps plat. Mesurer séparément le déplacement, la conservation et la diffusion numérique. | Licence avancée ; lire du C aide | [La phase de l’onde](#autour-de-02--suivre-une-impulsion-sur-un-cercle) |
 
 ## Approfondissements — Licence avancée
 
@@ -90,7 +90,7 @@ dotnet interactive jupyter install
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb
 ```
 
-Maxwell demande en plus un accès réseau et un compilateur C. Le carnet recherche `cc`, `gcc` ou `clang`, puis GCC sous WSL Ubuntu sur Windows. Il télécharge une révision précise du fichier C, vérifie son empreinte SHA-256 et compile dans un répertoire temporaire le pilote avec la source intacte. Le chemin du répertoire est indiqué pendant l’exécution.
+Maxwell demande en plus un accès réseau et un compilateur C. Le carnet recherche `cc`, `gcc` ou `clang`, puis GCC sous WSL Ubuntu sur Windows. Il télécharge une révision précise du fichier C, vérifie son empreinte SHA-256 et compile dans un répertoire temporaire le pilote avec la source intacte. Le chemin du répertoire est indiqué pendant l’exécution. Sans compilateur, le carnet s’arrête sur une erreur explicite.
 
 Les carnets Python sont déterministes : aucune graine, chaque exécution rejoue les mêmes nombres. L’environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
 

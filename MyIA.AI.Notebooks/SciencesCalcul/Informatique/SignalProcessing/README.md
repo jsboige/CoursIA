@@ -42,7 +42,7 @@ Les trois carnets lettrés 05b, 06b et 06c prolongent le parcours principal : il
 Les carnets 01 à 03 regroupent leurs exercices sous une section « Exercices » ; ceux des carnets 04 à 06 les intercalent entre les parties. Chaque squelette s’exécute sans erreur tant qu’il n’est pas complété. Les carnets 04, 05 et 06 proposent en plus, en fin de parcours, une section « Vérifiez votre compréhension ».
 
 - **01** : la phase que la magnitude du spectre oublie, le filtre passe-haut et passe-bande, le rapport signal sur bruit avant et après filtrage.
-- **02** : la réponse d’un moyenneur à la fréquence de Nyquist, ce qu’un filtre à réponse impulsionnelle finie laisse passer en haute fréquence, le coefficient d’un filtre récursif pour une coupure visée, le passe-haut par inversion spectrale, un notch trop étroit ou décentré.
+- **02** : la réponse d’un moyenneur de longueur impaire à la fréquence de Nyquist, ce qu’un filtre à réponse impulsionnelle finie laisse passer en haute fréquence, le coefficient d’un filtre récursif pour une coupure visée, le passe-haut par inversion spectrale, un notch trop étroit ou décentré.
 - **03** : le nombre de bits pour un pas donné, le rapport signal sur bruit d’un convertisseur 10 bits, le modèle uniforme mis en défaut par un signal constant, le prix en bits et en taille de 10 dB de fidélité.
 - **04** : le récepteur plus étroit, la ligne téléphonique à bande doublée, le gain de puissance à bruit égal sur le débit sans codage, la capacité linéaire en puissance quand le signal devient faible.
 - **05** : l’instant d’un clic, la plus petite fenêtre qui sépare deux tons distants de 10 Hz, l’échelle d’un ton donné, la pente de la crête d’un signal dont la fréquence monte.
