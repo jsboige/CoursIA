@@ -24,8 +24,19 @@ même fichier. Elle est signalée dans deux cas :
   ou d'une variable d'environnement (`os.environ.get(nom, ...)`) : ce chemin
   servira sur la machine de l'appelant, quelle qu'elle soit.
 
-Ce qu'elle ne suit pas : un littéral passé à une fonction d'un **autre** fichier
-sous un nom d'argument ordinaire, et le texte des commandes shell.
+Ce qu'elle ne suit pas, vérifié forme par forme :
+
+- un `/tmp` qui passe d'un **fichier à l'autre** : constante importée, ou
+  argument au nom ordinaire (`exporte(modele, "/tmp/x")`) ;
+- un `/tmp` rangé puis repris : dictionnaire, liste indexée ou parcourue sous un
+  nom, compréhension, `with ... as`, attribut de classe, `global`, `lambda`,
+  valeur rendue par une fonction ;
+- un écrivain absent des tables ci-dessous : `ZipFile`, `sqlite3.connect`,
+  `FileHandler`, `extractall`, `os.replace`, `Path.replace`, `urlretrieve`,
+  `to_excel`, `write_image`... ;
+- le **dossier courant** : `os.chdir("/tmp")`, `cwd="/tmp"` ;
+- le texte des commandes shell, et tout fichier qui n'est pas du Python de
+  `scripts/`.
 """
 from __future__ import annotations
 
