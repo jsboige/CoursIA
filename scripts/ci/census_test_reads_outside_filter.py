@@ -25,6 +25,13 @@ construit dynamiquement passe donc sous le cliquet -- l'angle mort le plus
 silencieux reste donc celui que la CI laisse passer. Le ratchet garantit
 que la dette **mesuree** ne grossit pas, pas que la dette est nulle.
 
+Exclusion mesuree (#34920) : un membre droit **purement litteral** d'un
+`==` d'`assert` est une valeur ATTENDUE (fixture sous `tmp_path`), pas
+une lecture -- `_expected_rhs_ranges` le soustrait (decision AST : un
+appel, un nom ou un acces a droite du `==` reste une lecture mesuree).
+Le membre gauche d'un `assert` et les comparaisons hors `assert`
+restent mesures.
+
 Mesure sans checkout : `git ls-tree` + `git grep` sur un tree-ish (le ref
 par defaut est `HEAD`).
 
@@ -36,6 +43,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import subprocess
@@ -231,6 +239,100 @@ def _resolve(literal: str, test_path: str, known: set[str]) -> list[tuple[str, s
     return out
 
 
+def _is_pure_literal(node: ast.AST) -> bool:
+    """Vrai si le noeud ne depend d'aucune valeur lue ni appelee.
+
+    Seuls les litteraux nus et leurs compositions (conteneurs, operations
+    unaires/binaires sur litteraux) comptent : un `ast.Call`, un `ast.Name`,
+    un `ast.Attribute` ou un `ast.Subscript` a droite du `==` est une
+    lecture ou une evaluation, jamais une valeur attendue. C'est la
+    frontiere qui empeche `assert attendu == json.load(open("docs/x.md"))`
+    de faire disparaitre la lecture (P2-1 de la review de #35033).
+    """
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return all(_is_pure_literal(elt) for elt in node.elts)
+    if isinstance(node, ast.Dict):
+        return all(
+            (key is None or _is_pure_literal(key)) and _is_pure_literal(value)
+            for key, value in zip(node.keys, node.values)
+        )
+    if isinstance(node, ast.UnaryOp) and isinstance(
+        node.op, (ast.USub, ast.UAdd, ast.Not, ast.Invert)
+    ):
+        return _is_pure_literal(node.operand)
+    if isinstance(node, ast.BinOp):
+        return _is_pure_literal(node.left) and _is_pure_literal(node.right)
+    return False
+
+
+def _char_offset(line: str, byte_offset: int) -> int:
+    """Decale un offset octet (ast) en offset de caractere sur la ligne."""
+    return len(line.encode("utf-8")[:byte_offset].decode("utf-8", errors="ignore"))
+
+
+def _expected_rhs_ranges(lines: list[str]) -> list[list[tuple[int, int]]]:
+    """Plages des valeurs attendues a droite d'un `==` dans un `assert`.
+
+    Un litteral de chemin a droite du `==` d'une assertion est une valeur
+    ATTENDUE (fixture sous `tmp_path`, arbre synthetique) : le test le
+    compare, il ne le lit pas. Le signaler comme angle mort est un faux
+    positif -- mesure #34920 / #34750 : `test_un_generateur_declare_...`
+    dans `test_check_python_orphans.py` comparait les chemins d'un arbre
+    synthetique ; contourne par une f-string, au lieu d'etre corrige ici.
+
+    La decision est structurelle (AST), pas positionnelle : seul un membre
+    droit **purement litteral** est soustrait. Un appel, un nom ou un
+    acces a droite du `==` (`assert attendu == Path("x").read_text()`)
+    reste mesure, comme le membre gauche d'un `assert` et les
+    comparaisons hors `assert`. Les crochets dans les chaines ou les
+    commentaires ne comptent plus : l'AST les ignore par construction.
+
+    Renvoie, par ligne, les intervalles `[debut, fin)` a ignorer. Source
+    non parsable : rien n'est ignore (repli du cote de la detection).
+    """
+    ranges: list[list[tuple[int, int]]] = [[] for _ in lines]
+    # Les lignes d'un test sont indentées (corps de fonction) : on retire
+    # le préfixe d'indentation commun (calculé ici, pas `textwrap.dedent`)
+    # avant de parser, puis on le ré-ajoute aux offsets AST -- `dedent`
+    # décale les colonnes par rapport aux lignes d'origine.
+    indent = min(
+        (len(line) - len(line.lstrip()) for line in lines if line.strip()),
+        default=0,
+    )
+    stripped = [line[indent:] for line in lines]
+    try:
+        tree = ast.parse("\n".join(stripped))
+    except (SyntaxError, ValueError):
+        return ranges
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assert):
+            continue
+        test = node.test
+        if not isinstance(test, ast.Compare):
+            continue
+        for op, comparator in zip(test.ops, test.comparators):
+            if not isinstance(op, ast.Eq) or not _is_pure_literal(comparator):
+                continue
+            start_line = comparator.lineno - 1
+            end_line = comparator.end_lineno - 1
+            if start_line == end_line:
+                ranges[start_line].append((
+                    _char_offset(stripped[start_line], comparator.col_offset) + indent,
+                    _char_offset(stripped[end_line], comparator.end_col_offset) + indent,
+                ))
+            else:
+                ranges[start_line].append(
+                    (_char_offset(stripped[start_line], comparator.col_offset) + indent,
+                     len(lines[start_line])))
+                for middle in range(start_line + 1, end_line):
+                    ranges[middle].append((0, len(lines[middle])))
+                ranges[end_line].append(
+                    (0, _char_offset(stripped[end_line], comparator.end_col_offset) + indent))
+    return ranges
+
+
 def census(repo_root: Path, ref: str = "HEAD") -> dict:
     """La mesure : angles morts (test, fichier lu) hors filtre."""
     workflow_text = _run_git(repo_root, "show", f"{ref}:{WORKFLOW}")
@@ -259,20 +361,40 @@ def census(repo_root: Path, ref: str = "HEAD") -> dict:
             ref, "--", *grep_paths,
         )
 
-    reads: dict[str, set[tuple[str, str]]] = {}
+    # Lignes candidates, groupees par fichier : les plages de valeurs
+    # attendues (droite d'un `==` d'assert) se mesurent sur le fichier
+    # complet, pas ligne par ligne -- une comparaison multi-lignes ne
+    # tient que par l'equilibrage des crochets entre ses lignes.
+    hits: dict[str, list[tuple[int, str]]] = {}
     for line in raw.splitlines():
         try:
             _, rest = line.split(":", 1)
-            fpath, _lno, content = rest.split(":", 2)
+            fpath, lno, content = rest.split(":", 2)
+            lno = int(lno)
         except ValueError:
             continue
         if fpath.startswith(ref + ":"):
             fpath = fpath[len(ref) + 1:]
         if not _is_test_file(fpath):
             continue
-        for m in LITERAL_RE.finditer(content):
-            for path, resolution in _resolve(m.group(1), fpath, known):
-                reads.setdefault(fpath, set()).add((path, resolution))
+        hits.setdefault(fpath, []).append((lno, content))
+
+    reads: dict[str, set[tuple[str, str]]] = {}
+    for fpath, file_hits in hits.items():
+        try:
+            source_lines = _run_git(repo_root, "show", f"{ref}:{fpath}").splitlines()
+        except RuntimeError:
+            source_lines = []
+        ranges_by_line = _expected_rhs_ranges(source_lines)
+        for lno, content in file_hits:
+            ignored: list[tuple[int, int]] = []
+            if 1 <= lno <= len(source_lines) and source_lines[lno - 1] == content:
+                ignored = ranges_by_line[lno - 1]
+            for m in LITERAL_RE.finditer(content):
+                if any(start <= m.start() < end for start, end in ignored):
+                    continue
+                for path, resolution in _resolve(m.group(1), fpath, known):
+                    reads.setdefault(fpath, set()).add((path, resolution))
 
     blind = []
     for test, items in sorted(reads.items()):
