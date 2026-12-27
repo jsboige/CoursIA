@@ -8,7 +8,7 @@ defect class that broke 10 links across 4 OWN PRs (c.677l/c.678/c.681/c.683, aud
 firsthand c.684 with the detector itself). When the cure script `\b(mot)\b` touches
 the source markdown, it modifies BOTH the link text AND the link target. If the
 canonical on-disk filename is unaccented (`Infer-09-Model-Selection-CSharp.ipynb`), the
-target after cure reads `Infer-09-Model-sélection.ipynb` — a 404. The sibling
+target after cure reads `Infer-09-Model-sélection-CSharp.ipynb` — a 404. The sibling
 detectors (`check_identifier_regression.py` for code identifiers, the upcoming
 caps-regression detector for sentence initials) don't catch this class because they
 target a different scope (code vs caps, not link targets).
@@ -295,11 +295,11 @@ class TestDiffTargets:
     def test_accent_regression_detected_foundational(self):
         # The founding case: cure introduced accent in target
         base = [self._mk("Infer-09-Model-Selection-CSharp.ipynb")]
-        head = [self._mk("Infer-09-Model-sélection.ipynb")]
+        head = [self._mk("Infer-09-Model-sélection-CSharp.ipynb")]
         regs = diff_targets(base, head)
         assert len(regs) == 1
         assert regs[0]["kind"] == "ACCENT_REGRESSION"
-        assert regs[0]["target_added"] == "Infer-09-Model-sélection.ipynb"
+        assert regs[0]["target_added"] == "Infer-09-Model-sélection-CSharp.ipynb"
         assert regs[0]["target_removed"] == "Infer-09-Model-Selection-CSharp.ipynb"
 
     def test_accent_only_in_text_no_regression(self):
@@ -375,7 +375,7 @@ class TestScanNotebook:
     def test_scan_realistic_defect_broken_link(self, mock_read):
         """The catalog-founding defect: cure introduced accent, file absent on disk."""
         nb_base = self._make_nb("Infer-09-Model-Selection-CSharp.ipynb")
-        nb_head = self._make_nb("Infer-09-Model-sélection.ipynb")
+        nb_head = self._make_nb("Infer-09-Model-sélection-CSharp.ipynb")
         mock_read.side_effect = lambda path, ref: nb_base if ref == "origin/main" else nb_head
 
         # Mock Path.exists: the base variant exists, the accented variant does NOT
