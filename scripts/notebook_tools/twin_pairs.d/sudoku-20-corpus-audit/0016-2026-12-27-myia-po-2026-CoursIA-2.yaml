@@ -1,0 +1,14 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 9304fe842fb6da135341416220f17775a39a89ec
+csharp_sha: 4fb7e20db2323f038b461ec31165f7c266745774
+content_python_sha: bb60181160cd5f99dfc20ecbad20a974b4a70801912e3407692bc25a4f5fd07a
+content_csharp_sha: 4d0a6d9abd7c744c586b9b6038a651cfd45f03bf98cd159de1b5352c2e6eec11
+rust_sha: 7b003f12fdd60064209a19a4c096b4b4abedf34c
+content_rust_sha: 9a199e808a968a1226510d7fa57e28654f027bc0d0f598b29c98698c3cb9f54d
+reason: 'Firsthand : markdown-only edits — Rust cells 1,2,9,27,29,31 newline restoration
+  (titles, bullets, table, numbered list), Rust links added to 20-Python and 21-Python
+  nav bars and README row 20; descriptor 25 -> 23 grandeurs (registry measure: 23
+  id:). No code cell changed, no re-execution needed (C.2). New attestation supersedes
+  0015 whose reason carried the 25 count.'
+audit_kind: manual
