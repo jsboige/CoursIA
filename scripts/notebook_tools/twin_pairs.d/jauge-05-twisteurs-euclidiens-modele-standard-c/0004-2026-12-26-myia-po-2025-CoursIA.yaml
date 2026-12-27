@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2025:CoursIA
+python_sha: 636df3954b70f6414db7d16e45934809ac504ce9
+csharp_sha: b4ebcefe82c5245059200e0355aa93b9582cf6f4
+content_python_sha: 070696eb68ffbea7c65f3fa453ab1f3a9b4d1caa39ff3b027686a9faa2554f73
+content_csharp_sha: c371c2dc67f236ba1cad226c022c0097833555cb92c9879728faea3d2d48460f
+reason: 'Diff relu : ajout de navigation uniquement en Python, C# inchange ; calculs
+  et sorties inchanges. Divergence de prose sur la distance de Hopf preexistante,
+  maintenue et documentee dans known_differences.'
+audit_kind: manual
