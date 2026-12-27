@@ -66,7 +66,7 @@ Le tracé inférieur soustrait chaque résultat du signal de référence. Une d�
 
 ### Autour de 03 — Payer la précision en bits
 
-Une fois les instants fixés, il faut encore choisir les amplitudes représentables. Si l’erreur d’arrondi est uniforme sur un intervalle de largeur $Δ$, sa variance vaut $Δ^2/12$. Ajouter un bit divise approximativement le pas par deux et la puissance de cette erreur par quatre. De là viennent les quelque 6 décibels gagnés par bit. Pour un sinus pleine échelle, la loi s’écrit $6{,}02\,n+1{,}76$ décibels, mesurée bit par bit.
+Une fois les instants fixés, il faut encore choisir les amplitudes représentables : $n$ bits donnent $2^n$ niveaux, et le quantiseur arrondit chaque échantillon au plus proche. Si l’erreur d’arrondi est uniforme sur un intervalle de largeur $Δ$, sa variance vaut $Δ^2/12$. Ajouter un bit divise approximativement le pas par deux et la puissance de cette erreur par quatre. De là viennent les quelque 6 décibels gagnés par bit. Pour un sinus pleine échelle, la loi s’écrit $6{,}02\,n+1{,}76$ décibels, mesurée bit par bit.
 
 À huit bits, le rapport entre variance mesurée et variance prévue vaut **1,01** pour l’entrée uniforme et **1,82** pour la sinusoïde du carnet. Quand les mêmes points de l’onde rencontrent périodiquement les mêmes niveaux, l’erreur prend elle aussi un rythme. Pour le vérifier, changez la fréquence de l’onde sans toucher au quantificateur et examinez le spectre de la différence.
 

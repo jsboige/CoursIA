@@ -83,7 +83,7 @@ Pour $p^2=1$, soustraire $\pi^2\ln(\Lambda^2/\mu^2)$ laisse à la limite $B_R(\m
 
 ### Autour de 04 — Suivre les racines
 
-Dans le sunrise, l’intégration intérieure se fait en fonctions élémentaires. Sous la racine qui subsiste, un polynôme de degré quatre définit la courbe elliptique. On peut en mesurer deux périodes par quadrature et calculer leur rapport d’une seconde manière, à l’aide de l’intégrale elliptique complète $K$.
+Dans le sunrise, l’intégration intérieure se fait en fonctions élémentaires. Sous la racine qui subsiste, un polynôme de degré quatre définit la courbe elliptique, $y^2=b(\chi)\,c(\chi)$, dont les quatre racines sont explicites. On peut en mesurer deux périodes par quadrature et calculer leur rapport d’une seconde manière, à l’aide de l’intégrale elliptique complète $K$.
 
 À $s=9$, les racines donnent **le carré du module** $k^2\simeq 0{,}00806504495005$. Le candidat essayé en 02 donnait 0,5. Ce module n’était qu’une hypothèse sans dérivation : les deux familles ne dégénèrent pas pour les mêmes valeurs de $s$. Avec le paramètre de la quartique, le rapport des périodes vaut environ 2,415577. L’écart relatif entre les deux voies vaut $6{,}61\times10^{-18}$ en Python et $1{,}10\times10^{-15}$ en C# à $s=9$ ; sur les trois points $s=9$, $16$ et $25$, il vaut au plus $4{,}3\times10^{-15}$ en C#. Le jumeau prévient que ses références `mpmath` sont distinctes de ses résultats en double : leur comparaison n’est pas une égalité à tous les chiffres affichés par le carnet Python.
 
