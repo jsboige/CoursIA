@@ -22,23 +22,23 @@ KERNEL_NAME = ".net-csharp"
 
 # Notebook collections
 NOTEBOOKS_CORE = [
-    "Infer-01-Setup.ipynb",
-    "Infer-02-Gaussian-Mixtures.ipynb",
-    "Infer-03-Factor-Graphs.ipynb",
-    "Infer-04-Bayesian-Networks.ipynb",
-    "Infer-06-Skills-IRT.ipynb",
-    "Infer-02b-Debugging-Bonnes-Pratiques.ipynb",
-    "Infer-08-Classification.ipynb",
-    "Infer-07-TrueSkill.ipynb",
-    "Infer-10-Topic-Models.ipynb",
-    "Infer-09-Model-Selection.ipynb",
+    "Infer-01-Setup-CSharp.ipynb",
+    "Infer-02-Gaussian-Mixtures-CSharp.ipynb",
+    "Infer-03-Factor-Graphs-CSharp.ipynb",
+    "Infer-04-Bayesian-Networks-CSharp.ipynb",
+    "Infer-06-Skills-IRT-CSharp.ipynb",
+    "Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb",
+    "Infer-08-Classification-CSharp.ipynb",
+    "Infer-07-TrueSkill-CSharp.ipynb",
+    "Infer-10-Topic-Models-CSharp.ipynb",
+    "Infer-09-Model-Selection-CSharp.ipynb",
     "Infer-13-Sequences.ipynb",
-    "Infer-11-Modeles-Hierarchiques.ipynb",
-    "Infer-12-Crowdsourcing.ipynb",
-    "Infer-05-Causal-Inference.ipynb",
+    "Infer-11-Modeles-Hierarchiques-CSharp.ipynb",
+    "Infer-12-Crowdsourcing-CSharp.ipynb",
+    "Infer-05-Causal-Inference-CSharp.ipynb",
     "Infer-14-Recommenders.ipynb",
     "Infer-15-Sparse-Gaussian-Process.ipynb",
-    "Infer-16-Kalman-Filter.ipynb",
+    "Infer-16-Kalman-Filter-CSharp.ipynb",
 ]
 
 # Decision theory notebooks moved to Probas/DecisionTheory/Infer/ (arc autonome, #4725)
