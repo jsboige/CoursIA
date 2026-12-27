@@ -216,7 +216,7 @@ export PYTHONUTF8=1  # nécessaire sous Windows si le codage par défaut n'est p
 python scripts/notebook_tools/kernel_gateway_service.py MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb --port 8899
 ```
 
-La passerelle exécute le carnet au démarrage ; ses exemples contactent le fournisseur configuré. Le lanceur écoute par défaut sur `127.0.0.1:8899`. Configurez explicitement l'authentification de Kernel Gateway avant toute exposition au-delà de la machine locale.
+La passerelle exécute le carnet au démarrage ; ses exemples contactent le fournisseur configuré. Le paramètre Papermill `EXECUTION_MODEL` choisit le modèle des exemples et prime sur `OPENAI_MODEL` pour ceux-ci : le carnet enregistré utilise `gpt-5.4-mini`. Choisissez un modèle disponible chez votre fournisseur lors de la réexécution. Pour les requêtes HTTP, le champ `model` prime ; à défaut, le cœur utilise `OPENAI_MODEL`. Le lanceur écoute par défaut sur `127.0.0.1:8899`. Configurez explicitement l'authentification de Kernel Gateway avant toute exposition au-delà de la machine locale.
 
 Le service FastAPI historique reste disponible pendant la migration. Depuis le répertoire `MyIA.AI.Notebooks/GenAI/Texte`, installez ses dépendances, puis démarrez-le sur la boucle locale :
 
