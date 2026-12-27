@@ -129,6 +129,12 @@ def _has_second_side(entry: dict) -> bool:
     return any(entry.get(side) for side in SECOND_SIDES)
 
 
+def _sha_valide(rec: dict, key: str) -> bool:
+    """Vrai si `rec[key]` est un SHA blob bien forme (absent ou nul -> faux)."""
+    sha = rec.get(key)
+    return isinstance(sha, str) and bool(SHA_RE.match(sha))
+
+
 def _pair_files() -> list[Path]:
     """Tous les fichiers *.yaml non `_`-prefixes (un fichier = une paire)."""
     return sorted(p for p in REGISTRY_DIR.glob("*.yaml") if not p.name.startswith("_"))
@@ -333,27 +339,39 @@ def test_latest_audit_resolves_for_every_entry():
 def test_append_only_entries_well_formed():
     """Toute entree `audits:` est une liste non vide de dicts a SHAs valides.
 
-    Un enregistrement d'audit (ancien ou nouveau) sans python_sha/csharp_sha est
-    inutilisable par le gate (le reader renverrait None -> DRIFT bruyant, mais
-    silencieux si la paire n'est pas checkee). On valide a l'inscription.
+    Un enregistrement d'audit (ancien ou nouveau) sans python_sha, ou sans le
+    sha d'AU MOINS UN second cote declare, est inutilisable par le gate (le
+    reader renverrait None -> DRIFT bruyant, mais silencieux si la paire n'est
+    pas checkee). On valide a l'inscription.
     """
     bad = []
     for entry in _entries():
         audits = entry.get("audits")
         if not isinstance(audits, list):
             continue
+        # Seconds cotes DECLARES (#27098) : les audits d'une paire Python+Rust
+        # ne portent jamais csharp_sha, ceux d'une paire Python+C# jamais
+        # rust_sha. Un cote s'AJOUTE a une paire deja attestee (Rust apres C#
+        # en #27098 ; C# apres Rust depuis le degel C# du 2026-12-25, lot 28
+        # #34978) : un audit anterieur a l'ajout reste valide sans le sha de
+        # ce cote. Chaque enregistrement doit donc porter le sha d'AU MOINS UN
+        # second cote declare ; que le DERNIER porte le cote declare est
+        # verifie par `test_latest_audit_resolves_for_every_entry`.
+        sides = tuple(s for s in SECOND_SIDES if entry.get(s))
         for idx, rec in enumerate(audits):
             if not isinstance(rec, dict):
                 bad.append(f"{entry.get('name', '?')}[{idx}] n'est pas un dict")
                 continue
-            # Second cote DECLARE (#27098) : les audits d'une paire Python+Rust
-            # ne portent jamais csharp_sha. Pour un triplet, c'est `csharp` --
-            # les audits anterieurs a l'ajout du cote rust restent valides.
-            second = "csharp" if entry.get("csharp") else "rust"
-            for key in ("python_sha", f"{second}_sha"):
-                sha = rec.get(key)
-                if not isinstance(sha, str) or not SHA_RE.match(sha):
-                    bad.append(f"{entry.get('name', '?')}[{idx}].{key} = {sha!r}")
+            if not _sha_valide(rec, "python_sha"):
+                bad.append(
+                    f"{entry.get('name', '?')}[{idx}].python_sha = {rec.get('python_sha')!r}"
+                )
+            if not any(_sha_valide(rec, f"{side}_sha") for side in sides):
+                for side in sides:
+                    bad.append(
+                        f"{entry.get('name', '?')}[{idx}].{side}_sha = "
+                        f"{rec.get(f'{side}_sha')!r}"
+                    )
     assert not bad, f"entrees audits: mal formees : {bad}"
 
 

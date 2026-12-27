@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: 969160e7552b356dbb344ea09acb428b10c750a6
+csharp_sha: 038a080494cdadaec38b92f2dab4e00eb178bbb9
+content_python_sha: 5dd8910f2867c1a920113d6a94672b1a9b00556e2a957a7ce14ae385768c2644
+content_csharp_sha: 5640aa33c645366e19eabf659ef78e71c4be6159304df334af3856e79f624c81
+reason: 'Revue coordinateur #34955 (16:53Z) : arrondis cellules 27/29 alignes sur
+  les sorties, controle a deux tokens ajoute aux deux carnets, prose C# cellule 16
+  mise a jour ; les deux carnets re-executes, zero erreur'
+audit_kind: manual
