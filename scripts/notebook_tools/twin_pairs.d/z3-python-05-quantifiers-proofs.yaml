@@ -5,6 +5,10 @@
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Z3 quantifiers & proofs branche NATIVEMENT des deux cotes : Microsoft.Z3 .NET (`#r \"nuget: Microsoft.Z3\"` + `using Microsoft.Z3;`, ctx.MkForall/MkExists, Solver.Check() = Status.UNSATISFIABLE = preuve par refutation) et pyz3 (`from z3 import *`, ForAll/Exists, prove() par refutation, Fermat last theorem = unknown) sont les deux bindings officiels du meme coeur C++ Z3 — pas un pont intermediaire. Aucune asymetrie de machinerie a corriger."
+  engines:
+    python: {engine: "Z3", entry: "z3-solver, API Python (`z3`)"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3, API .NET (`Microsoft.Z3`)"}
+  implementation_independence: same-engine
   known_differences:
     - "Attribution Yurichev 2026-10-24 (myia-po-2024:CoursIA, #19278 -> PR #22232) : section '## Source' (ancrage SAT/SMT by Example, chapitres et pages cites, gisement GDrive, lien README 'Ouvrage de reference') ajoutee a la cellule d'intro Python par la PR, puis miroree a l'identique cote C# pour retablir la parite native-both. Markdown-only : aucune cellule de code, sortie ni execution_count touchee (exception markdown C.2). --update en DERNIERE operation (cf #8957)."
     - "Re-baseline 2026-10-14 (hors-flotte:claude-session-16638, #16638) : restauration des accents de la prose markdown (tranche z3-api #16638, outil canonique restore_accents_canonical.py, invariance strip_accents a 0 finding), sur les deux jumeaux. Aucune cellule de code, sortie ni execution_count touchee. Parite inchangee : attestation (le blob SHA se deplace), pas reparation. --update en DERNIERE operation (cf #8957)."

@@ -97,10 +97,10 @@ class Paradox46Correlation(QCAlgorithm):
                             for t in etf_tickers}
 
         # series hebdo : panier ombre en ALLOCATIONS DE CAPITAL. Au rebalance
-        # mensuel, les quantites sont fixees aux prix du jour (w_i * notional /
-        # prix_i) ; entre deux rebalances la valeur est chainee de vendredi en
-        # vendredi -- le rendement ne s'efface pas au franchissement de mois
-        # (reserve adjoint #19082, temoin 3).
+        # mensuel, les quantites sont fixees aux prix du jour (w_i * valeur /
+        # prix_i), ou "valeur" est celle que le panier a acquise. Le capital de
+        # depart ne sert donc qu'une fois : repartir d'un million chaque mois
+        # inventait un rendement la semaine du rebalance (#34552).
         self.basket_notional = 1_000_000.0  # base arbitraire, seuls les ratios comptent
         self._basket_qty = {}  # {panier: {ticker: quantite}} au rebalance mensuel
         self._basket_prev = {}  # {panier: valeur au vendredi precedent}
@@ -245,13 +245,16 @@ class Paradox46Correlation(QCAlgorithm):
         if not closes:
             return
         for name, weights in self.baskets.items():
-            # Allocation de capital : chaque poids w_i alloue w_i du notional
-            # en titres au prix de rebalance. Entre deux rebalances les poids
-            # derivent avec les prix (portefeuille ombre achete-au-rebalance,
-            # pas poids x prix remesures chaque semaine).
+            if any(t not in closes for t in weights):
+                continue  # prix manquant : le panier garde ses quantites
+            # Allocation de capital : chaque poids w_i alloue w_i de la valeur
+            # acquise en titres au prix de rebalance. Entre deux rebalances les
+            # poids derivent avec les prix. Aux prix du rebalance, le panier
+            # vaut autant avant qu'apres : la chaine du vendredi reste juste.
+            held = self._basket_qty.get(name)
+            value = self._basket_value(closes, held) if held else self.basket_notional
             self._basket_qty[name] = {
-                t: w * self.basket_notional / closes[t]
-                for t, w in weights.items() if t in closes and closes[t] > 0
+                t: w * value / closes[t] for t, w in weights.items()
             }
 
     def _current_closes(self):
@@ -271,7 +274,7 @@ class Paradox46Correlation(QCAlgorithm):
         row = {"date": str(self.time.date())}
         for name, qty in self._basket_qty.items():
             # Rendement vendredi-a-vendredi de la valeur chainee : le
-            # rebalance mensuel change les quantites, jamais la chaine --
+            # rebalance mensuel change les quantites, jamais la valeur --
             # meme convention que la jambe P46 (equity / equity du vendredi
             # precedent).
             value = self._basket_value(closes, qty)
@@ -284,6 +287,10 @@ class Paradox46Correlation(QCAlgorithm):
             row["P46"] = equity / self._last_equity - 1.0
         self._last_equity = equity
         self._weekly.append(row)
+        # Serie relisible sans relancer la simulation (graphique du backtest).
+        for name, ret in row.items():
+            if name != "date":
+                self.plot("Rendements hebdomadaires", name, ret)
 
     def on_end_of_algorithm(self):
         # Correlations de Pearson : periode pleine puis par annee civile.
@@ -309,6 +316,10 @@ class Paradox46Correlation(QCAlgorithm):
                 for name in self.baskets
             }
         self.log("CORRELATIONS " + json.dumps(out))
+        for name, value in out["full"].items():
+            if value is not None:
+                self.set_runtime_statistic(f"corr_{name}", f"{value:.4f}")
+        self.set_runtime_statistic("semaines", str(len(valid)))
         orders = list(self.transactions.get_orders())
         refused = sum(1 for o in orders if o.status == OrderStatus.INVALID)
         margin_calls = sum(1 for o in orders if "margin call" in (o.tag or "").lower())

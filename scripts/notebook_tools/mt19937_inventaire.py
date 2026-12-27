@@ -70,14 +70,19 @@ COPIES = (
           "MyIA.AI.Notebooks/Search/Part5-Frontieres/"
           "Frontieres-09-RCPSP-Max-Feasibility-Bounds-CSharp.ipynb",
           ("SeededDraws",), "cpython", "NextWord", (10000,)),
+    Copie("Geometry03b",
+          "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/"
+          "Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb",
+          ("Mt19937",), "cpython", "NextUInt32"),
 )
 
 # Ce qui n'est pas confronte, et pourquoi.
 EXCLUSIONS = (
-    ("normal, uniform, permutation (lignee cpython)",
+    ("normal, permutation (lignee cpython)",
      "aucune copie cpython n'expose ces methodes ; random.gauss, random.normalvariate "
-     "et random.uniform n'ont de portage dans aucune copie. La loi normale d'ICT-04c "
-     "passe par NormalDist.InvCdf, confrontee a part."),
+     "et random.permutation n'ont de portage dans aucune copie. Geometry03b expose "
+     "Random et Uniform, confrontes directement ; la loi normale d'ICT-04c passe par "
+     "NormalDist.InvCdf, confrontee a part."),
     ("random_sample, shuffle (copies sans reels ni melange)",
      "seuls les derives qu'une copie expose sont confrontes ; aucune methode n'est ajoutee."),
     ("numpy choice, randint, beta, gamma, binomial, poisson",

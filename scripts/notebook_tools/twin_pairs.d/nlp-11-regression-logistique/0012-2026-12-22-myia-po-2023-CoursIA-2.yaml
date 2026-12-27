@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 4a61088512314b86608248454bdd2dace6e12f44
+csharp_sha: 3a20be659d63e21971adc8a0202d9bda86e90141
+content_python_sha: f609356a3f106ef5414d1987aa62cc4f145281dc2cabe5a81e04a04d875a77bc
+content_csharp_sha: a2f047fe87fef9c74d40aefa9b1cfcab8214d655a971ae16cdb6837fd31b4b8d
+reason: 'Renommage canonique NLP (#31811 tranche 2) : referents markdown reecrits
+  dans les deux cotes de la paire (liens vers les carnets renommes) ; sorties et cellules
+  de code inchangees'
+audit_kind: manual

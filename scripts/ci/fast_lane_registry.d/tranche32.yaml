@@ -25,6 +25,7 @@
 group: TRANCHE32
 guards:
   -
+
     # Heritage d'execution entre carnets jumeaux : l'artefact COPIE
     # (#27992, decouvert sur la PR #27872). Un carnet qui porte les
     # horodatages d'execution d'un autre carnet de sa famille n'a pas ete

@@ -50,7 +50,7 @@ import dataclasses
 # `sys.path` AVANT de charger ce module (c'est ce qui lui permet d'importer
 # `twin_parity_fingerprint`). Un consommateur isolé doit faire de même :
 # ce module ne fait aucun `sys.path` de son propre chef, pour rester pur.
-import twin_parity_fingerprint
+from jumeaux import twin_parity_fingerprint
 
 
 @dataclasses.dataclass(frozen=True)

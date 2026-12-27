@@ -1,0 +1,200 @@
+- name: "SW-16-ProofCarryingOntologies"
+  family: "SymbolicAI/SemanticWeb"
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Rust.ipynb
+  measures:
+    - id: cell_4
+      description: "Sortie complète de la cellule 4."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_6
+      description: "Sortie complète de la cellule 6."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 6
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_9
+      description: "Sortie complète de la cellule 9."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 9
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_12
+      description: "Sortie complète de la cellule 12."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 12
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_15
+      description: "Sortie complète de la cellule 15."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 15
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_18
+      description: "Sortie complète de la cellule 18."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 18
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_21
+      description: "Sortie complète de la cellule 21."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 21
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_25
+      description: "Sortie complète de la cellule 25."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 25
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_31
+      description: "Sortie complète de la cellule 31."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_34
+      description: "Sortie complète de la cellule 34."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 34
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_36
+      description: "Sortie complète de la cellule 36."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 36
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_39
+      description: "Sortie complète de la cellule 39."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 39
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_23_integrite
+      description: "Verdict du contrôle de l’empreinte du binaire propre à chaque plateforme."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(Intégrité\\s*:\\s*OK[^\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "(Intégrité\\s*:\\s*OK[^\\n]*)"
+          transform: "text_lf"
+    - id: cell_28_certificat
+      description: "Certificat réel accepté avec zéro problème."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Certificat réel tel qu.émis[^\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(Certificat réel tel qu.émis[^\\n]*)"
+          transform: "text_lf"
+    - id: cell_28_forge
+      description: "Forge F rejetée avec CONCLUSION_MISMATCH ; nombre de problèmes variable selon l’ordre."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Forge F[^\\n]*\\n[^\\n]*\\n[^\\n]*)"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(Forge F[^\\n]*\\n[^\\n]*\\n[^\\n]*)"
+          transform: "text_lf"

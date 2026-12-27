@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: 168fabe3e8747cf603f12e37f86918499a3d3b46
+csharp_sha: 9332bc9f7c400e5b68c6d75422bfe7aba0b1e981
+content_python_sha: a521cb9e0e987e4fdb4d38d5b4d29c14368e9baf31eea69d37de1d79d2a940df
+content_csharp_sha: 81e3e32165845b36c1ac82ff5bc0c8b5d3af4e994240172ed969ebfd88d8eaae
+rust_sha: 006d6718f6d52b3eba50a69fc1f5451625332238
+content_rust_sha: 6fcd7e512cde3371443d1906720913d46c6672c352cc8cba091080ed055cf140
+reason: 'relu le carnet Rust : audit Hermes ICT-15k (indices Rust de forme_canonique,
+  recadrage degenere de la marge 1 nomme) et reformulation de la phrase arithmetique
+  pour le controle enrich-quality (le motif lisait 6 - 2x2 = 2x2 comme 2x2 = 2) ;
+  Python et C# inchanges'
+audit_kind: manual

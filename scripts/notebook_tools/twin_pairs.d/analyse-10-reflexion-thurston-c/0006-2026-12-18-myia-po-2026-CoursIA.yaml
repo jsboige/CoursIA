@@ -1,0 +1,11 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: f8b48acd4b56f53d1fa9dfc835266c27daece5f1
+csharp_sha: 4198b15a85d4e55285cf472cb796cda924f0b90a
+content_python_sha: 3d94b6343b70ef41d97ca23063f5397bf31e891d45c3556e1385dc16a2959afe
+content_csharp_sha: ce5b8de703df9fcfb0054b53928b1a9b16351f12ce01bcd86f20572ee972aaea
+reason: 'Rescellage apres le commit c95a3a7893 (revue NanoClaw du 17/12 09:04Z) :
+  deux cellules markdown du jumeau C# realignees sur les sorties re-executees (knot_lean
+  44 460 LOC, ratio 3,8x mesure contre 3,9x cite) ; aucune cellule de code touchee,
+  jumeau Python inchange (blob f8b48acd) ; relecture firsthand du diff 29fac5e6..4198b15a.'
+audit_kind: manual

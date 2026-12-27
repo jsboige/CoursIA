@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: 22b79c5187ac1607c43680c68bb47c9c2bb4a69e
+csharp_sha: 2fdecca8a46aedba97f45dd6be53489377fd2c20
+content_python_sha: 7f1e4b93fd70fdae1a8629ca3f4f03d17c900865c1a98f003330bb090a013460
+content_csharp_sha: d49046f7fcfc6ab1f14154669a675de84b7cc960f5f73f45a701c3ab41baeab2
+rust_sha: 7518a1946d06be3640b9142544f82a4db7e7391f
+content_rust_sha: c30a2812b022d611a4fd48243a7511dc14ac0e33f46ceaaf64a96f9425edae1c
+reason: 'rebaseline nav: lien 04l ajoute par cette PR dans la nav 05 (origin/main ne le porte pas) (reparation
+  #34580)'
+audit_kind: manual

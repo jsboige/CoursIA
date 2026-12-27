@@ -61,6 +61,6 @@ Exploration antérieure (2026-12-08, Windows, révision `0cf38fb`, structures `s
 | [#31476](https://github.com/jsboige/CoursIA/issues/31476) | règle exacte contre appartenance floue | PR #31598, CLIPS-01 |
 | [#31693](https://github.com/jsboige/CoursIA/issues/31693) | facteurs de certitude | PR #31769, CLIPS-02 |
 | [#31474](https://github.com/jsboige/CoursIA/issues/31474) | 8-puzzle, PBeFS contre A* | PR #31588, App-27 |
-| [#31949](https://github.com/jsboige/CoursIA/issues/31949) | comparaison parallèle PBeFS | ouverte au relevé du 2026-12-19 |
+| [#31949](https://github.com/jsboige/CoursIA/issues/31949) | comparaison parallèle PBeFS | livrée par les PR #34111 et #34377, App-27 section 9 |
 
 Séries liées : [#26081](https://github.com/jsboige/CoursIA/issues/26081), [#26078](https://github.com/jsboige/CoursIA/issues/26078), [#28904](https://github.com/jsboige/CoursIA/issues/28904).

@@ -62,12 +62,12 @@ Un outil du poste qui tombe (organe de dossier muet, `gh` saturé, transport Roo
 
 **Forme** du geste : [Phase 4bis de `coordinate/SKILL.md`](../coordinate/SKILL.md#phase-4bis---passe-issues-sur-dossiers-de-fermeture-mandat-user-2026-09-26). Ici, ce que l'adjoint fait de différent ([détail](../../../docs/reference/coordinate-adjoint-detail.md#slim-29600-adj-issues)).
 
-- **Rôle** : propriétaire de l'urne `delivered` (étape 6bis). Le secrétaire tient le pool de PRs ; l'adjoint lit, atteste et ferme dans la même passe.
+- **Rôle** : propriétaire de l'urne `delivered` (étape 6bis). Le secrétaire tient le pool de PRs ; l'adjoint lit, atteste et ferme dans la même passe. `DELIVERED_URN_LANES` (`scripts/pick_idle_grain.py`) porte trois lanes : coordinateur, adjoint et secrétaire `myia-po-2028:CoursIA-3` (#24884).
 - **Pas de doublon** : deux dossiers de la même famille sur la même issue = collision de `surfaces-sha256`.
-- **Ordre** : les dossiers `CLOSE` intacts (les siens ou ceux du secrétaire), puis les lots nommés par ai-01, puis la tête de l'urne du plus ancien au plus récent, lue sur les marqueurs `[INFO] candidate-delivered` vivants (le label `candidate-delivered` de #24461 les remplace une fois sur `main`).
+- **Ordre** : les dossiers `CLOSE` intacts (les siens ou ceux du secrétaire), puis les lots nommés par ai-01, puis la tête de l'urne du plus ancien au plus récent, lue sur les marqueurs `[INFO] candidate-delivered` vivants (le label `candidate-delivered` de #24461, désormais sur `main` via `.github/workflows/candidate-delivered-advisory.yml`, les remplace).
 - **Verdict** : `verdict: CLOSE` ou `KEEP` dans le bloc `[CLOSURE PREFLIGHT]`, gabarit `--template` de `check_closure_dossier.py`.
-- **Tournée 1, PRs** : l'adjoint livre la preuve (`[ADJOINT PREFLIGHT]`) ; le merge reste un geste d'ai-01, signé `myia-ai-01`.
-- **Tournée 2, urne `delivered`** : l'adjoint **ferme** l'issue après son dossier, en lot, après lecture G.9 ; sa lane figure dans `DELIVERED_URN_LANES` (`scripts/pick_idle_grain.py`) et la fermeture est signée `myia-po-2025:CoursIA-2`.
+- **Tournée 1, PRs** : l'adjoint livre la preuve (`[ADJOINT PREFLIGHT]`) ; le merge reste un geste d'ai-01, signé `myia-ai-01`. Depuis le 2026-11-05 (mandat user), `merge_ready` n'exige plus de dossier `[ADJOINT PREFLIGHT]` : il revérifie au merge ce qu'un dossier attestait ([tricephale-circulation.md](../../../docs/reference/tricephale-circulation.md)).
+- **Tournée 2, urne `delivered`** : l'adjoint **ferme** l'issue après son dossier, en lot, après lecture G.9 ; sa lane figure dans `DELIVERED_URN_LANES` (`scripts/pick_idle_grain.py`), qui porte aussi la lane du secrétaire (Q167 b, #24884), et la fermeture est signée `myia-po-2025:CoursIA-2`.
 - **Mesure 7 j** : `[DONE][ADJOINT]` porte le compte de `[CLOSURE PREFLIGHT]` émis dans la journée et le compte d'issues fermées sur leur foi, par ai-01 et par l'adjoint, sur 7 j glissants.
 - **Dette d'Epic** : un `verdict: KEEP` sur un Epic nomme les PRs atomiques restantes dans le ledger `issue-debt`, pas dans le bloc de fermeture.
 - **Interdit** : poser un dossier `[CLOSURE PREFLIGHT]` sur une issue que l'adjoint a lui-même livrée. Une lane hors `QUALIFYING_LANES` (`scripts/check_adjoint_prevalidation.py`) rend `NO-DOSSIER`.
@@ -104,6 +104,8 @@ python scripts/coordination/ledger/debt_ledger.py reduce --ledger issue-debt \
   --events <journal-export.json> --state-dir <LOCALAPPDATA>\CoursIA\debt-ledgers
 ```
 
+- **Sous-commandes du CLI** : outre `init`, `append` et `reduce`, il déclare `spool`, `flush` (drain de l'outbox local, dry-run ; `--mark-posted` archive ce qui a été posté), `publish` (enveloppes locales vers la branche git du ledger, dry-run ; `--emit` publie) et `check_pending` (porte pré-lancement d'un charge GPU, ledger `gpu-reservation` seul).
+
 ## Émission de dossiers — garde-fous obligatoires
 
 Mesures et raisons : [détail](../../../docs/reference/coordinate-adjoint-detail.md#slim-29600-adj-emission).
@@ -130,7 +132,7 @@ Mesures et raisons : [détail](../../../docs/reference/coordinate-adjoint-detail
 - **Un seul chemin** : `python scripts/coordination/post_dossier.py --pr N --file dossier.md --lane <machine:workspace>` (rc 4 = refus, #18412), jamais un `gh api` à la main.
 - **Première ligne exacte** : `[ADJOINT PREFLIGHT]`, sans phrase devant ni suffixe entre les crochets ; un ajout va après `[/ADJOINT PREFLIGHT]`.
 - **Identité** : épingler `GH_TOKEN=$(gh auth token --user jsboige --hostname github.com)` avant tout POST de dossier ; jamais `gh auth switch`.
-- **Dossier posé EN DERNIER** : toute prose postée après le périme. Une observation neutre se poste **avant**, dans un commentaire séparé ; collée après le bloc, le gate ne la voit pas.
+- **Dossier posé EN DERNIER** : toute prose postée après le périme. Une observation neutre se poste **avant**, dans un commentaire séparé ; collée après le bloc, le gate ne la voit pas. Exceptions mesurées au gate : un commentaire des identités du coordinateur (`COORDINATOR_IDENTITIES` : `jsboige`, `myia-ai-01`, App `coursia-coord-ai01[bot]`) ne périme pas ; une review de ces identités ne périme que si elle porte un marqueur de réserve (#17039) ; les poses d'advisory des bots (`_BOT_MARKER_GUARDS` : PR-PATH-COLLISION, variation-genre-signals, gvar2-light-cap, trivial-diff-15740) sont neutralisées (#17818, #18637).
 - **Ordre** : attendre que la lane ait posé sa réécriture de body, et que le flux de bots ait atterri sur une PR qui vient de naître ; puis émettre et re-mesurer le gate. Après le POST, seul `errors=[]` vaut.
 - **Refus GraphQL** (`rate limit already exceeded`) : attendre le reset, puis **régénérer** le template.
 - **PR déjà attestée** : une mesure se poste en commentaire sous `jsboige` ou `myia-ai-01` sans ré-émettre ; B.0 l'évalue, donc la mesurer avant.
@@ -150,7 +152,7 @@ Mesures : [détail](../../../docs/reference/coordinate-adjoint-detail.md#slim-29
 - **Rouge venu de `main`** : avant de nommer une réparation, vérifier que le même check est rouge sur une PR sans rapport.
 - **Collision sémantique** entre PRs `MERGEABLE` : `git merge-tree --write-tree origin/main <tête>`, puis relire les cellules voisines dans l'arbre fusionné.
 - **Levée** : une phrase qui porte « avant merge » ou un autre `CONCERN_MARKERS` n'est pas créditée ; une mise à jour de réserve encore ouverte évite les `LIFT_MARKERS` (« levée », « résolu », « est clos », « dissipé », « Merged »).
-- **Un READY peut mourir sans geste de la lane** (`scripts/ci/update_stale_pr_branches.py`) : re-gater juste avant la synthèse, ne lister READY que ce qui rend encore 0.
+- **Un READY peut mourir sans geste de la lane** (`scripts/ci/update_stale_pr_branches.py`, câblé au quotidien par `.github/workflows/stale-pr-branches-sweep.yml`, qui gèle les PRs sous dossier READY #16924) : re-gater juste avant la synthèse, ne lister READY que ce qui rend encore 0.
 - **Rouge transitoire** : failure puis success à tête identique, log `::warning:: (echec gh -- quota/API ?)` → rejouer l'organe localement sur les mêmes entrées ; s'il passe, ne rien réparer.
 - **`PR gate` est un composite** : lire son log. `DWELL -- …` est un minuteur, `FAIL -- failing checks: <name> (failure)` un vrai échec ; `mergeStateStatus: BLOCKED` n'implique aucun défaut de substance.
 - **Tag `Grain:` hors première ligne** : verdict scindé, à lire au log du job ; c'est un déplacement de ligne, pas un défaut de contenu.

@@ -47,11 +47,11 @@
       reference: python
       sides:
         python:
-          cell: 4
+          cell: 3
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 3
+          cell: 2
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -62,11 +62,11 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 6
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -77,17 +77,32 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 12
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 9
+          cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 9 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c12_text
       description: "Sortie de la cellule 16 côté Python (cellule 12 côté Rust), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_text
+      description: "Sortie de la cellule 17 côté Python (cellule 13 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -100,21 +115,6 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c13_text
-      description: "Sortie de la cellule 17 côté Python (cellule 13 côté Rust), texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 17
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 13
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
           absent: "La cellule C# 13 diffère du texte Python (ligne 1 : « Homme | Femme (cote-H optimal) » contre « Incitativite de l'enchere au second prix » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c15_fig1
       description: "Ligne 1 du texte imprimé avec la figure de la cellule 19 côté Python (cellule 15 côté Rust)"
@@ -122,11 +122,11 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Simulation\\ :\\ Equivalence\\ des\\ revenus\\ \\(1er\\ prix\\ vs\\ 2nd\\ prix\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Simulation\\ :\\ Equivalence\\ des\\ revenus\\ \\(1er\\ prix\\ vs\\ 2nd\\ prix\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
@@ -137,11 +137,11 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resultats\\ sur\\ 10000\\ encheres\\ avec\\ 3\\ encherisseurs:)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resultats\\ sur\\ 10000\\ encheres\\ avec\\ 3\\ encherisseurs:)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
@@ -152,11 +152,11 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(1er\\ prix\\):\\ 49\\.92)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(1er\\ prix\\):\\ 49\\.92)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
@@ -167,11 +167,11 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(2nd\\ prix\\):\\ 50\\.01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ moyen\\ \\(2nd\\ prix\\):\\ 50\\.01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
@@ -182,11 +182,11 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Difference:\\ 0\\.09)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Difference:\\ 0\\.09)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
@@ -197,11 +197,11 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ theorique:\\ 50\\.00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 15
+          cell: 14
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Revenu\\ theorique:\\ 50\\.00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
@@ -212,11 +212,11 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 19
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -227,11 +227,11 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 21
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -242,11 +242,11 @@
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 26
+          cell: 25
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -257,11 +257,11 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 33
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 30
+          cell: 29
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -272,17 +272,32 @@
       reference: python
       sides:
         python:
-          cell: 39
+          cell: 38
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 35
+          cell: 34
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 35 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c38_text
       description: "Sortie de la cellule 42 côté Python (cellule 38 côté Rust), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c39_text
+      description: "Sortie de la cellule 43 côté Python (cellule 39 côté Rust), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
@@ -295,21 +310,6 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c39_text
-      description: "Sortie de la cellule 43 côté Python (cellule 39 côté Rust), texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 43
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 39
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 39 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c44_text
       description: "Sortie de la cellule 48 côté Python (cellule 44 côté Rust), texte identique au jumeau Python"
@@ -317,11 +317,11 @@
       reference: python
       sides:
         python:
-          cell: 48
+          cell: 47
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 44
+          cell: 43
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -332,11 +332,11 @@
       reference: python
       sides:
         python:
-          cell: 50
+          cell: 49
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 46
+          cell: 45
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -347,11 +347,11 @@
       reference: python
       sides:
         python:
-          cell: 54
+          cell: 53
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 50
+          cell: 49
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:

@@ -179,3 +179,24 @@ Sorties : les splits filtrés vont **hors dépôt** (`--out-dir` ; `train.csv` e
 gitignoré par politique d'artefacts, un split dérivé l'est aussi) ; seul le
 rapport agrégé (`--report`) est citable.
 
+
+## Évaluation hors invite sur les exemples de la taxonomie
+
+`taxonomy_examples_eval.py` (#10355) pose au modèle servi les 1 400 exemples de
+la taxonomie (français et anglais) et les 55 paires appariées, soit 2 910
+appels. Le modèle choisit entre les sept familles et « Aucun sophisme ».
+
+```bash
+python scripts/fallacy_detection/taxonomy_examples_eval.py \
+    --checkpoint <hors dépôt>/taxonomy_examples_checkpoint.jsonl \
+    --report MyIA.AI.Notebooks/GenAI/FallacyDetection/data/teacher/taxonomy_examples_report.json
+```
+
+La clé est lue dans `VLLM_API_KEY_MEDIUM`. Relancer la même commande reprend
+là où le checkpoint s'arrête ; `--report-only` recalcule le rapport sans appel.
+Le modèle servi raisonne même avec `enable_thinking=false` : sans
+`--reasoning-effort low` (valeur par défaut), une partie des réponses est
+coupée à `--max-tokens` et l'appel est compté en échec.
+
+Le rappel sur les exemples ne se lit pas seul : ils sont tous des sophismes. Le
+rapport le publie à côté du taux de signalement du bras négatif apparié.

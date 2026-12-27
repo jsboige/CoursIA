@@ -90,7 +90,7 @@ LEAN_DIR = (
 )
 REPO_ROOT = LEAN_DIR.parents[1]
 CHECKER = LEAN_DIR / "check_grothendieck_readme.py"
-DEFAULT_LAKE = REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck" / "grothendieck_lean"
+DEFAULT_LAKE = REPO_ROOT / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Grothendieck" / "grothendieck_lean"
 
 # In-process tests import the organ as a bare module; pytest's importlib
 # mode does not put the test's own directory on sys.path.

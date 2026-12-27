@@ -1,0 +1,13 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: e1b8dcae2aab87466900763bddcc926d5f0ce2c2
+csharp_sha: 58c04a5ca3da241533ce25f04db3d7ca71c8f1bd
+content_python_sha: 7b8b35e94ee9b371a908cf24c0444af07305b96fa97ee2c5ffdfcc7e79c085c2
+content_csharp_sha: 4db42ce6f42982b0df91b5494d5377c0e8e9e042d39577d5efc320809969fac2
+reason: 'Rescelage apres fusion d''origin/main (7ee22130b1) : le jumeau C# fusionne
+  est l''union du balayage output-only du bannier discovery .NET venu de main (#32507,
+  attestation 0003) et de la reecriture des chemins de la tranche Noeuds #29533 (cellules
+  markdown 0 et 33, attestation 0004) ; une seule sortie differant du cote de la branche
+  (cellule de code 1, bannier retire), aucune source changee ; cote Python inchange
+  (e1b8dcae).'
+audit_kind: manual

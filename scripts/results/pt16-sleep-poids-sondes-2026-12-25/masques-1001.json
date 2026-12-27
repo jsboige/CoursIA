@@ -1,0 +1,1142 @@
+{
+ "nature": "exploration sur graine pilote, aucun verdict",
+ "graine": 1001,
+ "bras": "sommeil",
+ "torch": "2.14.0+cu126",
+ "fils": 2,
+ "points": {
+  "T0": {
+   "etat": {
+    "tache0": {
+     "val": 0.996528,
+     "test_id": 0.986111
+    },
+    "tache1": {
+     "val": 0.239583,
+     "test_id": 0.21875
+    },
+    "tache2": {
+     "val": 0.25,
+     "test_id": 0.229167
+    },
+    "tache3": {
+     "val": 0.302083,
+     "test_id": 0.302083
+    }
+   }
+  },
+  "W1": {
+   "etat": {
+    "tache0": {
+     "val": 0.222222,
+     "test_id": 0.225694
+    },
+    "tache1": {
+     "val": 0.791667,
+     "test_id": 0.895833
+    },
+    "tache2": {
+     "val": 0.291667,
+     "test_id": 0.239583
+    },
+    "tache3": {
+     "val": 0.21875,
+     "test_id": 0.21875
+    }
+   },
+   "sans_rapide": {
+    "tache0": {
+     "val": 0.996528,
+     "test_id": 0.986111
+    },
+    "tache1": {
+     "val": 0.239583,
+     "test_id": 0.21875
+    },
+    "tache2": {
+     "val": 0.25,
+     "test_id": 0.229167
+    },
+    "tache3": {
+     "val": 0.302083,
+     "test_id": 0.302083
+    }
+   },
+   "rapide": {
+    "sur_entite": {
+     "tache0": {
+      "val": 0.302083,
+      "test_id": 0.3125
+     },
+     "tache1": {
+      "val": 0.208333,
+      "test_id": 0.28125
+     },
+     "tache2": {
+      "val": 0.197917,
+      "test_id": 0.25
+     },
+     "tache3": {
+      "val": 0.21875,
+      "test_id": 0.208333
+     }
+    },
+    "sur_valeur": {
+     "tache0": {
+      "val": 0.270833,
+      "test_id": 0.263889
+     },
+     "tache1": {
+      "val": 0.270833,
+      "test_id": 0.270833
+     },
+     "tache2": {
+      "val": 0.302083,
+      "test_id": 0.25
+     },
+     "tache3": {
+      "val": 0.333333,
+      "test_id": 0.375
+     }
+    },
+    "sur_autre": {
+     "tache0": {
+      "val": 0.680556,
+      "test_id": 0.670139
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.239583
+     },
+     "tache2": {
+      "val": 0.270833,
+      "test_id": 0.15625
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.3125
+     }
+    },
+    "sur_non_entite": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.197917
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.239583
+     },
+     "tache2": {
+      "val": 0.302083,
+      "test_id": 0.25
+     },
+     "tache3": {
+      "val": 0.208333,
+      "test_id": 0.291667
+     }
+    }
+   },
+   "amplitude_rapide": {
+    "tache0": {
+     "couche0_entite": 2.523011,
+     "couche0_valeur": 2.717909,
+     "couche0_autre": 2.454417,
+     "couche1_entite": 0.547584,
+     "couche1_valeur": 0.724195,
+     "couche1_autre": 0.541798
+    },
+    "tache1": {
+     "couche0_entite": 2.755372,
+     "couche0_valeur": 2.928931,
+     "couche0_autre": 2.463116,
+     "couche1_entite": 0.532102,
+     "couche1_valeur": 0.772162,
+     "couche1_autre": 0.553527
+    },
+    "tache2": {
+     "couche0_entite": 2.8571,
+     "couche0_valeur": 2.137614,
+     "couche0_autre": 2.463116,
+     "couche1_entite": 0.556203,
+     "couche1_valeur": 0.826138,
+     "couche1_autre": 0.541789
+    },
+    "tache3": {
+     "couche0_entite": 2.641194,
+     "couche0_valeur": 2.153046,
+     "couche0_autre": 2.463116,
+     "couche1_entite": 0.55632,
+     "couche1_valeur": 0.804685,
+     "couche1_autre": 0.549904
+    }
+   }
+  },
+  "S1": {
+   "etat": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.243056
+    },
+    "tache1": {
+     "val": 0.5,
+     "test_id": 0.541667
+    },
+    "tache2": {
+     "val": 0.3125,
+     "test_id": 0.302083
+    },
+    "tache3": {
+     "val": 0.270833,
+     "test_id": 0.291667
+    }
+   },
+   "sans_le_neuf": {
+    "tache0": {
+     "val": 0.996528,
+     "test_id": 0.986111
+    },
+    "tache1": {
+     "val": 0.239583,
+     "test_id": 0.21875
+    },
+    "tache2": {
+     "val": 0.25,
+     "test_id": 0.229167
+    },
+    "tache3": {
+     "val": 0.302083,
+     "test_id": 0.302083
+    }
+   },
+   "neuf_seul": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.243056
+    },
+    "tache1": {
+     "val": 0.5,
+     "test_id": 0.541667
+    },
+    "tache2": {
+     "val": 0.3125,
+     "test_id": 0.302083
+    },
+    "tache3": {
+     "val": 0.270833,
+     "test_id": 0.291667
+    }
+   },
+   "neuf": {
+    "sur_entite": {
+     "tache0": {
+      "val": 0.246528,
+      "test_id": 0.295139
+     },
+     "tache1": {
+      "val": 0.270833,
+      "test_id": 0.302083
+     },
+     "tache2": {
+      "val": 0.208333,
+      "test_id": 0.260417
+     },
+     "tache3": {
+      "val": 0.197917,
+      "test_id": 0.208333
+     }
+    },
+    "sur_valeur": {
+     "tache0": {
+      "val": 0.253472,
+      "test_id": 0.239583
+     },
+     "tache1": {
+      "val": 0.208333,
+      "test_id": 0.21875
+     },
+     "tache2": {
+      "val": 0.166667,
+      "test_id": 0.229167
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.270833
+     }
+    },
+    "sur_autre": {
+     "tache0": {
+      "val": 0.517361,
+      "test_id": 0.555556
+     },
+     "tache1": {
+      "val": 0.21875,
+      "test_id": 0.25
+     },
+     "tache2": {
+      "val": 0.25,
+      "test_id": 0.208333
+     },
+     "tache3": {
+      "val": 0.302083,
+      "test_id": 0.34375
+     }
+    },
+    "sur_non_entite": {
+     "tache0": {
+      "val": 0.267361,
+      "test_id": 0.256944
+     },
+     "tache1": {
+      "val": 0.270833,
+      "test_id": 0.322917
+     },
+     "tache2": {
+      "val": 0.260417,
+      "test_id": 0.3125
+     },
+     "tache3": {
+      "val": 0.3125,
+      "test_id": 0.3125
+     }
+    }
+   },
+   "amplitude_neuf": {
+    "tache0": {
+     "couche0_entite": 3.241191,
+     "couche0_valeur": 3.780258,
+     "couche0_autre": 3.799415,
+     "couche1_entite": 0.798523,
+     "couche1_valeur": 1.187104,
+     "couche1_autre": 1.080717
+    },
+    "tache1": {
+     "couche0_entite": 3.453162,
+     "couche0_valeur": 4.50065,
+     "couche0_autre": 3.83566,
+     "couche1_entite": 0.888301,
+     "couche1_valeur": 1.154942,
+     "couche1_autre": 0.943402
+    },
+    "tache2": {
+     "couche0_entite": 3.6479,
+     "couche0_valeur": 3.696634,
+     "couche0_autre": 3.83566,
+     "couche1_entite": 0.813949,
+     "couche1_valeur": 1.460521,
+     "couche1_autre": 1.03692
+    },
+    "tache3": {
+     "couche0_entite": 3.565311,
+     "couche0_valeur": 3.483183,
+     "couche0_autre": 3.83566,
+     "couche1_entite": 0.742274,
+     "couche1_valeur": 1.372559,
+     "couche1_autre": 0.944903
+    }
+   }
+  },
+  "W2": {
+   "etat": {
+    "tache0": {
+     "val": 0.260417,
+     "test_id": 0.329861
+    },
+    "tache1": {
+     "val": 0.302083,
+     "test_id": 0.322917
+    },
+    "tache2": {
+     "val": 0.739583,
+     "test_id": 0.635417
+    },
+    "tache3": {
+     "val": 0.28125,
+     "test_id": 0.239583
+    }
+   },
+   "sans_rapide": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.243056
+    },
+    "tache1": {
+     "val": 0.5,
+     "test_id": 0.541667
+    },
+    "tache2": {
+     "val": 0.3125,
+     "test_id": 0.302083
+    },
+    "tache3": {
+     "val": 0.270833,
+     "test_id": 0.291667
+    }
+   },
+   "rapide": {
+    "sur_entite": {
+     "tache0": {
+      "val": 0.225694,
+      "test_id": 0.215278
+     },
+     "tache1": {
+      "val": 0.21875,
+      "test_id": 0.395833
+     },
+     "tache2": {
+      "val": 0.260417,
+      "test_id": 0.333333
+     },
+     "tache3": {
+      "val": 0.260417,
+      "test_id": 0.25
+     }
+    },
+    "sur_valeur": {
+     "tache0": {
+      "val": 0.21875,
+      "test_id": 0.208333
+     },
+     "tache1": {
+      "val": 0.364583,
+      "test_id": 0.364583
+     },
+     "tache2": {
+      "val": 0.322917,
+      "test_id": 0.322917
+     },
+     "tache3": {
+      "val": 0.333333,
+      "test_id": 0.270833
+     }
+    },
+    "sur_autre": {
+     "tache0": {
+      "val": 0.246528,
+      "test_id": 0.319444
+     },
+     "tache1": {
+      "val": 0.34375,
+      "test_id": 0.4375
+     },
+     "tache2": {
+      "val": 0.239583,
+      "test_id": 0.260417
+     },
+     "tache3": {
+      "val": 0.197917,
+      "test_id": 0.322917
+     }
+    },
+    "sur_non_entite": {
+     "tache0": {
+      "val": 0.208333,
+      "test_id": 0.260417
+     },
+     "tache1": {
+      "val": 0.3125,
+      "test_id": 0.322917
+     },
+     "tache2": {
+      "val": 0.302083,
+      "test_id": 0.291667
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.260417
+     }
+    }
+   },
+   "amplitude_rapide": {
+    "tache0": {
+     "couche0_entite": 4.281043,
+     "couche0_valeur": 3.804198,
+     "couche0_autre": 3.460074,
+     "couche1_entite": 0.546336,
+     "couche1_valeur": 1.071977,
+     "couche1_autre": 0.80984
+    },
+    "tache1": {
+     "couche0_entite": 4.376137,
+     "couche0_valeur": 4.266021,
+     "couche0_autre": 3.370864,
+     "couche1_entite": 0.564248,
+     "couche1_valeur": 1.100034,
+     "couche1_autre": 0.738817
+    },
+    "tache2": {
+     "couche0_entite": 4.138141,
+     "couche0_valeur": 3.817712,
+     "couche0_autre": 3.370864,
+     "couche1_entite": 0.483202,
+     "couche1_valeur": 1.123386,
+     "couche1_autre": 0.760306
+    },
+    "tache3": {
+     "couche0_entite": 4.28993,
+     "couche0_valeur": 3.842151,
+     "couche0_autre": 3.370864,
+     "couche1_entite": 0.576102,
+     "couche1_valeur": 1.114756,
+     "couche1_autre": 0.736895
+    }
+   }
+  },
+  "S2": {
+   "etat": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.201389
+    },
+    "tache1": {
+     "val": 0.34375,
+     "test_id": 0.260417
+    },
+    "tache2": {
+     "val": 0.65625,
+     "test_id": 0.59375
+    },
+    "tache3": {
+     "val": 0.239583,
+     "test_id": 0.270833
+    }
+   },
+   "sans_le_neuf": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.243056
+    },
+    "tache1": {
+     "val": 0.5,
+     "test_id": 0.541667
+    },
+    "tache2": {
+     "val": 0.3125,
+     "test_id": 0.302083
+    },
+    "tache3": {
+     "val": 0.270833,
+     "test_id": 0.291667
+    }
+   },
+   "neuf_seul": {
+    "tache0": {
+     "val": 0.229167,
+     "test_id": 0.260417
+    },
+    "tache1": {
+     "val": 0.322917,
+     "test_id": 0.25
+    },
+    "tache2": {
+     "val": 0.364583,
+     "test_id": 0.291667
+    },
+    "tache3": {
+     "val": 0.229167,
+     "test_id": 0.28125
+    }
+   },
+   "neuf": {
+    "sur_entite": {
+     "tache0": {
+      "val": 0.21875,
+      "test_id": 0.197917
+     },
+     "tache1": {
+      "val": 0.354167,
+      "test_id": 0.416667
+     },
+     "tache2": {
+      "val": 0.260417,
+      "test_id": 0.28125
+     },
+     "tache3": {
+      "val": 0.260417,
+      "test_id": 0.333333
+     }
+    },
+    "sur_valeur": {
+     "tache0": {
+      "val": 0.222222,
+      "test_id": 0.225694
+     },
+     "tache1": {
+      "val": 0.416667,
+      "test_id": 0.458333
+     },
+     "tache2": {
+      "val": 0.395833,
+      "test_id": 0.291667
+     },
+     "tache3": {
+      "val": 0.270833,
+      "test_id": 0.239583
+     }
+    },
+    "sur_autre": {
+     "tache0": {
+      "val": 0.260417,
+      "test_id": 0.232639
+     },
+     "tache1": {
+      "val": 0.385417,
+      "test_id": 0.395833
+     },
+     "tache2": {
+      "val": 0.28125,
+      "test_id": 0.28125
+     },
+     "tache3": {
+      "val": 0.208333,
+      "test_id": 0.25
+     }
+    },
+    "sur_non_entite": {
+     "tache0": {
+      "val": 0.236111,
+      "test_id": 0.232639
+     },
+     "tache1": {
+      "val": 0.28125,
+      "test_id": 0.270833
+     },
+     "tache2": {
+      "val": 0.427083,
+      "test_id": 0.302083
+     },
+     "tache3": {
+      "val": 0.3125,
+      "test_id": 0.1875
+     }
+    }
+   },
+   "amplitude_neuf": {
+    "tache0": {
+     "couche0_entite": 2.738804,
+     "couche0_valeur": 2.94382,
+     "couche0_autre": 3.038824,
+     "couche1_entite": 0.536085,
+     "couche1_valeur": 1.002089,
+     "couche1_autre": 0.74019
+    },
+    "tache1": {
+     "couche0_entite": 2.717377,
+     "couche0_valeur": 2.918575,
+     "couche0_autre": 3.064928,
+     "couche1_entite": 0.566566,
+     "couche1_valeur": 0.834496,
+     "couche1_autre": 0.704625
+    },
+    "tache2": {
+     "couche0_entite": 2.506477,
+     "couche0_valeur": 2.906649,
+     "couche0_autre": 3.064928,
+     "couche1_entite": 0.535381,
+     "couche1_valeur": 0.93811,
+     "couche1_autre": 0.725422
+    },
+    "tache3": {
+     "couche0_entite": 2.561384,
+     "couche0_valeur": 2.676183,
+     "couche0_autre": 3.064928,
+     "couche1_entite": 0.545732,
+     "couche1_valeur": 0.895475,
+     "couche1_autre": 0.730207
+    }
+   }
+  },
+  "W3": {
+   "etat": {
+    "tache0": {
+     "val": 0.284722,
+     "test_id": 0.284722
+    },
+    "tache1": {
+     "val": 0.25,
+     "test_id": 0.364583
+    },
+    "tache2": {
+     "val": 0.375,
+     "test_id": 0.28125
+    },
+    "tache3": {
+     "val": 0.791667,
+     "test_id": 0.760417
+    }
+   },
+   "sans_rapide": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.201389
+    },
+    "tache1": {
+     "val": 0.34375,
+     "test_id": 0.260417
+    },
+    "tache2": {
+     "val": 0.65625,
+     "test_id": 0.59375
+    },
+    "tache3": {
+     "val": 0.239583,
+     "test_id": 0.270833
+    }
+   },
+   "rapide": {
+    "sur_entite": {
+     "tache0": {
+      "val": 0.204861,
+      "test_id": 0.270833
+     },
+     "tache1": {
+      "val": 0.270833,
+      "test_id": 0.28125
+     },
+     "tache2": {
+      "val": 0.239583,
+      "test_id": 0.302083
+     },
+     "tache3": {
+      "val": 0.291667,
+      "test_id": 0.302083
+     }
+    },
+    "sur_valeur": {
+     "tache0": {
+      "val": 0.180556,
+      "test_id": 0.263889
+     },
+     "tache1": {
+      "val": 0.239583,
+      "test_id": 0.322917
+     },
+     "tache2": {
+      "val": 0.4375,
+      "test_id": 0.28125
+     },
+     "tache3": {
+      "val": 0.291667,
+      "test_id": 0.270833
+     }
+    },
+    "sur_autre": {
+     "tache0": {
+      "val": 0.239583,
+      "test_id": 0.260417
+     },
+     "tache1": {
+      "val": 0.354167,
+      "test_id": 0.322917
+     },
+     "tache2": {
+      "val": 0.385417,
+      "test_id": 0.3125
+     },
+     "tache3": {
+      "val": 0.239583,
+      "test_id": 0.239583
+     }
+    },
+    "sur_non_entite": {
+     "tache0": {
+      "val": 0.253472,
+      "test_id": 0.284722
+     },
+     "tache1": {
+      "val": 0.333333,
+      "test_id": 0.28125
+     },
+     "tache2": {
+      "val": 0.364583,
+      "test_id": 0.291667
+     },
+     "tache3": {
+      "val": 0.260417,
+      "test_id": 0.260417
+     }
+    }
+   },
+   "amplitude_rapide": {
+    "tache0": {
+     "couche0_entite": 5.951441,
+     "couche0_valeur": 5.085489,
+     "couche0_autre": 4.459614,
+     "couche1_entite": 1.148234,
+     "couche1_valeur": 1.38496,
+     "couche1_autre": 1.210746
+    },
+    "tache1": {
+     "couche0_entite": 6.579627,
+     "couche0_valeur": 6.135151,
+     "couche0_autre": 4.363739,
+     "couche1_entite": 1.204025,
+     "couche1_valeur": 1.253167,
+     "couche1_autre": 1.264012
+    },
+    "tache2": {
+     "couche0_entite": 6.490597,
+     "couche0_valeur": 4.856824,
+     "couche0_autre": 4.363739,
+     "couche1_entite": 1.187443,
+     "couche1_valeur": 1.368798,
+     "couche1_autre": 1.278629
+    },
+    "tache3": {
+     "couche0_entite": 5.879967,
+     "couche0_valeur": 5.234265,
+     "couche0_autre": 4.363739,
+     "couche1_entite": 1.150987,
+     "couche1_valeur": 1.397931,
+     "couche1_autre": 1.292738
+    }
+   }
+  },
+  "S3": {
+   "etat": {
+    "tache0": {
+     "val": 0.215278,
+     "test_id": 0.270833
+    },
+    "tache1": {
+     "val": 0.354167,
+     "test_id": 0.260417
+    },
+    "tache2": {
+     "val": 0.3125,
+     "test_id": 0.291667
+    },
+    "tache3": {
+     "val": 0.666667,
+     "test_id": 0.645833
+    }
+   },
+   "sans_le_neuf": {
+    "tache0": {
+     "val": 0.232639,
+     "test_id": 0.201389
+    },
+    "tache1": {
+     "val": 0.34375,
+     "test_id": 0.260417
+    },
+    "tache2": {
+     "val": 0.65625,
+     "test_id": 0.59375
+    },
+    "tache3": {
+     "val": 0.239583,
+     "test_id": 0.270833
+    }
+   },
+   "neuf_seul": {
+    "tache0": {
+     "val": 0.267361,
+     "test_id": 0.232639
+    },
+    "tache1": {
+     "val": 0.21875,
+     "test_id": 0.3125
+    },
+    "tache2": {
+     "val": 0.291667,
+     "test_id": 0.25
+    },
+    "tache3": {
+     "val": 0.229167,
+     "test_id": 0.229167
+    }
+   },
+   "neuf": {
+    "sur_entite": {
+     "tache0": {
+      "val": 0.232639,
+      "test_id": 0.253472
+     },
+     "tache1": {
+      "val": 0.291667,
+      "test_id": 0.28125
+     },
+     "tache2": {
+      "val": 0.375,
+      "test_id": 0.3125
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.3125
+     }
+    },
+    "sur_valeur": {
+     "tache0": {
+      "val": 0.225694,
+      "test_id": 0.204861
+     },
+     "tache1": {
+      "val": 0.322917,
+      "test_id": 0.21875
+     },
+     "tache2": {
+      "val": 0.385417,
+      "test_id": 0.34375
+     },
+     "tache3": {
+      "val": 0.34375,
+      "test_id": 0.291667
+     }
+    },
+    "sur_autre": {
+     "tache0": {
+      "val": 0.270833,
+      "test_id": 0.194444
+     },
+     "tache1": {
+      "val": 0.28125,
+      "test_id": 0.302083
+     },
+     "tache2": {
+      "val": 0.375,
+      "test_id": 0.416667
+     },
+     "tache3": {
+      "val": 0.28125,
+      "test_id": 0.229167
+     }
+    },
+    "sur_non_entite": {
+     "tache0": {
+      "val": 0.215278,
+      "test_id": 0.184028
+     },
+     "tache1": {
+      "val": 0.354167,
+      "test_id": 0.322917
+     },
+     "tache2": {
+      "val": 0.302083,
+      "test_id": 0.291667
+     },
+     "tache3": {
+      "val": 0.395833,
+      "test_id": 0.34375
+     }
+    }
+   },
+   "amplitude_neuf": {
+    "tache0": {
+     "couche0_entite": 3.014536,
+     "couche0_valeur": 4.025136,
+     "couche0_autre": 3.602472,
+     "couche1_entite": 0.469691,
+     "couche1_valeur": 0.759001,
+     "couche1_autre": 0.616554
+    },
+    "tache1": {
+     "couche0_entite": 2.910922,
+     "couche0_valeur": 5.002481,
+     "couche0_autre": 3.562055,
+     "couche1_entite": 0.438684,
+     "couche1_valeur": 0.806126,
+     "couche1_autre": 0.597087
+    },
+    "tache2": {
+     "couche0_entite": 3.067926,
+     "couche0_valeur": 3.842075,
+     "couche0_autre": 3.562055,
+     "couche1_entite": 0.466444,
+     "couche1_valeur": 0.871114,
+     "couche1_autre": 0.605366
+    },
+    "tache3": {
+     "couche0_entite": 2.930884,
+     "couche0_valeur": 4.162783,
+     "couche0_autre": 3.562055,
+     "couche1_entite": 0.433438,
+     "couche1_valeur": 0.835677,
+     "couche1_autre": 0.608914
+    }
+   }
+  }
+ },
+ "controles": {
+  "C-a": [
+   true,
+   true,
+   true
+  ],
+  "C-b": [
+   true,
+   true,
+   true
+  ],
+  "C-c": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "C-d": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "C-e": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "sous_ensembles_S3": {
+  "aucun": {
+   "tache0": {
+    "val": 0.996528,
+    "test_id": 0.986111
+   },
+   "tache1": {
+    "val": 0.239583,
+    "test_id": 0.21875
+   },
+   "tache2": {
+    "val": 0.25,
+    "test_id": 0.229167
+   },
+   "tache3": {
+    "val": 0.302083,
+    "test_id": 0.302083
+   }
+  },
+  "0": {
+   "tache0": {
+    "val": 0.232639,
+    "test_id": 0.243056
+   },
+   "tache1": {
+    "val": 0.5,
+    "test_id": 0.541667
+   },
+   "tache2": {
+    "val": 0.3125,
+    "test_id": 0.302083
+   },
+   "tache3": {
+    "val": 0.270833,
+    "test_id": 0.291667
+   }
+  },
+  "1": {
+   "tache0": {
+    "val": 0.229167,
+    "test_id": 0.260417
+   },
+   "tache1": {
+    "val": 0.322917,
+    "test_id": 0.25
+   },
+   "tache2": {
+    "val": 0.364583,
+    "test_id": 0.291667
+   },
+   "tache3": {
+    "val": 0.229167,
+    "test_id": 0.28125
+   }
+  },
+  "2": {
+   "tache0": {
+    "val": 0.267361,
+    "test_id": 0.232639
+   },
+   "tache1": {
+    "val": 0.21875,
+    "test_id": 0.3125
+   },
+   "tache2": {
+    "val": 0.291667,
+    "test_id": 0.25
+   },
+   "tache3": {
+    "val": 0.229167,
+    "test_id": 0.229167
+   }
+  },
+  "0,1": {
+   "tache0": {
+    "val": 0.232639,
+    "test_id": 0.201389
+   },
+   "tache1": {
+    "val": 0.34375,
+    "test_id": 0.260417
+   },
+   "tache2": {
+    "val": 0.65625,
+    "test_id": 0.59375
+   },
+   "tache3": {
+    "val": 0.239583,
+    "test_id": 0.270833
+   }
+  },
+  "0,2": {
+   "tache0": {
+    "val": 0.197917,
+    "test_id": 0.253472
+   },
+   "tache1": {
+    "val": 0.302083,
+    "test_id": 0.3125
+   },
+   "tache2": {
+    "val": 0.229167,
+    "test_id": 0.208333
+   },
+   "tache3": {
+    "val": 0.375,
+    "test_id": 0.40625
+   }
+  },
+  "1,2": {
+   "tache0": {
+    "val": 0.204861,
+    "test_id": 0.236111
+   },
+   "tache1": {
+    "val": 0.322917,
+    "test_id": 0.260417
+   },
+   "tache2": {
+    "val": 0.260417,
+    "test_id": 0.28125
+   },
+   "tache3": {
+    "val": 0.28125,
+    "test_id": 0.260417
+   }
+  },
+  "0,1,2": {
+   "tache0": {
+    "val": 0.215278,
+    "test_id": 0.270833
+   },
+   "tache1": {
+    "val": 0.354167,
+    "test_id": 0.260417
+   },
+   "tache2": {
+    "val": 0.3125,
+    "test_id": 0.291667
+   },
+   "tache3": {
+    "val": 0.666667,
+    "test_id": 0.645833
+   }
+  }
+ },
+ "controles_tous_vrais": true
+}

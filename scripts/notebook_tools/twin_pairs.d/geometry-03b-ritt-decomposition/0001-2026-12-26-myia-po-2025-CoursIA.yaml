@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2025:CoursIA
+python_sha: b838150d0f5117f1ee68ccf5b1484c9d86c720a3
+csharp_sha: a8e3c7aaa39efcef8d78108c5e67943fbfb6545e
+content_python_sha: b2267ca6ef8993ac42e1758de60ad2b6df355e8bdab7c651d2671985fe2ab0eb
+content_csharp_sha: 0fc615eaf0d0ae40e556d77a37c7cd0c4923b9a497cdee6c9d726fa1fb1bcccd
+reason: 'Lecture des calculs et sorties des deux carnets : meme encodage, chaines,
+  facteurs, temoins et graine 7 ; pont Python.NET, presentation condensee et annexe
+  formelle non recopiee.'
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2027:CoursIA
+python_sha: 1dd663d6aafeb779ee2d2a1ba5ea1d6b78e9f056
+csharp_sha: 868082ee9c5a0b9bfc5f83048f7d9c3ac7616894
+content_python_sha: 3bb78fdbf8bf24a11af1c8c8b50f720cac71b376363bcc55e6147e05d14f23fc
+content_csharp_sha: 28c3f7e5535677fa1c24b26fb5f54259ac522fe95bed2a7a13c4adde033ccfd4
+reason: 'Liens de remontee #19297 : la ligne de navigation existante recoit un segment
+  vers le README de la serie Search, cote Python comme cote C# ; le carnet Rust recoit
+  le meme segment ; aucune cellule de code touchee, aucune sortie modifiee.'
+audit_kind: manual

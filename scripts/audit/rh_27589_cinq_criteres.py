@@ -185,7 +185,7 @@ def verifier_archive(source: dict[str, Any], gisement: Path) -> dict[str, Any]:
 
 def mesure_lac(racine: Path) -> dict[str, Any]:
     """Fichiers .lean du lac : ``sorry``, axiomes declares, lignes, empreintes."""
-    lac = racine / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck" / "gkdim_lean"
+    lac = racine / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Grothendieck" / "gkdim_lean"
     if not lac.is_dir():
         raise RuntimeError(f"lac introuvable : {lac}")
 
@@ -224,7 +224,7 @@ def mesure_carnet_lean(racine: Path) -> dict[str, Any]:
     On lit le carnet tel qu'il est dans l'arbre : la preuve publiee par le
     depot, et non une affirmation de ce script.
     """
-    carnet = racine / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck" / "GROTH-07-Capacity-Lean.ipynb"
+    carnet = racine / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Grothendieck" / "GROTH-07-Capacity-Lean.ipynb"
     if not carnet.is_file():
         raise RuntimeError(f"carnet Lean introuvable : {carnet}")
     contenu = json.loads(carnet.read_text(encoding="utf-8"))
@@ -292,7 +292,7 @@ def statuts_locaux(mesure_lac_: dict[str, Any], mesure_lean: dict[str, Any],
 
 def compiler(racine: Path, gisement: Path) -> dict[str, Any]:
     """Assemble le rapport complet : sources verifiees + compagnon mesure."""
-    lac = racine / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "Grothendieck" / "gkdim_lean"
+    lac = racine / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Mathematiques" / "Grothendieck" / "gkdim_lean"
     en_tete = (lac / "GKdim" / "Core.lean").read_text(encoding="utf-8", errors="replace")[:1500]
     hors_perimetre = ("ne formalise pas" in en_tete) and ("Smoktunowicz" in en_tete)
     mesure = mesure_lac(racine)

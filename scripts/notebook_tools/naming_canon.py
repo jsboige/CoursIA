@@ -130,6 +130,9 @@ SERIES_NUM_RE = re.compile(
 
 _IPYNB_RE = re.compile(r"\.ipynb$", re.I)
 
+# Accretion C# « from scratch » d'un carnet parent (#34786).
+_FROM_SCRATCH_CSHARP_RE = re.compile(r"-from-scratch-csharp$", re.I)
+
 
 @dataclass(frozen=True)
 class NotebookName:
@@ -160,6 +163,34 @@ def strip_lang(filename: str) -> str:
         if low.endswith(suf):
             return stem[: -len(suf)]
     return stem
+
+
+def strip_all_langs(filename: str) -> str:
+    """Nom sans AUCUN de ses suffixes de langue (`-Lean-Python`, `-Python_en`)."""
+    stem = _IPYNB_RE.sub("", filename)
+    while True:
+        shorter = strip_lang(stem)
+        if shorter == stem:
+            return stem
+        stem = shorter
+
+
+def is_from_scratch_accretion(a: str, b: str) -> bool:
+    """L'un des deux noms est-il l'accretion C# « from scratch » de l'autre ?
+
+    La forme est celle de docs/reference/dotnet-ecosystem-map.md (§ Accretion
+    « from scratch ») : `<nom du carnet parent>-From-Scratch-CSharp.ipynb`, range
+    derriere le parent et donc sur SA position. Les deux conditions sont exactes :
+    le suffixe est terminal, et ce qui le precede est le nom du parent, langues
+    retirees. Un sujet different, ou un `-From-Scratch` sans `-CSharp` (l'incident
+    fondateur #12753 : `3.1-Retropropagation` contre
+    `3.1-Retropropagation-From-Scratch`), reste une collision.
+    """
+    stems = [_IPYNB_RE.sub("", n) for n in (a, b)]
+    heads = [_FROM_SCRATCH_CSHARP_RE.sub("", s) for s in stems]
+    if (heads[0] == stems[0]) == (heads[1] == stems[1]):
+        return False  # aucune des deux n'est une accretion, ou les deux le sont
+    return strip_all_langs(heads[0]).lower() == strip_all_langs(heads[1]).lower()
 
 
 def index_key(filename: str) -> str | None:

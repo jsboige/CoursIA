@@ -11,7 +11,7 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS))
-import query_curriculum as reader
+from curriculum import query_curriculum as reader
 from generate_curriculum_rdf import validate_graph
 
 

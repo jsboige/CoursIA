@@ -22,7 +22,7 @@ import pytest
 SCRIPT_DIR = Path(__file__).resolve().parent.parent  # scripts/notebook_tools/
 sys.path.insert(0, str(SCRIPT_DIR))
 
-import pip_leak_delta  # noqa: E402
+from dependances import pip_leak_delta  # noqa: E402
 
 
 def _audit(nb_specs):
