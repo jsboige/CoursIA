@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2023:CoursIA-2
+python_sha: ac676859d307d6be377b344467a15fd149bbbbfe
+csharp_sha: 89cf35840a9d165fa547f4edb6cb6bb028a32f4d
+content_python_sha: 52a5892533db5d413061d2e64557197993e5e9ecb446a960df8796d55c0791c4
+content_csharp_sha: 39612c4eec98b259a13b19b5e27f54e7a111bfe1dda73939aeeda13d548855f6
+rust_sha: 56dff4acb49d9469fe8c2e5bad1803d4defcfac1
+content_rust_sha: 41bc5c791b9c6fb78db33d53a427a2f69fcc15a37507cc686883a0f32c82783e
+reason: 'Re-attestation after a citation-only correction in C# cell 1: the notebook
+  registry link now points to the mirrored descriptor. The paired Python and Rust
+  notebooks are unchanged; the C# fingerprint reports zero changes to cells, code,
+  outputs, exercises, or structure. The pair descriptor and both notebook references
+  were read firsthand; no pedagogical or computational content changed.'
+audit_kind: manual
