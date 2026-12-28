@@ -16,6 +16,7 @@ from query_curriculum import (
     notebooks_by_resource,
     notebooks_requiring,
     path_for,
+    show_notebook,
     validate_prerequisite_acyclicity,
 )
 
@@ -51,6 +52,14 @@ def test_query_filters_use_exported_graph(curriculum_graph):
     assert path_for(curriculum_graph, "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs.ipynb") == [
         "SymbolicAI", "SemanticWeb", "Knowledge graphs"
     ]
+
+
+def test_show_notebook_displays_comparable_duration_minutes(curriculum_graph):
+    details = show_notebook(
+        curriculum_graph,
+        "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs.ipynb",
+    )
+    assert "Durée estimée : 45min (45 min)" in details
 
 
 def test_unknown_notebook_uri_is_rejected(curriculum_graph):

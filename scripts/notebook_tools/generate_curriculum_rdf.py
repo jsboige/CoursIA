@@ -12,15 +12,15 @@ graphe servi (#27635) par l'organe existant `curriculum_taxonomy.build_graph`.
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import quote
 
-from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
-from rdflib.namespace import DCTERMS, SKOS
-from pyshacl import validate
-
 import curriculum_taxonomy
+from pyshacl import validate
+from rdflib import RDF, RDFS, Graph, Literal, Namespace, URIRef
+from rdflib.namespace import DCTERMS, SKOS, XSD
 
 
 VOCAB = Namespace("https://github.com/jsboige/CoursIA/vocab/cursus#")
@@ -66,6 +66,34 @@ def _subseries_levels(entry: dict) -> list[str]:
     return []
 
 
+def _duration_minutes(value: str, path: str) -> int:
+    """Convertit une durée du catalogue en minutes, en préservant son libellé.
+
+    Une durée suffixée par « + » est convertie en borne inférieure : le
+    catalogue conserve par exemple « 2h+ » et la propriété numérique porte 120.
+    """
+    match = re.fullmatch(
+        r"(?:(?P<hours>\d+)h(?P<minutes>\d{1,2})?(?P<plus>\+)?|"
+        r"(?P<minutes_only>\d+)\s*min)",
+        value.strip(),
+        flags=re.IGNORECASE,
+    )
+    if match is None:
+        raise ValueError(f"{path}: durée estimée non reconnue : {value!r}")
+
+    if match.group("minutes_only") is not None:
+        minutes = int(match.group("minutes_only"))
+    else:
+        hours = int(match.group("hours"))
+        remainder = int(match.group("minutes") or 0)
+        if remainder >= 60:
+            raise ValueError(f"{path}: minutes hors plage dans la durée : {value!r}")
+        minutes = hours * 60 + remainder
+    if minutes <= 0:
+        raise ValueError(f"{path}: durée estimée doit être positive : {value!r}")
+    return minutes
+
+
 def build_graph(entries: list[dict]) -> Graph:
     """Convertit les champs présents du catalogue en ressources RDF."""
     graph = Graph()
@@ -109,7 +137,15 @@ def build_graph(entries: list[dict]) -> Graph:
         ):
             value = entry.get(field)
             if isinstance(value, str) and value.strip():
-                graph.add((notebook, predicate, Literal(value.strip(), lang="fr")))
+                cleaned = value.strip()
+                graph.add((notebook, predicate, Literal(cleaned, lang="fr")))
+                if field == "duree_estimee":
+                    minutes = _duration_minutes(cleaned, path)
+                    graph.add((
+                        notebook,
+                        VOCAB.estimatedDurationMinutes,
+                        Literal(minutes, datatype=XSD.integer),
+                    ))
             elif value is not None and not isinstance(value, str):
                 raise ValueError(f"{path}: {field} doit être une chaîne non vide")
 

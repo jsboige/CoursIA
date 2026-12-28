@@ -27,6 +27,11 @@ cursus:NotebookShape a sh:NodeShape ;
     sh:property [ sh:path cursus:dimensionRecherche ; sh:maxCount 1 ; sh:datatype xsd:string ;
         sh:in ( "R0" "R1" "R2" "R3" ) ] .
 
+cursus:EstimatedDurationShape a sh:NodeShape ;
+    sh:targetSubjectsOf cursus:estimatedDuration ;
+    sh:property [ sh:path cursus:estimatedDurationMinutes ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 1 ] .
+
 cursus:SeriesShape a sh:NodeShape ;
     sh:targetClass cursus:Series ;
     sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ] .

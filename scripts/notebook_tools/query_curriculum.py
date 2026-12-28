@@ -209,9 +209,16 @@ def show_notebook(graph: Graph, path: str) -> list[str]:
             required = _boolean_value(value, predicate)
             lines.append(f"Nécessite {RESOURCE_LABELS[name]} : {'oui' if required else 'non'}")
     duration = graph.value(notebook, VOCAB.estimatedDuration)
+    duration_minutes = graph.value(notebook, VOCAB.estimatedDurationMinutes)
     status = graph.value(notebook, VOCAB.status)
     if duration is not None:
-        lines.append(f"Durée estimée : {duration}")
+        if duration_minutes is None:
+            suffix = ""
+        elif str(duration).endswith("+"):
+            suffix = f" (au moins {duration_minutes} min)"
+        else:
+            suffix = f" ({duration_minutes} min)"
+        lines.append(f"Durée estimée : {duration}{suffix}")
     if status is not None:
         lines.append(f"Statut : {status}")
     prerequisites = sorted(
