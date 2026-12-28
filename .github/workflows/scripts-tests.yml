@@ -1113,10 +1113,11 @@ jobs:
             scripts/tts_verification/test_mos_protocol.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_trueskill_notebook_endpoint.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py \
-            MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
+            MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/PythonDonnees/tests \
             MyIA.AI.Notebooks/ML/Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
+            MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_qwen_tts_client.py \
