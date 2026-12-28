@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 00d4f756da4d55f4e19b89947474da8aeef0873f
+csharp_sha: 2b3405672365891eab48019ecf2cc99fa8f03e0d
+content_python_sha: 4a0f2caea8916702244e7fa59ee50b2cf31429a992be9430bef4e81be226215e
+content_csharp_sha: 59feda010b6b7771440959bbc604ca0426ad2728a1e33c451d3b5c57c7b6aee8
+reason: 'Re-attestation apres reecriture markdown des references publiques : les carnets
+  de la paire ne contiennent plus aucune mention de gisement ni de copie archivee,
+  seules les adresses publiques citees en References subsistent.'
+audit_kind: manual
