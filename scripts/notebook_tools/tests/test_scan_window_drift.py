@@ -93,7 +93,7 @@ def test_drift_form_now_assignment(tmp_path):
 def test_now_in_print_is_not_a_bound(tmp_path):
     """now() dans un en-tete de log print() n'est PAS une borne -> pas forme N.
 
-    FP guard (QC-Py-40/41, #10230) : la forme N discrimine par CONTEXTE
+    FP guard (QC-Py-27b/27c, #10230) : la forme N discrimine par CONTEXTE
     (affectation d'une borne ou arg de history), pas par le pattern now() seul.
     """
     p = _write(tmp_path, [

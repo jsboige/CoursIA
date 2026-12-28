@@ -311,7 +311,7 @@ class TestMappingGrammarOnBasename(unittest.TestCase):
         canon. `STEM_RE` lit le prefixe du canon partage, pas un token unique :
         le token unique annoncait les 70 cibles QC-Py « hors grammaire »."""
         for name in ("QC-Py-01-Setup-Python.ipynb",
-                     "QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb",
+                     "QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb",
                      "QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb",
                      "QC-Py-Cloud-03b-RiskParity-Composite-Python.ipynb",
                      "QC-Py-Outils-01-Dataset-Workflow-Python.ipynb"):
