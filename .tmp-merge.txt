@@ -1,0 +1,6 @@
+Auto-merging MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb
+CONFLICT (content): Merge conflict in MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb
+Auto-merging MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb
+CONFLICT (content): Merge conflict in MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb
+Automatic merge failed; fix conflicts and then commit the result.
+exit=1
