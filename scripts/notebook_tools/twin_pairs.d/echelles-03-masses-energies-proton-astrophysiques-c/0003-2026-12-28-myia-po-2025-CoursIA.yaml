@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 15da772a5e4004e5d6c67282696dd2a69ab45d8e
+csharp_sha: 78d2e26da0f660de0e1a68c13356dc1eb0940a4a
+content_python_sha: af57dcb1e30bb0b46b39eefb2bb5af487b2c7fac6e26b614459eb0032b5aa28a
+content_csharp_sha: 46fa4ae5a3c8d1e375c44cb4b448fc9785e7410ca6c44848862edd41e9c1fcf5
+reason: 'Le cote Python a recu des paragraphes d''interpretation : ils commentent
+  des sorties deja calculees et n''ajoutent ni valeur, ni exercice, ni assertion.
+  Le cote C# n''a pas bouge. La parite de fond - memes exercices, memes valeurs, memes
+  refus - est preservee ; l''ecart porte sur la densite pedagogique du seul cote Python.'
+audit_kind: manual
