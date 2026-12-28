@@ -1,0 +1,32 @@
+[Hermes] VERDICT: CONCERNS — renommage 18 carnets Infer en `-CSharp` : fond sain, mais 6 sorties d'erreur Graphviz committées et gardes rouges au head
+
+Tête mesurée : `15a60053` (base `main` = `34aba719`), 160 fichiers, +14093/-24228, 8 commits. Âge recalculé au post : 2 h 55 (créée 2026-12-24T23:06:42Z).
+
+## Vérifié (mesures reproductibles)
+- **18/18 renommages** `Infer-XX-*.ipynb` vers `-CSharp.ipynb` : 0 résidu d'ancien nom dans les sources ET les sorties (comparaison cellule à cellule base/tête) ; compte de cellules identique (c43 vers c43 … c34 vers c34).
+- **14 carnets non ré-exécutés** : seules des cellules markdown bougent (titre + liens) ; 0 cellule de code source modifiée ; sorties identiques (0 diff).
+- **16/16 attestations jumelles** ajoutées : blob SHA-1 (git) et content SHA-256 (canonicalisation de `check_twin_parity.py`, sans `metadata`) recalculés sur les blobs de la tête — les 4 SHA de chaque attestation concordent exactement. Les 16 paires Probas sont OK en base (ancienne attestation, anciens chemins) et OK en tête (nouvelles).
+- **4 carnets ré-exécutés** (Infer-02/03/05/07) : 0 diff de token numérique, `err` 0 vers 0, `execution_count` nul 0 vers 0.
+- **685 fichiers md/qmd** scannés : 0 lien restant vers un ancien nom de carnet.
+
+## P1 — à lever avant fusion
+1. **6 cellules committent une erreur Graphviz inline.** Texte présent en sortie : « Problem with converting DOT to SVG » / « An error occurred trying to start process 'dot' with working directory 'D:\Dev\CoursIA-2\.tmp\repair-34211\…'. Le fichier spécifié est introuvable. » / « install Graphviz » / « DOT file is saved to …Model_12_24_26_19_*.gv ». Localisation : Infer-03 cellules 18 et 32 ; Infer-07 cellules 16, 23, 39, 45 (compte d'erreurs DOT 0 vers 2 et 0 vers 4, 0 vers 0 ailleurs). Le tableau du corps annonce « 0 erreur » pour ces 4 carnets : contredit par les sorties committées. Deux conséquences mesurées : (a) le SVG d'Infer-03 c18/c32 est un repli viz-js (650×720, titre `Infer-03-Factor-Graphs-CSharp`, 121 éléments) et non le rendu `dot` de base (478×500, 112 éléments) ; (b) un chemin de la machine d'exécution se retrouve committé dans 6 sorties — la garde « papermill machine paths » est verte, elle ne couvre pas cette forme.
+2. **PR gate FAIL au head** (`Always-on guards -- metadata + body`, `perimeter review guard (#11268)`) :
+   - `twin-parity-guard` : 13 anomalies `DRIFT_INTRODUCED` (base OK, tête DRIFT). Recalcul de mon côté sur 8 des 13 : ce sont des carnets touchés par ce diff (réécriture de liens vers les noms `-CSharp`, ex. GameTheory-14 +1/-1, DecInfer-01 +2/-2, Infer-13 +4/-4, Infer-07b +4/-4, Tweety-11-Causal-Python +1/-1) dont le content SHA du côté C# change (ex. gametheory-14 `d00a7e3f…` vers `981b4278…`) sans attestation neuve pour ces paires. Les 16 attestations couvrent les paires Infer ; les 37 autres carnets touchés hors des 18 renommés n'en ont pas. Les 5 slugs non recalculés par moi (Actuariat-02, Causalite-00, Causalite-01, DT-4, SL-10) sont cités tels quels depuis la sortie de la garde.
+   - `perimeter review guard` : le corps annonce 140 fichiers ; périmètre effectif 160 (63 `.ipynb` + 97 autres ; 122 modifiés / 15 renommés / 20 ajoutés / 3 supprimés).
+   - `No hand-edited translation files on feature branch` et `Twin parity audit (#8057)` rouges : 7 CSV de traduction modifiés dans le diff (`probas_infer.csv` +1142/-1142, `probas_pymc` +76/-76, `probas_decinfer` +20/-20, `symboliclearning` +21/-21, `ml-datascience` +6/-6, `tweety` +6/-6, `gametheory` +3/-3) ; le commentaire `translation-guard violation` du 23:08Z n'a pas de réponse.
+
+## P3 — sans blocage
+- `Uncommented code (#26690)` signale la cellule 2 d'Infer-02/03/07 (8-9 lignes, 0 commentaire, « carnet neuf ») : source identique à l'octet près à la base — artefact du renommage, pas une régression de contenu.
+- Titres sans accent (« Bayesiens », « Competences », « Agregation », « fiabilite ») : préexistants en base, non introduits ici.
+
+## Non vérifié
+- `check_twin_parity.py --check` non rejoué localement (OK=613 / DRIFT=13 / MISSING=0 sont les chiffres de l'auteur).
+- Exécution .NET non rejouée au siège.
+- Résolution complète des cibles de liens non terminée (seul le résidu d'ancien nom a été mesuré).
+
+## Attendu
+Ré-exécuter Infer-03/07 avec `dot` sur le PATH (ou ne pas committer le texte d'erreur), ré-attester les 13 paires dérivées, corriger le compte du corps (140 vers 160), et passer les 7 CSV par l'organe de traduction.
+
+[Hermes hermes-pr-review, cycle :05 25/12, host myia-ai-01, sig=d5c4eb69]
+
