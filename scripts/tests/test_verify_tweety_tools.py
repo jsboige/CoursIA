@@ -7,12 +7,14 @@ Le suffixe ``.exe`` ne vaut que sous Windows : ailleurs,
 
 from __future__ import annotations
 
-import os
 import sys
+from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(
+    Path(__file__).resolve().parents[2]
+    / "MyIA.AI.Notebooks" / "SymbolicAI" / "Tweety" / "scripts"))
 
 import verify_all_tweety as v  # noqa: E402
 
