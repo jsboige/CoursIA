@@ -1,4 +1,4 @@
-"""Témoins de premier passage et d'occupation finale."""
+"""Témoins de premier passage, d'occupation et de maintien."""
 
 import numpy as np
 import pytest
@@ -46,3 +46,30 @@ def test_invalid_inputs(trajectories: object, anchor: object, radius: float) -> 
 def test_non_boolean_initial_option_rejected() -> None:
     with pytest.raises(TypeError):
         measure_returns([[[0.0]]], [0.0], 0.0, include_initial=1)
+
+
+def test_maintained_drops_a_trajectory_at_its_first_exit() -> None:
+    trajectories = [
+        [[1.0], [0.0], [1.0], [0.0]],
+        [[1.0], [1.0], [0.0], [0.0]],
+        [[1.0], [1.0], [1.0], [1.0]],
+    ]
+    result = measure_returns(trajectories, [0.0], 0.1, include_initial=False)
+    np.testing.assert_allclose(result.first_passage, [0, 1 / 3, 2 / 3, 2 / 3])
+    np.testing.assert_allclose(result.occupancy, [0, 1 / 3, 1 / 3, 2 / 3])
+    np.testing.assert_allclose(result.maintained, [0, 1 / 3, 1 / 3, 1 / 3])
+    assert np.all(result.maintained <= result.occupancy)
+    assert np.all(result.occupancy <= result.first_passage)
+
+
+@pytest.mark.parametrize(
+    "include_initial, expected",
+    [(False, [0.0, 0.0, 1.0]), (True, [1.0, 0.0, 0.0])],
+)
+def test_maintained_follows_the_initial_convention(
+    include_initial: bool, expected: list
+) -> None:
+    result = measure_returns(
+        [[[0.0], [1.0], [0.0]]], [0.0], 0.1, include_initial=include_initial
+    )
+    np.testing.assert_array_equal(result.maintained, expected)
