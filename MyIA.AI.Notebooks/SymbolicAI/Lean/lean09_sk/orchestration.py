@@ -104,6 +104,7 @@ class ProofAgentGroupChat:
         self.state = state
         self.use_sk = use_sk and SK_AVAILABLE
         self.history = []
+        self.proof_candidate = None  # Texte extrait, encore non vérifié par Lean.
         self._proof_tactics_found = []  # Track tactics found across iterations
 
     def run(self, initial_message: str, verbose: bool = True) -> str:
@@ -291,16 +292,11 @@ class ProofAgentGroupChat:
                     self._proof_tactics_found.append(tactic_name)
                     self.state.tactics_history.append(response[:100])
 
-        # Detection de preuve complète (audit #17357, constats 1-3) :
-        # ANTI-ARTEFACT -- une preuve n'est déclarée complète que si
-        # l'extraction retient un énoncé COMPLET : "theorem ... := by
-        # <tactique>" avec au moins un token après by, ou une forme terminale
-        # ":= <tactique>" (ex. rfl). Les signaux verbaux ("verified", "preuve
-        # réussie"...), un bloc tronqué à ":= by" ou un nom de tactique isolé
-        # ("rfl", "exact") ne suffisent plus : jamais de faux "Success: True"
-        # sur un artefact de parsing.
+        # Extraction d'une proposition de preuve : la forme syntaxique seule
+        # ne permet pas de conclure que Lean l'accepte. Les signaux verbaux et
+        # les blocs tronqués à ":= by" ne constituent même pas une proposition.
 
-        # Extraction validée : parcourir TOUS les blocs de code de la réponse
+        # Extraction syntaxique : parcourir TOUS les blocs de code de la réponse
         # (le modèle énonce souvent le théorème dans un premier bloc et la
         # preuve complète dans un second) et retenir le premier énoncé complet.
         validated_proof = None
@@ -328,10 +324,10 @@ class ProofAgentGroupChat:
                         break
 
         if validated_proof is not None:
-            self.state.phase = ProofPhase.COMPLETE
-            self.state.final_proof = validated_proof
-        # Sinon : signaux insuffisants -- la boucle multi-agents continue,
-        # l'echec d'extraction n'est jamais maquille en succes.
+            # Une extraction syntaxique ne démontre ni la validité Lean ni
+            # l'identité avec le théorème demandé : conserver la proposition
+            # sans modifier l'état de vérification ou la preuve finale.
+            self.proof_candidate = validated_proof
 
         # Detection de delegation
         delegate_patterns = [

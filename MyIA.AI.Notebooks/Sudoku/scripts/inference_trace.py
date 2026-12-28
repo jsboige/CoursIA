@@ -105,9 +105,9 @@ sort des autres cases de son bloc. Les deux cas tuent les memes cases --
 l'intersection des unites de couverture et du bloc de l'aileron --, qui est
 donc eliminee sans supposer la solution unique. Les deux regles se jouent
 apres les trois poissons ordinaires et avant les motifs a liens forts.
-Portee declaree : chaque unite de base porte au moins deux positions, comme
-``_fish`` ; la variante sashimi, ou un aileron reduit une unite de base a une
-seule position, n'est donc pas jouee. Meme discipline : definition
+Portee declaree : chaque unite de base porte au moins deux positions,
+ailerons compris -- la variante sashimi est donc jouee ; une base a une seule
+position au total est un singleton cache. Meme discipline : definition
 mathematique, aucune copie de code des depots sources, noms geles.
 
 Lot 11 (#27533) : ``empty_rectangle`` -- dans un bloc, les places d'une valeur
@@ -715,10 +715,10 @@ class InferenceSolver:
         ``v``. Les deux cas tuent les memes cases : les unites de couverture
         dans le bloc de l'aileron.
 
-        Portee declaree : chaque base porte au moins deux positions, comme
-        ``_fish``, et les ailerons sont au plus trois cases d'un meme bloc ; la
-        variante sashimi (une base reduite a une position par l'aileron) n'est
-        pas jouee. Les deux orientations de base sont explorees, lignes
+        Portee declaree : chaque base porte au moins deux positions, ailerons
+        compris, et les ailerons sont au plus trois cases d'un meme bloc ; la
+        variante sashimi (une base a une seule position dans les couvertures)
+        est donc jouee. Les deux orientations de base sont explorees, lignes
         d'abord ; un motif sans aileron reste aux poissons ordinaires
         (``x_wing``, ``swordfish``), joues avant celui-ci.
         """

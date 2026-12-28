@@ -48,7 +48,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLES_PATH = REPO / "data" / "privacy_mining_examples.json"
-NOTEBOOK_PATH = REPO / "Argumentation-10-Privacy-Export-Python.ipynb"
+NOTEBOOK_PATH = (
+    REPO / "Argumentation-08-ExecutionRestitutionSurete"
+    / "Argumentation-10-Privacy-Export-Python.ipynb"
+)
 
 from argumentation_lib._opaque_id import opaque_id
 from argumentation_lib._sanitize_state import sanitize_state

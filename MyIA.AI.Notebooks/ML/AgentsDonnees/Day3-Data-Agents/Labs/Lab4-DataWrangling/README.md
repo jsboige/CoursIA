@@ -1,36 +1,51 @@
-# Lab 4 : Data Wrangling avec Pandas
+# Atelier 4 — Où sont passées les ventes du 4 octobre ?
 
-**Objectif :** Nettoyer, corriger et transformer un jeu de données « sale » réaliste avec Pandas, jusqu'à le rendre exploitable pour l'analyse.
+[← Atelier 3 — Les candidatures](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md) · [↑ Agents de données](../../../README.md) · [Atelier 5 — Les graphiques →](../Lab5-Viz-ML/README.md)
 
-Ce laboratoire ouvre la **Journée 3** côté data. Il part du constat classique — la préparation des données occupe l'essentiel du temps d'un projet de data science (la « règle des 80/20 ») — et déroule un pipeline de nettoyage complet sur un jeu de transactions commerciales. Ce fichier sert ensuite deux fois : le [Lab 5](../Lab5-Viz-ML/README.md) rejoue le même nettoyage avant son exploration visuelle, et le [Lab 7](../Lab7-Data-Analysis-Agent/README.md) le confie, nettoyé, à un agent qui l'interroge en langage naturel.
+Le 4 octobre, quatre articles à 120 ont été vendus. Leur montant entre dans le chiffre d'affaires de la catégorie Électronique. Si vous demandez maintenant à pandas de grouper les mêmes transactions par date, les 480 disparaissent. Comment une vente peut-elle compter dans un total et manquer dans l'autre ?
 
-## Objectifs d'apprentissage
+La troisième journée commence par un fichier assez petit pour refaire les calculs à la main. Si vous savez filtrer un tableau comme dans [l'atelier 1](../../../Day1-Foundations/Labs/README.md), vous pouvez suivre ici le destin de chaque ligne.
 
-À la fin de ce lab, vous saurez :
+## Comment lire ce README — Découverte
 
-1. Inspecter un jeu de données et diagnostiquer les valeurs manquantes
-2. Imputer intelligemment les valeurs manquantes (au-delà du simple remplissage par zéro)
-3. Corriger les types de colonnes (dates, numériques) pour fiabiliser les calculs
-4. Créer des colonnes dérivées et agréger les données pour l'analyse
-5. Détecter les anomalies (méthode IQR) et les doublons
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Parcourez d'abord [les transactions](transactions.csv). Pour expliquer l'écart, comparez [les regroupements](#le-total-dépend-de-la-clé). Pour juger la méthode, demandez-vous quelles lignes décrivent vraiment la même vente.
 
-## Données fournies
+## Parcours principal — Licence
 
-- `transactions.csv` : transactions commerciales brutes (colonnes `date`, `id_produit`, `categorie`, `quantite`, `prix_unitaire`), volontairement bruitées : une quantité et un prix manquants, et une date saisie entre apostrophes que la conversion en `datetime` ne sait pas lire. Le fichier ne contient aucun doublon : l'exercice 3 en ajoute un à une copie du DataFrame pour tester la fonction de détection.
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 04 | [Préparer les transactions avec pandas](AgD-04-DataWrangling-Python.ipynb) | Diagnostiquer les valeurs absentes, choisir une règle de remplacement et vérifier les agrégats après conversion. | Bases de pandas | [Retrouver les 480](#le-total-dépend-de-la-clé) |
 
-## Prérequis
+Le carnet s'ouvre sur la « règle des 80/20 », selon laquelle la préparation des données prend l'essentiel du temps d'un projet. Ici, trois décisions transforment le tableau initial.
 
-- [Lab 1 (Day 1)](../../../Day1-Foundations/Labs/README.md) : bases Pandas (chargement, filtrage)
-- Python 3.10+ avec `pandas`
+1. **Quantité.** La transaction D404 n'indique aucune quantité. Le carnet l'écarte. La seule ligne Jardin disparaît avec elle. Le chiffre d'affaires de cette catégorie reste inconnu.
+2. **Prix.** Pour A101, les deux prix renseignés valent 120. Leur moyenne complète la vente du 2 octobre. Trois unités à ce prix ajoutent 360 au total.
+3. **Date.** Deux apostrophes entourent la date de la vente de quatre A101. Avec `errors='coerce'`, la conversion du carnet inscrit `NaT`, la valeur manquante des dates. Le second `info()` compte cinq dates renseignées sur six lignes.
 
-## Notebook
+## Approfondissements — Licence avancée
 
-- [AgD-04-DataWrangling-Python.ipynb](AgD-04-DataWrangling-Python.ipynb) — notebook étudiant (5 étapes guidées + 3 exercices : analyse temporelle, détection d'anomalies par méthode IQR, correction de doublons)
+### Le total dépend de la clé
 
-## Suite
+Le carnet multiplie la quantité par le prix unitaire puis regroupe les montants par catégorie. La sortie donne 1 440 en électronique, 248 en livres et 151,80 pour la maison. Vérifiez la somme, puis changez de clé de regroupement dans une cellule libre.
 
-[Lab 5 (Visualisation & ML)](../Lab5-Viz-ML/README.md) rejoue ce nettoyage pour l'exploration visuelle (Matplotlib / Seaborn), puis passe sur un jeu plus grand pour sa première classification : le fichier nettoyé ici est trop petit pour qu'un modèle s'y évalue.
+```python
+print(df["chiffre_affaires"].sum())
+print(df.groupby("date")["chiffre_affaires"].sum().sum())
+print(df.groupby("date", dropna=False)["chiffre_affaires"].sum())
+```
 
-## Navigation
+Le premier calcul donne 1 839,80 et le deuxième 1 359,80. Le troisième rend visible le groupe sans date, pour 480. Il explique l'écart. Pour retrouver le jour de la vente, il faut encore revenir à la chaîne de caractères du fichier brut.
 
-[<- Index AgentsDonnees (06)](../../../README.md) | [Lab 3 <<](../../../Day2-Document-Agents/Labs/Lab3-CV-Screening/README.md) | [>> Lab 5](../Lab5-Viz-ML/README.md)
+## Installation — tous niveaux
+
+Ouvrez Jupyter dans le dossier du carnet avec Python 3.10 ou plus récent et pandas. Conservez [le CSV](transactions.csv) (colonnes `date`, `id_produit`, `categorie`, `quantite`, `prix_unitaire`) tel quel pour reproduire le diagnostic. Les [dépendances communes](../../../requirements.txt) servent aussi aux ateliers suivants.
+
+## Pour aller plus loin — Recherche
+
+Après la préparation guidée, trois exercices à compléter passent du mois de vente aux valeurs atypiques repérées par l'écart interquartile, puis aux doublons. Le fichier initial ne contient aucun doublon. Le dernier exercice crée une copie où la première transaction réapparaît avec une quantité de sept au lieu de cinq. Même produit, même jour. Quelle information permettrait de distinguer une correction de saisie d'une seconde vente ?
+
+Le fichier nettoyé reste trop petit pour qu'un modèle s'y évalue : l'[atelier 5](../Lab5-Viz-ML/README.md) en reprend les courbes puis change de jeu pour la classification.
+
+## Ressources — tous niveaux
+
+[L'atelier 5 change la règle de prix](../Lab5-Viz-ML/README.md) · [L'atelier 7 confie le calcul à un agent](../Lab7-Data-Analysis-Agent/README.md)

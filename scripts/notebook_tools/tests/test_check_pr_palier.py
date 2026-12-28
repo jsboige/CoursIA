@@ -202,21 +202,43 @@ class TestWorkedCodeWithReading:
         ]
         assert cpp._palier_before(cells, 3, "python", {1}) == (None, None)
 
-    def test_sc26_keeps_all_three_findings(self):
-        repo_root = Path(__file__).resolve().parents[3]
-        notebook = (
-            repo_root
-            / "MyIA.AI.Notebooks"
-            / "SymbolicAI"
-            / "SmartContracts"
-            / "06-Real-World"
-            / "SC-26-Final-Project-Python.ipynb"
+    def test_interpretation_of_an_exercise_cell_is_not_credited(self, tmp_path):
+        """Forme de SC-26 avant son enrichissement (#34415), recopiée ici :
+        la lecture d'une cellule à compléter, séparée d'elle par une
+        transition, ne vaut pas exemple guidé.
+
+        Le carnet est écrit dans le test. Le lire dans le dépôt ferait échouer
+        le test le jour où le carnet est corrigé (#34649)."""
+
+        def partie(numero: int, titre: str, code: str) -> list[dict]:
+            return [
+                _md(f"***\n\n## Partie {numero} : {titre}\n\nUtilisez Paillier."),
+                _code(f"# Partie {numero}: {titre}\n\n{code}"),
+                _md("***\n\n## Transition : vers la suite\n\nLa partie suivante..."),
+                _md(
+                    "### Interprétation : structure attendue\n\n"
+                    "**Ce que produit la cellule** : un message d'exercice."
+                ),
+            ]
+
+        contrat = (
+            'CONTRAT = """\ncontract Vote {\n    // TODO: definir la structure\n}\n"""\n\n'
+            'print("Completez le contrat ci-dessus")'
         )
-        result = cpp.check_notebooks([notebook])
+        stub = 'pass  # Etape: a implementer\nprint("Exercice a completer")'
+        cells = [
+            _md("# Projet final"),
+            *partie(1, "Contrat", contrat),
+            *partie(2, "Chiffrement", stub),
+            *partie(3, "Preuve", stub),
+            *partie(4, "Integration", stub),
+        ]
+        nb = _write_nb(tmp_path / "projet-final.ipynb", cells)
+        result = cpp.check_notebooks([nb])
         assert [finding.first_exercise_cell for finding in result.paliers_manquants] == [
-            9,
+            6,
+            10,
             14,
-            19,
         ]
 
     def test_lean_eval_with_lecture_is_ok(self, tmp_path):

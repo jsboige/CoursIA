@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:vllm
+python_sha: c9e781cfc87725740a60783df76242664acbb979
+csharp_sha: 3e54f7584bcb7a1257b5aa0f88c5b9aa166c8028
+content_python_sha: 20e1314e8f83e64181f00a4c192cece0dd1b5f26e46e340635bc6eaffc6a966c
+content_csharp_sha: de346b871877e2beb6066c82ed80d2d56ffba5d13a2e608d48646b774de52dd6
+rust_sha: d1d83c23eb17c7808d003c045e819ade183f6d75
+content_rust_sha: e5f2b983741f46dc7e125779a6e55b58cf19558c03de180764586fd0ba0efc51
+reason: 'relu les deux carnets : population 65 536, degre depend du corps, majorant,
+  releve archive ; jumeau Rust inchange'
+audit_kind: manual

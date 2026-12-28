@@ -238,6 +238,16 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # BTC-VolTarget-QC/tests (#34473) : dossier neuf apporté avec le test des
         # quantités, câblé des trois côtés dans la même PR.
         "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/tests",
+        # HAR-RV-J-Kelly/tests et Vol-Ensemble-Conservative/tests (#34669) :
+        # dossiers neufs, prevision de variance de main.py extraite par AST.
+        "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-J-Kelly/tests",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/tests",
+        # Paradox46Correlation/tests (#34552) : dossier neuf apporté avec le test
+        # du rééquilibrage mensuel, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/Paradox46Correlation/tests",
+        # Vol-GARCH-Target/tests (#34782) : alignement de la vraisemblance GARCH
+        # sur la variance d'avant, câblé des trois côtés dans la même PR.
+        "MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/tests",
         # paper_harness/tests (#25366) : marqueur CI-EXCLUDED leve. Le tri T1
         # l'avait range en « classe hypothesis » ; aucun de ses fichiers
         # n'importe hypothesis, et la suite passe depuis la racine dans un
@@ -343,7 +353,6 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/tests",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
-        "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py",
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
@@ -438,6 +447,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # cibles : 400.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_ecarts_27533.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",

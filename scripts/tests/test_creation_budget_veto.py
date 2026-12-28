@@ -39,8 +39,8 @@ VETO_PAR_DEFAUT = cb.VETO_ACTIF
 CATALOG_PATHS = [
     "MyIA.AI.Notebooks/NLP/01-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/NLP/02-Ngrammes-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20b-groupes-abeliens.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-mobius-inversion.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/20b-groupes-abeliens.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/28-mobius-inversion.ipynb",
 ]
 
 

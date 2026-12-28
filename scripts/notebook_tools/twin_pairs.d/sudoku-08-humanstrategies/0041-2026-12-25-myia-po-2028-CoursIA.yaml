@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: c37d9bb8504a065bcf084f681044b869dc40003a
+csharp_sha: 9d3a13884ae8bf11a8ea7ef0260c7e8bb89ed916
+content_python_sha: 6bfe6820270610bb73c4d7a2cff802df16cb88915d877ddc60c7de4804f5eb6c
+content_csharp_sha: 7b1240f3e6feac4eeb62b1cbde9eb2ef0d1d03e4ee7ce8d434aeea8f0f17fe85
+rust_sha: 1f017bf1246159623681f8b64c9e5e8c0487ace4
+content_rust_sha: d946f2e1f6ed27565cd369e7f317091b3b5646f856125e26d42e0f186a9cd688
+reason: 'Prose seule : cellule 58 Python et Rust (une passe par technique, toutes
+  occurrences) et cellule 37 C# (grilles difficiles, durees non departageantes, accents).
+  Aucune cellule de code modifiee, sorties identiques.'
+audit_kind: manual

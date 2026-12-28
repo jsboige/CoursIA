@@ -84,7 +84,7 @@ jobs:
           fi
           echo "Added notebooks:"; echo "$ADDED"
           # Advisory scan: exit 0 always; findings emit a ::warning and label.
-          python scripts/notebook_tools/h1_hygiene_scan.py $ADDED > /tmp/scan.txt || true
+          python scripts/notebook_tools/prose/h1_hygiene_scan.py $ADDED > /tmp/scan.txt || true
           cat /tmp/scan.txt
           if grep -q "scan complete: 0 notebook" /tmp/scan.txt; then
             echo "No H1 hygiene defects in added notebooks."

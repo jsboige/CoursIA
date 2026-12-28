@@ -31,7 +31,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import markdown_rendering_scan as scan  # noqa: E402
+from prose import markdown_rendering_scan as scan  # noqa: E402
 
 SOURCE = Path(scan.__file__).resolve().read_text(encoding="utf-8")
 

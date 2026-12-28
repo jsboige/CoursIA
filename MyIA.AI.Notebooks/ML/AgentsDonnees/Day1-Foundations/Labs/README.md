@@ -1,39 +1,45 @@
-# Lab 1 : Les Bases de la Data Science en Python
+# Atelier 1 — Peut-on prévoir les ventes de mars avec les chiffres de janvier et février ?
 
-**Objectif :** Prendre en main les outils fondamentaux de la data science en Python — Pandas, Matplotlib et Scikit-Learn — sur un jeu de ventes synthétique.
+[↑ Agents de données](../../README.md) · [Atelier 2 — L'appel d'offres →](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md)
 
-Ce laboratoire ouvre la **Journée 1** du workshop. Il pose les fondations techniques manipulées dans tous les labs suivants : avant d'orchestrer des agents d'IA capables d'interroger des données (Labs 2-7), il faut savoir charger, explorer et modéliser ces données soi-même. Le fil conducteur va de la lecture d'un DataFrame jusqu'à une première prédiction par régression linéaire, puis ouvre explicitement sur l'enjeu du workshop : passer « de la data aux agents IA ».
+Le modèle prévoit 214,22 ventes du Widget A le 30 mars. Comment vérifier ce chiffre quand le tableau s'arrête au dernier jour de février ?
 
-## Objectifs d'apprentissage
+Ce premier atelier ouvre la journée 1 du parcours. Il s'adresse à qui sait lire une boucle Python et découvre l'analyse de données ; aucune expérience préalable en science des données n'est requise. On y apprend à suivre une observation depuis sa création jusqu'à la prédiction, en gardant à chaque étape la même question en tête. **Sur quelles lignes s'appuie ce résultat ?**
 
-À la fin de ce lab, vous saurez :
+## Comment lire ce README — Découverte
 
-1. Construire et manipuler un jeu de données avec **Pandas** (construction d'un DataFrame, `info`, `describe`, `head`)
-2. Explorer, sélectionner et filtrer des données selon des conditions
-3. Visualiser des tendances avec **Matplotlib**
-4. Entraîner un modèle de **régression linéaire** simple avec Scikit-Learn (`train_test_split`, `r2_score`)
-5. Relier ces briques à la suite agentique du workshop
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour débuter, suivez le parcours jusqu'aux graphiques. Pour interpréter le score, ouvrez [les deux calendriers](#deux-calendriers). Pour mettre la prévision à l'épreuve, changez la façon de réserver les jours de test.
 
-## Données fournies
+## Parcours principal — Licence
 
-Le carnet génère lui-même son jeu de ventes synthétique (ventes journalières par produit, graine fixée) : aucun fichier n'est à charger, et les exemples comme les exercices travaillent sur ce DataFrame.
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Des ventes simulées à la régression](AgD-01-PythonForDataScience-Python.ipynb) | Construire un tableau avec pandas, l'explorer (`head`, `info`, `describe`), filtrer ses lignes, représenter des moyennes et ajuster une droite. | Premiers pas en analyse | [Deux calendriers](#deux-calendriers) |
 
-- `sales_data.csv` : jeu de ventes synthétique conservé dans le dossier pour un usage libre ; le carnet ne le lit pas.
+Le carnet simule une ligne par jour et par produit. Cinq produits suivis pendant soixante jours donnent 300 observations. Le filtre `Ventes > 100` en conserve 135. Compter les lignes ainsi retenues et compter les journées où les ventes dépassent ce seuil sont déjà deux calculs différents.
 
-## Prérequis
+![Les ventes du Widget A fluctuent sur vingt jours. La moyenne de la catégorie Premium dépasse celles des deux autres catégories.](assets/readme/ventes.png)
 
-- Python 3.10+
-- Bibliothèques : `pandas`, `matplotlib`, `scikit-learn`
-- Aucune expérience préalable en data science requise
+À gauche, chaque point représente une journée du même produit, sur les vingt premières dates. À droite, chaque barre résume toutes les lignes d'une catégorie sur les soixante jours. La catégorie Premium ne contient qu'un produit. Quel poids lui donneriez-vous pour calculer la moyenne générale ?
 
-## Notebook
+La suite de la série passe aux agents : les ateliers 2 et 3 écrivent des chaînes LangChain sur des documents, et les ateliers 4 et 5, en journée 3, reprennent et approfondissent ce socle pandas et apprentissage automatique avant de confier l'analyse à un agent (ateliers 6 et 7).
 
-- [AgD-01-PythonForDataScience-Python.ipynb](AgD-01-PythonForDataScience-Python.ipynb) — notebook étudiant (3 exercices : statistiques par produit, filtrage conditionnel, prédictions par produit)
+## Approfondissements — Licence avancée
 
-## Suite
+### Deux calendriers
 
-[Lab 2 (RFP Analysis)](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md) fait entrer le LLM dans le travail : une première chaîne LangChain (`prompt | llm`) analyse un appel d'offre ; l'agent au sens strict, qui choisit ses outils, n'arrive qu'au Lab 6. Les Labs 4 et 5 (Journée 3) reprennent et approfondissent le socle Pandas / ML posé ici.
+La régression utilise le numéro du jour pour prédire les ventes du Widget A. La séparation `train_test_split` réserve douze jours tirés au hasard parmi les soixante ; sur ces jours, le coefficient de détermination R² (`r2_score`) vaut 0,229 et la racine de l'erreur quadratique moyenne atteint 20,66 ventes. La droite saisit une partie de la variation. Elle peut aussi avoir appris sur des dates postérieures à celles qu'on lui demande de prédire.
 
-## Navigation
+Le 30 mars est le jour 90 de cette année bissextile. Prolonger la droite jusque-là est une **extrapolation**. Les trois exercices invitent à grouper les ventes par produit, à combiner des filtres puis à comparer deux régressions. Repérez où se situe le jour 7 demandé dans le dernier exercice.
 
-[<- Index AgentsDonnees (06)](../../README.md) | [>> Lab 2](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md)
+## Installation — tous niveaux
+
+Ouvrez le carnet dans Jupyter avec Python 3.10 ou plus récent, NumPy, pandas, Matplotlib et scikit-learn. Les [dépendances communes de la série](../../requirements.txt) sont partagées avec les ateliers suivants. Le carnet génère ses propres données avec une graine fixe. Le [petit CSV de ventes](sales_data.csv), six lignes, n'est pas lu par le carnet : il sert à s'exercer à la lecture de fichiers.
+
+## Pour aller plus loin — Recherche
+
+Réservez les douze derniers jours d'un seul tenant. Comparez la droite à une prévision qui répète chaque jour la dernière vente connue au moment de la coupure. Sur quelle durée pouvez-vous maintenant défendre votre prévision ?
+
+## Ressources — tous niveaux
+
+[Provenance de la figure](assets/readme/MANIFEST.md) · [Nettoyer des transactions](../../Day3-Data-Agents/Labs/Lab4-DataWrangling/README.md) · [Évaluer une classification](../../Day3-Data-Agents/Labs/Lab5-Viz-ML/README.md)

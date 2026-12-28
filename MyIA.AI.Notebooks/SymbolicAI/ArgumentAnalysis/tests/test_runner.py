@@ -1221,6 +1221,7 @@ def test_verdict_constants_match_notebook_validation_cell():
 
     nb_path = (
         pathlib.Path(__file__).resolve().parents[1]
+        / "Argumentation-08-ExecutionRestitutionSurete"
         / "Argumentation-08b-Executor-Python.ipynb"
     )
     nb = _json.loads(nb_path.read_text(encoding="utf-8"))

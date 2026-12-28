@@ -168,7 +168,7 @@ Les instructions de backtest des variantes optimisées (URLs des projets Cloud, 
 
 ## Kit de Transition — Stratégies ML & Framework
 
-Le répertoire [`kit-transitoire/`](kit-transitoire/README.md) regroupe **trois stratégies progressives de rotation sectorielle** (univers de 9 ETFs `XLK`..`XLRE`), chacune livrée avec un `main.py` déployable sur QC Cloud et un notebook de recherche QuantBook (`research.ipynb`) documentant les itérations et le calibrage. Backtests validés sur 2015-2024.
+Le répertoire [`kit-transitoire/`](kit-transitoire/README.md) regroupe **trois stratégies progressives de rotation sectorielle** (univers de 9 ETFs `XLK`..`XLRE`), chacune livrée avec un `main.py` déployable sur QC Cloud et un notebook de recherche QuantBook (`QCPartner-01-Research-*.ipynb`) documentant les itérations et le calibrage. Backtests validés sur 2015-2024.
 
 | # | Stratégie | Type | Sharpe | CAGR | Max DD |
 |---|-----------|------|--------|------|--------|
@@ -245,7 +245,7 @@ Il imite son teacher momentum sans le dépasser : l'approche par actions ne bat 
 | Projet QC Cloud | Cloud ID | Modèle source | Description |
 |-----------------|----------|-------------|-------------|
 | **HAR-RV-Kelly** | 31456164 | M12 HAR-RV-J | Prévision de vol -> sizing Kelly 1/4 sur SPY/EFA/EEM/TLT/GLD/DBC |
-| **Vol-GARCH-Target** | 31456084 | GARCH(1,1) baseline | Vol-targeting 15 % annualisé (référence pour M12) |
+| **Vol-GARCH-Target** | 31456084 | GARCH(1,1) baseline | Vol-targeting 10 % annualisé (référence pour M12) |
 | **Vol-Ensemble-Conservative** | 31456204 | Ensemble M12+M15 | Pondération inverse-vol + cap de levier |
 
 Ces projets sont disponibles dans `../projects/`. Ils reprennent des modèles retirés depuis

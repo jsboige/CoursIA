@@ -127,7 +127,7 @@ attributions:
 
   # ===== Passe 5 — rescan du 2026-09-21 (PR #17296) =====
   - arxiv_id: "2301.05217"
-    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb"
+    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb"
     cell_index: 53
     expected_citation: "3. Nanda, N., Chan, L., et al. (2023). *Progress Measures for Grokking via Mechanistic Interpretability*. [arXiv:2301.05217](https://arxiv.org/abs/2301.05217)."
     source_pr: "#17296"
@@ -136,7 +136,7 @@ attributions:
 
   # ===== Passe 7 — rescan du 2026-10-05 (PR #19186) =====
   - arxiv_id: "1603.06518"
-    notebook: "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb"
+    notebook: "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb"
     cell_index: 24
     expected_citation: "*The sphere packing problem in dimension 24*, Annals **185** (2017) — [arXiv:1603.06518](https://arxiv.org/abs/1603.06518)"
     source_pr: "#19186"

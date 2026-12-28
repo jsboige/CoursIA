@@ -29,9 +29,9 @@
 
 **Affected notebooks** (sample):
 - `partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` (multiple cells)
-- `partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb` (cells 5, 8, 9)
-- `partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb` (cells 6, 14, 15)
-- `partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb` (cells 4, 8, 10)
+- `partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb` (cells 5, 8, 9)
+- `partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb` (cells 6, 14, 15)
+- `partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb` (cells 4, 8, 10)
 - `projects/ML-HeadShoulders-CNN/research.ipynb` (cell 4)
 
 **Example error**:
@@ -139,8 +139,8 @@ ModuleNotFoundError: No module named 'train_classification'
 |-------|----------|--------|
 | SyntaxError | `Research-Executor/runner.ipynb` cell 0 | f-string unmatched `(` (generated code) |
 | NotFittedError | `research/QC-Py-Research-01-Classification-Python.ipynb` cell 32 | RandomForest not fitted (empty data cascade) |
-| TypeError | `Research-Executor/research_defensive_etf_rotation.ipynb` cell 4 | `MemoizingEnumerable` not subscriptable |
-| TypeError | `03-Framework-Composite/research.ipynb` cells 8, 10 | dtype comparison object vs datetime64 |
+| TypeError | `Research-Executor/QCExecutor-03-Defensive-ETF-Rotation-Python.ipynb` cell 4 | `MemoizingEnumerable` not subscriptable |
+| TypeError | `03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb` cells 8, 10 | dtype comparison object vs datetime64 |
 
 ---
 
@@ -162,8 +162,8 @@ ModuleNotFoundError: No module named 'train_classification'
 | `projects/Option-Wheel/research.ipynb` | 5/5 |
 | `Python/QC-Py-01-Setup-Python.ipynb` | 7/7 |
 | `Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb` | 24/24 |
-| `Research-Executor/research_commodity_term_structure.ipynb` | 3/3 |
-| `Research-Executor/research_asset_class_momentum.ipynb` | 5/5 |
+| `Research-Executor/QCExecutor-02-Commodity-Term-Structure-Python.ipynb` | 3/3 |
+| `Research-Executor/QCExecutor-01-Asset-Class-Momentum-Python.ipynb` | 5/5 |
 
 ---
 

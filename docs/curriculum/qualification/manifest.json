@@ -33,7 +33,7 @@
       "statut": "pilote",
       "notebooks": [
         {
-          "path": "MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -46,8 +46,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 33,
-            "prose_chars": 21041,
-            "densite": 1502,
+            "prose_chars": 21078,
+            "densite": 1505,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -59,7 +59,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19506,
-            "densite": 1625,
+            "prose_chars": 19542,
+            "densite": 1628,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -85,7 +85,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20380,
-            "densite": 1698,
+            "prose_chars": 20423,
+            "densite": 1701,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -124,8 +124,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 29985,
-            "densite": 1874,
+            "prose_chars": 30315,
+            "densite": 1894,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -150,8 +150,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 29981,
-            "densite": 1873,
+            "prose_chars": 30311,
+            "densite": 1894,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -163,7 +163,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R1",
           "criteres": {
@@ -176,8 +176,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 32,
-            "prose_chars": 29872,
-            "densite": 1757,
+            "prose_chars": 29993,
+            "densite": 1764,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -189,7 +189,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R1",
           "criteres": {
@@ -202,8 +202,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 33,
-            "prose_chars": 29991,
-            "densite": 1764,
+            "prose_chars": 30123,
+            "densite": 1771,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -215,7 +215,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -228,8 +228,8 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 34,
-            "prose_chars": 41665,
-            "densite": 2192,
+            "prose_chars": 41754,
+            "densite": 2197,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -241,7 +241,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/05b-Joint-Discrete-Diffusion-Python.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R1",
           "criteres": {
@@ -254,8 +254,8 @@
             "exercices": 0,
             "cellules_code": 5,
             "cellules_md": 10,
-            "prose_chars": 9774,
-            "densite": 1954,
+            "prose_chars": 9818,
+            "densite": 1963,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -267,7 +267,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 19817,
-            "densite": 1415,
+            "prose_chars": 19887,
+            "densite": 1420,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -293,7 +293,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -306,8 +306,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 32,
-            "prose_chars": 20346,
-            "densite": 1271,
+            "prose_chars": 20663,
+            "densite": 1291,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -319,7 +319,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -332,8 +332,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 11,
-            "prose_chars": 15539,
-            "densite": 1412,
+            "prose_chars": 15620,
+            "densite": 1420,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -345,7 +345,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -358,8 +358,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 14021,
-            "densite": 1274,
+            "prose_chars": 14179,
+            "densite": 1289,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -371,7 +371,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -384,8 +384,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 17623,
-            "densite": 1258,
+            "prose_chars": 17693,
+            "densite": 1263,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -397,7 +397,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -410,8 +410,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 18995,
-            "densite": 1356,
+            "prose_chars": 19050,
+            "densite": 1360,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -423,7 +423,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -436,8 +436,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12559,
-            "densite": 1255,
+            "prose_chars": 12607,
+            "densite": 1260,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -449,7 +449,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -462,8 +462,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12659,
-            "densite": 1265,
+            "prose_chars": 12714,
+            "densite": 1271,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -475,7 +475,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -488,8 +488,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16028,
-            "densite": 1780,
+            "prose_chars": 16142,
+            "densite": 1793,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -501,7 +501,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -514,8 +514,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16375,
-            "densite": 1819,
+            "prose_chars": 16496,
+            "densite": 1832,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -527,7 +527,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb",
           "difficulte": "D4",
           "recherche": "R2",
           "criteres": {
@@ -540,8 +540,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 17247,
-            "densite": 1567,
+            "prose_chars": 17329,
+            "densite": 1575,
             "densite_plancher": 1200,
             "kernel": "Python3",
             "exigences": {
@@ -553,7 +553,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb",
           "difficulte": "D4",
           "recherche": "R2",
           "criteres": {
@@ -566,8 +566,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 16942,
-            "densite": 1540,
+            "prose_chars": 17031,
+            "densite": 1548,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -579,7 +579,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
           "criteres": {
@@ -592,8 +592,8 @@
             "exercices": 3,
             "cellules_code": 15,
             "cellules_md": 27,
-            "prose_chars": 31762,
-            "densite": 2117,
+            "prose_chars": 31817,
+            "densite": 2121,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {

@@ -1210,6 +1210,12 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
         "heberge est donc le seul porteur. Exception ajoutee sur decision de "
         "review du coordinateur (20/11, revue #27628)"
     ),
+    "myia-nb-tests.yml": (
+        "#35077 : `cargo test` de la crate partagee `myia_nb`. Controle court "
+        "(`timeout-minutes: 10`), declenche seulement quand la crate ou le "
+        "workflow change. Exception ajoutee sur decision de review du "
+        "coordinateur (27/12, #35090)"
+    ),
 }
 
 # Figee a la creation du cliquet (#23053, 2026-10-28) a 21 entrees, puis
@@ -1237,10 +1243,14 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
 # baseline est etendue dans le meme commit, comme l'exige l'invariant 2.
 # Reduite a 5 le 2026-12-22 (#25510) : perimeter-review-guard.yml n'ecoute plus
 # aucune PR, son garde tourne dans always-on-guards-edited.yml.
+# Le 2026-12-27, une exception est ajoutee : `myia-nb-tests.yml` (#35077), sur
+# decision de review explicite du coordinateur (#35090). La baseline est etendue
+# dans le meme commit.
 HOSTED_PR_JOB_EXCEPTIONS_BASELINE: frozenset[str] = frozenset({
     "codeql.yml",
     "learning-image-ghcr.yml",
     "ml-tests.yml",
+    "myia-nb-tests.yml",
     "quarto-pages-deploy.yml",
     "secret-scan.yml",
 })

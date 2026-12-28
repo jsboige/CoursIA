@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: 52ca49e542b1f65e51b8dd357af253f37b107cd9
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: 7da07c83c250a0dfcdac4f5bcb0f2052378aa1e947179abae44df0a10aae0f8f
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+rust_sha: a38cce9f5d88d1609591ba0759cdfa4ac0171e00
+content_rust_sha: 9203faedb4ad45007ef5afe7d16fb9d4800184f0bbb24da2fcc47371e4768f52
+reason: 'Cellule 57 Python et Rust relue : mêmes quatre lignes vides retirées, mesures
+  imprimées identiques ; jumeau C# inchangé (aucune de ces lignes n''y a d''équivalent).'
+audit_kind: manual

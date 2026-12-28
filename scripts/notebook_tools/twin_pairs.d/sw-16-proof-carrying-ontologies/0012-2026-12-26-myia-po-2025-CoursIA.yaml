@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2025:CoursIA
+python_sha: 7edfa5ece84aa86c25629d9c4401aa4ee8470d0b
+csharp_sha: 67656a13416b1db0b48f04c50f59e4e2ac647265
+content_python_sha: 6642e193396e1e3edec5330c25fa0224db841499374d7f2b4bf2a044d338af4f
+content_csharp_sha: bb3cff22c0a02887802326365ca7438fb2e4476a8a0260ddc7f23aa9a73a7366
+rust_sha: fa68343bae79e338abc9422ced22635cd54a04fe
+content_rust_sha: f880882ad99a5e80a4d1ed4837c71e7c6b5c260eed9de751d35739755c7fb229
+reason: Référence au commit source ajoutée côté Rust ; Python inchangé, code et sorties
+  inchangés.
+audit_kind: manual

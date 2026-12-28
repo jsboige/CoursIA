@@ -4,6 +4,6 @@ cibles:
   - type: réécriture
     description: Tables portées par des `struct`, avec impression alignée écrite dans la cellule.
     amorce: 'fn afficher_tableau(en_tete: &[&str], lignes: &[Vec<String>]) {'
-    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Rust.ipynb
+    preuve: MyIA.AI.Notebooks/GameTheory/MultiAgentRL/MultiAgentRL-01-Asymmetric-Information-Rust.ipynb
     source: docs/reference/rust-ecosystem-map.md
 note: '`polars` n''a servi à aucune page des stations 1 à 3.'

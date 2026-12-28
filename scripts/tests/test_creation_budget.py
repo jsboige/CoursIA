@@ -33,8 +33,8 @@ CATALOG_PATHS = [
     "MyIA.AI.Notebooks/NLP/01-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/NLP/02-Ngrammes-Python.ipynb",
     "MyIA.AI.Notebooks/NLP/06-BM25-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20b-groupes-abeliens.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-mobius-inversion.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/20b-groupes-abeliens.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/28-mobius-inversion.ipynb",
     "MyIA.AI.Notebooks/GameTheory/GameTheory-11b-Jeux-Iteres-Python.ipynb",
     "MyIA.AI.Notebooks/Search/Part1-Foundations/03-Informed-Python.ipynb",
     "MyIA.AI.Notebooks/Archive/07-ancien-carnet.ipynb",
@@ -96,10 +96,10 @@ def test_fichier_cite_absent_vient_neuf(catalog):
     creer : le fichier n'existe pas dans le depot -> creation."""
     verdict, why = cb.classify_delivery(
         issue(title="Add(nlp,#22704): carnet 08 — word2vec from scratch",
-              body="Livrable : `MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb`"),
+              body="Livrable : `MyIA.AI.Notebooks/NLP/NLP-99-Carnet-Nouveau-Python.ipynb`"),
         catalog)
     assert verdict == cb.DELIVERY_NEW
-    assert "08-Word2Vec-CBOW-SkipGram.ipynb" in why
+    assert "NLP-99-Carnet-Nouveau-Python.ipynb" in why
 
 
 def test_fichier_cite_absent_sans_intention_de_creation_nest_pas_saute(catalog):

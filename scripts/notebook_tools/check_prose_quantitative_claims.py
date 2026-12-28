@@ -1657,6 +1657,27 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         motif=re.compile(r"\.\.\.<3 lines>\.\.\.|plus de 200 lignes de CSS manquantes"),
         raison="Ellipses du traceback et diagnostic CSS dans une trace d'execution historique.",
     ),
+    # PR #34840 (amincissement de la regle catalogue) : le VERBATIM de la
+    # « Regle HARD 3 » depose dans `docs/reference/catalog-pr-hygiene-detail.md`
+    # les seuils « 4 notebooks / 3000 lignes / 15 fichiers ». Ce sont les
+    # seuils de non-composite DEFINIS par la regle, pas un etat du depot.
+    # L'organe saute `.claude/` par conception (le harnais n'est pas son
+    # champ) ; la depose du texte verbatim dans `docs/reference/` le fait
+    # entrer dans le champ, d'ou cette exemption motivee. Motif etroit : la
+    # phrase exacte du seuil.
+    ArtifactExemption(
+        path="docs/reference/catalog-pr-hygiene-detail.md",
+        motif=re.compile(
+            r"« 4 notebooks \+ refactor script \+ docs » : split\. Seuils "
+            r"CHANGES_REQUESTED : > 3000 lignes hors notebooks / > 15 fichiers"
+        ),
+        raison=(
+            "Seuils de non-composite DEFINIS par la regle catalogue (PR #34840) "
+            "et cites verbatim dans le detail : ils ne decrivent aucun etat du "
+            "depot -- le perimetre reel d'une PR se mesure par "
+            "check_pr_perimeter.py, pas par cette phrase."
+        ),
+    ),
 )
 
 # ----------------------------------------------------------------------------

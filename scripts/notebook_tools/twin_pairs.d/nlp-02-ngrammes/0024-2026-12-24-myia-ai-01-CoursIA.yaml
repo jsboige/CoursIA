@@ -1,0 +1,10 @@
+date: '2026-12-24'
+by: myia-ai-01:CoursIA
+python_sha: f0714b5e90d4df53c5ff64db54818eb15f0a1193
+csharp_sha: 768732cb61cd483745911efe3939323868528fec
+content_python_sha: 1e348210089fc62cefd3786c72794720b6585cb7645265199499dadb364e1dc4
+content_csharp_sha: 2233a7999506cc8d3991e39734eb032ad6af86fca0e59a8a4a5f765ce79710f0
+reason: 'Fusion de main et renommage canonique : les deux jumeaux conservent les memes
+  sections, exercices et sorties; seules les references markdown changent, y compris
+  le renvoi 3Blue1Brown maintenant verse au README Compression.'
+audit_kind: manual

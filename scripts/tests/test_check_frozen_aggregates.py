@@ -274,6 +274,36 @@ def test_renommage_non_atteste_toujours_rouge(tmp_path):
     assert rc == w.EXIT_FROZEN_WRITE, text
 
 
+def test_suppression_de_carnet_excuse_la_perte_de_sa_cle(tmp_path):
+    """Un carnet SUPPRIME (git rm) dont la cle est retiree de la baseline,
+    sans rien d'autre, est une suppression atteste par le diff : vert."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    agg.write_text(json.dumps({}, indent=2), encoding="utf-8")
+    _git(tmp_path, "rm", "-q", str(nb_old))
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+@pytest.mark.parametrize("supprime, cles", [(False, {}), (True, {"valeur": 999.0})],
+                         ids=["cle-retiree-carnet-garde", "carnet-supprime-valeur-changee"])
+def test_une_perte_de_cle_non_atteste_reste_rouge(tmp_path, supprime, cles):
+    """TEMOINS NEGATIFS : retirer la cle SANS supprimer le carnet, ou supprimer
+    le carnet en changeant sa valeur au lieu de la retirer. L'inversion doit
+    redonner EXACTEMENT la base."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    cle = nb_old.relative_to(tmp_path).as_posix()
+    agg.write_text(json.dumps({"notebooks": {cle: v for v in cles.values()}}, indent=2),
+                   encoding="utf-8")
+    if supprime:
+        _git(tmp_path, "rm", "-q", str(nb_old))
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
 # ---------------------------------------------------------------------------
 # FORMES de la baseline de navigation : entree et cle de dossier, relatives a
 # la racine des carnets (faux positifs mesures sur #31902 et 6dc3b89d6b5)
@@ -430,6 +460,48 @@ def test_formes_relatives_limitees_a_la_racine_des_carnets():
     carnets."""
     ancien, nouveau = "docs/reference/ancien.md", "docs/reference/nouveau.md"
     assert w.attested_new_to_old({(ancien, nouveau)}) == {nouveau: ancien}
+
+
+def test_deux_anciens_vers_un_meme_nouveau_refuse():
+    """TEMOIN NEGATIF (#34586) : un registre attestant deux anciens
+    distincts vers un même nouveau est contradictoire ; la table refuse
+    (_DuplicateNew) au lieu de garder un des deux selon l'ordre du set,
+    qui change d'un processus à l'autre (PYTHONHASHSEED)."""
+    with pytest.raises(w._DuplicateNew):
+        w.attested_new_to_old({("Foo/ancien.ipynb", "Foo/nouveau.ipynb"),
+                               ("Bar/ancien.ipynb", "Foo/nouveau.ipynb")})
+
+
+def test_chaine_deux_temps_remonte_a_la_racine():
+    """TEMOIN POSITIF : un déplacement en deux temps (racine -> intermédiaire
+    -> nouveau) atteste deux paires vers le même nouveau ; la table retient
+    la racine, l'ancien qui n'est le nouveau d'aucune paire (rejeu réel
+    6dc3b89d6b5, fichiers Complexity-03k)."""
+    racine, inter, nouveau = "A/Foo.ipynb", "B/Foo.ipynb", "C/Foo.ipynb"
+    assert w.attested_new_to_old({(racine, inter), (inter, nouveau)}) == {
+        inter: racine, nouveau: racine}
+
+
+def test_deux_branches_vers_un_meme_nouveau_une_seule_racine():
+    """TEMOIN POSITIF : le registre atteste racine -> final ET la chaine
+    racine -> intermediaire -> final (cas réel Complexity-03k du rejeu
+    6dc3b89d6b5) : les deux branches remontent à la même racine, la
+    table est déterminée."""
+    racine, inter, nouveau = "A/Foo.ipynb", "B/Foo.ipynb", "C/Foo.ipynb"
+    assert w.attested_new_to_old(
+        {(racine, inter), (inter, nouveau), (racine, nouveau)}) == {
+            inter: racine, nouveau: racine}
+
+
+def test_deux_anciens_vers_un_meme_nouveau_forme_relative_refuse():
+    """Même doublon, en forme relative : deux anciens sous la racine des
+    carnets vers un même nouveau relatif."""
+    with pytest.raises(w._DuplicateNew):
+        w.attested_new_to_old(
+            {(f"{w.NOTEBOOKS_ROOT}Foo/ancien.ipynb",
+              f"{w.NOTEBOOKS_ROOT}Foo/nouveau.ipynb"),
+             (f"{w.NOTEBOOKS_ROOT}Bar/ancien.ipynb",
+              f"{w.NOTEBOOKS_ROOT}Foo/nouveau.ipynb")})
 
 
 def test_cle_ajoutee_a_cote_de_la_carte_reste_rouge(tmp_path):

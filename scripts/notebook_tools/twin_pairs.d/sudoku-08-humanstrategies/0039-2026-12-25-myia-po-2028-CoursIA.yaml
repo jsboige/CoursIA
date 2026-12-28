@@ -1,0 +1,13 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: e7cb0782ff659b745c498368100f234c3366e999
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: f2551738dd4533c930417d511d2f351f0be8528059d07281ed7512227d69d156
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+rust_sha: d24d98dda246b0d0cd3e391d9c5af70a9791e842
+content_rust_sha: ffa209f4fff171dc5a283673c1aaad54f81e23f62c1afb84fa78291290b20a55
+reason: 'PR #34607 : prose Python et Rust alignee sur les memes mesures (cellules
+  13 et 57 imprimees a l''identique des deux cotes). C# relu sur les memes affirmations
+  : ni XY-Wing ni regle dite indispensable, tableau de difficulte = classification
+  cible ; aucune modification due.'
+audit_kind: manual

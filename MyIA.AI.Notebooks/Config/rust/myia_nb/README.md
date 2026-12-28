@@ -40,7 +40,7 @@ Un `:dep` ajouté en cours de carnet recompile la session et efface les variable
 
 ## Modules de modélisation
 
-Les carnets de la série ML-Cours n'importent aucune crate externe : leurs moteurs sont portés ici, depuis les implémentations de référence, et couverts par les tests de la crate.
+Plusieurs carnets de la série ML-Cours tirent de cette crate leurs moteurs, portés depuis les implémentations de référence et couverts par les tests de la crate ; les jumeaux Rust qui recourent aussi à une crate externe (`linfa`, `smartcore`) le disent dans leur en-tête et prennent ici ce qu'elle fournit en plus (générateurs de données, standardisation, tirages).
 
 | Module | Contenu |
 |---|---|
@@ -48,9 +48,10 @@ Les carnets de la série ML-Cours n'importent aucune crate externe : leurs moteu
 | `sklogit` | `expit`, standardisation (`Scaler`), régression logistique (`Logit`) optimisée par L-BFGS-B (recherche linéaire More–Thuente), `loss_gradient` |
 | `isotonic` | régression isotonique : `pava`, `Isotonic::fit`, `Isotonic::predict` |
 | `sha256` | `sha256_hex`, SHA-256 en Rust standard pour les empreintes d'exercice |
-| `skdata` | `breast_cancer_05b`, jeu `data/breast_cancer_05b.csv` embarqué à la compilation |
+| `skdata` | `breast_cancer_05b`, jeu `data/breast_cancer_05b.csv` embarqué à la compilation ; `make_regression(n_samples, n_features, noise, bias, seed)`, qui régénère le jeu de `sklearn.datasets.make_regression` à une cible : caractéristiques identiques au bit, cibles identiques au bit à une variable et à `3e-14` près sur le jeu à deux variables du carnet 2.2 |
+| `pyrandom` | le module `random` de CPython (MT19937 amorcé par `init_by_array`), pour rejouer les tirages seedés des carnets Python : `PyRandom` (`new`, `seed`, `random`, `uniform`, `getrandbits`, `randbelow`, `randint`, `shuffle`, `gauss`) ; pour la lignée NumPy (`np.random`), utiliser `skforest::Mt19937` : la même graine ne donne pas la même suite |
 
-**Origine tierce.** `sklogit` porte la recherche linéaire L-BFGS-B de Zhu, Byrd, Nocedal et Morales (licence BSD ; dcsrch/dcstep de MINPACK-2, More et Thuente, Argonne National Laboratory) ; `skforest` et `sklogit` reproduisent les chemins numériques de scikit-learn 1.8.0 (licence BSD-3-Clause). Les en-têtes de fichier portent l'attribution complète.
+**Origine tierce.** `sklogit` porte la recherche linéaire L-BFGS-B de Zhu, Byrd, Nocedal et Morales (licence BSD ; dcsrch/dcstep de MINPACK-2, More et Thuente, Argonne National Laboratory) ; `skforest` et `sklogit` reproduisent les chemins numériques de scikit-learn 1.8.0 (licence BSD-3-Clause). `make_regression` reproduit la fonction du même nom de scikit-learn 1.8.0 et les tirages de la lignée `RandomState` de NumPy (tous deux sous licence BSD-3-Clause), pour que le jumeau Rust travaille le jeu que le carnet Python tire. Les en-têtes de fichier portent l'attribution complète.
 
 **Jeu de données.** `data/breast_cancer_05b.csv` reprend le jeu breast_cancer du UCI ML Repository (id 17), deux mesures (`mean perimeter`, `mean fractal dimension`) et l'étiquette, dans l'ordre de `sklearn.datasets.load_breast_cancer()` : William Wolberg, Olvi Mangasarian, Nick Street (don 1995-10-31) ; Wolberg, Mangasarian, Street & Street (1993), DOI 10.24432/C5DW2B ; licence Creative Commons Attribution 4.0 International (CC BY 4.0). L'en-tête du fichier et la documentation de `skdata` portent la même attribution.
 

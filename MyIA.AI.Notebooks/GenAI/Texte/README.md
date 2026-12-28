@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Texte
-pedagogical_count: 62
-breakdown: Texte=62
-maturity: BETA=52, DRAFT=6, ALPHA=4
+pedagogical_count: 63
+breakdown: Texte=63
+maturity: BETA=52, DRAFT=7, ALPHA=4
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Semantic Kernel](../SemanticKernel/README.md)
@@ -32,6 +32,12 @@ Choisissez votre vitesse de lecture : suivez les numéros nus dans le parcours p
 - Vous découvrez : suivez le parcours principal de haut en bas.
 - Vous creusez un palier : ouvrez les approfondissements associés à son numéro.
 - Vous cherchez la recherche en cours : consultez les sous-séries et « Pour aller plus loin ».
+
+### Une réponse bien formée peut-elle être utilisée automatiquement ?
+
+Pour trier des demandes, un extrait de texte libre peut suffire à la personne chargée du dossier. Un programme qui doit choisir la prochaine étape a besoin d’une réponse parmi les décisions autorisées et d’une manière de traiter le doute. Les [sorties structurées](Texte-03-Structured_Outputs-Python.ipynb) fixent la forme. Avec [les décisions typées](Texte-03b-Typed_Decisions_System1-Python.ipynb), les têtes de classification donnent toujours une classe autorisée. Comptez les décisions correctes et les cas transmis à un lecteur. Pour le témoin génératif, comptez aussi les réponses hors vocabulaire.
+
+Sur le [banc des moteurs de décision](Texte-03b-Typed_Decisions_System1-Part1-MoteursExternes-Python.ipynb), classez les exemples par confiance annoncée. Si vous transférez la moitié la moins sûre, le programme a-t-il gardé les cas qu’il sait vraiment résoudre ? À cette couverture, l’exactitude sur les dossiers conservés atteint 0,667 pour le modèle de langage gelé et 0,333 pour `jevlike`, malgré une exactitude brute de 0,583 pour ce dernier. Le banc est petit. Relisez les cas qui ont changé de groupe et la sortie associée à chaque moteur avant de tirer une conclusion sur le routage.
 
 ## Parcours principal (Découverte → Avancé)
 
@@ -104,6 +110,12 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 - **22c — [Texte-22c-DSPy_Prompt_Compile-Python.ipynb](Texte-22c-DSPy_Prompt_Compile-Python.ipynb)** : **Du prompt écrit au prompt compilé** : le pipeline RAG de `Texte-05-RAG_Modern-Python` (même document, même chunking) passe du prompt f-string fixe à un **programme DSPy** compilé contre une métrique. Organe natif branché bout en bout (`dspy.Signature`, `dspy.ChainOfThought`, `BootstrapFewShot`) — pas de réimplémentation. Mesure honnête sur un **jeu de test séparé** du jeu d'optimisation : fidélité moyenne 0.95 (manuel) → 1.00 (compilé), coût de compilation compté en appels au modèle ; limites montrées par la mesure (saturation de la métrique sur un jeu réduit, longueurs de réponse qui doublent selon la métrique choisie). Endpoint **Ollama local** par défaut (reproductible sans clé API), 3 exercices C.1
 
 
+### Quand une décision devient une chaîne d’actions
+
+[L’orchestration](Texte-13-Agentic_Orchestration-Python.ipynb) fait dépendre la dernière réponse de plusieurs résultats intermédiaires. Dans [l’évaluation d’agent](Texte-13b-Agent_Evaluation-Python.ipynb), le vérificateur juge la tâche terminée. La trace indique les outils employés et leur coût. Pour repérer une divergence étape par étape, il faudrait définir en plus un chemin de référence. Le [carnet de gouvernance](Texte-13c-Agent_Gouvernance-Python.ipynb) et sa [version C#](Texte-13c-Agent_Gouvernance-CSharp.ipynb) donnent un ordre de grandeur. Si les appels réussissent indépendamment avec une probabilité de 99 % et qu’il faut vingt-cinq succès successifs, la probabilité d’achever la chaîne descend à 77,78 %.
+
+Fixer un plafond de tours borne le travail autorisé. Pour savoir si l’agent peut reprendre après une erreur, conservez aussi les actions déjà réalisées, les sorties des outils et le coût des tentatives. Une réponse finale correcte peut cacher deux exécutions d’une action qui ne devait avoir lieu qu’une fois.
+
 ## Sous-séries
 
 ### TransformerVariants — variantes modernes du Transformer
@@ -119,6 +131,14 @@ La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVarian
 | TV-02 | [MoE SOTA](TransformerVariants/TV-02-MoE-SOTA-Python.ipynb) | Routage et charge mesurés sur OLMoE, comparés au notebook 3.4c | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-03 | [Internalisation du CoT](TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb) | Comparaison multi-seed entre CoT supervisé et entraînement answer-only | Recherche | [README de la sous-série](TransformerVariants/README.md) |
 | TV-04 | [DiscoLoop](TransformerVariants/TV-04-DiscoLoop-Python.ipynb) | Boucles et canaux mixtes sur une tâche d’indirection double | Recherche | [README de la sous-série](TransformerVariants/README.md) |
+| TV-05 | [Modèles bouclés](TransformerVariants/TV-05-ModelesBoucles-Python.ipynb) | À nombre de paramètres fixé, que gagne-t-on à répéter le calcul ? | Recherche | [README de la sous-série](TransformerVariants/README.md) |
+| TV-06 | [White Matter](TransformerVariants/TV-06-WhiteMatter-Python.ipynb) | Ordre d’itération du cache clés-valeurs et recherche d’un point fixe sur un mini-décodeur | Recherche | [README de la sous-série](TransformerVariants/README.md) |
+
+### Réutiliser les poids, augmenter le calcul
+
+Dans [les modèles bouclés](TransformerVariants/TV-05-ModelesBoucles-Python.ipynb), un même bloc reçoit plusieurs fois le résultat de son propre calcul. Pour 52 928 paramètres et quatre graines, le score mesuré passe de 0,505 à une passe à 0,608 à quatre, puis à 0,551 à huit. Dessinez séparément la taille des paramètres et le nombre d’applications du bloc. Le premier reste fixe, le second modifie le calcul et son coût.
+
+[White Matter](TransformerVariants/TV-06-WhiteMatter-Python.ipynb) prolonge l’expérience en faisant porter l’attention sur les échanges entre étapes. Qu’est-ce qui a déjà été mis à jour au moment où une autre partie du réseau lit l’information ? Ce retour vers l’architecture complète le travail sur les appels d’agents. La répétition intervient ici à l’intérieur même du modèle.
 
 ### Résultats mesurés de l’arc Test-Time Scaling approfondi (ICR)
 
@@ -182,22 +202,22 @@ Le carnet **24** descend d'un cran dans l'échelle après le service du tier 8 :
 2. Ajouter votre clé API OpenAI : `OPENAI_API_KEY=sk-...`
 3. Les paramètres d'échantillonnage ne sont pas universels : `gpt-5-mini` refuse `temperature` (HTTP 400) quand `gpt-4o-mini` l'accepte. La table mesurée [docs/genai/parametres-par-modele.md](../../../docs/genai/parametres-par-modele.md) dit, par modèle utilisé dans les carnets, ce que chaque paramètre devient — et la garde `param_guard` (série 00-GenAI-Environment) le signale dans le carnet plutôt que de perdre le paramètre en silence.
 
-### Service REST local Structured Outputs
+### Route Structured Outputs par Kernel Gateway
 
-Le cœur [`structured_outputs_core.py`](structured_outputs_core.py) reprend l'extraction de la §5 du carnet 3 : il accepte un JSON Schema racine objet ou une classe Pydantic v2, prépare le schéma pour le mode strict, appelle un endpoint OpenAI-compatible puis valide la réponse contre le schéma strict envoyé avant de la retourner. Le mode strict rend obligatoires toutes les propriétés déclarées, même celles qui étaient optionnelles dans le schéma d'origine ; si une propriété peut être absente, déclarez-la nullable et attendez une valeur `null`. Les références `$ref` externes sont rejetées pour que la validation reste autonome. Le service [`structured_outputs_service.py`](structured_outputs_service.py) expose ce même cœur sur `POST /texte/extract`.
-
-Depuis le répertoire `MyIA.AI.Notebooks/GenAI/Texte`, installez les dépendances propres au service, puis démarrez-le sur la boucle locale :
+Le cœur de la §5 du [carnet 3](Texte-03-Structured_Outputs-Python.ipynb) accepte un JSON Schema racine objet ou une classe Pydantic v2, prépare le schéma pour le mode strict, appelle un endpoint OpenAI-compatible puis valide la réponse contre le schéma strict envoyé avant de la retourner. Le mode strict rend obligatoires toutes les propriétés déclarées, même celles qui étaient optionnelles dans le schéma d'origine ; si une propriété peut être absente, déclarez-la nullable et attendez une valeur `null`. Les références `$ref` externes sont rejetées pour que la validation reste autonome. Le carnet expose ce cœur sur `POST /texte/extract` par Kernel Gateway. Depuis la racine du dépôt, installez les dépendances du carnet et le kernel Python, puis lancez le service sur la boucle locale :
 
 ```bash
-python -m pip install -r requirements-structured-outputs.txt
+python -m pip install -r MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt jupyter_kernel_gateway ipykernel python-dotenv
 export OPENAI_API_KEY='…'
-# Optionnel : endpoint local/OpenAI-compatible et modèle servi.
-export OPENAI_BASE_URL='http://127.0.0.1:5002/v1'
-export OPENAI_MODEL='nom-du-modele'
-uvicorn structured_outputs_service:app --host 127.0.0.1 --port 8000
+export OPENAI_MODEL='gpt-4.1-mini'  # ou un modèle compatible disponible
+export EXECUTION_MODEL="$OPENAI_MODEL"  # modèle disponible pour les exemples au démarrage
+export PYTHONUTF8=1  # nécessaire sous Windows si le codage par défaut n'est pas UTF-8
+python scripts/notebook_tools/kernel_gateway_service.py MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb --port 8899
 ```
 
-`OPENAI_BASE_URL` et `OPENAI_MODEL` sont facultatifs. En leur absence, le SDK OpenAI utilise son URL par défaut et le cœur choisit `gpt-5-mini`. Une valeur présente mais invalide pour la clé, l'URL ou le modèle provoque une erreur ; aucune clé ne doit figurer dans le corps HTTP. Le serveur d'exemple écoute sur `127.0.0.1` ; choisissez explicitement un contrôle d'accès avant tout bind sur une interface réseau.
+La passerelle exécute le carnet au démarrage ; ses exemples contactent le fournisseur configuré. Le modèle des exemples est choisi, par ordre de priorité, par la variable d'environnement `EXECUTION_MODEL`, le paramètre Papermill homonyme enregistré dans le carnet, puis `OPENAI_MODEL`. Le paramètre enregistré vaut `gpt-5.4-mini` : définissez la variable d'environnement comme ci-dessus si ce modèle n'est pas disponible chez votre fournisseur. Pour les requêtes HTTP, le champ `model` prime ; à défaut, le cœur utilise `OPENAI_MODEL`. Le lanceur écoute par défaut sur `127.0.0.1:8899`. Configurez explicitement l'authentification de Kernel Gateway avant toute exposition au-delà de la machine locale.
+
+`OPENAI_BASE_URL` et `OPENAI_MODEL` sont facultatifs. En leur absence, le SDK OpenAI utilise son URL par défaut et le cœur choisit `gpt-5.4-mini`, le modèle enregistré dans le carnet. Une valeur présente mais invalide pour la clé, l'URL ou le modèle provoque une erreur ; aucune clé ne doit figurer dans le corps HTTP.
 
 Contrat de la requête :
 
@@ -226,7 +246,7 @@ Contrat de la requête :
 
 Les messages HTTP restent génériques pour ne pas exposer les détails des exceptions ou du contenu fourni. Le cœur Python conserve ses exceptions détaillées pour les usages locaux.
 
-Les tests du cœur injectent un client OpenAI-compatible déterministe. Le test loopback lance Uvicorn et fait une vraie requête HTTP locale, mais ne contacte aucun LLM : il vérifie le transport et le contrat seulement. Le test d'inférence réelle et l'intégration au carnet restent à faire avec une API disponible.
+Les tests du cœur chargent les définitions du carnet et injectent un client OpenAI-compatible déterministe. Le test loopback lance Uvicorn et fait une vraie requête HTTP locale, sans contacter de LLM ; les tests de la cellule Gateway vérifient également les codes et les réponses avec un client injecté. Une exécution réelle nécessite les accès et un modèle compatible configurés.
 
 ### Pour les notebooks locaux (10, 10b et 11)
 - Docker avec support GPU pour servir le modèle réel avec vLLM

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 0467d436c9bf1e78464be11b1414331858133c45
+csharp_sha: 0aa7241508129769fb63e5b122b15d3ef0a6ed88
+content_python_sha: aac733d3faa2134cdf97762400711d0c765cb8471da99c67747e01ebef4494c4
+content_csharp_sha: 8bb63a098a4d1022eaaac5bbe24afcee3f1bd882e13dac6a05c9f58a91c19da9
+reason: 'Renommage canonique #16231 des deux cotes (MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-{Python,CSharp}.ipynb)
+  et reecriture des referents par surface : deplacement symetrique, algorithmes, exercices
+  et sorties inchanges ; aucun contenu de cellule modifie.'
+audit_kind: manual

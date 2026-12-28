@@ -1,0 +1,8 @@
+date: '2026-12-24'
+by: myia-po-2023:CoursIA-2
+python_sha: 6f401d56b503447314c4f3e86821f217edb2dc4b
+csharp_sha: eb27424caafe431b5eaea08b32035ea7797a18d4
+content_python_sha: 5377e10eef44e17433bea2480aab5b807915df441ce1d5dc06e59e2b785fa284
+content_csharp_sha: 2647b170da6d5f7f4e1d023e29edbccc6eec1003b5db01ff36d6fee0c3d0b3d5
+reason: strip --variant both apres fusion main (c0416-r2)
+audit_kind: manual

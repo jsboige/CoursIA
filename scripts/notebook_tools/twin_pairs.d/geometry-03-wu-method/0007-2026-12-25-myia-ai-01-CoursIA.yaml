@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: 97022a5afde16dc920308a4fd99bdfe45b735ac1
+csharp_sha: 6d295c95d3176c67b06ea592d7c7c13e1e4b1bcc
+content_python_sha: 798c9cb79c3466f39b902e8b5e54f0a19ac7481a1903436f34eb8f2768b11978
+content_csharp_sha: 06dfd06c0aa025b841c60b8d5a24aae0eb90859411480eb57cccc498ef1b0a70
+reason: 'Reprise de l''attestation 0006 apres la fusion de main : le blob Python avait
+  bouge (chemins Clips et Verif, PR #32582) ; le retrait de l''amorce de decouverte
+  cote C# est inchange.'
+audit_kind: manual

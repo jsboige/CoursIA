@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: 43a44e84559afae9103bb05d186195cea9745f00
+csharp_sha: b5a5a9ef0f159c18b4cb242fd34c8f72db8015c0
+content_python_sha: f5e5ec9b0474bcba40d30362e95c41bc2551723610138f679ddd0cec0dd02dce
+content_csharp_sha: 6ddbb380a66a5e51d3468c2e889f2677de14683b44077257651d2d5293938b4a
+reason: 'Correctif #34943 : cellule 15 du Python passe d''un Jaccard par colonne de
+  rang a la fraction de top-50 remplace par token (0.620/0.378/0.208 a alpha=1, remesure
+  sur les traces commitees) ; prose des cellules 3, 5, 16, 18, 22, 27, 31 alignee,
+  lien [Version C#] ajoute ; les deux carnets re-executes (Python papermill python3,
+  C# papermill .net-csharp, 0 erreur) ; le jumeau C# portait deja la correction.'
+audit_kind: manual

@@ -37,7 +37,7 @@ _CSS_BASE = (".coursia-launch-buttons {\n"
              "  display: flex;\n"
              "}\n")
 _CSS_COMMENT_ONLY = ("/* Boutons de lancement. La passe : "
-                     "scripts/notebook_tools/launch_buttons.py */\n"
+                     "scripts/notebook_tools/curriculum/launch_buttons.py */\n"
                      ".coursia-launch-buttons {\n"
                      "  display: flex;\n"
                      "}\n")

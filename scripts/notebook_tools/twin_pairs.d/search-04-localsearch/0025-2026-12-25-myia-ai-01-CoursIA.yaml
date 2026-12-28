@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: f031e84ed1d2577888b26ff7f8d76ad0cb512726
+csharp_sha: f43a5a82f0eb5aec6250e0c2f8d38f467cbc4151
+content_python_sha: 80e6f7cf55f2c9dfe1dedf77d7f94017d0eb4569cd8960e0722d0a3f0a04e6d8
+content_csharp_sha: 79303933ea7a296dfd871e6d454a252b81b05de2bb145d658ab9ca58c7e2458f
+rust_sha: 26fe8aa9ca1896955c23b4ea8e585104e23e9faf
+content_rust_sha: a3aba67761a953b47c6c381906b6b8210431877af25a5f5ca427bab1bb32ef53
+reason: 'Jumeau Rust ajoute (portage #32245) et bilan des jumeaux Python et Rust realigne
+  sur leurs propres sorties : les durees absolues sont remplacees par le classement
+  et le cout par solution. Cote C# inchange.'
+audit_kind: manual

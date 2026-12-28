@@ -1,0 +1,11 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: 002ecbe27a4cf2317571508c787989eb4cab3114
+csharp_sha: 0171a01a0a64182d58550b96f87915e602ddde4f
+content_python_sha: cba7a726beb5264df63adb2846206a8e09e130ad21a73696024e6e5ba8401ba6
+content_csharp_sha: b5ba5c06a89b2764c4603f6b2d130c6708a9c857a2bb95859be8dad5657b9c4f
+rust_sha: ed02579efd20d34aad8118c81e5e5616134aa3cc
+content_rust_sha: 462f25f0db9d909655454c9e787561eadd9fdcf446cdee90da1aaedddc6f845e
+reason: 'Sortie d amorce discovery .NET retiree du carnet C# (variante discovery,
+  #23530), sources et autres sorties inchangees ; paire relue apres fusion de main.'
+audit_kind: manual

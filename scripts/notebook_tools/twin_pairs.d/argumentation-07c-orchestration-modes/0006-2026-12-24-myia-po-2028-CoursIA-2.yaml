@@ -1,0 +1,9 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: 0744d2e309dcb913ca4fffc5ec2217f22f31af99
+csharp_sha: 1c53e7155eb01bde0d3db2772bfafd19633333c0
+content_python_sha: 0f3f4bf6667619b14e8da8634de5fa61c30926edd74b867c8fd5107975b86858
+content_csharp_sha: 5025eae01cdb68930c857a52e05890d60e6d4b4697daaf9051e5aa4a79c208fe
+reason: 'Reattestation #34320 point 6 : derive preexistante a la descente S1 (carnets
+  intouches par la PR), mesure firsthand sur la tete 90b30f8d92'
+audit_kind: measured

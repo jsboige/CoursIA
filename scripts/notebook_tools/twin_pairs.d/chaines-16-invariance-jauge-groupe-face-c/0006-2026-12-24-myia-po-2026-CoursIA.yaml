@@ -1,0 +1,12 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: cfb4d4f44a3cd81194432f16794be8ea6457f997
+csharp_sha: 0f9bfdd7adfcddfef48785e07edf2c224b78dc76
+content_python_sha: 1602f672c0c5df2dc1ddf037a6d057a8aa047837b0e6fb6b262099de1954f0ca
+content_csharp_sha: ce962ae354c109616e210144b0f5190f3ae96d61cf5e15d4e589e005a2d5ecb8
+reason: 'cotes Python et C# : cellule 31 seule changee, markdown, un renvoi vers SERRE-05-table-de-caracteres-Python.ipynb
+  repointe. Tranche Serre100 (#29533) : SymbolicAI/Lean/Serre100 -> SciencesCalcul/Mathematiques/Serre100.
+  Les deux cotes relus cellule par cellule contre origin/main (af45ff5028) : 0 cellule
+  de code changee, sorties, execution_count, metadonnees et autres cellules identiques
+  a origin/main ; chaque renvoi repointe resout a HEAD.'
+audit_kind: manual

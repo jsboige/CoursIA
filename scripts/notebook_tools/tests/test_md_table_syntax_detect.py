@@ -17,7 +17,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import md_table_syntax_detect as detect  # noqa: E402
+from prose import md_table_syntax_detect as detect  # noqa: E402
 import scan_md_table_syntax as organ  # noqa: E402
 
 

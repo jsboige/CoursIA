@@ -10,7 +10,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 4
           pattern: '(Classes definies : [^\n]*)'
           transform: text
         rust:
@@ -28,7 +28,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 6
           pattern: '(Fonction definie : \w+)'
           transform: text
         rust:
@@ -45,7 +45,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 8
           pattern: 'Sous-jeux identifies: (\[[^\n]*\])'
           transform: text
         rust:
@@ -62,7 +62,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Enter x\s+Fight\s+->\s+\((-?\d+), (-?\d+)\)'
           transform: text
         rust:
@@ -79,7 +79,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Out x\s+Accommodate\s+->\s+\((-?\d+), (-?\d+)\)'
           transform: text
         rust:
@@ -94,7 +94,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Equilibres de Nash purs  \(CALCULE\)  : (\[[^\n]*\])'
           transform: text
         rust:
@@ -112,7 +112,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Meilleure reponse de l''incumb[ae]nt \(sous-jeu\) : (\w+)'
           transform: text
         rust:
@@ -127,7 +127,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 11
           pattern: 'Equilibre Parfait de Sous-Jeux \(CALCULE\)   : (\([^\n]*\))'
           transform: text
         rust:
@@ -142,7 +142,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 15
           pattern: 'Gains a l''equilibre: (\([^\n]*\))'
           transform: text
         rust:
@@ -159,7 +159,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: 'Out=([\d.]+) ;'
           transform: float
         rust:
@@ -176,7 +176,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: 'meilleur gain Stag=(\d+)'
           transform: float
         rust:
@@ -193,7 +193,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: 'meilleur gain Hare=(\d+)'
           transform: float
         rust:
@@ -210,7 +210,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: 'Stag peut dépasser Out : (\w+) ;'
           transform: text
         rust:
@@ -227,7 +227,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 17
           pattern: 'Hare : (\w+)'
           transform: text
         rust:
@@ -244,7 +244,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 24
           pattern: 'Test de \(\[[^\]]*\]\, \[[^\]]*\]\) \(actions jouees: (\d+, \d+)\):'
           transform: text
         rust:
@@ -261,7 +261,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 24
           pattern: 'ce profil (EST trembling-hand perfect)\.'
           transform: text
         rust:
@@ -276,7 +276,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 24
           pattern: "ce profil (n'est PAS trembling-hand perfect)\\."
           transform: text
         rust:
@@ -291,7 +291,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 24
           pattern: 'eps=0\.1000: (BR1=\d+, BR2=\d+)  -> ECHEC'
           transform: text
         rust:
@@ -306,7 +306,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 30
           pattern: 'maxima Opéra=([\d.]+)'
           transform: float
         rust:
@@ -323,7 +323,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 30
           pattern: 'Foot=([\d.]+)'
           transform: float
         rust:
@@ -340,7 +340,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 30
           pattern: 'référence=([\d.]+)'
           transform: float
         rust:
@@ -357,7 +357,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 30
           pattern: 'Opera admissible : (\w+) ; Foot : (\w+)'
           transform: text
         rust:
@@ -374,7 +374,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 34
           pattern: '(Exercices a completer : [^\n]*)'
           transform: text
         rust:
@@ -389,7 +389,7 @@
       reference: python
       sides:
         python:
-          cell: 37
+          cell: 36
           pattern: '(Exercice a completer)'
           transform: text
         rust:
@@ -404,7 +404,7 @@
       reference: python
       sides:
         python:
-          cell: 39
+          cell: 38
           pattern: '(Exercice a completer : identification[^\n]*)'
           transform: text
         rust:

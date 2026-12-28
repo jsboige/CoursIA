@@ -1,74 +1,89 @@
-# InverseVolatility-Rank (HandsOn Ex11)
+# InverseVolatility-Rank — traduire un poids en contrats à terme
 
-**Asset class:** Futures (12 contrats souscrits, tous prédits depuis #23638 ; voir plus bas)
-**Cloud project ID:** 38690172 (mesures #23630 et #23638, 2026-10-31) · 37313767 (version dépôt d'avant #23630, mesurée 2026-10-03) · 29463533 (ancien code Cloud, voir l'historique)
+[↑ Projets QuantConnect](../README.md) · [Comparer des règles de taille](../HAR-RV-J-Kelly/README.md)
 
-## Description
+Sur douze familles de contrats à terme, trois indices américains concentrent tous les ordres. Les modèles ont pourtant produit des prévisions pour les céréales et l’énergie presque chaque semaine. Où ces marchés ont-ils disparu ?
 
-Régression Ridge qui prédit la volatilité de la semaine suivante (6 séances) sur un panier de contrats à terme (indices, énergies, grains), puis répartit le portefeuille en inverse de la volatilité prédite, avec un rééquilibrage hebdomadaire.
+Pour le découvrir, suivez une ligne de la prévision jusqu’au compte. Une part de 10 % du portefeuille peut désigner la valeur des actifs auxquels on s’expose ou la somme que l’on immobilise pour prendre position. En mode `fix=off`, `set_holdings` reçoit la part après division par le multiplicateur : la convention choisie change donc à la fois l’interprétation du poids et le nombre de contrats. **Le notionnel et la marge** donnent des nombres de contrats très différents.
 
-## How to Run
+## Comment lire ce README — Découverte
 
-**Lean CLI:** `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/InverseVolatility-Rank"`
-**QC Cloud:** projet 38690172 (« IVR-23630 ») = copie exacte du `main.py` du dépôt. Les paramètres `fix`, `ref`, `universe`, `start` et `end` sont décrits en tête du fichier.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Partez [d’un contrat chiffré](#objectif--calculer-la-quantité-à-détenir). Le [carnet](research.ipynb) permet d’explorer les poids. Pour comprendre les ordres, passez au [programme et à ses paramètres](#fichiers-et-exécution), puis aux [deux fenêtres de mesure](#résultats--retrouver-les-marchés-absents).
 
-## Dimensionnement des contrats à terme (#23630)
+## Objectif — calculer la quantité à détenir
 
-Jusqu'à #23630, le poids de chaque contrat était divisé par son multiplicateur, puis passé à `set_holdings`, qui dimensionne une position sur contrat à terme par la marge initiale et non par le notionnel. Le journal des ordres du bras d'origine (`fix=off`, 2015-2024) montre deux effets :
+Supposons un portefeuille d’un million, une part de 10 %, un cours de 200 et un multiplicateur de 50. Un contrat représente 10 000 de notionnel. La cible de 100 000 demande donc dix contrats. Si le compte en détient déjà sept, l’ordre porte sur trois.
 
-- seuls trois contrats sont traités : Dow 30, Nasdaq 100 et S&P 500 (454, 283 et 215 ordres remplis). Les énergies et les grains, à gros multiplicateur, ne reçoivent aucun ordre alors qu'ils ont une prédiction à presque chaque rééquilibrage ;
-- le notionnel brut vaut 1,58 fois la valeur du portefeuille en médiane, et 4,67 fois au maximum.
+Le programme calcule la part de chaque contrat, `(1/vol) / Σ(1/vol)`, en divisant l’inverse de sa volatilité prévue par la somme des inverses. Il limite cette part à 15 % (`max_position_pct`) sans redistribuer l’excédent. En mode `fix=on`, il divise le montant obtenu par le produit du prix et du multiplicateur, arrondit au contrat entier le plus proche puis négocie l’écart. Une ligne qui sort des cibles est liquidée. Le plafond précède l’arrondi et les cours continuent à bouger après l’ordre. La cible reste couverte par le capital : sans levier, son notionnel brut vaut 1,0 au plus.
 
-Le Sharpe publié auparavant pour la version dépôt (0,529) mesurait donc un portefeuille long d'indices actions américains, avec un levier de 1,6 en médiane, et non l'allocation en inverse de la volatilité décrite ci-dessus.
+L’ancien mode `fix=off` multiplie la part par `weight_multiplier`, égal à 2,0 par défaut, la divise par le multiplicateur du contrat et soumet le poids plafonné à `set_holdings`. Sur ces instruments, la plateforme dimensionne alors selon la marge initiale. Un gros multiplicateur peut faire disparaître une ligne. Pour d’autres, une faible marge permet de prendre beaucoup de notionnel.
 
-Le code par défaut (`fix=on`) garde le même signal et la même part `(1/vol) / Σ(1/vol)`, plafonnée à 15 % par contrat, et la dimensionne au notionnel : quantité = part × valeur / (prix × multiplicateur), arrondie au contrat entier, sans levier. Sur 2015-2024, avec l'univers d'origine, il détient 11 contrats en médiane et dix racines sont traitées ; le notionnel brut sur la valeur vaut 1,02 en médiane et 1,35 au maximum, entre deux rééquilibrages. `fix=off` rejoue le dimensionnement d'origine.
+## Fichiers et exécution
 
-## Univers : le VIX et le Brent (#23638)
+| Support | Ce qu’on y apprend |
+|---|---|
+| [Carnet de recherche](research.ipynb) | Construire des écarts types de rendements sur 60, 90 et 180 jours à partir de deux ans de données de première échéance. Comparer les poids inverses aux poids égaux et varier la profondeur d’historique. |
+| [Algorithme](main.py) | Lire les facteurs, contrôler la date à laquelle la cible d’apprentissage devient disponible et retrouver les quantités dans `_rebalance_notional`. |
 
-Jusqu'à #23638, deux des douze racines ne recevaient jamais de prédiction. Un compteur passif des motifs de sortie de `_trade`, lu sur 2016-01 → 2016-04 et 2025-01 → 2025-04, montre deux causes distinctes :
+Les sept cellules de code du carnet ont des compteurs d’exécution, sans sortie enregistrée : il attend une exécution sur QC Cloud (projet 29463533), aucun nœud de recherche n’étant disponible le 11 mai 2026. Elles comparent des allocations et ne calculent pas la série de rendements du portefeuille nécessaire pour conclure à un meilleur Sharpe. Le multiplicateur 3 du carnet, son choix de Brent et ses trois fenêtres de volatilité diffèrent de la simulation décrite ici.
 
-- le Brent était souscrit sous la racine `B`, le Brent d'ICE, pour laquelle QC ne fournit aucun contrat : le motif est `no_contract` à chaque rééquilibrage. Il est désormais souscrit comme `BZ`, le Brent Last Day Financial du NYMEX (`Futures.Energy.BRENT_LAST_DAY_FINANCIAL`) ;
-- les contrats VIX (`VX`) sont bien souscrits et reçoivent leurs barres, mais l'historique `OpenInterest` de QC ne renvoie aucune ligne pour eux, et le code écartait tout contrat privé de ce troisième facteur. Ils sont désormais ajustés sur les deux facteurs de prix seuls.
+### Exécution des trois comparaisons
 
-Avec `universe=fixed` (défaut), les douze racines reçoivent une prédiction à presque chaque rééquilibrage : entre 427 et 483 fois sur 483 de 2015 à 2024, sans ordre invalide. Le portefeuille détient 13 contrats en médiane, avec un notionnel brut de 1,03 fois la valeur en médiane et 1,36 au maximum. `universe=book` garde l'univers d'origine : sur 2016-01 → 2016-04, il rejoue à l'identique les 152 ordres du code d'avant #23638.
+Dans un [espace LEAN](../../GETTING-STARTED.md), lancez `lean backtest "InverseVolatility-Rank"` depuis le dossier des projets. Depuis la racine du dépôt, la commande s’écrit `lean backtest "MyIA.AI.Notebooks/QuantConnect/projects/InverseVolatility-Rank"`. Sur QC Cloud, le projet 38690172 (« IVR-23630 ») est une copie exacte du `main.py` du dépôt. Pour refaire ses comparaisons (mesures #23630 et #23638) sur compte sur marge avec un capital de 100 millions, choisissez les mêmes `start` et `end` pour chaque essai. Les paramètres `fix`, `ref`, `universe`, `start` et `end` sont décrits en tête du fichier.
 
-## Backtest Metrics
+1. Gardez `universe=book` et passez de `fix=off` à `fix=on` pour isoler la conversion en contrats.
+2. Conservez `fix=on` et passez à `universe=fixed`, le réglage par défaut, pour étudier le Brent et le VIX.
+3. Utilisez `ref=spy` pour obtenir le témoin détenu, à la place du mode normal `ref=none`.
 
-Mesures #23630 et #23638 sur QC Cloud, projet 38690172 : capital 100 M, modèle de courtier et compte sur marge tels que définis dans `initialize`, comparées à SPY détenu sur la même fenêtre. Le Sharpe à taux nul (√252) est calculé sur les séances de New York communes avec SPY ; Sharpe QC (qui retranche le taux sans risque), CAGR, MaxDD et PSR sont ceux de QC. Les lignes `universe=book` sont celles de #23630, mesurées avant la réparation de l'univers.
+## Approfondissements — Licence et Master
 
-| Fenêtre | Bras | Sharpe taux nul | Sharpe QC | CAGR | MaxDD | PSR |
+### Prévoir six séances sans les connaître
+
+Chaque première séance de la semaine (`date_rules.week_start`), une minute après l’ouverture de SPY, `_trade` ajuste une régression Ridge par contrat. Sur les 365 jours d’historique, deux facteurs décrivent le prix, l’écart type des rendements de clôture et l’amplitude vraie moyenne (ATR). Leurs fenêtres par défaut valent trois fois 26 observations. L’encours de contrats ouverts, lorsqu’il est disponible, apporte un troisième facteur.
+
+La variable à prévoir est l’écart type des rendements d’ouverture sur les six séances suivantes. Une fois ces observations acquises, `_consolidation_handler` rattache le résultat à la date située six rangs en arrière. L’ajustement exige au moins vingt dates communes aux facteurs et aux cibles. Seules les prévisions strictement positives participent aux poids.
+
+Le programme suit la première échéance, prépare les indicateurs des contrats entrants et retire ceux qui quittent la sélection. Il vérifie séparément les pertes chaque jour trente minutes après l’ouverture de SPY. Une perte strictement supérieure à 8 % par rapport au prix mémorisé déclenche une liquidation. Le mouvement entre deux contrôles peut dépasser ce seuil.
+
+### Résultats — retrouver les marchés absents
+
+Sur la première fenêtre, les 952 exécutions de l’ancien calcul se répartissent entre le Dow 30 (454), le Nasdaq 100 (283) et le S&P 500 (215). Le notionnel brut atteint 1,58 fois le capital en médiane et 4,67 au maximum. Le Sharpe de 0,529 publié pour ce calcul mesurait donc un portefeuille long d’indices actions américains, avec un levier de 1,6 en médiane, et non l’allocation en inverse de la volatilité. Avec le même univers et les mêmes signaux, le calcul au notionnel (#23630) négocie dix familles et détient onze contrats en médiane. Les ratios tombent à 1,02 et 1,35. Les deux calculs reçoivent les mêmes prédictions, avec des comptes par racine presque identiques : l’écart entre eux mesure le dimensionnement, pas le signal Ridge.
+
+Pour les deux familles manquantes (#23638), les compteurs passifs des motifs de sortie de `_trade`, relevés de janvier à avril 2016 puis de janvier à avril 2025, identifient des causes différentes.
+
+- Le Brent sous le symbole `B`, celui de l’ICE, ne fournit aucun contrat : le motif `no_contract` revient à chaque rééquilibrage. En `universe=fixed`, la souscription porte sur `BZ`, soit `Futures.Energy.BRENT_LAST_DAY_FINANCIAL`, le Brent du NYMEX. Le mode `book` conserve `B`.
+- Le VIX (`VX`) reçoit ses cours, mais l’historique d’encours (`OpenInterest`) ne renvoie aucune ligne pour lui. En mode `book`, l’absence de ce troisième facteur écarte le contrat de l’ajustement et laisse le motif `no_open_interest` au compteur. Le mode `fixed` permet alors d’ajuster le modèle avec les deux seuls facteurs de prix.
+
+En `universe=fixed`, chacune des douze racines reçoit entre 427 et 483 prévisions sur les 483 rééquilibrages de 2015 à 2024. Aucun ordre invalide n’est rapporté. La médiane atteint treize contrats et le notionnel représente 1,03 fois le capital en médiane, 1,36 au maximum. Le mode `book` reproduit les 152 ordres du contrôle de janvier à avril 2016.
+
+<details>
+<summary>Comparer les simulations du 31 octobre 2026 et les deux conventions de Sharpe</summary>
+
+Le Sharpe à taux nul est annualisé sur 252 séances à partir des dates communes à New York. Le Sharpe natif de la plateforme déduit un taux sans risque. Le CAGR mesure le rendement annuel composé, MaxDD le recul maximal et le PSR le ratio de Sharpe probabiliste. Les mesures #23630 et #23638 du 31 octobre 2026 viennent du projet 38690172 : courtier et compte sur marge sont ceux que définit `initialize`. Les lignes `universe=book` sont celles de #23630, mesurées avant la réparation de l’univers.
+
+| Fenêtre | Configuration | Sharpe taux nul | Sharpe QC | CAGR | MaxDD | PSR |
 |---------|------|-----------------|-----------|------|-------|-----|
-| w1 : 2015-01-01 → 2024-04-01 | `fix=on`, `universe=fixed` (défaut) | 0,069 | −0,104 | −0,01 % | 35,5 % | 0,003 % |
+| 2015-01-01 → 2024-04-01 | `fix=on`, `universe=fixed` (défaut) | 0,069 | −0,104 | −0,01 % | 35,5 % | 0,003 % |
 | | `fix=on`, `universe=book` | 0,229 | 0,038 | 2,37 % | 26,0 % | 0,02 % |
 | | `fix=off`, `universe=book` (origine) | 0,692 | 0,522 | 14,72 % | 43,0 % | 3,18 % |
 | | SPY détenu | 0,743 | 0,527 | 12,59 % | 33,6 % | 3,44 % |
-| w2 : 2024-04-01 → 2026-07-15 | `fix=on`, `universe=fixed` (défaut) | 0,599 | 0,122 | 7,64 % | 12,0 % | 5,19 % |
+| 2024-04-01 → 2026-07-15 | `fix=on`, `universe=fixed` (défaut) | 0,599 | 0,122 | 7,64 % | 12,0 % | 5,19 % |
 | | `fix=on`, `universe=book` | 0,379 | −0,049 | 4,87 % | 12,5 % | 2,74 % |
 | | `fix=off`, `universe=book` (origine) | 0,332 | −0,022 | 3,61 % | 26,0 % | 3,06 % |
 | | SPY détenu | 1,193 | 0,694 | 19,06 % | 18,6 % | 24,58 % |
 
-**Verdict : NO BEATS sur les deux fenêtres**, selon la règle fixée sur #23630 avant la mesure. Le code par défaut a un Sharpe inférieur à celui de SPY détenu : écart −0,67 sur w1 (Ledoit-Wolf p = 0,037 ; l'intervalle à 95 % du bootstrap stationnaire, [−1,34 ; −0,11], exclut zéro), −0,59 sur w2 (p = 0,51 ; intervalle [−2,45 ; 0,97]). Avec l'univers d'origine, le bras `fix=on` ne bat pas SPY : −0,51 sur w1 (p = 0,078), −0,81 sur w2 (p = 0,29) ; le bras d'origine non plus : −0,05 sur w1 (p = 0,83), −0,86 sur w2 (p = 0,065).
+Avec l’univers d’origine, les écarts de Sharpe à taux nul face à SPY valent −0,51 et −0,81 pour le calcul au notionnel (p de 0,078 et 0,29), puis −0,05 et −0,86 pour l’ancien calcul (0,83 et 0,065).
 
-Les deux bras de #23630 (`fix=on` et `fix=off`, univers d'origine) reçoivent les mêmes prédictions, avec des comptes par racine presque identiques : l'écart entre eux mesure le dimensionnement, pas le signal Ridge.
+Le 3 octobre 2026, sur le projet 37313767 (version du dépôt d’avant #23630), l’ancien calcul affichait un Sharpe natif de 0,529, un CAGR de 14,86 %, une baisse de 40,5 % et 957 ordres. L’écart avec les 952 ordres du tableau demeure inexpliqué : la réécriture des prix ajustés entre deux exécutions est une cause probable, non vérifiée. Le projet 29463533 (#19018) ne contenait pas le `main.py` du dépôt. Il utilisait un autre code, avec départ le 31 décembre 2018 et sans modèle de courtage explicite. Ses résultats étaient de 0,124, 4,13 % et 41,0 % respectivement.
 
-Les deux racines ajoutées par #23638 tirent dans des sens opposés selon la fenêtre. La contribution de chaque racine est rejouée depuis le journal des ordres : flux des remplissages, plus la position ouverte en fin de fenêtre valorisée au dernier prix, frais exclus. C'est une approximation qui classe les racines, sans reconstituer le résultat net. Sur w1, le VIX coûte 27,5 % du capital initial et le Brent en rapporte 5,1 % ; les dix autres racines gardent à peu près leurs contributions d'avant la réparation, si bien que la dégradation du Sharpe vient du VIX. Sur w2, le VIX rapporte 4,5 % et le Brent 1,2 %, et l'univers complet fait mieux que l'univers d'origine (Sharpe 0,60 contre 0,38). Le coût de roulement d'une position longue en contrats VIX, en contango la plupart du temps, est une explication plausible de la perte sur w1, non mesurée ici.
+</details>
 
-Le bras `off` reproduit la mesure du 2026-10-03 à peu près, sans l'égaler : Sharpe QC 0,522 contre 0,529, CAGR 14,72 % contre 14,86 %, MaxDD 43,0 % contre 40,5 %, 952 ordres contre 957. L'écart n'est pas expliqué. La réécriture des prix ajustés entre deux runs est une cause probable, non vérifiée.
+Du 1er janvier 2015 au 1er avril 2024, le calcul par défaut donne **0,069 de Sharpe à taux nul contre 0,743 pour SPY**. L’écart de −0,67 est associé à une p-valeur de 0,037 dans le test de Ledoit-Wolf et à un intervalle de confiance à 95 % de −1,34 à −0,11 par bootstrap stationnaire. Du 1er avril 2024 au 15 juillet 2026, les Sharpe valent 0,599 et 1,193. Pour cet écart de −0,59, la p-valeur atteint 0,51 et l’intervalle va de −2,45 à +0,97. La seconde période laisse bien plus d’incertitude.
 
-| Paramètre | Valeur |
-|-----------|--------|
-| Model | Ridge |
-| Rebalance | Weekly (`date_rules.week_start`) |
-| Dimensionnement | `fix=on` : au notionnel, part plafonnée à `max_position_pct` 15 %, notionnel brut 1,0 · `weight_multiplier` 2,0 ne sert qu'au bras `fix=off` |
-| Univers | `universe=fixed` : 12 racines, Brent en `BZ`, VIX ajusté sans open interest · `universe=book` : univers d'origine, dix racines prédites |
+**Verdict : NO BEATS sur les deux fenêtres**, selon la règle fixée sur #23630 avant la mesure : le code par défaut a un Sharpe inférieur à celui de SPY détenu.
 
-**Historique (#19018).** Le projet Cloud 29463533 ne contient pas le `main.py` du dépôt : il démarre le 2018-12-31, sans modèle de courtier, et ses chiffres (Sharpe 0,124, CAGR 4,13 %, MaxDD 41,0 %) décrivent ce code-là.
+Pour comprendre le changement d’univers, on peut additionner les flux exécutés par racine et valoriser la position finale au dernier cours. Hors frais, le VIX contribue à hauteur de −27,5 % du capital initial sur la première période, puis +4,5 % sur la seconde. Le Brent apporte +5,1 % puis +1,2 %. Sur la première, les dix autres racines gardent à peu près leurs contributions d’avant la réparation : la dégradation du Sharpe vient donc du VIX. Sur la seconde, l’univers complet fait mieux que l’univers d’origine (Sharpe 0,60 contre 0,38). Le coût de renouveler une position longue quand l’échéance suivante est plus chère pourrait expliquer une partie de la perte sur le VIX. Cette attribution approximative classe les racines sans reconstituer le résultat net, et ce coût n’est pas mesuré ici.
 
-## Files
+## Sources et prolongement
 
-- main.py - Strategy (inverse vol futures, dimensionnement au notionnel depuis #23630, univers réparé depuis #23638) — la source mesurée ci-dessus
-- research.ipynb - **awaiting QC Cloud execution** (project 29463533). Research node unavailable on 2026-05-11 ("No spare research nodes"). Ridge regression: 12 futures indices/energy/grains, vol features 60/90/180d, inverse-vol allocation vs equal-weight, lookback sensitivity.
-
-## References
-
-- Hands-On AI Trading, Section 06, Example 11
+*Hands-On AI Trading*, chapitre 06, exemple 11. Pour prolonger l’exercice, confrontez `predicted_roots`, `held_median` et `invalid_orders` avant de comparer les performances. Ces trois relevés distinguent la couverture du modèle, la composition du portefeuille et les échecs d’exécution.

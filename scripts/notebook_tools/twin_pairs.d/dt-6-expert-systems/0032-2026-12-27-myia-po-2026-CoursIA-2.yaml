@@ -1,0 +1,9 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 77022eec565e855ae4b12534115c3124c9a8cdc2
+csharp_sha: 32d61b75fba4b5f791335af85728285a4215b882
+content_python_sha: 8637cd99474f101d89e3379689dd728377350fa77539ee0231b4f41e3b8ef11e
+content_csharp_sha: 6b61b66da20c4ffdf76452f20d47a72a52983ac449b5808ded19560c24959649
+reason: 'diff d7978ec1..HEAD cote CSharp: 4 lignes de liens/suffixes uniquement, cote
+  Python inchange'
+audit_kind: manual

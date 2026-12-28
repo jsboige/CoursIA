@@ -196,6 +196,34 @@ def test_measure_inconclusive_on_pure_noise(tmp_path: Path) -> None:
     assert res["ratio_vs_ctrl"] < 1.5
 
 
+def test_subset_of_pairs_needs_its_trace_positions(tmp_path: Path) -> None:
+    # Regression : la mesure indexait la trace par le rang dans la liste recue,
+    # donc un sous-ensemble (une jambe par type) lisait les premieres paires.
+    tr = tmp_path / "syn_noise.npz"
+    _write_synthetic_traces(tr, shift=False)
+    subset = _syn_pairs()[7:]
+    with pytest.raises(ValueError, match="positions="):
+        measure_humor_differential(tr, subset, n_draws=64, seed=42)
+    with pytest.raises(ValueError, match="positions pour"):
+        measure_humor_differential(tr, subset, n_draws=64, seed=42, positions=[0])
+    first = measure_humor_differential(
+        tr, subset, n_draws=64, seed=42, positions=range(5)
+    )
+    own = measure_humor_differential(
+        tr, subset, n_draws=64, seed=42, positions=range(7, 12)
+    )
+    with np.load(tr) as data:
+        expected = np.mean([
+            np.abs(
+                data[f"humour__{i}__topk_vals"][4:].sum(axis=0)
+                - data[f"unfun__{i}__topk_vals"][4:].sum(axis=0)
+            ).sum() / 2
+            for i in range(7, 12)
+        ])
+    assert own["delta_pair"] == pytest.approx(float(expected), rel=1e-6)
+    assert own["delta_pair"] != pytest.approx(first["delta_pair"], rel=1e-6)
+
+
 # --------------------------------------------------------------------------- #
 # Null global sur le maximum : le seuil 3 sigma face au null lui-meme.
 #

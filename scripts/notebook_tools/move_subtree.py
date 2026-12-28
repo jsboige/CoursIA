@@ -28,12 +28,26 @@ INVARIANTS
   I2  carnets : seules les cellules markdown changent. Apres reecriture, les
       cellules de code (source et sorties) sont comparees a l'original ; un
       carnet dont une cellule de code changerait est refuse et liste.
-  I3  fichiers generes (catalogue, `_quarto.yml`) et fixtures de test : exclus.
-      `_quarto.yml` se regenere par `scripts/ci/regen_quarto_render.py`.
+  I3  fichiers generes (catalogue, `_quarto.yml`) et fichiers qui citent le
+      chemin a dessein : exclus. Un test, un ledger ou un document historique
+      (`docs/reference/*-detail.md`) nomme le chemin deplace comme donnee ou
+      comme trace : le reecrire transformerait l'assertion ou l'histoire
+      (#34585). Le plan les liste : un test peut aussi OUVRIR le fichier
+      deplace, et ce cas-la se corrige a la main. `_quarto.yml` se regenere par
+      `scripts/ci/regen_quarto_render.py`.
   I4  dry-run par defaut ; `--apply` fait le `git mv` (index : renommages purs)
       puis ecrit les reecritures dans l'arbre de travail, NON indexees. Deux
       commits en sortent naturellement : `git commit` (renommages seuls), puis
       `git add` + `git commit` (referents).
+      Destination deja presente (un dossier de serie qui recoit une sous-serie,
+      #34916) : un `git mv` du dossier entier rangerait la source SOUS elle. Les
+      fichiers suivis sont alors renommes un a un, a plat ; tout nom deja pris
+      a la destination reste un refus, nomme fichier par fichier. Un composant
+      intermediaire de la destination deja occupe par un fichier est refuse de
+      meme, avant le premier renommage : sans ce controle, `mkdir(parents=True)`
+      echouait en pleine boucle, l'index deja partiellement renomme. Les fichiers
+      non suivis de la source (cache d'un lac, p. ex.) ne bougent pas et sont
+      signales.
 
 USAGE
 -----
@@ -41,13 +55,14 @@ USAGE
         MyIA.AI.Notebooks/SciencesCalcul/Physique            (dry-run)
     python scripts/notebook_tools/move_subtree.py SRC DST --apply
 
-Sortie : 0 = plan ou execution complets ; 1 = refus (destination existante,
-carnet dont le code changerait) ; 2 = erreur d'invocation.
+Sortie : 0 = plan ou execution complets ; 1 = refus (nom deja pris a la
+destination, carnet dont le code changerait) ; 2 = erreur d'invocation.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import posixpath
 import re
 import subprocess
@@ -70,13 +85,51 @@ EXCLUDED_FILES = frozenset({
     "COURSE_CATALOG.generated.md",
     "COURSE_CATALOG.generated.json",
     "CURRICULUM.generated.ttl",
+    # Le manifeste de dependances et ses projections sont regeneres par le cron,
+    # jamais retouches comme effet de bord d'un deplacement de serie (#34971).
+    "docs/curriculum/manifeste-dependances.md",
+    "docs/curriculum/manifeste-dependances.json",
+    "docker-configurations/notebook-runner/requirements-learning.txt",
+    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
     # L'organe et son test : leur exemple d'usage et leurs fixtures synthetiques
     # nomment un sous-arbre source qui doit le rester (mesure du deplacement de
     # Physique, #28764 : sans cette exclusion, l'organe reecrivait son propre test).
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
 })
-EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
+EXCLUDED_PREFIXES = (
+    "scripts/tests/fixtures/",
+    # Tests : le chemin nomme est une donnee ou une assertion, pas un
+    # consommateur du deplacement (#34585).
+    "scripts/tests/",
+    "scripts/notebook_tools/tests/",
+    # Ledgers : le journal enregistre ce qui s'est passe, il ne suit pas.
+    "docs/ledgers/",
+)
+
+
+def is_excluded(path: str) -> bool:
+    """Fichier jamais reecrit : genere, test, ledger ou document historique.
+
+    Les `docs/reference/*-detail.md` deportent le detail d'une decision ou
+    d'un incident : ils citent l'ancien chemin comme trace (#34585), alors
+    que les documents vivants de `docs/reference/` continuent de consommer
+    le chemin et suivent le deplacement.
+    """
+    if path in EXCLUDED_FILES or path.startswith(EXCLUDED_PREFIXES):
+        return True
+    return path.startswith("docs/reference/") and path.endswith("-detail.md")
+
+#: Carnets dont une cellule de code cite l'ancien chemin comme une CITATION
+#: FIGEE : le chemin cite une sortie enregistree d'un carnet jumeau, epinglee
+#: par empreinte (SHA-256), donc il doit rester l'ancien ; la mesure du carnet
+#: suit deja la destination. Ni reecrit ni refuse -- decision nommee, le refus
+#: par defaut reste la regle pour un chemin de code qui viserait l'ancien
+#: emplacement (delestage #29533 : ANALYSE-10 C# epingle la table publiee par
+#: ANALYSE-10-Python, qui cite knot_lean sous Lean/Noeuds).
+CITATION_FIGEE_FILES = frozenset({
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb",
+})
 
 #: Un fichier qui se declare genere dans ses premieres lignes n'est pas edite :
 #: il est liste pour etre regenere par son organe (sinon sa garde de fraicheur
@@ -312,6 +365,8 @@ class Plan:
     rewrites: dict[str, tuple[str, str, int]] = field(default_factory=dict)
     refused: list[str] = field(default_factory=list)
     generated: list[str] = field(default_factory=list)
+    #: Fichiers exclus qui nomment le chemin deplace : laisses en place, a relire.
+    cited: list[str] = field(default_factory=list)
 
 
 def build_plan(repo: Path, src: str, dst: str) -> Plan:
@@ -321,7 +376,7 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         if under(p, src):
             plan.moves.append((p, transport(p, src, dst)))
     for p in files:
-        if p in EXCLUDED_FILES or p.startswith(EXCLUDED_PREFIXES):
+        if p in EXCLUDED_FILES or p in CITATION_FIGEE_FILES:
             continue
         if Path(p).suffix.lower() not in TEXT_SUFFIXES:
             continue
@@ -336,6 +391,9 @@ def build_plan(repo: Path, src: str, dst: str) -> Plan:
         new_path = transport(p, src, dst)
         out, n = rewrite_text(raw, p, new_path, src, dst)
         if n == 0 or out == raw:
+            continue
+        if is_excluded(p):
+            plan.cited.append(p)
             continue
         if GENERATED_MARK_RE.search(raw[:GENERATED_HEAD]):
             plan.generated.append(p)
@@ -384,6 +442,11 @@ def report(plan: Plan, src: str, dst: str) -> None:
               f"{len(plan.generated)}")
         for p in plan.generated:
             print(f"   {p}")
+    if plan.cited:
+        print(f"== citations laissees en place (test, registre, historique), "
+              f"a relire : {len(plan.cited)}")
+        for p in plan.cited:
+            print(f"   {p}")
     if plan.refused:
         print(f"== REFUS (une cellule de code changerait, ou un JSON trie ne se "
               f"reserialise pas a l'identique) : {len(plan.refused)}")
@@ -391,9 +454,64 @@ def report(plan: Plan, src: str, dst: str) -> None:
             print(f"   {p}")
 
 
-def apply(repo: Path, plan: Plan, src: str, dst: str) -> None:
+def _git_mv(repo: Path, plan: Plan, src: str, dst: str) -> None:
+    """Indexe les renommages purs (I4)."""
+    if (repo / dst).is_dir():
+        # Destination deja presente : `git mv src dst` rangerait src SOUS dst.
+        # Renommages purs, fichier par fichier ; tout nom deja pris a la
+        # destination a arrete le plan avant (main).
+        for _old, new in plan.moves:
+            (repo / new).parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "mv", _old, new], cwd=repo, check=True)
+        # `git mv` fichier par fichier laisse les repertoires vides ; celui d'un
+        # dossier entier les emporte. `os.rmdir` ne reussit que sur un dossier
+        # vide : un fichier non suivi reste, avec son dossier.
+        dirs = {posixpath.dirname(old) for old, _new in plan.moves} | {src}
+        for d in sorted(dirs, key=lambda s: -s.count("/")):
+            try:
+                os.rmdir(repo / d)
+            except OSError:
+                pass
+        return
     (repo / dst).parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "mv", src, dst], cwd=repo, check=True)
+
+
+def leftovers(repo: Path, src: str) -> list[str]:
+    """Entrees restant sous la source apres un renommage a plat.
+
+    Un renommage pur ne deplace que les fichiers suivis : un cache de lac non
+    suivi reste la. Lecture du seul niveau de la source, jamais recursive --
+    une jonction `.lake/packages` vers un cache partage ne se traverse pas.
+    """
+    return sorted(e.name for e in os.scandir(repo / src)) if (repo / src).is_dir() else []
+
+
+def blocking_ancestors(repo: Path, plan: Plan) -> list[tuple[str, str]]:
+    """Composants intermediaires de la destination deja occupes par un fichier.
+
+    Le controle des noms finaux (`occupied`, main) ne les voit pas : sous un
+    fichier, `Path.exists()` rend False. S'ils restent, `mkdir(parents=True)`
+    echoue en pleine boucle de renommages, l'index deja partiellement renomme.
+    Chaque ancetre est donc lu avant le premier `git mv`.
+    """
+    found: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for _old, new in plan.moves:
+        parts = new.split("/")
+        for depth in range(1, len(parts)):
+            ancestor = "/".join(parts[:depth])
+            if ancestor in seen:
+                continue
+            seen.add(ancestor)
+            target = repo / ancestor
+            if (target.exists() or target.is_symlink()) and not target.is_dir():
+                found.append((ancestor, new))
+    return found
+
+
+def apply(repo: Path, plan: Plan, src: str, dst: str) -> None:
+    _git_mv(repo, plan, src, dst)
     for new_path, (_old, out, _n) in plan.rewrites.items():
         with open(repo / new_path, "w", encoding="utf-8", newline="") as fh:
             fh.write(out)
@@ -471,16 +589,37 @@ def main(argv: list[str] | None = None) -> int:
     if not plan.moves:
         print(f"aucun fichier suivi sous {src}", file=sys.stderr)
         return 2
-    if any((repo / new).exists() for _old, new in plan.moves):
-        print(f"destination deja occupee sous {dst}", file=sys.stderr)
+    occupied = [new for _old, new in plan.moves if (repo / new).exists()]
+    if occupied:
+        print(f"nom deja pris a la destination ({len(occupied)}) : "
+              "reprendre le fichier deplace dans celui de la destination, "
+              "ou choisir un autre nom, avant le deplacement", file=sys.stderr)
+        for new in occupied:
+            print(f"   {new}", file=sys.stderr)
         return 1
+    blocked = blocking_ancestors(repo, plan)
+    if blocked:
+        print(f"composant intermediaire de la destination deja pris par un fichier "
+              f"({len(blocked)}) : renommer ou retirer ce fichier, ou choisir une "
+              "autre destination, avant le deplacement", file=sys.stderr)
+        for ancestor, new in blocked:
+            print(f"   {ancestor} (necessaire a {new})", file=sys.stderr)
+        return 1
+    flat = (repo / dst).is_dir()
     report(plan, src, dst)
     if plan.refused:
         return 1
+    if flat:
+        print(f"== destination deja presente : {len(plan.moves)} renommage(s) a plat, "
+              f"fichier par fichier, sous {dst}")
     if args.apply:
         found, errors = code_paths_before(repo, plan)
         apply(repo, plan, src, dst)
         report_code_paths(repo, found, errors)
+        left = leftovers(repo, src)
+        if left:
+            print(f"[apply] non suivi(s), donc non deplace(s), reste(nt) sous {src} : "
+                  + ", ".join(left))
         print("[apply] renommages indexes ; reecritures dans l'arbre de travail, "
               "non indexees : `git commit` puis `git add` + `git commit`.")
     else:

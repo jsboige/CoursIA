@@ -42874,9 +42874,9 @@ n'est pas une mesure, c'est un avis.
 ***
 
 **Navigation** : [Texte-21-LoRA_FineTuning-Python](./Texte-21-LoRA_FineTuning-Python.ipynb) · **22_Generative_Output_Evaluation (ce notebook)** · [5_RAG_Modern](./Texte-05-RAG_Modern-Python.ipynb) · [Texte-12-Test_Time_Scaling-Python](./Texte-12-Test_Time_Scaling-Python.ipynb)",,,,,,,,dd1139a02acfd937,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,6579cf21,markdown,fr,a7fe329b5df2f84a,"# 22b — Profil cognitif d'un LLM : batterie CHC, profil « jagged » et contortions de capacité
+MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,6579cf21,markdown,fr,44e713d369747bf2,"# 22b — Profil cognitif d'un LLM : batterie CHC, profil « jagged » et contortions de capacité
 
-**Navigation** : [Texte-22-Evaluating_Generated_Text-Python](./Texte-22-Evaluating_Generated_Text-Python.ipynb) · **22b (ce notebook)** · [NLP/01_TAL_Du_Mot_Aux_Dependances](../../NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb)
+**Navigation** : [Texte-22-Evaluating_Generated_Text-Python](./Texte-22-Evaluating_Generated_Text-Python.ipynb) · **22b (ce notebook)** · [NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb)
 
 ## Pourquoi ce notebook existe
 
@@ -42892,7 +42892,7 @@ Enfin, on élargit du *profil* au *risque* : les types d'IA stratégiques listé
 
 **Ce que vous saurez faire** : écrire des items à correction mécanique, mesurer un profil avec ses intervalles d'incertitude, lire un radar sans le réduire à sa moyenne, et reconnaître une contortion de capacité quand un système vous la présente comme une compétence.
 
-**Prérequis** : [22](./Texte-22-Evaluating_Generated_Text-Python.ipynb) (réflexe d'évaluation), [14](./Texte-14-Persistent_Memory-Python.ipynb) (mémoire persistante), [05](./Texte-05-RAG_Modern-Python.ipynb) (RAG). Clé `OPENAI_API_KEY` et, en option, `TGWUI_MEDIUM_API_URL` + `TGWUI_MEDIUM_API_KEY` (backend hébergé de la flotte), `QWEN_API_KEY` + `QWEN_OPENAI_BASE_URL` dans `GenAI/.env` ; un modèle dont la clé manque est simplement retiré de la batterie. Le modèle local `Qwen/Qwen3.5-0.8B` est téléchargé depuis Hugging Face au premier lancement (environ 1,7 Go ; un CPU suffit).",,,,,,,,a7fe329b5df2f84a,,,,,,,,,,,,,,,
+**Prérequis** : [22](./Texte-22-Evaluating_Generated_Text-Python.ipynb) (réflexe d'évaluation), [14](./Texte-14-Persistent_Memory-Python.ipynb) (mémoire persistante), [05](./Texte-05-RAG_Modern-Python.ipynb) (RAG). Clé `OPENAI_API_KEY` et, en option, `TGWUI_MEDIUM_API_URL` + `TGWUI_MEDIUM_API_KEY` (backend hébergé de la flotte), `QWEN_API_KEY` + `QWEN_OPENAI_BASE_URL` dans `GenAI/.env` ; un modèle dont la clé manque est simplement retiré de la batterie. Le modèle local `Qwen/Qwen3.5-0.8B` est téléchargé depuis Hugging Face au premier lancement (environ 1,7 Go ; un CPU suffit).",,,,,,,,44e713d369747bf2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,8559967e,markdown,fr,644fd7dd6346f67e,"***
 ## 1. Le cadre CHC de R13 : dix domaines, 10 % chacun
 
@@ -44007,7 +44007,7 @@ if any(v is None for v in PLACEMENTS_ETUDIANT.values()):
           [k for k, v in PLACEMENTS_ETUDIANT.items() if v is None])
 else:
     tracer_cube({**PLACEMENTS_R11, **PLACEMENTS_ETUDIANT}, ""Cube A x G x I : placements R11 et etudiant"")",,,,,,,,93cd9d259496fc52,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,e9bfe5e3,markdown,fr,3c188ce1ac8a2cf5,"***
+MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb,e9bfe5e3,markdown,fr,ccae3d798418a728,"***
 ## 10. Conclusion
 
 Sur cinq modèles réels et 54 items à correction mécanique, le motif de R13 se reproduit :
@@ -44031,8 +44031,8 @@ Ce qui manque à ces systèmes n'est pas un point de plus sur le radar : c'est l
 
 ***
 
-**Navigation** : [Texte-22-Evaluating_Generated_Text-Python](./Texte-22-Evaluating_Generated_Text-Python.ipynb) · **22b (ce notebook)** · [NLP/01_TAL_Du_Mot_Aux_Dependances](../../NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb) · [README de la série](./README.md)
-",,,,,,,,3c188ce1ac8a2cf5,,,,,,,,,,,,,,,
+**Navigation** : [Texte-22-Evaluating_Generated_Text-Python](./Texte-22-Evaluating_Generated_Text-Python.ipynb) · **22b (ce notebook)** · [NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) · [README de la série](./README.md)
+",,,,,,,,ccae3d798418a728,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-22c-DSPy_Prompt_Compile-Python.ipynb,c0,markdown,fr,0d3f1b2060c06bb4,"# 22c. DSPy — du prompt écrit au prompt compilé
 
 **Navigation** : [<< Précédent](Texte-22b-Profil_Cognitif_CHC-Python.ipynb) | [Index](README.md) | [Suivant >>](Texte-23-Du_Notebook_A_L_Application-Python.ipynb)

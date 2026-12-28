@@ -83,6 +83,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -521,10 +522,10 @@ def refresh_one(pr_number: int, dry_run: bool, merged_window: list[dict]) -> dic
         )
         refreshed = proc.returncode == 0
         if not refreshed and "flag" in (proc.stderr or "").lower():
-            tmp = Path(f"/tmp/refresh_body_{pr_number}.md")
-            tmp.write_text(new_body, encoding="utf-8")
-            proc2 = run_gh("pr", "edit", str(pr_number), "--body-file", str(tmp))
-            tmp.unlink(missing_ok=True)
+            with tempfile.TemporaryDirectory(prefix="refresh_body_") as dossier:
+                tmp = Path(dossier) / f"{pr_number}.md"
+                tmp.write_text(new_body, encoding="utf-8")
+                proc2 = run_gh("pr", "edit", str(pr_number), "--body-file", str(tmp))
             refreshed = proc2.returncode == 0
     elif would_refresh and dry_run:
         refreshed = True  # virtual: would have been done

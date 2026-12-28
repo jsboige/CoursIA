@@ -33,6 +33,7 @@ RACINE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 import check_extraction_orphans as organe  # noqa: E402
 import extraction_orphans_coverage as cov  # noqa: E402
+import extraction_orphans_data  # noqa: E402
 
 # Inscription REELLE du registre : un README qui cite la queue partagee en
 # prose, sans designer de fichier.
@@ -98,7 +99,10 @@ def test_la_mention_generique_seule_ne_rougit_pas(tmp_path, monkeypatch):
 def test_sans_inscription_la_mention_rougit(tmp_path, monkeypatch):
     """CONTROLE : c'est bien l'inscription qui neutralise -- le registre vide,
     la meme mention est un constat de forme tail."""
-    monkeypatch.setattr(cov, "GENERIC_MENTIONS", {})
+    # Le REGISTRE vide : l'organe ne neutralise plus rien (#34505 : les
+    # registres sont charges dans un dossier, pas lus dans le module).
+    monkeypatch.setattr(extraction_orphans_data, "_CACHE",
+                        cov.Registries(frozenset(), {}, frozenset()))
     rc, sortie = _verdict(tmp_path, monkeypatch, MENTION + "\n")
     assert rc == 1
     constat = _seul_constat(sortie)
@@ -138,8 +142,11 @@ def test_temoin_mixte_glob_et_lien_complet_dans_le_meme_readme(
     un lien complet vers la cible retiree -- le glob seul ne rougit pas, le
     lien rougit encore."""
     lecture = "doc/README.md"
-    monkeypatch.setitem(cov.GENERIC_MENTIONS, lecture,
-                        {"tail": ("/assets/readme/MANIFEST.md",)})
+    registres = extraction_orphans_data.registries()
+    monkeypatch.setattr(extraction_orphans_data, "_CACHE", registres._replace(
+        generic_mentions={
+            **registres.generic_mentions,
+            lecture: {"tail": ("/assets/readme/MANIFEST.md",)}}))
     glob = "chaque serie : `**/assets/readme/MANIFEST.md`\n"
     rc, sortie = _verdict(tmp_path, monkeypatch, glob, lecture)
     assert rc == 0, sortie["findings"]
@@ -152,14 +159,15 @@ def test_temoin_mixte_glob_et_lien_complet_dans_le_meme_readme(
     assert "path" in constat["form"]
 
 
-@pytest.mark.parametrize("consommateur", sorted(cov.GENERIC_MENTIONS))
+@pytest.mark.parametrize(
+    "consommateur", sorted(extraction_orphans_data.registries().generic_mentions))
 def test_le_registre_dit_vrai_sur_l_arbre_de_travail(consommateur):
     """Chaque fichier inscrit existe, et chacun de ses jetons y est encore
     present : une mention qui disparait desarme son entree."""
     chemin = RACINE / consommateur
     assert chemin.is_file(), f"inscrit, absent de l'arbre : {consommateur}"
     texte = chemin.read_text(encoding="utf-8", errors="replace")
-    for jetons in cov.GENERIC_MENTIONS[consommateur].values():
+    for jetons in extraction_orphans_data.registries().generic_mentions[consommateur].values():
         for jeton in jetons:
             assert jeton in texte, (
                 f"jeton inscrit sans occurrence : {consommateur} :: {jeton}")
