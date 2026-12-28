@@ -1,0 +1,7 @@
+[ACTION] ICT-19b C# candidate livré pour les chemins libres, sans clôture de #30836.
+
+Preuves vérifiées : le notebook C# est valide (26 cellules, 10 cellules code, 10/10 avec outputs et execution_count, 0 erreur) ; `check_twin_parity.py --check --verify-recorded-sha` rend `OK`, 1 paire, 0 mismatch, hashes enregistrées identiques ; les diffs indexés passent `git diff --cached --check` et les changements non indexés passent `git diff --check`. Le jumeau Python contient le lien entrant C# et le renvoi explicite vers #30836.
+
+Limite : l'acceptation de #30836 exige aussi une ligne dans `MyIA.AI.Notebooks/IIT/ICT-Series/README.md`. La PR #31289 (lane myia-po-2023:CoursIA) touche encore ce README ; `check_lane_claim.py 30836 --lane myia-po-2026:CoursIA-3 --paths ... README.md` refuse le scope élargi. Le README n'a donc pas été modifié, aucun commit ni PR de livraison complète n'est créé. Je reprendrai ce dernier point après libération du fichier.
+
+[DELIVERED] lane myia-po-2026:CoursIA-3 -- candidate-delivered #30836 ; chemins vérifiés : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb`, `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb`, `scripts/notebook_tools/twin_pairs.d/ict-19b-enjeubattery-raffinement-c.yaml`
