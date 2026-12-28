@@ -116,8 +116,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/MechanismDesign.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/MechanismDesign_en.lean",
-   "sha1_fr": "f4df3e0ccbcb97da7197408136550b38e7780ad8",
-   "sha1_en": "caf9e90e192de4b323a53c17c46bbc1f350f9484"
+   "sha1_fr": "5e4abaceb1958b2b0b681d1be31311afc36ddd63",
+   "sha1_en": "092c53da7462ac1c39c130e0a742e46e143d0248"
   },
   {
    "kind": "lean",
@@ -1007,8 +1007,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/Gittins/Panel.lean",
    "en": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/Gittins/Panel_en.lean",
-   "sha1_fr": "d559b5588170e2caea798d63e378a60e73cd874c",
-   "sha1_en": "ad1bd62dddb22df71965963d729761902f78514d"
+   "sha1_fr": "772baf9d917f7726b23d5a95be34c307220ce671",
+   "sha1_en": "1e5ac7747d0c73c7b78a534a6843e4e1b89ef947"
   },
   {
    "kind": "readme",
@@ -1723,10 +1723,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
-   "sha1_fr": "1027f01aeb589edf97072096f6edcd75c57ba820",
-   "sha1_en": "70b7a6cf4ffcda7d065c9573bb268a6e66a72d68",
-   "sources_sha1_fr": "f2c4556009c66955d90e412dfc1094b00567f2c8",
-   "sources_sha1_en": "7d760f38eaeb784a2a9aabbf120bbd78fdad25ee"
+   "sha1_fr": "c483b06018d9cda36161a4a98747f460fb3054ec",
+   "sha1_en": "676ec670e810bbf4baea233e434235845f5691c2",
+   "sources_sha1_fr": "042e5d27ca26619160440dc4dc1962995abbb5ee",
+   "sources_sha1_en": "f787a71e70d710da4cb9bb47e2d076abc60ef526"
   },
   {
    "kind": "notebook",
@@ -1750,9 +1750,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb",
-   "sha1_fr": "f2058114985ac550798203247d627e879e404962",
+   "sha1_fr": "4db1aa66e57ae903ef7492d686b34a49c8619422",
    "sha1_en": "207206b133956af689ce7a382d5c3432f5ed4866",
-   "sources_sha1_fr": "8711428eb636092e7233a3abcedbb92f0400f230",
+   "sources_sha1_fr": "de051d9af532bdc9d004621955d35de677f2a3e5",
    "sources_sha1_en": "32b07615dc42149da6e2bf90264dc85cce9ed1db"
   },
   {
@@ -1768,10 +1768,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
-   "sha1_fr": "db64639b6c63971a4ce272b54d36a6c86730bdf1",
-   "sha1_en": "e8d390158d9c04e6627a3f1f6aa0f05d3e767541",
-   "sources_sha1_fr": "fa989971eb226a761448f1f49bdc5105cd28aaa0",
-   "sources_sha1_en": "85c597fb82d29296ef678f40525e4caa3f205038"
+   "sha1_fr": "c4ddf3abbc746c536a27d802683d0a964ed7410a",
+   "sha1_en": "ebd0a8bdf5321d2f62fb45910ad539f4dd954c90",
+   "sources_sha1_fr": "dc000da8cdcbce1a8bb431584c4f0d16d2768773",
+   "sources_sha1_en": "82d524d0cbe8c8b8c1720b0e3378d562397cc605"
   },
   {
    "kind": "lean",
