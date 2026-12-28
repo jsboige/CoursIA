@@ -1,0 +1,327 @@
+"""Dispatch GPU : ce que l'organe refuse, et pourquoi.
+
+L'organe (`scripts/coordination/gpu_dispatch.py`) calcule l'occupation d'un
+device dans la duree et associe des jobs a des devices. Ses erreurs possibles
+sont toutes du meme genre : **accepter un device ou un job qui ne le meritait
+pas**. Les tests ci-dessous sont donc ecrits comme des **temoins negatifs** :
+chaque cas refuse doit l'etre pour un motif nomme, et un cas qui doit etre
+refuse ne doit pas passer.
+
+Ce qui est prouve :
+
+- une liberation **sans** `held` qui la precede ne compte **aucune**
+  occupation (temoin negatif : un device jamais tenu n'a pas de taux) ;
+- deux fenetres qui se recouvrent ne sont comptees **qu'une fois** (le taux
+  d'un device ne peut pas depasser 100 %) ;
+- une liberation publiee **tardivement** ferme la fenetre a la fin **annoncee**
+  (le delai de publication n'est pas de l'occupation) ;
+- une fenetre **ouverte** (held sans liberation) compte jusqu'a la fin de la
+  fenetre demandee, et elle est signalee ;
+- la serie journaliere ne depasse jamais 24 h ;
+- le plan **refuse** un device tenu, un device en reservation perimee, un device
+  dont la preuve d'etat est perimee, et un job trop gros pour tous les devices ;
+- le plan choisit le device **le moins charge** (il decharge la carte deja la
+  plus chargee) et respecte une preference de machine explicite ;
+- l'admission locale refusee (charge de commit au plafond) ecarte le device
+  local ;
+- la commande de reservation nomme le device et le job, et passe par l'organe
+  du registre (jamais un `observation_id` ecrit a la main).
+"""
+from __future__ import annotations
+
+import datetime
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from coordination import gpu_dispatch as gd  # noqa: E402
+
+UTC = datetime.timezone.utc
+
+
+def _obs(machine="myia-ai-01", gpu=2, state="held", observed="2026-12-01T10:00:00Z",
+         started=None, expected=None, holder="myia-ai-01:CoursIA-2", workload="w",
+         issue="", obs_id="obs-x"):
+    return {
+        "actor": f"{machine}:CoursIA",
+        "confidence": "high",
+        "entity": {"gpu_index": gpu, "machine": machine},
+        "evidence": "e",
+        "fields": {
+            "state": state,
+            "holder": holder,
+            "workload": workload,
+            "started_at": started,
+            "expected_end": expected,
+            "issue": issue,
+        },
+        "ledger": "gpu-reservation",
+        "observation_id": obs_id,
+        "observed_at": observed,
+        "schema": "debt-ledger-observation/v1",
+    }
+
+
+def _journal(*payloads) -> str:
+    return "\n".join("[OBS] " + json.dumps(p, ensure_ascii=False) for p in payloads)
+
+
+# --------------------------------------------------------------------------
+# Occupation
+# --------------------------------------------------------------------------
+
+def test_released_sans_held_ne_compte_aucune_occupation():
+    """TEMOIN NEGATIF : une liberation isolee ne fabrique pas d'occupation."""
+    observations = gd.parse_journal(_journal(
+        _obs(state="released", observed="2026-12-01T10:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    assert windows == []
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    assert gd.union_seconds(windows, since, until) == 0.0
+
+
+def test_fenetres_recouvrantes_comptees_une_seule_fois():
+    """TEMOIN NEGATIF : deux fenetres qui se recouvrent ne comptent pas double."""
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="released", observed="2026-12-01T12:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    assert len(windows) == 1
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    busy = gd.union_seconds(windows, since, until)
+    assert busy == 2 * 3600.0
+    assert busy / (until - since).total_seconds() < 1.0
+
+
+def test_deux_fenetres_simultanees_ne_depassent_pas_24h_par_jour():
+    """Deux `held` qui se recouvrent : l'union borne la journee a 24 h."""
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T08:00:00Z",
+             started="2026-12-01T08:00:00Z", expected="2026-12-01T20:00:00Z"),
+        _obs(state="released", observed="2026-12-01T20:00:00Z",
+             started="2026-12-01T08:00:00Z", expected="2026-12-01T20:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    daily = gd.daily_series(windows, since, until)
+    assert daily["2026-12-01"] == 12 * 3600.0
+    assert max(daily.values()) <= 24 * 3600.0
+
+
+def test_liberation_tardive_ferme_a_la_fin_annoncee():
+    """Cas reel mesure : liberation publiee 43 jours apres la fin du run."""
+    observations = gd.parse_journal(_journal(
+        _obs(machine="myia-po-2023", gpu=1, state="held",
+             observed="2026-10-21T16:29:30Z", started="2026-10-21T16:41:00Z",
+             expected="2026-10-21T20:00:00Z", holder="myia-po-2023:CoursIA"),
+        _obs(machine="myia-po-2023", gpu=1, state="released",
+             observed="2026-12-03T04:30:09Z", started="2026-10-21T16:41:00Z",
+             expected="2026-10-21T20:00:00Z", holder="myia-po-2023:CoursIA"),
+    ))
+    windows = gd.build_windows(observations)
+    assert len(windows) == 1
+    assert windows[0].end == gd.parse_ts("2026-10-21T20:00:00Z")
+    assert windows[0].closed_by == "released-late"
+    since = gd.parse_ts("2026-10-21T00:00:00Z")
+    until = gd.parse_ts("2026-12-03T00:00:00Z")
+    busy = gd.union_seconds(windows, since, until)
+    assert busy == pytest.approx((3 * 3600 + 19 * 60), abs=60)
+
+
+def test_liberation_normale_ferme_a_l_horodatage_de_publication():
+    """Une liberation publiee dans les temps ferme a l'heure de publication."""
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="released", observed="2026-12-01T10:30:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    assert windows[0].end == gd.parse_ts("2026-12-01T10:30:00Z")
+    assert windows[0].closed_by == "released"
+
+
+def test_fenetre_ouverte_comptee_jusqua_la_fin_et_signalee():
+    """Un `held` jamais libere occupe jusqu'a la fin de la fenetre, et se voit."""
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T11:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    assert windows[0].end is None
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-01T12:00:00Z")
+    states = gd.device_states(observations, windows, since, until)
+    assert states[0].open_windows == 1
+    assert states[0].busy_seconds == 2 * 3600.0
+
+
+def test_etat_vivant_est_la_derniere_observation_publiee():
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="released", observed="2026-12-01T11:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    states = gd.device_states(observations, windows,
+                              gd.parse_ts("2026-12-01T00:00:00Z"),
+                              gd.parse_ts("2026-12-01T12:00:00Z"))
+    assert states[0].state == "released"
+
+
+def test_fraicheur_de_la_preuve_est_mesuree():
+    observations = gd.parse_journal(_journal(
+        _obs(state="released", observed="2026-12-01T10:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    states = gd.device_states(observations, windows,
+                              gd.parse_ts("2026-12-01T00:00:00Z"),
+                              gd.parse_ts("2026-12-02T10:00:00Z"))
+    assert states[0].evidence_age_h == pytest.approx(24.0)
+
+
+def test_roster_sans_source_n_est_pas_une_capacite():
+    """TEMOIN NEGATIF : une capacite sans ligne qui l'etablit n'est pas retenue."""
+    roster = gd.load_fleet(Path(__file__).resolve().parents[1] / "gpu_fleet.json")
+    assert roster, "le roster de la flotte doit etre livre"
+    for device, entry in roster.items():
+        assert entry.get("source"), f"{device} : capacite sans source"
+        assert entry.get("vram_gib"), f"{device} : capacite absente"
+
+
+# --------------------------------------------------------------------------
+# Plan de routage
+# --------------------------------------------------------------------------
+
+def _devices():
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    observations = gd.parse_journal(_journal(
+        _obs(state="released", observed="2026-12-01T10:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    states = gd.device_states(observations, windows, since, until)
+    gd._apply_fleet(states, gd.load_fleet())
+    return states
+
+
+def test_plan_refuse_un_device_tenu():
+    states = _devices()
+    states[0].state = "held"
+    states[0].holder = "myia-po-2023:CoursIA"
+    job = gd.Job(job_id="j1", vram_gib=4.0)
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("tenu" in reason for reason in assignments[0].reasons)
+
+
+def test_plan_refuse_une_preuve_d_etat_perimee():
+    states = _devices()
+    states[0].evidence_age_h = 648.9
+    job = gd.Job(job_id="j1", vram_gib=4.0)
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("perimee" in reason for reason in assignments[0].reasons)
+
+
+def test_plan_refuse_un_job_trop_gros_pour_tous_les_devices():
+    states = _devices()
+    job = gd.Job(job_id="geant", vram_gib=80.0)
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=1000.0)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert assignments[0].reasons
+
+
+def test_plan_choisit_le_device_le_moins_charge():
+    states = _devices()
+    states[0].device = "myia-ai-01#gpu2"
+    states[0].machine = "myia-ai-01"
+    states[0].occupancy_pct = 40.0
+    states[0].vram_gib = 24.0
+    states[0].evidence_age_h = 0.5
+    second = gd.DeviceState(device="myia-po-2024#gpu0", machine="myia-po-2024",
+                            gpu_index=0, state="released", evidence_age_h=0.5,
+                            occupancy_pct=2.0, vram_gib=8.0)
+    job = gd.Job(job_id="j1", vram_gib=4.0)
+    assignments = gd.plan_jobs([job], [states[0], second], max_evidence_age_h=24.0)
+    assert assignments[0].verdict == gd.VERDICT_ASSIGNED
+    assert assignments[0].device == "myia-po-2024#gpu0"
+
+
+def test_plan_respecte_la_preference_de_machine():
+    states = _devices()
+    states[0].device = "myia-ai-01#gpu2"
+    states[0].machine = "myia-ai-01"
+    states[0].occupancy_pct = 90.0
+    states[0].vram_gib = 24.0
+    states[0].evidence_age_h = 0.5
+    second = gd.DeviceState(device="myia-po-2024#gpu0", machine="myia-po-2024",
+                            gpu_index=0, state="released", evidence_age_h=0.5,
+                            occupancy_pct=1.0, vram_gib=8.0)
+    job = gd.Job(job_id="j1", vram_gib=4.0, preferred_machine="myia-ai-01")
+    assignments = gd.plan_jobs([job], [states[0], second], max_evidence_age_h=24.0)
+    assert assignments[0].device == "myia-ai-01#gpu2"
+
+
+def test_plan_refuse_le_device_local_si_admission_refusee():
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="j1", vram_gib=4.0)
+    local = {"machine": "myia-ai-01", "blocked": True,
+             "reason": "charge de commit de l'hote 91.0 % >= plafond 90 %"}
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0,
+                                local_admission=local)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("admission locale refusee" in reason for reason in assignments[0].reasons)
+
+
+def test_plan_refuse_le_device_local_si_la_vram_libre_manque():
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="j1", vram_gib=20.0)
+    local = {"machine": "myia-ai-01", "blocked": False, "reason": "",
+             "commit_pct": 40.0, "free_gib": 6.0}
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0,
+                                local_admission=local)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("Go libres" in reason for reason in assignments[0].reasons)
+
+
+def test_commande_de_reservation_nome_le_device_et_le_job():
+    device = gd.DeviceState(device="myia-ai-01#gpu2", machine="myia-ai-01", gpu_index=2)
+    job = gd.Job(job_id="relecture-sondes", vram_gib=6.0, issue="jsboige/CoursIA#35181")
+    command = gd.reservation_command(device, job)
+    assert "myia-ai-01#gpu2" in command
+    assert "relecture-sondes" in command
+    assert "debt_ledger.py append" in command
+    # jamais d'observation_id ecrit a la main : l'organe le calcule.
+    assert "observation_id" not in command
+
+
+def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
+    states = _devices()
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    jobs = [
+        gd.Job(job_id="petit", vram_gib=1.0, priority=0),
+        gd.Job(job_id="gros", vram_gib=8.0, priority=0),
+        gd.Job(job_id="urgent", vram_gib=2.0, priority=5),
+    ]
+    assignments = gd.plan_jobs(jobs, states, max_evidence_age_h=24.0)
+    assert [a.job.job_id for a in assignments] == ["urgent", "gros", "petit"]

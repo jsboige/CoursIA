@@ -1,0 +1,69 @@
+{
+  "schema": "gpu-jobs/v1",
+  "note": "La DEMANDE GPU de la flotte, declaree par le tenancier du registre. Ce fichier n'est pas l'etat d'un device : c'est ce qu'il reste a lancer. Chaque job porte sa SOURCE (la ligne qui l'etablit) et son ETAT : un job `bloque` n'est pas une cible, il attend un evenement nomme. Le plan (`scripts/coordination/gpu_dispatch.py plan --jobs scripts/coordination/gpu_jobs.json`) refuse un job dont le device n'a pas de preuve d'etat fraiche ; il ne dispense d'aucune condition de `bloque`.",
+  "jobs": [
+    {
+      "id": "sondes-m3-relecture",
+      "vram_gib": 5.0,
+      "est_minutes": 15,
+      "priority": 2,
+      "issue": "jsboige/CoursIA#35181",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Jambe de RELECTURE du controle M3 : le serveur produit le texte, ce job le rejoue en teacher forcing sur Qwen3-1.7B et compare les positions generees. Candidat naturel a la carte 8 Go (poids bf16 ~3,4 Go + cache KV court).",
+      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4 (C3) ; PR #35380",
+      "blocked": "PR #35380 non mergee : la fiche doit etre fusionnee AVANT toute mesure"
+    },
+    {
+      "id": "sondes-m1-m2-fidelite",
+      "vram_gib": 6.0,
+      "est_minutes": 60,
+      "priority": 2,
+      "issue": "jsboige/CoursIA#35181",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "M1 (fidelite de reconstruction du SAE, base puis jumeau, couche 14/28, memes textes) et M2 (reponse connue d'avance retrouvee ou non).",
+      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4 (C1, C2) ; PR #35380",
+      "blocked": "PR #35380 non mergee ; passage apres le creneau ICT-25 du 29/12 07:45Z-12:15Z"
+    },
+    {
+      "id": "ict25-v7-creneau-2912",
+      "vram_gib": 20.0,
+      "est_minutes": 270,
+      "priority": 3,
+      "issue": "jsboige/CoursIA#1454",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "ICT-25 v7 dans le creneau annonce par le coordinateur (29/12 07:45Z-12:15Z). CONTROLE 1 NON SATISFAIT a ce jour : la PR #35323 doit etre mergee sur main avant le lancement.",
+      "source": "DM du coordinateur myia-ai-01:CoursIA du 28/12 ; issue #1454",
+      "blocked": "controle 1 : PR #35323 mergée sur main (mesure le 28/12 : non satisfaite)"
+    },
+    {
+      "id": "grpo-qwen3-8b-seed-0",
+      "vram_gib": 20.0,
+      "est_minutes": 420,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 0 du plan multi-seed (>= 4 graines parmi 0/1/7/42/99). Les graines 42 et 99 sont faites (journal du registre : fenetre du 2026-12-16 pour la 42, du 2026-12-24 pour la 99). Restent 0, 1 et 7.",
+      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl"
+    },
+    {
+      "id": "grpo-qwen3-8b-seed-1",
+      "vram_gib": 20.0,
+      "est_minutes": 420,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 1 du plan multi-seed. Meme source que la graine 0.",
+      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl"
+    },
+    {
+      "id": "grpo-qwen3-8b-seed-7",
+      "vram_gib": 20.0,
+      "est_minutes": 420,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 7 du plan multi-seed. Meme source que la graine 0.",
+      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl"
+    }
+  ]
+}
