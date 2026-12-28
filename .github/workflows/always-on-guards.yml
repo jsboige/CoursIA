@@ -319,8 +319,15 @@ jobs:
       # modules ; sans les deux paquets, leurs suites echouent sur
       # ModuleNotFoundError alors que le code est vert (preuve : #35108,
       # 37 passed en local avec les paquets presents).
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway)"
-        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway
+      # markdown pour le meme garde : une PR qui touche
+      # `scripts/coordination/maintainer_doc*.py` selectionne
+      # `scripts/tests/test_maintainer_doc.py`, dont `render_sheet_html`
+      # importe `markdown` (paquet installe par
+      # `install_scripts_tests_deps.sh` l.199 pour la jambe lourde) ; sans
+      # lui, 43 tests tombent sur ModuleNotFoundError alors que la suite
+      # est verte (preuve : #35434, 85 passed en local avec le paquet).
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway, markdown)"
+        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway markdown
 
       # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
       - name: "Vérifier les références à la liste d’exemption G-VAR-3"
