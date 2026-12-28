@@ -1,0 +1,266 @@
+# Conformité différentielle de Argumentation-00b-Entailment-From-Scratch (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2_text: valeur non comparée, déclarée par la spec (#35266, Tolerances, cellule 2) : écart déclaré : `std Rust seul` au lieu de `BCL .NET seule` -- 3 morceaux mesurés
+#   - c4_text: valeur non comparée, déclarée par la spec (#35266, Tolerances, cellule 4) : écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict -- 6 morceaux mesurés
+#   - c13: sortie riche côté Python (figure/HTML), non mesurée
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c2_text : valeur non comparée, déclarée par la spec (#35266, Tolerances, cellule 2) : écart déclaré : `std Rust seul` au lieu de `BCL .NET seule`
+#   - c4_text : valeur non comparée, déclarée par la spec (#35266, Tolerances, cellule 4) : écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict
+- name: "Argumentation-00b-Entailment-From-Scratch"
+  family: "SymbolicAI/ArgumentAnalysis"
+  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00b-Entailment-From-Scratch-Rust.ipynb
+  measures:
+    - id: c2_text_l1p1
+      description: "Sortie de la cellule 2, ligne 1, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `std Rust seul` au lieu de `BCL .NET seule` » (#35266, Tolerances, cellule 2))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^(Moteur\\ d'entaillement\\ chargé\\ :\\ parseur\\ et\\ décideur\\ par\\ table\\ de\\ vérité\\ \\()(?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule)),\\ aucune\\ dépendance\\)\\.[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^(Moteur\\ d'entaillement\\ chargé\\ :\\ parseur\\ et\\ décideur\\ par\\ table\\ de\\ vérité\\ \\()(?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule)),\\ aucune\\ dépendance\\)\\.[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^(Moteur\\ d'entaillement\\ chargé\\ :\\ parseur\\ et\\ décideur\\ par\\ table\\ de\\ vérité\\ \\()(?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule)),\\ aucune\\ dépendance\\)\\.[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_text_l1p2
+      description: "Sortie de la cellule 2, ligne 1, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `std Rust seul` au lieu de `BCL .NET seule` » (#35266, Tolerances, cellule 2))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^Moteur\\ d'entaillement\\ chargé\\ :\\ parseur\\ et\\ décideur\\ par\\ table\\ de\\ vérité\\ \\((?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule))(,\\ aucune\\ dépendance\\)\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^Moteur\\ d'entaillement\\ chargé\\ :\\ parseur\\ et\\ décideur\\ par\\ table\\ de\\ vérité\\ \\((?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule))(,\\ aucune\\ dépendance\\)\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^Moteur\\ d'entaillement\\ chargé\\ :\\ parseur\\ et\\ décideur\\ par\\ table\\ de\\ vérité\\ \\((?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule))(,\\ aucune\\ dépendance\\)\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_text_structure
+      description: "Sortie de la cellule 2 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : `std Rust seul` au lieu de `BCL .NET seule` » (#35266, Tolerances, cellule 2) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*\\s*(Moteur)[ \\t\\f\\v]+d'entaillement[ \\t\\f\\v]+chargé[ \\t\\f\\v]+:[ \\t\\f\\v]+parseur[ \\t\\f\\v]+et[ \\t\\f\\v]+décideur[ \\t\\f\\v]+par[ \\t\\f\\v]+table[ \\t\\f\\v]+de[ \\t\\f\\v]+vérité[ \\t\\f\\v]+\\((?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule)),[ \\t\\f\\v]+aucune[ \\t\\f\\v]+dépendance\\)\\.\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*\\s*(Moteur)[ \\t\\f\\v]+d'entaillement[ \\t\\f\\v]+chargé[ \\t\\f\\v]+:[ \\t\\f\\v]+parseur[ \\t\\f\\v]+et[ \\t\\f\\v]+décideur[ \\t\\f\\v]+par[ \\t\\f\\v]+table[ \\t\\f\\v]+de[ \\t\\f\\v]+vérité[ \\t\\f\\v]+\\((?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule)),[ \\t\\f\\v]+aucune[ \\t\\f\\v]+dépendance\\)\\.\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "\\A\\s*\\s*(Moteur)[ \\t\\f\\v]+d'entaillement[ \\t\\f\\v]+chargé[ \\t\\f\\v]+:[ \\t\\f\\v]+parseur[ \\t\\f\\v]+et[ \\t\\f\\v]+décideur[ \\t\\f\\v]+par[ \\t\\f\\v]+table[ \\t\\f\\v]+de[ \\t\\f\\v]+vérité[ \\t\\f\\v]+\\((?:(?:std\\ Rust\\ seul|BCL\\ \\.NET\\ seule)),[ \\t\\f\\v]+aucune[ \\t\\f\\v]+dépendance\\)\\.\\s*\\s*\\Z"
+          transform: text
+    - id: c4_text_l1
+      description: "Sortie de la cellule 4, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict » (#35266, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(?:(?:Entailleur\\ std|Entailleur\\ BCL))[ \\t\\f\\v]+(:\\ wet\\ entail\\ =\\ True\\ ;\\ !wet\\ entail\\ =\\ False)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(?:(?:Entailleur\\ std|Entailleur\\ BCL))[ \\t\\f\\v]+(:\\ wet\\ entail\\ =\\ True\\ ;\\ !wet\\ entail\\ =\\ False)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^(?:(?:Entailleur\\ std|Entailleur\\ BCL))[ \\t\\f\\v]+(:\\ wet\\ entail\\ =\\ True\\ ;\\ !wet\\ entail\\ =\\ False)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l2
+      description: "Sortie de la cellule 4, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict » (#35266, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(KB\\ \\{rain\\ =>\\ wet\\}\\ entail\\ wet\\ \\?\\ False\\ \\ \\ \\(attendu\\ :\\ False\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(KB\\ \\{rain\\ =>\\ wet\\}\\ entail\\ wet\\ \\?\\ False\\ \\ \\ \\(attendu\\ :\\ False\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^(KB\\ \\{rain\\ =>\\ wet\\}\\ entail\\ wet\\ \\?\\ False\\ \\ \\ \\(attendu\\ :\\ False\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l3
+      description: "Sortie de la cellule 4, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict » (#35266, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(Contre\\-exemple\\ :\\ rain=False,\\ wet=False\\ \\->\\ implication\\ satisfaite,\\ wet\\ non\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(Contre\\-exemple\\ :\\ rain=False,\\ wet=False\\ \\->\\ implication\\ satisfaite,\\ wet\\ non\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^(Contre\\-exemple\\ :\\ rain=False,\\ wet=False\\ \\->\\ implication\\ satisfaite,\\ wet\\ non\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l4
+      description: "Sortie de la cellule 4, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict » (#35266, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(KB\\ \\{rain\\ =>\\ wet,\\ wet\\ =>\\ dry,\\ rain\\}\\ entail\\ dry\\ \\?\\ True\\ \\ \\ \\(attendu\\ :\\ True\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(KB\\ \\{rain\\ =>\\ wet,\\ wet\\ =>\\ dry,\\ rain\\}\\ entail\\ dry\\ \\?\\ True\\ \\ \\ \\(attendu\\ :\\ True\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^(KB\\ \\{rain\\ =>\\ wet,\\ wet\\ =>\\ dry,\\ rain\\}\\ entail\\ dry\\ \\?\\ True\\ \\ \\ \\(attendu\\ :\\ True\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_l6
+      description: "Sortie de la cellule 4, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict » (#35266, Tolerances, cellule 4))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^(3\\ décisions\\ prises\\ par\\ l'entailleur\\ écrit\\ à\\ la\\ main\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^(3\\ décisions\\ prises\\ par\\ l'entailleur\\ écrit\\ à\\ la\\ main\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^(3\\ décisions\\ prises\\ par\\ l'entailleur\\ écrit\\ à\\ la\\ main\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_text_structure
+      description: "Sortie de la cellule 4 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict » (#35266, Tolerances, cellule 4) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*\\s*(?:(?:Entailleur\\ std|Entailleur\\ BCL))[ \\t\\f\\v]+(:)[ \\t\\f\\v]+wet[ \\t\\f\\v]+entail[ \\t\\f\\v]+=[ \\t\\f\\v]+True[ \\t\\f\\v]+;[ \\t\\f\\v]+!wet[ \\t\\f\\v]+entail[ \\t\\f\\v]+=[ \\t\\f\\v]+False[ \\t]*\\r?\\n[ \\t]*KB[ \\t\\f\\v]+\\{rain[ \\t\\f\\v]+=>[ \\t\\f\\v]+wet\\}[ \\t\\f\\v]+entail[ \\t\\f\\v]+wet[ \\t\\f\\v]+\\?[ \\t\\f\\v]+False[ \\t\\f\\v]+\\(attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+False\\)[ \\t]*\\r?\\n[ \\t]*Contre\\-exemple[ \\t\\f\\v]+:[ \\t\\f\\v]+rain=False,[ \\t\\f\\v]+wet=False[ \\t\\f\\v]+\\->[ \\t\\f\\v]+implication[ \\t\\f\\v]+satisfaite,[ \\t\\f\\v]+wet[ \\t\\f\\v]+non\\.[ \\t]*\\r?\\n[ \\t]*KB[ \\t\\f\\v]+\\{rain[ \\t\\f\\v]+=>[ \\t\\f\\v]+wet,[ \\t\\f\\v]+wet[ \\t\\f\\v]+=>[ \\t\\f\\v]+dry,[ \\t\\f\\v]+rain\\}[ \\t\\f\\v]+entail[ \\t\\f\\v]+dry[ \\t\\f\\v]+\\?[ \\t\\f\\v]+True[ \\t\\f\\v]+\\(attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+True\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+décisions[ \\t\\f\\v]+prises[ \\t\\f\\v]+par[ \\t\\f\\v]+l'entailleur[ \\t\\f\\v]+écrit[ \\t\\f\\v]+à[ \\t\\f\\v]+la[ \\t\\f\\v]+main\\.\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*\\s*(?:(?:Entailleur\\ std|Entailleur\\ BCL))[ \\t\\f\\v]+(:)[ \\t\\f\\v]+wet[ \\t\\f\\v]+entail[ \\t\\f\\v]+=[ \\t\\f\\v]+True[ \\t\\f\\v]+;[ \\t\\f\\v]+!wet[ \\t\\f\\v]+entail[ \\t\\f\\v]+=[ \\t\\f\\v]+False[ \\t]*\\r?\\n[ \\t]*KB[ \\t\\f\\v]+\\{rain[ \\t\\f\\v]+=>[ \\t\\f\\v]+wet\\}[ \\t\\f\\v]+entail[ \\t\\f\\v]+wet[ \\t\\f\\v]+\\?[ \\t\\f\\v]+False[ \\t\\f\\v]+\\(attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+False\\)[ \\t]*\\r?\\n[ \\t]*Contre\\-exemple[ \\t\\f\\v]+:[ \\t\\f\\v]+rain=False,[ \\t\\f\\v]+wet=False[ \\t\\f\\v]+\\->[ \\t\\f\\v]+implication[ \\t\\f\\v]+satisfaite,[ \\t\\f\\v]+wet[ \\t\\f\\v]+non\\.[ \\t]*\\r?\\n[ \\t]*KB[ \\t\\f\\v]+\\{rain[ \\t\\f\\v]+=>[ \\t\\f\\v]+wet,[ \\t\\f\\v]+wet[ \\t\\f\\v]+=>[ \\t\\f\\v]+dry,[ \\t\\f\\v]+rain\\}[ \\t\\f\\v]+entail[ \\t\\f\\v]+dry[ \\t\\f\\v]+\\?[ \\t\\f\\v]+True[ \\t\\f\\v]+\\(attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+True\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+décisions[ \\t\\f\\v]+prises[ \\t\\f\\v]+par[ \\t\\f\\v]+l'entailleur[ \\t\\f\\v]+écrit[ \\t\\f\\v]+à[ \\t\\f\\v]+la[ \\t\\f\\v]+main\\.\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "\\A\\s*\\s*(?:(?:Entailleur\\ std|Entailleur\\ BCL))[ \\t\\f\\v]+(:)[ \\t\\f\\v]+wet[ \\t\\f\\v]+entail[ \\t\\f\\v]+=[ \\t\\f\\v]+True[ \\t\\f\\v]+;[ \\t\\f\\v]+!wet[ \\t\\f\\v]+entail[ \\t\\f\\v]+=[ \\t\\f\\v]+False[ \\t]*\\r?\\n[ \\t]*KB[ \\t\\f\\v]+\\{rain[ \\t\\f\\v]+=>[ \\t\\f\\v]+wet\\}[ \\t\\f\\v]+entail[ \\t\\f\\v]+wet[ \\t\\f\\v]+\\?[ \\t\\f\\v]+False[ \\t\\f\\v]+\\(attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+False\\)[ \\t]*\\r?\\n[ \\t]*Contre\\-exemple[ \\t\\f\\v]+:[ \\t\\f\\v]+rain=False,[ \\t\\f\\v]+wet=False[ \\t\\f\\v]+\\->[ \\t\\f\\v]+implication[ \\t\\f\\v]+satisfaite,[ \\t\\f\\v]+wet[ \\t\\f\\v]+non\\.[ \\t]*\\r?\\n[ \\t]*KB[ \\t\\f\\v]+\\{rain[ \\t\\f\\v]+=>[ \\t\\f\\v]+wet,[ \\t\\f\\v]+wet[ \\t\\f\\v]+=>[ \\t\\f\\v]+dry,[ \\t\\f\\v]+rain\\}[ \\t\\f\\v]+entail[ \\t\\f\\v]+dry[ \\t\\f\\v]+\\?[ \\t\\f\\v]+True[ \\t\\f\\v]+\\(attendu[ \\t\\f\\v]+:[ \\t\\f\\v]+True\\)[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*3[ \\t\\f\\v]+décisions[ \\t\\f\\v]+prises[ \\t\\f\\v]+par[ \\t\\f\\v]+l'entailleur[ \\t\\f\\v]+écrit[ \\t\\f\\v]+à[ \\t\\f\\v]+la[ \\t\\f\\v]+main\\.\\s*\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
