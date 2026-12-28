@@ -1117,6 +1117,7 @@ jobs:
             MyIA.AI.Notebooks/ML/PythonDonnees/tests \
             MyIA.AI.Notebooks/ML/Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
+            MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_qwen_tts_client.py \
