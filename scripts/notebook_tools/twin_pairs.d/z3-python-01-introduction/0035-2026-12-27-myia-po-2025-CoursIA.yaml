@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 76b7d47dd251394c8755c631fec8de04e0aa5ab5
+csharp_sha: baaf689a7208783012286030aa8cc9128470d71d
+content_python_sha: 6cc3ffa8e99946ac81236db49626cf6a05b5b3cb0cf1754b97914b2faf3afa6c
+content_csharp_sha: 08ea369a949420e618bb959a93b5b75cd906e7626d755aa441f2dedc43425166
+reason: '#34209 : côté C# seul modifié (chemin de disque privé remplacé par l''adresse
+  publique archivée de SAT/SMT by Example) ; le jumeau Python ne contenait aucun chemin
+  privé. Source markdown seule, code et sorties intacts.'
+audit_kind: manual
