@@ -173,9 +173,11 @@ Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclaré
 
 **Mesure du 2026-12-24** (arbre portant la déclaration de `RAG-07`) : `EXECUTION` **0**, `DOC_MENTION` **15** (les trois mêmes carnets), `DOC` **6** — les attestations de `RAG-07`, désormais couvertes par sa déclaration.
 
+**Mesure du 2026-12-28** (`origin/main` `2d737aa77b2b`, 3 105 carnets, 39 288 cellules de code, 149 013 sorties, 0 carnet illisible) : `EXECUTION` **0**, `DOC_MENTION` **18** sur quatre carnets (`Security-01-Oversight-Scaling-Laws-Nim-Python` 12, `GenAIEnv-00-3-API-Endpoints-Configuration-Python` 3, `Texte-10-LocalLlama-Python` 2, `Argumentation-08b-Executor-Python` 1), `DOC` **6** sur deux carnets déclarés. `--strict` rend 0 : la porte ne bloque aucun carnet.
+
 **Ce que l'organe ne fait pas.** Il ne lit pas les `error`/`traceback` (l'instrument adéquat est `check_output_failure_text.py`), il ne scanne ni le markdown ni les cellules `raw`, et il ne corrige rien : il nomme.
 
-**Câblage CI.** La TRANCHE 30 de `fast_lane_registry` porte, à côté du garde de source, une entrée **advisory** pour les sorties (`scripts/ci/fast_lane_registry.d/tranche30.yaml`) : elle passe `--strict` sur les carnets modifiés par la PR et **ne bloque pas le merge** (`blocking: false`). La faire bloquer reste à décider.
+**Câblage CI.** La TRANCHE 30 de `fast_lane_registry` porte, à côté du garde de source, une entrée **bloquante** pour les sorties (`scripts/ci/fast_lane_registry.d/tranche30.yaml`) : elle passe `--strict` sur les carnets modifiés par la PR et bloque le merge si un carnet modifié atteste un modèle obsolète sans déclaration. Décision du coordinateur du 2026-12-28 (commentaire 8164363590 sur #28606), prise sur la mesure du même jour : 0 carnet bloqué sur `main`.
 
 ## Voir aussi
 
