@@ -1,0 +1,34 @@
+[
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/*",
+    "note": "Archive : les 4 carnets Agentic de la serie ArgumentAnalysis (Argument_Analysis_Agentic-0..3) sont conserves dans _archive/ comme temoins de la premiere version ; hors parcours numerote. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Planners/_archive/*",
+    "note": "Archive : Fast-Downward-Legacy, carnet Legacy conserve hors du parcours de lecture de la serie Planners. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/_archive/*",
+    "note": "Archive : Tweety, premiere version de la serie Tweety, conserve dans _archive/ a la racine de SymbolicAI. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/Tweety/_probes/*",
+    "note": "Sonde technique (_probes/) : Tweety-IKVM-Init-Probe teste l'initialisation du runtime IKVM, ce n'est pas un carnet de parcours ; hors des numeros de la serie. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/RDF.Net.ipynb",
+    "note": "Carnet monolithique DEPRECIE : son propre en-tete annonce son remplacement par la serie SW (SW-02-RDFBasics-* a SW-16-*). Le renommer en canon donnerait l'apparence d'un carnet actif. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb",
+    "note": "Module satellite de groupe (dossier groupe-I2-contre-arguments-aspic/) : le README de la serie le liste a part du parcours numerote, dans la table des modules d'approfondissement. Le nommer Argumentation-NN- le ferait passer pour une etape de la sequence. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb",
+    "note": "Module satellite a la racine de SymbolicAI/ : il n'appartient a aucune serie numerotee de l'arbre ; il est le pendant C# du carnet Planners-07-OR-Tools-Python de la serie Planners. Motif declare dans la table de mapping de #31812 (tranche 1, po-2024)."
+  },
+  {
+    "path_glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/*",
+    "note": "Archive : carnets d'un precedeur EML (EML-NAND-Compose, EML-NAND-Explore), conserves dans _archive/ comme temoins de la serie. Declarés dans la table de mapping de #31812 sous leur ancien chemin SymbolicAI/SymbolicLearning/_archive/ ; depuis le deplacement #32518 (408e937e11a) le dossier vit sous ML/ApprentissageSymbolique/."
+  }
+]

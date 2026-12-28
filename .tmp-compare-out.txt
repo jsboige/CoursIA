@@ -1,0 +1,21 @@
+OLD summary: {'unverified': 0, 'total': 2930, 'paliers_manquants': 23, 'ok': 2741, 'out_of_corpus': 166, 'parse_errors': 0}
+NEW summary: {'unverified': 0, 'total': 2920, 'paliers_manquants': 3, 'ok': 2750, 'out_of_corpus': 167, 'parse_errors': 0}
+OLD findings: 23  NEW findings: 3
+REMOVED by fix: 20
+ADDED by fix: 0
+--- REMOVED (grouped by notebook) ---
+1x MyIA.AI.Notebooks/GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb
+1x MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-02-Lean.ipynb
+1x MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-04-Sharpness-Lean.ipynb
+4x MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb
+2x MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb
+3x MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb
+1x MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-44-Trace-Frobenius-1728-Lean.ipynb
+1x MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb
+3x MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb
+3x MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb
+--- STILL FLAGGED (new list) ---
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb | section='Exercice 1 — Détecter une vitesse superluminique' | ### Exercice 2 — Prouver une impossibilité locale par `decide`
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb | section='Exercice 2 — Prouver une impossibilité locale par `decide`' | ### Exercice 3 — Étendre le certificat à un nouveau vecteur
+MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb | section='Exercices' | ### Exercice 1 — Détecter une vitesse superluminique
+exit=0

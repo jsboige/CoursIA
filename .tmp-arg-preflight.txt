@@ -1,0 +1,144 @@
+INFO: marqueur CLAIMED epic-wide (pas de clause paths:) -- il bloque toutes les autres lanes sur #32931 (lane myia-po-2026:CoursIA-2). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+INFO: glob resolu : "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb" -> MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb (lane myia-po-2023:CoursIA, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: marqueur CLAIMED epic-wide (lane myia-po-2023:CoursIA) -- SANS effet sur #32931 (claim de la lane filtre par scope ou re-poste depuis). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+INFO: 2 glob(s) mort(s) porte(s) par des marqueurs NON ACTIFS, non signale(s) (1 superseded, 1 sans claim actif) -- le WARN ne parle que sur le claim actif de sa lane (#28669). Par lane : myia-po-2023:CoursIA: 1, myia-po-2026:CoursIA-2: 1.
+SCOPE_DEAD_GLOB: your declared scope contains globs that match zero tracked files in this repo: 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-00-QBF-Strategie-Extraction-*'. The live globs (if any) continue to carry disjointness. Those are syntactically valid -- read as a CREATION scope (#12862): the paths are expected not to exist yet. The verdict below clears if no lane blocks.
+STALE_CLAIM myia-po-2023:CoursIA (56.9h >= 48h threshold) -- reprise autorisee, poster un nouveau [CLAIMED].
+
+BLOCKED: OPEN PR(s) of other lanes touch this call's `--paths` on #32931 -- no marker was posted, so the claim record read CLEAR.
+
+  - #34189 lane=myia-po-2023:CoursIA-2 head=feature/28195-g4-band-10-15 files=[MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/README.md] -- rename(#28195): G4 — renumérotation de la bande ICT 10–15 (42 carnets, dossier ICT-11-Capstone-PhiFK)
+  - #34317 lane=myia-po-2023:CoursIA-2 head=feature/23530-discovery-sweep files=[MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb] -- fix(notebook-tools,#23530): sweep discovery du bootstrap .NET et elargissement du garde
+  - #34391 lane=myia-po-2023:CoursIA head=fix/33853-controles-argumentation files=[MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb] -- fix(ict): corriger les valeurs sigma du capstone
+
+Coordinate with the owner(s), re-scope to paths no OPEN PR touches, or pick another grain from the GLOBAL POOL (`python scripts/coordination/tapis_rapide.py --lane <machine:workspace>`).
+{
+  "issue": 32931,
+  "title": "[ICT #20298] Les 16 carnets ICT sans numéro reçoivent une adresse de lecture : greffes, accrétions, accrétions de 0",
+  "my_lane": "myia-po-2026:CoursIA-2",
+  "my_active_claim": false,
+  "blocking_lanes": [],
+  "occupied_paths": {},
+  "stale_claims": [
+    "myia-po-2023:CoursIA"
+  ],
+  "revived_claims": [],
+  "stale_detection": "active",
+  "is_umbrella": false,
+  "epic_wide_on_umbrella": false,
+  "active_claims": {
+    "myia-po-2023:CoursIA": {
+      "claimed_at": "2026-12-22T02:16:11Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/32931#issuecomment-7934127367",
+      "paths": null,
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [],
+      "scope_declared_off_marker": []
+    }
+  },
+  "delivered_claims": [
+    33093
+  ],
+  "delivered_claims_pr_states": {
+    "33093": "MERGED"
+  },
+  "unattributed_markers": 0,
+  "malformed_markers": 0,
+  "malformed_marker_lines": [],
+  "suspected_typo_markers": 0,
+  "suspected_typo_marker_lines": [],
+  "composite_single_line_markers": 0,
+  "composite_single_line_marker_lines": [],
+  "blocked": false,
+  "epic_visit_cap": null,
+  "epic_visit_cap_epic": null,
+  "epic_visit_cap_calls": {
+    "parent_payloads": 0,
+    "pool": 0
+  },
+  "epic_visit_cap_error": null,
+  "epic_visit_cap_skipped": null,
+  "epic_visit_cap_dispatch": null,
+  "free_paths": [
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-CSharp.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/README.md"
+  ],
+  "free_paths_size": 9,
+  "free_paths_truncated": false,
+  "intersection_summary": "0 fichiers bloques / 9 libres dans le scope",
+  "query_scope": "PATH_SCOPED",
+  "caller_empty_scope": [
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-00-QBF-Strategie-Extraction-*"
+  ],
+  "creation_scope_globs": [
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-00-QBF-Strategie-Extraction-*"
+  ],
+  "dead_scope_globs": {
+    "myia-po-2026:CoursIA-2": [
+      "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-00-QBF-Strategie-Extraction-Python.ipynb"
+    ],
+    "myia-po-2023:CoursIA": [
+      "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb. La synthese est renommee ICT-10 ; liens",
+      "registre et references sont actualises. Navigation : 0 lien casse ; hooks et controle de secrets passes. La PR attend sa revue ; les mentions historiques ICT-10 de CatastropheGrammar restent un suivi distinct.",
+      "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-Synthese-CrossSubstrat-Python.ipynb"
+    ]
+  },
+  "open_pr_collisions": [
+    {
+      "number": 34189,
+      "title": "rename(#28195): G4 — renumérotation de la bande ICT 10–15 (42 carnets, dossier ICT-11-Capstone-PhiFK)",
+      "headRefName": "feature/28195-g4-band-10-15",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/README.md"
+      ]
+    },
+    {
+      "number": 34317,
+      "title": "fix(notebook-tools,#23530): sweep discovery du bootstrap .NET et elargissement du garde",
+      "headRefName": "feature/23530-discovery-sweep",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 34391,
+      "title": "fix(ict): corriger les valeurs sigma du capstone",
+      "headRefName": "fix/33853-controles-argumentation",
+      "lane": "myia-po-2023:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb"
+      ]
+    }
+  ],
+  "open_pr_scope": [
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-*",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-00-QBF-Strategie-Extraction-*",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/README.md"
+  ],
+  "open_pr_wide_scope": null,
+  "open_pr_wide_collisions": [],
+  "implicit_occupation": [],
+  "implicit_occupation_measured": true
+}
+exit=2

@@ -1,0 +1,662 @@
+{
+ "head": "337dec22e2fc41964f877d35778fa2b2712457da",
+ "n_legs": 129,
+ "n_names": 129,
+ "latest": {
+  "!pip install HIGH delta guard (#6314)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:45Z"
+  },
+  "ADK runtime contracts (18)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T03:55:02Z"
+  },
+  "Always-on commenters -- 3 organes, 1 checkout": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Always-on guards -- 20 organes, 1 checkout": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:55:19Z"
+  },
+  "Always-on guards -- metadata + body": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Analyze (actions)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:00:01Z"
+  },
+  "Analyze (python)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:00:00Z"
+  },
+  "Assemble Pages artifact": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T09:12:04Z"
+  },
+  "Assert secret egress guard (#17276)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:13Z"
+  },
+  "Build JupyterLite lot": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T09:12:04Z"
+  },
+  "Build Quarto site": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T09:12:04Z"
+  },
+  "Build Slidev decks": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T09:12:04Z"
+  },
+  "Cell ID ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:43Z"
+  },
+  "CodeQL": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:02:19Z"
+  },
+  "CodeQL changed languages": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:58:26Z"
+  },
+  "Companion coverage (ps1/sh + Setup bi-OS)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:43Z"
+  },
+  "Construire et executer les 7 temoins": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:59:03Z"
+  },
+  "Density-anchor ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:55Z"
+  },
+  "Deploy to GitHub Pages": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T09:12:04Z"
+  },
+  "Detect notebook changes (outputs-required)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:56:51Z"
+  },
+  "Duplicate-sections ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:55Z"
+  },
+  "End-block answers (per-notebook, advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:05:52Z"
+  },
+  "Every PR-added notebook carries a stable id": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:58Z"
+  },
+  "Exec-sequence ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:58Z"
+  },
+  "Exercice-solution HIGH delta guard (#8053)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:21Z"
+  },
+  "Extraction orphans (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:56Z"
+  },
+  "Factor-graph default labels ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:00Z"
+  },
+  "Figure rendering ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:47Z"
+  },
+  "Flat directories census (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:16Z"
+  },
+  "GameTheory C# sibling-link gate (#30244)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:03Z"
+  },
+  "Gitleaks positive controls (#10143)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Gitleaks secret scanner": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Gitleaks secret scanner (fork)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T03:54:53Z"
+  },
+  "Harness autoloaded weight ratchet (base vs PR, bloquant)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:40Z"
+  },
+  "Identite d'ouverture de la PR (advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T03:56:01Z"
+  },
+  "Kernel drift guard (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:56:00Z"
+  },
+  "Label-poser workflows self-cover (blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:15Z"
+  },
+  "Lean derived pages (generateur casse, bloquant)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:12Z"
+  },
+  "Lean derived pages (read-only, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:13Z"
+  },
+  "Library versions guard (#23073)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:37Z"
+  },
+  "Link-label agreement (per-notebook, advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:06:26Z"
+  },
+  "Live-read freshness (committed output vs current source)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:32Z"
+  },
+  "Lot -- recherche du coupable": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T03:54:53Z"
+  },
+  "MANIFEST.md description_visuelle field enforced on changed files": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:04Z"
+  },
+  "Markdown table syntax advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:35Z"
+  },
+  "Markdown-cell schema ratchet (base vs PR, #24090)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:32Z"
+  },
+  "Mermaid fill-without-color advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:34Z"
+  },
+  "Miroir d'objets (hote)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Naming canon advisory (#31801, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:16Z"
+  },
+  "No enrich-quality regression in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:59Z"
+  },
+  "No local-path waiver bodies": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:18Z"
+  },
+  "No notebook plan loss in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:45Z"
+  },
+  "No twin_pairs.d component >150 chars (#15112)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:06Z"
+  },
+  "No writes to frozen aggregates (#30822)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:15Z"
+  },
+  "Notebook catalog drift (read-only, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Notebook outputs required (H.4 schema)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:24Z"
+  },
+  "Obsolete chat model advisory (#22783)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:37Z"
+  },
+  "Organ-duplication advisory (non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:56:50Z"
+  },
+  "PR gate": {
+   "conclusion": "failure",
+   "started_at": "2026-12-24T09:12:05Z"
+  },
+  "Papermill ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:42Z"
+  },
+  "Paragraph length > 2000 chars advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:19Z"
+  },
+  "Pedagogy density baseline orphan guard (#13815, #16122)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:01Z"
+  },
+  "Provenance des carnets neufs (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:17Z"
+  },
+  "Publier (etiquettes date, sha, latest)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T04:12:39Z"
+  },
+  "QuantConnect ML notebook freshness guard (#11433)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:02Z"
+  },
+  "Reading-anchor advisory (lecture sans output, #16695)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:27Z"
+  },
+  "Reprise du televersement (${{ matrix.language }})": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T04:07:24Z"
+  },
+  "Require unique rendered check-run names across PR workflows (#11869)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:14Z"
+  },
+  "Rich output as text ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:47Z"
+  },
+  "Rust conformance (grandeurs-pivots vs jumeaux)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:54Z"
+  },
+  "Rust notebook contract (:dep head, C.1, C.2)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:50Z"
+  },
+  "SVG html-only ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:46Z"
+  },
+  "Scripts Tests (CPU)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T03:55:02Z"
+  },
+  "Series-denominator advisory (denominateur d'en-tete, #23678)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:39Z"
+  },
+  "Slides image provenance": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:10Z"
+  },
+  "Smart-contract engine proof ratchet": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:23Z"
+  },
+  "Smart-contract standards and execution ratchet": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:23Z"
+  },
+  "Solution-leak HIGH delta (advisory, WARN phase, #8053)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:45Z"
+  },
+  "Source-collapse ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:25Z"
+  },
+  "Twin alignment advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:20Z"
+  },
+  "Twin attestation orphan gate (#27969)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:05Z"
+  },
+  "Twin index collision gate (#23208)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:06Z"
+  },
+  "Twin parity audit (#8057)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:54:55Z"
+  },
+  "Uncommented code (#26690)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:45Z"
+  },
+  "Validate Quarto build (PR)": {
+   "conclusion": "failure",
+   "started_at": "2026-12-24T09:12:06Z"
+  },
+  "_quarto.yml render list freshness (advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:06:10Z"
+  },
+  "arXiv attributions registry": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:03Z"
+  },
+  "cell-source-parses": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:41Z"
+  },
+  "check-links": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:20Z"
+  },
+  "control-chars-in-cells-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:28Z"
+  },
+  "curriculum-prereq-staleness-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:50Z"
+  },
+  "cycle_time": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:09Z"
+  },
+  "detect-python-nu-jobs": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:30Z"
+  },
+  "docs-index-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:30Z"
+  },
+  "dwell-narrative-pin": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:35Z"
+  },
+  "eol-blob-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:31Z"
+  },
+  "fast-lane (ombre): Cell-ordering MED advisory ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:51Z"
+  },
+  "fast-lane (ombre): Dependency manifest freshness (advisory, non-blocking)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:05:50Z"
+  },
+  "fast-lane (ombre): Exercises ratchet advisory (base vs PR, #32039)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:48Z"
+  },
+  "fast-lane (ombre): H1 hygiene scan (changed notebooks, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:48Z"
+  },
+  "fast-lane (ombre): H1 ordinal agreement (changed notebooks, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:48Z"
+  },
+  "fast-lane (ombre): Palier advisory (base vs PR, #32039)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:49Z"
+  },
+  "fast-lane (ombre): curriculum-density-advisory": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:06:51Z"
+  },
+  "fast-lane (ombre): curriculum-prereq-gaps-advisory": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:52Z"
+  },
+  "fast-lane (ombre): self-hosted-runner-policy": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:48Z"
+  },
+  "i18n sibling drift": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:11Z"
+  },
+  "interval-kind-consistency-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:24Z"
+  },
+  "lake-direct-invocation-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:27Z"
+  },
+  "latex-control-chars": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:44Z"
+  },
+  "lean-added-axioms-cliquet": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:33Z"
+  },
+  "markdown-rendering guard (main-repo notebooks)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:47Z"
+  },
+  "math-render": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:01Z"
+  },
+  "papermill machine paths (delta vs base)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:39Z"
+  },
+  "parity gate": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:06:18Z"
+  },
+  "path-length ratchet (added paths <= 160 chars)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:52Z"
+  },
+  "pcm-single-source-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:41Z"
+  },
+  "perimeter review guard (#11268)": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T03:55:59Z"
+  },
+  "prose-counts": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:46Z"
+  },
+  "qc-mcp-lite suite (113)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-24T03:54:53Z"
+  },
+  "quant-doc-divergence advisory (non-blocking)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:06:36Z"
+  },
+  "reference": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:08Z"
+  },
+  "risk-kernel-copies-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:49Z"
+  },
+  "testpaths vs CI coverage": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:22Z"
+  },
+  "toplevel-series-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:50Z"
+  },
+  "transients": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:07Z"
+  },
+  "translation-golden-set-drift (advisory, non-blocking)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-24T04:06:34Z"
+  },
+  "twin-execution-heritage-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:38Z"
+  },
+  "twin-parity-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:06:29Z"
+  },
+  "validate-notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:05:57Z"
+  }
+ },
+ "legs_per_name": {
+  "Deploy to GitHub Pages": 1,
+  "Assemble Pages artifact": 1,
+  "Build JupyterLite lot": 1,
+  "Build Quarto site": 1,
+  "Build Slidev decks": 1,
+  "Validate Quarto build (PR)": 1,
+  "PR gate": 1,
+  "Publier (etiquettes date, sha, latest)": 1,
+  "Reprise du televersement (${{ matrix.language }})": 1,
+  "fast-lane (ombre): curriculum-prereq-gaps-advisory": 1,
+  "fast-lane (ombre): curriculum-density-advisory": 1,
+  "curriculum-prereq-staleness-guard": 1,
+  "toplevel-series-guard": 1,
+  "risk-kernel-copies-guard": 1,
+  "fast-lane (ombre): H1 hygiene scan (changed notebooks, advisory)": 1,
+  "fast-lane (ombre): H1 ordinal agreement (changed notebooks, advisory)": 1,
+  "Figure rendering ratchet (base vs PR, advisory)": 1,
+  "Rich output as text ratchet (base vs PR, advisory)": 1,
+  "SVG html-only ratchet (base vs PR, advisory)": 1,
+  "Uncommented code (#26690)": 1,
+  "No notebook plan loss in changed notebooks": 1,
+  "latex-control-chars": 1,
+  "Companion coverage (ps1/sh + Setup bi-OS)": 1,
+  "Cell ID ratchet (base vs PR)": 1,
+  "Papermill ratchet (base vs PR)": 1,
+  "cell-source-parses": 1,
+  "pcm-single-source-guard": 1,
+  "Harness autoloaded weight ratchet (base vs PR, bloquant)": 1,
+  "Series-denominator advisory (denominateur d'en-tete, #23678)": 1,
+  "papermill machine paths (delta vs base)": 1,
+  "twin-execution-heritage-guard": 1,
+  "Library versions guard (#23073)": 1,
+  "Obsolete chat model advisory (#22783)": 1,
+  "quant-doc-divergence advisory (non-blocking)": 1,
+  "dwell-narrative-pin": 1,
+  "Markdown table syntax advisory (label, non-blocking)": 1,
+  "Mermaid fill-without-color advisory (label, non-blocking)": 1,
+  "translation-golden-set-drift (advisory, non-blocking)": 1,
+  "lean-added-axioms-cliquet": 1,
+  "Markdown-cell schema ratchet (base vs PR, #24090)": 1,
+  "Live-read freshness (committed output vs current source)": 1,
+  "eol-blob-guard": 1,
+  "detect-python-nu-jobs": 1,
+  "docs-index-guard": 1,
+  "twin-parity-guard": 1,
+  "control-chars-in-cells-guard": 1,
+  "lake-direct-invocation-guard": 1,
+  "Reading-anchor advisory (lecture sans output, #16695)": 1,
+  "Link-label agreement (per-notebook, advisory)": 1,
+  "Source-collapse ratchet (base vs PR, advisory)": 1,
+  "Notebook outputs required (H.4 schema)": 1,
+  "interval-kind-consistency-guard": 1,
+  "Smart-contract standards and execution ratchet": 1,
+  "Smart-contract engine proof ratchet": 1,
+  "testpaths vs CI coverage": 1,
+  "Exercice-solution HIGH delta guard (#8053)": 1,
+  "check-links": 1,
+  "Twin alignment advisory (label, non-blocking)": 1,
+  "Paragraph length > 2000 chars advisory (label, non-blocking)": 1,
+  "parity gate": 1,
+  "No local-path waiver bodies": 1,
+  "Provenance des carnets neufs (advisory)": 1,
+  "Naming canon advisory (#31801, non-blocking)": 1,
+  "Flat directories census (advisory)": 1,
+  "No writes to frozen aggregates (#30822)": 1,
+  "Label-poser workflows self-cover (blocking)": 1,
+  "Require unique rendered check-run names across PR workflows (#11869)": 1,
+  "Assert secret egress guard (#17276)": 1,
+  "Lean derived pages (read-only, advisory)": 1,
+  "Lean derived pages (generateur casse, bloquant)": 1,
+  "i18n sibling drift": 1,
+  "_quarto.yml render list freshness (advisory)": 1,
+  "Slides image provenance": 1,
+  "cycle_time": 1,
+  "reference": 1,
+  "transients": 1,
+  "Twin index collision gate (#23208)": 1,
+  "No twin_pairs.d component >150 chars (#15112)": 1,
+  "Twin attestation orphan gate (#27969)": 1,
+  "MANIFEST.md description_visuelle field enforced on changed files": 1,
+  "arXiv attributions registry": 1,
+  "GameTheory C# sibling-link gate (#30244)": 1,
+  "QuantConnect ML notebook freshness guard (#11433)": 1,
+  "Pedagogy density baseline orphan guard (#13815, #16122)": 1,
+  "math-render": 1,
+  "Factor-graph default labels ratchet (base vs PR)": 1,
+  "No enrich-quality regression in changed notebooks": 1,
+  "Exec-sequence ratchet (base vs PR)": 1,
+  "Every PR-added notebook carries a stable id": 1,
+  "validate-notebooks": 1,
+  "Extraction orphans (base vs PR)": 1,
+  "Duplicate-sections ratchet (base vs PR, advisory)": 1,
+  "Density-anchor ratchet (base vs PR, advisory)": 1,
+  "Rust conformance (grandeurs-pivots vs jumeaux)": 1,
+  "path-length ratchet (added paths <= 160 chars)": 1,
+  "End-block answers (per-notebook, advisory)": 1,
+  "fast-lane (ombre): Cell-ordering MED advisory ratchet (base vs PR)": 1,
+  "fast-lane (ombre): Dependency manifest freshness (advisory, non-blocking)": 1,
+  "Rust notebook contract (:dep head, C.1, C.2)": 1,
+  "fast-lane (ombre): Palier advisory (base vs PR, #32039)": 1,
+  "fast-lane (ombre): Exercises ratchet advisory (base vs PR, #32039)": 1,
+  "fast-lane (ombre): self-hosted-runner-policy": 1,
+  "markdown-rendering guard (main-repo notebooks)": 1,
+  "prose-counts": 1,
+  "Solution-leak HIGH delta (advisory, WARN phase, #8053)": 1,
+  "!pip install HIGH delta guard (#6314)": 1,
+  "CodeQL": 1,
+  "Analyze (actions)": 1,
+  "Analyze (python)": 1,
+  "Construire et executer les 7 temoins": 1,
+  "CodeQL changed languages": 1,
+  "Detect notebook changes (outputs-required)": 1,
+  "Organ-duplication advisory (non-blocking)": 1,
+  "Identite d'ouverture de la PR (advisory)": 1,
+  "Kernel drift guard (base vs PR)": 1,
+  "perimeter review guard (#11268)": 1,
+  "Always-on guards -- 20 organes, 1 checkout": 1,
+  "ADK runtime contracts (18)": 1,
+  "Scripts Tests (CPU)": 1,
+  "Lot -- recherche du coupable": 1,
+  "qc-mcp-lite suite (113)": 1,
+  "Gitleaks secret scanner (fork)": 1,
+  "Twin parity audit (#8057)": 1,
+  "Always-on guards -- metadata + body": 1,
+  "Gitleaks secret scanner": 1,
+  "Always-on commenters -- 3 organes, 1 checkout": 1,
+  "Gitleaks positive controls (#10143)": 1,
+  "Miroir d'objets (hote)": 1,
+  "Notebook catalog drift (read-only, advisory)": 1
+ },
+ "latest_reds": [
+  "PR gate",
+  "Validate Quarto build (PR)"
+ ],
+ "residual_reds": [],
+ "missing_required": [],
+ "base": "main"
+}
+exit=1

@@ -1,0 +1,87 @@
+
+===== MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb (37 cells) =====
+
+--- around first exercise cell 8 ---
+[4] markdown exec=None: ## 1. Codes préfixes et somme de Kraft |  | Pour un arbre de code binaire `t`, `leafWords t` est la liste des mots des feuilles et `kraftSum t` la somme Σ 2^(-|w|). Le lake fournit l'arbre d'exemple `sf4` — le code à 4 s
+[5] code exec=2: -- Le code sf4 : ses mots de feuilles et sa somme de Kraft | #eval leafWords sf4 | #eval kraftSum sf4 | #eval (leafWords sf4).map List.length
+[6] markdown exec=None: **Lecture** — `sf4` est un code préfixe saturé : quatre mots de feuilles, de longueurs 1, 2, 3, 3, dont la somme de Kraft vaut exactement 1. | Chaque bit de la bande est consommé : le code est complet, aucun cinquième mo
+[7] code exec=3: -- Un arbre complet de profondeur k : 2^k feuilles, toutes a la meme profondeur, | -- Kraft sature exactement a 1. | #eval kraftSum (full 3) | #eval (leafWords (full 3)).length | #check kraft_le_one | #check kraft_full
+[8] markdown exec=None <-- FIRST EXERCISE: **Lecture** — `full 3` est l'arbre complet de profondeur 3 : ses 8 feuilles sont toutes à la même profondeur, et Kraft sature exactement à 1 = 2^3/2^3. Le théorème `kraft_le_one` garantit qu'aucun arbre ne dépasse 1 — c'
+[9] code exec=4: -- Exercice 1 : verifiez vos predictions | -- TODO etudiant : notez vos predictions AVANT d'executer cette cellule | #eval (leafWords (full 5)).length | #eval kraftSum (full 5)
+
+--- around first exercise cell 14 ---
+[10] markdown exec=None: ## 2. Décodage préfixe et round-trip |  | `decode1` lit **un** mot le long de l'arbre ; `decode` itère sur le flux complet. Les théorèmes `decode1_sound` / `decode1_complete` établissent la correction du pas, et `decode_
+[11] code exec=5: -- Decoder le message a b c du carnet 01 | #eval decode sf4 [true, false, true, false, false, true] | -- et le message complet a b c d | #eval decode sf4 [true, false, true, false, false, true, false, false, false]
+[12] markdown exec=None: **Lecture** — `decode` retrouve les trois mots de `a b c` dans l'ordre, sans reste. Avec le flux complet `a b c d`, le quatrième mot s'ajoute en dernière position : le décodage préfixe lit le flux mot à mot.
+[13] code exec=6: -- Le round-trip sur TOUTE la table : concatener les mots de feuilles puis decoder | #eval decode sf4 (leafWords sf4).flatten | #check decode_encode
+[14] markdown exec=None <-- FIRST EXERCISE: **Lecture** — le round-trip rend `some (leafWords sf4)` : la table est complète, l'ordre est préservé. |  | ### Exercice 2 — Un flux tronqué |  | Le flux `[false]` ne contient aucun mot complet (le seul mot de longueur 1
+[15] code exec=7: -- Exercice 2 : flux tronque puis complet | -- TODO etudiant : notez vos predictions AVANT d'executer cette cellule | #eval decode sf4 [false] | #eval decode sf4 [false, true]
+
+--- around first exercise cell 22 ---
+[18] markdown exec=None: **Lecture** — la bande (1, 2, 3, 3) a une masse de 8, soit exactement la capacité 2^3 : Kraft est saturé, et `canon` en produit un code préfixe complet, complémentaire bit à bit de `sf4` (mêmes longueurs, bits inversés).
+[19] code exec=9: -- Une bande NON saturee : (1, 3, 3), masse 6 < 8 -- realisable malgre le trou | #eval canon [1, 3, 3] 0 | #eval mass 3 [1, 3, 3] | -- Une bande IMPOSSIBLE : (1, 1, 1), masse 12 > 8 -- aucun code prefixe ne peut l'habitu
+[20] markdown exec=None: **Lecture** — la bande `(1, 3, 3)` a une masse de `6` pour une capacité de `8 = 2^3` : le trou n'empêche pas `canon` de produire un code préfixe de longueurs 1, 3, 3. La bande `(1, 1, 1)` a au contraire une masse de `12 
+[21] code exec=10: -- Les theoremes, et leurs axiomes : aucun sorry, aucune reduction native | #print axioms mcmillan_converse | #print axioms canon_spec | #print axioms decode_encode | #print axioms kraft_le_one
+[22] markdown exec=None <-- FIRST EXERCISE: **Lecture** — les axiomes, pilier par pilier, tels que les imprime la cellule précédente : `mcmillan_converse`, `canon_spec` et `kraft_le_one` dépendent de `propext`, `Classical.choice` et `Quot.sound` ; `decode_encode` 
+[23] code exec=11: -- Exercice 3 : bande libre (1, 3) | -- TODO etudiant : remplacez la bande ci-dessous par la votre, predisez, executez | #eval mass 3 [1, 3] | #eval canon [1, 3] 0 | #eval (canon [1, 3] 0).map List.length
+
+--- around first exercise cell 35 ---
+[31] code exec=15: -- Expansion.subst : la fusion inverse -- remplacer la feuille (a+b) par le | -- noeud (a, b) facture exactement (a+b) (costW_subst) | #eval subst (huffman [4, 2, 1, 1]) 1 1 | #eval costW (subst (huffman [4, 2, 1, 1]) 1 
+[32] markdown exec=None: **Lecture** — `subst` rouvre la première fusion : le coût passe de `14` à `16`, exactement de `1+1`. `huffman_expand` dit que la construction entière obéit à cette loi : le coût de `huffman ws` est celui de `huffman (res
+[33] code exec=16: -- SymbolCodec : la passerelle entre le trie canonique du carnet 02 (arbre | -- etiquete par symboles, LTree n, frequences Fin n -> Nat) et le WTree pondere. | -- Le fichier declare tout dans `namespace CompressionLean` 
+[34] markdown exec=None: **Ce que l'annexe a exécuté** — l'arc Huffman complet du lake : la construction (`huffman`), sa lecture en coût de fusion (`costW`, `cost_dot`) et en code préfixe (`toCodeTree`, `trie_prefixFree`), la loi de la fusion (`
+[35] code exec=17 <-- FIRST EXERCISE: -- Exercice 4 : la bande (1, 3, 3, 3, 5). Simulez les fusions a la main -- les | -- deux plus petits d'abord, payer leur somme (huffman_expand) -- et predisez | -- le cout total avant de lire la sortie. Indice : 1+3, pui
+[36] markdown exec=None: ## À retenir |  | Ce carnet a exécuté le lake, pas une copie : l'inégalité de Kraft (`kraft_le_one`), le round-trip de décodage (`decode_encode`) et la réciproque de McMillan (`mcmillan_converse`) sont les mêmes objets q
+
+===== MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb (34 cells) =====
+
+--- around first exercise cell 27 ---
+[23] code exec=10: -- Pas 2 : transfer de 30 de l'adresse 0 vers l'adresse 1 | def s2 : ERC20.State 3 := ERC20.transfer s1 0 1 30 | #eval s2.totalSupply | #eval s2.balances 0 + s2.balances 1 + s2.balances 2
+[24] code exec=11: -- Pas 3 : burn de 20 tokens a l'adresse 0 (destruction definitive) | def s3 : ERC20.State 3 := ERC20.burn s2 0 20 | #eval s3.totalSupply | #eval s3.balances 0 + s3.balances 1 + s3.balances 2
+[25] markdown exec=None: ### Lecture de la trace |  | À l'état initial, offre `0`, somme des soldes `0`. Après le `mint` : offre `100`, somme `100 + 0 + 0 = 100` — les deux bougent **ensemble**. Après le `transfer` : offre toujours `100`, somme 
+[26] markdown exec=None: ## Exercices |  | Les exercices suivants sont à compléter. Ils utilisent le lake `erc20_lean` et les définitions `s0`/`s1`/`s2` de la section 7. Remplacer chaque `sorry` par une preuve ; les indices sont dans les comment
+[27] markdown exec=None <-- FIRST EXERCISE: ### Exercice 1 : certifier l'invariant de l'état initial |  | Prouver `supplyInvariant s0` : la somme des trois soldes nuls vaut l'offre nulle. |  | *Indice* : déplier `supplyInvariant` et `s0`, puis `simp` évalue la som
+[28] code exec=12: -- Exercice 1 : a completer | -- TODO etudiant | theorem exo1_s0_invariant : ERC20.supplyInvariant s0 := by |   sorry
+
+--- around first exercise cell 29 ---
+[25] markdown exec=None: ### Lecture de la trace |  | À l'état initial, offre `0`, somme des soldes `0`. Après le `mint` : offre `100`, somme `100 + 0 + 0 = 100` — les deux bougent **ensemble**. Après le `transfer` : offre toujours `100`, somme 
+[26] markdown exec=None: ## Exercices |  | Les exercices suivants sont à compléter. Ils utilisent le lake `erc20_lean` et les définitions `s0`/`s1`/`s2` de la section 7. Remplacer chaque `sorry` par une preuve ; les indices sont dans les comment
+[27] markdown exec=None: ### Exercice 1 : certifier l'invariant de l'état initial |  | Prouver `supplyInvariant s0` : la somme des trois soldes nuls vaut l'offre nulle. |  | *Indice* : déplier `supplyInvariant` et `s0`, puis `simp` évalue la som
+[28] code exec=12: -- Exercice 1 : a completer | -- TODO etudiant | theorem exo1_s0_invariant : ERC20.supplyInvariant s0 := by |   sorry
+[29] markdown exec=None <-- FIRST EXERCISE: ### Exercice 2 : certifier le burn en bout de trace |  | Prouver que brûler 20 tokens à l'adresse 0 depuis `s2` préserve l'invariant. |  | *Étape 1* : prouver `supplyInvariant s2` en remontant la trace (exo 1 + `mint_pre
+[30] code exec=13: -- Exercice 2 : a completer | -- TODO etudiant | theorem exo2_burn_preserved : ERC20.supplyInvariant (ERC20.burn s2 0 20) := by |   sorry
+
+--- around first exercise cell 31 ---
+[27] markdown exec=None: ### Exercice 1 : certifier l'invariant de l'état initial |  | Prouver `supplyInvariant s0` : la somme des trois soldes nuls vaut l'offre nulle. |  | *Indice* : déplier `supplyInvariant` et `s0`, puis `simp` évalue la som
+[28] code exec=12: -- Exercice 1 : a completer | -- TODO etudiant | theorem exo1_s0_invariant : ERC20.supplyInvariant s0 := by |   sorry
+[29] markdown exec=None: ### Exercice 2 : certifier le burn en bout de trace |  | Prouver que brûler 20 tokens à l'adresse 0 depuis `s2` préserve l'invariant. |  | *Étape 1* : prouver `supplyInvariant s2` en remontant la trace (exo 1 + `mint_pre
+[30] code exec=13: -- Exercice 2 : a completer | -- TODO etudiant | theorem exo2_burn_preserved : ERC20.supplyInvariant (ERC20.burn s2 0 20) := by |   sorry
+[31] markdown exec=None <-- FIRST EXERCISE: ### Exercice 3 : un état de votre choix |  | `monEtat` distribue 50 tokens sur 4 adresses. (a) Vérifier par `#eval` que la somme des soldes vaut 50. (b) Prouver `supplyInvariant monEtat`. (c) Bonus : minté 10 et applique
+[32] code exec=14: -- Exercice 3 : a completer | -- TODO etudiant (la question (a) est deja ecrite : decommenter apres verification) | def monEtat : ERC20.State 4 := ⟨![10, 15, 20, 5], 50⟩ | -- #eval monEtat.balances 0 + monEtat.balances 1
+
+===== MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb (29 cells) =====
+
+--- around first exercise cell 9 ---
+[5] markdown exec=None: ### Interprétation : Structure du contrat VotingSystem |  | **Ce que produit la cellule** : un message d'exercice — le contrat reste a écrire. Le tableau ci-dessous decrit la structure attendue, pas une sortie produite. 
+[6] markdown exec=None: **Indice : Structure du contrat VotingSystem** |  | **Rappel de SC-9 (DAO Governance) et SC-17 (E2E Voting)** : |  | **Éléments essentiels du contrat** : | 1. **Enum Phase** : `Registration`, `Voting`, `Tallying`, `Ended
+[7] markdown exec=None: ### Schema : la machine a états du contrat `VotingSystem` |  | Le contrat de vote est une **machine a états** (`enum Phase`) : chaque fonction | n'est appelable que dans la phase courante (modifier `onlyPhase`), et l'adm
+[8] markdown exec=None: *** |  | ## Partie 2 : Chiffrement des votes (Python) |  | Utilisez Paillier (SC-16) pour chiffrer les votes cote client.
+[9] code exec=2 <-- FIRST EXERCISE: # Partie 2: Chiffrement Paillier | try: |     from phe import paillier |     PHE_AVAILABLE = True | except ImportError: |     PHE_AVAILABLE = False |  | if PHE_AVAILABLE: |     # Etape: Implementer le chiffrement des vot
+[10] markdown exec=None: *** |  | ## Transition : Du chiffrement a la preuve de validite |  | La partie 2 permet de chiffrer les votes, mais le contrat doit vérifier que chaque bulletin est **valide** (exactement un candidat choisi). C'est le rô
+
+--- around first exercise cell 14 ---
+[10] markdown exec=None: *** |  | ## Transition : Du chiffrement a la preuve de validite |  | La partie 2 permet de chiffrer les votes, mais le contrat doit vérifier que chaque bulletin est **valide** (exactement un candidat choisi). C'est le rô
+[11] markdown exec=None: ### Interprétation : Structure du chiffrement client |  | **Ce que produit la cellule** : un message d'exercice — le chiffrement reste a implementer. Le tableau ci-dessous decrit l'API attendue, pas une sortie produite. 
+[12] markdown exec=None: **Indice : Chiffrement homomorphique avec Paillier** |  | **Rappel de SC-16 et SC-17** : | - Paillier est un chiffrement **additivement homomorphique** : `E(a) * E(b) = E(a+b)` | - Permet de compter les votes sans les de
+[13] markdown exec=None: *** |  | ## Partie 3 : Preuve de validité (ZKP) |  | Dans le système cible, chaque électeur prouve hors chaîne que le bulletin chiffré soumis correspond à un vote valide, sans révéler ce vote. Les entrées publiques sont 
+[14] code exec=3 <-- FIRST EXERCISE: # Partie 3: Preuve ZKP simplifiee | import hashlib | import secrets |  | # Etape: Implementer une preuve que le bulletin chiffre contient | # exactement un 1 et le reste des 0 | #  | # Approche simplifiee (commitment sch
+[15] markdown exec=None: *** |  | ## Transition : De la ZKP a l'integration complete |  | Les parties 1-3 ont défini les composants individuels (smart contract, chiffrement, ZKP). La partie 4 consiste a les assembler en un système fonctionnel. |
+
+--- around first exercise cell 19 ---
+[15] markdown exec=None: *** |  | ## Transition : De la ZKP a l'integration complete |  | Les parties 1-3 ont défini les composants individuels (smart contract, chiffrement, ZKP). La partie 4 consiste a les assembler en un système fonctionnel. |
+[16] markdown exec=None: ### Interprétation : Structure de la preuve ZKP |  | **Ce que produit la cellule** : un message d'exercice — la preuve reste a implementer. Le tableau ci-dessous decrit les primitives attendues, pas une sortie produite. 
+[17] markdown exec=None: **Indice : Preuve de validite sans revelation** |  | **Objectif** : Prouver que le bulletin chiffre contient exactement un vote pour un candidat (1) et des zeros pour les autres, sans reveler pour qui. |  | **Approche su
+[18] markdown exec=None: *** |  | ## Partie 4 : Integration et deploiement |  | Assemblez les 3 parties et deployez sur anvil (local) puis sur Sepolia (testnet).
+[19] code exec=4 <-- FIRST EXERCISE: # Partie 4: Integration complete |  | # TODO: | # 1. Deployer VotingSystem sur anvil | # 2. Enregistrer 3 electeurs | # 3. Chaque electeur chiffre et soumet son vote | # 4. Effectuer le decompte homomorphique | # 5. Veri
+[20] markdown exec=None: *** |  | ## Transition : De l'integration aux tests |  | La partie 4 permet de deployer et tester manuellement le système. La partie 5 consiste a écrire des tests **automatises** avec Foundry. |  | **Pourquoi des tests F
+exit=0

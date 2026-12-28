@@ -1,0 +1,59 @@
+{
+  "labels": {
+    "palier_manquant": {
+      "name": "palier-manquant",
+      "count": 0
+    },
+    "unparseable": {
+      "name": "palier-unparseable",
+      "count": 0
+    }
+  },
+  "summary": {
+    "unverified": 0,
+    "total": 3,
+    "paliers_manquants": 0,
+    "ok": 3,
+    "out_of_corpus": 0,
+    "parse_errors": 0
+  },
+  "paliers_manquants": [],
+  "ok": [
+    {
+      "path": "MyIA.AI.Notebooks\\SciencesCalcul\\Informatique\\Compression\\Compression_lean\\Compression-01b-Kraft-McMillan-Lean.ipynb",
+      "kind": "lean",
+      "status": "ok",
+      "section_title": "",
+      "first_exercise_cell": -1,
+      "first_exercise_preview": "",
+      "detail": "4 section(s) d'exercice, palier present"
+    },
+    {
+      "path": "MyIA.AI.Notebooks\\SymbolicAI\\SmartContracts\\02-Solidity-Advanced\\SC-07c-ERC20-Lean.ipynb",
+      "kind": "lean",
+      "status": "ok",
+      "section_title": "",
+      "first_exercise_cell": -1,
+      "first_exercise_preview": "",
+      "detail": "3 section(s) d'exercice, palier present"
+    },
+    {
+      "path": "MyIA.AI.Notebooks\\SymbolicAI\\SmartContracts\\06-Real-World\\SC-26-Final-Project-Python.ipynb",
+      "kind": "standard",
+      "status": "ok",
+      "section_title": "",
+      "first_exercise_cell": -1,
+      "first_exercise_preview": "",
+      "detail": "3 section(s) d'exercice, palier present"
+    }
+  ],
+  "out_of_corpus": [],
+  "parse_errors": [],
+  "ratchet": {
+    "active": false,
+    "new": 0,
+    "inherited": 0,
+    "inherited_paths": []
+  }
+}
+exit=0

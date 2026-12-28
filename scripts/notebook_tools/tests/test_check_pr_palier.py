@@ -175,6 +175,99 @@ class TestTrueNegative:
 
 
 # ---------------------------------------------------------------------------
+# FORMES #32500 -- exemple deja present : code + lecture, pas a pas dans la consigne.
+# ---------------------------------------------------------------------------
+
+
+class TestWorkedCodeWithReading:
+    """Forme 1 (decision coordinateur du 24/12, #32500) : une cellule de code
+    suivie immediatement de sa lecture satisfait le palier, meme quand le
+    code seul est classe stub (mesure : `#eval` Lean de 3-4 lignes)."""
+
+    def test_lean_eval_with_lecture_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _code("#eval leafWords sf4"),
+            _md("**Lecture** — `sf4` est un code préfixe saturé : les feuilles portent le poids."),
+            _md("### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Compression-01b.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_trace_with_lecture_heading_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _code("def s0():\n    return 0\n\n#eval s0()"),
+            _md("### Lecture de la trace\n\n- etat 0 : somme 0, offre 0.\n- etat 1 : somme 1."),
+            _md("## Exercices"),
+            _md("### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "SC-07c.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_code_followed_by_bare_heading_is_flagged(self, tmp_path):
+        """Temoin negatif : code suivi d'un titre NU sans corps -- pas de
+        lecture, pas de palier."""
+        cells = [
+            _md("# Cours"),
+            _code("#eval leafWords sf4"),
+            _md("### Résumé"),
+            _md("### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Lesson.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 1
+        assert result.paliers_manquants[0].status == "palier_manquant"
+
+
+class TestInCellPasAPas:
+    """Forme 2 (decision coordinateur du 24/12, #32500) : le pas a pas est
+    redige dans la cellule de consigne elle-meme, avant le titre Exercice."""
+
+    def test_lecture_before_exercise_heading_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _md("**Lecture** — `full 3` est l'arbre complet : la somme de Kraft vaut 1.\n\n### Exercice 1 : prédire avant d'exécuter"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Compression-01b.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_numbered_steps_before_heading_is_ok(self, tmp_path):
+        cells = [
+            _md("# Cours"),
+            _md("1. Déplier `supplyInvariant` pour obtenir le but.\n2. Déplier `s0` puis `simp`.\n\n### Exercice 1 : certifier l'invariant"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "SC-07c.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 0
+        assert len(result.ok) == 1
+
+    def test_single_instruction_line_before_heading_is_flagged(self, tmp_path):
+        """Temoin negatif : une seule ligne d'instruction avant le titre ne
+        satisfait pas le palier (pas de pas a pas redige)."""
+        cells = [
+            _md("# Cours"),
+            _md("Faites X.\n\n### Exercice 1 : a vous"),
+            _stub(),
+        ]
+        nb = _write_nb(tmp_path / "Lesson.ipynb", cells)
+        result = cpp.check_notebooks([nb])
+        assert len(result.paliers_manquants) == 1
+        assert result.paliers_manquants[0].status == "palier_manquant"
+
+
+# ---------------------------------------------------------------------------
 # FAUX POSITIF MESURE -- cellule travaillee non-Python classee a tort en stub.
 # ---------------------------------------------------------------------------
 

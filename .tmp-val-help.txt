@@ -1,0 +1,14 @@
+usage: notebook_tools.py validate [-h] [--quick] [--python-only]
+                                  [--dotnet-only] [--verbose] [--json]
+                                  [target]
+
+positional arguments:
+  target         Notebook path, family name, or "all"
+
+options:
+  -h, --help     show this help message and exit
+  --quick        Structure validation only
+  --python-only
+  --dotnet-only
+  --verbose, -v
+  --json

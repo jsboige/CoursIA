@@ -1,0 +1,11 @@
+remote: 
+remote: Create a pull request for 'fix/32500-palier-organ-20261224' on GitHub by visiting:        
+remote:      https://github.com/jsboige/CoursIA/pull/new/fix/32500-palier-organ-20261224        
+remote: 
+remote: GitHub found 27 vulnerabilities on jsboige/CoursIA's default branch (3 critical, 9 high, 9 moderate, 6 low). To find out more, visit:        
+remote:      https://github.com/jsboige/CoursIA/security/dependabot        
+remote: 
+To https://github.com/jsboige/CoursIA.git
+ * [new branch]              fix/32500-palier-organ-20261224 -> fix/32500-palier-organ-20261224
+branch 'fix/32500-palier-organ-20261224' set up to track 'origin/fix/32500-palier-organ-20261224'.
+exit=0

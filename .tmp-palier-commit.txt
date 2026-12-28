@@ -1,0 +1,17 @@
+Secret scanner (gitleaks).....................................................................................Passed
+Strip .NET probeAddresses banner from staged notebooks....................................(no files to check)Skipped
+Strip .NET 'Loading extensions from <NuGet cache>' machine-username leak..................(no files to check)Skipped
+Scrub absolute papermill input/output paths from staged notebooks.........................(no files to check)Skipped
+Block double-encoding UTF-8/cp1252 artifacts in staged notebooks..........................(no files to check)Skipped
+Auto-fix decorative '---' cell openers (yaml_block_open_no_close).........................(no files to check)Skipped
+Block NEW oversized markdown-rendering defects (frontmatter / setext).....................(no files to check)Skipped
+Auto-fix source-list-missing-newlines defects in staged notebooks.........................(no files to check)Skipped
+H.3 — refuse un-executed notebooks (execution_count=null + outputs=[])....................(no files to check)Skipped
+Refuse NEW text=True without encoding= (subprocess, cp1252 crash).............................................Passed
+#13326 — refuse un-compilable cell source (markdown-typed-code or syntax error)...........(no files to check)Skipped
+#21007 — refuse stale Lean-path extractions in KNOTS notebooks (class 1)..................(no files to check)Skipped
+#20628 — list notebooks reading a changed vendored taxonomy (advisory)....................(no files to check)Skipped
+#21007 — refuse stale node identities and stale TODOs in KNOTS notebooks (classes 2, 3)...(no files to check)Skipped
+[fix/32500-palier-organ-20261224 d6feacbbfa9] fix(notebook_tools,#32500): credit worked code + reading and in-cell pas-a-pas in check_pr_palier
+ 2 files changed, 212 insertions(+), 2 deletions(-)
+exit=0

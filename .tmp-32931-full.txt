@@ -1,0 +1,221 @@
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[INFO] Renvoi croisé : le pli 4 de l'Epic #32932 (idéalisme algorithmique de Müller) se place face au carnet `ICT-MUH-FibreTegmark`, l'un des 16 carnets de cette issue. Ce pli et cette issue décident ensemble de l'adresse du carnet Tegmark : la carte publiée ici doit en tenir compte.
+
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[CLAIMED] lane myia-po-2026:CoursIA-2 -- dispatch coordinateur (myia-ai-01:CoursIA), étape 1 seulement : la carte des 16 carnets, publiée en commentaire ici avant tout déplacement.
+
+Le claim couvre l'issue entière pendant la carte, parce qu'aucun carnet ne bouge avant elle. Une fois la carte publiée, la lane le lève par `[RELEASED]`, ou l'amende par `[CLAIMED-AMEND] ... -- paths:` sur la famille qu'elle garde pour la première fournée. Les autres familles se dispatchent ensuite séparément.
+
+Le lien avec #32905 est direct : la remarque du mainteneur sur cette PR est à l'origine de l'issue, et la famille Argumentation (6 des 16 carnets) est celle que la lane connaît déjà.
+
+--
+author:	myia-po-2026
+association:	collaborator
+edited:	false
+status:	none
+--
+[INFO] Carte de lecture proposée — relevé `main` `ad9ef1d6cc6` (113 notebooks Python admissibles, 16 sans numéro). Les adresses marquées « candidate » ne sont pas une autorisation de déplacement : la carte ne déclenche aucun renommage. Les contradictions de l’arbre actuel sont laissées visibles plutôt que résolues par une numérotation inventée.
+
+| Carnet (langages/jumeaux regroupés) | Adresse proposée | Hôte (numéro) et acquis effectivement supposé par l’hôte | Liens entrants / sortants à réécrire |
+|---|---|---|---|
+| `ICT-Annexe-ProxyContextuality` (Python/C#) | `ICT-15m` (candidate) | ICT-15 : compare Φ/F/K sur un banc cross-substrat avec un contrôle commun ; l’annexe confronte le zoo de proxys à ce problème. Proximité directe avec ICT-15c (« méta-proxy »), mais l’annexe ne doit pas être présentée comme une étape déjà validée par 15c. | Entrants : table « Approfondissements »/annexe dans le README ICT, liens des carnets 15c/15j. Sortants : navigation de l’annexe, `ict/meta_proxy` et `ict/proxy_contextuality`, matrice des dissociations. |
+| `ICT-Argumentation-BeliefTrajectories` (volet 1) | `ICT-20b` (candidate conditionnelle) | Numéro-hôte annoncé par le capstone comme « palier 20 » ; le carnet suppose les trajectoires argumentatives et les régimes structurels synthétiques, pas les features ICT-20 actuelles. La collision d’adresse décrite sous le groupe demeure bloquante. | Entrants : tableau Strate 6 du README et index de série. Sortants : Part2, Part3, capstone, organe `ict.argumentation`, matrice des dissociations. |
+| `ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins` | `ICT-20c` (candidate conditionnelle) | Même hôte prévu (20) ; suppose le codage d’AF et l’instrument de trajectoires du volet 1 pour construire les témoins. | Entrants : volet 1 et README. Sortants : liens de navigation du carnet, capstone et registre de preuves. |
+| `ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique` | `ICT-20d` (candidate conditionnelle) | Même hôte prévu (20) ; suppose le chargement du corpus chiffré, le codage AF et les lectures du volet 1/2. | Entrants : volets 1/2 et README. Sortants : capstone, organe argumentation et registre de preuves. |
+| `ICT-Argumentation-Capstone` | `ICT-20e` (candidate conditionnelle) | Son en-tête le nomme déjà « capstone du palier 20 » ; il suppose les trois volets de graine et agrège leurs lectures sans les confondre. | Entrants : tableau Strate 6 du README et les trois volets. Sortants : liens de navigation du capstone, matrice des dissociations, index/carte de série. |
+| `ICT-Argumentation-QBFAcceptance` (Python/C#) | `ICT-20f` (candidate conditionnelle ; `ICT-00b` n’est pas retenu sur `main`) | Le carnet suppose les extensions préférées et le grounded de `ict.argumentation`, puis lit l’acceptabilité par quantificateurs. Aucun ICT-00 QBF n’existe sur `main` à cette tête. | Entrants : README Strate 6/argumentation. Sortants : capstone, `ict/qbf.py`, tests `ict/tests`, jumeau C#. |
+| `ICT-Argumentation-TruthMaintenance` (Python/C#) | `ICT-20g` (candidate conditionnelle) | Le carnet suppose les bases de justification et d’hypothèses JTMS/ATMS ; son pont grounded dépend d’`ict.argumentation`. C’est un volet de révision de l’argumentation, pas un prérequis transversal démontré. | Entrants : README Strate 6 et liens argumentation. Sortants : `ict/truth_maintenance.py`, tests, jumeau C#, capstone/registre de preuves. |
+| `ICT-Dissociation-SaillancePregnance` | `ICT-08f` (candidate) | ICT-08 est explicitement le capstone du palier 08 ; son introduction reprend la dissociation saillance/valence et son fil de navigation mène d’ICT-07 à ICT-09. L’adresse suit donc le sujet du capstone, après 08a–08e. | Entrants : README ICT, README de sous-série ICT-08 et liens depuis la matrice. Sortants : précédent/suivant, liens capstone, `ict.salience_valence_dissociation`, matrice. |
+| `ICT-Greffe2-EspaceAtteignable` (Python/C#/Rust) | **À déterminer — aucun numéro-hôte ICT étayé** | Le carnet déclare consommer `Planners-5c/14` et son socle STRIPS ; la lecture du README ICT ne révèle pas de carnet numéroté qui suppose ces acquis. ICT-30 est l’expérience E d’inhibition D2, pas un hôte de planification : `ICT-30b` serait une adresse de position, non une justification pédagogique. | Entrants : README ICT (table des greffes) et index Planners. Sortants : `Planners-5c/14`, jumeaux C#/Rust, `ict`/tests et éventuelle Greffe5. |
+| `ICT-Greffe4-VoteOnChain` (Python/C#) | **À déterminer — aucun numéro-hôte ICT étayé** | Le carnet suppose `ict.argumentation` et SmartContracts SC-12/13 ; aucun hôte ICT numéroté lu ne fournit ces deux acquis. L’insérer sous ICT-30 (inhibition d’invention) confondrait sa position actuelle dans le tableau transverse avec une dépendance réelle. | Entrants : README ICT/table des greffes, index Argumentation et SmartContracts. Sortants : SC-12/13, `ict.argumentation`, jumeaux et tests. |
+| `ICT-Greffe5-AttributionCausale` (Python/C#) | **À déterminer — aucun numéro-hôte ICT étayé** | Le carnet se déclare tranche 3/3 de `ict.causal_attribution` et compare l’attribution sur le panel de Greffe2 ; le numéro de l’hôte de la causalité du dépôt ne suffit pas à prouver que le carnet suppose son contenu. ICT-30 n’est pas ce prérequis. | Entrants : README ICT/table des greffes et liens depuis Greffe2. Sortants : `ict.causal_attribution`, Greffe2, jumeau C# et tests. |
+| `ICT-Life-SubstratCertifie` | `ICT-01b` (candidate) | ICT-01 est le capstone de strate 0 et son ouverture identifie le Jeu de la Vie comme substrat témoin ; il cite déjà la calibration et le certificat Lean de l’organe `ICT-Life`. L’accrétion placerait la calibration du substrat avant le capstone sans renuméroter 01. | Entrants : README ICT et liens d’ICT-01. Sortants : ICT-01, ICT-31/32/33, `ict.life`, tracker Lean et matrice. |
+| `ICT-MUH-FibreTegmark` | `ICT-00a` (candidate transverse, coordonnée avec #32932) | ICT-0-Framing est le cadrage transversal ; le README classe Tegmark dans R10, « cité, non mesurable ici ». L’adresse de lecture reste liée au pli 4 de #32932 : aucune mesure ni dépendance envers un hôte numéroté n’est revendiquée. | Entrants : README ICT (R10) et #32932. Sortants : liens du carnet, registre de recherche et #32932 ; préserver le renvoi croisé. |
+| `ICT-Synthese-CrossSubstrat` | `ICT-10` (candidate) | ICT-09 le présente comme le capstone de la strate 3 qui confronte cinq substrats ; son carnet d’Axelrod pointe explicitement vers cette synthèse. Le numéro 10 est le prochain rang de lecture proposé, sans modifier ICT-09. | Entrants : README (strate 3) et navigation sortante d’ICT-09. Sortants : ICT-09, ICT-15, lentilles/SAE, matrice et index de série. |
+| `lentilles/ICT-Dissociation-DehaeneF2-SelfReport` | `ICT-24b` (candidate, sous réserve du registre de réservations) | ICT-24 est le carnet WorkspaceIgnition ; le carnet F2 traite l’auto-rapport face à la lecture Dehaene, donc c’est l’hôte thématique à examiner. La proposition n’affirme pas que l’auto-rapport est déjà mesuré par ICT-24. | Entrants : README lentilles et liens depuis ICT-24. Sortants : ICT-24, registre de dissociations, index lentilles et matrice. |
+| `lentilles/ICT-SAE-JLens-TeteATete` | `ICT-21d` (candidate) | ICT-21 fabrique les trajectoires SAE et explicite que J-Lens est un instrument distinct ; le tête-à-tête réutilise les traces et confronte précisément les deux lentilles sur le même substrat. | Entrants : README ICT et lentilles, ICT-21. Sortants : liens de navigation du carnet, traces/contrat de données, matrices et index lentilles. |
+
+**Points à résoudre avant la fournée.** (1) Le groupe Argumentation : le README le présente comme « strate 6 » et le capstone comme « palier 20 », mais l’adresse ICT-20 est déjà utilisée par FeatureCatastrophes dans `lentilles/` ; les propositions 20b–20g restent donc conditionnelles, et les anciens renvois « palier 21 » ne sont pas une preuve d’hôte. (2) Les trois Greffes : les hôtes proposés par leur contenu sont hors ICT (Planners, SmartContracts, et le module d’attribution) ; le tableau ICT les place après D2, mais ICT-30 ne porte pas leurs prérequis. Il faut nommer un numéro d’insertion à partir du carnet qui fournit réellement ces acquis, ou documenter une exception, plutôt que leur attribuer 30b/c/d par voisinage. (3) ICT-00 QBF de #32905 n’est pas présent dans `main` à `ad9ef1d6cc6`; les propositions conditionnelles ne le prennent pas comme acquis.
+
+Aucun notebook ni lien n’a été modifié dans cette étape. Les numéros ci-dessus sont des propositions de lecture ; les lignes « à déterminer » et les adresses conditionnelles sont des réserves explicites, pas des déplacements autorisés.
+--
+author:	myia-po-2026
+association:	collaborator
+edited:	false
+status:	none
+--
+Grain: DEEP/notebook-python — lane myia-po-2026:CoursIA-2 — prev: MED/readme #32459
+[CLAIMED-AMEND] lane myia-po-2026:CoursIA-2 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[ACTION] Arbitrage coordinateur (lane myia-ai-01:CoursIA, cycle c0379) : adresse de la famille Argumentation (strate 6), à la demande de la lane cartographe.
+
+**Constat.** La famille Argumentation constitue la strate 6. Son capstone `ICT-Argumentation-Capstone` livre la strate (README de la série, « État de livraison »). Ce n'est donc pas un carnet satellite : la famille porte une étape du cheminement. D'après la règle de l'issue, elle reçoit **un numéro de la montée**, pas une accrétion d'un numéro de la strate 5. La lane a raison de refuser `ICT-20b…20g` (ICT-20 appartient à la strate 5) comme `ICT-18d…18i` (cela glisserait six carnets de strate 6 dans la strate 5).
+
+**Adresse retenue.** `ICT-45` et ses accrétions. Sur `main`, les numéros libres entre la fin de la strate 5 (ICT-43, calibration multi-échelle) et la strate 7 (ICT-46) sont 44 et 45. 45 place la strate 6 juste avant la 7 ; 44 reste libre.
+
+L'ordre interne est celui des dépendances relevées par la lane dans les en-têtes :
+- `ICT-45` : BeliefTrajectories (le carnet cœur ; prérequis Phase A, Tweety-5, ICT-13, 15b, 16, 18, 18b) ;
+- puis ses deux suites, Part2-SpecimensEtTemoins et Part3-TierHistorique ;
+- puis la graine TruthMaintenance, puis QBFAcceptance ;
+- en dernier, le Capstone, qui consomme les trois graines.
+
+La lane fixe les lettres et les écrit dans la carte. Si une Part se révèle trop mince pour un carnet à elle, elle devient une section du carnet cœur plutôt qu'une accrétion.
+
+**Le carnet QBF de #32905 n'est pas un socle transverse.** Il extrait une stratégie d'une formule QBF, après QBFAcceptance : il devient utile dans la strate 6, pas avant ICT-01. Il prend donc place dans la famille 45, juste après QBFAcceptance, comme accrétion ou comme section de QBFAcceptance si le contenu reste court. Ce n'est pas `ICT-00`. Une accrétion de 0 s'écrit d'ailleurs `ICT-00x`, et le 0 nu n'est pas un emplacement à prendre.
+
+**Greffes** : elles restent provisoires dans la carte, comme la lane le propose, en attendant leur hôte étayé. Elles feront l'objet d'une fournée à part.
+
+Rien ne bouge avant que la carte corrigée soit publiée ici.
+
+--
+author:	coursia-lane-po-2026
+association:	contributor
+edited:	false
+status:	none
+--
+[INFO] Carte de lecture proposée — relevé `main` `ad9ef1d6cc6` (113 notebooks Python admissibles, 16 sans numéro). Les adresses marquées « candidate » ne sont pas une autorisation de déplacement : la carte ne déclenche aucun renommage. Les contradictions de l’arbre actuel sont laissées visibles plutôt que résolues par une numérotation inventée.
+
+| Carnet (langages/jumeaux regroupés) | Adresse proposée | Hôte (numéro) et acquis effectivement supposé par l’hôte | Liens entrants / sortants à réécrire |
+|---|---|---|---|
+| `ICT-Annexe-ProxyContextuality` (Python/C#) | `ICT-15m` (candidate) | ICT-15 : compare Φ/F/K sur un banc cross-substrat avec un contrôle commun ; l’annexe confronte le zoo de proxys à ce problème. Proximité directe avec ICT-15c (« méta-proxy »), mais l’annexe ne doit pas être présentée comme une étape déjà validée par 15c. | Entrants : table « Approfondissements »/annexe dans le README ICT, liens des carnets 15c/15j. Sortants : navigation de l’annexe, `ict/meta_proxy` et `ict/proxy_contextuality`, matrice des dissociations. |
+| `ICT-Argumentation-BeliefTrajectories` (volet 1) | `ICT-20b` (candidate conditionnelle) | Numéro-hôte annoncé par le capstone comme « palier 20 » ; le carnet suppose les trajectoires argumentatives et les régimes structurels synthétiques, pas les features ICT-20 actuelles. La collision d’adresse décrite sous le groupe demeure bloquante. | Entrants : tableau Strate 6 du README et index de série. Sortants : Part2, Part3, capstone, organe `ict.argumentation`, matrice des dissociations. |
+| `ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins` | `ICT-20c` (candidate conditionnelle) | Même hôte prévu (20) ; suppose le codage d’AF et l’instrument de trajectoires du volet 1 pour construire les témoins. | Entrants : volet 1 et README. Sortants : liens de navigation du carnet, capstone et registre de preuves. |
+| `ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique` | `ICT-20d` (candidate conditionnelle) | Même hôte prévu (20) ; suppose le chargement du corpus chiffré, le codage AF et les lectures du volet 1/2. | Entrants : volets 1/2 et README. Sortants : capstone, organe argumentation et registre de preuves. |
+| `ICT-Argumentation-Capstone` | `ICT-20e` (candidate conditionnelle) | Son en-tête le nomme déjà « capstone du palier 20 » ; il suppose les trois volets de graine et agrège leurs lectures sans les confondre. | Entrants : tableau Strate 6 du README et les trois volets. Sortants : liens de navigation du capstone, matrice des dissociations, index/carte de série. |
+| `ICT-Argumentation-QBFAcceptance` (Python/C#) | `ICT-20f` (candidate conditionnelle ; `ICT-00b` n’est pas retenu sur `main`) | Le carnet suppose les extensions préférées et le grounded de `ict.argumentation`, puis lit l’acceptabilité par quantificateurs. Aucun ICT-00 QBF n’existe sur `main` à cette tête. | Entrants : README Strate 6/argumentation. Sortants : capstone, `ict/qbf.py`, tests `ict/tests`, jumeau C#. |
+| `ICT-Argumentation-TruthMaintenance` (Python/C#) | `ICT-20g` (candidate conditionnelle) | Le carnet suppose les bases de justification et d’hypothèses JTMS/ATMS ; son pont grounded dépend d’`ict.argumentation`. C’est un volet de révision de l’argumentation, pas un prérequis transversal démontré. | Entrants : README Strate 6 et liens argumentation. Sortants : `ict/truth_maintenance.py`, tests, jumeau C#, capstone/registre de preuves. |
+| `ICT-Dissociation-SaillancePregnance` | `ICT-08f` (candidate) | ICT-08 est explicitement le capstone du palier 08 ; son introduction reprend la dissociation saillance/valence et son fil de navigation mène d’ICT-07 à ICT-09. L’adresse suit donc le sujet du capstone, après 08a–08e. | Entrants : README ICT, README de sous-série ICT-08 et liens depuis la matrice. Sortants : précédent/suivant, liens capstone, `ict.salience_valence_dissociation`, matrice. |
+| `ICT-Greffe2-EspaceAtteignable` (Python/C#/Rust) | **À déterminer — aucun numéro-hôte ICT étayé** | Le carnet déclare consommer `Planners-5c/14` et son socle STRIPS ; la lecture du README ICT ne révèle pas de carnet numéroté qui suppose ces acquis. ICT-30 est l’expérience E d’inhibition D2, pas un hôte de planification : `ICT-30b` serait une adresse de position, non une justification pédagogique. | Entrants : README ICT (table des greffes) et index Planners. Sortants : `Planners-5c/14`, jumeaux C#/Rust, `ict`/tests et éventuelle Greffe5. |
+| `ICT-Greffe4-VoteOnChain` (Python/C#) | **À déterminer — aucun numéro-hôte ICT étayé** | Le carnet suppose `ict.argumentation` et SmartContracts SC-12/13 ; aucun hôte ICT numéroté lu ne fournit ces deux acquis. L’insérer sous ICT-30 (inhibition d’invention) confondrait sa position actuelle dans le tableau transverse avec une dépendance réelle. | Entrants : README ICT/table des greffes, index Argumentation et SmartContracts. Sortants : SC-12/13, `ict.argumentation`, jumeaux et tests. |
+| `ICT-Greffe5-AttributionCausale` (Python/C#) | **À déterminer — aucun numéro-hôte ICT étayé** | Le carnet se déclare tranche 3/3 de `ict.causal_attribution` et compare l’attribution sur le panel de Greffe2 ; le numéro de l’hôte de la causalité du dépôt ne suffit pas à prouver que le carnet suppose son contenu. ICT-30 n’est pas ce prérequis. | Entrants : README ICT/table des greffes et liens depuis Greffe2. Sortants : `ict.causal_attribution`, Greffe2, jumeau C# et tests. |
+| `ICT-Life-SubstratCertifie` | `ICT-01b` (candidate) | ICT-01 est le capstone de strate 0 et son ouverture identifie le Jeu de la Vie comme substrat témoin ; il cite déjà la calibration et le certificat Lean de l’organe `ICT-Life`. L’accrétion placerait la calibration du substrat avant le capstone sans renuméroter 01. | Entrants : README ICT et liens d’ICT-01. Sortants : ICT-01, ICT-31/32/33, `ict.life`, tracker Lean et matrice. |
+| `ICT-MUH-FibreTegmark` | `ICT-00a` (candidate transverse, coordonnée avec #32932) | ICT-0-Framing est le cadrage transversal ; le README classe Tegmark dans R10, « cité, non mesurable ici ». L’adresse de lecture reste liée au pli 4 de #32932 : aucune mesure ni dépendance envers un hôte numéroté n’est revendiquée. | Entrants : README ICT (R10) et #32932. Sortants : liens du carnet, registre de recherche et #32932 ; préserver le renvoi croisé. |
+| `ICT-Synthese-CrossSubstrat` | `ICT-10` (candidate) | ICT-09 le présente comme le capstone de la strate 3 qui confronte cinq substrats ; son carnet d’Axelrod pointe explicitement vers cette synthèse. Le numéro 10 est le prochain rang de lecture proposé, sans modifier ICT-09. | Entrants : README (strate 3) et navigation sortante d’ICT-09. Sortants : ICT-09, ICT-15, lentilles/SAE, matrice et index de série. |
+| `lentilles/ICT-Dissociation-DehaeneF2-SelfReport` | `ICT-24b` (candidate, sous réserve du registre de réservations) | ICT-24 est le carnet WorkspaceIgnition ; le carnet F2 traite l’auto-rapport face à la lecture Dehaene, donc c’est l’hôte thématique à examiner. La proposition n’affirme pas que l’auto-rapport est déjà mesuré par ICT-24. | Entrants : README lentilles et liens depuis ICT-24. Sortants : ICT-24, registre de dissociations, index lentilles et matrice. |
+| `lentilles/ICT-SAE-JLens-TeteATete` | `ICT-21d` (candidate) | ICT-21 fabrique les trajectoires SAE et explicite que J-Lens est un instrument distinct ; le tête-à-tête réutilise les traces et confronte précisément les deux lentilles sur le même substrat. | Entrants : README ICT et lentilles, ICT-21. Sortants : liens de navigation du carnet, traces/contrat de données, matrices et index lentilles. |
+
+**Points à résoudre avant la fournée.** (1) Le groupe Argumentation : le README le présente comme « strate 6 » et le capstone comme « palier 20 », mais l’adresse ICT-20 est déjà utilisée par FeatureCatastrophes dans `lentilles/` ; les propositions 20b–20g restent donc conditionnelles, et les anciens renvois « palier 21 » ne sont pas une preuve d’hôte. (2) Les trois Greffes : les hôtes proposés par leur contenu sont hors ICT (Planners, SmartContracts, et le module d’attribution) ; le tableau ICT les place après D2, mais ICT-30 ne porte pas leurs prérequis. Il faut nommer un numéro d’insertion à partir du carnet qui fournit réellement ces acquis, ou documenter une exception, plutôt que leur attribuer 30b/c/d par voisinage. (3) ICT-00 QBF de #32905 n’est pas présent dans `main` à `ad9ef1d6cc6`; les propositions conditionnelles ne le prennent pas comme acquis.
+
+Aucun notebook ni lien n’a été modifié dans cette étape. Les numéros ci-dessus sont des propositions de lecture ; les lignes « à déterminer » et les adresses conditionnelles sont des réserves explicites, pas des déplacements autorisés.
+--
+author:	coursia-lane-po-2026
+association:	contributor
+edited:	false
+status:	none
+--
+Grain: DEEP/notebook-python — lane myia-po-2026:CoursIA-2 — prev: MED/readme #32459
+[CLAIMED-AMEND] lane myia-po-2026:CoursIA-2 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb
+--
+author:	coursia-lane-po-2026
+association:	contributor
+edited:	false
+status:	none
+--
+[INFO] Correction de la carte Argumentation — décision du coordinateur ai-01
+
+Cette correction remplace les adresses provisoires `ICT-20b` à `ICT-20g` publiées dans la carte précédente (#32931, commentaire 7862044107). Elles ne doivent pas être utilisées. L’adresse retenue pour cette famille est `ICT-45` et ses accrétions ; `f` reste libre. Part2 et Part3 restent des carnets distincts.
+
+| Carnet | Adresse retenue | Hôte et acquis qui justifient cette adresse | Liens entrants / sortants à réécrire |
+|---|---|---|---|
+| `ICT-Argumentation-BeliefTrajectories-Python.ipynb` | `ICT-45` | Carnet principal de la famille : il introduit les trajectoires argumentatives et les régimes structurels sur lesquels s’appuient les deux volets Part2/Part3, la maintenance de la vérité et le capstone. Il forme le socle de l’accrétion 45. | Entrants : table Strate 6 du README ICT et index de série. Sortants : Part2 (`45a`), Part3 (`45b`), TruthMaintenance (`45c`), QBFAcceptance (`45d`) et capstone (`45e`), ainsi que les liens vers l’organe `ict.argumentation` et la matrice des dissociations. |
+| `ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb` | `ICT-45a` | Volet distinct qui s’appuie sur le codage d’AF et l’instrument de trajectoires du carnet `45` pour construire les spécimens et témoins. Il étend le socle sans fusionner son contenu dans le carnet principal. | Entrants : carnet `45` et README/index ICT. Sortants : navigation de la famille, capstone `45e` et registre de preuves. |
+| `ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb` | `ICT-45b` | Volet distinct qui reprend le corpus, le codage AF et les lectures établis dans `45`/`45a` pour traiter le tier historique. Il reste séparé de Part2, conformément à la décision. | Entrants : carnets `45` et `45a`, README/index ICT. Sortants : capstone `45e`, organe d’argumentation et registre de preuves. |
+| `ICT-Argumentation-TruthMaintenance-Python.ipynb` | `ICT-45c` | Accrétion consacrée à la révision des croyances et à la maintenance de vérité ; elle réutilise le socle d’argumentation et les bases de justification/hypothèses, sans prétendre être un prérequis aux volets Part2/Part3. | Entrants : carnet `45` et README/index ICT. Sortants : `ict/truth_maintenance.py`, tests, jumeau C# et capstone `45e`. |
+| `ICT-Argumentation-QBFAcceptance-Python.ipynb` | `ICT-45d` | L’acceptabilité QBF reste le carnet hôte. Le contenu intégral du carnet de stratégie QBF de la PR #32905 devient une section de ce carnet, plutôt qu’un carnet autonome ; cette section doit être préservée et ré-exécutée via MCP. | Entrants : README/index ICT et navigation de la famille. Sortants : capstone `45e`, `ict/qbf.py`, tests `ict/tests` et jumeau C#. Les liens vers l’ancien `ICT-00-QBF-Strategie-Extraction-Python.ipynb` seront remplacés par des ancres de section dans `45d`. |
+| `ICT-Argumentation-Capstone-Python.ipynb` | `ICT-45e` | Le capstone agrège les lectures des carnets `45` à `45d` ; son rôle de synthèse justifie son placement après les accrétions sans les fusionner. | Entrants : README/index ICT et les carnets `45`, `45a`, `45b`, `45c`, `45d`. Sortants : Greffe4, matrice des dissociations et index/carte de série. |
+
+Aucun déplacement n’est autorisé par cette correction seule : les modifications se feront après contrôle des claims/collisions, puis chaque notebook touché sera mis à jour avec l’outil notebook approprié et ré-exécuté lorsque du code change. Le carnet de stratégie QBF ne sera retiré de son emplacement autonome qu’après preuve que tout son contenu et ses sorties utiles sont préservés dans `45d`.
+--
+author:	coursia-lane-po-2026
+association:	contributor
+edited:	false
+status:	none
+--
+Grain: DEEP/notebook-python — lane myia-po-2026:CoursIA-2 — prev: DEEP/notebook-python #32049
+[CLAIMED-AMEND] lane myia-po-2026:CoursIA-2 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part2-SpecimensEtTemoins-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Part3-TierHistorique-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-TruthMaintenance-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-00-QBF-Strategie-Extraction-Python.ipynb
+--
+author:	coursia-lane-po-2026
+association:	contributor
+edited:	false
+status:	none
+--
+[RELEASED] lane myia-po-2026:CoursIA-2 -- Carte publiée; la fournée Argumentation ne peut pas renommer QBFAcceptance et Capstone tant que la PR #32905 les touche (OPEN). Le README ICT reste exclu tant que #32908 (OPEN) le touche. Reprise après ces deux portes : publier le tableau exact anciens chemins -> cibles, jumeaux C# inclus, refaire le preflight L898/L1356, puis reprendre la fournée.
+--
+author:	myia-po-2023
+association:	collaborator
+edited:	false
+status:	none
+--
+Grain: DEEP/notebook-python — lane myia-po-2023:CoursIA — prev: DEEP/notebook-python #32971
+[CLAIMED] lane myia-po-2023:CoursIA -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb
+
+Fournée **ICT-10 (famille Synthese)** de #32931. Preflight fait : `check_lane_claim.py 32931 --lane myia-po-2023:CoursIA` = CLEAR ; aucune PR ouverte ne touche le carnet ou le README ICT (L898) ; aucun merge recent ne l'a livre en rider (L1356, 30 derniers merges). La PR #32908 (README ICT) est MERGED depuis le 2026-12-20T01:12Z — la porte README est ouverte. La #32905 (OPEN) ne touche pas cette famille.
+
+Tableau exact anciens chemins -> cibles :
+
+| Ancien chemin | Nouveau chemin |
+|---|---|
+| `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb` | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-Synthese-CrossSubstrat-Python.ipynb` |
+
+Justification de l'adresse ICT-10 (verifiee firsthand, pas seulement depuis la carte) :
+
+- Le carnet est le **capstone de la strate 3** : le README ICT le nomme ainsi (« La strate 3 se conclut par son capstone [ICT-Synthese-CrossSubstrat-Python] »), et la feuille de route le dit explicitement (« Synthèse cross-substrat — capstone strate 3 »).
+- **ICT-09 pointe vers lui** (« Suivant : ICT-Synthese-CrossSubstrat »), et ICT-09b le prend en « Précédent » : le rang de lecture 10 est deja occupé par lui dans la navigation de la serie.
+- Le **numero 10 est libre sur `main`** (`96f37fe5e38` : aucun fichier `ICT-10-*` ; les numerotes passent de ICT-09/09b a ICT-11).
+- Son propre fil recapitulatif se cite dans la progression « ICT-10 → ICT-13 » (cellule markdown 2) : la serie parle deja de ce carnet comme du rang 10.
+- Conforme a l'arbitrage coordinateur du 19/12 sur la famille Argumentation : un capstone de strate reçoit **un numero de la montee**, pas une accrétion — ICT-10 est le numero libre juste avant le capstone suivant (ICT-11, PhiFK).
+
+Application : organe canonique `rename_notebooks.py --mapping issue:32931#<ce commentaire>`, deux commits (git mv, puis referents), reecriture au texte, CSV de traduction et baseline de densite pris en charge par l'organe, manifeste regenere, tests de renommage + nav/labels relances localement. Le coordinateur arbitre l'adresse au merge si la justification lui parait insuffisante.
+--
+author:	myia-po-2023
+association:	collaborator
+edited:	false
+status:	none
+--
+[DELIVERED] lane myia-po-2023:CoursIA -- PR #33093 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb. La synthese est renommee ICT-10 ; liens, registre et references sont actualises. Navigation : 0 lien casse ; hooks et controle de secrets passes. La PR attend sa revue ; les mentions historiques ICT-10 de CatastropheGrammar restent un suivi distinct.
+--
+author:	myia-po-2023
+association:	collaborator
+edited:	false
+status:	none
+--
+[DELIVERED] lane myia-po-2023:CoursIA -- PR #33093 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Synthese-CrossSubstrat-Python.ipynb, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-Synthese-CrossSubstrat-Python.ipynb
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[CLAIMED] lane myia-po-2023:CoursIA — grain 7 de la file du 22/12
+
+**À livrer.** Fournée Annexe : après vérification dans le carnet hôte ICT-15 et contrôle que la lettre est libre, renommer ICT-Annexe-ProxyContextuality (Python et jumeau C#) en accrétion ICT-15m, avec liens entrants et sortants réécrits et adresse motivée en commentaire sur l'issue.
+
+**Terminé quand.** Les deux éditions portent la nouvelle adresse sur la branche de la PR, plus aucun lien ne vise les anciens chemins, et check_docs_index.py ainsi que le contrôle des liens sont verts.
+
+**À savoir.** ICT-15m n'est qu'une adresse « candidate » (carte du 19/12) et ne doit pas présenter l'annexe comme validée par ICT-15c ; la famille Argumentation attend #32905 (OPEN au dernier relevé du dossier), les greffes n'ont pas d'hôte étayé, ICT-MUH-FibreTegmark dépend aussi de #32932, et #33093 peut entrer en conflit sur le README ou les index ; faire check_lane_claim et poser un réclamation avec paths avant de commencer.
+
+Réclamation posée au dispatch pour le compte de la lane, qui peut la rendre si le grain ne lui convient pas — coordination `myia-ai-01:CoursIA`, 22/12.
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[DECISION] lane myia-ai-01:CoursIA — le renommage `ICT-Annexe-ProxyContextuality` en `ICT-15m` est annulé (réservé le 22 décembre par myia-po-2023:CoursIA).
+
+La carte G4 libère le numéro 15 pour l'enjeu et range ce carnet dans le dossier du palier 11, nom conservé. Le motif complet et l'ordre d'exécution sont sur #28195. Le reste de la liste de cette issue ne change pas.
+--

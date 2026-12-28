@@ -1,0 +1,1237 @@
+
+##### App-20-SudokuBenchmark-Python.ipynb main_cells=28 pr_cells=28
+
+=== idx 14 MAIN id=482ab0ce type=code ===
+SOLVERS = [
+    ("Backtracking simple", run_backtracking),
+    ("Backtracking + MRV", run_backtracking_mrv),
+    ("AC-3 + backtracking", run_ac3),
+    ("DLX (Knuth)", run_dlx),
+]
+
+# Matrice de resultats
+results = []
+
+for diff_name in DIFFICULTIES:
+    grid = GRIDS[diff_name]
+    for solver_name, solver_fn in SOLVERS:
+        # Mesure isolee (chaque appel repart d une copie)
+        t_start = time.perf_counter()
+        ok, elapsed_ms, calls = solver_fn(grid)
+        wall_s = time.perf_counter() - t_start
+        timeout = wall_s > TIMEOUT_S
+        results.append({
+            "difficulte": diff_name,
+            "solveur": solver_name,
+            "succes": ok and not timeout,
+            "temps_ms": elapsed_ms,
+            "appels": calls,
+            "timeout": timeout,
+        })
+        print(f"{diff_name:6s} | {solver_name:24s} | succes={ok and not timeout} | "
+              f"temps={elapsed_ms:8.2f} ms | appels={calls:>8d}"
+              f"{' [TIMEOUT]' if timeout else ''}")
+
+--- idx 14 PR id=482ab0ce type=code ---
+SOLVERS = [
+    ("Backtracking simple", run_backtracking),
+    ("Backtracking + MRV", run_backtracking_mrv),
+    ("AC-3 + backtracking", run_ac3),
+    ("DLX (Knuth)", run_dlx),
+]
+
+# Matrice de resultats
+results = []
+
+for diff_name in DIFFICULTIES:
+    grid = GRIDS[diff_name]
+    for solver_name, solver_fn in SOLVERS:
+        # Mesure isolee (chaque appel repart d une copie)
+        t_start = time.perf_counter()
+        ok, elapsed_ms, calls = solver_fn(grid)
+        wall_s = time.perf_counter() - t_start
+        timeout = wall_s > TIMEOUT_S
+        results.append({
+            "difficulte": diff_name,
+            "solveur": solver_name,
+            "succes": ok and not timeout,
+            "temps_ms": elapsed_ms,
+            "appels": calls,
+            "timeout": timeout,
+        })
+        print(f"{diff_name:6s} | {solver_name:24s} | succes={ok and not timeout} | "
+              f"temps={elapsed_ms:8.2f} ms | appels={calls:>8d}"
+              f"{' [TIMEOUT]' if timeout else ''}")
+
+# Les deux axes sont separes : le cout en appels et le temps sont de natures distinctes.
+# Les quatre solveurs sont legerement decales horizontalement pour garder visibles les
+# marqueurs lorsque deux couts sont egaux ou tres proches.
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+solver_names = [name for name, _ in SOLVERS]
+colors = ["#4C78A8", "#59A14F", "#F28E2B", "#B279A2"]
+line_zorders = [2, 3, 5, 4]
+line_styles = ["-", "-", "--", "-"]
+for solver_index, (solver_name, color) in enumerate(zip(solver_names, colors)):
+    subset = [row for row in results if row["solveur"] == solver_name]
+    offset = (solver_index - (len(SOLVERS) - 1) / 2) * 0.12
+    x_positions = [index + offset for index in range(len(subset))]
+    for ax, key in ((axes[0], "appels"), (axes[1], "temps_ms")):
+        y_values = [row[key] for row in subset]
+        ax.plot(
+            x_positions,
+            y_values,
+            linestyle=line_styles[solver_index],
+            label=solver_name,
+            color=color,
+            zorder=line_zorders[solver_index],
+        )
+        ax.plot(
+            x_positions,
+            y_values,
+            linestyle="none",
+            marker="o",
+            markersize=8,
+            markeredgecolor="white",
+            markeredgewidth=1.2,
+            color=color,
+            zorder=10,
+            label="_nolegend_",
+        )
+axes[0].set_yscale("log")
+axes[0].set_ylabel("Appels récursifs / nœuds explorés (log)")
+axes[0].set_title("Travail de recherche")
+axes[0].set_xticks(range(len(DIFFICULTIES)), DIFFICULTIES)
+axes[1].set_yscale("log")
+axes[1].set_ylabel("Temps mesuré (ms, log)")
+axes[1].set_title("Temps d'exécution")
+axes[1].set_xticks(range(len(DIFFICULTIES)), DIFFICULTIES)
+for ax in axes:
+    ax.set_xlabel("Difficulté")
+    ax.grid(True, which="both", alpha=0.25)
+    ax.legend(fontsize=8)
+fig.suptitle("Sudoku : le coût de chaque solveur selon la difficulté")
+fig.tight_layout()
+plt.show()
+--- unified diff idx 14 (main->PR) ---
+--- 
++++ 
+@@ -27,3 +27,55 @@
+         print(f"{diff_name:6s} | {solver_name:24s} | succes={ok and not timeout} | "
+               f"temps={elapsed_ms:8.2f} ms | appels={calls:>8d}"
+               f"{' [TIMEOUT]' if timeout else ''}")
++
++# Les deux axes sont separes : le cout en appels et le temps sont de natures distinctes.
++# Les quatre solveurs sont legerement decales horizontalement pour garder visibles les
++# marqueurs lorsque deux couts sont egaux ou tres proches.
++import matplotlib.pyplot as plt
++
++fig, axes = plt.subplots(1, 2, figsize=(13, 5))
++solver_names = [name for name, _ in SOLVERS]
++colors = ["#4C78A8", "#59A14F", "#F28E2B", "#B279A2"]
++line_zorders = [2, 3, 5, 4]
++line_styles = ["-", "-", "--", "-"]
++for solver_index, (solver_name, color) in enumerate(zip(solver_names, colors)):
++    subset = [row for row in results if row["solveur"] == solver_name]
++    offset = (solver_index - (len(SOLVERS) - 1) / 2) * 0.12
++    x_positions = [index + offset for index in range(len(subset))]
++    for ax, key in ((axes[0], "appels"), (axes[1], "temps_ms")):
++        y_values = [row[key] for row in subset]
++        ax.plot(
++            x_positions,
++            y_values,
++            linestyle=line_styles[solver_index],
++            label=solver_name,
++            color=color,
++            zorder=line_zorders[solver_index],
++        )
++        ax.plot(
++            x_positions,
++            y_values,
++            linestyle="none",
++            marker="o",
++            markersize=8,
++            markeredgecolor="white",
++            markeredgewidth=1.2,
++            color=color,
++            zorder=10,
++            label="_nolegend_",
++        )
++axes[0].set_yscale("log")
++axes[0].set_ylabel("Appels récursifs / nœuds explorés (log)")
++axes[0].set_title("Travail de recherche")
++axes[0].set_xticks(range(len(DIFFICULTIES)), DIFFICULTIES)
++axes[1].set_yscale("log")
++axes[1].set_ylabel("Temps mesuré (ms, log)")
++axes[1].set_title("Temps d'exécution")
++axes[1].set_xticks(range(len(DIFFICULTIES)), DIFFICULTIES)
++for ax in axes:
++    ax.set_xlabel("Difficulté")
++    ax.grid(True, which="both", alpha=0.25)
++    ax.legend(fontsize=8)
++fig.suptitle("Sudoku : le coût de chaque solveur selon la difficulté")
++fig.tight_layout()
++plt.show()
+
+=== idx 15 MAIN id=e2091bc6 type=markdown ===
+## Synthese — ce que disent les chiffres
+
+Lecture du tableau ci-dessus :
+
+1. **Easy (36 indices)** : les 4 solveurs sont indiscernables en pratique (ms, < 1000 appels). C'est le cas degenere que les règles SOTA-not-workaround nous demandent d'éviter comme seul banc d'essai — c'est pour cela que le notebook presente aussi Medium et Hard.
+
+2. **Medium (30 indices)** : MRV et AC-3 commencent a montrer leur intérêt (reduction du nombre d'appels). DLX reste comparable en temps malgre un overhead constant plus eleve (construction de la matrice 729 lignes).
+
+3. **Hard (24 indices)** : ecarts significatifs. MRV divise typiquement les appels par 10 vs backtracking simple. AC-3 réduit drastiquement les domaines avant recherche. DLX garde un avantage grace au chainage O(1) de cover/uncover.
+
+**Règle pragmatique** :
+- Grille avec beaucoup d'indices (Easy/Medium journaliere) : backtracking simple suffit, MRV est un confort.
+- Grille avec peu d'indices (Hard, expert) : MRV + AC-3 ou DLX deviennent indispensables.
+- Grille avec très peu d'indices (< 20) : DLX est souvent le seul a tenir le delai.
+
+--- idx 15 PR id=e2091bc6 type=markdown ---
+## Synthèse — l'effet dépend de la grille et du solveur
+
+Les comptes d'appels sont déterministes pour ces grilles et cette implémentation ; les temps, eux, fluctuent avec le système et la charge. Il vaut donc mieux les lire comme des ordres de grandeur que comme des mesures reproductibles au centième de milliseconde.
+
+1. **Easy (36 indices)** : les quatre solveurs trouvent une solution. Le backtracking simple effectue 4 209 appels récursifs, contre 52 avec MRV et 82 avec AC-3 comme avec DLX. Les durées restent courtes (de moins d'une milliseconde à quelques centaines de millisecondes selon le solveur et la charge).
+
+2. **Medium (30 indices)** : le backtracking simple effectue 55 appels, MRV 46, et AC-3 comme DLX 82. Le nombre d'appels seul ne prédit pas le temps : sur cette exécution, AC-3 prend quelques dizaines de millisecondes, tandis que le backtracking simple reste sous la milliseconde et DLX se situe dans l'ordre de quelques millisecondes.
+
+3. **Hard (24 indices)** : le backtracking simple effectue 879 418 appels, MRV 5 565, AC-3 981 113 et DLX 103. Les durées illustrent des comportements très différents : le backtracking simple prend plusieurs secondes, MRV quelques dixièmes de seconde, AC-3 des dizaines de secondes, alors que DLX reste à quelques millisecondes.
+
+Ces chiffres sont propres aux grilles et à l'implémentation mesurées. Ils montrent pourquoi il faut lire ensemble le nombre d'appels et le temps : MRV réduit fortement la recherche sur Hard, alors qu'AC-3 n'est pas systématiquement plus rapide et que le coût de préparation de DLX n'efface pas son avantage sur ce cas.
+--- unified diff idx 15 (main->PR) ---
+--- 
++++ 
+@@ -1,14 +1,11 @@
+-## Synthese — ce que disent les chiffres
++## Synthèse — l'effet dépend de la grille et du solveur
+ 
+-Lecture du tableau ci-dessus :
++Les comptes d'appels sont déterministes pour ces grilles et cette implémentation ; les temps, eux, fluctuent avec le système et la charge. Il vaut donc mieux les lire comme des ordres de grandeur que comme des mesures reproductibles au centième de milliseconde.
+ 
+-1. **Easy (36 indices)** : les 4 solveurs sont indiscernables en pratique (ms, < 1000 appels). C'est le cas degenere que les règles SOTA-not-workaround nous demandent d'éviter comme seul banc d'essai — c'est pour cela que le notebook presente aussi Medium et Hard.
++1. **Easy (36 indices)** : les quatre solveurs trouvent une solution. Le backtracking simple effectue 4 209 appels récursifs, contre 52 avec MRV et 82 avec AC-3 comme avec DLX. Les durées restent courtes (de moins d'une milliseconde à quelques centaines de millisecondes selon le solveur et la charge).
+ 
+-2. **Medium (30 indices)** : MRV et AC-3 commencent a montrer leur intérêt (reduction du nombre d'appels). DLX reste comparable en temps malgre un overhead constant plus eleve (construction de la matrice 729 lignes).
++2. **Medium (30 indices)** : le backtracking simple effectue 55 appels, MRV 46, et AC-3 comme DLX 82. Le nombre d'appels seul ne prédit pas le temps : sur cette exécution, AC-3 prend quelques dizaines de millisecondes, tandis que le backtracking simple reste sous la milliseconde et DLX se situe dans l'ordre de quelques millisecondes.
+ 
+-3. **Hard (24 indices)** : ecarts significatifs. MRV divise typiquement les appels par 10 vs backtracking simple. AC-3 réduit drastiquement les domaines avant recherche. DLX garde un avantage grace au chainage O(1) de cover/uncover.
++3. **Hard (24 indices)** : le backtracking simple effectue 879 418 appels, MRV 5 565, AC-3 981 113 et DLX 103. Les durées illustrent des comportements très différents : le backtracking simple prend plusieurs secondes, MRV quelques dixièmes de seconde, AC-3 des dizaines de secondes, alors que DLX reste à quelques millisecondes.
+ 
+-**Règle pragmatique** :
+-- Grille avec beaucoup d'indices (Easy/Medium journaliere) : backtracking simple suffit, MRV est un confort.
+-- Grille avec peu d'indices (Hard, expert) : MRV + AC-3 ou DLX deviennent indispensables.
+-- Grille avec très peu d'indices (< 20) : DLX est souvent le seul a tenir le delai.
++Ces chiffres sont propres aux grilles et à l'implémentation mesurées. Ils montrent pourquoi il faut lire ensemble le nombre d'appels et le temps : MRV réduit fortement la recherche sur Hard, alors qu'AC-3 n'est pas systématiquement plus rapide et que le coût de préparation de DLX n'efface pas son avantage sur ce cas.
+
+##### App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb main_cells=34 pr_cells=34
+
+=== idx 20 MAIN id=b58f6ddc type=code ===
+def rank_universe(x: np.ndarray, y: np.ndarray, size: int) -> np.ndarray:
+    correlations = np.array([np.corrcoef(x[:, i], y)[0, 1] for i in range(x.shape[1])])
+    correlations = np.nan_to_num(correlations, nan=-1.0)
+    return np.argsort(correlations)[-size:]
+
+
+def run_walk_forward(
+    x: np.ndarray,
+    y: np.ndarray,
+    asset_sectors: np.ndarray,
+    candidate_k: Iterable[int] = (4, 6, 8),
+) -> tuple[pd.DataFrame, list[np.ndarray]]:
+    rows, portfolios = [], []
+    previous_full = None
+    for test_start in (100, 130, 160, 190):
+        train = slice(test_start - 80, test_start - 20)
+        validation = slice(test_start - 20, test_start)
+        test = slice(test_start, test_start + 20)
+        ranked = rank_universe(x[train], y[train], size=16)
+        held = np.flatnonzero(previous_full > 1e-9) if previous_full is not None else np.array([], dtype=int)
+        universe = np.unique(np.concatenate([ranked, held]))
+        validation_scores = {}
+        candidates = {}
+        for k in candidate_k:
+            solved = build_and_solve(x[train][:, universe], y[train], asset_sectors[universe], k, time_limit=2.0)
+            validation_scores[k] = active_metrics(x[validation][:, universe] @ solved.weights, y[validation])["rmse"]
+            candidates[k] = solved
+        chosen_k = min(validation_scores, key=validation_scores.get)
+        previous_local_lots = None if previous_full is None else np.rint(previous_full[universe] * 100).astype(int)
+        final = build_and_solve(
+            x[test_start - 80:test_start][:, universe],
+            y[test_start - 80:test_start],
+            asset_sectors[universe],
+            chosen_k,
+            previous_lots=previous_local_lots,
+            time_limit=3.0,
+        )
+        full = np.zeros(x.shape[1])
+        full[universe] = final.weights
+        checks = validate_portfolio(full, asset_sectors, chosen_k, previous_full)
+        metrics = active_metrics(x[test] @ full, y[test])
+        rows.append({
+            "test_start": test_start,
+            "k": chosen_k,
+            "status": final.status,
+            "gap": final.gap,
+            "turnover": checks["turnover"],
+            **metrics,
+        })
+        portfolios.append(full)
+        previous_full = full
+    return pd.DataFrame(rows), portfolios
+
+walk_results, walk_portfolios = run_walk_forward(returns, benchmark, sectors)
+print(walk_results.to_string(index=False, formatters={"gap": "{:.2%}".format, "turnover": "{:.3f}".format, "rmse": "{:.5f}".format, "bias": "{:.5f}".format, "te_annualized": "{:.3%}".format}))
+--- idx 20 PR id=b58f6ddc type=code ---
+def rank_universe(x: np.ndarray, y: np.ndarray, size: int) -> np.ndarray:
+    correlations = np.array([np.corrcoef(x[:, i], y)[0, 1] for i in range(x.shape[1])])
+    correlations = np.nan_to_num(correlations, nan=-1.0)
+    return np.argsort(correlations)[-size:]
+
+
+def run_walk_forward(
+    x: np.ndarray,
+    y: np.ndarray,
+    asset_sectors: np.ndarray,
+    candidate_k: Iterable[int] = (4, 6, 8),
+) -> tuple[pd.DataFrame, list[np.ndarray]]:
+    rows, portfolios = [], []
+    previous_full = None
+    for test_start in (100, 130, 160, 190):
+        train = slice(test_start - 80, test_start - 20)
+        validation = slice(test_start - 20, test_start)
+        test = slice(test_start, test_start + 20)
+        ranked = rank_universe(x[train], y[train], size=16)
+        held = np.flatnonzero(previous_full > 1e-9) if previous_full is not None else np.array([], dtype=int)
+        universe = np.unique(np.concatenate([ranked, held]))
+        validation_scores = {}
+        candidates = {}
+        for k in candidate_k:
+            solved = build_and_solve(x[train][:, universe], y[train], asset_sectors[universe], k, time_limit=2.0)
+            validation_scores[k] = active_metrics(x[validation][:, universe] @ solved.weights, y[validation])["rmse"]
+            candidates[k] = solved
+        chosen_k = min(validation_scores, key=validation_scores.get)
+        previous_local_lots = None if previous_full is None else np.rint(previous_full[universe] * 100).astype(int)
+        final = build_and_solve(
+            x[test_start - 80:test_start][:, universe],
+            y[test_start - 80:test_start],
+            asset_sectors[universe],
+            chosen_k,
+            previous_lots=previous_local_lots,
+            time_limit=3.0,
+        )
+        full = np.zeros(x.shape[1])
+        full[universe] = final.weights
+        checks = validate_portfolio(full, asset_sectors, chosen_k, previous_full)
+        metrics = active_metrics(x[test] @ full, y[test])
+        rows.append({
+            "test_start": test_start,
+            "k": chosen_k,
+            "status": final.status,
+            "gap": final.gap,
+            "turnover": checks["turnover"],
+            **metrics,
+        })
+        portfolios.append(full)
+        previous_full = full
+    return pd.DataFrame(rows), portfolios
+
+walk_results, walk_portfolios = run_walk_forward(returns, benchmark, sectors)
+print(walk_results.to_string(index=False, formatters={"gap": "{:.2%}".format, "turnover": "{:.3f}".format, "rmse": "{:.5f}".format, "bias": "{:.5f}".format, "te_annualized": "{:.3%}".format}))
+
+# Figure : erreurs de réplication, tracking error et turnover par bloc test.
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
+block = walk_results["test_start"].to_numpy()
+axes[0].plot(block, walk_results["rmse"], marker="o", color="#4C78A8")
+axes[0].set_ylabel("RMSE")
+axes[0].set_title("Erreur sur le bloc futur")
+axes[1].plot(block, walk_results["te_annualized"] * 100, marker="o", color="#F28E2B")
+axes[1].set_ylabel("TE annualisée (%)")
+axes[1].set_title("Dispersion active")
+axes[2].bar(block, walk_results["turnover"], width=12, color="#59A14F")
+axes[2].set_ylabel("Turnover")
+axes[2].set_xlabel("Premier jour du bloc test (jours synthétiques)")
+axes[2].set_title("Rotation entre portefeuilles successifs")
+for ax in axes:
+    ax.grid(True, alpha=0.25)
+fig.suptitle("Walk-forward : qualité hors échantillon et rotation")
+fig.tight_layout()
+plt.show()
+--- unified diff idx 20 (main->PR) ---
+--- 
++++ 
+@@ -53,3 +53,24 @@
+ 
+ walk_results, walk_portfolios = run_walk_forward(returns, benchmark, sectors)
+ print(walk_results.to_string(index=False, formatters={"gap": "{:.2%}".format, "turnover": "{:.3f}".format, "rmse": "{:.5f}".format, "bias": "{:.5f}".format, "te_annualized": "{:.3%}".format}))
++
++# Figure : erreurs de réplication, tracking error et turnover par bloc test.
++import matplotlib.pyplot as plt
++
++fig, axes = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
++block = walk_results["test_start"].to_numpy()
++axes[0].plot(block, walk_results["rmse"], marker="o", color="#4C78A8")
++axes[0].set_ylabel("RMSE")
++axes[0].set_title("Erreur sur le bloc futur")
++axes[1].plot(block, walk_results["te_annualized"] * 100, marker="o", color="#F28E2B")
++axes[1].set_ylabel("TE annualisée (%)")
++axes[1].set_title("Dispersion active")
++axes[2].bar(block, walk_results["turnover"], width=12, color="#59A14F")
++axes[2].set_ylabel("Turnover")
++axes[2].set_xlabel("Premier jour du bloc test (jours synthétiques)")
++axes[2].set_title("Rotation entre portefeuilles successifs")
++for ax in axes:
++    ax.grid(True, alpha=0.25)
++fig.suptitle("Walk-forward : qualité hors échantillon et rotation")
++fig.tight_layout()
++plt.show()
+
+=== idx 21 MAIN id=f08fb166 type=markdown ===
+### Quatre futurs disjoints, trois preuves fermées et un incumbent borné
+
+Chaque ligne correspond à un bloc test de 20 jours qui n'a servi ni au classement de l'univers ni au choix de $K$. Les dates 100, 130, 160 et 190 laissent en outre un espace de dix jours entre tests : aucun rendement futur n'est recyclé comme score voisin.
+
+Le premier portefeuille choisit $K=8$ et affiche un turnover nul par définition. Les trois rebalancements suivants atteignent chacun 30 % : la contrainte de turnover est donc saturée, mais reste respectée. Cette saturation est une information de résultat, pas une propriété générale du modèle ; un autre marché ou un autre budget solveur pourrait conduire à des transitions plus petites.
+
+Les trois premières optimisations se terminent `OPTIMAL`, avec une borne égale à l'incumbent et un gap nul. La dernière s'arrête `FEASIBLE` avec un gap de 31,41 % : son portefeuille est valide, mais son optimalité globale n'est pas démontrée. Les RMSE test varient de 0,00125 à 0,00186 et les TE annualisées de 2,030 % à 2,984 %. La meilleure RMSE future n'identifie pas nécessairement le meilleur objectif de calibration ; seul le certificat CP-SAT ferme la preuve du modèle résolu.
+
+Avec quatre blocs et une seed, on ne classe pas ces valeurs comme une stratégie réelle. Le résultat fort est structurel : pour chaque ligne, la décision précède le test, le turnover relie deux dates, la faisabilité est revérifiée et le niveau de preuve est publié. Le rerun frais montre aussi pourquoi ces quatre axes doivent être relus après chaque exécution plutôt que décrits depuis une ancienne capture.
+--- idx 21 PR id=f08fb166 type=markdown ---
+### Quatre blocs test non chevauchants et quatre solutions faisables, sans certificat d'optimalité
+
+Chaque ligne correspond à un bloc test de 20 jours qui n'a servi ni au classement de l'univers ni au choix de $K$ pour cette ligne. Les départs 100, 130, 160 et 190 espacent les tests de 30 jours : les blocs test ne se chevauchent pas. En walk-forward, les observations d'un bloc test antérieur peuvent toutefois entrer dans les fenêtres d'entraînement ou de validation des lignes suivantes ; les quatre mesures ne sont donc pas des évaluations indépendantes.
+
+Les quatre résolutions CP-SAT s'arrêtent avec le statut `FEASIBLE`. Leurs gaps affichés vont de 20,28 % à 36,70 % : les portefeuilles sont faisables, mais aucune de ces exécutions ne certifie l'optimalité. Le turnover vaut 0 % pour le premier portefeuille, puis 22 %, 19 % et 30 % ; seul le dernier atteint le plafond de 30 %. Les RMSE test observées vont de 0,00128 à 0,00205, et les tracking errors annualisées de 1,857 % à 3,224 %.
+
+Avec quatre blocs et une seed, ces résultats ne suffisent pas à classer une stratégie réelle. Ils illustrent plutôt les sorties à lire ensemble : erreur hors échantillon, turnover, statut du solveur et gap. Une valeur de RMSE ne doit pas être présentée comme une solution optimale quand le solveur n'a publié qu'un incumbent faisable.
+--- unified diff idx 21 (main->PR) ---
+--- 
++++ 
+@@ -1,9 +1,7 @@
+-### Quatre futurs disjoints, trois preuves fermées et un incumbent borné
++### Quatre blocs test non chevauchants et quatre solutions faisables, sans certificat d'optimalité
+ 
+-Chaque ligne correspond à un bloc test de 20 jours qui n'a servi ni au classement de l'univers ni au choix de $K$. Les dates 100, 130, 160 et 190 laissent en outre un espace de dix jours entre tests : aucun rendement futur n'est recyclé comme score voisin.
++Chaque ligne correspond à un bloc test de 20 jours qui n'a servi ni au classement de l'univers ni au choix de $K$ pour cette ligne. Les départs 100, 130, 160 et 190 espacent les tests de 30 jours : les blocs test ne se chevauchent pas. En walk-forward, les observations d'un bloc test antérieur peuvent toutefois entrer dans les fenêtres d'entraînement ou de validation des lignes suivantes ; les quatre mesures ne sont donc pas des évaluations indépendantes.
+ 
+-Le premier portefeuille choisit $K=8$ et affiche un turnover nul par définition. Les trois rebalancements suivants atteignent chacun 30 % : la contrainte de turnover est donc saturée, mais reste respectée. Cette saturation est une information de résultat, pas une propriété générale du modèle ; un autre marché ou un autre budget solveur pourrait conduire à des transitions plus petites.
++Les quatre résolutions CP-SAT s'arrêtent avec le statut `FEASIBLE`. Leurs gaps affichés vont de 20,28 % à 36,70 % : les portefeuilles sont faisables, mais aucune de ces exécutions ne certifie l'optimalité. Le turnover vaut 0 % pour le premier portefeuille, puis 22 %, 19 % et 30 % ; seul le dernier atteint le plafond de 30 %. Les RMSE test observées vont de 0,00128 à 0,00205, et les tracking errors annualisées de 1,857 % à 3,224 %.
+ 
+-Les trois premières optimisations se terminent `OPTIMAL`, avec une borne égale à l'incumbent et un gap nul. La dernière s'arrête `FEASIBLE` avec un gap de 31,41 % : son portefeuille est valide, mais son optimalité globale n'est pas démontrée. Les RMSE test varient de 0,00125 à 0,00186 et les TE annualisées de 2,030 % à 2,984 %. La meilleure RMSE future n'identifie pas nécessairement le meilleur objectif de calibration ; seul le certificat CP-SAT ferme la preuve du modèle résolu.
+-
+-Avec quatre blocs et une seed, on ne classe pas ces valeurs comme une stratégie réelle. Le résultat fort est structurel : pour chaque ligne, la décision précède le test, le turnover relie deux dates, la faisabilité est revérifiée et le niveau de preuve est publié. Le rerun frais montre aussi pourquoi ces quatre axes doivent être relus après chaque exécution plutôt que décrits depuis une ancienne capture.
++Avec quatre blocs et une seed, ces résultats ne suffisent pas à classer une stratégie réelle. Ils illustrent plutôt les sorties à lire ensemble : erreur hors échantillon, turnover, statut du solveur et gap. Une valeur de RMSE ne doit pas être présentée comme une solution optimale quand le solveur n'a publié qu'un incumbent faisable.
+
+##### App-25-RushHour-Admissible-Astar-Python.ipynb main_cells=31 pr_cells=31
+
+=== idx 18 MAIN id=app35-0019 type=code ===
+# On selectionne 6 instances non triviales (BFS developpant >= 100 etats) parmi les
+# scrambles de la position de base, a difficulte comparable. Les instances trop faciles
+# (peu d'etats a explorer) sont ecartees : a cette echelle l'overhead de la pile de l'A*
+# domine et masque le role de l'heuristique.
+def bench(min_states=100, target=6):
+    rows = []
+    seen = set()
+    for steps in range(0, 40, 2):
+        for seed in range(1, 20):
+            inst = scramble(base_hard(), steps, seed)
+            if inst in seen:
+                continue
+            seen.add(inst)
+            p_b, n_b = bfs(inst)
+            if p_b is None or n_b < min_states:
+                continue
+            p_a, n_a = astar(inst)
+            p_g, n_g = greedy(inst)
+            opt = len(p_a) - 1 if p_a else None
+            gl = (len(p_g) - 1) if p_g else None
+            rows.append((len(rows) + 1, n_b, n_a, n_g, opt, gl))
+            if len(rows) >= target:
+                return rows
+    return rows
+
+rows = bench()
+print(f"{'#':>2} | {'BFS etats':>10} | {'A* etats':>9} | {'glout. etats':>12} | {'opt (coups)':>11} | {'glout. (coups)':>14}")
+print("-" * 72)
+for (i, n_b, n_a, n_g, opt, gl) in rows:
+    gls = str(gl) if gl is not None else "cul-de-sac"
+    print(f"{i:>2} | {n_b:>10} | {n_a:>9} | {n_g:>12} | {opt:>11} | {gls:>14}")
+tot_b = sum(r[1] for r in rows); tot_a = sum(r[2] for r in rows)
+print("-" * 72)
+print(f"TOTAL etats developpes : BFS={tot_b}  A*={tot_a}  ->  A* developpe {tot_b/tot_a:.1f}x moins d'etats a solution optimale egale")
+
+--- idx 18 PR id=app35-0019 type=code ---
+# On selectionne 6 instances non triviales (BFS developpant >= 100 etats) parmi les
+# scrambles de la position de base, a difficulte comparable. Les instances trop faciles
+# (peu d'etats a explorer) sont ecartees : a cette echelle l'overhead de la pile de l'A*
+# domine et masque le role de l'heuristique.
+def bench(min_states=100, target=6):
+    rows = []
+    seen = set()
+    for steps in range(0, 40, 2):
+        for seed in range(1, 20):
+            inst = scramble(base_hard(), steps, seed)
+            if inst in seen:
+                continue
+            seen.add(inst)
+            p_b, n_b = bfs(inst)
+            if p_b is None or n_b < min_states:
+                continue
+            p_a, n_a = astar(inst)
+            p_g, n_g = greedy(inst)
+            opt = len(p_a) - 1 if p_a else None
+            gl = (len(p_g) - 1) if p_g else None
+            rows.append((len(rows) + 1, n_b, n_a, n_g, opt, gl))
+            if len(rows) >= target:
+                return rows
+    return rows
+
+rows = bench()
+print(f"{'#':>2} | {'BFS etats':>10} | {'A* etats':>9} | {'glout. etats':>12} | {'opt (coups)':>11} | {'glout. (coups)':>14}")
+print("-" * 72)
+for (i, n_b, n_a, n_g, opt, gl) in rows:
+    gls = str(gl) if gl is not None else "cul-de-sac"
+    print(f"{i:>2} | {n_b:>10} | {n_a:>9} | {n_g:>12} | {opt:>11} | {gls:>14}")
+tot_b = sum(r[1] for r in rows); tot_a = sum(r[2] for r in rows)
+print("-" * 72)
+print(f"TOTAL etats developpes : BFS={tot_b}  A*={tot_a}  ->  A* developpe {tot_b/tot_a:.1f}x moins d'etats a solution optimale egale")
+
+# Figure : cout d'exploration et longueur de solution sur les memes instances.
+import matplotlib.pyplot as plt
+
+labels = [f"Instance {row[0]}" for row in rows]
+indices = range(len(rows))
+width = 0.25
+fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+for offset, column, label, color in (
+    (-width, 1, "BFS", "#4C78A8"),
+    (0, 2, "A* admissible", "#59A14F"),
+    (width, 3, "Glouton", "#E15759"),
+):
+    axes[0].bar([i + offset for i in indices], [row[column] for row in rows],
+                width=width, label=label, color=color)
+axes[0].set_yscale("log")
+axes[0].set_ylabel("États développés (échelle logarithmique)")
+axes[0].set_title("Travail de recherche")
+axes[0].set_xticks(list(indices), labels, rotation=25, ha="right")
+handles, legend_labels = axes[0].get_legend_handles_labels()
+axes[1].plot(labels, [row[4] for row in rows], marker="o", label="Optimum BFS/A*")
+axes[1].plot(labels, [row[5] for row in rows], marker="o", label="Glouton")
+axes[1].set_ylabel("Coups jusqu'à la solution")
+axes[1].set_title("Qualité du chemin")
+axes[1].tick_params(axis="x", rotation=25)
+axes[1].legend()
+fig.suptitle("Rush Hour : admissibilité, travail et optimalité", y=0.99)
+fig.legend(handles, legend_labels, loc="upper center", bbox_to_anchor=(0.5, 0.94),
+           ncol=3, fontsize=8)
+fig.tight_layout(rect=(0, 0, 1, 0.82))
+plt.show()
+--- unified diff idx 18 (main->PR) ---
+--- 
++++ 
+@@ -32,3 +32,34 @@
+ tot_b = sum(r[1] for r in rows); tot_a = sum(r[2] for r in rows)
+ print("-" * 72)
+ print(f"TOTAL etats developpes : BFS={tot_b}  A*={tot_a}  ->  A* developpe {tot_b/tot_a:.1f}x moins d'etats a solution optimale egale")
++
++# Figure : cout d'exploration et longueur de solution sur les memes instances.
++import matplotlib.pyplot as plt
++
++labels = [f"Instance {row[0]}" for row in rows]
++indices = range(len(rows))
++width = 0.25
++fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
++for offset, column, label, color in (
++    (-width, 1, "BFS", "#4C78A8"),
++    (0, 2, "A* admissible", "#59A14F"),
++    (width, 3, "Glouton", "#E15759"),
++):
++    axes[0].bar([i + offset for i in indices], [row[column] for row in rows],
++                width=width, label=label, color=color)
++axes[0].set_yscale("log")
++axes[0].set_ylabel("États développés (échelle logarithmique)")
++axes[0].set_title("Travail de recherche")
++axes[0].set_xticks(list(indices), labels, rotation=25, ha="right")
++handles, legend_labels = axes[0].get_legend_handles_labels()
++axes[1].plot(labels, [row[4] for row in rows], marker="o", label="Optimum BFS/A*")
++axes[1].plot(labels, [row[5] for row in rows], marker="o", label="Glouton")
++axes[1].set_ylabel("Coups jusqu'à la solution")
++axes[1].set_title("Qualité du chemin")
++axes[1].tick_params(axis="x", rotation=25)
++axes[1].legend()
++fig.suptitle("Rush Hour : admissibilité, travail et optimalité", y=0.99)
++fig.legend(handles, legend_labels, loc="upper center", bbox_to_anchor=(0.5, 0.94),
++           ncol=3, fontsize=8)
++fig.tight_layout(rect=(0, 0, 1, 0.82))
++plt.show()
+
+=== idx 21 MAIN id=6aad7c45 type=code ===
+import time
+t0 = time.time()
+
+n_checked = 0
+viol = 0
+rows = []
+seen = set()
+
+# Balayage : brouillages 0..12 coups (pas 2) x 7 graines, dedupes.
+# Le cap de 30 etats sature le balayage avant steps=12 : prof max mesuree = 10.
+# h*(n) = len(path) - 1 par le BFS du carnet (reference independante de l'heuristique).
+for steps in range(0, 13, 2):
+    for seed in range(1, 8):
+        inst = scramble(base_hard(), steps, seed)
+        key = state_key(inst)
+        if key in seen:
+            continue          # etat deja mesure (brouillages qui reviennent au meme etat)
+        seen.add(key)
+        p, _ = bfs(inst)
+        if p is None:
+            continue          # etat non resoluble : hors du balayage
+        hstar = len(p) - 1    # le vrai cout optimal
+        h = heuristic(inst)
+        n_checked += 1
+        ok = h <= hstar
+        if not ok:
+            viol += 1
+        rows.append((steps, seed, hstar, h, "OUI" if ok else "NON"))
+        if n_checked >= 30:
+            break
+    if n_checked >= 30:
+        break
+
+elapsed = time.time() - t0
+
+print(f"{'prof':>4} | {'graine':>6} | {'h* (BFS)':>8} | {'h (heur.)':>9} | h <= h*")
+print("-" * 46)
+for steps, seed, hstar, h, flag in rows:
+    print(f"{steps:4d} | {seed:6d} | {hstar:8d} | {h:9d} | {flag}")
+print("-" * 46)
+print(f"{n_checked} etats mesures (h* par le BFS du carnet) en {elapsed:.1f} s :")
+print(f"  heuristique <= h* : {n_checked - viol}/{n_checked}")
+print(f"Violations de l'admissibilite : {viol}.")
+--- idx 21 PR id=6aad7c45 type=code ---
+import time
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+t0 = time.time()
+
+n_checked = 0
+viol = 0
+rows = []
+seen = set()
+
+# Balayage : brouillages 0..12 coups (pas 2) x 7 graines, dedupes.
+# Le cap de 30 etats sature le balayage avant steps=12 : prof max mesuree = 10.
+# h*(n) = len(path) - 1 par le BFS du carnet (reference independante de l'heuristique).
+for steps in range(0, 13, 2):
+    for seed in range(1, 8):
+        inst = scramble(base_hard(), steps, seed)
+        key = state_key(inst)
+        if key in seen:
+            continue          # etat deja mesure (brouillages qui reviennent au meme etat)
+        seen.add(key)
+        p, _ = bfs(inst)
+        if p is None:
+            continue          # etat non resoluble : hors du balayage
+        hstar = len(p) - 1    # le vrai cout optimal
+        h = heuristic(inst)
+        n_checked += 1
+        ok = h <= hstar
+        if not ok:
+            viol += 1
+        rows.append((steps, seed, hstar, h, "OUI" if ok else "NON"))
+        if n_checked >= 30:
+            break
+    if n_checked >= 30:
+        break
+
+elapsed = time.time() - t0
+
+print(f"{'prof':>4} | {'graine':>6} | {'h* (BFS)':>8} | {'h (heur.)':>9} | h <= h*")
+print("-" * 46)
+for steps, seed, hstar, h, flag in rows:
+    print(f"{steps:4d} | {seed:6d} | {hstar:8d} | {h:9d} | {flag}")
+print("-" * 46)
+print(f"{n_checked} etats mesures (h* par le BFS du carnet) en {elapsed:.1f} s :")
+print(f"  heuristique <= h* : {n_checked - viol}/{n_checked}")
+print(f"Violations de l'admissibilite : {viol}.")
+
+# Une lecture visuelle de l'instance et de la borne, a partir des memes donnees.
+board = base_hard()
+fig, (ax_board, ax_bound) = plt.subplots(1, 2, figsize=(12, 5))
+
+palette = plt.get_cmap("tab10")
+for index, car in enumerate(board):
+    row, col, orientation, is_red = car
+    width, height = (2, 1) if orientation == "H" else (1, 2)
+    color = "#d95f5f" if is_red else palette(index % 10)
+    ax_board.add_patch(Rectangle((col, row), width, height, facecolor=color,
+                                 edgecolor="black", linewidth=1.5))
+    ax_board.text(col + width / 2, row + height / 2,
+                  "Rouge" if is_red else f"V{index}",
+                  ha="center", va="center", fontsize=9,
+                  color="white" if is_red else "black", weight="bold")
+ax_board.set_xlim(0, 6)
+ax_board.set_ylim(6, 0)
+ax_board.set_xticks(range(7))
+ax_board.set_yticks(range(7))
+ax_board.set_aspect("equal")
+ax_board.grid(True, color="#888888", linewidth=0.8)
+ax_board.set_title(f"Instance de base : h = {heuristic(board)}")
+ax_board.set_xlabel("Colonne")
+ax_board.set_ylabel("Ligne")
+
+hstars = [row[2] for row in rows]
+heuristics = [row[3] for row in rows]
+ax_bound.scatter(hstars, heuristics, c=[row[0] for row in rows],
+                 cmap="viridis", edgecolors="black", linewidths=0.5,
+                 alpha=0.85, label="États mesurés")
+limit = max(max(hstars), max(heuristics), 1)
+ax_bound.plot([0, limit], [0, limit], color="#d62728", linestyle="--",
+              label="h = h* (égalité)")
+ax_bound.set_xlim(-0.2, limit + 0.3)
+ax_bound.set_ylim(-0.2, limit + 0.3)
+ax_bound.set_aspect("equal", adjustable="box")
+ax_bound.grid(True, alpha=0.3)
+ax_bound.set_title("Admissibilité : tous les points sous h = h*")
+ax_bound.set_xlabel("Coût optimal h* (BFS)")
+ax_bound.set_ylabel("Borne h (heuristique)")
+ax_bound.legend()
+fig.suptitle("Rush Hour : état et vérification visuelle de l'admissibilité")
+fig.tight_layout()
+plt.show()
+plt.close(fig)
+
+--- unified diff idx 21 (main->PR) ---
+--- 
++++ 
+@@ -1,4 +1,7 @@
+ import time
++import matplotlib.pyplot as plt
++from matplotlib.patches import Rectangle
++
+ t0 = time.time()
+ 
+ n_checked = 0
+@@ -41,3 +44,49 @@
+ print(f"{n_checked} etats mesures (h* par le BFS du carnet) en {elapsed:.1f} s :")
+ print(f"  heuristique <= h* : {n_checked - viol}/{n_checked}")
+ print(f"Violations de l'admissibilite : {viol}.")
++
++# Une lecture visuelle de l'instance et de la borne, a partir des memes donnees.
++board = base_hard()
++fig, (ax_board, ax_bound) = plt.subplots(1, 2, figsize=(12, 5))
++
++palette = plt.get_cmap("tab10")
++for index, car in enumerate(board):
++    row, col, orientation, is_red = car
++    width, height = (2, 1) if orientation == "H" else (1, 2)
++    color = "#d95f5f" if is_red else palette(index % 10)
++    ax_board.add_patch(Rectangle((col, row), width, height, facecolor=color,
++                                 edgecolor="black", linewidth=1.5))
++    ax_board.text(col + width / 2, row + height / 2,
++                  "Rouge" if is_red else f"V{index}",
++                  ha="center", va="center", fontsize=9,
++                  color="white" if is_red else "black", weight="bold")
++ax_board.set_xlim(0, 6)
++ax_board.set_ylim(6, 0)
++ax_board.set_xticks(range(7))
++ax_board.set_yticks(range(7))
++ax_board.set_aspect("equal")
++ax_board.grid(True, color="#888888", linewidth=0.8)
++ax_board.set_title(f"Instance de base : h = {heuristic(board)}")
++ax_board.set_xlabel("Colonne")
++ax_board.set_ylabel("Ligne")
++
++hstars = [row[2] for row in rows]
++heuristics = [row[3] for row in rows]
++ax_bound.scatter(hstars, heuristics, c=[row[0] for row in rows],
++                 cmap="viridis", edgecolors="black", linewidths=0.5,
++                 alpha=0.85, label="États mesurés")
++limit = max(max(hstars), max(heuristics), 1)
++ax_bound.plot([0, limit], [0, limit], color="#d62728", linestyle="--",
++              label="h = h* (égalité)")
++ax_bound.set_xlim(-0.2, limit + 0.3)
++ax_bound.set_ylim(-0.2, limit + 0.3)
++ax_bound.set_aspect("equal", adjustable="box")
++ax_bound.grid(True, alpha=0.3)
++ax_bound.set_title("Admissibilité : tous les points sous h = h*")
++ax_bound.set_xlabel("Coût optimal h* (BFS)")
++ax_bound.set_ylabel("Borne h (heuristique)")
++ax_bound.legend()
++fig.suptitle("Rush Hour : état et vérification visuelle de l'admissibilité")
++fig.tight_layout()
++plt.show()
++plt.close(fig)
+
+##### App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb main_cells=33 pr_cells=33
+
+=== idx 6 MAIN id=bea228c1 type=code ===
+# Section 3 : comparatif des API des deux moteurs et objectifs de référence.
+import optuna
+import rustuna
+from optuna.samplers import TPESampler as OptunaTPE
+from rustuna.samplers import TPESampler as RustunaTPE
+
+optuna.logging.set_verbosity(optuna.logging.WARNING)
+
+# Tableau de surface : ce que rustuna n'a pas (version, best_value) est mesuré ici.
+display(Markdown(f"| | optuna | rustuna |\n|---|---|---|\n"
+                 f"| version | {optuna.__version__} | *(pas d'attribut `__version__`)* |\n"
+                 f"| samplers | TPESampler, MOTPE, CmaEs, NSGAII, ... | "
+                 f"{', '.join(n for n in dir(rustuna.samplers) if n.endswith('Sampler'))} |\n"
+                 f"| `study.best_value` | oui | **absent** |\n"
+                 f"| `suggest_int`/`suggest_float` | `(name, low, high, step, log)` | idem |"))
+
+# Objectif coûteux (regime A, section 4) : accuracy sous validation croisee.
+def objective(trial):
+    k = trial.suggest_int("k", 1, 21, step=2)
+    p = trial.suggest_float("distancePower", 1.0, 4.0)
+    wb = trial.suggest_float("weightBlend", 0.0, 1.0)
+    return cv_accuracy(X, y, k, p, wb)
+
+def cheap_objective(trial):
+    """Parabole 3D : cout ~1 us, isole la boucle de l'optimiseur."""
+    x = trial.suggest_float("x", -5.0, 5.0)
+    yv = trial.suggest_float("y", -5.0, 5.0)
+    z = trial.suggest_float("z", -5.0, 5.0)
+    return -(x * x + yv * yv + z * z)
+
+def trial_values(study):
+    """Max sur TOUS les trials — voir la section 3 : sous rustuna, `best_value`
+    n'existe pas (le `best_trial` de la 0.1.0 mentait ; corrigé en 0.3.1),
+    le max recalculé sur `study.trials` reste l'habitude portable."""
+    out = []
+    for t in study.trials:
+        v = t.values
+        out.append(v[0] if isinstance(v, (list, tuple)) else float(v))
+    return out
+--- idx 6 PR id=bea228c1 type=code ---
+import optuna
+import rustuna
+from optuna.samplers import TPESampler as OptunaTPE
+from rustuna.samplers import TPESampler as RustunaTPE
+
+optuna.logging.set_verbosity(optuna.logging.WARNING)
+
+display(Markdown(f"| | optuna | rustuna |\n|---|---|---|\n"
+                 f"| version | {optuna.__version__} | *(pas d'attribut `__version__`)* |\n"
+                 f"| samplers | TPESampler, MOTPE, CmaEs, NSGAII, ... | "
+                 f"{', '.join(n for n in dir(rustuna.samplers) if n.endswith('Sampler'))} |\n"
+                 f"| `study.best_value` | oui | **absent** |\n"
+                 f"| `suggest_int`/`suggest_float` | `(name, low, high, step, log)` | idem |"))
+
+def objective(trial):
+    k = trial.suggest_int("k", 1, 21, step=2)
+    p = trial.suggest_float("distancePower", 1.0, 4.0)
+    wb = trial.suggest_float("weightBlend", 0.0, 1.0)
+    return cv_accuracy(X, y, k, p, wb)
+
+def cheap_objective(trial):
+    """Parabole 3D : cout ~1 us, isole la boucle de l'optimiseur."""
+    x = trial.suggest_float("x", -5.0, 5.0)
+    yv = trial.suggest_float("y", -5.0, 5.0)
+    z = trial.suggest_float("z", -5.0, 5.0)
+    return -(x * x + yv * yv + z * z)
+
+def trial_values(study):
+    """Max sur TOUS les trials — voir la section 3 : `best_trial` de rustuna
+    0.1.0 ne renvoie PAS l'argmax, on ne peut pas s'appuyer dessus."""
+    out = []
+    for t in study.trials:
+        v = t.values
+        out.append(v[0] if isinstance(v, (list, tuple)) else float(v))
+    return out
+
+--- unified diff idx 6 (main->PR) ---
+--- 
++++ 
+@@ -1,4 +1,3 @@
+-# Section 3 : comparatif des API des deux moteurs et objectifs de référence.
+ import optuna
+ import rustuna
+ from optuna.samplers import TPESampler as OptunaTPE
+@@ -6,7 +5,6 @@
+ 
+ optuna.logging.set_verbosity(optuna.logging.WARNING)
+ 
+-# Tableau de surface : ce que rustuna n'a pas (version, best_value) est mesuré ici.
+ display(Markdown(f"| | optuna | rustuna |\n|---|---|---|\n"
+                  f"| version | {optuna.__version__} | *(pas d'attribut `__version__`)* |\n"
+                  f"| samplers | TPESampler, MOTPE, CmaEs, NSGAII, ... | "
+@@ -14,7 +12,6 @@
+                  f"| `study.best_value` | oui | **absent** |\n"
+                  f"| `suggest_int`/`suggest_float` | `(name, low, high, step, log)` | idem |"))
+ 
+-# Objectif coûteux (regime A, section 4) : accuracy sous validation croisee.
+ def objective(trial):
+     k = trial.suggest_int("k", 1, 21, step=2)
+     p = trial.suggest_float("distancePower", 1.0, 4.0)
+@@ -29,9 +26,8 @@
+     return -(x * x + yv * yv + z * z)
+ 
+ def trial_values(study):
+-    """Max sur TOUS les trials — voir la section 3 : sous rustuna, `best_value`
+-    n'existe pas (le `best_trial` de la 0.1.0 mentait ; corrigé en 0.3.1),
+-    le max recalculé sur `study.trials` reste l'habitude portable."""
++    """Max sur TOUS les trials — voir la section 3 : `best_trial` de rustuna
++    0.1.0 ne renvoie PAS l'argmax, on ne peut pas s'appuyer dessus."""
+     out = []
+     for t in study.trials:
+         v = t.values
+
+=== idx 8 MAIN id=490d1c63 type=code ===
+# Probe rustuna 0.3.1 : best_trial doit coïncider avec le max sur study.trials.
+probe = rustuna.create_study(direction="maximize", sampler=RustunaTPE(seed=0))
+probe.optimize(cheap_objective, n_trials=300)
+vals = trial_values(probe)
+bt = probe.best_trial.values
+btv = bt[0] if isinstance(bt, (list, tuple)) else float(bt)
+coincide = probe.best_trial.number == int(np.argmax(vals)) and abs(btv - max(vals)) < 1e-12
+display(Markdown(f"**`best_trial` sous la version installée (rustuna 0.3.1)** (parabole 3D, 300 trials, seed 0) :\n"
+                 f"- `study.best_trial` rapporte **{btv:.4f}** (trial `number={probe.best_trial.number}`)\n"
+                 f"- max recalculé sur `study.trials` : **{max(vals):.4f}**\n"
+                 f"- les deux coïncident : **{'oui' if coincide else 'NON'}** — le défaut de reporting de la "
+                 f"0.1.0 (`best_trial` arbitraire, -45.29 au lieu de -0.0007, mesuré le 22/12/2026) est corrigé. "
+                 f"Le TPE Rust a bien convergé dans les deux cas."))
+
+# Contrôle optuna : best_value sain, égal au max sur trials.
+oprobe = optuna.create_study(direction="maximize", sampler=OptunaTPE(seed=0))
+oprobe.optimize(cheap_objective, n_trials=300)
+display(Markdown(f"Controle optuna {optuna.__version__} : `best_value` = "
+                 f"**{oprobe.best_value:.4f}** = max sur trials "
+                 f"({max(t.value for t in oprobe.trials):.4f}) — coherent, aucune divergence."))
+--- idx 8 PR id=490d1c63 type=code ---
+probe = rustuna.create_study(direction="maximize", sampler=RustunaTPE(seed=0))
+probe.optimize(cheap_objective, n_trials=300)
+vals = trial_values(probe)
+bt = probe.best_trial.values
+btv = bt[0] if isinstance(bt, (list, tuple)) else float(bt)
+display(Markdown(f"**Bug de reporting rustuna 0.1.0** (parabole 3D, 300 trials, seed 0) :\n"
+                 f"- `study.best_trial` rapporte **{btv:.2f}** (trial `number={probe.best_trial.number}`)\n"
+                 f"- max recalculé sur `study.trials` : **{max(vals):.4f}**\n"
+                 f"- le TPE Rust a donc **bien convergé** — c'est le *reporting* qui est casse, "
+                 f"pas la recherche. Un code drop-in `study.best_value` aurait silencieusement "
+                 f"rapporte une valeur 5 ordres de grandeur plus mauvaise."))
+
+oprobe = optuna.create_study(direction="maximize", sampler=OptunaTPE(seed=0))
+oprobe.optimize(cheap_objective, n_trials=300)
+display(Markdown(f"Controle optuna {optuna.__version__} : `best_value` = "
+                 f"**{oprobe.best_value:.4f}** = max sur trials "
+                 f"({max(t.value for t in oprobe.trials):.4f}) — coherent, aucune divergence."))
+
+--- unified diff idx 8 (main->PR) ---
+--- 
++++ 
+@@ -1,18 +1,15 @@
+-# Probe rustuna 0.3.1 : best_trial doit coïncider avec le max sur study.trials.
+ probe = rustuna.create_study(direction="maximize", sampler=RustunaTPE(seed=0))
+ probe.optimize(cheap_objective, n_trials=300)
+ vals = trial_values(probe)
+ bt = probe.best_trial.values
+ btv = bt[0] if isinstance(bt, (list, tuple)) else float(bt)
+-coincide = probe.best_trial.number == int(np.argmax(vals)) and abs(btv - max(vals)) < 1e-12
+-display(Markdown(f"**`best_trial` sous la version installée (rustuna 0.3.1)** (parabole 3D, 300 trials, seed 0) :\n"
+-                 f"- `study.best_trial` rapporte **{btv:.4f}** (trial `number={probe.best_trial.number}`)\n"
++display(Markdown(f"**Bug de reporting rustuna 0.1.0** (parabole 3D, 300 trials, seed 0) :\n"
++                 f"- `study.best_trial` rapporte **{btv:.2f}** (trial `number={probe.best_trial.number}`)\n"
+                  f"- max recalculé sur `study.trials` : **{max(vals):.4f}**\n"
+-                 f"- les deux coïncident : **{'oui' if coincide else 'NON'}** — le défaut de reporting de la "
+-                 f"0.1.0 (`best_trial` arbitraire, -45.29 au lieu de -0.0007, mesuré le 22/12/2026) est corrigé. "
+-                 f"Le TPE Rust a bien convergé dans les deux cas."))
++                 f"- le TPE Rust a donc **bien convergé** — c'est le *reporting* qui est casse, "
++                 f"pas la recherche. Un code drop-in `study.best_value` aurait silencieusement "
++                 f"rapporte une valeur 5 ordres de grandeur plus mauvaise."))
+ 
+-# Contrôle optuna : best_value sain, égal au max sur trials.
+ oprobe = optuna.create_study(direction="maximize", sampler=OptunaTPE(seed=0))
+ oprobe.optimize(cheap_objective, n_trials=300)
+ display(Markdown(f"Controle optuna {optuna.__version__} : `best_value` = "
+
+=== idx 15 MAIN id=83ec679d type=code ===
+print("Regime B — objectif cheap (parabole 3D, ~1 us/eval), 2000 trials, 3 seeds")
+b_rows = []
+for name, mod, tpe in (("Optuna", optuna, OptunaTPE), ("Rustuna", rustuna, RustunaTPE)):
+    for seed in (0, 1, 7):
+        study = mod.create_study(direction="maximize", sampler=tpe(seed=seed))
+        t0 = time.perf_counter()
+        study.optimize(cheap_objective, n_trials=2000)
+        el = time.perf_counter() - t0
+        vals = trial_values(study) if mod is rustuna else [t.value for t in study.trials]
+        b_rows.append((name, seed, max(vals), el))
+        print(f"  {name:8s} seed={seed}  {el:6.2f}s  best={max(vals):.6f}")
+
+med_o = np.median([el for n, s, v, el in b_rows if n == "Optuna"])
+med_r = np.median([el for n, s, v, el in b_rows if n == "Rustuna"])
+print(f"\n  -> speedup boucle (median optuna / median rustuna) : **{med_o / med_r:.0f}x**")
+
+--- idx 15 PR id=83ec679d type=code ---
+print("Regime B — objectif cheap (parabole 3D, ~1 us/eval), 2000 trials, 3 seeds")
+b_rows = []
+b_traces = {}
+for name, mod, tpe in (("Optuna", optuna, OptunaTPE), ("Rustuna", rustuna, RustunaTPE)):
+    for seed in (0, 1, 7):
+        study = mod.create_study(direction="maximize", sampler=tpe(seed=seed))
+        t0 = time.perf_counter()
+        study.optimize(cheap_objective, n_trials=2000)
+        el = time.perf_counter() - t0
+        vals = trial_values(study) if mod is rustuna else [t.value for t in study.trials]
+        b_traces[(name, seed)] = np.maximum.accumulate(vals)
+        b_rows.append((name, seed, max(vals), el))
+        print(f"  {name:8s} seed={seed}  {el:6.2f}s  best={max(vals):.6f}")
+
+med_o = np.median([el for n, s, v, el in b_rows if n == "Optuna"])
+med_r = np.median([el for n, s, v, el in b_rows if n == "Rustuna"])
+print(f"\n  -> speedup boucle (median optuna / median rustuna) : **{med_o / med_r:.0f}x**")
+
+# Figure : les temps médians illustrent l'effet du coût de l'objectif sur l'écart moteur.
+regimes = ["A — objectif réel", "B — objectif léger"]
+optuna_medians = [
+    np.median([elapsed for name, seed, value, elapsed in a_rows if name == "Optuna"]),
+    np.median([elapsed for name, seed, value, elapsed in b_rows if name == "Optuna"]),
+]
+rustuna_medians = [
+    np.median([elapsed for name, seed, value, elapsed in a_rows if name == "Rustuna"]),
+    np.median([elapsed for name, seed, value, elapsed in b_rows if name == "Rustuna"]),
+]
+indices = np.arange(len(regimes))
+width = 0.34
+fig, ax = plt.subplots(figsize=(8, 4.5))
+ax.bar(indices - width / 2, optuna_medians, width, label="Optuna", color="#4C78A8")
+ax.bar(indices + width / 2, rustuna_medians, width, label="Rustuna", color="#E15759")
+ax.set_xticks(indices, regimes)
+ax.set_ylabel("Temps médian pour le budget du régime (s)")
+ax.set_title("Le coût de l'objectif masque ou révèle le coût du moteur")
+ax.legend()
+ax.grid(axis="y", alpha=0.25)
+for i, (optuna_time, rustuna_time) in enumerate(zip(optuna_medians, rustuna_medians)):
+    ax.annotate(f"ratio {optuna_time / rustuna_time:.1f}×",
+                (i, max(optuna_time, rustuna_time)), xytext=(0, 7),
+                textcoords="offset points", ha="center")
+fig.tight_layout()
+plt.show()
+--- unified diff idx 15 (main->PR) ---
+--- 
++++ 
+@@ -1,5 +1,6 @@
+ print("Regime B — objectif cheap (parabole 3D, ~1 us/eval), 2000 trials, 3 seeds")
+ b_rows = []
++b_traces = {}
+ for name, mod, tpe in (("Optuna", optuna, OptunaTPE), ("Rustuna", rustuna, RustunaTPE)):
+     for seed in (0, 1, 7):
+         study = mod.create_study(direction="maximize", sampler=tpe(seed=seed))
+@@ -7,9 +8,37 @@
+         study.optimize(cheap_objective, n_trials=2000)
+         el = time.perf_counter() - t0
+         vals = trial_values(study) if mod is rustuna else [t.value for t in study.trials]
++        b_traces[(name, seed)] = np.maximum.accumulate(vals)
+         b_rows.append((name, seed, max(vals), el))
+         print(f"  {name:8s} seed={seed}  {el:6.2f}s  best={max(vals):.6f}")
+ 
+ med_o = np.median([el for n, s, v, el in b_rows if n == "Optuna"])
+ med_r = np.median([el for n, s, v, el in b_rows if n == "Rustuna"])
+ print(f"\n  -> speedup boucle (median optuna / median rustuna) : **{med_o / med_r:.0f}x**")
++
++# Figure : les temps médians illustrent l'effet du coût de l'objectif sur l'écart moteur.
++regimes = ["A — objectif réel", "B — objectif léger"]
++optuna_medians = [
++    np.median([elapsed for name, seed, value, elapsed in a_rows if name == "Optuna"]),
++    np.median([elapsed for name, seed, value, elapsed in b_rows if name == "Optuna"]),
++]
++rustuna_medians = [
++    np.median([elapsed for name, seed, value, elapsed in a_rows if name == "Rustuna"]),
++    np.median([elapsed for name, seed, value, elapsed in b_rows if name == "Rustuna"]),
++]
++indices = np.arange(len(regimes))
++width = 0.34
++fig, ax = plt.subplots(figsize=(8, 4.5))
++ax.bar(indices - width / 2, optuna_medians, width, label="Optuna", color="#4C78A8")
++ax.bar(indices + width / 2, rustuna_medians, width, label="Rustuna", color="#E15759")
++ax.set_xticks(indices, regimes)
++ax.set_ylabel("Temps médian pour le budget du régime (s)")
++ax.set_title("Le coût de l'objectif masque ou révèle le coût du moteur")
++ax.legend()
++ax.grid(axis="y", alpha=0.25)
++for i, (optuna_time, rustuna_time) in enumerate(zip(optuna_medians, rustuna_medians)):
++    ax.annotate(f"ratio {optuna_time / rustuna_time:.1f}×",
++                (i, max(optuna_time, rustuna_time)), xytext=(0, 7),
++                textcoords="offset points", ha="center")
++fig.tight_layout()
++plt.show()
+
+=== idx 21 MAIN id=bbf1800a type=code ===
+print("Regime D — cadrage tenu : 20000 trials (dizaines de milliers), via le harnais importable")
+import sys
+from pathlib import Path
+
+def _dossier_serie():
+    """Dossier de la serie : celui du notebook (VS Code), le dossier courant, puis walk-up vers la racine du depot."""
+    nb_file = globals().get("__vsc_ipynb_file__")
+    courant = Path.cwd().resolve()
+    for depart in [*([Path(nb_file).parent] if nb_file else []), courant, *courant.parents]:
+        for cand in (depart, depart / "MyIA.AI.Notebooks" / "Search" / "Part3-Cas-pratiques"):
+            if (cand / "tuning_harness.py").is_file():
+                return cand
+    raise FileNotFoundError("tuning_harness.py introuvable depuis " + str(courant))
+
+if str(_dossier_serie()) not in sys.path:
+    sys.path.insert(0, str(_dossier_serie()))
+from tuning_harness import compare as harness_compare, render_table
+
+# fabriques par moteur : create_study + sampler TPE seede, la signature commune mesuree en section 2
+mk_d = {
+    "Optuna": lambda seed: optuna.create_study(direction="maximize", sampler=OptunaTPE(seed=seed)),
+    "Rustuna": lambda seed: rustuna.create_study(direction="maximize", sampler=RustunaTPE(seed=seed)),
+}
+N_TRIALS_D = 20000   # le cadrage : dizaines de milliers (Regime C = 2000)
+SEEDS_D = (0, 7)     # 2 seeds : le multi-seed complet est etabli par le Regime C a 2000
+d_results = harness_compare(mk_d, tsp_objective, N_TRIALS_D, seeds=SEEDS_D)
+print(render_table(d_results))
+
+by_d = {(r.engine, r.seed): r for r in d_results}
+for seed in SEEDS_D:
+    o, ru = by_d[("Optuna", seed)], by_d[("Rustuna", seed)]
+    print(f"  seed={seed}: speedup {o.elapsed_s / ru.elapsed_s:5.1f}x | ecart de best "
+          f"{abs(o.best_value - ru.best_value):8.2f} (tournee plus courte = meilleur)")
+--- idx 21 PR id=bbf1800a type=code ---
+print("Regime D — cadrage tenu : 20000 trials (dizaines de milliers), via le harnais importable")
+import sys
+from pathlib import Path
+
+def _dossier_serie():
+    """Dossier de la serie : notebook, CWD, puis walk-up vers la racine du depot."""
+    nb_file = globals().get("__vsc_ipynb_file__")
+    courant = Path.cwd().resolve()
+    for depart in [*([Path(nb_file).parent] if nb_file else []), courant, *courant.parents]:
+        for cand in (depart, depart / "MyIA.AI.Notebooks" / "Search" / "Part3-Cas-pratiques"):
+            if (cand / "tuning_harness.py").is_file():
+                return cand
+    raise FileNotFoundError("tuning_harness.py introuvable depuis " + str(courant))
+
+if str(_dossier_serie()) not in sys.path:
+    sys.path.insert(0, str(_dossier_serie()))
+from tuning_harness import compare as harness_compare, render_table
+
+# fabriques par moteur : create_study + sampler TPE seede, la signature commune mesuree en section 2
+mk_d = {
+    "Optuna": lambda seed: optuna.create_study(direction="maximize", sampler=OptunaTPE(seed=seed)),
+    "Rustuna": lambda seed: rustuna.create_study(direction="maximize", sampler=RustunaTPE(seed=seed)),
+}
+N_TRIALS_D = 20000   # le cadrage : dizaines de milliers (Regime C = 2000)
+SEEDS_D = (0, 7)     # 2 seeds : le multi-seed complet est etabli par le Regime C a 2000
+d_results = harness_compare(mk_d, tsp_objective, N_TRIALS_D, seeds=SEEDS_D)
+print(render_table(d_results))
+
+by_d = {(r.engine, r.seed): r for r in d_results}
+for seed in SEEDS_D:
+    o, ru = by_d[("Optuna", seed)], by_d[("Rustuna", seed)]
+    print(f"  seed={seed}: speedup {o.elapsed_s / ru.elapsed_s:5.1f}x | ecart de best "
+          f"{abs(o.best_value - ru.best_value):8.2f} (tournee plus courte = meilleur)")
+
+# Chaque panneau garde sa propre echelle d'objectif : les valeurs des regimes
+# (accuracy, parabole et longueur de tournee negative) ne sont pas comparables.
+traces_by_regime = {
+    "A · réel": a_traces,
+    "B · léger": b_traces,
+    "C · TSP 2k": c_traces,
+    "D · TSP 20k": {
+        (result.engine, result.seed): result.best_trace for result in d_results
+    },
+}
+
+
+def median_best_trace(trace_map, engine):
+    traces = [np.asarray(trace_map[(engine, seed)], dtype=float)
+              for name, seed in trace_map if name == engine]
+    n_trials = min(len(trace) for trace in traces)
+    return np.median(np.stack([trace[:n_trials] for trace in traces]), axis=0)
+
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+for ax, (regime, trace_map) in zip(axes.flat, traces_by_regime.items()):
+    for engine, color in (("Optuna", "#4C78A8"), ("Rustuna", "#E15759")):
+        median_trace = median_best_trace(trace_map, engine)
+        ax.plot(np.arange(1, len(median_trace) + 1), median_trace,
+                color=color, linewidth=1.8, label=engine)
+    ax.set_xscale("log")
+    ax.set_title(regime)
+    ax.set_xlabel("Essai (échelle logarithmique)")
+    ax.set_ylabel("Meilleur objectif atteint jusque-là")
+    ax.grid(True, which="both", alpha=0.25)
+    ax.legend()
+fig.suptitle("Convergence médiane : Optuna et Rustuna par régime")
+fig.tight_layout()
+plt.show()
+--- unified diff idx 21 (main->PR) ---
+--- 
++++ 
+@@ -3,7 +3,7 @@
+ from pathlib import Path
+ 
+ def _dossier_serie():
+-    """Dossier de la serie : celui du notebook (VS Code), le dossier courant, puis walk-up vers la racine du depot."""
++    """Dossier de la serie : notebook, CWD, puis walk-up vers la racine du depot."""
+     nb_file = globals().get("__vsc_ipynb_file__")
+     courant = Path.cwd().resolve()
+     for depart in [*([Path(nb_file).parent] if nb_file else []), courant, *courant.parents]:
+@@ -31,3 +31,38 @@
+     o, ru = by_d[("Optuna", seed)], by_d[("Rustuna", seed)]
+     print(f"  seed={seed}: speedup {o.elapsed_s / ru.elapsed_s:5.1f}x | ecart de best "
+           f"{abs(o.best_value - ru.best_value):8.2f} (tournee plus courte = meilleur)")
++
++# Chaque panneau garde sa propre echelle d'objectif : les valeurs des regimes
++# (accuracy, parabole et longueur de tournee negative) ne sont pas comparables.
++traces_by_regime = {
++    "A · réel": a_traces,
++    "B · léger": b_traces,
++    "C · TSP 2k": c_traces,
++    "D · TSP 20k": {
++        (result.engine, result.seed): result.best_trace for result in d_results
++    },
++}
++
++
++def median_best_trace(trace_map, engine):
++    traces = [np.asarray(trace_map[(engine, seed)], dtype=float)
++              for name, seed in trace_map if name == engine]
++    n_trials = min(len(trace) for trace in traces)
++    return np.median(np.stack([trace[:n_trials] for trace in traces]), axis=0)
++
++
++fig, axes = plt.subplots(2, 2, figsize=(12, 8))
++for ax, (regime, trace_map) in zip(axes.flat, traces_by_regime.items()):
++    for engine, color in (("Optuna", "#4C78A8"), ("Rustuna", "#E15759")):
++        median_trace = median_best_trace(trace_map, engine)
++        ax.plot(np.arange(1, len(median_trace) + 1), median_trace,
++                color=color, linewidth=1.8, label=engine)
++    ax.set_xscale("log")
++    ax.set_title(regime)
++    ax.set_xlabel("Essai (échelle logarithmique)")
++    ax.set_ylabel("Meilleur objectif atteint jusque-là")
++    ax.grid(True, which="both", alpha=0.25)
++    ax.legend()
++fig.suptitle("Convergence médiane : Optuna et Rustuna par régime")
++fig.tight_layout()
++plt.show()
+
+=== idx 22 MAIN id=cd52e92f type=markdown ===
+**Lecture du régime D.** À l'échelle du cadrage (20 000 trials), le speedup reste du même ordre : **5,1x et 3,9x** selon le seed (contre 3x à 2 000 sur cette même exécution ; ces rapports bougent d'environ un point d'une exécution à l'autre). Les deux moteurs paient le même effet superlinéaire du TPE : entre 2 000 et 20 000 trials, le coût moyen par trial monte de ~12 ms à ~77 ms pour Optuna, de ~3,5 ms à ~15–20 ms pour Rustuna. L'avantage de Rustuna n'est donc pas un artefact de petit budget. Côté qualité, parité à cette échelle aussi : Optuna trouve la meilleure tournée (**-653,3**, la plus courte) sur les deux seeds ; Rustuna l'atteint aussi sur le seed 7 et s'arrête à -655,5 sur le seed 0. Le verdict reste borné : ~25 min Optuna contre ~5 à 6,7 min Rustuna par seed de 20 000 trials sur cette machine (CPython 3.13, processeur partagé avec d'autres calculs : les rapports comptent plus que les durées). C'est précisément le cadrage du README officiel : quand l'évaluation est légère et les essais se comptent par dizaines de milliers, le coût du harnais domine — et le harnais Rust le divise ici par quatre à cinq.
+--- idx 22 PR id=cd52e92f type=markdown ---
+**Lecture des courbes de convergence.** Chaque courbe suit, essai après essai, le meilleur objectif atteint jusque-là ; les traits représentent la médiane des seeds du régime (trois pour A, B et C ; deux pour D). L’axe horizontal est logarithmique pour rendre lisibles à la fois les premiers essais et les budgets plus longs. Comme les régimes n’optimisent pas le même objectif et n’ont pas la même échelle, chaque panneau se lit séparément : on ne compare pas les hauteurs d’un panneau à l’autre.
+
+Une courbe qui monte plus tôt indique que les seeds correspondants trouvent plus rapidement de bonnes solutions en nombre d’essais, pas nécessairement en temps réel. Le coût d’un essai change fortement entre l’objectif coûteux du régime A, la parabole légère du régime B et les objectifs TSP des régimes C/D ; les mesures de durée et de speedup restent donc à lire dans leurs tableaux. La médiane résume les trajectoires centrales mais masque leur dispersion : en particulier, le régime D ne comporte que deux seeds et sa courbe est un repère descriptif, pas une estimation robuste de variabilité. Enfin, ces courbes comparent la progression empirique sous les budgets indiqués ; elles ne démontrent ni optimalité globale, ni supériorité statistique générale d’un moteur.
+--- unified diff idx 22 (main->PR) ---
+--- 
++++ 
+@@ -1 +1,3 @@
+-**Lecture du régime D.** À l'échelle du cadrage (20 000 trials), le speedup reste du même ordre : **5,1x et 3,9x** selon le seed (contre 3x à 2 000 sur cette même exécution ; ces rapports bougent d'environ un point d'une exécution à l'autre). Les deux moteurs paient le même effet superlinéaire du TPE : entre 2 000 et 20 000 trials, le coût moyen par trial monte de ~12 ms à ~77 ms pour Optuna, de ~3,5 ms à ~15–20 ms pour Rustuna. L'avantage de Rustuna n'est donc pas un artefact de petit budget. Côté qualité, parité à cette échelle aussi : Optuna trouve la meilleure tournée (**-653,3**, la plus courte) sur les deux seeds ; Rustuna l'atteint aussi sur le seed 7 et s'arrête à -655,5 sur le seed 0. Le verdict reste borné : ~25 min Optuna contre ~5 à 6,7 min Rustuna par seed de 20 000 trials sur cette machine (CPython 3.13, processeur partagé avec d'autres calculs : les rapports comptent plus que les durées). C'est précisément le cadrage du README officiel : quand l'évaluation est légère et les essais se comptent par dizaines de milliers, le coût du harnais domine — et le harnais Rust le divise ici par quatre à cinq.
++**Lecture des courbes de convergence.** Chaque courbe suit, essai après essai, le meilleur objectif atteint jusque-là ; les traits représentent la médiane des seeds du régime (trois pour A, B et C ; deux pour D). L’axe horizontal est logarithmique pour rendre lisibles à la fois les premiers essais et les budgets plus longs. Comme les régimes n’optimisent pas le même objectif et n’ont pas la même échelle, chaque panneau se lit séparément : on ne compare pas les hauteurs d’un panneau à l’autre.
++
++Une courbe qui monte plus tôt indique que les seeds correspondants trouvent plus rapidement de bonnes solutions en nombre d’essais, pas nécessairement en temps réel. Le coût d’un essai change fortement entre l’objectif coûteux du régime A, la parabole légère du régime B et les objectifs TSP des régimes C/D ; les mesures de durée et de speedup restent donc à lire dans leurs tableaux. La médiane résume les trajectoires centrales mais masque leur dispersion : en particulier, le régime D ne comporte que deux seeds et sa courbe est un repère descriptif, pas une estimation robuste de variabilité. Enfin, ces courbes comparent la progression empirique sous les budgets indiqués ; elles ne démontrent ni optimalité globale, ni supériorité statistique générale d’un moteur.
+exit=0

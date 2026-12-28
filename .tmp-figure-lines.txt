@@ -1,0 +1,93 @@
+===== App-20-SudokuBenchmark-Python.ipynb PR idx 14 (code) id=482ab0ce len=2974 =====
+  L34: import matplotlib.pyplot as plt
+  L36: fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+  L47:         ax.plot(
+  L55:         ax.plot(
+  L76:     ax.set_xlabel("Difficulté")
+  L77:     ax.grid(True, which="both", alpha=0.25)
+  L78:     ax.legend(fontsize=8)
+  L81: plt.show()
+
+===== App-20-SudokuBenchmark-Python.ipynb PR idx 15 (markdown) id=e2091bc6 len=1609 =====
+
+===== App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb PR idx 20 (code) id=b58f6ddc len=3472 =====
+  L57: # Figure : erreurs de réplication, tracking error et turnover par bloc test.
+  L58: import matplotlib.pyplot as plt
+  L60: fig, axes = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
+  L62: axes[0].plot(block, walk_results["rmse"], marker="o", color="#4C78A8")
+  L65: axes[1].plot(block, walk_results["te_annualized"] * 100, marker="o", color="#F28E2B")
+  L68: axes[2].bar(block, walk_results["turnover"], width=12, color="#59A14F")
+  L73:     ax.grid(True, alpha=0.25)
+  L76: plt.show()
+
+===== App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb PR idx 21 (markdown) id=f08fb166 len=1331 =====
+
+===== App-25-RushHour-Admissible-Astar-Python.ipynb PR idx 18 (code) id=app35-0019 len=2886 =====
+  L36: # Figure : cout d'exploration et longueur de solution sur les memes instances.
+  L37: import matplotlib.pyplot as plt
+  L42: fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+  L48:     axes[0].bar([i + offset for i in indices], [row[column] for row in rows],
+  L55: axes[1].plot(labels, [row[4] for row in rows], marker="o", label="Optimum BFS/A*")
+  L56: axes[1].plot(labels, [row[5] for row in rows], marker="o", label="Glouton")
+  L65: plt.show()
+
+===== App-25-RushHour-Admissible-Astar-Python.ipynb PR idx 21 (code) id=6aad7c45 len=3501 =====
+  L2: import matplotlib.pyplot as plt
+  L3: from matplotlib.patches import Rectangle
+  L50: fig, (ax_board, ax_bound) = plt.subplots(1, 2, figsize=(12, 5))
+  L52: palette = plt.get_cmap("tab10")
+  L79: ax_bound.plot([0, limit], [0, limit], color="#d62728", linestyle="--",
+  L91: plt.show()
+  L92: plt.close(fig)
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 4 (markdown) id=app18c-lecture-md0 len=420 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 6 (code) id=bea228c1 len=1478 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 7 (markdown) id=4c2c11a9 len=1045 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 8 (code) id=490d1c63 len=1159 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 9 (markdown) id=app18c-lecture-md1 len=349 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 12 (markdown) id=5fe4a86f len=684 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 14 (code) id=533ad6b2 len=1228 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 15 (code) id=83ec679d len=2239 =====
+  L19: # Figure : les temps médians illustrent l'effet du coût de l'objectif sur l'écart moteur.
+  L31: fig, ax = plt.subplots(figsize=(8, 4.5))
+  L32: ax.bar(indices - width / 2, optuna_medians, width, label="Optuna", color="#4C78A8")
+  L33: ax.bar(indices + width / 2, rustuna_medians, width, label="Rustuna", color="#E15759")
+  L34: ax.set_xticks(indices, regimes)
+  L35: ax.set_ylabel("Temps médian pour le budget du régime (s)")
+  L36: ax.set_title("Le coût de l'objectif masque ou révèle le coût du moteur")
+  L37: ax.legend()
+  L38: ax.grid(axis="y", alpha=0.25)
+  L40:     ax.annotate(f"ratio {optuna_time / rustuna_time:.1f}×",
+  L44: plt.show()
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 16 (markdown) id=6794bf15 len=1165 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 18 (code) id=app18c-repair-code1 len=2393 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 19 (markdown) id=app18c-repair-md2 len=1201 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 21 (code) id=bbf1800a len=3101 =====
+  L54: fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+  L58:         ax.plot(np.arange(1, len(median_trace) + 1), median_trace,
+  L60:     ax.set_xscale("log")
+  L61:     ax.set_title(regime)
+  L62:     ax.set_xlabel("Essai (échelle logarithmique)")
+  L63:     ax.set_ylabel("Meilleur objectif atteint jusque-là")
+  L64:     ax.grid(True, which="both", alpha=0.25)
+  L65:     ax.legend()
+  L68: plt.show()
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 22 (markdown) id=cd52e92f len=1270 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 25 (markdown) id=app18c-repair-md5 len=933 =====
+
+===== App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb PR idx 32 (markdown) id=e3274b0d len=950 =====
+
+exit=0

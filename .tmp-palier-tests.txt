@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0
+rootdir: d:\Dev\CoursIA-2\.tmp\31812-canon-exemptions-20261224
+configfile: pytest.ini
+plugins: anyio-4.11.0, langsmith-0.14.0, asyncio-1.3.0, xdist-3.8.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 24 items
+
+scripts\notebook_tools\tests\test_check_pr_palier.py ................... [ 79%]
+.....                                                                    [100%]
+
+============================= 24 passed in 5.30s ==============================
+exit=0

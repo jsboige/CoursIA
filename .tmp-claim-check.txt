@@ -1,0 +1,135 @@
+INFO: marqueur CLAIMED epic-wide (lane myia-po-2024:CoursIA-2) -- SANS effet sur #31812 (claim de la lane filtre par scope ou re-poste depuis). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: marqueur CLAIMED epic-wide (lane myia-po-2024:CoursIA-2) -- SANS effet sur #31812 (claim de la lane filtre par scope ou re-poste depuis). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: glob resolu : "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_*.ipynb" -> MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb (lane myia-po-2024:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+INFO: 37 glob(s) mort(s) porte(s) par des marqueurs NON ACTIFS, non signale(s) (0 superseded, 37 sans claim actif) -- le WARN ne parle que sur le claim actif de sa lane (#28669). Par lane : myia-po-2024:CoursIA-2: 37.
+
+BLOCKED: OPEN PR(s) of other lanes touch this call's `--paths` on #31812 -- no marker was posted, so the claim record read CLEAR.
+
+  - #34406 lane=myia-po-2027:CoursIA head=feature/34359-36f-espace-latent files=[scripts/notebook_tools/naming_canon_exceptions.json] -- Add(notebooks,#34359): 3.6f -- l'espace latent mesure, contre-temoin ACP
+  - #33135 lane=myia-po-2026:CoursIA head=feature/29533-tranche-serre100 files=[scripts/notebook_tools/naming_canon_exceptions.json] -- Fix(lean,#29533): tranche Serre100 -- la sous-serie et son lac passent sous SciencesCalcul/Mathematiques/Serre100
+
+Coordinate with the owner(s), re-scope to paths no OPEN PR touches, or pick another grain from the GLOBAL POOL (`python scripts/coordination/tapis_rapide.py --lane <machine:workspace>`).
+{
+  "issue": 31812,
+  "title": "[Canon #16231] SymbolicAI SMT, ArgumentAnalysis et petites series : 38 carnets hors format prefixe-padding-suffixe",
+  "my_lane": "myia-po-2026:CoursIA-2",
+  "my_active_claim": false,
+  "blocking_lanes": [],
+  "occupied_paths": {},
+  "stale_claims": [],
+  "revived_claims": [],
+  "stale_detection": "active",
+  "is_umbrella": false,
+  "epic_wide_on_umbrella": false,
+  "active_claims": {},
+  "delivered_claims": [
+    31888,
+    33184,
+    33185,
+    34127
+  ],
+  "delivered_claims_pr_states": {
+    "31888": "MERGED",
+    "33184": "MERGED",
+    "33185": "MERGED",
+    "34127": "MERGED"
+  },
+  "unattributed_markers": 0,
+  "malformed_markers": 0,
+  "malformed_marker_lines": [],
+  "suspected_typo_markers": 0,
+  "suspected_typo_marker_lines": [],
+  "composite_single_line_markers": 0,
+  "composite_single_line_marker_lines": [],
+  "blocked": false,
+  "epic_visit_cap": null,
+  "epic_visit_cap_epic": null,
+  "epic_visit_cap_calls": {
+    "parent_payloads": 0,
+    "pool": 0
+  },
+  "epic_visit_cap_error": null,
+  "epic_visit_cap_skipped": null,
+  "epic_visit_cap_dispatch": null,
+  "free_paths": [
+    "scripts/notebook_tools/naming_canon_exceptions.json"
+  ],
+  "free_paths_size": 1,
+  "free_paths_truncated": false,
+  "intersection_summary": "0 fichiers bloques / 1 libres dans le scope",
+  "query_scope": "PATH_SCOPED",
+  "caller_empty_scope": [],
+  "creation_scope_globs": [],
+  "dead_scope_globs": {
+    "myia-po-2024:CoursIA-2": [
+      "ArgumentAnalysis/Argumentation-*.ipynb",
+      "SemanticWeb/SW-11-*.ipynb",
+      "SmartContracts/02-Solidity-Advanced/SC-07b-*.ipynb",
+      "CLIPS/CLIPS-*.ipynb"
+    ]
+  },
+  "open_pr_collisions": [
+    {
+      "number": 34406,
+      "title": "Add(notebooks,#34359): 3.6f -- l'espace latent mesure, contre-temoin ACP",
+      "headRefName": "feature/34359-36f-espace-latent",
+      "lane": "myia-po-2027:CoursIA",
+      "files_intersecting": [
+        "scripts/notebook_tools/naming_canon_exceptions.json"
+      ]
+    },
+    {
+      "number": 33135,
+      "title": "Fix(lean,#29533): tranche Serre100 -- la sous-serie et son lac passent sous SciencesCalcul/Mathematiques/Serre100",
+      "headRefName": "feature/29533-tranche-serre100",
+      "lane": "myia-po-2026:CoursIA",
+      "files_intersecting": [
+        "scripts/notebook_tools/naming_canon_exceptions.json"
+      ]
+    }
+  ],
+  "open_pr_scope": [
+    "scripts/notebook_tools/naming_canon_exceptions.json"
+  ],
+  "open_pr_wide_scope": null,
+  "open_pr_wide_collisions": [],
+  "implicit_occupation": [],
+  "implicit_occupation_measured": true
+}
+exit=2

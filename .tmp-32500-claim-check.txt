@@ -1,0 +1,177 @@
+WARN: glob sans correspondance : "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif/" (lane mcode-cloud-148:CoursIA)
+WARN: scope declare hors ligne de marqueur -- cette declaration n'est PAS lue (#12072) : 'paths: MyIA.AI.Notebooks/GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb, MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb' (lane myia-po-2027:CoursIA-2). La clause paths: doit etre SUR la ligne du marqueur : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>`.
+INFO: marqueur CLAIMED epic-wide SUPERSEDED (lane myia-po-2027:CoursIA-2) -- un claim actif ulterieur de la meme lane tient le verrou (scope: ['MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb', 'MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb', 'MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb']). Sans effet sur le verdict. Hygiene: `[RELEASED]` l'ancien marqueur (cf. #12327). ; chemin(s) inféré(s) du body : MyIA.AI.Notebooks/GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb, MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-04-Companion-Lean.ipynb
+
+BLOCKED: OPEN PR(s) of other lanes touch this call's `--paths` on #32500 -- no marker was posted, so the claim record read CLEAR.
+
+  - #34103 lane=myia-po-2027:CoursIA-2 head=refactor/32982-fournee-1 files=[scripts/notebook_tools/check_pr_palier.py] -- refactor(notebook_tools,#32982): fournee 1 — jumeaux/, curriculum/, dependances/, prose/
+
+Coordinate with the owner(s), re-scope to paths no OPEN PR touches, or pick another grain from the GLOBAL POOL (`python scripts/coordination/tapis_rapide.py --lane <machine:workspace>`).
+{
+  "issue": 32500,
+  "title": "Remédiation palier : 63 findings / 28 carnets (organe check_pr_palier.py)",
+  "my_lane": "myia-po-2026:CoursIA-2",
+  "my_active_claim": false,
+  "blocking_lanes": [],
+  "occupied_paths": {},
+  "stale_claims": [],
+  "revived_claims": [],
+  "stale_detection": "active",
+  "is_umbrella": false,
+  "epic_wide_on_umbrella": false,
+  "active_claims": {
+    "mcode-cloud-147:CoursIA": {
+      "claimed_at": "2026-12-17T11:37:43Z",
+      "by": "jsboige",
+      "marker": "CLAIMED-AMEND",
+      "url": "https://github.com/jsboige/CoursIA/issues/32500#issuecomment-7804681877",
+      "paths": [
+        "MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
+        "scripts/notebook_tools/rust_conformance.d/sudoku-02-dancinglinks.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sudoku-02-dancinglinks.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sudoku-02-dancinglinks/0041-2026-12-17-mcode-cloud-147-CoursIA.yaml"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
+        "scripts/notebook_tools/rust_conformance.d/sudoku-02-dancinglinks.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sudoku-02-dancinglinks.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sudoku-02-dancinglinks/0041-2026-12-17-mcode-cloud-147-CoursIA.yaml"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "mcode-cloud-148:CoursIA": {
+      "claimed_at": "2026-12-17T11:47:24Z",
+      "by": "jsboige",
+      "marker": "CLAIMED-AMEND",
+      "url": "https://github.com/jsboige/CoursIA/issues/32500#issuecomment-7804913597",
+      "paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb",
+        "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif/"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [
+        "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif/"
+      ],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb",
+        "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif/"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2027:CoursIA-2": {
+      "claimed_at": "2026-12-24T09:32:50Z",
+      "by": "jsboige",
+      "marker": "DELIVERED",
+      "url": "https://github.com/jsboige/CoursIA/issues/32500#issuecomment-8028291130",
+      "paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": 34415,
+      "pr_state": "OPEN",
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb"
+      ],
+      "scope_declared_off_marker": []
+    }
+  },
+  "delivered_claims": [
+    32510,
+    32646,
+    32648,
+    34384,
+    34390,
+    34415
+  ],
+  "delivered_claims_pr_states": {
+    "32510": "MERGED",
+    "32646": "MERGED",
+    "32648": "MERGED",
+    "34384": "OPEN",
+    "34390": "OPEN",
+    "34415": "OPEN"
+  },
+  "unattributed_markers": 0,
+  "malformed_markers": 0,
+  "malformed_marker_lines": [],
+  "suspected_typo_markers": 0,
+  "suspected_typo_marker_lines": [],
+  "composite_single_line_markers": 0,
+  "composite_single_line_marker_lines": [],
+  "blocked": false,
+  "epic_visit_cap": null,
+  "epic_visit_cap_epic": null,
+  "epic_visit_cap_calls": {
+    "parent_payloads": 0,
+    "pool": 0
+  },
+  "epic_visit_cap_error": null,
+  "epic_visit_cap_skipped": null,
+  "epic_visit_cap_dispatch": null,
+  "free_paths": [
+    "scripts/notebook_tools/check_pr_palier.py",
+    "scripts/notebook_tools/tests/test_check_pr_palier.py"
+  ],
+  "free_paths_size": 2,
+  "free_paths_truncated": false,
+  "intersection_summary": "0 fichiers bloques / 2 libres dans le scope",
+  "query_scope": "PATH_SCOPED",
+  "caller_empty_scope": [],
+  "creation_scope_globs": [],
+  "dead_scope_globs": {
+    "mcode-cloud-148:CoursIA": [
+      "scripts/notebook_tools/twin_pairs.d/sw-15-coup-argumentatif/"
+    ]
+  },
+  "open_pr_collisions": [
+    {
+      "number": 34103,
+      "title": "refactor(notebook_tools,#32982): fournee 1 — jumeaux/, curriculum/, dependances/, prose/",
+      "headRefName": "refactor/32982-fournee-1",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "scripts/notebook_tools/check_pr_palier.py"
+      ]
+    }
+  ],
+  "open_pr_scope": [
+    "scripts/notebook_tools/check_pr_palier.py",
+    "scripts/notebook_tools/tests/test_check_pr_palier.py"
+  ],
+  "open_pr_wide_scope": null,
+  "open_pr_wide_collisions": [],
+  "implicit_occupation": [],
+  "implicit_occupation_measured": true
+}
+exit=2

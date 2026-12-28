@@ -1,0 +1,300 @@
+
+===== MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb =====
+
+--- [5] code ---
+-- Le code sf4 : ses mots de feuilles et sa somme de Kraft
+#eval leafWords sf4
+#eval kraftSum sf4
+#eval (leafWords sf4).map List.length
+
+--- [6] markdown ---
+**Lecture** — `sf4` est un code préfixe saturé : quatre mots de feuilles, de longueurs 1, 2, 3, 3, dont la somme de Kraft vaut exactement 1.
+Chaque bit de la bande est consommé : le code est complet, aucun cinquième mot ne pourrait s'ajouter sans faire dépasser la somme de 1.
+
+--- [7] code ---
+-- Un arbre complet de profondeur k : 2^k feuilles, toutes a la meme profondeur,
+-- Kraft sature exactement a 1.
+#eval kraftSum (full 3)
+#eval (leafWords (full 3)).length
+#check kraft_le_one
+#check kraft_full
+
+--- [8] markdown ---
+**Lecture** — `full 3` est l'arbre complet de profondeur 3 : ses 8 feuilles sont toutes à la même profondeur, et Kraft sature exactement à 1 = 2^3/2^3. Le théorème `kraft_le_one` garantit qu'aucun arbre ne dépasse 1 — c'est l'argument de non-contradiction du carnet 01.
+
+### Exercice 1 — Prédire avant d'exécuter
+
+Un arbre complet de profondeur 5 a combien de mots de feuilles, et quelle somme de Kraft ? Écrivez vos deux prédictions sur papier, puis exécutez la cellule.
+
+--- [14] markdown ---
+**Lecture** — le round-trip rend `some (leafWords sf4)` : la table est complète, l'ordre est préservé.
+
+### Exercice 2 — Un flux tronqué
+
+Le flux `[false]` ne contient aucun mot complet (le seul mot de longueur 1 est `a` = `[true]`). Que répond `decode` ? Prédisez, puis exécutez. Que répond-il pour `[false, true]` ?
+
+--- [22] markdown ---
+**Lecture** — les axiomes, pilier par pilier, tels que les imprime la cellule précédente : `mcmillan_converse`, `canon_spec` et `kraft_le_one` dépendent de `propext`, `Classical.choice` et `Quot.sound` ; `decode_encode` ne dépend que de `propext` et `Quot.sound` — c'est le seul des quatre qui n'utilise pas le choix classique. Aucune preuve ne contient `sorryAx`, et aucune ne passe par le noyau natif (`native_decide`).
+
+### Encart Mathlib — ce que l'organe fournit, ce que le lake ajoute
+
+Mathlib porte déjà l'inégalité, au pin `db584cd6` (Mathlib 4.33, 10 août 2026) : module `Mathlib.InformationTheory.Coding.KraftMcMillan`, théorème `InformationTheory.kraft_mcmillan_inequality` — pour un code **uniquement décodable** `S` sur un alphabet de taille `D`, `∑ w ∈ S, (1 / D) ^ w.length ≤ 1` sur `ℝ`. L'organe existe donc : le lake ne le réimplante pas.
+
+Ce que le lake ajoute est la **direction constructive** : `mcmillan_converse` établit que toute bande de longueurs triée, majorée par `L` et de masse `≤ 2^L` — l'hypothèse de Kraft `Σ 2^(-ℓᵢ) ≤ 1` multipliée par `2^L` — est **réalisable** par un code préfixe de ces longueurs exactes, et `canon_spec` que la construction canonique `canon` en produit un. S'y ajoute une formalisation sur `CodeTree` (`kraft_le_one`), sur les rationnels exacts, qui sert au décodage de la série. Au pin, `Mathlib/` ne contient aucune occurrence de `PrefixFree` ni de `Huffman` (recherche sur l'arbre complet) : l'encart est un **complément déclaré** à l'organe, pas une absence.
+
+Depuis ce pin, Mathlib a reçu deux fichiers sur les codes préfixes, le 24 août 2026 (commit `8aca7ebab6`) : `Coding/PrefixFree.lean`, qui définit `IsPrefixFree` et montre qu'un tel code est uniquement décodable, et `Coding/Kraft.lean`, qui en tire l'inégalité de Kraft. C'est le même sens que `kraft_mcmillan_inequality` : ces deux fichiers bornent la somme d'un code donné, ils ne construisent pas de code à partir des longueurs, ce que fait `mcmillan_converse`.
+
+### Exercice 3 — Réaliser une bande libre
+
+Choisissez une bande de longueurs triée, de masse **strictement inférieure** à 2^L (par exemple `[1, 3]` avec L = 3). Vérifiez : (a) sa masse, (b) que `canon` la réalise avec des longueurs exactes. Que remarquez-vous pour les mots produits ?
+
+--- [34] markdown ---
+**Ce que l'annexe a exécuté** — l'arc Huffman complet du lake : la construction (`huffman`), sa lecture en coût de fusion (`costW`, `cost_dot`) et en code préfixe (`toCodeTree`, `trie_prefixFree`), la loi de la fusion (`subst`, `costW_subst`, `huffman_expand`), les mouvements locaux qui la forcent (`sisterPath`, `pathLen_le_maxDepth`, `both_mins_to_bottom`, `exchange_le`), et le verdict d'optimalité (`huffman_optimal`). `SymbolCodec` referme la boucle avec le carnet 02 : le trie canonique sur symboles et l'arbre pondéré du lake sont le même objet, vu de deux côtés (`depthsW_toWTree`, `weight_toWTree`, `wordsOf_forget`). La queue de `#print axioms` de la cellule précédente le confirme pour les théorèmes imprimés : `huffman_optimal`, `huffman_expand` et `cost_dot` ne dépendent que de `propext`, `Classical.choice` et `Quot.sound`, `costW_subst` de `propext` et `Quot.sound`, `wordsOf_forget` de `propext` seul — aucun `sorryAx`, aucune réduction native.
+
+--- [35] code ---
+-- Exercice 4 : la bande (1, 3, 3, 3, 5). Simulez les fusions a la main -- les
+-- deux plus petits d'abord, payer leur somme (huffman_expand) -- et predisez
+-- le cout total avant de lire la sortie. Indice : 1+3, puis 3+3, puis...
+#eval costW (huffman [1, 3, 3, 3, 5])
+
+===== MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb =====
+
+--- [21] code ---
+-- Etat initial : 3 adresses, soldes nuls, offre 0
+def s0 : ERC20.State 3 := ⟨![0, 0, 0], 0⟩
+#eval s0.totalSupply
+#eval s0.balances 0 + s0.balances 1 + s0.balances 2
+
+--- [22] code ---
+-- Pas 1 : mint de 100 tokens a l'adresse 0
+def s1 : ERC20.State 3 := ERC20.mint s0 0 100
+#eval s1.totalSupply
+#eval s1.balances 0 + s1.balances 1 + s1.balances 2
+
+--- [23] code ---
+-- Pas 2 : transfer de 30 de l'adresse 0 vers l'adresse 1
+def s2 : ERC20.State 3 := ERC20.transfer s1 0 1 30
+#eval s2.totalSupply
+#eval s2.balances 0 + s2.balances 1 + s2.balances 2
+
+--- [24] code ---
+-- Pas 3 : burn de 20 tokens a l'adresse 0 (destruction definitive)
+def s3 : ERC20.State 3 := ERC20.burn s2 0 20
+#eval s3.totalSupply
+#eval s3.balances 0 + s3.balances 1 + s3.balances 2
+
+
+--- [25] markdown ---
+### Lecture de la trace
+
+À l'état initial, offre `0`, somme des soldes `0`. Après le `mint` : offre `100`, somme `100 + 0 + 0 = 100` — les deux bougent **ensemble**. Après le `transfer` : offre toujours `100`, somme `70 + 30 + 0 = 100` — l'offre n'a pas bougé, les soldes se sont déplacés. Après le `burn` : offre `80`, somme `50 + 30 + 0 = 80` — les deux bougent encore **ensemble**, mais cette fois vers le bas : le `burn` détruit des tokens, il retire le même montant des soldes **et** de l'offre. La conservation tient à chaque pas, et les théorèmes de la section 4 garantissent qu'elle tiendra pour **toute** trace gardée : le Monte-Carlo de SC-7b suggérait la propriété, le noyau la certifie.
+
+*Pour aller plus loin* : la trace `s0 → mint → transfer → burn` exécutée ci-dessus est un témoin de `ERC20.Reachable 3 s0 s3`. `reachable_preserves_invariant` s'y applique mécaniquement, et c'est exactement ce que l'exercice 2 certifie sur le dernier pas (voir l'annexe pour la structure détaillée).
+
+**Détails arithmétiques de la trace** :
+- État `s0` : `balances = ![0, 0, 0]`, `totalSupply = 0`. Invariant `0 = 0` trivial.
+- État `s1 = mint s0 0 100` : `balances = ![100, 0, 0]`, `totalSupply = 100`. Invariant `100 = 100` ✓.
+- État `s2 = transfer s1 0 1 30` : `balances = ![70, 30, 0]`, `totalSupply = 100`. Invariant `70 + 30 + 0 = 100 = 100` ✓.
+- État `s3 = burn s2 0 20` : `balances = ![50, 30, 0]`, `totalSupply = 80`. Invariant `50 + 30 + 0 = 80 = 80` ✓.
+
+**Pourquoi `#eval` est certifié** : `#eval` ne se contente pas d'*afficher* un résultat — il passe par le moteur de normalisation Lean qui produit une *valeur close* close par `rfl`. Si `#eval` affiche `100`, c'est que `rfl` peut vérifier `s1.totalSupply = 100` sans hypothèse. C'est plus fort qu'un test, plus faible qu'une preuve formelle (qui dirait `supplyInvariant s1`).
+
+**Lien avec Foundry `invariant_preservation()`** : Foundry exécuterait la même trace via une fuzz campaign de N itérations, en mémorisant l'état après chaque appel. Lean fait la même chose pour UNE trace, en O(1) temps. La supériorité de Lean est dans la *généralité* (toute trace) ; celle de Foundry dans la *fidélité EVM* (gas, reentrancy, delegatecall — que Lean ne modélise pas).
+
+**Ce que cette trace NE montre PAS** : on ne voit pas la preuve de `supplyInvariant s2`. `#eval` montre que la somme vaut 100 et que `totalSupply` vaut 100, ce qui implique `supplyInvariant s2` par définition. Mais pour la *preuve formelle*, il faut invoquer `transfer_preserves_supply s1 0 1 30 hguard hne h` et démontrer ses trois hypothèses **dans cet ordre** : `hguard : s1.balances 0 ≥ 30`, `hne : (0 : Fin 3) ≠ 1`, puis `h : supplyInvariant s1`. L'invariant est le dernier argument, pas le premier. C'est exactement le contenu de l'exercice 2.
+
+
+--- [26] markdown ---
+## Exercices
+
+Les exercices suivants sont à compléter. Ils utilisent le lake `erc20_lean` et les définitions `s0`/`s1`/`s2` de la section 7. Remplacer chaque `sorry` par une preuve ; les indices sont dans les commentaires.
+
+**Convention** : chaque exercice est un `theorem` ou `lemma` dont le corps est `by sorry`. Le `sorry` est un placeholder légal (le compilateur accepte), mais l'énoncé n'est **pas certifié** tant que le `sorry` n'est pas remplacé par une vraie preuve. C'est l'état par défaut des exercices étudiants : un contrat à compléter. La sortie affichera `🟨 declaration uses 'sorry'` tant que la preuve n'est pas close.
+
+**Stratégie générale** : pour chaque exercice, identifier d'abord les *hypothèses disponibles* (`supplyInvariant s0`, `s0.balances 0 = 0`, etc.) puis les *théorèmes applicables* (`supplyInvariant` lui-même, `mint_preserves_supply`, `transfer_preserves_supply`, `decide`). Enchaîner par `apply`/`exact`/`simp`/`decide` selon le contexte.
+
+**Pourquoi `sorry` est légitime ici mais pas ailleurs** : dans un *exercice étudiant*, `sorry` est le contrat pédagogique — l'étudiant doit remplacer le `sorry` par sa preuve. Dans une *lib de production*, `sorry` est interdit (cf règle D du CLAUDE.md et la convention Mathlib : `sorry` est uniquement toléré en `lake exe` pour des scripts utilitaires). Ce notebook est explicitement un *pédagogique*, pas une lib de production.
+
+
+--- [27] markdown ---
+### Exercice 1 : certifier l'invariant de l'état initial
+
+Prouver `supplyInvariant s0` : la somme des trois soldes nuls vaut l'offre nulle.
+
+*Indice* : déplier `supplyInvariant` et `s0`, puis `simp` évalue la somme sur `Fin 3`.
+
+**Stratégie de preuve en 3 temps** :
+1. Déplier `supplyInvariant` pour obtenir le but `∑ a : Fin 3, s0.balances a = s0.totalSupply`.
+2. Déplier `s0` pour réécrire `s0.balances a = ![0, 0, 0][a]` (par `Matrix.cons`/`Matrix.head`/`Fin.val`) et `s0.totalSupply = 0`.
+3. `simp [Finset.sum_boole, Fin.sum_univ_three]` évalue la somme. `decide` peut aussi fermer directement.
+
+**Pourquoi `simp` suffit ici** : l'état initial est purement littéral (soldes `0`, offre `0`), donc toutes les réductions sont *definitionnelles*. Le simplifieur n'a besoin d'aucun lemme non-trivial — juste des unfoldings de base.
+
+**Pourquoi `decide` ne fonctionne PAS directement** : `decide` réduit à `True` une `Prop` close par *procédure de décision*. Ici le but est `0 = 0` après dépliage, qui est `True` — `decide` devrait fonctionner. En pratique, la communauté Mathlib recommande `simp` pour ce genre de cas, plus rapide que `decide` qui passe par `dec_trivial` et la `Bool` reflection.
+
+
+===== MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb =====
+
+--- [3] code ---
+# Partie 1: Contrat Solidity
+# Utilisez compile_and_deploy() de SC-2
+
+try:
+    from web3 import Web3
+    import solcx
+    WEB3_AVAILABLE = True
+except ImportError:
+    WEB3_AVAILABLE = False
+    print("web3 ou py-solc-x non installe. Installez avec: pip install web3 py-solc-x")
+
+VOTING_CONTRACT = """
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+contract VotingSystem {
+    // TODO: Definir la structure du systeme de vote
+    // - Liste des electeurs autorises
+    // - Mapping des bulletins chiffres (bytes)
+    // - Phase de vote (enum: Registration, Voting, Tallying, Ended)
+    // - Fonction registerVoter(address)
+    // - Fonction submitBallot(bytes calldata encryptedBallot, bytes calldata proof)
+    // - Fonction tally() qui declenche le decompte
+    // - Events pour chaque action
+    
+    // Indices:
+    // - enum Phase { Registration, Voting, Tallying, Ended }
+    // - mapping(address => bool) public registeredVoters;
+    // - mapping(address => bytes) public encryptedBallots;
+    // - modifier onlyPhase(Phase _phase)
+}
+"""
+
+print("Completez le contrat VotingSystem ci-dessus")
+print("Inspirez-vous de SC-9 (DAO Governance) et SC-17 (E2E Voting)")
+
+
+--- [4] markdown ---
+***
+
+## Transition : Du smart contract au chiffrement client
+
+La partie 1 a défini la structure on-chain du système de vote. Maintenant, nous devons chiffrer les votes cote client avant de les soumettre.
+
+**Pourquoi le chiffrement homomorphique ?**
+- Le smart contract stocke les bulletins **sans connaitre le contenu** (privacy)
+- Le decompte peut se faire **sur les données chiffrees** (verifiability)
+- La cle publique de chiffrement est **partagee** : tous les electeurs chiffrent avec la même cle, sinon l'addition homomorphique est impossible (deux clés distinctes ne s'additionnent pas)
+- Seule l'autorite de decompte possede la cle privee pour dechiffrer le résultat
+
+**Prochaine étape** : Implementer le chiffrement Paillier en Python (Partie 2).
+
+
+--- [5] markdown ---
+### Interprétation : Structure du contrat VotingSystem
+
+**Ce que produit la cellule** : un message d'exercice — le contrat reste a écrire. Le tableau ci-dessous decrit la structure attendue, pas une sortie produite.
+
+| Élément | Objectif |
+|---------|----------|
+| `enum Phase` | Machine a états pour gerer le cycle de vie du vote |
+| `mapping(address => bool)` | Suivi des electeurs autorises |
+| `mapping(address => bytes)` | Stockage des bulletins chiffres et preuves |
+| `modifier onlyPhase` | Contrôle d'acces selon la phase courante |
+
+**Points clés** :
+1. Le contrat suit un pattern de state machine (4 phases distinctes)
+2. Les bulletins sont stockes sous forme de `bytes` (données chiffrees opaques)
+3. Les events permettent de tracer toutes les actions on-chain
+
+> **Note technique** : Le chiffrement Paillier et les ZKP se font cote client (Python). Le contrat stocke et verifie uniquement les résultats de ces opérations. Voir SC-17 pour un exemple complet d'implementation.
+
+
+--- [6] markdown ---
+**Indice : Structure du contrat VotingSystem**
+
+**Rappel de SC-9 (DAO Governance) et SC-17 (E2E Voting)** :
+
+**Éléments essentiels du contrat** :
+1. **Enum Phase** : `Registration`, `Voting`, `Tallying`, `Ended` pour gerer le cycle de vie
+2. **Modifiers** : `onlyPhase(Phase _phase)` pour restreindre l'acces selon la phase
+3. **Events** : `VoterRegistered`, `BallotSubmitted`, `PhaseChanged` pour la traçabilite
+4. **Mappings** :
+   - `mapping(address => bool) public registeredVoters` : Liste des electeurs autorises
+   - `mapping(address => bytes) public encryptedBallots` : Bulletins chiffres par electeur
+   - `mapping(address => bytes) public proofs` : Preuves ZKP par electeur
+
+**Fonctions a implementer** :
+- `registerVoter(address voter)` : Admin uniquement, phase Registration
+- `submitBallot(bytes calldata encryptedBallot, bytes calldata proof)` : Phase Voting
+- `tally()` : **n'importe qui** peut declencher, phase Tallying
+- `verifyProof(bytes calldata proof)` : Verifie la ZKP avant d'accepter le bulletin
+
+**Propriété de securite** : Un electeur ne peut voter qu'une seule fois (vérifier `encryptedBallots[voter].length == 0` — un `bytes` ne se compare pas a un litteral : `encryptedBallots[voter] == bytes(0)` ne compile pas ; c'est la **longueur** qui atteste l'absence de bulletin).
+
+**Vocabulaire technique** :
+- *State machine* : Le contrat est une machine a états (enum Phase)
+- *Access control* : Restreindre qui peut appeler quelle fonction
+- *Events* : Logs EVM pour la traçabilite on-chain
+
+
+--- [7] markdown ---
+### Schema : la machine a états du contrat `VotingSystem`
+
+Le contrat de vote est une **machine a états** (`enum Phase`) : chaque fonction
+n'est appelable que dans la phase courante (modifier `onlyPhase`), et l'admin fait
+progresser le cycle de vie en emettant l'event `PhaseChanged`. Le diagramme rend
+explicite ce cycle decrit ci-dessus :
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Registration
+    Registration --> Voting : PhaseChanged (admin)
+    Voting --> Tallying : PhaseChanged (admin)
+    Tallying --> Ended : PhaseChanged (admin)
+    Ended --> [*]
+    Registration : Registration -- registerVoter(address) [admin]
+    Voting : Voting -- submitBallot(ballot, proof) + verifyProof
+    Tallying : Tallying -- tally() decompte homomorphique Paillier
+    Ended : Ended -- résultats verifiables on-chain
+```
+
+> **Lecture.** Le contrat avance **strictement** de gauche a droite : on ne peut
+> voter (`submitBallot`) qu'en phase `Voting`, ni decompter (`tally`) avant `Tallying`.
+> Cette discipline d'états est ce qui garantit, au niveau du protocole, qu'aucun
+> bulletin ne peut être soumis après la cloture ni decompte avant la fin du vote --
+> une propriété de securite **structurelle**, imposee par le code et non par la
+> confiance dans l'administrateur.
+
+
+--- [8] markdown ---
+***
+
+## Partie 2 : Chiffrement des votes (Python)
+
+Utilisez Paillier (SC-16) pour chiffrer les votes cote client.
+
+--- [9] code ---
+# Partie 2: Chiffrement Paillier
+try:
+    from phe import paillier
+    PHE_AVAILABLE = True
+except ImportError:
+    PHE_AVAILABLE = False
+
+if PHE_AVAILABLE:
+    # Etape: Implementer le chiffrement des votes
+    # 1. Generer les cles Paillier
+    # 2. Definir les candidats
+    # 3. Chiffrer un vote (1 pour le candidat choisi, 0 pour les autres)
+    # 4. Verifier que l'addition homomorphique fonctionne
+
+    # Indice: voir SC-16 et SC-17 pour le pattern
+    # public_key, private_key = paillier.generate_paillier_keypair()
+    # encrypted_vote = [public_key.encrypt(1), public_key.encrypt(0), public_key.encrypt(0)]
+
+    pass  # Etape: Implementez le chiffrement des votes
+else:
+    print("Exercice a completer (phe non installe)")
+
+exit=0

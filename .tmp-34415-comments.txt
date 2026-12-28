@@ -1,0 +1,74 @@
+author:	github-actions
+association:	contributor
+edited:	false
+status:	none
+--
+<!-- coursia:advisory-sticky -->
+## Avertissements consultatifs
+
+<!-- organ:variation-light-cap -->
+<!-- gvar2-light-cap -->
+**G-VAR-2 light cap reached** (advisory, non bloquant).
+La lane `myia-po-2027:CoursIA-2` a deja consomme son budget LIGHT du jour (#33938 (merge a 2026-12-24T00:45:14Z)).
+G-VAR-2 plafonne a **max(1, grains_mergees_du_jour // 3) LIGHT par lane et par jour,
+toutes categories LIGHT confondues** (guard, doc, refs, ... partagent un seul budget) :
+c'est un RATIO, pas un plafond plat. La decision de merge reste au coordinateur.
+<!-- /organ:variation-light-cap -->
+
+_Une section par organe ; ce commentaire est reecrit en place, il n'est pas empile._
+
+--
+author:	github-actions
+association:	contributor
+edited:	false
+status:	none
+--
+## Golden-Set Execution (H.7 P3)
+
+✅ **9/9** notebooks passed (certified reproducible)
+
+Verdict **calcule** ce tour (cle `f1ab33a93dee7074`) — aucune entree de cache ne correspondait.
+
+| Notebook | Status | Time |
+|-----------|--------|------|
+| MLC-01-Workflow-ML-Python.ipynb | ✅ SUCCESS | 4.6s |
+| MLC-02-Descente-de-gradient-Python.ipynb | ✅ SUCCESS | 3.0s |
+| MLC-03-Regression-lineaire-logistique-Python.ipynb | ✅ SUCCESS | 3.8s |
+| MLC-04-Arbres-Forets-Ensembles-Python.ipynb | ✅ SUCCESS | 3.4s |
+| Search-01-StateSpace-Python.ipynb | ✅ SUCCESS | 2.6s |
+| SL-01-LogicalLearning-Python.ipynb | ✅ SUCCESS | 1.7s |
+| RL-04-Bandits-Manchots-Python.ipynb | ✅ SUCCESS | 14.3s |
+| GameTheory-04c-NashExistence-Python.ipynb | ✅ SUCCESS | 2.0s |
+| GameTheory-13d-Optimistic-CFR-Python.ipynb | ✅ SUCCESS | 8.4s |
+
+Pinned lockfile: `scripts/notebook_tools/golden_set.lock.txt` (H.7 P3, axe A `#4208`)
+
+--
+author:	github-actions
+association:	contributor
+edited:	false
+status:	none
+--
+## Notebook PR Validation: PASS
+
+- **Notebooks checked**: 3
+- **Code cells validated**: 36
+- **Result**: All passed
+
+Checks: H.1 (no errors), H.3 (execution_count), C.1 (no banned patterns)
+Non-Python kernels (.NET/Lean): C.1 + errors only (execution_count advisory)
+QuantConnect notebooks: C.1 + errors only (require QC Cloud for execution)
+
+
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	changes requested
+--
+Les quatre exemples de Compression-01b sont bons. Deux corrections ailleurs :
+
+1. **SC-26, cellule 14 (`3ad28379`)** : la somme de `[2, 0, 0]` vaut 2, pas 1. Pour une somme égale à 1 avec des composantes hors domaine, `[2, -1, 0]` convient.
+2. **SC-07c, cellule 25 (`1b99cbe4`)** : « Avant l'exercice 2 » arrive avant le titre « ## Exercices » et avant l'exemple de l'exercice 1, et répète la cellule 26 « Lecture de la trace ». Fusionner les deux, à la place de la 26.
+--
+exit=0

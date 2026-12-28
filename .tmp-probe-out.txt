@@ -1,0 +1,75 @@
+
+===== MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb lang='lean4' =====
+credited example code indices: set()
+  exercise hit: cell 8 preview="### Exercice 1 — Prédire avant d'exécuter"
+  exercise hit: cell 14 preview='### Exercice 2 — Un flux tronqué'
+  exercise hit: cell 22 preview='### Exercice 3 — Réaliser une bande libre'
+  exercise hit: cell 35 preview='-- Exercice 4 : la bande (1, 3, 3, 3, 5). Simulez les fusions a la main -- les'
+ -- per-code-cell intermediate check --
+  [2] intermediate=False stub=True mentions_ex=False first='import PrefixCodes'
+  [5] intermediate=False stub=True mentions_ex=False first='-- Le code sf4 : ses mots de feuilles et sa somme de Kraft'
+  [7] intermediate=False stub=True mentions_ex=False first='-- Un arbre complet de profondeur k : 2^k feuilles, toutes a la meme p'
+  [9] intermediate=False stub=True mentions_ex=True first='-- Exercice 1 : verifiez vos predictions'
+  [11] intermediate=False stub=True mentions_ex=False first='-- Decoder le message a b c du carnet 01'
+  [13] intermediate=False stub=True mentions_ex=False first='-- Le round-trip sur TOUTE la table : concatener les mots de feuilles '
+  [15] intermediate=False stub=True mentions_ex=True first='-- Exercice 2 : flux tronque puis complet'
+  [17] intermediate=False stub=True mentions_ex=False first='-- La bande du carnet 02 : longueurs (1, 2, 3, 3), masse saturee'
+  [19] intermediate=False stub=True mentions_ex=False first='-- Une bande NON saturee : (1, 3, 3), masse 6 < 8 -- realisable malgre'
+  [21] intermediate=False stub=True mentions_ex=False first='-- Les theoremes, et leurs axiomes : aucun sorry, aucune reduction nat'
+  [23] intermediate=False stub=True mentions_ex=True first='-- Exercice 3 : bande libre (1, 3)'
+  [25] intermediate=False stub=True mentions_ex=False first="-- Les dix modules de l'arc, charges par la cellule d'ouverture (un `i"
+  [27] intermediate=False stub=True mentions_ex=False first="-- La bande (4, 2, 1, 1) : l'arbre de Huffman et son cout de fusion"
+  [29] intermediate=False stub=True mentions_ex=False first="-- Les mouvements locaux, executes sur l'arbre de (4, 2, 1, 1)."
+  [31] intermediate=False stub=True mentions_ex=False first='-- Expansion.subst : la fusion inverse -- remplacer la feuille (a+b) p'
+  [33] intermediate=False stub=True mentions_ex=False first='-- SymbolCodec : la passerelle entre le trie canonique du carnet 02 (a'
+  [35] intermediate=False stub=True mentions_ex=True first='-- Exercice 4 : la bande (1, 3, 3, 3, 5). Simulez les fusions a la mai'
+ -- markdown example-with-body check --
+ -- _palier_before for each exercise hit --
+  before cell 8: (None, None)
+  before cell 14: (None, None)
+  before cell 22: (None, None)
+  before cell 35: (None, None)
+
+===== MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb lang='lean4' =====
+credited example code indices: set()
+  exercise hit: cell 27 preview="### Exercice 1 : certifier l'invariant de l'état initial"
+  exercise hit: cell 29 preview='### Exercice 2 : certifier le burn en bout de trace'
+  exercise hit: cell 31 preview='### Exercice 3 : un état de votre choix'
+ -- per-code-cell intermediate check --
+  [1] intermediate=False stub=False mentions_ex=False first="-- Verification de l'environnement : import du lake erc20_lean constru"
+  [3] intermediate=False stub=True mentions_ex=False first='-- Module State : 3 declarations (Address = abbrev, State, supplyInvar'
+  [6] intermediate=False stub=True mentions_ex=False first='-- Module Ops : 3 declarations'
+  [9] intermediate=False stub=True mentions_ex=False first='-- Lemmes auxiliaires (3)'
+  [12] intermediate=False stub=True mentions_ex=False first='-- Theoremes de preservation par operation (4)'
+  [15] intermediate=False stub=True mentions_ex=False first='-- Inductives : une etape, puis la fermeture transitive'
+  [18] intermediate=False stub=True mentions_ex=False first='-- Axiomes utilises par les theoremes cles'
+  [21] intermediate=False stub=True mentions_ex=False first='-- Etat initial : 3 adresses, soldes nuls, offre 0'
+  [22] intermediate=False stub=True mentions_ex=False first="-- Pas 1 : mint de 100 tokens a l'adresse 0"
+  [23] intermediate=False stub=True mentions_ex=False first="-- Pas 2 : transfer de 30 de l'adresse 0 vers l'adresse 1"
+  [24] intermediate=False stub=True mentions_ex=False first="-- Pas 3 : burn de 20 tokens a l'adresse 0 (destruction definitive)"
+  [28] intermediate=False stub=True mentions_ex=True first='-- Exercice 1 : a completer'
+  [30] intermediate=False stub=True mentions_ex=True first='-- Exercice 2 : a completer'
+  [32] intermediate=False stub=True mentions_ex=True first='-- Exercice 3 : a completer'
+ -- markdown example-with-body check --
+ -- _palier_before for each exercise hit --
+  before cell 27: (None, None)
+  before cell 29: (None, None)
+  before cell 31: (None, None)
+
+===== MyIA.AI.Notebooks/SymbolicAI/SmartContracts/06-Real-World/SC-26-Final-Project-Python.ipynb lang='python' =====
+credited example code indices: set()
+  exercise hit: cell 9 preview='# Partie 2: Chiffrement Paillier'
+  exercise hit: cell 14 preview='# Partie 3: Preuve ZKP simplifiee'
+  exercise hit: cell 19 preview='# Partie 4: Integration complete'
+ -- per-code-cell intermediate check --
+  [3] intermediate=False stub=True mentions_ex=False first='# Partie 1: Contrat Solidity'
+  [9] intermediate=False stub=True mentions_ex=False first='# Partie 2: Chiffrement Paillier'
+  [14] intermediate=False stub=True mentions_ex=False first='# Partie 3: Preuve ZKP simplifiee'
+  [19] intermediate=False stub=True mentions_ex=False first='# Partie 4: Integration complete'
+  [23] intermediate=False stub=True mentions_ex=False first='# Partie 5: Tests Foundry'
+ -- markdown example-with-body check --
+ -- _palier_before for each exercise hit --
+  before cell 9: (None, None)
+  before cell 14: (None, None)
+  before cell 19: (None, None)
+exit=0

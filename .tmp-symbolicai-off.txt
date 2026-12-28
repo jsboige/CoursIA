@@ -1,0 +1,3 @@
+SymbolicAI non-conforme count: 2
+ambigu | MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb | noyau-inconnu: nom sans index et noyau `clipspy-31476` absent de la table des familles
+ambigu | MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-02-Facteurs-De-Certitude-Python.ipynb | noyau-inconnu: nom sans index et noyau `clipspy-31476` absent de la table des familles
