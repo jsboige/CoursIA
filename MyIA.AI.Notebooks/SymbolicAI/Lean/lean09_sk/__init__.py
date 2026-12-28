@@ -11,6 +11,7 @@ cote du carnet et le carnet l'importe par `sys.path`.
 """
 
 from .agents import SimpleAgent, create_agents
+from .lean_interact_runner import EtatPreuve, LeanInteractRunner, MessageLean
 from .orchestration import ProofAgentGroupChat
 from .plugins import (
     LeanSearchPlugin,
@@ -21,9 +22,12 @@ from .plugins import (
 from .state import ProofPhase, ProofState, ProofStrategy, TacticAttempt, TacticDifficulty
 
 __all__ = [
+    "EtatPreuve",
+    "LeanInteractRunner",
     "LeanSearchPlugin",
     "LeanTacticPlugin",
     "LeanVerificationPlugin",
+    "MessageLean",
     "ProofAgentGroupChat",
     "ProofPhase",
     "ProofState",

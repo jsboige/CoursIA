@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: fd871038412d8e8c8ab716032c2145afe32d9362
+csharp_sha: aa8ce151742a38bd8a294e3fa362dc3366ae5507
+content_python_sha: e05c98ed18c5c76ff4e6e5bc1fc064abafe5cfb1c5d0ba3cc86d383fb8021cd5
+content_csharp_sha: 7b325b575c247a46d66d8b5c29eea67076de6f0e4b3d35c1dd09ea7c2d01dfc0
+rust_sha: 5b21b2d59b81f3eb3fb9a1a0aab5610239d2620e
+content_rust_sha: ddf127be14c8655da38dd8ba9f02850ebe2fdc104d9c70ac87d998debc79012a
+reason: 'Correction prose SOURCE #33924 (ligne Probas #34647) : couleur de la geante
+  et lecture de la pente.'
+audit_kind: manual
