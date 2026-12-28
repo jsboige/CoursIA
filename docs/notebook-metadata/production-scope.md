@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 # Périmètre PRODUCTION — dérivation mécanique v1
 
